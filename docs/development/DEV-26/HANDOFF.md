@@ -1,16 +1,16 @@
 # DEV-26 — Project, Team & Bot Management Mini App: Handoff (`Targeted Core Integration Review R1`)
 
-- **Status:** `READY_FOR_DEV_26_TARGETED_REAUDIT`
+- **Status:** `READY_FOR_DEV_26_FINAL_DISPOSITION`
 - **Branch:** `dev/dev-26-project-team-bot-management`
 - **Roadmap Task:** Task #21 (`DEV-26`, `FUNCTIONAL_TEST` level)
-- **Execution Model:** Swarm V3.0 (`ROOT` + active `S1`, `S3`, `S5`, `S6`, `S9`, `S10`; `S2`, `S4`, `S7`, `S8` preserved `IDLE`)
+- **Execution Model:** Swarm V3.0 (`ROOT` + read-only `S1` consistency audit; prior R1 `S1, S3, S5, S6, S9, S10`; `S2`–`S10` `IDLE`)
 
-## 1. R1 Blocker Dispositions
+## 1. Final Blocker Dispositions
 
 | Blocker | Status | Key Verification Evidence |
 |---|---|---|
-| **B26-01** (Core handler integration & authoritative storage inside `MfaState`) | `RESOLVED` | Direct domain sync into `MfaState.{authority, byob, project_team, step_up, ux_home}` in single `mfa_store::lock_op` -> `write_op` -> `commit_mfa` PG UOW; `byob.validate_bindings()` asserted on every binding write; `CR-10.diagnostics.read.v1` reuses `home_projection::handle_diagnostics_read`. See [CORE_INTEGRATION_MAPPING.md](CORE_INTEGRATION_MAPPING.md). |
-| **B26-02** (Intent-bound assurance across browser flow) | `RESOLVED` | Server-minted `intent_id`, immutable `(scope, intent_command_id, intent_target_id, session_expires_at_secs)` validated across `browser.start` -> `browser.complete` -> `assurance.establish` -> 11 protected commands; server-mandated dual approval on `CR-01.binding.transfer.v1` overriding `require_approval=false`; session-expiry TTL cap; `DEV26_B26_02_INTENT_BOUND=PASS`. |
+| **B26-01** (Core handler integration & authoritative storage inside `MfaState`) | `RESOLVED_SINGLE_WRITER_ATOMIC_CONSISTENCY` | Proven single `--release genezis-core` writer (`browser_session::handle_management_contract` -> `management_ops`) commits `mgmt.*` and `MfaState.{authority, byob, project_team, step_up}` atomically in one `mfa_store::lock_op` -> `write_op` -> `commit_mfa` PG UOW; legacy mutators compile-gated (`dev07-isolated-harness`); `worker_bridge.rs` borrows `&locked.state.byob` read-only. See [CORE_INTEGRATION_MAPPING.md](CORE_INTEGRATION_MAPPING.md). |
+| **B26-02** (Intent-bound assurance across browser flow) | `RESOLVED_FOR_FUNCTIONAL_TEST_SCOPE` | Accepted in R1 via `dev26-functional-05`: server-minted `intent_id`, immutable `(scope, intent_command_id, intent_target_id, session_expires_at_secs)` across `start` -> `complete` -> `establish` -> 11 commands, server-mandated dual approval on transfer, `DEV26_B26_02_INTENT_BOUND=PASS`. |
 
 ## 2. Tested Source, Baselines & Preserved Visual Evidence
 
@@ -21,7 +21,7 @@
 | **Main Infra Control (`origin/main`)** | `c77318d9363f99cfdfb9e25bf8cab41a91197348` | `6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832` | Untouched (`0` diff on `.github/` and `scripts/ci/`) |
 | **DEV-25 Accepted Delivery (`origin/dev/dev-25-mini-app-shell`)** | `f85a3bd5da1c3a73063166e76056558ee930d1c0` | `68d953cbfbd644b31c941bef1aef41b7c8d338f8` | Untouched (`0` diff across all protected paths) |
 
-- **Confirming Combined CI (`dev26-functional-05`):** https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420 (Job `146218660961`, Functional Artifact `16005992234`, `sha256:6830ecdfa182a3d50606d78f20e88db07ec9041e81fa33d0372accc516c25f6c`).
+- **Confirming Combined CI (`dev26-functional-05`):** https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420 (Job `146218660961`, Functional Artifact `16005992234`, `sha256:6830ecdfa182a3d50606d78f20e88db07ec9041e81fa33d0372accc516c25f6c`, Preserved 16-PNG Screenshots Artifact `16005802783`: https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420/artifacts/16005802783).
 - **Archived CI Output (`functional-05`):** `docs/development/DEV-26/stream-10/results/functional-05/{CI_RUN_MANIFEST.json,RESULT_SUMMARY.json,functional.stdout.txt}` (3-way SHA-256 parity verified).
 - **Preserved Visual Evidence (`functional-04`):** Artifact ID `16004053391` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47688337708/artifacts/16004053391`) and archived PNGs under `docs/development/DEV-26/stream-10/results/functional-04/screenshots/` preserved 100% untouched per Auditor R1 §5.
 

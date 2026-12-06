@@ -84,3 +84,34 @@ Exact server execution chain across `browser_session.rs` and `management_ops.rs`
   - Command tamper (`assurance.establish` swapping `CR-01.resource.register.v1` -> `CR-01.binding.disconnect.v1`): `403`.
   - Transfer server dual-approval policy with client `require_approval: false`: `approval_status="PENDING"`, `next_action="APPROVE"`, and transfer without `approval_ids` rejected `403`.
 - All 10 criteria `DEV26_CRITERION_01=PASS`..`DEV26_CRITERION_10=PASS`.
+
+---
+
+## 4. B26-01 Final Core Consistency Disposition (Single-Writer & Atomic UOW Proof)
+
+**Final Disposition:** `RESOLVED_SINGLE_WRITER_ATOMIC_CONSISTENCY` (`Tested Source` `2db3deffcf97c3cfa6582c09bae89e85f3c050e0` unchanged; no new CI required).
+
+### 4.1 Proof Across Executable Entrypoints in `--release genezis-core` (`FUNCTIONAL_TEST` Contour)
+
+Every alternative legacy Core mutator of `MfaState.{byob, project_team, step_up}` is compile-time gated out under `#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]`, so none exists in `--release genezis-core`:
+
+- [`crates/runtime/src/byob/mod.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/byob/mod.rs#L6-L12) (`isolated`, `service`, `demo`)
+- [`crates/runtime/src/project_team/mod.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/project_team/mod.rs#L7-L12) (`isolated`, `service`, `demo`)
+- [`crates/runtime/src/mfa/mod.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/mfa/mod.rs#L7-L8) (`service`) and [`authority/mod.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/authority/mod.rs#L5-L12)
+- [`crates/runtime/src/command_dispatch/mod.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/command_dispatch/mod.rs#L10-L38) (`byob`, `project_team`, `mfa`, `event_inbox`, `effect_outbox`, `rules`, `automation`, `support`, `op_case`, `privacy`)
+
+Audited always-compiled (`--release genezis-core serve`) entrypoints:
+
+- **HTTP Ingress / Dispatcher ([`http_server.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/http_server.rs#L425-L435), [`L1385-L1475`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/http_server.rs#L1385-L1475)):** `build_core_ops_dispatcher` registers only `execution::fixture_registrations(false, false)` (`command_dispatch/execution.rs:1621-1636`, read-only `dev09.fixture.echo.v1`); browser contracts dispatch to `BrowserSessionService`.
+- **Durable Worker Bridge (`/internal/worker/admit`, [`worker_bridge.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/worker_bridge.rs#L619-L1081)):** locks `dev11_mfa.state` and borrows strictly immutable `&locked.state.byob` (`L625, L736, L824, L963`) and `&locked.state.authority` — zero `&mut` on `byob`, `project_team`, or `step_up`.
+- **OP Port (`/v2/op/entry`, [`authority_port.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/authority_port.rs#L907-L1161)) & Bootstrap (`/v2/bootstrap/admit`, [`bootstrap_bridge.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/bootstrap_bridge.rs#L10-L25)):** `authority_port` operates on `OpCaseState` only; `bootstrap_bridge` writes only `dev10_identity.*`.
+- **Browser Contract Handler ([`browser_session.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/browser_session.rs#L3534-L3815)):** acquires `mfa_store::lock_op(&mut uow)` (`FOR UPDATE`), dispatches to [`management_ops.rs`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/management_ops.rs#L4188-L5680), and commits `MfaState` atomically via `mfa_store::write_op` -> `uow.commit_mfa` (`L3772-L3803`) or rolls back (`L3808-L3813`).
+
+### 4.2 Confirmation of Criteria A, B, C (and Parallel Domain Proof)
+
+- **A — Browser mutation updates what Core/Worker reads:** Every BYOB write (`handle_custody_intake` `L3123`, `handle_binding_stage` `L4326`, `handle_binding_activate` `L4838`, `handle_binding_rotate` `L5064`, `handle_binding_transfer` `L5272`, `handle_binding_disconnect` `L5548`) updates both `mgmt.{custody_receipts, bindings}` and `state.byob.{custody_receipts, bindings, version}` in the same `dev11_mfa.state` row lock and asserts `byob.validate_bindings()` before commit. `worker_bridge.rs` reads that exact committed `locked.state.byob`.
+- **B — Repeated Mini App reads reflect current authoritative Core state:** Because `handle_binding_list` ([`L4188`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/management_ops.rs#L4188-L4239)) and `handle_binding_read` ([`L4257`](https://github.com/Burn2288/Genezis-Platform/blob/2db3deffcf97c3cfa6582c09bae89e85f3c050e0/crates/runtime/src/core_ops/management_ops.rs#L4257-L4305)) lock and deserialize the same committed `dev11_mfa.state` row updated by the sole writer, `mgmt.bindings` and `state.byob.bindings` are guaranteed invariant-equal across every read and process restart.
+- **C — No independent Core entrypoint can desync `ByobState`:** Zero non-`#[cfg(dev07-isolated-harness)]` mutators exist anywhere in `--release genezis-core`; hence no out-of-band `ByobState` write can leave Mini App binding authority stale.
+- **Same Proof for `ProjectTeamState` & `StepUpState`:** `handle_management_contract` is likewise the sole `--release` mutator (aside from empty-state fixture seeding in `browser_session.rs:757-758,1218`), committing `mgmt.*` + `state.project_team` (`L1429, L2334, L2588, L2851, L4576`) and `mgmt.*` + `state.step_up` (`L1069, L1129, L1766, L2024`) in the same atomic `dev11_mfa.state` transaction.
+- **Preserved Visual Evidence Artifact:** [Artifact 16005802783](https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420/artifacts/16005802783) (published by confirming CI `dev26-functional-05`, Run `47692722420`), alongside archived `functional-04` Artifact `16004053391`.
+
