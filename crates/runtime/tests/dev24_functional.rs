@@ -963,27 +963,27 @@ async fn support_pages(
     obs: &mut Vec<u8>,
 ) -> Vec<Value> {
     let mut all = Vec::new();
-    let mut cursor: Option<String> = None;
-    loop {
-        let mut cmd = json!({
+    let mut after: u64 = 0;
+    for _ in 0..16 {
+        let cmd = json!({
             "kind": kind,
             "ticket_id": ticket_id,
             "view": view,
+            "after_version": after,
             "limit": limit,
         });
-        if let Some(c) = cursor.as_deref() {
-            cmd["cursor"] = json!(c);
-        }
         let d = support_ok(a, slot, cmd, obs).await;
-        let page = &d["page"];
+        let page = &d[kind];
         let items = page["items"].as_array().expect("page items");
         all.extend(items.iter().cloned());
-        match page["next_cursor"].as_str() {
-            Some(next) if !next.is_empty() => cursor = Some(next.to_owned()),
-            _ => break,
+        if page["next"].is_null() {
+            return all;
         }
+        let next = page["next"].as_u64().expect("page next cursor");
+        assert!(next > after, "page must advance");
+        after = next;
     }
-    all
+    panic!("bounded support pagination did not terminate");
 }
 
 // =============================================================================
