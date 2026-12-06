@@ -8,10 +8,13 @@
 pub mod artifacts;
 pub mod authority_port;
 pub mod bootstrap_bridge;
+pub mod browser_session;
 pub mod config_native;
+pub mod home_projection;
 pub mod http_server;
 pub mod install;
 pub mod migrate;
+pub mod preferences;
 pub mod readiness;
 pub mod release_controller;
 pub mod restore_budget;
@@ -967,16 +970,36 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     );
     let startup_verdict = live_state.evaluate(readiness::AdmissionSurface::ProductStartup);
 
-    // Step 10b: Construct optional B23-04 BootstrapAdmission & durable WorkerAdmission services.
+    // Step 10b: Construct optional B23-04 BootstrapAdmission, durable WorkerAdmission,
+    // and DEV-25 BrowserSessionService runtimes.
     let bootstrap_service = match params.bootstrap_secrets_dir {
         Some(secrets_dir) => {
             let cfg = bootstrap_bridge::BootstrapRuntimeConfig {
                 db_dsn_env: db_env_name.to_owned(),
                 sslrootcert: params.sslrootcert.map(Path::to_path_buf),
                 secrets_dir: secrets_dir.to_path_buf(),
-                deployment_id: expected_deployment_id,
+                deployment_id: expected_deployment_id.clone(),
             };
             match bootstrap_bridge::CoreBootstrapService::new(cfg) {
+                Ok(svc) => Some(Arc::new(svc)),
+                Err(err) => {
+                    drop(live_state);
+                    db_probe_worker.shutdown();
+                    return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, err.code());
+                }
+            }
+        }
+        None => None,
+    };
+    let browser_service = match params.bootstrap_secrets_dir {
+        Some(secrets_dir) => {
+            let cfg = browser_session::BrowserSessionRuntimeConfig {
+                db_dsn_env: db_env_name.to_owned(),
+                sslrootcert: params.sslrootcert.map(Path::to_path_buf),
+                secrets_dir: secrets_dir.to_path_buf(),
+                deployment_id: expected_deployment_id,
+            };
+            match browser_session::BrowserSessionService::new(cfg) {
                 Ok(svc) => Some(Arc::new(svc)),
                 Err(err) => {
                     drop(live_state);
@@ -1088,7 +1111,8 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         release_dir.to_path_buf(),
         Arc::clone(&live_state),
     )
-    .with_b23_04_services(bootstrap_service, worker_service);
+    .with_b23_04_services(bootstrap_service, worker_service)
+    .with_dev25_browser_service(browser_service);
 
     let serve_res = http_server::run_serve(serve_cfg);
 

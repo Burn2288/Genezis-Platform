@@ -1,0 +1,3565 @@
+//! DEV-25 S2: Browser Session Transport (`CR-02.session.*`, `CR-14.assurance.browser.*`),
+//! Home Projection & Durable Preferences DB Bridge (`dev10_identity.*` + `dev11_mfa.{state,audit}`),
+//! `HttpOnly; SameSite=Strict` HMAC-SHA256 cookies, Origin/CSRF enforcement, and
+//! Synthetic Functional Test Adapter endpoints.
+//!
+//! Security invariants:
+//! - Zero raw secrets, cookies, DSNs, or CSRF tokens in JSON bodies or `Debug` output.
+//! - Uses `std::time::SystemTime::now()` / DB UTC clock only (no `chrono::Utc::now()`).
+//! - Client never supplies server authority, subject IDs, or capability grants.
+//! - `POST /v2/testing/seed-home` & `POST /v2/testing/mutate-capability` strictly require
+//!   the private `X-Functional-Session-Token` adapter secret (never browser cookies).
+#![allow(dead_code)]
+
+use super::{
+    home_projection::{
+        self, CommunityHomeConfig, CommunityRulesConfig, DiagnosticEntry, GrantState,
+        HomeProjectRecord, HomeProjectState, MemberHomeObservation, ObservationState,
+        OnboardingState, PublicationState, ResourceSetupRecord, UxHomeState,
+    },
+    preferences,
+};
+use crate::{
+    authority::model::{
+        Action, AuthorityState, CapabilityGrant, Membership, Project, ProjectStatus, Resource,
+        ResourceStatus, Role, Scope, Status,
+    },
+    identity::store::IdentityUnitOfWork,
+    mfa::{MfaState, store as mfa_store},
+    postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+    secret_resolver::{SecretRef, SecretResolver},
+};
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use chrono::{DateTime, SecondsFormat, Utc};
+use genezis_contracts::PositiveInteger;
+use hmac::{Hmac, Mac};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    fmt,
+    path::{Component, Path, PathBuf},
+    sync::Mutex,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+type HmacSha256 = Hmac<Sha256>;
+
+const DEFAULT_CA_CERT_PATH: &str = "/ca.crt";
+const UOW_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_OPAQUE_ID_LEN: usize = 128;
+const MAX_LAUNCH_CONTEXT_LEN: usize = 16384;
+const SESSION_ACCESS_TTL_SECS: i64 = 900;
+const SESSION_HARD_TTL_PRIVILEGED_SECS: i64 = 28_800;
+const SESSION_HARD_TTL_MEMBER_SECS: i64 = 604_800;
+const LAUNCH_CONTEXT_TTL_SECS: i64 = 600;
+const BROWSER_HANDOFF_TTL_SECS: i64 = 300;
+const COOKIE_MAC_DOMAIN: &[u8] = b"DEV25_BROWSER_SESSION_V1\0";
+const LAUNCH_MAC_DOMAIN: &[u8] = b"DEV25_SYNTHETIC_LAUNCH_V1\0";
+const RECEIPT_KEY_DOMAIN: &[u8] = b"DEV25_SESSION_RECEIPT_KEY_V1\0";
+const RECEIPT_PAYLOAD_DOMAIN: &[u8] = b"DEV25_SESSION_RECEIPT_PAYLOAD_V1\0";
+
+pub const SESSION_COOKIE_NAME: &str = "genezis_session";
+pub const CSRF_COOKIE_NAME: &str = "genezis_csrf";
+
+pub const DEV25_PROJECT_ALPHA: &str = "proj-alpha";
+pub const DEV25_COMMUNITY_ALPHA: &str = "comm-alpha";
+pub const DEV25_RESOURCE_ALPHA: &str = "res-alpha-1";
+pub const DEV25_PROJECT_GAMMA: &str = "proj-gamma";
+pub const DEV25_COMMUNITY_GAMMA: &str = "comm-gamma";
+pub const DEV25_RESOURCE_GAMMA: &str = "res-gamma-1";
+pub const DEV25_PROJECT_BETA: &str = "proj-beta";
+pub const DEV25_COMMUNITY_BETA: &str = "comm-beta";
+pub const DEV25_RESOURCE_BETA: &str = "res-beta-1";
+pub const DEV25_BOT_ALPHA: &str = "bot-dev25-alpha";
+pub const DEV25_BOT_BETA: &str = "bot-dev25-beta";
+
+pub const SUBJECT_ROOT_ALPHA: &str = "subj-dev25-root";
+pub const SUBJECT_OWNER: &str = "subj-dev25-owner";
+pub const SUBJECT_OWNER_DIAG: &str = "subj-dev25-owner-diag";
+pub const SUBJECT_ADMIN: &str = "subj-dev25-admin";
+pub const SUBJECT_MODERATOR: &str = "subj-dev25-mod";
+pub const SUBJECT_MEMBER: &str = "subj-dev25-member";
+pub const SUBJECT_APPLICANT: &str = "subj-dev25-applicant";
+pub const SUBJECT_FOREIGN_OWNER: &str = "subj-dev25-foreign";
+
+#[derive(Clone, Eq, PartialEq)]
+pub struct BrowserSessionRuntimeConfig {
+    pub db_dsn_env: String,
+    pub sslrootcert: Option<PathBuf>,
+    pub secrets_dir: PathBuf,
+    pub deployment_id: String,
+}
+
+impl fmt::Debug for BrowserSessionRuntimeConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("BrowserSessionRuntimeConfig([REDACTED])")
+    }
+}
+
+/// Output from a DEV-25 browser/contract dispatch containing HTTP status,
+/// closed JSON payload, and optional private `Set-Cookie` headers.
+#[derive(Clone, Debug)]
+pub struct BrowserHttpOutcome {
+    pub status: u16,
+    pub body: Value,
+    pub set_cookies: Vec<String>,
+}
+
+impl BrowserHttpOutcome {
+    pub fn ok(body: Value) -> Self {
+        Self {
+            status: 200,
+            body,
+            set_cookies: Vec::new(),
+        }
+    }
+
+    pub fn ok_with_cookies(body: Value, set_cookies: Vec<String>) -> Self {
+        Self {
+            status: 200,
+            body,
+            set_cookies,
+        }
+    }
+
+    pub fn error(status: u16, code: &str, correlation_id: &str, retryable: bool) -> Self {
+        Self {
+            status,
+            body: json!({
+                "code": code,
+                "correlation_id": correlation_id,
+                "retryable": retryable,
+            }),
+            set_cookies: Vec::new(),
+        }
+    }
+}
+
+/// Extracted HTTP transport context (cookies, CSRF header, Origin) for browser requests.
+#[derive(Clone, Debug, Default)]
+pub struct BrowserRequestMeta {
+    pub session_cookie: Option<String>,
+    pub csrf_cookie: Option<String>,
+    pub csrf_header: Option<String>,
+    pub origin_header: Option<String>,
+    pub host_header: Option<String>,
+    pub expected_origin: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BrowserSessionError {
+    InvalidConfig(&'static str),
+    InvalidRequest(&'static str),
+    Unauthenticated(&'static str),
+    SessionExpired(&'static str),
+    Forbidden(&'static str),
+    NotFound(&'static str),
+    VersionConflict(&'static str),
+    IdempotencyConflict(&'static str),
+    InvalidState(&'static str),
+    ChallengeExpired(&'static str),
+    Unavailable(&'static str),
+}
+
+impl BrowserSessionError {
+    pub fn http_status(self) -> u16 {
+        match self {
+            Self::InvalidConfig(_) | Self::InvalidRequest(_) => 400,
+            Self::Unauthenticated(_) | Self::SessionExpired(_) => 401,
+            Self::Forbidden(_) => 403,
+            Self::NotFound(_) => 404,
+            Self::VersionConflict(_)
+            | Self::IdempotencyConflict(_)
+            | Self::InvalidState(_)
+            | Self::ChallengeExpired(_) => 409,
+            Self::Unavailable(_) => 503,
+        }
+    }
+
+    pub fn contract_code(self) -> &'static str {
+        match self {
+            Self::InvalidConfig(_) | Self::InvalidRequest(_) => "INVALID_REQUEST",
+            Self::Unauthenticated(_) => "UNAUTHENTICATED",
+            Self::SessionExpired(_) => "SESSION_EXPIRED",
+            Self::Forbidden(_) => "FORBIDDEN",
+            Self::NotFound(_) => "NOT_FOUND",
+            Self::VersionConflict(_) => "VERSION_CONFLICT",
+            Self::IdempotencyConflict(_) => "IDEMPOTENCY_CONFLICT",
+            Self::InvalidState(_) => "INVALID_STATE",
+            Self::ChallengeExpired(_) => "CHALLENGE_EXPIRED",
+            Self::Unavailable(_) => "TEMPORARILY_UNAVAILABLE",
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::InvalidConfig(c)
+            | Self::InvalidRequest(c)
+            | Self::Unauthenticated(c)
+            | Self::SessionExpired(c)
+            | Self::Forbidden(c)
+            | Self::NotFound(c)
+            | Self::VersionConflict(c)
+            | Self::IdempotencyConflict(c)
+            | Self::InvalidState(c)
+            | Self::ChallengeExpired(c)
+            | Self::Unavailable(c) => c,
+        }
+    }
+
+    pub fn retryable(self) -> bool {
+        matches!(self, Self::Unavailable(_))
+    }
+
+    pub fn to_outcome(self, correlation_id: &str) -> BrowserHttpOutcome {
+        BrowserHttpOutcome::error(
+            self.http_status(),
+            self.contract_code(),
+            correlation_id,
+            self.retryable(),
+        )
+    }
+}
+
+impl fmt::Display for BrowserSessionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}
+
+impl Error for BrowserSessionError {}
+
+/// Returns true if `child_id` is handled by DEV-25 `BrowserSessionService`.
+pub fn is_dev25_contract(child_id: &str) -> bool {
+    matches!(
+        child_id,
+        "CR-02.session.establish.v1"
+            | "CR-02.session.read.v1"
+            | "CR-02.session.refresh.v1"
+            | "CR-02.session.revoke.v1"
+            | "CR-14.assurance.browser.start.v1"
+            | "CR-14.assurance.browser.complete.v1"
+            | "CR-03.home.read.v1"
+            | "CR-03.home.context.v1"
+            | "CR-01.project.list.v1"
+            | "CR-01.project.read.v1"
+            | "CR-10.diagnostics.read.v1"
+            | "CR-09.rule.publish.v1"
+            | "CR-01.binding.rotate.v1"
+            | "CR-02.preferences.read.v1"
+            | "CR-02.preferences.update.v1"
+    )
+}
+
+fn is_browser_cookie_mutation(child_id: &str) -> bool {
+    matches!(
+        child_id,
+        "CR-02.session.refresh.v1"
+            | "CR-02.session.revoke.v1"
+            | "CR-14.assurance.browser.start.v1"
+            | "CR-14.assurance.browser.complete.v1"
+            | "CR-02.preferences.update.v1"
+            | "CR-09.rule.publish.v1"
+            | "CR-01.binding.rotate.v1"
+    )
+}
+
+fn current_unix_secs() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|d| i64::try_from(d.as_secs()).ok())
+        .unwrap_or(0)
+}
+
+fn format_utc_rfc3339(secs: i64) -> String {
+    let dt = DateTime::<Utc>::from_timestamp(secs, 0)
+        .unwrap_or_else(|| DateTime::<Utc>::from(SystemTime::now()));
+    dt.to_rfc3339_opts(SecondsFormat::Secs, true)
+}
+
+fn encode_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+fn sha256_hex(domain: &[u8], data: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(domain);
+    hasher.update(data);
+    encode_hex(&hasher.finalize())
+}
+
+fn sha256_raw_hex(data: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    encode_hex(&hasher.finalize())
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.is_empty() || a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+fn random_hex(num_bytes: usize) -> Result<String, BrowserSessionError> {
+    let mut buf = vec![0u8; num_bytes];
+    getrandom::getrandom(&mut buf)
+        .map_err(|_| BrowserSessionError::Unavailable("ENTROPY_UNAVAILABLE"))?;
+    Ok(encode_hex(&buf))
+}
+
+fn fresh_id(prefix: &str) -> Result<String, BrowserSessionError> {
+    Ok(format!("{prefix}-{}", random_hex(12)?))
+}
+
+fn fresh_correlation_id() -> String {
+    match random_hex(10) {
+        Ok(hex) => format!("corr-{hex}"),
+        Err(_) => format!("corr-dev25-{}", current_unix_secs()),
+    }
+}
+
+fn is_valid_opaque_id(value: &str) -> bool {
+    let count = value.chars().count();
+    count >= 1 && count <= MAX_OPAQUE_ID_LEN && !value.chars().any(char::is_control)
+}
+
+fn validate_safe_dir_path(path: &Path, code: &'static str) -> Result<(), BrowserSessionError> {
+    if !path.is_absolute()
+        || path.as_os_str().is_empty()
+        || path
+            .components()
+            .any(|c| matches!(c, Component::ParentDir))
+    {
+        return Err(BrowserSessionError::InvalidConfig(code));
+    }
+    Ok(())
+}
+
+/// Parses an HTTP `Cookie` header into `(name -> value)` pairs without logging values.
+pub fn parse_cookie_header(header: Option<&str>) -> BTreeMap<String, String> {
+    let mut map = BTreeMap::new();
+    let Some(raw) = header else {
+        return map;
+    };
+    for part in raw.split(';') {
+        if let Some((k, v)) = part.split_once('=') {
+            let key = k.trim();
+            let val = v.trim();
+            if !key.is_empty() && !val.is_empty() {
+                map.insert(key.to_owned(), val.to_owned());
+            }
+        }
+    }
+    map
+}
+
+fn build_session_set_cookies(session_cookie: &str, csrf_token: &str) -> Vec<String> {
+    vec![
+        format!("{SESSION_COOKIE_NAME}={session_cookie}; HttpOnly; SameSite=Strict; Path=/"),
+        format!("{CSRF_COOKIE_NAME}={csrf_token}; SameSite=Strict; Path=/"),
+    ]
+}
+
+fn build_clear_session_cookies() -> Vec<String> {
+    vec![
+        format!("{SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"),
+        format!("{CSRF_COOKIE_NAME}=; SameSite=Strict; Path=/; Max-Age=0"),
+    ]
+}
+
+fn is_allowed_origin(origin: &str, expected_origin: &str, host_header: Option<&str>) -> bool {
+    let trimmed = origin.trim().trim_end_matches('/');
+    if trimmed.is_empty() {
+        return false;
+    }
+    if !expected_origin.is_empty() && trimmed == expected_origin.trim_end_matches('/') {
+        return true;
+    }
+    if let Some(host) = host_header {
+        let host_clean = host.trim();
+        if !host_clean.is_empty() {
+            let http_origin = format!("http://{host_clean}");
+            let https_origin = format!("https://{host_clean}");
+            if trimmed == http_origin || trimmed == https_origin {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Verifies `Origin` (when present) and double-submit `X-CSRF-Token == genezis_csrf` cookie
+/// on browser cookie mutations.
+pub fn verify_browser_origin_and_csrf(
+    meta: &BrowserRequestMeta,
+    require_csrf: bool,
+) -> Result<(), BrowserSessionError> {
+    if let Some(ref origin) = meta.origin_header {
+        if !is_allowed_origin(origin, &meta.expected_origin, meta.host_header.as_deref()) {
+            return Err(BrowserSessionError::Forbidden("ORIGIN_MISMATCH"));
+        }
+    }
+    if require_csrf {
+        let Some(ref csrf_cookie) = meta.csrf_cookie else {
+            return Err(BrowserSessionError::Forbidden("CSRF_COOKIE_MISSING"));
+        };
+        let Some(ref csrf_header) = meta.csrf_header else {
+            return Err(BrowserSessionError::Forbidden("CSRF_HEADER_MISSING"));
+        };
+        if !constant_time_eq(csrf_cookie.as_bytes(), csrf_header.trim().as_bytes()) {
+            return Err(BrowserSessionError::Forbidden("CSRF_TOKEN_MISMATCH"));
+        }
+    }
+    Ok(())
+}
+
+// ============================================================================
+// HMAC-SHA256 Session Cookie & Synthetic Launch Context Cryptography
+// ============================================================================
+
+fn sign_session_cookie(
+    mac_key: &[u8],
+    session_id: &str,
+    generation: i64,
+    nonce: &str,
+) -> Result<String, BrowserSessionError> {
+    let mut mac = HmacSha256::new_from_slice(mac_key)
+        .map_err(|_| BrowserSessionError::Unavailable("MAC_KEY_INVALID"))?;
+    mac.update(COOKIE_MAC_DOMAIN);
+    mac.update(session_id.as_bytes());
+    mac.update(b"\0");
+    mac.update(generation.to_le_bytes().as_slice());
+    mac.update(b"\0");
+    mac.update(nonce.as_bytes());
+    let sig = URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes());
+    Ok(format!("v1.{session_id}.{generation}.{nonce}.{sig}"))
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ParsedSessionCookie {
+    session_id: String,
+    generation: i64,
+    nonce: String,
+    raw_cookie: String,
+}
+
+fn verify_session_cookie(
+    mac_key: &[u8],
+    raw_cookie: &str,
+) -> Result<ParsedSessionCookie, BrowserSessionError> {
+    let trimmed = raw_cookie.trim();
+    let parts: Vec<&str> = trimmed.split('.').collect();
+    if parts.len() != 5 || parts[0] != "v1" {
+        return Err(BrowserSessionError::Unauthenticated(
+            "MALFORMED_SESSION_COOKIE",
+        ));
+    }
+    let session_id = parts[1];
+    let generation: i64 = parts[2]
+        .parse()
+        .map_err(|_| BrowserSessionError::Unauthenticated("INVALID_SESSION_GENERATION"))?;
+    let nonce = parts[3];
+    let provided_sig = parts[4];
+    if !is_valid_opaque_id(session_id) || generation < 1 || nonce.len() < 16 {
+        return Err(BrowserSessionError::Unauthenticated(
+            "INVALID_SESSION_COOKIE",
+        ));
+    }
+    let expected = sign_session_cookie(mac_key, session_id, generation, nonce)?;
+    let expected_sig = expected
+        .rsplit('.')
+        .next()
+        .ok_or(BrowserSessionError::Unauthenticated("INVALID_MAC"))?;
+    if !constant_time_eq(expected_sig.as_bytes(), provided_sig.as_bytes()) {
+        return Err(BrowserSessionError::Unauthenticated(
+            "SESSION_COOKIE_SIGNATURE_INVALID",
+        ));
+    }
+    Ok(ParsedSessionCookie {
+        session_id: session_id.to_owned(),
+        generation,
+        nonce: nonce.to_owned(),
+        raw_cookie: trimmed.to_owned(),
+    })
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SyntheticLaunchClaims {
+    persona: String,
+    subject_id: String,
+    provider_subject: String,
+    bot_id: String,
+    resource_id: String,
+    default_tenant_id: String,
+    default_community_id: String,
+    authority_class: String,
+    exp_secs: i64,
+    nonce: String,
+}
+
+fn sign_launch_context(
+    mac_key: &[u8],
+    claims: &SyntheticLaunchClaims,
+) -> Result<String, BrowserSessionError> {
+    let payload_bytes = serde_json::to_vec(claims)
+        .map_err(|_| BrowserSessionError::Unavailable("LAUNCH_ENCODE_FAILED"))?;
+    let payload_b64 = URL_SAFE_NO_PAD.encode(&payload_bytes);
+    let mut mac = HmacSha256::new_from_slice(mac_key)
+        .map_err(|_| BrowserSessionError::Unavailable("MAC_KEY_INVALID"))?;
+    mac.update(LAUNCH_MAC_DOMAIN);
+    mac.update(payload_b64.as_bytes());
+    let sig_b64 = URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes());
+    Ok(format!("v1.{payload_b64}.{sig_b64}"))
+}
+
+fn verify_launch_context(
+    mac_key: &[u8],
+    token: &str,
+    now_secs: i64,
+) -> Result<SyntheticLaunchClaims, BrowserSessionError> {
+    let trimmed = token.trim();
+    if trimmed.is_empty() || trimmed.len() > MAX_LAUNCH_CONTEXT_LEN {
+        return Err(BrowserSessionError::Unauthenticated(
+            "LAUNCH_CONTEXT_INVALID",
+        ));
+    }
+    let parts: Vec<&str> = trimmed.split('.').collect();
+    if parts.len() != 3 || parts[0] != "v1" {
+        return Err(BrowserSessionError::Unauthenticated(
+            "LAUNCH_CONTEXT_FORMAT_INVALID",
+        ));
+    }
+    let payload_b64 = parts[1];
+    let provided_sig = parts[2];
+    let mut mac = HmacSha256::new_from_slice(mac_key)
+        .map_err(|_| BrowserSessionError::Unavailable("MAC_KEY_INVALID"))?;
+    mac.update(LAUNCH_MAC_DOMAIN);
+    mac.update(payload_b64.as_bytes());
+    let expected_sig = URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes());
+    if !constant_time_eq(expected_sig.as_bytes(), provided_sig.as_bytes()) {
+        return Err(BrowserSessionError::Unauthenticated(
+            "LAUNCH_CONTEXT_SIGNATURE_INVALID",
+        ));
+    }
+    let payload_bytes = URL_SAFE_NO_PAD
+        .decode(payload_b64.as_bytes())
+        .map_err(|_| BrowserSessionError::Unauthenticated("LAUNCH_CONTEXT_DECODE_FAILED"))?;
+    let claims: SyntheticLaunchClaims = serde_json::from_slice(&payload_bytes)
+        .map_err(|_| BrowserSessionError::Unauthenticated("LAUNCH_CONTEXT_CLAIMS_INVALID"))?;
+    if now_secs >= claims.exp_secs {
+        return Err(BrowserSessionError::Unauthenticated(
+            "LAUNCH_CONTEXT_EXPIRED",
+        ));
+    }
+    if !is_valid_opaque_id(&claims.subject_id) || !is_valid_opaque_id(&claims.bot_id) {
+        return Err(BrowserSessionError::Unauthenticated(
+            "LAUNCH_CONTEXT_SUBJECT_INVALID",
+        ));
+    }
+    Ok(claims)
+}
+
+// ============================================================================
+// Synthetic Persona Catalog & Canonical Seed Fixtures
+// ============================================================================
+
+struct PersonaSpec {
+    persona: &'static str,
+    subject_id: &'static str,
+    provider_subject: &'static str,
+    bot_id: &'static str,
+    resource_id: &'static str,
+    default_tenant_id: &'static str,
+    default_community_id: &'static str,
+    authority_class: &'static str,
+}
+
+fn resolve_persona(name: &str) -> Option<PersonaSpec> {
+    match name {
+        "owner" => Some(PersonaSpec {
+            persona: "owner",
+            subject_id: SUBJECT_OWNER,
+            provider_subject: "92501",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
+        "owner_with_diag" => Some(PersonaSpec {
+            persona: "owner_with_diag",
+            subject_id: SUBJECT_OWNER_DIAG,
+            provider_subject: "92502",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
+        "admin" => Some(PersonaSpec {
+            persona: "admin",
+            subject_id: SUBJECT_ADMIN,
+            provider_subject: "92503",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
+        "moderator" => Some(PersonaSpec {
+            persona: "moderator",
+            subject_id: SUBJECT_MODERATOR,
+            provider_subject: "92504",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
+        "member" => Some(PersonaSpec {
+            persona: "member",
+            subject_id: SUBJECT_MEMBER,
+            provider_subject: "92505",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "MEMBER",
+        }),
+        "applicant" => Some(PersonaSpec {
+            persona: "applicant",
+            subject_id: SUBJECT_APPLICANT,
+            provider_subject: "92506",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "MEMBER",
+        }),
+        "foreign_owner" => Some(PersonaSpec {
+            persona: "foreign_owner",
+            subject_id: SUBJECT_FOREIGN_OWNER,
+            provider_subject: "92507",
+            bot_id: DEV25_BOT_BETA,
+            resource_id: DEV25_RESOURCE_BETA,
+            default_tenant_id: DEV25_PROJECT_BETA,
+            default_community_id: DEV25_COMMUNITY_BETA,
+            authority_class: "PRIVILEGED",
+        }),
+        _ => None,
+    }
+}
+
+/// Ensures canonical DEV-25 synthetic projects, communities, observations, and
+/// explicit DEV-12 capability grants exist in `MfaState` if not already seeded.
+/// Returns `true` if `state` was mutated (only on initial seed).
+pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
+    if state.ux_home.projects.contains_key(DEV25_PROJECT_ALPHA)
+        && state.ux_home.projects.contains_key(DEV25_PROJECT_BETA)
+        && state.authority.projects.contains_key(DEV25_PROJECT_ALPHA)
+    {
+        return false;
+    }
+
+    // 1. AuthorityState projects & resources
+    let projects_seed = [
+        (DEV25_PROJECT_ALPHA, SUBJECT_ROOT_ALPHA, DEV25_RESOURCE_ALPHA),
+        (DEV25_PROJECT_GAMMA, SUBJECT_ROOT_ALPHA, DEV25_RESOURCE_GAMMA),
+        (DEV25_PROJECT_BETA, SUBJECT_FOREIGN_OWNER, DEV25_RESOURCE_BETA),
+    ];
+    for (pid, owner_sid, rid) in projects_seed {
+        state.authority.projects.entry(pid.to_owned()).or_insert_with(|| Project {
+            id: pid.to_owned(),
+            owner_subject_id: owner_sid.to_owned(),
+            ownership_epoch: 1,
+            version: 1,
+            status: ProjectStatus::Active,
+        });
+        state.authority.resources.entry(rid.to_owned()).or_insert_with(|| Resource {
+            id: rid.to_owned(),
+            project_id: pid.to_owned(),
+            version: 1,
+            status: ResourceStatus::Active,
+        });
+    }
+
+    // 2. Memberships (Applicant intentionally has NO membership and NO grant!)
+    let memberships_seed = [
+        ("mem-dev25-alpha-root", SUBJECT_ROOT_ALPHA, DEV25_PROJECT_ALPHA, Role::Owner),
+        ("mem-dev25-alpha-owner", SUBJECT_OWNER, DEV25_PROJECT_ALPHA, Role::Owner),
+        ("mem-dev25-alpha-owner-diag", SUBJECT_OWNER_DIAG, DEV25_PROJECT_ALPHA, Role::Owner),
+        ("mem-dev25-alpha-admin", SUBJECT_ADMIN, DEV25_PROJECT_ALPHA, Role::Admin),
+        ("mem-dev25-alpha-mod", SUBJECT_MODERATOR, DEV25_PROJECT_ALPHA, Role::Moderator),
+        ("mem-dev25-alpha-member", SUBJECT_MEMBER, DEV25_PROJECT_ALPHA, Role::Member),
+        ("mem-dev25-gamma-root", SUBJECT_ROOT_ALPHA, DEV25_PROJECT_GAMMA, Role::Owner),
+        ("mem-dev25-gamma-owner", SUBJECT_OWNER, DEV25_PROJECT_GAMMA, Role::Owner),
+        ("mem-dev25-gamma-owner-diag", SUBJECT_OWNER_DIAG, DEV25_PROJECT_GAMMA, Role::Owner),
+        ("mem-dev25-beta-foreign", SUBJECT_FOREIGN_OWNER, DEV25_PROJECT_BETA, Role::Owner),
+    ];
+    for (mid, sid, pid, role) in memberships_seed {
+        state.authority.memberships.entry(mid.to_owned()).or_insert_with(|| Membership {
+            id: mid.to_owned(),
+            subject_id: sid.to_owned(),
+            project_id: pid.to_owned(),
+            role,
+            epoch: 1,
+            version: 1,
+            status: Status::Active,
+        });
+    }
+
+    // 3. Explicit DEV-12 Capability Grants (delegated cleanly from active root grants).
+    let all_actions: BTreeSet<Action> = Action::ALL.into_iter().collect();
+    let owner_no_diag: BTreeSet<Action> = [
+        Action::ProjectRead,
+        Action::BindingManage,
+        Action::TeamRead,
+        Action::CapabilityDelegate,
+        Action::FormPublish,
+        Action::AccessManage,
+        Action::ModerationRestrict,
+        Action::TicketRead,
+        Action::TicketSelf,
+        Action::AppealReview,
+    ]
+    .into_iter()
+    .collect();
+    let mut owner_with_diag = owner_no_diag.clone();
+    owner_with_diag.insert(Action::DiagnosticsRead);
+
+    let admin_actions: BTreeSet<Action> = [
+        Action::ProjectRead,
+        Action::TeamRead,
+        Action::FormPublish,
+        Action::AccessManage,
+        Action::TicketRead,
+    ]
+    .into_iter()
+    .collect();
+    let mod_actions: BTreeSet<Action> = [
+        Action::AccessManage,
+        Action::ModerationRestrict,
+        Action::TicketRead,
+        Action::AppealReview,
+    ]
+    .into_iter()
+    .collect();
+    let member_actions: BTreeSet<Action> = [Action::TicketSelf].into_iter().collect();
+
+    let gamma_owner_actions: BTreeSet<Action> = [
+        Action::ProjectRead,
+        Action::TeamRead,
+        Action::FormPublish,
+    ]
+    .into_iter()
+    .collect();
+    let mut gamma_owner_diag = gamma_owner_actions.clone();
+    gamma_owner_diag.insert(Action::DiagnosticsRead);
+
+    let beta_foreign_actions: BTreeSet<Action> = [
+        Action::ProjectRead,
+        Action::TeamRead,
+        Action::BindingManage,
+        Action::DiagnosticsRead,
+    ]
+    .into_iter()
+    .collect();
+
+    let grants_seed: Vec<CapabilityGrant> = vec![
+        CapabilityGrant {
+            id: "grant-dev25-alpha-root".to_owned(),
+            subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: all_actions.clone(),
+            delegable: true,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-alpha-owner".to_owned(),
+            subject_id: SUBJECT_OWNER.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: owner_no_diag,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-alpha-owner-diag".to_owned(),
+            subject_id: SUBJECT_OWNER_DIAG.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: owner_with_diag,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-alpha-admin".to_owned(),
+            subject_id: SUBJECT_ADMIN.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: admin_actions,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-alpha-mod".to_owned(),
+            subject_id: SUBJECT_MODERATOR.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: mod_actions,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-alpha-member".to_owned(),
+            subject_id: SUBJECT_MEMBER.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: member_actions,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-gamma-root".to_owned(),
+            subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_GAMMA.to_owned(),
+            },
+            actions: all_actions,
+            delegable: true,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-gamma-owner".to_owned(),
+            subject_id: SUBJECT_OWNER.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_GAMMA.to_owned(),
+            },
+            actions: gamma_owner_actions,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-gamma-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-gamma-owner-diag".to_owned(),
+            subject_id: SUBJECT_OWNER_DIAG.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_GAMMA.to_owned(),
+            },
+            actions: gamma_owner_diag,
+            delegable: false,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-gamma-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev25-beta-foreign".to_owned(),
+            subject_id: SUBJECT_FOREIGN_OWNER.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_BETA.to_owned(),
+            },
+            actions: beta_foreign_actions,
+            delegable: true,
+            issuer_subject_id: SUBJECT_FOREIGN_OWNER.to_owned(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+    ];
+    for grant in grants_seed {
+        state.authority.grants.entry(grant.id.clone()).or_insert(grant);
+    }
+
+    // 4. UxHomeState projects, communities, observations & redacted diagnostics
+    state
+        .ux_home
+        .projects
+        .entry(DEV25_PROJECT_ALPHA.to_owned())
+        .or_insert_with(|| HomeProjectRecord {
+            project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            name: "GENEZIS Alpha Community".to_owned(),
+            version: 1,
+            state: HomeProjectState::Active,
+            community_id: DEV25_COMMUNITY_ALPHA.to_owned(),
+            default_locale: "ru".to_owned(),
+            resource_setup: Some(ResourceSetupRecord {
+                community_id: DEV25_COMMUNITY_ALPHA.to_owned(),
+                community_version: 1,
+                primary_resource_id: DEV25_RESOURCE_ALPHA.to_owned(),
+                resource_version: 1,
+            }),
+        });
+    state
+        .ux_home
+        .projects
+        .entry(DEV25_PROJECT_GAMMA.to_owned())
+        .or_insert_with(|| HomeProjectRecord {
+            project_id: DEV25_PROJECT_GAMMA.to_owned(),
+            name: "GENEZIS Staging Hub".to_owned(),
+            version: 1,
+            state: HomeProjectState::Staged,
+            community_id: DEV25_COMMUNITY_GAMMA.to_owned(),
+            default_locale: "en".to_owned(),
+            resource_setup: Some(ResourceSetupRecord {
+                community_id: DEV25_COMMUNITY_GAMMA.to_owned(),
+                community_version: 1,
+                primary_resource_id: DEV25_RESOURCE_GAMMA.to_owned(),
+                resource_version: 1,
+            }),
+        });
+    state
+        .ux_home
+        .projects
+        .entry(DEV25_PROJECT_BETA.to_owned())
+        .or_insert_with(|| HomeProjectRecord {
+            project_id: DEV25_PROJECT_BETA.to_owned(),
+            name: "Foreign Tenant Beta".to_owned(),
+            version: 1,
+            state: HomeProjectState::Active,
+            community_id: DEV25_COMMUNITY_BETA.to_owned(),
+            default_locale: "en".to_owned(),
+            resource_setup: Some(ResourceSetupRecord {
+                community_id: DEV25_COMMUNITY_BETA.to_owned(),
+                community_version: 1,
+                primary_resource_id: DEV25_RESOURCE_BETA.to_owned(),
+                resource_version: 1,
+            }),
+        });
+
+    state
+        .ux_home
+        .communities
+        .entry(DEV25_COMMUNITY_ALPHA.to_owned())
+        .or_insert_with(|| CommunityHomeConfig {
+            community_id: DEV25_COMMUNITY_ALPHA.to_owned(),
+            tenant_id: DEV25_PROJECT_ALPHA.to_owned(),
+            name: "GENEZIS Alpha Community".to_owned(),
+            description: "Telegram community managed through server-enforced GENEZIS contracts."
+                .to_owned(),
+            publication_state: PublicationState::Published,
+            default_locale: "ru".to_owned(),
+            rules: Some(CommunityRulesConfig {
+                form_id: "form-alpha-v1".to_owned(),
+                rules_version: 1,
+                rules_text: "Respect community guidelines and server-verified onboarding rules."
+                    .to_owned(),
+                locale: "ru".to_owned(),
+                locale_fallback: false,
+            }),
+            primary_resource_id: Some(DEV25_RESOURCE_ALPHA.to_owned()),
+        });
+    state
+        .ux_home
+        .communities
+        .entry(DEV25_COMMUNITY_GAMMA.to_owned())
+        .or_insert_with(|| CommunityHomeConfig {
+            community_id: DEV25_COMMUNITY_GAMMA.to_owned(),
+            tenant_id: DEV25_PROJECT_GAMMA.to_owned(),
+            name: "GENEZIS Staging Hub".to_owned(),
+            description: "Community awaiting published onboarding rules.".to_owned(),
+            publication_state: PublicationState::Unconfigured,
+            default_locale: "en".to_owned(),
+            rules: None,
+            primary_resource_id: Some(DEV25_RESOURCE_GAMMA.to_owned()),
+        });
+    state
+        .ux_home
+        .communities
+        .entry(DEV25_COMMUNITY_BETA.to_owned())
+        .or_insert_with(|| CommunityHomeConfig {
+            community_id: DEV25_COMMUNITY_BETA.to_owned(),
+            tenant_id: DEV25_PROJECT_BETA.to_owned(),
+            name: "Foreign Tenant Beta".to_owned(),
+            description: "Isolated foreign tenant community.".to_owned(),
+            publication_state: PublicationState::Published,
+            default_locale: "en".to_owned(),
+            rules: Some(CommunityRulesConfig {
+                form_id: "form-beta-v1".to_owned(),
+                rules_version: 1,
+                rules_text: "Foreign tenant community rules.".to_owned(),
+                locale: "en".to_owned(),
+                locale_fallback: false,
+            }),
+            primary_resource_id: Some(DEV25_RESOURCE_BETA.to_owned()),
+        });
+
+    state
+        .ux_home
+        .observations
+        .entry(UxHomeState::observation_key(
+            DEV25_COMMUNITY_ALPHA,
+            SUBJECT_MEMBER,
+        ))
+        .or_insert_with(|| MemberHomeObservation {
+            onboarding_state: OnboardingState::Submitted,
+            submission_id: Some("sub-dev25-member-1".to_owned()),
+            grant_state: GrantState::Granted,
+            grant_version: Some(1),
+            observation: ObservationState::Present,
+            observed_at: Some("2026-12-06T12:00:00Z".to_owned()),
+            support_available: true,
+        });
+    state
+        .ux_home
+        .observations
+        .entry(UxHomeState::observation_key(
+            DEV25_COMMUNITY_ALPHA,
+            SUBJECT_APPLICANT,
+        ))
+        .or_insert_with(|| MemberHomeObservation {
+            onboarding_state: OnboardingState::Submitted,
+            submission_id: Some("sub-dev25-applicant-1".to_owned()),
+            grant_state: GrantState::None,
+            grant_version: None,
+            observation: ObservationState::Absent,
+            observed_at: None,
+            support_available: true,
+        });
+
+    state
+        .ux_home
+        .diagnostics
+        .entry(DEV25_PROJECT_ALPHA.to_owned())
+        .or_insert_with(|| {
+            vec![
+                DiagnosticEntry {
+                    entry_id: "diag-alpha-01".to_owned(),
+                    category: "DELIVERY_OBSERVATION".to_owned(),
+                    state: "HEALTHY".to_owned(),
+                    recorded_at: "2026-12-06T12:00:00Z".to_owned(),
+                    safe_summary: "Synthetic worker intake healthy; external_effects_enabled=false."
+                        .to_owned(),
+                },
+                DiagnosticEntry {
+                    entry_id: "diag-alpha-02".to_owned(),
+                    category: "AUDIT_LINEAGE".to_owned(),
+                    state: "VERIFIED".to_owned(),
+                    recorded_at: "2026-12-06T12:05:00Z".to_owned(),
+                    safe_summary: "Redacted audit chain intact with zero exposed credentials."
+                        .to_owned(),
+                },
+            ]
+        });
+
+    true
+}
+
+// ============================================================================
+// Wire Request Deserializers (Strict Frozen D2 Schemas)
+// ============================================================================
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WireScope {
+    kind: String,
+    #[serde(default)]
+    tenant_id: Option<String>,
+    #[serde(default)]
+    resource_id: Option<String>,
+}
+
+impl WireScope {
+    fn validate(&self) -> Result<(), BrowserSessionError> {
+        match self.kind.as_str() {
+            "TENANT" => {
+                let tid = self
+                    .tenant_id
+                    .as_deref()
+                    .filter(|s| is_valid_opaque_id(s))
+                    .ok_or(BrowserSessionError::InvalidRequest("SCOPE_TENANT_REQUIRED"))?;
+                let _ = tid;
+                if let Some(ref rid) = self.resource_id {
+                    if !is_valid_opaque_id(rid) {
+                        return Err(BrowserSessionError::InvalidRequest("SCOPE_RESOURCE_INVALID"));
+                    }
+                }
+                Ok(())
+            }
+            "GLOBAL_OWNER" => {
+                if self.tenant_id.is_some() || self.resource_id.is_some() {
+                    return Err(BrowserSessionError::InvalidRequest("SCOPE_GLOBAL_INVALID"));
+                }
+                Ok(())
+            }
+            _ => Err(BrowserSessionError::InvalidRequest("SCOPE_KIND_INVALID")),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WireSecurityReferences {
+    #[serde(default)]
+    proof_id: Option<String>,
+    #[serde(default)]
+    approval_ids: Option<Vec<String>>,
+    #[serde(default)]
+    jit_id: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionEstablishInput {
+    launch_context: String,
+    bot_id: String,
+    resource_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionEstablishRequest {
+    request_id: String,
+    scope: WireScope,
+    input: SessionEstablishInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EmptyObject {}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionReadRequest {
+    request_id: String,
+    scope: WireScope,
+    input: EmptyObject,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionIdInput {
+    session_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionMutateRequest {
+    request_id: String,
+    scope: WireScope,
+    input: SessionIdInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BrowserAssuranceStartInput {
+    intent_id: String,
+    challenge_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BrowserAssuranceStartRequest {
+    request_id: String,
+    scope: WireScope,
+    input: BrowserAssuranceStartInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BrowserAssuranceCompleteInput {
+    handoff_id: String,
+    browser_receipt_id: String,
+    state_nonce: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BrowserAssuranceCompleteRequest {
+    request_id: String,
+    scope: WireScope,
+    input: BrowserAssuranceCompleteInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SyntheticEntryRequest {
+    pub persona: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SeedHomeRequest {
+    #[serde(default)]
+    pub community_id: Option<String>,
+    #[serde(default)]
+    pub tenant_id: Option<String>,
+    #[serde(default)]
+    pub publication_state: Option<PublicationState>,
+    #[serde(default)]
+    pub rules: Option<CommunityRulesConfig>,
+    #[serde(default)]
+    pub clear_rules: Option<bool>,
+    #[serde(default)]
+    pub subject_id: Option<String>,
+    #[serde(default)]
+    pub persona: Option<String>,
+    #[serde(default)]
+    pub onboarding_state: Option<OnboardingState>,
+    #[serde(default)]
+    pub submission_id: Option<String>,
+    #[serde(default)]
+    pub grant_state: Option<GrantState>,
+    #[serde(default)]
+    pub grant_version: Option<u64>,
+    #[serde(default)]
+    pub observation: Option<ObservationState>,
+    #[serde(default)]
+    pub observed_at: Option<String>,
+    #[serde(default)]
+    pub clear_observed_at: Option<bool>,
+    #[serde(default)]
+    pub support_available: Option<bool>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MutateCapabilityRequest {
+    pub operation: String, // "grant" | "revoke"
+    #[serde(default)]
+    pub subject_id: Option<String>,
+    #[serde(default)]
+    pub persona: Option<String>,
+    pub tenant_id: String,
+    pub action: Action,
+}
+
+// ============================================================================
+// Server-Side Browser Reentry Handoff Tracking
+// ============================================================================
+
+#[derive(Clone, Debug)]
+struct BrowserHandoffRecord {
+    handoff_id: String,
+    subject_id: String,
+    session_id: String,
+    intent_id: String,
+    challenge_id: String,
+    browser_receipt_id: String,
+    state_nonce: String,
+    version: u64,
+    consumed: bool,
+    expires_at_secs: i64,
+    factor_receipt_id: Option<String>,
+}
+
+#[derive(Clone, Debug)]
+struct StoredHandoffIdem {
+    payload_sha256: String,
+    result: Value,
+}
+
+#[derive(Default)]
+struct BrowserAssuranceStore {
+    handoffs: BTreeMap<String, BrowserHandoffRecord>,
+    start_idem: BTreeMap<String, StoredHandoffIdem>,
+    complete_idem: BTreeMap<String, StoredHandoffIdem>,
+}
+
+#[derive(Clone, Debug)]
+struct AuthenticatedBrowserSession {
+    session_id: String,
+    subject_id: String,
+    audience_bot_id: String,
+    scope_kind: String,
+    tenant_id: Option<String>,
+    version: i64,
+    refresh_generation: i64,
+    identity_epoch: i64,
+    expires_at_secs: i64,
+    hard_expires_at_secs: i64,
+    inactivity_seconds: i64,
+    access_token_hash: String,
+}
+
+// ============================================================================
+// BrowserSessionService
+// ============================================================================
+
+pub struct BrowserSessionService {
+    config: BrowserSessionRuntimeConfig,
+    assurance: Mutex<BrowserAssuranceStore>,
+}
+
+impl fmt::Debug for BrowserSessionService {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("BrowserSessionService([REDACTED])")
+    }
+}
+
+impl BrowserSessionService {
+    pub fn new(config: BrowserSessionRuntimeConfig) -> Result<Self, BrowserSessionError> {
+        validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
+        if config.deployment_id.is_empty() || config.deployment_id.len() > MAX_OPAQUE_ID_LEN {
+            return Err(BrowserSessionError::InvalidConfig(
+                "INVALID_DEPLOYMENT_ID",
+            ));
+        }
+        Ok(Self {
+            config,
+            assurance: Mutex::new(BrowserAssuranceStore::default()),
+        })
+    }
+
+    async fn open_uow_and_mac_key(
+        &self,
+    ) -> Result<(IdentityUnitOfWork, Vec<u8>), BrowserSessionError> {
+        let epoch: PositiveInteger = "1"
+            .parse()
+            .map_err(|_| BrowserSessionError::Unavailable("SECRET_EPOCH_INVALID"))?;
+        let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch.clone())
+            .map_err(|_| BrowserSessionError::Unavailable("SECRET_RESOLVER_UNAVAILABLE"))?;
+
+        let db_ref = SecretRef::parse("file:///database?version=1")
+            .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_REF_INVALID"))?;
+        let db_secret = resolver
+            .resolve(&db_ref, &epoch)
+            .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
+
+        let mac_ref = SecretRef::parse("file:///dev10_session_mac?version=1")
+            .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_REF_INVALID"))?;
+        let mac_secret = resolver
+            .resolve(&mac_ref, &epoch)
+            .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_UNAVAILABLE"))?;
+        let mac_key = mac_secret.expose(|raw| {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                Err(BrowserSessionError::Unavailable("MAC_SECRET_EMPTY"))
+            } else {
+                Ok(trimmed.as_bytes().to_vec())
+            }
+        })?;
+
+        let (host, port, database) = db_secret.expose(|raw| {
+            let parsed = url::Url::parse(raw)
+                .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_MALFORMED"))?;
+            let host = parsed
+                .host_str()
+                .ok_or(BrowserSessionError::Unavailable("DB_HOST_MISSING"))?
+                .to_owned();
+            let port = parsed
+                .port()
+                .ok_or(BrowserSessionError::Unavailable("DB_PORT_MISSING"))?;
+            let database = parsed
+                .path()
+                .strip_prefix('/')
+                .filter(|db| !db.is_empty())
+                .ok_or(BrowserSessionError::Unavailable("DB_NAME_MISSING"))?
+                .to_owned();
+            Ok((host, port, database))
+        })?;
+
+        let target = PrimaryTarget::new(&host, port, &database)
+            .map_err(|_| BrowserSessionError::Unavailable("DB_TARGET_INVALID"))?;
+        let ca_path = self
+            .config
+            .sslrootcert
+            .as_deref()
+            .unwrap_or_else(|| Path::new(DEFAULT_CA_CERT_PATH));
+        let ca_pem = std::fs::read(ca_path)
+            .map_err(|_| BrowserSessionError::Unavailable("TLS_CA_UNAVAILABLE"))?;
+        let tls = TlsPolicy::verify_full(&ca_pem)
+            .map_err(|_| BrowserSessionError::Unavailable("TLS_CA_INVALID"))?;
+        let params = ConnectionParameters::from_resolved(&db_secret, &target, &tls)
+            .map_err(|_| BrowserSessionError::Unavailable("DB_PARAMS_INVALID"))?;
+        let connection = PostgresConnection::connect(params)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CONNECT_FAILED"))?;
+        let deadline = tokio::time::Instant::now() + UOW_TIMEOUT;
+        let uow = IdentityUnitOfWork::begin_core_ops_functional(connection, deadline)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("UOW_BEGIN_FAILED"))?;
+        Ok((uow, mac_key))
+    }
+
+    async fn authenticate_cookie_in_uow(
+        uow: &mut IdentityUnitOfWork,
+        mac_key: &[u8],
+        raw_cookie: &str,
+    ) -> Result<(AuthenticatedBrowserSession, i64), BrowserSessionError> {
+        let parsed = verify_session_cookie(mac_key, raw_cookie)?;
+        let expected_hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
+        let sid = parsed.session_id.clone();
+
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        #[allow(clippy::type_complexity)]
+        let row: Option<(
+            String,
+            String,
+            String,
+            String,
+            Option<String>,
+            String,
+            i64,
+            i64,
+            i64,
+            i64,
+            i64,
+            i64,
+            String,
+            String,
+        )> = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query_as(
+                        "SELECT s.id, s.subject_id, s.audience, s.scope_kind, s.tenant_id, s.state, \
+                         s.version, s.refresh_generation, s.identity_epoch, \
+                         EXTRACT(EPOCH FROM s.expires_at)::BIGINT, \
+                         EXTRACT(EPOCH FROM s.hard_expires_at)::BIGINT, \
+                         s.inactivity_seconds, s.access_token_hash, i.state \
+                         FROM dev10_identity.session s \
+                         JOIN dev10_identity.internal_identity i ON i.id = s.subject_id \
+                         WHERE s.id = $1 FOR UPDATE",
+                    )
+                    .bind(sid)
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_LOOKUP_FAILED"))?;
+
+        let Some((
+            session_id,
+            subject_id,
+            audience_bot_id,
+            scope_kind,
+            tenant_id,
+            state,
+            version,
+            refresh_generation,
+            identity_epoch,
+            expires_at_secs,
+            hard_expires_at_secs,
+            inactivity_seconds,
+            access_token_hash,
+            identity_state,
+        )) = row
+        else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_NOT_FOUND"));
+        };
+
+        if identity_state != "ESTABLISHED" {
+            return Err(BrowserSessionError::SessionExpired("IDENTITY_NOT_ACTIVE"));
+        }
+        if state != "ACTIVE" {
+            return Err(BrowserSessionError::SessionExpired("SESSION_REVOKED"));
+        }
+        if now_secs >= expires_at_secs || now_secs >= hard_expires_at_secs {
+            return Err(BrowserSessionError::SessionExpired("SESSION_EXPIRED"));
+        }
+        if parsed.generation != refresh_generation
+            || !constant_time_eq(expected_hash.as_bytes(), access_token_hash.as_bytes())
+        {
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_CREDENTIAL_STALE",
+            ));
+        }
+
+        Ok((
+            AuthenticatedBrowserSession {
+                session_id,
+                subject_id,
+                audience_bot_id,
+                scope_kind,
+                tenant_id,
+                version,
+                refresh_generation,
+                identity_epoch,
+                expires_at_secs,
+                hard_expires_at_secs,
+                inactivity_seconds,
+                access_token_hash,
+            },
+            now_secs,
+        ))
+    }
+
+    /// Main contract entrypoint for all DEV-25 browser & UX contracts under
+    /// `POST /v2/contracts/{childID}` (`X-Contract-Manifest: 2`).
+    pub async fn dispatch_contract(
+        &self,
+        child_id: &str,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> BrowserHttpOutcome {
+        let corr = fresh_correlation_id();
+        let req_val: Value = match serde_json::from_slice(body) {
+            Ok(v) if v.is_object() => v,
+            _ => {
+                return BrowserSessionError::InvalidRequest("INVALID_JSON_BODY")
+                    .to_outcome(&corr);
+            }
+        };
+
+        // Origin & CSRF enforcement on browser mutations (and Origin check on establish).
+        if child_id == "CR-02.session.establish.v1" {
+            if let Err(err) = verify_browser_origin_and_csrf(meta, false) {
+                return err.to_outcome(&corr);
+            }
+        } else if is_browser_cookie_mutation(child_id) {
+            if let Err(err) = verify_browser_origin_and_csrf(meta, true) {
+                return err.to_outcome(&corr);
+            }
+        }
+
+        let res = match child_id {
+            "CR-02.session.establish.v1" => self.handle_session_establish(&req_val, &corr).await,
+            "CR-02.session.read.v1" => self.handle_session_read(&req_val, meta, &corr).await,
+            "CR-02.session.refresh.v1" => self.handle_session_refresh(&req_val, meta, &corr).await,
+            "CR-02.session.revoke.v1" => self.handle_session_revoke(&req_val, meta, &corr).await,
+            "CR-14.assurance.browser.start.v1" => {
+                self.handle_browser_assurance_start(&req_val, meta, &corr)
+                    .await
+            }
+            "CR-14.assurance.browser.complete.v1" => {
+                self.handle_browser_assurance_complete(&req_val, meta, &corr)
+                    .await
+            }
+            "CR-03.home.read.v1" => self.handle_home_read(&req_val, meta, &corr).await,
+            "CR-03.home.context.v1" => self.handle_home_context(&req_val, meta, &corr).await,
+            "CR-01.project.list.v1" => self.handle_project_list(&req_val, meta, &corr).await,
+            "CR-01.project.read.v1" => self.handle_project_read(&req_val, meta, &corr).await,
+            "CR-10.diagnostics.read.v1" => {
+                self.handle_diagnostics_read(&req_val, meta, &corr).await
+            }
+            "CR-09.rule.publish.v1" | "CR-01.binding.rotate.v1" => {
+                self.handle_guarded_preflight(child_id, &req_val, meta, &corr)
+                    .await
+            }
+            "CR-02.preferences.read.v1" => {
+                self.handle_preferences_read(&req_val, meta, &corr).await
+            }
+            "CR-02.preferences.update.v1" => {
+                self.handle_preferences_update(&req_val, meta, &corr).await
+            }
+            _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
+        };
+
+        match res {
+            Ok(outcome) => outcome,
+            Err(err) => err.to_outcome(&corr),
+        }
+    }
+
+    async fn handle_session_establish(
+        &self,
+        req_val: &Value,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SessionEstablishRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_ESTABLISH_REQUEST"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.bot_id)
+            || !is_valid_opaque_id(&req.input.resource_id)
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest("INVALID_ESTABLISH_FIELDS"));
+        }
+        req.scope.validate()?;
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        let claims = match verify_launch_context(&mac_key, &req.input.launch_context, now_secs) {
+            Ok(c) => c,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
+        if claims.bot_id != req.input.bot_id {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden("AUDIENCE_BOT_MISMATCH"));
+        }
+
+        let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
+        let payload_canonical = format!(
+            "{}:{}:{}:{}",
+            claims.subject_id, req.input.bot_id, req.input.resource_id, req.scope.kind
+        );
+        let payload_digest = sha256_hex(RECEIPT_PAYLOAD_DOMAIN, payload_canonical.as_bytes());
+
+        // Check existing idempotency receipt in `dev10_identity.session_receipt`.
+        let kd_lookup = key_digest.clone();
+        let actor_lookup = claims.subject_id.clone();
+        let existing_receipt: Option<(String, String)> = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query_as(
+                        "SELECT payload_digest, result::text FROM dev10_identity.session_receipt \
+                         WHERE operation = 'CR-02.session.establish.v1' AND actor_id = $1 AND key_digest = $2",
+                    )
+                    .bind(actor_lookup)
+                    .bind(kd_lookup)
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_LOOKUP_FAILED"))?;
+
+        if let Some((stored_payload_digest, stored_result_text)) = existing_receipt {
+            let _ = uow.rollback().await;
+            if stored_payload_digest != payload_digest {
+                return Err(BrowserSessionError::IdempotencyConflict(
+                    "ESTABLISH_IDEMPOTENCY_CONFLICT",
+                ));
+            }
+            let result_val: Value = serde_json::from_str(&stored_result_text)
+                .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_DECODE_FAILED"))?;
+            return Ok(BrowserHttpOutcome::ok(json!({
+                "request_id": req.request_id,
+                "result": result_val,
+                "correlation_id": corr,
+            })));
+        }
+
+        let session_id = fresh_id("sess-dev25")?;
+        let receipt_id = fresh_id("rcpt-dev25-est")?;
+        let audit_id = fresh_id("aud-dev25-est")?;
+        let binding_id = format!("pb-dev25-{}", claims.provider_subject);
+        let nonce = random_hex(16)?;
+        let csrf_token = random_hex(24)?;
+        let session_cookie = sign_session_cookie(&mac_key, &session_id, 1, &nonce)?;
+        let access_hash = sha256_raw_hex(session_cookie.as_bytes());
+        let refresh_hash = sha256_raw_hex(format!("refresh:{session_id}:1:{nonce}").as_bytes());
+
+        let (hard_ttl, idle_secs) = if claims.authority_class == "PRIVILEGED" {
+            (SESSION_HARD_TTL_PRIVILEGED_SECS, 900i64)
+        } else {
+            (SESSION_HARD_TTL_MEMBER_SECS, 86400i64)
+        };
+        let expires_at_secs = now_secs + SESSION_ACCESS_TTL_SECS;
+        let hard_expires_at_secs = now_secs + hard_ttl;
+        let expires_at_iso = format_utc_rfc3339(expires_at_secs);
+
+        let (scope_kind, tenant_id, global_owner_id) = match req.scope.kind.as_str() {
+            "TENANT" => ("TENANT".to_owned(), req.scope.tenant_id.clone(), None),
+            _ => (
+                "GLOBAL_OWNER".to_owned(),
+                None,
+                Some(claims.subject_id.clone()),
+            ),
+        };
+
+        let result_inner = json!({
+            "session_id": session_id,
+            "subject_id": claims.subject_id,
+            "expires_at": expires_at_iso,
+            "audience_bot_id": claims.bot_id,
+            "version": 1,
+        });
+        let result_text = serde_json::to_string(&result_inner)
+            .map_err(|_| BrowserSessionError::Unavailable("RESULT_ENCODE_FAILED"))?;
+
+        // Lock MFA aggregate so we commit atomically via `IdentityUnitOfWork::commit_mfa`,
+        // also ensuring canonical DEV-25 synthetic fixtures are seeded once.
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let sid_ins = session_id.clone();
+        let subj_ins = claims.subject_id.clone();
+        let psubj_ins = claims.provider_subject.clone();
+        let aud_ins = claims.bot_id.clone();
+        let auth_class_ins = claims.authority_class.clone();
+        let rcpt_ins = receipt_id.clone();
+        let aud_row_ins = audit_id.clone();
+        let kd_ins = key_digest.clone();
+        let pd_ins = payload_digest.clone();
+        let res_text_ins = result_text.clone();
+        let sk_ins = scope_kind.clone();
+        let tid_ins = tenant_id.clone();
+        let go_ins = global_owner_id.clone();
+
+        let sql_res = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.internal_identity \
+                         (id, version, created_at, updated_at, state, identity_epoch) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), 'ESTABLISHED', 1) \
+                         ON CONFLICT (id) DO NOTHING",
+                    )
+                    .bind(&subj_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.provider_binding \
+                         (id, version, created_at, updated_at, identity_id, provider, audience, \
+                          provider_subject, verified_at, state) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), $3, 'telegram', $4, $5, \
+                          to_timestamp($2), 'VERIFIED') \
+                         ON CONFLICT (provider, audience, provider_subject) DO NOTHING",
+                    )
+                    .bind(&binding_id)
+                    .bind(now_secs as f64)
+                    .bind(&subj_ins)
+                    .bind(&aud_ins)
+                    .bind(&psubj_ins)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session \
+                         (id, version, created_at, updated_at, tenant_id, subject_id, audience, \
+                          session_epoch, expires_at, state, scope_kind, global_owner_id, purpose, \
+                          bootstrap_nomination_id, last_activity_at, hard_expires_at, \
+                          inactivity_seconds, authority_class, access_token_hash, \
+                          refresh_token_hash, credential_hash_key_version, refresh_generation, \
+                          identity_epoch, binding_epoch, privacy_epoch, audience_source_kind, \
+                          audience_binding_id) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), $3, $4, $5, \
+                          1, to_timestamp($6), 'ACTIVE', $7, $8, 'STANDARD', NULL, \
+                          to_timestamp($2), to_timestamp($9), $10, $11, $12, $13, 1, 1, 1, 1, 1, \
+                          'BOT_BINDING', 'dev25-bot-binding-1')",
+                    )
+                    .bind(&sid_ins)
+                    .bind(now_secs as f64)
+                    .bind(&tid_ins)
+                    .bind(&subj_ins)
+                    .bind(&aud_ins)
+                    .bind(expires_at_secs as f64)
+                    .bind(&sk_ins)
+                    .bind(&go_ins)
+                    .bind(hard_expires_at_secs as f64)
+                    .bind(idle_secs)
+                    .bind(&auth_class_ins)
+                    .bind(&access_hash)
+                    .bind(&refresh_hash)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_receipt \
+                         (id, operation, actor_id, session_id, session_version, generation, \
+                          identity_epoch, key_digest, payload_digest, result, created_at) \
+                         VALUES ($1, 'CR-02.session.establish.v1', $2, $3, 1, 1, 1, $4, $5, \
+                          $6::jsonb, to_timestamp($7))",
+                    )
+                    .bind(&rcpt_ins)
+                    .bind(&subj_ins)
+                    .bind(&sid_ins)
+                    .bind(&kd_ins)
+                    .bind(&pd_ins)
+                    .bind(&res_text_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_audit \
+                         (id, receipt_id, operation, actor_id, session_id, session_version, \
+                          generation, event_type, created_at) \
+                         VALUES ($1, $2, 'CR-02.session.establish.v1', $3, $4, 1, 1, \
+                          'dev10.session.mutated.v1', to_timestamp($5))",
+                    )
+                    .bind(&aud_row_ins)
+                    .bind(&rcpt_ins)
+                    .bind(&subj_ins)
+                    .bind(&sid_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    Ok(())
+                })
+            })
+            .await;
+
+        if sql_res.is_err() {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Unavailable("SESSION_PERSIST_FAILED"));
+        }
+
+        let mfa_rcpt = fresh_id("dev25-sess-est")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.session.establish.v1",
+            mfa_rcpt,
+            &session_id,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({
+                "request_id": req.request_id,
+                "result": result_inner,
+                "correlation_id": corr,
+            }),
+            build_session_set_cookies(&session_cookie, &csrf_token),
+        ))
+    }
+
+    async fn handle_session_read(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SessionReadRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_SESSION_READ_REQUEST"))?;
+        if !is_valid_opaque_id(&req.request_id) {
+            return Err(BrowserSessionError::InvalidRequest("INVALID_REQUEST_ID"));
+        }
+        req.scope.validate()?;
+
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let auth_res = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await;
+        let (session, _now_secs) = match auth_res {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
+
+        let cap_version = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>(
+                        "SELECT version FROM dev11_mfa.state WHERE id = 'isolated-functional'",
+                    )
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("CAPABILITY_VERSION_LOOKUP_FAILED"))?
+            .unwrap_or(1)
+            .max(1);
+
+        let _ = uow.rollback().await;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "request_id": req.request_id,
+            "result": {
+                "subject_id": session.subject_id,
+                "audience_bot_id": session.audience_bot_id,
+                "expires_at": format_utc_rfc3339(session.expires_at_secs),
+                "capability_version": cap_version,
+                "version": session.version.max(1),
+            },
+            "correlation_id": corr,
+        })))
+    }
+
+    async fn handle_session_refresh(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SessionMutateRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_REFRESH_REQUEST"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.session_id)
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest("INVALID_REFRESH_FIELDS"));
+        }
+        req.scope.validate()?;
+
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+
+        if session.session_id != req.input.session_id {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden("SESSION_ID_MISMATCH"));
+        }
+
+        let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
+        let payload_digest = sha256_hex(
+            RECEIPT_PAYLOAD_DOMAIN,
+            format!("refresh:{}:{}", req.input.session_id, req.expected_version).as_bytes(),
+        );
+
+        let kd_lookup = key_digest.clone();
+        let actor_lookup = session.subject_id.clone();
+        let existing_receipt: Option<(String, String)> = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query_as(
+                        "SELECT payload_digest, result::text FROM dev10_identity.session_receipt \
+                         WHERE operation = 'CR-02.session.refresh.v1' AND actor_id = $1 AND key_digest = $2",
+                    )
+                    .bind(actor_lookup)
+                    .bind(kd_lookup)
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_LOOKUP_FAILED"))?;
+
+        if let Some((stored_pd, stored_res)) = existing_receipt {
+            let _ = uow.rollback().await;
+            if stored_pd != payload_digest {
+                return Err(BrowserSessionError::IdempotencyConflict(
+                    "REFRESH_IDEMPOTENCY_CONFLICT",
+                ));
+            }
+            let result_val: Value = serde_json::from_str(&stored_res)
+                .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_DECODE_FAILED"))?;
+            return Ok(BrowserHttpOutcome::ok(json!({
+                "request_id": req.request_id,
+                "result": result_val,
+                "correlation_id": corr,
+            })));
+        }
+
+        if req.expected_version as i64 != session.version {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::VersionConflict(
+                "SESSION_VERSION_CONFLICT",
+            ));
+        }
+
+        let next_version = session.version + 1;
+        let next_gen = session.refresh_generation + 1;
+        let next_expires_secs = (now_secs + SESSION_ACCESS_TTL_SECS)
+            .min(session.hard_expires_at_secs)
+            .min(now_secs + session.inactivity_seconds);
+        let next_expires_iso = format_utc_rfc3339(next_expires_secs);
+
+        let nonce = random_hex(16)?;
+        let csrf_token = random_hex(24)?;
+        let new_cookie = sign_session_cookie(&mac_key, &session.session_id, next_gen, &nonce)?;
+        let new_access_hash = sha256_raw_hex(new_cookie.as_bytes());
+        let new_refresh_hash =
+            sha256_raw_hex(format!("refresh:{}:{next_gen}:{nonce}", session.session_id).as_bytes());
+        let refresh_use_id = fresh_id("ruse-dev25")?;
+        let receipt_id = fresh_id("rcpt-dev25-ref")?;
+        let audit_id = fresh_id("aud-dev25-ref")?;
+
+        let result_inner = json!({
+            "session_id": session.session_id,
+            "state": "ACTIVE",
+            "expires_at": next_expires_iso,
+            "version": next_version,
+        });
+        let result_text = serde_json::to_string(&result_inner)
+            .map_err(|_| BrowserSessionError::Unavailable("RESULT_ENCODE_FAILED"))?;
+
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+
+        let sid_u = session.session_id.clone();
+        let subj_u = session.subject_id.clone();
+        let old_ver = session.version;
+        let old_gen = session.refresh_generation;
+        let id_ep = session.identity_epoch;
+        let old_hash = session.access_token_hash.clone();
+        let sk_u = session.scope_kind.clone();
+        let tid_u = session.tenant_id.clone();
+        let go_u = if sk_u == "GLOBAL_OWNER" {
+            Some(session.subject_id.clone())
+        } else {
+            None
+        };
+        let kd_u = key_digest.clone();
+        let pd_u = payload_digest.clone();
+        let rcpt_u = receipt_id.clone();
+        let aud_u = audit_id.clone();
+
+        let sql_res = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query(
+                        "UPDATE dev10_identity.session \
+                         SET version = $1, updated_at = to_timestamp($2), \
+                             last_activity_at = to_timestamp($2), expires_at = to_timestamp($3), \
+                             refresh_generation = $4, access_token_hash = $5, refresh_token_hash = $6 \
+                         WHERE id = $7 AND version = $8 AND state = 'ACTIVE'",
+                    )
+                    .bind(next_version)
+                    .bind(now_secs as f64)
+                    .bind(next_expires_secs as f64)
+                    .bind(next_gen)
+                    .bind(&new_access_hash)
+                    .bind(&new_refresh_hash)
+                    .bind(&sid_u)
+                    .bind(old_ver)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_refresh_use \
+                         (id, version, created_at, updated_at, session_id, scope_kind, tenant_id, \
+                          global_owner_id, generation, token_hash, hash_key_version, \
+                          request_key_digest, request_payload_digest, result_generation, \
+                          used_at, expires_at) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), $3, $4, $5, $6, \
+                          $7, $8, 1, $9, $10, $11, to_timestamp($2), to_timestamp($12))",
+                    )
+                    .bind(&refresh_use_id)
+                    .bind(now_secs as f64)
+                    .bind(&sid_u)
+                    .bind(&sk_u)
+                    .bind(&tid_u)
+                    .bind(&go_u)
+                    .bind(old_gen)
+                    .bind(&old_hash)
+                    .bind(&kd_u)
+                    .bind(&pd_u)
+                    .bind(next_gen)
+                    .bind(next_expires_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_receipt \
+                         (id, operation, actor_id, session_id, session_version, generation, \
+                          identity_epoch, key_digest, payload_digest, result, created_at) \
+                         VALUES ($1, 'CR-02.session.refresh.v1', $2, $3, $4, $5, $6, $7, $8, \
+                          $9::jsonb, to_timestamp($10))",
+                    )
+                    .bind(&rcpt_u)
+                    .bind(&subj_u)
+                    .bind(&sid_u)
+                    .bind(next_version)
+                    .bind(next_gen)
+                    .bind(id_ep)
+                    .bind(&kd_u)
+                    .bind(&pd_u)
+                    .bind(&result_text)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_audit \
+                         (id, receipt_id, operation, actor_id, session_id, session_version, \
+                          generation, event_type, created_at) \
+                         VALUES ($1, $2, 'CR-02.session.refresh.v1', $3, $4, $5, $6, \
+                          'dev10.session.mutated.v1', to_timestamp($7))",
+                    )
+                    .bind(&aud_u)
+                    .bind(&rcpt_u)
+                    .bind(&subj_u)
+                    .bind(&sid_u)
+                    .bind(next_version)
+                    .bind(next_gen)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    Ok(())
+                })
+            })
+            .await;
+
+        if sql_res.is_err() {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::VersionConflict(
+                "SESSION_REFRESH_CONFLICT",
+            ));
+        }
+
+        let mfa_rcpt = fresh_id("dev25-sess-ref")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.session.refresh.v1",
+            mfa_rcpt,
+            &session.session_id,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_REFRESH_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({
+                "request_id": req.request_id,
+                "result": result_inner,
+                "correlation_id": corr,
+            }),
+            build_session_set_cookies(&new_cookie, &csrf_token),
+        ))
+    }
+
+    async fn handle_session_revoke(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SessionMutateRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_REVOKE_REQUEST"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.session_id)
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest("INVALID_REVOKE_FIELDS"));
+        }
+        req.scope.validate()?;
+
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+
+        if session.session_id != req.input.session_id {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden("SESSION_ID_MISMATCH"));
+        }
+        if req.expected_version as i64 != session.version {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::VersionConflict(
+                "SESSION_VERSION_CONFLICT",
+            ));
+        }
+
+        let next_version = (session.version + 1).max(2);
+        let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
+        let payload_digest = sha256_hex(
+            RECEIPT_PAYLOAD_DOMAIN,
+            format!("revoke:{}:{}", req.input.session_id, req.expected_version).as_bytes(),
+        );
+        let receipt_id = fresh_id("rcpt-dev25-rev")?;
+        let audit_id = fresh_id("aud-dev25-rev")?;
+
+        let result_inner = json!({
+            "session_id": session.session_id,
+            "state": "REVOKED",
+            "expires_at": format_utc_rfc3339(session.expires_at_secs),
+            "version": next_version,
+        });
+        let result_text = serde_json::to_string(&result_inner)
+            .map_err(|_| BrowserSessionError::Unavailable("RESULT_ENCODE_FAILED"))?;
+
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+
+        let sid_u = session.session_id.clone();
+        let subj_u = session.subject_id.clone();
+        let old_ver = session.version;
+        let gen_u = session.refresh_generation;
+        let id_ep = session.identity_epoch;
+        let rcpt_u = receipt_id.clone();
+        let aud_u = audit_id.clone();
+
+        let sql_res = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query(
+                        "UPDATE dev10_identity.session \
+                         SET state = 'REVOKED', version = $1, session_epoch = session_epoch + 1, \
+                             updated_at = to_timestamp($2) \
+                         WHERE id = $3 AND version = $4 AND state = 'ACTIVE'",
+                    )
+                    .bind(next_version)
+                    .bind(now_secs as f64)
+                    .bind(&sid_u)
+                    .bind(old_ver)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_receipt \
+                         (id, operation, actor_id, session_id, session_version, generation, \
+                          identity_epoch, key_digest, payload_digest, result, created_at) \
+                         VALUES ($1, 'CR-02.session.revoke.v1', $2, $3, $4, $5, $6, $7, $8, \
+                          $9::jsonb, to_timestamp($10))",
+                    )
+                    .bind(&rcpt_u)
+                    .bind(&subj_u)
+                    .bind(&sid_u)
+                    .bind(next_version)
+                    .bind(gen_u)
+                    .bind(id_ep)
+                    .bind(&key_digest)
+                    .bind(&payload_digest)
+                    .bind(&result_text)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_audit \
+                         (id, receipt_id, operation, actor_id, session_id, session_version, \
+                          generation, event_type, created_at) \
+                         VALUES ($1, $2, 'CR-02.session.revoke.v1', $3, $4, $5, $6, \
+                          'dev10.session.mutated.v1', to_timestamp($7))",
+                    )
+                    .bind(&aud_u)
+                    .bind(&rcpt_u)
+                    .bind(&subj_u)
+                    .bind(&sid_u)
+                    .bind(next_version)
+                    .bind(gen_u)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    Ok(())
+                })
+            })
+            .await;
+
+        if sql_res.is_err() {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Unavailable("SESSION_REVOKE_FAILED"));
+        }
+
+        let mfa_rcpt = fresh_id("dev25-sess-rev")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.session.revoke.v1",
+            mfa_rcpt,
+            &session.session_id,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_REVOKE_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({
+                "request_id": req.request_id,
+                "result": result_inner,
+                "correlation_id": corr,
+            }),
+            build_clear_session_cookies(),
+        ))
+    }
+
+    async fn handle_browser_assurance_start(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: BrowserAssuranceStartRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_ASSURANCE_START"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.intent_id)
+            || !is_valid_opaque_id(&req.input.challenge_id)
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_ASSURANCE_START_FIELDS",
+            ));
+        }
+        req.scope.validate()?;
+
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let _ = uow.rollback().await;
+
+        let idem_key = format!("{}:{}", session.subject_id, req.idempotency_key);
+        let payload_sha = sha256_hex(
+            RECEIPT_PAYLOAD_DOMAIN,
+            format!(
+                "start:{}:{}:{}",
+                req.input.intent_id, req.input.challenge_id, req.expected_version
+            )
+            .as_bytes(),
+        );
+
+        let mut guard = self
+            .assurance
+            .lock()
+            .map_err(|_| BrowserSessionError::Unavailable("ASSURANCE_LOCK_POISONED"))?;
+        if let Some(prev) = guard.start_idem.get(&idem_key) {
+            if prev.payload_sha256 != payload_sha {
+                return Err(BrowserSessionError::IdempotencyConflict(
+                    "ASSURANCE_START_IDEMPOTENCY_CONFLICT",
+                ));
+            }
+            return Ok(BrowserHttpOutcome::ok(json!({
+                "request_id": req.request_id,
+                "result": prev.result.clone(),
+                "correlation_id": corr,
+            })));
+        }
+
+        let handoff_id = fresh_id("hoff-dev25")?;
+        let browser_receipt_id = fresh_id("brecpt-dev25")?;
+        let state_nonce = random_hex(16)?;
+        let expires_at_secs = now_secs + BROWSER_HANDOFF_TTL_SECS;
+        let auth_url = format!(
+            "https://127.0.0.1/app/reentry?handoff_id={handoff_id}&state_nonce={state_nonce}&browser_receipt_id={browser_receipt_id}"
+        );
+
+        let result_inner = json!({
+            "reference_id": handoff_id,
+            "state": "PENDING",
+            "expires_at": format_utc_rfc3339(expires_at_secs),
+            "version": 1,
+            "authorization_url": auth_url,
+        });
+
+        guard.handoffs.insert(
+            handoff_id.clone(),
+            BrowserHandoffRecord {
+                handoff_id: handoff_id.clone(),
+                subject_id: session.subject_id,
+                session_id: session.session_id,
+                intent_id: req.input.intent_id,
+                challenge_id: req.input.challenge_id,
+                browser_receipt_id,
+                state_nonce,
+                version: 1,
+                consumed: false,
+                expires_at_secs,
+                factor_receipt_id: None,
+            },
+        );
+        guard.start_idem.insert(
+            idem_key,
+            StoredHandoffIdem {
+                payload_sha256: payload_sha,
+                result: result_inner.clone(),
+            },
+        );
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "request_id": req.request_id,
+            "result": result_inner,
+            "correlation_id": corr,
+        })))
+    }
+
+    async fn handle_browser_assurance_complete(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: BrowserAssuranceCompleteRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_ASSURANCE_COMPLETE"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.handoff_id)
+            || !is_valid_opaque_id(&req.input.browser_receipt_id)
+            || !is_valid_opaque_id(&req.input.state_nonce)
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_ASSURANCE_COMPLETE_FIELDS",
+            ));
+        }
+        req.scope.validate()?;
+
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+
+        let idem_key = format!("{}:{}", session.subject_id, req.idempotency_key);
+        let payload_sha = sha256_hex(
+            RECEIPT_PAYLOAD_DOMAIN,
+            format!(
+                "complete:{}:{}:{}:{}",
+                req.input.handoff_id,
+                req.input.browser_receipt_id,
+                req.input.state_nonce,
+                req.expected_version
+            )
+            .as_bytes(),
+        );
+
+        let result_inner = {
+            let mut guard = self
+                .assurance
+                .lock()
+                .map_err(|_| BrowserSessionError::Unavailable("ASSURANCE_LOCK_POISONED"))?;
+            if let Some(prev) = guard.complete_idem.get(&idem_key) {
+                let _ = uow.rollback().await;
+                if prev.payload_sha256 != payload_sha {
+                    return Err(BrowserSessionError::IdempotencyConflict(
+                        "ASSURANCE_COMPLETE_IDEMPOTENCY_CONFLICT",
+                    ));
+                }
+                return Ok(BrowserHttpOutcome::ok(json!({
+                    "request_id": req.request_id,
+                    "result": prev.result.clone(),
+                    "correlation_id": corr,
+                })));
+            }
+
+            let Some(record) = guard.handoffs.get_mut(&req.input.handoff_id) else {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::NotFound("HANDOFF_NOT_FOUND"));
+            };
+            if record.subject_id != session.subject_id || record.session_id != session.session_id {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::Forbidden("HANDOFF_SUBJECT_MISMATCH"));
+            }
+            if record.consumed {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::InvalidState("HANDOFF_ALREADY_CONSUMED"));
+            }
+            if now_secs >= record.expires_at_secs {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::ChallengeExpired("HANDOFF_EXPIRED"));
+            }
+            if req.expected_version != record.version {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::VersionConflict(
+                    "HANDOFF_VERSION_CONFLICT",
+                ));
+            }
+            if !constant_time_eq(
+                record.browser_receipt_id.as_bytes(),
+                req.input.browser_receipt_id.as_bytes(),
+            ) || !constant_time_eq(
+                record.state_nonce.as_bytes(),
+                req.input.state_nonce.as_bytes(),
+            ) {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::Forbidden("HANDOFF_PROOF_MISMATCH"));
+            }
+
+            let factor_receipt_id = fresh_id("frec-dev25")?;
+            record.consumed = true;
+            record.version = 2;
+            record.factor_receipt_id = Some(factor_receipt_id.clone());
+
+            let res_obj = json!({
+                "reference_id": record.handoff_id,
+                "state": "CONFIRMED_ADAPTER_RESPONSE",
+                "expires_at": format_utc_rfc3339(record.expires_at_secs),
+                "handoff_version": 2,
+                "handoff_state": "CONSUMED",
+                "challenge_id": record.challenge_id,
+                "factor_receipt_id": factor_receipt_id,
+            });
+            guard.complete_idem.insert(
+                idem_key,
+                StoredHandoffIdem {
+                    payload_sha256: payload_sha,
+                    result: res_obj.clone(),
+                },
+            );
+            res_obj
+        };
+
+        // Persist explicit server audit receipt into `dev11_mfa.{state,audit}` so
+        // `CR-02.session.read.v1` observes updated `capability_version`.
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let audit_rcpt = fresh_id("dev25-reentry-ack")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.assurance.browser.complete.v1",
+            audit_rcpt,
+            &session.session_id,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("ASSURANCE_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "request_id": req.request_id,
+            "result": result_inner,
+            "correlation_id": corr,
+        })))
+    }
+
+    async fn handle_home_read(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (subject_opt, now_secs) = match meta.session_cookie.as_deref() {
+            Some(raw_cookie) => {
+                match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                    Ok((sess, now)) => (Some(sess.subject_id), now),
+                    Err(err) => {
+                        let _ = uow.rollback().await;
+                        return Err(err);
+                    }
+                }
+            }
+            None => {
+                let now = uow
+                    .mfa_kernel()
+                    .run(|conn| {
+                        Box::pin(async move {
+                            sqlx::query_scalar::<_, i64>(
+                                "SELECT EXTRACT(EPOCH FROM now())::BIGINT",
+                            )
+                            .fetch_one(conn)
+                            .await
+                        })
+                    })
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                (None, now)
+            }
+        };
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let outcome = match home_projection::handle_home_read_at(
+            &locked.state.ux_home,
+            &locked.state.authority,
+            subject_opt.as_deref(),
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        if seeded {
+            let rcpt = fresh_id("dev25-seed-init")?;
+            if let Ok((comp, _)) = mfa_store::write_op(
+                &mut uow,
+                locked,
+                "dev25.home.seed_init.v1",
+                rcpt,
+                "system-seed",
+            )
+            .await
+            {
+                let _ = uow.commit_mfa(comp).await;
+            }
+        } else {
+            let _ = uow.rollback().await;
+        }
+        Ok(outcome)
+    }
+
+    async fn handle_home_context(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let outcome = match home_projection::handle_home_context(
+            &locked.state.ux_home,
+            &locked.state.authority,
+            &session.subject_id,
+            &session.audience_bot_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_project_list(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let outcome = match home_projection::handle_project_list(
+            &locked.state.ux_home,
+            &locked.state.authority,
+            &session.subject_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_project_read(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let outcome = match home_projection::handle_project_read(
+            &locked.state.ux_home,
+            &locked.state.authority,
+            &session.subject_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_diagnostics_read(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let outcome = match home_projection::handle_diagnostics_read(
+            &locked.state.ux_home,
+            &locked.state.authority,
+            &session.subject_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_guarded_preflight(
+        &self,
+        command_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let outcome = match home_projection::handle_guarded_action_preflight(
+            command_id,
+            &locked.state.authority,
+            &session.subject_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok(val) => BrowserHttpOutcome::ok(val),
+            Err(err) => BrowserHttpOutcome {
+                status: err.http_status(),
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_preferences_read(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, _now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+
+        let default_locale = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str)
+            .and_then(|tid| locked.state.ux_home.projects.get(tid))
+            .map(|p| p.default_locale.as_str());
+
+        let request_id = req_val
+            .get("request_id")
+            .and_then(Value::as_str)
+            .unwrap_or("pref-read");
+
+        let outcome = match preferences::handle_preferences_read(
+            &locked.state.preferences,
+            &session.subject_id,
+            req_val,
+            default_locale,
+        ) {
+            Ok(result_inner) => BrowserHttpOutcome::ok(
+                preferences::wrap_preferences_result_envelope(request_id, result_inner, corr),
+            ),
+            Err(err) => BrowserHttpOutcome {
+                status: err.status,
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        };
+        let _ = uow.rollback().await;
+        Ok(outcome)
+    }
+
+    async fn handle_preferences_update(
+        &self,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+
+        let request_id = req_val
+            .get("request_id")
+            .and_then(Value::as_str)
+            .unwrap_or("pref-update");
+
+        match preferences::handle_preferences_update(
+            &mut locked.state.preferences,
+            &session.subject_id,
+            req_val,
+            now_secs,
+        ) {
+            Ok((result_inner, mutated)) => {
+                if mutated {
+                    let rcpt = fresh_id("dev25-pref-upd")?;
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        "dev25.preferences.update.v1",
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("PREF_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(
+                    preferences::wrap_preferences_result_envelope(request_id, result_inner, corr),
+                ))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
+    }
+
+    // ========================================================================
+    // Synthetic Functional Test Adapter Endpoints
+    // ========================================================================
+
+    /// `POST /v2/testing/synthetic-entry`: issues a short-lived signed `launch_context`
+    /// without mutating browser cookies and ensures synthetic fixtures exist once in PG.
+    pub async fn handle_synthetic_entry(
+        &self,
+        body: &[u8],
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SyntheticEntryRequest = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_SYNTHETIC_ENTRY"))?;
+        let Some(spec) = resolve_persona(req.persona.trim()) else {
+            return Err(BrowserSessionError::InvalidRequest("UNKNOWN_PERSONA"));
+        };
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        if seeded {
+            let rcpt = fresh_id("dev25-seed")?;
+            let (completion, _) = mfa_store::write_op(
+                &mut uow,
+                locked,
+                "dev25.testing.seed_defaults.v1",
+                rcpt,
+                "synthetic-adapter",
+            )
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("SEED_COMMIT_FAILED"))?;
+        } else {
+            let _ = uow.rollback().await;
+        }
+
+        let claims = SyntheticLaunchClaims {
+            persona: spec.persona.to_owned(),
+            subject_id: spec.subject_id.to_owned(),
+            provider_subject: spec.provider_subject.to_owned(),
+            bot_id: spec.bot_id.to_owned(),
+            resource_id: spec.resource_id.to_owned(),
+            default_tenant_id: spec.default_tenant_id.to_owned(),
+            default_community_id: spec.default_community_id.to_owned(),
+            authority_class: spec.authority_class.to_owned(),
+            exp_secs: now_secs + LAUNCH_CONTEXT_TTL_SECS,
+            nonce: random_hex(12)?,
+        };
+        let launch_context = sign_launch_context(&mac_key, &claims)?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "status": "SYNTHETIC_LAUNCH_READY",
+            "persona": spec.persona,
+            "launch_context": launch_context,
+            "bot_id": spec.bot_id,
+            "resource_id": spec.resource_id,
+            "default_tenant_id": spec.default_tenant_id,
+            "default_community_id": spec.default_community_id,
+            "external_effects_enabled": false,
+        })))
+    }
+
+    /// `POST /v2/testing/seed-home`: strictly gated on private `X-Functional-Session-Token`.
+    /// Updates community publication/rules and/or member observation state in PG `dev11_mfa.state`.
+    pub async fn handle_seed_home(
+        &self,
+        body: &[u8],
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: SeedHomeRequest = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_SEED_HOME"))?;
+
+        let (mut uow, _mac_key) = self.open_uow_and_mac_key().await?;
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let comm_id = req
+            .community_id
+            .as_deref()
+            .unwrap_or(DEV25_COMMUNITY_ALPHA)
+            .to_owned();
+        if !is_valid_opaque_id(&comm_id) {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::InvalidRequest("INVALID_COMMUNITY_ID"));
+        }
+
+        if let Some(comm) = locked.state.ux_home.communities.get_mut(&comm_id) {
+            if let Some(pub_state) = req.publication_state {
+                comm.publication_state = pub_state;
+                if pub_state == PublicationState::Unconfigured {
+                    comm.rules = None;
+                }
+            }
+            if req.clear_rules == Some(true) {
+                comm.rules = None;
+            }
+            if let Some(rules) = req.rules {
+                comm.rules = Some(rules);
+            }
+        } else if let Some(tid) = req.tenant_id.as_deref().filter(|s| is_valid_opaque_id(s)) {
+            let pub_state = req.publication_state.unwrap_or(PublicationState::Unconfigured);
+            locked.state.ux_home.communities.insert(
+                comm_id.clone(),
+                CommunityHomeConfig {
+                    community_id: comm_id.clone(),
+                    tenant_id: tid.to_owned(),
+                    name: format!("Community {comm_id}"),
+                    description: "Synthetic test community.".to_owned(),
+                    publication_state: pub_state,
+                    default_locale: "ru".to_owned(),
+                    rules: req.rules,
+                    primary_resource_id: None,
+                },
+            );
+        }
+
+        let target_subject = req
+            .subject_id
+            .clone()
+            .or_else(|| {
+                req.persona
+                    .as_deref()
+                    .and_then(resolve_persona)
+                    .map(|p| p.subject_id.to_owned())
+            });
+        if let Some(sid) = target_subject {
+            let key = UxHomeState::observation_key(&comm_id, &sid);
+            let entry = locked.state.ux_home.observations.entry(key).or_default();
+            if let Some(st) = req.onboarding_state {
+                entry.onboarding_state = st;
+            }
+            if let Some(sub_id) = req.submission_id {
+                entry.submission_id = Some(sub_id);
+            }
+            if let Some(gs) = req.grant_state {
+                entry.grant_state = gs;
+            }
+            if let Some(gv) = req.grant_version {
+                entry.grant_version = Some(gv);
+            }
+            if let Some(obs) = req.observation {
+                entry.observation = obs;
+            }
+            if req.clear_observed_at == Some(true) {
+                entry.observed_at = None;
+            }
+            if let Some(ts) = req.observed_at {
+                entry.observed_at = Some(ts);
+            }
+            if let Some(sup) = req.support_available {
+                entry.support_available = sup;
+            }
+        }
+
+        let next_ver = locked.version + 1;
+        let rcpt = fresh_id("dev25-seed-home")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.testing.seed_home.v1",
+            rcpt,
+            "synthetic-adapter",
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SEED_HOME_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "status": "HOME_SEEDED",
+            "community_id": comm_id,
+            "state_version": next_ver,
+            "external_effects_enabled": false,
+        })))
+    }
+
+    /// `POST /v2/testing/mutate-capability`: strictly gated on private `X-Functional-Session-Token`.
+    /// Grants or revokes an explicit `Action` on `AuthorityState` in PG `dev11_mfa.state`.
+    pub async fn handle_mutate_capability(
+        &self,
+        body: &[u8],
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: MutateCapabilityRequest = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_MUTATE_CAPABILITY"))?;
+        if !matches!(req.operation.as_str(), "grant" | "revoke")
+            || !is_valid_opaque_id(&req.tenant_id)
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_MUTATE_CAPABILITY_FIELDS",
+            ));
+        }
+        let target_subject = req
+            .subject_id
+            .clone()
+            .or_else(|| {
+                req.persona
+                    .as_deref()
+                    .and_then(resolve_persona)
+                    .map(|p| p.subject_id.to_owned())
+            })
+            .filter(|s| is_valid_opaque_id(s))
+            .ok_or(BrowserSessionError::InvalidRequest(
+                "TARGET_SUBJECT_REQUIRED",
+            ))?;
+
+        let (mut uow, _mac_key) = self.open_uow_and_mac_key().await?;
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        if req.operation == "revoke" {
+            for grant in locked.state.authority.grants.values_mut() {
+                if grant.subject_id == target_subject
+                    && grant.scope.project_id() == req.tenant_id
+                    && grant.status == Status::Active
+                {
+                    grant.actions.remove(&req.action);
+                    grant.version += 1;
+                    if grant.actions.is_empty() {
+                        grant.status = Status::Revoked;
+                    }
+                }
+            }
+        } else {
+            let existing = locked.state.authority.grants.values_mut().find(|g| {
+                g.subject_id == target_subject && g.scope.project_id() == req.tenant_id
+            });
+            if let Some(grant) = existing {
+                grant.actions.insert(req.action);
+                grant.status = Status::Active;
+                grant.version += 1;
+            } else {
+                // Ensure active membership & root parent grant exist so `current_grant` succeeds.
+                let Some(project) = locked.state.authority.projects.get(&req.tenant_id).cloned()
+                else {
+                    let _ = uow.rollback().await;
+                    return Err(BrowserSessionError::NotFound("PROJECT_NOT_FOUND"));
+                };
+                if locked
+                    .state
+                    .authority
+                    .membership(&req.tenant_id, &target_subject)
+                    .is_none()
+                {
+                    let mid = format!("mem-mut-{}-{}", req.tenant_id, target_subject);
+                    locked.state.authority.memberships.insert(
+                        mid.clone(),
+                        Membership {
+                            id: mid,
+                            subject_id: target_subject.clone(),
+                            project_id: req.tenant_id.clone(),
+                            role: Role::Member,
+                            epoch: 1,
+                            version: 1,
+                            status: Status::Active,
+                        },
+                    );
+                }
+                let parent_id = locked
+                    .state
+                    .authority
+                    .grants
+                    .values()
+                    .find(|g| {
+                        g.subject_id == project.owner_subject_id
+                            && g.scope.project_id() == req.tenant_id
+                            && g.delegable
+                            && g.status == Status::Active
+                    })
+                    .map(|g| g.id.clone())
+                    .ok_or(BrowserSessionError::InvalidState("ROOT_GRANT_MISSING"))?;
+
+                let mut actions = BTreeSet::new();
+                actions.insert(req.action);
+                let gid = format!("grant-mut-{}-{}", req.tenant_id, target_subject);
+                locked.state.authority.grants.insert(
+                    gid.clone(),
+                    CapabilityGrant {
+                        id: gid,
+                        subject_id: target_subject.clone(),
+                        scope: Scope::Project {
+                            project_id: req.tenant_id.clone(),
+                        },
+                        actions,
+                        delegable: false,
+                        issuer_subject_id: project.owner_subject_id,
+                        parent_grant_id: Some(parent_id),
+                        issuer_epoch: 1,
+                        subject_epoch: 1,
+                        ownership_epoch: project.ownership_epoch,
+                        version: 1,
+                        status: Status::Active,
+                        expires_at: None,
+                    },
+                );
+            }
+        }
+        locked.state.authority.version += 1;
+
+        let next_ver = locked.version + 1;
+        let rcpt = fresh_id("dev25-mut-cap")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev25.testing.mutate_capability.v1",
+            rcpt,
+            "synthetic-adapter",
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MUTATE_CAP_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "status": "CAPABILITY_MUTATED",
+            "operation": req.operation,
+            "subject_id": target_subject,
+            "tenant_id": req.tenant_id,
+            "action": req.action.as_str(),
+            "state_version": next_ver,
+            "external_effects_enabled": false,
+        })))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::authority::policy::current_grant;
+
+    const TEST_NOW: i64 = 1_796_600_000;
+
+    #[test]
+    fn session_cookie_and_launch_context_mac_roundtrip_and_tamper_rejection() {
+        let key = b"synthetic-dev25-test-hmac-secret-32b!";
+        let cookie = sign_session_cookie(key, "sess-dev25-01", 2, "0123456789abcdef0123456789abcdef")
+            .expect("sign cookie");
+        let parsed = verify_session_cookie(key, &cookie).expect("verify cookie");
+        assert_eq!(parsed.session_id, "sess-dev25-01");
+        assert_eq!(parsed.generation, 2);
+
+        let tampered = format!("{cookie}x");
+        assert!(verify_session_cookie(key, &tampered).is_err());
+        assert!(verify_session_cookie(b"wrong-key", &cookie).is_err());
+
+        let claims = SyntheticLaunchClaims {
+            persona: "owner".to_owned(),
+            subject_id: SUBJECT_OWNER.to_owned(),
+            provider_subject: "92501".to_owned(),
+            bot_id: DEV25_BOT_ALPHA.to_owned(),
+            resource_id: DEV25_RESOURCE_ALPHA.to_owned(),
+            default_tenant_id: DEV25_PROJECT_ALPHA.to_owned(),
+            default_community_id: DEV25_COMMUNITY_ALPHA.to_owned(),
+            authority_class: "PRIVILEGED".to_owned(),
+            exp_secs: TEST_NOW + 300,
+            nonce: "abcdef1234567890".to_owned(),
+        };
+        let tok = sign_launch_context(key, &claims).expect("sign launch");
+        let verified = verify_launch_context(key, &tok, TEST_NOW).expect("verify launch");
+        assert_eq!(verified.subject_id, SUBJECT_OWNER);
+        assert!(verify_launch_context(key, &tok, TEST_NOW + 301).is_err());
+        assert!(verify_launch_context(key, &format!("{tok}A"), TEST_NOW).is_err());
+    }
+
+    #[test]
+    fn csrf_and_origin_enforcement_fail_closed() {
+        let good = BrowserRequestMeta {
+            session_cookie: Some("v1.s.1.n.m".to_owned()),
+            csrf_cookie: Some("tok-123".to_owned()),
+            csrf_header: Some("tok-123".to_owned()),
+            origin_header: Some("http://127.0.0.1:8080".to_owned()),
+            host_header: Some("127.0.0.1:8080".to_owned()),
+            expected_origin: "http://127.0.0.1:8080".to_owned(),
+        };
+        assert!(verify_browser_origin_and_csrf(&good, true).is_ok());
+
+        let bad_origin = BrowserRequestMeta {
+            origin_header: Some("https://evil.example".to_owned()),
+            ..good.clone()
+        };
+        assert_eq!(
+            verify_browser_origin_and_csrf(&bad_origin, true),
+            Err(BrowserSessionError::Forbidden("ORIGIN_MISMATCH"))
+        );
+
+        let missing_csrf = BrowserRequestMeta {
+            csrf_header: None,
+            ..good.clone()
+        };
+        assert_eq!(
+            verify_browser_origin_and_csrf(&missing_csrf, true),
+            Err(BrowserSessionError::Forbidden("CSRF_HEADER_MISSING"))
+        );
+
+        let bad_csrf = BrowserRequestMeta {
+            csrf_header: Some("wrong".to_owned()),
+            ..good
+        };
+        assert_eq!(
+            verify_browser_origin_and_csrf(&bad_csrf, true),
+            Err(BrowserSessionError::Forbidden("CSRF_TOKEN_MISMATCH"))
+        );
+    }
+
+    #[test]
+    fn synthetic_fixtures_satisfy_real_dev12_current_grant_and_separate_diagnostics() {
+        let mut state = MfaState::default();
+        assert!(ensure_synthetic_dev25_fixtures(&mut state));
+        assert!(!ensure_synthetic_dev25_fixtures(&mut state));
+
+        // Every active seeded grant must pass real DEV-12 `authority::policy::current_grant`.
+        for grant in state.authority.grants.values() {
+            assert!(
+                current_grant(&state.authority, grant, TEST_NOW).is_ok(),
+                "seeded grant {} failed current_grant",
+                grant.id
+            );
+        }
+
+        let scope_alpha = Scope::Project {
+            project_id: DEV25_PROJECT_ALPHA.to_owned(),
+        };
+        // Owner without diagnostics.read must NOT have DiagnosticsRead!
+        assert!(!home_projection::subject_has_action(
+            &state.authority,
+            SUBJECT_OWNER,
+            &scope_alpha,
+            Action::DiagnosticsRead,
+            TEST_NOW,
+        ));
+        // owner_with_diag DOES have DiagnosticsRead.
+        assert!(home_projection::subject_has_action(
+            &state.authority,
+            SUBJECT_OWNER_DIAG,
+            &scope_alpha,
+            Action::DiagnosticsRead,
+            TEST_NOW,
+        ));
+        // Applicant has ZERO permitted actions.
+        assert!(
+            home_projection::compute_permitted_actions(
+                &state.authority,
+                SUBJECT_APPLICANT,
+                DEV25_PROJECT_ALPHA,
+                None,
+                TEST_NOW,
+            )
+            .is_empty()
+        );
+        // Admin has FormPublish but NOT BindingManage.
+        assert!(home_projection::subject_has_action(
+            &state.authority,
+            SUBJECT_ADMIN,
+            &scope_alpha,
+            Action::FormPublish,
+            TEST_NOW,
+        ));
+        assert!(!home_projection::subject_has_action(
+            &state.authority,
+            SUBJECT_ADMIN,
+            &scope_alpha,
+            Action::BindingManage,
+            TEST_NOW,
+        ));
+        // Foreign owner has ZERO access on proj-alpha.
+        assert!(
+            home_projection::compute_permitted_actions(
+                &state.authority,
+                SUBJECT_FOREIGN_OWNER,
+                DEV25_PROJECT_ALPHA,
+                None,
+                TEST_NOW,
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn cookie_header_parser_and_redacted_debug() {
+        let cookies = parse_cookie_header(Some("genezis_session=abc.1; genezis_csrf=xyz_2"));
+        assert_eq!(
+            cookies.get(SESSION_COOKIE_NAME).map(String::as_str),
+            Some("abc.1")
+        );
+        assert_eq!(
+            cookies.get(CSRF_COOKIE_NAME).map(String::as_str),
+            Some("xyz_2")
+        );
+
+        let cfg = BrowserSessionRuntimeConfig {
+            db_dsn_env: "DEV25_DB_DSN".to_owned(),
+            sslrootcert: Some(PathBuf::from("/ca.crt")),
+            secrets_dir: PathBuf::from("/run/dev25-secrets"),
+            deployment_id: "dep-dev25".to_owned(),
+        };
+        let dbg = format!("{cfg:?}");
+        assert!(dbg.contains("REDACTED"));
+        assert!(!dbg.contains("DEV25_DB_DSN"));
+        assert!(!dbg.contains("/run/dev25-secrets"));
+    }
+}

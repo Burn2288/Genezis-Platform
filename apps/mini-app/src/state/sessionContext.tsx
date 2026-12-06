@@ -1,0 +1,439 @@
+/**
+ * DEV-25 S2: Server-backed browser session state context.
+ *
+ * - Authenticates via HttpOnly `genezis_session` + `genezis_csrf` cookies
+ *   backed by real PostgreSQL `dev10_identity.session`.
+ * - Never stores credentials, cookies, CSRF tokens, or launch contexts in storage.
+ * - Exposes `SessionProvider` & `useSession()` matching Wave 2/3 screen seams.
+ */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { callContract, isApiError, newRequestId, syntheticEntry } from "../api/client";
+import type {
+  ApiError,
+  ScopeSelector,
+  SessionEstablishResult,
+  SessionReadResult,
+  SessionRefreshResult,
+  SessionRevokeResult,
+  SyntheticPersona,
+} from "../api/types";
+import {
+  initTelegramBridge,
+  type TelegramBridgeInfo,
+  type TelegramBridgeSource,
+} from "../bridge/telegram";
+
+const NON_SECRET_SESSION_ID_KEY = "genezis.session.opaque_id.v1";
+const NON_SECRET_DEFAULT_SCOPE_KEY = "genezis.session.default_scope.v1";
+
+interface StoredScopeHint {
+  tenantId: string | null;
+  communityId: string | null;
+}
+
+function readStoredSessionId(): string | null {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) {
+      return null;
+    }
+    const v = window.sessionStorage.getItem(NON_SECRET_SESSION_ID_KEY);
+    return v && v.trim().length > 0 ? v.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSessionId(sessionId: string | null): void {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) {
+      return;
+    }
+    if (sessionId) {
+      window.sessionStorage.setItem(NON_SECRET_SESSION_ID_KEY, sessionId);
+    } else {
+      window.sessionStorage.removeItem(NON_SECRET_SESSION_ID_KEY);
+    }
+  } catch {
+    // Ignore restricted storage environments.
+  }
+}
+
+function readStoredScopeHint(): StoredScopeHint {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) {
+      return { tenantId: null, communityId: null };
+    }
+    const raw = window.sessionStorage.getItem(NON_SECRET_DEFAULT_SCOPE_KEY);
+    if (!raw) {
+      return { tenantId: null, communityId: null };
+    }
+    const parsed = JSON.parse(raw) as Partial<StoredScopeHint>;
+    return {
+      tenantId: typeof parsed.tenantId === "string" ? parsed.tenantId : null,
+      communityId: typeof parsed.communityId === "string" ? parsed.communityId : null,
+    };
+  } catch {
+    return { tenantId: null, communityId: null };
+  }
+}
+
+function writeStoredScopeHint(tenantId: string | null, communityId: string | null): void {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) {
+      return;
+    }
+    if (tenantId || communityId) {
+      window.sessionStorage.setItem(
+        NON_SECRET_DEFAULT_SCOPE_KEY,
+        JSON.stringify({ tenantId, communityId }),
+      );
+    } else {
+      window.sessionStorage.removeItem(NON_SECRET_DEFAULT_SCOPE_KEY);
+    }
+  } catch {
+    // Ignore restricted storage environments.
+  }
+}
+
+export interface SessionContextValue {
+  readonly authenticated: boolean;
+  readonly loading: boolean;
+  readonly subjectId: string | null;
+  readonly sessionId: string | null;
+  readonly sessionKey: string | null;
+  readonly audienceBotId: string | null;
+  readonly expiresAt: string | null;
+  readonly sessionVersion: number;
+  readonly capabilityVersion: number;
+  readonly defaultTenantId: string | null;
+  readonly defaultCommunityId: string | null;
+  readonly bridgeSource: TelegramBridgeSource;
+  readonly bridgeInfo: TelegramBridgeInfo;
+  readonly sessionExpiredNotice: boolean;
+  readonly lastError: ApiError | null;
+  readonly lastCorrelationId: string | null;
+  readonly establishWithPersona: (persona: SyntheticPersona) => Promise<boolean>;
+  readonly establishWithLaunchContext: (
+    launchContext: string,
+    botId: string,
+    resourceId: string,
+    scope?: ScopeSelector,
+    defaults?: { tenantId?: string | null; communityId?: string | null },
+  ) => Promise<boolean>;
+  readonly readSession: () => Promise<boolean>;
+  readonly refreshSession: () => Promise<boolean>;
+  readonly revokeSession: () => Promise<void>;
+  readonly handleUnauthenticated: () => void;
+}
+
+const SessionContext = createContext<SessionContextValue | null>(null);
+
+function normalizeError(err: unknown): ApiError {
+  if (isApiError(err)) {
+    return err;
+  }
+  return {
+    code: "TEMPORARILY_UNAVAILABLE",
+    retryable: true,
+  };
+}
+
+export function SessionProvider({ children }: { readonly children: ReactNode }) {
+  const [bridgeInfo] = useState<TelegramBridgeInfo>(() => initTelegramBridge());
+  const [authenticated, setAuthenticated] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [subjectId, setSubjectId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(() => readStoredSessionId());
+  const [audienceBotId, setAudienceBotId] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [sessionVersion, setSessionVersion] = useState<number>(1);
+  const [capabilityVersion, setCapabilityVersion] = useState<number>(1);
+  const [defaultTenantId, setDefaultTenantId] = useState<string | null>(
+    () => readStoredScopeHint().tenantId,
+  );
+  const [defaultCommunityId, setDefaultCommunityId] = useState<string | null>(
+    () => readStoredScopeHint().communityId,
+  );
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState<boolean>(false);
+  const [lastError, setLastError] = useState<ApiError | null>(null);
+  const [lastCorrelationId, setLastCorrelationId] = useState<string | null>(null);
+
+  const clearLocalSession = useCallback((showExpiredNotice: boolean) => {
+    setAuthenticated(false);
+    setSubjectId(null);
+    setSessionId(null);
+    setAudienceBotId(null);
+    setExpiresAt(null);
+    setSessionVersion(1);
+    setCapabilityVersion(1);
+    setDefaultTenantId(null);
+    setDefaultCommunityId(null);
+    setSessionExpiredNotice(showExpiredNotice);
+    writeStoredSessionId(null);
+    writeStoredScopeHint(null, null);
+  }, []);
+
+  const handleUnauthenticated = useCallback(() => {
+    clearLocalSession(true);
+  }, [clearLocalSession]);
+
+  const readSession = useCallback(async (): Promise<boolean> => {
+    setLoading(true);
+    try {
+      const env = await callContract<SessionReadResult>("CR-02.session.read.v1", {
+        request_id: newRequestId("sess-read"),
+        scope: { kind: "GLOBAL_OWNER" },
+        input: {},
+      });
+      setAuthenticated(true);
+      setSubjectId(env.result.subject_id);
+      setAudienceBotId(env.result.audience_bot_id);
+      setExpiresAt(env.result.expires_at);
+      setCapabilityVersion(env.result.capability_version);
+      if (typeof env.result.version === "number" && env.result.version >= 1) {
+        setSessionVersion(env.result.version);
+      }
+      setSessionExpiredNotice(false);
+      setLastError(null);
+      setLastCorrelationId(env.correlation_id);
+      return true;
+    } catch (rawErr) {
+      const err = normalizeError(rawErr);
+      if (err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
+        clearLocalSession(err.code === "SESSION_EXPIRED");
+        setLastError(null);
+      } else {
+        setLastError(err);
+        setLastCorrelationId(err.correlation_id ?? null);
+      }
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [clearLocalSession]);
+
+  // Probe existing HttpOnly server session once on mount so browser reloads stay signed in.
+  useEffect(() => {
+    void readSession();
+  }, [readSession]);
+
+  const establishWithLaunchContext = useCallback(
+    async (
+      launchContext: string,
+      botId: string,
+      resourceId: string,
+      scope: ScopeSelector = { kind: "GLOBAL_OWNER" },
+      defaults?: { tenantId?: string | null; communityId?: string | null },
+    ): Promise<boolean> => {
+      setLoading(true);
+      setLastError(null);
+      try {
+        const env = await callContract<SessionEstablishResult>(
+          "CR-02.session.establish.v1",
+          {
+            request_id: newRequestId("sess-est"),
+            scope,
+            input: {
+              launch_context: launchContext,
+              bot_id: botId,
+              resource_id: resourceId,
+            },
+            idempotency_key: newRequestId("idem-est"),
+            expected_version: 1,
+          },
+          { mutation: false },
+        );
+
+        const nextTenant = defaults?.tenantId ?? (scope.kind === "TENANT" ? scope.tenant_id : null);
+        const nextComm = defaults?.communityId ?? null;
+
+        setAuthenticated(true);
+        setSessionId(env.result.session_id);
+        setSubjectId(env.result.subject_id);
+        setAudienceBotId(env.result.audience_bot_id);
+        setExpiresAt(env.result.expires_at);
+        setSessionVersion(env.result.version);
+        setDefaultTenantId(nextTenant);
+        setDefaultCommunityId(nextComm);
+        setSessionExpiredNotice(false);
+        setLastError(null);
+        setLastCorrelationId(env.correlation_id);
+        writeStoredSessionId(env.result.session_id);
+        writeStoredScopeHint(nextTenant, nextComm);
+        return true;
+      } catch (rawErr) {
+        const err = normalizeError(rawErr);
+        setLastError(err);
+        setLastCorrelationId(err.correlation_id ?? null);
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
+
+  const establishWithPersona = useCallback(
+    async (persona: SyntheticPersona): Promise<boolean> => {
+      setLoading(true);
+      setLastError(null);
+      try {
+        const entry = await syntheticEntry(persona);
+        return await establishWithLaunchContext(
+          entry.launch_context,
+          entry.bot_id,
+          entry.resource_id,
+          { kind: "TENANT", tenant_id: entry.default_tenant_id },
+          {
+            tenantId: entry.default_tenant_id,
+            communityId: entry.default_community_id,
+          },
+        );
+      } catch (rawErr) {
+        const err = normalizeError(rawErr);
+        setLastError(err);
+        setLastCorrelationId(err.correlation_id ?? null);
+        setLoading(false);
+        return false;
+      }
+    },
+    [establishWithLaunchContext],
+  );
+
+  const refreshSession = useCallback(async (): Promise<boolean> => {
+    if (!authenticated || !sessionId) {
+      return false;
+    }
+    setLoading(true);
+    setLastError(null);
+    try {
+      const env = await callContract<SessionRefreshResult>(
+        "CR-02.session.refresh.v1",
+        {
+          request_id: newRequestId("sess-ref"),
+          scope: { kind: "GLOBAL_OWNER" },
+          input: { session_id: sessionId },
+          idempotency_key: newRequestId("idem-ref"),
+          expected_version: sessionVersion,
+        },
+        { mutation: true },
+      );
+      setExpiresAt(env.result.expires_at);
+      setSessionVersion(env.result.version);
+      setLastCorrelationId(env.correlation_id);
+      return true;
+    } catch (rawErr) {
+      const err = normalizeError(rawErr);
+      setLastError(err);
+      setLastCorrelationId(err.correlation_id ?? null);
+      if (err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
+        clearLocalSession(true);
+      }
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [authenticated, clearLocalSession, sessionId, sessionVersion]);
+
+  const revokeSession = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setLastError(null);
+    try {
+      if (authenticated && sessionId) {
+        await callContract<SessionRevokeResult>(
+          "CR-02.session.revoke.v1",
+          {
+            request_id: newRequestId("sess-rev"),
+            scope: { kind: "GLOBAL_OWNER" },
+            input: { session_id: sessionId },
+            idempotency_key: newRequestId("idem-rev"),
+            expected_version: sessionVersion,
+          },
+          { mutation: true },
+        );
+      }
+    } catch (rawErr) {
+      const err = normalizeError(rawErr);
+      setLastError(err);
+      setLastCorrelationId(err.correlation_id ?? null);
+    } finally {
+      clearLocalSession(false);
+      setLoading(false);
+    }
+  }, [authenticated, clearLocalSession, sessionId, sessionVersion]);
+
+  const sessionKey = useMemo(() => {
+    if (!authenticated || !subjectId) {
+      return null;
+    }
+    return `${subjectId}:${sessionId ?? "cookie"}:v${sessionVersion}:c${capabilityVersion}`;
+  }, [authenticated, capabilityVersion, sessionId, sessionVersion, subjectId]);
+
+  const value: SessionContextValue = useMemo(
+    () => ({
+      authenticated,
+      loading,
+      subjectId,
+      sessionId,
+      sessionKey,
+      audienceBotId,
+      expiresAt,
+      sessionVersion,
+      capabilityVersion,
+      defaultTenantId,
+      defaultCommunityId,
+      bridgeSource: bridgeInfo.source,
+      bridgeInfo,
+      sessionExpiredNotice,
+      lastError,
+      lastCorrelationId,
+      establishWithPersona,
+      establishWithLaunchContext,
+      readSession,
+      refreshSession,
+      revokeSession,
+      handleUnauthenticated,
+    }),
+    [
+      audienceBotId,
+      authenticated,
+      bridgeInfo,
+      capabilityVersion,
+      defaultCommunityId,
+      defaultTenantId,
+      establishWithLaunchContext,
+      establishWithPersona,
+      expiresAt,
+      handleUnauthenticated,
+      lastCorrelationId,
+      lastError,
+      loading,
+      readSession,
+      refreshSession,
+      revokeSession,
+      sessionExpiredNotice,
+      sessionId,
+      sessionKey,
+      sessionVersion,
+      subjectId,
+    ],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): SessionContextValue {
+  const ctx = useContext(SessionContext);
+  if (!ctx) {
+    throw new Error("useSession must be used inside SessionProvider");
+  }
+  return ctx;
+}

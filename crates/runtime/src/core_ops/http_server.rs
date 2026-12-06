@@ -15,6 +15,10 @@
 use super::{
     authority_port::{AuthorityPortError, OpOperationalAction, verify_active_op_session},
     bootstrap_bridge::{BootstrapAdmitRequest, CoreBootstrapService},
+    browser_session::{
+        BrowserHttpOutcome, BrowserRequestMeta, BrowserSessionService, CSRF_COOKIE_NAME,
+        SESSION_COOKIE_NAME, is_dev25_contract, parse_cookie_header,
+    },
     readiness::{
         AdmissionSurface, DEFAULT_DRAIN_BUDGET_SECS, EXIT_CONFIG, EXIT_SOFTWARE, EXIT_TEMPFAIL,
         EXIT_UNAVAILABLE, EXIT_USAGE, ProcessMode, ReadinessInputs, ReadinessVerdict, RecoveryMode,
@@ -56,6 +60,9 @@ const MAX_CONCURRENT_CONNECTIONS: usize = 64;
 const SOCKET_IO_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_millis(50);
+const MINI_APP_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
+const CACHE_CONTROL_NO_STORE: &str = "no-store";
+const CACHE_CONTROL_IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
 /// Safe closed error classification for `core_ops::http_server`.
 /// Never echoes filesystem paths, tokens, DSNs, or raw secrets.
@@ -359,6 +366,7 @@ pub struct ServeRuntimeConfig {
     pub worker_heartbeat_interval: Duration,
     pub bootstrap_service: Option<Arc<CoreBootstrapService>>,
     pub worker_service: Option<Arc<DurableWorkerService>>,
+    pub browser_service: Option<Arc<BrowserSessionService>>,
 }
 
 impl ServeRuntimeConfig {
@@ -378,6 +386,7 @@ impl ServeRuntimeConfig {
             worker_heartbeat_interval: DEFAULT_WORKER_HEARTBEAT_INTERVAL,
             bootstrap_service: None,
             worker_service: None,
+            browser_service: None,
         }
     }
 
@@ -388,6 +397,14 @@ impl ServeRuntimeConfig {
     ) -> Self {
         self.bootstrap_service = bootstrap_service;
         self.worker_service = worker_service;
+        self
+    }
+
+    pub fn with_dev25_browser_service(
+        mut self,
+        browser_service: Option<Arc<BrowserSessionService>>,
+    ) -> Self {
+        self.browser_service = browser_service;
         self
     }
 }
@@ -428,6 +445,9 @@ struct HttpResponse {
     status: u16,
     reason: &'static str,
     content_type: &'static str,
+    cache_control: &'static str,
+    csp: Option<&'static str>,
+    set_cookies: Vec<String>,
     body: Vec<u8>,
     suppress_body: bool,
 }
@@ -439,6 +459,23 @@ impl HttpResponse {
             status,
             reason: status_reason(status),
             content_type: "application/json",
+            cache_control: CACHE_CONTROL_NO_STORE,
+            csp: None,
+            set_cookies: Vec::new(),
+            body,
+            suppress_body: false,
+        }
+    }
+
+    fn from_browser_outcome(outcome: BrowserHttpOutcome) -> Self {
+        let body = serde_json::to_vec(&outcome.body).unwrap_or_else(|_| b"{}".to_vec());
+        Self {
+            status: outcome.status,
+            reason: status_reason(outcome.status),
+            content_type: "application/json",
+            cache_control: CACHE_CONTROL_NO_STORE,
+            csp: None,
+            set_cookies: outcome.set_cookies,
             body,
             suppress_body: false,
         }
@@ -449,19 +486,44 @@ impl HttpResponse {
             status,
             reason: status_reason(status),
             content_type,
+            cache_control: CACHE_CONTROL_NO_STORE,
+            csp: None,
+            set_cookies: Vec::new(),
             body,
             suppress_body,
         }
     }
 
+    fn with_cache_control(mut self, value: &'static str) -> Self {
+        self.cache_control = value;
+        self
+    }
+
+    fn with_csp(mut self, value: &'static str) -> Self {
+        self.csp = Some(value);
+        self
+    }
+
     fn write_to(&self, stream: &mut TcpStream) {
-        let head = format!(
-            "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n",
+        let mut head = format!(
+            "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: {}\r\nX-Content-Type-Options: nosniff\r\n",
             self.status,
             self.reason,
             self.content_type,
             self.body.len(),
+            self.cache_control,
         );
+        if let Some(csp) = self.csp {
+            head.push_str("Content-Security-Policy: ");
+            head.push_str(csp);
+            head.push_str("\r\n");
+        }
+        for cookie in &self.set_cookies {
+            head.push_str("Set-Cookie: ");
+            head.push_str(cookie);
+            head.push_str("\r\n");
+        }
+        head.push_str("\r\n");
         if stream.write_all(head.as_bytes()).is_ok() && !self.suppress_body {
             let _ = stream.write_all(&self.body);
         }
@@ -564,7 +626,17 @@ fn read_http_request(stream: &TcpStream) -> Result<ParsedHttpRequest, HttpRespon
                 &json!({"error": "MALFORMED_HEADERS"}),
             ));
         }
-        headers.insert(key, value.trim().to_owned());
+        if key == "cookie" {
+            headers
+                .entry(key)
+                .and_modify(|existing| {
+                    existing.push_str("; ");
+                    existing.push_str(value.trim());
+                })
+                .or_insert_with(|| value.trim().to_owned());
+        } else {
+            headers.insert(key, value.trim().to_owned());
+        }
     }
 
     let content_length = match headers.get("content-length") {
@@ -614,6 +686,28 @@ fn content_type_for_path(path: &Path) -> &'static str {
     }
 }
 
+fn path_has_file_extension(rel_path: &str) -> bool {
+    let trimmed = rel_path.trim_end_matches('/');
+    let last_segment = trimmed.rsplit('/').next().unwrap_or(trimmed);
+    !last_segment.is_empty() && last_segment.contains('.')
+}
+
+fn resolve_static_web_root(release_dir: &Path) -> Option<PathBuf> {
+    let web_dir = release_dir.join("web");
+    if let Ok(canon) = fs::canonicalize(&web_dir) {
+        if canon.is_dir() {
+            return Some(canon);
+        }
+    }
+    let fallback_dir = release_dir.join("static").join("app");
+    if let Ok(canon) = fs::canonicalize(&fallback_dir) {
+        if canon.is_dir() {
+            return Some(canon);
+        }
+    }
+    None
+}
+
 fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: bool) -> HttpResponse {
     let raw_rel = if request_path == "/app" || request_path == "/app/" {
         "index.html"
@@ -640,17 +734,21 @@ fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: boo
         return HttpResponse::json(400, &json!({"error": "INVALID_ASSET_PATH"}));
     }
 
-    let static_root = release_dir.join("static").join("app");
-    let Ok(canon_root) = fs::canonicalize(&static_root) else {
+    let Some(canon_root) = resolve_static_web_root(release_dir) else {
         return HttpResponse::json(404, &json!({"error": "ASSET_NOT_FOUND"}));
     };
-    if !canon_root.is_dir() {
-        return HttpResponse::json(404, &json!({"error": "ASSET_NOT_FOUND"}));
-    }
+
+    // Extensionless SPA routes under `/app/*` serve `index.html` with strict CSP + `no-store`.
+    // Asset paths with an extension MUST exist under `web/` (or `static/app/`) or return 404 JSON.
+    let effective_rel = if path_has_file_extension(raw_rel) {
+        raw_rel
+    } else {
+        "index.html"
+    };
 
     let mut current = canon_root.clone();
     let mut component_count = 0usize;
-    for comp in Path::new(raw_rel).components() {
+    for comp in Path::new(effective_rel).components() {
         match comp {
             Component::Normal(part) => {
                 component_count += 1;
@@ -685,17 +783,43 @@ fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: boo
     match fs::read(&canon_target) {
         Ok(bytes) => {
             let ct = content_type_for_path(&canon_target);
-            HttpResponse::raw(200, ct, bytes, head_only)
+            let resp = HttpResponse::raw(200, ct, bytes, head_only);
+            if ct.starts_with("text/html") {
+                resp.with_cache_control(CACHE_CONTROL_NO_STORE)
+                    .with_csp(MINI_APP_CSP)
+            } else if effective_rel.starts_with("assets/") || effective_rel.starts_with("vendor/") {
+                resp.with_cache_control(CACHE_CONTROL_IMMUTABLE)
+            } else {
+                resp.with_cache_control(CACHE_CONTROL_NO_STORE)
+            }
         }
         Err(_) => HttpResponse::json(404, &json!({"error": "ASSET_NOT_FOUND"})),
     }
 }
 
+fn build_browser_request_meta(
+    req: &ParsedHttpRequest,
+    bound_addr: SocketAddr,
+) -> BrowserRequestMeta {
+    let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
+    BrowserRequestMeta {
+        session_cookie: cookies.get(SESSION_COOKIE_NAME).cloned(),
+        csrf_cookie: cookies.get(CSRF_COOKIE_NAME).cloned(),
+        csrf_header: req.headers.get("x-csrf-token").cloned(),
+        origin_header: req.headers.get("origin").cloned(),
+        host_header: req.headers.get("host").cloned(),
+        expected_origin: format!("http://{bound_addr}"),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn handle_contract_dispatch(
     req: &ParsedHttpRequest,
     child_id: &str,
+    bound_addr: SocketAddr,
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
+    browser_service: Option<&BrowserSessionService>,
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
     if !live_state.mode.allows_ingress() {
@@ -747,6 +871,22 @@ fn handle_contract_dispatch(
         );
     };
 
+    if is_dev25_contract(child_id) {
+        let Some(svc) = browser_service else {
+            return HttpResponse::json(
+                503,
+                &json!({
+                    "code": "TEMPORARILY_UNAVAILABLE",
+                    "correlation_id": "corr-browser-runtime-unavailable",
+                    "retryable": true,
+                }),
+            );
+        };
+        let meta = build_browser_request_meta(req, bound_addr);
+        let outcome = rt_handle.block_on(svc.dispatch_contract(child_id, &req.body, &meta));
+        return HttpResponse::from_browser_outcome(outcome);
+    }
+
     let Ok(command_id) = CommandId::parse_selector(child_id.to_owned()) else {
         return HttpResponse::json(400, &json!({"error": "INVALID_COMMAND_SELECTOR"}));
     };
@@ -797,6 +937,97 @@ fn handle_contract_dispatch(
                 }),
             )
         }
+    }
+}
+
+fn handle_testing_endpoint(
+    req: &ParsedHttpRequest,
+    live_state: &LiveReadinessState,
+    browser_service: Option<&BrowserSessionService>,
+    rt_handle: &tokio::runtime::Handle,
+) -> HttpResponse {
+    if !live_state.mode.allows_ingress() {
+        return HttpResponse::json(404, &json!({"error": "INGRESS_DISABLED_IN_WORKER_MODE"}));
+    }
+    if live_state.session_adapter.is_none() {
+        return HttpResponse::json(404, &json!({"error": "ROUTE_NOT_FOUND"}));
+    }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error": "METHOD_NOT_ALLOWED"}));
+    }
+
+    let verdict = live_state.evaluate(AdmissionSurface::ProductIngress);
+    if !verdict.ready {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "codes": verdict.codes,
+            }),
+        );
+    }
+
+    let Some(_permit) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "codes": ["SHUTTING_DOWN_DRAIN"],
+            }),
+        );
+    };
+
+    // Privileged test mutation endpoints strictly require `X-Functional-Session-Token`
+    // (adapter secret only, NEVER accepting browser cookies).
+    let requires_adapter_secret = matches!(
+        req.path.as_str(),
+        "/v2/testing/seed-home" | "/v2/testing/mutate-capability"
+    );
+    if requires_adapter_secret {
+        let tok = req
+            .headers
+            .get("x-functional-session-token")
+            .map(String::as_str);
+        if !live_state.verify_functional_token(tok) {
+            return HttpResponse::json(
+                401,
+                &json!({
+                    "error": "FUNCTIONAL_ADAPTER_TOKEN_REQUIRED",
+                    "external_effects_enabled": false,
+                }),
+            );
+        }
+    }
+
+    let Some(svc) = browser_service else {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "BROWSER_SESSION_RUNTIME_UNAVAILABLE",
+                "external_effects_enabled": false,
+            }),
+        );
+    };
+
+    let result = match req.path.as_str() {
+        "/v2/testing/synthetic-entry" => rt_handle.block_on(svc.handle_synthetic_entry(&req.body)),
+        "/v2/testing/seed-home" => rt_handle.block_on(svc.handle_seed_home(&req.body)),
+        "/v2/testing/mutate-capability" => {
+            rt_handle.block_on(svc.handle_mutate_capability(&req.body))
+        }
+        _ => return HttpResponse::json(404, &json!({"error": "ROUTE_NOT_FOUND"})),
+    };
+
+    match result {
+        Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
+        Err(err) => HttpResponse::json(
+            err.http_status(),
+            &json!({
+                "error": err.code(),
+                "code": err.contract_code(),
+                "external_effects_enabled": false,
+            }),
+        ),
     }
 }
 
@@ -1137,13 +1368,16 @@ fn handle_worker_admit(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn route_http_request(
     req: &ParsedHttpRequest,
+    bound_addr: SocketAddr,
     release_dir: &Path,
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
     bootstrap_service: Option<&CoreBootstrapService>,
     worker_service: Option<&DurableWorkerService>,
+    browser_service: Option<&BrowserSessionService>,
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
     let head_only = req.method == "HEAD";
@@ -1212,8 +1446,23 @@ fn route_http_request(
         return handle_bootstrap_admit(req, live_state, bootstrap_service, rt_handle);
     }
 
+    if matches!(
+        req.path.as_str(),
+        "/v2/testing/synthetic-entry" | "/v2/testing/seed-home" | "/v2/testing/mutate-capability"
+    ) {
+        return handle_testing_endpoint(req, live_state, browser_service, rt_handle);
+    }
+
     if let Some(child_id) = req.path.strip_prefix("/v2/contracts/") {
-        return handle_contract_dispatch(req, child_id, live_state, dispatcher, rt_handle);
+        return handle_contract_dispatch(
+            req,
+            child_id,
+            bound_addr,
+            live_state,
+            dispatcher,
+            browser_service,
+            rt_handle,
+        );
     }
 
     if req.path == "/v2" || req.path.starts_with("/v2/") {
@@ -1229,11 +1478,13 @@ fn route_http_request(
 #[allow(clippy::too_many_arguments)]
 fn handle_tcp_connection(
     mut stream: TcpStream,
+    bound_addr: SocketAddr,
     release_dir: &Path,
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
     bootstrap_service: Option<&CoreBootstrapService>,
     worker_service: Option<&DurableWorkerService>,
+    browser_service: Option<&BrowserSessionService>,
     rt_handle: &tokio::runtime::Handle,
 ) {
     let _ = stream.set_nonblocking(false);
@@ -1243,11 +1494,13 @@ fn handle_tcp_connection(
     let response = match read_http_request(&stream) {
         Ok(req) => route_http_request(
             &req,
+            bound_addr,
             release_dir,
             live_state,
             dispatcher,
             bootstrap_service,
             worker_service,
+            browser_service,
             rt_handle,
         ),
         Err(err_resp) => err_resp,
@@ -1322,6 +1575,7 @@ impl BoundHttpServer {
         let live_state = config.live_state;
         let bootstrap_service = config.bootstrap_service;
         let worker_service = config.worker_service;
+        let browser_service = config.browser_service;
         let requests_handled = Arc::new(AtomicU64::new(0));
         let worker_heartbeats = Arc::new(AtomicU64::new(0));
         let active_connections = Arc::new(AtomicUsize::new(0));
@@ -1382,17 +1636,20 @@ impl BoundHttpServer {
                     let disp = Arc::clone(&dispatcher);
                     let boot_svc = bootstrap_service.clone();
                     let work_svc = worker_service.clone();
+                    let browser_svc = browser_service.clone();
                     let handle = rt_handle.clone();
                     let active_ctr = Arc::clone(&active_connections);
 
                     let jh = thread::spawn(move || {
                         handle_tcp_connection(
                             stream,
+                            bound_addr,
                             &rel,
                             &state,
                             &disp,
                             boot_svc.as_deref(),
                             work_svc.as_deref(),
+                            browser_svc.as_deref(),
                             &handle,
                         );
                         active_ctr.fetch_sub(1, Ordering::SeqCst);
@@ -2107,6 +2364,90 @@ mod tests {
             BoundHttpServer::bind(cfg),
             Err(HttpServerError::InvalidListenAddr)
         ));
+        let _ = fs::remove_dir_all(&release_dir);
+    }
+
+    #[test]
+    fn spa_routes_csp_immutable_assets_and_testing_gates() {
+        let release_dir = make_temp_release_dir("dev25-spa");
+        let web_root = release_dir.join("web");
+        fs::create_dir_all(web_root.join("assets")).expect("create web/assets");
+        fs::create_dir_all(web_root.join("vendor")).expect("create web/vendor");
+        fs::write(web_root.join("index.html"), b"<!doctype html><div id='root'></div>")
+            .expect("write index");
+        fs::write(web_root.join("assets/app.js"), b"console.log('ok');")
+            .expect("write js");
+        fs::write(web_root.join("vendor/telegram-web-app.js"), b"window.Telegram={};")
+            .expect("write vendor");
+
+        let inputs = Arc::new(RwLock::new(healthy_inputs()));
+        let shutdown = Arc::new(ShutdownCoordinator::new());
+        let adapter = FunctionalSessionAdapter::from_token("dev25-adapter-secret").expect("adapter");
+        let live_state = Arc::new(LiveReadinessState::new(
+            ProcessMode::Ingress,
+            inputs,
+            Arc::clone(&shutdown),
+            Some(adapter),
+            None,
+        ));
+        let mut cfg = ServeRuntimeConfig::new(
+            SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
+            ProcessMode::Ingress,
+            release_dir.clone(),
+            live_state,
+        );
+        cfg.install_signals = false;
+        let server = BoundHttpServer::bind(cfg).expect("bind spa server");
+        let addr = server.local_addr();
+        let handle = thread::spawn(move || server.run());
+
+        // Extensionless SPA route returns index.html with CSP & no-store.
+        let mut stream = TcpStream::connect(addr).expect("connect");
+        stream
+            .write_all(b"GET /app/owner HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            .expect("write");
+        let mut raw = Vec::new();
+        stream.read_to_end(&mut raw).expect("read");
+        let text = String::from_utf8_lossy(&raw);
+        assert!(text.starts_with("HTTP/1.1 200 OK"));
+        assert!(text.contains("Content-Security-Policy: default-src 'self'"));
+        assert!(text.contains("Cache-Control: no-store"));
+        assert!(text.contains("<div id='root'></div>"));
+
+        // Immutable assets & vendor script caching.
+        let mut stream = TcpStream::connect(addr).expect("connect");
+        stream
+            .write_all(b"GET /app/assets/app.js HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            .expect("write");
+        let mut raw = Vec::new();
+        stream.read_to_end(&mut raw).expect("read");
+        let text = String::from_utf8_lossy(&raw);
+        assert!(text.starts_with("HTTP/1.1 200 OK"));
+        assert!(text.contains("Cache-Control: public, max-age=31536000, immutable"));
+
+        // Missing extension asset returns 404 JSON, NEVER HTML fallback.
+        let (st, ct, body) = raw_http_request(
+            addr,
+            "GET /app/assets/missing.js HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
+        assert_eq!(st, 404);
+        assert!(ct.starts_with("application/json"));
+        let v: Value = serde_json::from_slice(&body).expect("missing asset json");
+        assert_eq!(v["error"], "ASSET_NOT_FOUND");
+
+        // Privileged test mutation endpoint rejects requests without X-Functional-Session-Token.
+        let (st, ct, body) = raw_http_request(
+            addr,
+            "POST /v2/testing/mutate-capability HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{}",
+        );
+        assert_eq!(st, 401);
+        assert!(ct.starts_with("application/json"));
+        let v: Value = serde_json::from_slice(&body).expect("unauth mutate json");
+        assert_eq!(v["error"], "FUNCTIONAL_ADAPTER_TOKEN_REQUIRED");
+
+        shutdown.begin_drain();
+        let outcome = handle.join().expect("join spa server");
+        assert_eq!(outcome.exit_code, EXIT_OK);
         let _ = fs::remove_dir_all(&release_dir);
     }
 }
