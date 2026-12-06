@@ -2571,7 +2571,7 @@ async fn run_dev24_journey() {
     assert_eq!(own_msgs.len(), 2);
     assert!(own_msgs.iter().all(|m| m["visibility"] == "PUBLIC"));
     assert!(own_msgs.iter().all(|m| m["body"] != SENSITIVE_STAFF_NOTE));
-    let queue_msgs = support_pages(&app, 1, &ticket_id, "QUEUE", "messages", 5, &mut obs).await;
+    let queue_msgs = support_pages(&app, 1, &ticket_id, "QUEUE", "messages", 1, &mut obs).await;
     assert_eq!(queue_msgs.len(), 3);
     assert!(queue_msgs.iter().any(|m| m["visibility"] == "STAFF_ONLY"));
 
