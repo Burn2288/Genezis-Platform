@@ -1,6 +1,8 @@
-//! DEV-23 S7: Bounded `RELEASE-SWITCH-V1` controller with shared exclusive host lock,
-//! durable `HostSwitchJournal` (`NOT_SWITCHED`/`CONFIRMED`/`ABORTED`/`UNKNOWN`),
-//! atomic `HostReleasePointer` updates, and verified schema/rollback compatibility.
+//! DEV-23 S7 (R1 B23-03): Bounded `RELEASE-SWITCH-V1` controller with live DEV-21
+//! `OpAuthorityStore` verification, authoritative OS `SystemTime` freshness checks,
+//! shared exclusive host lock, durable `HostSwitchJournal`
+//! (`NOT_SWITCHED`/`CONFIRMED`/`ABORTED`/`UNKNOWN`), atomic `HostReleasePointer`
+//! updates, and verified schema/rollback compatibility.
 #![allow(dead_code)]
 
 use super::{
@@ -8,9 +10,13 @@ use super::{
         ArtifactOpsError, CompatibilityReport, VerifiedBundleSummary, check_release_compatibility,
         verify_release_bundle,
     },
+    authority_port::{
+        OpOperationalAction, OpOperationalCredentials, VerifiedOpAuthority,
+        verify_and_consume_op_operation,
+    },
     readiness::{EXIT_CONFIG, EXIT_SOFTWARE, EXIT_TEMPFAIL, EXIT_UNAVAILABLE},
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use std::{
     error::Error,
@@ -19,11 +25,13 @@ use std::{
     io::{ErrorKind, Write},
     os::unix::fs::{OpenOptionsExt, PermissionsExt},
     path::{Component, Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 const FORMAT_VERSION_V1: u64 = 1;
 const REQUIRED_AUTH_KIND: &str = "OP_SESSION";
 const MAX_OPAQUE_ID_LEN: usize = 128;
+const MAX_SECRET_LEN: usize = 256;
 
 /// Safe, fixed-variant error taxonomy for `RELEASE-SWITCH-V1`.
 /// Never echoes raw filesystem paths, credentials, or auth envelopes.
@@ -114,24 +122,48 @@ impl SwitchOutcomeState {
     }
 }
 
+/// OP release-switch authorization envelope loaded strictly from private `--auth-fd`.
+/// All authoritative session/JIT/approval/proof checks run live against `OpAuthorityStore`
+/// using OS `SystemTime::now()`; optional `now_utc` is never trusted for expiry checks.
 #[derive(Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReleaseSwitchAuth {
     pub principal_id: String,
     pub auth_kind: String,
+    pub deployment_id: String,
+    pub op_session_id: String,
+    pub op_session_secret: String,
     pub op_case_id: String,
     pub jit_grant_id: String,
-    pub independent_approval_id: String,
+    #[serde(alias = "independent_approval_id")]
+    pub approval_id: String,
+    pub proof_id: String,
+    #[serde(alias = "original_request_receipt_id")]
+    pub request_receipt_id: String,
     #[serde(default)]
     pub approver_principal_id: Option<String>,
     pub bound_target_release: String,
     #[serde(default)]
     pub operation_id: Option<String>,
+    /// Optional non-authoritative caller field; strictly ignored for expiry/freshness checks.
     #[serde(default)]
-    pub request_receipt_id: Option<String>,
-    pub now_utc: String,
+    pub now_utc: Option<String>,
     #[serde(default)]
     pub expires_at_utc: Option<String>,
+}
+
+impl ReleaseSwitchAuth {
+    pub fn to_operational_credentials(&self) -> OpOperationalCredentials {
+        OpOperationalCredentials {
+            op_session_id: self.op_session_id.clone(),
+            op_session_secret: self.op_session_secret.clone(),
+            op_case_id: self.op_case_id.clone(),
+            jit_grant_id: self.jit_grant_id.clone(),
+            approval_id: self.approval_id.clone(),
+            proof_id: self.proof_id.clone(),
+            original_request_receipt_id: self.request_receipt_id.clone(),
+        }
+    }
 }
 
 impl fmt::Debug for ReleaseSwitchAuth {
@@ -139,11 +171,15 @@ impl fmt::Debug for ReleaseSwitchAuth {
         f.debug_struct("ReleaseSwitchAuth")
             .field("principal_id", &"[REDACTED]")
             .field("auth_kind", &self.auth_kind)
+            .field("deployment_id", &self.deployment_id)
+            .field("op_session_id", &"[REDACTED]")
+            .field("op_session_secret", &"[REDACTED]")
             .field("op_case_id", &"[REDACTED]")
             .field("jit_grant_id", &"[REDACTED]")
-            .field("independent_approval_id", &"[REDACTED]")
+            .field("approval_id", &"[REDACTED]")
+            .field("proof_id", &"[REDACTED]")
+            .field("request_receipt_id", &"[REDACTED]")
             .field("bound_target_release", &self.bound_target_release)
-            .field("now_utc", &self.now_utc)
             .finish()
     }
 }
@@ -282,6 +318,18 @@ impl Drop for HostControllerLock {
     }
 }
 
+fn authoritative_os_now_secs() -> Result<i64, ReleaseSwitchError> {
+    let dur = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| ReleaseSwitchError::InternalInvariant)?;
+    i64::try_from(dur.as_secs()).map_err(|_| ReleaseSwitchError::InternalInvariant)
+}
+
+fn format_utc_secs(ts: i64) -> Result<String, ReleaseSwitchError> {
+    let dt = DateTime::<Utc>::from_timestamp(ts, 0).ok_or(ReleaseSwitchError::InternalInvariant)?;
+    Ok(dt.to_rfc3339_opts(SecondsFormat::Secs, true))
+}
+
 fn encode_hex(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = String::with_capacity(bytes.len() * 2);
@@ -304,6 +352,10 @@ fn is_valid_opaque_id(value: &str) -> bool {
         && value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b':'))
+}
+
+fn is_valid_secret(value: &str) -> bool {
+    !value.is_empty() && value.len() <= MAX_SECRET_LEN && !value.chars().any(char::is_control)
 }
 
 fn is_valid_release_segment(release_id: &str) -> bool {
@@ -523,17 +575,25 @@ pub fn load_auth_from_fd_or_path(fd_or_path: &str) -> Result<ReleaseSwitchAuth, 
     serde_json::from_slice(&bytes).map_err(|_| ReleaseSwitchError::AuthorityDenied)
 }
 
+/// Validates syntactic `ReleaseSwitchAuth` invariants against the authoritative OS clock.
+/// Caller-supplied `auth.now_utc` is intentionally ignored for expiry validation.
 pub fn validate_release_switch_auth(
     auth: &ReleaseSwitchAuth,
     target_release_id: &str,
+    authoritative_now_secs: i64,
 ) -> Result<(), ReleaseSwitchError> {
     if auth.auth_kind != REQUIRED_AUTH_KIND {
         return Err(ReleaseSwitchError::AuthorityDenied);
     }
     if !is_valid_opaque_id(&auth.principal_id)
+        || !is_valid_opaque_id(&auth.deployment_id)
+        || !is_valid_opaque_id(&auth.op_session_id)
+        || !is_valid_secret(&auth.op_session_secret)
         || !is_valid_opaque_id(&auth.op_case_id)
         || !is_valid_opaque_id(&auth.jit_grant_id)
-        || !is_valid_opaque_id(&auth.independent_approval_id)
+        || !is_valid_opaque_id(&auth.approval_id)
+        || !is_valid_opaque_id(&auth.proof_id)
+        || !is_valid_opaque_id(&auth.request_receipt_id)
         || !is_valid_release_segment(&auth.bound_target_release)
     {
         return Err(ReleaseSwitchError::AuthorityDenied);
@@ -551,16 +611,10 @@ pub fn validate_release_switch_auth(
             return Err(ReleaseSwitchError::InvalidInput);
         }
     }
-    if let Some(ref rcpt_id) = auth.request_receipt_id {
-        if !is_valid_opaque_id(rcpt_id) {
-            return Err(ReleaseSwitchError::InvalidInput);
-        }
-    }
 
-    let now_dt = parse_utc(&auth.now_utc).map_err(|_| ReleaseSwitchError::AuthorityDenied)?;
     if let Some(ref exp_raw) = auth.expires_at_utc {
         let exp_dt = parse_utc(exp_raw).map_err(|_| ReleaseSwitchError::AuthorityDenied)?;
-        if now_dt >= exp_dt {
+        if authoritative_now_secs >= exp_dt.timestamp() {
             return Err(ReleaseSwitchError::AuthorityDenied);
         }
     }
@@ -628,6 +682,51 @@ fn map_artifact_err(err: ArtifactOpsError) -> ReleaseSwitchError {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn verify_op_authority_for_switch(
+    op_authority_store_path: &Path,
+    auth: &ReleaseSwitchAuth,
+    bundle: &VerifiedBundleSummary,
+    target_release_id: &str,
+    current_schema: u64,
+    authoritative_now_secs: i64,
+    consume_proof: bool,
+) -> Result<VerifiedOpAuthority, ReleaseSwitchError> {
+    validate_host_file_path(op_authority_store_path)
+        .map_err(|_| ReleaseSwitchError::AuthorityDenied)?;
+    reject_existing_symlink(op_authority_store_path)
+        .map_err(|_| ReleaseSwitchError::AuthorityDenied)?;
+
+    if bundle.deployment_id != auth.deployment_id {
+        return Err(ReleaseSwitchError::AuthorityDenied);
+    }
+
+    let creds = auth.to_operational_credentials();
+    let verified = verify_and_consume_op_operation(
+        op_authority_store_path,
+        OpOperationalAction::ReleaseSwitch,
+        &creds,
+        Some(auth.deployment_id.as_str()),
+        target_release_id,
+        current_schema.max(1),
+        &bundle.release_manifest_sha256,
+        authoritative_now_secs,
+        consume_proof,
+    )
+    .map_err(|_| ReleaseSwitchError::AuthorityDenied)?;
+
+    if verified.principal_id != auth.principal_id {
+        return Err(ReleaseSwitchError::AuthorityDenied);
+    }
+    if let Some(ref approver) = auth.approver_principal_id {
+        if approver != &verified.approver_principal_id {
+            return Err(ReleaseSwitchError::AuthorityDenied);
+        }
+    }
+
+    Ok(verified)
+}
+
 fn persist_journal(
     journal_path: &Path,
     journal: &HostSwitchJournal,
@@ -688,9 +787,12 @@ pub fn seed_initial_host_pointer(
     Ok(pointer)
 }
 
-/// `RELEASE-SWITCH-V1` prepare phase: verifies OP/release authority, allowlisted target
-/// release SHA-256 + Ed25519 signature, and schema/rollback compatibility before writing
-/// a durable `PREPARED` (`NOT_SWITCHED`) `HostSwitchJournal`.
+/// `RELEASE-SWITCH-V1` prepare phase: computes authoritative OS UTC time, verifies
+/// allowlisted target release SHA-256 + Ed25519 signature, verifies live DEV-21 OP
+/// authority (`OpSession`, `OpCase`, `JitGrant`, independent `OpApproval`, `OpProof`
+/// bound to verified manifest digest without consuming it yet), acquires the shared
+/// exclusive host lock, checks schema/rollback compatibility, and writes a durable
+/// `PREPARED` (`NOT_SWITCHED`) `HostSwitchJournal`.
 /// Incompatible rollbacks are denied (exit `78`) with pointer untouched and
 /// `admission_closed_on_unsafe_rollback = true` recorded in the journal.
 #[allow(clippy::too_many_arguments)]
@@ -699,17 +801,42 @@ pub fn prepare_release_switch(
     pointer_path: &Path,
     journal_path: &Path,
     lock_path: &Path,
+    op_authority_store_path: &Path,
     target_release_id: &str,
     current_schema: u64,
     auth: &ReleaseSwitchAuth,
     trust_override_path: Option<&Path>,
 ) -> Result<ReleasePrepareReport, ReleaseSwitchError> {
+    let os_now_secs = authoritative_os_now_secs()?;
+    let os_now_utc = format_utc_secs(os_now_secs)?;
+
     let target_dir = resolve_allowlisted_release_dir(releases_root, target_release_id)?;
-    validate_release_switch_auth(auth, target_release_id)?;
+    validate_release_switch_auth(auth, target_release_id, os_now_secs)?;
     if let Some(trust_path) = trust_override_path {
         validate_host_file_path(trust_path)?;
         reject_existing_symlink(trust_path)?;
     }
+
+    let auth_path = target_dir.join("release-authorization.json");
+    let default_trust_path = target_dir.join("release-trust.json");
+    let trust_path = trust_override_path.unwrap_or(default_trust_path.as_path());
+    let manifest_path = target_dir.join("release.json");
+
+    let bundle = verify_release_bundle(&target_dir, &auth_path, trust_path, &os_now_utc)
+        .map_err(map_artifact_err)?;
+    if bundle.release_id != target_release_id {
+        return Err(ReleaseSwitchError::ArtifactVerificationFailed);
+    }
+
+    let verified_op = verify_op_authority_for_switch(
+        op_authority_store_path,
+        auth,
+        &bundle,
+        target_release_id,
+        current_schema,
+        os_now_secs,
+        false,
+    )?;
 
     let _lock = HostControllerLock::acquire(lock_path)?;
 
@@ -717,10 +844,7 @@ pub fn prepare_release_switch(
         Some(ref id) => id.clone(),
         None => fresh_id("relop")?,
     };
-    let receipt_id = match auth.request_receipt_id {
-        Some(ref id) => id.clone(),
-        None => fresh_id("relrcpt")?,
-    };
+    let receipt_id = verified_op.original_request_receipt_id.clone();
 
     let existing_journal: Option<HostSwitchJournal> =
         read_regular_json_optional(journal_path, ReleaseSwitchError::JournalInvalid)?;
@@ -750,25 +874,15 @@ pub fn prepare_release_switch(
     let from_release_id = current_pointer.as_ref().map(|p| p.release_id.clone());
     let from_generation = current_pointer.as_ref().map_or(0, |p| p.generation);
 
-    let auth_path = target_dir.join("release-authorization.json");
-    let default_trust_path = target_dir.join("release-trust.json");
-    let trust_path = trust_override_path.unwrap_or(default_trust_path.as_path());
-    let manifest_path = target_dir.join("release.json");
-
-    let bundle = verify_release_bundle(&target_dir, &auth_path, trust_path, &auth.now_utc)
-        .map_err(map_artifact_err)?;
-    if bundle.release_id != target_release_id {
-        return Err(ReleaseSwitchError::ArtifactVerificationFailed);
-    }
-
     let compatibility = match check_release_compatibility(
         current_schema,
         &manifest_path,
         from_release_id.as_deref(),
     ) {
         Ok(report) => report,
-        Err(art_err @ (ArtifactOpsError::RollbackNotAllowed | ArtifactOpsError::IncompatibleSchema)) =>
-        {
+        Err(
+            art_err @ (ArtifactOpsError::RollbackNotAllowed | ArtifactOpsError::IncompatibleSchema),
+        ) => {
             let is_unsafe_rollback = art_err == ArtifactOpsError::RollbackNotAllowed
                 || (current_schema > 0 && bundle.migration_target < current_schema)
                 || (current_schema > bundle.schema_max);
@@ -782,10 +896,10 @@ pub fn prepare_release_switch(
                 format_version: FORMAT_VERSION_V1,
                 operation_id,
                 receipt_id,
-                op_case_id: auth.op_case_id.clone(),
-                jit_grant_id: auth.jit_grant_id.clone(),
-                independent_approval_id: auth.independent_approval_id.clone(),
-                principal_id: auth.principal_id.clone(),
+                op_case_id: verified_op.case_id,
+                jit_grant_id: verified_op.grant_id,
+                independent_approval_id: verified_op.approval_id,
+                principal_id: verified_op.principal_id,
                 from_release_id,
                 from_generation,
                 target_release_id: target_release_id.to_owned(),
@@ -799,8 +913,8 @@ pub fn prepare_release_switch(
                 outcome: SwitchOutcomeState::Aborted,
                 admission_closed_on_unsafe_rollback: is_unsafe_rollback,
                 last_error_code: Some(mapped.code().to_owned()),
-                prepared_at_utc: auth.now_utc.clone(),
-                updated_at_utc: auth.now_utc.clone(),
+                prepared_at_utc: os_now_utc.clone(),
+                updated_at_utc: os_now_utc,
             };
             persist_journal(journal_path, &aborted_journal, existing_journal.is_some())?;
             return Err(mapped);
@@ -812,10 +926,10 @@ pub fn prepare_release_switch(
         format_version: FORMAT_VERSION_V1,
         operation_id: operation_id.clone(),
         receipt_id: receipt_id.clone(),
-        op_case_id: auth.op_case_id.clone(),
-        jit_grant_id: auth.jit_grant_id.clone(),
-        independent_approval_id: auth.independent_approval_id.clone(),
-        principal_id: auth.principal_id.clone(),
+        op_case_id: verified_op.case_id,
+        jit_grant_id: verified_op.grant_id,
+        independent_approval_id: verified_op.approval_id,
+        principal_id: verified_op.principal_id,
         from_release_id: from_release_id.clone(),
         from_generation,
         target_release_id: target_release_id.to_owned(),
@@ -829,8 +943,8 @@ pub fn prepare_release_switch(
         outcome: SwitchOutcomeState::NotSwitched,
         admission_closed_on_unsafe_rollback: false,
         last_error_code: None,
-        prepared_at_utc: auth.now_utc.clone(),
-        updated_at_utc: auth.now_utc.clone(),
+        prepared_at_utc: os_now_utc.clone(),
+        updated_at_utc: os_now_utc,
     };
     persist_journal(journal_path, &journal, existing_journal.is_some())?;
 
@@ -857,18 +971,45 @@ fn execute_release_switch_internal(
     pointer_path: &Path,
     journal_path: &Path,
     lock_path: &Path,
+    op_authority_store_path: &Path,
     target_release_id: &str,
     current_schema: u64,
     auth: &ReleaseSwitchAuth,
     trust_override_path: Option<&Path>,
     simulate_post_intent_crash: bool,
 ) -> Result<ReleaseExecuteReport, ReleaseSwitchError> {
+    let os_now_secs = authoritative_os_now_secs()?;
+    let os_now_utc = format_utc_secs(os_now_secs)?;
+
     let target_dir = resolve_allowlisted_release_dir(releases_root, target_release_id)?;
-    validate_release_switch_auth(auth, target_release_id)?;
+    validate_release_switch_auth(auth, target_release_id, os_now_secs)?;
     if let Some(trust_path) = trust_override_path {
         validate_host_file_path(trust_path)?;
         reject_existing_symlink(trust_path)?;
     }
+
+    let auth_path = target_dir.join("release-authorization.json");
+    let default_trust_path = target_dir.join("release-trust.json");
+    let trust_path = trust_override_path.unwrap_or(default_trust_path.as_path());
+    let manifest_path = target_dir.join("release.json");
+
+    let bundle = verify_release_bundle(&target_dir, &auth_path, trust_path, &os_now_utc)
+        .map_err(map_artifact_err)?;
+    if bundle.release_id != target_release_id {
+        return Err(ReleaseSwitchError::ArtifactVerificationFailed);
+    }
+
+    // Pre-lock live OP authority check (`consume_proof = false`):
+    // fails closed on revoked/expired/missing authority without burning proof on LockBusy/Unknown.
+    let pre_verified = verify_op_authority_for_switch(
+        op_authority_store_path,
+        auth,
+        &bundle,
+        target_release_id,
+        current_schema,
+        os_now_secs,
+        false,
+    )?;
 
     let _lock = HostControllerLock::acquire(lock_path)?;
 
@@ -896,23 +1037,23 @@ fn execute_release_switch_internal(
     if journal.intent_written {
         journal.outcome = SwitchOutcomeState::Unknown;
         journal.last_error_code = Some(ReleaseSwitchError::OperationUnknownBlocked.code().to_owned());
-        journal.updated_at_utc = auth.now_utc.clone();
+        journal.updated_at_utc = os_now_utc;
         persist_journal(journal_path, &journal, true)?;
         return Err(ReleaseSwitchError::OperationUnknownBlocked);
     }
 
-    // Re-check authority and target binding against the prepared journal under the lock.
+    // Re-check verified OP authority and target binding against the prepared journal under lock.
     if journal.target_release_id != target_release_id
-        || journal.principal_id != auth.principal_id
-        || journal.op_case_id != auth.op_case_id
-        || journal.jit_grant_id != auth.jit_grant_id
-        || journal.independent_approval_id != auth.independent_approval_id
+        || journal.principal_id != pre_verified.principal_id
+        || journal.op_case_id != pre_verified.case_id
+        || journal.jit_grant_id != pre_verified.grant_id
+        || journal.independent_approval_id != pre_verified.approval_id
         || journal.current_schema != current_schema
     {
         return Err(ReleaseSwitchError::AuthorityDenied);
     }
 
-    // CAS check on current host release pointer before writing intent.
+    // CAS check on current host release pointer before consuming proof or writing intent.
     let current_pointer: Option<HostReleasePointer> =
         read_regular_json_optional(pointer_path, ReleaseSwitchError::PointerMismatch)?;
     let observed_release = current_pointer.as_ref().map(|p| p.release_id.as_str());
@@ -923,16 +1064,8 @@ fn execute_release_switch_internal(
         return Err(ReleaseSwitchError::PointerMismatch);
     }
 
-    // Re-verify target release integrity, signature, and compatibility under the host lock.
-    let auth_path = target_dir.join("release-authorization.json");
-    let default_trust_path = target_dir.join("release-trust.json");
-    let trust_path = trust_override_path.unwrap_or(default_trust_path.as_path());
-    let manifest_path = target_dir.join("release.json");
-
-    let bundle = verify_release_bundle(&target_dir, &auth_path, trust_path, &auth.now_utc)
-        .map_err(map_artifact_err)?;
-    if bundle.release_id != target_release_id
-        || bundle.release_manifest_sha256 != journal.target_release_manifest_sha256
+    // Re-verify target digests match prepared journal and compatibility still holds.
+    if bundle.release_manifest_sha256 != journal.target_release_manifest_sha256
         || bundle.binary_sha256 != journal.target_binary_sha256
     {
         return Err(ReleaseSwitchError::ArtifactVerificationFailed);
@@ -945,12 +1078,26 @@ fn execute_release_switch_internal(
     )
     .map_err(map_artifact_err)?;
 
+    // Consume single-use `OpProof` (`consume_proof = true`) right before writing durable intent
+    // + mutating host pointer so LockBusy/Unknown/CAS failures never burn a valid proof.
+    let exec_now_secs = authoritative_os_now_secs()?;
+    let exec_now_utc = format_utc_secs(exec_now_secs)?;
+    let _consumed_op = verify_op_authority_for_switch(
+        op_authority_store_path,
+        auth,
+        &bundle,
+        target_release_id,
+        current_schema,
+        exec_now_secs,
+        true,
+    )?;
+
     // Step 1: Durably persist intent (`UNKNOWN`) + fsync BEFORE mutating the host pointer.
     // Any crash after this point leaves `UNKNOWN` on disk and blocks blind re-execution.
     journal.intent_written = true;
     journal.outcome = SwitchOutcomeState::Unknown;
     journal.last_error_code = Some(ReleaseSwitchError::OperationUnknownBlocked.code().to_owned());
-    journal.updated_at_utc = auth.now_utc.clone();
+    journal.updated_at_utc = exec_now_utc.clone();
     persist_journal(journal_path, &journal, true)?;
 
     if simulate_post_intent_crash {
@@ -972,7 +1119,7 @@ fn execute_release_switch_internal(
         schema_min: bundle.schema_min,
         schema_max: bundle.schema_max,
         target_schema: bundle.migration_target,
-        updated_at_utc: auth.now_utc.clone(),
+        updated_at_utc: exec_now_utc.clone(),
         last_operation_id: journal.operation_id.clone(),
     };
     let pointer_bytes =
@@ -982,7 +1129,7 @@ fn execute_release_switch_internal(
     // Step 3: Durably record `CONFIRMED` + fsync in `HostSwitchJournal`.
     journal.outcome = SwitchOutcomeState::Confirmed;
     journal.last_error_code = None;
-    journal.updated_at_utc = auth.now_utc.clone();
+    journal.updated_at_utc = exec_now_utc.clone();
     persist_journal(journal_path, &journal, true)?;
 
     Ok(ReleaseExecuteReport {
@@ -993,20 +1140,21 @@ fn execute_release_switch_internal(
         active_release_id: target_release_id.to_owned(),
         from_release_id: journal.from_release_id,
         is_rollback: journal.is_rollback,
-        updated_at_utc: auth.now_utc.clone(),
+        updated_at_utc: exec_now_utc,
     })
 }
 
-/// `RELEASE-SWITCH-V1` execute phase: acquires the shared exclusive controller lock,
-/// re-checks `NOT_SWITCHED` + authority + pointer CAS + release verification, writes
-/// durable intent + `fsync`, atomically updates `HostReleasePointer`, and marks
-/// `HostSwitchJournal` as `CONFIRMED` + `fsync`.
+/// `RELEASE-SWITCH-V1` execute phase: verifies live DEV-21 OP authority against OS clock,
+/// acquires the shared exclusive controller lock, re-checks `NOT_SWITCHED` + pointer CAS
+/// + release verification, consumes single-use `OpProof`, writes durable intent + `fsync`,
+/// atomically updates `HostReleasePointer`, and marks `HostSwitchJournal` `CONFIRMED` + `fsync`.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_release_switch(
     releases_root: &Path,
     pointer_path: &Path,
     journal_path: &Path,
     lock_path: &Path,
+    op_authority_store_path: &Path,
     target_release_id: &str,
     current_schema: u64,
     auth: &ReleaseSwitchAuth,
@@ -1017,6 +1165,7 @@ pub fn execute_release_switch(
         pointer_path,
         journal_path,
         lock_path,
+        op_authority_store_path,
         target_release_id,
         current_schema,
         auth,
@@ -1026,14 +1175,15 @@ pub fn execute_release_switch(
 }
 
 /// Deterministic post-intent crash injector for functional/unit verification:
-/// writes durable `UNKNOWN` intent to `HostSwitchJournal` + `fsync`, then aborts
-/// BEFORE touching `HostReleasePointer`, proving repeat execution is blocked.
+/// consumes live OP proof, writes durable `UNKNOWN` intent to `HostSwitchJournal` + `fsync`,
+/// then aborts BEFORE touching `HostReleasePointer`, proving repeat execution is blocked.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_release_switch_simulate_post_intent_crash(
     releases_root: &Path,
     pointer_path: &Path,
     journal_path: &Path,
     lock_path: &Path,
+    op_authority_store_path: &Path,
     target_release_id: &str,
     current_schema: u64,
     auth: &ReleaseSwitchAuth,
@@ -1044,6 +1194,7 @@ pub fn execute_release_switch_simulate_post_intent_crash(
         pointer_path,
         journal_path,
         lock_path,
+        op_authority_store_path,
         target_release_id,
         current_schema,
         auth,
@@ -1083,12 +1234,24 @@ pub fn release_controller_status(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core_ops::artifacts::create_signed_test_release;
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use crate::core_ops::{
+        artifacts::create_signed_test_release,
+        authority_port::{
+            ApprovedOpJitBundle, EstablishedOpSession, establish_op_session,
+            issue_operational_proof, open_and_approve_deployment_jit, revoke_op_grant,
+            revoke_op_session, seed_synthetic_deployment_op_trust,
+        },
+    };
 
-    const TEST_NOW: &str = "2026-12-06T00:00:00Z";
-    const TEST_EXP: &str = "2026-12-06T00:15:00Z";
+    const TEST_DEP_ID: &str = "dep-dev23";
     const TEST_SEED: [u8; 32] = [0x42u8; 32];
+
+    struct TestOpFixture {
+        store_path: PathBuf,
+        req_session: EstablishedOpSession,
+        auth_session: EstablishedOpSession,
+        jit: ApprovedOpJitBundle,
+    }
 
     fn temp_workspace(tag: &str) -> PathBuf {
         let nanos = SystemTime::now()
@@ -1096,70 +1259,136 @@ mod tests {
             .expect("system clock")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "genezis-dev23-s7-{tag}-{}-{nanos}",
+            "genezis-dev23-s7-r1-{tag}-{}-{nanos}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).expect("create temp dir");
         dir
     }
 
-    fn make_auth(target: &str, op_id: &str) -> ReleaseSwitchAuth {
-        ReleaseSwitchAuth {
-            principal_id: "op-requester-1".to_owned(),
-            auth_kind: "OP_SESSION".to_owned(),
-            op_case_id: "case-rel-001".to_owned(),
-            jit_grant_id: "jit-rel-001".to_owned(),
-            independent_approval_id: "appr-rel-001".to_owned(),
-            approver_principal_id: Some("op-authorizer-2".to_owned()),
-            bound_target_release: target.to_owned(),
-            operation_id: Some(op_id.to_owned()),
-            request_receipt_id: Some(format!("rcpt-{op_id}")),
-            now_utc: TEST_NOW.to_owned(),
-            expires_at_utc: Some(TEST_EXP.to_owned()),
+    fn write_dummy_bin(root: &Path) -> PathBuf {
+        let bin = root.join("dummy-genezis-core");
+        fs::write(&bin, b"#!/bin/sh\necho dev23-s7-r1-test-binary\n").expect("write dummy bin");
+        bin
+    }
+
+    fn seed_op_fixture(state_dir: &Path, now_secs: i64) -> TestOpFixture {
+        let store_path = state_dir.join("op-authority.json");
+        let seeded = seed_synthetic_deployment_op_trust(&store_path, TEST_DEP_ID, now_secs)
+            .expect("seed op deployment trust");
+        let req_session = establish_op_session(
+            &store_path,
+            &seeded.requester_roster_id,
+            &seeded.requester_subject,
+            &seeded.requester_fingerprint,
+            "assert-req-login-1",
+            now_secs,
+        )
+        .expect("establish requester session");
+        let auth_session = establish_op_session(
+            &store_path,
+            &seeded.authorizer_roster_id,
+            &seeded.authorizer_subject,
+            &seeded.authorizer_fingerprint,
+            "assert-auth-login-1",
+            now_secs,
+        )
+        .expect("establish authorizer session");
+        let jit = open_and_approve_deployment_jit(
+            &store_path,
+            &req_session.handle(),
+            &auth_session.handle(),
+            &[OpOperationalAction::ReleaseSwitch],
+            "DEV23_RELEASE_SWITCH",
+            900,
+            now_secs,
+        )
+        .expect("approve release switch jit");
+        TestOpFixture {
+            store_path,
+            req_session,
+            auth_session,
+            jit,
         }
     }
 
-    fn write_dummy_bin(root: &Path) -> PathBuf {
-        let bin = root.join("dummy-genezis-core");
-        fs::write(&bin, b"#!/bin/sh\necho dev23-s7-test-binary\n").expect("write dummy bin");
-        bin
+    fn make_live_auth(
+        fixture: &TestOpFixture,
+        target: &str,
+        current_schema: u64,
+        manifest_sha256: &str,
+        op_id: &str,
+        proof_now_secs: i64,
+    ) -> ReleaseSwitchAuth {
+        let proof_id = issue_operational_proof(
+            &fixture.store_path,
+            &fixture.req_session.handle(),
+            OpOperationalAction::ReleaseSwitch,
+            &fixture.jit.case_id,
+            target,
+            current_schema.max(1),
+            manifest_sha256,
+            proof_now_secs,
+        )
+        .expect("issue operational release switch proof");
+
+        ReleaseSwitchAuth {
+            principal_id: fixture.req_session.principal_id.clone(),
+            auth_kind: "OP_SESSION".to_owned(),
+            deployment_id: TEST_DEP_ID.to_owned(),
+            op_session_id: fixture.req_session.session_id.clone(),
+            op_session_secret: fixture.req_session.session_secret.clone(),
+            op_case_id: fixture.jit.case_id.clone(),
+            jit_grant_id: fixture.jit.grant_id.clone(),
+            approval_id: fixture.jit.approval_id.clone(),
+            proof_id,
+            request_receipt_id: fixture.jit.request_receipt_id.clone(),
+            approver_principal_id: Some(fixture.jit.approver_principal_id.clone()),
+            bound_target_release: target.to_owned(),
+            operation_id: Some(op_id.to_owned()),
+            now_utc: None,
+            expires_at_utc: Some(format_utc_secs(proof_now_secs + 600).expect("exp utc")),
+        }
     }
 
     #[test]
     fn prepare_execute_upgrade_and_compatible_rollback_with_status() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
         let ws = temp_workspace("upgrade-rollback");
         let releases_root = ws.join("releases");
         let state_dir = ws.join("state");
         fs::create_dir_all(&releases_root).expect("releases root");
         fs::create_dir_all(&state_dir).expect("state dir");
         let dummy_bin = write_dummy_bin(&ws);
+        let op = seed_op_fixture(&state_dir, now_secs);
 
         let b1 = create_signed_test_release(
             &releases_root.join("rel-v1"),
             &dummy_bin,
             "rel-v1",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             1,
             &["rel-v2"],
             1,
             2,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v1");
-        let _b2 = create_signed_test_release(
+        let b2 = create_signed_test_release(
             &releases_root.join("rel-v2"),
             &dummy_bin,
             "rel-v2",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             2,
             &[],
             1,
             2,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v2");
 
@@ -1167,9 +1396,16 @@ mod tests {
             &b1.release_dir,
             &b1.authorization_path,
             &b1.release_trust_path,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("verify rel-v1");
+        let v2_summary = verify_release_bundle(
+            &b2.release_dir,
+            &b2.authorization_path,
+            &b2.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v2");
 
         let pointer_path = state_dir.join("host-pointer.json");
         let lock_path = state_dir.join("controller.lock");
@@ -1182,18 +1418,29 @@ mod tests {
             &lock_path,
             "rel-v1",
             &v1_summary,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("seed initial pointer");
         assert_eq!(initial_ptr.generation, 1);
         assert_eq!(initial_ptr.release_id, "rel-v1");
 
-        let auth_up = make_auth("rel-v2", "op-upgrade-v2");
+        let auth_up = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-upgrade-v2",
+            now_secs,
+        );
+        // Debug formatting must never leak op_session_secret.
+        assert!(!format!("{auth_up:?}").contains(&auth_up.op_session_secret));
+
         let prep = prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_upgrade,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &auth_up,
@@ -1209,6 +1456,7 @@ mod tests {
             &pointer_path,
             &journal_upgrade,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &auth_up,
@@ -1219,28 +1467,61 @@ mod tests {
         assert_eq!(exec.pointer_generation, 2);
         assert_eq!(exec.active_release_id, "rel-v2");
 
-        // Repeat execute on CONFIRMED journal MUST fail closed without touching pointer.
+        // Reused proof on CONFIRMED journal MUST fail closed (AuthorityDenied, exit 78).
+        let reused_err = execute_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_upgrade,
+            &lock_path,
+            &op.store_path,
+            "rel-v2",
+            2,
+            &auth_up,
+            None,
+        )
+        .expect_err("reused proof must fail");
+        assert_eq!(reused_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(reused_err.exit_code(), EXIT_CONFIG);
+
+        // Even with a fresh proof, repeat execute on CONFIRMED journal MUST fail closed without touching pointer.
+        let auth_up_fresh = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-upgrade-v2",
+            now_secs,
+        );
         let repeat_err = execute_release_switch(
             &releases_root,
             &pointer_path,
             &journal_upgrade,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
-            &auth_up,
+            &auth_up_fresh,
             None,
         )
         .expect_err("repeat confirmed execute must fail");
         assert_eq!(repeat_err, ReleaseSwitchError::OperationAlreadyConfirmed);
         assert_eq!(repeat_err.exit_code(), EXIT_CONFIG);
 
-        // Compatible rollback rel-v2 -> rel-v1 (schema 2 still within rel-v1 [1, 2] & allowlisted).
-        let auth_rb = make_auth("rel-v1", "op-rollback-v1");
+        // Compatible rollback rel-v2 -> rel-v1 (schema 2 within rel-v1 [1, 2] & allowlisted).
+        let auth_rb = make_live_auth(
+            &op,
+            "rel-v1",
+            2,
+            &v1_summary.release_manifest_sha256,
+            "op-rollback-v1",
+            now_secs,
+        );
         let prep_rb = prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_rollback,
             &lock_path,
+            &op.store_path,
             "rel-v1",
             2,
             &auth_rb,
@@ -1256,6 +1537,7 @@ mod tests {
             &pointer_path,
             &journal_rollback,
             &lock_path,
+            &op.store_path,
             "rel-v1",
             2,
             &auth_rb,
@@ -1271,7 +1553,10 @@ mod tests {
             .expect("read status");
         assert_eq!(status.outcome, Some(SwitchOutcomeState::Confirmed));
         assert_eq!(
-            status.pointer.as_ref().map(|p| (p.release_id.as_str(), p.generation)),
+            status
+                .pointer
+                .as_ref()
+                .map(|p| (p.release_id.as_str(), p.generation)),
             Some(("rel-v1", 3))
         );
         assert!(!status.admission_closed_on_unsafe_rollback);
@@ -1280,47 +1565,390 @@ mod tests {
     }
 
     #[test]
-    fn denies_incompatible_rollback_and_preserves_pointer_with_admission_closed() {
-        let ws = temp_workspace("unsafe-rollback");
+    fn revocation_between_prepare_and_execute_blocks_execute() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
+        let ws = temp_workspace("revoke-mid-switch");
+        let releases_root = ws.join("releases");
+        let state_dir = ws.join("state");
+        fs::create_dir_all(&releases_root).expect("releases root");
+        fs::create_dir_all(&state_dir).expect("state dir");
+        let dummy_bin = write_dummy_bin(&ws);
+        let op = seed_op_fixture(&state_dir, now_secs);
+
+        let b1 = create_signed_test_release(
+            &releases_root.join("rel-v1"),
+            &dummy_bin,
+            "rel-v1",
+            TEST_DEP_ID,
+            "functional",
+            1,
+            &[],
+            1,
+            2,
+            TEST_SEED,
+            &now_utc,
+        )
+        .expect("create rel-v1");
+        let b2 = create_signed_test_release(
+            &releases_root.join("rel-v2"),
+            &dummy_bin,
+            "rel-v2",
+            TEST_DEP_ID,
+            "functional",
+            2,
+            &[],
+            1,
+            2,
+            TEST_SEED,
+            &now_utc,
+        )
+        .expect("create rel-v2");
+        let v1_summary = verify_release_bundle(
+            &b1.release_dir,
+            &b1.authorization_path,
+            &b1.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v1");
+        let v2_summary = verify_release_bundle(
+            &b2.release_dir,
+            &b2.authorization_path,
+            &b2.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v2");
+
+        let pointer_path = state_dir.join("host-pointer.json");
+        let lock_path = state_dir.join("controller.lock");
+        let journal_path = state_dir.join("journal-revoke.json");
+
+        seed_initial_host_pointer(
+            &releases_root,
+            &pointer_path,
+            &lock_path,
+            "rel-v1",
+            &v1_summary,
+            &now_utc,
+        )
+        .expect("seed pointer");
+
+        let auth = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-revoke-test",
+            now_secs,
+        );
+        prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op.store_path,
+            "rel-v2",
+            2,
+            &auth,
+            None,
+        )
+        .expect("prepare succeeds before revocation");
+
+        // Revoke JIT grant live between prepare and execute.
+        revoke_op_grant(
+            &op.store_path,
+            &op.auth_session.handle(),
+            &op.jit.grant_id,
+            now_secs,
+        )
+        .expect("revoke jit grant");
+
+        let err = execute_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op.store_path,
+            "rel-v2",
+            2,
+            &auth,
+            None,
+        )
+        .expect_err("revoked jit must block execute");
+        assert_eq!(err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(err.exit_code(), EXIT_CONFIG);
+
+        // Pointer must remain untouched at rel-v1 generation 1.
+        let status =
+            release_controller_status(&journal_path, &pointer_path, &lock_path).expect("status");
+        assert_eq!(
+            status
+                .pointer
+                .as_ref()
+                .map(|p| (p.release_id.as_str(), p.generation)),
+            Some(("rel-v1", 1))
+        );
+        assert_eq!(status.outcome, Some(SwitchOutcomeState::NotSwitched));
+
+        // Session revocation between prepare and execute also blocks execute.
+        let state_dir_sess = ws.join("state-sess");
+        fs::create_dir_all(&state_dir_sess).expect("state dir sess");
+        let op2 = seed_op_fixture(&state_dir_sess, now_secs);
+        let pointer2 = state_dir_sess.join("host-pointer.json");
+        let lock2 = state_dir_sess.join("controller.lock");
+        let journal2 = state_dir_sess.join("journal-sess-revoke.json");
+        seed_initial_host_pointer(
+            &releases_root,
+            &pointer2,
+            &lock2,
+            "rel-v1",
+            &v1_summary,
+            &now_utc,
+        )
+        .expect("seed pointer2");
+        let auth2 = make_live_auth(
+            &op2,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-sess-revoke",
+            now_secs,
+        );
+        prepare_release_switch(
+            &releases_root,
+            &pointer2,
+            &journal2,
+            &lock2,
+            &op2.store_path,
+            "rel-v2",
+            2,
+            &auth2,
+            None,
+        )
+        .expect("prepare2");
+        revoke_op_session(&op2.store_path, &op2.req_session.session_id, now_secs)
+            .expect("revoke op session");
+        let sess_err = execute_release_switch(
+            &releases_root,
+            &pointer2,
+            &journal2,
+            &lock2,
+            &op2.store_path,
+            "rel-v2",
+            2,
+            &auth2,
+            None,
+        )
+        .expect_err("revoked session must block execute");
+        assert_eq!(sess_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(sess_err.exit_code(), EXIT_CONFIG);
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn expired_op_proof_and_session_rejected_against_os_clock_even_with_forged_now_utc() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
+        let ws = temp_workspace("expired-os-clock");
         let releases_root = ws.join("releases");
         let state_dir = ws.join("state");
         fs::create_dir_all(&releases_root).expect("releases root");
         fs::create_dir_all(&state_dir).expect("state dir");
         let dummy_bin = write_dummy_bin(&ws);
 
-        let _b1 = create_signed_test_release(
+        let b2 = create_signed_test_release(
+            &releases_root.join("rel-v2"),
+            &dummy_bin,
+            "rel-v2",
+            TEST_DEP_ID,
+            "functional",
+            2,
+            &[],
+            1,
+            2,
+            TEST_SEED,
+            &now_utc,
+        )
+        .expect("create rel-v2");
+        let v2_summary = verify_release_bundle(
+            &b2.release_dir,
+            &b2.authorization_path,
+            &b2.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v2");
+
+        // Case A: Proof issued 300s ago (> 120s TTL), caller payload claims now_utc = past + 10s.
+        let past_proof_secs = now_secs - 300;
+        let op_expired_proof = seed_op_fixture(&state_dir, past_proof_secs);
+        let mut auth_expired_proof = make_live_auth(
+            &op_expired_proof,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-expired-proof",
+            past_proof_secs,
+        );
+        auth_expired_proof.now_utc = Some(format_utc_secs(past_proof_secs + 10).expect("forged"));
+        auth_expired_proof.expires_at_utc = Some(format_utc_secs(now_secs + 600).expect("exp"));
+
+        let pointer_path = state_dir.join("host-pointer.json");
+        let lock_path = state_dir.join("controller.lock");
+        let journal_path = state_dir.join("journal-expired.json");
+
+        let proof_err = prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op_expired_proof.store_path,
+            "rel-v2",
+            2,
+            &auth_expired_proof,
+            None,
+        )
+        .expect_err("expired proof must fail against OS clock");
+        assert_eq!(proof_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(proof_err.exit_code(), EXIT_CONFIG);
+
+        // Case B: Session idle-expired (2400s ago > 1800s idle TTL) with forged earlier now_utc.
+        let state_dir_old = ws.join("state-old-sess");
+        fs::create_dir_all(&state_dir_old).expect("state old");
+        let past_sess_secs = now_secs - 2400;
+        let op_expired_sess = seed_op_fixture(&state_dir_old, past_sess_secs);
+        let mut auth_expired_sess = make_live_auth(
+            &op_expired_sess,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-expired-sess",
+            past_sess_secs,
+        );
+        auth_expired_sess.now_utc = Some(format_utc_secs(past_sess_secs + 5).expect("forged"));
+        auth_expired_sess.expires_at_utc = Some(format_utc_secs(now_secs + 600).expect("exp"));
+
+        let sess_err = prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op_expired_sess.store_path,
+            "rel-v2",
+            2,
+            &auth_expired_sess,
+            None,
+        )
+        .expect_err("expired session must fail against OS clock");
+        assert_eq!(sess_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(sess_err.exit_code(), EXIT_CONFIG);
+
+        // Case C: Missing op_authority_store_path fails closed with AuthorityDenied (exit 78).
+        let fresh_state = ws.join("state-fresh");
+        fs::create_dir_all(&fresh_state).expect("fresh state");
+        let op_fresh = seed_op_fixture(&fresh_state, now_secs);
+        let auth_fresh = make_live_auth(
+            &op_fresh,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-missing-store",
+            now_secs,
+        );
+        let missing_err = prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &fresh_state.join("does-not-exist.json"),
+            "rel-v2",
+            2,
+            &auth_fresh,
+            None,
+        )
+        .expect_err("missing op authority store must fail");
+        assert_eq!(missing_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(missing_err.exit_code(), EXIT_CONFIG);
+
+        // Case D: Proof bound to wrong manifest digest fails closed with AuthorityDenied (exit 78).
+        let auth_wrong_digest = make_live_auth(
+            &op_fresh,
+            "rel-v2",
+            2,
+            &"0".repeat(64),
+            "op-wrong-digest",
+            now_secs,
+        );
+        let digest_err = prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op_fresh.store_path,
+            "rel-v2",
+            2,
+            &auth_wrong_digest,
+            None,
+        )
+        .expect_err("wrong manifest digest proof must fail");
+        assert_eq!(digest_err, ReleaseSwitchError::AuthorityDenied);
+        assert_eq!(digest_err.exit_code(), EXIT_CONFIG);
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn denies_incompatible_rollback_and_preserves_pointer_with_admission_closed() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
+        let ws = temp_workspace("unsafe-rollback");
+        let releases_root = ws.join("releases");
+        let state_dir = ws.join("state");
+        fs::create_dir_all(&releases_root).expect("releases root");
+        fs::create_dir_all(&state_dir).expect("state dir");
+        let dummy_bin = write_dummy_bin(&ws);
+        let op = seed_op_fixture(&state_dir, now_secs);
+
+        let b1 = create_signed_test_release(
             &releases_root.join("rel-v1"),
             &dummy_bin,
             "rel-v1",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             1,
             &[],
             1,
             1,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v1");
         let b3 = create_signed_test_release(
             &releases_root.join("rel-v3"),
             &dummy_bin,
             "rel-v3",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             3,
             &[],
             2,
             3,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v3");
+        let v1_summary = verify_release_bundle(
+            &b1.release_dir,
+            &b1.authorization_path,
+            &b1.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v1");
         let v3_summary = verify_release_bundle(
             &b3.release_dir,
             &b3.authorization_path,
             &b3.release_trust_path,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("verify rel-v3");
 
@@ -1334,16 +1962,24 @@ mod tests {
             &lock_path,
             "rel-v3",
             &v3_summary,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("seed pointer v3");
 
-        let auth_rb = make_auth("rel-v1", "op-unsafe-rb-1");
+        let auth_rb = make_live_auth(
+            &op,
+            "rel-v1",
+            3,
+            &v1_summary.release_manifest_sha256,
+            "op-unsafe-rb-1",
+            now_secs,
+        );
         let err = prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v1",
             3,
             &auth_rb,
@@ -1358,7 +1994,10 @@ mod tests {
         assert_eq!(status.outcome, Some(SwitchOutcomeState::Aborted));
         assert!(status.admission_closed_on_unsafe_rollback);
         assert_eq!(
-            status.pointer.as_ref().map(|p| (p.release_id.as_str(), p.generation)),
+            status
+                .pointer
+                .as_ref()
+                .map(|p| (p.release_id.as_str(), p.generation)),
             Some(("rel-v3", 1))
         );
 
@@ -1367,6 +2006,7 @@ mod tests {
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v1",
             3,
             &auth_rb,
@@ -1381,48 +2021,58 @@ mod tests {
 
     #[test]
     fn post_intent_crash_records_unknown_and_blocks_repeat_switch() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
         let ws = temp_workspace("unknown-crash");
         let releases_root = ws.join("releases");
         let state_dir = ws.join("state");
         fs::create_dir_all(&releases_root).expect("releases root");
         fs::create_dir_all(&state_dir).expect("state dir");
         let dummy_bin = write_dummy_bin(&ws);
+        let op = seed_op_fixture(&state_dir, now_secs);
 
         let b1 = create_signed_test_release(
             &releases_root.join("rel-v1"),
             &dummy_bin,
             "rel-v1",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             1,
             &[],
             1,
             2,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v1");
-        let _b2 = create_signed_test_release(
+        let b2 = create_signed_test_release(
             &releases_root.join("rel-v2"),
             &dummy_bin,
             "rel-v2",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             2,
             &[],
             1,
             2,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v2");
         let v1_summary = verify_release_bundle(
             &b1.release_dir,
             &b1.authorization_path,
             &b1.release_trust_path,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("verify rel-v1");
+        let v2_summary = verify_release_bundle(
+            &b2.release_dir,
+            &b2.authorization_path,
+            &b2.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v2");
 
         let pointer_path = state_dir.join("host-pointer.json");
         let lock_path = state_dir.join("controller.lock");
@@ -1434,16 +2084,24 @@ mod tests {
             &lock_path,
             "rel-v1",
             &v1_summary,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("seed pointer v1");
 
-        let auth = make_auth("rel-v2", "op-crash-1");
+        let auth = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-crash-1",
+            now_secs,
+        );
         prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &auth,
@@ -1456,6 +2114,7 @@ mod tests {
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &auth,
@@ -1468,34 +2127,46 @@ mod tests {
             release_controller_status(&journal_path, &pointer_path, &lock_path).expect("status");
         assert_eq!(status.outcome, Some(SwitchOutcomeState::Unknown));
         assert_eq!(
-            status.pointer.as_ref().map(|p| (p.release_id.as_str(), p.generation)),
+            status
+                .pointer
+                .as_ref()
+                .map(|p| (p.release_id.as_str(), p.generation)),
             Some(("rel-v1", 1))
         );
 
-        // Repeat execute AND new prepare over UNKNOWN journal MUST be blocked.
+        // Repeat execute with fresh proof AND new prepare over UNKNOWN journal MUST be blocked.
+        let fresh_auth = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-crash-2",
+            now_secs,
+        );
         assert_eq!(
             execute_release_switch(
                 &releases_root,
                 &pointer_path,
                 &journal_path,
                 &lock_path,
+                &op.store_path,
                 "rel-v2",
                 2,
-                &auth,
+                &fresh_auth,
                 None,
             ),
             Err(ReleaseSwitchError::OperationUnknownBlocked)
         );
-        let new_auth = make_auth("rel-v2", "op-crash-2");
         assert_eq!(
             prepare_release_switch(
                 &releases_root,
                 &pointer_path,
                 &journal_path,
                 &lock_path,
+                &op.store_path,
                 "rel-v2",
                 2,
-                &new_auth,
+                &fresh_auth,
                 None,
             ),
             Err(ReleaseSwitchError::OperationUnknownBlocked)
@@ -1506,40 +2177,61 @@ mod tests {
 
     #[test]
     fn rejects_traversal_bad_auth_tampered_artifact_and_lock_contention() {
+        let now_secs = authoritative_os_now_secs().expect("os now");
+        let now_utc = format_utc_secs(now_secs).expect("os now utc");
         let ws = temp_workspace("guards-and-lock");
         let releases_root = ws.join("releases");
         let state_dir = ws.join("state");
         fs::create_dir_all(&releases_root).expect("releases root");
         fs::create_dir_all(&state_dir).expect("state dir");
         let dummy_bin = write_dummy_bin(&ws);
+        let op = seed_op_fixture(&state_dir, now_secs);
 
         let b2 = create_signed_test_release(
             &releases_root.join("rel-v2"),
             &dummy_bin,
             "rel-v2",
-            "dep-dev23",
+            TEST_DEP_ID,
             "functional",
             2,
             &[],
             1,
             2,
             TEST_SEED,
-            TEST_NOW,
+            &now_utc,
         )
         .expect("create rel-v2");
+        let v2_summary = verify_release_bundle(
+            &b2.release_dir,
+            &b2.authorization_path,
+            &b2.release_trust_path,
+            &now_utc,
+        )
+        .expect("verify rel-v2");
 
         let pointer_path = state_dir.join("host-pointer.json");
         let lock_path = state_dir.join("controller.lock");
         let journal_path = state_dir.join("journal-guards.json");
 
+        let ok_auth = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-guards",
+            now_secs,
+        );
+
         // Path traversal rejected.
-        let auth_trav = make_auth("../outside", "op-trav");
+        let mut auth_trav = ok_auth.clone();
+        auth_trav.bound_target_release = "../outside".to_owned();
         assert_eq!(
             prepare_release_switch(
                 &releases_root,
                 &pointer_path,
                 &journal_path,
                 &lock_path,
+                &op.store_path,
                 "../outside",
                 2,
                 &auth_trav,
@@ -1549,7 +2241,7 @@ mod tests {
         );
 
         // Tenant session rejected.
-        let mut bad_auth = make_auth("rel-v2", "op-tenant");
+        let mut bad_auth = ok_auth.clone();
         bad_auth.auth_kind = "TENANT_SESSION".to_owned();
         assert_eq!(
             prepare_release_switch(
@@ -1557,6 +2249,7 @@ mod tests {
                 &pointer_path,
                 &journal_path,
                 &lock_path,
+                &op.store_path,
                 "rel-v2",
                 2,
                 &bad_auth,
@@ -1566,7 +2259,7 @@ mod tests {
         );
 
         // Self-approval rejected.
-        let mut self_appr = make_auth("rel-v2", "op-self");
+        let mut self_appr = ok_auth.clone();
         self_appr.approver_principal_id = Some(self_appr.principal_id.clone());
         assert_eq!(
             prepare_release_switch(
@@ -1574,6 +2267,7 @@ mod tests {
                 &pointer_path,
                 &journal_path,
                 &lock_path,
+                &op.store_path,
                 "rel-v2",
                 2,
                 &self_appr,
@@ -1582,14 +2276,14 @@ mod tests {
             Err(ReleaseSwitchError::AuthorityDenied)
         );
 
-        // Lock contention returns LockBusy (exit 75) on both prepare and status.
+        // Lock contention returns LockBusy (exit 75) on both prepare and status WITHOUT burning proof.
         let held_lock = HostControllerLock::acquire(&lock_path).expect("acquire lock");
-        let ok_auth = make_auth("rel-v2", "op-busy");
         let busy_prepare = prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &ok_auth,
@@ -1605,27 +2299,56 @@ mod tests {
         assert_eq!(busy_status.exit_code(), EXIT_TEMPFAIL);
         drop(held_lock);
 
-        // Tampered binary rejected cleanly.
-        fs::write(b2.release_dir.join("bin/genezis-core"), b"tampered-binary").expect("tamper bin");
-        let tamper_err = prepare_release_switch(
+        // Proof remained unconsumed across LockBusy: prepare + execute now succeed cleanly.
+        prepare_release_switch(
             &releases_root,
             &pointer_path,
             &journal_path,
             &lock_path,
+            &op.store_path,
             "rel-v2",
             2,
             &ok_auth,
             None,
         )
+        .expect("prepare succeeds after lock drop");
+        execute_release_switch(
+            &releases_root,
+            &pointer_path,
+            &journal_path,
+            &lock_path,
+            &op.store_path,
+            "rel-v2",
+            2,
+            &ok_auth,
+            None,
+        )
+        .expect("execute succeeds with preserved proof");
+
+        // Tampered binary rejected cleanly.
+        fs::write(b2.release_dir.join("bin/genezis-core"), b"tampered-binary").expect("tamper bin");
+        let auth_tamper = make_live_auth(
+            &op,
+            "rel-v2",
+            2,
+            &v2_summary.release_manifest_sha256,
+            "op-tamper",
+            now_secs,
+        );
+        let tamper_err = prepare_release_switch(
+            &releases_root,
+            &pointer_path,
+            &state_dir.join("journal-tamper.json"),
+            &lock_path,
+            &op.store_path,
+            "rel-v2",
+            2,
+            &auth_tamper,
+            None,
+        )
         .expect_err("tampered binary must fail");
         assert_eq!(tamper_err, ReleaseSwitchError::ArtifactVerificationFailed);
         assert_eq!(tamper_err.exit_code(), EXIT_CONFIG);
-
-        // Status succeeds once lock is released.
-        let status =
-            release_controller_status(&journal_path, &pointer_path, &lock_path).expect("status ok");
-        assert!(!status.has_pointer);
-        assert!(!status.has_journal);
 
         let _ = fs::remove_dir_all(&ws);
     }
