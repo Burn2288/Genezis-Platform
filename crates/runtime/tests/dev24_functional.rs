@@ -3099,6 +3099,41 @@ async fn run_dev24_journey() {
     .await;
     assert_eq!(corr["state"], "CORRECTED");
     assert_eq!(corr["version"], 2);
+    let corr_id = text(&corr, "correction_id");
+    let corr_wm = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "get_correction_watermark",
+            "scope": tenant_scope,
+            "correction_id": corr_id,
+        }),
+        &mut obs,
+    )
+    .await;
+    let corr_wm_id = text(&corr_wm, "watermark_id");
+    privacy_ok(
+        &app,
+        0,
+        json!({"kind": "run_four_cleanup_consumers", "watermark_id": corr_wm_id, "clock_override": base_ts + 17}),
+        &mut obs,
+    )
+    .await;
+    privacy_ok(
+        &app,
+        0,
+        json!({"kind": "run_restore_consumer_ack", "watermark_id": corr_wm_id, "clock_override": base_ts + 17}),
+        &mut obs,
+    )
+    .await;
+    let corr_q5 = privacy_ok(
+        &app,
+        0,
+        json!({"kind": "evaluate_quorum", "watermark_id": corr_wm_id, "require_restore_lane": true}),
+        &mut obs,
+    )
+    .await;
+    assert_eq!(corr_q5["confirmed"], true);
 
     let exp_req = privacy_ok(
         &app,
