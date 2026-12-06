@@ -112,6 +112,8 @@ def run(repo, output, schemas):
         b'-----BEGIN',
         b'PRIVATE KEY-----',
         b'DEV23_SECRET_LEAK',
+        b'op_session_secret',
+        b'server_mac_key_hex',
         b'op-sess-secret',
         b'op-jit-secret',
         b'op-appr-secret',
