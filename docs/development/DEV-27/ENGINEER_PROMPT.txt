@@ -1,0 +1,1511 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-27
+
+## COMMUNITY HOME & ONBOARDING FORMS
+
+От: Главного аудитора №9.
+
+Кому: ROOT — Главному инженеру GENEZIS-Platform.
+
+Дата: 06.12.2026.
+
+AUTHORIZATION: START_DEV_27_AUTHORIZED.
+
+ACTIVE_LEVEL: FUNCTIONAL_TEST.
+
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10.
+
+---
+
+# 0. Главная цель
+
+Реализовать DEV-27 в полном предусмотренном Roadmap Task №22 объёме FUNCTIONAL_TEST.
+
+Создать работающий пользовательский контур:
+
+- Community Home.
+- Описание сообщества.
+- Правила сообщества.
+- Настройка анкет.
+- Редактирование черновиков форм.
+- Предварительный просмотр.
+- Публикация неизменяемых версий.
+- Начало оформления участия.
+- Возобновление сохранённой анкеты.
+- Заполнение и сохранение ответов.
+- Принятие конкретной версии правил.
+- Отправка анкеты.
+- Первичная фиксация источника.
+- Отображение фактического локального статуса оформления.
+
+Весь основной сценарий должен проходить через реальное Mini App, обслуживаемое запущенным genezis-core, с фактическим сохранением состояния в PostgreSQL.
+
+Не ограничиваться разработкой интерфейсных макетов или синтетическими успешными ответами frontend.
+
+Не начинать DEV-28 и последующие задачи.
+
+---
+
+# 1. Точные исходные данные
+
+Repository:
+
+https://github.com/Burn2288/Genezis-Platform
+
+CORE-FIRST accepted product baseline:
+
+a49fa63274b8dc1f443a1866dadb355177b71dba
+
+Актуальный инфраструктурный main:
+
+c77318d9363f99cfdfb9e25bf8cab41a91197348
+
+Main tree:
+
+6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832
+
+DEV-25 Accepted Delivery:
+
+f85a3bd5da1c3a73063166e76056558ee930d1c0
+
+DEV-25 Audit:
+
+8f846657925d1513523f49dfc07c3194b14d5658
+
+DEV-26 Accepted Delivery:
+
+b591ead942b71975e5ad754cad85b52cdeb822f3
+
+DEV-26 Delivery tree:
+
+03336ac7a05e7e4827ca893d70ef4e30d0dd6058
+
+DEV-26 Tested Source:
+
+2db3deffcf97c3cfa6582c09bae89e85f3c050e0
+
+DEV-26 Tested Source tree:
+
+833e893bbb2ffc4f45c934cf2cacde43f07bac93
+
+DEV-26 Audit commit:
+
+9fc63e3738be0e3b131a1d8e30a1315217c29cc6
+
+DEV-26 audit report:
+
+https://github.com/Burn2288/Genezis-Platform/blob/9fc63e3738be0e3b131a1d8e30a1315217c29cc6/docs/auditor/DEV-26-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md
+
+DEV-26 successful CI:
+
+https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420
+
+DEV-26 handoff:
+
+https://github.com/Burn2288/Genezis-Platform/blob/b591ead942b71975e5ad754cad85b52cdeb822f3/docs/development/DEV-26/HANDOFF.md
+
+DEV-26 architecture disposition:
+
+https://github.com/Burn2288/Genezis-Platform/blob/b591ead942b71975e5ad754cad85b52cdeb822f3/docs/development/DEV-26/CORE_INTEGRATION_MAPPING.md
+
+Рабочая ветка DEV-27:
+
+dev/dev-27-community-home-onboarding
+
+Создавать DEV-27 от точного Accepted Delivery DEV-26, а не только от main.
+
+---
+
+# 2. Preflight и сохранение принятого baseline
+
+ROOT обязан:
+
+1. Проверить actual remote HEAD.
+2. Проверить точные commit/tree.
+3. Подтвердить Accepted Delivery DEV-26.
+4. Подтвердить ancestry DEV-25 и инфраструктурного main.
+5. Создать рабочую ветку DEV-27.
+6. Подтвердить сохранность предыдущих принятых продуктовых файлов и evidence.
+7. Проверить идентичность действующих CI-файлов инфраструктурному main.
+8. Сформировать BASELINE.md.
+9. Зафиксировать точные ownership boundaries.
+10. Опубликовать единое инженерное задание.
+
+Не повторять согласование инфраструктурного baseline DEV-26 без объективной причины.
+
+Не изменять исходные ветки DEV-25 и DEV-26.
+
+Не импортировать аудиторские документы путём изменения их содержимого.
+
+Не выполнять merge в main.
+
+Не выполнять force push или переписывание Tested Source.
+
+---
+
+# 3. Нормативные источники
+
+Roadmap Task №22:
+
+https://github.com/Burn2288/Genezis-Platform/blob/main/docs/roadmap/TASKS.md#task-22
+
+Frozen D2:
+
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2
+
+Основной нормативный документ Onboarding:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/06_ONBOARDING.md
+
+UX:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/05_UX.md
+
+Command Catalog:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/COMMAND_CATALOG.json
+
+Screen Catalog:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/SCREEN_CATALOG.csv
+
+UX Actions:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/UX_ACTIONS.csv
+
+Schemas:
+
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/schemas
+
+Обязательно дополнительно изучить:
+
+- 08_CONTRACTS.md.
+- 09_DATA.md.
+- 10_DELIVERY_STATES.md.
+- 12_AUTH_PRIVACY.md.
+- 15_ACCEPTANCE.md.
+- CAPABILITY_MATRIX.csv.
+- DATA_DICTIONARY.csv.
+- STATE_TRANSITIONS.csv.
+- IMPLEMENTATION_LEVEL_MATRIX.csv.
+- INTERNAL_PROTOCOLS.json.
+- RESOURCE_ADMISSION.md.
+- Applicable Q decisions.
+
+Правила проекта:
+
+https://github.com/Burn2288/Genezis-Platform/blob/main/AGENTS.md
+
+Приоритетное распоряжение владельца:
+
+https://github.com/Burn2288/Genezis-Platform/blob/main/docs/auditor/OWNER_DIRECTIVES/2026-12-04_FUNCTIONAL_TEST_FIRST_BUILD.md
+
+Не переписывать Frozen D2 ради удобства реализации.
+
+---
+
+# 4. Обязательные функции
+
+FC-ENTRY-HOME.
+
+FC-FORM-START.
+
+FC-FORM-RESUME.
+
+FC-FORM-SUBMIT.
+
+FC-FORM-CONFIG.
+
+FC-ATTR-CAPTURE.
+
+Пользовательские поверхности:
+
+- HOME — Community Home.
+- ONBOARD — Onboarding.
+- ONB-LANDING.
+- ONB-FORM.
+- ONB-STATUS.
+- Предусмотренная поверхность настройки анкеты уполномоченным владельцем или администратором.
+
+Точное соответствие названий экранов и UX Actions брать из принятых нормативных источников.
+
+ROOT формирует карту:
+
+Feature → Screen → UX Action → Command → Capability → Assurance → Actual Handler → Storage → Browser Assertion.
+
+Не включать автоматически все операции ONBOARD screen, если соответствующие функции принадлежат последующим задачам Roadmap.
+
+---
+
+# 5. Архитектурные требования и уроки DEV-26
+
+Использовать существующие:
+
+- React.
+- TypeScript.
+- Vite.
+- Rust Core.
+- PostgreSQL.
+- Browser Session.
+- Server-derived actor.
+- Server-derived scope.
+- Current capabilities.
+- Accepted assurance.
+- UnitOfWork.
+- CommitReceipt.
+- Versioned contracts.
+- Idempotency.
+- Durable state.
+
+Не допускать повторения архитектурной проблемы DEV-26.
+
+До начала реализации ROOT и S1 должны определить:
+
+1. Авторитетную запись Community.
+2. Авторитетную запись FormVersion.
+3. Авторитетную запись RulesVersion.
+4. Авторитетный current pointer.
+5. Авторитетную запись OnboardingSubmission.
+6. Авторитетную запись AttributionTouch.
+7. Источник entry generation.
+8. Источник frozen InitialSpacePolicy reference.
+9. Фактических runtime writers каждого состояния.
+10. Transaction boundary каждой операции.
+
+Не создавать независимый дублирующий Core только для Mini App.
+
+Дополнительные UI projections допустимы, если они не становятся самостоятельными источниками authority или конфликтующих lifecycle states.
+
+Если необходимые handlers ещё отсутствуют в release contour, реализовать их в согласованном авторитетном domain boundary.
+
+Не утверждать, что прежний handler повторно используется, если фактически создан новый.
+
+Не изменять ByobState, ProjectTeamState или StepUpState через новые независимые writers без проверки согласованности, установленной в DEV-26.
+
+Не открывать повторно принятый Core без конкретного функционального дефекта.
+
+---
+
+# 6. РОЙ V3.0
+
+Использовать исключительно существующие ROOT + S1–S10.
+
+ROOT — координатор и интегратор.
+
+S1–S10 — самостоятельные инженерные потоки.
+
+Запрещено:
+
+- Создание новых агентов.
+- Создание субагентов.
+- Создание вложенных роёв.
+- Создание одиннадцатого потока.
+- Дополнительные внутренние независимые аудиты.
+- Одновременное редактирование одного файла разными потоками.
+
+ROOT публикует:
+
+docs/development/DEV-27/ENGINEER_PROMPT.txt
+
+docs/development/DEV-27/BASELINE.md
+
+docs/development/DEV-27/WORK.md
+
+docs/development/DEV-27/API_SEAMS.md
+
+docs/development/DEV-27/OWNERSHIP.md
+
+docs/development/DEV-27/COVERAGE_MATRIX.md
+
+Разделить backend по фактическим domain boundaries.
+
+S1 отвечает за общую архитектуру, transport, persistence seams и authority.
+
+S3–S8 могут владеть отдельными backend-модулями своих функций при согласованном ownership.
+
+Не складывать всю новую реализацию в один огромный общий файл без объективной необходимости.
+
+S9 и S10 начинают подготовку интеграционных проверок параллельно с продуктовыми потоками.
+
+---
+
+# 7. S1 — Core contracts, persistence & authority
+
+Вес: 13%.
+
+Подготовить согласованные typed interfaces для следующих canonical operations:
+
+CR-03.home.read.v1
+
+CR-01.settings.read.v1
+
+CR-01.settings.update.v1
+
+CR-04.form.draft.save.v1
+
+CR-04.form.preview.v1
+
+CR-04.form.publish.v1
+
+CR-04.form.versions.list.v1
+
+CR-04.form.read.v1
+
+CR-04.onboarding.start.v1
+
+CR-04.onboarding.resume.v1
+
+CR-04.onboarding.draft.save.v1
+
+CR-05.source.submit.v1
+
+Применимые дополнительные reads использовать исключительно при наличии нормативного основания.
+
+Transport:
+
+POST /v2/contracts/{childID}
+
+X-Contract-Manifest:2.
+
+Использовать точные request/result/error schemas.
+
+Не создавать самодельные несовместимые DTO.
+
+Проверить:
+
+- authenticated actor;
+- server-derived scope;
+- capability;
+- audience;
+- object ownership;
+- current session;
+- expected_version;
+- idempotency;
+- assurance;
+- atomic persistence;
+- safe error projection.
+
+Раздельно проверять:
+
+form.draft
+
+form.preview
+
+form.publish
+
+form.configure
+
+onboarding.self
+
+submission.self
+
+settings.configure
+
+Capability names и scope брать непосредственно из Command Catalog и Capability Matrix.
+
+Для form.publish использовать фактический fresh StepUpProof, привязанный к разрешённому command, intent, scope и target.
+
+Не считать обычный confirmation dialog сильным подтверждением.
+
+Не выдавать административные capabilities на основании role label.
+
+Frontend не должен создавать authority.
+
+---
+
+# 8. S2 — Community Home, description & rules
+
+Вес: 9%.
+
+Функция:
+
+FC-ENTRY-HOME.
+
+Создать полноценную Community Home.
+
+Пользователь до начала оформления должен видеть:
+
+- правильное целевое сообщество;
+- название;
+- описание;
+- назначение;
+- доступную версию правил;
+- фактический текст правил;
+- предусмотренный следующий шаг;
+- доступность оформления;
+- собственное состояние только при наличии соответствующей Session.
+
+Использовать CR-03.home.read.v1.
+
+Community description должна иметь фактический авторитетный источник.
+
+Для предусмотренного изменения description использовать CR-01.settings.update.v1, branch COMMUNITY_HOME.
+
+Изменение description не должно изменять permissions.
+
+Проверить точный read path опубликованного текста правил.
+
+Нельзя заменять правила:
+
+- одним rules_version;
+- статической строкой, не связанной с действующей версией;
+- ссылкой на произвольный документ;
+- выдуманным текстом;
+- автоматически принятым checkbox.
+
+Если в принятом wire contract существует разрыв между обязательным показом текста правил до начала анкеты и доступными reads, ROOT должен зафиксировать конкретную нормативную несовместимость и определить минимальный совместимый способ её устранения.
+
+Не расширять Frozen D2 самостоятельно.
+
+Использовать реальное серверное состояние.
+
+Публичные поля и персональная проекция должны оставаться разделёнными.
+
+Не раскрывать чужие ответы, grants, операции и персональные статусы.
+
+Скрытый или отсутствующий контекст должен давать безопасный unavailable result.
+
+---
+
+# 9. S3 — Form Editor & Draft Configuration
+
+Вес: 9%.
+
+Функция:
+
+FC-FORM-CONFIG.
+
+Создать полноценный редактор анкеты.
+
+Не использовать произвольный универсальный конструктор полей, если он не предусмотрен текущими принятыми schemas.
+
+Реализовать предусмотренную форму источника и принятия правил.
+
+Обязательные нормативные элементы:
+
+- LocalizedText ru/en.
+- Heading.
+- Intro.
+- Question.
+- Ordered SourceChoices.
+- Stable ChoiceId.
+- KNOWN.
+- UNKNOWN.
+- OTHER.
+- Applicable rules reference.
+- Draft state.
+
+Валидация:
+
+Heading: 1–100 Unicode scalar values.
+
+Intro: 1–500.
+
+Question: 1–200.
+
+SourceChoices: 2–12 вариантов.
+
+Название варианта: 1–100.
+
+Ровно один UNKNOWN.
+
+Ровно один OTHER.
+
+Непустые ru/en локализации.
+
+NFC normalization.
+
+Trim по принятым правилам.
+
+Без HTML и недопустимых управляющих символов.
+
+Не допускать одинаковых подписей внутри одной локали после нормализации.
+
+Стабильный ChoiceId сохраняет значение.
+
+Изменение смысла требует нового ChoiceId.
+
+Основной write contract:
+
+CR-04.form.draft.save.v1.
+
+CREATE:
+
+- draft identity отсутствует;
+- expected_version=1 как absent sentinel;
+- создаётся DRAFT version=1.
+
+UPDATE:
+
+- существует DRAFT;
+- expected_version соответствует актуальной версии;
+- результат version=old+1.
+
+Не применять CREATE к существующей записи.
+
+Не редактировать опубликованную неизменяемую версию как DRAFT.
+
+Показать понятную валидацию и VERSION_CONFLICT.
+
+Сохранять введённые, но неподтверждённые сервером изменения как unsaved в рамках текущего клиентского состояния.
+
+---
+
+# 10. S4 — Form Versions, Preview & Publication
+
+Вес: 10%.
+
+Функция:
+
+FC-FORM-CONFIG.
+
+Реализовать:
+
+CR-04.form.versions.list.v1
+
+CR-04.form.preview.v1
+
+CR-04.form.publish.v1
+
+Связанное чтение фактических опубликованных версий.
+
+Обязательные свойства:
+
+1. Preview показывает точную выбранную сохранённую версию.
+2. Preview не создаёт submission.
+3. Preview не создаёт admission.
+4. Preview не создаёт внешнюю Operation.
+5. Preview не меняет current pointer.
+6. Publish требует существующий DRAFT.
+7. Publish использует expected_version.
+8. Publish требует form.publish capability.
+9. Publish требует fresh intent-bound StepUpProof.
+10. Публикуется именно выбранный draft aggregate.
+11. Новая версия становится immutable.
+12. Current pointer изменяется атомарно.
+13. Предыдущая опубликованная версия сохраняется.
+14. Исторические ChoiceId не переинтерпретируются.
+
+Новая версия не должна автоматически заменять frozen form reference существующей разрешённой попытки.
+
+Если политика требует заменить старые правила или старая форма больше не допускается, показать предусмотренный EXPIRED/POLICY_REPLACED outcome.
+
+Не смешивать обычную публикацию новой версии с обязательным прекращением всех старых попыток.
+
+При отсутствии отдельного предусмотренного writer для правила не изобретать несовместимый rules.publish API.
+
+Использовать действующую нормативную версионную модель и явно документировать источник RulesRef.
+
+---
+
+# 11. S5 — Onboarding Start, Resume & Frozen References
+
+Вес: 10%.
+
+Функции:
+
+FC-FORM-START.
+
+FC-FORM-RESUME.
+
+Использовать:
+
+CR-04.onboarding.start.v1
+
+CR-04.onboarding.resume.v1
+
+CR-04.form.read.v1
+
+Start создаёт либо возвращает предусмотренный действующим контрактом результат.
+
+Новая явная попытка:
+
+IN_PROGRESS.
+
+version=1.
+
+Обязательная связь с:
+
+- authenticated subject;
+- community;
+- resource;
+- verified audience;
+- entry generation;
+- frozen FormRef;
+- frozen RulesRef;
+- frozen InitialSpacePolicy reference согласно принятому контракту.
+
+Не реализовывать полный InitialSpacePolicy lifecycle раньше соответствующей задачи.
+
+Для текущего теста использовать предусмотренную серверную запись либо явно объявленный синтетический authoritative fixture.
+
+Не создавать выдуманный frozen reference.
+
+Повторный вход:
+
+- актуальная Session;
+- повторная авторизация;
+- возврат существующей разрешённой попытки;
+- сохранённая версия;
+- сохранённые ответы;
+- исходные frozen references;
+- актуальное состояние.
+
+Resume не должен безусловно создавать новую запись.
+
+Resume не увеличивает version.
+
+Resume не продлевает срок черновика.
+
+Обычный reload не создаёт новое entry generation.
+
+Истечение Telegram query не стирает локально сохранённую анкету.
+
+Проверить normative next_action.
+
+В рамках текущего scope не реализовывать полноценные strict/flexible admission и все reentry branches следующих задач.
+
+Если service-confirmed REUSED_FORM branch требует ещё не реализованного доверенного producer, честно зафиксировать ограничение. Не имитировать подтверждённое новое поколение входа.
+
+---
+
+# 12. S6 — Applicant Form & Durable Draft Save
+
+Вес: 9%.
+
+Функции:
+
+FC-FORM-START.
+
+FC-FORM-RESUME.
+
+Реализовать реальную пользовательскую анкету.
+
+Показать:
+
+- название сообщества;
+- heading;
+- intro;
+- question;
+- доступные source choices;
+- предусмотренный OTHER input;
+- текст правил конкретной редакции;
+- принятие правил;
+- статус сохранения;
+- допустимые действия.
+
+Использовать:
+
+CR-04.onboarding.draft.save.v1.
+
+Сервер принимает только собственную действующую попытку.
+
+SourceChoiceId должен существовать именно в frozen FormVersion.
+
+OTHER:
+
+- дополнительный текст опционален;
+- 1–120 Unicode scalar values после нормализации;
+- пустое значение нормализуется в отсутствие.
+
+KNOWN и UNKNOWN:
+
+- other_text запрещён.
+
+AcceptedRules:
+
+- по умолчанию false;
+- применяется к предъявленной конкретной версии RulesRef;
+- не отмечается автоматически при изменении редакции правил.
+
+Draft Save:
+
+- CAS;
+- version=old+1 при фактической новой записи;
+- подтверждённый server ACK;
+- обновление last_written_at;
+- draft_expires_at = last_written_at + 7 суток.
+
+При чтении или resume срок не продлевается.
+
+Offline keystrokes срок не продлевают.
+
+Неуспешная запись срок не продлевает.
+
+Same-key replay не продлевает срок повторно.
+
+Ответы пользователя не хранить в localStorage/sessionStorage, URL, telemetry и обычных логах.
+
+До подтверждения сервера отображать unsaved.
+
+На ошибке поля перевести focus к сводке и проблемному полю.
+
+---
+
+# 13. S7 — Submission & Onboarding Status
+
+Вес: 10%.
+
+Функция:
+
+FC-FORM-SUBMIT.
+
+Каноническая операция отправки:
+
+CR-05.source.submit.v1.
+
+Не создавать произвольный CR-04.onboarding.submit.
+
+Использовать принятый протокол:
+
+INT-ONB-SOURCE-SUBMIT-v1.
+
+Отправка должна:
+
+- проверять собственника submission;
+- проверять текущую Session и audience;
+- проверять community/resource scope;
+- проверять актуальный version;
+- проверять frozen FormRef;
+- проверять frozen RulesRef;
+- проверять допустимость попытки;
+- проверять SourceAnswer;
+- требовать accepted_rules=true;
+- сохранять точную версию принятых правил;
+- фиксировать серверное время;
+- сохранять локальное состояние SUBMITTED;
+- создавать предусмотренный receipt;
+- сохранять audit/idempotency;
+- сохранять предусмотренные event records.
+
+После отправки не показывать форму как обычный изменяемый черновик.
+
+Same-key same-payload replay возвращает допустимый original receipt без новой отправки.
+
+Same-key different-payload отклоняется согласно контракту.
+
+При потерянном ответе UI показывает проверку сохранённого состояния.
+
+Не создавать повторную submission автоматически.
+
+ONB-STATUS должен отображать фактическое состояние.
+
+Обязательно различать:
+
+OnboardingSubmission.
+
+AccessRequest/Decision.
+
+AccessGrant.
+
+TelegramMembershipObservation.
+
+Operation.
+
+SUBMITTED не означает APPROVED.
+
+SUBMITTED не означает GRANTED.
+
+SUBMITTED не означает ACTIVE membership.
+
+Не создавать локальный grant только вследствие отправки анкеты.
+
+Не выполнять внешний Telegram effect.
+
+Полная очередь решений, admission и выдача initial spaces не входят в DEV-27.
+
+---
+
+# 14. S8 — Initial Attribution Capture
+
+Вес: 7%.
+
+Функция:
+
+FC-ATTR-CAPTURE.
+
+Реализовать только первичную предусмотренную Roadmap фиксацию источника при оформлении.
+
+Сохранить разделение:
+
+- observed invitation/campaign;
+- user self-report;
+- UNKNOWN;
+- OTHER.
+
+Использовать точные normative fields AttributionTouch.
+
+При CR-05.source.submit.v1:
+
+1. Проверить ответ по frozen choice_id/version.
+2. Сохранить exact typed SourceAnswer в onboarding_submission.answers.source.
+3. Сохранить rules_accepted=true.
+4. Сохранить exact typed copy SourceAnswer в attribution_touch.self_report.
+5. Не перезаписывать observed invitation/campaign.
+6. Выполнить требуемую атомарную запись submission/touch.
+7. Сохранить idempotency, receipt и audit.
+
+Self-report не должен превращаться в проверенный observed source.
+
+При отсутствии наблюдения показывать предусмотренное UNKNOWN.
+
+Если используется synthetic observed route, обозначить его как synthetic.
+
+Не выдумывать фактический переход по Telegram invite link.
+
+Не реализовывать:
+
+- attribution dashboards;
+- метрики;
+- агрегированную аналитику;
+- полноценную повторную атрибуцию;
+- source correction lifecycle следующего этапа.
+
+DEV-28 получит соответствующий объём отдельно.
+
+---
+
+# 15. S9 — UX, Integration & Chromium E2E
+
+Вес: 8%.
+
+Сохранить принятый дизайн GENEZIS Editorial Slate & Teal.
+
+Использовать существующие:
+
+- AppShell.
+- ContextSelector.
+- Navigation.
+- SafeDialog.
+- StatusBadge.
+- LiveAnnouncer.
+- Preferences.
+- RU/EN.
+- Responsive layout.
+- Reduced motion.
+
+Создать целостный пользовательский путь, а не набор несвязанных экранов.
+
+Обеспечить:
+
+- доступный Back;
+- выбор разрешённого контекста;
+- управление формой;
+- навигацию по анкете;
+- обязательный текст правил;
+- понятные состояния сохранения;
+- подтверждение отправки;
+- безопасный status view;
+- восстановление после ошибки.
+
+Обязательные viewport:
+
+320×640.
+
+390×844.
+
+1280×800.
+
+Состояния:
+
+LOADING.
+
+EMPTY.
+
+READY.
+
+ERROR.
+
+OFFLINE_LIMITED.
+
+UNKNOWN — там, где он предусмотрен фактической серверной моделью.
+
+Не симулировать внешний UNKNOWN ради визуального покрытия.
+
+Учитывать неблокирующие замечания DEV-26:
+
+- высокая мобильная шапка;
+- слишком большое количество технических IDs;
+- частично английские сообщения в RU-диагностике.
+
+При работе с новыми экранами избегать повторения этих недостатков.
+
+Не проводить тотальный редизайн прежних принятых экранов.
+
+Проверить реальные клавиатурные переходы, focus, доступные labels, reduced motion и отсутствие горизонтального переполнения.
+
+Owner-authored text должен сохранять собственный language label.
+
+RU/EN UI labels не меняют authority или семантику формы.
+
+Сформировать Chromium E2E на все десять исходных критериев.
+
+---
+
+# 16. S10 — CI, Visual Evidence & Delivery Integrity
+
+Вес: 5%.
+
+Использовать принятую GitHub-hosted CI infrastructure.
+
+Infrastructure main:
+
+c77318d9363f99cfdfb9e25bf8cab41a91197348
+
+Workflow:
+
+.github/workflows/functional-test-ci.yml
+
+Wrapper:
+
+scripts/ci/run_functional_ci.py
+
+Предпочтительный runner:
+
+docs/development/DEV-27/run_functional.py
+
+Первый функциональный прогон:
+
+dev27-functional-01.
+
+Последующие номера только после конкретных необходимых исправлений.
+
+Не создавать новую CI-систему.
+
+Не изменять main ради запуска CI без отдельного разрешения.
+
+Использовать exact source commit/tree.
+
+Проверить:
+
+- preflight_ok;
+- build_exit;
+- test_exit;
+- runner_exit;
+- cleanup_ok;
+- criteria;
+- screenshot inventory;
+- GUI_NOT_RUN.
+
+Публиковать:
+
+CI_RUN_MANIFEST.json.
+
+RESULT_SUMMARY.json.
+
+functional.stdout.txt.
+
+COVERAGE_MATRIX.md.
+
+RUN_SUMMARY.md.
+
+Original screenshot artifact.
+
+PNG должны относиться к актуальному Tested Source.
+
+Не заменять PNG хэшами или описаниями.
+
+При изменении frontend в последующей коррекции использовать визуальные доказательства соответствующего нового Tested Source.
+
+Не публиковать реальные пользовательские ответы или другие чувствительные данные.
+
+Использовать исключительно synthetic contour.
+
+---
+
+# 17. Обязательный сквозной сценарий
+
+Подготовить минимум два отдельных сообщества или проекта и отдельные synthetic identities:
+
+- разрешённый editor/publisher;
+- applicant;
+- другая identity либо контекст для проверки isolation.
+
+Сценарий A — настройка формы:
+
+1. Уполномоченный actor открывает Community configuration.
+2. Читает текущее описание и применимые правила.
+3. Создаёт DRAFT анкеты v1.
+4. Настраивает RU/EN content.
+5. Добавляет KNOWN, UNKNOWN и OTHER варианты.
+6. Проверяет серверную валидацию.
+7. Сохраняет DRAFT.
+8. Выполняет preview.
+9. Подтверждает отсутствие изменений current pointer после preview.
+10. Проходит требуемый assurance.
+11. Публикует форму.
+12. Получает фактическую immutable version.
+
+Сценарий B — начало и возобновление:
+
+1. Applicant открывает правильный Community Home.
+2. Видит описание и действующие правила.
+3. Начинает оформление.
+4. Получает frozen FormRef и RulesRef.
+5. Выбирает ответ.
+6. Сохраняет черновик.
+7. Покидает приложение.
+8. Повторно входит в разрешённый context.
+9. Возобновляет именно сохранённую попытку.
+10. Видит ранее подтверждённые сервером данные.
+11. Проверяет отсутствие искусственного увеличения version при resume.
+
+Сценарий C — смена версии:
+
+1. Editor создаёт новую форму.
+2. Публикует новую неизменяемую версию.
+3. Applicant со старой разрешённой попыткой сохраняет frozen reference.
+4. Новая попытка получает новую current version.
+5. Старые ChoiceId не переинтерпретируются.
+6. Если применена обязательная замена правил, старая попытка отображает предусмотренный EXPIRED outcome.
+
+Сценарий D — отправка:
+
+1. Applicant выбирает допустимый вариант.
+2. При необходимости заполняет OTHER.
+3. Принимает конкретную версию правил.
+4. Отправляет анкету.
+5. Получает SUBMITTED.
+6. Сервер сохраняет submission и self-report.
+7. Observed source не перезаписывается.
+8. Повторное чтение показывает SUBMITTED.
+9. Перезапуск Core сохраняет результат.
+10. Не появляется автоматически APPROVED, GRANTED или подтверждённое Telegram membership.
+
+Сценарий E — authority и scope:
+
+1. Непривилегированный actor не может публиковать форму.
+2. Applicant не может читать чужой submission.
+3. Неверный community/resource selector не создаёт authority.
+4. Другая identity не получает чужие персональные ответы.
+5. Попытка использовать неверную версию получает предусмотренный отказ.
+
+Допускаются несколько связанных браузерных сценариев вместо одного чрезмерно длинного теста.
+
+Все сценарии должны опираться на фактическое состояние Core и PostgreSQL.
+
+---
+
+# 18. Десять исходных критериев независимой приёмки
+
+## C01 — Integrated Build & Actual Mini App
+
+Успешная frontend/backend сборка.
+
+Реальное приложение обслуживается genezis-core.
+
+Новые пользовательские маршруты используют фактические серверные handlers.
+
+Основные принятые DEV-25 и DEV-26 маршруты не сломаны.
+
+## C02 — Community Home & Rules
+
+Правильное сообщество.
+
+Фактическое сохраняемое описание.
+
+Видимый текст действующих правил.
+
+Разделение публичной и персональной проекций.
+
+Scope и безопасный unavailable state.
+
+## C03 — Form Draft Configuration
+
+Реальный CREATE/UPDATE черновика.
+
+RU/EN.
+
+Stable ChoiceId.
+
+KNOWN/UNKNOWN/OTHER.
+
+Normative validation.
+
+Correct version semantics.
+
+## C04 — Preview & Publication
+
+Preview точной версии без изменения authoritative state.
+
+Publish существующего DRAFT с правильными capability, proof и CAS.
+
+Immutable published version.
+
+Atomic current pointer.
+
+## C05 — Onboarding Start
+
+Реальное начало собственной попытки.
+
+Правильный community/resource.
+
+Frozen FormRef, RulesRef и предусмотренный policy reference.
+
+Отсутствие искусственного grant.
+
+## C06 — Durable Draft & Resume
+
+Сохранение ответа через actual Core.
+
+Повторный вход.
+
+Возобновление той же попытки.
+
+Сохраняемый version.
+
+Отсутствие продления expiry при read/resume.
+
+## C07 — Version Isolation
+
+Новая публикация не переинтерпретирует старую попытку.
+
+Frozen references сохранены.
+
+Новые попытки получают предусмотренную актуальную версию.
+
+Обязательная замена правил обрабатывается согласно applicable policy.
+
+## C08 — Submission & Source Capture
+
+Фактическая CR-05.source.submit.v1.
+
+Проверка frozen choice.
+
+AcceptedRules.
+
+SUBMITTED.
+
+Точный typed self-report.
+
+Observed source не перезаписывается.
+
+Atomic persistence и idempotency.
+
+## C09 — Authority, Privacy & Status Boundaries
+
+Чужая submission недоступна.
+
+Неавторизованная публикация отклонена.
+
+Сессия и scope проверяются сервером.
+
+Отправка анкеты не превращается в admission, grant или подтверждённое членство.
+
+Персональные ответы не сохраняются в долговременном client storage.
+
+## C10 — Integrated Browser Journey & Visual Quality
+
+Реальный Chromium.
+
+Связанный сценарий editor → publication → applicant → save → resume → submit.
+
+RU/EN.
+
+Responsive UI.
+
+Back.
+
+Focus.
+
+Reduced motion.
+
+Loading/empty/error/offline presentation.
+
+Оригинальные визуальные доказательства.
+
+Сохранять именно эту нумерацию C01–C10.
+
+Внутренние тестовые шаги могут иметь дополнительные идентификаторы при наличии точного mapping.
+
+---
+
+# 19. Визуальные доказательства
+
+Предлагаемый обязательный набор:
+
+01_community_home_mobile.png
+
+02_community_rules_mobile.png
+
+03_form_editor_ru.png
+
+04_form_editor_en.png
+
+05_form_draft_saved.png
+
+06_form_preview.png
+
+07_form_publish_confirmation.png
+
+08_form_versions.png
+
+09_onboarding_start.png
+
+10_onboarding_source_choice.png
+
+11_onboarding_other_input.png
+
+12_onboarding_rules_acceptance.png
+
+13_onboarding_draft_resumed.png
+
+14_onboarding_submitted.png
+
+15_mobile_320px.png
+
+16_desktop_responsive.png
+
+17_onboarding_validation_error.png
+
+18_onboarding_english.png
+
+Допускается уточнение названий и объединение эквивалентных состояний при сохранении полного визуального охвата и совместимости с CI allowlist.
+
+Не превышать действующие лимиты PNG publication.
+
+Каждое изображение должно происходить из реального Chromium и актуального Tested Source.
+
+Использовать только синтетические данные.
+
+---
+
+# 20. Прогресс
+
+Вес потоков:
+
+ROOT — 10%.
+
+S1 — 13%.
+
+S2 — 9%.
+
+S3 — 9%.
+
+S4 — 10%.
+
+S5 — 10%.
+
+S6 — 9%.
+
+S7 — 10%.
+
+S8 — 7%.
+
+S9 — 8%.
+
+S10 — 5%.
+
+Контрольные этапы:
+
+10% — baseline, ownership, normative mapping.
+
+25% — contract seams и подготовленные основные surfaces.
+
+50% — Community Home, editor, publication.
+
+75% — start, draft, resume, submit, source capture.
+
+90% — интеграция, браузерный harness и основной CI.
+
+100% — успешная итоговая поставка, полный evidence и handoff.
+
+Прогресс рассчитывать по фактически подтверждённому объёму.
+
+В каждом отчёте:
+
+DEV-27 [██████████░░░░░░░░░░] 50%
+
+Изменение с предыдущего отчёта.
+
+ROOT и S1–S10.
+
+Engineering progress.
+
+CI status.
+
+Independent acceptance.
+
+Merge status.
+
+Конкретно завершённый объём.
+
+Остаток.
+
+Блокеры.
+
+Точные GitHub links.
+
+Не выдавать завершённый frontend за завершение полной серверной функции.
+
+---
+
+# 21. Ограничения FUNCTIONAL_TEST
+
+Приоритет — реально работающий первый билд, пригодный для пользовательского тестирования.
+
+Не проводить:
+
+- масштабную security qualification;
+- исчерпывающие load tests;
+- глубокую конкурентную квалификацию;
+- сложные production recovery campaigns;
+- production hardening.
+
+Но не обходить базовые authority, version, privacy, persistence и transaction invariants.
+
+Использовать синтетические identities и declared adapters.
+
+Не заявлять реальную Telegram integration.
+
+Не создавать фиктивные successful mutations.
+
+Сохранять:
+
+audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST.
+
+production_ready=false.
+
+achieved_level=NONE.
+
+TELEGRAM_LIVE_GUI_NOT_RUN=true, если реальная Telegram WebView не проверялась.
+
+GUI_NOT_RUN указывать по фактическому выполнению Chromium.
+
+Сохранять исторические DEFERRED:
+
+F14-01.
+
+F14-02.
+
+F17-02.
+
+F17-01.
+
+Не присваивать им PASS без соответствующей отдельной приёмки.
+
+---
+
+# 22. Запрещённое расширение scope
+
+Не начинать DEV-28.
+
+Не реализовывать преждевременно:
+
+- полноценную attribution analytics;
+- attribution correction/reentry lifecycle следующего этапа;
+- strict/flexible admission;
+- Telegram guard lifecycle;
+- очередь approve/decline;
+- owner override;
+- автоматическое назначение initial grants;
+- полноценный InitialSpacePolicy management;
+- migration cohort lifecycle;
+- moderation lifecycle;
+- support UI;
+- global Profile;
+- global Handle;
+- billing.
+
+Не проводить product merge.
+
+Не изменять main.
+
+Не проводить production deployment.
+
+Не использовать реальные Telegram credentials.
+
+Не использовать реальные пользовательские анкеты.
+
+Не выполнять live Telegram effects.
+
+Не создавать новых агентов.
+
+Не переписывать Frozen D2.
+
+Не уничтожать исторические CI evidence.
+
+---
+
+# 23. Итоговый инженерный handoff
+
+После полного завершения представить:
+
+READY_FOR_DEV_27_INDEPENDENT_AUDIT.
+
+engineering_progress=100.
+
+Опубликовать:
+
+docs/development/DEV-27/ENGINEER_PROMPT.txt
+
+docs/development/DEV-27/BASELINE.md
+
+docs/development/DEV-27/WORK.md
+
+docs/development/DEV-27/API_SEAMS.md
+
+docs/development/DEV-27/OWNERSHIP.md
+
+docs/development/DEV-27/COVERAGE_MATRIX.md
+
+docs/development/DEV-27/HANDOFF.md
+
+docs/development/DEV-27/RESULT.json
+
+Дополнительно:
+
+AUTHORITATIVE_STATE_MAPPING.md.
+
+Документ должен отражать фактических writers/readers Community, FormVersion, RulesVersion, Submission и AttributionTouch.
+
+Итоговый отчёт обязан содержать:
+
+- Exact baseline commit/tree.
+- Exact Tested Source commit/tree.
+- Exact Delivery commit/tree.
+- Actual branch HEAD.
+- Source → Delivery diff.
+- CI run/job/artifact IDs.
+- C01–C10 actual results.
+- Mapping всех шести Feature IDs.
+- Actual browser assertions.
+- Core handler mapping.
+- Authoritative storage mapping.
+- Transaction boundaries.
+- Original PNG inventory.
+- Actual SHA-256.
+- Перечень synthetic adapters.
+- Сохранённые DEFERRED.
+- Известные ограничения.
+- Состояния ROOT и S1–S10.
+- Подтверждение неизменности main.
+
+Если обнаружена конкретная недоступность обязательного нормативного контракта, не скрывать её под PASS.
+
+При неполной реализации использовать PARTIAL_WITH_EXPLICIT_BLOCKERS.
+
+Не присваивать независимый PASS самостоятельно.
+
+---
+
+# 24. Завершение задания
+
+После передачи итогового handoff весь рой ROOT + S1–S10 перевести в IDLE/waiting.
+
+Не переходить автоматически к DEV-28.
+
+Ожидать независимую приёмку Главного аудитора №9.
+
+Следующий продуктовый merge cycle завершается на DEV-30.
+
+После успешной независимой приёмки DEV-27:
+
+27/36 = 75% принято.
+
+24/36 = 66,67% слито.
+
+3/6 = 50% текущего merge cycle.
+
+START_DEV_27_AUTHORIZED.
+
+Конец ENGINEER_PROMPT DEV-27.
