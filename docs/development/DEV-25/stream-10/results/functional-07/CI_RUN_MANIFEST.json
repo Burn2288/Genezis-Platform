@@ -1,0 +1,48 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "8a9d4a1c6755fe43cd0e87a3bb7f7973ed28c607",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "f1153bb6eadcd00118ded9d755233c7824acacd8",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev25-functional-07",
+  "runner": "docs/development/DEV-25/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "8a9d4a1c6755fe43cd0e87a3bb7f7973ed28c607",
+  "verified_tree": "f1153bb6eadcd00118ded9d755233c7824acacd8"
+}
