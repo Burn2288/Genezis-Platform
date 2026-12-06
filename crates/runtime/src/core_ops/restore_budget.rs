@@ -17,7 +17,9 @@ use crate::{
             CorrectionActionKind, GlobalProfileState, PrivacyError, PrivacyState,
             RestoreBarrierStatus, SubmissionState,
         },
-        quorum, restore,
+        quorum,
+        register::ConsumerLane,
+        restore,
         store::{self as privacy_store, ExternalControlStore},
     },
 };
@@ -41,6 +43,7 @@ use std::{
 pub const MONTHLY_INFRA_CAP_RUB: u64 = 3000;
 const RECOVERY_ACK_DOMAIN: &str = "DEV23_RECOVERY_READY_ACK_V1";
 const TARGET_SET_DIGEST_DOMAIN: &[u8] = b"DEV23_MANDATORY_TARGET_SET_V1\0";
+const COLD_RECOVERY_TRUST_DOMAIN: &str = "GENEZIS_COLD_RECOVERY_CONTROL_V1";
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "code", rename_all = "SCREAMING_SNAKE_CASE")]
@@ -150,6 +153,66 @@ fn validate_safe_path(path: &Path) -> Result<(), RestoreBudgetError> {
         }
     }
     Ok(())
+}
+
+fn validate_safe_regular_file(path: &Path) -> Result<(), RestoreBudgetError> {
+    validate_safe_path(path)?;
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            if let Ok(pmeta) = fs::symlink_metadata(parent) {
+                if pmeta.file_type().is_symlink() {
+                    return Err(RestoreBudgetError::StorageUnavailable(
+                        "PARENT_SYMLINK_REJECTED".into(),
+                    ));
+                }
+            }
+        }
+    }
+    let meta = fs::symlink_metadata(path)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("FILE_UNAVAILABLE".into()))?;
+    if meta.file_type().is_symlink() || !meta.is_file() {
+        return Err(RestoreBudgetError::ControlUnavailable(
+            "NOT_REGULAR_FILE".into(),
+        ));
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PinnedColdRecoveryTrust {
+    trust_domain: String,
+    deployment_id: String,
+    issuer_id: String,
+    key_id: String,
+    public_key_b64: String,
+}
+
+fn load_pinned_cold_recovery_trust(path: &Path) -> Result<PinnedColdRecoveryTrust, RestoreBudgetError> {
+    validate_safe_regular_file(path)?;
+    let bytes = fs::read(path)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("RECOVERY_TRUST_READ".into()))?;
+    let trust: PinnedColdRecoveryTrust = serde_json::from_slice(&bytes)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("RECOVERY_TRUST_INVALID".into()))?;
+    if trust.trust_domain != COLD_RECOVERY_TRUST_DOMAIN
+        || trust.deployment_id.is_empty()
+        || trust.issuer_id.is_empty()
+        || trust.key_id.is_empty()
+        || trust.public_key_b64.is_empty()
+    {
+        return Err(RestoreBudgetError::ControlUnavailable(
+            "RECOVERY_TRUST_SCHEMA_INVALID".into(),
+        ));
+    }
+    let pk_bytes = decode_b64_fixed::<32>(&trust.public_key_b64)?;
+    let vk = VerifyingKey::from_bytes(&pk_bytes)
+        .map_err(|_| RestoreBudgetError::InvalidSignature("INVALID_TRUST_PUBLIC_KEY".into()))?;
+    if vk.is_weak() {
+        return Err(RestoreBudgetError::InvalidSignature(
+            "WEAK_TRUST_PUBLIC_KEY".into(),
+        ));
+    }
+    Ok(trust)
 }
 
 fn atomic_write_private_file(path: &Path, bytes: &[u8]) -> Result<(), RestoreBudgetError> {
@@ -1234,6 +1297,325 @@ impl RecoveryControlStore {
     }
 }
 
+const AUTHORITATIVE_RECOVERY_STORE_KEYS: &[&str] = &[
+    "state",
+    "generation",
+    "fence",
+    "case_id",
+    "lease_id",
+    "cold_restore_ever_started",
+    "active_snapshot_id",
+    "target_set_sha256",
+    "required_targets",
+    "all_mandatory_targets_verified",
+    "completed_case_stored",
+    "final_receipt_fence_matches",
+    "privacy_and_unknown_barriers_clear",
+    "unknown_effect_ids",
+    "verified_ack",
+    "valid_recovery_ready_ack_generation",
+    "privacy_storage_root",
+    "authority_state",
+    "privacy_state",
+];
+
+/// Authoritative server-side verifier for `B23-02` readiness consumption.
+///
+/// Strictly rejects raw `RecoverySnapshot` / `RecoveryProjection` DTO JSON,
+/// requires an independent `ColdRecoveryTrustRegistry` file, validates exact
+/// Genesis invariants without `RecoveryReadyAck`, and for ANY post-cold state
+/// re-verifies unrolled `ExternalControlStore`, mandatory target digests,
+/// 5-lane current-generation quorum, `UNKNOWN` effect preservation, and the
+/// Ed25519 `SignedRecoveryReadyAck` pinned to `recovery_trust_path`.
+pub fn verify_authoritative_recovery_state(
+    state_path: &Path,
+    recovery_trust_path: &Path,
+) -> Result<RecoveryProjection, RestoreBudgetError> {
+    validate_safe_regular_file(state_path)?;
+    let trust = load_pinned_cold_recovery_trust(recovery_trust_path)?;
+
+    let bytes = fs::read(state_path)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("RECOVERY_STATE_READ".into()))?;
+    let raw_value: Value = serde_json::from_slice(&bytes)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("RECOVERY_STATE_CORRUPT".into()))?;
+    let obj = raw_value.as_object().ok_or_else(|| {
+        RestoreBudgetError::ControlUnavailable("NON_AUTHORITATIVE_RECOVERY_STATE".into())
+    })?;
+    for required_key in AUTHORITATIVE_RECOVERY_STORE_KEYS {
+        if !obj.contains_key(*required_key) {
+            return Err(RestoreBudgetError::ControlUnavailable(
+                "NON_AUTHORITATIVE_RECOVERY_STATE".into(),
+            ));
+        }
+    }
+
+    let store: RecoveryControlStore = serde_json::from_slice(&bytes)
+        .map_err(|_| RestoreBudgetError::ControlUnavailable("RECOVERY_STATE_CORRUPT".into()))?;
+
+    let any_postcold_indicator = store.cold_restore_ever_started
+        || store.generation > 0
+        || store.fence > 0
+        || store.state != RecoveryStateKind::Normal
+        || store.case_id.is_some()
+        || store.lease_id.is_some()
+        || !store.required_targets.is_empty()
+        || store.verified_ack.is_some()
+        || store.all_mandatory_targets_verified
+        || store.completed_case_stored
+        || store.final_receipt_fence_matches
+        || !store.unknown_effect_ids.is_empty()
+        || store.valid_recovery_ready_ack_generation.is_some()
+        || store.active_snapshot_id.is_some()
+        || store.target_set_sha256.is_some();
+
+    if !any_postcold_indicator {
+        if store.privacy_state.restore_barrier.status != RestoreBarrierStatus::Normal
+            || store.privacy_state.restore_barrier.fence_token != 0
+            || !store
+                .privacy_state
+                .restore_barrier
+                .required_restore_targets
+                .is_empty()
+        {
+            return Err(RestoreBudgetError::GenesisResetForbidden);
+        }
+        return Ok(RecoveryProjection {
+            state: RecoveryStateKind::Normal,
+            generation: 0,
+            fence: 0,
+            case_id: None,
+            lease_id: None,
+            cold_restore_ever_started: false,
+            all_mandatory_targets_verified: false,
+            completed_case_stored: false,
+            final_receipt_fence_matches: false,
+            valid_recovery_ready_ack_generation: None,
+            privacy_and_unknown_barriers_clear: true,
+        });
+    }
+
+    if !store.cold_restore_ever_started || store.generation == 0 || store.fence == 0 {
+        return Err(RestoreBudgetError::ControlUnavailable(
+            "CONTRADICTORY_POSTCOLD_HISTORY".into(),
+        ));
+    }
+
+    let case_id = store
+        .case_id
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| RestoreBudgetError::RestoreLocked("MISSING_CASE_ID".into()))?;
+    let lease_id = store
+        .lease_id
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| RestoreBudgetError::RestoreLocked("MISSING_LEASE_ID".into()))?;
+    let expected_target_sha = store
+        .target_set_sha256
+        .as_deref()
+        .filter(|s| s.len() == 64)
+        .ok_or_else(|| RestoreBudgetError::TargetMismatch("MISSING_TARGET_SET_SHA".into()))?;
+    if store.required_targets.is_empty() {
+        return Err(RestoreBudgetError::QuorumIncomplete(
+            "EMPTY_REQUIRED_TARGETS".into(),
+        ));
+    }
+    let storage_root_str = store
+        .privacy_storage_root
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| RestoreBudgetError::ControlUnavailable("MISSING_STORAGE_ROOT".into()))?;
+    let storage_root = Path::new(storage_root_str);
+    validate_safe_path(storage_root)?;
+
+    let ext = ExternalControlStore::load_strict(storage_root).map_err(map_privacy_err)?;
+    if ext.current_restore_generation != store.generation {
+        return Err(RestoreBudgetError::StaleGeneration(
+            "EXT_GENERATION_MISMATCH".into(),
+        ));
+    }
+    if ext.fence_token != store.fence {
+        return Err(RestoreBudgetError::StaleGeneration(
+            "EXT_FENCE_MISMATCH".into(),
+        ));
+    }
+    if store.privacy_state.restore_barrier.restore_generation != store.generation
+        || store.privacy_state.restore_barrier.fence_token != store.fence
+    {
+        return Err(RestoreBudgetError::StaleGeneration(
+            "PRIVACY_BARRIER_GEN_MISMATCH".into(),
+        ));
+    }
+
+    let recomputed_sha = compute_target_set_sha256(&store.required_targets)?;
+    if recomputed_sha != expected_target_sha {
+        return Err(RestoreBudgetError::TargetMismatch(
+            "TARGET_SET_DIGEST_MISMATCH".into(),
+        ));
+    }
+
+    if store
+        .privacy_state
+        .restore_barrier
+        .required_restore_targets
+        .len()
+        != store.required_targets.len()
+    {
+        return Err(RestoreBudgetError::TargetMismatch(
+            "REQUIRED_TARGETS_COUNT_MISMATCH".into(),
+        ));
+    }
+
+    let mut all_targets_confirmed = true;
+    for req in &store.required_targets {
+        if req.required_restore_generation != store.generation {
+            return Err(RestoreBudgetError::StaleGeneration(
+                "TARGET_GENERATION_MISMATCH".into(),
+            ));
+        }
+        let matches_barrier = store
+            .privacy_state
+            .restore_barrier
+            .required_restore_targets
+            .iter()
+            .any(|b| {
+                b.required_watermark_id == req.required_watermark_id
+                    && b.target_kind == req.target_kind
+                    && b.target_id == req.target_id
+                    && b.required_target_revision == req.required_target_revision
+                    && b.required_restore_generation == store.generation
+            });
+        if !matches_barrier {
+            return Err(RestoreBudgetError::TargetMismatch(
+                "TARGET_BARRIER_ENTRY_MISMATCH".into(),
+            ));
+        }
+
+        let wm = store
+            .privacy_state
+            .watermarks
+            .get(&req.required_watermark_id)
+            .or_else(|| {
+                ext.watermarks
+                    .iter()
+                    .rev()
+                    .find(|w| w.id == req.required_watermark_id)
+            })
+            .ok_or_else(|| RestoreBudgetError::TargetMismatch("MISSING_TARGET_WATERMARK".into()))?;
+
+        let summary = quorum::evaluate_quorum(
+            &store.privacy_state,
+            &ext,
+            &req.required_watermark_id,
+            true,
+        )
+        .map_err(map_privacy_err)?;
+
+        let has_current_restore_ack = ext
+            .external_acks
+            .iter()
+            .chain(store.privacy_state.acks.iter())
+            .any(|ack| {
+                ack.watermark_id == req.required_watermark_id
+                    && ack.lane == ConsumerLane::Restore
+                    && ack.store_generation == ext.current_restore_generation
+                    && ack.manifest_digest == wm.manifest_digest
+            });
+
+        if summary["confirmed"].as_bool() != Some(true) || !has_current_restore_ack {
+            all_targets_confirmed = false;
+        }
+    }
+
+    let mut stored_unknowns = store.unknown_effect_ids.clone();
+    stored_unknowns.sort();
+    stored_unknowns.dedup();
+    let privacy_unknowns: Vec<String> = store
+        .privacy_state
+        .jobs
+        .unknown_effect_ids
+        .iter()
+        .cloned()
+        .collect();
+    let unknown_effects_intact = stored_unknowns == privacy_unknowns;
+
+    if store.state != RecoveryStateKind::Normal {
+        return Ok(RecoveryProjection {
+            state: store.state,
+            generation: store.generation,
+            fence: store.fence,
+            case_id: Some(case_id.to_owned()),
+            lease_id: Some(lease_id.to_owned()),
+            cold_restore_ever_started: true,
+            all_mandatory_targets_verified: all_targets_confirmed,
+            completed_case_stored: store.completed_case_stored && all_targets_confirmed,
+            final_receipt_fence_matches: false,
+            valid_recovery_ready_ack_generation: None,
+            privacy_and_unknown_barriers_clear: false,
+        });
+    }
+
+    if !all_targets_confirmed {
+        return Err(RestoreBudgetError::QuorumIncomplete(
+            "MANDATORY_TARGETS_UNCONFIRMED".into(),
+        ));
+    }
+    if store.privacy_state.restore_barrier.status != RestoreBarrierStatus::Normal
+        || !store.privacy_state.restore_barrier.ready_acknowledged
+    {
+        return Err(RestoreBudgetError::RestoreLocked(
+            "PRIVACY_BARRIER_NOT_OPEN".into(),
+        ));
+    }
+    if !store.completed_case_stored
+        || !store.final_receipt_fence_matches
+        || !store.all_mandatory_targets_verified
+        || !store.privacy_and_unknown_barriers_clear
+        || !unknown_effects_intact
+    {
+        return Err(RestoreBudgetError::RestoreLocked(
+            "POSTCOLD_INVARIANTS_INCOMPLETE".into(),
+        ));
+    }
+
+    let ack = store
+        .verified_ack
+        .as_ref()
+        .ok_or_else(|| RestoreBudgetError::InvalidSignature("MISSING_RECOVERY_READY_ACK".into()))?;
+    if ack.public_key_b64 != trust.public_key_b64 {
+        return Err(RestoreBudgetError::InvalidSignature(
+            "UNTRUSTED_ACK_KEY".into(),
+        ));
+    }
+    verify_recovery_ready_ack(
+        ack,
+        Some(&trust.public_key_b64),
+        store.generation,
+        store.fence,
+        case_id,
+        expected_target_sha,
+    )?;
+    if store.valid_recovery_ready_ack_generation != Some(store.generation) {
+        return Err(RestoreBudgetError::StaleGeneration(
+            "ACK_GEN_STATE_MISMATCH".into(),
+        ));
+    }
+
+    Ok(RecoveryProjection {
+        state: RecoveryStateKind::Normal,
+        generation: store.generation,
+        fence: store.fence,
+        case_id: Some(case_id.to_owned()),
+        lease_id: Some(lease_id.to_owned()),
+        cold_restore_ever_started: true,
+        all_mandatory_targets_verified: true,
+        completed_case_stored: true,
+        final_receipt_fence_matches: true,
+        valid_recovery_ready_ack_generation: Some(store.generation),
+        privacy_and_unknown_barriers_clear: true,
+    })
+}
+
 // ============================================================================
 // 2. Operations Budget Calculator (6 Infra Lines, 3000 RUB Monthly Cap)
 // ============================================================================
@@ -1803,5 +2185,178 @@ mod tests {
         assert_eq!(report.achieved_level, "NONE");
         assert!(!report.production_ready);
         assert!(!report.external_effects_enabled);
+    }
+
+    #[test]
+    fn verify_authoritative_recovery_state_rejects_raw_dto_spoofed_booleans_and_wrong_trust() {
+        let root = temp_dir("auth-verify");
+        let storage_root = root.join("privacy-storage");
+        let trust_path = root.join("recovery-trust.json");
+        let wrong_trust_path = root.join("wrong-trust.json");
+        let genesis_path = root.join("genesis-state.json");
+        let raw_dto_path = root.join("raw-dto.json");
+        let spoofed_path = root.join("spoofed-state.json");
+        let postcold_path = root.join("postcold-state.json");
+        let now = 1_700_000_000_i64;
+
+        let ack_seed = [0x51u8; 32];
+        let ack_pk_b64 =
+            STANDARD.encode(SigningKey::from_bytes(&ack_seed).verifying_key().to_bytes());
+        let wrong_pk_b64 =
+            STANDARD.encode(SigningKey::from_bytes(&[0x77u8; 32]).verifying_key().to_bytes());
+
+        let trust_doc = json!({
+            "trust_domain": COLD_RECOVERY_TRUST_DOMAIN,
+            "deployment_id": "dev23.deployment.r1",
+            "issuer_id": "cold-controller-1",
+            "key_id": "cold-key-1",
+            "public_key_b64": ack_pk_b64,
+        });
+        atomic_write_private_file(&trust_path, &serde_json::to_vec_pretty(&trust_doc).unwrap())
+            .unwrap();
+
+        let wrong_trust_doc = json!({
+            "trust_domain": COLD_RECOVERY_TRUST_DOMAIN,
+            "deployment_id": "dev23.deployment.r1",
+            "issuer_id": "cold-controller-other",
+            "key_id": "cold-key-2",
+            "public_key_b64": wrong_pk_b64,
+        });
+        atomic_write_private_file(
+            &wrong_trust_path,
+            &serde_json::to_vec_pretty(&wrong_trust_doc).unwrap(),
+        )
+        .unwrap();
+
+        // 1. Authoritative Genesis succeeds without RecoveryReadyAck.
+        let genesis = RecoveryControlStore::genesis();
+        genesis.save(&genesis_path).unwrap();
+        let g_proj = verify_authoritative_recovery_state(&genesis_path, &trust_path).unwrap();
+        assert_eq!(g_proj.state, RecoveryStateKind::Normal);
+        assert_eq!(g_proj.fence, 0);
+        assert!(!g_proj.cold_restore_ever_started);
+        assert_eq!(g_proj.valid_recovery_ready_ack_generation, None);
+
+        // 2. Raw RecoveryProjection / RecoverySnapshot DTO JSON MUST be rejected!
+        atomic_write_private_file(&raw_dto_path, &serde_json::to_vec_pretty(&g_proj).unwrap())
+            .unwrap();
+        assert!(matches!(
+            verify_authoritative_recovery_state(&raw_dto_path, &trust_path),
+            Err(RestoreBudgetError::ControlUnavailable(_))
+        ));
+
+        // 3. Spoofed post-cold booleans without real ExternalControlStore / quorum MUST fail!
+        let mut spoofed = RecoveryControlStore::genesis();
+        spoofed.state = RecoveryStateKind::Normal;
+        spoofed.generation = 2;
+        spoofed.fence = 1;
+        spoofed.case_id = Some("case.spoof".into());
+        spoofed.lease_id = Some("lease.spoof".into());
+        spoofed.cold_restore_ever_started = true;
+        spoofed.all_mandatory_targets_verified = true;
+        spoofed.completed_case_stored = true;
+        spoofed.final_receipt_fence_matches = true;
+        spoofed.privacy_and_unknown_barriers_clear = true;
+        spoofed.valid_recovery_ready_ack_generation = Some(2);
+        spoofed.save(&spoofed_path).unwrap();
+        assert!(verify_authoritative_recovery_state(&spoofed_path, &trust_path).is_err());
+
+        // 4. Real post-cold restore: Locked -> ReopenPending -> Normal with independent trust key.
+        let mut store = RecoveryControlStore::genesis();
+        let _ids = store
+            .seed_restore_drill_fixture(&storage_root, "snap-r1-1", now)
+            .unwrap();
+        store
+            .execute_postcold_restore(
+                &storage_root,
+                "snap-r1-1",
+                "case.r1.1",
+                "lease.r1.1",
+                RecoveryAuthorityKind::ColdRestoreController,
+                Some(ack_pk_b64.clone()),
+                now + 10,
+            )
+            .unwrap();
+        store.save(&postcold_path).unwrap();
+
+        let locked_proj = verify_authoritative_recovery_state(&postcold_path, &trust_path).unwrap();
+        assert_eq!(locked_proj.state, RecoveryStateKind::RestoreLocked);
+        assert_eq!(locked_proj.valid_recovery_ready_ack_generation, None);
+        assert!(!locked_proj.privacy_and_unknown_barriers_clear);
+
+        let wms: Vec<String> = store
+            .required_targets
+            .iter()
+            .map(|t| t.required_watermark_id.clone())
+            .collect();
+        for wm in &wms {
+            store
+                .run_restore_consumer_lanes(&storage_root, wm, true, now + 20)
+                .unwrap();
+        }
+        store
+            .advance_to_reopen_pending(&storage_root, None, now + 30)
+            .unwrap();
+        store.save(&postcold_path).unwrap();
+
+        let pending_proj =
+            verify_authoritative_recovery_state(&postcold_path, &trust_path).unwrap();
+        assert_eq!(pending_proj.state, RecoveryStateKind::ReopenPending);
+        assert_eq!(pending_proj.valid_recovery_ready_ack_generation, None);
+
+        let target_sha = store.target_set_sha256.clone().unwrap();
+        let valid_ack = sign_recovery_ready_ack(
+            store.generation,
+            store.fence,
+            "case.r1.1",
+            &target_sha,
+            true,
+            "2026-12-06T08:00:00Z",
+            "cold-controller-1",
+            ack_seed,
+        )
+        .unwrap();
+        store
+            .complete_postcold_reopen(
+                &storage_root,
+                valid_ack,
+                RecoveryAuthorityKind::ColdRestoreController,
+                None,
+                now + 40,
+            )
+            .unwrap();
+        store.save(&postcold_path).unwrap();
+
+        // Valid independent trust key -> OPEN Normal projection.
+        let open_proj = verify_authoritative_recovery_state(&postcold_path, &trust_path).unwrap();
+        assert_eq!(open_proj.state, RecoveryStateKind::Normal);
+        assert_eq!(open_proj.generation, 2);
+        assert_eq!(open_proj.fence, 1);
+        assert!(open_proj.cold_restore_ever_started);
+        assert!(open_proj.all_mandatory_targets_verified);
+        assert!(open_proj.completed_case_stored);
+        assert!(open_proj.final_receipt_fence_matches);
+        assert_eq!(open_proj.valid_recovery_ready_ack_generation, Some(2));
+        assert!(open_proj.privacy_and_unknown_barriers_clear);
+
+        // Wrong independent trust key -> MUST FAIL even though store has its own pinned key!
+        assert!(matches!(
+            verify_authoritative_recovery_state(&postcold_path, &wrong_trust_path),
+            Err(RestoreBudgetError::InvalidSignature(_))
+        ));
+
+        // Corrupted signature in saved RecoveryReadyAck -> MUST FAIL!
+        let mut tampered = store.clone();
+        if let Some(ref mut ack) = tampered.verified_ack {
+            ack.signature_b64 = STANDARD.encode([0x11u8; 64]);
+        }
+        let tampered_path = root.join("tampered-ack.json");
+        tampered.save(&tampered_path).unwrap();
+        assert!(matches!(
+            verify_authoritative_recovery_state(&tampered_path, &trust_path),
+            Err(RestoreBudgetError::InvalidSignature(_))
+        ));
+
+        let _ = fs::remove_dir_all(&root);
     }
 }
