@@ -1,22 +1,43 @@
 //! DEV-23 S4: Loopback HTTP/1.1 server (`/health/live`, `/health/ready`,
-//! `/app/`, `/v2/contracts/{childID}` via real Registry/Dispatcher) and
-//! bounded no-effect worker heartbeat loop with SIGTERM/SIGINT graceful drain.
-//! Uses only `std::net::TcpListener`, `std::io`, and workspace `tokio` (zero new crates).
+//! `/app/`, `/v2/contracts/{childID}` via real Registry/Dispatcher,
+//! `/v2/op/entry`, `/v2/bootstrap/admit`, `/internal/worker/admit`) and
+//! bounded no-effect worker intake loop with SIGTERM/SIGINT graceful drain.
+//!
+//! B23-02: Authoritative recovery readiness strictly via
+//! `restore_budget::verify_authoritative_recovery_state` + live DB readiness probe
+//! (zero raw `RecoverySnapshot`/`RecoveryProjection` JSON fallback).
+//! B23-04: Unified DOC-P04 readiness enforced consistently across
+//! `ProductIngress`, `WorkerAdmission`, `OpEntry`, and `BootstrapAdmission`.
+//! Zero `chrono::Utc::now()` usage (`std::time::SystemTime::now()` only).
 #![allow(dead_code)]
 
-use super::readiness::{
-    AdmissionSurface, DEFAULT_DRAIN_BUDGET_SECS, EXIT_CONFIG, EXIT_SOFTWARE, EXIT_TEMPFAIL,
-    EXIT_UNAVAILABLE, EXIT_USAGE, ProcessMode, ReadinessInputs, ReadinessVerdict, RecoveryMode,
-    RecoverySnapshot, ShutdownCoordinator, evaluate_readiness, install_shutdown_handlers,
+use super::{
+    authority_port::{AuthorityPortError, OpOperationalAction, verify_active_op_session},
+    readiness::{
+        AdmissionSurface, DEFAULT_DRAIN_BUDGET_SECS, EXIT_CONFIG, EXIT_SOFTWARE, EXIT_TEMPFAIL,
+        EXIT_UNAVAILABLE, EXIT_USAGE, ProcessMode, ReadinessInputs, ReadinessVerdict, RecoveryMode,
+        RecoverySnapshot, ShutdownCoordinator, evaluate_readiness, install_shutdown_handlers,
+    },
+    restore_budget::{
+        RecoveryProjection, RecoveryStateKind, verify_authoritative_recovery_state,
+    },
 };
-use crate::command_dispatch::{
-    dispatcher::{DispatchErrorCode, DispatchRequest, DispatchStage, Dispatcher},
-    execution,
-    registry::{CommandId, CommandKey, ContractManifest, ContractVersion, RegistryCandidate},
+use crate::{
+    command_dispatch::{
+        dispatcher::{DispatchErrorCode, DispatchRequest, DispatchStage, Dispatcher},
+        execution,
+        registry::{CommandId, CommandKey, ContractManifest, ContractVersion, RegistryCandidate},
+    },
+    effect_outbox::model::EffectIntent,
+    event_inbox::{
+        model::{InboxRecord, InboxState, MembershipStatus, SyntheticUpdate},
+        shared::IngressCoordinates,
+    },
 };
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
     error::Error,
@@ -25,11 +46,11 @@ use std::{
     net::{SocketAddr, TcpListener, TcpStream},
     path::{Component, Path, PathBuf},
     sync::{
-        Arc, RwLock,
+        Arc, Mutex, RwLock,
         atomic::{AtomicU64, AtomicUsize, Ordering},
     },
     thread::{self, JoinHandle},
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 const MAX_HEADER_BYTES: usize = 16 * 1024;
@@ -37,6 +58,7 @@ const MAX_HEADER_COUNT: usize = 64;
 const MAX_REQUEST_BODY_BYTES: usize = 64 * 1024;
 const MAX_ADAPTER_TOKEN_BYTES: usize = 4096;
 const MAX_CONCURRENT_CONNECTIONS: usize = 64;
+const MAX_BOUNDED_INBOX_RECORDS: usize = 256;
 const SOCKET_IO_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_millis(50);
@@ -99,6 +121,25 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
         diff |= x ^ y;
     }
     diff == 0
+}
+
+fn current_os_unix_secs() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|d| i64::try_from(d.as_secs()).ok())
+        .unwrap_or(0)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(digest.len() * 2);
+    for &b in digest.as_slice() {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
 }
 
 fn reject_unsafe_fs_path(path: &Path) -> Result<(), HttpServerError> {
@@ -168,94 +209,52 @@ impl FunctionalSessionAdapter {
     }
 }
 
-/// Lenient view accepting both `RecoverySnapshot` and `RecoveryControlStore`
-/// JSON persisted by `--recovery-state` without failing on extra metadata fields.
-#[derive(Deserialize)]
-struct RecoveryFileView {
-    state: RecoveryMode,
-    generation: u64,
-    fence: u64,
-    #[serde(default)]
-    case_id: Option<String>,
-    #[serde(default)]
-    lease_id: Option<String>,
-    #[serde(default)]
-    cold_restore_ever_started: bool,
-    #[serde(default)]
-    all_mandatory_targets_verified: bool,
-    #[serde(default)]
-    completed_case_stored: bool,
-    #[serde(default)]
-    final_receipt_fence_matches: bool,
-    #[serde(default)]
-    valid_recovery_ready_ack_generation: Option<u64>,
-    #[serde(default)]
-    privacy_and_unknown_barriers_clear: bool,
+/// Live database readiness observation returned by `LiveReadinessState::live_db_probe`
+/// on every readiness evaluation (`B23-02`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct LiveDbReadinessObservation {
+    pub connected: bool,
+    pub schema_compatible: bool,
+    pub clock_skew_secs: i64,
+    pub db_cold_restore_ever_started: bool,
 }
 
-impl From<RecoveryFileView> for RecoverySnapshot {
-    fn from(v: RecoveryFileView) -> Self {
-        Self {
-            state: v.state,
-            generation: v.generation,
-            fence: v.fence,
-            case_id: v.case_id,
-            lease_id: v.lease_id,
-            cold_restore_ever_started: v.cold_restore_ever_started,
-            all_mandatory_targets_verified: v.all_mandatory_targets_verified,
-            completed_case_stored: v.completed_case_stored,
-            final_receipt_fence_matches: v.final_receipt_fence_matches,
-            valid_recovery_ready_ack_generation: v.valid_recovery_ready_ack_generation,
-            privacy_and_unknown_barriers_clear: v.privacy_and_unknown_barriers_clear,
-        }
-    }
-}
+pub type LiveDbProbe = Arc<dyn Fn() -> Result<LiveDbReadinessObservation, ()> + Send + Sync>;
 
-fn load_recovery_snapshot_fail_closed(path: &Path) -> RecoverySnapshot {
-    let fail_closed = || RecoverySnapshot {
-        state: RecoveryMode::RestoreLocked,
-        generation: 0,
-        fence: 0,
-        case_id: None,
-        lease_id: None,
-        cold_restore_ever_started: true,
-        all_mandatory_targets_verified: false,
-        completed_case_stored: false,
-        final_receipt_fence_matches: false,
-        valid_recovery_ready_ack_generation: None,
-        privacy_and_unknown_barriers_clear: false,
+fn recovery_projection_to_snapshot(proj: &RecoveryProjection) -> RecoverySnapshot {
+    let state = match proj.state {
+        RecoveryStateKind::Normal => RecoveryMode::Normal,
+        RecoveryStateKind::RestoreLocked => RecoveryMode::RestoreLocked,
+        RecoveryStateKind::ReopenPending => RecoveryMode::ReopenPending,
     };
-
-    if reject_unsafe_fs_path(path).is_err() {
-        return fail_closed();
+    RecoverySnapshot {
+        state,
+        generation: proj.generation,
+        fence: proj.fence,
+        case_id: proj.case_id.clone(),
+        lease_id: proj.lease_id.clone(),
+        cold_restore_ever_started: proj.cold_restore_ever_started,
+        all_mandatory_targets_verified: proj.all_mandatory_targets_verified,
+        completed_case_stored: proj.completed_case_stored,
+        final_receipt_fence_matches: proj.final_receipt_fence_matches,
+        valid_recovery_ready_ack_generation: proj.valid_recovery_ready_ack_generation,
+        privacy_and_unknown_barriers_clear: proj.privacy_and_unknown_barriers_clear,
     }
-    let Ok(bytes) = fs::read(path) else {
-        return fail_closed();
-    };
-    if let Ok(direct) = serde_json::from_slice::<RecoverySnapshot>(&bytes) {
-        return direct;
-    }
-    if let Ok(view) = serde_json::from_slice::<RecoveryFileView>(&bytes) {
-        return view.into();
-    }
-    if let Ok(value) = serde_json::from_slice::<Value>(&bytes) {
-        if let Some(nested) = value.get("recovery").or_else(|| value.get("snapshot")) {
-            if let Ok(view) = serde_json::from_value::<RecoveryFileView>(nested.clone()) {
-                return view.into();
-            }
-        }
-    }
-    fail_closed()
 }
 
 /// Shared live readiness and shutdown state evaluated dynamically on every
-/// `/health/ready`, `/v2/contracts/*`, and worker heartbeat check.
+/// `/health/ready`, `/v2/contracts/*`, `/v2/op/entry`, `/v2/bootstrap/admit`,
+/// `/internal/worker/admit`, and periodic worker tick.
 pub struct LiveReadinessState {
     pub mode: ProcessMode,
     pub inputs: Arc<RwLock<ReadinessInputs>>,
     pub shutdown: Arc<ShutdownCoordinator>,
     pub session_adapter: Option<FunctionalSessionAdapter>,
     pub recovery_state_path: Option<PathBuf>,
+    pub recovery_trust_path: Option<PathBuf>,
+    pub op_authority_store_path: Option<PathBuf>,
+    pub expected_deployment_id: Option<String>,
+    pub live_db_probe: Option<LiveDbProbe>,
 }
 
 impl LiveReadinessState {
@@ -272,12 +271,37 @@ impl LiveReadinessState {
             shutdown,
             session_adapter,
             recovery_state_path,
+            recovery_trust_path: None,
+            op_authority_store_path: None,
+            expected_deployment_id: None,
+            live_db_probe: None,
         }
     }
 
-    /// Captures a consistent snapshot of current readiness inputs, refreshing
-    /// `--recovery-state` (when configured), syncing POSIX shutdown drain state,
-    /// and enforcing `external_effects_enabled = false`.
+    pub fn with_authoritative_sources(
+        mut self,
+        recovery_trust_path: Option<PathBuf>,
+        op_authority_store_path: Option<PathBuf>,
+        expected_deployment_id: Option<String>,
+        live_db_probe: Option<LiveDbProbe>,
+    ) -> Self {
+        self.recovery_trust_path = recovery_trust_path;
+        self.op_authority_store_path = op_authority_store_path;
+        self.expected_deployment_id = expected_deployment_id;
+        self.live_db_probe = live_db_probe;
+        self
+    }
+
+    /// Captures a consistent snapshot of current readiness inputs:
+    /// - When `recovery_state_path` is configured, verifies the authoritative
+    ///   `RecoveryControlStore` strictly against `recovery_trust_path` via
+    ///   `restore_budget::verify_authoritative_recovery_state` (zero raw
+    ///   `RecoverySnapshot`/`RecoveryProjection` JSON fallback; missing trust
+    ///   or verification failure fails closed with `unverified_fail_closed()`).
+    /// - When `live_db_probe` is configured, executes the live DB probe dynamically
+    ///   and fails closed if DB shows `cold_restore_ever_started == true` while
+    ///   file recovery claims Genesis!
+    /// - Syncs POSIX shutdown drain state and forces `external_effects_enabled = false`.
     pub fn current_inputs(&self) -> ReadinessInputs {
         let mut snapshot = match self.inputs.read() {
             Ok(guard) => guard.clone(),
@@ -290,19 +314,40 @@ impl LiveReadinessState {
                 schema_compatible: false,
                 db_clock_skew_secs: 0,
                 draining: true,
-                recovery: RecoverySnapshot {
-                    state: RecoveryMode::RestoreLocked,
-                    cold_restore_ever_started: true,
-                    privacy_and_unknown_barriers_clear: false,
-                    ..RecoverySnapshot::genesis()
-                },
+                recovery: RecoverySnapshot::unverified_fail_closed(),
                 external_effects_enabled: false,
             },
         };
 
-        if let Some(ref path) = self.recovery_state_path {
-            snapshot.recovery = load_recovery_snapshot_fail_closed(path);
+        if let Some(ref state_path) = self.recovery_state_path {
+            snapshot.recovery = match self.recovery_trust_path.as_deref() {
+                Some(trust_path) => {
+                    match verify_authoritative_recovery_state(state_path, trust_path) {
+                        Ok(proj) => recovery_projection_to_snapshot(&proj),
+                        Err(_) => RecoverySnapshot::unverified_fail_closed(),
+                    }
+                }
+                None => RecoverySnapshot::unverified_fail_closed(),
+            };
         }
+
+        if let Some(ref probe) = self.live_db_probe {
+            match probe() {
+                Ok(obs) => {
+                    snapshot.db_connected = obs.connected;
+                    snapshot.schema_compatible = obs.schema_compatible;
+                    snapshot.db_clock_skew_secs = obs.clock_skew_secs;
+                    if obs.db_cold_restore_ever_started && snapshot.recovery.is_genesis() {
+                        snapshot.recovery = RecoverySnapshot::unverified_fail_closed();
+                    }
+                }
+                Err(()) => {
+                    snapshot.db_connected = false;
+                    snapshot.schema_compatible = false;
+                }
+            }
+        }
+
         snapshot.draining = snapshot.draining || self.shutdown.is_draining();
         snapshot.external_effects_enabled = false;
         snapshot
@@ -318,6 +363,182 @@ impl LiveReadinessState {
             (Some(adapter), Some(candidate)) => adapter.verify_token(candidate),
             _ => false,
         }
+    }
+}
+
+/// Result of one bounded, no-external-effect worker intake attempt (`B23-04`).
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BoundedWorkerOutcome {
+    pub admitted: bool,
+    pub inbox_event_id: Option<String>,
+    pub recorded_unknown_effect_id: Option<String>,
+    pub external_effects_enabled: bool,
+    pub codes: Vec<String>,
+}
+
+/// Bounded in-memory worker intake state reusing real `event_inbox::model` and
+/// `effect_outbox::model::EffectIntent` without ever triggering external calls.
+pub struct WorkerIntakeState {
+    inbox: Mutex<InboxState>,
+    next_seq: AtomicU64,
+    admitted_count: AtomicU64,
+    recorded_intents: Mutex<Vec<(String, EffectIntent)>>,
+}
+
+impl WorkerIntakeState {
+    pub fn new() -> Self {
+        Self {
+            inbox: Mutex::new(InboxState::default()),
+            next_seq: AtomicU64::new(0),
+            admitted_count: AtomicU64::new(0),
+            recorded_intents: Mutex::new(Vec::new()),
+        }
+    }
+
+    pub fn inbox_record_count(&self) -> usize {
+        self.inbox.lock().map(|g| g.records.len()).unwrap_or(0)
+    }
+
+    pub fn admitted_count(&self) -> u64 {
+        self.admitted_count.load(Ordering::SeqCst)
+    }
+
+    /// Evaluates `AdmissionSurface::WorkerAdmission` and acquires a shutdown-safe
+    /// lease before validating a `SyntheticUpdate::MembershipSnapshot`, recording
+    /// a real `InboxRecord`, and preserving a bounded `EffectIntent` in `UNKNOWN`
+    /// only (`external_effects_enabled = false`, zero external sends).
+    pub fn admit_bounded_work(
+        &self,
+        live_state: &LiveReadinessState,
+        update_id_override: Option<u64>,
+        provider_chat_id: Option<&str>,
+        provider_user_id: Option<&str>,
+        record_in_shutdown_unknown: bool,
+    ) -> BoundedWorkerOutcome {
+        let verdict = live_state.evaluate(AdmissionSurface::WorkerAdmission);
+        if !verdict.ready {
+            return BoundedWorkerOutcome {
+                admitted: false,
+                inbox_event_id: None,
+                recorded_unknown_effect_id: None,
+                external_effects_enabled: false,
+                codes: verdict.codes,
+            };
+        }
+
+        let Some(_lease) = live_state.shutdown.try_acquire_lease_guard() else {
+            return BoundedWorkerOutcome {
+                admitted: false,
+                inbox_event_id: None,
+                recorded_unknown_effect_id: None,
+                external_effects_enabled: false,
+                codes: vec!["SHUTTING_DOWN_DRAIN".to_owned()],
+            };
+        };
+
+        // DEV-23 invariant: external effects remain strictly disabled.
+        let _ = live_state.shutdown.try_start_external_call();
+
+        let seq = self.next_seq.fetch_add(1, Ordering::SeqCst) + 1;
+        let update_id = update_id_override.unwrap_or(seq);
+        let chat = provider_chat_id.unwrap_or("-100100001");
+        let user = provider_user_id.unwrap_or("420001");
+
+        let update = SyntheticUpdate::MembershipSnapshot {
+            update_id,
+            provider_chat_id: chat.to_owned(),
+            provider_user_id: user.to_owned(),
+            membership: MembershipStatus::Present,
+        };
+        if !update.validate() {
+            return BoundedWorkerOutcome {
+                admitted: false,
+                inbox_event_id: None,
+                recorded_unknown_effect_id: None,
+                external_effects_enabled: false,
+                codes: vec!["INVALID_SYNTHETIC_UPDATE".to_owned()],
+            };
+        }
+
+        let intent = EffectIntent::SyntheticModeration {
+            provider_user_id: user.to_owned(),
+        };
+        if !intent.validate() {
+            return BoundedWorkerOutcome {
+                admitted: false,
+                inbox_event_id: None,
+                recorded_unknown_effect_id: None,
+                external_effects_enabled: false,
+                codes: vec!["INVALID_EFFECT_INTENT".to_owned()],
+            };
+        }
+
+        let event_id = format!("dev23-inbox-{seq:06}");
+        let effect_id = format!("dev23-unknown-eff-{seq:06}");
+        let normalized_digest = sha256_hex(
+            format!("DEV23_WORKER_INBOX_V1:{update_id}:{chat}:{user}").as_bytes(),
+        );
+        let coordinates = IngressCoordinates {
+            bot_id: "900001".to_owned(),
+            project_id: "dev23-worker-project".to_owned(),
+            binding_id: "dev23-worker-binding".to_owned(),
+            binding_version: 1,
+            binding_epoch: 1,
+            credential_epoch: 1,
+            custody_receipt_id: "dev23-worker-custody".to_owned(),
+            resource_id: "dev23-worker-resource".to_owned(),
+            resource_version: 1,
+            provider_chat_id: chat.to_owned(),
+        };
+        let record = InboxRecord {
+            event_id: event_id.clone(),
+            normalized_digest,
+            coordinates,
+            update,
+            received_at: current_os_unix_secs(),
+            quarantined: false,
+        };
+
+        if let Ok(mut inbox) = self.inbox.lock() {
+            if inbox.records.len() >= MAX_BOUNDED_INBOX_RECORDS {
+                if let Some(oldest_key) = inbox.records.keys().next().cloned() {
+                    inbox.records.remove(&oldest_key);
+                }
+            }
+            inbox
+                .dedup
+                .entry("900001".to_owned())
+                .or_default()
+                .entry(update_id)
+                .or_insert_with(|| event_id.clone());
+            inbox.records.insert(event_id.clone(), record);
+        }
+
+        if let Ok(mut intents) = self.recorded_intents.lock() {
+            if intents.len() >= MAX_BOUNDED_INBOX_RECORDS {
+                intents.remove(0);
+            }
+            intents.push((effect_id.clone(), intent));
+        }
+
+        if record_in_shutdown_unknown {
+            live_state.shutdown.record_unknown_effect(effect_id.clone());
+        }
+        self.admitted_count.fetch_add(1, Ordering::SeqCst);
+
+        BoundedWorkerOutcome {
+            admitted: true,
+            inbox_event_id: Some(event_id),
+            recorded_unknown_effect_id: Some(effect_id),
+            external_effects_enabled: false,
+            codes: Vec::new(),
+        }
+    }
+}
+
+impl Default for WorkerIntakeState {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -758,11 +979,261 @@ fn handle_contract_dispatch(
     }
 }
 
+fn parse_op_action(raw: &str) -> Option<OpOperationalAction> {
+    match raw {
+        "ConfigRead" | "CONFIG_READ" => Some(OpOperationalAction::ConfigRead),
+        "ConfigApply" | "CONFIG_APPLY" => Some(OpOperationalAction::ConfigApply),
+        "ConfigActivate" | "CONFIG_ACTIVATE" => Some(OpOperationalAction::ConfigActivate),
+        "ConfigMigrate" | "CONFIG_MIGRATE" => Some(OpOperationalAction::ConfigMigrate),
+        "ReleaseSwitch" | "RELEASE_SWITCH" => Some(OpOperationalAction::ReleaseSwitch),
+        _ => None,
+    }
+}
+
+fn handle_op_entry(req: &ParsedHttpRequest, live_state: &LiveReadinessState) -> HttpResponse {
+    if !live_state.mode.allows_ingress() {
+        return HttpResponse::json(404, &json!({"error": "INGRESS_DISABLED_IN_WORKER_MODE"}));
+    }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error": "METHOD_NOT_ALLOWED"}));
+    }
+
+    let verdict = live_state.evaluate(AdmissionSurface::OpEntry);
+    if !verdict.ready {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "surface": "OpEntry",
+                "codes": verdict.codes,
+            }),
+        );
+    }
+
+    let Some(_permit) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "surface": "OpEntry",
+                "codes": ["SHUTTING_DOWN_DRAIN"],
+            }),
+        );
+    };
+
+    let body_json: Option<Value> = if req.body.is_empty() {
+        None
+    } else {
+        match serde_json::from_slice::<Value>(&req.body) {
+            Ok(v) if v.is_object() => Some(v),
+            _ => return HttpResponse::json(400, &json!({"error": "INVALID_REQUEST"})),
+        }
+    };
+
+    let session_id = body_json
+        .as_ref()
+        .and_then(|v| v.get("op_session_id").and_then(Value::as_str))
+        .or_else(|| req.headers.get("x-op-session-id").map(String::as_str))
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let session_secret = body_json
+        .as_ref()
+        .and_then(|v| v.get("op_session_secret").and_then(Value::as_str))
+        .or_else(|| req.headers.get("x-op-session-secret").map(String::as_str))
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+
+    let (Some(session_id), Some(session_secret)) = (session_id, session_secret) else {
+        return HttpResponse::json(401, &json!({"error": "OP_SESSION_REQUIRED"}));
+    };
+
+    let expected_action = match body_json
+        .as_ref()
+        .and_then(|v| v.get("action").and_then(Value::as_str))
+    {
+        Some(raw) => match parse_op_action(raw) {
+            Some(act) => act,
+            None => return HttpResponse::json(400, &json!({"error": "INVALID_OP_ACTION"})),
+        },
+        None => OpOperationalAction::ConfigRead,
+    };
+
+    let Some(store_path) = live_state.op_authority_store_path.as_deref() else {
+        return HttpResponse::json(401, &json!({"error": "OP_AUTHORITY_STORE_UNAVAILABLE"}));
+    };
+
+    let os_now = current_os_unix_secs();
+    match verify_active_op_session(store_path, session_id, session_secret, expected_action, os_now)
+    {
+        Ok(verified) => {
+            if let Some(ref expected_dep) = live_state.expected_deployment_id {
+                if verified.deployment_id != *expected_dep {
+                    return HttpResponse::json(403, &json!({"error": "OP_DEPLOYMENT_MISMATCH"}));
+                }
+            }
+            HttpResponse::json(
+                200,
+                &json!({
+                    "status": "OP_ENTRY_ALLOWED",
+                    "surface": "OpEntry",
+                    "deployment_id": verified.deployment_id,
+                    "principal_id": verified.principal_id,
+                    "session_id": verified.session_id,
+                    "roster_id": verified.roster_id,
+                    "allowed_actions": verified.allowed_actions,
+                    "external_effects_enabled": false,
+                }),
+            )
+        }
+        Err(err) => {
+            let status = match err {
+                AuthorityPortError::Forbidden(_) => 403,
+                _ => 401,
+            };
+            HttpResponse::json(status, &json!({"error": err.code()}))
+        }
+    }
+}
+
+fn handle_bootstrap_admit(
+    req: &ParsedHttpRequest,
+    live_state: &LiveReadinessState,
+) -> HttpResponse {
+    if !live_state.mode.allows_ingress() {
+        return HttpResponse::json(404, &json!({"error": "INGRESS_DISABLED_IN_WORKER_MODE"}));
+    }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error": "METHOD_NOT_ALLOWED"}));
+    }
+
+    let verdict = live_state.evaluate(AdmissionSurface::BootstrapAdmission);
+    if !verdict.ready {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "surface": "BootstrapAdmission",
+                "codes": verdict.codes,
+            }),
+        );
+    }
+
+    let Some(_permit) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(
+            503,
+            &json!({
+                "error": "NOT_READY",
+                "surface": "BootstrapAdmission",
+                "codes": ["SHUTTING_DOWN_DRAIN"],
+            }),
+        );
+    };
+
+    if req.body.is_empty() {
+        return HttpResponse::json(400, &json!({"error": "INVALID_BOOTSTRAP_PAYLOAD"}));
+    }
+    let Ok(parsed) = serde_json::from_slice::<Value>(&req.body) else {
+        return HttpResponse::json(400, &json!({"error": "INVALID_BOOTSTRAP_PAYLOAD"}));
+    };
+    let Some(obj) = parsed.as_object() else {
+        return HttpResponse::json(400, &json!({"error": "INVALID_BOOTSTRAP_PAYLOAD"}));
+    };
+    if obj.is_empty() {
+        return HttpResponse::json(400, &json!({"error": "INVALID_BOOTSTRAP_PAYLOAD"}));
+    }
+
+    HttpResponse::json(
+        200,
+        &json!({
+            "status": "BOOTSTRAP_ADMISSION_OPEN",
+            "surface": "BootstrapAdmission",
+            "post_cold": verdict.post_cold,
+            "external_effects_enabled": false,
+        }),
+    )
+}
+
+fn handle_worker_admit(
+    req: &ParsedHttpRequest,
+    live_state: &LiveReadinessState,
+    worker_intake: &WorkerIntakeState,
+) -> HttpResponse {
+    if !live_state.mode.allows_worker() {
+        return HttpResponse::json(404, &json!({"error": "WORKER_DISABLED_IN_INGRESS_MODE"}));
+    }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error": "METHOD_NOT_ALLOWED"}));
+    }
+
+    let (update_id, chat_id, user_id) = if req.body.is_empty() {
+        (None, None, None)
+    } else {
+        let Ok(parsed) = serde_json::from_slice::<Value>(&req.body) else {
+            return HttpResponse::json(400, &json!({"error": "INVALID_REQUEST"}));
+        };
+        let Some(obj) = parsed.as_object() else {
+            return HttpResponse::json(400, &json!({"error": "INVALID_REQUEST"}));
+        };
+        let uid = obj.get("update_id").and_then(Value::as_u64);
+        let cid = obj
+            .get("provider_chat_id")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let puid = obj
+            .get("provider_user_id")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        (uid, cid, puid)
+    };
+
+    let outcome = worker_intake.admit_bounded_work(
+        live_state,
+        update_id,
+        chat_id.as_deref(),
+        user_id.as_deref(),
+        true,
+    );
+
+    if !outcome.admitted {
+        let status = if outcome
+            .codes
+            .iter()
+            .any(|c| c == "INVALID_SYNTHETIC_UPDATE" || c == "INVALID_EFFECT_INTENT")
+        {
+            400
+        } else {
+            503
+        };
+        return HttpResponse::json(
+            status,
+            &json!({
+                "error": "WORKER_ADMISSION_DENIED",
+                "surface": "WorkerAdmission",
+                "codes": outcome.codes,
+                "external_effects_enabled": false,
+            }),
+        );
+    }
+
+    HttpResponse::json(
+        200,
+        &json!({
+            "status": "WORKER_WORK_ADMITTED",
+            "surface": "WorkerAdmission",
+            "inbox_event_id": outcome.inbox_event_id,
+            "recorded_unknown_effect_id": outcome.recorded_unknown_effect_id,
+            "inbox_record_count": worker_intake.inbox_record_count(),
+            "external_effects_enabled": false,
+        }),
+    )
+}
+
 fn route_http_request(
     req: &ParsedHttpRequest,
     release_dir: &Path,
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
+    worker_intake: &WorkerIntakeState,
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
     let head_only = req.method == "HEAD";
@@ -809,6 +1280,10 @@ fn route_http_request(
         return resp;
     }
 
+    if req.path == "/internal/worker/admit" {
+        return handle_worker_admit(req, live_state, worker_intake);
+    }
+
     if req.path == "/app" || req.path.starts_with("/app/") {
         if !live_state.mode.allows_ingress() {
             return HttpResponse::json(404, &json!({"error": "INGRESS_DISABLED_IN_WORKER_MODE"}));
@@ -817,6 +1292,14 @@ fn route_http_request(
             return HttpResponse::json(405, &json!({"error": "METHOD_NOT_ALLOWED"}));
         }
         return serve_static_app_asset(release_dir, &req.path, head_only);
+    }
+
+    if req.path == "/v2/op/entry" {
+        return handle_op_entry(req, live_state);
+    }
+
+    if req.path == "/v2/bootstrap/admit" {
+        return handle_bootstrap_admit(req, live_state);
     }
 
     if let Some(child_id) = req.path.strip_prefix("/v2/contracts/") {
@@ -838,6 +1321,7 @@ fn handle_tcp_connection(
     release_dir: &Path,
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
+    worker_intake: &WorkerIntakeState,
     rt_handle: &tokio::runtime::Handle,
 ) {
     let _ = stream.set_nonblocking(false);
@@ -845,13 +1329,20 @@ fn handle_tcp_connection(
     let _ = stream.set_write_timeout(Some(SOCKET_IO_TIMEOUT));
 
     let response = match read_http_request(&stream) {
-        Ok(req) => route_http_request(&req, release_dir, live_state, dispatcher, rt_handle),
+        Ok(req) => route_http_request(
+            &req,
+            release_dir,
+            live_state,
+            dispatcher,
+            worker_intake,
+            rt_handle,
+        ),
         Err(err_resp) => err_resp,
     };
     response.write_to(&mut stream);
 }
 
-/// Bound loopback HTTP/1.1 + optional worker-heartbeat runtime server.
+/// Bound loopback HTTP/1.1 + optional bounded worker intake runtime server.
 /// Call `BoundHttpServer::bind(config)` to obtain the actual bound `SocketAddr`
 /// (including ephemeral `127.0.0.1:0` ports), then call `run()` to serve until
 /// `SIGTERM`/`SIGINT` or `ShutdownCoordinator::begin_drain()`.
@@ -860,6 +1351,7 @@ pub struct BoundHttpServer {
     bound_addr: SocketAddr,
     config: ServeRuntimeConfig,
     dispatcher: Arc<Dispatcher>,
+    worker_intake: Arc<WorkerIntakeState>,
     runtime: tokio::runtime::Runtime,
 }
 
@@ -896,6 +1388,7 @@ impl BoundHttpServer {
             bound_addr,
             config,
             dispatcher,
+            worker_intake: Arc::new(WorkerIntakeState::new()),
             runtime,
         })
     }
@@ -910,6 +1403,7 @@ impl BoundHttpServer {
             bound_addr,
             config,
             dispatcher,
+            worker_intake,
             runtime,
         } = self;
 
@@ -923,16 +1417,14 @@ impl BoundHttpServer {
         let worker_handle = if config.mode.allows_worker() {
             let state_clone = Arc::clone(&live_state);
             let beats_clone = Arc::clone(&worker_heartbeats);
+            let intake_clone = Arc::clone(&worker_intake);
             let interval = config.worker_heartbeat_interval.max(Duration::from_millis(5));
             Some(thread::spawn(move || {
                 while !state_clone.shutdown.sync_from_signal() {
-                    let verdict = state_clone.evaluate(AdmissionSurface::WorkerAdmission);
-                    if verdict.ready {
-                        if let Some(_lease) = state_clone.shutdown.try_acquire_lease_guard() {
-                            // DEV-23 invariant: external effects remain strictly disabled.
-                            let _ = state_clone.shutdown.try_start_external_call();
-                            beats_clone.fetch_add(1, Ordering::SeqCst);
-                        }
+                    let outcome =
+                        intake_clone.admit_bounded_work(&state_clone, None, None, None, false);
+                    if outcome.admitted {
+                        beats_clone.fetch_add(1, Ordering::SeqCst);
                     }
                     if state_clone.shutdown.sync_from_signal() {
                         break;
@@ -964,11 +1456,12 @@ impl BoundHttpServer {
                     let rel = Arc::clone(&release_dir);
                     let state = Arc::clone(&live_state);
                     let disp = Arc::clone(&dispatcher);
+                    let intake = Arc::clone(&worker_intake);
                     let handle = rt_handle.clone();
                     let active_ctr = Arc::clone(&active_connections);
 
                     let jh = thread::spawn(move || {
-                        handle_tcp_connection(stream, &rel, &state, &disp, &handle);
+                        handle_tcp_connection(stream, &rel, &state, &disp, &intake, &handle);
                         active_ctr.fetch_sub(1, Ordering::SeqCst);
                     });
                     conn_handles.push(jh);
@@ -1019,9 +1512,20 @@ pub fn run_serve(config: ServeRuntimeConfig) -> Result<ServeOutcome, HttpServerE
 
 #[cfg(test)]
 mod tests {
+    use super::super::{
+        authority_port::{
+            DEFAULT_REQUESTER_FINGERPRINT, DEFAULT_REQUESTER_ROSTER_ID, DEFAULT_REQUESTER_SUBJECT,
+            establish_op_session, revoke_op_session, seed_synthetic_deployment_op_trust,
+            write_cold_recovery_trust,
+        },
+        readiness::EXIT_OK,
+        restore_budget::RecoveryControlStore,
+    };
     use super::*;
-    use super::super::readiness::EXIT_OK;
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    use ed25519_dalek::SigningKey;
     use std::net::{IpAddr, Ipv4Addr};
+    use std::sync::atomic::AtomicBool;
 
     fn make_temp_release_dir(tag: &str) -> PathBuf {
         let mut rand_bytes = [0u8; 8];
@@ -1035,8 +1539,7 @@ mod tests {
             b"<!doctype html><html><body>GENEZIS_DEV23_APP</body></html>",
         )
         .expect("write index.html");
-        fs::write(assets.join("app.js"), b"console.log('dev23-app-ok');")
-            .expect("write app.js");
+        fs::write(assets.join("app.js"), b"console.log('dev23-app-ok');").expect("write app.js");
         dir
     }
 
@@ -1101,7 +1604,8 @@ mod tests {
         let adapter_file = release_dir.join("adapter.json");
         fs::write(&adapter_file, r#"{"token":"synthetic-dev23-adapter-tok"}"#)
             .expect("write adapter file");
-        let adapter = FunctionalSessionAdapter::load_from_file(&adapter_file).expect("load adapter");
+        let adapter =
+            FunctionalSessionAdapter::load_from_file(&adapter_file).expect("load adapter");
         assert!(!format!("{adapter:?}").contains("synthetic-dev23-adapter-tok"));
 
         let inputs = Arc::new(RwLock::new(healthy_inputs()));
@@ -1127,7 +1631,8 @@ mod tests {
         let handle = thread::spawn(move || server.run());
 
         // 1. /health/live -> 200 LIVE
-        let (st, ct, body) = raw_http_request(addr, "GET /health/live HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, ct, body) =
+            raw_http_request(addr, "GET /health/live HTTP/1.1\r\nHost: localhost\r\n\r\n");
         assert_eq!(st, 200);
         assert!(ct.starts_with("application/json"));
         let v: Value = serde_json::from_slice(&body).expect("live json");
@@ -1136,7 +1641,10 @@ mod tests {
         assert_eq!(v["external_effects_enabled"], false);
 
         // 2. /health/ready -> 200 READY
-        let (st, _, body) = raw_http_request(addr, "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, _, body) = raw_http_request(
+            addr,
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
         assert_eq!(st, 200);
         let v: Value = serde_json::from_slice(&body).expect("ready json");
         assert_eq!(v["status"], "READY");
@@ -1149,27 +1657,37 @@ mod tests {
         assert!(ct.starts_with("text/html"));
         assert!(String::from_utf8_lossy(&body).contains("GENEZIS_DEV23_APP"));
 
-        let (st, ct, body) = raw_http_request(addr, "GET /app/assets/app.js HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, ct, body) = raw_http_request(
+            addr,
+            "GET /app/assets/app.js HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
         assert_eq!(st, 200);
         assert!(ct.starts_with("application/javascript"));
         assert!(String::from_utf8_lossy(&body).contains("dev23-app-ok"));
 
         // 4. Missing asset -> 404 JSON (NO SPA fallback)
-        let (st, ct, body) = raw_http_request(addr, "GET /app/assets/missing.js HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, ct, body) = raw_http_request(
+            addr,
+            "GET /app/assets/missing.js HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
         assert_eq!(st, 404);
         assert!(ct.starts_with("application/json"));
         let v: Value = serde_json::from_slice(&body).expect("missing asset json");
         assert_eq!(v["error"], "ASSET_NOT_FOUND");
 
         // 5. Path traversal rejected -> 400 JSON
-        let (st, ct, body) = raw_http_request(addr, "GET /app/../adapter.json HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, ct, body) = raw_http_request(
+            addr,
+            "GET /app/../adapter.json HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
         assert_eq!(st, 400);
         assert!(ct.starts_with("application/json"));
         let v: Value = serde_json::from_slice(&body).expect("traversal json");
         assert_eq!(v["error"], "INVALID_ASSET_PATH");
 
         // 6. POST /v2/contracts/dev09.fixture.echo.v1 missing manifest -> 400 JSON
-        let echo_body = r#"{"request_id":"req-1","scope_id":"fixture-tenant-a","input":{"text":"hello-dev23"}}"#;
+        let echo_body =
+            r#"{"request_id":"req-1","scope_id":"fixture-tenant-a","input":{"text":"hello-dev23"}}"#;
         let req_bad_manifest = format!(
             "POST /v2/contracts/dev09.fixture.echo.v1 HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
             echo_body.len(),
@@ -1224,7 +1742,10 @@ mod tests {
             guard.recovery.state = RecoveryMode::RestoreLocked;
             guard.recovery.cold_restore_ever_started = true;
         }
-        let (st, _, body) = raw_http_request(addr, "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, _, body) = raw_http_request(
+            addr,
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
         assert_eq!(st, 503);
         let v: Value = serde_json::from_slice(&body).expect("not ready json");
         assert_eq!(v["status"], "NOT_READY");
@@ -1277,27 +1798,55 @@ mod tests {
         thread::sleep(Duration::from_millis(50));
 
         // /health/live and /health/ready work in Worker mode.
-        let (st, _, body) = raw_http_request(addr, "GET /health/live HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, _, body) =
+            raw_http_request(addr, "GET /health/live HTTP/1.1\r\nHost: localhost\r\n\r\n");
         assert_eq!(st, 200);
         let v: Value = serde_json::from_slice(&body).expect("worker live json");
         assert_eq!(v["mode"], "worker");
         assert_eq!(v["external_effects_enabled"], false);
 
-        // /app/ and /v2/contracts/* MUST return 404 INGRESS_DISABLED_IN_WORKER_MODE.
-        let (st, ct, body) = raw_http_request(addr, "GET /app/ HTTP/1.1\r\nHost: localhost\r\n\r\n");
-        assert_eq!(st, 404);
-        assert!(ct.starts_with("application/json"));
-        let v: Value = serde_json::from_slice(&body).expect("worker app disabled json");
-        assert_eq!(v["error"], "INGRESS_DISABLED_IN_WORKER_MODE");
-
-        let (st, ct, body) = raw_http_request(
-            addr,
+        // /app/, /v2/contracts/*, /v2/op/entry, /v2/bootstrap/admit MUST return 404 INGRESS_DISABLED_IN_WORKER_MODE.
+        for raw_req in [
+            "GET /app/ HTTP/1.1\r\nHost: localhost\r\n\r\n",
             "POST /v2/contracts/dev09.fixture.echo.v1 HTTP/1.1\r\nHost: localhost\r\nX-Contract-Manifest: 2\r\nContent-Length: 2\r\n\r\n{}",
+            "POST /v2/op/entry HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{}",
+            "POST /v2/bootstrap/admit HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{}",
+        ] {
+            let (st, ct, body) = raw_http_request(addr, raw_req);
+            assert_eq!(st, 404);
+            assert!(ct.starts_with("application/json"));
+            let v: Value = serde_json::from_slice(&body).expect("worker disabled json");
+            assert_eq!(v["error"], "INGRESS_DISABLED_IN_WORKER_MODE");
+        }
+
+        // /internal/worker/admit succeeds in Worker mode when READY.
+        let admit_body = r#"{"update_id":77,"provider_chat_id":"-100777","provider_user_id":"88801"}"#;
+        let req_admit = format!(
+            "POST /internal/worker/admit HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
+            admit_body.len(),
+            admit_body
         );
-        assert_eq!(st, 404);
+        let (st, ct, body) = raw_http_request(addr, &req_admit);
+        assert_eq!(st, 200);
         assert!(ct.starts_with("application/json"));
-        let v: Value = serde_json::from_slice(&body).expect("worker contract disabled json");
-        assert_eq!(v["error"], "INGRESS_DISABLED_IN_WORKER_MODE");
+        let v: Value = serde_json::from_slice(&body).expect("worker admit json");
+        assert_eq!(v["status"], "WORKER_WORK_ADMITTED");
+        assert_eq!(v["external_effects_enabled"], false);
+        let recorded_eff = v["recorded_unknown_effect_id"]
+            .as_str()
+            .expect("recorded unknown effect id")
+            .to_owned();
+
+        // When barrier closes, /internal/worker/admit fails closed with 503 WORKER_ADMISSION_DENIED.
+        {
+            let mut guard = inputs.write().expect("lock inputs");
+            guard.recovery.state = RecoveryMode::RestoreLocked;
+            guard.recovery.cold_restore_ever_started = true;
+        }
+        let (st, _, body) = raw_http_request(addr, &req_admit);
+        assert_eq!(st, 503);
+        let v: Value = serde_json::from_slice(&body).expect("worker denied json");
+        assert_eq!(v["error"], "WORKER_ADMISSION_DENIED");
 
         shutdown.begin_drain();
         let outcome = handle.join().expect("join worker server");
@@ -1305,11 +1854,294 @@ mod tests {
         assert_eq!(outcome.mode, ProcessMode::Worker);
         assert!(outcome.worker_heartbeats >= 1);
         assert!(!outcome.external_effects_enabled);
-        assert_eq!(
-            outcome.unknown_effects_preserved,
-            vec!["eff-dev23-unknown-01".to_owned()]
+        assert!(
+            outcome
+                .unknown_effects_preserved
+                .contains(&"eff-dev23-unknown-01".to_owned())
+        );
+        assert!(outcome.unknown_effects_preserved.contains(&recorded_eff));
+
+        let _ = fs::remove_dir_all(&release_dir);
+    }
+
+    #[test]
+    fn b23_02_raw_recovery_snapshot_and_missing_trust_fail_closed_and_db_postcold_blocks_genesis() {
+        let release_dir = make_temp_release_dir("b23-02");
+        let trust_path = release_dir.join("recovery-trust.json");
+        let state_path = release_dir.join("recovery-state.json");
+
+        let signing = SigningKey::from_bytes(&[7u8; 32]);
+        let pub_b64 = STANDARD.encode(signing.verifying_key().to_bytes());
+        write_cold_recovery_trust(&trust_path, "dep-dev23-r1", &pub_b64)
+            .expect("write recovery trust");
+
+        let inputs = Arc::new(RwLock::new(healthy_inputs()));
+        let shutdown = Arc::new(ShutdownCoordinator::with_drain_budget(5));
+        let db_cold_flag = Arc::new(AtomicBool::new(false));
+        let db_cold_clone = Arc::clone(&db_cold_flag);
+
+        // 1. Raw RecoverySnapshot JSON and raw RecoveryProjection JSON MUST stay NOT_READY!
+        fs::write(
+            &state_path,
+            serde_json::to_vec(&RecoverySnapshot::genesis()).expect("serialize raw snapshot"),
+        )
+        .expect("write raw snapshot");
+
+        let live_raw = LiveReadinessState::new(
+            ProcessMode::Ingress,
+            Arc::clone(&inputs),
+            Arc::clone(&shutdown),
+            None,
+            Some(state_path.clone()),
+        )
+        .with_authoritative_sources(Some(trust_path.clone()), None, None, None);
+
+        assert!(
+            !live_raw.evaluate(AdmissionSurface::ProductIngress).ready,
+            "raw RecoverySnapshot JSON must fail closed"
         );
 
+        let raw_projection = RecoveryProjection {
+            state: RecoveryStateKind::Normal,
+            generation: 0,
+            fence: 0,
+            case_id: None,
+            lease_id: None,
+            cold_restore_ever_started: false,
+            all_mandatory_targets_verified: false,
+            completed_case_stored: false,
+            final_receipt_fence_matches: false,
+            valid_recovery_ready_ack_generation: None,
+            privacy_and_unknown_barriers_clear: true,
+        };
+        fs::write(
+            &state_path,
+            serde_json::to_vec(&raw_projection).expect("serialize raw projection"),
+        )
+        .expect("write raw projection");
+        assert!(
+            !live_raw.evaluate(AdmissionSurface::ProductIngress).ready,
+            "raw RecoveryProjection JSON must fail closed"
+        );
+
+        // 2. Real RecoveryControlStore::genesis() WITHOUT recovery_trust_path MUST fail closed!
+        let _ = fs::remove_file(&state_path);
+        RecoveryControlStore::genesis()
+            .save(&state_path)
+            .expect("save genesis RecoveryControlStore");
+
+        let live_no_trust = LiveReadinessState::new(
+            ProcessMode::Ingress,
+            Arc::clone(&inputs),
+            Arc::clone(&shutdown),
+            None,
+            Some(state_path.clone()),
+        );
+        assert!(
+            !live_no_trust
+                .evaluate(AdmissionSurface::ProductIngress)
+                .ready,
+            "missing recovery_trust_path must fail closed"
+        );
+
+        // 3. Real RecoveryControlStore::genesis() WITH valid trust + healthy live DB probe -> READY!
+        let probe: LiveDbProbe = Arc::new(move || {
+            Ok(LiveDbReadinessObservation {
+                connected: true,
+                schema_compatible: true,
+                clock_skew_secs: 0,
+                db_cold_restore_ever_started: db_cold_clone.load(Ordering::SeqCst),
+            })
+        });
+        let live_auth = Arc::new(
+            LiveReadinessState::new(
+                ProcessMode::Ingress,
+                Arc::clone(&inputs),
+                Arc::clone(&shutdown),
+                None,
+                Some(state_path.clone()),
+            )
+            .with_authoritative_sources(Some(trust_path.clone()), None, None, Some(probe)),
+        );
+
+        let mut cfg = ServeRuntimeConfig::new(
+            SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
+            ProcessMode::Ingress,
+            release_dir.clone(),
+            Arc::clone(&live_auth),
+        );
+        cfg.install_signals = false;
+
+        let server = BoundHttpServer::bind(cfg).expect("bind b23-02 server");
+        let addr = server.local_addr();
+        let handle = thread::spawn(move || server.run());
+
+        let (st, _, body) = raw_http_request(
+            addr,
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
+        assert_eq!(st, 200);
+        let v: Value = serde_json::from_slice(&body).expect("genesis ready json");
+        assert_eq!(v["status"], "READY");
+
+        // 4. DB reports cold_restore_ever_started == true over Genesis file -> MUST fail closed 503!
+        db_cold_flag.store(true, Ordering::SeqCst);
+        let (st, _, body) = raw_http_request(
+            addr,
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
+        assert_eq!(st, 503);
+        let v: Value = serde_json::from_slice(&body).expect("postcold mismatch json");
+        assert_eq!(v["status"], "NOT_READY");
+
+        shutdown.begin_drain();
+        let outcome = handle.join().expect("join b23-02 server");
+        assert_eq!(outcome.exit_code, EXIT_OK);
+        let _ = fs::remove_dir_all(&release_dir);
+    }
+
+    #[test]
+    fn b23_04_all_five_surfaces_open_and_close_consistently_with_real_op_session_and_worker_intake()
+    {
+        let release_dir = make_temp_release_dir("b23-04");
+        let adapter_file = release_dir.join("adapter.json");
+        fs::write(&adapter_file, r#"{"token":"synthetic-b23-04-tok"}"#).expect("write adapter");
+        let adapter =
+            FunctionalSessionAdapter::load_from_file(&adapter_file).expect("load adapter");
+
+        let op_store_path = release_dir.join("op-authority.json");
+        let now = current_os_unix_secs();
+        seed_synthetic_deployment_op_trust(&op_store_path, "dep-b23-04", now)
+            .expect("seed op trust");
+        let op_sess = establish_op_session(
+            &op_store_path,
+            DEFAULT_REQUESTER_ROSTER_ID,
+            DEFAULT_REQUESTER_SUBJECT,
+            DEFAULT_REQUESTER_FINGERPRINT,
+            "assert-op-entry-1",
+            now,
+        )
+        .expect("establish op session");
+
+        let inputs = Arc::new(RwLock::new(healthy_inputs()));
+        let shutdown = Arc::new(ShutdownCoordinator::with_drain_budget(5));
+        let live_state = Arc::new(
+            LiveReadinessState::new(
+                ProcessMode::All,
+                Arc::clone(&inputs),
+                Arc::clone(&shutdown),
+                Some(adapter),
+                None,
+            )
+            .with_authoritative_sources(
+                None,
+                Some(op_store_path.clone()),
+                Some("dep-b23-04".to_owned()),
+                None,
+            ),
+        );
+
+        let mut cfg = ServeRuntimeConfig::new(
+            SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
+            ProcessMode::All,
+            release_dir.clone(),
+            Arc::clone(&live_state),
+        );
+        cfg.install_signals = false;
+        cfg.worker_heartbeat_interval = Duration::from_millis(20);
+
+        let server = BoundHttpServer::bind(cfg).expect("bind all-mode server");
+        let addr = server.local_addr();
+        let handle = thread::spawn(move || server.run());
+
+        // Prepare valid requests for every surface.
+        let echo_body =
+            r#"{"request_id":"req-b23","scope_id":"fixture-tenant-a","input":{"text":"all5"}}"#;
+        let req_contract = format!(
+            "POST /v2/contracts/dev09.fixture.echo.v1 HTTP/1.1\r\nHost: localhost\r\nX-Contract-Manifest: 2\r\nX-Functional-Session-Token: synthetic-b23-04-tok\r\nContent-Length: {}\r\n\r\n{}",
+            echo_body.len(),
+            echo_body
+        );
+        let req_worker = "POST /internal/worker/admit HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{}";
+        let op_body = json!({
+            "op_session_id": op_sess.session_id,
+            "op_session_secret": op_sess.session_secret,
+            "action": "CONFIG_READ"
+        })
+        .to_string();
+        let req_op_valid = format!(
+            "POST /v2/op/entry HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
+            op_body.len(),
+            op_body
+        );
+        let op_bad_body = json!({
+            "op_session_id": op_sess.session_id,
+            "op_session_secret": "forged-wrong-secret",
+            "action": "CONFIG_READ"
+        })
+        .to_string();
+        let req_op_forged = format!(
+            "POST /v2/op/entry HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
+            op_bad_body.len(),
+            op_bad_body
+        );
+        let boot_body = r#"{"bootstrap_nonce":"n-1"}"#;
+        let req_bootstrap = format!(
+            "POST /v2/bootstrap/admit HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
+            boot_body.len(),
+            boot_body
+        );
+
+        // OPEN state: all surfaces succeed, forged OP session denied 401.
+        let (st, _, _) = raw_http_request(
+            addr,
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        );
+        assert_eq!(st, 200);
+        let (st, _, _) = raw_http_request(addr, &req_contract);
+        assert_eq!(st, 200);
+        let (st, _, _) = raw_http_request(addr, req_worker);
+        assert_eq!(st, 200);
+        let (st, _, body) = raw_http_request(addr, &req_op_valid);
+        assert_eq!(st, 200);
+        let v: Value = serde_json::from_slice(&body).expect("op entry ok json");
+        assert_eq!(v["status"], "OP_ENTRY_ALLOWED");
+        assert_eq!(v["deployment_id"], "dep-b23-04");
+        let (st, _, _) = raw_http_request(addr, &req_op_forged);
+        assert_eq!(st, 401);
+        let (st, _, body) = raw_http_request(addr, &req_bootstrap);
+        assert_eq!(st, 200);
+        let v: Value = serde_json::from_slice(&body).expect("bootstrap ok json");
+        assert_eq!(v["status"], "BOOTSTRAP_ADMISSION_OPEN");
+
+        // Revoking OP session immediately blocks /v2/op/entry with 401 even while READY!
+        revoke_op_session(&op_store_path, &op_sess.session_id, now + 1)
+            .expect("revoke op session");
+        let (st, _, _) = raw_http_request(addr, &req_op_valid);
+        assert_eq!(st, 401);
+
+        // CLOSED barrier: ALL surfaces fail closed with 503!
+        {
+            let mut guard = inputs.write().expect("lock inputs");
+            guard.recovery.state = RecoveryMode::RestoreLocked;
+            guard.recovery.cold_restore_ever_started = true;
+        }
+        for raw_req in [
+            "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n",
+            req_contract.as_str(),
+            req_worker,
+            req_op_valid.as_str(),
+            req_bootstrap.as_str(),
+        ] {
+            let (st, ct, _) = raw_http_request(addr, raw_req);
+            assert_eq!(st, 503, "expected 503 when barrier closed");
+            assert!(ct.starts_with("application/json"));
+        }
+
+        shutdown.begin_drain();
+        let outcome = handle.join().expect("join all-mode server");
+        assert_eq!(outcome.exit_code, EXIT_OK);
+        assert!(!outcome.external_effects_enabled);
         let _ = fs::remove_dir_all(&release_dir);
     }
 
