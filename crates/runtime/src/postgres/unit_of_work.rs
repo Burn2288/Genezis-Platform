@@ -165,12 +165,8 @@ impl Drop for StorageAwait<'_> {
 pub(crate) type StorageFuture<'a, T> =
     Pin<Box<dyn Future<Output = Result<T, sqlx::Error>> + Send + 'a>>;
 impl UnitOfWork {
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
-    pub(crate) async fn begin_isolated(
+    #[cfg(target_os = "linux")]
+    async fn begin_internal(
         connection: PostgresConnection,
         deadline: Instant,
     ) -> Result<Self, TransactionError> {
@@ -202,6 +198,24 @@ impl UnitOfWork {
             return Err(error);
         }
         Ok(uow)
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) async fn begin_isolated(
+        connection: PostgresConnection,
+        deadline: Instant,
+    ) -> Result<Self, TransactionError> {
+        Self::begin_internal(connection, deadline).await
+    }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn begin_core_ops_functional(
+        connection: PostgresConnection,
+        deadline: Instant,
+    ) -> Result<Self, TransactionError> {
+        Self::begin_internal(connection, deadline).await
     }
     pub(crate) fn binding(&self) -> TransactionBinding {
         self.binding.retained()
