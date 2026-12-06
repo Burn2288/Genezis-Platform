@@ -1,0 +1,130 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "a5fd383d92999fc2fe4cd7f95e6e0885e3442719",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "f93b1aa5aef1dcd899cefb0a440cba17e7b40531",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev25-functional-08",
+  "runner": "docs/development/DEV-25/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 69057,
+      "height": 844,
+      "name": "01_owner_mobile.png",
+      "sha256": "a179afe49ce951082597449dbe518f6b886dc2ae7f82136554749673d1d2d12c",
+      "width": 390
+    },
+    {
+      "bytes": 66897,
+      "height": 844,
+      "name": "02_admin_mobile.png",
+      "sha256": "742850ee7ddcb44aabb8bc0c8130528627eff06df85ce41542b517de24afc8a6",
+      "width": 390
+    },
+    {
+      "bytes": 75472,
+      "height": 844,
+      "name": "03_moderator_mobile.png",
+      "sha256": "201726d614b693c0fd66eababbded8848f2b9abf0589eae90a17419e39911959",
+      "width": 390
+    },
+    {
+      "bytes": 77736,
+      "height": 844,
+      "name": "04_member_mobile.png",
+      "sha256": "6d468306e369ae42cf59fdbf9c288844fe3fd1871bcf51e9b2cbd5b2737b0ba1",
+      "width": 390
+    },
+    {
+      "bytes": 65723,
+      "height": 844,
+      "name": "05_applicant_visitor_mobile.png",
+      "sha256": "518ed2dc16bfe8fe9fe4a277c73dfca70574cf7016e2c53313008f2015488c3c",
+      "width": 390
+    },
+    {
+      "bytes": 67067,
+      "height": 844,
+      "name": "06_ru_en_comparison.png",
+      "sha256": "17bf7268292e76504b1e259551702435be6a270bd37e86215e4a265c40faca20",
+      "width": 390
+    },
+    {
+      "bytes": 51202,
+      "height": 640,
+      "name": "07_mobile_320px.png",
+      "sha256": "183e46e90f67efac0713c83e7424322fa6b20fff91cb74dfe855238a431a0e4d",
+      "width": 320
+    },
+    {
+      "bytes": 94612,
+      "height": 800,
+      "name": "08_desktop_responsive.png",
+      "sha256": "44ccc06576615f46ce2874bfecc4cc58d7320e25bd306da2fc7ee5f7ada08337",
+      "width": 1280
+    },
+    {
+      "bytes": 75627,
+      "height": 844,
+      "name": "09_ui_states_error_offline.png",
+      "sha256": "59444be2fa7aadc0743b08246058b434c2358ed0e6a483fda4ae7185693a4ae2",
+      "width": 390
+    },
+    {
+      "bytes": 72618,
+      "height": 844,
+      "name": "10_settings_reduced_motion.png",
+      "sha256": "293127da1418ae7e00a487c4143a048e98fcf6c77f23d600bf2fd8e7a0a58d4e",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_owner_mobile.png",
+    "screenshots/02_admin_mobile.png",
+    "screenshots/03_moderator_mobile.png",
+    "screenshots/04_member_mobile.png",
+    "screenshots/05_applicant_visitor_mobile.png",
+    "screenshots/06_ru_en_comparison.png",
+    "screenshots/07_mobile_320px.png",
+    "screenshots/08_desktop_responsive.png",
+    "screenshots/09_ui_states_error_offline.png",
+    "screenshots/10_settings_reduced_motion.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "a5fd383d92999fc2fe4cd7f95e6e0885e3442719",
+  "verified_tree": "f93b1aa5aef1dcd899cefb0a440cba17e7b40531"
+}
