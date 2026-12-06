@@ -698,11 +698,7 @@ enum HandlerEntry {
         target_os = "linux"
     ))]
     IdentityApplication,
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     IdentityBootstrap,
     Read(ReadCallback),
     Create,
@@ -745,13 +741,14 @@ impl HandlerBinding {
             #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
             HandlerEntry::Mfa => &["dev11.fixture.mfa.transaction.v1"],
             HandlerEntry::Read(_) => &["dev09.fixture.read.v1"],
+            #[cfg(target_os = "linux")]
+            HandlerEntry::IdentityBootstrap => &["dev10.fixture.session.transaction.v1"],
             #[cfg(all(
                 feature = "dev07-isolated-harness",
                 debug_assertions,
                 target_os = "linux"
             ))]
-            HandlerEntry::IdentityBootstrap
-            | HandlerEntry::IdentityApplication
+            HandlerEntry::IdentityApplication
             | HandlerEntry::IdentityRevoke
             | HandlerEntry::IdentityRefresh => &["dev10.fixture.session.transaction.v1"],
             _ => &["dev08.fixture.transaction.v1"],
@@ -848,11 +845,7 @@ impl ExecutionContract {
                 child == "dev10.fixture.session.establish.v1"
                     && version == &PositiveInteger::from_str("1").expect("constant")
             }
-            #[cfg(all(
-                feature = "dev07-isolated-harness",
-                debug_assertions,
-                target_os = "linux"
-            ))]
+            #[cfg(target_os = "linux")]
             HandlerEntry::IdentityBootstrap => {
                 child == "dev10.fixture.bootstrap.consume.v1"
                     && version == &PositiveInteger::from_str("1").expect("constant")
@@ -1093,11 +1086,7 @@ pub(crate) enum ExecutionPorts<'operation> {
         target_os = "linux"
     ))]
     IdentityApplication(Box<super::identity_session::ApplicationPorts>),
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     IdentityBootstrap(Box<super::identity_session::BootstrapPorts>),
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -1285,11 +1274,7 @@ async fn execute_inner(
             super::identity_session::execute_application(*ports, input.request_id(), key, deadline)
                 .await?
         }
-        #[cfg(all(
-            feature = "dev07-isolated-harness",
-            debug_assertions,
-            target_os = "linux"
-        ))]
+        #[cfg(target_os = "linux")]
         HandlerEntry::IdentityBootstrap => {
             let ExecutionPorts::IdentityBootstrap(ports) = ports else {
                 return Err(err(ExecutionErrorKind::PortUnavailable));
@@ -1849,11 +1834,7 @@ mod execution_tests {
     }
 }
 
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
 pub(crate) fn identity_bootstrap_registration()
 -> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
     use super::{policy::PolicySpec, registry::*};

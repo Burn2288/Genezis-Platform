@@ -207,11 +207,22 @@ impl fmt::Debug for SessionCurrentContext {
 #[cfg(target_os = "linux")]
 use crate::identity::session::{PreparedSessionMac, authenticate_access};
 
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
+pub struct SessionResponse {
+    response: super::dispatcher::DispatchResponse,
+    headers: crate::identity::session::PrivateCookieHeaders,
+}
+#[cfg(target_os = "linux")]
+impl SessionResponse {
+    pub fn response(&self) -> &super::dispatcher::DispatchResponse {
+        &self.response
+    }
+    pub fn deliver(self, sink: impl FnOnce(&str, &str)) {
+        self.headers.deliver(sink)
+    }
+}
+
+#[cfg(target_os = "linux")]
 pub(crate) struct BootstrapPorts {
     bound: Arc<crate::identity::audience::BoundBootstrapSubject>,
     ingress: Arc<TrustedSessionIngress>,
@@ -220,11 +231,41 @@ pub(crate) struct BootstrapPorts {
     resolver: crate::secret_resolver::SecretResolver,
     delivery: Arc<std::sync::Mutex<Option<crate::identity::session::PrivateCookieHeaders>>>,
 }
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
+pub(crate) async fn dispatch_bootstrap_with_dispatcher(
+    dispatcher: &super::dispatcher::Dispatcher,
+    request: super::dispatcher::DispatchRequest,
+    bound: Arc<crate::identity::audience::BoundBootstrapSubject>,
+    ingress: TrustedSessionIngress,
+    connection: crate::postgres::PostgresConnection,
+    output_connection: crate::postgres::PostgresConnection,
+    resolver: crate::secret_resolver::SecretResolver,
+    deadline: tokio::time::Instant,
+) -> Result<SessionResponse, super::dispatcher::DispatchError> {
+    let ingress = Arc::new(ingress);
+    let source = super::policy::PolicySource::bootstrap(Arc::clone(&bound), Arc::clone(&ingress));
+    let delivery = Arc::new(std::sync::Mutex::new(None));
+    let ports = BootstrapPorts {
+        bound,
+        ingress,
+        connection,
+        output_connection,
+        resolver,
+        delivery: Arc::clone(&delivery),
+    };
+    let response = dispatcher
+        .dispatch_identity_bootstrap(request, &source, ports, deadline)
+        .await?;
+    // Handler success necessarily populated this private slot. No fallback
+    // or raw-cookie success constructor is exposed by the facade.
+    let headers = delivery
+        .lock()
+        .expect("private delivery mutex")
+        .take()
+        .expect("checked bootstrap handler delivery");
+    Ok(SessionResponse { response, headers })
+}
+#[cfg(target_os = "linux")]
 pub(super) async fn execute_bootstrap(
     ports: BootstrapPorts,
     request_id: &str,
@@ -255,7 +296,7 @@ pub(super) async fn execute_bootstrap(
         &mut resolver,
     )
     .map_err(|_| refused())?;
-    let mut uow = IdentityUnitOfWork::begin_isolated(connection, deadline)
+    let mut uow = IdentityUnitOfWork::begin_core_ops_functional(connection, deadline)
         .await
         .map_err(ExecutionError::transaction_error)?;
     let (resolved, sources) = uow
@@ -299,7 +340,7 @@ pub(super) async fn execute_bootstrap(
         .await
         .map_err(ExecutionError::transaction_error)?;
     let confirmed = || ExecutionError::confirmed_output_failure();
-    let mut output = IdentityUnitOfWork::begin_isolated(output_connection, deadline)
+    let mut output = IdentityUnitOfWork::begin_core_ops_functional(output_connection, deadline)
         .await
         .map_err(|_| confirmed())?;
     let sources = output
@@ -345,20 +386,9 @@ pub mod isolated {
         identity::audience::BoundBootstrapSubject, postgres::PostgresConnection,
         secret_resolver::SecretResolver,
     };
+    pub use super::SessionResponse;
     pub struct SessionHarness {
         dispatcher: Dispatcher,
-    }
-    pub struct SessionResponse {
-        response: DispatchResponse,
-        headers: crate::identity::session::PrivateCookieHeaders,
-    }
-    impl SessionResponse {
-        pub fn response(&self) -> &DispatchResponse {
-            &self.response
-        }
-        pub fn deliver(self, sink: impl FnOnce(&str, &str)) {
-            self.headers.deliver(sink)
-        }
     }
     pub struct RefreshResponse {
         response: DispatchResponse,
@@ -669,29 +699,17 @@ pub mod isolated {
             resolver: SecretResolver,
             deadline: tokio::time::Instant,
         ) -> Result<SessionResponse, DispatchError> {
-            let ingress = Arc::new(ingress);
-            let source = PolicySource::bootstrap(Arc::clone(&bound), Arc::clone(&ingress));
-            let delivery = Arc::new(std::sync::Mutex::new(None));
-            let ports = BootstrapPorts {
+            dispatch_bootstrap_with_dispatcher(
+                &self.dispatcher,
+                request,
                 bound,
                 ingress,
                 connection,
                 output_connection,
                 resolver,
-                delivery: Arc::clone(&delivery),
-            };
-            let response = self
-                .dispatcher
-                .dispatch_identity_bootstrap(request, &source, ports, deadline)
-                .await?;
-            // Handler success necessarily populated this private slot. No fallback
-            // or raw-cookie success constructor is exposed by the facade.
-            let headers = delivery
-                .lock()
-                .expect("private delivery mutex")
-                .take()
-                .expect("checked bootstrap handler delivery");
-            Ok(SessionResponse { response, headers })
+                deadline,
+            )
+            .await
         }
     }
 }

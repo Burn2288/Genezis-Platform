@@ -372,11 +372,7 @@ impl Dispatcher {
         )
         .await
     }
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     pub(crate) async fn dispatch_identity_bootstrap(
         &self,
         request: DispatchRequest,
