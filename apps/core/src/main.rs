@@ -1327,7 +1327,7 @@ mod dev23_cli_tests {
 
     #[test]
     fn dev23_operational_parsers_accept_valid_and_reject_unsafe_inputs() {
-        let v_bundle = parse_verify(&args(&[
+        let v_bundle_args = args(&[
             "artifact",
             "verify",
             "--manifest",
@@ -1338,8 +1338,8 @@ mod dev23_cli_tests {
             "/tmp/rel/release-trust.json",
             "--release-root",
             "/tmp/rel",
-        ]))
-        .expect("verify bundle");
+        ]);
+        let v_bundle = parse_verify(&v_bundle_args).expect("verify bundle");
         assert_eq!(v_bundle.release_root, Some(Path::new("/tmp/rel")));
 
         assert!(
@@ -1429,7 +1429,7 @@ mod dev23_cli_tests {
             .is_some()
         );
 
-        let srv = parse_serve(&args(&[
+        let srv_args = args(&[
             "serve",
             "--mode",
             "all",
@@ -1447,11 +1447,11 @@ mod dev23_cli_tests {
             "DEV23_RUNTIME_DSN",
             "--config-socket",
             "/tmp/cfg.sock",
-        ]))
-        .expect("dev23 serve");
+        ]);
+        let srv = parse_serve(&srv_args).expect("dev23 serve");
         assert!(srv.has_dev23_runtime_flags());
 
-        let sw = parse_release_switch(&args(&[
+        let sw_args = args(&[
             "release",
             "switch",
             "--action",
@@ -1471,8 +1471,8 @@ mod dev23_cli_tests {
             "--auth-fd",
             "/tmp/rel-auth.json",
             "--simulate-crash",
-        ]))
-        .expect("release switch");
+        ]);
+        let sw = parse_release_switch(&sw_args).expect("release switch");
         assert!(sw.simulate_crash);
 
         assert!(
@@ -1489,14 +1489,14 @@ mod dev23_cli_tests {
             .is_some()
         );
 
-        let rec = parse_recovery(&args(&[
+        let rec_args = args(&[
             "recovery",
             "status",
             "--state",
             "/tmp/recovery.json",
             "--reset-to-genesis",
-        ]))
-        .expect("recovery");
+        ]);
+        let rec = parse_recovery(&rec_args).expect("recovery");
         assert!(rec.reset_to_genesis);
 
         assert!(
