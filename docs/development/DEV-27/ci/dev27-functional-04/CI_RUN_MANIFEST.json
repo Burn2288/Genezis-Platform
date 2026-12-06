@@ -1,0 +1,194 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "035e20c4e8cb9f26831c9efb90ddd4a3ee87902f",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "8d91198ddb86a8a18f2d3943f3565798d2e51d84",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev27-functional-04",
+  "runner": "docs/development/DEV-27/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 74624,
+      "height": 844,
+      "name": "01_community_home_mobile.png",
+      "sha256": "57bdad22bb5e4f037fee58109d30a3ebe0935f8822ba56a486dd530a69526460",
+      "width": 390
+    },
+    {
+      "bytes": 80254,
+      "height": 844,
+      "name": "02_community_rules_mobile.png",
+      "sha256": "efece12baf5e39673a01a5199ca0f38ea7606acaabee87cc5d71e9d6f9ef2f75",
+      "width": 390
+    },
+    {
+      "bytes": 77938,
+      "height": 844,
+      "name": "03_form_editor_ru.png",
+      "sha256": "7483cd49b04ab94cb085c7e8fa546e1e115c529b5cb67532eb03cbe1c75db097",
+      "width": 390
+    },
+    {
+      "bytes": 73018,
+      "height": 844,
+      "name": "04_form_editor_en.png",
+      "sha256": "a0503f1213547ff63f0e80e23c585307c5ceefa7ae2deff2e1e205f0d2c7f7e2",
+      "width": 390
+    },
+    {
+      "bytes": 88552,
+      "height": 844,
+      "name": "05_form_draft_saved.png",
+      "sha256": "7b0c6707a233d39142eecfa72ffab995cb4641193290a900d4a477cd1f64b43b",
+      "width": 390
+    },
+    {
+      "bytes": 76646,
+      "height": 844,
+      "name": "06_form_preview.png",
+      "sha256": "b55bc7288102603bc17927a6cae0751259272055c7bf5322f69a04c0c3c38888",
+      "width": 390
+    },
+    {
+      "bytes": 74863,
+      "height": 844,
+      "name": "07_form_publish_confirmation.png",
+      "sha256": "4ec545a98d9dd448d3886b117eaead2157dd340297bfcadc4baad9edc51dce2f",
+      "width": 390
+    },
+    {
+      "bytes": 74863,
+      "height": 844,
+      "name": "08_form_versions.png",
+      "sha256": "4ec545a98d9dd448d3886b117eaead2157dd340297bfcadc4baad9edc51dce2f",
+      "width": 390
+    },
+    {
+      "bytes": 64968,
+      "height": 844,
+      "name": "09_onboarding_start.png",
+      "sha256": "d1d0f9282b041eafd31a7f0f871a5c75b32bb2d6565612a3b4eb3eb013d5e278",
+      "width": 390
+    },
+    {
+      "bytes": 64234,
+      "height": 844,
+      "name": "10_onboarding_source_choice.png",
+      "sha256": "5a7bbc612fd760162ca1c46d48982095a44f45cfa27637c9c5de1bf0197e9b1e",
+      "width": 390
+    },
+    {
+      "bytes": 69693,
+      "height": 844,
+      "name": "11_onboarding_other_input.png",
+      "sha256": "9137ba73dccbcfbc0382cc942e80c9eea565d6b4acc6d86fe0cb6f9ebdbbd8d6",
+      "width": 390
+    },
+    {
+      "bytes": 65926,
+      "height": 844,
+      "name": "12_onboarding_rules_acceptance.png",
+      "sha256": "114e0468ba832f07cdefe663afbf0addb0de5d5175fdc4aa628f529f057985f3",
+      "width": 390
+    },
+    {
+      "bytes": 64910,
+      "height": 844,
+      "name": "13_onboarding_draft_resumed.png",
+      "sha256": "e6fe6a48b19d2dbc71ab7aeae23ab5b6997ec76a114d05724c3f2f6dcb588333",
+      "width": 390
+    },
+    {
+      "bytes": 78103,
+      "height": 844,
+      "name": "14_onboarding_submitted.png",
+      "sha256": "03bde0a7c4e7352d4c77430270400cfda40752cd1292549d859609072a20c295",
+      "width": 390
+    },
+    {
+      "bytes": 45634,
+      "height": 640,
+      "name": "15_mobile_320px.png",
+      "sha256": "194ce319c1c50107501f54cf76c7eee5b0db408e6b20e7ad69fd184af8adb0be",
+      "width": 320
+    },
+    {
+      "bytes": 127107,
+      "height": 800,
+      "name": "16_desktop_responsive.png",
+      "sha256": "7b44c997b0979a9a018e140003bf976637737d2711de07a2f1c3f88112e60df5",
+      "width": 1280
+    },
+    {
+      "bytes": 69072,
+      "height": 844,
+      "name": "17_onboarding_validation_error.png",
+      "sha256": "b8022bd08cb458902591a3a7d571e74a3f0c2181687bc6d503a783a4bead5597",
+      "width": 390
+    },
+    {
+      "bytes": 72114,
+      "height": 844,
+      "name": "18_onboarding_english.png",
+      "sha256": "c569184545ca6256661ab1650c4a292ac3c8a34ac9991621f8124ef20964b147",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_community_home_mobile.png",
+    "screenshots/02_community_rules_mobile.png",
+    "screenshots/03_form_editor_ru.png",
+    "screenshots/04_form_editor_en.png",
+    "screenshots/05_form_draft_saved.png",
+    "screenshots/06_form_preview.png",
+    "screenshots/07_form_publish_confirmation.png",
+    "screenshots/08_form_versions.png",
+    "screenshots/09_onboarding_start.png",
+    "screenshots/10_onboarding_source_choice.png",
+    "screenshots/11_onboarding_other_input.png",
+    "screenshots/12_onboarding_rules_acceptance.png",
+    "screenshots/13_onboarding_draft_resumed.png",
+    "screenshots/14_onboarding_submitted.png",
+    "screenshots/15_mobile_320px.png",
+    "screenshots/16_desktop_responsive.png",
+    "screenshots/17_onboarding_validation_error.png",
+    "screenshots/18_onboarding_english.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "035e20c4e8cb9f26831c9efb90ddd4a3ee87902f",
+  "verified_tree": "8d91198ddb86a8a18f2d3943f3565798d2e51d84"
+}
