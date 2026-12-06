@@ -40,6 +40,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
     fmt,
+    os::unix::fs::{MetadataExt, PermissionsExt},
     path::{Component, Path, PathBuf},
     sync::Mutex,
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -91,6 +92,7 @@ pub struct BrowserSessionRuntimeConfig {
     pub sslrootcert: Option<PathBuf>,
     pub secrets_dir: PathBuf,
     pub deployment_id: String,
+    pub allow_synthetic_host_secrets: bool,
 }
 
 impl fmt::Debug for BrowserSessionRuntimeConfig {
@@ -1391,6 +1393,95 @@ impl fmt::Debug for BrowserSessionService {
     }
 }
 
+fn parse_db_target_from_dsn(raw: &str) -> Result<PrimaryTarget, BrowserSessionError> {
+    let parsed = url::Url::parse(raw)
+        .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_MALFORMED"))?;
+    let host = parsed
+        .host_str()
+        .ok_or(BrowserSessionError::Unavailable("DB_HOST_MISSING"))?
+        .to_owned();
+    let port = parsed
+        .port()
+        .ok_or(BrowserSessionError::Unavailable("DB_PORT_MISSING"))?;
+    let database = parsed
+        .path()
+        .strip_prefix('/')
+        .filter(|db| !db.is_empty())
+        .ok_or(BrowserSessionError::Unavailable("DB_NAME_MISSING"))?
+        .to_owned();
+    PrimaryTarget::new(&host, port, &database)
+        .map_err(|_| BrowserSessionError::Unavailable("DB_TARGET_INVALID"))
+}
+
+fn read_private_synthetic_secret(
+    secrets_dir: &Path,
+    expected_uid: u32,
+    subdir: &str,
+    file_name: &str,
+) -> Result<String, BrowserSessionError> {
+    let dir_path = secrets_dir.join(subdir);
+    let dir_meta = std::fs::symlink_metadata(&dir_path)
+        .map_err(|_| BrowserSessionError::Unavailable("SYNTHETIC_SECRET_DIR_MISSING"))?;
+    if dir_meta.file_type().is_symlink()
+        || !dir_meta.file_type().is_dir()
+        || (dir_meta.permissions().mode() & 0o077) != 0
+        || dir_meta.uid() != expected_uid
+    {
+        return Err(BrowserSessionError::Unavailable(
+            "SYNTHETIC_SECRET_DIR_CUSTODY",
+        ));
+    }
+
+    let file_path = dir_path.join(file_name);
+    let file_meta = std::fs::symlink_metadata(&file_path)
+        .map_err(|_| BrowserSessionError::Unavailable("SYNTHETIC_SECRET_FILE_MISSING"))?;
+    let file_perm = file_meta.permissions().mode() & 0o777;
+    if file_meta.file_type().is_symlink()
+        || !file_meta.file_type().is_file()
+        || (file_meta.permissions().mode() & 0o077) != 0
+        || !matches!(file_perm, 0o600 | 0o400)
+        || file_meta.uid() != expected_uid
+        || file_meta.len() == 0
+        || file_meta.len() > 16_384
+    {
+        return Err(BrowserSessionError::Unavailable(
+            "SYNTHETIC_SECRET_FILE_CUSTODY",
+        ));
+    }
+
+    let raw = std::fs::read_to_string(&file_path)
+        .map_err(|_| BrowserSessionError::Unavailable("SYNTHETIC_SECRET_READ_FAILED"))?;
+    let trimmed = raw.trim_end_matches(['\n', '\r']);
+    if trimmed.is_empty() {
+        return Err(BrowserSessionError::Unavailable("SYNTHETIC_SECRET_EMPTY"));
+    }
+    Ok(trimmed.to_owned())
+}
+
+fn read_private_synthetic_secrets(
+    secrets_dir: &Path,
+) -> Result<(String, Vec<u8>), BrowserSessionError> {
+    let root_meta = std::fs::symlink_metadata(secrets_dir)
+        .map_err(|_| BrowserSessionError::Unavailable("SYNTHETIC_SECRETS_ROOT_MISSING"))?;
+    if root_meta.file_type().is_symlink()
+        || !root_meta.file_type().is_dir()
+        || (root_meta.permissions().mode() & 0o077) != 0
+    {
+        return Err(BrowserSessionError::Unavailable(
+            "SYNTHETIC_SECRETS_ROOT_CUSTODY",
+        ));
+    }
+    let expected_uid = root_meta.uid();
+    let db_dsn = read_private_synthetic_secret(secrets_dir, expected_uid, "database", "1")?;
+    let mac_raw =
+        read_private_synthetic_secret(secrets_dir, expected_uid, "dev10_session_mac", "1")?;
+    let mac_trimmed = mac_raw.trim();
+    if mac_trimmed.is_empty() {
+        return Err(BrowserSessionError::Unavailable("MAC_SECRET_EMPTY"));
+    }
+    Ok((db_dsn, mac_trimmed.as_bytes().to_vec()))
+}
+
 impl BrowserSessionService {
     pub fn new(config: BrowserSessionRuntimeConfig) -> Result<Self, BrowserSessionError> {
         validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
@@ -1411,50 +1502,6 @@ impl BrowserSessionService {
         let epoch: PositiveInteger = "1"
             .parse()
             .map_err(|_| BrowserSessionError::Unavailable("SECRET_EPOCH_INVALID"))?;
-        let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch.clone())
-            .map_err(|_| BrowserSessionError::Unavailable("SECRET_RESOLVER_UNAVAILABLE"))?;
-
-        let db_ref = SecretRef::parse("file:///database?version=1")
-            .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_REF_INVALID"))?;
-        let db_secret = resolver
-            .resolve(&db_ref, &epoch)
-            .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
-
-        let mac_ref = SecretRef::parse("file:///dev10_session_mac?version=1")
-            .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_REF_INVALID"))?;
-        let mac_secret = resolver
-            .resolve(&mac_ref, &epoch)
-            .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_UNAVAILABLE"))?;
-        let mac_key = mac_secret.expose(|raw| {
-            let trimmed = raw.trim();
-            if trimmed.is_empty() {
-                Err(BrowserSessionError::Unavailable("MAC_SECRET_EMPTY"))
-            } else {
-                Ok(trimmed.as_bytes().to_vec())
-            }
-        })?;
-
-        let (host, port, database) = db_secret.expose(|raw| {
-            let parsed = url::Url::parse(raw)
-                .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_MALFORMED"))?;
-            let host = parsed
-                .host_str()
-                .ok_or(BrowserSessionError::Unavailable("DB_HOST_MISSING"))?
-                .to_owned();
-            let port = parsed
-                .port()
-                .ok_or(BrowserSessionError::Unavailable("DB_PORT_MISSING"))?;
-            let database = parsed
-                .path()
-                .strip_prefix('/')
-                .filter(|db| !db.is_empty())
-                .ok_or(BrowserSessionError::Unavailable("DB_NAME_MISSING"))?
-                .to_owned();
-            Ok((host, port, database))
-        })?;
-
-        let target = PrimaryTarget::new(&host, port, &database)
-            .map_err(|_| BrowserSessionError::Unavailable("DB_TARGET_INVALID"))?;
         let ca_path = self
             .config
             .sslrootcert
@@ -1464,8 +1511,51 @@ impl BrowserSessionService {
             .map_err(|_| BrowserSessionError::Unavailable("TLS_CA_UNAVAILABLE"))?;
         let tls = TlsPolicy::verify_full(&ca_pem)
             .map_err(|_| BrowserSessionError::Unavailable("TLS_CA_INVALID"))?;
-        let params = ConnectionParameters::from_resolved(&db_secret, &target, &tls)
-            .map_err(|_| BrowserSessionError::Unavailable("DB_PARAMS_INVALID"))?;
+
+        let (params, mac_key) = match SecretResolver::open(&self.config.secrets_dir, epoch.clone())
+        {
+            Ok(mut resolver) => {
+                let db_ref = SecretRef::parse("file:///database?version=1")
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_REF_INVALID"))?;
+                let db_secret = resolver
+                    .resolve(&db_ref, &epoch)
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
+
+                let mac_ref = SecretRef::parse("file:///dev10_session_mac?version=1")
+                    .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_REF_INVALID"))?;
+                let mac_secret = resolver
+                    .resolve(&mac_ref, &epoch)
+                    .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_UNAVAILABLE"))?;
+                let mac_key = mac_secret.expose(|raw| {
+                    let trimmed = raw.trim();
+                    if trimmed.is_empty() {
+                        Err(BrowserSessionError::Unavailable("MAC_SECRET_EMPTY"))
+                    } else {
+                        Ok(trimmed.as_bytes().to_vec())
+                    }
+                })?;
+
+                let target = db_secret.expose(parse_db_target_from_dsn)?;
+                let params = ConnectionParameters::from_resolved(&db_secret, &target, &tls)
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_PARAMS_INVALID"))?;
+                (params, mac_key)
+            }
+            Err(_) if self.config.allow_synthetic_host_secrets && cfg!(target_os = "linux") => {
+                let (db_dsn_raw, mac_key) =
+                    read_private_synthetic_secrets(&self.config.secrets_dir)?;
+                let target = parse_db_target_from_dsn(&db_dsn_raw)?;
+                let params =
+                    ConnectionParameters::from_synthetic_secret_dsn(&db_dsn_raw, &target, &tls)
+                        .map_err(|_| BrowserSessionError::Unavailable("DB_PARAMS_INVALID"))?;
+                (params, mac_key)
+            }
+            Err(_) => {
+                return Err(BrowserSessionError::Unavailable(
+                    "SECRET_RESOLVER_UNAVAILABLE",
+                ));
+            }
+        };
+
         let connection = PostgresConnection::connect(params)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("DB_CONNECT_FAILED"))?;
@@ -3556,10 +3646,61 @@ mod tests {
             sslrootcert: Some(PathBuf::from("/ca.crt")),
             secrets_dir: PathBuf::from("/run/dev25-secrets"),
             deployment_id: "dep-dev25".to_owned(),
+            allow_synthetic_host_secrets: false,
         };
         let dbg = format!("{cfg:?}");
         assert!(dbg.contains("REDACTED"));
         assert!(!dbg.contains("DEV25_DB_DSN"));
         assert!(!dbg.contains("/run/dev25-secrets"));
+    }
+
+    #[test]
+    fn synthetic_host_secret_custody_rejects_symlink_and_open_perms_and_accepts_private_files() {
+        let base = std::env::temp_dir().join(format!(
+            "genezis-dev25-synth-sec-{}-{}",
+            std::process::id(),
+            random_hex(6).expect("rand")
+        ));
+        let db_dir = base.join("database");
+        let mac_dir = base.join("dev10_session_mac");
+        std::fs::create_dir_all(&db_dir).expect("create db_dir");
+        std::fs::create_dir_all(&mac_dir).expect("create mac_dir");
+        std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700)).expect("chmod root");
+        std::fs::set_permissions(&db_dir, std::fs::Permissions::from_mode(0o700)).expect("chmod db");
+        std::fs::set_permissions(&mac_dir, std::fs::Permissions::from_mode(0o700))
+            .expect("chmod mac");
+
+        let db_file = db_dir.join("1");
+        let mac_file = mac_dir.join("1");
+        std::fs::write(&db_file, "postgresql://u:p@127.0.0.1:5432/dev25_core\n")
+            .expect("write db");
+        std::fs::write(&mac_file, "synthetic-mac-secret-value\n").expect("write mac");
+        std::fs::set_permissions(&db_file, std::fs::Permissions::from_mode(0o600))
+            .expect("chmod db file");
+        std::fs::set_permissions(&mac_file, std::fs::Permissions::from_mode(0o600))
+            .expect("chmod mac file");
+
+        let (dsn, mac) = read_private_synthetic_secrets(&base).expect("accept 0700/0600");
+        assert_eq!(dsn, "postgresql://u:p@127.0.0.1:5432/dev25_core");
+        assert_eq!(mac, b"synthetic-mac-secret-value");
+
+        // Group/world-readable file (0644) must fail closed.
+        std::fs::set_permissions(&mac_file, std::fs::Permissions::from_mode(0o644))
+            .expect("chmod 0644");
+        assert!(read_private_synthetic_secrets(&base).is_err());
+
+        // Restore 0600 and verify symlink secret file fails closed.
+        std::fs::set_permissions(&mac_file, std::fs::Permissions::from_mode(0o600))
+            .expect("restore 0600");
+        let target_file = base.join("real-db");
+        std::fs::write(&target_file, "postgresql://u:p@127.0.0.1:5432/dev25_core\n")
+            .expect("write real");
+        std::fs::set_permissions(&target_file, std::fs::Permissions::from_mode(0o600))
+            .expect("chmod real");
+        std::fs::remove_file(&db_file).expect("remove db file");
+        std::os::unix::fs::symlink(&target_file, &db_file).expect("create symlink");
+        assert!(read_private_synthetic_secrets(&base).is_err());
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

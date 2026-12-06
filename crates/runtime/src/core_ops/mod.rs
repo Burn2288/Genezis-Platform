@@ -998,6 +998,9 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                 sslrootcert: params.sslrootcert.map(Path::to_path_buf),
                 secrets_dir: secrets_dir.to_path_buf(),
                 deployment_id: expected_deployment_id,
+                allow_synthetic_host_secrets: live_state.session_adapter.is_some()
+                    && static_config.value("environment").and_then(Value::as_str)
+                        == Some("synthetic"),
             };
             match browser_session::BrowserSessionService::new(cfg) {
                 Ok(svc) => Some(Arc::new(svc)),

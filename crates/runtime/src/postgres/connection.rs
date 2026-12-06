@@ -62,6 +62,15 @@ impl ConnectionParameters {
     pub fn from_resolved(credential: &SecretValue, target: &PrimaryTarget, tls: &TlsPolicy) -> Result<Self, DbError> {
         credential.expose(|value| Self::parse(value, target, tls))
     }
+    /// Synthetic host functional test helper reusing strict `parse` TLS `verify-full` & DSN validation.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn from_synthetic_secret_dsn(
+        raw: &str,
+        target: &PrimaryTarget,
+        tls: &TlsPolicy,
+    ) -> Result<Self, DbError> {
+        Self::parse(raw, target, tls)
+    }
     fn parse(raw: &str, target: &PrimaryTarget, tls: &TlsPolicy) -> Result<Self, DbError> {
         if raw.chars().any(char::is_control) || raw.contains(['\\', '?', '#'])
             || raw.trim() != raw || !raw.starts_with("postgresql://") && !raw.starts_with("postgres://") {
