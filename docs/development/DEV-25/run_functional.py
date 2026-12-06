@@ -88,7 +88,10 @@ def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
         text,
         re.MULTILINE,
     )
-    m_browser_fail = re.search(r'DEV25_BROWSER_FAIL:\s*(?:ASSERTION_FAILED:\s*)?(C\d{2})', text)
+    m_browser_fail = re.search(
+        r'DEV25_BROWSER_FAIL:\s*(?:ASSERTION_FAILED:\s*)?(C\d{2}(?:_[A-Z0-9_]{1,24})?)',
+        text,
+    )
     m_test = re.search(r'test\s+([A-Za-z0-9_:]+)\s+\.\.\.\s+FAILED', text)
 
     tag = None

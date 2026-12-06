@@ -89,9 +89,16 @@ function parseArgs(argv) {
   return opts;
 }
 
+let currentStepTag = 'C01_INIT';
+
+function setStep(tag) {
+  currentStepTag = tag;
+}
+
 function assert(cond, msg) {
   if (!cond) {
-    throw new Error(`ASSERTION_FAILED: ${msg}`);
+    const prefixed = /^C\d{2}(?:_[A-Z0-9_]+)?\b/.test(msg) ? msg : `${currentStepTag} ${msg}`;
+    throw new Error(`ASSERTION_FAILED: ${prefixed}`);
   }
 }
 
@@ -786,14 +793,15 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 01: Signed Web Bundle, Strict CSP, Caching, SPA & Traversal
   // =========================================================================
   {
+    setStep('C01_CSP');
     const htmlRes = await httpJson(`${opts.baseUrl}/app/`, { method: 'GET' });
-    assert(htmlRes.status === 200, `C01 GET /app/ expected 200, got ${htmlRes.status}`);
+    assert(htmlRes.status === 200, `C01_HTML GET /app/ expected 200, got ${htmlRes.status}`);
     const ct = (htmlRes.headers.get('content-type') || '').toLowerCase();
-    assert(ct.includes('text/html'), `C01 /app/ content-type expected text/html, got ${ct}`);
+    assert(ct.includes('text/html'), `C01_HTML /app/ content-type expected text/html, got ${ct}`);
     const cc = (htmlRes.headers.get('cache-control') || '').toLowerCase();
-    assert(cc.includes('no-store'), `C01 /app/ cache-control expected no-store, got ${cc}`);
+    assert(cc.includes('no-store'), `C01_CACHE /app/ cache-control expected no-store, got ${cc}`);
     const nosniff = (htmlRes.headers.get('x-content-type-options') || '').toLowerCase();
-    assert(nosniff === 'nosniff', `C01 missing X-Content-Type-Options: nosniff`);
+    assert(nosniff === 'nosniff', `C01_NOSNIFF missing X-Content-Type-Options: nosniff`);
     const csp = htmlRes.headers.get('content-security-policy') || '';
     for (const directive of [
       "default-src 'self'",
@@ -802,43 +810,47 @@ async function runPhase1(browser, opts, adapterToken) {
       "base-uri 'none'",
       "frame-ancestors 'self' https://web.telegram.org",
     ]) {
-      assert(csp.includes(directive), `C01 CSP missing directive: ${directive}`);
+      assert(csp.includes(directive), `C01_CSP missing directive: ${directive}`);
     }
+    assert(!csp.includes('unsafe-eval'), 'C01_CSP must not allow unsafe-eval');
 
+    setStep('C01_ASSETS');
     const vendorRes = await httpJson(`${opts.baseUrl}/app/vendor/telegram-web-app.js`, { method: 'GET' });
-    assert(vendorRes.status === 200, `C01 vendor telegram-web-app.js expected 200, got ${vendorRes.status}`);
+    assert(vendorRes.status === 200, `C01_VENDOR telegram-web-app.js expected 200, got ${vendorRes.status}`);
     assert(
       (vendorRes.headers.get('cache-control') || '').toLowerCase().includes('immutable'),
-      'C01 vendor script must be immutable cached',
+      'C01_VENDOR script must be immutable cached',
     );
 
     const jsMatch = htmlRes.text.match(/\/app\/assets\/[^"'\s]+\.js/);
     const cssMatch = htmlRes.text.match(/\/app\/assets\/[^"'\s]+\.css/);
-    assert(jsMatch && cssMatch, 'C01 index.html must reference hashed JS and CSS under /app/assets/');
+    assert(jsMatch && cssMatch, 'C01_ASSETS index.html must reference hashed JS and CSS under /app/assets/');
     for (const assetPath of [jsMatch[0], cssMatch[0]]) {
       const aRes = await httpJson(`${opts.baseUrl}${assetPath}`, { method: 'GET' });
-      assert(aRes.status === 200, `C01 asset ${assetPath} expected 200, got ${aRes.status}`);
+      assert(aRes.status === 200, `C01_ASSETS ${assetPath} expected 200, got ${aRes.status}`);
       assert(
         (aRes.headers.get('cache-control') || '').toLowerCase().includes('immutable'),
-        `C01 asset ${assetPath} must have immutable cache-control`,
+        `C01_ASSETS ${assetPath} must have immutable cache-control`,
       );
     }
 
+    setStep('C01_TRAVERSAL');
     const travRes = await httpJson(`${opts.baseUrl}/app/..%2Frelease.json`, { method: 'GET' });
-    assert(travRes.status === 400, `C01 traversal expected 400, got ${travRes.status}`);
+    assert(travRes.status === 400, `C01_TRAVERSAL expected 400, got ${travRes.status}`);
 
     const missAssetRes = await httpJson(`${opts.baseUrl}/app/assets/missing-dev25.js`, { method: 'GET' });
-    assert(missAssetRes.status === 404, `C01 missing asset expected 404, got ${missAssetRes.status}`);
+    assert(missAssetRes.status === 404, `C01_MISSING_ASSET expected 404, got ${missAssetRes.status}`);
 
+    setStep('C01_BRIDGE');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
       await page.navigate('/app/nonexistent-dev25-route');
       await page.waitForSelector('[data-testid="unknown-route-view"]');
       await page.waitForSelector('[data-testid="unknown-route-home-btn"]');
       const hasTgBridge = await page.evalJs(`Boolean(window.Telegram && window.Telegram.WebApp)`);
-      assert(hasTgBridge, 'C01 local vendored window.Telegram.WebApp must be initialized');
-      await page.assertCleanRuntime('C01');
-      await page.assertNoWebStorageSecrets('C01');
+      assert(hasTgBridge, 'C01_BRIDGE local vendored window.Telegram.WebApp must be initialized');
+      await page.assertCleanRuntime('C01_RUNTIME');
+      await page.assertNoWebStorageSecrets('C01_STORAGE');
     } finally {
       await page.close();
     }
@@ -849,31 +861,33 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 02: Cookies, CSRF/Origin Enforcement, Reentry Handoff & Revoke
   // =========================================================================
   {
+    setStep('C02_COOKIE');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
       await page.loginPersona('owner', 'home-owner');
-      await page.assertNoWebStorageSecrets('C02-login');
+      await page.assertNoWebStorageSecrets('C02_STORAGE');
 
       const docCookie = await page.evalJs('document.cookie');
-      assert(!docCookie.includes('genezis_session'), 'C02 genezis_session MUST be HttpOnly (unreadable in JS)');
-      assert(docCookie.includes('genezis_csrf='), 'C02 genezis_csrf must be readable by JS for double-submit');
+      assert(!docCookie.includes('genezis_session'), 'C02_COOKIE genezis_session MUST be HttpOnly (unreadable in JS)');
+      assert(docCookie.includes('genezis_csrf='), 'C02_COOKIE genezis_csrf must be readable by JS for double-submit');
 
       const cdpCookies = await page.getCookies();
       const sessCookie = cdpCookies.find((c) => c.name === 'genezis_session');
       const csrfCookie = cdpCookies.find((c) => c.name === 'genezis_csrf');
-      assert(sessCookie && sessCookie.httpOnly === true, 'C02 genezis_session must have httpOnly=true');
-      assert(sessCookie.sameSite === 'Strict', `C02 genezis_session sameSite expected Strict, got ${sessCookie.sameSite}`);
-      assert(csrfCookie && csrfCookie.sameSite === 'Strict', 'C02 genezis_csrf must have sameSite=Strict');
+      assert(sessCookie && sessCookie.httpOnly === true, 'C02_COOKIE genezis_session must have httpOnly=true');
+      assert(sessCookie.sameSite === 'Strict', `C02_COOKIE genezis_session sameSite expected Strict, got ${sessCookie.sameSite}`);
+      assert(csrfCookie && csrfCookie.sameSite === 'Strict', 'C02_COOKIE genezis_csrf must have sameSite=Strict');
 
       const readRes = await page.browserContractCall(
         'CR-02.session.read.v1',
         { request_id: randId('req'), scope: { kind: 'GLOBAL_OWNER' }, input: {} },
         { includeCsrf: false },
       );
-      assert(readRes.status === 200 && readRes.json?.result?.subject_id, 'C02 session.read expected 200');
+      assert(readRes.status === 200 && readRes.json?.result?.subject_id, 'C02_SESSION_READ expected 200');
       const sessionId = sessCookie.value.split('.')[1];
-      assert(sessionId && sessionId.startsWith('sess-'), 'C02 session_id must parse from HttpOnly session cookie');
+      assert(sessionId && sessionId.startsWith('sess-'), 'C02_COOKIE session_id must parse from HttpOnly session cookie');
 
+      setStep('C02_CSRF');
       // Missing CSRF header -> 403 FORBIDDEN
       const noCsrf = await page.browserContractCall(
         'CR-02.session.refresh.v1',
@@ -886,7 +900,7 @@ async function runPhase1(browser, opts, adapterToken) {
         },
         { includeCsrf: false },
       );
-      assert(noCsrf.status === 403 && noCsrf.json?.code === 'FORBIDDEN', `C02 missing CSRF expected 403, got ${noCsrf.status}`);
+      assert(noCsrf.status === 403 && noCsrf.json?.code === 'FORBIDDEN', `C02_CSRF missing CSRF expected 403, got ${noCsrf.status}`);
 
       // Wrong CSRF header -> 403 FORBIDDEN
       const badCsrf = await page.browserContractCall(
@@ -900,8 +914,9 @@ async function runPhase1(browser, opts, adapterToken) {
         },
         { overrideCsrf: 'bogus-csrf-token-value' },
       );
-      assert(badCsrf.status === 403 && badCsrf.json?.code === 'FORBIDDEN', `C02 bad CSRF expected 403, got ${badCsrf.status}`);
+      assert(badCsrf.status === 403 && badCsrf.json?.code === 'FORBIDDEN', `C02_CSRF bad CSRF expected 403, got ${badCsrf.status}`);
 
+      setStep('C02_ORIGIN');
       // Bad Origin header with valid cookies + CSRF -> 403 FORBIDDEN
       const cookieHeader = `genezis_session=${sessCookie.value}; genezis_csrf=${csrfCookie.value}`;
       const badOrigin = await httpJson(`${opts.baseUrl}/v2/contracts/CR-02.session.refresh.v1`, {
@@ -921,7 +936,7 @@ async function runPhase1(browser, opts, adapterToken) {
           expected_version: 1,
         },
       });
-      assert(badOrigin.status === 403 && badOrigin.json?.code === 'FORBIDDEN', `C02 bad Origin expected 403, got ${badOrigin.status}`);
+      assert(badOrigin.status === 403 && badOrigin.json?.code === 'FORBIDDEN', `C02_ORIGIN bad Origin expected 403, got ${badOrigin.status}`);
 
       // Valid CSRF + same-origin refresh -> 200
       const goodRefresh = await page.browserContractCall(
@@ -935,8 +950,9 @@ async function runPhase1(browser, opts, adapterToken) {
         },
         { includeCsrf: true },
       );
-      assert(goodRefresh.status === 200, `C02 valid refresh expected 200, got ${goodRefresh.status}`);
+      assert(goodRefresh.status === 200, `C02_REFRESH valid refresh expected 200, got ${goodRefresh.status}`);
 
+      setStep('C02_REENTRY');
       // External Browser Reentry UI flow + replay rejection
       await page.click('[data-testid="owner-reentry-btn"]');
       await page.waitForSelector('[data-testid="reentry-start-btn"]');
@@ -960,14 +976,14 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       assert(
         start2.status === 200 && start2.json?.result?.authorization_url,
-        `C02 reentry start expected 200, got ${start2.status}`,
+        `C02_REENTRY start expected 200, got ${start2.status}`,
       );
-      const authUrl = new URL(start2.json.result.authorization_url);
+      const authUrl = new URL(start2.json.result.authorization_url, opts.baseUrl);
       const hid = authUrl.searchParams.get('handoff_id') || start2.json.result.reference_id;
       const stateNonce = authUrl.searchParams.get('state_nonce') || '';
       const browserReceiptId = authUrl.searchParams.get('browser_receipt_id') || '';
       const handoffVer = Number(start2.json.result.version || 1);
-      assert(hid && stateNonce && browserReceiptId, 'C02 reentry start must return handoff_id, state_nonce, browser_receipt_id');
+      assert(hid && stateNonce && browserReceiptId, 'C02_REENTRY start must return handoff_id, state_nonce, browser_receipt_id');
 
       const comp1 = await page.browserContractCall('CR-14.assurance.browser.complete.v1', {
         request_id: randId('req'),
@@ -976,7 +992,7 @@ async function runPhase1(browser, opts, adapterToken) {
         idempotency_key: randId('idem'),
         expected_version: handoffVer,
       });
-      assert(comp1.status === 200, `C02 reentry complete 1 expected 200, got ${comp1.status}`);
+      assert(comp1.status === 200, `C02_REENTRY complete 1 expected 200, got ${comp1.status}`);
       const compReplay = await page.browserContractCall('CR-14.assurance.browser.complete.v1', {
         request_id: randId('req'),
         scope: { kind: 'GLOBAL_OWNER' },
@@ -986,9 +1002,10 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       assert(
         compReplay.status === 409,
-        `C02 reentry replay expected 409, got ${compReplay.status}`,
+        `C02_REENTRY replay expected 409, got ${compReplay.status}`,
       );
 
+      setStep('C02_REVOKE');
       // Logout / session revoke -> clears cookies & subsequent read returns 401
       await page.click('[data-testid="logout-btn"]');
       await page.waitForSelector('[data-testid="entry-card"]');
@@ -997,8 +1014,8 @@ async function runPhase1(browser, opts, adapterToken) {
         { request_id: randId('req'), scope: { kind: 'GLOBAL_OWNER' }, input: {} },
         { includeCsrf: false },
       );
-      assert(afterRevoke.status === 401, `C02 post-revoke session.read expected 401, got ${afterRevoke.status}`);
-      await page.assertCleanRuntime('C02');
+      assert(afterRevoke.status === 401, `C02_REVOKE post-revoke session.read expected 401, got ${afterRevoke.status}`);
+      await page.assertCleanRuntime('C02_RUNTIME');
     } finally {
       await page.close();
     }
@@ -1009,20 +1026,22 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 03: Role-Free Authority, Live Grant/Revoke, Diagnostics Gate, Cross-Tenant
   // =========================================================================
   {
+    setStep('C03_DIAG');
     // 3a. Owner without diagnostics.read -> diagnostics denied + cross-tenant proj-beta denied
     const ownerPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
       await ownerPage.loginPersona('owner', 'home-owner');
-      assert(await ownerPage.exists('[data-testid="diagnostics-denied-notice"]'), 'C03 standard owner must see diagnostics denied notice');
-      assert(!(await ownerPage.exists('[data-testid="diagnostics-load-btn"]')), 'C03 standard owner must NOT have diagnostics load btn');
+      assert(await ownerPage.exists('[data-testid="diagnostics-denied-notice"]'), 'C03_DIAG standard owner must see diagnostics denied notice');
+      assert(!(await ownerPage.exists('[data-testid="diagnostics-load-btn"]')), 'C03_DIAG standard owner must NOT have diagnostics load btn');
 
       const diagDenied = await ownerPage.browserContractCall(
         'CR-10.diagnostics.read.v1',
         { request_id: randId('req'), scope: { kind: 'TENANT', tenant_id: 'proj-alpha' }, input: {} },
         { includeCsrf: false },
       );
-      assert(diagDenied.status === 403, `C03 owner diagnostics.read expected 403, got ${diagDenied.status}`);
+      assert(diagDenied.status === 403, `C03_DIAG owner diagnostics.read expected 403, got ${diagDenied.status}`);
 
+      setStep('C03_TENANT');
       const crossTenant = await ownerPage.browserContractCall(
         'CR-01.project.read.v1',
         { request_id: randId('req'), scope: { kind: 'TENANT', tenant_id: 'proj-beta' }, input: {} },
@@ -1030,7 +1049,7 @@ async function runPhase1(browser, opts, adapterToken) {
       );
       assert(
         crossTenant.status === 403 || crossTenant.status === 404,
-        `C03 cross-tenant proj-beta expected 403/404, got ${crossTenant.status}`,
+        `C03_TENANT cross-tenant proj-beta expected 403/404, got ${crossTenant.status}`,
       );
 
       // Privileged testing endpoint MUST reject browser-only request without adapter token
@@ -1041,12 +1060,13 @@ async function runPhase1(browser, opts, adapterToken) {
         { operation: 'grant', persona: 'owner', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
         false,
       );
-      assert(noTokMut.status === 401, `C03 mutate-capability without adapter token expected 401, got ${noTokMut.status}`);
-      await ownerPage.assertCleanRuntime('C03-owner');
+      assert(noTokMut.status === 401, `C03_ADAPTER mutate-capability without token expected 401, got ${noTokMut.status}`);
+      await ownerPage.assertCleanRuntime('C03_OWNER_RUNTIME');
     } finally {
       await ownerPage.close();
     }
 
+    setStep('C03_OWNER_DIAG');
     // 3b. owner_with_diag -> diagnostics explicitly granted & loads 200
     const diagPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
@@ -1054,11 +1074,12 @@ async function runPhase1(browser, opts, adapterToken) {
       await diagPage.waitForSelector('[data-testid="diagnostics-load-btn"]');
       await diagPage.click('[data-testid="diagnostics-load-btn"]');
       await diagPage.waitForSelector('[data-testid="diagnostics-entries"]');
-      await diagPage.assertCleanRuntime('C03-owner-diag');
+      await diagPage.assertCleanRuntime('C03_OWNER_DIAG');
     } finally {
       await diagPage.close();
     }
 
+    setStep('C03_ADMIN_MUTATE');
     // 3c. Admin live revoke (`form.publish`) & live grant (`diagnostics.read`)
     const adminPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
@@ -1071,7 +1092,7 @@ async function runPhase1(browser, opts, adapterToken) {
         scope: { kind: 'TENANT', tenant_id: 'proj-alpha' },
         input: {},
       });
-      assert(preBefore.status === 409, `C03 permitted guarded preflight expected 409, got ${preBefore.status}`);
+      assert(preBefore.status === 409, `C03_PREFLIGHT permitted guarded preflight expected 409, got ${preBefore.status}`);
 
       // Revoke form.publish live
       const revRes = await callTestingEndpoint(
@@ -1080,7 +1101,7 @@ async function runPhase1(browser, opts, adapterToken) {
         adapterToken,
         { operation: 'revoke', persona: 'admin', tenant_id: 'proj-alpha', action: 'form.publish' },
       );
-      assert(revRes.status === 200, `C03 revoke form.publish expected 200, got ${revRes.status}`);
+      assert(revRes.status === 200, `C03_REVOKE form.publish expected 200, got ${revRes.status}`);
 
       await adminPage.click('[data-testid="admin-refresh-btn"]');
       await adminPage.waitForGone('[data-testid="action-card-CR-09.rule.publish.v1"]');
@@ -1090,7 +1111,7 @@ async function runPhase1(browser, opts, adapterToken) {
         scope: { kind: 'TENANT', tenant_id: 'proj-alpha' },
         input: {},
       });
-      assert(preAfter.status === 403, `C03 revoked rule.publish expected 403, got ${preAfter.status}`);
+      assert(preAfter.status === 403, `C03_REVOKE revoked rule.publish expected 403, got ${preAfter.status}`);
 
       // Grant diagnostics.read live to admin -> appears & loads 200
       const grantDiag = await callTestingEndpoint(
@@ -1099,7 +1120,7 @@ async function runPhase1(browser, opts, adapterToken) {
         adapterToken,
         { operation: 'grant', persona: 'admin', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
       );
-      assert(grantDiag.status === 200, `C03 grant diagnostics.read expected 200, got ${grantDiag.status}`);
+      assert(grantDiag.status === 200, `C03_GRANT diagnostics.read expected 200, got ${grantDiag.status}`);
 
       await adminPage.click('[data-testid="admin-refresh-btn"]');
       await adminPage.waitForSelector('[data-testid="diagnostics-load-btn"]');
@@ -1113,15 +1134,15 @@ async function runPhase1(browser, opts, adapterToken) {
         adapterToken,
         { operation: 'grant', persona: 'admin', tenant_id: 'proj-alpha', action: 'form.publish' },
       );
-      assert(restoreForm.status === 200, 'C03 restore form.publish failed');
+      assert(restoreForm.status === 200, 'C03_RESTORE form.publish failed');
       const restoreDiag = await callTestingEndpoint(
         opts.baseUrl,
         '/v2/testing/mutate-capability',
         adapterToken,
         { operation: 'revoke', persona: 'admin', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
       );
-      assert(restoreDiag.status === 200, 'C03 restore diagnostics.read failed');
-      await adminPage.assertCleanRuntime('C03-admin');
+      assert(restoreDiag.status === 200, 'C03_RESTORE diagnostics.read failed');
+      await adminPage.assertCleanRuntime('C03_ADMIN_RUNTIME');
     } finally {
       await adminPage.close();
     }
@@ -1132,13 +1153,14 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 04: All 5 Role Homes + Public Visitor + Screenshots 01..05
   // =========================================================================
   {
+    setStep('C04_OWNER');
     // 01 Owner (390x844) + project context switching (proj-alpha <-> proj-gamma)
     const p1 = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       await p1.loginPersona('owner', 'home-owner');
       await p1.waitForSelector('[data-testid="context-selector"]');
       const initialProj = await p1.textOf('[data-testid="owner-project-id"]');
-      assert(initialProj === 'proj-alpha', `C04 owner initial project expected proj-alpha, got ${initialProj}`);
+      assert(initialProj === 'proj-alpha', `C04_OWNER initial project expected proj-alpha, got ${initialProj}`);
       await p1.selectOption('[data-testid="context-selector"]', 'proj-gamma');
       await p1.waitForCondition(
         `document.querySelector('[data-testid="owner-project-id"]')?.textContent?.trim() === 'proj-gamma'`,
@@ -1149,25 +1171,27 @@ async function runPhase1(browser, opts, adapterToken) {
         `document.querySelector('[data-testid="owner-project-id"]')?.textContent?.trim() === 'proj-alpha'`,
         'switch back to proj-alpha',
       );
-      await p1.assertNoHorizontalOverflow('C04-owner');
+      await p1.assertNoHorizontalOverflow('C04_OWNER');
       await p1.captureScreenshot('01_owner_mobile.png', 320, 320);
-      await p1.assertCleanRuntime('C04-owner');
+      await p1.assertCleanRuntime('C04_OWNER');
     } finally {
       await p1.close();
     }
 
+    setStep('C04_ADMIN');
     // 02 Admin (390x844)
     const p2 = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       await p2.loginPersona('admin', 'home-admin');
       await p2.waitForSelector('[data-testid="admin-review-paths"]');
-      await p2.assertNoHorizontalOverflow('C04-admin');
+      await p2.assertNoHorizontalOverflow('C04_ADMIN');
       await p2.captureScreenshot('02_admin_mobile.png', 320, 320);
-      await p2.assertCleanRuntime('C04-admin');
+      await p2.assertCleanRuntime('C04_ADMIN');
     } finally {
       await p2.close();
     }
 
+    setStep('C04_MODERATOR');
     // 03 Moderator (390x844) — verify NO owner-only custody/binding controls
     const p3 = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
@@ -1175,27 +1199,29 @@ async function runPhase1(browser, opts, adapterToken) {
       await p3.waitForSelector('[data-testid="moderator-scope-card"]');
       assert(
         !(await p3.exists('[data-testid="action-card-CR-01.binding.rotate.v1"]')),
-        'C04 moderator must NOT have binding.rotate custody action',
+        'C04_MODERATOR must NOT have binding.rotate custody action',
       );
-      await p3.assertNoHorizontalOverflow('C04-moderator');
+      await p3.assertNoHorizontalOverflow('C04_MODERATOR');
       await p3.captureScreenshot('03_moderator_mobile.png', 320, 320);
-      await p3.assertCleanRuntime('C04-moderator');
+      await p3.assertCleanRuntime('C04_MODERATOR');
     } finally {
       await p3.close();
     }
 
+    setStep('C04_MEMBER');
     // 04 Member (390x844)
     const p4 = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       await p4.loginPersona('member', 'home-member');
       await p4.waitForSelector('[data-testid="community-status-card"]');
-      await p4.assertNoHorizontalOverflow('C04-member');
+      await p4.assertNoHorizontalOverflow('C04_MEMBER');
       await p4.captureScreenshot('04_member_mobile.png', 320, 320);
-      await p4.assertCleanRuntime('C04-member');
+      await p4.assertCleanRuntime('C04_MEMBER');
     } finally {
       await p4.close();
     }
 
+    setStep('C04_VISITOR');
     // 05 Public Visitor + Applicant (390x844)
     const p5 = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
@@ -1207,14 +1233,15 @@ async function runPhase1(browser, opts, adapterToken) {
       await p5.waitForSelector('[data-testid="public-visitor-notice"]');
       await p5.waitForSelector('[data-testid="permitted-actions-empty"]');
       const visCount = await p5.textOf('[data-testid="permitted-actions-count"]');
-      assert(visCount && visCount.includes('0'), `C04 visitor actions count expected 0, got ${visCount}`);
-      await p5.assertNoHorizontalOverflow('C04-visitor');
+      assert(visCount && visCount.includes('0'), `C04_VISITOR actions count expected 0, got ${visCount}`);
+      await p5.assertNoHorizontalOverflow('C04_VISITOR');
       await p5.captureScreenshot('05_applicant_visitor_mobile.png', 320, 320);
 
+      setStep('C04_APPLICANT');
       // Authenticated Applicant also sees zero privileged actions
       await p5.loginPersona('applicant', 'home-applicant');
       await p5.waitForSelector('[data-testid="permitted-actions-empty"]');
-      await p5.assertCleanRuntime('C04-applicant');
+      await p5.assertCleanRuntime('C04_APPLICANT');
     } finally {
       await p5.close();
     }
@@ -1225,6 +1252,7 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 05: Truthful Separation of Publication, Onboarding, Grant, Observation & UTC
   // =========================================================================
   {
+    setStep('C05_TRUTH');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       // Seed SUBMITTED + GRANTED + UNKNOWN + clear_observed_at
@@ -1240,7 +1268,7 @@ async function runPhase1(browser, opts, adapterToken) {
         observation: 'UNKNOWN',
         clear_observed_at: true,
       });
-      assert(seed1.status === 200, `C05 seed1 expected 200, got ${seed1.status}`);
+      assert(seed1.status === 200, `C05_TRUTH seed1 expected 200, got ${seed1.status}`);
 
       await page.loginPersona('member', 'home-member');
       await page.waitForSelector('[data-testid="publication-state-badge"]');
@@ -1249,7 +1277,7 @@ async function runPhase1(browser, opts, adapterToken) {
       await page.waitForSelector('[data-testid="observation-state-badge"]');
       await page.waitForSelector('[data-testid="observation-unknown-notice"]');
       const obsAtUnknown = await page.textOf('[data-testid="observed-at-text"]');
-      assert(obsAtUnknown && !obsAtUnknown.includes('2026-'), `C05 null observed_at must not fabricate timestamp: ${obsAtUnknown}`);
+      assert(obsAtUnknown && !obsAtUnknown.includes('2026-'), `C05_TRUTH null observed_at must not fabricate timestamp: ${obsAtUnknown}`);
 
       // Seed PRESENT + explicit UTC observed_at
       const seed2 = await callTestingEndpoint(opts.baseUrl, '/v2/testing/seed-home', adapterToken, {
@@ -1259,15 +1287,16 @@ async function runPhase1(browser, opts, adapterToken) {
         observation: 'PRESENT',
         observed_at: '2026-12-06T12:34:56Z',
       });
-      assert(seed2.status === 200, `C05 seed2 expected 200, got ${seed2.status}`);
+      assert(seed2.status === 200, `C05_UTC seed2 expected 200, got ${seed2.status}`);
       await page.click('[data-testid="member-refresh-btn"]');
       await page.waitForGone('[data-testid="observation-unknown-notice"]');
       const obsAtPresent = await page.textOf('[data-testid="observed-at-text"]');
       assert(
         obsAtPresent && obsAtPresent.includes('UTC') && obsAtPresent.includes('2026'),
-        `C05 observed_at must display explicit UTC timestamp, got: ${obsAtPresent}`,
+        `C05_UTC observed_at must display explicit UTC timestamp, got: ${obsAtPresent}`,
       );
 
+      setStep('C05_UNCONFIGURED');
       // Seed UNCONFIGURED publication state -> unconfigured notice & no rules box
       const seed3 = await callTestingEndpoint(opts.baseUrl, '/v2/testing/seed-home', adapterToken, {
         community_id: 'comm-alpha',
@@ -1275,10 +1304,10 @@ async function runPhase1(browser, opts, adapterToken) {
         publication_state: 'UNCONFIGURED',
         clear_rules: true,
       });
-      assert(seed3.status === 200, `C05 seed3 expected 200, got ${seed3.status}`);
+      assert(seed3.status === 200, `C05_UNCONFIGURED seed3 expected 200, got ${seed3.status}`);
       await page.click('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="unconfigured-rules-notice"]');
-      assert(!(await page.exists('[data-testid="community-rules-box"]')), 'C05 UNCONFIGURED must hide rules box');
+      assert(!(await page.exists('[data-testid="community-rules-box"]')), 'C05_UNCONFIGURED must hide rules box');
 
       // Restore comm-alpha to PUBLISHED for remaining criteria
       const restore = await callTestingEndpoint(opts.baseUrl, '/v2/testing/seed-home', adapterToken, {
@@ -1298,8 +1327,8 @@ async function runPhase1(browser, opts, adapterToken) {
         observation: 'PRESENT',
         observed_at: '2026-12-06T12:00:00Z',
       });
-      assert(restore.status === 200, `C05 restore expected 200, got ${restore.status}`);
-      await page.assertCleanRuntime('C05');
+      assert(restore.status === 200, `C05_RESTORE expected 200, got ${restore.status}`);
+      await page.assertCleanRuntime('C05_RUNTIME');
     } finally {
       await page.close();
     }
@@ -1312,17 +1341,19 @@ async function runPhase1(browser, opts, adapterToken) {
   // =========================================================================
   let persistedState = null;
   {
+    setStep('C06_RU');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       await page.loginPersona('owner', 'home-owner');
 
       // Verify RU default localization + zero raw i18n keys
       const langRu = await page.evalJs('document.documentElement.lang');
-      assert(langRu === 'ru', `C06 default locale expected ru, got ${langRu}`);
+      assert(langRu === 'ru', `C06_RU default locale expected ru, got ${langRu}`);
       const ruBody = await page.evalJs('document.body.innerText');
-      assert(/[А-Яа-яЁё]/.test(ruBody), 'C06 RU mode must render Russian Cyrillic UI text');
-      await page.assertNoRawI18nKeys('C06-ru');
+      assert(/[А-Яа-яЁё]/.test(ruBody), 'C06_RU mode must render Russian Cyrillic UI text');
+      await page.assertNoRawI18nKeys('C06_RU');
 
+      setStep('C06_EN');
       // Switch to EN via Settings and persist to PostgreSQL
       await page.click('[data-testid="owner-settings-btn"]');
       await page.waitForSelector('[data-testid="settings-view"]');
@@ -1336,43 +1367,45 @@ async function runPhase1(browser, opts, adapterToken) {
         `document.documentElement.lang === 'en'`,
         'document lang switched to en',
       );
-      await page.assertNoRawI18nKeys('C06-en-settings');
+      await page.assertNoRawI18nKeys('C06_EN_SETTINGS');
 
       // Return to Home in EN mode and capture 06_ru_en_comparison.png
       await page.click('[data-testid="nav-home"]');
       await page.waitForSelector('[data-testid="home-owner"]');
       await page.waitForGone('[data-testid="state-loading"]');
-      await page.assertNoRawI18nKeys('C06-en-home');
+      await page.assertNoRawI18nKeys('C06_EN_HOME');
       const enHeading = await page.textOf('h1');
-      assert(enHeading && !/[А-Яа-яЁё]/.test(enHeading), `C06 EN heading must not leak Russian: ${enHeading}`);
+      assert(enHeading && !/[А-Яа-яЁё]/.test(enHeading), `C06_EN heading must not leak Russian: ${enHeading}`);
       await page.captureScreenshot('06_ru_en_comparison.png', 320, 320);
 
       // Save durable session cookies privately for Phase 2 (post-Core-restart C07 check)
       const cdpCookies = await page.getCookies();
       const sCookie = cdpCookies.find((c) => c.name === 'genezis_session');
       const cCookie = cdpCookies.find((c) => c.name === 'genezis_csrf');
-      assert(sCookie && cCookie, 'C07 Part 1: owner session & csrf cookies must be present');
+      assert(sCookie && cCookie, 'C07_STATE owner session & csrf cookies must be present');
       persistedState = {
         sessionCookie: sCookie.value,
         csrfCookie: cCookie.value,
       };
       console.log('DEV25_CRITERION_06=PASS');
 
+      setStep('C08_TOUCH');
       // C08: 320px narrow mobile layout + touch targets + 07_mobile_320px.png
       await page.setViewport(320, 640);
       await sleep(120);
-      await page.assertNoHorizontalOverflow('C08-320px');
-      await page.assertTouchTargets('C08-320px');
+      await page.assertNoHorizontalOverflow('C08_320PX');
+      await page.assertTouchTargets('C08_TOUCH');
       await page.captureScreenshot('07_mobile_320px.png', 320, 320);
 
+      setStep('C08_DIALOG');
       // C08: 1280x800 desktop responsive layout + SafeDialog Escape & focus restore + 08_desktop_responsive.png
       await page.setViewport(1280, 800);
       await sleep(120);
-      await page.assertNoHorizontalOverflow('C08-1280px');
+      await page.assertNoHorizontalOverflow('C08_1280PX');
       const hasLandmarks = await page.evalJs(
         `Boolean(document.querySelector('main#main-content') && document.querySelector('header[data-testid="app-header"]'))`,
       );
-      assert(hasLandmarks, 'C08 accessible main/header landmarks missing');
+      assert(hasLandmarks, 'C08_LANDMARKS accessible main/header landmarks missing');
 
       // Open SafeDialog via guarded preflight trigger, verify focus trap & Escape restore
       const triggerSel = '[data-testid="action-trigger-CR-09.rule.publish.v1"]';
@@ -1382,7 +1415,7 @@ async function runPhase1(browser, opts, adapterToken) {
       await page.waitForSelector('[data-testid="guarded-action-dialog"]');
       const dialogRole = await page.attrOf('[data-testid="guarded-action-dialog"]', 'role');
       const dialogModal = await page.attrOf('[data-testid="guarded-action-dialog"]', 'aria-modal');
-      assert(dialogRole === 'dialog' && dialogModal === 'true', 'C08 SafeDialog missing role=dialog/aria-modal=true');
+      assert(dialogRole === 'dialog' && dialogModal === 'true', 'C08_DIALOG SafeDialog missing role=dialog/aria-modal=true');
       await page.waitForCondition(
         `document.querySelector('[data-testid="guarded-action-dialog"]')?.contains(document.activeElement)`,
         'focus inside SafeDialog',
@@ -1402,13 +1435,14 @@ async function runPhase1(browser, opts, adapterToken) {
         nativeVirtualKeyCode: 27,
       });
       await page.waitForGone('[data-testid="guarded-action-dialog"]');
-      const focusRestored = await page.evalJs(
+      await page.waitForCondition(
         `document.activeElement?.getAttribute('data-testid') === 'action-trigger-CR-09.rule.publish.v1'`,
+        'C08_DIALOG Escape focus restore to triggering button',
+        5_000,
       );
-      assert(focusRestored, 'C08 Escape on SafeDialog must restore focus to triggering button');
 
       await page.captureScreenshot('08_desktop_responsive.png', 1200, 600);
-      await page.assertCleanRuntime('C08');
+      await page.assertCleanRuntime('C08_RUNTIME');
       console.log('DEV25_CRITERION_08=PASS');
     } finally {
       await page.close();
@@ -1416,7 +1450,7 @@ async function runPhase1(browser, opts, adapterToken) {
   }
 
   // Persist private state for Phase 2 (0600, never logged)
-  assert(persistedState, 'Phase 1 must produce persisted state for Phase 2');
+  assert(persistedState, 'C07_STATE Phase 1 must produce persisted state for Phase 2');
   fs.mkdirSync(path.dirname(opts.stateFile), { recursive: true });
   fs.writeFileSync(opts.stateFile, JSON.stringify(persistedState), { mode: 0o600 });
 
@@ -1424,6 +1458,7 @@ async function runPhase1(browser, opts, adapterToken) {
   // CRITERION 09: Consistent UI States (READY, ERROR + correlation_id, UNKNOWN no auto-retry, OFFLINE_LIMITED)
   // =========================================================================
   {
+    setStep('C09_ERR');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
       await page.loginPersona('member', 'home-member');
@@ -1472,9 +1507,10 @@ async function runPhase1(browser, opts, adapterToken) {
       await page.click('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="state-error"]');
       const corrText = await page.textOf('[data-testid="error-correlation-id"]');
-      assert(corrText && corrText.includes('corr-dev25-sim-503'), `C09 missing correlation_id: ${corrText}`);
+      assert(corrText && corrText.includes('corr-dev25-sim-503'), `C09_ERR missing correlation_id: ${corrText}`);
       await page.waitForSelector('[data-testid="state-retry-btn"]');
 
+      setStep('C09_UNKNOWN');
       // 9b. UNKNOWN state with ZERO auto-retry
       interceptedCount = 0;
       interceptMode = 'unknown';
@@ -1484,13 +1520,14 @@ async function runPhase1(browser, opts, adapterToken) {
       await sleep(1100);
       assert(
         interceptedCount === countAtUnknown,
-        `C09 UNKNOWN state must NOT auto-retry (before=${countAtUnknown}, after=${interceptedCount})`,
+        `C09_UNKNOWN state must NOT auto-retry (before=${countAtUnknown}, after=${interceptedCount})`,
       );
 
       // Disable Fetch interception before testing OFFLINE_LIMITED
       offFetch();
       await page.send('Fetch.disable');
 
+      setStep('C09_OFFLINE');
       // 9c. OFFLINE_LIMITED with cached read-only snapshot & cleared/disabled actions + PNG 09
       await page.send('Network.emulateNetworkConditions', {
         offline: true,
@@ -1499,6 +1536,7 @@ async function runPhase1(browser, opts, adapterToken) {
         uploadThroughput: 0,
       });
       await page.evalJs(`window.dispatchEvent(new Event('offline'))`);
+      await page.waitForCondition(`navigator.onLine === false`, 'navigator offline flag', 5_000);
       await page.click('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="state-offline"]');
       await page.waitForSelector('[data-testid="offline-cached-at"]');
@@ -1506,6 +1544,7 @@ async function runPhase1(browser, opts, adapterToken) {
       await page.waitForSelector('[data-testid="permitted-actions-empty"]');
       await page.captureScreenshot('09_ui_states_error_offline.png', 320, 320);
 
+      setStep('C09_RECOVER');
       // 9d. Recover back online -> READY
       await page.send('Network.emulateNetworkConditions', {
         offline: false,
@@ -1514,9 +1553,10 @@ async function runPhase1(browser, opts, adapterToken) {
         uploadThroughput: -1,
       });
       await page.evalJs(`window.dispatchEvent(new Event('online'))`);
+      await page.waitForCondition(`navigator.onLine === true`, 'navigator online flag', 5_000);
       await page.click('[data-testid="state-offline-retry-btn"]');
       await page.waitForSelector('[data-testid="state-ready"]');
-      assert(page.pageExceptions.length === 0, `C09 uncaught exceptions: ${page.pageExceptions.join('; ')}`);
+      assert(page.pageExceptions.length === 0, `C09_RECOVER uncaught exceptions: ${page.pageExceptions.join('; ')}`);
     } finally {
       await page.close();
     }
@@ -1525,9 +1565,10 @@ async function runPhase1(browser, opts, adapterToken) {
 }
 
 async function runPhase2(browser, opts) {
-  assert(fs.existsSync(opts.stateFile), 'Phase 2 requires persisted state file from Phase 1');
+  setStep('C07_PERSIST');
+  assert(fs.existsSync(opts.stateFile), 'C07_PERSIST Phase 2 requires persisted state file from Phase 1');
   const persisted = JSON.parse(fs.readFileSync(opts.stateFile, 'utf8'));
-  assert(persisted.sessionCookie && persisted.csrfCookie, 'Phase 2 state file missing cookies');
+  assert(persisted.sessionCookie && persisted.csrfCookie, 'C07_PERSIST state file missing cookies');
 
   const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
   try {
@@ -1563,6 +1604,7 @@ async function runPhase2(browser, opts) {
       'settings form unlocked after restart',
     );
 
+    setStep('C07_MOTION');
     // Enable reduced_motion and persist (version 1 -> 2)
     const beforeChecked = await page.evalJs(
       `Boolean(document.querySelector('[data-testid="reduced-motion-toggle"]')?.checked)`,
@@ -1580,6 +1622,7 @@ async function runPhase2(browser, opts) {
       'preferences version incremented to v2',
     );
 
+    setStep('C07_CAS');
     // Verify stale CAS expected_version=1 on TENANT proj-alpha (now v2) returns 409 VERSION_CONFLICT
     const staleCas = await page.browserContractCall('CR-02.preferences.update.v1', {
       request_id: randId('req'),
@@ -1590,9 +1633,10 @@ async function runPhase2(browser, opts) {
     });
     assert(
       staleCas.status === 409 && staleCas.json?.code === 'VERSION_CONFLICT',
-      `C07 stale expected_version=1 expected 409 VERSION_CONFLICT, got ${staleCas.status} ${staleCas.json?.code}`,
+      `C07_CAS stale expected_version=1 expected 409 VERSION_CONFLICT, got ${staleCas.status} ${staleCas.json?.code}`,
     );
 
+    setStep('C07_RELOAD');
     // Reload settings page and verify reduced_motion + en remain intact from DB
     await page.reload();
     await page.waitForSelector('[data-testid="settings-view"]');
@@ -1600,35 +1644,38 @@ async function runPhase2(browser, opts) {
       `document.documentElement.lang === 'en' && document.documentElement.dataset.reducedMotion === 'true'`,
       'persisted en + reduced_motion after reload',
     );
-    await page.assertNoHorizontalOverflow('C07-settings');
-    await page.assertTouchTargets('C07-settings');
+    await page.assertNoHorizontalOverflow('C07_SETTINGS');
+    await page.assertTouchTargets('C07_SETTINGS');
     await page.captureScreenshot('10_settings_reduced_motion.png', 320, 320);
     console.log('DEV25_CRITERION_07=PASS');
 
     // =========================================================================
     // CRITERION 10: Honest Future Route, Zero Secret Leaks, All 10 PNGs Verified
     // =========================================================================
-    await page.navigate('/app/feature/project_setup');
+    setStep('C10_UNAVAIL');
+    await page.navigate('/app/unavailable/project_setup');
     await page.waitForSelector('[data-testid="unavailable-view"]');
     await page.waitForSelector('[data-testid="unavailable-milestone-badge"]');
     await page.click('[data-testid="unavailable-home-btn"]');
     await page.waitForSelector('[data-testid="home-owner"]');
     await page.waitForGone('[data-testid="state-loading"]');
 
+    setStep('C10_HYGIENE');
     // Verify zero secret leakage in DOM text & web storage
-    await page.assertNoWebStorageSecrets('C10');
+    await page.assertNoWebStorageSecrets('C10_STORAGE');
     const domSecretLeak = await page.evalJs(`(() => {
       const text = document.body.innerText || '';
       const pats = [/postgres(ql)?:\\/\\//i, /-----BEGIN/i, /genezis_session=/i, /session_mac/i, /bot_token/i];
       return pats.some((p) => p.test(text));
     })()`);
-    assert(!domSecretLeak, 'C10 DOM text must not contain secret material');
-    await page.assertCleanRuntime('C10');
+    assert(!domSecretLeak, 'C10_HYGIENE DOM text must not contain secret material');
+    await page.assertCleanRuntime('C10_RUNTIME');
 
+    setStep('C10_PNGS');
     // Verify all 10 screenshots exist on disk with valid PNG magic + IHDR dims
     for (const spec of REQUIRED_SCREENSHOTS) {
       const fullPath = path.join(opts.screenshotDir, spec.name);
-      assert(fs.existsSync(fullPath), `C10 missing screenshot: ${spec.name}`);
+      assert(fs.existsSync(fullPath), `C10_PNGS missing screenshot: ${spec.name}`);
       const buf = fs.readFileSync(fullPath);
       verifyPngBuffer(buf, spec.name, spec.minW, spec.minH);
     }
@@ -1655,10 +1702,12 @@ async function main() {
 }
 
 main().catch((err) => {
-  const safeMsg = String(err && err.message ? err.message : err)
+  const rawMsg = String(err && err.message ? err.message : err)
     .replace(/postgres(?:ql)?:\/\/\S+/gi, '[REDACTED_DSN]')
     .replace(/genezis_session=[^;\s]+/gi, 'genezis_session=[REDACTED]')
     .replace(/genezis_csrf=[^;\s]+/gi, 'genezis_csrf=[REDACTED]');
+  const hasTag = /^(?:ASSERTION_FAILED:\s*)?C\d{2}(?:_[A-Z0-9_]+)?\b/.test(rawMsg);
+  const safeMsg = hasTag ? rawMsg : `${currentStepTag} ${rawMsg}`;
   console.error(`DEV25_BROWSER_FAIL: ${safeMsg}`);
   process.exit(1);
 });
