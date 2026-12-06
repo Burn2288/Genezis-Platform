@@ -963,15 +963,22 @@ async function runPhase1(browser, opts) {
     // Save draft v1 (CREATE)
     await ownerPage.clickWhenEnabled('[data-testid="form-editor-save-btn"]');
     await ownerPage.waitForSelector('[data-testid="form-editor-save-success"]');
-    await ownerPage.waitForSelector('[data-testid="form-editor-form-id"]');
-    gammaFormId = await ownerPage.textOf('[data-testid="form-editor-form-id"]');
-    assert(Boolean(gammaFormId), 'C03_FORM_DRAFT missing form_id after CREATE');
+    await ownerPage.waitForSelector('[data-testid="form-editor-form-id-value"]');
+    await ownerPage.waitForCondition(
+      `(() => { const b = document.querySelector('[data-testid="form-config-draft-badge"]')?.textContent || ''; return b.includes('v1'); })()`,
+      'draft created at v1',
+    );
+    const rawFormId = await ownerPage.textOf('[data-testid="form-editor-form-id-value"]');
+    const fallbackFormIdText = await ownerPage.textOf('[data-testid="form-editor-form-id"]');
+    const matchedFormId = (rawFormId || fallbackFormIdText || '').match(/form-[A-Za-z0-9-]+/);
+    gammaFormId = matchedFormId ? matchedFormId[0] : '';
+    assert(/^form-[A-Za-z0-9-]+$/.test(gammaFormId), `C03_FORM_DRAFT invalid form_id after CREATE: ${rawFormId}`);
 
     // Update draft v2 (UPDATE CAS) & capture 05_form_draft_saved.png
     await ownerPage.fillInput('[data-testid="form-editor-heading-ru"]', 'Анкета сообщества Gamma (ред. 2)');
     await ownerPage.clickWhenEnabled('[data-testid="form-editor-save-btn"]');
     await ownerPage.waitForCondition(
-      `(() => { const b = document.querySelector('[data-testid="form-config-draft-badge"]')?.textContent || ''; return b.includes('v2'); })()`,
+      `(() => { const b = document.querySelector('[data-testid="form-config-draft-badge"]')?.textContent || ''; const s = document.querySelector('[data-testid="form-editor-save-success"]'); return b.includes('v2') && Boolean(s); })()`,
       'draft updated to v2',
     );
     await ownerPage.evalJs(`document.querySelector('[data-testid="form-editor-save-success"]')?.scrollIntoView({ block: 'center' })`);
@@ -981,6 +988,10 @@ async function runPhase1(browser, opts) {
 
     // --- C04: Read-Only Preview + Intent-Bound Step-Up Publish ---
     setStep('C04_PREVIEW_PUBLISH');
+    await ownerPage.waitForCondition(
+      `(() => { const b = document.querySelector('[data-testid="form-versions-refresh-btn"]'); return Boolean(b && !b.disabled); })()`,
+      'versions panel settled before preview',
+    );
     await ownerPage.clickWhenEnabled('[data-testid="form-preview-btn"]');
     await ownerPage.waitForSelector('[data-testid="form-preview-dialog"]');
     await ownerPage.waitForSelector('[data-testid="form-preview-readonly-badge"]');
@@ -1002,6 +1013,10 @@ async function runPhase1(browser, opts) {
     );
 
     // Publish via intent-bound Step-Up -> PUBLISHED v3
+    await ownerPage.waitForCondition(
+      `(() => { const b = document.querySelector('[data-testid="form-versions-refresh-btn"]'); return Boolean(b && !b.disabled); })()`,
+      'versions panel settled before step-up',
+    );
     await ownerPage.completeStepUp('form-publish-stepup');
     await ownerPage.clickWhenEnabled('[data-testid="form-publish-confirm-btn"]');
     await ownerPage.waitForSelector('[data-testid="form-publish-success"]');
@@ -1057,8 +1072,8 @@ async function runPhase1(browser, opts) {
       await appPage1.captureScreenshot('10_onboarding_source_choice.png', 320, 320);
       await appPage1.clickWhenEnabled('[data-testid="onb-form-save-btn"]');
       await appPage1.waitForCondition(
-        `(() => { const el = document.querySelector('[data-testid="onb-form-save-status"]'); return Boolean(el && /Сохран|Saved/i.test(el.textContent || '')); })()`,
-        'onboarding draft saved',
+        `(() => { const el = document.querySelector('[data-testid="onb-form-save-status"]'); const t = el?.textContent || ''; return /Сохран|Saved/i.test(t) && t.includes('v2'); })()`,
+        'onboarding draft saved at v2',
       );
 
       const selfSnap = await appPage1.browserContractCall(
