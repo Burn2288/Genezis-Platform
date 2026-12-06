@@ -1107,6 +1107,11 @@ async function runPhase1(browser, opts) {
       setStep('C07_RESOURCES');
       await setupPage.clickWhenEnabled('[data-testid="setup-tab-resources"]');
       await setupPage.waitForSelector('[data-testid="resources-panel"]');
+      await setupPage.waitForGone('[data-testid="resources-loading"]');
+      await setupPage.waitForCondition(
+        `(() => { const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return Boolean(b && !b.disabled); })()`,
+        'resources initial load settled',
+      );
 
       const registerAndGetId = async (name, chatId) => {
         const beforeIds = await setupPage.evalJs(
@@ -1119,6 +1124,10 @@ async function runPhase1(browser, opts) {
         await setupPage.waitForCondition(
           `document.querySelectorAll('[data-testid^="resource-item-"]').length > ${beforeIds.length}`,
           `resource registered (${name})`,
+        );
+        await setupPage.waitForCondition(
+          `(() => { const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return Boolean(b && !b.disabled); })()`,
+          `resources settled after register (${name})`,
         );
         const afterIds = await setupPage.evalJs(
           `[...document.querySelectorAll('[data-testid^="resource-item-"]')].map(e => e.getAttribute('data-testid'))`,
@@ -1133,7 +1142,7 @@ async function runPhase1(browser, opts) {
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${insuffResId}"]`);
       await setupPage.waitForCondition(
-        `(() => { const t = document.querySelector('[data-testid="resource-item-${insuffResId}"]')?.textContent || ''; return /REJECTED|Отклон/i.test(t); })()`,
+        `(() => { const t = document.querySelector('[data-testid="resource-state-badge-${insuffResId}"]')?.textContent || ''; const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return /REJECTED|Отклон/i.test(t) && Boolean(b && !b.disabled); })()`,
         'insufficient resource rejected',
       );
 
@@ -1142,7 +1151,7 @@ async function runPhase1(browser, opts) {
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${unkResId}"]`);
       await setupPage.waitForCondition(
-        `(() => { const t = document.querySelector('[data-testid="resource-item-${unkResId}"]')?.textContent || ''; return /UNKNOWN|Неизвест/i.test(t); })()`,
+        `(() => { const t = document.querySelector('[data-testid="resource-state-badge-${unkResId}"]')?.textContent || ''; const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return /UNKNOWN|Неизвест/i.test(t) && Boolean(b && !b.disabled); })()`,
         'unknown resource observation',
       );
 
@@ -1151,7 +1160,7 @@ async function runPhase1(browser, opts) {
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${goodResId}"]`);
       await setupPage.waitForCondition(
-        `(() => { const t = document.querySelector('[data-testid="resource-item-${goodResId}"]')?.textContent || ''; return /VERIFIED|Подтверж/i.test(t); })()`,
+        `(() => { const t = document.querySelector('[data-testid="resource-state-badge-${goodResId}"]')?.textContent || ''; const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return /VERIFIED|Подтверж/i.test(t) && Boolean(b && !b.disabled); })()`,
         'sufficient resource verified',
       );
 
@@ -1160,7 +1169,7 @@ async function runPhase1(browser, opts) {
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-update-btn-${goodResId}"]`);
       await setupPage.waitForCondition(
-        `(() => { const t = document.querySelector('[data-testid="resource-item-${goodResId}"]')?.textContent || ''; return t.includes('Primary Verified Chat v2'); })()`,
+        `(() => { const t = document.querySelector('[data-testid="resource-item-${goodResId}"]')?.textContent || ''; const b = document.querySelector('[data-testid="resources-refresh-btn"]'); return t.includes('Primary Verified Chat v2') && Boolean(b && !b.disabled); })()`,
         'resource renamed via CAS',
       );
       await setupPage.captureScreenshot('09_resources_rights.png', 320, 320);
