@@ -4,7 +4,7 @@ Every file modified or added during DEV-26 has strictly one owner stream. Cross-
 
 | Stream | Exclusive Physical Files |
 |---|---|
-| **ROOT** | `docs/development/DEV-26/{ENGINEER_PROMPT.txt,BASELINE.md,WORK.md,API_SEAMS.md,OWNERSHIP.md,COVERAGE_MATRIX.md,HANDOFF.md,RESULT.json}` |
+| **ROOT** | `docs/development/DEV-26/{ENGINEER_PROMPT.txt,BASELINE.md,WORK.md,API_SEAMS.md,OWNERSHIP.md,COVERAGE_MATRIX.md,CORE_INTEGRATION_MAPPING.md,HANDOFF.md,RESULT.json}` |
 | **S1** | `crates/runtime/src/core_ops/management_ops.rs`, `crates/runtime/src/core_ops/browser_session.rs`, `crates/runtime/src/core_ops/home_projection.rs`, `crates/runtime/src/core_ops/mod.rs`, `crates/runtime/src/mfa/mod.rs`, `apps/mini-app/src/api/types.ts`, `apps/mini-app/src/api/client.ts`, `apps/mini-app/src/api/management.ts`, `apps/mini-app/src/components/StepUpPanel.tsx`, `docs/development/DEV-26/stream-1/REPORT.md` |
 | **S2** | `apps/mini-app/src/screens/BootstrapIdentityView.tsx`, `apps/mini-app/src/screens/ProjectsSetupPanel.tsx`, `docs/development/DEV-26/stream-2/REPORT.md` |
 | **S3** | `apps/mini-app/src/screens/TeamView.tsx`, `docs/development/DEV-26/stream-3/REPORT.md` |

@@ -1,28 +1,38 @@
 {
   "schema": "GENEZIS_DEV_RESULT_V1",
   "stage": "DEV-26",
-  "title": "Project, Team & Bot Management Mini App",
-  "status": "READY_FOR_DEV_26_INDEPENDENT_AUDIT",
+  "title": "Project, Team & Bot Management Mini App (R1 Reaudit Candidate)",
+  "status": "READY_FOR_DEV_26_TARGETED_REAUDIT",
   "branch": "dev/dev-26-project-team-bot-management",
   "engineering_progress": 100,
   "acceptance_progress": 0,
   "accepted_criteria_before_audit": "0/10",
   "tested_criteria_ci": "10/10",
-  "tested_source_commit": "40f61d656a93c495d7b8c358fd0fbc77dcb8a084",
-  "tested_source_tree": "912888bd358b9c120ef96bbca5f7a1593b08c77c",
+  "blockers_addressed": {
+    "B26-01": "RESOLVED",
+    "B26-02": "RESOLVED"
+  },
+  "tested_source_commit": "2db3deffcf97c3cfa6582c09bae89e85f3c050e0",
+  "tested_source_tree": "833e893bbb2ffc4f45c934cf2cacde43f07bac93",
+  "prior_delivery_commit": "ffe4756768e90bd9cdb49d8680296c04bb3b4d32",
   "main_baseline_commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
   "dev25_baseline_commit": "f85a3bd5da1c3a73063166e76056558ee930d1c0",
   "reconciled_baseline_commit": "8f50530ce49637d76c61713cffee00a21737b428",
   "confirming_ci": {
-    "run_label": "dev26-functional-04",
-    "run_id": 47688337708,
-    "job_id": 146204898353,
-    "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47688337708",
-    "functional_artifact_id": 16004252504,
-    "screenshots_artifact_id": 16004053391,
-    "screenshots_count": 16,
+    "run_label": "dev26-functional-05",
+    "run_id": 47692722420,
+    "job_id": 146218660961,
+    "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420",
+    "functional_artifact_id": 16005992234,
+    "b26_02_marker": "DEV26_B26_02_INTENT_BOUND=PASS",
     "preflight_ok": true,
     "cleanup_ok": true
+  },
+  "preserved_visual_evidence": {
+    "run_label": "dev26-functional-04",
+    "run_id": 47688337708,
+    "screenshots_artifact_id": 16004053391,
+    "screenshots_count": 16
   },
   "attempts": [
     {
@@ -50,6 +60,13 @@
       "run_label": "dev26-functional-04",
       "run_id": 47688337708,
       "commit": "40f61d656a93c495d7b8c358fd0fbc77dcb8a084",
+      "status": "PASSED",
+      "failure_class": null
+    },
+    {
+      "run_label": "dev26-functional-05",
+      "run_id": 47692722420,
+      "commit": "2db3deffcf97c3cfa6582c09bae89e85f3c050e0",
       "status": "PASSED",
       "failure_class": null
     }
