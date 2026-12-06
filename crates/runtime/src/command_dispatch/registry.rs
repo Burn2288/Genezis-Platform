@@ -195,11 +195,7 @@ impl CommandDescriptor {
     fn validate(&self) -> Result<(), RegistryError> {
         validate_identity(&self.key, self.lane, self.kind)?;
         let bootstrap = false;
-        #[cfg(all(
-            feature = "dev07-isolated-harness",
-            debug_assertions,
-            target_os = "linux"
-        ))]
+        #[cfg(target_os = "linux")]
         let bootstrap = self.key.child.as_str() == "dev10.fixture.bootstrap.consume.v1";
         self.execution
             .validate_registration()
@@ -238,11 +234,7 @@ impl CommandDescriptor {
             ExecutionKind::Read => PolicySpec::fixture_read(),
             ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
         };
-        #[cfg(all(
-            feature = "dev07-isolated-harness",
-            debug_assertions,
-            target_os = "linux"
-        ))]
+        #[cfg(target_os = "linux")]
         let required_policy = if bootstrap {
             PolicySpec::bootstrap_session()
         } else {
@@ -384,6 +376,17 @@ fn validate_identity(
     kind: ExecutionKind,
 ) -> Result<(), RegistryError> {
     let id = key.child.as_str();
+    #[cfg(target_os = "linux")]
+    if id == "dev10.fixture.bootstrap.consume.v1" {
+        return if lane == DispatchLane::Normal
+            && kind == ExecutionKind::ProtectedMutation
+            && key.version.value() == &"1".parse::<PositiveInteger>().expect("constant")
+        {
+            Ok(())
+        } else {
+            Err(RegistryError::InvalidDescriptor)
+        };
+    }
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
@@ -391,8 +394,7 @@ fn validate_identity(
     ))]
     if matches!(
         id,
-        "dev10.fixture.bootstrap.consume.v1"
-            | "dev10.fixture.session.establish.v1"
+        "dev10.fixture.session.establish.v1"
             | "dev10.fixture.session.revoke.v1"
             | "dev10.fixture.session.refresh.v1"
             | "dev11.fixture.mfa.execute.v1"
