@@ -3121,9 +3121,7 @@ async fn run_dev24_journey() {
         0,
         json!({
             "kind": "export_materialize",
-            "scope": tenant_scope,
             "export_id": exp_id,
-            "expected_version": 1,
             "clock_override": base_ts + 22,
         }),
         &mut obs,
