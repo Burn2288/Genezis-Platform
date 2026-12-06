@@ -2,15 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
 import uuid
+import zlib
 
 
 HEX40_RE = re.compile(r"\A[0-9a-f]{40}\Z")
@@ -32,6 +35,15 @@ ENV_VARS_TO_UNSET = (
 MAX_SUMMARY_BYTES = 64 * 1024
 MAX_STDOUT_BYTES = 256 * 1024
 RUNNER_TIMEOUT_SECONDS = 2400
+
+SCREENSHOT_NAME_RE = re.compile(r"\A[a-z0-9_-]{1,64}\.png\Z")
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+MAX_SCREENSHOT_COUNT = 20
+MAX_SCREENSHOT_FILE_BYTES = 2 * 1024 * 1024
+MAX_SCREENSHOT_TOTAL_BYTES = 20 * 1024 * 1024
+MIN_SCREENSHOT_DIM = 100
+MAX_SCREENSHOT_DIM = 4096
+DISALLOWED_PNG_CHUNKS = frozenset({b"tEXt", b"zTXt", b"iTXt"})
 
 SUMMARY_ALLOWED_KEYS = frozenset(
     {
@@ -517,8 +529,151 @@ def stage_safe_outputs(
     return staged, sanitized_summary
 
 
+def validate_png_bytes(raw_bytes: bytes) -> tuple[int, int, str]:
+    """Fail-closed validation of PNG signature, chunk structure/CRC, IHDR bounds, and IEND."""
+    if not isinstance(raw_bytes, (bytes, bytearray)):
+        raise PreflightError("screenshot_invalid_bytes")
+    data = bytes(raw_bytes)
+    if len(data) == 0 or len(data) > MAX_SCREENSHOT_FILE_BYTES:
+        raise PreflightError("screenshot_invalid_size")
+    if len(data) < len(PNG_SIGNATURE) + 12 or not data.startswith(PNG_SIGNATURE):
+        raise PreflightError("screenshot_invalid_png_header")
+
+    offset = len(PNG_SIGNATURE)
+    width: int | None = None
+    height: int | None = None
+    saw_ihdr = False
+    saw_idat = False
+    saw_iend = False
+    chunk_index = 0
+
+    while offset < len(data):
+        if offset + 12 > len(data):
+            raise PreflightError("screenshot_truncated_png_chunk")
+        length = struct.unpack(">I", data[offset : offset + 4])[0]
+        chunk_type = data[offset + 4 : offset + 8]
+        chunk_data_start = offset + 8
+        chunk_data_end = chunk_data_start + length
+        crc_end = chunk_data_end + 4
+        if crc_end > len(data):
+            raise PreflightError("screenshot_truncated_png_chunk")
+
+        expected_crc = struct.unpack(">I", data[chunk_data_end:crc_end])[0]
+        actual_crc = zlib.crc32(data[offset + 4 : chunk_data_end]) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise PreflightError("screenshot_invalid_png_crc")
+
+        if chunk_type in DISALLOWED_PNG_CHUNKS:
+            raise PreflightError("screenshot_disallowed_png_text_chunk")
+
+        if chunk_index == 0:
+            if chunk_type != b"IHDR" or length != 13:
+                raise PreflightError("screenshot_invalid_ihdr")
+            width, height = struct.unpack(">II", data[chunk_data_start : chunk_data_start + 8])
+            if not (MIN_SCREENSHOT_DIM <= width <= MAX_SCREENSHOT_DIM) or not (
+                MIN_SCREENSHOT_DIM <= height <= MAX_SCREENSHOT_DIM
+            ):
+                raise PreflightError("screenshot_invalid_dimensions")
+            saw_ihdr = True
+        elif chunk_type == b"IDAT":
+            saw_idat = True
+        elif chunk_type == b"IEND":
+            if length != 0 or crc_end != len(data):
+                raise PreflightError("screenshot_invalid_iend")
+            saw_iend = True
+            offset = crc_end
+            break
+
+        chunk_index += 1
+        offset = crc_end
+
+    if (
+        not saw_ihdr
+        or not saw_idat
+        or not saw_iend
+        or width is None
+        or height is None
+        or offset != len(data)
+    ):
+        raise PreflightError("screenshot_invalid_png_structure")
+
+    digest = hashlib.sha256(data).hexdigest()
+    return width, height, digest
+
+
+def stage_safe_screenshots(
+    private_output: Path,
+    stage_dir: Path,
+) -> list[dict[str, object]]:
+    """Validate and stage optional safe PNG screenshots from private_output/screenshots."""
+    if private_output.is_symlink():
+        raise PreflightError("symlink_not_allowed:private_output")
+    src_dir = private_output / "screenshots"
+    if src_dir.is_symlink():
+        raise PreflightError("symlink_not_allowed:screenshots")
+    if not src_dir.exists():
+        return []
+    if not src_dir.is_dir():
+        raise PreflightError("invalid_screenshots_dir")
+
+    entries = sorted(src_dir.iterdir(), key=lambda p: p.name)
+    if not entries:
+        return []
+    if len(entries) > MAX_SCREENSHOT_COUNT:
+        raise PreflightError("too_many_screenshots")
+
+    dst_dir = stage_dir / "screenshots"
+    if dst_dir.is_symlink():
+        raise PreflightError("unexpected_staging_files")
+
+    validated: list[tuple[str, bytes, int, int, str]] = []
+    total_bytes = 0
+    for entry in entries:
+        if entry.is_symlink():
+            raise PreflightError("symlink_not_allowed:screenshot_file")
+        if entry.is_dir() or not entry.is_file():
+            raise PreflightError("non_regular_file:screenshot_file")
+        if not SCREENSHOT_NAME_RE.fullmatch(entry.name):
+            raise PreflightError("invalid_screenshot_filename")
+        file_size = entry.lstat().st_size
+        if file_size <= 0:
+            raise PreflightError("screenshot_invalid_size")
+        if file_size > MAX_SCREENSHOT_FILE_BYTES:
+            raise PreflightError("screenshot_file_too_large")
+        if total_bytes + file_size > MAX_SCREENSHOT_TOTAL_BYTES:
+            raise PreflightError("screenshots_total_too_large")
+        raw_bytes = entry.read_bytes()
+        if len(raw_bytes) == 0:
+            raise PreflightError("screenshot_invalid_size")
+        if len(raw_bytes) > MAX_SCREENSHOT_FILE_BYTES:
+            raise PreflightError("screenshot_file_too_large")
+        total_bytes += len(raw_bytes)
+        if total_bytes > MAX_SCREENSHOT_TOTAL_BYTES:
+            raise PreflightError("screenshots_total_too_large")
+        width, height, sha256_hex = validate_png_bytes(raw_bytes)
+        validated.append((entry.name, raw_bytes, width, height, sha256_hex))
+
+    dst_dir.mkdir(parents=False, exist_ok=False)
+    inventory: list[dict[str, object]] = []
+    for name, raw_bytes, width, height, sha256_hex in validated:
+        dst_file = dst_dir / name
+        if dst_file.is_symlink():
+            raise PreflightError("unexpected_staging_files")
+        dst_file.write_bytes(raw_bytes)
+        inventory.append(
+            {
+                "name": name,
+                "bytes": len(raw_bytes),
+                "width": width,
+                "height": height,
+                "sha256": sha256_hex,
+            }
+        )
+    return inventory
+
+
 def audit_stage_dir(stage_dir: Path, mode: str) -> list[str]:
-    """Verify every entry in stage_dir is a regular non-symlink file in the mode allowlist."""
+    """Verify every entry in stage_dir is a safe regular file or validated functional PNG."""
     allowed = STAGE_ALLOWED_BY_MODE.get(mode)
     if allowed is None:
         raise PreflightError("invalid_mode")
@@ -527,7 +682,35 @@ def audit_stage_dir(stage_dir: Path, mode: str) -> list[str]:
 
     found: list[str] = []
     for entry in stage_dir.iterdir():
-        if entry.is_symlink() or entry.is_dir() or not entry.is_file():
+        if entry.is_symlink():
+            raise PreflightError("unexpected_staging_files")
+        if entry.is_dir():
+            if mode != "functional" or entry.name != "screenshots":
+                raise PreflightError("unexpected_staging_files")
+            shot_entries = sorted(entry.iterdir(), key=lambda p: p.name)
+            if not shot_entries or len(shot_entries) > MAX_SCREENSHOT_COUNT:
+                raise PreflightError("unexpected_staging_files")
+            total_bytes = 0
+            for shot in shot_entries:
+                if shot.is_symlink() or shot.is_dir() or not shot.is_file():
+                    raise PreflightError("unexpected_staging_files")
+                if not SCREENSHOT_NAME_RE.fullmatch(shot.name):
+                    raise PreflightError("unexpected_staging_files")
+                shot_size = shot.lstat().st_size
+                if shot_size <= 0 or shot_size > MAX_SCREENSHOT_FILE_BYTES:
+                    raise PreflightError("unexpected_staging_files")
+                if total_bytes + shot_size > MAX_SCREENSHOT_TOTAL_BYTES:
+                    raise PreflightError("unexpected_staging_files")
+                raw_bytes = shot.read_bytes()
+                if len(raw_bytes) == 0 or len(raw_bytes) > MAX_SCREENSHOT_FILE_BYTES:
+                    raise PreflightError("unexpected_staging_files")
+                total_bytes += len(raw_bytes)
+                if total_bytes > MAX_SCREENSHOT_TOTAL_BYTES:
+                    raise PreflightError("unexpected_staging_files")
+                validate_png_bytes(raw_bytes)
+                found.append(f"screenshots/{shot.name}")
+            continue
+        if not entry.is_file():
             raise PreflightError("unexpected_staging_files")
         if entry.name not in allowed:
             raise PreflightError("unexpected_staging_files")
@@ -959,6 +1142,7 @@ def _write_github_outputs(
     *,
     publish_verified: bool,
     publish_failure_manifest: bool,
+    publish_screenshots: bool = False,
 ) -> None:
     if github_output_path is None:
         return
@@ -967,6 +1151,7 @@ def _write_github_outputs(
     with github_output_path.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(f"publish_verified={'true' if publish_verified else 'false'}\n")
         fh.write(f"publish_failure_manifest={'true' if publish_failure_manifest else 'false'}\n")
+        fh.write(f"publish_screenshots={'true' if publish_screenshots else 'false'}\n")
 
 
 def _paths_overlap(path_a: Path, path_b: Path) -> bool:
@@ -1318,6 +1503,7 @@ def main(argv: list[str] | None = None) -> int:
     private_output: Path | None = None
     private_cleanup_ok = True
     summary_data: dict[str, object] | None = None
+    screenshots_inventory: list[dict[str, object]] = []
     verified_commit: str | None = None
     verified_tree: str | None = None
 
@@ -1440,7 +1626,6 @@ def main(argv: list[str] | None = None) -> int:
                 verified_commit,
                 verified_tree,
             )
-            manifest["staged_files"] = staged_files
 
             runner_cleanup_ok = bool(
                 summary_data is not None and summary_data.get("cleanup_ok") is True
@@ -1458,8 +1643,19 @@ def main(argv: list[str] | None = None) -> int:
                 expected_criteria=set(expected_criteria_list),
             )
             if passed:
+                screenshots_inventory = stage_safe_screenshots(private_output, stage_dir)
+                if screenshots_inventory:
+                    if summary_data is None or summary_data.get("GUI_NOT_RUN") is True:
+                        raise PreflightError("screenshots_disallowed_when_gui_not_run")
+                    staged_files = sorted(
+                        set(staged_files)
+                        | {f"screenshots/{item['name']}" for item in screenshots_inventory}
+                    )
+                    manifest["screenshots"] = screenshots_inventory
+                manifest["staged_files"] = staged_files
                 manifest["status"] = "RUNNER_PASSED"
             else:
+                manifest["staged_files"] = staged_files
                 manifest["status"] = "FAILED"
                 manifest["error"] = fail_reason
     except Exception as exc:  # noqa: BLE001 - fail closed with safe error tag only
@@ -1487,7 +1683,10 @@ def main(argv: list[str] | None = None) -> int:
             expected_files = (
                 ["CI_RUN_MANIFEST.json"]
                 if args.mode == "smoke"
-                else ["CI_RUN_MANIFEST.json", "RESULT_SUMMARY.json", "functional.stdout.txt"]
+                else sorted(
+                    ["CI_RUN_MANIFEST.json", "RESULT_SUMMARY.json", "functional.stdout.txt"]
+                    + [f"screenshots/{item['name']}" for item in screenshots_inventory]
+                )
             )
             if audited_files != expected_files:
                 raise PreflightError("unexpected_staging_files")
@@ -1500,6 +1699,7 @@ def main(argv: list[str] | None = None) -> int:
                 github_output_path,
                 publish_verified=True,
                 publish_failure_manifest=False,
+                publish_screenshots=bool(screenshots_inventory),
             )
             print(
                 json.dumps(
