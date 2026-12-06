@@ -60,7 +60,7 @@ const MAX_CONCURRENT_CONNECTIONS: usize = 64;
 const SOCKET_IO_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_millis(50);
-const MINI_APP_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
+const MINI_APP_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
 const CACHE_CONTROL_NO_STORE: &str = "no-store";
 const CACHE_CONTROL_IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
@@ -2411,6 +2411,8 @@ mod tests {
         let text = String::from_utf8_lossy(&raw);
         assert!(text.starts_with("HTTP/1.1 200 OK"));
         assert!(text.contains("Content-Security-Policy: default-src 'self'"));
+        assert!(text.contains("script-src 'self'; style-src 'self' 'unsafe-inline'"));
+        assert!(text.contains("object-src 'none'; base-uri 'none'"));
         assert!(text.contains("Cache-Control: no-store"));
         assert!(text.contains("<div id='root'></div>"));
 
