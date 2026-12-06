@@ -1,21 +1,28 @@
 //! Native configuration controller (`CONFIG-NATIVE-V1`) over a service-owned
 //! `0600` Unix domain socket and private request/auth/output FD contract.
 //!
-//! Operations: `Read`, `Propose`, `Apply`, `Activate`, `Status`.
-//! - `Read`, `Propose`, and `Status` are strictly READ-ONLY against PostgreSQL.
-//! - `Apply` requires full OP authority (`auth_kind == "OP_SESSION"`, `OP_CASE`,
-//!   `JIT`, independent approval, fresh `<= 120s` intent proof, exact parent
-//!   version / candidate digest / target bindings) and persists static changes
-//!   as `PENDING_RESTART` without modifying `active_config`.
-//! - Startup NEVER auto-activates a `PENDING_RESTART` candidate.
-//! - `Activate` requires a SEPARATE fresh OP authorization and fresh receipt
-//!   distinct from the `Apply` receipt, and atomically promotes the pending
-//!   candidate to `ACTIVE` and updates `active_config(1)` + `config_audit`.
+//! `DEV-23-CORRECTION-R1` (`B23-01` & `B23-04`):
+//! - Every `CONFIG-NATIVE-V1` operation (`Read`, `Propose`, `Apply`, `Activate`,
+//!   `Status`) MUST pass BOTH strict envelope/binding validation AND real DEV-21
+//!   server-side OP authority verification via `core_ops::authority_port`
+//!   (`OpSession` -> `OpCase` -> `JitGrant` -> independent `OpApproval` ->
+//!   `OpMutationReceipt` -> single-use `OpProof`).
+//! - Missing or unavailable `OpAuthorityStore` fails closed (exit `69`/`78`).
+//! - `serve_bound_config_socket_with_gates` evaluates the unified `DOC-P04`
+//!   `AdmissionSurface::OpEntry` gate before dispatching incoming socket requests.
+//! - Uses authoritative DB UTC or `SystemTime::now()` only (no `chrono` clock calls).
 #![allow(dead_code)]
 
 use super::{
+    authority_port::{
+        self, AuthorityPortError, OpOperationalAction, OpOperationalCredentials,
+        VerifiedOpAuthority,
+    },
     install::build_pg_connect_options,
-    readiness::{EXIT_CONFIG, EXIT_OK, EXIT_SOFTWARE, EXIT_TEMPFAIL, EXIT_UNAVAILABLE, EXIT_USAGE},
+    readiness::{
+        EXIT_CONFIG, EXIT_OK, EXIT_SOFTWARE, EXIT_TEMPFAIL, EXIT_UNAVAILABLE, EXIT_USAGE,
+        ReadinessVerdict,
+    },
 };
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
@@ -84,6 +91,10 @@ const HOT_KEYS: &[&str] = &[
 /// Fixed keys per `docs/d2/v2/BUILD_RUN_CONFIG.md` §9 (edits always rejected).
 const FIXED_KEYS: &[&str] = &["audit_required", "operations_profile"];
 
+/// Unified `DOC-P04` `AdmissionSurface::OpEntry` gate callback evaluated on every
+/// incoming `CONFIG-NATIVE-V1` socket request.
+pub type OpEntryGate = Arc<dyn Fn() -> ReadinessVerdict + Send + Sync>;
+
 unsafe extern "C" {
     fn dup(oldfd: c_int) -> c_int;
 }
@@ -123,6 +134,14 @@ impl ConfigNativeOp {
             _ => None,
         }
     }
+
+    pub fn to_authority_action(self) -> (OpOperationalAction, bool) {
+        match self {
+            Self::Read | Self::Status | Self::Propose => (OpOperationalAction::ConfigRead, false),
+            Self::Apply => (OpOperationalAction::ConfigApply, true),
+            Self::Activate => (OpOperationalAction::ConfigActivate, true),
+        }
+    }
 }
 
 /// Private OP authentication envelope read ONLY from `--auth-fd` or a `0600` file.
@@ -133,11 +152,15 @@ pub struct NativeOpAuthEnvelope {
     pub principal_id: String,
     pub auth_kind: String,
     pub op_session_id: String,
+    #[serde(default)]
+    pub op_session_secret: String,
     pub op_case_id: String,
     pub jit_grant_id: String,
     pub independent_approval_id: String,
     #[serde(default)]
     pub approver_principal_id: Option<String>,
+    #[serde(default)]
+    pub proof_id: String,
     pub fresh_intent_proof_ts: i64,
     pub bound_action: String,
     pub bound_parent_version: u64,
@@ -240,6 +263,7 @@ pub enum ConfigNativeError {
     InvalidState(&'static str),
     ReceiptReplay(&'static str),
     LockBusy,
+    NotReady(&'static str),
     DependencyUnavailable(&'static str),
     SocketPermissionError(&'static str),
     Internal(&'static str),
@@ -249,7 +273,7 @@ impl ConfigNativeError {
     pub fn exit_code(&self) -> i32 {
         match self {
             Self::InvalidInput(_) => EXIT_USAGE,
-            Self::DependencyUnavailable(_) => EXIT_UNAVAILABLE,
+            Self::NotReady(_) | Self::DependencyUnavailable(_) => EXIT_UNAVAILABLE,
             Self::Internal(_) => EXIT_SOFTWARE,
             Self::LockBusy => EXIT_TEMPFAIL,
             Self::Unauthorized(_)
@@ -275,6 +299,7 @@ impl ConfigNativeError {
             | Self::VersionConflict(c)
             | Self::InvalidState(c)
             | Self::ReceiptReplay(c)
+            | Self::NotReady(c)
             | Self::DependencyUnavailable(c)
             | Self::SocketPermissionError(c)
             | Self::Internal(c) => c,
@@ -290,6 +315,22 @@ impl fmt::Display for ConfigNativeError {
 }
 
 impl std::error::Error for ConfigNativeError {}
+
+fn map_authority_port_err(err: AuthorityPortError) -> ConfigNativeError {
+    match err {
+        AuthorityPortError::StoreUnavailable(c) => ConfigNativeError::DependencyUnavailable(c),
+        AuthorityPortError::InvalidInput(c) | AuthorityPortError::Unauthenticated(c) => {
+            ConfigNativeError::Unauthorized(c)
+        }
+        AuthorityPortError::Forbidden(c)
+        | AuthorityPortError::TrustInvalid(c)
+        | AuthorityPortError::SignatureInvalid(c) => ConfigNativeError::Forbidden(c),
+        AuthorityPortError::Expired(c) => ConfigNativeError::ProofExpired(c),
+        AuthorityPortError::Consumed(c) => ConfigNativeError::ReceiptReplay(c),
+        AuthorityPortError::Conflict(c) => ConfigNativeError::VersionConflict(c),
+        AuthorityPortError::Internal(c) => ConfigNativeError::Internal(c),
+    }
+}
 
 /// Source/sink selector for `--request-fd`, `--auth-fd`, and `--out-fd`.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -327,6 +368,7 @@ pub struct NativeClientParams<'a> {
     pub out_target: Option<&'a FdOrPath>,
     pub postgres_dsn: Option<&'a str>,
     pub sslrootcert: Option<&'a Path>,
+    pub op_authority_store_path: Option<PathBuf>,
 }
 
 impl fmt::Debug for NativeClientParams<'_> {
@@ -351,6 +393,8 @@ struct ConfigNativeWireResponse {
     result: Option<ConfigNativeResponse>,
     #[serde(default)]
     error_code: Option<String>,
+    #[serde(default)]
+    readiness_codes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -417,6 +461,17 @@ fn fresh_native_id(prefix: &str) -> Result<String, ConfigNativeError> {
     getrandom::getrandom(&mut bytes)
         .map_err(|_| ConfigNativeError::Internal("RANDOM_SOURCE_UNAVAILABLE"))?;
     Ok(format!("cfg-{prefix}-{}", encode_hex(&bytes)))
+}
+
+/// Evaluates the optional unified `DOC-P04` `AdmissionSurface::OpEntry` gate.
+pub fn check_op_entry_gate(gate: Option<&OpEntryGate>) -> Result<(), ConfigNativeError> {
+    if let Some(eval) = gate {
+        let verdict = eval();
+        if !verdict.ready {
+            return Err(ConfigNativeError::NotReady("OP_ENTRY_NOT_READY"));
+        }
+    }
+    Ok(())
 }
 
 /// Computes canonical RFC 8785 JSON string and SHA-256 digest of a configuration value.
@@ -522,8 +577,13 @@ fn validate_candidate_config(
     Ok((canonical_json, canonical_sha256, diff))
 }
 
-/// Validates OP authority, independent approval, intent proof freshness (`<= 120s`),
-/// and exact request bindings (`action`, `parent_version`, `candidate_digest`, `target`).
+/// Validates OP auth envelope shape, independent approval separation, intent proof
+/// freshness (`<= 120s`), and exact request bindings (`action`, `parent_version`,
+/// `candidate_digest`, `target`, `proof_id`, `op_session_secret`).
+///
+/// NOTE: Shape/binding validation alone NEVER grants authority; every live operation
+/// additionally verifies and (for mutations) consumes credentials against persisted
+/// DEV-21 `OpAuthorityStore` via `verify_server_op_authority`.
 pub fn verify_native_op_auth(
     auth: &NativeOpAuthEnvelope,
     req: &ConfigNativeRequest,
@@ -553,6 +613,13 @@ pub fn verify_native_op_auth(
         return Err(ConfigNativeError::Unauthorized("OP_AUTH_FIELDS_INVALID"));
     }
 
+    if auth.op_session_secret.trim().is_empty()
+        || auth.op_session_secret.len() > MAX_OPAQUE_ID_LEN
+        || auth.op_session_secret.chars().any(char::is_control)
+    {
+        return Err(ConfigNativeError::Unauthorized("OP_SESSION_SECRET_REQUIRED"));
+    }
+
     if auth.principal_id.eq_ignore_ascii_case("INSTALLER") {
         return Err(ConfigNativeError::Forbidden("INSTALLER_NOT_OP_PRINCIPAL"));
     }
@@ -567,6 +634,20 @@ pub fn verify_native_op_auth(
         }
         if approver == auth.principal_id {
             return Err(ConfigNativeError::Forbidden("SELF_APPROVAL_DENIED"));
+        }
+    }
+
+    // Require non-empty valid `proof_id` on mutating ops (and validate if supplied on reads).
+    match req.op {
+        ConfigNativeOp::Apply | ConfigNativeOp::Activate => {
+            if !validate_opaque_id(&auth.proof_id) {
+                return Err(ConfigNativeError::Unauthorized("OP_PROOF_ID_REQUIRED"));
+            }
+        }
+        ConfigNativeOp::Read | ConfigNativeOp::Propose | ConfigNativeOp::Status => {
+            if !auth.proof_id.is_empty() && !validate_opaque_id(&auth.proof_id) {
+                return Err(ConfigNativeError::Unauthorized("OP_PROOF_ID_INVALID"));
+            }
         }
     }
 
@@ -636,22 +717,74 @@ pub fn verify_native_op_auth(
         }
     }
 
-    match req.op {
-        ConfigNativeOp::Apply | ConfigNativeOp::Activate => {
-            if !validate_opaque_id(&auth.original_request_receipt_id) {
-                return Err(ConfigNativeError::Unauthorized("RECEIPT_ID_REQUIRED"));
-            }
-        }
-        ConfigNativeOp::Read | ConfigNativeOp::Propose | ConfigNativeOp::Status => {
-            if !auth.original_request_receipt_id.is_empty()
-                && !validate_opaque_id(&auth.original_request_receipt_id)
-            {
-                return Err(ConfigNativeError::InvalidInput("RECEIPT_ID_INVALID"));
-            }
-        }
+    if !validate_opaque_id(&auth.original_request_receipt_id) {
+        return Err(ConfigNativeError::Unauthorized("RECEIPT_ID_REQUIRED"));
     }
 
     Ok(())
+}
+
+/// Validates BOTH envelope bindings AND persisted DEV-21 server authority via
+/// `authority_port::verify_and_consume_op_operation`. Fails closed if
+/// `op_authority_store_path` is `None` or unreadable.
+pub fn verify_server_op_authority(
+    op_authority_store_path: Option<&Path>,
+    req: &ConfigNativeRequest,
+    auth: &NativeOpAuthEnvelope,
+    expected_parent_version: u64,
+    expected_digest: &str,
+    authoritative_now_secs: i64,
+) -> Result<VerifiedOpAuthority, ConfigNativeError> {
+    verify_native_op_auth(
+        auth,
+        req,
+        expected_parent_version,
+        Some(expected_digest),
+        authoritative_now_secs,
+    )?;
+
+    let store_path = op_authority_store_path.ok_or(ConfigNativeError::DependencyUnavailable(
+        "OP_AUTHORITY_STORE_REQUIRED",
+    ))?;
+
+    let (action, consume_proof) = req.op.to_authority_action();
+    let creds = OpOperationalCredentials {
+        op_session_id: auth.op_session_id.clone(),
+        op_session_secret: auth.op_session_secret.clone(),
+        op_case_id: auth.op_case_id.clone(),
+        jit_grant_id: auth.jit_grant_id.clone(),
+        approval_id: auth.independent_approval_id.clone(),
+        proof_id: auth.proof_id.clone(),
+        original_request_receipt_id: auth.original_request_receipt_id.clone(),
+    };
+
+    let verified = authority_port::verify_and_consume_op_operation(
+        store_path,
+        action,
+        &creds,
+        Some(&req.target),
+        &req.target,
+        expected_parent_version,
+        expected_digest,
+        authoritative_now_secs,
+        consume_proof,
+    )
+    .map_err(map_authority_port_err)?;
+
+    if verified.principal_id != auth.principal_id {
+        return Err(ConfigNativeError::BindingMismatch(
+            "VERIFIED_PRINCIPAL_MISMATCH",
+        ));
+    }
+    if let Some(approver) = auth.approver_principal_id.as_deref() {
+        if verified.approver_principal_id != approver {
+            return Err(ConfigNativeError::BindingMismatch(
+                "VERIFIED_APPROVER_MISMATCH",
+            ));
+        }
+    }
+
+    Ok(verified)
 }
 
 async fn query_db_clock_secs(
@@ -858,10 +991,6 @@ async fn fetch_audit_summaries(
 async fn config_revision_allows_superseded(
     conn: &mut sqlx::PgConnection,
 ) -> Result<bool, ConfigNativeError> {
-    // `PHASE0_SQL` (`install.rs`) defines `CHECK (state IN ('VALIDATED', 'PENDING_RESTART', 'ACTIVE', 'REJECTED'))`.
-    // When `'SUPERSEDED'` is permitted by the live table constraint (or upgraded via migration),
-    // promote previous ACTIVE -> `'SUPERSEDED'`; otherwise transition cleanly to `'VALIDATED'`
-    // so only the newly activated revision holds `'ACTIVE'` without violating Phase 0 DDL.
     let blocked_by_phase0_check: bool = sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS ( \
             SELECT 1 \
@@ -900,29 +1029,44 @@ pub async fn load_active_config_for_startup(
     })
 }
 
-/// Executes a single `CONFIG-NATIVE-V1` operation against PostgreSQL.
-pub async fn handle_config_native_request(
+/// Executes a single `CONFIG-NATIVE-V1` operation against PostgreSQL with mandatory
+/// persisted DEV-21 server-side OP authority verification.
+pub async fn handle_config_native_request_with_authority(
     pool: &PgPool,
     req: ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     if !validate_opaque_id(&req.request_id) || !validate_opaque_id(&req.target) {
         return Err(ConfigNativeError::InvalidInput("REQUEST_ID_OR_TARGET_INVALID"));
     }
 
     match req.op {
-        ConfigNativeOp::Read => handle_read(pool, &req, auth).await,
-        ConfigNativeOp::Propose => handle_propose(pool, &req, auth).await,
-        ConfigNativeOp::Status => handle_status(pool, &req, auth).await,
-        ConfigNativeOp::Apply => handle_apply(pool, &req, auth).await,
-        ConfigNativeOp::Activate => handle_activate(pool, &req, auth).await,
+        ConfigNativeOp::Read => handle_read(pool, &req, auth, op_authority_store_path).await,
+        ConfigNativeOp::Propose => handle_propose(pool, &req, auth, op_authority_store_path).await,
+        ConfigNativeOp::Status => handle_status(pool, &req, auth, op_authority_store_path).await,
+        ConfigNativeOp::Apply => handle_apply(pool, &req, auth, op_authority_store_path).await,
+        ConfigNativeOp::Activate => {
+            handle_activate(pool, &req, auth, op_authority_store_path).await
+        }
     }
+}
+
+/// Fail-closed compatibility wrapper: rejects execution because no `OpAuthorityStore`
+/// was provided (server authority checks can never be bypassed).
+pub async fn handle_config_native_request(
+    pool: &PgPool,
+    req: ConfigNativeRequest,
+    auth: &NativeOpAuthEnvelope,
+) -> Result<ConfigNativeResponse, ConfigNativeError> {
+    handle_config_native_request_with_authority(pool, req, auth, None).await
 }
 
 async fn handle_read(
     pool: &PgPool,
     req: &ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     let mut conn = pool
         .acquire()
@@ -935,7 +1079,14 @@ async fn handle_read(
     if req.parent_version != active_version {
         return Err(ConfigNativeError::VersionConflict("PARENT_VERSION_MISMATCH"));
     }
-    verify_native_op_auth(auth, req, active_version, Some(&active_digest), now_secs)?;
+    let _verified = verify_server_op_authority(
+        op_authority_store_path,
+        req,
+        auth,
+        active_version,
+        &active_digest,
+        now_secs,
+    )?;
 
     let pending = fetch_pending_revision(&mut *conn).await?;
     let process_applications = fetch_process_applications(&mut *conn).await?;
@@ -967,6 +1118,7 @@ async fn handle_propose(
     pool: &PgPool,
     req: &ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     let candidate = req
         .candidate_config
@@ -1013,7 +1165,14 @@ async fn handle_propose(
         }
     }
 
-    verify_native_op_auth(auth, req, active_version, Some(&candidate_digest), now_secs)?;
+    let _verified = verify_server_op_authority(
+        op_authority_store_path,
+        req,
+        auth,
+        active_version,
+        &candidate_digest,
+        now_secs,
+    )?;
 
     let pending = fetch_pending_revision(&mut *conn).await?;
     Ok(ConfigNativeResponse {
@@ -1043,6 +1202,7 @@ async fn handle_status(
     pool: &PgPool,
     req: &ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     let mut conn = pool
         .acquire()
@@ -1052,7 +1212,14 @@ async fn handle_status(
     verify_bootstrap_for_config(&mut *conn, &req.target, false).await?;
 
     let (active_version, active_digest, _) = fetch_active_revision(&mut *conn, false).await?;
-    verify_native_op_auth(auth, req, active_version, Some(&active_digest), now_secs)?;
+    let _verified = verify_server_op_authority(
+        op_authority_store_path,
+        req,
+        auth,
+        active_version,
+        &active_digest,
+        now_secs,
+    )?;
 
     let pending = fetch_pending_revision(&mut *conn).await?;
     let process_applications = fetch_process_applications(&mut *conn).await?;
@@ -1085,6 +1252,7 @@ async fn handle_apply(
     pool: &PgPool,
     req: &ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     let candidate = req
         .candidate_config
@@ -1152,8 +1320,7 @@ async fn handle_apply(
             }
         }
 
-        verify_native_op_auth(auth, req, active_version, Some(&candidate_digest), now_secs)?;
-
+        // Check receipt uniqueness BEFORE consuming the OP proof so replay never burns a fresh proof.
         let receipt_already_used: bool = sqlx::query_scalar::<_, bool>(
             "SELECT EXISTS (SELECT 1 FROM config_audit WHERE receipt_id = $1) \
                  OR EXISTS (SELECT 1 FROM config_revision WHERE receipt_id = $1)",
@@ -1168,6 +1335,15 @@ async fn handle_apply(
             ));
         }
 
+        let verified = verify_server_op_authority(
+            op_authority_store_path,
+            req,
+            auth,
+            active_version,
+            &candidate_digest,
+            now_secs,
+        )?;
+
         let next_ver_i64 = i64::try_from(next_version)
             .map_err(|_| ConfigNativeError::VersionConflict("NEXT_VERSION_OVERFLOW"))?;
         let active_ver_i64 = i64::try_from(active_version)
@@ -1175,7 +1351,6 @@ async fn handle_apply(
         let audit_id = fresh_native_id("audit")?;
 
         if diff.restart_required {
-            // Static restart-required setting: persist PENDING_RESTART without touching active_config.
             sqlx::query(
                 "INSERT INTO config_revision \
                  (version, state, canonical_sha256, body_json, parent_version, created_by_principal, op_case_id, receipt_id, activated_at) \
@@ -1185,9 +1360,9 @@ async fn handle_apply(
             .bind(&candidate_digest)
             .bind(&canonical_json)
             .bind(active_ver_i64)
-            .bind(&auth.principal_id)
-            .bind(&auth.op_case_id)
-            .bind(&auth.original_request_receipt_id)
+            .bind(&verified.principal_id)
+            .bind(&verified.case_id)
+            .bind(&verified.original_request_receipt_id)
             .execute(&mut *tx)
             .await
             .map_err(|_| ConfigNativeError::Internal("CONFIG_REVISION_INSERT_FAILED"))?;
@@ -1198,10 +1373,10 @@ async fn handle_apply(
                  VALUES ($1, 'APPLY', $2, $3, $4, 'PENDING_RESTART', $5)",
             )
             .bind(&audit_id)
-            .bind(&auth.principal_id)
-            .bind(&auth.op_case_id)
+            .bind(&verified.principal_id)
+            .bind(&verified.case_id)
             .bind(next_ver_i64)
-            .bind(&auth.original_request_receipt_id)
+            .bind(&verified.original_request_receipt_id)
             .execute(&mut *tx)
             .await
             .map_err(|_| ConfigNativeError::Internal("CONFIG_AUDIT_INSERT_FAILED"))?;
@@ -1227,12 +1402,11 @@ async fn handle_apply(
                 previous_active_version: None,
                 previous_active_state: None,
                 audit_id: Some(audit_id),
-                receipt_id: Some(auth.original_request_receipt_id.clone()),
+                receipt_id: Some(verified.original_request_receipt_id),
                 process_applications: Vec::new(),
                 audit_summaries: Vec::new(),
             })
         } else {
-            // Pure HOT key update: atomic CAS promotion.
             let prev_state = if config_revision_allows_superseded(&mut *tx).await? {
                 "SUPERSEDED"
             } else {
@@ -1257,18 +1431,20 @@ async fn handle_apply(
             .bind(&candidate_digest)
             .bind(&canonical_json)
             .bind(active_ver_i64)
-            .bind(&auth.principal_id)
-            .bind(&auth.op_case_id)
-            .bind(&auth.original_request_receipt_id)
+            .bind(&verified.principal_id)
+            .bind(&verified.case_id)
+            .bind(&verified.original_request_receipt_id)
             .execute(&mut *tx)
             .await
             .map_err(|_| ConfigNativeError::Internal("HOT_REVISION_INSERT_FAILED"))?;
 
-            sqlx::query("UPDATE active_config SET version = $1, updated_at = now() WHERE singleton = TRUE")
-                .bind(next_ver_i64)
-                .execute(&mut *tx)
-                .await
-                .map_err(|_| ConfigNativeError::Internal("ACTIVE_CONFIG_UPDATE_FAILED"))?;
+            sqlx::query(
+                "UPDATE active_config SET version = $1, updated_at = now() WHERE singleton = TRUE",
+            )
+            .bind(next_ver_i64)
+            .execute(&mut *tx)
+            .await
+            .map_err(|_| ConfigNativeError::Internal("ACTIVE_CONFIG_UPDATE_FAILED"))?;
 
             sqlx::query(
                 "INSERT INTO config_audit \
@@ -1276,10 +1452,10 @@ async fn handle_apply(
                  VALUES ($1, 'APPLY', $2, $3, $4, 'HOT_APPLIED', $5)",
             )
             .bind(&audit_id)
-            .bind(&auth.principal_id)
-            .bind(&auth.op_case_id)
+            .bind(&verified.principal_id)
+            .bind(&verified.case_id)
             .bind(next_ver_i64)
-            .bind(&auth.original_request_receipt_id)
+            .bind(&verified.original_request_receipt_id)
             .execute(&mut *tx)
             .await
             .map_err(|_| ConfigNativeError::Internal("CONFIG_AUDIT_INSERT_FAILED"))?;
@@ -1305,7 +1481,7 @@ async fn handle_apply(
                 previous_active_version: Some(active_version),
                 previous_active_state: Some(prev_state.to_owned()),
                 audit_id: Some(audit_id),
-                receipt_id: Some(auth.original_request_receipt_id.clone()),
+                receipt_id: Some(verified.original_request_receipt_id),
                 process_applications: Vec::new(),
                 audit_summaries: Vec::new(),
             })
@@ -1325,6 +1501,7 @@ async fn handle_activate(
     pool: &PgPool,
     req: &ConfigNativeRequest,
     auth: &NativeOpAuthEnvelope,
+    op_authority_store_path: Option<&Path>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
     let mut conn = pool
         .acquire()
@@ -1401,8 +1578,6 @@ async fn handle_activate(
             }
         }
 
-        verify_native_op_auth(auth, req, active_version, Some(&cand_digest), now_secs)?;
-
         // Activate MUST use a fresh receipt strictly distinct from the Apply receipt and any prior audit receipt.
         let stored_apply_receipt = apply_receipt_opt
             .as_deref()
@@ -1430,6 +1605,15 @@ async fn handle_activate(
                 "ACTIVATE_RECEIPT_ALREADY_CONSUMED",
             ));
         }
+
+        let verified = verify_server_op_authority(
+            op_authority_store_path,
+            req,
+            auth,
+            active_version,
+            &cand_digest,
+            now_secs,
+        )?;
 
         let prev_state = if config_revision_allows_superseded(&mut *tx).await? {
             "SUPERSEDED"
@@ -1481,10 +1665,10 @@ async fn handle_activate(
              VALUES ($1, 'ACTIVATE', $2, $3, $4, 'ACTIVATED', $5)",
         )
         .bind(&audit_id)
-        .bind(&auth.principal_id)
-        .bind(&auth.op_case_id)
+        .bind(&verified.principal_id)
+        .bind(&verified.case_id)
         .bind(cand_ver_i64)
-        .bind(&auth.original_request_receipt_id)
+        .bind(&verified.original_request_receipt_id)
         .execute(&mut *tx)
         .await
         .map_err(|_| ConfigNativeError::Internal("CONFIG_AUDIT_INSERT_FAILED"))?;
@@ -1510,7 +1694,7 @@ async fn handle_activate(
             previous_active_version: Some(active_version),
             previous_active_state: Some(prev_state.to_owned()),
             audit_id: Some(audit_id),
-            receipt_id: Some(auth.original_request_receipt_id.clone()),
+            receipt_id: Some(verified.original_request_receipt_id),
             process_applications: Vec::new(),
             audit_summaries: Vec::new(),
         })
@@ -1572,11 +1756,15 @@ pub fn bind_config_socket(socket_path: &Path) -> Result<UnixListener, ConfigNati
     Ok(listener)
 }
 
-/// Serves an already-bound `0600` Unix domain socket until `shutdown` becomes `true`.
-pub async fn serve_bound_config_socket(
+/// Serves an already-bound `0600` Unix domain socket until `shutdown` becomes `true`,
+/// enforcing the unified `OpEntry` readiness gate (`B23-04`) and server-side DEV-21
+/// `OpAuthorityStore` verification (`B23-01`) on every incoming request.
+pub async fn serve_bound_config_socket_with_gates(
     listener: UnixListener,
     pool: PgPool,
     shutdown: Arc<AtomicBool>,
+    op_authority_store_path: Option<PathBuf>,
+    op_entry_gate: Option<OpEntryGate>,
 ) -> Result<(), ConfigNativeError> {
     while !shutdown.load(Ordering::SeqCst) {
         match listener.accept() {
@@ -1596,12 +1784,14 @@ pub async fn serve_bound_config_socket(
                         exit_code: EXIT_UNAVAILABLE,
                         result: None,
                         error_code: Some("SOCKET_READ_FAILED".to_owned()),
+                        readiness_codes: Vec::new(),
                     },
                     Ok(_) if raw.len() > MAX_WIRE_FRAME_BYTES => ConfigNativeWireResponse {
                         ok: false,
                         exit_code: EXIT_USAGE,
                         result: None,
                         error_code: Some("WIRE_FRAME_TOO_LARGE".to_owned()),
+                        readiness_codes: Vec::new(),
                     },
                     Ok(_) => match serde_json::from_slice::<ConfigNativeWireRequest>(&raw) {
                         Err(_) => ConfigNativeWireResponse {
@@ -1609,23 +1799,50 @@ pub async fn serve_bound_config_socket(
                             exit_code: EXIT_USAGE,
                             result: None,
                             error_code: Some("WIRE_REQUEST_JSON_INVALID".to_owned()),
+                            readiness_codes: Vec::new(),
                         },
                         Ok(frame) => {
-                            match handle_config_native_request(&pool, frame.request, &frame.auth)
-                                .await
-                            {
-                                Ok(resp) => ConfigNativeWireResponse {
-                                    ok: true,
-                                    exit_code: EXIT_OK,
-                                    result: Some(resp),
-                                    error_code: None,
-                                },
-                                Err(err) => ConfigNativeWireResponse {
+                            let gate_denial = op_entry_gate.as_ref().and_then(|gate| {
+                                let verdict = gate();
+                                if verdict.ready {
+                                    None
+                                } else {
+                                    Some(verdict.codes)
+                                }
+                            });
+
+                            if let Some(codes) = gate_denial {
+                                ConfigNativeWireResponse {
                                     ok: false,
-                                    exit_code: err.exit_code(),
+                                    exit_code: EXIT_UNAVAILABLE,
                                     result: None,
-                                    error_code: Some(err.code().to_owned()),
-                                },
+                                    error_code: Some("OP_ENTRY_NOT_READY".to_owned()),
+                                    readiness_codes: codes,
+                                }
+                            } else {
+                                match handle_config_native_request_with_authority(
+                                    &pool,
+                                    frame.request,
+                                    &frame.auth,
+                                    op_authority_store_path.as_deref(),
+                                )
+                                .await
+                                {
+                                    Ok(resp) => ConfigNativeWireResponse {
+                                        ok: true,
+                                        exit_code: EXIT_OK,
+                                        result: Some(resp),
+                                        error_code: None,
+                                        readiness_codes: Vec::new(),
+                                    },
+                                    Err(err) => ConfigNativeWireResponse {
+                                        ok: false,
+                                        exit_code: err.exit_code(),
+                                        result: None,
+                                        error_code: Some(err.code().to_owned()),
+                                        readiness_codes: Vec::new(),
+                                    },
+                                }
                             }
                         }
                     },
@@ -1652,17 +1869,45 @@ pub async fn serve_bound_config_socket(
     Ok(())
 }
 
+/// Fail-closed wrapper delegating to `serve_bound_config_socket_with_gates` without
+/// an authority store (all incoming requests fail closed until an `OpAuthorityStore` is supplied).
+pub async fn serve_bound_config_socket(
+    listener: UnixListener,
+    pool: PgPool,
+    shutdown: Arc<AtomicBool>,
+) -> Result<(), ConfigNativeError> {
+    serve_bound_config_socket_with_gates(listener, pool, shutdown, None, None).await
+}
+
 /// Binds a `0600` Unix domain socket at `socket_path` and serves `CONFIG-NATIVE-V1`
-/// requests until `shutdown` is set, cleaning up the socket file on exit.
+/// requests with `OpAuthorityStore` + `OpEntry` gate enforcement until `shutdown` is set.
+pub async fn serve_config_socket_with_gates(
+    socket_path: &Path,
+    pool: PgPool,
+    shutdown: Arc<AtomicBool>,
+    op_authority_store_path: Option<PathBuf>,
+    op_entry_gate: Option<OpEntryGate>,
+) -> Result<(), ConfigNativeError> {
+    let listener = bind_config_socket(socket_path)?;
+    let res = serve_bound_config_socket_with_gates(
+        listener,
+        pool,
+        shutdown,
+        op_authority_store_path,
+        op_entry_gate,
+    )
+    .await;
+    let _ = fs::remove_file(socket_path);
+    res
+}
+
+/// Binds a `0600` Unix domain socket at `socket_path` and delegates fail-closed.
 pub async fn serve_config_socket(
     socket_path: &Path,
     pool: PgPool,
     shutdown: Arc<AtomicBool>,
 ) -> Result<(), ConfigNativeError> {
-    let listener = bind_config_socket(socket_path)?;
-    let res = serve_bound_config_socket(listener, pool, shutdown).await;
-    let _ = fs::remove_file(socket_path);
-    res
+    serve_config_socket_with_gates(socket_path, pool, shutdown, None, None).await
 }
 
 fn read_bounded_from_fd(
@@ -1792,8 +2037,10 @@ fn assert_response_redacted(
         .map_err(|_| ConfigNativeError::Internal("RESPONSE_NOT_UTF8"))?;
     for sensitive in [
         auth.op_session_id.as_str(),
+        auth.op_session_secret.as_str(),
         auth.jit_grant_id.as_str(),
         auth.independent_approval_id.as_str(),
+        auth.proof_id.as_str(),
     ] {
         if sensitive.len() >= 4 && text.contains(sensitive) {
             return Err(ConfigNativeError::Internal("AUTH_MATERIAL_LEAK_BLOCKED"));
@@ -1804,8 +2051,9 @@ fn assert_response_redacted(
 
 /// Client/FD runner helper for `CONFIG-NATIVE-V1`:
 /// reads request + private OP auth envelope from FD or `0600` file, executes over
-/// the service-owned `0600` Unix domain socket (or direct DB fallback when socket is
-/// omitted), verifies zero auth-material leakage, and writes redacted JSON to `--out-fd`.
+/// the service-owned `0600` Unix domain socket (or direct DB + `OpAuthorityStore`
+/// fallback when socket is omitted), verifies zero auth-material leakage, and
+/// writes redacted JSON to `--out-fd`.
 pub async fn execute_native_config_client(
     params: NativeClientParams<'_>,
 ) -> Result<ConfigNativeResponse, ConfigNativeError> {
@@ -1874,6 +2122,9 @@ pub async fn execute_native_config_client(
         let wire_resp: ConfigNativeWireResponse = serde_json::from_slice(&raw_resp)
             .map_err(|_| ConfigNativeError::Internal("WIRE_RESPONSE_JSON_INVALID"))?;
         if !wire_resp.ok {
+            if wire_resp.error_code.as_deref() == Some("OP_ENTRY_NOT_READY") {
+                return Err(ConfigNativeError::NotReady("OP_ENTRY_NOT_READY"));
+            }
             return Err(match wire_resp.exit_code {
                 EXIT_USAGE => ConfigNativeError::InvalidInput("REMOTE_USAGE_ERROR"),
                 EXIT_UNAVAILABLE => ConfigNativeError::DependencyUnavailable("REMOTE_UNAVAILABLE"),
@@ -1886,6 +2137,9 @@ pub async fn execute_native_config_client(
             .result
             .ok_or(ConfigNativeError::Internal("WIRE_RESPONSE_MISSING_RESULT"))?
     } else if let Some(dsn) = params.postgres_dsn {
+        let store_path = params.op_authority_store_path.as_deref().ok_or(
+            ConfigNativeError::DependencyUnavailable("OP_AUTHORITY_STORE_REQUIRED"),
+        )?;
         let connect_options = build_pg_connect_options(dsn, params.sslrootcert)
             .map_err(|_| ConfigNativeError::ConfigInvalid("POSTGRES_DSN_INVALID"))?;
         let pool = PgPoolOptions::new()
@@ -1894,7 +2148,9 @@ pub async fn execute_native_config_client(
             .connect_with(connect_options)
             .await
             .map_err(|_| ConfigNativeError::DependencyUnavailable("POSTGRES_CONNECT_FAILED"))?;
-        let res = handle_config_native_request(&pool, request, &auth).await;
+        let res =
+            handle_config_native_request_with_authority(&pool, request, &auth, Some(store_path))
+                .await;
         pool.close().await;
         res?
     } else {
@@ -1918,7 +2174,21 @@ pub async fn execute_native_config_client(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::core_ops::readiness::{
+        AdmissionSurface, ReadinessInputs, RecoverySnapshot, evaluate_readiness,
+    };
     use serde_json::json;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn os_now_secs() -> i64 {
+        i64::try_from(
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs(),
+        )
+        .unwrap()
+    }
 
     fn sample_auth(
         op: &str,
@@ -1930,10 +2200,12 @@ mod tests {
             principal_id: "op-principal-01".to_owned(),
             auth_kind: "OP_SESSION".to_owned(),
             op_session_id: "op-sess-secret-01".to_owned(),
+            op_session_secret: "op-sess-hmac-secret-material-01".to_owned(),
             op_case_id: "op-case-01".to_owned(),
             jit_grant_id: "op-jit-secret-01".to_owned(),
             independent_approval_id: "op-appr-secret-01".to_owned(),
             approver_principal_id: Some("op-authorizer-02".to_owned()),
+            proof_id: "dev21.op_proof.01".to_owned(),
             fresh_intent_proof_ts: proof_ts,
             bound_action: op.to_owned(),
             bound_parent_version: parent,
@@ -1965,6 +2237,22 @@ mod tests {
 
         let valid = sample_auth("Apply", 1, &digest, now - 60);
         assert!(verify_native_op_auth(&valid, &req, 1, Some(&digest), now).is_ok());
+
+        // Missing op_session_secret fails closed.
+        let mut no_secret = valid.clone();
+        no_secret.op_session_secret = String::new();
+        assert_eq!(
+            verify_native_op_auth(&no_secret, &req, 1, Some(&digest), now),
+            Err(ConfigNativeError::Unauthorized("OP_SESSION_SECRET_REQUIRED"))
+        );
+
+        // Missing proof_id on Apply fails closed.
+        let mut no_proof = valid.clone();
+        no_proof.proof_id = String::new();
+        assert_eq!(
+            verify_native_op_auth(&no_proof, &req, 1, Some(&digest), now),
+            Err(ConfigNativeError::Unauthorized("OP_PROOF_ID_REQUIRED"))
+        );
 
         // TENANT_SESSION must fail closed.
         let mut tenant = valid.clone();
@@ -2016,8 +2304,232 @@ mod tests {
         // Debug output MUST redact all envelope fields.
         let dbg = format!("{valid:?}");
         assert!(!dbg.contains("op-sess-secret-01"));
+        assert!(!dbg.contains("op-sess-hmac-secret-material-01"));
         assert!(!dbg.contains("op-jit-secret-01"));
         assert!(!dbg.contains("op-appr-secret-01"));
+        assert!(!dbg.contains("dev21.op_proof.01"));
+    }
+
+    #[test]
+    fn real_dev21_op_authority_store_positive_and_negative_denials() {
+        let now = os_now_secs();
+        let tmp_dir = std::env::temp_dir().join(format!(
+            "genezis-cfg-native-auth-r1-{}",
+            fresh_native_id("tmp").unwrap()
+        ));
+        fs::create_dir_all(&tmp_dir).unwrap();
+        let store_path = tmp_dir.join("op_authority_store.json");
+
+        let seeded =
+            authority_port::seed_synthetic_deployment_op_trust(&store_path, "dep-synth-01", now)
+                .unwrap();
+
+        let req_sess = authority_port::establish_op_session(
+            &store_path,
+            &seeded.requester_roster_id,
+            &seeded.requester_subject,
+            &seeded.requester_fingerprint,
+            "assert-req-login-1",
+            now,
+        )
+        .unwrap();
+        let auth_sess = authority_port::establish_op_session(
+            &store_path,
+            &seeded.authorizer_roster_id,
+            &seeded.authorizer_subject,
+            &seeded.authorizer_fingerprint,
+            "assert-auth-login-1",
+            now,
+        )
+        .unwrap();
+
+        let jit = authority_port::open_and_approve_deployment_jit(
+            &store_path,
+            &req_sess.handle(),
+            &auth_sess.handle(),
+            &[
+                OpOperationalAction::ConfigRead,
+                OpOperationalAction::ConfigApply,
+                OpOperationalAction::ConfigActivate,
+            ],
+            "DEV23_R1_CONFIG_TEST",
+            900,
+            now,
+        )
+        .unwrap();
+
+        let cand_digest = "c".repeat(64);
+        let apply_proof = authority_port::issue_operational_proof(
+            &store_path,
+            &req_sess.handle(),
+            OpOperationalAction::ConfigApply,
+            &jit.case_id,
+            "dep-synth-01",
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap();
+
+        let apply_req = sample_req(ConfigNativeOp::Apply, 1);
+        let apply_auth = NativeOpAuthEnvelope {
+            principal_id: req_sess.principal_id.clone(),
+            auth_kind: "OP_SESSION".to_owned(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: jit.case_id.clone(),
+            jit_grant_id: jit.grant_id.clone(),
+            independent_approval_id: jit.approval_id.clone(),
+            approver_principal_id: Some(auth_sess.principal_id.clone()),
+            proof_id: apply_proof.clone(),
+            fresh_intent_proof_ts: now,
+            bound_action: "Apply".to_owned(),
+            bound_parent_version: 1,
+            bound_candidate_digest: cand_digest.clone(),
+            bound_target: "dep-synth-01".to_owned(),
+            original_request_receipt_id: jit.request_receipt_id.clone(),
+        };
+
+        // Missing store path MUST fail closed (exit 69).
+        let missing_err = verify_server_op_authority(
+            None,
+            &apply_req,
+            &apply_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap_err();
+        assert_eq!(missing_err.exit_code(), EXIT_UNAVAILABLE);
+
+        // Positive Read succeeds without consuming proof.
+        let read_req = sample_req(ConfigNativeOp::Read, 1);
+        let mut read_auth = apply_auth.clone();
+        read_auth.bound_action = "Read".to_owned();
+        read_auth.proof_id = String::new();
+        let verified_read = verify_server_op_authority(
+            Some(&store_path),
+            &read_req,
+            &read_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap();
+        assert_eq!(verified_read.principal_id, req_sess.principal_id);
+
+        // Positive Apply succeeds and consumes the single-use OpProof.
+        let verified_apply = verify_server_op_authority(
+            Some(&store_path),
+            &apply_req,
+            &apply_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap();
+        assert_eq!(verified_apply.principal_id, req_sess.principal_id);
+        assert_eq!(verified_apply.approver_principal_id, auth_sess.principal_id);
+
+        // Reusing the consumed Apply proof MUST fail closed.
+        let replay_err = verify_server_op_authority(
+            Some(&store_path),
+            &apply_req,
+            &apply_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap_err();
+        assert_eq!(replay_err.exit_code(), EXIT_CONFIG);
+        assert!(matches!(replay_err, ConfigNativeError::ReceiptReplay(_)));
+
+        // Issue a fresh Activate proof, then revoke the JIT grant -> Activate MUST fail closed.
+        let activate_proof = authority_port::issue_operational_proof(
+            &store_path,
+            &req_sess.handle(),
+            OpOperationalAction::ConfigActivate,
+            &jit.case_id,
+            "dep-synth-01",
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap();
+        authority_port::revoke_op_grant(&store_path, &auth_sess.handle(), &jit.grant_id, now)
+            .unwrap();
+
+        let activate_req = sample_req(ConfigNativeOp::Activate, 1);
+        let mut activate_auth = apply_auth.clone();
+        activate_auth.bound_action = "Activate".to_owned();
+        activate_auth.proof_id = activate_proof;
+        activate_auth.original_request_receipt_id = jit.decision_receipt_id.clone();
+
+        let revoked_jit_err = verify_server_op_authority(
+            Some(&store_path),
+            &activate_req,
+            &activate_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap_err();
+        assert_eq!(revoked_jit_err.exit_code(), EXIT_CONFIG);
+
+        // Revoking the OP session MUST also reject Read.
+        authority_port::revoke_op_session(&store_path, &req_sess.session_id, now).unwrap();
+        let revoked_sess_err = verify_server_op_authority(
+            Some(&store_path),
+            &read_req,
+            &read_auth,
+            1,
+            &cand_digest,
+            now,
+        )
+        .unwrap_err();
+        assert_eq!(revoked_sess_err.exit_code(), EXIT_CONFIG);
+
+        let _ = fs::remove_dir_all(&tmp_dir);
+    }
+
+    #[test]
+    fn op_entry_gate_closes_when_restore_barrier_locked_and_opens_when_ready() {
+        let closed_inputs = ReadinessInputs {
+            config_valid: true,
+            cli_mode_matches_config: true,
+            release_verified: true,
+            secrets_resolved: true,
+            db_connected: true,
+            schema_compatible: true,
+            db_clock_skew_secs: 0,
+            draining: false,
+            recovery: RecoverySnapshot::unverified_fail_closed(),
+            external_effects_enabled: false,
+        };
+        let closed_gate: OpEntryGate = Arc::new(move || {
+            evaluate_readiness(&closed_inputs, AdmissionSurface::OpEntry)
+        });
+        assert_eq!(
+            check_op_entry_gate(Some(&closed_gate)),
+            Err(ConfigNativeError::NotReady("OP_ENTRY_NOT_READY"))
+        );
+
+        let open_inputs = ReadinessInputs {
+            config_valid: true,
+            cli_mode_matches_config: true,
+            release_verified: true,
+            secrets_resolved: true,
+            db_connected: true,
+            schema_compatible: true,
+            db_clock_skew_secs: 0,
+            draining: false,
+            recovery: RecoverySnapshot::genesis(),
+            external_effects_enabled: false,
+        };
+        let open_gate: OpEntryGate = Arc::new(move || {
+            evaluate_readiness(&open_inputs, AdmissionSurface::OpEntry)
+        });
+        assert!(check_op_entry_gate(Some(&open_gate)).is_ok());
     }
 
     #[test]
@@ -2031,7 +2543,6 @@ mod tests {
             "operations_profile": "OPS-DAILY-UTC-1"
         });
 
-        // Hot-only key change does not require restart.
         let hot = json!({
             "config_version": 2,
             "deployment_id": "dep-synth-01",
@@ -2044,7 +2555,6 @@ mod tests {
         assert!(!hot_cls.restart_required);
         assert_eq!(hot_cls.changed_keys, vec!["config_version", "log_level"]);
 
-        // Static key change requires restart (`PENDING_RESTART`).
         let stat = json!({
             "config_version": 2,
             "deployment_id": "dep-synth-01",
@@ -2057,7 +2567,6 @@ mod tests {
         assert!(stat_cls.restart_required);
         assert_eq!(stat_cls.changed_keys, vec!["config_version", "max_attempts"]);
 
-        // Editing FIXED key must fail closed.
         let fixed = json!({
             "config_version": 2,
             "deployment_id": "dep-synth-01",
@@ -2101,7 +2610,6 @@ mod tests {
             b"{}"
         );
 
-        // Verify 0600 Unix socket binding & stat verification.
         let sock_path = tmp_dir.join("config-native.sock");
         let listener = bind_config_socket(&sock_path).unwrap();
         let meta = fs::symlink_metadata(&sock_path).unwrap();
@@ -2118,6 +2626,14 @@ mod tests {
         assert!(assert_response_redacted(b"{\"active_version\":1}", &auth).is_ok());
         assert_eq!(
             assert_response_redacted(b"{\"leak\":\"op-sess-secret-01\"}", &auth),
+            Err(ConfigNativeError::Internal("AUTH_MATERIAL_LEAK_BLOCKED"))
+        );
+        assert_eq!(
+            assert_response_redacted(b"{\"leak\":\"op-sess-hmac-secret-material-01\"}", &auth),
+            Err(ConfigNativeError::Internal("AUTH_MATERIAL_LEAK_BLOCKED"))
+        );
+        assert_eq!(
+            assert_response_redacted(b"{\"leak\":\"dev21.op_proof.01\"}", &auth),
             Err(ConfigNativeError::Internal("AUTH_MATERIAL_LEAK_BLOCKED"))
         );
     }
