@@ -7,6 +7,7 @@
 
 pub mod artifacts;
 pub mod authority_port;
+pub mod bootstrap_bridge;
 pub mod config_native;
 pub mod http_server;
 pub mod install;
@@ -14,6 +15,7 @@ pub mod migrate;
 pub mod readiness;
 pub mod release_controller;
 pub mod restore_budget;
+pub mod worker_bridge;
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Value, json};
@@ -563,6 +565,8 @@ pub struct CliServeParams<'a> {
     pub deployment_id: Option<&'a str>,
     pub functional_session_adapter: Option<&'a Path>,
     pub config_socket: Option<&'a Path>,
+    pub bootstrap_secrets_dir: Option<&'a Path>,
+    pub byob_custody_root: Option<&'a Path>,
 }
 
 async fn load_recovery_snapshot_from_db(pool: &PgPool) -> readiness::RecoverySnapshot {
@@ -759,6 +763,16 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             return CliCommandOutput::err(c, m);
         }
     }
+    if let Some(p) = params.bootstrap_secrets_dir {
+        if let Err((c, m)) = check_safe_path(p) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
+    if let Some(p) = params.byob_custody_root {
+        if let Err((c, m)) = check_safe_path(p) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
 
     // Step 1: Parse and validate StaticConfig.
     let cfg_bytes = match read_regular_file(
@@ -947,11 +961,62 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         .with_authoritative_sources(
             params.recovery_trust_path.map(Path::to_path_buf),
             params.op_authority_store_path.map(Path::to_path_buf),
-            Some(expected_deployment_id),
+            Some(expected_deployment_id.clone()),
             Some(live_db_probe),
         ),
     );
     let startup_verdict = live_state.evaluate(readiness::AdmissionSurface::ProductStartup);
+
+    // Step 10b: Construct optional B23-04 BootstrapAdmission & durable WorkerAdmission services.
+    let bootstrap_service = match params.bootstrap_secrets_dir {
+        Some(secrets_dir) => {
+            let cfg = bootstrap_bridge::BootstrapRuntimeConfig {
+                db_dsn_env: db_env_name.to_owned(),
+                sslrootcert: params.sslrootcert.map(Path::to_path_buf),
+                secrets_dir: secrets_dir.to_path_buf(),
+                deployment_id: expected_deployment_id,
+            };
+            match bootstrap_bridge::CoreBootstrapService::new(cfg) {
+                Ok(svc) => Some(Arc::new(svc)),
+                Err(err) => {
+                    drop(live_state);
+                    db_probe_worker.shutdown();
+                    return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, err.code());
+                }
+            }
+        }
+        None => None,
+    };
+    let worker_service = match (params.bootstrap_secrets_dir, params.byob_custody_root) {
+        (Some(secrets_dir), Some(custody_root)) => {
+            let cfg = worker_bridge::DurableWorkerRuntimeConfig {
+                db_dsn_env: db_env_name.to_owned(),
+                sslrootcert: params.sslrootcert.map(Path::to_path_buf),
+                secrets_dir: secrets_dir.to_path_buf(),
+                byob_custody_root: custody_root.to_path_buf(),
+            };
+            match worker_bridge::DurableWorkerService::new(cfg) {
+                Ok(svc) => Some(Arc::new(svc)),
+                Err(err) => {
+                    drop(live_state);
+                    db_probe_worker.shutdown();
+                    let exit_code = match err {
+                        worker_bridge::WorkerBridgeError::Unavailable(_) => {
+                            readiness::EXIT_UNAVAILABLE as u8
+                        }
+                        worker_bridge::WorkerBridgeError::InvalidRequest(_)
+                        | worker_bridge::WorkerBridgeError::Unauthenticated(_)
+                        | worker_bridge::WorkerBridgeError::Forbidden(_)
+                        | worker_bridge::WorkerBridgeError::Conflict(_) => {
+                            readiness::EXIT_CONFIG as u8
+                        }
+                    };
+                    return CliCommandOutput::err(exit_code, err.code());
+                }
+            }
+        }
+        _ => None,
+    };
 
     // Step 11: Optional service-owned 0600 Unix config socket on dedicated OS thread
     // enforcing both DEV-21 `OpAuthorityStore` and `AdmissionSurface::OpEntry`.
@@ -1022,7 +1087,8 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         mode,
         release_dir.to_path_buf(),
         Arc::clone(&live_state),
-    );
+    )
+    .with_b23_04_services(bootstrap_service, worker_service);
 
     let serve_res = http_server::run_serve(serve_cfg);
 

@@ -16,7 +16,7 @@ Usage: genezis-core --help | --version\n\
        genezis-core config install --config ABS_CFG --release ABS_DIR --authorization AUTH_FILE --release-trust ABS_TRUST --permit ABS_FILE --db-ref-env ENV_NAME [--sslrootcert ABS_FILE]\n\
        genezis-core config read|status|propose|apply|activate [--socket ABS_SOCK] --request-fd FD_OR_FILE --auth-fd FD_OR_FILE [--out-fd FD_OR_FILE] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--op-authority-store ABS_FILE]\n\
        genezis-core migrate plan|apply|status --release ABS_DIR --db-ref-env ENV_NAME [--auth-fd FD_OR_FILE] [--target-schema N] [--sslrootcert ABS_FILE] [--op-authority-store ABS_FILE]\n\
-       genezis-core serve --mode ingress|worker|all --config ABS_PATH --release ABS_PATH --release-authorization AUTH_FILE --release-trust ABS_FILE [--listen 127.0.0.1:PORT] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--recovery-state ABS_FILE] [--recovery-trust ABS_FILE] [--op-authority-store ABS_FILE] [--deployment-id ID] [--functional-session-adapter ABS_FILE] [--config-socket ABS_SOCK]\n\
+       genezis-core serve --mode ingress|worker|all --config ABS_PATH --release ABS_PATH --release-authorization AUTH_FILE --release-trust ABS_FILE [--listen 127.0.0.1:PORT] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--recovery-state ABS_FILE] [--recovery-trust ABS_FILE] [--op-authority-store ABS_FILE] [--deployment-id ID] [--functional-session-adapter ABS_FILE] [--config-socket ABS_SOCK] [--bootstrap-secrets-dir ABS_DIR] [--byob-custody-root ABS_DIR]\n\
        genezis-core release switch --action prepare|execute --releases-root ABS_DIR --pointer ABS_FILE --journal ABS_FILE --lock ABS_FILE --target-release ID --current-schema N --auth-fd FD_OR_FILE [--op-authority-store ABS_FILE] [--trust ABS_TRUST] [--operation-id ID] [--simulate-crash]\n\
        genezis-core release status --journal ABS_FILE --pointer ABS_FILE --lock ABS_FILE\n\
        genezis-core recovery restore|reopen|status --state ABS_FILE [--snapshot ABS_FILE] [--ack ABS_FILE] [--ext-control ABS_FILE] [--recovery-trust ABS_FILE] [--recovery-auth-fd FD_OR_FILE] [--deployment-id ID] [--reset-to-genesis]\n\
@@ -425,6 +425,8 @@ struct ServeArgs<'a> {
     deployment_id: Option<&'a str>,
     functional_session_adapter: Option<&'a Path>,
     config_socket: Option<&'a Path>,
+    bootstrap_secrets_dir: Option<&'a Path>,
+    byob_custody_root: Option<&'a Path>,
 }
 
 impl ServeArgs<'_> {
@@ -438,6 +440,8 @@ impl ServeArgs<'_> {
             || self.deployment_id.is_some()
             || self.functional_session_adapter.is_some()
             || self.config_socket.is_some()
+            || self.bootstrap_secrets_dir.is_some()
+            || self.byob_custody_root.is_some()
     }
 }
 
@@ -460,7 +464,9 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
         mut deployment_id,
         mut functional_session_adapter,
         mut config_socket,
-    ) = (None, None, None, None, None, None, None, None, None);
+        mut bootstrap_secrets_dir,
+        mut byob_custody_root,
+    ) = (None, None, None, None, None, None, None, None, None, None, None);
 
     for pair in args[1..].chunks_exact(2) {
         let flag = pair[0].to_str()?;
@@ -515,6 +521,14 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
             "--config-socket" if config_socket.is_none() && strict_absolute(value) => {
                 config_socket = Some(Path::new(value));
             }
+            "--bootstrap-secrets-dir"
+                if bootstrap_secrets_dir.is_none() && strict_absolute(value) =>
+            {
+                bootstrap_secrets_dir = Some(Path::new(value));
+            }
+            "--byob-custody-root" if byob_custody_root.is_none() && strict_absolute(value) => {
+                byob_custody_root = Some(Path::new(value));
+            }
             _ => return None,
         }
     }
@@ -533,6 +547,8 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
         deployment_id,
         functional_session_adapter,
         config_socket,
+        bootstrap_secrets_dir,
+        byob_custody_root,
     })
 }
 
@@ -961,6 +977,8 @@ fn serve(args: ServeArgs<'_>) -> ExitCode {
             deployment_id: args.deployment_id,
             functional_session_adapter: args.functional_session_adapter,
             config_socket: args.config_socket,
+            bootstrap_secrets_dir: args.bootstrap_secrets_dir,
+            byob_custody_root: args.byob_custody_root,
         });
         emit_cli_output(out)
     }
@@ -1809,5 +1827,107 @@ mod dev23_cli_tests {
             "4",
         ]);
         assert!(parse_recovery(&rec_dup_auth).is_none());
+    }
+
+    #[test]
+    fn serve_b23_04_bootstrap_and_worker_flags_parsed_and_validated() {
+        let valid_args = args(&[
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+            "--bootstrap-secrets-dir",
+            "/run/dev10-secrets",
+            "--byob-custody-root",
+            "/private/byob",
+        ]);
+        let parsed = parse_serve(&valid_args).expect("serve with b23-04 flags");
+        assert!(parsed.has_dev23_runtime_flags());
+        assert_eq!(
+            parsed.bootstrap_secrets_dir,
+            Some(Path::new("/run/dev10-secrets"))
+        );
+        assert_eq!(parsed.byob_custody_root, Some(Path::new("/private/byob")));
+
+        // Relative paths must be rejected.
+        let rel_secrets = args(&[
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+            "--bootstrap-secrets-dir",
+            "relative/secrets",
+        ]);
+        assert!(parse_serve(&rel_secrets).is_none());
+
+        let rel_custody = args(&[
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+            "--byob-custody-root",
+            "relative/byob",
+        ]);
+        assert!(parse_serve(&rel_custody).is_none());
+
+        // Duplicate flags must be rejected.
+        let dup_secrets = args(&[
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+            "--bootstrap-secrets-dir",
+            "/run/dev10-secrets",
+            "--bootstrap-secrets-dir",
+            "/run/dev10-secrets-2",
+        ]);
+        assert!(parse_serve(&dup_secrets).is_none());
+
+        let dup_custody = args(&[
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+            "--byob-custody-root",
+            "/private/byob",
+            "--byob-custody-root",
+            "/private/byob-2",
+        ]);
+        assert!(parse_serve(&dup_custody).is_none());
     }
 }
