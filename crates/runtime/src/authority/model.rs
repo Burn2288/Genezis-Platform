@@ -79,9 +79,11 @@ pub enum Action {
     DataExport,
     #[serde(rename = "submission.self_or_privacy_agent")]
     SubmissionPrivacy,
+    #[serde(rename = "diagnostics.read")]
+    DiagnosticsRead,
 }
 impl Action {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::TicketSelf,
         Self::TicketRead,
         Self::TicketAssign,
@@ -102,6 +104,7 @@ impl Action {
         Self::ModerationRestrict,
         Self::DataExport,
         Self::SubmissionPrivacy,
+        Self::DiagnosticsRead,
     ];
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -125,6 +128,7 @@ impl Action {
             Self::ModerationRestrict => "moderation.restrict",
             Self::DataExport => "data.export",
             Self::SubmissionPrivacy => "submission.self_or_privacy_agent",
+            Self::DiagnosticsRead => "diagnostics.read",
         }
     }
     pub const fn requires_step_up(self) -> bool {
@@ -421,6 +425,14 @@ mod tests {
             serde_json::from_str::<Action>("\"access.manage\"").unwrap(),
             Action::AccessManage
         );
+        assert_eq!(
+            serde_json::from_str::<Action>("\"diagnostics.read\"").unwrap(),
+            Action::DiagnosticsRead
+        );
+        assert_eq!(Action::DiagnosticsRead.as_str(), "diagnostics.read");
+        assert!(!Action::DiagnosticsRead.requires_step_up());
+        assert!(!Action::DiagnosticsRead.requires_independent_approval());
+        assert_eq!(Action::ALL.len(), 21);
         assert!(serde_json::from_str::<Action>("\"admin.all\"").is_err());
     }
     #[test]
