@@ -25,6 +25,7 @@ export type SyntheticPersona =
   | "moderator"
   | "member"
   | "applicant"
+  | "applicant_2"
   | "foreign_owner"
   | "bootstrap_owner"
   | "invitee"
@@ -556,4 +557,194 @@ export interface OperationListResult {
   readonly operation_ids: readonly string[];
   readonly operations: readonly OperationItem[];
   readonly next_cursor: string | null;
+}
+
+// ============================================================================
+// DEV-27 Onboarding, Forms, Community Settings & Attribution Contracts
+// ============================================================================
+
+export interface LocalizedText {
+  readonly ru: string;
+  readonly en?: string | null;
+}
+
+export type ChoiceKind = "KNOWN" | "OTHER" | "UNKNOWN";
+
+export type FormVersionState = "DRAFT" | "PUBLISHED" | "RETIRED";
+
+export type FormWriteMode = "CREATE" | "UPDATE";
+
+export interface FormChoiceInput {
+  readonly choice_id: string;
+  readonly label: string;
+  readonly kind: ChoiceKind;
+  readonly label_i18n?: LocalizedText;
+}
+
+export interface FormChoiceView {
+  readonly choice_id: string;
+  readonly label: string;
+  readonly kind: ChoiceKind;
+  readonly label_i18n?: LocalizedText;
+}
+
+export interface ParsedFormText {
+  readonly heading: string;
+  readonly intro: string;
+  readonly question: string;
+  readonly rules_body: string;
+}
+
+export interface SourceAnswer {
+  readonly choice_id: string;
+  readonly other_text?: string | null;
+}
+
+export interface CommunitySettingsSummary {
+  readonly community_id: string;
+  readonly version: number;
+  readonly description: string;
+}
+
+export interface SettingsReadResult {
+  readonly locale: "ru" | "en";
+  readonly timezone: string;
+  readonly version: number;
+  readonly community: CommunitySettingsSummary | null;
+  readonly view: "SETTINGS";
+}
+
+export interface SettingsUpdateResult {
+  readonly locale: "ru" | "en";
+  readonly version: number;
+}
+
+export interface FormDraftSaveResult {
+  readonly form_id: string;
+  readonly version: number;
+  readonly state: "DRAFT";
+  readonly write_mode: FormWriteMode;
+}
+
+export interface FormPreviewResult {
+  readonly form_id: string;
+  readonly version: number;
+  readonly rules_text: string;
+  readonly choices: readonly FormChoiceView[];
+  readonly locale: "ru" | "en";
+  readonly locale_fallback: boolean;
+  readonly rules_i18n?: LocalizedText;
+}
+
+export interface FormPublishResult {
+  readonly form_id: string;
+  readonly version: number;
+}
+
+export interface FormVersionListItem {
+  readonly version: number;
+  readonly state: FormVersionState;
+  readonly published_at: string | null;
+}
+
+export interface FormVersionsListResult {
+  readonly form_id: string;
+  readonly versions: readonly FormVersionListItem[];
+  readonly next_after_version: number | null;
+}
+
+export interface FormReadResult {
+  readonly form_id: string;
+  readonly version: number;
+  readonly rules_text: string;
+  readonly choices: readonly FormChoiceView[];
+  readonly locale: "ru" | "en";
+  readonly locale_fallback: boolean;
+}
+
+export interface OnboardingAttemptResult {
+  readonly submission_id: string;
+  readonly form_version: number;
+  readonly version: number;
+  readonly state: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED";
+  readonly next_action: string;
+  readonly initial_space_policy_id: string;
+  readonly initial_space_policy_revision: number;
+  readonly last_activity_at: string;
+  readonly expires_at: string;
+}
+
+export type OnboardingStartResult = OnboardingAttemptResult;
+export type OnboardingResumeResult = OnboardingAttemptResult;
+
+export interface OnboardingDraftSaveResult {
+  readonly submission_id: string;
+  readonly version: number;
+  readonly state: "IN_PROGRESS";
+  readonly last_activity_at: string;
+  readonly expires_at: string;
+}
+
+export interface SourceSubmitResult {
+  readonly submission_id: string;
+  readonly version: number;
+  readonly state: "SUBMITTED";
+}
+
+export interface AttributionSummary {
+  readonly observed_kind: string;
+  readonly observed_synthetic: boolean;
+  readonly observed_invite: string | null;
+  readonly campaign_id: string | null;
+  readonly campaign_revision?: number | null;
+  readonly observed_at?: string | null;
+  readonly self_report: SourceAnswer | null;
+  readonly evidence_quality: string;
+}
+
+export interface OnboardingSelfProjection {
+  readonly submission_id: string | null;
+  readonly state: OnboardingStateValue;
+  readonly version: number | null;
+  readonly form_id: string | null;
+  readonly form_version: number | null;
+  readonly rules_version: number | null;
+  readonly answer: SourceAnswer | null;
+  readonly accepted_rules: boolean;
+  readonly expiry_reason: string | null;
+  readonly last_activity_at: string | null;
+  readonly expires_at: string | null;
+  readonly submitted_at: string | null;
+  readonly attribution: AttributionSummary | null;
+  readonly grant_state: string;
+  readonly decision_state: string;
+  readonly membership_observation: string;
+  readonly operation_state: string;
+}
+
+export interface OnboardingEditorCapabilities {
+  readonly can_configure_settings: boolean;
+  readonly can_draft: boolean;
+  readonly can_preview: boolean;
+  readonly can_publish: boolean;
+  readonly can_list_versions: boolean;
+  readonly can_start_onboarding: boolean;
+  readonly can_submit: boolean;
+}
+
+export interface OnboardingEditorProjection {
+  readonly community_id: string;
+  readonly community_version: number;
+  readonly active_form_id: string | null;
+  readonly active_draft_version: number | null;
+  readonly current_published_version: number | null;
+  readonly current_rules_version: number | null;
+  readonly mandatory_rules_replacement: boolean;
+  readonly capabilities: OnboardingEditorCapabilities;
+}
+
+export interface OnboardingProjectionResult {
+  readonly view: "SELF" | "EDITOR" | string;
+  readonly self?: OnboardingSelfProjection | null;
+  readonly editor?: OnboardingEditorProjection | null;
 }

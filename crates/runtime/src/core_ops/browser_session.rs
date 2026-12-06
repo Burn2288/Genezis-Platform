@@ -20,6 +20,9 @@ use super::{
     management_ops::{
         self, ActorContext, SUBJECT_APPROVER, SUBJECT_BOOTSTRAP_OWNER, SUBJECT_INVITEE,
     },
+    onboarding::{
+        self, OnboardingContext, SecurityReferencesInput, model::SUBJECT_APPLICANT_2,
+    },
     preferences,
 };
 use crate::{
@@ -240,8 +243,11 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
-/// Returns true if `child_id` is handled by DEV-25 / DEV-26 `BrowserSessionService`.
+/// Returns true if `child_id` is handled by DEV-25 / DEV-26 / DEV-27 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
+    if onboarding::is_dev27_onboarding_contract(child_id) {
+        return true;
+    }
     matches!(
         child_id,
         "CR-02.session.establish.v1"
@@ -286,6 +292,9 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
 }
 
 fn is_browser_cookie_mutation(child_id: &str) -> bool {
+    if onboarding::is_dev27_mutation_contract(child_id) {
+        return true;
+    }
     matches!(
         child_id,
         "CR-02.session.refresh.v1"
@@ -697,6 +706,16 @@ fn resolve_persona(name: &str) -> Option<PersonaSpec> {
             default_community_id: DEV25_COMMUNITY_ALPHA,
             authority_class: "MEMBER",
         }),
+        "applicant_2" => Some(PersonaSpec {
+            persona: "applicant_2",
+            subject_id: SUBJECT_APPLICANT_2,
+            provider_subject: "92701",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_GAMMA,
+            authority_class: "MEMBER",
+        }),
         "foreign_owner" => Some(PersonaSpec {
             persona: "foreign_owner",
             subject_id: SUBJECT_FOREIGN_OWNER,
@@ -741,6 +760,23 @@ fn resolve_persona(name: &str) -> Option<PersonaSpec> {
     }
 }
 
+fn provider_subject_for_subject_id(subject_id: &str) -> &str {
+    match subject_id {
+        SUBJECT_OWNER => "92501",
+        SUBJECT_OWNER_DIAG => "92502",
+        SUBJECT_ADMIN => "92503",
+        SUBJECT_MODERATOR => "92504",
+        SUBJECT_MEMBER => "92505",
+        SUBJECT_APPLICANT => "92506",
+        SUBJECT_FOREIGN_OWNER => "92507",
+        SUBJECT_BOOTSTRAP_OWNER => "92601",
+        SUBJECT_INVITEE => "92602",
+        SUBJECT_APPROVER => "92603",
+        SUBJECT_APPLICANT_2 => "92701",
+        other => other,
+    }
+}
+
 /// Ensures canonical DEV-25 synthetic projects, communities, observations, and
 /// explicit DEV-12 capability grants exist in `MfaState` if not already seeded.
 /// Returns `true` if `state` was mutated (only on initial seed).
@@ -756,6 +792,10 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         }
         if state.project_team.projects.is_empty() {
             management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
+            updated = true;
+        }
+        if state.onboarding.communities.is_empty() {
+            onboarding::model::ensure_synthetic_dev27_fixtures(state);
             updated = true;
         }
         return updated;
@@ -1216,6 +1256,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
 
     management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
     management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
+    let _ = onboarding::model::ensure_synthetic_dev27_fixtures(state);
 
     true
 }
@@ -1892,6 +1933,10 @@ impl BrowserSessionService {
             | "CR-10.operation.list.v1"
             | "CR-10.operation.read.v1" => {
                 self.handle_management_contract(child_id, &req_val, meta, &corr)
+                    .await
+            }
+            cid if onboarding::is_dev27_onboarding_contract(cid) => {
+                self.handle_onboarding_contract(cid, &req_val, meta, &corr)
                     .await
             }
             _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
@@ -3006,10 +3051,30 @@ impl BrowserSessionService {
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
-        let outcome = match home_projection::handle_home_read_at(
+        let req_tenant_id = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str);
+        let preferred_locale = subject_opt.as_deref().and_then(|sid| {
+            locked
+                .state
+                .preferences
+                .records
+                .values()
+                .find(|r| {
+                    r.subject_id == sid
+                        && ((r.scope_kind == "TENANT"
+                            && req_tenant_id == Some(r.scope_owner.as_str()))
+                            || r.scope_kind == "GLOBAL_OWNER")
+                })
+                .map(|r| r.locale.clone())
+        });
+        let outcome = match home_projection::handle_home_read_with_onboarding(
             &locked.state.ux_home,
+            &locked.state.onboarding,
             &locked.state.authority,
             subject_opt.as_deref(),
+            preferred_locale.as_deref(),
             req_val,
             now_secs,
         ) {
@@ -3817,6 +3882,123 @@ impl BrowserSessionService {
         }
     }
 
+    async fn handle_onboarding_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let req_tenant_id = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str);
+        let effective_locale = locked
+            .state
+            .preferences
+            .records
+            .values()
+            .find(|r| {
+                r.subject_id == session.subject_id
+                    && ((r.scope_kind == "TENANT"
+                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                        || r.scope_kind == "GLOBAL_OWNER")
+            })
+            .map(|r| r.locale.clone())
+            .or_else(|| {
+                req_tenant_id
+                    .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
+                    .map(|tp| tp.locale.clone())
+            })
+            .unwrap_or_else(|| "ru".to_owned());
+
+        let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
+        let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
+        let security_references = req_val
+            .get("security_references")
+            .and_then(|v| serde_json::from_value::<SecurityReferencesInput>(v.clone()).ok());
+        let provider_subject = provider_subject_for_subject_id(&session.subject_id).to_owned();
+
+        let mut ctx = OnboardingContext {
+            subject_id: &session.subject_id,
+            provider_subject: &provider_subject,
+            audience_bot_id: &session.audience_bot_id,
+            session_id: &session.session_id,
+            session_purpose: &session.purpose,
+            session_expires_at_secs: session.expires_at_secs,
+            locale: &effective_locale,
+            correlation_id: corr,
+            now_secs,
+            idempotency_key,
+            expected_version,
+            security_references,
+            audit_events: Vec::new(),
+        };
+
+        let dispatch_res = onboarding::dispatch_onboarding_contract(
+            child_id,
+            &mut locked.state,
+            &mut ctx,
+            req_val,
+        );
+
+        match dispatch_res {
+            Ok(outcome) => {
+                if outcome.mutated || seeded {
+                    let rcpt = fresh_id("dev27-onb")?;
+                    let op_name = onboarding::dev27_audit_operation_name(child_id);
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        op_name,
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("ONBOARDING_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(outcome.envelope))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
+    }
+
     async fn handle_guarded_preflight(
         &self,
         command_id: &str,
@@ -4106,8 +4288,8 @@ impl BrowserSessionService {
             if req.clear_rules == Some(true) {
                 comm.rules = None;
             }
-            if let Some(rules) = req.rules {
-                comm.rules = Some(rules);
+            if let Some(ref rules) = req.rules {
+                comm.rules = Some(rules.clone());
             }
         } else if let Some(tid) = req.tenant_id.as_deref().filter(|s| is_valid_opaque_id(s)) {
             let pub_state = req.publication_state.unwrap_or(PublicationState::Unconfigured);
@@ -4120,10 +4302,59 @@ impl BrowserSessionService {
                     description: "Synthetic test community.".to_owned(),
                     publication_state: pub_state,
                     default_locale: "ru".to_owned(),
-                    rules: req.rules,
+                    rules: req.rules.clone(),
                     primary_resource_id: None,
                 },
             );
+        }
+
+        // Keep DEV-27 OnboardingState publication state synchronized when DEV-25
+        // `POST /v2/testing/seed-home` toggles a seeded community.
+        if let Some(ob_comm) = locked.state.onboarding.communities.get_mut(&comm_id) {
+            if req.publication_state == Some(PublicationState::Unconfigured)
+                || req.clear_rules == Some(true)
+            {
+                ob_comm.current_form_id = None;
+                ob_comm.current_form_version = None;
+                ob_comm.current_rules_version = None;
+            } else if let Some(ref rules) = req.rules {
+                let ver = rules.rules_version.max(1);
+                ob_comm.current_form_id = Some(rules.form_id.clone());
+                ob_comm.current_form_version = Some(ver);
+                ob_comm.current_rules_version = Some(ver);
+                let tenant_id = ob_comm.tenant_id.clone();
+                let fkey = onboarding::model::OnboardingState::form_version_key(&rules.form_id, ver);
+                let form_entry = locked.state.onboarding.forms.entry(fkey).or_insert_with(|| {
+                    onboarding::model::FormVersionRecord {
+                        form_id: rules.form_id.clone(),
+                        community_id: comm_id.clone(),
+                        tenant_id,
+                        version: ver,
+                        state: onboarding::model::FormVersionState::Published,
+                        rules_text: rules.rules_text.clone(),
+                        rules_i18n: onboarding::model::LocalizedText {
+                            ru: rules.rules_text.clone(),
+                            en: if rules.locale == "en" {
+                                Some(rules.rules_text.clone())
+                            } else {
+                                None
+                            },
+                        },
+                        choices: Vec::new(),
+                        rules_version: Some(ver),
+                        created_at_secs: onboarding::model::DEV27_SEED_TS_SECS,
+                        updated_at_secs: onboarding::model::DEV27_SEED_TS_SECS,
+                        published_at_secs: Some(onboarding::model::DEV27_SEED_TS_SECS),
+                        retired_at_secs: None,
+                    }
+                });
+                form_entry.rules_text = rules.rules_text.clone();
+                if rules.locale == "en" {
+                    form_entry.rules_i18n.en = Some(rules.rules_text.clone());
+                } else {
+                    form_entry.rules_i18n.ru = rules.rules_text.clone();
+                }
+            }
         }
 
         let target_subject = req

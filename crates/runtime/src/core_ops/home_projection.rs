@@ -1011,6 +1011,222 @@ pub fn handle_home_read_at(
     }))
 }
 
+/// DEV-27 enhanced variant of `CR-03.home.read.v1` that projects community description,
+/// publication state, published localized rules, live role-free onboarding permitted actions,
+/// and caller onboarding attempt status from `OnboardingState` when a matching
+/// `(community_id, tenant_id)` exists, falling back transparently to `UxHomeState`.
+pub fn handle_home_read_with_onboarding(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
+    let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
+        .map_err(|_| HomeProjectionError::invalid_request_plain())?;
+    if !is_valid_opaque_id(&req.request_id) {
+        return Err(HomeProjectionError::invalid_request("request_id", "FORMAT"));
+    }
+    let _target_scope = req.scope.validate()?;
+    if !is_valid_opaque_id(&req.input.community_id) {
+        return Err(HomeProjectionError::invalid_request(
+            "input.community_id",
+            "FORMAT",
+        ));
+    }
+    if let Some(ref sec) = req.security_references {
+        sec.validate()?;
+    }
+
+    let Some(ob_comm) = onboarding_state
+        .communities
+        .get(&req.input.community_id)
+        .filter(|c| c.tenant_id == req.scope.tenant_id)
+    else {
+        return handle_home_read_at(home_state, authority, subject_id, req_val, now_secs);
+    };
+
+    let active_subject = subject_id.filter(|s| !s.is_empty());
+    let (mut obs, mut permitted_actions) = match active_subject {
+        Some(sid) => {
+            let obs_key = UxHomeState::observation_key(&ob_comm.community_id, sid);
+            let obs = home_state
+                .observations
+                .get(&obs_key)
+                .cloned()
+                .unwrap_or_default();
+            let permitted = compute_permitted_actions(
+                authority,
+                sid,
+                &req.scope.tenant_id,
+                req.scope.resource_id.as_deref(),
+                now_secs,
+            );
+            (obs, permitted)
+        }
+        None => (MemberHomeObservation::default(), Vec::new()),
+    };
+
+    if let Some(sid) = active_subject {
+        if let Some(sub) = onboarding_state.latest_submission_for_subject(&ob_comm.community_id, sid)
+        {
+            let eff_state = match sub.state {
+                super::onboarding::model::SubmissionState::InProgress
+                    if now_secs >= sub.expires_at_secs =>
+                {
+                    OnboardingState::Expired
+                }
+                super::onboarding::model::SubmissionState::InProgress => {
+                    OnboardingState::InProgress
+                }
+                super::onboarding::model::SubmissionState::Submitted => OnboardingState::Submitted,
+                super::onboarding::model::SubmissionState::Expired => OnboardingState::Expired,
+            };
+            obs.onboarding_state = eff_state;
+            obs.submission_id = Some(sub.submission_id.clone());
+        }
+
+        // Synchronize live role-free onboarding permitted actions with `OnboardingState`.
+        let mut set: BTreeSet<PermittedActionDescriptor> = permitted_actions.into_iter().collect();
+        if !super::onboarding::model::has_capability(
+            onboarding_state,
+            sid,
+            &ob_comm.tenant_id,
+            &ob_comm.community_id,
+            super::onboarding::model::OnboardingCapability::FormPublish,
+        ) {
+            set.retain(|d| d.command_id != "CR-04.form.publish.v1");
+        }
+        let extra_caps = [
+            (
+                super::onboarding::model::OnboardingCapability::SettingsConfigure,
+                "CR-01.settings.update.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::FormDraft,
+                "CR-04.form.draft.save.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::FormPreview,
+                "CR-04.form.preview.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::FormConfigure,
+                "CR-04.form.versions.list.v1",
+            ),
+        ];
+        for (cap, cmd_id) in extra_caps {
+            if set.len() < MAX_PERMITTED_ACTIONS
+                && super::onboarding::model::has_capability(
+                    onboarding_state,
+                    sid,
+                    &ob_comm.tenant_id,
+                    &ob_comm.community_id,
+                    cap,
+                )
+            {
+                set.insert(PermittedActionDescriptor {
+                    command_id: cmd_id.to_owned(),
+                    resource_id: None,
+                });
+            }
+        }
+        permitted_actions = set.into_iter().collect();
+    }
+
+    let safe_observed_at = obs
+        .observed_at
+        .as_deref()
+        .filter(|ts| is_valid_utc_timestamp(ts))
+        .map(str::to_owned);
+    let safe_submission_id = obs
+        .submission_id
+        .as_deref()
+        .filter(|id| is_valid_opaque_id(id))
+        .map(str::to_owned);
+    let safe_grant_version = obs.grant_version.filter(|&v| v >= 1);
+
+    let published_form = onboarding_state.published_form_for_community(&ob_comm.community_id);
+    let published_rules_version = ob_comm.current_rules_version.filter(|&v| v >= 1);
+    let is_published = published_form.is_some() && published_rules_version.is_some();
+    let actions = compute_home_actions(is_published, active_subject.is_some(), &obs);
+
+    let safe_name = truncate_chars(&ob_comm.name, MAX_COMMUNITY_NAME_LEN);
+    let safe_description = truncate_chars(&ob_comm.description, MAX_TEXT_LEN);
+
+    let effective_locale = preferred_locale
+        .filter(|l| matches!(*l, "ru" | "en"))
+        .or_else(|| {
+            onboarding_state
+                .tenant_presentation
+                .get(&ob_comm.tenant_id)
+                .map(|t| t.locale.as_str())
+        })
+        .unwrap_or(ob_comm.default_locale.as_str());
+
+    let result_obj = if is_published {
+        let form = published_form.ok_or_else(HomeProjectionError::not_found)?;
+        let rules_ver = published_rules_version.unwrap_or(1);
+        let (resolved_rules_text, resolved_locale, locale_fallback) =
+            super::onboarding::model::resolve_localized_text(&form.rules_i18n, effective_locale);
+        json!({
+            "community_id": ob_comm.community_id,
+            "name": safe_name,
+            "description": safe_description,
+            "rules_version": rules_ver,
+            "onboarding": {
+                "state": obs.onboarding_state.as_str(),
+                "submission_id": safe_submission_id,
+            },
+            "grant": {
+                "state": obs.grant_state.as_str(),
+                "version": safe_grant_version,
+            },
+            "observation": obs.observation.as_str(),
+            "observed_at": safe_observed_at,
+            "actions": actions,
+            "permitted_actions": permitted_actions,
+            "publication_state": PublicationState::Published.as_str(),
+            "rules": {
+                "form_id": form.form_id,
+                "rules_version": rules_ver,
+                "rules_text": truncate_chars(&resolved_rules_text, MAX_TEXT_LEN),
+                "locale": resolved_locale,
+                "locale_fallback": locale_fallback,
+            },
+        })
+    } else {
+        json!({
+            "community_id": ob_comm.community_id,
+            "name": safe_name,
+            "description": safe_description,
+            "rules_version": Value::Null,
+            "onboarding": {
+                "state": obs.onboarding_state.as_str(),
+                "submission_id": safe_submission_id,
+            },
+            "grant": {
+                "state": obs.grant_state.as_str(),
+                "version": safe_grant_version,
+            },
+            "observation": obs.observation.as_str(),
+            "observed_at": safe_observed_at,
+            "actions": actions,
+            "permitted_actions": permitted_actions,
+            "publication_state": PublicationState::Unconfigured.as_str(),
+            "rules": Value::Null,
+        })
+    };
+
+    Ok(json!({
+        "request_id": req.request_id,
+        "result": result_obj,
+        "correlation_id": fresh_correlation_id(),
+    }))
+}
+
 /// Handles `CR-03.home.context.v1` returning safe presentation context for an
 /// authenticated subject. Lists ONLY projects for which `subject_id` holds an active
 /// membership or valid DEV-12 grant; `presentation_role` is strictly a label.
@@ -1114,7 +1330,7 @@ pub fn handle_home_context(
             "future_routes_status": {
                 "project_setup": "AVAILABLE",
                 "team_management": "AVAILABLE",
-                "onboarding_forms": "DEV27_PENDING",
+                "onboarding_forms": "AVAILABLE",
                 "moderation_console": "DEV28_PENDING",
             },
         },

@@ -262,6 +262,8 @@ pub fn is_supported_assurance_command(cmd: &str) -> bool {
             | "CR-01.binding.rotate.v1"
             | "CR-01.binding.transfer.v1"
             | "CR-01.binding.disconnect.v1"
+            | "CR-04.form.publish.v1"
+            | "CR-01.settings.update.v1"
     )
 }
 
