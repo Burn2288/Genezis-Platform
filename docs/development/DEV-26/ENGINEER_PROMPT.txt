@@ -1,0 +1,71 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-26
+
+## PROJECT, TEAM & BOT MANAGEMENT MINI APP
+
+От: Главного аудитора №9.
+Кому: ROOT — Главному инженеру GENEZIS-Platform.
+Дата: 06.12.2026.
+
+AUTHORIZATION: START_DEV_26_AUTHORIZED — при наличии явного разрешения владельца.
+ACTIVE_LEVEL: FUNCTIONAL_TEST.
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10.
+
+---
+
+# 0. Главная цель
+
+Реализовать DEV-26 в полном предусмотренном Roadmap Task №21 объёме FUNCTIONAL_TEST.
+Создать работающие пользовательские интерфейсы управления проектами, командой, привязками ботов, ресурсами и безопасной диагностикой поверх принятого Core и принятой оболочки DEV-25.
+Владелец должен получить возможность последовательно пройти основной функциональный сценарий через реальный Mini App, а не только через CLI, SQL, curl или тестовые вызовы backend.
+Не создавать новый продуктовый фундамент. Не переписывать принятые Core domains без конкретной подтверждённой необходимости.
+
+---
+
+# 1. Точные исходные данные
+
+Repository: https://github.com/Burn2288/Genezis-Platform
+Принятый CORE-FIRST: `a49fa63274b8dc1f443a1866dadb355177b71dba`
+Актуальный инфраструктурный main: `c77318d9363f99cfdfb9e25bf8cab41a91197348` (Tree: `6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832`)
+DEV-25 Accepted Delivery: `f85a3bd5da1c3a73063166e76056558ee930d1c0` (Tree: `68d953cbfbd644b31c941bef1aef41b7c8d338f8`)
+DEV-25 Tested Source: `a5fd383d92999fc2fe4cd7f95e6e0885e3442719`
+DEV-25 independent audit: `8f846657925d1513523f49dfc07c3194b14d5658`
+DEV-25 successful CI: https://github.com/Burn2288/Genezis-Platform/actions/runs/47674839658
+Рабочая ветка DEV-26: `dev/dev-26-project-team-bot-management`
+
+---
+
+# 4. Обязательные функции DEV-26
+
+- `FC-BYOB-VERIFY-OWNER`
+- `FC-TEAM-INVITE`
+- `FC-TEAM-GRANT`
+- `FC-BYOB-BIND`
+- `FC-BYOB-RESOURCE`
+- `FC-BYOB-CUSTODY`
+- `FC-BYOB-ROTATE`
+- `FC-BYOB-DISCONNECT`
+- `FC-BYOB-TRANSFER`
+- `FC-DIAG-OWNER`
+
+Основные пользовательские поверхности: `SETUP`, `TEAM`, `DIAGNOSTICS`, `BOOTSTRAP_IDENTITY` и разрешённые переходы из ролевых Home.
+
+---
+
+# 18. Десять обязательных критериев независимой приёмки (`C01`–`C10`)
+
+- `C01` — Integrated Build & Actual Management UI
+- `C02` — Owner Verification & Projects
+- `C03` — Team Invitation
+- `C04` — Scoped Grants & Revocation
+- `C05` — Secret Custody
+- `C06` — Binding Stage & Activation
+- `C07` — Resources & Rights
+- `C08` — Binding Lifecycle (Rotate / Transfer / Disconnect)
+- `C09` — Safe Scoped Diagnostics
+- `C10` — Integrated Browser Journey & Visual Quality (`16` Chromium PNGs, RU/EN, `Back`, `LOADING`/`EMPTY`/`ERROR`/`OFFLINE_LIMITED`/`UNKNOWN`, `320x640` / `390x844` / `1280x800`, keyboard focus, `reduced_motion`, DEV-25 non-blocking visual items)
+
+---
+
+# 23. Итоговый инженерный handoff & Ограничения FUNCTIONAL_TEST
+
+`READY_FOR_DEV_26_INDEPENDENT_AUDIT`, `engineering_progress=100`, `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `GUI_NOT_RUN=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`. Запрещены: продуктовый merge в `main`, DEV-27, реальные Telegram credentials, live Telegram effects, модификация Frozen `docs/d2/v2/`, `force push`, новые агенты.
