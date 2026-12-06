@@ -52,16 +52,19 @@ export const ru: Translations = {
   states: {
     onboarding: {
       NOT_STARTED: "Не начато",
+      IN_PROGRESS: "В процессе",
       DRAFT: "Черновик",
       SUBMITTED: "Отправлено",
       UNDER_REVIEW: "На проверке",
       APPROVED: "Одобрено",
       REJECTED: "Отклонено",
       WITHDRAWN: "Отозвано",
+      EXPIRED: "Срок истёк",
     },
     grant: {
       NONE: "Нет доступа",
       PENDING: "Ожидает активации",
+      GRANTED: "Доступ выдан",
       ACTIVE: "Активен",
       REVOKED: "Отозван",
       EXPIRED: "Срок истёк",
@@ -81,6 +84,7 @@ export const ru: Translations = {
       STAGED: "Подготавливается",
       ACTIVE: "Активен",
       SUSPENDED: "Приостановлен",
+      DISABLED: "Отключён",
       ARCHIVED: "В архиве",
     },
     ui: {

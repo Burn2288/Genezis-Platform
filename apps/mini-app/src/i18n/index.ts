@@ -54,13 +54,24 @@ export interface Translations {
   };
   states: {
     onboarding: Record<
-      "NOT_STARTED" | "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "WITHDRAWN",
+      | "NOT_STARTED"
+      | "IN_PROGRESS"
+      | "DRAFT"
+      | "SUBMITTED"
+      | "UNDER_REVIEW"
+      | "APPROVED"
+      | "REJECTED"
+      | "WITHDRAWN"
+      | "EXPIRED",
       string
     >;
-    grant: Record<"NONE" | "PENDING" | "ACTIVE" | "REVOKED" | "EXPIRED" | "RESTRICTED", string>;
+    grant: Record<
+      "NONE" | "PENDING" | "GRANTED" | "ACTIVE" | "REVOKED" | "EXPIRED" | "RESTRICTED",
+      string
+    >;
     observation: Record<"PRESENT" | "ABSENT" | "UNKNOWN", string>;
     publication: Record<"PUBLISHED" | "UNCONFIGURED" | "DRAFT", string>;
-    project: Record<"STAGED" | "ACTIVE" | "SUSPENDED" | "ARCHIVED", string>;
+    project: Record<"STAGED" | "ACTIVE" | "SUSPENDED" | "DISABLED" | "ARCHIVED", string>;
     ui: {
       loading: string;
       empty: string;

@@ -52,16 +52,19 @@ export const en: Translations = {
   states: {
     onboarding: {
       NOT_STARTED: "Not started",
+      IN_PROGRESS: "In progress",
       DRAFT: "Draft",
       SUBMITTED: "Submitted",
       UNDER_REVIEW: "Under review",
       APPROVED: "Approved",
       REJECTED: "Rejected",
       WITHDRAWN: "Withdrawn",
+      EXPIRED: "Expired",
     },
     grant: {
       NONE: "No grant",
       PENDING: "Pending activation",
+      GRANTED: "Granted",
       ACTIVE: "Active",
       REVOKED: "Revoked",
       EXPIRED: "Expired",
@@ -81,6 +84,7 @@ export const en: Translations = {
       STAGED: "Staged",
       ACTIVE: "Active",
       SUSPENDED: "Suspended",
+      DISABLED: "Disabled",
       ARCHIVED: "Archived",
     },
     ui: {

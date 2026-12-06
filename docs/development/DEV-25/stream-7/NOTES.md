@@ -44,6 +44,7 @@ Zero changes outside S7 ownership; zero `chrono::Utc::now()` / `Local::now()` ca
 - Strongly-typed `Translations` interface enforcing 100% key parity across Russian (`ru`) and English (`en`).
 - Canonical wire locale is strictly `"ru" | "en"` (UI pills label `"RU"` / `"EN"` without sending uppercase wire values).
 - Exports: `Locale`, `SUPPORTED_LOCALES`, `Translations`, `ru`, `en`, `normalizeLocale`, `getTranslations`, `formatUtcDateTime(isoUtc, locale)` (via `Intl.DateTimeFormat` in UTC with safe fallback), `translateErrorCode(code, locale)` (covering all 43 `common.schema.json` error codes plus transport/UI codes `UNKNOWN`, `NETWORK_OFFLINE`, `OFFLINE_LIMITED`, `ASSET_NOT_FOUND`, `UNSUPPORTED_CONTRACT_MANIFEST`, `NOT_READY`, `SHUTTING_DOWN_DRAIN`, `FUTURE_ROUTE_DEV26`), `I18nContext`, `I18nProvider`, and `useI18n()`.
+- Enum alignment (`CR-03.home.read.v1.schema.json` & `api/types.ts`): `states.onboarding` includes `IN_PROGRESS` and `EXPIRED`, `states.grant` includes `GRANTED`, and `states.project` includes `DISABLED` with 100% RU/EN key parity.
 
 ---
 
