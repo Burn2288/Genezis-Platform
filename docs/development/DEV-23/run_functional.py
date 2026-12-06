@@ -48,7 +48,12 @@ def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
 
     tag = None
     if stage == 'functional' and m_panic:
-        tag = f'PANIC_{m_panic.group(1)}_{m_panic.group(2)}'
+        passed = re.findall(
+            r'DEV23_CRITERION_(\d{2})=PASS',
+            (stdout_bytes or b'').decode('utf-8', errors='replace'),
+        )
+        last_c = passed[-1] if passed else '00'
+        tag = f'PANIC_C{last_c}_{m_panic.group(1)}_{m_panic.group(2)}'
     elif m_test:
         clean_name = m_test.group(1).replace('::', '.')
         if m_panic:
@@ -195,6 +200,7 @@ def run(repo, output, schemas):
                 'build-core',
                 [
                     'cargo', '+1.85.0', 'build',
+                    '--release',
                     '--bin', 'genezis-core',
                     '--locked',
                     '--message-format=json',

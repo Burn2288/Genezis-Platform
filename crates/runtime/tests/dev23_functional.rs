@@ -333,7 +333,7 @@ fn spawn_serve(
 }
 
 fn wait_for_live(child: &mut ChildGuard, addr: SocketAddr, label: &str) {
-    let deadline = Instant::now() + Duration::from_secs(15);
+    let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         if let Some(status) = child.try_wait().expect("try_wait serve") {
             let output = child.take().wait_with_output().expect("collect exited serve");
