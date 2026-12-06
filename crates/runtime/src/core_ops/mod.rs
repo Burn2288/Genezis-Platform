@@ -1,11 +1,12 @@
 //! DEV-23 Core Runtime & Operational Commands (`core_ops`).
 //!
-//! Exposes all 8 operational submodules, bridges `restore_budget::RecoveryProjection`
+//! Exposes all 9 operational submodules, bridges `restore_budget::RecoveryProjection`
 //! to `readiness::RecoverySnapshot`, provides TLS PostgreSQL pool construction from
 //! `--db-ref-env` (never reading DSNs from CLI argv), and supplies safe redacted CLI
 //! entry points for `genezis-core`.
 
 pub mod artifacts;
+pub mod authority_port;
 pub mod config_native;
 pub mod http_server;
 pub mod install;
@@ -25,9 +26,11 @@ use std::{
     os::unix::{fs::PermissionsExt, io::FromRawFd},
     path::{Component, Path, PathBuf},
     sync::{
-        Arc, RwLock,
+        Arc, Mutex, RwLock,
         atomic::{AtomicBool, Ordering},
+        mpsc,
     },
+    thread::{self, JoinHandle},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -343,6 +346,7 @@ pub async fn cli_config_native(
     out_fd: Option<&str>,
     db_ref_env: Option<&str>,
     sslrootcert: Option<&Path>,
+    op_authority_store: Option<&Path>,
 ) -> CliCommandOutput {
     let op_matches = |actual: config_native::ConfigNativeOp| -> bool {
         match op_verb {
@@ -359,6 +363,11 @@ pub async fn cli_config_native(
     };
     if !matches!(op_verb, "read" | "status" | "propose" | "apply" | "activate") {
         return CliCommandOutput::err(readiness::EXIT_USAGE as u8, "UNSUPPORTED_CONFIG_OP");
+    }
+    if let Some(store_path) = op_authority_store {
+        if let Err((c, m)) = check_safe_path(store_path) {
+            return CliCommandOutput::err(c, m);
+        }
     }
     let request_source = match config_native::FdOrPath::parse(request_fd) {
         Ok(v) => v,
@@ -388,6 +397,12 @@ pub async fn cli_config_native(
             "CONFIG_SOCKET_OR_DB_REF_REQUIRED",
         );
     }
+    if socket.is_none() && op_authority_store.is_none() {
+        return CliCommandOutput::err(
+            readiness::EXIT_UNAVAILABLE as u8,
+            "OP_AUTHORITY_STORE_REQUIRED",
+        );
+    }
 
     let params = config_native::NativeClientParams {
         socket_path: socket,
@@ -396,6 +411,7 @@ pub async fn cli_config_native(
         out_target: out_target.as_ref(),
         postgres_dsn: resolved_dsn.as_deref(),
         sslrootcert,
+        op_authority_store_path: op_authority_store.map(Path::to_path_buf),
     };
     match config_native::execute_native_config_client(params).await {
         Ok(resp) => {
@@ -421,6 +437,7 @@ pub async fn cli_config_native(
 }
 
 /// CLI handler for `genezis-core migrate plan|apply|status`.
+#[allow(clippy::too_many_arguments)]
 pub async fn cli_migrate(
     subcmd: &str,
     release_dir: &Path,
@@ -428,10 +445,46 @@ pub async fn cli_migrate(
     auth_fd: Option<&str>,
     target_schema: Option<u64>,
     sslrootcert: Option<&Path>,
+    op_authority_store: Option<&Path>,
 ) -> CliCommandOutput {
     if let Err((c, m)) = check_safe_path(release_dir) {
         return CliCommandOutput::err(c, m);
     }
+    if !matches!(subcmd, "plan" | "apply" | "status") {
+        return CliCommandOutput::err(readiness::EXIT_USAGE as u8, "UNSUPPORTED_MIGRATE_SUBCOMMAND");
+    }
+    if let Some(store_path) = op_authority_store {
+        if let Err((c, m)) = check_safe_path(store_path) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
+
+    let apply_inputs = if subcmd == "apply" {
+        let Some(auth_spec) = auth_fd else {
+            return CliCommandOutput::err(
+                readiness::EXIT_CONFIG as u8,
+                "MIGRATE_AUTH_FD_REQUIRED",
+            );
+        };
+        let Some(store_path) = op_authority_store else {
+            return CliCommandOutput::err(
+                readiness::EXIT_CONFIG as u8,
+                "OP_AUTHORITY_STORE_REQUIRED",
+            );
+        };
+        let auth_bytes = match read_private_auth_fd_or_path(auth_spec) {
+            Ok(b) => b,
+            Err((c, m)) => return CliCommandOutput::err(c, m),
+        };
+        let auth = match migrate::parse_migrate_auth_json(&auth_bytes) {
+            Ok(a) => a,
+            Err(err) => return CliCommandOutput::err(err.exit_code(), err.code()),
+        };
+        Some((auth, store_path))
+    } else {
+        None
+    };
+
     let meta = read_release_manifest_meta(release_dir);
     let target = match target_schema.or_else(|| meta.as_ref().map(|(_, t)| *t)) {
         Some(v) if v > 0 => v,
@@ -465,28 +518,23 @@ pub async fn cli_migrate(
             Err(err) => CliCommandOutput::err(err.exit_code(), err.code()),
         },
         "apply" => {
-            let Some(auth_spec) = auth_fd else {
+            let Some((auth, store_path)) = apply_inputs else {
                 pool.close().await;
                 return CliCommandOutput::err(
-                    readiness::EXIT_CONFIG as u8,
-                    "MIGRATE_AUTH_FD_REQUIRED",
+                    readiness::EXIT_SOFTWARE as u8,
+                    "MIGRATE_APPLY_INPUTS_MISSING",
                 );
             };
-            let auth_bytes = match read_private_auth_fd_or_path(auth_spec) {
-                Ok(b) => b,
-                Err((c, m)) => {
-                    pool.close().await;
-                    return CliCommandOutput::err(c, m);
-                }
-            };
-            let auth = match migrate::parse_migrate_auth_json(&auth_bytes) {
-                Ok(a) => a,
-                Err(err) => {
-                    pool.close().await;
-                    return CliCommandOutput::err(err.exit_code(), err.code());
-                }
-            };
-            match migrate::migrate_apply(&pool, &auth, &migrations_dir, &release_id, target).await {
+            match migrate::migrate_apply(
+                &pool,
+                &auth,
+                store_path,
+                &migrations_dir,
+                &release_id,
+                target,
+            )
+            .await
+            {
                 Ok(report) => CliCommandOutput::ok_json(&report)
                     .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
                 Err(err) => CliCommandOutput::err(err.exit_code(), err.code()),
@@ -510,25 +558,14 @@ pub struct CliServeParams<'a> {
     pub db_ref_env: Option<&'a str>,
     pub sslrootcert: Option<&'a Path>,
     pub recovery_state_path: Option<&'a Path>,
+    pub recovery_trust_path: Option<&'a Path>,
+    pub op_authority_store_path: Option<&'a Path>,
+    pub deployment_id: Option<&'a str>,
     pub functional_session_adapter: Option<&'a Path>,
     pub config_socket: Option<&'a Path>,
 }
 
 async fn load_recovery_snapshot_from_db(pool: &PgPool) -> readiness::RecoverySnapshot {
-    let fail_closed = || readiness::RecoverySnapshot {
-        state: readiness::RecoveryMode::RestoreLocked,
-        generation: 0,
-        fence: 0,
-        case_id: None,
-        lease_id: None,
-        cold_restore_ever_started: true,
-        all_mandatory_targets_verified: false,
-        completed_case_stored: false,
-        final_receipt_fence_matches: false,
-        valid_recovery_ready_ack_generation: None,
-        privacy_and_unknown_barriers_clear: false,
-    };
-
     let row_res: Result<Option<(String, i64, i64, Option<String>, Option<String>, bool)>, _> =
         sqlx::query_as(
             "SELECT state::TEXT, generation, fence, case_id, lease_id, cold_restore_ever_started \
@@ -538,19 +575,20 @@ async fn load_recovery_snapshot_from_db(pool: &PgPool) -> readiness::RecoverySna
         .await;
 
     let Ok(Some((state_str, gen_i64, fence_i64, case_id, lease_id, cold_started))) = row_res else {
-        return fail_closed();
+        return readiness::RecoverySnapshot::unverified_fail_closed();
     };
     let (Ok(generation), Ok(fence)) = (u64::try_from(gen_i64), u64::try_from(fence_i64)) else {
-        return fail_closed();
+        return readiness::RecoverySnapshot::unverified_fail_closed();
     };
     let state = match state_str.as_str() {
         "NORMAL" => readiness::RecoveryMode::Normal,
         "RESTORE_LOCKED" => readiness::RecoveryMode::RestoreLocked,
         "REOPEN_PENDING" => readiness::RecoveryMode::ReopenPending,
-        _ => return fail_closed(),
+        _ => return readiness::RecoverySnapshot::unverified_fail_closed(),
     };
 
     if state == readiness::RecoveryMode::Normal
+        && generation == 0
         && fence == 0
         && case_id.is_none()
         && lease_id.is_none()
@@ -574,45 +612,153 @@ async fn load_recovery_snapshot_from_db(pool: &PgPool) -> readiness::RecoverySna
     }
 }
 
-fn load_recovery_snapshot_from_file(path: &Path) -> readiness::RecoverySnapshot {
-    if let Ok(store) = restore_budget::RecoveryControlStore::load(path) {
-        return store.projection().into();
+/// Authoritative B23-02 recovery state loader: strictly verifies `RecoveryControlStore`
+/// against `--recovery-trust` via `restore_budget::verify_authoritative_recovery_state`.
+/// Zero raw `RecoverySnapshot`/`RecoveryProjection` JSON fallback; fails closed on any
+/// error or missing recovery trust file.
+fn load_authoritative_recovery_snapshot(
+    state_path: &Path,
+    recovery_trust_path: Option<&Path>,
+) -> readiness::RecoverySnapshot {
+    let Some(trust_path) = recovery_trust_path else {
+        return readiness::RecoverySnapshot::unverified_fail_closed();
+    };
+    match restore_budget::verify_authoritative_recovery_state(state_path, trust_path) {
+        Ok(projection) => recovery_projection_to_snapshot(&projection),
+        Err(_) => readiness::RecoverySnapshot::unverified_fail_closed(),
     }
-    if let Ok(bytes) = read_regular_file(
-        path,
-        MAX_CLI_AUX_FILE_BYTES,
-        readiness::EXIT_CONFIG as u8,
-        "RECOVERY_STATE_UNREADABLE",
-    ) {
-        if let Ok(snap) = serde_json::from_slice::<readiness::RecoverySnapshot>(&bytes) {
-            return snap;
-        }
-        if let Ok(proj) = serde_json::from_slice::<restore_budget::RecoveryProjection>(&bytes) {
-            return proj.into();
+}
+
+async fn probe_live_db_readiness(
+    pool: &PgPool,
+    expected_schema: u64,
+) -> Result<http_server::LiveDbReadinessObservation, ()> {
+    let outcome = tokio::time::timeout(Duration::from_secs(2), async {
+        let mig_status = migrate::migrate_status(pool, expected_schema)
+            .await
+            .map_err(|_| ())?;
+        let db_now: i64 =
+            sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                .fetch_one(pool)
+                .await
+                .map_err(|_| ())?;
+        let local_now = current_unix_secs().map_err(|_| ())?;
+        let clock_skew_secs = local_now.saturating_sub(db_now);
+        let db_cold_restore_ever_started: bool = sqlx::query_scalar::<_, bool>(
+            "SELECT cold_restore_ever_started FROM recovery_control WHERE singleton = TRUE",
+        )
+        .fetch_optional(pool)
+        .await
+        .map_err(|_| ())?
+        .unwrap_or(true);
+        Ok::<http_server::LiveDbReadinessObservation, ()>(
+            http_server::LiveDbReadinessObservation {
+                connected: true,
+                schema_compatible: mig_status.compatible,
+                clock_skew_secs,
+                db_cold_restore_ever_started,
+            },
+        )
+    })
+    .await;
+    match outcome {
+        Ok(inner) => inner,
+        Err(_) => Err(()),
+    }
+}
+
+enum DbProbeCmd {
+    Check(mpsc::Sender<Result<http_server::LiveDbReadinessObservation, ()>>),
+    Shutdown,
+}
+
+struct DbProbeWorker {
+    tx: Arc<Mutex<mpsc::Sender<DbProbeCmd>>>,
+    handle: Option<JoinHandle<()>>,
+}
+
+impl DbProbeWorker {
+    fn spawn(
+        rt: tokio::runtime::Runtime,
+        pool: PgPool,
+        expected_schema: u64,
+    ) -> (Self, http_server::LiveDbProbe) {
+        let (tx, rx) = mpsc::channel::<DbProbeCmd>();
+        let tx_shared = Arc::new(Mutex::new(tx));
+        let handle = thread::spawn(move || {
+            while let Ok(cmd) = rx.recv() {
+                match cmd {
+                    DbProbeCmd::Check(reply_tx) => {
+                        let obs = rt.block_on(probe_live_db_readiness(&pool, expected_schema));
+                        let _ = reply_tx.send(obs);
+                    }
+                    DbProbeCmd::Shutdown => break,
+                }
+            }
+            rt.block_on(pool.close());
+        });
+
+        let tx_for_probe = Arc::clone(&tx_shared);
+        let probe: http_server::LiveDbProbe = Arc::new(move || {
+            let (reply_tx, reply_rx) = mpsc::channel();
+            {
+                let guard = tx_for_probe.lock().map_err(|_| ())?;
+                guard.send(DbProbeCmd::Check(reply_tx)).map_err(|_| ())?;
+            }
+            reply_rx
+                .recv_timeout(Duration::from_secs(3))
+                .map_err(|_| ())?
+        });
+
+        (
+            Self {
+                tx: tx_shared,
+                handle: Some(handle),
+            },
+            probe,
+        )
+    }
+
+    fn shutdown(&mut self) {
+        if let Some(handle) = self.handle.take() {
+            if let Ok(guard) = self.tx.lock() {
+                let _ = guard.send(DbProbeCmd::Shutdown);
+            }
+            let _ = handle.join();
         }
     }
-    readiness::RecoverySnapshot {
-        state: readiness::RecoveryMode::RestoreLocked,
-        generation: 0,
-        fence: 0,
-        case_id: None,
-        lease_id: None,
-        cold_restore_ever_started: true,
-        all_mandatory_targets_verified: false,
-        completed_case_stored: false,
-        final_receipt_fence_matches: false,
-        valid_recovery_ready_ack_generation: None,
-        privacy_and_unknown_barriers_clear: false,
+}
+
+impl Drop for DbProbeWorker {
+    fn drop(&mut self) {
+        self.shutdown();
     }
 }
 
 /// Ordered synchronous CLI handler for DEV-23 `genezis-core serve`.
 /// Runs outside any outer Tokio runtime so `http_server::BoundHttpServer` owns its
-/// runtime cleanly and optional `--config-socket` runs on a dedicated thread.
+/// runtime cleanly, live DB readiness probing runs on a dedicated probe worker thread,
+/// and optional `--config-socket` runs on its own thread with `OpEntry` gating.
 pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     let Some(mode) = readiness::ProcessMode::parse_cli(params.mode_str) else {
         return CliCommandOutput::err(readiness::EXIT_USAGE as u8, "INVALID_PROCESS_MODE");
     };
+
+    if let Some(p) = params.recovery_state_path {
+        if let Err((c, m)) = check_safe_path(p) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
+    if let Some(p) = params.recovery_trust_path {
+        if let Err((c, m)) = check_safe_path(p) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
+    if let Some(p) = params.op_authority_store_path {
+        if let Err((c, m)) = check_safe_path(p) {
+            return CliCommandOutput::err(c, m);
+        }
+    }
 
     // Step 1: Parse and validate StaticConfig.
     let cfg_bytes = match read_regular_file(
@@ -659,6 +805,21 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         Err(err) => return CliCommandOutput::err(err.exit_code() as u8, err.code()),
     };
 
+    let expected_deployment_id = match params.deployment_id {
+        Some(dep) => {
+            if dep != static_config.deployment_id().as_str()
+                || dep != verified_bundle.deployment_id
+            {
+                return CliCommandOutput::err(
+                    readiness::EXIT_CONFIG as u8,
+                    "DEPLOYMENT_ID_MISMATCH",
+                );
+            }
+            dep.to_owned()
+        }
+        None => verified_bundle.deployment_id.clone(),
+    };
+
     // Step 4: Parse listen address (loopback-only enforced by BoundHttpServer::bind).
     let listen_str = params.listen_addr.unwrap_or_else(|| {
         if mode == readiness::ProcessMode::Worker {
@@ -683,7 +844,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
 
     // Steps 6-9: Resolve DB ref, connect TLS PostgreSQL, verify schema compatibility,
     // DB clock skew <= 2s, active_config (never auto-activating PENDING_RESTART),
-    // and initial recovery snapshot.
+    // and authoritative initial recovery snapshot.
     let db_env_name = match params.db_ref_env {
         Some(name) => name,
         None => {
@@ -705,7 +866,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     };
 
     let startup_res = init_rt.block_on(async {
-        let pool = connect_pg_pool_from_env(db_env_name, params.sslrootcert, 4).await?;
+        let pool = connect_pg_pool_from_env(db_env_name, params.sslrootcert, 2).await?;
 
         let mig_status = migrate::migrate_status(&pool, verified_bundle.migration_target)
             .await
@@ -731,7 +892,9 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         }
 
         let recovery = match params.recovery_state_path {
-            Some(path) => load_recovery_snapshot_from_file(path),
+            Some(path) => {
+                load_authoritative_recovery_snapshot(path, params.recovery_trust_path)
+            }
             None => load_recovery_snapshot_from_db(&pool).await,
         };
 
@@ -743,7 +906,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         ))
     });
 
-    let (pool, schema_compatible, db_clock_skew_secs, recovery) = match startup_res {
+    let (probe_pool, schema_compatible, db_clock_skew_secs, recovery) = match startup_res {
         Ok(tuple) => tuple,
         Err((c, m)) => {
             drop(init_rt);
@@ -751,36 +914,14 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         }
     };
 
-    // Step 10: Optional service-owned 0600 Unix config socket on dedicated OS thread.
-    let config_socket_shutdown = Arc::new(AtomicBool::new(false));
-    let config_socket_thread = if let Some(sock_path) = params.config_socket {
-        let listener = match config_native::bind_config_socket(sock_path) {
-            Ok(l) => l,
-            Err(err) => {
-                init_rt.block_on(pool.close());
-                drop(init_rt);
-                return CliCommandOutput::err(err.exit_code() as u8, err.code());
-            }
-        };
-        let sock_owned = sock_path.to_path_buf();
-        let shutdown_flag = Arc::clone(&config_socket_shutdown);
-        let handle = std::thread::spawn(move || {
-            let _ = init_rt.block_on(config_native::serve_bound_config_socket(
-                listener,
-                pool.clone(),
-                shutdown_flag,
-            ));
-            let _ = fs::remove_file(&sock_owned);
-            init_rt.block_on(pool.close());
-        });
-        Some(handle)
-    } else {
-        init_rt.block_on(pool.close());
-        drop(init_rt);
-        None
-    };
+    // Spawn dedicated live DB probe worker owning `init_rt` + `probe_pool` so
+    // dynamic readiness evaluations work safely from both HTTP/worker OS threads
+    // and async `--config-socket` `OpEntry` gates without nested Tokio `block_on`.
+    let (mut db_probe_worker, live_db_probe) =
+        DbProbeWorker::spawn(init_rt, probe_pool, verified_bundle.migration_target);
 
-    // Step 11: Build unified ReadinessInputs, install SIGTERM/SIGINT handlers, and run HTTP/worker server.
+    // Step 10: Build unified LiveReadinessState with authoritative recovery trust,
+    // OP authority store, deployment ID, and live DB probe; evaluate ProductStartup.
     let inputs = readiness::ReadinessInputs {
         config_valid: true,
         cli_mode_matches_config: true,
@@ -795,19 +936,92 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     };
 
     let shutdown = Arc::new(readiness::ShutdownCoordinator::new());
-    let live_state = Arc::new(http_server::LiveReadinessState::new(
-        mode,
-        Arc::new(RwLock::new(inputs)),
-        shutdown,
-        session_adapter,
-        params.recovery_state_path.map(Path::to_path_buf),
-    ));
+    let live_state = Arc::new(
+        http_server::LiveReadinessState::new(
+            mode,
+            Arc::new(RwLock::new(inputs)),
+            shutdown,
+            session_adapter,
+            params.recovery_state_path.map(Path::to_path_buf),
+        )
+        .with_authoritative_sources(
+            params.recovery_trust_path.map(Path::to_path_buf),
+            params.op_authority_store_path.map(Path::to_path_buf),
+            Some(expected_deployment_id),
+            Some(live_db_probe),
+        ),
+    );
+    let startup_verdict = live_state.evaluate(readiness::AdmissionSurface::ProductStartup);
 
+    // Step 11: Optional service-owned 0600 Unix config socket on dedicated OS thread
+    // enforcing both DEV-21 `OpAuthorityStore` and `AdmissionSurface::OpEntry`.
+    let config_socket_shutdown = Arc::new(AtomicBool::new(false));
+    let config_socket_thread = if let Some(sock_path) = params.config_socket {
+        let cfg_rt = match tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+        {
+            Ok(rt) => rt,
+            Err(_) => {
+                drop(live_state);
+                db_probe_worker.shutdown();
+                return CliCommandOutput::err(
+                    readiness::EXIT_SOFTWARE as u8,
+                    "RUNTIME_INIT_FAILED",
+                );
+            }
+        };
+        let cfg_pool = match cfg_rt.block_on(connect_pg_pool_from_env(
+            db_env_name,
+            params.sslrootcert,
+            2,
+        )) {
+            Ok(p) => p,
+            Err((c, m)) => {
+                drop(cfg_rt);
+                drop(live_state);
+                db_probe_worker.shutdown();
+                return CliCommandOutput::err(c, m);
+            }
+        };
+        let listener = match config_native::bind_config_socket(sock_path) {
+            Ok(l) => l,
+            Err(err) => {
+                cfg_rt.block_on(cfg_pool.close());
+                drop(cfg_rt);
+                drop(live_state);
+                db_probe_worker.shutdown();
+                return CliCommandOutput::err(err.exit_code() as u8, err.code());
+            }
+        };
+        let sock_owned = sock_path.to_path_buf();
+        let shutdown_flag = Arc::clone(&config_socket_shutdown);
+        let op_store_owned = params.op_authority_store_path.map(Path::to_path_buf);
+        let op_entry_state = Arc::clone(&live_state);
+        let op_entry_gate: config_native::OpEntryGate =
+            Arc::new(move || op_entry_state.evaluate(readiness::AdmissionSurface::OpEntry));
+        let handle = thread::spawn(move || {
+            let _ = cfg_rt.block_on(config_native::serve_bound_config_socket_with_gates(
+                listener,
+                cfg_pool.clone(),
+                shutdown_flag,
+                op_store_owned,
+                Some(op_entry_gate),
+            ));
+            let _ = fs::remove_file(&sock_owned);
+            cfg_rt.block_on(cfg_pool.close());
+        });
+        Some(handle)
+    } else {
+        None
+    };
+
+    // Step 12: Install SIGTERM/SIGINT handlers and run HTTP/worker server.
     let serve_cfg = http_server::ServeRuntimeConfig::new(
         listen_addr,
         mode,
         release_dir.to_path_buf(),
-        live_state,
+        Arc::clone(&live_state),
     );
 
     let serve_res = http_server::run_serve(serve_cfg);
@@ -816,6 +1030,8 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     if let Some(handle) = config_socket_thread {
         let _ = handle.join();
     }
+    drop(live_state);
+    db_probe_worker.shutdown();
 
     match serve_res {
         Ok(outcome) => {
@@ -827,6 +1043,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                 "worker_heartbeats": outcome.worker_heartbeats,
                 "external_effects_enabled": outcome.external_effects_enabled,
                 "unknown_effects_preserved": outcome.unknown_effects_preserved,
+                "startup_readiness": startup_verdict,
             });
             CliCommandOutput::json_with_exit(outcome.exit_code as u8, &payload)
                 .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
@@ -849,7 +1066,18 @@ pub fn cli_release_switch(
     trust_override: Option<&Path>,
     operation_id: Option<&str>,
     simulate_crash: bool,
+    op_authority_store: Option<&Path>,
 ) -> CliCommandOutput {
+    let Some(store_path) = op_authority_store else {
+        return CliCommandOutput::err(
+            readiness::EXIT_CONFIG as u8,
+            "OP_AUTHORITY_STORE_REQUIRED",
+        );
+    };
+    if let Err((c, m)) = check_safe_path(store_path) {
+        return CliCommandOutput::err(c, m);
+    }
+
     let mut auth = match release_controller::load_auth_from_fd_or_path(auth_fd) {
         Ok(a) => a,
         Err(err) => return CliCommandOutput::err(err.exit_code() as u8, err.code()),
@@ -873,6 +1101,7 @@ pub fn cli_release_switch(
             pointer_path,
             journal_path,
             lock_path,
+            store_path,
             target_release,
             current_schema,
             &auth,
@@ -889,6 +1118,7 @@ pub fn cli_release_switch(
                     pointer_path,
                     journal_path,
                     lock_path,
+                    store_path,
                     target_release,
                     current_schema,
                     &auth,
@@ -900,6 +1130,7 @@ pub fn cli_release_switch(
                     pointer_path,
                     journal_path,
                     lock_path,
+                    store_path,
                     target_release,
                     current_schema,
                     &auth,
@@ -960,30 +1191,91 @@ fn infer_storage_root(
     store_root.map(PathBuf::from)
 }
 
+fn authorize_cold_recovery_operation(
+    recovery_auth_fd: Option<&str>,
+    recovery_trust_path: &Path,
+    expected_operation: &str,
+    expected_deployment_id: Option<&str>,
+    expected_target_binding: Option<&str>,
+    now_ts: i64,
+) -> Result<
+    (
+        authority_port::VerifiedRecoveryAuth,
+        restore_budget::RecoveryAuthorityKind,
+    ),
+    (u8, &'static str),
+> {
+    let Some(auth_spec) = recovery_auth_fd else {
+        return Err((readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED"));
+    };
+    let auth_bytes = read_private_auth_fd_or_path(auth_spec)
+        .map_err(|_| (readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED"))?;
+    let verified = authority_port::verify_recovery_operation_auth(
+        &auth_bytes,
+        recovery_trust_path,
+        expected_operation,
+        expected_deployment_id,
+        expected_target_binding,
+        now_ts,
+    )
+    .map_err(|_| (readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED"))?;
+    Ok((
+        verified,
+        restore_budget::RecoveryAuthorityKind::ColdRestoreController,
+    ))
+}
+
 /// CLI handler for `genezis-core recovery restore|reopen|status`.
+///
+/// B23-02 & B23-03:
+/// - Requires independent `--recovery-trust <ABS_FILE>` for all subcommands.
+/// - `status` verifies authoritative `RecoveryControlStore` via
+///   `restore_budget::verify_authoritative_recovery_state` (zero unverified projection).
+/// - `restore` and `reopen` require signed Ed25519 Cold Recovery control-plane
+///   authorization via `--recovery-auth-fd` verified against `--recovery-trust`
+///   at OS UTC time (zero hardcoded self-grant; Installation/Tenant/OP tokens rejected).
+#[allow(clippy::too_many_arguments)]
 pub fn cli_recovery(
     subcmd: &str,
     state_path: &Path,
     snapshot_path: Option<&Path>,
     ack_path: Option<&Path>,
     ext_control_path: Option<&Path>,
+    recovery_trust_path: Option<&Path>,
+    recovery_auth_fd: Option<&str>,
+    deployment_id: Option<&str>,
     reset_to_genesis: bool,
 ) -> CliCommandOutput {
     if let Err((c, m)) = check_safe_path(state_path) {
         return CliCommandOutput::err(c, m);
     }
-    let mut store = match restore_budget::RecoveryControlStore::load(state_path) {
-        Ok(s) => s,
-        Err(err) => return CliCommandOutput::err(err.exit_code() as u8, "RECOVERY_STATE_INVALID"),
-    };
+    if !matches!(subcmd, "restore" | "reopen" | "status") {
+        return CliCommandOutput::err(readiness::EXIT_USAGE as u8, "UNSUPPORTED_RECOVERY_SUBCOMMAND");
+    }
 
     if reset_to_genesis {
-        return match store.attempt_reset_to_genesis() {
-            Ok(()) => CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "GENESIS_RESET_FORBIDDEN"),
-            Err(err) => {
-                CliCommandOutput::err(err.exit_code() as u8, "GENESIS_RESET_FORBIDDEN")
-            }
-        };
+        if let Ok(mut store) = restore_budget::RecoveryControlStore::load(state_path) {
+            let _ = store.attempt_reset_to_genesis();
+        }
+        return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "GENESIS_RESET_FORBIDDEN");
+    }
+
+    let Some(trust_path) = recovery_trust_path else {
+        return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "RECOVERY_TRUST_REQUIRED");
+    };
+    if let Err((c, m)) = check_safe_path(trust_path) {
+        return CliCommandOutput::err(c, m);
+    }
+    let trust_registry = match authority_port::load_cold_recovery_trust(trust_path) {
+        Ok(reg) => reg,
+        Err(_) => {
+            return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "RECOVERY_TRUST_REQUIRED");
+        }
+    };
+    if let Some(expected_dep) = deployment_id {
+        if trust_registry.deployment_id != expected_dep {
+            return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED");
+        }
     }
 
     let now_ts = match current_unix_secs() {
@@ -993,7 +1285,25 @@ pub fn cli_recovery(
 
     match subcmd {
         "status" => {
-            let projection = store.projection();
+            let projection =
+                match restore_budget::verify_authoritative_recovery_state(state_path, trust_path) {
+                    Ok(p) => p,
+                    Err(_) => {
+                        return CliCommandOutput::err(
+                            readiness::EXIT_CONFIG as u8,
+                            "RECOVERY_STATE_UNVERIFIED",
+                        );
+                    }
+                };
+            let store = match restore_budget::RecoveryControlStore::load(state_path) {
+                Ok(s) => s,
+                Err(_) => {
+                    return CliCommandOutput::err(
+                        readiness::EXIT_CONFIG as u8,
+                        "RECOVERY_STATE_UNVERIFIED",
+                    );
+                }
+            };
             let snapshot: readiness::RecoverySnapshot = projection.clone().into();
             let invariants = store.inspect_restored_invariants();
             let payload = json!({
@@ -1014,6 +1324,23 @@ pub fn cli_recovery(
             let Some(snapshot_id) = snap_path.file_stem().and_then(|s| s.to_str()) else {
                 return CliCommandOutput::err(readiness::EXIT_USAGE as u8, "SNAPSHOT_ID_INVALID");
             };
+            let (verified_auth, authority_kind) = match authorize_cold_recovery_operation(
+                recovery_auth_fd,
+                trust_path,
+                "restore",
+                deployment_id,
+                Some(snapshot_id),
+                now_ts,
+            ) {
+                Ok(v) => v,
+                Err((c, m)) => return CliCommandOutput::err(c, m),
+            };
+            let mut store = match restore_budget::RecoveryControlStore::load(state_path) {
+                Ok(s) => s,
+                Err(err) => {
+                    return CliCommandOutput::err(err.exit_code() as u8, "RECOVERY_STATE_INVALID");
+                }
+            };
             let Some(storage_root) = infer_storage_root(
                 ext_control_path,
                 Some(snap_path),
@@ -1024,14 +1351,13 @@ pub fn cli_recovery(
                     "STORAGE_ROOT_UNRESOLVED",
                 );
             };
-            let pinned_pk = store.pinned_ack_public_key_b64.clone();
             match store.execute_postcold_restore(
                 &storage_root,
                 snapshot_id,
-                "case-cli-postcold-restore",
-                "lease-cli-postcold-restore",
-                restore_budget::RecoveryAuthorityKind::ColdRestoreController,
-                pinned_pk,
+                &verified_auth.case_id,
+                &verified_auth.lease_id,
+                authority_kind,
+                Some(trust_registry.public_key_b64.clone()),
                 now_ts,
             ) {
                 Ok(val) => {
@@ -1051,6 +1377,39 @@ pub fn cli_recovery(
             }
         }
         "reopen" => {
+            let (verified_auth, authority_kind) = match authorize_cold_recovery_operation(
+                recovery_auth_fd,
+                trust_path,
+                "reopen",
+                deployment_id,
+                None,
+                now_ts,
+            ) {
+                Ok(v) => v,
+                Err((c, m)) => return CliCommandOutput::err(c, m),
+            };
+            let mut store = match restore_budget::RecoveryControlStore::load(state_path) {
+                Ok(s) => s,
+                Err(err) => {
+                    return CliCommandOutput::err(err.exit_code() as u8, "RECOVERY_STATE_INVALID");
+                }
+            };
+            if store.case_id.as_deref() != Some(verified_auth.case_id.as_str())
+                || store.lease_id.as_deref() != Some(verified_auth.lease_id.as_str())
+            {
+                return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED");
+            }
+            let target_matches = store
+                .target_set_sha256
+                .as_deref()
+                .is_some_and(|sha| verified_auth.target_binding == sha)
+                || store
+                    .active_snapshot_id
+                    .as_deref()
+                    .is_some_and(|snap| verified_auth.target_binding == snap);
+            if !target_matches {
+                return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "RECOVERY_AUTH_DENIED");
+            }
             let Some(storage_root) = infer_storage_root(
                 ext_control_path,
                 snapshot_path,
@@ -1061,6 +1420,8 @@ pub fn cli_recovery(
                     "STORAGE_ROOT_UNRESOLVED",
                 );
             };
+            // Always pin ACK public key strictly to the independent `--recovery-trust` file.
+            store.pinned_ack_public_key_b64 = Some(trust_registry.public_key_b64.clone());
             let res = if let Some(ack_file) = ack_path {
                 let ack_bytes = match read_regular_file(
                     ack_file,
@@ -1084,7 +1445,7 @@ pub fn cli_recovery(
                 store.complete_postcold_reopen(
                     &storage_root,
                     ack,
-                    restore_budget::RecoveryAuthorityKind::ColdRestoreController,
+                    authority_kind,
                     None,
                     now_ts,
                 )
@@ -1153,5 +1514,184 @@ pub fn cli_ops_launch_gates(input_path: &Path) -> CliCommandOutput {
         Ok(report) => CliCommandOutput::ok_json(&report)
             .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code() as u8, "LAUNCH_GATES_INPUT_INVALID"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use ed25519_dalek::SigningKey;
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+
+    fn temp_mod_dir(tag: &str) -> PathBuf {
+        let mut rand = [0u8; 8];
+        getrandom::getrandom(&mut rand).expect("random");
+        let hex: String = rand.iter().map(|b| format!("{b:02x}")).collect();
+        let dir = std::env::temp_dir().join(format!("genezis-coreops-mod-{tag}-{hex}"));
+        fs::create_dir_all(&dir).expect("mkdir");
+        dir
+    }
+
+    fn write_private_0600(path: &Path, bytes: &[u8]) {
+        let mut f = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)
+            .expect("open 0600");
+        f.write_all(bytes).expect("write");
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).expect("chmod");
+    }
+
+    #[test]
+    fn authoritative_recovery_loader_rejects_raw_dto_json_and_missing_trust() {
+        let dir = temp_mod_dir("b23-02");
+        let raw_snap_path = dir.join("forged_snapshot.json");
+        let genesis_store_path = dir.join("genesis_store.json");
+        let trust_path = dir.join("recovery_trust.json");
+
+        let seed = [0x44u8; 32];
+        let sk = SigningKey::from_bytes(&seed);
+        let pk_b64 = STANDARD.encode(sk.verifying_key().to_bytes());
+        authority_port::write_cold_recovery_trust(&trust_path, "dep-mod-01", &pk_b64)
+            .expect("write trust");
+
+        // Raw RecoverySnapshot JSON MUST NEVER be accepted.
+        let forged = serde_json::to_vec(&readiness::RecoverySnapshot::genesis()).expect("json");
+        fs::write(&raw_snap_path, &forged).expect("write forged");
+        let snap_forged = load_authoritative_recovery_snapshot(&raw_snap_path, Some(&trust_path));
+        assert!(snap_forged.is_unverified_fail_closed());
+
+        // Real Genesis RecoveryControlStore fails closed without trust, passes with trust.
+        let store = restore_budget::RecoveryControlStore::genesis();
+        store.save(&genesis_store_path).expect("save genesis");
+        let snap_no_trust = load_authoritative_recovery_snapshot(&genesis_store_path, None);
+        assert!(snap_no_trust.is_unverified_fail_closed());
+        let snap_verified =
+            load_authoritative_recovery_snapshot(&genesis_store_path, Some(&trust_path));
+        assert!(snap_verified.is_genesis());
+
+        // `cli_recovery status` fails closed on forged raw JSON and missing trust.
+        let status_no_trust = cli_recovery(
+            "status",
+            &genesis_store_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        );
+        assert_eq!(status_no_trust.exit_code, readiness::EXIT_CONFIG as u8);
+        assert!(status_no_trust.stderr.contains("RECOVERY_TRUST_REQUIRED"));
+
+        let status_forged = cli_recovery(
+            "status",
+            &raw_snap_path,
+            None,
+            None,
+            None,
+            Some(&trust_path),
+            None,
+            None,
+            false,
+        );
+        assert_eq!(status_forged.exit_code, readiness::EXIT_CONFIG as u8);
+        assert!(status_forged.stderr.contains("RECOVERY_STATE_UNVERIFIED"));
+
+        let status_ok = cli_recovery(
+            "status",
+            &genesis_store_path,
+            None,
+            None,
+            None,
+            Some(&trust_path),
+            None,
+            Some("dep-mod-01"),
+            false,
+        );
+        assert_eq!(status_ok.exit_code, readiness::EXIT_OK as u8);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cli_recovery_and_release_switch_enforce_independent_authority_fail_closed() {
+        let dir = temp_mod_dir("b23-03");
+        let state_path = dir.join("recovery_state.json");
+        let trust_path = dir.join("recovery_trust.json");
+        let snap_path = dir.join("snap-001.json");
+        let fake_auth_path = dir.join("fake_auth.json");
+
+        let seed = [0x55u8; 32];
+        let sk = SigningKey::from_bytes(&seed);
+        let pk_b64 = STANDARD.encode(sk.verifying_key().to_bytes());
+        authority_port::write_cold_recovery_trust(&trust_path, "dep-mod-02", &pk_b64)
+            .expect("write trust");
+        restore_budget::RecoveryControlStore::genesis()
+            .save(&state_path)
+            .expect("save state");
+        fs::write(&snap_path, b"{}").expect("write snap");
+
+        // Missing --recovery-auth-fd MUST fail closed with exit 78.
+        let no_auth = cli_recovery(
+            "restore",
+            &state_path,
+            Some(&snap_path),
+            None,
+            None,
+            Some(&trust_path),
+            None,
+            Some("dep-mod-02"),
+            false,
+        );
+        assert_eq!(no_auth.exit_code, readiness::EXIT_CONFIG as u8);
+        assert!(no_auth.stderr.contains("RECOVERY_AUTH_DENIED"));
+
+        // Forged OP / Tenant / Installation tokens MUST fail closed with exit 78.
+        for payload in [
+            br#"{"auth_kind":"OP_SESSION","op_session_id":"s1","op_session_secret":"sec"}"#.as_slice(),
+            br#"{"session_id":"t1","tenant_id":"ten1","role":"OWNER"}"#.as_slice(),
+            br#"{"permit_id":"p1","deployment_id":"dep-mod-02","config_version":1}"#.as_slice(),
+        ] {
+            write_private_0600(&fake_auth_path, payload);
+            let denied = cli_recovery(
+                "restore",
+                &state_path,
+                Some(&snap_path),
+                None,
+                None,
+                Some(&trust_path),
+                fake_auth_path.to_str(),
+                Some("dep-mod-02"),
+                false,
+            );
+            assert_eq!(denied.exit_code, readiness::EXIT_CONFIG as u8);
+            assert!(denied.stderr.contains("RECOVERY_AUTH_DENIED"));
+        }
+
+        // Release switch without --op-authority-store MUST fail closed with exit 78.
+        let sw_no_store = cli_release_switch(
+            "prepare",
+            &dir,
+            &dir.join("pointer.json"),
+            &dir.join("journal.json"),
+            &dir.join("switch.lock"),
+            "rel-1",
+            1,
+            fake_auth_path.to_str().expect("utf8"),
+            None,
+            None,
+            false,
+            None,
+        );
+        assert_eq!(sw_no_store.exit_code, readiness::EXIT_CONFIG as u8);
+        assert!(sw_no_store.stderr.contains("OP_AUTHORITY_STORE_REQUIRED"));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -14,12 +14,12 @@ Usage: genezis-core --help | --version\n\
        genezis-core artifact verify --manifest release.json --authorization AUTH_FILE --release-trust ABS_FILE [--release-root ABS_DIR]\n\
        genezis-core artifact compatibility --release ABS_DIR --current-schema N [--from-release ID]\n\
        genezis-core config install --config ABS_CFG --release ABS_DIR --authorization AUTH_FILE --release-trust ABS_TRUST --permit ABS_FILE --db-ref-env ENV_NAME [--sslrootcert ABS_FILE]\n\
-       genezis-core config read|status|propose|apply|activate [--socket ABS_SOCK] --request-fd FD_OR_FILE --auth-fd FD_OR_FILE [--out-fd FD_OR_FILE] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE]\n\
-       genezis-core migrate plan|apply|status --release ABS_DIR --db-ref-env ENV_NAME [--auth-fd FD_OR_FILE] [--target-schema N] [--sslrootcert ABS_FILE]\n\
-       genezis-core serve --mode ingress|worker|all --config ABS_PATH --release ABS_PATH --release-authorization AUTH_FILE --release-trust ABS_FILE [--listen 127.0.0.1:PORT] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--recovery-state ABS_FILE] [--functional-session-adapter ABS_FILE] [--config-socket ABS_SOCK]\n\
-       genezis-core release switch --action prepare|execute --releases-root ABS_DIR --pointer ABS_FILE --journal ABS_FILE --lock ABS_FILE --target-release ID --current-schema N --auth-fd FD_OR_FILE [--trust ABS_TRUST] [--operation-id ID] [--simulate-crash]\n\
+       genezis-core config read|status|propose|apply|activate [--socket ABS_SOCK] --request-fd FD_OR_FILE --auth-fd FD_OR_FILE [--out-fd FD_OR_FILE] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--op-authority-store ABS_FILE]\n\
+       genezis-core migrate plan|apply|status --release ABS_DIR --db-ref-env ENV_NAME [--auth-fd FD_OR_FILE] [--target-schema N] [--sslrootcert ABS_FILE] [--op-authority-store ABS_FILE]\n\
+       genezis-core serve --mode ingress|worker|all --config ABS_PATH --release ABS_PATH --release-authorization AUTH_FILE --release-trust ABS_FILE [--listen 127.0.0.1:PORT] [--db-ref-env ENV_NAME] [--sslrootcert ABS_FILE] [--recovery-state ABS_FILE] [--recovery-trust ABS_FILE] [--op-authority-store ABS_FILE] [--deployment-id ID] [--functional-session-adapter ABS_FILE] [--config-socket ABS_SOCK]\n\
+       genezis-core release switch --action prepare|execute --releases-root ABS_DIR --pointer ABS_FILE --journal ABS_FILE --lock ABS_FILE --target-release ID --current-schema N --auth-fd FD_OR_FILE [--op-authority-store ABS_FILE] [--trust ABS_TRUST] [--operation-id ID] [--simulate-crash]\n\
        genezis-core release status --journal ABS_FILE --pointer ABS_FILE --lock ABS_FILE\n\
-       genezis-core recovery restore|reopen|status --state ABS_FILE [--snapshot ABS_FILE] [--ack ABS_FILE] [--ext-control ABS_FILE] [--reset-to-genesis]\n\
+       genezis-core recovery restore|reopen|status --state ABS_FILE [--snapshot ABS_FILE] [--ack ABS_FILE] [--ext-control ABS_FILE] [--recovery-trust ABS_FILE] [--recovery-auth-fd FD_OR_FILE] [--deployment-id ID] [--reset-to-genesis]\n\
        genezis-core ops budget --input ABS_JSON\n\
        genezis-core ops launch-gates --input ABS_JSON\n\n\
 Options:\n  -h, --help     Show this help\n  -V, --version  Show the package version\n\n\
@@ -269,6 +269,7 @@ struct ConfigNativeArgs<'a> {
     out_fd: Option<&'a str>,
     db_ref_env: Option<&'a str>,
     sslrootcert: Option<&'a Path>,
+    op_authority_store: Option<&'a Path>,
 }
 
 fn parse_config_native(args: &[OsString]) -> Option<ConfigNativeArgs<'_>> {
@@ -288,6 +289,7 @@ fn parse_config_native(args: &[OsString]) -> Option<ConfigNativeArgs<'_>> {
     let mut out_fd = None;
     let mut db_ref_env = None;
     let mut sslrootcert = None;
+    let mut op_authority_store = None;
     for pair in args[2..].chunks_exact(2) {
         let flag = pair[0].to_str()?;
         let value = pair[1].to_str()?;
@@ -313,6 +315,11 @@ fn parse_config_native(args: &[OsString]) -> Option<ConfigNativeArgs<'_>> {
             "--sslrootcert" if sslrootcert.is_none() && strict_absolute(value) => {
                 sslrootcert = Some(Path::new(value));
             }
+            "--op-authority-store"
+                if op_authority_store.is_none() && strict_absolute(value) =>
+            {
+                op_authority_store = Some(Path::new(value));
+            }
             _ => return None,
         }
     }
@@ -327,6 +334,7 @@ fn parse_config_native(args: &[OsString]) -> Option<ConfigNativeArgs<'_>> {
         out_fd,
         db_ref_env,
         sslrootcert,
+        op_authority_store,
     })
 }
 
@@ -337,6 +345,7 @@ struct MigrateArgs<'a> {
     auth_fd: Option<&'a str>,
     target_schema: Option<u64>,
     sslrootcert: Option<&'a Path>,
+    op_authority_store: Option<&'a Path>,
 }
 
 fn parse_migrate(args: &[OsString]) -> Option<MigrateArgs<'_>> {
@@ -355,6 +364,7 @@ fn parse_migrate(args: &[OsString]) -> Option<MigrateArgs<'_>> {
     let mut auth_fd = None;
     let mut target_schema = None;
     let mut sslrootcert = None;
+    let mut op_authority_store = None;
     for pair in args[2..].chunks_exact(2) {
         let flag = pair[0].to_str()?;
         let value = pair[1].to_str()?;
@@ -381,6 +391,11 @@ fn parse_migrate(args: &[OsString]) -> Option<MigrateArgs<'_>> {
             "--sslrootcert" if sslrootcert.is_none() && strict_absolute(value) => {
                 sslrootcert = Some(Path::new(value));
             }
+            "--op-authority-store"
+                if op_authority_store.is_none() && strict_absolute(value) =>
+            {
+                op_authority_store = Some(Path::new(value));
+            }
             _ => return None,
         }
     }
@@ -391,6 +406,7 @@ fn parse_migrate(args: &[OsString]) -> Option<MigrateArgs<'_>> {
         auth_fd,
         target_schema,
         sslrootcert,
+        op_authority_store,
     })
 }
 
@@ -404,6 +420,9 @@ struct ServeArgs<'a> {
     db_ref_env: Option<&'a str>,
     sslrootcert: Option<&'a Path>,
     recovery_state: Option<&'a Path>,
+    recovery_trust: Option<&'a Path>,
+    op_authority_store: Option<&'a Path>,
+    deployment_id: Option<&'a str>,
     functional_session_adapter: Option<&'a Path>,
     config_socket: Option<&'a Path>,
 }
@@ -414,6 +433,9 @@ impl ServeArgs<'_> {
             || self.db_ref_env.is_some()
             || self.sslrootcert.is_some()
             || self.recovery_state.is_some()
+            || self.recovery_trust.is_some()
+            || self.op_authority_store.is_some()
+            || self.deployment_id.is_some()
             || self.functional_session_adapter.is_some()
             || self.config_socket.is_some()
     }
@@ -433,9 +455,12 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
         mut db_ref_env,
         mut sslrootcert,
         mut recovery_state,
+        mut recovery_trust,
+        mut op_authority_store,
+        mut deployment_id,
         mut functional_session_adapter,
         mut config_socket,
-    ) = (None, None, None, None, None, None);
+    ) = (None, None, None, None, None, None, None, None, None);
 
     for pair in args[1..].chunks_exact(2) {
         let flag = pair[0].to_str()?;
@@ -471,6 +496,17 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
             "--recovery-state" if recovery_state.is_none() && strict_absolute(value) => {
                 recovery_state = Some(Path::new(value));
             }
+            "--recovery-trust" if recovery_trust.is_none() && strict_absolute(value) => {
+                recovery_trust = Some(Path::new(value));
+            }
+            "--op-authority-store"
+                if op_authority_store.is_none() && strict_absolute(value) =>
+            {
+                op_authority_store = Some(Path::new(value));
+            }
+            "--deployment-id" if deployment_id.is_none() && valid_opaque_arg(value) => {
+                deployment_id = Some(value);
+            }
             "--functional-session-adapter"
                 if functional_session_adapter.is_none() && strict_absolute(value) =>
             {
@@ -492,6 +528,9 @@ fn parse_serve(args: &[OsString]) -> Option<ServeArgs<'_>> {
         db_ref_env,
         sslrootcert,
         recovery_state,
+        recovery_trust,
+        op_authority_store,
+        deployment_id,
         functional_session_adapter,
         config_socket,
     })
@@ -506,6 +545,7 @@ struct ReleaseSwitchArgs<'a> {
     target_release: &'a str,
     current_schema: u64,
     auth_fd: &'a str,
+    op_authority_store: Option<&'a Path>,
     trust: Option<&'a Path>,
     operation_id: Option<&'a str>,
     simulate_crash: bool,
@@ -523,6 +563,7 @@ fn parse_release_switch(args: &[OsString]) -> Option<ReleaseSwitchArgs<'_>> {
     let mut target_release = None;
     let mut current_schema = None;
     let mut auth_fd = None;
+    let mut op_authority_store = None;
     let mut trust = None;
     let mut operation_id = None;
     let mut simulate_crash = false;
@@ -592,6 +633,13 @@ fn parse_release_switch(args: &[OsString]) -> Option<ReleaseSwitchArgs<'_>> {
                 }
                 auth_fd = Some(value);
             }
+            "--op-authority-store" if op_authority_store.is_none() => {
+                let value = next_flag_value(args, &mut idx)?;
+                if !strict_absolute(value) {
+                    return None;
+                }
+                op_authority_store = Some(Path::new(value));
+            }
             "--trust" if trust.is_none() => {
                 let value = next_flag_value(args, &mut idx)?;
                 if !strict_absolute(value) {
@@ -619,6 +667,7 @@ fn parse_release_switch(args: &[OsString]) -> Option<ReleaseSwitchArgs<'_>> {
         target_release: target_release?,
         current_schema: current_schema?,
         auth_fd: auth_fd?,
+        op_authority_store,
         trust,
         operation_id,
         simulate_crash,
@@ -670,6 +719,9 @@ struct RecoveryArgs<'a> {
     snapshot: Option<&'a Path>,
     ack: Option<&'a Path>,
     ext_control: Option<&'a Path>,
+    recovery_trust: Option<&'a Path>,
+    recovery_auth_fd: Option<&'a str>,
+    deployment_id: Option<&'a str>,
     reset_to_genesis: bool,
 }
 
@@ -685,6 +737,9 @@ fn parse_recovery(args: &[OsString]) -> Option<RecoveryArgs<'_>> {
     let mut snapshot = None;
     let mut ack = None;
     let mut ext_control = None;
+    let mut recovery_trust = None;
+    let mut recovery_auth_fd = None;
+    let mut deployment_id = None;
     let mut reset_to_genesis = false;
 
     let mut idx = 2;
@@ -723,6 +778,27 @@ fn parse_recovery(args: &[OsString]) -> Option<RecoveryArgs<'_>> {
                 }
                 ext_control = Some(Path::new(value));
             }
+            "--recovery-trust" if recovery_trust.is_none() => {
+                let value = next_flag_value(args, &mut idx)?;
+                if !strict_absolute(value) {
+                    return None;
+                }
+                recovery_trust = Some(Path::new(value));
+            }
+            "--recovery-auth-fd" if recovery_auth_fd.is_none() => {
+                let value = next_flag_value(args, &mut idx)?;
+                if !valid_fd_or_path(value) {
+                    return None;
+                }
+                recovery_auth_fd = Some(value);
+            }
+            "--deployment-id" if deployment_id.is_none() => {
+                let value = next_flag_value(args, &mut idx)?;
+                if !valid_opaque_arg(value) {
+                    return None;
+                }
+                deployment_id = Some(value);
+            }
             _ => return None,
         }
     }
@@ -733,6 +809,9 @@ fn parse_recovery(args: &[OsString]) -> Option<RecoveryArgs<'_>> {
         snapshot,
         ack,
         ext_control,
+        recovery_trust,
+        recovery_auth_fd,
+        deployment_id,
         reset_to_genesis,
     })
 }
@@ -877,6 +956,9 @@ fn serve(args: ServeArgs<'_>) -> ExitCode {
             db_ref_env: args.db_ref_env,
             sslrootcert: args.sslrootcert,
             recovery_state_path: args.recovery_state,
+            recovery_trust_path: args.recovery_trust,
+            op_authority_store_path: args.op_authority_store,
+            deployment_id: args.deployment_id,
             functional_session_adapter: args.functional_session_adapter,
             config_socket: args.config_socket,
         });
@@ -987,6 +1069,7 @@ fn main() -> ExitCode {
                 parsed.out_fd,
                 parsed.db_ref_env,
                 parsed.sslrootcert,
+                parsed.op_authority_store,
             ));
         }
         #[cfg(not(target_os = "linux"))]
@@ -1006,6 +1089,7 @@ fn main() -> ExitCode {
                 parsed.auth_fd,
                 parsed.target_schema,
                 parsed.sslrootcert,
+                parsed.op_authority_store,
             ));
         }
         #[cfg(not(target_os = "linux"))]
@@ -1030,6 +1114,7 @@ fn main() -> ExitCode {
                 parsed.trust,
                 parsed.operation_id,
                 parsed.simulate_crash,
+                parsed.op_authority_store,
             ));
         }
         #[cfg(not(target_os = "linux"))]
@@ -1064,6 +1149,9 @@ fn main() -> ExitCode {
                 parsed.snapshot,
                 parsed.ack,
                 parsed.ext_control,
+                parsed.recovery_trust,
+                parsed.recovery_auth_fd,
+                parsed.deployment_id,
                 parsed.reset_to_genesis,
             ));
         }
@@ -1511,5 +1599,215 @@ mod dev23_cli_tests {
             ]))
             .is_some()
         );
+    }
+
+    #[test]
+    fn dev23_r1_authority_and_recovery_flags_validate_order_uniqueness_and_paths() {
+        let cfg_args = args(&[
+            "config",
+            "apply",
+            "--op-authority-store",
+            "/tmp/op_store.json",
+            "--db-ref-env",
+            "DEV23_DB_DSN",
+            "--request-fd",
+            "/tmp/req.json",
+            "--auth-fd",
+            "/tmp/auth.json",
+        ]);
+        let cfg = parse_config_native(&cfg_args).expect("config with op store");
+        assert_eq!(
+            cfg.op_authority_store,
+            Some(Path::new("/tmp/op_store.json"))
+        );
+        // Reject relative/traversal and duplicate --op-authority-store.
+        let cfg_rel = args(&[
+            "config",
+            "apply",
+            "--op-authority-store",
+            "relative/op_store.json",
+            "--db-ref-env",
+            "DEV23_DB_DSN",
+            "--request-fd",
+            "/tmp/req.json",
+            "--auth-fd",
+            "/tmp/auth.json",
+        ]);
+        assert!(parse_config_native(&cfg_rel).is_none());
+        let cfg_dup = args(&[
+            "config",
+            "apply",
+            "--op-authority-store",
+            "/tmp/a.json",
+            "--op-authority-store",
+            "/tmp/b.json",
+            "--db-ref-env",
+            "DEV23_DB_DSN",
+            "--request-fd",
+            "/tmp/req.json",
+            "--auth-fd",
+            "/tmp/auth.json",
+        ]);
+        assert!(parse_config_native(&cfg_dup).is_none());
+
+        let mig_args = args(&[
+            "migrate",
+            "apply",
+            "--op-authority-store",
+            "/tmp/op_store.json",
+            "--release",
+            "/tmp/rel",
+            "--db-ref-env",
+            "DEV23_MAINT_DSN",
+            "--auth-fd",
+            "3",
+        ]);
+        let mig = parse_migrate(&mig_args).expect("migrate with op store");
+        assert_eq!(
+            mig.op_authority_store,
+            Some(Path::new("/tmp/op_store.json"))
+        );
+        let mig_bad = args(&[
+            "migrate",
+            "apply",
+            "--op-authority-store",
+            "/tmp/../op_store.json",
+            "--release",
+            "/tmp/rel",
+            "--db-ref-env",
+            "DEV23_MAINT_DSN",
+        ]);
+        assert!(parse_migrate(&mig_bad).is_none());
+
+        let srv_args = args(&[
+            "serve",
+            "--op-authority-store",
+            "/tmp/op_store.json",
+            "--recovery-trust",
+            "/tmp/rec_trust.json",
+            "--deployment-id",
+            "dep-dev23-func",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+        ]);
+        let srv = parse_serve(&srv_args).expect("serve with r1 flags");
+        assert!(srv.has_dev23_runtime_flags());
+        assert_eq!(
+            srv.op_authority_store,
+            Some(Path::new("/tmp/op_store.json"))
+        );
+        assert_eq!(srv.recovery_trust, Some(Path::new("/tmp/rec_trust.json")));
+        assert_eq!(srv.deployment_id, Some("dep-dev23-func"));
+        let srv_dup = args(&[
+            "serve",
+            "--recovery-trust",
+            "/tmp/a.json",
+            "--recovery-trust",
+            "/tmp/b.json",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/cfg.json",
+            "--release",
+            "/tmp/rel",
+            "--release-authorization",
+            "/tmp/rel/release-authorization.json",
+            "--release-trust",
+            "/tmp/rel/release-trust.json",
+        ]);
+        assert!(parse_serve(&srv_dup).is_none());
+
+        let sw_args = args(&[
+            "release",
+            "switch",
+            "--op-authority-store",
+            "/tmp/op_store.json",
+            "--action",
+            "prepare",
+            "--releases-root",
+            "/tmp/releases",
+            "--pointer",
+            "/tmp/pointer.json",
+            "--journal",
+            "/tmp/journal.json",
+            "--lock",
+            "/tmp/switch.lock",
+            "--target-release",
+            "rel-2",
+            "--current-schema",
+            "2",
+            "--auth-fd",
+            "/tmp/rel-auth.json",
+        ]);
+        let sw = parse_release_switch(&sw_args).expect("release switch with op store");
+        assert_eq!(
+            sw.op_authority_store,
+            Some(Path::new("/tmp/op_store.json"))
+        );
+
+        let rec_restore_args = args(&[
+            "recovery",
+            "restore",
+            "--recovery-trust",
+            "/tmp/rec_trust.json",
+            "--recovery-auth-fd",
+            "/tmp/rec_auth.json",
+            "--deployment-id",
+            "dep-dev23-func",
+            "--state",
+            "/tmp/recovery.json",
+            "--snapshot",
+            "/tmp/snapshots/snap-1.json",
+        ]);
+        let rec_restore = parse_recovery(&rec_restore_args).expect("recovery restore r1");
+        assert_eq!(
+            rec_restore.recovery_trust,
+            Some(Path::new("/tmp/rec_trust.json"))
+        );
+        assert_eq!(rec_restore.recovery_auth_fd, Some("/tmp/rec_auth.json"));
+        assert_eq!(rec_restore.deployment_id, Some("dep-dev23-func"));
+
+        let rec_fd_args = args(&[
+            "recovery",
+            "reopen",
+            "--state",
+            "/tmp/recovery.json",
+            "--recovery-trust",
+            "/tmp/rec_trust.json",
+            "--recovery-auth-fd",
+            "4",
+        ]);
+        let rec_fd = parse_recovery(&rec_fd_args).expect("recovery reopen numeric fd");
+        assert_eq!(rec_fd.recovery_auth_fd, Some("4"));
+
+        let rec_bad_trust = args(&[
+            "recovery",
+            "status",
+            "--state",
+            "/tmp/recovery.json",
+            "--recovery-trust",
+            "relative/trust.json",
+        ]);
+        assert!(parse_recovery(&rec_bad_trust).is_none());
+
+        let rec_dup_auth = args(&[
+            "recovery",
+            "restore",
+            "--state",
+            "/tmp/recovery.json",
+            "--recovery-auth-fd",
+            "3",
+            "--recovery-auth-fd",
+            "4",
+        ]);
+        assert!(parse_recovery(&rec_dup_auth).is_none());
     }
 }
