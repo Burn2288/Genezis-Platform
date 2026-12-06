@@ -230,13 +230,13 @@ fn map_dispatch_error(err: DispatchError, expect_consumed: bool) -> BootstrapAdm
         DispatchErrorCode::InvalidRequest => {
             BootstrapAdmitError::InvalidInput("BOOTSTRAP_REQUEST_INVALID")
         }
-        DispatchErrorCode::Conflict => {
+        DispatchErrorCode::VersionConflict | DispatchErrorCode::IdempotencyConflict => {
             BootstrapAdmitError::AlreadyConsumed("BOOTSTRAP_ALREADY_CONSUMED")
         }
         DispatchErrorCode::Forbidden | DispatchErrorCode::NotFound => {
             BootstrapAdmitError::HandlerDenied("BOOTSTRAP_HANDLER_DENIED")
         }
-        DispatchErrorCode::TemporarilyUnavailable => {
+        DispatchErrorCode::TemporarilyUnavailable | DispatchErrorCode::AuditUnavailable => {
             BootstrapAdmitError::RuntimeUnavailable("BOOTSTRAP_DB_UNAVAILABLE")
         }
     }
