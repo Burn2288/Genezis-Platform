@@ -1,0 +1,178 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "2db3deffcf97c3cfa6582c09bae89e85f3c050e0",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "833e893bbb2ffc4f45c934cf2cacde43f07bac93",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev26-functional-05",
+  "runner": "docs/development/DEV-26/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 72415,
+      "height": 844,
+      "name": "01_projects_mobile.png",
+      "sha256": "4ec71f7e2eddf9220c6ea2e797e682189b8d0e3fa1a81c9675535b0faeb7d393",
+      "width": 390
+    },
+    {
+      "bytes": 74056,
+      "height": 844,
+      "name": "02_project_setup_mobile.png",
+      "sha256": "f755a10e17d225feaa230a7c4affb20eef4a0dad0d81969c30fdc9251d9246af",
+      "width": 390
+    },
+    {
+      "bytes": 83581,
+      "height": 844,
+      "name": "03_team_list_mobile.png",
+      "sha256": "cfc78e3e87e646b76cee180d460a44bb88efd9c6ce1ff325472aa9fa81f0532e",
+      "width": 390
+    },
+    {
+      "bytes": 75032,
+      "height": 844,
+      "name": "04_team_invitation_mobile.png",
+      "sha256": "d4441cc6aefa8f0e3819c658bd01267fe1d7f2772cf5c9daffecd532ac57c6f5",
+      "width": 390
+    },
+    {
+      "bytes": 86266,
+      "height": 844,
+      "name": "05_team_grants_mobile.png",
+      "sha256": "49d2e826d886b6b2416b06d9f6accfc99647f86d9a4f1771233304c602437580",
+      "width": 390
+    },
+    {
+      "bytes": 79029,
+      "height": 844,
+      "name": "06_custody_safe_status.png",
+      "sha256": "6f18a8d6222420cef9ece158a6fbedf1950504c5db75dd7abdf2f7b5fe8e8d45",
+      "width": 390
+    },
+    {
+      "bytes": 69392,
+      "height": 844,
+      "name": "07_binding_staged.png",
+      "sha256": "70dd547bffe70d3025d0b0e39615c06166c01624dab1b18e2025942d59187e83",
+      "width": 390
+    },
+    {
+      "bytes": 64142,
+      "height": 844,
+      "name": "08_binding_active.png",
+      "sha256": "4e01024b6953da925cdf154049e704189d070b917d5d5f08d4f0658fa815f62e",
+      "width": 390
+    },
+    {
+      "bytes": 68389,
+      "height": 844,
+      "name": "09_resources_rights.png",
+      "sha256": "8318498e9f57ea1f5c0005a1b355e7df2e0ef79eb6900702c698cf7408a07f4c",
+      "width": 390
+    },
+    {
+      "bytes": 78846,
+      "height": 844,
+      "name": "10_rotation_confirmation.png",
+      "sha256": "e241cc34e204b7fa78a19acb1631a8427c38bdd3d6d2f05727bf11ccf60de3f0",
+      "width": 390
+    },
+    {
+      "bytes": 76582,
+      "height": 844,
+      "name": "11_transfer_confirmation.png",
+      "sha256": "453d4667b659d8f5bf3d374a470be6318432f518b489747cfa9edfd6f82490d4",
+      "width": 390
+    },
+    {
+      "bytes": 76287,
+      "height": 844,
+      "name": "12_binding_disconnected.png",
+      "sha256": "27930ac87d417b908490c9c1e46670d4388a14b02b5857e02cb4ad9483c31d01",
+      "width": 390
+    },
+    {
+      "bytes": 90292,
+      "height": 844,
+      "name": "13_diagnostics_scoped.png",
+      "sha256": "ba13068f6db335832673a235437f99cf593c9e0ed0519ca8d3d995f3111d0aed",
+      "width": 390
+    },
+    {
+      "bytes": 51281,
+      "height": 640,
+      "name": "14_mobile_320px.png",
+      "sha256": "434e202d8fc57ddf7cee83f73cc26df7adc4a6ad4e71817b801a6dfce4fdd1f6",
+      "width": 320
+    },
+    {
+      "bytes": 100981,
+      "height": 800,
+      "name": "15_desktop_responsive.png",
+      "sha256": "8188711fbef0ff69b52bf2ad1d04f585b7188a41bd55eb734fab24c1e41c671c",
+      "width": 1280
+    },
+    {
+      "bytes": 69476,
+      "height": 844,
+      "name": "16_english_management.png",
+      "sha256": "f96c76067b2ee749007aeec54f25e2f7a56b8693452f44087f97e507c9f62c85",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_projects_mobile.png",
+    "screenshots/02_project_setup_mobile.png",
+    "screenshots/03_team_list_mobile.png",
+    "screenshots/04_team_invitation_mobile.png",
+    "screenshots/05_team_grants_mobile.png",
+    "screenshots/06_custody_safe_status.png",
+    "screenshots/07_binding_staged.png",
+    "screenshots/08_binding_active.png",
+    "screenshots/09_resources_rights.png",
+    "screenshots/10_rotation_confirmation.png",
+    "screenshots/11_transfer_confirmation.png",
+    "screenshots/12_binding_disconnected.png",
+    "screenshots/13_diagnostics_scoped.png",
+    "screenshots/14_mobile_320px.png",
+    "screenshots/15_desktop_responsive.png",
+    "screenshots/16_english_management.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "2db3deffcf97c3cfa6582c09bae89e85f3c050e0",
+  "verified_tree": "833e893bbb2ffc4f45c934cf2cacde43f07bac93"
+}

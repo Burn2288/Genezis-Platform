@@ -1,18 +1,20 @@
-# DEV-26 Stream 10 — Confirming Functional CI Run Summary (`dev26-functional-04`)
+# DEV-26 Stream 10 — Confirming Functional CI Run Summary (`dev26-functional-05` R1 + Preserved `functional-04` Visuals)
 
-## 1. Confirming Run Provenance & Boundary Status
+## 1. Confirming R1 Run Provenance & Boundary Status (`dev26-functional-05`)
 
-- **Run Label:** `dev26-functional-04`
-- **GitHub Actions Run:** `47688337708` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47688337708`)
-- **Job ID:** `146204898353`
+- **Confirming R1 Functional Run Label:** `dev26-functional-05` (closes Auditor blockers `B26-01` + `B26-02`)
+- **GitHub Actions Run:** `47692722420` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47692722420`)
+- **Job ID:** `146218660961`
 - **Workflow Ref (`--ref main`):** `c77318d9363f99cfdfb9e25bf8cab41a91197348`
-- **Tested Source Commit:** `40f61d656a93c495d7b8c358fd0fbc77dcb8a084`
-- **Tested Source Tree:** `912888bd358b9c120ef96bbca5f7a1593b08c77c`
+- **Tested Source Commit:** `2db3deffcf97c3cfa6582c09bae89e85f3c050e0`
+- **Tested Source Tree:** `833e893bbb2ffc4f45c934cf2cacde43f07bac93`
 - **Runner:** `docs/development/DEV-26/run_functional.py`
 - **Schemas:**
   - `docs/development/DEV-10/migrations/001_isolated_identity_session.sql`
   - `docs/development/DEV-11/migrations/001_isolated_mfa.sql`
-- **Status:** `RUNNER_PASSED` / `FUNCTIONAL_SCENARIOS_PASSED` (`10/10` criteria `PASS`, `16/16` PNGs verified, `preflight_ok=true`, `cleanup_ok=true`, `runner_exit=0`, `build_exit=0`, `test_exit=0`, `finished in 30.92s`)
+- **Status:** `RUNNER_PASSED` / `FUNCTIONAL_SCENARIOS_PASSED` (`10/10` criteria `PASS`, `DEV26_B26_02_INTENT_BOUND=PASS`, `16/16` live PNGs verified in CI, `preflight_ok=true`, `cleanup_ok=true`, `runner_exit=0`, `build_exit=0`, `test_exit=0`, `finished in 35.61s`)
+- **Preserved Visual Artifact (Auditor §5 — unchanged in repo):**
+  - Run `47688337708` (`dev26-functional-04`), Artifact ID `16004053391` (`genezis-ci-screenshots-dev26-functional-04-47688337708-1`), archived verbatim under `docs/development/DEV-26/stream-10/results/functional-04/screenshots/` (zero edits or duplicate PNG copies in `functional-05/`).
 - **Truthful Governance & Boundary Flags:**
   - `GUI_NOT_RUN`: `false` (real headless Chromium CDP executed against live local `genezis-core` + isolated TLS `verify-full` PostgreSQL `16.8-alpine`)
   - `TELEGRAM_LIVE_GUI_NOT_RUN`: `true` (vendored `telegram-web-app.js` + synthetic fixtures only; no live Telegram Bot API or real Telegram client)
@@ -23,39 +25,51 @@
 
 ---
 
-## 2. Full Honest Attempt History (`dev26-functional-01` .. `dev26-functional-04`)
+## 2. Full Honest Attempt History (`dev26-functional-01` .. `dev26-functional-05`)
 
-| Attempt | Run ID | Job ID | Tested Source Commit | Outcome | Failure Class / Root Cause |
+| Attempt | Run ID | Job ID | Tested Source Commit | Outcome | Failure Class / Notes |
 |---|---|---|---|---|---|
 | `dev26-functional-01` | `47685054714` | `146194595293` | `359f3b1e26ef3a6d61f8f41e72c329cce966400d` | `FAILED` | `BROWSER_FAIL_C05_CUSTODY` — static placeholder copy in `CustodyPanel.tsx` tripped the DOM secret-leak scanner |
 | `dev26-functional-02` | `47686076232` | `146197774395` | `e1b8d1473003405b9fd6faa86ef889bdaa460fa7` | `FAILED` | `BROWSER_FAIL_C07_RESOURCES` — premature `UNKNOWN` match on `guard_capability` + `StepUpPanel` race in `dev26_browser.mjs` |
 | `dev26-functional-03` | `47687046711` | `146200825747` | `db740ad063e55f7734c9e892a1bdbdb69fca3f77` | `FAILED` | `BROWSER_FAIL_C08_DISCONNECT` — `capabilityVersion` refresh in `session.sessionKey` reset `activeProjectId` via `HomeProvider` in `App.tsx` |
-| `dev26-functional-04` | `47688337708` | `146204898353` | `40f61d656a93c495d7b8c358fd0fbc77dcb8a084` | `PASSED` | `10/10` criteria PASS, `16/16` PNGs verified, `GUI_NOT_RUN=false`, `cleanup_ok=true`, `preflight_ok=true` |
+| `dev26-functional-04` | `47688337708` | `146204898353` | `40f61d656a93c495d7b8c358fd0fbc77dcb8a084` | `PASSED` | Initial Wave 4 PASS (`10/10` criteria, `16/16` PNGs; visual Artifact `16004053391` preserved verbatim per Auditor §5) |
+| `dev26-functional-05` | `47692722420` | `146218660961` | `2db3deffcf97c3cfa6582c09bae89e85f3c050e0` | `PASSED` | **Confirming R1 PASS (`B26-01` + `B26-02`)**: `10/10` criteria PASS, `DEV26_B26_02_INTENT_BOUND=PASS`, `16/16` PNGs verified, `GUI_NOT_RUN=false`, `cleanup_ok=true`, `preflight_ok=true` |
 
 ---
 
 ## 3. Verified CI Artifacts & Archived File Parity
 
-### GitHub Actions Artifacts (Run `47688337708`)
+### GitHub Actions Artifacts
 
-| Artifact | Artifact ID | Name | Zip Size (bytes) | Artifact Digest |
-|---|---|---|---|---|
-| Functional bundle | `16004252504` | `genezis-ci-functional-dev26-functional-04-47688337708-1` | `3699` | `sha256:351f6765274b49daec46a72c8f9a3eecf284bafdf6b4a6e487bba48c7993963b` |
-| Screenshots bundle | `16004053391` | `genezis-ci-screenshots-dev26-functional-04-47688337708-1` | `1191049` | `sha256:99fe6f8ce9b317366ce5cbfd8d63aeeb54de50b88899f4e1e12ffcc9c53f39bc` |
+| Run | Artifact | Artifact ID | Name | Zip Size (bytes) | Artifact Digest |
+|---|---|---|---|---|---|
+| `47692722420` (`dev26-functional-05`, R1) | Functional bundle (archived verbatim) | `16005992234` | `genezis-ci-functional-dev26-functional-05-47692722420-1` | `3709` | `sha256:6830ecdfa182a3d50606d78f20e88db07ec9041e81fa33d0372accc516c25f6c` |
+| `47688337708` (`dev26-functional-04`) | Functional bundle (preserved) | `16004252504` | `genezis-ci-functional-dev26-functional-04-47688337708-1` | `3699` | `sha256:351f6765274b49daec46a72c8f9a3eecf284bafdf6b4a6e487bba48c7993963b` |
+| `47688337708` (`dev26-functional-04`) | Screenshots bundle (preserved per Auditor §5) | `16004053391` | `genezis-ci-screenshots-dev26-functional-04-47688337708-1` | `1191049` | `sha256:99fe6f8ce9b317366ce5cbfd8d63aeeb54de50b88899f4e1e12ffcc9c53f39bc` |
 
-### Archived Functional Evidence (`docs/development/DEV-26/stream-10/results/functional-04/`)
+### Archived Confirming R1 Evidence (`docs/development/DEV-26/stream-10/results/functional-05/`)
 
-All files below were copied byte-for-byte from the downloaded CI artifacts and verified free of secret/token leaks (`DEV14_TEST:`, `DEV26_TEST:`, `postgresql://`, `genezis_session=`, `Set-Cookie:`, private keys):
+All 3 files below were copied byte-for-byte from Run `47692722420` Artifact `16005992234`, verified for exact 3-way SHA-256 parity (`expected == downloaded == archived`), and verified free of secret/token leaks (`DEV14_TEST:`, `DEV26_TEST:`, `postgresql://`, `genezis_session=`, `Set-Cookie:`, private keys):
 
 | File | Bytes | SHA-256 | Parity |
 |---|---|---|---|
-| `CI_RUN_MANIFEST.json` | `5334` | `1b40b64fea06cf693db218b17db79310fba2b7276f2ef6b40fed8f30767ceb66` | Byte-identical to CI download |
-| `RESULT_SUMMARY.json` | `536` | `6cc53e880c1e851ae34a14d66e9babc1f02f7de8a35debd2882733dd72048f45` | Byte-identical to CI download |
-| `functional.stdout.txt` | `2703` | `fa6fa320fc9738ccad80571be8b4b513f4b6d2182a4f1308786c8115660170b7` | Byte-identical to CI download |
+| `CI_RUN_MANIFEST.json` | `5334` | `c7594904a7321f44ed4e1bf289ec48a9eb4b59a0a9a1a133c13378ef7cb85764` | 3-way byte-identical PASS |
+| `RESULT_SUMMARY.json` | `536` | `7e6092ee966577c37383b992813ef0e73195ce47a3b97a2ba63abdeb30c34dc3` | 3-way byte-identical PASS |
+| `functional.stdout.txt` | `2734` | `37aaa45fe9f95b8b886ce99a42023f7c7db39d5b43c565449d8f42ca448d497c` | 3-way byte-identical PASS |
+
+### Preserved Initial Pass Functional Evidence (`docs/development/DEV-26/stream-10/results/functional-04/`)
+
+Untouched since initial archival (`4b64e7af4a999a738fed3a8a6e002e095e0915fe`):
+
+| File | Bytes | SHA-256 | Parity |
+|---|---|---|---|
+| `CI_RUN_MANIFEST.json` | `5334` | `1b40b64fea06cf693db218b17db79310fba2b7276f2ef6b40fed8f30767ceb66` | Preserved verbatim |
+| `RESULT_SUMMARY.json` | `536` | `6cc53e880c1e851ae34a14d66e9babc1f02f7de8a35debd2882733dd72048f45` | Preserved verbatim |
+| `functional.stdout.txt` | `2703` | `fa6fa320fc9738ccad80571be8b4b513f4b6d2182a4f1308786c8115660170b7` | Preserved verbatim |
 
 ---
 
-## 4. Confirmed CI Toolchain (`dev26-functional-04`)
+## 4. Confirmed CI Toolchain (`dev26-functional-05` & `dev26-functional-04`)
 
 | Tool | Exact Recorded Version |
 |---|---|
@@ -69,11 +83,11 @@ All files below were copied byte-for-byte from the downloaded CI artifacts and v
 
 ---
 
-## 5. Archived 16-PNG Screenshot Inventory (`3-Way SHA-256 Parity Verified`)
+## 5. Preserved 16-PNG Visual Inventory (`functional-04/screenshots/`, Artifact `16004053391`)
 
-Every archived PNG under `docs/development/DEV-26/stream-10/results/functional-04/screenshots/` passed `scripts/ci/run_functional_ci.py:validate_png_bytes` (valid PNG signature, CRC-32, `IHDR`/`IDAT`/`IEND`, zero `tEXt`/`zTXt`/`iTXt` chunks, dimensions within `100..=4096`) and achieved exact 3-way SHA-256 parity (`CI_RUN_MANIFEST.json` == downloaded CI artifact == archived repo file), as well as matching `functional.stdout.txt` byte-for-byte. Total PNG payload: `1,217,772` bytes (`~1.16 MiB <= 20 MiB` budget, `16 <= 20` files).
+Per Auditor §5, all 16 PNGs archived under `docs/development/DEV-26/stream-10/results/functional-04/screenshots/` from Run `47688337708` (Artifact `16004053391`) remain untouched (total `1,217,772` bytes, `16 <= 20` files, zero `tEXt`/`zTXt`/`iTXt` chunks, 3-way SHA-256 verified). In addition, `dev26-functional-05` (Run `47692722420`) independently regenerated and validated all 16 PNGs in CI (digests recorded in `results/functional-05/CI_RUN_MANIFEST.json` and `results/functional-05/functional.stdout.txt`).
 
-| # | Screenshot Filename | Dimensions | Bytes | SHA-256 |
+| # | Screenshot Filename | Dimensions | Archived `functional-04` Bytes | Archived `functional-04` SHA-256 (Artifact `16004053391`) |
 |---|---|---|---|---|
 | 1 | `01_projects_mobile.png` | `390x844` | `72449` | `7e111661d68bb640719d40c224fb30aa85bffa6d8cf98921a3ca460349aea154` |
 | 2 | `02_project_setup_mobile.png` | `390x844` | `74049` | `3914b91f61391236a90bbcc0da9275a69c50650093e8d677cb5a65df835aadd1` |
