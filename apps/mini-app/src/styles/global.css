@@ -221,10 +221,21 @@ main:focus-visible {
 
 .app-brand-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
   flex: 1 1 auto;
+}
+
+.btn-back {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-back span {
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 .app-brand-mark {
@@ -444,6 +455,41 @@ main:focus-visible {
   width: 100%;
 }
 
+.context-selected-summary {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.context-selected-summary strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* SetupView Section Tabs */
+.setup-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.setup-tab {
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.setup-tab[aria-selected="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
 /* Status Badges (always icon + text + semantic tone) */
 .status-badge {
   display: inline-flex;
@@ -625,5 +671,23 @@ main:focus-visible {
   .btn {
     padding: 8px 10px;
     font-size: var(--text-xs);
+  }
+
+  .btn-back {
+    padding: 8px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .app-header-top {
+    gap: 6px;
+  }
+
+  .app-brand-group {
+    gap: 6px;
+  }
+
+  .app-brand-tagline {
+    font-size: 0.7rem;
   }
 }

@@ -14,6 +14,8 @@ import {
 } from "../components/StateViews";
 import { StatusBadge, type StatusTone } from "../components/StatusBadge";
 import { useI18n, type Locale } from "../i18n";
+import { DEV26_SHELL_COPY_EN } from "../i18n/en";
+import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
 import { useHome, type GuardedPreflightOutcome } from "../state/homeContext";
 
 type GuardedCommandId = "CR-09.rule.publish.v1" | "CR-01.binding.rotate.v1";
@@ -184,8 +186,12 @@ export function OwnerHome({
   onNavigateFeature,
   onNavigateReentry,
   onNavigateSettings,
+  onNavigateSetup,
+  onNavigateTeam,
+  onNavigateDiagnostics,
 }: RoleHomeScreenProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
+  const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
   const home = useHome();
   const { announce } = useLiveAnnouncer();
 
@@ -367,11 +373,43 @@ export function OwnerHome({
   const handleActionClick = useCallback(
     (action: PermittedAction) => {
       const cmd = action.command_id;
-      if (isGuardedCommand(cmd)) {
+      if (cmd === "CR-09.rule.publish.v1") {
         void handleGuardedPreflight(cmd);
         return;
       }
+      if (
+        cmd === "CR-01.binding.stage.v1" ||
+        cmd === "CR-01.binding.activate.v1" ||
+        cmd === "CR-01.binding.rotate.v1" ||
+        cmd === "CR-01.binding.transfer.v1" ||
+        cmd === "CR-01.binding.disconnect.v1" ||
+        cmd === "CR-01.custody.intake.v1" ||
+        cmd === "CR-01.resource.register.v1"
+      ) {
+        if (onNavigateSetup) {
+          onNavigateSetup();
+          return;
+        }
+        onNavigateFeature("project_setup");
+        return;
+      }
+      if (
+        cmd === "CR-12.team.list.v1" ||
+        cmd === "CR-12.capability.invite.v1" ||
+        cmd === "CR-12.capability.revoke.v1"
+      ) {
+        if (onNavigateTeam) {
+          onNavigateTeam();
+          return;
+        }
+        onNavigateFeature("team_management");
+        return;
+      }
       if (cmd === "CR-10.diagnostics.read.v1") {
+        if (onNavigateDiagnostics) {
+          onNavigateDiagnostics();
+          return;
+        }
         void handleLoadDiagnostics();
         return;
       }
@@ -394,8 +432,11 @@ export function OwnerHome({
       handleLoadDiagnostics,
       handleOpenProjectDetail,
       handleOpenProjectList,
+      onNavigateDiagnostics,
       onNavigateFeature,
       onNavigateSettings,
+      onNavigateSetup,
+      onNavigateTeam,
     ],
   );
 
@@ -474,6 +515,36 @@ export function OwnerHome({
         )}
 
         <div className="row-wrap">
+          {onNavigateSetup && (
+            <button
+              type="button"
+              className="btn btn-primary touch-target"
+              data-testid="owner-setup-btn"
+              onClick={onNavigateSetup}
+            >
+              {shellCopy.ownerSetupBtn}
+            </button>
+          )}
+          {onNavigateTeam && (
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="owner-team-btn"
+              onClick={onNavigateTeam}
+            >
+              {shellCopy.ownerTeamBtn}
+            </button>
+          )}
+          {onNavigateDiagnostics && (
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="owner-diagnostics-btn"
+              onClick={onNavigateDiagnostics}
+            >
+              {shellCopy.ownerDiagnosticsBtn}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-secondary touch-target"

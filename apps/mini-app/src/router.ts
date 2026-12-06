@@ -9,6 +9,10 @@ export const APP_BASE_PATH = "/app";
 
 export type AppRoute =
   | { kind: "entry" }
+  | { kind: "bootstrap" }
+  | { kind: "setup" }
+  | { kind: "team" }
+  | { kind: "diagnostics" }
   | { kind: "owner" }
   | { kind: "admin" }
   | { kind: "moderator" }
@@ -25,6 +29,14 @@ export function routeToPath(route: AppRoute): string {
   switch (route.kind) {
     case "entry":
       return `${APP_BASE_PATH}/entry`;
+    case "bootstrap":
+      return `${APP_BASE_PATH}/bootstrap`;
+    case "setup":
+      return `${APP_BASE_PATH}/setup`;
+    case "team":
+      return `${APP_BASE_PATH}/team`;
+    case "diagnostics":
+      return `${APP_BASE_PATH}/diagnostics`;
     case "owner":
       return `${APP_BASE_PATH}/owner`;
     case "admin":
@@ -67,6 +79,18 @@ export function parseRoutePath(pathname: string): AppRoute {
   }
 
   const sub = normalized.slice(`${APP_BASE_PATH}/`.length);
+  if (sub === "bootstrap") {
+    return { kind: "bootstrap" };
+  }
+  if (sub === "setup") {
+    return { kind: "setup" };
+  }
+  if (sub === "team") {
+    return { kind: "team" };
+  }
+  if (sub === "diagnostics") {
+    return { kind: "diagnostics" };
+  }
   if (sub === "owner") {
     return { kind: "owner" };
   }

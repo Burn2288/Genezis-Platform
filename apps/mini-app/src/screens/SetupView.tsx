@@ -1,0 +1,292 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  listBindings,
+  readCustodyStatus,
+  readResources,
+} from "../api/management";
+import type {
+  BotBindingItem,
+  CustodyReceiptStatusItem,
+  HomeProjectSummary,
+  ManagedResourceItem,
+} from "../api/types";
+import { useI18n } from "../i18n";
+import { DEV26_SHELL_COPY_EN } from "../i18n/en";
+import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
+import { useHome } from "../state/homeContext";
+import { EmptyState } from "../components/StateViews";
+import { ProjectsSetupPanel } from "./ProjectsSetupPanel";
+import { ResourcesPanel } from "./ResourcesPanel";
+import { CustodyPanel } from "./CustodyPanel";
+import { BotBindingPanel } from "./BotBindingPanel";
+import { BindingLifecyclePanel } from "./BindingLifecyclePanel";
+
+export type SetupTabId =
+  | "projects"
+  | "resources"
+  | "custody"
+  | "binding"
+  | "lifecycle";
+
+export interface SetupViewProps {
+  readonly initialTab?: SetupTabId;
+  readonly onOpenBootstrap?: () => void;
+  readonly onBackHome?: () => void;
+  readonly onAuthorityRefresh?: () => Promise<void> | void;
+}
+
+/**
+ * DEV-26 S9 Unified Project Setup & BYOB Workspace (`/app/setup`).
+ *
+ * Composes `ProjectsSetupPanel`, `ResourcesPanel`, `CustodyPanel`,
+ * `BotBindingPanel`, and `BindingLifecyclePanel` inside accessible tabs,
+ * synchronizing authoritative server state across all five panels without
+ * ever storing raw tokens, cookies, or proofs in browser storage.
+ */
+export function SetupView({
+  initialTab = "projects",
+  onOpenBootstrap,
+  onBackHome,
+  onAuthorityRefresh,
+}: SetupViewProps) {
+  const { locale } = useI18n();
+  const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
+  const home = useHome();
+
+  const [activeTab, setActiveTab] = useState<SetupTabId>(initialTab);
+  const [resources, setResources] = useState<readonly ManagedResourceItem[]>([]);
+  const [receipts, setReceipts] = useState<readonly CustodyReceiptStatusItem[]>([]);
+  const [bindings, setBindings] = useState<readonly BotBindingItem[]>([]);
+  const [syncing, setSyncing] = useState<boolean>(false);
+
+  const tenantId = home.activeProjectId ?? home.homeContext?.active_project_id ?? null;
+  const communityId =
+    home.activeCommunityId ??
+    home.activeProject?.community_id ??
+    home.homeContext?.active_community_id ??
+    "comm-alpha";
+  const availableProjects: readonly HomeProjectSummary[] =
+    home.homeContext?.projects ?? [];
+
+  const syncSharedSetupState = useCallback(async () => {
+    if (!tenantId) {
+      setResources([]);
+      setReceipts([]);
+      setBindings([]);
+      return;
+    }
+    setSyncing(true);
+    try {
+      const [resResult, custResult, bindResult] = await Promise.allSettled([
+        readResources(tenantId),
+        readCustodyStatus(tenantId),
+        listBindings(tenantId),
+      ]);
+      if (resResult.status === "fulfilled") {
+        setResources(resResult.value.result.items);
+      }
+      if (custResult.status === "fulfilled") {
+        setReceipts(custResult.value.result.receipts);
+      }
+      if (bindResult.status === "fulfilled") {
+        setBindings(bindResult.value.result.items);
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, [tenantId]);
+
+  useEffect(() => {
+    void syncSharedSetupState();
+  }, [syncSharedSetupState]);
+
+  const handleFullRefresh = useCallback(async () => {
+    await home.refreshHome();
+    await onAuthorityRefresh?.();
+    await syncSharedSetupState();
+  }, [home, onAuthorityRefresh, syncSharedSetupState]);
+
+  const handleSelectProject = useCallback(
+    (projectId: string) => {
+      const matched = availableProjects.find((p) => p.project_id === projectId);
+      void home.selectProject(projectId, matched?.community_id);
+    },
+    [availableProjects, home],
+  );
+
+  const preferredResource = useMemo<ManagedResourceItem | null>(() => {
+    if (resources.length === 0) {
+      return null;
+    }
+    return (
+      resources.find((r) => r.state === "VERIFIED" && r.evidence_id) ??
+      resources[0] ??
+      null
+    );
+  }, [resources]);
+
+  const activeBinding = useMemo<BotBindingItem | null>(() => {
+    if (bindings.length === 0) {
+      return null;
+    }
+    return (
+      bindings.find((b) => b.binding_state === "ACTIVE") ??
+      bindings.find((b) => b.binding_state === "STAGED") ??
+      bindings[0] ??
+      null
+    );
+  }, [bindings]);
+
+  const tabs: ReadonlyArray<{ readonly id: SetupTabId; readonly label: string }> = [
+    { id: "projects", label: shellCopy.tabProjects },
+    { id: "resources", label: shellCopy.tabResources },
+    { id: "custody", label: shellCopy.tabCustody },
+    { id: "binding", label: shellCopy.tabBinding },
+    { id: "lifecycle", label: shellCopy.tabLifecycle },
+  ];
+
+  return (
+    <section
+      className="stack-md"
+      data-testid="setup-view"
+      aria-labelledby="setup-view-heading"
+    >
+      <header className="card stack-sm">
+        <div className="row-between">
+          <div className="stack-xs">
+            <h1
+              id="setup-view-heading"
+              data-route-heading="true"
+              tabIndex={-1}
+              style={{ margin: 0, fontSize: "1.25rem" }}
+            >
+              {shellCopy.setupTitle}
+            </h1>
+            <p className="text-muted text-sm" style={{ margin: 0 }}>
+              {shellCopy.setupSubtitle}
+            </p>
+          </div>
+          <div className="row-wrap">
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="setup-refresh-btn"
+              disabled={syncing}
+              onClick={() => void handleFullRefresh()}
+            >
+              {shellCopy.setupRefreshAll}
+            </button>
+            {onBackHome && (
+              <button
+                type="button"
+                className="btn btn-ghost touch-target"
+                data-testid="setup-back-home-btn"
+                onClick={onBackHome}
+              >
+                {shellCopy.setupBackHome}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div
+          className="setup-tabs"
+          role="tablist"
+          aria-label={shellCopy.setupTabsLabel}
+          data-testid="setup-tabs"
+        >
+          {tabs.map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`setup-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`setup-tabpanel-${tab.id}`}
+                className="btn btn-nav setup-tab touch-target"
+                data-testid={`setup-tab-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <div
+        id={`setup-tabpanel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`setup-tab-${activeTab}`}
+        className="stack-md"
+      >
+        {activeTab === "projects" && (
+          <ProjectsSetupPanel
+            activeTenantId={tenantId}
+            onSelectProject={handleSelectProject}
+            onRefresh={handleFullRefresh}
+            onOpenBootstrap={onOpenBootstrap}
+          />
+        )}
+
+        {activeTab !== "projects" && !tenantId && (
+          <EmptyState
+            title={shellCopy.setupTitle}
+            message={shellCopy.setupNoProject}
+            actionLabel={shellCopy.tabProjects}
+            actionTestId="setup-goto-projects-btn"
+            onAction={() => setActiveTab("projects")}
+          />
+        )}
+
+        {activeTab === "resources" && tenantId && (
+          <ResourcesPanel
+            tenantId={tenantId}
+            communityId={communityId}
+            onResourcesChanged={handleFullRefresh}
+          />
+        )}
+
+        {activeTab === "custody" && tenantId && (
+          <CustodyPanel
+            tenantId={tenantId}
+            resourceId={preferredResource?.resource_id ?? null}
+            controlEvidenceId={preferredResource?.evidence_id ?? null}
+            bindingId={activeBinding?.binding_id ?? null}
+            expectedBindingVersion={activeBinding?.version ?? 1}
+            expectedCredentialEpoch={
+              activeBinding ? activeBinding.credential_epoch + 1 : 1
+            }
+            onReceiptStored={() => {
+              void syncSharedSetupState();
+            }}
+            onAuthorityRefresh={handleFullRefresh}
+          />
+        )}
+
+        {activeTab === "binding" && tenantId && (
+          <BotBindingPanel
+            tenantId={tenantId}
+            receipts={receipts}
+            resources={resources}
+            onBindingChanged={handleFullRefresh}
+          />
+        )}
+
+        {activeTab === "lifecycle" && tenantId && (
+          <BindingLifecyclePanel
+            tenantId={tenantId}
+            bindings={bindings}
+            receipts={receipts}
+            availableProjects={availableProjects}
+            onLifecycleChanged={handleFullRefresh}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default SetupView;

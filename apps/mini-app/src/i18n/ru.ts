@@ -346,6 +346,58 @@ export const ru: Translations = {
     NOT_READY: "Сервер временно закрыт для приёма запросов (проверка готовности).",
     SHUTTING_DOWN_DRAIN: "Сервер завершает работу и не принимает новые запросы.",
     FUTURE_ROUTE_DEV26: "Управление этим разделом будет добавлено в следующем этапе разработки.",
+    BOT_TOKEN_NOT_OWNER_IDENTITY: "Токен бота не является подтверждением личности владельца.",
+    INSUFFICIENT_BOT_RIGHTS: "У бота недостаточно прав в указанном чате.",
+    OBSERVATION_UNCONFIRMED: "Внешнее состояние чата не подтверждено (UNKNOWN).",
+    BOT_ALREADY_ACTIVE: "Этот бот уже активно привязан к другому проекту.",
+    DELEGATION_NOT_SUBSET: "Нельзя выдать полномочие, которым не владеет отправитель.",
     DEFAULT: "Произошла ошибка при обработке запроса. Повторите попытку или проверьте статус.",
   },
+};
+
+export interface Dev26ShellCopy {
+  readonly navSetup: string;
+  readonly navTeam: string;
+  readonly navDiagnostics: string;
+  readonly navBootstrap: string;
+  readonly entryBootstrapBtn: string;
+  readonly ownerSetupBtn: string;
+  readonly ownerTeamBtn: string;
+  readonly ownerDiagnosticsBtn: string;
+  readonly selectedProjectPrefix: string;
+  readonly setupTitle: string;
+  readonly setupSubtitle: string;
+  readonly setupNoProject: string;
+  readonly setupBackHome: string;
+  readonly setupRefreshAll: string;
+  readonly setupTabsLabel: string;
+  readonly tabProjects: string;
+  readonly tabResources: string;
+  readonly tabCustody: string;
+  readonly tabBinding: string;
+  readonly tabLifecycle: string;
+}
+
+export const DEV26_SHELL_COPY_RU: Dev26ShellCopy = {
+  navSetup: "Настройка",
+  navTeam: "Команда",
+  navDiagnostics: "Диагностика",
+  navBootstrap: "Первичная настройка",
+  entryBootstrapBtn: "Первичная регистрация владельца",
+  ownerSetupBtn: "Настройка проекта и BYOB",
+  ownerTeamBtn: "Команда и полномочия",
+  ownerDiagnosticsBtn: "Журнал диагностики",
+  selectedProjectPrefix: "Активный проект",
+  setupTitle: "Настройка проекта, ресурсов и BYOB",
+  setupSubtitle:
+    "Управление проектами, Telegram-ресурсами, безопасным хранением учётных данных и жизненным циклом привязки бота.",
+  setupNoProject: "Выберите активный проект или создайте новый на вкладке «Проекты».",
+  setupBackHome: "На главную",
+  setupRefreshAll: "Обновить состояние",
+  setupTabsLabel: "Разделы настройки проекта",
+  tabProjects: "Проекты",
+  tabResources: "Ресурсы",
+  tabCustody: "Хранение токена",
+  tabBinding: "Привязка бота",
+  tabLifecycle: "Ротация и перенос",
 };

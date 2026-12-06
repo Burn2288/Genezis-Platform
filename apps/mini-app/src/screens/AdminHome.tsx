@@ -174,6 +174,9 @@ export function AdminHome({
   onNavigateFeature,
   onNavigateReentry,
   onNavigateSettings,
+  onNavigateSetup,
+  onNavigateTeam,
+  onNavigateDiagnostics,
 }: RoleHomeScreenProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
   const home = useHome();
@@ -365,11 +368,41 @@ export function AdminHome({
   const handleActionClick = useCallback(
     (action: PermittedAction) => {
       const cmd = action.command_id;
-      if (isGuardedCommand(cmd)) {
+      if (cmd === "CR-09.rule.publish.v1") {
         void handleGuardedPreflight(cmd);
         return;
       }
+      if (
+        cmd === "CR-01.binding.stage.v1" ||
+        cmd === "CR-01.binding.activate.v1" ||
+        cmd === "CR-01.binding.rotate.v1" ||
+        cmd === "CR-01.binding.transfer.v1" ||
+        cmd === "CR-01.binding.disconnect.v1"
+      ) {
+        if (onNavigateSetup) {
+          onNavigateSetup();
+          return;
+        }
+        onNavigateFeature("project_setup");
+        return;
+      }
+      if (
+        cmd === "CR-12.team.list.v1" ||
+        cmd === "CR-12.capability.invite.v1" ||
+        cmd === "CR-12.capability.revoke.v1"
+      ) {
+        if (onNavigateTeam) {
+          onNavigateTeam();
+          return;
+        }
+        onNavigateFeature("team_management");
+        return;
+      }
       if (cmd === "CR-10.diagnostics.read.v1") {
+        if (onNavigateDiagnostics) {
+          onNavigateDiagnostics();
+          return;
+        }
         void handleLoadDiagnostics();
         return;
       }
@@ -392,8 +425,11 @@ export function AdminHome({
       handleLoadDiagnostics,
       handleOpenProjectDetail,
       handleOpenProjectList,
+      onNavigateDiagnostics,
       onNavigateFeature,
       onNavigateSettings,
+      onNavigateSetup,
+      onNavigateTeam,
     ],
   );
 

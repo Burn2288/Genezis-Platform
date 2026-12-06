@@ -96,6 +96,9 @@ export function ModeratorHome({
   onNavigateReentry,
   onNavigateSettings,
   onNavigateEntry,
+  onNavigateSetup,
+  onNavigateTeam,
+  onNavigateDiagnostics,
 }: RoleHomeScreenProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
   const { announce } = useLiveAnnouncer();
@@ -145,7 +148,39 @@ export function ModeratorHome({
     }
 
     if (action.command_id === "CR-10.diagnostics.read.v1") {
+      if (onNavigateDiagnostics) {
+        onNavigateDiagnostics();
+        return;
+      }
       await handleLoadDiagnostics();
+      return;
+    }
+
+    if (
+      action.command_id === "CR-12.team.list.v1" ||
+      action.command_id === "CR-12.capability.invite.v1" ||
+      action.command_id === "CR-12.capability.revoke.v1"
+    ) {
+      if (onNavigateTeam) {
+        onNavigateTeam();
+        return;
+      }
+      onNavigateFeature("team_management");
+      return;
+    }
+
+    if (
+      action.command_id === "CR-01.project.read.v1" ||
+      action.command_id === "CR-01.project.list.v1" ||
+      action.command_id === "CR-01.binding.stage.v1" ||
+      action.command_id === "CR-01.binding.activate.v1" ||
+      action.command_id === "CR-01.binding.rotate.v1"
+    ) {
+      if (onNavigateSetup) {
+        onNavigateSetup();
+        return;
+      }
+      onNavigateFeature("project_setup");
       return;
     }
 

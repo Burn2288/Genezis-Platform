@@ -18,6 +18,10 @@ import { LiveAnnouncerProvider, useLiveAnnouncer } from "./components/LiveAnnoun
 import { focusHeadingOrMain } from "./a11y/focus";
 import { AppShell } from "./components/AppShell";
 import { EntryGate } from "./screens/EntryGate";
+import { BootstrapIdentityView } from "./screens/BootstrapIdentityView";
+import { SetupView } from "./screens/SetupView";
+import { TeamView } from "./screens/TeamView";
+import { DiagnosticsView } from "./screens/DiagnosticsView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
 import { SettingsView } from "./screens/SettingsView";
 import { UnavailableView, UnknownRouteView } from "./screens/UnavailableView";
@@ -42,6 +46,9 @@ export interface RoleHomeScreenProps {
   onNavigateReentry: () => void;
   onNavigateSettings: () => void;
   onNavigateEntry: () => void;
+  onNavigateSetup?: () => void;
+  onNavigateTeam?: () => void;
+  onNavigateDiagnostics?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -158,13 +165,42 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "entry" });
   }, [goTo]);
 
+  const handleGoBootstrap = useCallback(() => {
+    goTo({ kind: "bootstrap" });
+  }, [goTo]);
+
+  const handleGoSetup = useCallback(() => {
+    goTo({ kind: "setup" });
+  }, [goTo]);
+
+  const handleGoTeam = useCallback(() => {
+    goTo({ kind: "team" });
+  }, [goTo]);
+
+  const handleGoDiagnostics = useCallback(() => {
+    goTo({ kind: "diagnostics" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
 
   const handleGoFeature = useCallback(
     (feature: string) => {
-      goTo({ kind: "unavailable", feature: sanitizeFeatureSlug(feature) });
+      const slug = sanitizeFeatureSlug(feature);
+      if (slug === "project_setup") {
+        goTo({ kind: "setup" });
+        return;
+      }
+      if (slug === "team_management") {
+        goTo({ kind: "team" });
+        return;
+      }
+      if (slug === "diagnostics") {
+        goTo({ kind: "diagnostics" });
+        return;
+      }
+      goTo({ kind: "unavailable", feature: slug });
     },
     [goTo],
   );
@@ -206,11 +242,39 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     [goTo, route, session.authenticated],
   );
 
+  const handleNavigatePath = useCallback(
+    (rawPath: string) => {
+      const parsed = parseRoutePath(rawPath);
+      goTo(parsed);
+    },
+    [goTo],
+  );
+
+  const handleAuthorityRefresh = useCallback(async () => {
+    await session.readSession();
+    await home.refreshHome();
+  }, [home, session]);
+
+  const resolvedTenantId =
+    home.activeProjectId ??
+    home.homeContext?.active_project_id ??
+    session.defaultTenantId ??
+    "proj-alpha";
+  const resolvedCommunityId =
+    home.activeCommunityId ??
+    home.activeProject?.community_id ??
+    home.homeContext?.active_community_id ??
+    session.defaultCommunityId ??
+    "comm-alpha";
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
     onNavigateSettings: handleGoSettings,
     onNavigateEntry: handleGoEntry,
+    onNavigateSetup: handleGoSetup,
+    onNavigateTeam: handleGoTeam,
+    onNavigateDiagnostics: handleGoDiagnostics,
   };
 
   let screen: ReactNode;
@@ -220,6 +284,51 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         <EntryGate
           onAuthenticated={handleAuthenticated}
           onContinueVisitor={handleContinueVisitor}
+          onOpenBootstrap={handleGoBootstrap}
+        />
+      );
+      break;
+    case "bootstrap":
+      screen = (
+        <BootstrapIdentityView
+          onProjectActivated={async (projectId) => {
+            await session.readSession();
+            await home.selectProject(projectId);
+            await home.refreshHome();
+          }}
+          onNavigateSetup={handleGoSetup}
+          onBackEntry={handleGoEntry}
+        />
+      );
+      break;
+    case "setup":
+      screen = (
+        <SetupView
+          onOpenBootstrap={handleGoBootstrap}
+          onBackHome={handleGoHome}
+          onAuthorityRefresh={handleAuthorityRefresh}
+        />
+      );
+      break;
+    case "team":
+      screen = (
+        <TeamView
+          tenantId={resolvedTenantId}
+          communityId={resolvedCommunityId}
+          currentSubjectId={session.subjectId}
+          onAuthorityRefresh={handleAuthorityRefresh}
+          onNavigate={handleNavigatePath}
+          onBackHome={handleGoHome}
+        />
+      );
+      break;
+    case "diagnostics":
+      screen = (
+        <DiagnosticsView
+          tenantId={resolvedTenantId}
+          communityId={resolvedCommunityId}
+          onNavigate={handleNavigatePath}
+          onBackHome={handleGoHome}
         />
       );
       break;
@@ -280,6 +389,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       authenticated={session.authenticated}
       canGoBack={canGoBack}
       onGoHome={handleGoHome}
+      onGoSetup={handleGoSetup}
+      onGoTeam={handleGoTeam}
+      onGoDiagnostics={handleGoDiagnostics}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useI18n } from "../i18n";
+import { DEV26_SHELL_COPY_EN } from "../i18n/en";
+import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
 import { usePreferences } from "../state/preferencesContext";
 import { useLiveAnnouncer } from "./LiveAnnouncer";
 import { ContextSelector } from "./ContextSelector";
@@ -19,6 +21,9 @@ export interface AppShellProps {
   canGoBack: boolean;
   onGoHome: () => void;
   onGoSettings: () => void;
+  onGoSetup?: () => void;
+  onGoTeam?: () => void;
+  onGoDiagnostics?: () => void;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -29,7 +34,8 @@ export interface AppShellProps {
  * Unified mobile-first Mini App shell (320px .. 720px desktop container).
  * Semantic landmarks (`<header>`, `<nav>`, `<main id="main-content">`),
  * skip-to-content link, `>= 44px` touch targets, RU/EN quick toggle,
- * Telegram/Synthetic/Browser adapter indicator, and server-only ContextSelector.
+ * Telegram/Synthetic/Browser adapter indicator, management navigation
+ * (`nav-setup`, `nav-team`, `nav-diagnostics`), and server-only ContextSelector.
  */
 export function AppShell({
   currentRoute,
@@ -38,12 +44,16 @@ export function AppShell({
   canGoBack,
   onGoHome,
   onGoSettings,
+  onGoSetup,
+  onGoTeam,
+  onGoDiagnostics,
   onBack,
   onLogout,
   onProjectSelected,
   children,
 }: AppShellProps) {
   const { locale, t } = useI18n();
+  const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
   const { status: prefStatus, setLocaleQuick } = usePreferences();
   const { announce } = useLiveAnnouncer();
 
@@ -66,7 +76,12 @@ export function AppShell({
         : { tone: "info" as const, icon: "i", label: t.app.browserPreviewBadge };
 
   const homeActive = isHomeRoute(currentRoute);
+  const setupActive = currentRoute.kind === "setup";
+  const teamActive = currentRoute.kind === "team";
+  const diagnosticsActive = currentRoute.kind === "diagnostics";
   const settingsActive = currentRoute.kind === "settings";
+  const showMgmtNav =
+    authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const prefBusy = prefStatus === "loading" || prefStatus === "saving";
 
   return (
@@ -82,7 +97,7 @@ export function AppShell({
               {canGoBack && (
                 <button
                   type="button"
-                  className="btn btn-secondary touch-target"
+                  className="btn btn-secondary btn-back touch-target"
                   data-testid="nav-back"
                   aria-label={t.app.nav.back}
                   onClick={onBack}
@@ -132,6 +147,39 @@ export function AppShell({
             >
               {t.app.nav.home}
             </button>
+            {showMgmtNav && onGoSetup && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-setup"
+                aria-current={setupActive ? "page" : undefined}
+                onClick={onGoSetup}
+              >
+                {shellCopy.navSetup}
+              </button>
+            )}
+            {showMgmtNav && onGoTeam && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-team"
+                aria-current={teamActive ? "page" : undefined}
+                onClick={onGoTeam}
+              >
+                {shellCopy.navTeam}
+              </button>
+            )}
+            {showMgmtNav && onGoDiagnostics && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-diagnostics"
+                aria-current={diagnosticsActive ? "page" : undefined}
+                onClick={onGoDiagnostics}
+              >
+                {shellCopy.navDiagnostics}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-nav touch-target"
@@ -153,7 +201,7 @@ export function AppShell({
             )}
           </nav>
 
-          {authenticated && currentRoute.kind !== "entry" && (
+          {showMgmtNav && (
             <ContextSelector onProjectSelected={onProjectSelected} />
           )}
         </div>

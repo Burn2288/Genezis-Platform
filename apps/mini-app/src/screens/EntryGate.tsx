@@ -10,11 +10,14 @@
 import { useState, type FormEvent } from "react";
 import type { PresentationRole, SyntheticPersona } from "../api/types";
 import { useI18n } from "../i18n";
+import { DEV26_SHELL_COPY_EN } from "../i18n/en";
+import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
 import { useSession } from "../state/sessionContext";
 
 export interface EntryGateProps {
   readonly onAuthenticated?: (roleHint?: PresentationRole) => void;
   readonly onContinueVisitor?: (tenantId?: string, communityId?: string) => void;
+  readonly onOpenBootstrap?: () => void;
 }
 
 const PERSONA_OPTIONS: ReadonlyArray<{
@@ -29,6 +32,9 @@ const PERSONA_OPTIONS: ReadonlyArray<{
   { value: "member", roleHint: "MEMBER", labelSuffix: "member" },
   { value: "applicant", roleHint: "APPLICANT", labelSuffix: "applicant" },
   { value: "foreign_owner", roleHint: "OWNER", labelSuffix: "foreign tenant owner" },
+  { value: "bootstrap_owner", roleHint: "OWNER", labelSuffix: "bootstrap owner" },
+  { value: "invitee", roleHint: "MEMBER", labelSuffix: "invitee" },
+  { value: "approver", roleHint: "OWNER", labelSuffix: "approver" },
 ];
 
 function roleHintForPersona(persona: SyntheticPersona): PresentationRole {
@@ -36,8 +42,13 @@ function roleHintForPersona(persona: SyntheticPersona): PresentationRole {
   return found ? found.roleHint : "APPLICANT";
 }
 
-export function EntryGate({ onAuthenticated, onContinueVisitor }: EntryGateProps) {
-  const { t, formatUtcDateTime, translateErrorCode } = useI18n();
+export function EntryGate({
+  onAuthenticated,
+  onContinueVisitor,
+  onOpenBootstrap,
+}: EntryGateProps) {
+  const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
+  const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
   const {
     authenticated,
     loading,
@@ -287,6 +298,18 @@ export function EntryGate({ onAuthenticated, onContinueVisitor }: EntryGateProps
           >
             {t.entry.continueVisitorBtn}
           </button>
+          {onOpenBootstrap && (
+            <button
+              type="button"
+              data-testid="entry-bootstrap-btn"
+              className="btn btn-secondary touch-target"
+              style={{ minHeight: "44px", minWidth: "160px", flex: "1 1 160px" }}
+              disabled={isBusy}
+              onClick={onOpenBootstrap}
+            >
+              {shellCopy.entryBootstrapBtn}
+            </button>
+          )}
         </div>
       </form>
     </section>
