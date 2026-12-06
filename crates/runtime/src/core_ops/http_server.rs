@@ -586,7 +586,7 @@ fn read_http_request(stream: &TcpStream) -> Result<ParsedHttpRequest, HttpRespon
         ));
     }
 
-    let mut headers = BTreeMap::new();
+    let mut headers: BTreeMap<String, String> = BTreeMap::new();
     let mut total_header_bytes = line_len;
     loop {
         let mut line = String::new();
@@ -629,7 +629,7 @@ fn read_http_request(stream: &TcpStream) -> Result<ParsedHttpRequest, HttpRespon
         if key == "cookie" {
             headers
                 .entry(key)
-                .and_modify(|existing| {
+                .and_modify(|existing: &mut String| {
                     existing.push_str("; ");
                     existing.push_str(value.trim());
                 })
