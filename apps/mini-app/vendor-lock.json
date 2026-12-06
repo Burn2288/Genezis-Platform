@@ -1,0 +1,8 @@
+{
+  "source_url": "https://telegram.org/js/telegram-web-app.js",
+  "acquired_at": "2026-12-06T12:57:00Z",
+  "sha256": "baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267",
+  "bytes": 127770,
+  "api_compatibility": "Telegram WebApp 6.0-9.6",
+  "reviewer": "GENEZIS-S1"
+}
