@@ -410,14 +410,14 @@ async fn connect_verify_pool(dsn: &str, ca_cert: &Path) -> PgPool {
         .expect("connect verification TLS postgres pool")
 }
 
-fn make_static_config(process_mode: &str, max_attempts: u64) -> Value {
+fn make_static_config(config_version: u64, process_mode: &str, max_attempts: u64) -> Value {
     json!({
-        "config_version": 1,
         "deployment_id": DEPLOYMENT_ID,
+        "region_id": "region-dev24-synth",
+        "config_version": config_version,
+        "environment": "synthetic",
         "process_mode": process_mode,
-        "ingress_bind": "127.0.0.1:8080",
-        "health_bind": "127.0.0.1:8081",
-        "database_dsn_ref": "file:///database?version=1",
+        "database_ref": "file:///synthetic_ref?version=1",
         "secrets_root": "/run/dev24-secrets",
         "public_origin": "http://127.0.0.1:8080",
         "assets_dir": "/private/dev24/assets",
@@ -1182,13 +1182,14 @@ async fn run_dev24_journey() {
     let cfg_dir = work_dir.join("configs");
     fs::create_dir_all(&cfg_dir).expect("create configs dir");
     let cfg_all_v1_path = cfg_dir.join("static-all-v1.json");
-    write_json_private(&cfg_all_v1_path, &make_static_config("all", 3));
+    write_json_private(&cfg_all_v1_path, &make_static_config(1, "all", 3));
 
     let permit_path = work_dir.join("install-permit.json");
+    let now_dt = DateTime::<Utc>::from(SystemTime::now());
     let permit_issued =
-        DateTime::<Utc>::from(SystemTime::now()).to_rfc3339_opts(SecondsFormat::Secs, true);
-    let permit_exp = (DateTime::<Utc>::from(SystemTime::now()) + TimeDelta::minutes(15))
-        .to_rfc3339_opts(SecondsFormat::Secs, true);
+        (now_dt - TimeDelta::seconds(30)).to_rfc3339_opts(SecondsFormat::Secs, true);
+    let permit_exp =
+        (now_dt + TimeDelta::minutes(30)).to_rfc3339_opts(SecondsFormat::Secs, true);
     let permit = sign_installation_permit(
         "permit-dev24-001",
         DEPLOYMENT_ID,
@@ -1227,8 +1228,8 @@ async fn run_dev24_journey() {
     );
     assert_eq!(code, EXIT_OK, "config install failed: {stderr}");
     let inst_v = parse_json_stdout(&stdout, "config install");
-    assert_eq!(inst_v["status"], "BOOTSTRAP_READY");
-    assert_eq!(inst_v["installed_config_version"], 1);
+    assert_eq!(inst_v["state"], "INSTALLED");
+    assert_eq!(inst_v["config_version"], 1);
 
     let post_install_tables: i64 = sqlx::query_scalar(
         "SELECT count(*)::BIGINT FROM information_schema.tables WHERE table_schema = 'public'",
@@ -3744,7 +3745,7 @@ async fn run_dev24_journey() {
         .fetch_one(&pool)
         .await
         .expect("db clock c10");
-    let v2_cfg = make_static_config("all", 5);
+    let v2_cfg = make_static_config(2, "all", 5);
     let (_, v2_digest) = canonicalize_config_json(&v2_cfg).expect("canonicalize v2 cfg");
     let cfg_ops_dir = work_dir.join("cfg-ops");
     fs::create_dir_all(&cfg_ops_dir).expect("cfg ops dir");
@@ -3807,7 +3808,8 @@ async fn run_dev24_journey() {
     );
     assert_eq!(code, EXIT_OK, "config apply failed: {stderr}");
     let app_v = parse_json_stdout(&stdout, "config apply");
-    assert_eq!(app_v["state"], "PENDING_RESTART");
+    assert_eq!(app_v["candidate_state"], "PENDING_RESTART");
+    assert_eq!(app_v["pending_version"], 2);
     assert_eq!(app_v["active_version"], 1);
     let apply_receipt_id = text(&app_v, "receipt_id");
 
@@ -4119,7 +4121,7 @@ async fn run_dev24_journey() {
     let (code, stdout, stderr) =
         run_cli(&core_bin, &["ops", "budget", "--input", b_ok.to_str().unwrap()], &[]);
     assert_eq!(code, EXIT_OK, "budget 3000 failed: {stderr}");
-    assert_eq!(parse_json_stdout(&stdout, "budget 3000")["total_rub"], 3000);
+    assert_eq!(parse_json_stdout(&stdout, "budget 3000")["infra_total_rub"], 3000);
 
     let b_over = ops_dir.join("budget-3001.json");
     let mut over_in = OperationsBudgetInput::baseline_3000();
