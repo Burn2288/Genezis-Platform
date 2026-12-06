@@ -1645,7 +1645,7 @@ def main(argv: list[str] | None = None) -> int:
             if passed:
                 screenshots_inventory = stage_safe_screenshots(private_output, stage_dir)
                 if screenshots_inventory:
-                    if summary_data is None or summary_data.get("GUI_NOT_RUN") is True:
+                    if summary_data is None or summary_data.get("GUI_NOT_RUN") is not False:
                         raise PreflightError("screenshots_disallowed_when_gui_not_run")
                     staged_files = sorted(
                         set(staged_files)
