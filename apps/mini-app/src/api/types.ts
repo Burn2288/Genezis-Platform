@@ -25,7 +25,10 @@ export type SyntheticPersona =
   | "moderator"
   | "member"
   | "applicant"
-  | "foreign_owner";
+  | "foreign_owner"
+  | "bootstrap_owner"
+  | "invitee"
+  | "approver";
 
 export type ScopeSelector =
   | {
@@ -174,6 +177,7 @@ export interface DiagnosticsReadResult {
   readonly scope: ScopeSelector;
   readonly diagnostic_entries: readonly DiagnosticEntryItem[];
   readonly status: string;
+  readonly operation?: OperationItem | null;
 }
 
 export interface SessionEstablishResult {
@@ -190,6 +194,7 @@ export interface SessionReadResult {
   readonly expires_at: string;
   readonly capability_version: number;
   readonly version?: number;
+  readonly purpose?: "STANDARD" | "BOOTSTRAP_RESTRICTED" | string;
 }
 
 export interface SessionRefreshResult {
@@ -233,4 +238,322 @@ export interface SyntheticEntryResult {
   readonly default_tenant_id: string;
   readonly default_community_id: string;
   readonly external_effects_enabled: boolean;
+}
+
+// ============================================================================
+// DEV-26 Management, Bootstrap, Step-Up Assurance, Team, Custody, Binding, Ops
+// ============================================================================
+
+export interface SecurityReferences {
+  readonly proof_id?: string;
+  readonly approval_ids?: readonly string[];
+  readonly jit_id?: string;
+}
+
+export interface BootstrapSessionEstablishResult {
+  readonly session_id: string;
+  readonly subject_id: string;
+  readonly scope_kind: "GLOBAL_OWNER";
+  readonly version: number;
+  readonly state: "ACTIVE";
+  readonly expires_at: string;
+  readonly purpose: "BOOTSTRAP_RESTRICTED";
+  readonly bootstrap_nomination_id: string;
+  readonly telegram_identity_verified: boolean;
+}
+
+export interface ProjectCreateResult {
+  readonly id: string;
+  readonly name: string;
+  readonly version: number;
+  readonly state: "STAGED";
+  readonly bootstrap_permit_id: string;
+  readonly verified_enrollment_id: string;
+  readonly resource_setup: ProjectResourceSetup;
+}
+
+export interface FirstOwnerActivateResult {
+  readonly project_id: string;
+  readonly version: number;
+  readonly state: "ACTIVE";
+  readonly intent: "FIRST_OWNER";
+  readonly operation_id: string;
+  readonly granted_capabilities: readonly string[];
+  readonly session_upgraded: boolean;
+}
+
+export interface AssuranceReadResult {
+  readonly reference_id: string;
+  readonly state: string;
+  readonly expires_at: string;
+  readonly version: number;
+  readonly record_kind: "STEP_UP_PROOF" | "APPROVAL" | string;
+  readonly binding: Readonly<Record<string, unknown>>;
+}
+
+export interface AssuranceEstablishResult {
+  readonly reference_id: string;
+  readonly state: "ACTIVE" | string;
+  readonly expires_at: string;
+  readonly proof_status: "ACTIVE" | string;
+  readonly approval_status: "NOT_REQUIRED" | "PENDING" | "APPROVED" | "DECLINED" | string;
+  readonly next_action: "PROCEED" | "APPROVE" | string;
+  readonly challenge_version: number;
+  readonly version: number;
+  readonly intent_id: string;
+  readonly approval_id: string | null;
+}
+
+export interface AssuranceApproveResult {
+  readonly reference_id: string;
+  readonly state: "APPROVED" | "DECLINED";
+  readonly expires_at: string;
+  readonly version: number;
+}
+
+export interface TeamMemberGrantItem {
+  readonly grant_id: string;
+  readonly version: number;
+  readonly delegable: boolean;
+  readonly resource_id: string | null;
+}
+
+export interface TeamMemberItem {
+  readonly subject_id: string;
+  readonly role_label: PresentationRole | string;
+  readonly state: string;
+  readonly version: number;
+  readonly capability_grant_id: string | null;
+  readonly capabilities: readonly string[];
+  readonly grants: readonly TeamMemberGrantItem[];
+}
+
+export interface TeamInvitationItem {
+  readonly id: string;
+  readonly version: number;
+  readonly state: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED" | string;
+  readonly recipient_subject_id: string;
+  readonly recipient_selector: string;
+  readonly inviter_subject_id: string;
+  readonly role_label: PresentationRole | string;
+  readonly capabilities: readonly string[];
+  readonly resource_id: string | null;
+  readonly expires_at: string;
+}
+
+export interface TeamListResult {
+  readonly project_id: string;
+  readonly members: readonly TeamMemberItem[];
+  readonly invitations: readonly TeamInvitationItem[];
+  readonly available_capabilities: readonly string[];
+  readonly next_cursor: string | null;
+}
+
+export interface CapabilityInviteResult {
+  readonly id: string;
+  readonly version: number;
+  readonly state: "PENDING";
+  readonly recipient_subject_id: string;
+  readonly role_label: string;
+  readonly capabilities: readonly string[];
+  readonly expires_at: string;
+}
+
+export interface CapabilityAcceptResult {
+  readonly id: string;
+  readonly version: number;
+  readonly state: "ACTIVE";
+  readonly invitation_version: number;
+  readonly capabilities: readonly string[];
+  readonly role_label: string;
+}
+
+export interface CapabilityRevokeResult {
+  readonly id: string;
+  readonly version: number;
+  readonly state: "REVOKED";
+  readonly target_kind: "CAPABILITY" | "INVITATION";
+}
+
+export interface CustodyIntakeResult {
+  readonly intake_request_id: string;
+  readonly intake_version: number;
+  readonly custody_receipt_id: string;
+  readonly receipt_version: number;
+  readonly receipt_state: "STORED" | string;
+  readonly state: "VERIFIED" | string;
+  readonly bot_identity: string;
+  readonly bot_id: string;
+  readonly credential_version: number;
+  readonly expires_at: string;
+  readonly receipt_usable: boolean;
+  readonly readiness: "READY" | string;
+}
+
+export interface CustodyReceiptStatusItem {
+  readonly custody_receipt_id: string;
+  readonly intake_request_id: string;
+  readonly resource_id: string;
+  readonly binding_id: string;
+  readonly purpose: "STAGE" | "ROTATE" | string;
+  readonly bot_id: string;
+  readonly bot_identity: string;
+  readonly credential_version: number;
+  readonly receipt_version: number;
+  readonly receipt_state: string;
+  readonly state: string;
+  readonly readiness: string;
+  readonly receipt_usable: boolean;
+  readonly expires_at: string;
+}
+
+export interface CustodyStatusResult {
+  readonly receipts: readonly CustodyReceiptStatusItem[];
+  readonly latest: CustodyReceiptStatusItem | null;
+}
+
+export interface ManagedResourceItem {
+  readonly resource_id: string;
+  readonly community_id: string;
+  readonly name: string;
+  readonly resource_type: "GROUP" | "CHANNEL" | string;
+  readonly kind: string;
+  readonly role: "PRIMARY" | "SECONDARY" | string;
+  readonly state: "STAGED" | "VERIFIED" | "REJECTED" | "UNKNOWN" | "ACTIVE" | string;
+  readonly provider_chat_id: string | null;
+  readonly can_invite_users: boolean | null;
+  readonly is_administrator: boolean | null;
+  readonly evidence_id: string | null;
+  readonly reason_code: string | null;
+  readonly observed_at: string | null;
+  readonly guard_capability: string;
+  readonly guard_assignment: string;
+  readonly version: number;
+}
+
+export interface ResourceRegisterResult {
+  readonly resource_id: string;
+  readonly version: number;
+  readonly community_id: string;
+  readonly community_version: number;
+  readonly state: "STAGED" | string;
+  readonly kind: string;
+  readonly resource_type: "GROUP" | "CHANNEL" | string;
+  readonly role: "PRIMARY" | "SECONDARY" | string;
+}
+
+export interface ResourceControlVerifyResult {
+  readonly attempt_id: string;
+  readonly resource_id: string;
+  readonly state: "VERIFIED" | "REJECTED" | "UNKNOWN";
+  readonly reason_code: string;
+  readonly evidence_id: string | null;
+  readonly observed_at: string;
+  readonly can_invite_users: boolean | null;
+  readonly bot_rights: {
+    readonly is_administrator: boolean | null;
+    readonly can_invite_users: boolean | null;
+  };
+  readonly guard_capability: string;
+  readonly guard_assignment: string;
+}
+
+export interface ResourceReadListResult {
+  readonly items: readonly ManagedResourceItem[];
+  readonly next_cursor: string | null;
+}
+
+export interface ResourceUpdateResult {
+  readonly id: string;
+  readonly version: number;
+  readonly state: string;
+  readonly intent: "CONFIGURE";
+  readonly name: string;
+}
+
+export interface BotBindingItem {
+  readonly binding_id: string;
+  readonly project_id: string;
+  readonly bot_id: string;
+  readonly primary_resource_id: string;
+  readonly custody_receipt_id: string;
+  readonly binding_state: "STAGED" | "ACTIVE" | "DISABLED" | string;
+  readonly binding_epoch: number;
+  readonly credential_epoch: number;
+  readonly version: number;
+  readonly rights: readonly string[];
+  readonly guard_capable: boolean;
+  readonly guard_assigned: boolean;
+  readonly checked_at: string | null;
+  readonly external_state: "CONFIRMED" | "UNKNOWN" | "UNVERIFIED" | string;
+}
+
+export interface BindingListResult {
+  readonly items: readonly BotBindingItem[];
+  readonly next_cursor: string | null;
+}
+
+export interface BindingStageResult {
+  readonly binding_id: string;
+  readonly version: number;
+  readonly state: "STAGED";
+  readonly bot_id: string;
+  readonly binding_epoch: number;
+  readonly credential_epoch: number;
+  readonly operation_id: string;
+}
+
+export interface BindingActivateResult {
+  readonly binding_id: string;
+  readonly version: number;
+  readonly state: "ACTIVE";
+  readonly operation_id: string;
+  readonly intent: "BINDING";
+}
+
+export interface BindingRotateResult {
+  readonly binding_id: string;
+  readonly version: number;
+  readonly credential_epoch: number;
+  readonly state: "ACTIVE";
+  readonly operation_id: string;
+}
+
+export interface BindingTransferResult {
+  readonly binding_id: string;
+  readonly target_binding_id: string;
+  readonly version: number;
+  readonly state: "ACTIVE";
+  readonly target_tenant_id: string;
+  readonly operation_id: string;
+  readonly source_version: number;
+  readonly local_state: "TRANSFERRED" | string;
+  readonly external_state: "UNKNOWN" | string;
+}
+
+export interface BindingDisconnectResult {
+  readonly binding_id: string;
+  readonly version: number;
+  readonly state: "DISABLED";
+  readonly operation_id: string;
+  readonly external_state: "UNKNOWN" | string;
+}
+
+export interface OperationItem {
+  readonly operation_id: string;
+  readonly command_id: string;
+  readonly state: string;
+  readonly local_state: string;
+  readonly external_state: string;
+  readonly last_confirmed_observation: string | null;
+  readonly scoped_reason: string;
+  readonly correlation_id: string;
+  readonly reason_code: string;
+  readonly observed_at: string;
+}
+
+export interface OperationListResult {
+  readonly operation_ids: readonly string[];
+  readonly operations: readonly OperationItem[];
+  readonly next_cursor: string | null;
 }

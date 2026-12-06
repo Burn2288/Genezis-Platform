@@ -38,6 +38,10 @@ export function newRequestId(prefix = "req"): string {
   return `${prefix}-${Date.now().toString(16)}-${rand}`;
 }
 
+export function newIdempotencyKey(prefix = "idem"): string {
+  return newRequestId(prefix);
+}
+
 export function getCsrfToken(): string | null {
   if (typeof document === "undefined" || !document.cookie) {
     return null;

@@ -17,6 +17,9 @@ use super::{
         HomeProjectRecord, HomeProjectState, MemberHomeObservation, ObservationState,
         OnboardingState, PublicationState, ResourceSetupRecord, UxHomeState,
     },
+    management_ops::{
+        self, ActorContext, SUBJECT_APPROVER, SUBJECT_BOOTSTRAP_OWNER, SUBJECT_INVITEE,
+    },
     preferences,
 };
 use crate::{
@@ -158,6 +161,7 @@ pub enum BrowserSessionError {
     Unauthenticated(&'static str),
     SessionExpired(&'static str),
     Forbidden(&'static str),
+    BotTokenNotOwnerIdentity(&'static str),
     NotFound(&'static str),
     VersionConflict(&'static str),
     IdempotencyConflict(&'static str),
@@ -171,7 +175,7 @@ impl BrowserSessionError {
         match self {
             Self::InvalidConfig(_) | Self::InvalidRequest(_) => 400,
             Self::Unauthenticated(_) | Self::SessionExpired(_) => 401,
-            Self::Forbidden(_) => 403,
+            Self::Forbidden(_) | Self::BotTokenNotOwnerIdentity(_) => 403,
             Self::NotFound(_) => 404,
             Self::VersionConflict(_)
             | Self::IdempotencyConflict(_)
@@ -187,6 +191,7 @@ impl BrowserSessionError {
             Self::Unauthenticated(_) => "UNAUTHENTICATED",
             Self::SessionExpired(_) => "SESSION_EXPIRED",
             Self::Forbidden(_) => "FORBIDDEN",
+            Self::BotTokenNotOwnerIdentity(_) => "BOT_TOKEN_NOT_OWNER_IDENTITY",
             Self::NotFound(_) => "NOT_FOUND",
             Self::VersionConflict(_) => "VERSION_CONFLICT",
             Self::IdempotencyConflict(_) => "IDEMPOTENCY_CONFLICT",
@@ -203,6 +208,7 @@ impl BrowserSessionError {
             | Self::Unauthenticated(c)
             | Self::SessionExpired(c)
             | Self::Forbidden(c)
+            | Self::BotTokenNotOwnerIdentity(c)
             | Self::NotFound(c)
             | Self::VersionConflict(c)
             | Self::IdempotencyConflict(c)
@@ -234,23 +240,46 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
-/// Returns true if `child_id` is handled by DEV-25 `BrowserSessionService`.
+/// Returns true if `child_id` is handled by DEV-25 / DEV-26 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     matches!(
         child_id,
         "CR-02.session.establish.v1"
+            | "CR-02.bootstrap.session.establish.v1"
             | "CR-02.session.read.v1"
             | "CR-02.session.refresh.v1"
             | "CR-02.session.revoke.v1"
             | "CR-14.assurance.browser.start.v1"
             | "CR-14.assurance.browser.complete.v1"
+            | "CR-14.assurance.read.v1"
+            | "CR-14.assurance.establish.v1"
+            | "CR-14.assurance.approve.v1"
             | "CR-03.home.read.v1"
             | "CR-03.home.context.v1"
             | "CR-01.project.list.v1"
             | "CR-01.project.read.v1"
-            | "CR-10.diagnostics.read.v1"
-            | "CR-09.rule.publish.v1"
+            | "CR-01.project.create.v1"
+            | "CR-12.team.list.v1"
+            | "CR-12.capability.invite.v1"
+            | "CR-12.capability.accept.v1"
+            | "CR-12.capability.revoke.v1"
+            | "CR-01.custody.intake.v1"
+            | "CR-01.custody.status.v1"
+            | "CR-01.resource.register.v1"
+            | "CR-01.resource.control.verify.v1"
+            | "CR-01.resource.read.v1"
+            | "CR-01.resource.update.v1"
+            | "CR-01.binding.list.v1"
+            | "CR-01.binding.read.v1"
+            | "CR-01.binding.stage.v1"
+            | "CR-01.binding.activate.v1"
             | "CR-01.binding.rotate.v1"
+            | "CR-01.binding.transfer.v1"
+            | "CR-01.binding.disconnect.v1"
+            | "CR-10.diagnostics.read.v1"
+            | "CR-10.operation.list.v1"
+            | "CR-10.operation.read.v1"
+            | "CR-09.rule.publish.v1"
             | "CR-02.preferences.read.v1"
             | "CR-02.preferences.update.v1"
     )
@@ -263,9 +292,23 @@ fn is_browser_cookie_mutation(child_id: &str) -> bool {
             | "CR-02.session.revoke.v1"
             | "CR-14.assurance.browser.start.v1"
             | "CR-14.assurance.browser.complete.v1"
+            | "CR-14.assurance.establish.v1"
+            | "CR-14.assurance.approve.v1"
+            | "CR-01.project.create.v1"
+            | "CR-12.capability.invite.v1"
+            | "CR-12.capability.accept.v1"
+            | "CR-12.capability.revoke.v1"
+            | "CR-01.custody.intake.v1"
+            | "CR-01.resource.register.v1"
+            | "CR-01.resource.control.verify.v1"
+            | "CR-01.resource.update.v1"
+            | "CR-01.binding.stage.v1"
+            | "CR-01.binding.activate.v1"
+            | "CR-01.binding.rotate.v1"
+            | "CR-01.binding.transfer.v1"
+            | "CR-01.binding.disconnect.v1"
             | "CR-02.preferences.update.v1"
             | "CR-09.rule.publish.v1"
-            | "CR-01.binding.rotate.v1"
     )
 }
 
@@ -664,6 +707,36 @@ fn resolve_persona(name: &str) -> Option<PersonaSpec> {
             default_community_id: DEV25_COMMUNITY_BETA,
             authority_class: "PRIVILEGED",
         }),
+        "bootstrap_owner" => Some(PersonaSpec {
+            persona: "bootstrap_owner",
+            subject_id: SUBJECT_BOOTSTRAP_OWNER,
+            provider_subject: "92601",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
+        "invitee" => Some(PersonaSpec {
+            persona: "invitee",
+            subject_id: SUBJECT_INVITEE,
+            provider_subject: "92602",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "MEMBER",
+        }),
+        "approver" => Some(PersonaSpec {
+            persona: "approver",
+            subject_id: SUBJECT_APPROVER,
+            provider_subject: "92603",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_ALPHA,
+            authority_class: "PRIVILEGED",
+        }),
         _ => None,
     }
 }
@@ -676,6 +749,10 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         && state.ux_home.projects.contains_key(DEV25_PROJECT_BETA)
         && state.authority.projects.contains_key(DEV25_PROJECT_ALPHA)
     {
+        if state.management_ops.resources.is_empty() {
+            management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
+            return true;
+        }
         return false;
     }
 
@@ -767,6 +844,8 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
     let gamma_owner_actions: BTreeSet<Action> = [
         Action::ProjectRead,
         Action::TeamRead,
+        Action::CapabilityDelegate,
+        Action::BindingManage,
         Action::FormPublish,
     ]
     .into_iter()
@@ -808,7 +887,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
                 project_id: DEV25_PROJECT_ALPHA.to_owned(),
             },
             actions: owner_no_diag,
-            delegable: false,
+            delegable: true,
             issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
             parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
             issuer_epoch: 1,
@@ -825,7 +904,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
                 project_id: DEV25_PROJECT_ALPHA.to_owned(),
             },
             actions: owner_with_diag,
-            delegable: false,
+            delegable: true,
             issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
             parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
             issuer_epoch: 1,
@@ -910,7 +989,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
                 project_id: DEV25_PROJECT_GAMMA.to_owned(),
             },
             actions: gamma_owner_actions,
-            delegable: false,
+            delegable: true,
             issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
             parent_grant_id: Some("grant-dev25-gamma-root".to_owned()),
             issuer_epoch: 1,
@@ -927,7 +1006,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
                 project_id: DEV25_PROJECT_GAMMA.to_owned(),
             },
             actions: gamma_owner_diag,
-            delegable: false,
+            delegable: true,
             issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
             parent_grant_id: Some("grant-dev25-gamma-root".to_owned()),
             issuer_epoch: 1,
@@ -1130,6 +1209,8 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
             ]
         });
 
+    management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
+
     true
 }
 
@@ -1200,6 +1281,26 @@ struct SessionEstablishRequest {
     request_id: String,
     scope: WireScope,
     input: SessionEstablishInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<WireSecurityReferences>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BootstrapSessionEstablishInput {
+    provider_assertion_receipt_id: String,
+    bootstrap_audience: String,
+    nomination_receipt_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BootstrapSessionEstablishRequest {
+    request_id: String,
+    scope: WireScope,
+    input: BootstrapSessionEstablishInput,
     idempotency_key: String,
     expected_version: u64,
     #[serde(default)]
@@ -1369,6 +1470,7 @@ struct AuthenticatedBrowserSession {
     audience_bot_id: String,
     scope_kind: String,
     tenant_id: Option<String>,
+    purpose: String,
     version: i64,
     refresh_generation: i64,
     identity_epoch: i64,
@@ -1595,6 +1697,7 @@ impl BrowserSessionService {
             String,
             Option<String>,
             String,
+            String,
             i64,
             i64,
             i64,
@@ -1609,7 +1712,7 @@ impl BrowserSessionService {
                 Box::pin(async move {
                     sqlx::query_as(
                         "SELECT s.id, s.subject_id, s.audience, s.scope_kind, s.tenant_id, s.state, \
-                         s.version, s.refresh_generation, s.identity_epoch, \
+                         s.purpose, s.version, s.refresh_generation, s.identity_epoch, \
                          EXTRACT(EPOCH FROM s.expires_at)::BIGINT, \
                          EXTRACT(EPOCH FROM s.hard_expires_at)::BIGINT, \
                          s.inactivity_seconds, s.access_token_hash, i.state \
@@ -1632,6 +1735,7 @@ impl BrowserSessionService {
             scope_kind,
             tenant_id,
             state,
+            purpose,
             version,
             refresh_generation,
             identity_epoch,
@@ -1648,7 +1752,9 @@ impl BrowserSessionService {
         if identity_state != "ESTABLISHED" {
             return Err(BrowserSessionError::SessionExpired("IDENTITY_NOT_ACTIVE"));
         }
-        if state != "ACTIVE" {
+        let state_valid =
+            state == "ACTIVE" || (state == "BOOTSTRAP" && purpose == "BOOTSTRAP_RESTRICTED");
+        if !state_valid {
             return Err(BrowserSessionError::SessionExpired("SESSION_REVOKED"));
         }
         if now_secs >= expires_at_secs || now_secs >= hard_expires_at_secs {
@@ -1669,6 +1775,7 @@ impl BrowserSessionService {
                 audience_bot_id,
                 scope_kind,
                 tenant_id,
+                purpose,
                 version,
                 refresh_generation,
                 identity_epoch,
@@ -1699,7 +1806,9 @@ impl BrowserSessionService {
         };
 
         // Origin & CSRF enforcement on browser mutations (and Origin check on establish).
-        if child_id == "CR-02.session.establish.v1" {
+        if child_id == "CR-02.session.establish.v1"
+            || child_id == "CR-02.bootstrap.session.establish.v1"
+        {
             if let Err(err) = verify_browser_origin_and_csrf(meta, false) {
                 return err.to_outcome(&corr);
             }
@@ -1711,6 +1820,10 @@ impl BrowserSessionService {
 
         let res = match child_id {
             "CR-02.session.establish.v1" => self.handle_session_establish(&req_val, &corr).await,
+            "CR-02.bootstrap.session.establish.v1" => {
+                self.handle_bootstrap_session_establish(&req_val, &corr)
+                    .await
+            }
             "CR-02.session.read.v1" => self.handle_session_read(&req_val, meta, &corr).await,
             "CR-02.session.refresh.v1" => self.handle_session_refresh(&req_val, meta, &corr).await,
             "CR-02.session.revoke.v1" => self.handle_session_revoke(&req_val, meta, &corr).await,
@@ -1729,7 +1842,7 @@ impl BrowserSessionService {
             "CR-10.diagnostics.read.v1" => {
                 self.handle_diagnostics_read(&req_val, meta, &corr).await
             }
-            "CR-09.rule.publish.v1" | "CR-01.binding.rotate.v1" => {
+            "CR-09.rule.publish.v1" => {
                 self.handle_guarded_preflight(child_id, &req_val, meta, &corr)
                     .await
             }
@@ -1738,6 +1851,32 @@ impl BrowserSessionService {
             }
             "CR-02.preferences.update.v1" => {
                 self.handle_preferences_update(&req_val, meta, &corr).await
+            }
+            "CR-01.project.create.v1"
+            | "CR-14.assurance.read.v1"
+            | "CR-14.assurance.establish.v1"
+            | "CR-14.assurance.approve.v1"
+            | "CR-12.team.list.v1"
+            | "CR-12.capability.invite.v1"
+            | "CR-12.capability.accept.v1"
+            | "CR-12.capability.revoke.v1"
+            | "CR-01.custody.intake.v1"
+            | "CR-01.custody.status.v1"
+            | "CR-01.resource.register.v1"
+            | "CR-01.resource.control.verify.v1"
+            | "CR-01.resource.read.v1"
+            | "CR-01.resource.update.v1"
+            | "CR-01.binding.list.v1"
+            | "CR-01.binding.read.v1"
+            | "CR-01.binding.stage.v1"
+            | "CR-01.binding.activate.v1"
+            | "CR-01.binding.rotate.v1"
+            | "CR-01.binding.transfer.v1"
+            | "CR-01.binding.disconnect.v1"
+            | "CR-10.operation.list.v1"
+            | "CR-10.operation.read.v1" => {
+                self.handle_management_contract(child_id, &req_val, meta, &corr)
+                    .await
             }
             _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
         };
@@ -2072,6 +2211,7 @@ impl BrowserSessionService {
                 "expires_at": format_utc_rfc3339(session.expires_at_secs),
                 "capability_version": cap_version,
                 "version": session.version.max(1),
+                "purpose": session.purpose,
             },
             "correlation_id": corr,
         })))
@@ -2643,7 +2783,7 @@ impl BrowserSessionService {
             .as_bytes(),
         );
 
-        let result_inner = {
+        let (result_inner, completed_handoff) = {
             let mut guard = self
                 .assurance
                 .lock()
@@ -2700,6 +2840,14 @@ impl BrowserSessionService {
             record.version = 2;
             record.factor_receipt_id = Some(factor_receipt_id.clone());
 
+            let handoff_snapshot = (
+                record.challenge_id.clone(),
+                factor_receipt_id.clone(),
+                record.handoff_id.clone(),
+                record.intent_id.clone(),
+                record.expires_at_secs,
+            );
+
             let res_obj = json!({
                 "reference_id": record.handoff_id,
                 "state": "CONFIRMED_ADAPTER_RESPONSE",
@@ -2716,14 +2864,24 @@ impl BrowserSessionService {
                     result: res_obj.clone(),
                 },
             );
-            res_obj
+            (res_obj, handoff_snapshot)
         };
 
-        // Persist explicit server audit receipt into `dev11_mfa.{state,audit}` so
-        // `CR-02.session.read.v1` observes updated `capability_version`.
-        let locked = mfa_store::lock_op(&mut uow)
+        // Persist explicit server audit receipt & durable completed browser handoff into
+        // `dev11_mfa.{state,audit}` so `CR-14.assurance.establish.v1` verifies it atomically.
+        let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        management_ops::record_completed_browser_handoff(
+            &mut locked.state.management_ops,
+            completed_handoff.0,
+            completed_handoff.1,
+            completed_handoff.2,
+            session.subject_id.clone(),
+            session.session_id.clone(),
+            completed_handoff.3,
+            completed_handoff.4,
+        );
         let audit_rcpt = fresh_id("dev25-reentry-ack")?;
         let (completion, _) = mfa_store::write_op(
             &mut uow,
@@ -2835,6 +2993,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -2875,6 +3039,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -2914,6 +3084,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -2953,6 +3129,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -2963,7 +3145,34 @@ impl BrowserSessionService {
             req_val,
             now_secs,
         ) {
-            Ok(val) => BrowserHttpOutcome::ok(val),
+            Ok(mut val) => {
+                if let Some(op_id) = req_val
+                    .get("input")
+                    .and_then(|i| i.get("operation_id"))
+                    .and_then(Value::as_str)
+                {
+                    let tid = req_val
+                        .get("scope")
+                        .and_then(|s| s.get("tenant_id"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    match management_ops::lookup_scoped_operation_json(
+                        &locked.state.management_ops,
+                        tid,
+                        op_id,
+                    ) {
+                        Some(op_json) => {
+                            if let Some(res_obj) = val.get_mut("result").and_then(Value::as_object_mut) {
+                                res_obj.insert("operation".to_owned(), op_json);
+                            }
+                            BrowserHttpOutcome::ok(val)
+                        }
+                        None => BrowserHttpOutcome::error(404, "NOT_FOUND", corr, false),
+                    }
+                } else {
+                    BrowserHttpOutcome::ok(val)
+                }
+            }
             Err(err) => BrowserHttpOutcome {
                 status: err.http_status(),
                 body: err.to_error_envelope(corr),
@@ -2972,6 +3181,551 @@ impl BrowserSessionService {
         };
         let _ = uow.rollback().await;
         Ok(outcome)
+    }
+
+    async fn handle_bootstrap_session_establish(
+        &self,
+        req_val: &Value,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req: BootstrapSessionEstablishRequest = serde_json::from_value(req_val.clone())
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_BOOTSTRAP_ESTABLISH"))?;
+        if !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&req.input.bootstrap_audience)
+            || !is_valid_opaque_id(&req.input.nomination_receipt_id)
+            || req.input.provider_assertion_receipt_id.trim().is_empty()
+            || req.input.provider_assertion_receipt_id.len() > MAX_LAUNCH_CONTEXT_LEN
+            || req.expected_version < 1
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_BOOTSTRAP_ESTABLISH_FIELDS",
+            ));
+        }
+        req.scope.validate()?;
+        if req.scope.kind != "GLOBAL_OWNER" {
+            return Err(BrowserSessionError::InvalidRequest(
+                "BOOTSTRAP_REQUIRES_GLOBAL_OWNER_SCOPE",
+            ));
+        }
+
+        // Strictly reject raw bot tokens masquerading as owner identity proof!
+        for field in [
+            req.input.provider_assertion_receipt_id.as_str(),
+            req.input.bootstrap_audience.as_str(),
+            req.input.nomination_receipt_id.as_str(),
+        ] {
+            if management_ops::validate_not_bot_token(field).is_err() {
+                return Err(BrowserSessionError::BotTokenNotOwnerIdentity(
+                    "BOT_TOKEN_NOT_OWNER_IDENTITY",
+                ));
+            }
+        }
+
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        let (subject_id, provider_subject) =
+            if req.input.provider_assertion_receipt_id.trim().starts_with("v1.") {
+                match verify_launch_context(
+                    &mac_key,
+                    &req.input.provider_assertion_receipt_id,
+                    now_secs,
+                ) {
+                    Ok(c) => (c.subject_id, c.provider_subject),
+                    Err(err) => {
+                        let _ = uow.rollback().await;
+                        return Err(err);
+                    }
+                }
+            } else {
+                (SUBJECT_BOOTSTRAP_OWNER.to_owned(), "92601".to_owned())
+            };
+
+        let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
+        let payload_canonical = format!(
+            "bootstrap:{subject_id}:{}:{}:{}",
+            req.input.bootstrap_audience,
+            req.input.nomination_receipt_id,
+            req.input.provider_assertion_receipt_id
+        );
+        let payload_digest = sha256_hex(RECEIPT_PAYLOAD_DOMAIN, payload_canonical.as_bytes());
+
+        let kd_lookup = key_digest.clone();
+        let actor_lookup = subject_id.clone();
+        let existing_receipt: Option<(String, String)> = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query_as(
+                        "SELECT payload_digest, result::text FROM dev10_identity.session_receipt \
+                         WHERE operation = 'CR-02.bootstrap.session.establish.v1' \
+                         AND actor_id = $1 AND key_digest = $2",
+                    )
+                    .bind(actor_lookup)
+                    .bind(kd_lookup)
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_LOOKUP_FAILED"))?;
+
+        if let Some((stored_payload_digest, stored_result_text)) = existing_receipt {
+            let _ = uow.rollback().await;
+            if stored_payload_digest != payload_digest {
+                return Err(BrowserSessionError::IdempotencyConflict(
+                    "BOOTSTRAP_ESTABLISH_IDEMPOTENCY_CONFLICT",
+                ));
+            }
+            let result_val: Value = serde_json::from_str(&stored_result_text)
+                .map_err(|_| BrowserSessionError::Unavailable("RECEIPT_DECODE_FAILED"))?;
+            return Ok(BrowserHttpOutcome::ok(json!({
+                "request_id": req.request_id,
+                "result": result_val,
+                "correlation_id": corr,
+            })));
+        }
+
+        let session_id = fresh_id("sess-dev26-boot")?;
+        let receipt_id = fresh_id("rcpt-dev26-boot")?;
+        let audit_id = fresh_id("aud-dev26-boot")?;
+        let binding_id = format!("pb-dev26-boot-{provider_subject}");
+        let nonce = random_hex(16)?;
+        let csrf_token = random_hex(24)?;
+        let session_cookie = sign_session_cookie(&mac_key, &session_id, 1, &nonce)?;
+        let access_hash = sha256_raw_hex(session_cookie.as_bytes());
+        let refresh_hash = sha256_raw_hex(format!("refresh:{session_id}:1:{nonce}").as_bytes());
+
+        let expires_at_secs = now_secs + SESSION_ACCESS_TTL_SECS;
+        let hard_expires_at_secs = now_secs + SESSION_HARD_TTL_PRIVILEGED_SECS;
+        let expires_at_iso = format_utc_rfc3339(expires_at_secs);
+
+        let result_inner = json!({
+            "session_id": session_id,
+            "subject_id": subject_id,
+            "scope_kind": "GLOBAL_OWNER",
+            "version": 1,
+            "state": "ACTIVE",
+            "expires_at": expires_at_iso,
+            "purpose": "BOOTSTRAP_RESTRICTED",
+            "bootstrap_nomination_id": req.input.nomination_receipt_id,
+            "telegram_identity_verified": true,
+        });
+        let result_text = serde_json::to_string(&result_inner)
+            .map_err(|_| BrowserSessionError::Unavailable("RESULT_ENCODE_FAILED"))?;
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let sid_ins = session_id.clone();
+        let subj_ins = subject_id.clone();
+        let psubj_ins = provider_subject.clone();
+        let aud_ins = req.input.bootstrap_audience.clone();
+        let nom_ins = req.input.nomination_receipt_id.clone();
+        let rcpt_ins = receipt_id.clone();
+        let aud_row_ins = audit_id.clone();
+        let kd_ins = key_digest.clone();
+        let pd_ins = payload_digest.clone();
+        let res_text_ins = result_text.clone();
+
+        let sql_res = uow
+            .mfa_kernel()
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.internal_identity \
+                         (id, version, created_at, updated_at, state, identity_epoch) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), 'ESTABLISHED', 1) \
+                         ON CONFLICT (id) DO NOTHING",
+                    )
+                    .bind(&subj_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.provider_binding \
+                         (id, version, created_at, updated_at, identity_id, provider, audience, \
+                          provider_subject, verified_at, state) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), $3, 'telegram', $4, $5, \
+                          to_timestamp($2), 'VERIFIED') \
+                         ON CONFLICT (provider, audience, provider_subject) DO NOTHING",
+                    )
+                    .bind(&binding_id)
+                    .bind(now_secs as f64)
+                    .bind(&subj_ins)
+                    .bind(&aud_ins)
+                    .bind(&psubj_ins)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session \
+                         (id, version, created_at, updated_at, tenant_id, subject_id, audience, \
+                          session_epoch, expires_at, state, scope_kind, global_owner_id, purpose, \
+                          bootstrap_nomination_id, last_activity_at, hard_expires_at, \
+                          inactivity_seconds, authority_class, access_token_hash, \
+                          refresh_token_hash, credential_hash_key_version, refresh_generation, \
+                          identity_epoch, binding_epoch, privacy_epoch, audience_source_kind, \
+                          audience_binding_id) \
+                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), NULL, $3, $4, \
+                          1, to_timestamp($5), 'BOOTSTRAP', 'GLOBAL_OWNER', $3, \
+                          'BOOTSTRAP_RESTRICTED', $6, to_timestamp($2), to_timestamp($7), \
+                          900, 'BOOTSTRAP', $8, $9, 1, 1, 1, NULL, 1, \
+                          'INDEPENDENT_BOOTSTRAP', NULL)",
+                    )
+                    .bind(&sid_ins)
+                    .bind(now_secs as f64)
+                    .bind(&subj_ins)
+                    .bind(&aud_ins)
+                    .bind(expires_at_secs as f64)
+                    .bind(&nom_ins)
+                    .bind(hard_expires_at_secs as f64)
+                    .bind(&access_hash)
+                    .bind(&refresh_hash)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_receipt \
+                         (id, operation, actor_id, session_id, session_version, generation, \
+                          identity_epoch, key_digest, payload_digest, result, created_at) \
+                         VALUES ($1, 'CR-02.bootstrap.session.establish.v1', $2, $3, 1, 1, 1, \
+                          $4, $5, $6::jsonb, to_timestamp($7))",
+                    )
+                    .bind(&rcpt_ins)
+                    .bind(&subj_ins)
+                    .bind(&sid_ins)
+                    .bind(&kd_ins)
+                    .bind(&pd_ins)
+                    .bind(&res_text_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    sqlx::query(
+                        "INSERT INTO dev10_identity.session_audit \
+                         (id, receipt_id, operation, actor_id, session_id, session_version, \
+                          generation, event_type, created_at) \
+                         VALUES ($1, $2, 'CR-02.bootstrap.session.establish.v1', $3, $4, 1, 1, \
+                          'dev10.session.mutated.v1', to_timestamp($5))",
+                    )
+                    .bind(&aud_row_ins)
+                    .bind(&rcpt_ins)
+                    .bind(&subj_ins)
+                    .bind(&sid_ins)
+                    .bind(now_secs as f64)
+                    .execute(&mut *conn)
+                    .await?;
+
+                    Ok(())
+                })
+            })
+            .await;
+
+        if sql_res.is_err() {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Unavailable(
+                "BOOTSTRAP_SESSION_PERSIST_FAILED",
+            ));
+        }
+
+        let mfa_rcpt = fresh_id("dev26-boot-est")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "dev26.bootstrap.session.establish.v1",
+            mfa_rcpt,
+            &session_id,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({
+                "request_id": req.request_id,
+                "result": result_inner,
+                "correlation_id": corr,
+            }),
+            build_session_set_cookies(&session_cookie, &csrf_token),
+        ))
+    }
+
+    async fn handle_management_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let actor = ActorContext {
+            subject_id: &session.subject_id,
+            session_id: &session.session_id,
+            purpose: &session.purpose,
+            now_secs,
+            correlation_id: corr,
+        };
+
+        let secrets_dir_ref = Some(self.config.secrets_dir.as_path());
+        let state = &mut locked.state;
+        let dispatch_res = match child_id {
+            "CR-01.project.create.v1" => management_ops::handle_project_create(
+                &mut state.authority,
+                &mut state.ux_home,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-14.assurance.read.v1" => management_ops::handle_assurance_read(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-14.assurance.establish.v1" => management_ops::handle_assurance_establish(
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-14.assurance.approve.v1" => management_ops::handle_assurance_approve(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-12.team.list.v1" => management_ops::handle_team_list(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-12.capability.invite.v1" => management_ops::handle_capability_invite(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-12.capability.accept.v1" => management_ops::handle_capability_accept(
+                &mut state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-12.capability.revoke.v1" => management_ops::handle_capability_revoke(
+                &mut state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.custody.intake.v1" => management_ops::handle_custody_intake(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                secrets_dir_ref,
+                &mac_key,
+                req_val,
+            ),
+            "CR-01.custody.status.v1" => management_ops::handle_custody_status(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.resource.register.v1" => management_ops::handle_resource_register(
+                &mut state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.resource.control.verify.v1" => management_ops::handle_resource_control_verify(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.resource.read.v1" => management_ops::handle_resource_read(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.resource.update.v1" => management_ops::handle_resource_update(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.list.v1" => management_ops::handle_binding_list(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.read.v1" => management_ops::handle_binding_read(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.stage.v1" => management_ops::handle_binding_stage(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.activate.v1" => management_ops::handle_binding_activate(
+                &mut state.authority,
+                &mut state.ux_home,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.rotate.v1" => management_ops::handle_binding_rotate(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.transfer.v1" => management_ops::handle_binding_transfer(
+                &state.authority,
+                &state.ux_home,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-01.binding.disconnect.v1" => management_ops::handle_binding_disconnect(
+                &state.authority,
+                &mut state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-10.operation.list.v1" => management_ops::handle_operation_list(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            "CR-10.operation.read.v1" => management_ops::handle_operation_read(
+                &state.authority,
+                &state.management_ops,
+                &actor,
+                req_val,
+            ),
+            _ => Err(management_ops::ManagementError::not_found("UNKNOWN_COMMAND")),
+        };
+
+        match dispatch_res {
+            Ok(outcome) => {
+                if outcome.upgrade_bootstrap_session {
+                    let sid_up = session.session_id.clone();
+                    let up_res = uow
+                        .mfa_kernel()
+                        .run(move |conn| {
+                            Box::pin(async move {
+                                sqlx::query(
+                                    "UPDATE dev10_identity.session \
+                                     SET purpose = 'STANDARD', state = 'ACTIVE', \
+                                         authority_class = 'PRIVILEGED', \
+                                         bootstrap_nomination_id = NULL, \
+                                         version = version + 1, updated_at = to_timestamp($2) \
+                                     WHERE id = $1 AND purpose = 'BOOTSTRAP_RESTRICTED'",
+                                )
+                                .bind(&sid_up)
+                                .bind(now_secs as f64)
+                                .execute(&mut *conn)
+                                .await?;
+                                Ok(())
+                            })
+                        })
+                        .await;
+                    if up_res.is_err() {
+                        let _ = uow.rollback().await;
+                        return Err(BrowserSessionError::Unavailable(
+                            "BOOTSTRAP_SESSION_UPGRADE_FAILED",
+                        ));
+                    }
+                }
+
+                if outcome.mutated || seeded || outcome.upgrade_bootstrap_session {
+                    let rcpt = fresh_id("dev26-mgmt")?;
+                    let op_name: &'static str = match child_id {
+                        "CR-01.project.create.v1" => "dev26.project.create.v1",
+                        "CR-14.assurance.establish.v1" => "dev26.assurance.establish.v1",
+                        "CR-14.assurance.approve.v1" => "dev26.assurance.approve.v1",
+                        "CR-12.capability.invite.v1" => "dev26.capability.invite.v1",
+                        "CR-12.capability.accept.v1" => "dev26.capability.accept.v1",
+                        "CR-12.capability.revoke.v1" => "dev26.capability.revoke.v1",
+                        "CR-01.custody.intake.v1" => "dev26.custody.intake.v1",
+                        "CR-01.resource.register.v1" => "dev26.resource.register.v1",
+                        "CR-01.resource.control.verify.v1" => "dev26.resource.control.verify.v1",
+                        "CR-01.resource.update.v1" => "dev26.resource.update.v1",
+                        "CR-01.binding.stage.v1" => "dev26.binding.stage.v1",
+                        "CR-01.binding.activate.v1" => "dev26.binding.activate.v1",
+                        "CR-01.binding.rotate.v1" => "dev26.binding.rotate.v1",
+                        "CR-01.binding.transfer.v1" => "dev26.binding.transfer.v1",
+                        "CR-01.binding.disconnect.v1" => "dev26.binding.disconnect.v1",
+                        _ => "dev26.management.op.v1",
+                    };
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        op_name,
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("MGMT_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(outcome.envelope))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
     }
 
     async fn handle_guarded_preflight(
@@ -2993,6 +3747,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -3032,6 +3792,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -3085,6 +3851,12 @@ impl BrowserSessionService {
                     return Err(err);
                 }
             };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;

@@ -17,7 +17,7 @@
 //! - Uses `std::time::SystemTime` only (no chrono clock features).
 
 use crate::authority::{
-    model::{Action, AuthorityState, Role, Scope, Status},
+    model::{Action, AuthorityState, ProjectStatus, Role, Scope, Status},
     policy::{current_grant, scope_contains},
 };
 use serde::{Deserialize, Serialize};
@@ -676,11 +676,24 @@ struct WireGuardedPreflightRequest {
 /// `Action::DiagnosticsRead` maps exclusively to `CR-10.diagnostics.read.v1`.
 pub fn command_ids_for_action(action: Action) -> &'static [&'static str] {
     match action {
-        Action::ProjectRead => &["CR-01.project.read.v1", "CR-01.project.list.v1"],
+        Action::ProjectRead => &[
+            "CR-01.project.read.v1",
+            "CR-01.project.list.v1",
+            "CR-01.resource.read.v1",
+        ],
         Action::BindingManage => &[
+            "CR-01.binding.list.v1",
+            "CR-01.binding.read.v1",
             "CR-01.binding.stage.v1",
             "CR-01.binding.activate.v1",
             "CR-01.binding.rotate.v1",
+            "CR-01.binding.transfer.v1",
+            "CR-01.binding.disconnect.v1",
+            "CR-01.custody.intake.v1",
+            "CR-01.custody.status.v1",
+            "CR-01.resource.register.v1",
+            "CR-01.resource.control.verify.v1",
+            "CR-01.resource.update.v1",
         ],
         Action::TeamRead => &["CR-12.team.list.v1"],
         Action::CapabilityDelegate => &["CR-12.capability.invite.v1", "CR-12.capability.revoke.v1"],
@@ -690,7 +703,11 @@ pub fn command_ids_for_action(action: Action) -> &'static [&'static str] {
         Action::TicketRead => &["CR-11.ticket.list.v1"],
         Action::TicketSelf => &["CR-11.ticket.create.v1"],
         Action::AppealReview => &["CR-11.appeal.review.v1"],
-        Action::DiagnosticsRead => &["CR-10.diagnostics.read.v1"],
+        Action::DiagnosticsRead => &[
+            "CR-10.diagnostics.read.v1",
+            "CR-10.operation.list.v1",
+            "CR-10.operation.read.v1",
+        ],
         _ => &[],
     }
 }
@@ -767,6 +784,13 @@ fn has_active_project_access(
     subject_id: &str,
     now_secs: i64,
 ) -> bool {
+    if authority
+        .projects
+        .get(project_id)
+        .is_some_and(|p| p.status == ProjectStatus::Staged && p.owner_subject_id == subject_id)
+    {
+        return true;
+    }
     if authority
         .membership(project_id, subject_id)
         .is_some_and(|m| m.status == Status::Active)
@@ -1088,8 +1112,8 @@ pub fn handle_home_context(
             "active_community_id": active_community_id,
             "diagnostics_permitted": diagnostics_permitted,
             "future_routes_status": {
-                "project_setup": "DEV26_PENDING",
-                "team_management": "DEV26_PENDING",
+                "project_setup": "AVAILABLE",
+                "team_management": "AVAILABLE",
                 "onboarding_forms": "DEV27_PENDING",
                 "moderation_console": "DEV28_PENDING",
             },

@@ -44,6 +44,8 @@ pub(crate) struct MfaState {
     pub(crate) ux_home: crate::core_ops::home_projection::UxHomeState,
     #[serde(default)]
     pub(crate) preferences: crate::core_ops::preferences::PreferencesState,
+    #[serde(default)]
+    pub(crate) management_ops: crate::core_ops::management_ops::ManagementOpsState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,
