@@ -23,6 +23,17 @@ export interface ResourcesPanelProps {
   readonly onResourcesChanged?: () => Promise<void> | void;
 }
 
+type ResourceStepUpCommandId =
+  | "CR-01.resource.register.v1"
+  | "CR-01.resource.control.verify.v1"
+  | "CR-01.resource.update.v1";
+
+interface BoundStepUpProof {
+  readonly proofId: string;
+  readonly commandId: ResourceStepUpCommandId;
+  readonly targetId: string | null;
+}
+
 interface ResourcesCopy {
   readonly title: string;
   readonly subtitle: string;
@@ -40,6 +51,13 @@ interface ResourcesCopy {
   readonly chatIdHint: string;
   readonly stepUpRequiredHint: string;
   readonly stepUpActiveHint: string;
+  readonly stepUpActionLabel: string;
+  readonly stepUpActionRegister: string;
+  readonly stepUpActionVerify: string;
+  readonly stepUpActionUpdate: string;
+  readonly stepUpTargetLabel: string;
+  readonly stepUpNoTargetsOption: string;
+  readonly stepUpActiveBoundPrefix: string;
   readonly registerBtn: string;
   readonly registeringBtn: string;
   readonly listSectionTitle: string;
@@ -107,8 +125,15 @@ const COPY: Record<Locale, ResourcesCopy> = {
     chatIdHint:
       "Синтетические правила проверки: -1002601001 -> VERIFIED; -100999... (или insufficient) -> REJECTED (недостаточно прав); -100888... (или unknown) -> UNKNOWN (наблюдение не подтверждено).",
     stepUpRequiredHint:
-      "Пройдите подтверждение Step-Up ниже перед регистрацией, проверкой прав или переименованием ресурса. Доказательство одноразовое.",
+      "Пройдите подтверждение Step-Up ниже перед регистрацией, проверкой прав или переименованием ресурса. Доказательство одноразовое и привязано к выбранному действию и ресурсу.",
     stepUpActiveHint: "Одноразовое доказательство Step-Up готово к использованию.",
+    stepUpActionLabel: "Действие для подтверждения Step-Up",
+    stepUpActionRegister: "Регистрация ресурса (CR-01.resource.register.v1)",
+    stepUpActionVerify: "Проверка контроля ресурса (CR-01.resource.control.verify.v1)",
+    stepUpActionUpdate: "Обновление названия ресурса (CR-01.resource.update.v1)",
+    stepUpTargetLabel: "Целевой ресурс для Step-Up",
+    stepUpNoTargetsOption: "Нет зарегистрированных ресурсов",
+    stepUpActiveBoundPrefix: "Доказательство привязано к",
     registerBtn: "Зарегистрировать ресурс",
     registeringBtn: "Регистрация…",
     listSectionTitle: "Зарегистрированные ресурсы",
@@ -190,8 +215,15 @@ const COPY: Record<Locale, ResourcesCopy> = {
     chatIdHint:
       "Synthetic verification rules: -1002601001 -> VERIFIED; -100999... (or insufficient) -> REJECTED (insufficient bot rights); -100888... (or unknown) -> UNKNOWN (observation unconfirmed).",
     stepUpRequiredHint:
-      "Complete Step-Up verification below before registering, verifying, or renaming a resource. Each proof is single-use.",
+      "Complete Step-Up verification below before registering, verifying, or renaming a resource. Each proof is single-use and bound to the selected command and target resource.",
     stepUpActiveHint: "Single-use Step-Up proof is active and ready for one mutation.",
+    stepUpActionLabel: "Step-Up Target Action",
+    stepUpActionRegister: "Register resource (CR-01.resource.register.v1)",
+    stepUpActionVerify: "Verify resource control (CR-01.resource.control.verify.v1)",
+    stepUpActionUpdate: "Update resource name (CR-01.resource.update.v1)",
+    stepUpTargetLabel: "Step-Up Target Resource",
+    stepUpNoTargetsOption: "No registered resources",
+    stepUpActiveBoundPrefix: "Proof bound to",
     registerBtn: "Register Resource",
     registeringBtn: "Registering…",
     listSectionTitle: "Registered Resources",
@@ -353,7 +385,11 @@ export function ResourcesPanel({
   const [typeInput, setTypeInput] = useState<"GROUP" | "CHANNEL">("GROUP");
   const [chatInput, setChatInput] = useState<string>("");
 
-  const [proofId, setProofId] = useState<string | null>(null);
+  const [stepUpCommandId, setStepUpCommandId] = useState<ResourceStepUpCommandId>(
+    "CR-01.resource.register.v1",
+  );
+  const [stepUpTargetResourceId, setStepUpTargetResourceId] = useState<string>("");
+  const [stepUpProof, setStepUpProof] = useState<BoundStepUpProof | null>(null);
   const [stepUpResetKey, setStepUpResetKey] = useState<number>(0);
 
   const [registerBusy, setRegisterBusy] = useState<boolean>(false);
@@ -370,7 +406,7 @@ export function ResourcesPanel({
     useState<ResourceControlVerifyResult | null>(null);
 
   const resetSingleUseProof = useCallback(() => {
-    setProofId(null);
+    setStepUpProof(null);
     setStepUpResetKey((prev) => prev + 1);
   }, []);
 
@@ -412,6 +448,8 @@ export function ResourcesPanel({
 
   useEffect(() => {
     resetSingleUseProof();
+    setStepUpCommandId("CR-01.resource.register.v1");
+    setStepUpTargetResourceId("");
     setMutationError(null);
     setValidationMessage(null);
     setStatusNotice(null);
@@ -421,11 +459,40 @@ export function ResourcesPanel({
     void fetchList();
   }, [fetchList, resetSingleUseProof, tenantId]);
 
-  const handleStepUpReady = useCallback((payload: StepUpReadyPayload) => {
-    setProofId(payload.proofId);
-    setMutationError(null);
-    setValidationMessage(null);
-  }, []);
+  useEffect(() => {
+    if (resources.length === 0) {
+      if (stepUpTargetResourceId !== "") {
+        setStepUpTargetResourceId("");
+      }
+      return;
+    }
+    const stillExists = resources.some((item) => item.resource_id === stepUpTargetResourceId);
+    if (!stillExists) {
+      setStepUpTargetResourceId(resources[0].resource_id);
+    }
+  }, [resources, stepUpTargetResourceId]);
+
+  useEffect(() => {
+    setStepUpProof(null);
+  }, [stepUpCommandId, stepUpTargetResourceId]);
+
+  const boundTargetForCommand =
+    stepUpCommandId === "CR-01.resource.register.v1" || !stepUpTargetResourceId
+      ? undefined
+      : stepUpTargetResourceId;
+
+  const handleStepUpReady = useCallback(
+    (payload: StepUpReadyPayload) => {
+      setStepUpProof({
+        proofId: payload.proofId,
+        commandId: stepUpCommandId,
+        targetId: boundTargetForCommand ?? null,
+      });
+      setMutationError(null);
+      setValidationMessage(null);
+    },
+    [boundTargetForCommand, stepUpCommandId],
+  );
 
   const handleRegister = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -438,12 +505,12 @@ export function ResourcesPanel({
       setValidationMessage(copy.missingNameError);
       return;
     }
-    if (!proofId) {
+    if (!stepUpProof || stepUpProof.commandId !== "CR-01.resource.register.v1") {
       setValidationMessage(copy.stepUpRequiredHint);
       return;
     }
 
-    const activeProof = proofId;
+    const activeProof = stepUpProof.proofId;
     const trimmedChat = chatInput.trim();
     setRegisterBusy(true);
     try {
@@ -477,7 +544,11 @@ export function ResourcesPanel({
     setValidationMessage(null);
     setStatusNotice(null);
 
-    if (!proofId) {
+    if (
+      !stepUpProof ||
+      stepUpProof.commandId !== "CR-01.resource.control.verify.v1" ||
+      stepUpProof.targetId !== resource.resource_id
+    ) {
       setValidationMessage(copy.stepUpRequiredHint);
       return;
     }
@@ -492,7 +563,7 @@ export function ResourcesPanel({
       return;
     }
 
-    const activeProof = proofId;
+    const activeProof = stepUpProof.proofId;
     setVerifyBusyId(resource.resource_id);
     try {
       const env = await verifyResourceControl({
@@ -524,7 +595,11 @@ export function ResourcesPanel({
     setValidationMessage(null);
     setStatusNotice(null);
 
-    if (!proofId) {
+    if (
+      !stepUpProof ||
+      stepUpProof.commandId !== "CR-01.resource.update.v1" ||
+      stepUpProof.targetId !== resource.resource_id
+    ) {
       setValidationMessage(copy.stepUpRequiredHint);
       return;
     }
@@ -535,7 +610,7 @@ export function ResourcesPanel({
       return;
     }
 
-    const activeProof = proofId;
+    const activeProof = stepUpProof.proofId;
     setUpdateBusyId(resource.resource_id);
     try {
       const env = await updateResource({
@@ -562,6 +637,8 @@ export function ResourcesPanel({
 
   const isAnyMutationBusy =
     registerBusy || verifyBusyId !== null || updateBusyId !== null;
+  const hasRegisterProof =
+    stepUpProof !== null && stepUpProof.commandId === "CR-01.resource.register.v1";
 
   return (
     <section
@@ -607,16 +684,86 @@ export function ResourcesPanel({
 
       {/* Shared Single-Use Step-Up Panel for Resource Mutations */}
       <div className="card stack-sm">
+        <div className="row-wrap">
+          <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <label className="field-label" htmlFor="resource-stepup-action-field">
+              {copy.stepUpActionLabel}
+            </label>
+            <select
+              id="resource-stepup-action-field"
+              className="field-select"
+              data-testid="resource-stepup-action-select"
+              value={stepUpCommandId}
+              disabled={isAnyMutationBusy}
+              onChange={(ev) => {
+                const value = ev.target.value;
+                if (
+                  value === "CR-01.resource.register.v1" ||
+                  value === "CR-01.resource.control.verify.v1" ||
+                  value === "CR-01.resource.update.v1"
+                ) {
+                  setStepUpCommandId(value);
+                }
+              }}
+            >
+              <option value="CR-01.resource.register.v1">
+                {copy.stepUpActionRegister}
+              </option>
+              <option value="CR-01.resource.control.verify.v1">
+                {copy.stepUpActionVerify}
+              </option>
+              <option value="CR-01.resource.update.v1">
+                {copy.stepUpActionUpdate}
+              </option>
+            </select>
+          </div>
+
+          {stepUpCommandId !== "CR-01.resource.register.v1" && (
+            <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+              <label className="field-label" htmlFor="resource-stepup-target-field">
+                {copy.stepUpTargetLabel}
+              </label>
+              <select
+                id="resource-stepup-target-field"
+                className="field-select"
+                data-testid="resource-stepup-target-select"
+                value={stepUpTargetResourceId}
+                disabled={isAnyMutationBusy || resources.length === 0}
+                onChange={(ev) => setStepUpTargetResourceId(ev.target.value)}
+              >
+                {resources.length === 0 ? (
+                  <option value="">{copy.stepUpNoTargetsOption}</option>
+                ) : (
+                  resources.map((item) => (
+                    <option key={item.resource_id} value={item.resource_id}>
+                      {item.name} ({item.resource_id})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+          )}
+        </div>
+
         <StepUpPanel
           key={stepUpResetKey}
           scope={{ kind: "TENANT", tenant_id: tenantId }}
-          intentCommandId="CR-01.resource.register.v1"
+          intentCommandId={stepUpCommandId}
+          intentTargetId={boundTargetForCommand}
           testIdPrefix="resource-stepup"
-          disabled={isAnyMutationBusy}
+          disabled={
+            isAnyMutationBusy ||
+            (stepUpCommandId !== "CR-01.resource.register.v1" &&
+              !stepUpTargetResourceId)
+          }
           onReady={handleStepUpReady}
         />
         <p className="text-xs text-muted" style={{ margin: 0 }}>
-          {proofId ? copy.stepUpActiveHint : copy.stepUpRequiredHint}
+          {stepUpProof
+            ? `${copy.stepUpActiveHint} (${copy.stepUpActiveBoundPrefix}: ${stepUpProof.commandId}${
+                stepUpProof.targetId ? ` / ${stepUpProof.targetId}` : ""
+              })`
+            : copy.stepUpRequiredHint}
         </p>
       </div>
 
@@ -737,7 +884,9 @@ export function ResourcesPanel({
             type="submit"
             className="btn btn-primary touch-target"
             data-testid="resource-register-btn"
-            disabled={registerBusy || !proofId || nameInput.trim().length === 0}
+            disabled={
+              registerBusy || !hasRegisterProof || nameInput.trim().length === 0
+            }
           >
             {registerBusy ? copy.registeringBtn : copy.registerBtn}
           </button>
@@ -800,6 +949,14 @@ export function ResourcesPanel({
                 renameInputs[resource.resource_id] ?? resource.name;
               const isVerifying = verifyBusyId === resource.resource_id;
               const isUpdating = updateBusyId === resource.resource_id;
+              const hasVerifyProof =
+                stepUpProof !== null &&
+                stepUpProof.commandId === "CR-01.resource.control.verify.v1" &&
+                stepUpProof.targetId === resource.resource_id;
+              const hasUpdateProof =
+                stepUpProof !== null &&
+                stepUpProof.commandId === "CR-01.resource.update.v1" &&
+                stepUpProof.targetId === resource.resource_id;
 
               return (
                 <article
@@ -997,7 +1154,7 @@ export function ResourcesPanel({
                         disabled={
                           isVerifying ||
                           isAnyMutationBusy ||
-                          !proofId ||
+                          !hasVerifyProof ||
                           currentVerifyChat.trim().length === 0
                         }
                         onClick={() => void handleVerify(resource)}
@@ -1039,7 +1196,7 @@ export function ResourcesPanel({
                         disabled={
                           isUpdating ||
                           isAnyMutationBusy ||
-                          !proofId ||
+                          !hasUpdateProof ||
                           currentRename.trim().length === 0
                         }
                         onClick={() => void handleUpdate(resource)}
