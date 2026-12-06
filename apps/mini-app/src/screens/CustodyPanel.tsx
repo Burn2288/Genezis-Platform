@@ -93,7 +93,7 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     boundaryBadge: "ТОЛЬКО СИНТЕТИЧЕСКИЙ КОНТУР",
     boundaryTitle: "Реальные токены Telegram строго запрещены",
     boundaryBody:
-      "В контуре функционального тестирования принимаются только синтетические токены формата DEV26_TEST:... / DEV14_TEST:... Формат реального токена Telegram будет отклонён сервером. Владение токеном бота никогда не подтверждает личность владельца.",
+      "В контуре функционального тестирования принимаются только синтетические тестовые фикстуры DEV26 / DEV14. Формат реального токена Telegram будет отклонён сервером. Владение токеном бота никогда не подтверждает личность владельца.",
     writeOnlyNotice:
       "Сырой токен немедленно очищается из поля формы при отправке и никогда не сохраняется в DOM, localStorage, sessionStorage, URL, ошибках, DTO статуса хранения или результатах проверки ресурса.",
     formTitle: "Передать синтетический токен в Custody",
@@ -104,7 +104,7 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     purposeStage: "STAGE — первичная подготовка привязки",
     purposeRotate: "ROTATE — замена токена активного бота",
     tokenLabel: "Синтетический токен (только запись)",
-    tokenPlaceholder: "DEV26_TEST:...",
+    tokenPlaceholder: "synthetic-test-credential",
     tokenHint:
       "Поле маскировано и автоматически очищается при отправке независимо от результата.",
     submitBtn: "Сохранить в защищённом хранилище",
@@ -143,7 +143,7 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     boundaryBadge: "SYNTHETIC CONTOUR ONLY",
     boundaryTitle: "Real Telegram bot tokens are strictly forbidden",
     boundaryBody:
-      "This functional test contour accepts only synthetic fixtures (DEV26_TEST:... / DEV14_TEST:...). Real Telegram bot token formats are rejected by the server. Bot token possession never establishes owner identity.",
+      "This functional test contour accepts only synthetic DEV26 / DEV14 test fixtures. Real Telegram bot token formats are rejected by the server. Bot token possession never establishes owner identity.",
     writeOnlyNotice:
       "The raw token input is cleared immediately on submission and is never stored or echoed in DOM, localStorage, sessionStorage, URLs, error payloads, custody status DTOs, or verified-resource readbacks.",
     formTitle: "Submit Synthetic Credential to Custody",
@@ -154,7 +154,7 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     purposeStage: "STAGE — initial bot binding preparation",
     purposeRotate: "ROTATE — replacement credential for active bot",
     tokenLabel: "Synthetic Credential (write-only)",
-    tokenPlaceholder: "DEV26_TEST:...",
+    tokenPlaceholder: "synthetic-test-credential",
     tokenHint:
       "Masked write-only input; cleared immediately on submit regardless of success or error.",
     submitBtn: "Store in Sealed Custody",
