@@ -30,7 +30,10 @@ pub(crate) enum OpRole {
 pub(crate) enum OpJitAction {
     DiagnosticsRead,
     ConfigRead,
+    ConfigApply,
+    ConfigActivate,
     ConfigMigrate,
+    ReleaseSwitch,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -81,6 +84,10 @@ pub(crate) enum OpProofAction {
     OpJitRequest,
     OpJitDecide,
     OpJitRevoke,
+    OpConfigApply,
+    OpConfigActivate,
+    OpConfigMigrate,
+    OpReleaseSwitch,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -89,6 +96,10 @@ pub(crate) enum OpProofPhase {
     JitRequest,
     JitDecide,
     JitRevoke,
+    ConfigApply,
+    ConfigActivate,
+    ConfigMigrate,
+    ReleaseSwitch,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]

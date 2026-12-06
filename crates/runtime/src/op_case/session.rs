@@ -137,6 +137,10 @@ fn validate_action_binding(binding: &OpActionBinding) -> MfaResult<()> {
         (OpProofAction::OpJitRequest, OpProofPhase::JitRequest)
             | (OpProofAction::OpJitDecide, OpProofPhase::JitDecide)
             | (OpProofAction::OpJitRevoke, OpProofPhase::JitRevoke)
+            | (OpProofAction::OpConfigApply, OpProofPhase::ConfigApply)
+            | (OpProofAction::OpConfigActivate, OpProofPhase::ConfigActivate)
+            | (OpProofAction::OpConfigMigrate, OpProofPhase::ConfigMigrate)
+            | (OpProofAction::OpReleaseSwitch, OpProofPhase::ReleaseSwitch)
     );
     if !phase_matches {
         return Err(MfaError::InvalidInput);
@@ -360,12 +364,12 @@ pub(crate) fn establish_session(
     Ok((OpSessionHandle { session_id, secret }, principal))
 }
 
-pub(crate) fn authenticate_session(
+fn authenticate_session_inner(
     state: &mut OpCaseState,
     mac_key: &[u8],
     handle: &OpSessionHandle,
     now: i64,
-    uow_binding: UowBinding,
+    uow_binding: Option<UowBinding>,
 ) -> MfaResult<OpServerContext> {
     require_mac_key(mac_key)?;
     store::validate_id(&handle.session_id)?;
@@ -444,7 +448,7 @@ pub(crate) fn authenticate_session(
         role_epoch: roster.role_epoch,
         auth_generation: head.auth_generation,
         session_expires_at,
-        uow_binding: Some(uow_binding),
+        uow_binding,
     };
 
     if let Some(stored_session) = state.sessions.get_mut(&handle.session_id) {
@@ -453,6 +457,25 @@ pub(crate) fn authenticate_session(
     }
 
     Ok(ctx)
+}
+
+pub(crate) fn authenticate_session(
+    state: &mut OpCaseState,
+    mac_key: &[u8],
+    handle: &OpSessionHandle,
+    now: i64,
+    uow_binding: UowBinding,
+) -> MfaResult<OpServerContext> {
+    authenticate_session_inner(state, mac_key, handle, now, Some(uow_binding))
+}
+
+pub(crate) fn authenticate_deployment_session(
+    state: &mut OpCaseState,
+    mac_key: &[u8],
+    handle: &OpSessionHandle,
+    now: i64,
+) -> MfaResult<OpServerContext> {
+    authenticate_session_inner(state, mac_key, handle, now, None)
 }
 
 pub(crate) fn revoke_session(
