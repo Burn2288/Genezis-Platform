@@ -611,18 +611,41 @@ class CdpPage {
 
   async loginSyntheticApi(persona) {
     await this.navigate('/app/entry');
-    const res = await this.evalJs(`(async () => {
-      const r = await fetch('/v2/synthetic/entry', {
+    const entryRes = await this.evalJs(`(async () => {
+      const r = await fetch('/v2/testing/synthetic-entry', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-Contract-Manifest': '2' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ persona: ${JSON.stringify(persona)} }),
       });
       let json = null;
       try { json = await r.json(); } catch {}
       return { status: r.status, json };
     })()`);
-    assert(res.status === 200, `loginSyntheticApi(${persona}) failed: ${res.status}`);
+    assert(
+      entryRes.status === 200 && typeof entryRes.json?.launch_context === 'string' && entryRes.json.launch_context.length > 0,
+      `loginSyntheticApi(${persona}) synthetic-entry failed: status=${entryRes.status} code=${entryRes.json?.code || 'NONE'}`,
+    );
+    const entry = entryRes.json;
+    const estRes = await this.browserContractCall(
+      'CR-02.session.establish.v1',
+      {
+        request_id: randId('sess-est'),
+        scope: { kind: 'TENANT', tenant_id: entry.default_tenant_id || 'proj-alpha' },
+        input: {
+          launch_context: entry.launch_context,
+          bot_id: entry.bot_id,
+          resource_id: entry.resource_id,
+        },
+        idempotency_key: randId('idem-est'),
+        expected_version: 1,
+      },
+      { includeCsrf: false },
+    );
+    assert(
+      estRes.status === 200 && Boolean(estRes.json?.result?.session_id),
+      `loginSyntheticApi(${persona}) session.establish failed: status=${estRes.status} code=${estRes.json?.code || 'NONE'}`,
+    );
     await sleep(80);
   }
 
@@ -1165,7 +1188,10 @@ async function runPhase1(browser, opts) {
           rules_i18n: { ru: v4Ru, en: v4En },
         },
       });
-      assert(d4.status === 200 && d4.json?.result?.version === 4, `C07_V4 draft save failed: ${d4.status}`);
+      assert(
+        d4.status === 200 && d4.json?.result?.version === 4,
+        `C07_V4 draft save failed: status=${d4.status} code=${d4.json?.code || 'NONE'} ver=${d4.json?.result?.version}`,
+      );
 
       // Verify CAS conflict on stale expected_version=3
       const staleD4 = await ownerPage.browserContractCall('CR-04.form.draft.save.v1', {
@@ -1181,7 +1207,10 @@ async function runPhase1(browser, opts) {
           rules_i18n: { ru: v4Ru, en: v4En },
         },
       });
-      assert(staleD4.status === 409, `C07_CAS stale draft save expected 409, got ${staleD4.status}`);
+      assert(
+        staleD4.status === 409,
+        `C07_CAS stale draft save expected 409, got status=${staleD4.status} code=${staleD4.json?.code || 'NONE'}`,
+      );
 
       const pub5Proof = await mintDirectStepUpProof(ownerPage, alphaScope, 'CR-04.form.publish.v1', gammaFormId);
       const pub5 = await ownerPage.browserContractCall('CR-04.form.publish.v1', {
@@ -1198,11 +1227,17 @@ async function runPhase1(browser, opts) {
         },
         security_references: { proof_id: pub5Proof },
       });
-      assert(pub5.status === 200 && pub5.json?.result?.version === 5, `C07_PUB5 failed: ${pub5.status}`);
+      assert(
+        pub5.status === 200 && pub5.json?.result?.version === 5,
+        `C07_PUB5 failed: status=${pub5.status} code=${pub5.json?.code || 'NONE'} ver=${pub5.json?.result?.version}`,
+      );
 
       // Applicant refreshes frozen form -> MUST still be v3 WITHOUT ch-partner!
       await appPage2.clickWhenEnabled('[data-testid="onb-form-refresh-btn"]');
-      await sleep(200);
+      await appPage2.waitForCondition(
+        `(() => { const b = document.querySelector('[data-testid="onb-form-refresh-btn"]'); const v = document.querySelector('[data-testid="onb-form-version-badge"]'); return Boolean(b && !b.disabled && v); })()`,
+        'applicant form refresh settled',
+      );
       const hasPartnerForApp1 = await appPage2.exists('[data-testid="onb-form-choice-ch-partner"]');
       assert(!hasPartnerForApp1, 'C07_ISOLATION applicant on frozen v3 leaked v5 choice ch-partner');
       const app1FormBadge = await appPage2.textOf('[data-testid="onb-form-version-badge"]');
@@ -1221,7 +1256,7 @@ async function runPhase1(browser, opts) {
         });
         assert(
           st2.status === 200 && st2.json?.result?.form_version === 5,
-          `C07_APP2 expected form_version 5, got ${st2.status} / ${st2.json?.result?.form_version}`,
+          `C07_APP2 expected form_version 5, got status=${st2.status} code=${st2.json?.code || 'NONE'} ver=${st2.json?.result?.form_version}`,
         );
         const f2 = await app2Page.browserContractCall(
           'CR-04.form.read.v1',
@@ -1230,7 +1265,7 @@ async function runPhase1(browser, opts) {
         );
         assert(
           f2.status === 200 && (f2.json?.result?.choices || []).some((c) => c.choice_id === 'ch-partner'),
-          'C07_APP2 v5 form missing ch-partner choice',
+          `C07_APP2 v5 form missing ch-partner: status=${f2.status} code=${f2.json?.code || 'NONE'}`,
         );
 
         // =========================================================================
@@ -1337,7 +1372,10 @@ async function runPhase1(browser, opts) {
             rules_i18n: { ru: v6Ru, en: v6En },
           },
         });
-        assert(d6.status === 200 && d6.json?.result?.version === 6, `C07_V6 draft save failed: ${d6.status}`);
+        assert(
+          d6.status === 200 && d6.json?.result?.version === 6,
+          `C07_V6 draft save failed: status=${d6.status} code=${d6.json?.code || 'NONE'} ver=${d6.json?.result?.version}`,
+        );
 
         const pub7Proof = await mintDirectStepUpProof(ownerPage, alphaScope, 'CR-04.form.publish.v1', gammaFormId);
         const pub7 = await ownerPage.browserContractCall('CR-04.form.publish.v1', {
@@ -1354,7 +1392,10 @@ async function runPhase1(browser, opts) {
           },
           security_references: { proof_id: pub7Proof },
         });
-        assert(pub7.status === 200 && pub7.json?.result?.version === 7, `C07_PUB7 failed: ${pub7.status}`);
+        assert(
+          pub7.status === 200 && pub7.json?.result?.version === 7,
+          `C07_PUB7 failed: status=${pub7.status} code=${pub7.json?.code || 'NONE'} ver=${pub7.json?.result?.version}`,
+        );
 
         // applicant_2 resumes -> EXPIRED / POLICY_REPLACED!
         await app2Page.navigate('/app/onboarding');
