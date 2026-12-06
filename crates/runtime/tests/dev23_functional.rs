@@ -1514,7 +1514,7 @@ async fn run_dev23_journey() {
 
     // Surface 3 (WorkerAdmission): bounded no-effect inbox/outbox work admitted on live server.
     let worker_work_body =
-        br#"{"update_id":101,"provider_chat_id":"chat-dev23-1","provider_user_id":"user-dev23-1"}"#;
+        br#"{"update_id":101,"provider_chat_id":"-100230001","provider_user_id":"420101"}"#;
     let (st, ct, body) = raw_http_request(
         all_addr,
         "POST",
