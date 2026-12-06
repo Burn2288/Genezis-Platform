@@ -7,29 +7,33 @@
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use chrono::{DateTime, SecondsFormat, TimeDelta, Utc};
 use ed25519_dalek::SigningKey;
-use genezis_runtime::core_ops::{
-    artifacts::{create_signed_test_release, verify_release_bundle},
-    authority_port::{
-        ApprovedOpJitBundle, EstablishedOpSession, OpOperationalAction, SeededOpDeployment,
-        establish_op_session, issue_operational_proof, open_and_approve_deployment_jit,
-        revoke_op_grant, revoke_op_session, seed_synthetic_deployment_op_trust,
-        sign_recovery_operation_auth, write_cold_recovery_trust,
+use genezis_runtime::{
+    byob::custody::FixtureBot,
+    core_ops::{
+        artifacts::{create_signed_test_release, verify_release_bundle},
+        authority_port::{
+            ApprovedOpJitBundle, EstablishedOpSession, OpOperationalAction, SeededOpDeployment,
+            establish_op_session, issue_operational_proof, open_and_approve_deployment_jit,
+            revoke_op_grant, revoke_op_session, seed_synthetic_deployment_op_trust,
+            sign_recovery_operation_auth, write_cold_recovery_trust,
+        },
+        config_native::{
+            ConfigNativeOp, ConfigNativeRequest, NativeOpAuthEnvelope, canonicalize_config_json,
+        },
+        install::sign_installation_permit,
+        migrate::{MigrateAuth, migrate_intent_digest},
+        readiness::{
+            AdmissionSurface, EXIT_CONFIG, EXIT_OK, EXIT_TEMPFAIL, EXIT_UNAVAILABLE, EXIT_USAGE,
+            ReadinessInputs, RecoverySnapshot, ShutdownCoordinator, evaluate_all_surfaces,
+            evaluate_readiness,
+        },
+        release_controller::{HostControllerLock, ReleaseSwitchAuth, seed_initial_host_pointer},
+        restore_budget::{
+            LaunchGateInputs, OperationsBudgetInput, RecoveryControlStore,
+            reject_cold_receipt_authority_escalation, sign_recovery_ready_ack,
+        },
     },
-    config_native::{
-        ConfigNativeOp, ConfigNativeRequest, NativeOpAuthEnvelope, canonicalize_config_json,
-    },
-    install::sign_installation_permit,
-    migrate::{MigrateAuth, migrate_intent_digest},
-    readiness::{
-        AdmissionSurface, EXIT_CONFIG, EXIT_OK, EXIT_TEMPFAIL, EXIT_UNAVAILABLE, EXIT_USAGE,
-        ReadinessInputs, RecoverySnapshot, ShutdownCoordinator, evaluate_all_surfaces,
-        evaluate_readiness,
-    },
-    release_controller::{HostControllerLock, ReleaseSwitchAuth, seed_initial_host_pointer},
-    restore_budget::{
-        LaunchGateInputs, OperationsBudgetInput, RecoveryControlStore,
-        reject_cold_receipt_authority_escalation, sign_recovery_ready_ack,
-    },
+    effect_outbox::demo::DemoApp as B23WorkerDemoApp,
 };
 use serde_json::{Value, json};
 use sqlx::{
@@ -276,6 +280,8 @@ fn spawn_serve(
     recovery_trust: Option<&Path>,
     op_authority_store: Option<&Path>,
     deployment_id: Option<&str>,
+    bootstrap_secrets_dir: Option<&Path>,
+    byob_custody_root: Option<&Path>,
 ) -> ChildGuard {
     let listen_str = listen_addr.to_string();
     let mut cmd = Command::new(core_bin);
@@ -324,6 +330,18 @@ fn spawn_serve(
     }
     if let Some(dep_id) = deployment_id {
         cmd.args(["--deployment-id", dep_id]);
+    }
+    if let Some(bs_dir) = bootstrap_secrets_dir {
+        cmd.args([
+            "--bootstrap-secrets-dir",
+            bs_dir.to_str().expect("bootstrap secrets dir utf8"),
+        ]);
+    }
+    if let Some(custody_dir) = byob_custody_root {
+        cmd.args([
+            "--byob-custody-root",
+            custody_dir.to_str().expect("byob custody root utf8"),
+        ]);
     }
     cmd.env(DB_ENV_NAME, db_dsn)
         .stdout(Stdio::piped())
@@ -538,6 +556,454 @@ fn make_release_switch_auth(
     }
 }
 
+struct B23WorkerContext {
+    cookie: String,
+    binding_id: String,
+    custody_receipt_id: String,
+    binding_epoch: u64,
+    credential_epoch: u64,
+    root_grant_id: String,
+}
+
+impl B23WorkerContext {
+    fn receive_body(&self, update_id: u64, user_id: &str, request_key: &str) -> Vec<u8> {
+        serde_json::to_vec(&json!({
+            "op": "receive_and_process",
+            "actor_slot": 0,
+            "update_id": update_id,
+            "provider_chat_id": "-140001",
+            "provider_user_id": user_id,
+            "binding_id": self.binding_id,
+            "custody_receipt_id": self.custody_receipt_id,
+            "binding_epoch": self.binding_epoch,
+            "credential_epoch": self.credential_epoch,
+            "grant_id": self.root_grant_id,
+            "resource_id": "dev14.resource.a",
+            "request_key": request_key,
+            "create_effect": true,
+        }))
+        .expect("serialize worker admit request")
+    }
+}
+
+fn b23_detail(v: Value, label: &str) -> Value {
+    assert!(
+        v["status"] != "DENIED" && v["status"] != "COMMIT_OUTCOME_UNAVAILABLE",
+        "b23 B23-04 setup step refused: {label}"
+    );
+    v["result"]["detail"].clone()
+}
+
+async fn seed_b23_04_worker_context() -> B23WorkerContext {
+    const CTRL_CRED: &str = "dev23-b2304-control";
+    const OWNER_CRED: &str = "dev23-b2304-owner-0";
+
+    let mut app = B23WorkerDemoApp::from_environment()
+        .await
+        .expect("init B23WorkerDemoApp from environment");
+    let ctrl = b23_detail(
+        app.project(3, json!({"kind": "control_enroll", "credential": CTRL_CRED}))
+            .await
+            .expect("control_enroll"),
+        "control_enroll",
+    );
+    let ctrl_factor = ctrl["factor"].as_str().expect("control factor").to_owned();
+
+    let proj = b23_detail(
+        app.project(0, json!({"kind": "create", "name": "DEV23 B23-04 Project"}))
+            .await
+            .expect("create project"),
+        "create",
+    );
+    let project_id = proj["project_id"].as_str().expect("project_id").to_owned();
+    let _ = b23_detail(
+        app.project_with_peer(
+            3,
+            json!({"kind": "review_first", "project_id": project_id}),
+            Some(0),
+        )
+        .await
+        .expect("review_first"),
+        "review_first",
+    );
+    let start = b23_detail(
+        app.project(0, json!({"kind": "begin_first", "project_id": project_id}))
+            .await
+            .expect("begin_first"),
+        "begin_first",
+    );
+    let enrollment = start["enrollment"].as_str().expect("enrollment").to_owned();
+    let f = b23_detail(
+        app.project(
+            0,
+            json!({
+                "kind": "complete_factor",
+                "enrollment": enrollment,
+                "challenge": start["challenge"],
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("complete_factor"),
+        "complete_factor",
+    );
+    let owner_factor = f["factor"].as_str().expect("owner factor").to_owned();
+    let prep = b23_detail(
+        app.project(
+            0,
+            json!({
+                "kind": "prepare_owner",
+                "project_id": project_id,
+                "enrollment": enrollment,
+            }),
+        )
+        .await
+        .expect("prepare_owner"),
+        "prepare_owner",
+    );
+    let proof = b23_detail(
+        app.project(
+            0,
+            json!({
+                "kind": "prove_owner",
+                "project_id": project_id,
+                "enrollment": enrollment,
+                "challenge": prep["challenge"],
+                "factor": owner_factor,
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("prove_owner"),
+        "prove_owner",
+    );
+    let _ = b23_detail(
+        app.project(
+            3,
+            json!({
+                "kind": "approve",
+                "approval": prep["approval"],
+                "factor": ctrl_factor,
+                "credential": CTRL_CRED,
+            }),
+        )
+        .await
+        .expect("approve owner"),
+        "approve_owner",
+    );
+    let raw_act = app
+        .project(
+            0,
+            json!({
+                "kind": "activate_owner",
+                "project_id": project_id,
+                "enrollment": enrollment,
+                "proof": proof["proof"],
+                "approval": prep["approval"],
+            }),
+        )
+        .await
+        .expect("activate_owner");
+    assert_eq!(raw_act["private_cookie_rotated"], true);
+    let act = b23_detail(raw_act, "activate_owner");
+    let root_grant_id = act["root_grant_id"]
+        .as_str()
+        .expect("root_grant_id")
+        .to_owned();
+
+    // Helper closure-style sequence for BYOB protected mutations.
+    let p_in = b23_detail(
+        app.byob(0, json!({"kind": "prepare_intake", "project_id": project_id}))
+            .await
+            .expect("prepare_intake"),
+        "prepare_intake",
+    );
+    let pr_in = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prove",
+                "challenge": p_in["challenge"],
+                "factor": owner_factor,
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("prove intake"),
+        "prove_intake",
+    );
+    let _ = b23_detail(
+        app.byob(
+            3,
+            json!({
+                "kind": "approve",
+                "approval": p_in["approval"],
+                "factor": ctrl_factor,
+                "credential": CTRL_CRED,
+            }),
+        )
+        .await
+        .expect("approve intake"),
+        "approve_intake",
+    );
+    let rcpt = b23_detail(
+        app.intake(
+            0,
+            json!({
+                "kind": "intake",
+                "challenge": p_in["challenge"],
+                "proof": pr_in["proof"],
+                "approval": p_in["approval"],
+            }),
+            FixtureBot::One,
+        )
+        .await
+        .expect("intake bot"),
+        "intake",
+    );
+    assert_eq!(rcpt["secret_protected"], true);
+
+    let p_st = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prepare_binding",
+                "mutation": {
+                    "kind": "stage",
+                    "project_id": project_id,
+                    "resource_id": "dev14.resource.a",
+                    "custody_receipt_id": rcpt["custody_receipt"]["receipt_id"],
+                    "expected_receipt_version": rcpt["custody_receipt"]["version"],
+                }
+            }),
+        )
+        .await
+        .expect("prepare stage"),
+        "prepare_stage",
+    );
+    let pr_st = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prove",
+                "challenge": p_st["challenge"],
+                "factor": owner_factor,
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("prove stage"),
+        "prove_stage",
+    );
+    let _ = b23_detail(
+        app.byob(
+            3,
+            json!({
+                "kind": "approve",
+                "approval": p_st["approval"],
+                "factor": ctrl_factor,
+                "credential": CTRL_CRED,
+            }),
+        )
+        .await
+        .expect("approve stage"),
+        "approve_stage",
+    );
+    let staged = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "commit",
+                "challenge": p_st["challenge"],
+                "proof": pr_st["proof"],
+                "approval": p_st["approval"],
+            }),
+        )
+        .await
+        .expect("commit stage"),
+        "commit_stage",
+    );
+    let binding_id = staged["binding"]["id"]
+        .as_str()
+        .expect("binding_id")
+        .to_owned();
+    let binding_ver = staged["binding"]["version"].clone();
+
+    let ev1 = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "control",
+                "binding_id": binding_id,
+                "resource_id": "dev14.resource.a",
+            }),
+        )
+        .await
+        .expect("control ev1"),
+        "control_ev1",
+    );
+    let p_act = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prepare_binding",
+                "mutation": {
+                    "kind": "activate",
+                    "binding_id": binding_id,
+                    "expected_version": binding_ver,
+                    "control_evidence_id": ev1["evidence_id"],
+                    "expected_control_version": ev1["version"],
+                }
+            }),
+        )
+        .await
+        .expect("prepare activate"),
+        "prepare_activate",
+    );
+    let pr_act = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prove",
+                "challenge": p_act["challenge"],
+                "factor": owner_factor,
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("prove activate"),
+        "prove_activate",
+    );
+    let _ = b23_detail(
+        app.byob(
+            3,
+            json!({
+                "kind": "approve",
+                "approval": p_act["approval"],
+                "factor": ctrl_factor,
+                "credential": CTRL_CRED,
+            }),
+        )
+        .await
+        .expect("approve activate"),
+        "approve_activate",
+    );
+    let _ = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "commit",
+                "challenge": p_act["challenge"],
+                "proof": pr_act["proof"],
+                "approval": p_act["approval"],
+            }),
+        )
+        .await
+        .expect("commit activate"),
+        "commit_activate",
+    );
+
+    let ev2 = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "control",
+                "binding_id": binding_id,
+                "resource_id": "dev14.resource.a",
+            }),
+        )
+        .await
+        .expect("control ev2"),
+        "control_ev2",
+    );
+    let p_res = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prepare_resource",
+                "evidence_id": ev2["evidence_id"],
+                "expected_version": ev2["version"],
+            }),
+        )
+        .await
+        .expect("prepare resource"),
+        "prepare_resource",
+    );
+    let pr_res = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "prove",
+                "challenge": p_res["challenge"],
+                "factor": owner_factor,
+                "credential": OWNER_CRED,
+            }),
+        )
+        .await
+        .expect("prove resource"),
+        "prove_resource",
+    );
+    let _ = b23_detail(
+        app.byob(
+            3,
+            json!({
+                "kind": "approve",
+                "approval": p_res["approval"],
+                "factor": ctrl_factor,
+                "credential": CTRL_CRED,
+            }),
+        )
+        .await
+        .expect("approve resource"),
+        "approve_resource",
+    );
+    let _ = b23_detail(
+        app.byob(
+            0,
+            json!({
+                "kind": "commit",
+                "challenge": p_res["challenge"],
+                "proof": pr_res["proof"],
+                "approval": p_res["approval"],
+            }),
+        )
+        .await
+        .expect("commit resource"),
+        "commit_resource",
+    );
+
+    let list = b23_detail(
+        app.byob(0, json!({"kind": "list", "project_id": project_id}))
+            .await
+            .expect("list bindings"),
+        "list_bindings",
+    );
+    let active_b = list["bindings"]
+        .as_array()
+        .expect("bindings array")
+        .iter()
+        .find(|b| b["id"] == binding_id)
+        .expect("active binding");
+    assert_eq!(active_b["status"], "ACTIVE");
+
+    let cookie = app
+        .local_http_access_cookie(0)
+        .expect("owner post-rotation access cookie");
+    B23WorkerContext {
+        cookie,
+        binding_id,
+        custody_receipt_id: active_b["custody_receipt_id"]
+            .as_str()
+            .expect("custody_receipt_id")
+            .to_owned(),
+        binding_epoch: active_b["epoch"].as_u64().expect("binding_epoch"),
+        credential_epoch: active_b["credential_epoch"]
+            .as_u64()
+            .expect("credential_epoch"),
+        root_grant_id,
+    }
+}
+
 async fn run_dev23_journey() {
     let core_bin = PathBuf::from(
         std::env::var("DEV23_CORE_BIN").expect("DEV23_CORE_BIN env var required"),
@@ -554,6 +1020,21 @@ async fn run_dev23_journey() {
     let work_dir = PathBuf::from(
         std::env::var("DEV23_WORK_DIR").expect("DEV23_WORK_DIR env var required"),
     );
+    let bootstrap_secrets_dir = std::env::var("DEV23_BOOTSTRAP_SECRETS_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| {
+            db_secret_file
+                .parent()
+                .and_then(Path::parent)
+                .expect("secrets dir from db secret file")
+                .to_path_buf()
+        });
+    let byob_custody_root = std::env::var("DEV23_BYOB_CUSTODY_ROOT")
+        .or_else(|_| std::env::var("DEV14_CUSTODY_ROOT"))
+        .map(PathBuf::from)
+        .ok();
+    let schema_10_path = std::env::var("DEV23_SCHEMA_10").map(PathBuf::from).ok();
+    let schema_11_path = std::env::var("DEV23_SCHEMA_11").map(PathBuf::from).ok();
 
     fs::create_dir_all(&work_dir).expect("create work dir");
     let db_dsn = fs::read_to_string(&db_secret_file)
@@ -1382,6 +1863,26 @@ async fn run_dev23_journey() {
 
     println!("DEV23_CRITERION_03=PASS");
 
+    // Apply DEV-10 & DEV-11 isolated schemas AFTER verifying 100% blank install (Criterion 02)
+    // and seed real BYOB owner context for B23-04 BootstrapAdmission & WorkerAdmission validation.
+    let b23_ctx: Option<B23WorkerContext> = if let (Some(s10), Some(s11)) =
+        (schema_10_path.as_deref(), schema_11_path.as_deref())
+    {
+        let sql10 = fs::read_to_string(s10).expect("read DEV23_SCHEMA_10");
+        sqlx::raw_sql(&sql10)
+            .execute(&pool)
+            .await
+            .expect("apply DEV23_SCHEMA_10");
+        let sql11 = fs::read_to_string(s11).expect("read DEV23_SCHEMA_11");
+        sqlx::raw_sql(&sql11)
+            .execute(&pool)
+            .await
+            .expect("apply DEV23_SCHEMA_11");
+        Some(seed_b23_04_worker_context().await)
+    } else {
+        None
+    };
+
     // =========================================================================
     // CRITERIA 04, 05, 06 (B23-02 + B23-04): Server Modes, All 5 Unified
     //                      Admission Surfaces, Raw Recovery DTO Rejection,
@@ -1406,6 +1907,10 @@ async fn run_dev23_journey() {
         None,
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        b23_ctx.as_ref().map(|_| bootstrap_secrets_dir.as_path()),
+        b23_ctx
+            .as_ref()
+            .and_then(|_| byob_custody_root.as_deref()),
     );
     wait_for_live(&mut serve_all, all_addr, "serve-all");
     thread::sleep(Duration::from_millis(80));
@@ -1512,23 +2017,55 @@ async fn run_dev23_journey() {
     let absent_v: Value = serde_json::from_slice(&body).expect("absent cmd json");
     assert_eq!(absent_v["error"], "NOT_FOUND");
 
-    // Surface 3 (WorkerAdmission): bounded no-effect inbox/outbox work admitted on live server.
-    let worker_work_body =
-        br#"{"update_id":101,"provider_chat_id":"-100230001","provider_user_id":"420101"}"#;
-    let (st, ct, body) = raw_http_request(
+    // Surface 3 (WorkerAdmission): real durable DEV-16/17 PostgreSQL Inbox/Outbox admission.
+    let worker_ctx = b23_ctx
+        .as_ref()
+        .expect("DEV23_SCHEMA_10/11 and B23-04 worker context required");
+    let worker_work_body = worker_ctx.receive_body(23001, "170001", "req-dev23-w1");
+    let (st, _, _) = raw_http_request(
         all_addr,
         "POST",
         "/internal/worker/admit",
         &[],
-        worker_work_body,
+        &worker_work_body,
     );
-    assert_eq!(st, 200);
+    assert_eq!(st, 401, "worker admit without session cookie must return 401");
+
+    let (st, ct, body) = raw_http_request(
+        all_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_work_body,
+    );
+    assert_eq!(st, 200, "durable worker admit must succeed");
     assert!(ct.starts_with("application/json"));
     let work_v: Value = serde_json::from_slice(&body).expect("worker admit json");
-    assert_eq!(work_v["status"], "WORKER_WORK_ADMITTED");
     assert_eq!(work_v["surface"], "WorkerAdmission");
+    assert_eq!(work_v["disposition"], "ACCEPTED");
+    assert_eq!(work_v["effect_status"], "CONFIRMED");
+    assert_eq!(work_v["attempt_fence"], 1);
+    assert_eq!(work_v["adapter_calls"], 1);
     assert_eq!(work_v["external_effects_enabled"], false);
-    assert!(work_v["inbox_record_count"].as_u64().unwrap_or(0) >= 1);
+    assert!(
+        !work_v["audit_receipts"]
+            .as_array()
+            .expect("audit_receipts")
+            .is_empty()
+    );
+
+    // Repeat exact update_id -> DUPLICATE with zero extra sends.
+    let (st, _, body) = raw_http_request(
+        all_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_work_body,
+    );
+    assert_eq!(st, 200);
+    let dup_w: Value = serde_json::from_slice(&body).expect("dup worker json");
+    assert_eq!(dup_w["disposition"], "DUPLICATE");
+    assert_eq!(dup_w["adapter_calls"], 0);
 
     // Surface 4 (OpEntry HTTP): verifies active DEV-21 OP_SESSION and rejects missing/revoked sessions.
     let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/op/entry", &[], b"{}");
@@ -1581,23 +2118,44 @@ async fn run_dev23_journey() {
         "revoked op session must be denied at /v2/op/entry, got {st}"
     );
 
-    // Surface 5 (BootstrapAdmission): enforces readiness and non-empty JSON payload.
+    // Surface 5 (BootstrapAdmission): real DEV-10 identity bootstrap + fail-closed negatives.
     let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/bootstrap/admit", &[], b"{}");
     assert_eq!(st, 400);
+    let (st, _, _) = raw_http_request(
+        all_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"request_id":"req-dev23-bs-neg","idempotency_key":"idem-dev23-bs-neg","admission_source":"tampered_signature","participant_slot":12}"#,
+    );
+    assert_eq!(st, 401, "tampered bootstrap signature must fail closed 401");
     let (st, ct, body) = raw_http_request(
         all_addr,
         "POST",
         "/v2/bootstrap/admit",
         &[],
-        br#"{"probe":"dev23-genesis"}"#,
+        br#"{"request_id":"req-dev23-bs-1","idempotency_key":"idem-dev23-bs-1","admission_source":"valid","participant_slot":10}"#,
     );
-    assert_eq!(st, 200);
+    assert_eq!(st, 200, "real DEV-10 bootstrap admission must return 200");
     assert!(ct.starts_with("application/json"));
     let bs_admit_v: Value = serde_json::from_slice(&body).expect("bootstrap admit json");
-    assert_eq!(bs_admit_v["status"], "BOOTSTRAP_ADMISSION_OPEN");
+    assert_eq!(bs_admit_v["status"], "BOOTSTRAP_CONSUMED");
     assert_eq!(bs_admit_v["surface"], "BootstrapAdmission");
+    assert_eq!(bs_admit_v["scope_kind"], "GLOBAL_OWNER");
+    assert_eq!(bs_admit_v["purpose"], "BOOTSTRAP_RESTRICTED");
+    assert_eq!(bs_admit_v["authority_class"], "BOOTSTRAP");
+    assert_eq!(bs_admit_v["tenant_authority_created"], false);
+    assert_eq!(bs_admit_v["op_authority_created"], false);
     assert_eq!(bs_admit_v["post_cold"], false);
     assert_eq!(bs_admit_v["external_effects_enabled"], false);
+    let (st, _, _) = raw_http_request(
+        all_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"request_id":"req-dev23-bs-replay","idempotency_key":"idem-dev23-bs-replay","admission_source":"consumed_replay","participant_slot":10}"#,
+    );
+    assert_eq!(st, 409, "replayed bootstrap admission must fail closed 409");
 
     // Surface 1 (ProductStartup) + SIGTERM clean graceful drain for `serve --mode all`.
     let all_outcome = stop_serve_with_sigterm(serve_all, "serve-all-sigterm");
@@ -1630,6 +2188,8 @@ async fn run_dev23_journey() {
         None,
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_ingress, ingress_addr, "serve-ingress");
     let (st, _, _) = raw_http_request(ingress_addr, "GET", "/app/", &[], b"");
@@ -1638,8 +2198,8 @@ async fn run_dev23_journey() {
         ingress_addr,
         "POST",
         "/internal/worker/admit",
-        &[],
-        worker_work_body,
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_work_body,
     );
     assert_eq!(st, 404);
     let ing_w_v: Value = serde_json::from_slice(&body).expect("ingress worker disabled json");
@@ -1649,7 +2209,7 @@ async fn run_dev23_journey() {
     assert_eq!(ingress_outcome["worker_heartbeats"], 0);
     assert_eq!(ingress_outcome["external_effects_enabled"], false);
 
-    // `serve --mode worker` rejects /app/ and /v2/*, admits bounded inbox/outbox work via /internal/worker/admit.
+    // `serve --mode worker` rejects /app/ and /v2/*, admits durable inbox/outbox work via /internal/worker/admit.
     let worker_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
         .parse()
         .expect("worker listen addr");
@@ -1669,6 +2229,8 @@ async fn run_dev23_journey() {
         None,
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_worker, worker_addr, "serve-worker");
     thread::sleep(Duration::from_millis(150));
@@ -1696,16 +2258,18 @@ async fn run_dev23_journey() {
     let w_v2: Value = serde_json::from_slice(&body).expect("worker v2 denied");
     assert_eq!(w_v2["error"], "INGRESS_DISABLED_IN_WORKER_MODE");
 
+    let worker_mode_body = worker_ctx.receive_body(23002, "170001", "req-dev23-w2");
     let (st, _, body) = raw_http_request(
         worker_addr,
         "POST",
         "/internal/worker/admit",
-        &[],
-        worker_work_body,
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_mode_body,
     );
     assert_eq!(st, 200);
     let w_admit: Value = serde_json::from_slice(&body).expect("worker mode admit json");
-    assert_eq!(w_admit["status"], "WORKER_WORK_ADMITTED");
+    assert_eq!(w_admit["disposition"], "ACCEPTED");
+    assert_eq!(w_admit["effect_status"], "CONFIRMED");
     assert_eq!(w_admit["external_effects_enabled"], false);
 
     let worker_outcome = stop_serve_with_sigterm(serve_worker, "serve-worker-sigterm");
@@ -1736,6 +2300,8 @@ async fn run_dev23_journey() {
         Some(&recovery_trust_path),
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_forged, forged_addr, "serve-forged-dto");
     let (st, _, body) = raw_http_request(forged_addr, "GET", "/health/ready", &[], b"");
@@ -1769,7 +2335,7 @@ async fn run_dev23_journey() {
         "POST",
         "/v2/bootstrap/admit",
         &[],
-        br#"{"probe":"blocked"}"#,
+        br#"{"request_id":"req-dev23-bs-blk","idempotency_key":"idem-dev23-bs-blk","admission_source":"valid","participant_slot":13}"#,
     );
     assert_eq!(st, 503, "raw DTO must block BootstrapAdmission 503");
 
@@ -1777,8 +2343,8 @@ async fn run_dev23_journey() {
         forged_addr,
         "POST",
         "/internal/worker/admit",
-        &[],
-        worker_work_body,
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_work_body,
     );
     assert_eq!(st, 503, "raw DTO must block WorkerAdmission 503");
 
@@ -1967,6 +2533,8 @@ async fn run_dev23_journey() {
         None,
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_cfg1, c07_addr, "serve-c07-1");
     wait_for_socket(&sock_path);
@@ -2355,6 +2923,8 @@ async fn run_dev23_journey() {
         None,
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_cfg2, c07_addr_2, "serve-c07-2");
     wait_for_socket(&sock_path);
@@ -3565,6 +4135,8 @@ async fn run_dev23_journey() {
         Some(&recovery_trust_path),
         Some(&op_store_path),
         Some(DEPLOYMENT_ID),
+        Some(&bootstrap_secrets_dir),
+        byob_custody_root.as_deref(),
     );
     wait_for_live(&mut serve_rec, c09_addr, "serve-c09");
     wait_for_socket(&c09_sock);
@@ -3615,7 +4187,7 @@ async fn run_dev23_journey() {
         "POST",
         "/v2/bootstrap/admit",
         &[],
-        br#"{"probe":"postcold"}"#,
+        br#"{"request_id":"req-dev23-bs-c09-blk","idempotency_key":"idem-dev23-bs-c09-blk","admission_source":"valid","participant_slot":11}"#,
     );
     assert_eq!(st, 503, "/v2/bootstrap/admit must be blocked during RESTORE_LOCKED");
     assert_eq!(
@@ -3627,8 +4199,8 @@ async fn run_dev23_journey() {
         c09_addr,
         "POST",
         "/internal/worker/admit",
-        &[],
-        worker_work_body,
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &worker_work_body,
     );
     assert_eq!(st, 503, "/internal/worker/admit must be blocked during RESTORE_LOCKED");
     assert_eq!(
@@ -4032,25 +4604,25 @@ async fn run_dev23_journey() {
         "POST",
         "/v2/bootstrap/admit",
         &[],
-        br#"{"probe":"postcold-open"}"#,
+        br#"{"request_id":"req-dev23-bs-c09-open","idempotency_key":"idem-dev23-bs-c09-open","admission_source":"valid","participant_slot":11}"#,
     );
     assert_eq!(st, 200, "/v2/bootstrap/admit must reopen after valid post-cold ACK");
     let bs_post: Value = serde_json::from_slice(&body).expect("postcold bootstrap");
-    assert_eq!(bs_post["status"], "BOOTSTRAP_ADMISSION_OPEN");
+    assert_eq!(bs_post["status"], "BOOTSTRAP_CONSUMED");
     assert_eq!(bs_post["post_cold"], true);
 
+    let postcold_worker_body = worker_ctx.receive_body(23003, "170001", "req-dev23-w3");
     let (st, _, body) = raw_http_request(
         c09_addr,
         "POST",
         "/internal/worker/admit",
-        &[],
-        worker_work_body,
+        &[("X-Worker-Session-Cookie", worker_ctx.cookie.as_str())],
+        &postcold_worker_body,
     );
     assert_eq!(st, 200, "/internal/worker/admit must reopen after valid post-cold ACK");
-    assert_eq!(
-        serde_json::from_slice::<Value>(&body).expect("postcold worker")["status"],
-        "WORKER_WORK_ADMITTED"
-    );
+    let w_post: Value = serde_json::from_slice(&body).expect("postcold worker");
+    assert_eq!(w_post["disposition"], "ACCEPTED");
+    assert_eq!(w_post["effect_status"], "CONFIRMED");
 
     // 0600 --config-socket OpEntry gate now admits config read (exit 0, active_version == 2).
     let c09_db_now_2: i64 = sqlx::query_scalar("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
