@@ -117,6 +117,7 @@ impl SealedCustodyReceipt {
 pub struct PrivateCustody {
     root: PathBuf,
     key: [u8; 32],
+    functional_runtime: bool,
 }
 impl Drop for PrivateCustody {
     fn drop(&mut self) {
@@ -315,6 +316,17 @@ impl PrivateCustody {
     /// This functional profile uses OS access protection, not encryption at rest.
     pub fn open(path: &Path) -> CustodyResult<Self> {
         isolated()?;
+        Self::open_inner(path, false)
+    }
+    /// Crate-private functional runtime opener for `core_ops::worker_bridge`
+    /// inside `--release genezis-core serve`. Allows read-only verification of
+    /// existing sealed custody receipts via `use_current_active`, while keeping
+    /// public `open`, `intake`, and `SyntheticProvider` strictly isolated.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn open_core_ops_functional(path: &Path) -> CustodyResult<Self> {
+        Self::open_inner(path, true)
+    }
+    fn open_inner(path: &Path, functional_runtime: bool) -> CustodyResult<Self> {
         if !path.is_absolute() {
             return Err(CustodyError::InvalidInput);
         }
@@ -353,6 +365,7 @@ impl PrivateCustody {
         Ok(Self {
             root: path.into(),
             key,
+            functional_runtime,
         })
     }
     /// S4 supplies a CURRENT actor/DB clock and actual upstream proof expiry, and
@@ -433,7 +446,9 @@ impl PrivateCustody {
         Ok(SealedCustodyReceipt { view })
     }
     fn load(&self, receipt_id: &str) -> CustodyResult<SealedCustodyReceipt> {
-        isolated()?;
+        if !self.functional_runtime {
+            isolated()?;
+        }
         if !valid_receipt_id(receipt_id) {
             return Err(CustodyError::InvalidInput);
         }
