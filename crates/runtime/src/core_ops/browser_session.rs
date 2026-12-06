@@ -749,11 +749,16 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         && state.ux_home.projects.contains_key(DEV25_PROJECT_BETA)
         && state.authority.projects.contains_key(DEV25_PROJECT_ALPHA)
     {
+        let mut updated = false;
         if state.management_ops.resources.is_empty() {
             management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
-            return true;
+            updated = true;
         }
-        return false;
+        if state.project_team.projects.is_empty() {
+            management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
+            updated = true;
+        }
+        return updated;
     }
 
     // 1. AuthorityState projects & resources
@@ -1210,6 +1215,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         });
 
     management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
+    management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
 
     true
 }
@@ -1344,6 +1350,10 @@ struct SessionMutateRequest {
 struct BrowserAssuranceStartInput {
     intent_id: String,
     challenge_id: String,
+    #[serde(default)]
+    intent_command_id: Option<String>,
+    #[serde(default)]
+    intent_target_id: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1440,7 +1450,13 @@ struct BrowserHandoffRecord {
     handoff_id: String,
     subject_id: String,
     session_id: String,
+    scope_kind: String,
+    tenant_id: Option<String>,
+    resource_id: Option<String>,
     intent_id: String,
+    intent_command_id: Option<String>,
+    intent_target_id: Option<String>,
+    session_expires_at_secs: i64,
     challenge_id: String,
     browser_receipt_id: String,
     state_nonce: String,
@@ -2647,6 +2663,20 @@ impl BrowserSessionService {
             ));
         }
         req.scope.validate()?;
+        if let Some(ref cmd) = req.input.intent_command_id {
+            if !management_ops::is_supported_assurance_command(cmd) {
+                return Err(BrowserSessionError::InvalidRequest(
+                    "INVALID_ASSURANCE_COMMAND",
+                ));
+            }
+        }
+        if let Some(ref tid) = req.input.intent_target_id {
+            if !is_valid_opaque_id(tid) {
+                return Err(BrowserSessionError::InvalidRequest(
+                    "INVALID_ASSURANCE_TARGET",
+                ));
+            }
+        }
 
         let Some(ref raw_cookie) = meta.session_cookie else {
             return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
@@ -2666,8 +2696,15 @@ impl BrowserSessionService {
         let payload_sha = sha256_hex(
             RECEIPT_PAYLOAD_DOMAIN,
             format!(
-                "start:{}:{}:{}",
-                req.input.intent_id, req.input.challenge_id, req.expected_version
+                "start:{}:{}:{}:{}:{}:{}:{}:{}",
+                req.input.intent_id,
+                req.input.challenge_id,
+                req.expected_version,
+                req.scope.kind,
+                req.scope.tenant_id.as_deref().unwrap_or(""),
+                req.scope.resource_id.as_deref().unwrap_or(""),
+                req.input.intent_command_id.as_deref().unwrap_or(""),
+                req.input.intent_target_id.as_deref().unwrap_or("")
             )
             .as_bytes(),
         );
@@ -2690,15 +2727,17 @@ impl BrowserSessionService {
         }
 
         let handoff_id = fresh_id("hoff-dev25")?;
+        let server_intent_id = fresh_id("intent-srv")?;
         let browser_receipt_id = fresh_id("brecpt-dev25")?;
         let state_nonce = random_hex(16)?;
-        let expires_at_secs = now_secs + BROWSER_HANDOFF_TTL_SECS;
+        let expires_at_secs = (now_secs + BROWSER_HANDOFF_TTL_SECS).min(session.expires_at_secs);
         let auth_url = format!(
             "https://127.0.0.1/app/reentry?handoff_id={handoff_id}&state_nonce={state_nonce}&browser_receipt_id={browser_receipt_id}"
         );
 
         let result_inner = json!({
             "reference_id": handoff_id,
+            "intent_id": server_intent_id,
             "state": "PENDING",
             "expires_at": format_utc_rfc3339(expires_at_secs),
             "version": 1,
@@ -2711,7 +2750,13 @@ impl BrowserSessionService {
                 handoff_id: handoff_id.clone(),
                 subject_id: session.subject_id,
                 session_id: session.session_id,
-                intent_id: req.input.intent_id,
+                scope_kind: req.scope.kind,
+                tenant_id: req.scope.tenant_id,
+                resource_id: req.scope.resource_id,
+                intent_id: server_intent_id,
+                intent_command_id: req.input.intent_command_id,
+                intent_target_id: req.input.intent_target_id,
+                session_expires_at_secs: session.expires_at_secs,
                 challenge_id: req.input.challenge_id,
                 browser_receipt_id,
                 state_nonce,
@@ -2810,6 +2855,13 @@ impl BrowserSessionService {
                 let _ = uow.rollback().await;
                 return Err(BrowserSessionError::Forbidden("HANDOFF_SUBJECT_MISMATCH"));
             }
+            if record.scope_kind != req.scope.kind
+                || record.tenant_id != req.scope.tenant_id
+                || record.resource_id != req.scope.resource_id
+            {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::Forbidden("HANDOFF_SCOPE_MISMATCH"));
+            }
             if record.consumed {
                 let _ = uow.rollback().await;
                 return Err(BrowserSessionError::InvalidState("HANDOFF_ALREADY_CONSUMED"));
@@ -2846,6 +2898,12 @@ impl BrowserSessionService {
                 record.handoff_id.clone(),
                 record.intent_id.clone(),
                 record.expires_at_secs,
+                record.scope_kind.clone(),
+                record.tenant_id.clone(),
+                record.resource_id.clone(),
+                record.intent_command_id.clone(),
+                record.intent_target_id.clone(),
+                record.session_expires_at_secs,
             );
 
             let res_obj = json!({
@@ -2881,6 +2939,12 @@ impl BrowserSessionService {
             session.session_id.clone(),
             completed_handoff.3,
             completed_handoff.4,
+            completed_handoff.5,
+            completed_handoff.6,
+            completed_handoff.7,
+            completed_handoff.8,
+            completed_handoff.9,
+            completed_handoff.10,
         );
         let audit_rcpt = fresh_id("dev25-reentry-ack")?;
         let (completion, _) = mfa_store::write_op(
@@ -3497,6 +3561,7 @@ impl BrowserSessionService {
             session_id: &session.session_id,
             purpose: &session.purpose,
             now_secs,
+            session_expires_at_secs: session.expires_at_secs,
             correlation_id: corr,
         };
 
@@ -3506,6 +3571,7 @@ impl BrowserSessionService {
             "CR-01.project.create.v1" => management_ops::handle_project_create(
                 &mut state.authority,
                 &mut state.ux_home,
+                &mut state.project_team,
                 &mut state.management_ops,
                 &actor,
                 req_val,
@@ -3518,12 +3584,14 @@ impl BrowserSessionService {
             ),
             "CR-14.assurance.establish.v1" => management_ops::handle_assurance_establish(
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-14.assurance.approve.v1" => management_ops::handle_assurance_approve(
                 &state.authority,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
@@ -3535,25 +3603,32 @@ impl BrowserSessionService {
             ),
             "CR-12.capability.invite.v1" => management_ops::handle_capability_invite(
                 &state.authority,
+                &mut state.project_team,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-12.capability.accept.v1" => management_ops::handle_capability_accept(
                 &mut state.authority,
+                &mut state.project_team,
                 &mut state.management_ops,
                 &actor,
                 req_val,
             ),
             "CR-12.capability.revoke.v1" => management_ops::handle_capability_revoke(
                 &mut state.authority,
+                &mut state.project_team,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.custody.intake.v1" => management_ops::handle_custody_intake(
                 &state.authority,
+                &mut state.byob,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 secrets_dir_ref,
                 &mac_key,
@@ -3568,12 +3643,14 @@ impl BrowserSessionService {
             "CR-01.resource.register.v1" => management_ops::handle_resource_register(
                 &mut state.authority,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.resource.control.verify.v1" => management_ops::handle_resource_control_verify(
                 &state.authority,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
@@ -3586,6 +3663,7 @@ impl BrowserSessionService {
             "CR-01.resource.update.v1" => management_ops::handle_resource_update(
                 &state.authority,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
@@ -3603,33 +3681,44 @@ impl BrowserSessionService {
             ),
             "CR-01.binding.stage.v1" => management_ops::handle_binding_stage(
                 &state.authority,
+                &mut state.byob,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.binding.activate.v1" => management_ops::handle_binding_activate(
                 &mut state.authority,
                 &mut state.ux_home,
+                &mut state.byob,
+                &mut state.project_team,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.binding.rotate.v1" => management_ops::handle_binding_rotate(
                 &state.authority,
+                &mut state.byob,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.binding.transfer.v1" => management_ops::handle_binding_transfer(
                 &state.authority,
                 &state.ux_home,
+                &mut state.byob,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),
             "CR-01.binding.disconnect.v1" => management_ops::handle_binding_disconnect(
                 &state.authority,
+                &mut state.byob,
                 &mut state.management_ops,
+                &mut state.step_up,
                 &actor,
                 req_val,
             ),

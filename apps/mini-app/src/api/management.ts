@@ -176,7 +176,19 @@ export async function startBrowserAssurance(
   scope: ScopeSelector,
   intentId: string,
   challengeId: string,
+  intentCommandId?: string,
+  intentTargetId?: string,
 ): Promise<ContractEnvelope<BrowserAssuranceStartResult>> {
+  const input: Record<string, unknown> = {
+    intent_id: intentId,
+    challenge_id: challengeId,
+  };
+  if (intentCommandId) {
+    input.intent_command_id = intentCommandId;
+  }
+  if (intentTargetId) {
+    input.intent_target_id = intentTargetId;
+  }
   return callContract<BrowserAssuranceStartResult>(
     "CR-14.assurance.browser.start.v1",
     {
@@ -184,10 +196,7 @@ export async function startBrowserAssurance(
       idempotency_key: newIdempotencyKey("assur-start"),
       expected_version: 1,
       scope,
-      input: {
-        intent_id: intentId,
-        challenge_id: challengeId,
-      },
+      input,
     },
     { mutation: true },
   );

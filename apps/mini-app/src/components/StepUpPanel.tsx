@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isApiError, newRequestId } from "../api/client";
 import {
   completeBrowserAssurance,
@@ -137,6 +137,17 @@ export function StepUpPanel({
   const [errorText, setErrorText] = useState<string | null>(null);
   const [noticeText, setNoticeText] = useState<string | null>(null);
 
+  useEffect(() => {
+    setPhase("IDLE");
+    setProofId(null);
+    setApprovalId(null);
+    setIntentId(null);
+    setExpiresAt(null);
+    setManualApprovalId("");
+    setErrorText(null);
+    setNoticeText(null);
+  }, [intentCommandId, intentTargetId]);
+
   const handleStart = async () => {
     setPhase("WORKING");
     setErrorText(null);
@@ -145,7 +156,13 @@ export function StepUpPanel({
       const nextIntentId = newRequestId("intent");
       const nextChallengeId = newRequestId("ch");
 
-      const startEnv = await startBrowserAssurance(scope, nextIntentId, nextChallengeId);
+      const startEnv = await startBrowserAssurance(
+        scope,
+        nextIntentId,
+        nextChallengeId,
+        intentCommandId,
+        intentTargetId,
+      );
       const handoffParams = parseHandoffQueryParams(startEnv.result.authorization_url);
       if (!handoffParams) {
         setErrorText(copy.handoffParseError);
