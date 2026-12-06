@@ -498,9 +498,26 @@ export function FormEditorPanel({
 
   const requestSeqRef = useRef<number>(0);
   const choiceCounterRef = useRef<number>(4);
+  const prevScopeKeyRef = useRef<string | null>(null);
+
+  const initialFormIdRef = useRef<string | null>(initialFormId);
+  const initialDraftVersionRef = useRef<number | null>(initialDraftVersion);
+  const currentPublishedVersionRef = useRef<number | null>(currentPublishedVersion);
+  const canPreviewPropRef = useRef<boolean | undefined>(canPreviewProp);
+  const serverFormIdRef = useRef<string | null>(serverFormId);
+  const serverVersionRef = useRef<number>(serverVersion);
+  const hasExistingFormRef = useRef<boolean>(hasExistingForm);
+
+  initialFormIdRef.current = initialFormId;
+  initialDraftVersionRef.current = initialDraftVersion;
+  currentPublishedVersionRef.current = currentPublishedVersion;
+  canPreviewPropRef.current = canPreviewProp;
+  serverFormIdRef.current = serverFormId;
+  serverVersionRef.current = serverVersion;
+  hasExistingFormRef.current = hasExistingForm;
 
   const loadEditorState = useCallback(
-    async (silent = false) => {
+    async (silent = false, preserveLocalIfUnchanged = false) => {
       const seq = requestSeqRef.current + 1;
       requestSeqRef.current = seq;
 
@@ -523,19 +540,37 @@ export function FormEditorPanel({
         const editor = projEnv.result.editor ?? null;
         setEditorProjection(editor);
 
-        const resolvedFormId = editor?.active_form_id ?? initialFormId ?? null;
-        const rawDraftVer = editor?.active_draft_version ?? initialDraftVersion ?? null;
+        const resolvedFormId = editor?.active_form_id ?? initialFormIdRef.current ?? null;
+        const rawDraftVer =
+          editor?.active_draft_version ?? initialDraftVersionRef.current ?? null;
         const resolvedPubVer =
-          editor?.current_published_version ?? currentPublishedVersion ?? null;
+          editor?.current_published_version ?? currentPublishedVersionRef.current ?? null;
         const hasNewerDraft =
           rawDraftVer !== null && (resolvedPubVer === null || rawDraftVer > resolvedPubVer);
         const resolvedDraftVer = hasNewerDraft ? rawDraftVer : null;
         const versionToLoad = resolvedDraftVer ?? resolvedPubVer;
-        const allowedPreview = editor?.capabilities.can_preview ?? canPreviewProp ?? true;
+        const allowedPreview =
+          editor?.capabilities.can_preview ?? canPreviewPropRef.current ?? true;
 
+        const prevFormId = serverFormIdRef.current;
         setServerFormId(resolvedFormId);
+        serverFormIdRef.current = resolvedFormId;
         setActiveDraftVersion(resolvedDraftVer);
         setPublishedVersion(resolvedPubVer);
+
+        const alreadyAtSameVersion =
+          preserveLocalIfUnchanged &&
+          resolvedFormId !== null &&
+          versionToLoad !== null &&
+          resolvedFormId === prevFormId &&
+          versionToLoad === serverVersionRef.current &&
+          hasExistingFormRef.current;
+
+        if (alreadyAtSameVersion) {
+          setLoadError(null);
+          setLoadPhase("READY");
+          return;
+        }
 
         if (resolvedFormId && versionToLoad !== null && allowedPreview) {
           const prevEnv = await previewFormVersion({
@@ -570,9 +605,11 @@ export function FormEditorPanel({
           setEnParts(enParsed);
           setChoices(loadedChoices);
           setServerVersion(preview.version);
+          serverVersionRef.current = preview.version;
           setHasExistingForm(true);
+          hasExistingFormRef.current = true;
           setSavedSnapshot(snap);
-        } else {
+        } else if (!preserveLocalIfUnchanged) {
           const starterChoices = createStarterChoices();
           const starterSnap = serializeSnapshot({
             ruParts: DEFAULT_RU_PARTS,
@@ -583,7 +620,10 @@ export function FormEditorPanel({
           setEnParts(DEFAULT_EN_PARTS);
           setChoices(starterChoices);
           setServerVersion(1);
-          setHasExistingForm(Boolean(resolvedFormId));
+          serverVersionRef.current = 1;
+          const exists = Boolean(resolvedFormId);
+          setHasExistingForm(exists);
+          hasExistingFormRef.current = exists;
           setSavedSnapshot(starterSnap);
         }
 
@@ -613,20 +653,20 @@ export function FormEditorPanel({
         }
       }
     },
-    [
-      tenantId,
-      communityId,
-      initialFormId,
-      initialDraftVersion,
-      currentPublishedVersion,
-      canPreviewProp,
-    ],
+    [tenantId, communityId],
   );
 
   useEffect(() => {
-    setSaveFeedback(null);
-    void loadEditorState(false);
-  }, [loadEditorState, refreshNonce]);
+    const scopeKey = `${tenantId}::${communityId}`;
+    const scopeChanged = prevScopeKeyRef.current !== scopeKey;
+    prevScopeKeyRef.current = scopeKey;
+    if (scopeChanged) {
+      setSaveFeedback(null);
+      void loadEditorState(false, false);
+    } else {
+      void loadEditorState(true, true);
+    }
+  }, [tenantId, communityId, refreshNonce, loadEditorState]);
 
   const currentSnapshot = useMemo(
     () => serializeSnapshot({ ruParts, enParts, choices }),
@@ -753,6 +793,9 @@ export function FormEditorPanel({
       });
 
       const res = envelope.result;
+      serverFormIdRef.current = res.form_id;
+      serverVersionRef.current = res.version;
+      hasExistingFormRef.current = true;
       setServerFormId(res.form_id);
       setServerVersion(res.version);
       setActiveDraftVersion(res.version);
@@ -869,7 +912,11 @@ export function FormEditorPanel({
             data-testid="form-editor-form-id"
           >
             {copy.formIdLabel}:{" "}
-            {serverFormId ? <code>{serverFormId}</code> : copy.newFormLabel}
+            {serverFormId ? (
+              <code data-testid="form-editor-form-id-value">{serverFormId}</code>
+            ) : (
+              copy.newFormLabel
+            )}
           </span>
 
           <StatusBadge
