@@ -126,6 +126,18 @@ impl DemoApp {
     pub fn identities(&self) -> crate::command_dispatch::mfa::SyntheticRoster {
         self.harness.as_ref().expect("constructed harness").roster()
     }
+    /// Returns the private access cookie for `slot` strictly for local functional HTTP
+    /// worker admission probes (never logged or serialized into response DTOs).
+    pub fn local_http_access_cookie(&self, slot: usize) -> Option<String> {
+        self.accounts.get(slot).map(|a| a.access.clone())
+    }
+    /// Returns the reserved bootstrap subject identifier for `slot` without exposing
+    /// any private session cookie material.
+    pub fn bootstrap_subject_id(&self, slot: usize) -> Option<String> {
+        self.accounts
+            .get(slot)
+            .map(|a| a.source.reserved_identity_id().to_owned())
+    }
     pub async fn call(&mut self, slot: usize, command: Value) -> Result<Value> {
         let default_peer = match command["kind"].as_str() {
             Some("control_enroll") => Some(1),

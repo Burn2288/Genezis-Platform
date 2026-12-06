@@ -26,6 +26,9 @@ impl DemoApp {
     pub fn identities(&self) -> crate::command_dispatch::mfa::SyntheticRoster {
         self.project.identities()
     }
+    pub fn local_http_access_cookie(&self, slot: usize) -> Option<String> {
+        self.project.local_http_access_cookie(slot)
+    }
     pub async fn project(&mut self, slot: usize, command: Value) -> Result<Value> {
         self.project.call(slot, command).await
     }
