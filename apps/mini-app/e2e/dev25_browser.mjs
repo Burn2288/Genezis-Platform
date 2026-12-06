@@ -1417,10 +1417,24 @@ async function runPhase1(browser, opts, adapterToken) {
       );
       await page.assertNoRawI18nKeys('C06_EN_SETTINGS');
 
-      // Return to Home in EN mode and capture 06_ru_en_comparison.png
-      await page.click('[data-testid="nav-home"]');
+      setStep('C03_BACK_NAV');
+      // Probe A: Verify actual browser Back navigation (`nav-back` -> `window.history.back()`)
+      // as well as `nav-settings` and `nav-home` shell navigation.
+      const settingsPath = await page.evalJs('window.location.pathname');
+      assert(settingsPath === '/app/settings', `C03_BACK_NAV expected /app/settings, got ${settingsPath}`);
+      await page.waitForSelector('[data-testid="nav-back"]');
+      await page.clickWhenEnabled('[data-testid="nav-back"]');
+      await page.waitForCondition(
+        `window.location.pathname === '/app/owner' && document.querySelector('[data-testid="home-owner"]') !== null && document.querySelector('[data-testid="state-loading"]') === null`,
+        'C03_BACK_NAV history.back() to /app/owner',
+      );
+      await page.clickWhenEnabled('[data-testid="nav-settings"]');
+      await page.waitForSelector('[data-testid="settings-view"]');
+      await page.clickWhenEnabled('[data-testid="nav-home"]');
       await page.waitForSelector('[data-testid="home-owner"]');
       await page.waitForGone('[data-testid="state-loading"]');
+
+      setStep('C06_EN');
       await page.assertNoRawI18nKeys('C06_EN_HOME');
       const enHeading = await page.textOf('h1');
       assert(enHeading && !/[А-Яа-яЁё]/.test(enHeading), `C06_EN heading must not leak Russian: ${enHeading}`);
@@ -1489,6 +1503,89 @@ async function runPhase1(browser, opts, adapterToken) {
         5_000,
       );
 
+      setStep('C08_KEYBOARD_TAB');
+      // Probe C (Part 1): Real keyboard Tab traversal across interactive controls
+      await page.waitForSelector('[data-testid="lang-quick-toggle"]');
+      await page.evalJs(`document.querySelector('[data-testid="lang-quick-toggle"]').focus()`);
+      const initialFocusId = await page.evalJs(
+        `document.activeElement?.getAttribute('data-testid') || ''`,
+      );
+      assert(
+        initialFocusId === 'lang-quick-toggle',
+        `C08_KEYBOARD_TAB initial focus expected lang-quick-toggle, got ${initialFocusId}`,
+      );
+      const tabTargets = [];
+      for (let stepIdx = 0; stepIdx < 4; stepIdx += 1) {
+        await page.send('Input.dispatchKeyEvent', {
+          type: 'keyDown',
+          key: 'Tab',
+          code: 'Tab',
+          windowsVirtualKeyCode: 9,
+          nativeVirtualKeyCode: 9,
+        });
+        await page.send('Input.dispatchKeyEvent', {
+          type: 'keyUp',
+          key: 'Tab',
+          code: 'Tab',
+          windowsVirtualKeyCode: 9,
+          nativeVirtualKeyCode: 9,
+        });
+        await sleep(40);
+        const info = await page.evalJs(`(() => {
+          const el = document.activeElement;
+          return {
+            tag: el ? el.tagName : 'NONE',
+            testid: el ? (el.getAttribute('data-testid') || '') : '',
+            href: el ? (el.getAttribute('href') || '') : '',
+            id: el ? (el.id || '') : '',
+          };
+        })()`);
+        assert(
+          info && info.tag !== 'BODY' && info.tag !== 'HTML' && info.tag !== 'NONE',
+          `C08_KEYBOARD_TAB step ${stepIdx + 1} lost interactive focus: ${JSON.stringify(info)}`,
+        );
+        tabTargets.push(info);
+      }
+      assert(
+        tabTargets.some((t) => t.testid !== 'lang-quick-toggle'),
+        'C08_KEYBOARD_TAB focus did not move away from lang-quick-toggle',
+      );
+      const distinctFocused = new Set(
+        tabTargets.map((t) => `${t.tag}|${t.testid}|${t.href}|${t.id}`),
+      );
+      assert(
+        distinctFocused.size >= 3,
+        `C08_KEYBOARD_TAB expected >= 3 distinct interactive elements, got ${distinctFocused.size}`,
+      );
+
+      setStep('C08_OS_REDUCED_MOTION');
+      // Probe C (Part 2): OS prefers-reduced-motion media query emulation
+      const baseMotion = await page.evalJs(`({
+        attr: document.documentElement.dataset.reducedMotion || '',
+        mq: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      })`);
+      assert(
+        baseMotion.attr === 'false' && baseMotion.mq === false,
+        `C08_OS_REDUCED_MOTION expected baseline false, got ${JSON.stringify(baseMotion)}`,
+      );
+      await page.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+      });
+      await page.waitForCondition(
+        `window.matchMedia('(prefers-reduced-motion: reduce)').matches === true && document.documentElement.dataset.reducedMotion === 'true'`,
+        'C08_OS_REDUCED_MOTION reduce active',
+        5_000,
+      );
+      await page.assertCleanRuntime('C08_OS_REDUCED_MOTION');
+      await page.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+      });
+      await page.waitForCondition(
+        `window.matchMedia('(prefers-reduced-motion: reduce)').matches === false && document.documentElement.dataset.reducedMotion === 'false'`,
+        'C08_OS_REDUCED_MOTION reset to no-preference',
+        5_000,
+      );
+
       await page.captureScreenshot('08_desktop_responsive.png', 1200, 600);
       await page.assertCleanRuntime('C08_RUNTIME');
       console.log('DEV25_CRITERION_08=PASS');
@@ -1503,9 +1600,35 @@ async function runPhase1(browser, opts, adapterToken) {
   fs.writeFileSync(opts.stateFile, JSON.stringify(persistedState), { mode: 0o600 });
 
   // =========================================================================
-  // CRITERION 09: Consistent UI States (READY, ERROR + correlation_id, UNKNOWN no auto-retry, OFFLINE_LIMITED)
+  // CRITERION 09: Consistent UI States (EMPTY, READY, ERROR + correlation_id, UNKNOWN no auto-retry, OFFLINE_LIMITED)
   // =========================================================================
   {
+    setStep('C09_EMPTY');
+    // Probe B: Actual EMPTY state with zero objects (unauthenticated /app/applicant with no scope hints)
+    const emptyPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
+    try {
+      await emptyPage.navigate('/app/applicant');
+      await emptyPage.waitForSelector('[data-testid="home-applicant"]');
+      await emptyPage.waitForGone('[data-testid="state-loading"]');
+      await emptyPage.waitForSelector('[data-testid="state-empty"]');
+      const emptyText = await emptyPage.textOf('[data-testid="state-empty"]');
+      assert(emptyText && emptyText.length > 0, 'C09_EMPTY state-empty must render localized non-empty text');
+      await emptyPage.assertNoRawI18nKeys('C09_EMPTY');
+      assert(!(await emptyPage.exists('[data-testid="state-error"]')), 'C09_EMPTY must not render state-error');
+      assert(!(await emptyPage.exists('[data-testid="state-unknown"]')), 'C09_EMPTY must not render state-unknown');
+      assert(!(await emptyPage.exists('[data-testid="state-offline"]')), 'C09_EMPTY must not render state-offline');
+      assert(
+        !(await emptyPage.exists('[data-testid="community-status-card"]')),
+        'C09_EMPTY must have zero populated community-status-card',
+      );
+      await emptyPage.clickWhenEnabled('[data-testid="state-empty"] button');
+      await emptyPage.waitForGone('[data-testid="state-loading"]');
+      await emptyPage.waitForSelector('[data-testid="state-empty"]');
+      await emptyPage.assertCleanRuntime('C09_EMPTY');
+    } finally {
+      await emptyPage.close();
+    }
+
     setStep('C09_ERR');
     const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
     try {
