@@ -1,0 +1,87 @@
+{
+  "task": "DEV-27",
+  "roadmap_task": 22,
+  "title": "Community Home & Onboarding Forms",
+  "level": "FUNCTIONAL_TEST",
+  "status": "READY_FOR_DEV_27_INDEPENDENT_AUDIT",
+  "engineering_progress": 100,
+  "acceptance_progress": 0,
+  "accepted_criteria": "0/10",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "product_merge_performed": false,
+  "branch": "dev/dev-27-community-home-onboarding",
+  "baseline": {
+    "ref": "origin/dev/dev-26-project-team-bot-management",
+    "commit": "b591ead942b71975e5ad754cad85b52cdeb822f3",
+    "tree": "03336ac7a05e7e4827ca893d70ef4e30d0dd6058"
+  },
+  "infra_main_untouched": {
+    "commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
+    "tree": "6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832"
+  },
+  "tested_source": {
+    "commit": "035e20c4e8cb9f26831c9efb90ddd4a3ee87902f",
+    "tree": "8d91198ddb86a8a18f2d3943f3565798d2e51d84"
+  },
+  "ci_evidence_archive": {
+    "commit": "540e0280548f4f653f845e86c64dbee53e8a8ee3",
+    "tree": "60dbc8c9ad59bb48b8752271554cda5e7e67f3de"
+  },
+  "ci": {
+    "run_label": "dev27-functional-04",
+    "run_id": 47707921523,
+    "job_id": 146266619766,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47707921523",
+    "functional_artifact_id": 16012222284,
+    "screenshots_artifact_id": 16011909081,
+    "preflight_ok": true,
+    "cleanup_ok": true,
+    "build_exit": 0,
+    "test_exit": 0,
+    "runner_exit": 0,
+    "screenshot_count": 18,
+    "criteria_engineered": {
+      "C01": "PASS",
+      "C02": "PASS",
+      "C03": "PASS",
+      "C04": "PASS",
+      "C05": "PASS",
+      "C06": "PASS",
+      "C07": "PASS",
+      "C08": "PASS",
+      "C09": "PASS",
+      "C10": "PASS"
+    }
+  },
+  "features": [
+    "FC-ENTRY-HOME",
+    "FC-FORM-START",
+    "FC-FORM-RESUME",
+    "FC-FORM-SUBMIT",
+    "FC-FORM-CONFIG",
+    "FC-ATTR-CAPTURE"
+  ],
+  "deferred_preserved": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ],
+  "streams": {
+    "ROOT": 100,
+    "S1": 100,
+    "S2": 100,
+    "S3": 100,
+    "S4": 100,
+    "S5": 100,
+    "S6": 100,
+    "S7": 100,
+    "S8": 100,
+    "S9": 100,
+    "S10": 100
+  }
+}
