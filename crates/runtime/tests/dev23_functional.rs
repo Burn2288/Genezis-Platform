@@ -9,11 +9,17 @@ use chrono::{DateTime, SecondsFormat, TimeDelta, Utc};
 use ed25519_dalek::SigningKey;
 use genezis_runtime::core_ops::{
     artifacts::{create_signed_test_release, verify_release_bundle},
+    authority_port::{
+        ApprovedOpJitBundle, EstablishedOpSession, OpOperationalAction, SeededOpDeployment,
+        establish_op_session, issue_operational_proof, open_and_approve_deployment_jit,
+        revoke_op_grant, revoke_op_session, seed_synthetic_deployment_op_trust,
+        sign_recovery_operation_auth, write_cold_recovery_trust,
+    },
     config_native::{
         ConfigNativeOp, ConfigNativeRequest, NativeOpAuthEnvelope, canonicalize_config_json,
     },
     install::sign_installation_permit,
-    migrate::MigrateAuth,
+    migrate::{MigrateAuth, migrate_intent_digest},
     readiness::{
         AdmissionSurface, EXIT_CONFIG, EXIT_OK, EXIT_TEMPFAIL, EXIT_UNAVAILABLE, EXIT_USAGE,
         ReadinessInputs, RecoverySnapshot, ShutdownCoordinator, evaluate_all_surfaces,
@@ -112,6 +118,12 @@ fn now_utc_dt() -> DateTime<Utc> {
 
 fn now_utc_str() -> String {
     now_utc_dt().to_rfc3339_opts(SecondsFormat::Secs, true)
+}
+
+fn format_unix_utc(ts: i64) -> String {
+    DateTime::<Utc>::from_timestamp(ts, 0)
+        .expect("valid unix timestamp")
+        .to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
 fn now_unix_secs() -> i64 {
@@ -247,6 +259,7 @@ fn raw_http_request(
     (status, content_type, resp_body)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_serve(
     core_bin: &Path,
     mode: &str,
@@ -260,6 +273,9 @@ fn spawn_serve(
     adapter_file: Option<&Path>,
     config_socket: Option<&Path>,
     recovery_state: Option<&Path>,
+    recovery_trust: Option<&Path>,
+    op_authority_store: Option<&Path>,
+    deployment_id: Option<&str>,
 ) -> ChildGuard {
     let listen_str = listen_addr.to_string();
     let mut cmd = Command::new(core_bin);
@@ -293,6 +309,21 @@ fn spawn_serve(
     }
     if let Some(rec) = recovery_state {
         cmd.args(["--recovery-state", rec.to_str().expect("recovery utf8")]);
+    }
+    if let Some(rec_trust) = recovery_trust {
+        cmd.args([
+            "--recovery-trust",
+            rec_trust.to_str().expect("recovery trust utf8"),
+        ]);
+    }
+    if let Some(op_store) = op_authority_store {
+        cmd.args([
+            "--op-authority-store",
+            op_store.to_str().expect("op store utf8"),
+        ]);
+    }
+    if let Some(dep_id) = deployment_id {
+        cmd.args(["--deployment-id", dep_id]);
     }
     cmd.env(DB_ENV_NAME, db_dsn)
         .stdout(Stdio::piped())
@@ -445,22 +476,29 @@ fn make_static_config_json(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn make_op_config_auth(
     auth_kind: &str,
+    seeded: &SeededOpDeployment,
+    sess: &EstablishedOpSession,
+    jit: &ApprovedOpJitBundle,
     bound_action: &str,
     parent_version: u64,
     bound_digest: &str,
+    proof_id: &str,
     receipt_id: &str,
     proof_ts: i64,
 ) -> NativeOpAuthEnvelope {
     NativeOpAuthEnvelope {
-        principal_id: "op-dev23-admin-1".to_owned(),
+        principal_id: seeded.requester_principal_id.clone(),
         auth_kind: auth_kind.to_owned(),
-        op_session_id: "op-sess-secret-dev23-01".to_owned(),
-        op_case_id: "op-case-dev23-cfg-01".to_owned(),
-        jit_grant_id: "op-jit-secret-dev23-01".to_owned(),
-        independent_approval_id: "op-appr-secret-dev23-01".to_owned(),
-        approver_principal_id: Some("op-dev23-approver-2".to_owned()),
+        op_session_id: sess.session_id.clone(),
+        op_session_secret: sess.session_secret.clone(),
+        op_case_id: jit.case_id.clone(),
+        jit_grant_id: jit.grant_id.clone(),
+        independent_approval_id: jit.approval_id.clone(),
+        approver_principal_id: Some(seeded.authorizer_principal_id.clone()),
+        proof_id: proof_id.to_owned(),
         fresh_intent_proof_ts: proof_ts,
         bound_action: bound_action.to_owned(),
         bound_parent_version: parent_version,
@@ -470,19 +508,33 @@ fn make_op_config_auth(
     }
 }
 
-fn make_release_switch_auth(target: &str, op_id: &str, now_utc: &str, exp_utc: &str) -> ReleaseSwitchAuth {
+#[allow(clippy::too_many_arguments)]
+fn make_release_switch_auth(
+    seeded: &SeededOpDeployment,
+    sess: &EstablishedOpSession,
+    jit: &ApprovedOpJitBundle,
+    proof_id: &str,
+    target: &str,
+    op_id: &str,
+    forged_now_utc: Option<String>,
+    forged_exp_utc: Option<String>,
+) -> ReleaseSwitchAuth {
     ReleaseSwitchAuth {
-        principal_id: "op-dev23-rel-1".to_owned(),
+        principal_id: seeded.requester_principal_id.clone(),
         auth_kind: "OP_SESSION".to_owned(),
-        op_case_id: "op-case-dev23-rel-01".to_owned(),
-        jit_grant_id: "op-jit-secret-rel-01".to_owned(),
-        independent_approval_id: "op-appr-secret-rel-01".to_owned(),
-        approver_principal_id: Some("op-dev23-approver-2".to_owned()),
+        deployment_id: DEPLOYMENT_ID.to_owned(),
+        op_session_id: sess.session_id.clone(),
+        op_session_secret: sess.session_secret.clone(),
+        op_case_id: jit.case_id.clone(),
+        jit_grant_id: jit.grant_id.clone(),
+        approval_id: jit.approval_id.clone(),
+        proof_id: proof_id.to_owned(),
+        request_receipt_id: jit.request_receipt_id.clone(),
+        approver_principal_id: Some(seeded.authorizer_principal_id.clone()),
         bound_target_release: target.to_owned(),
         operation_id: Some(op_id.to_owned()),
-        request_receipt_id: Some(format!("rcpt-{op_id}")),
-        now_utc: now_utc.to_owned(),
-        expires_at_utc: Some(exp_utc.to_owned()),
+        now_utc: forged_now_utc,
+        expires_at_utc: forged_exp_utc,
     }
 }
 
@@ -518,6 +570,42 @@ async fn run_dev23_journey() {
         .to_owned();
 
     let pool = connect_verify_pool(&db_dsn, &ca_cert).await;
+
+    // Seed independent Cold Recovery Trust Registry (0600) and real DEV-21 OpAuthorityStore (0600).
+    let trust_dir = work_dir.join("trust");
+    fs::create_dir_all(&trust_dir).expect("create trust dir");
+    let recovery_trust_path = trust_dir.join("cold-recovery-trust.json");
+    let ack_pk_b64 = STANDARD.encode(
+        SigningKey::from_bytes(&RECOVERY_ACK_SEED)
+            .verifying_key()
+            .to_bytes(),
+    );
+    write_cold_recovery_trust(&recovery_trust_path, DEPLOYMENT_ID, &ack_pk_b64)
+        .expect("write cold recovery trust registry");
+
+    let op_store_path = trust_dir.join("op-authority-store.json");
+    let op_seed_ts = now_unix_secs() - 360;
+    let seeded_op = seed_synthetic_deployment_op_trust(&op_store_path, DEPLOYMENT_ID, op_seed_ts)
+        .expect("seed synthetic deployment op trust");
+    let op_live_ts = now_unix_secs();
+    let req_sess = establish_op_session(
+        &op_store_path,
+        &seeded_op.requester_roster_id,
+        &seeded_op.requester_subject,
+        &seeded_op.requester_fingerprint,
+        "assert-dev23-req-live-1",
+        op_live_ts,
+    )
+    .expect("establish requester op session");
+    let auth_sess = establish_op_session(
+        &op_store_path,
+        &seeded_op.authorizer_roster_id,
+        &seeded_op.authorizer_subject,
+        &seeded_op.authorizer_fingerprint,
+        "assert-dev23-auth-live-1",
+        op_live_ts,
+    )
+    .expect("establish authorizer op session");
 
     // =========================================================================
     // CRITERION 01: Signed Release Bundles, Tamper Fail-Closed, Compatibility,
@@ -915,7 +1003,7 @@ async fn run_dev23_journey() {
     println!("DEV23_CRITERION_02=PASS");
 
     // =========================================================================
-    // CRITERION 03: Operational Migrations (plan, authority, apply, status, idempotent)
+    // CRITERION 03 (B23-03): Operational Migrations with real DEV-21 OP Authority
     // =========================================================================
     let (code, stdout, stderr) = run_cli(
         &core_bin,
@@ -948,86 +1036,51 @@ async fn run_dev23_journey() {
             .expect("count schema_migrations");
     assert_eq!(mig_rows_before, 1);
 
-    // Negative: INSTALLER and TENANT_SESSION authorities must be denied (exit 78).
+    let mig_now = now_unix_secs();
+    let mig_jit = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[OpOperationalAction::ConfigMigrate],
+        "DEV23_MIGRATE_SCHEMA_2",
+        900,
+        mig_now,
+    )
+    .expect("open & approve migrate jit");
+    let mig_digest = migrate_intent_digest(REL_V2, 2);
+    let mig_proof_1 = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigMigrate,
+        &mig_jit.case_id,
+        REL_V2,
+        2,
+        &mig_digest,
+        now_unix_secs(),
+    )
+    .expect("issue migrate proof 1");
+
     let mig_auth_dir = work_dir.join("migrate-auth");
-    let bad_installer_auth = mig_auth_dir.join("installer.json");
-    write_json_private(
-        &bad_installer_auth,
-        &MigrateAuth {
-            principal_id: "INSTALLER".to_owned(),
-            op_case_id: "case-mig-bad-1".to_owned(),
-            jit_id: "jit-mig-bad-1".to_owned(),
-            operation_scope: "INSTALLER".to_owned(),
-            auth_fd_verified: true,
-            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
-        },
-    );
-    let (code, _, _) = run_cli(
-        &core_bin,
-        &[
-            "migrate",
-            "apply",
-            "--release",
-            b2.release_dir.to_str().unwrap(),
-            "--db-ref-env",
-            DB_ENV_NAME,
-            "--auth-fd",
-            bad_installer_auth.to_str().unwrap(),
-            "--target-schema",
-            "2",
-            "--sslrootcert",
-            ca_cert.to_str().unwrap(),
-        ],
-        &[(DB_ENV_NAME, &db_dsn)],
-    );
-    assert_eq!(code, EXIT_CONFIG, "INSTALLER migrate apply must exit 78");
-
-    let bad_tenant_auth = mig_auth_dir.join("tenant.json");
-    write_json_private(
-        &bad_tenant_auth,
-        &MigrateAuth {
-            principal_id: "tenant-user-1".to_owned(),
-            op_case_id: "case-mig-bad-2".to_owned(),
-            jit_id: "jit-mig-bad-2".to_owned(),
-            operation_scope: "TENANT_SESSION".to_owned(),
-            auth_fd_verified: true,
-            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
-        },
-    );
-    let (code, _, _) = run_cli(
-        &core_bin,
-        &[
-            "migrate",
-            "apply",
-            "--release",
-            b2.release_dir.to_str().unwrap(),
-            "--db-ref-env",
-            DB_ENV_NAME,
-            "--auth-fd",
-            bad_tenant_auth.to_str().unwrap(),
-            "--target-schema",
-            "2",
-            "--sslrootcert",
-            ca_cert.to_str().unwrap(),
-        ],
-        &[(DB_ENV_NAME, &db_dsn)],
-    );
-    assert_eq!(code, EXIT_CONFIG, "TENANT_SESSION migrate apply must exit 78");
-
-    // Positive: ConfigMigrate OP authority applies migration 0002 cleanly.
     let valid_mig_auth = mig_auth_dir.join("op-config-migrate.json");
     write_json_private(
         &valid_mig_auth,
         &MigrateAuth {
-            principal_id: "op-dev23-migrator-1".to_owned(),
-            op_case_id: "op-case-dev23-mig-01".to_owned(),
-            jit_id: "jit-dev23-mig-01".to_owned(),
-            operation_scope: "ConfigMigrate".to_owned(),
-            auth_fd_verified: true,
+            principal_id: seeded_op.requester_principal_id.clone(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: mig_jit.case_id.clone(),
+            jit_id: mig_jit.grant_id.clone(),
+            approval_id: mig_jit.approval_id.clone(),
+            proof_id: mig_proof_1.clone(),
+            original_request_receipt_id: mig_jit.request_receipt_id.clone(),
+            deployment_id: DEPLOYMENT_ID.to_owned(),
             maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
+            operation_scope: "ConfigMigrate".to_owned(),
         },
     );
-    let (code, stdout, stderr) = run_cli(
+
+    // B23-03 negative: missing --op-authority-store fails closed (exit 78).
+    let (code, _, _) = run_cli(
         &core_bin,
         &[
             "migrate",
@@ -1045,6 +1098,176 @@ async fn run_dev23_journey() {
         ],
         &[(DB_ENV_NAME, &db_dsn)],
     );
+    assert_eq!(code, EXIT_CONFIG, "migrate apply without op-authority-store must exit 78");
+
+    // B23-03 negative: INSTALLER and TENANT_SESSION authorities denied (exit 78).
+    let bad_installer_auth = mig_auth_dir.join("installer.json");
+    write_json_private(
+        &bad_installer_auth,
+        &MigrateAuth {
+            principal_id: "INSTALLER".to_owned(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: mig_jit.case_id.clone(),
+            jit_id: mig_jit.grant_id.clone(),
+            approval_id: mig_jit.approval_id.clone(),
+            proof_id: mig_proof_1.clone(),
+            original_request_receipt_id: mig_jit.request_receipt_id.clone(),
+            deployment_id: DEPLOYMENT_ID.to_owned(),
+            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
+            operation_scope: "INSTALLER".to_owned(),
+        },
+    );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "migrate",
+            "apply",
+            "--release",
+            b2.release_dir.to_str().unwrap(),
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--auth-fd",
+            bad_installer_auth.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+            "--target-schema",
+            "2",
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
+    assert_eq!(code, EXIT_CONFIG, "INSTALLER migrate apply must exit 78");
+
+    let bad_tenant_auth = mig_auth_dir.join("tenant.json");
+    write_json_private(
+        &bad_tenant_auth,
+        &MigrateAuth {
+            principal_id: "tenant-user-1".to_owned(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: mig_jit.case_id.clone(),
+            jit_id: mig_jit.grant_id.clone(),
+            approval_id: mig_jit.approval_id.clone(),
+            proof_id: mig_proof_1.clone(),
+            original_request_receipt_id: mig_jit.request_receipt_id.clone(),
+            deployment_id: DEPLOYMENT_ID.to_owned(),
+            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
+            operation_scope: "TENANT_SESSION".to_owned(),
+        },
+    );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "migrate",
+            "apply",
+            "--release",
+            b2.release_dir.to_str().unwrap(),
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--auth-fd",
+            bad_tenant_auth.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+            "--target-schema",
+            "2",
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
+    assert_eq!(code, EXIT_CONFIG, "TENANT_SESSION migrate apply must exit 78");
+
+    // B23-03 negative: revoked JIT grant denied (exit 78).
+    let mig_jit_rev = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[OpOperationalAction::ConfigMigrate],
+        "DEV23_MIGRATE_REVOKED",
+        900,
+        now_unix_secs(),
+    )
+    .expect("open throwaway migrate jit");
+    let mig_proof_rev = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigMigrate,
+        &mig_jit_rev.case_id,
+        REL_V2,
+        2,
+        &mig_digest,
+        now_unix_secs(),
+    )
+    .expect("issue throwaway migrate proof");
+    revoke_op_grant(
+        &op_store_path,
+        &auth_sess.handle(),
+        &mig_jit_rev.grant_id,
+        now_unix_secs(),
+    )
+    .expect("revoke throwaway migrate jit");
+    let revoked_mig_auth = mig_auth_dir.join("revoked-jit.json");
+    write_json_private(
+        &revoked_mig_auth,
+        &MigrateAuth {
+            principal_id: seeded_op.requester_principal_id.clone(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: mig_jit_rev.case_id.clone(),
+            jit_id: mig_jit_rev.grant_id.clone(),
+            approval_id: mig_jit_rev.approval_id.clone(),
+            proof_id: mig_proof_rev,
+            original_request_receipt_id: mig_jit_rev.request_receipt_id.clone(),
+            deployment_id: DEPLOYMENT_ID.to_owned(),
+            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
+            operation_scope: "ConfigMigrate".to_owned(),
+        },
+    );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "migrate",
+            "apply",
+            "--release",
+            b2.release_dir.to_str().unwrap(),
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--auth-fd",
+            revoked_mig_auth.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+            "--target-schema",
+            "2",
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
+    assert_eq!(code, EXIT_CONFIG, "revoked JIT migrate apply must exit 78");
+
+    // Positive: real DEV-21 ConfigMigrate OP authority applies migration 0002 cleanly.
+    let (code, stdout, stderr) = run_cli(
+        &core_bin,
+        &[
+            "migrate",
+            "apply",
+            "--release",
+            b2.release_dir.to_str().unwrap(),
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--auth-fd",
+            valid_mig_auth.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+            "--target-schema",
+            "2",
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
     assert_eq!(code, EXIT_OK, "migrate apply failed: {stderr}");
     let applied = parse_json_stdout(&stdout, "migrate apply");
     assert_eq!(applied["previous_version"], 1);
@@ -1053,6 +1276,29 @@ async fn run_dev23_journey() {
     assert_eq!(applied["applied_versions"], json!([2]));
     assert_eq!(applied["no_op"], false);
     assert_eq!(applied["bootstrap_state"], "READY");
+
+    // B23-03 negative: replaying the already-consumed single-use proof fails closed (exit 78).
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "migrate",
+            "apply",
+            "--release",
+            b2.release_dir.to_str().unwrap(),
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--auth-fd",
+            valid_mig_auth.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+            "--target-schema",
+            "2",
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
+    assert_eq!(code, EXIT_CONFIG, "replaying consumed migrate proof must exit 78");
 
     // migrate status confirms compatible schema 2 and no lock held.
     let (code, stdout, stderr) = run_cli(
@@ -1079,7 +1325,35 @@ async fn run_dev23_journey() {
     assert_eq!(status_rep["compatible"], true);
     assert!(status_rep["last_error_code"].is_null());
 
-    // Repeat migrate apply is an idempotent no-op.
+    // Repeat migrate apply with a fresh single-use proof is an idempotent no-op.
+    let mig_proof_2 = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigMigrate,
+        &mig_jit.case_id,
+        REL_V2,
+        2,
+        &mig_digest,
+        now_unix_secs(),
+    )
+    .expect("issue migrate proof 2");
+    let valid_mig_auth_2 = mig_auth_dir.join("op-config-migrate-2.json");
+    write_json_private(
+        &valid_mig_auth_2,
+        &MigrateAuth {
+            principal_id: seeded_op.requester_principal_id.clone(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: mig_jit.case_id.clone(),
+            jit_id: mig_jit.grant_id.clone(),
+            approval_id: mig_jit.approval_id.clone(),
+            proof_id: mig_proof_2,
+            original_request_receipt_id: mig_jit.request_receipt_id.clone(),
+            deployment_id: DEPLOYMENT_ID.to_owned(),
+            maintenance_db_ref: "env://DEV23_DB_DSN".to_owned(),
+            operation_scope: "ConfigMigrate".to_owned(),
+        },
+    );
     let (code, stdout, stderr) = run_cli(
         &core_bin,
         &[
@@ -1090,7 +1364,9 @@ async fn run_dev23_journey() {
             "--db-ref-env",
             DB_ENV_NAME,
             "--auth-fd",
-            valid_mig_auth.to_str().unwrap(),
+            valid_mig_auth_2.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
             "--target-schema",
             "2",
             "--sslrootcert",
@@ -1107,7 +1383,8 @@ async fn run_dev23_journey() {
     println!("DEV23_CRITERION_03=PASS");
 
     // =========================================================================
-    // CRITERIA 04, 05, 06: Server Modes, HTTP/Assets/Dispatcher, DOC-P04 Readiness,
+    // CRITERIA 04, 05, 06 (B23-02 + B23-04): Server Modes, All 5 Unified
+    //                      Admission Surfaces, Raw Recovery DTO Rejection,
     //                      Sysexits (0/64/69/75/78), Graceful SIGTERM Drain
     // =========================================================================
     let all_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
@@ -1126,6 +1403,9 @@ async fn run_dev23_journey() {
         Some(&adapter_file),
         None,
         None,
+        None,
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_all, all_addr, "serve-all");
     thread::sleep(Duration::from_millis(80));
@@ -1139,7 +1419,7 @@ async fn run_dev23_journey() {
     assert_eq!(live_v["external_effects_enabled"], false);
     assert_eq!(live_v["draining"], false);
 
-    // Genesis readiness opens WITHOUT RecoveryReadyAck.
+    // Surface 2 (ProductIngress): Genesis readiness opens WITHOUT RecoveryReadyAck.
     let (st, ct, body) = raw_http_request(all_addr, "GET", "/health/ready", &[], b"");
     assert_eq!(st, 200);
     assert!(ct.starts_with("application/json"));
@@ -1189,7 +1469,6 @@ async fn run_dev23_journey() {
     let bad_man_v: Value = serde_json::from_slice(&body).expect("bad manifest json");
     assert_eq!(bad_man_v["error"], "UNSUPPORTED_CONTRACT_MANIFEST");
 
-    // Missing functional adapter token fails closed (401 UNAUTHENTICATED).
     let (st, ct, body) = raw_http_request(
         all_addr,
         "POST",
@@ -1202,7 +1481,6 @@ async fn run_dev23_journey() {
     let unauth_v: Value = serde_json::from_slice(&body).expect("unauth json");
     assert_eq!(unauth_v["error"], "UNAUTHENTICATED");
 
-    // Valid manifest + functional session adapter token dispatches through real Dispatcher (200 JSON).
     let (st, ct, body) = raw_http_request(
         all_addr,
         "POST",
@@ -1219,7 +1497,6 @@ async fn run_dev23_journey() {
     assert_eq!(echo_v["scope_id"], "fixture-tenant-a");
     assert_eq!(echo_v["result"]["echo"], "hello-dev23-live");
 
-    // Unknown command returns 404 JSON (no HTML SPA fallback).
     let (st, ct, body) = raw_http_request(
         all_addr,
         "POST",
@@ -1235,15 +1512,105 @@ async fn run_dev23_journey() {
     let absent_v: Value = serde_json::from_slice(&body).expect("absent cmd json");
     assert_eq!(absent_v["error"], "NOT_FOUND");
 
-    // SIGTERM clean graceful drain for `serve --mode all`.
+    // Surface 3 (WorkerAdmission): bounded no-effect inbox/outbox work admitted on live server.
+    let worker_work_body =
+        br#"{"update_id":101,"provider_chat_id":"chat-dev23-1","provider_user_id":"user-dev23-1"}"#;
+    let (st, ct, body) = raw_http_request(
+        all_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 200);
+    assert!(ct.starts_with("application/json"));
+    let work_v: Value = serde_json::from_slice(&body).expect("worker admit json");
+    assert_eq!(work_v["status"], "WORKER_WORK_ADMITTED");
+    assert_eq!(work_v["surface"], "WorkerAdmission");
+    assert_eq!(work_v["external_effects_enabled"], false);
+    assert!(work_v["inbox_record_count"].as_u64().unwrap_or(0) >= 1);
+
+    // Surface 4 (OpEntry HTTP): verifies active DEV-21 OP_SESSION and rejects missing/revoked sessions.
+    let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/op/entry", &[], b"{}");
+    assert_eq!(st, 401, "op entry without session must return 401");
+
+    let valid_op_entry_body = serde_json::to_vec(&json!({
+        "op_session_id": req_sess.session_id,
+        "op_session_secret": req_sess.session_secret,
+        "action": "ConfigRead",
+    }))
+    .expect("serialize op entry body");
+    let (st, ct, body) = raw_http_request(
+        all_addr,
+        "POST",
+        "/v2/op/entry",
+        &[],
+        &valid_op_entry_body,
+    );
+    assert_eq!(st, 200);
+    assert!(ct.starts_with("application/json"));
+    let op_ent_v: Value = serde_json::from_slice(&body).expect("op entry json");
+    assert_eq!(op_ent_v["status"], "OP_ENTRY_ALLOWED");
+    assert_eq!(op_ent_v["surface"], "OpEntry");
+    assert_eq!(op_ent_v["deployment_id"], DEPLOYMENT_ID);
+    assert_eq!(op_ent_v["external_effects_enabled"], false);
+
+    // Establish and revoke a throwaway OP session -> /v2/op/entry immediately denies (401).
+    let throwaway_sess = establish_op_session(
+        &op_store_path,
+        &seeded_op.requester_roster_id,
+        &seeded_op.requester_subject,
+        &seeded_op.requester_fingerprint,
+        "assert-dev23-revoke-check-1",
+        now_unix_secs(),
+    )
+    .expect("establish throwaway op session");
+    let throwaway_body = serde_json::to_vec(&json!({
+        "op_session_id": throwaway_sess.session_id,
+        "op_session_secret": throwaway_sess.session_secret,
+        "action": "ConfigRead",
+    }))
+    .expect("serialize throwaway op entry");
+    let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/op/entry", &[], &throwaway_body);
+    assert_eq!(st, 200);
+    revoke_op_session(&op_store_path, &throwaway_sess.session_id, now_unix_secs())
+        .expect("revoke throwaway op session");
+    let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/op/entry", &[], &throwaway_body);
+    assert!(
+        st == 401 || st == 403,
+        "revoked op session must be denied at /v2/op/entry, got {st}"
+    );
+
+    // Surface 5 (BootstrapAdmission): enforces readiness and non-empty JSON payload.
+    let (st, _, _) = raw_http_request(all_addr, "POST", "/v2/bootstrap/admit", &[], b"{}");
+    assert_eq!(st, 400);
+    let (st, ct, body) = raw_http_request(
+        all_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"probe":"dev23-genesis"}"#,
+    );
+    assert_eq!(st, 200);
+    assert!(ct.starts_with("application/json"));
+    let bs_admit_v: Value = serde_json::from_slice(&body).expect("bootstrap admit json");
+    assert_eq!(bs_admit_v["status"], "BOOTSTRAP_ADMISSION_OPEN");
+    assert_eq!(bs_admit_v["surface"], "BootstrapAdmission");
+    assert_eq!(bs_admit_v["post_cold"], false);
+    assert_eq!(bs_admit_v["external_effects_enabled"], false);
+
+    // Surface 1 (ProductStartup) + SIGTERM clean graceful drain for `serve --mode all`.
     let all_outcome = stop_serve_with_sigterm(serve_all, "serve-all-sigterm");
     assert_eq!(all_outcome["exit_code"], 0);
     assert_eq!(all_outcome["mode"], "all");
     assert_eq!(all_outcome["external_effects_enabled"], false);
-    assert!(all_outcome["requests_handled"].as_u64().unwrap_or(0) >= 10);
+    assert_eq!(all_outcome["startup_readiness"]["ready"], true);
+    assert_eq!(all_outcome["startup_readiness"]["surface"], "ProductStartup");
+    assert_eq!(all_outcome["startup_readiness"]["post_cold"], false);
+    assert!(all_outcome["requests_handled"].as_u64().unwrap_or(0) >= 12);
     assert!(all_outcome["worker_heartbeats"].as_u64().unwrap_or(0) >= 1);
 
-    // `serve --mode ingress` serves HTTP & /v2/ with 0 worker heartbeats.
+    // `serve --mode ingress` serves HTTP & /v2/, rejects /internal/worker/admit, 0 worker heartbeats.
     let ingress_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
         .parse()
         .expect("ingress listen addr");
@@ -1260,16 +1627,29 @@ async fn run_dev23_journey() {
         Some(&adapter_file),
         None,
         None,
+        None,
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_ingress, ingress_addr, "serve-ingress");
     let (st, _, _) = raw_http_request(ingress_addr, "GET", "/app/", &[], b"");
     assert_eq!(st, 200);
+    let (st, _, body) = raw_http_request(
+        ingress_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 404);
+    let ing_w_v: Value = serde_json::from_slice(&body).expect("ingress worker disabled json");
+    assert_eq!(ing_w_v["error"], "WORKER_DISABLED_IN_INGRESS_MODE");
     let ingress_outcome = stop_serve_with_sigterm(serve_ingress, "serve-ingress-sigterm");
     assert_eq!(ingress_outcome["mode"], "ingress");
     assert_eq!(ingress_outcome["worker_heartbeats"], 0);
     assert_eq!(ingress_outcome["external_effects_enabled"], false);
 
-    // `serve --mode worker` rejects /app/ and /v2/contracts/* while running no-effect heartbeats.
+    // `serve --mode worker` rejects /app/ and /v2/*, admits bounded inbox/outbox work via /internal/worker/admit.
     let worker_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
         .parse()
         .expect("worker listen addr");
@@ -1286,6 +1666,9 @@ async fn run_dev23_journey() {
         None,
         None,
         None,
+        None,
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_worker, worker_addr, "serve-worker");
     thread::sleep(Duration::from_millis(150));
@@ -1313,10 +1696,94 @@ async fn run_dev23_journey() {
     let w_v2: Value = serde_json::from_slice(&body).expect("worker v2 denied");
     assert_eq!(w_v2["error"], "INGRESS_DISABLED_IN_WORKER_MODE");
 
+    let (st, _, body) = raw_http_request(
+        worker_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 200);
+    let w_admit: Value = serde_json::from_slice(&body).expect("worker mode admit json");
+    assert_eq!(w_admit["status"], "WORKER_WORK_ADMITTED");
+    assert_eq!(w_admit["external_effects_enabled"], false);
+
     let worker_outcome = stop_serve_with_sigterm(serve_worker, "serve-worker-sigterm");
     assert_eq!(worker_outcome["mode"], "worker");
     assert!(worker_outcome["worker_heartbeats"].as_u64().unwrap_or(0) >= 1);
     assert_eq!(worker_outcome["external_effects_enabled"], false);
+
+    // B23-02 + B23-04 negative live HTTP probe: raw RecoverySnapshot DTO JSON MUST fail closed
+    // across ALL 5 admission surfaces!
+    let forged_raw_dto_path = trust_dir.join("forged-raw-recovery-snapshot.json");
+    write_json_private(&forged_raw_dto_path, &RecoverySnapshot::genesis());
+    let forged_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
+        .parse()
+        .expect("forged dto listen addr");
+    let mut serve_forged = spawn_serve(
+        &core_bin,
+        "all",
+        &cfg_all_v1_path,
+        &b2.release_dir,
+        &b2.authorization_path,
+        &b2.release_trust_path,
+        forged_addr,
+        &ca_cert,
+        &db_dsn,
+        Some(&adapter_file),
+        None,
+        Some(&forged_raw_dto_path),
+        Some(&recovery_trust_path),
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
+    );
+    wait_for_live(&mut serve_forged, forged_addr, "serve-forged-dto");
+    let (st, _, body) = raw_http_request(forged_addr, "GET", "/health/ready", &[], b"");
+    assert_eq!(st, 503, "raw RecoverySnapshot DTO must fail closed 503");
+    let fg_v: Value = serde_json::from_slice(&body).expect("forged ready json");
+    assert_eq!(fg_v["status"], "NOT_READY");
+
+    let (st, _, _) = raw_http_request(
+        forged_addr,
+        "POST",
+        "/v2/contracts/dev09.fixture.echo.v1",
+        &[
+            ("X-Contract-Manifest", "2"),
+            ("X-Functional-Session-Token", &adapter_token),
+        ],
+        echo_payload,
+    );
+    assert_eq!(st, 503, "raw DTO must block ProductIngress 503");
+
+    let (st, _, _) = raw_http_request(
+        forged_addr,
+        "POST",
+        "/v2/op/entry",
+        &[],
+        &valid_op_entry_body,
+    );
+    assert_eq!(st, 503, "raw DTO must block OpEntry 503");
+
+    let (st, _, _) = raw_http_request(
+        forged_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"probe":"blocked"}"#,
+    );
+    assert_eq!(st, 503, "raw DTO must block BootstrapAdmission 503");
+
+    let (st, _, _) = raw_http_request(
+        forged_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 503, "raw DTO must block WorkerAdmission 503");
+
+    let forged_outcome = stop_serve_with_sigterm(serve_forged, "serve-forged-dto-stop");
+    assert_eq!(forged_outcome["startup_readiness"]["ready"], false);
 
     println!("DEV23_CRITERION_04=PASS");
     println!("DEV23_CRITERION_05=PASS");
@@ -1459,8 +1926,24 @@ async fn run_dev23_journey() {
     println!("DEV23_CRITERION_06=PASS");
 
     // =========================================================================
-    // CRITERION 07: Native Config Controller over 0600 Unix Socket + Private FD/Files
+    // CRITERION 07 (B23-01 + B23-04): Native Config Controller over 0600 Unix
+    //              Socket with Real DEV-21 OpAuthorityStore & OpEntry Gate
     // =========================================================================
+    let cfg_jit = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[
+            OpOperationalAction::ConfigRead,
+            OpOperationalAction::ConfigApply,
+            OpOperationalAction::ConfigActivate,
+        ],
+        "DEV23_CONFIG_V2_ROLLOUT",
+        900,
+        now_unix_secs(),
+    )
+    .expect("open & approve config jit");
+
     let cfg_ops_dir = work_dir.join("config-native");
     fs::create_dir_all(&cfg_ops_dir).expect("create config-native dir");
     let sock_path = cfg_ops_dir.join("config-native.sock");
@@ -1481,6 +1964,9 @@ async fn run_dev23_journey() {
         Some(&adapter_file),
         Some(&sock_path),
         None,
+        None,
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_cfg1, c07_addr, "serve-c07-1");
     wait_for_socket(&sock_path);
@@ -1490,7 +1976,7 @@ async fn run_dev23_journey() {
         .await
         .expect("query db clock");
 
-    // 1. config read (read-only) with --out-fd verifying 0600 output & zero auth material leak.
+    // 1. config read (read-only) with --out-fd verifying 0600 output & zero secret leak.
     let read_req_path = cfg_ops_dir.join("req-read.json");
     let read_auth_path = cfg_ops_dir.join("auth-read.json");
     let read_out_path = cfg_ops_dir.join("out-read.json");
@@ -1510,7 +1996,18 @@ async fn run_dev23_journey() {
     );
     write_json_private(
         &read_auth_path,
-        &make_op_config_auth("OP_SESSION", "Read", 1, "", "", db_now_ts),
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Read",
+            1,
+            "",
+            "",
+            &cfg_jit.request_receipt_id,
+            db_now_ts,
+        ),
     );
     let (code, stdout, stderr) = run_cli(
         &core_bin,
@@ -1533,9 +2030,9 @@ async fn run_dev23_journey() {
     assert_eq!(read_v["active_version"], 1);
     assert_eq!(read_v["mutated"], false);
     let out_raw = fs::read_to_string(&read_out_path).expect("read out-fd file");
-    assert!(!out_raw.contains("op-sess-secret"));
-    assert!(!out_raw.contains("op-jit-secret"));
-    assert!(!out_raw.contains("op-appr-secret"));
+    assert!(!out_raw.contains(&req_sess.session_secret));
+    assert!(!out_raw.contains(&cfg_jit.grant_id));
+    assert!(!out_raw.contains(&cfg_jit.approval_id));
     assert_eq!(
         fs::symlink_metadata(&read_out_path)
             .expect("stat out-fd")
@@ -1568,7 +2065,18 @@ async fn run_dev23_journey() {
     );
     write_json_private(
         &prop_auth_path,
-        &make_op_config_auth("OP_SESSION", "Propose", 1, &v2_digest, "", db_now_ts),
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Propose",
+            1,
+            &v2_digest,
+            "",
+            &cfg_jit.request_receipt_id,
+            db_now_ts,
+        ),
     );
     let (code, stdout, stderr) = run_cli(
         &core_bin,
@@ -1592,7 +2100,19 @@ async fn run_dev23_journey() {
     assert_eq!(prop_v["restart_required"], true);
     assert_eq!(prop_v["mutated"], false);
 
-    // 3. Negative: TENANT_SESSION denied (exit 78) and 0644 auth permissions denied (exit 78).
+    // Issue genuine single-use ConfigApply proof.
+    let apply_proof_id = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigApply,
+        &cfg_jit.case_id,
+        DEPLOYMENT_ID,
+        1,
+        &v2_digest,
+        now_unix_secs(),
+    )
+    .expect("issue config apply proof");
+
     let apply_req_path = cfg_ops_dir.join("req-apply.json");
     write_json_private(
         &apply_req_path,
@@ -1608,18 +2128,49 @@ async fn run_dev23_journey() {
             force_restart: None,
         },
     );
-    let tenant_auth_path = cfg_ops_dir.join("auth-apply-tenant.json");
-    write_json_private(
-        &tenant_auth_path,
-        &make_op_config_auth(
-            "TENANT_SESSION",
-            "Apply",
-            1,
-            &v2_digest,
-            "rcpt-dev23-tenant-denied",
-            db_now_ts,
-        ),
+    let apply_auth_path = cfg_ops_dir.join("auth-apply-op.json");
+    let valid_apply_env = make_op_config_auth(
+        "OP_SESSION",
+        &seeded_op,
+        &req_sess,
+        &cfg_jit,
+        "Apply",
+        1,
+        &v2_digest,
+        &apply_proof_id,
+        &cfg_jit.request_receipt_id,
+        db_now_ts,
     );
+    write_json_private(&apply_auth_path, &valid_apply_env);
+
+    // 3. B23-01 negative checks on config apply:
+    // (a) Direct-DB mode without --op-authority-store fails closed (exit 69).
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "apply",
+            "--db-ref-env",
+            DB_ENV_NAME,
+            "--sslrootcert",
+            ca_cert.to_str().unwrap(),
+            "--request-fd",
+            apply_req_path.to_str().unwrap(),
+            "--auth-fd",
+            apply_auth_path.to_str().unwrap(),
+        ],
+        &[(DB_ENV_NAME, &db_dsn)],
+    );
+    assert_eq!(
+        code, EXIT_UNAVAILABLE,
+        "direct-DB config apply without --op-authority-store must exit 69"
+    );
+
+    // (b) TENANT_SESSION denied (exit 78).
+    let mut tenant_env = valid_apply_env.clone();
+    tenant_env.auth_kind = "TENANT_SESSION".to_owned();
+    let tenant_auth_path = cfg_ops_dir.join("auth-apply-tenant.json");
+    write_json_private(&tenant_auth_path, &tenant_env);
     let (code, _, _) = run_cli(
         &core_bin,
         &[
@@ -1636,18 +2187,9 @@ async fn run_dev23_journey() {
     );
     assert_eq!(code, EXIT_CONFIG, "TENANT_SESSION config apply must exit 78");
 
+    // (c) 0644 auth file permissions denied (exit 78).
     let open_perm_auth = cfg_ops_dir.join("auth-apply-0644.json");
-    write_json_private(
-        &open_perm_auth,
-        &make_op_config_auth(
-            "OP_SESSION",
-            "Apply",
-            1,
-            &v2_digest,
-            "rcpt-dev23-open-perm",
-            db_now_ts,
-        ),
-    );
+    write_json_private(&open_perm_auth, &valid_apply_env);
     fs::set_permissions(&open_perm_auth, fs::Permissions::from_mode(0o644)).expect("chmod 0644");
     let (code, _, _) = run_cli(
         &core_bin,
@@ -1665,19 +2207,110 @@ async fn run_dev23_journey() {
     );
     assert_eq!(code, EXIT_CONFIG, "0644 auth file must exit 78");
 
-    // 4. Positive: OP Apply creates PENDING_RESTART v2 without mutating active_config(1).
-    let apply_auth_path = cfg_ops_dir.join("auth-apply-op.json");
+    // (d) Nonexistent/wrong-secret OP_SESSION denied (exit 78).
+    let mut bad_sess_env = valid_apply_env.clone();
+    bad_sess_env.op_session_secret = "forged-wrong-secret-0000".to_owned();
+    let bad_sess_path = cfg_ops_dir.join("auth-apply-bad-sess.json");
+    write_json_private(&bad_sess_path, &bad_sess_env);
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "apply",
+            "--socket",
+            sock_path.to_str().unwrap(),
+            "--request-fd",
+            apply_req_path.to_str().unwrap(),
+            "--auth-fd",
+            bad_sess_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "forged OP_SESSION secret must exit 78");
+
+    // (e) Self-approval denied (exit 78).
+    let mut self_appr_env = valid_apply_env.clone();
+    self_appr_env.approver_principal_id = Some(seeded_op.requester_principal_id.clone());
+    let self_appr_path = cfg_ops_dir.join("auth-apply-self-appr.json");
+    write_json_private(&self_appr_path, &self_appr_env);
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "apply",
+            "--socket",
+            sock_path.to_str().unwrap(),
+            "--request-fd",
+            apply_req_path.to_str().unwrap(),
+            "--auth-fd",
+            self_appr_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "self-approval must exit 78");
+
+    // (f) Revoked JIT grant denied (exit 78).
+    let cfg_jit_rev = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[OpOperationalAction::ConfigApply],
+        "DEV23_CFG_REVOKED_JIT",
+        900,
+        now_unix_secs(),
+    )
+    .expect("open throwaway config jit");
+    let cfg_proof_rev = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigApply,
+        &cfg_jit_rev.case_id,
+        DEPLOYMENT_ID,
+        1,
+        &v2_digest,
+        now_unix_secs(),
+    )
+    .expect("issue throwaway config apply proof");
+    revoke_op_grant(
+        &op_store_path,
+        &auth_sess.handle(),
+        &cfg_jit_rev.grant_id,
+        now_unix_secs(),
+    )
+    .expect("revoke throwaway config jit");
+    let rev_cfg_auth = cfg_ops_dir.join("auth-apply-revoked-jit.json");
     write_json_private(
-        &apply_auth_path,
+        &rev_cfg_auth,
         &make_op_config_auth(
             "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit_rev,
             "Apply",
             1,
             &v2_digest,
-            "rcpt-dev23-apply-01",
+            &cfg_proof_rev,
+            &cfg_jit_rev.request_receipt_id,
             db_now_ts,
         ),
     );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "apply",
+            "--socket",
+            sock_path.to_str().unwrap(),
+            "--request-fd",
+            apply_req_path.to_str().unwrap(),
+            "--auth-fd",
+            rev_cfg_auth.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "revoked JIT config apply must exit 78");
+
+    // 4. Positive: OP Apply creates PENDING_RESTART v2 without mutating active_config(1) and consumes apply_proof_id.
     let (code, stdout, stderr) = run_cli(
         &core_bin,
         &[
@@ -1719,6 +2352,9 @@ async fn run_dev23_journey() {
         Some(&adapter_file),
         Some(&sock_path),
         None,
+        None,
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_cfg2, c07_addr_2, "serve-c07-2");
     wait_for_socket(&sock_path);
@@ -1756,7 +2392,18 @@ async fn run_dev23_journey() {
     );
     write_json_private(
         &status_auth_path,
-        &make_op_config_auth("OP_SESSION", "Status", 1, "", "", db_now_ts_2),
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Status",
+            1,
+            "",
+            "",
+            &cfg_jit.request_receipt_id,
+            db_now_ts_2,
+        ),
     );
     let (code, stdout, stderr) = run_cli(
         &core_bin,
@@ -1778,7 +2425,7 @@ async fn run_dev23_journey() {
     assert_eq!(status_v["pending_version"], 2);
     assert_eq!(status_v["candidate_state"], "PENDING_RESTART");
 
-    // 6. Negative: Activate reusing the Apply receipt fails closed (exit 78).
+    // 6. Negative Activate checks: reused Apply receipt AND reused consumed OpProof both fail closed (78).
     let act_req_path = cfg_ops_dir.join("req-activate.json");
     write_json_private(
         &act_req_path,
@@ -1790,19 +2437,36 @@ async fn run_dev23_journey() {
             candidate_version: Some(2),
             candidate_config: None,
             candidate_digest: Some(v2_digest.clone()),
-            apply_receipt_id: Some("rcpt-dev23-apply-01".to_owned()),
+            apply_receipt_id: Some(cfg_jit.request_receipt_id.clone()),
             force_restart: None,
         },
     );
-    let act_reused_auth = cfg_ops_dir.join("auth-activate-reused.json");
+
+    let act_proof_id = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ConfigActivate,
+        &cfg_jit.case_id,
+        DEPLOYMENT_ID,
+        1,
+        &v2_digest,
+        now_unix_secs(),
+    )
+    .expect("issue config activate proof");
+
+    let act_reused_rcpt_auth = cfg_ops_dir.join("auth-activate-reused-rcpt.json");
     write_json_private(
-        &act_reused_auth,
+        &act_reused_rcpt_auth,
         &make_op_config_auth(
             "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
             "Activate",
             1,
             &v2_digest,
-            "rcpt-dev23-apply-01",
+            &act_proof_id,
+            &cfg_jit.request_receipt_id,
             db_now_ts_2,
         ),
     );
@@ -1816,22 +2480,58 @@ async fn run_dev23_journey() {
             "--request-fd",
             act_req_path.to_str().unwrap(),
             "--auth-fd",
-            act_reused_auth.to_str().unwrap(),
+            act_reused_rcpt_auth.to_str().unwrap(),
         ],
         &[],
     );
     assert_eq!(code, EXIT_CONFIG, "activate reusing apply receipt must exit 78");
 
-    // 7. Positive: Activate with fresh OP receipt promotes v2 -> ACTIVE atomically.
+    let act_reused_proof_auth = cfg_ops_dir.join("auth-activate-reused-proof.json");
+    write_json_private(
+        &act_reused_proof_auth,
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Activate",
+            1,
+            &v2_digest,
+            &apply_proof_id,
+            &cfg_jit.decision_receipt_id,
+            db_now_ts_2,
+        ),
+    );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "activate",
+            "--socket",
+            sock_path.to_str().unwrap(),
+            "--request-fd",
+            act_req_path.to_str().unwrap(),
+            "--auth-fd",
+            act_reused_proof_auth.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "activate reusing consumed OpProof must exit 78");
+
+    // 7. Positive: Activate with fresh OpProof + distinct decision_receipt_id promotes v2 -> ACTIVE.
     let act_fresh_auth = cfg_ops_dir.join("auth-activate-fresh.json");
     write_json_private(
         &act_fresh_auth,
         &make_op_config_auth(
             "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
             "Activate",
             1,
             &v2_digest,
-            "rcpt-dev23-activate-02",
+            &act_proof_id,
+            &cfg_jit.decision_receipt_id,
             db_now_ts_2,
         ),
     );
@@ -1868,8 +2568,9 @@ async fn run_dev23_journey() {
     println!("DEV23_CRITERION_07=PASS");
 
     // =========================================================================
-    // CRITERION 08: Host Release Switch Controller (prepare/execute/status,
-    //               compatible rollback, incompatible rollback, UNKNOWN crash)
+    // CRITERION 08 (B23-03): Host Release Switch Controller with Real DEV-21 OP
+    //              Authority, Mid-Switch JIT Revocation, OS Clock Expiry,
+    //              Compatible/Incompatible Rollback, UNKNOWN Crash Block
     // =========================================================================
     let rel_state_dir = work_dir.join("release-switch");
     fs::create_dir_all(&rel_state_dir).expect("create release-switch dir");
@@ -1883,6 +2584,14 @@ async fn run_dev23_journey() {
         &now_utc,
     )
     .expect("verify v1 summary");
+    let v2_summary = verify_release_bundle(
+        &b2.release_dir,
+        &b2.authorization_path,
+        &b2.release_trust_path,
+        &now_utc,
+    )
+    .expect("verify v2 summary");
+
     let seeded_ptr = seed_initial_host_pointer(
         &releases_root,
         &pointer_path,
@@ -1895,16 +2604,157 @@ async fn run_dev23_journey() {
     assert_eq!(seeded_ptr.generation, 1);
     assert_eq!(seeded_ptr.release_id, REL_V1);
 
-    let rel_now = now_utc_str();
-    let rel_exp = (now_utc_dt() + TimeDelta::minutes(15)).to_rfc3339_opts(SecondsFormat::Secs, true);
+    let rel_jit = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[OpOperationalAction::ReleaseSwitch],
+        "DEV23_RELEASE_SWITCH",
+        900,
+        now_unix_secs(),
+    )
+    .expect("open & approve release switch jit");
 
-    // 1. Upgrade v1 -> v2 (schema 2): prepare -> execute -> status CONFIRMED.
+    // B23-03 negative: expired proof against real OS SystemTime rejected even with forged valid now_utc!
+    let old_ts = now_unix_secs() - 300;
+    let old_req_sess = establish_op_session(
+        &op_store_path,
+        &seeded_op.requester_roster_id,
+        &seeded_op.requester_subject,
+        &seeded_op.requester_fingerprint,
+        "assert-dev23-old-req",
+        old_ts,
+    )
+    .expect("establish old requester session");
+    let old_auth_sess = establish_op_session(
+        &op_store_path,
+        &seeded_op.authorizer_roster_id,
+        &seeded_op.authorizer_subject,
+        &seeded_op.authorizer_fingerprint,
+        "assert-dev23-old-auth",
+        old_ts,
+    )
+    .expect("establish old authorizer session");
+    let old_rel_jit = open_and_approve_deployment_jit(
+        &op_store_path,
+        &old_req_sess.handle(),
+        &old_auth_sess.handle(),
+        &[OpOperationalAction::ReleaseSwitch],
+        "DEV23_EXPIRED_PROOF_CHECK",
+        900,
+        old_ts,
+    )
+    .expect("open old release jit");
+    let expired_proof = issue_operational_proof(
+        &op_store_path,
+        &old_req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &old_rel_jit.case_id,
+        REL_V2,
+        2,
+        &v2_summary.release_manifest_sha256,
+        old_ts,
+    )
+    .expect("issue expired proof at old_ts");
+    let jrn_expired = rel_state_dir.join("journal-expired.json");
+    let auth_expired_path = rel_state_dir.join("auth-expired.json");
+    write_json_private(
+        &auth_expired_path,
+        &make_release_switch_auth(
+            &seeded_op,
+            &old_req_sess,
+            &old_rel_jit,
+            &expired_proof,
+            REL_V2,
+            "op-dev23-expired",
+            Some(format_unix_utc(old_ts + 10)),
+            Some(format_unix_utc(now_unix_secs() + 600)),
+        ),
+    );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "release",
+            "switch",
+            "--action",
+            "prepare",
+            "--releases-root",
+            releases_root.to_str().unwrap(),
+            "--pointer",
+            pointer_path.to_str().unwrap(),
+            "--journal",
+            jrn_expired.to_str().unwrap(),
+            "--lock",
+            lock_path.to_str().unwrap(),
+            "--target-release",
+            REL_V2,
+            "--current-schema",
+            "2",
+            "--auth-fd",
+            auth_expired_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(
+        code, EXIT_CONFIG,
+        "expired OP proof against OS clock must exit 78 despite forged now_utc"
+    );
+
+    // 1. Upgrade v1 -> v2 (schema 2): missing --op-authority-store fails (78), valid prepare -> execute -> CONFIRMED.
+    let proof_up_v2 = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V2,
+        2,
+        &v2_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof upgrade v2");
     let jrn_up = rel_state_dir.join("journal-upgrade.json");
     let auth_up_path = rel_state_dir.join("auth-upgrade.json");
     write_json_private(
         &auth_up_path,
-        &make_release_switch_auth(REL_V2, "op-dev23-up-v2", &rel_now, &rel_exp),
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_up_v2,
+            REL_V2,
+            "op-dev23-up-v2",
+            None,
+            None,
+        ),
     );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "release",
+            "switch",
+            "--action",
+            "prepare",
+            "--releases-root",
+            releases_root.to_str().unwrap(),
+            "--pointer",
+            pointer_path.to_str().unwrap(),
+            "--journal",
+            jrn_up.to_str().unwrap(),
+            "--lock",
+            lock_path.to_str().unwrap(),
+            "--target-release",
+            REL_V2,
+            "--current-schema",
+            "2",
+            "--auth-fd",
+            auth_up_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "release switch without op-authority-store must exit 78");
+
     let (code, stdout, stderr) = run_cli(
         &core_bin,
         &[
@@ -1926,6 +2776,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_up_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -1956,6 +2808,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_up_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -1985,11 +2839,31 @@ async fn run_dev23_journey() {
     assert_eq!(st_up["pointer"]["release_id"], REL_V2);
 
     // 2. Compatible rollback v2 -> v1 (schema 2): CONFIRMED, pointer gen 3.
+    let proof_rb_v1 = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V1,
+        2,
+        &v1_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof rollback v1");
     let jrn_rb = rel_state_dir.join("journal-rollback.json");
     let auth_rb_path = rel_state_dir.join("auth-rollback.json");
     write_json_private(
         &auth_rb_path,
-        &make_release_switch_auth(REL_V1, "op-dev23-rb-v1", &rel_now, &rel_exp),
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_rb_v1,
+            REL_V1,
+            "op-dev23-rb-v1",
+            None,
+            None,
+        ),
     );
     let (code, stdout, stderr) = run_cli(
         &core_bin,
@@ -2012,6 +2886,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_rb_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2039,6 +2915,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_rb_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2049,12 +2927,152 @@ async fn run_dev23_journey() {
     assert_eq!(exec_rb["active_release_id"], REL_V1);
     assert_eq!(exec_rb["is_rollback"], true);
 
-    // Move back to v2 (gen 4) before incompatible rollback & crash tests.
+    // 3. B23-03 negative: revoking JIT between `prepare` and `execute` blocks `execute` (78), pointer stays REL_V1 gen 3!
+    let rel_jit_midrev = open_and_approve_deployment_jit(
+        &op_store_path,
+        &req_sess.handle(),
+        &auth_sess.handle(),
+        &[OpOperationalAction::ReleaseSwitch],
+        "DEV23_MID_SWITCH_REVOKE",
+        900,
+        now_unix_secs(),
+    )
+    .expect("open midrev jit");
+    let proof_midrev = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit_midrev.case_id,
+        REL_V2,
+        2,
+        &v2_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue midrev proof");
+    let jrn_midrev = rel_state_dir.join("journal-midrev.json");
+    let auth_midrev_path = rel_state_dir.join("auth-midrev.json");
+    write_json_private(
+        &auth_midrev_path,
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit_midrev,
+            &proof_midrev,
+            REL_V2,
+            "op-dev23-midrev",
+            None,
+            None,
+        ),
+    );
+    let (code, _, stderr) = run_cli(
+        &core_bin,
+        &[
+            "release",
+            "switch",
+            "--action",
+            "prepare",
+            "--releases-root",
+            releases_root.to_str().unwrap(),
+            "--pointer",
+            pointer_path.to_str().unwrap(),
+            "--journal",
+            jrn_midrev.to_str().unwrap(),
+            "--lock",
+            lock_path.to_str().unwrap(),
+            "--target-release",
+            REL_V2,
+            "--current-schema",
+            "2",
+            "--auth-fd",
+            auth_midrev_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_OK, "midrev prepare failed: {stderr}");
+
+    revoke_op_grant(
+        &op_store_path,
+        &auth_sess.handle(),
+        &rel_jit_midrev.grant_id,
+        now_unix_secs(),
+    )
+    .expect("revoke midrev jit before execute");
+
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "release",
+            "switch",
+            "--action",
+            "execute",
+            "--releases-root",
+            releases_root.to_str().unwrap(),
+            "--pointer",
+            pointer_path.to_str().unwrap(),
+            "--journal",
+            jrn_midrev.to_str().unwrap(),
+            "--lock",
+            lock_path.to_str().unwrap(),
+            "--target-release",
+            REL_V2,
+            "--current-schema",
+            "2",
+            "--auth-fd",
+            auth_midrev_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "mid-switch JIT revocation must block execute (78)");
+
+    let (code, stdout, stderr) = run_cli(
+        &core_bin,
+        &[
+            "release",
+            "status",
+            "--journal",
+            jrn_midrev.to_str().unwrap(),
+            "--pointer",
+            pointer_path.to_str().unwrap(),
+            "--lock",
+            lock_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_OK, "status after midrev failed: {stderr}");
+    let st_midrev = parse_json_stdout(&stdout, "status midrev");
+    assert_eq!(st_midrev["pointer"]["release_id"], REL_V1);
+    assert_eq!(st_midrev["pointer"]["generation"], 3);
+
+    // Move back to v2 (gen 4) cleanly before incompatible rollback & crash tests.
+    let proof_up2 = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V2,
+        2,
+        &v2_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof re-upgrade v2");
     let jrn_up2 = rel_state_dir.join("journal-upgrade-2.json");
     let auth_up2_path = rel_state_dir.join("auth-upgrade-2.json");
     write_json_private(
         &auth_up2_path,
-        &make_release_switch_auth(REL_V2, "op-dev23-up2-v2", &rel_now, &rel_exp),
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_up2,
+            REL_V2,
+            "op-dev23-up2-v2",
+            None,
+            None,
+        ),
     );
     let (code, _, stderr) = run_cli(
         &core_bin,
@@ -2077,6 +3095,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_up2_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2102,17 +3122,39 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_up2_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
     assert_eq!(code, EXIT_OK, "re-upgrade execute failed: {stderr}");
 
-    // 3. Incompatible rollback (schema 3 -> v1 max 2) fails closed (exit 78), pointer untouched.
+    // 4. Incompatible rollback (schema 3 -> v1 max 2) fails closed (exit 78), pointer untouched.
+    let proof_unsafe = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V1,
+        3,
+        &v1_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof unsafe rb");
     let jrn_unsafe = rel_state_dir.join("journal-unsafe-rb.json");
     let auth_unsafe_path = rel_state_dir.join("auth-unsafe-rb.json");
     write_json_private(
         &auth_unsafe_path,
-        &make_release_switch_auth(REL_V1, "op-dev23-unsafe-rb", &rel_now, &rel_exp),
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_unsafe,
+            REL_V1,
+            "op-dev23-unsafe-rb",
+            None,
+            None,
+        ),
     );
     let (code, _, _) = run_cli(
         &core_bin,
@@ -2135,6 +3177,8 @@ async fn run_dev23_journey() {
             "3",
             "--auth-fd",
             auth_unsafe_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2161,12 +3205,32 @@ async fn run_dev23_journey() {
     assert_eq!(st_unsafe["pointer"]["release_id"], REL_V2);
     assert_eq!(st_unsafe["pointer"]["generation"], 4);
 
-    // 4. Simulated post-intent crash leaves UNKNOWN journal blocking repeat execute; pointer untouched.
+    // 5. Simulated post-intent crash leaves UNKNOWN journal blocking repeat execute; pointer untouched.
+    let proof_crash = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V1,
+        2,
+        &v1_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof crash");
     let jrn_crash = rel_state_dir.join("journal-crash.json");
     let auth_crash_path = rel_state_dir.join("auth-crash.json");
     write_json_private(
         &auth_crash_path,
-        &make_release_switch_auth(REL_V1, "op-dev23-crash", &rel_now, &rel_exp),
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_crash,
+            REL_V1,
+            "op-dev23-crash",
+            None,
+            None,
+        ),
     );
     let (code, _, stderr) = run_cli(
         &core_bin,
@@ -2189,6 +3253,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_crash_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2215,6 +3281,8 @@ async fn run_dev23_journey() {
             "2",
             "--auth-fd",
             auth_crash_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
             "--simulate-crash",
         ],
         &[],
@@ -2222,6 +3290,31 @@ async fn run_dev23_journey() {
     assert_eq!(code, EXIT_CONFIG, "simulate-crash must exit 78 with UNKNOWN");
 
     // Subsequent execute against UNKNOWN journal MUST fail closed without mutating pointer.
+    let proof_crash_retry = issue_operational_proof(
+        &op_store_path,
+        &req_sess.handle(),
+        OpOperationalAction::ReleaseSwitch,
+        &rel_jit.case_id,
+        REL_V1,
+        2,
+        &v1_summary.release_manifest_sha256,
+        now_unix_secs(),
+    )
+    .expect("issue proof crash retry");
+    let auth_crash_retry_path = rel_state_dir.join("auth-crash-retry.json");
+    write_json_private(
+        &auth_crash_retry_path,
+        &make_release_switch_auth(
+            &seeded_op,
+            &req_sess,
+            &rel_jit,
+            &proof_crash_retry,
+            REL_V1,
+            "op-dev23-crash",
+            None,
+            None,
+        ),
+    );
     let (code, _, _) = run_cli(
         &core_bin,
         &[
@@ -2242,7 +3335,9 @@ async fn run_dev23_journey() {
             "--current-schema",
             "2",
             "--auth-fd",
-            auth_crash_path.to_str().unwrap(),
+            auth_crash_retry_path.to_str().unwrap(),
+            "--op-authority-store",
+            op_store_path.to_str().unwrap(),
         ],
         &[],
     );
@@ -2271,15 +3366,14 @@ async fn run_dev23_journey() {
     println!("DEV23_CRITERION_08=PASS");
 
     // =========================================================================
-    // CRITERION 09: Post-Cold Restore, B22-01/B22-02, Signed RecoveryReadyAck,
-    //               Zero Resurrection, Live Serve Readiness Flip
+    // CRITERION 09 (B23-02 + B23-03 + B23-04): Authoritative Post-Cold Restore,
+    //              Signed Cold Recovery Auth, Live DB vs Swapped Genesis File,
+    //              B22-01/B22-02, Signed RecoveryReadyAck, All 5 Surfaces Flip
     // =========================================================================
     let rec_dir = work_dir.join("recovery-drill");
     let storage_root = rec_dir.join("privacy-storage");
     fs::create_dir_all(&storage_root).expect("create recovery storage root");
     let rec_state_path = rec_dir.join("recovery-state.json");
-    let ack_pk_b64 =
-        STANDARD.encode(SigningKey::from_bytes(&RECOVERY_ACK_SEED).verifying_key().to_bytes());
     let seed_ts = now_unix_secs() - 60;
 
     let mut rec_store = RecoveryControlStore::genesis();
@@ -2292,7 +3386,116 @@ async fn run_dev23_journey() {
     let snap_file = storage_root.join("snapshots/snap-dev23-c09.json");
     let ext_control_file = storage_root.join("control/external_control.json");
 
-    // 1. CLI recovery restore transitions into RESTORE_LOCKED (gen=2, fence=1, cold_restore_ever_started=true).
+    let rec_case_id = "case-dev23-cold-01";
+    let rec_lease_id = "lease-dev23-cold-01";
+    let rec_auth_now = now_unix_secs();
+    let restore_auth_path = rec_dir.join("auth-cold-restore.json");
+    write_json_private(
+        &restore_auth_path,
+        &sign_recovery_operation_auth(
+            "restore",
+            DEPLOYMENT_ID,
+            rec_case_id,
+            rec_lease_id,
+            "snap-dev23-c09",
+            rec_auth_now - 10,
+            rec_auth_now + 600,
+            RECOVERY_ACK_SEED,
+        )
+        .expect("sign cold restore auth"),
+    );
+
+    // B23-03 negative checks: recovery restore MUST reject missing trust, missing auth,
+    // InstallationPermit, TENANT_SESSION, OP_SESSION, and wrong-key recovery auth!
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "recovery",
+            "restore",
+            "--state",
+            rec_state_path.to_str().unwrap(),
+            "--snapshot",
+            snap_file.to_str().unwrap(),
+            "--ext-control",
+            ext_control_file.to_str().unwrap(),
+            "--recovery-auth-fd",
+            restore_auth_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "recovery restore without --recovery-trust must exit 78");
+
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "recovery",
+            "restore",
+            "--state",
+            rec_state_path.to_str().unwrap(),
+            "--snapshot",
+            snap_file.to_str().unwrap(),
+            "--ext-control",
+            ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "recovery restore without --recovery-auth-fd must exit 78");
+
+    let tenant_rec_auth = rec_dir.join("auth-tenant-rejected.json");
+    write_json_private(
+        &tenant_rec_auth,
+        &json!({ "auth_kind": "TENANT_SESSION", "session_id": "tenant-sess-1" }),
+    );
+    let wrong_key_rec_auth = rec_dir.join("auth-wrong-key-restore.json");
+    write_json_private(
+        &wrong_key_rec_auth,
+        &sign_recovery_operation_auth(
+            "restore",
+            DEPLOYMENT_ID,
+            rec_case_id,
+            rec_lease_id,
+            "snap-dev23-c09",
+            rec_auth_now - 10,
+            rec_auth_now + 600,
+            [0x99u8; 32],
+        )
+        .expect("sign wrong-key restore auth"),
+    );
+    for (bad_auth_path, label) in [
+        (&permit_path, "InstallationPermit"),
+        (&tenant_rec_auth, "TENANT_SESSION"),
+        (&apply_auth_path, "OP_SESSION"),
+        (&wrong_key_rec_auth, "wrong-key recovery auth"),
+    ] {
+        let (code, _, _) = run_cli(
+            &core_bin,
+            &[
+                "recovery",
+                "restore",
+                "--state",
+                rec_state_path.to_str().unwrap(),
+                "--snapshot",
+                snap_file.to_str().unwrap(),
+                "--ext-control",
+                ext_control_file.to_str().unwrap(),
+                "--recovery-trust",
+                recovery_trust_path.to_str().unwrap(),
+                "--recovery-auth-fd",
+                bad_auth_path.to_str().unwrap(),
+                "--deployment-id",
+                DEPLOYMENT_ID,
+            ],
+            &[],
+        );
+        assert_eq!(
+            code, EXIT_CONFIG,
+            "recovery restore with {label} must exit 78"
+        );
+    }
+
+    // 1. Positive CLI recovery restore transitions into RESTORE_LOCKED (gen=2, fence=1, cold_restore_ever_started=true).
     let (code, stdout, stderr) = run_cli(
         &core_bin,
         &[
@@ -2304,6 +3507,12 @@ async fn run_dev23_journey() {
             snap_file.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            restore_auth_path.to_str().unwrap(),
+            "--deployment-id",
+            DEPLOYMENT_ID,
         ],
         &[],
     );
@@ -2314,17 +3523,32 @@ async fn run_dev23_journey() {
     assert_eq!(rest_v["generation"], 2);
     assert_eq!(rest_v["fence"], 1);
     assert_eq!(rest_v["cold_restore_ever_started"], true);
-    let rec_case_id = rest_v["case_id"].as_str().expect("case_id").to_owned();
+    assert_eq!(rest_v["case_id"], rec_case_id);
     let target_set_sha = rest_v["target_set_sha256"]
         .as_str()
         .expect("target_set_sha256")
         .to_owned();
     assert_eq!(rest_v["required_targets"].as_array().expect("targets").len(), 2);
 
-    // 2. Spawn live `serve --recovery-state` and verify 503 NOT_READY on /health/ready & /v2/.
+    // Record durable post-cold marker in PG `recovery_control` so live DB probe enforces
+    // non-resettable post-cold history against any swapped Genesis file (B23-02).
+    sqlx::query(
+        "UPDATE recovery_control \
+         SET state = 'RESTORE_LOCKED', generation = 2, fence = 1, \
+             case_id = $1, lease_id = $2, cold_restore_ever_started = TRUE \
+         WHERE singleton = TRUE",
+    )
+    .bind(rec_case_id)
+    .bind(rec_lease_id)
+    .execute(&pool)
+    .await
+    .expect("update recovery_control post-cold");
+
+    // 2. Spawn live `serve` with --recovery-state, --recovery-trust, --op-authority-store, --config-socket.
     let c09_addr: SocketAddr = format!("127.0.0.1:{}", allocate_loopback_port())
         .parse()
         .expect("c09 listen addr");
+    let c09_sock = rec_dir.join("c09-config.sock");
     let mut serve_rec = spawn_serve(
         &core_bin,
         "all",
@@ -2336,11 +3560,16 @@ async fn run_dev23_journey() {
         &ca_cert,
         &db_dsn,
         Some(&adapter_file),
-        None,
+        Some(&c09_sock),
         Some(&rec_state_path),
+        Some(&recovery_trust_path),
+        Some(&op_store_path),
+        Some(DEPLOYMENT_ID),
     );
     wait_for_live(&mut serve_rec, c09_addr, "serve-c09");
+    wait_for_socket(&c09_sock);
 
+    // Verify ALL admission surfaces are CLOSED while RESTORE_LOCKED (B23-04).
     let (st, _, body) = raw_http_request(c09_addr, "GET", "/health/ready", &[], b"");
     assert_eq!(st, 503);
     let r_locked: Value = serde_json::from_slice(&body).expect("locked ready json");
@@ -2368,6 +3597,118 @@ async fn run_dev23_journey() {
     );
     assert_eq!(st, 503, "/v2/ ingress must be blocked during RESTORE_LOCKED");
 
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/v2/op/entry",
+        &[],
+        &valid_op_entry_body,
+    );
+    assert_eq!(st, 503, "/v2/op/entry must be blocked during RESTORE_LOCKED");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("op entry locked json")["surface"],
+        "OpEntry"
+    );
+
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"probe":"postcold"}"#,
+    );
+    assert_eq!(st, 503, "/v2/bootstrap/admit must be blocked during RESTORE_LOCKED");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("bootstrap locked json")["surface"],
+        "BootstrapAdmission"
+    );
+
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 503, "/internal/worker/admit must be blocked during RESTORE_LOCKED");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("worker locked json")["surface"],
+        "WorkerAdmission"
+    );
+
+    // B23-04: 0600 --config-socket OpEntry gate rejects config read with exit 69 while RESTORE_LOCKED.
+    let c09_db_now: i64 = sqlx::query_scalar("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+        .fetch_one(&pool)
+        .await
+        .expect("query db clock c09");
+    let c09_read_req = rec_dir.join("req-c09-read.json");
+    let c09_read_auth = rec_dir.join("auth-c09-read.json");
+    write_json_private(
+        &c09_read_req,
+        &ConfigNativeRequest {
+            op: ConfigNativeOp::Read,
+            request_id: "req-c09-read-1".to_owned(),
+            target: DEPLOYMENT_ID.to_owned(),
+            parent_version: 2,
+            candidate_version: None,
+            candidate_config: None,
+            candidate_digest: None,
+            apply_receipt_id: None,
+            force_restart: None,
+        },
+    );
+    write_json_private(
+        &c09_read_auth,
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Read",
+            2,
+            "",
+            "",
+            &cfg_jit.request_receipt_id,
+            c09_db_now,
+        ),
+    );
+    let (code, _, stderr) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "read",
+            "--socket",
+            c09_sock.to_str().unwrap(),
+            "--request-fd",
+            c09_read_req.to_str().unwrap(),
+            "--auth-fd",
+            c09_read_auth.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(
+        code, EXIT_UNAVAILABLE,
+        "config socket OpEntry gate must reject with 69 while RESTORE_LOCKED; stderr={stderr}"
+    );
+    assert!(stderr.contains("OP_ENTRY_NOT_READY"));
+
+    // B23-02 negative live HTTP probe #2: swapping a clean Genesis RecoveryControlStore file over a
+    // post-cold PG DB MUST stay 503 NOT_READY!
+    let saved_locked_bytes = fs::read(&rec_state_path).expect("save locked state bytes");
+    let clean_genesis_bytes =
+        serde_json::to_vec_pretty(&RecoveryControlStore::genesis()).expect("serialize genesis");
+    write_private_file(&rec_state_path, &clean_genesis_bytes);
+    let (st, _, body) = raw_http_request(c09_addr, "GET", "/health/ready", &[], b"");
+    assert_eq!(
+        st, 503,
+        "swapping Genesis file over post-cold PG DB MUST fail closed 503"
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("swapped genesis ready")["status"],
+        "NOT_READY"
+    );
+    write_private_file(&rec_state_path, &saved_locked_bytes);
+
     // 3. --reset-to-genesis is permanently forbidden (exit 78).
     let (code, _, _) = run_cli(
         &core_bin,
@@ -2382,10 +3723,19 @@ async fn run_dev23_journey() {
     );
     assert_eq!(code, EXIT_CONFIG, "reset-to-genesis must exit 78");
 
-    // 4. Verify zero resurrection and B22-01 preservation via CLI recovery status.
+    // 4. Verify zero resurrection and B22-01 preservation via authoritative CLI recovery status.
     let (code, stdout, stderr) = run_cli(
         &core_bin,
-        &["recovery", "status", "--state", rec_state_path.to_str().unwrap()],
+        &[
+            "recovery",
+            "status",
+            "--state",
+            rec_state_path.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--deployment-id",
+            DEPLOYMENT_ID,
+        ],
         &[],
     );
     assert_eq!(code, EXIT_OK, "recovery status failed: {stderr}");
@@ -2410,6 +3760,24 @@ async fn run_dev23_journey() {
             .expect("unknown effects")
             .iter()
             .any(|v| v == &drill_ids.unknown_effect_id)
+    );
+
+    // Sign valid Cold Recovery "reopen" operation auth bound to exact case_id, lease_id, target_set_sha.
+    let reopen_auth_now = now_unix_secs();
+    let reopen_auth_path = rec_dir.join("auth-cold-reopen.json");
+    write_json_private(
+        &reopen_auth_path,
+        &sign_recovery_operation_auth(
+            "reopen",
+            DEPLOYMENT_ID,
+            rec_case_id,
+            rec_lease_id,
+            &target_set_sha,
+            reopen_auth_now - 10,
+            reopen_auth_now + 600,
+            RECOVERY_ACK_SEED,
+        )
+        .expect("sign cold reopen auth"),
     );
 
     // 5. Run 5 lanes on submission target, ONLY 4 lanes on profile target -> reopen denied (B22-01/B22-02).
@@ -2447,6 +3815,12 @@ async fn run_dev23_journey() {
             rec_state_path.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            reopen_auth_path.to_str().unwrap(),
+            "--deployment-id",
+            DEPLOYMENT_ID,
         ],
         &[],
     );
@@ -2469,6 +3843,12 @@ async fn run_dev23_journey() {
             rec_state_path.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            reopen_auth_path.to_str().unwrap(),
+            "--deployment-id",
+            DEPLOYMENT_ID,
         ],
         &[],
     );
@@ -2480,7 +3860,7 @@ async fn run_dev23_journey() {
     let (st, _, _) = raw_http_request(c09_addr, "GET", "/health/ready", &[], b"");
     assert_eq!(st, 503, "REOPEN_PENDING without ACK must remain 503");
 
-    // 7. Stale generation ACK (gen 1) and wrong-key ACK are denied (exit 78).
+    // 7. Stale gen-1 ACK, wrong-key ACK, and missing --recovery-auth-fd all fail closed (exit 78).
     let ack_now = now_utc_str();
     let stale_ack_path = rec_dir.join("ack-stale.json");
     write_json_private(
@@ -2488,7 +3868,7 @@ async fn run_dev23_journey() {
         &sign_recovery_ready_ack(
             1,
             1,
-            &rec_case_id,
+            rec_case_id,
             &target_set_sha,
             true,
             &ack_now,
@@ -2506,6 +3886,10 @@ async fn run_dev23_journey() {
             rec_state_path.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            reopen_auth_path.to_str().unwrap(),
             "--ack",
             stale_ack_path.to_str().unwrap(),
         ],
@@ -2519,7 +3903,7 @@ async fn run_dev23_journey() {
         &sign_recovery_ready_ack(
             2,
             1,
-            &rec_case_id,
+            rec_case_id,
             &target_set_sha,
             true,
             &ack_now,
@@ -2537,6 +3921,10 @@ async fn run_dev23_journey() {
             rec_state_path.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            reopen_auth_path.to_str().unwrap(),
             "--ack",
             wrong_key_ack_path.to_str().unwrap(),
         ],
@@ -2544,14 +3932,13 @@ async fn run_dev23_journey() {
     );
     assert_eq!(code, EXIT_CONFIG, "wrong-key ACK must exit 78");
 
-    // 8. Valid current-generation signed RecoveryReadyAck reopens to NORMAL -> live serve returns 200 READY!
     let valid_ack_path = rec_dir.join("ack-valid.json");
     write_json_private(
         &valid_ack_path,
         &sign_recovery_ready_ack(
             2,
             1,
-            &rec_case_id,
+            rec_case_id,
             &target_set_sha,
             true,
             &ack_now,
@@ -2560,6 +3947,25 @@ async fn run_dev23_journey() {
         )
         .expect("sign valid ack"),
     );
+    let (code, _, _) = run_cli(
+        &core_bin,
+        &[
+            "recovery",
+            "reopen",
+            "--state",
+            rec_state_path.to_str().unwrap(),
+            "--ext-control",
+            ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--ack",
+            valid_ack_path.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_CONFIG, "reopen without --recovery-auth-fd must exit 78");
+
+    // 8. Positive: valid current-generation signed RecoveryReadyAck + Cold Recovery auth reopens to NORMAL!
     let (code, stdout, stderr) = run_cli(
         &core_bin,
         &[
@@ -2569,8 +3975,14 @@ async fn run_dev23_journey() {
             rec_state_path.to_str().unwrap(),
             "--ext-control",
             ext_control_file.to_str().unwrap(),
+            "--recovery-trust",
+            recovery_trust_path.to_str().unwrap(),
+            "--recovery-auth-fd",
+            reopen_auth_path.to_str().unwrap(),
             "--ack",
             valid_ack_path.to_str().unwrap(),
+            "--deployment-id",
+            DEPLOYMENT_ID,
         ],
         &[],
     );
@@ -2580,6 +3992,7 @@ async fn run_dev23_journey() {
     assert_eq!(reopened_v["state"], "NORMAL");
     assert_eq!(reopened_v["cold_restore_ever_started"], true);
 
+    // Probe ALL live admission surfaces on the SAME running serve process: now OPEN (200 / 0)!
     let (st, _, body) = raw_http_request(c09_addr, "GET", "/health/ready", &[], b"");
     assert_eq!(st, 200, "live serve must reopen to 200 READY after valid ACK");
     let r_open: Value = serde_json::from_slice(&body).expect("postcold ready json");
@@ -2601,6 +4014,81 @@ async fn run_dev23_journey() {
     let postcold_v: Value = serde_json::from_slice(&body).expect("postcold echo json");
     assert_eq!(postcold_v["result"]["echo"], "postcold-reopened-ok");
 
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/v2/op/entry",
+        &[],
+        &valid_op_entry_body,
+    );
+    assert_eq!(st, 200, "/v2/op/entry must reopen after valid post-cold ACK");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("postcold op entry")["status"],
+        "OP_ENTRY_ALLOWED"
+    );
+
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/v2/bootstrap/admit",
+        &[],
+        br#"{"probe":"postcold-open"}"#,
+    );
+    assert_eq!(st, 200, "/v2/bootstrap/admit must reopen after valid post-cold ACK");
+    let bs_post: Value = serde_json::from_slice(&body).expect("postcold bootstrap");
+    assert_eq!(bs_post["status"], "BOOTSTRAP_ADMISSION_OPEN");
+    assert_eq!(bs_post["post_cold"], true);
+
+    let (st, _, body) = raw_http_request(
+        c09_addr,
+        "POST",
+        "/internal/worker/admit",
+        &[],
+        worker_work_body,
+    );
+    assert_eq!(st, 200, "/internal/worker/admit must reopen after valid post-cold ACK");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).expect("postcold worker")["status"],
+        "WORKER_WORK_ADMITTED"
+    );
+
+    // 0600 --config-socket OpEntry gate now admits config read (exit 0, active_version == 2).
+    let c09_db_now_2: i64 = sqlx::query_scalar("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+        .fetch_one(&pool)
+        .await
+        .expect("query db clock c09 post-reopen");
+    write_json_private(
+        &c09_read_auth,
+        &make_op_config_auth(
+            "OP_SESSION",
+            &seeded_op,
+            &req_sess,
+            &cfg_jit,
+            "Read",
+            2,
+            "",
+            "",
+            &cfg_jit.request_receipt_id,
+            c09_db_now_2,
+        ),
+    );
+    let (code, stdout, stderr) = run_cli(
+        &core_bin,
+        &[
+            "config",
+            "read",
+            "--socket",
+            c09_sock.to_str().unwrap(),
+            "--request-fd",
+            c09_read_req.to_str().unwrap(),
+            "--auth-fd",
+            c09_read_auth.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(code, EXIT_OK, "config read via socket after reopen failed: {stderr}");
+    assert_eq!(parse_json_stdout(&stdout, "c09 config read")["active_version"], 2);
+
     // Cold receipt can never be escalated into ConfigApply, OP_CASE, or Tenant authority.
     for action in ["ConfigApply", "OP_CASE", "Tenant"] {
         assert!(reject_cold_receipt_authority_escalation(action).is_err());
@@ -2619,7 +4107,8 @@ async fn run_dev23_journey() {
     );
     assert_eq!(code, EXIT_CONFIG, "post-reopen reset-to-genesis must still exit 78");
 
-    let _ = stop_serve_with_sigterm(serve_rec, "serve-c09-stop");
+    let c09_outcome = stop_serve_with_sigterm(serve_rec, "serve-c09-stop");
+    assert_eq!(c09_outcome["startup_readiness"]["ready"], false);
 
     println!("DEV23_CRITERION_09=PASS");
 
