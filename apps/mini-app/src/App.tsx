@@ -497,11 +497,16 @@ function AppWithSession() {
     }
   }, [goTo, session]);
 
+  const homeSessionIdentityKey =
+    session.authenticated && session.subjectId
+      ? `${session.subjectId}:${session.sessionId ?? "cookie"}:v${session.sessionVersion}`
+      : null;
+
   return (
     <HomeProvider
       authenticated={session.authenticated}
       sessionSubjectId={session.subjectId}
-      sessionKey={session.sessionKey}
+      sessionKey={homeSessionIdentityKey}
       defaultTenantId={session.defaultTenantId}
       defaultCommunityId={session.defaultCommunityId}
       onUnauthenticated={handleSessionUnauthenticated}
