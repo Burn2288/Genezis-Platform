@@ -1,0 +1,169 @@
+/**
+ * History API Router under `/app/` base (DEV-25 S4).
+ *
+ * Supports direct URL entry, browser Back/Forward (`popstate`), unknown-route
+ * fallback without redirect loops, and safe route preservation on page refresh.
+ */
+
+export const APP_BASE_PATH = "/app";
+
+export type AppRoute =
+  | { kind: "entry" }
+  | { kind: "owner" }
+  | { kind: "admin" }
+  | { kind: "moderator" }
+  | { kind: "member" }
+  | { kind: "applicant" }
+  | { kind: "settings" }
+  | { kind: "reentry" }
+  | { kind: "unavailable"; feature: string }
+  | { kind: "unknown"; rawPath: string };
+
+export type RoleRouteKind = "owner" | "admin" | "moderator" | "member" | "applicant";
+
+export function routeToPath(route: AppRoute): string {
+  switch (route.kind) {
+    case "entry":
+      return `${APP_BASE_PATH}/entry`;
+    case "owner":
+      return `${APP_BASE_PATH}/owner`;
+    case "admin":
+      return `${APP_BASE_PATH}/admin`;
+    case "moderator":
+      return `${APP_BASE_PATH}/moderator`;
+    case "member":
+      return `${APP_BASE_PATH}/member`;
+    case "applicant":
+      return `${APP_BASE_PATH}/applicant`;
+    case "settings":
+      return `${APP_BASE_PATH}/settings`;
+    case "reentry":
+      return `${APP_BASE_PATH}/reentry`;
+    case "unavailable": {
+      const slug = sanitizeFeatureSlug(route.feature);
+      return `${APP_BASE_PATH}/unavailable/${encodeURIComponent(slug)}`;
+    }
+    case "unknown":
+      return route.rawPath.startsWith(APP_BASE_PATH)
+        ? route.rawPath
+        : `${APP_BASE_PATH}/not-found`;
+  }
+}
+
+export function sanitizeFeatureSlug(raw: string): string {
+  const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  return cleaned.length > 0 ? cleaned : "default";
+}
+
+export function parseRoutePath(pathname: string): AppRoute {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+
+  if (normalized === "/" || normalized === APP_BASE_PATH || normalized === `${APP_BASE_PATH}/entry`) {
+    return { kind: "entry" };
+  }
+
+  if (!normalized.startsWith(`${APP_BASE_PATH}/`)) {
+    return { kind: "unknown", rawPath: normalized };
+  }
+
+  const sub = normalized.slice(`${APP_BASE_PATH}/`.length);
+  if (sub === "owner") {
+    return { kind: "owner" };
+  }
+  if (sub === "admin") {
+    return { kind: "admin" };
+  }
+  if (sub === "moderator") {
+    return { kind: "moderator" };
+  }
+  if (sub === "member") {
+    return { kind: "member" };
+  }
+  if (sub === "applicant") {
+    return { kind: "applicant" };
+  }
+  if (sub === "settings") {
+    return { kind: "settings" };
+  }
+  if (sub === "reentry") {
+    return { kind: "reentry" };
+  }
+  if (sub === "unavailable") {
+    return { kind: "unavailable", feature: "default" };
+  }
+  if (sub.startsWith("unavailable/")) {
+    const rest = sub.slice("unavailable/".length);
+    if (rest.includes("/")) {
+      return { kind: "unknown", rawPath: normalized };
+    }
+    try {
+      return { kind: "unavailable", feature: sanitizeFeatureSlug(decodeURIComponent(rest)) };
+    } catch {
+      return { kind: "unavailable", feature: "default" };
+    }
+  }
+
+  return { kind: "unknown", rawPath: normalized };
+}
+
+export function getCurrentRoute(): AppRoute {
+  if (typeof window === "undefined") {
+    return { kind: "entry" };
+  }
+  return parseRoutePath(window.location.pathname);
+}
+
+export function roleToRoute(
+  role: string | null | undefined,
+  authenticated: boolean,
+): AppRoute {
+  if (!authenticated) {
+    return { kind: "applicant" };
+  }
+  switch ((role ?? "").toUpperCase()) {
+    case "OWNER":
+      return { kind: "owner" };
+    case "ADMIN":
+      return { kind: "admin" };
+    case "MODERATOR":
+      return { kind: "moderator" };
+    case "MEMBER":
+      return { kind: "member" };
+    case "APPLICANT":
+      return { kind: "applicant" };
+    default:
+      return { kind: "member" };
+  }
+}
+
+export function isHomeRoute(route: AppRoute): boolean {
+  return (
+    route.kind === "owner" ||
+    route.kind === "admin" ||
+    route.kind === "moderator" ||
+    route.kind === "member" ||
+    route.kind === "applicant"
+  );
+}
+
+export function navigateToRoute(route: AppRoute, options?: { replace?: boolean }): AppRoute {
+  if (typeof window === "undefined") {
+    return route;
+  }
+  const targetPath = routeToPath(route);
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (currentPath === targetPath) {
+    return route;
+  }
+  if (options?.replace) {
+    window.history.replaceState({ routeKind: route.kind }, "", targetPath);
+  } else {
+    window.history.pushState({ routeKind: route.kind }, "", targetPath);
+  }
+  return route;
+}
+
+export function navigateToPath(path: string, options?: { replace?: boolean }): AppRoute {
+  const parsed = parseRoutePath(path);
+  return navigateToRoute(parsed, options);
+}

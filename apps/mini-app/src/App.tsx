@@ -1,0 +1,418 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { normalizeLocale, useI18n } from "./i18n";
+import { setTelegramBackButton } from "./bridge/telegram";
+import { SessionProvider, useSession } from "./state/sessionContext";
+import { HomeProvider, useHome } from "./state/homeContext";
+import {
+  PreferencesProvider,
+  type PreferencesScopeSelector,
+} from "./state/preferencesContext";
+import { LiveAnnouncerProvider, useLiveAnnouncer } from "./components/LiveAnnouncer";
+import { focusHeadingOrMain } from "./a11y/focus";
+import { AppShell } from "./components/AppShell";
+import { EntryGate } from "./screens/EntryGate";
+import { ExternalReentryView } from "./screens/ExternalReentryView";
+import { SettingsView } from "./screens/SettingsView";
+import { UnavailableView, UnknownRouteView } from "./screens/UnavailableView";
+import { OwnerHome } from "./screens/OwnerHome";
+import { AdminHome } from "./screens/AdminHome";
+import { ModeratorHome } from "./screens/ModeratorHome";
+import { MemberApplicantHome } from "./screens/MemberApplicantHome";
+import {
+  getCurrentRoute,
+  isHomeRoute,
+  navigateToRoute,
+  parseRoutePath,
+  roleToRoute,
+  routeToPath,
+  sanitizeFeatureSlug,
+  type AppRoute,
+} from "./router";
+import type { HomeProjectSummary } from "./api/types";
+
+export interface RoleHomeScreenProps {
+  onNavigateFeature: (feature: string) => void;
+  onNavigateReentry: () => void;
+  onNavigateSettings: () => void;
+  onNavigateEntry: () => void;
+}
+
+export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
+  mode: "member" | "applicant";
+}
+
+function resolvePostAuthRoute(hint?: string): AppRoute | null {
+  if (!hint || !hint.trim()) {
+    return null;
+  }
+  const trimmed = hint.trim();
+  if (trimmed.startsWith("/")) {
+    const parsed = parseRoutePath(trimmed);
+    return parsed.kind === "unknown" ? null : parsed;
+  }
+  const lowered = trimmed.toLowerCase();
+  if (
+    lowered === "owner" ||
+    lowered === "owner_with_diag"
+  ) {
+    return { kind: "owner" };
+  }
+  if (lowered === "admin") {
+    return { kind: "admin" };
+  }
+  if (lowered === "moderator") {
+    return { kind: "moderator" };
+  }
+  if (lowered === "member") {
+    return { kind: "member" };
+  }
+  if (lowered === "applicant" || lowered === "visitor") {
+    return { kind: "applicant" };
+  }
+  return roleToRoute(trimmed, true);
+}
+
+interface RoutedAppProps {
+  route: AppRoute;
+  historyDepth: number;
+  goTo: (next: AppRoute, options?: { replace?: boolean }) => void;
+  goBack: (fallback: AppRoute) => void;
+}
+
+function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
+  const { t } = useI18n();
+  const { announce } = useLiveAnnouncer();
+  const session = useSession();
+  const home = useHome();
+
+  const pendingPostLoginRedirectRef = useRef<boolean>(false);
+  const hasMountedRef = useRef<boolean>(false);
+
+  const resolveHomeRoute = useCallback((): AppRoute => {
+    if (!session.authenticated) {
+      return { kind: "applicant" };
+    }
+    const role =
+      home.activeProject?.presentation_role ??
+      home.homeContext?.projects[0]?.presentation_role ??
+      null;
+    return roleToRoute(role, true);
+  }, [home.activeProject, home.homeContext, session.authenticated]);
+
+  // Complete deferred post-login navigation once server homeContext resolves.
+  useEffect(() => {
+    if (!pendingPostLoginRedirectRef.current) {
+      return;
+    }
+    if (!session.authenticated) {
+      pendingPostLoginRedirectRef.current = false;
+      return;
+    }
+    if (home.viewState === "READY" || home.viewState === "EMPTY") {
+      pendingPostLoginRedirectRef.current = false;
+      goTo(resolveHomeRoute());
+    }
+  }, [goTo, home.viewState, resolveHomeRoute, session.authenticated]);
+
+  // Move focus cleanly to main landmark after route transitions (never on first paint).
+  const routeKey = routeToPath(route);
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    focusHeadingOrMain("main-content");
+  }, [routeKey]);
+
+  const canGoBack = route.kind !== "entry" && (historyDepth > 0 || !isHomeRoute(route));
+
+  const handleBack = useCallback(() => {
+    goBack(resolveHomeRoute());
+  }, [goBack, resolveHomeRoute]);
+
+  // Keep Telegram WebApp native BackButton synced with shell back navigation.
+  useEffect(() => {
+    return setTelegramBackButton(canGoBack, handleBack);
+  }, [canGoBack, handleBack]);
+
+  const handleGoHome = useCallback(() => {
+    if (!session.authenticated && route.kind === "entry") {
+      goTo({ kind: "applicant" });
+      return;
+    }
+    goTo(resolveHomeRoute());
+  }, [goTo, resolveHomeRoute, route.kind, session.authenticated]);
+
+  const handleGoSettings = useCallback(() => {
+    goTo({ kind: "settings" });
+  }, [goTo]);
+
+  const handleGoEntry = useCallback(() => {
+    goTo({ kind: "entry" });
+  }, [goTo]);
+
+  const handleGoReentry = useCallback(() => {
+    goTo({ kind: "reentry" });
+  }, [goTo]);
+
+  const handleGoFeature = useCallback(
+    (feature: string) => {
+      goTo({ kind: "unavailable", feature: sanitizeFeatureSlug(feature) });
+    },
+    [goTo],
+  );
+
+  const handleAuthenticated = useCallback(
+    (defaultRoute?: string) => {
+      const explicit = resolvePostAuthRoute(defaultRoute);
+      if (explicit) {
+        pendingPostLoginRedirectRef.current = false;
+        goTo(explicit);
+      } else {
+        pendingPostLoginRedirectRef.current = true;
+      }
+      announce(t.entry.sessionActiveTitle, "polite");
+    },
+    [announce, goTo, t.entry.sessionActiveTitle],
+  );
+
+  const handleContinueVisitor = useCallback(() => {
+    pendingPostLoginRedirectRef.current = false;
+    goTo({ kind: "applicant" });
+  }, [goTo]);
+
+  const handleLogout = useCallback(() => {
+    pendingPostLoginRedirectRef.current = false;
+    void (async () => {
+      await session.revokeSession();
+      home.clearHomeCache();
+      goTo({ kind: "entry" }, { replace: true });
+    })();
+  }, [goTo, home, session]);
+
+  const handleProjectSelected = useCallback(
+    (project: HomeProjectSummary) => {
+      if (isHomeRoute(route)) {
+        goTo(roleToRoute(project.presentation_role, session.authenticated));
+      }
+    },
+    [goTo, route, session.authenticated],
+  );
+
+  const sharedRoleProps: RoleHomeScreenProps = {
+    onNavigateFeature: handleGoFeature,
+    onNavigateReentry: handleGoReentry,
+    onNavigateSettings: handleGoSettings,
+    onNavigateEntry: handleGoEntry,
+  };
+
+  let screen: ReactNode;
+  switch (route.kind) {
+    case "entry":
+      screen = (
+        <EntryGate
+          onAuthenticated={handleAuthenticated}
+          onContinueVisitor={handleContinueVisitor}
+        />
+      );
+      break;
+    case "owner":
+      screen = <OwnerHome {...sharedRoleProps} />;
+      break;
+    case "admin":
+      screen = <AdminHome {...sharedRoleProps} />;
+      break;
+    case "moderator":
+      screen = <ModeratorHome {...sharedRoleProps} />;
+      break;
+    case "member":
+      screen = <MemberApplicantHome {...sharedRoleProps} mode="member" />;
+      break;
+    case "applicant":
+      screen = <MemberApplicantHome {...sharedRoleProps} mode="applicant" />;
+      break;
+    case "settings":
+      screen = <SettingsView onBack={handleBack} />;
+      break;
+    case "reentry":
+      screen = (
+        <ExternalReentryView
+          onBack={handleBack}
+          onVerified={() => {
+            void home.refreshHome();
+            goTo(resolveHomeRoute());
+          }}
+        />
+      );
+      break;
+    case "unavailable":
+      screen = (
+        <UnavailableView
+          feature={route.feature}
+          onBack={handleBack}
+          onGoHome={handleGoHome}
+        />
+      );
+      break;
+    case "unknown":
+    default:
+      screen = (
+        <UnknownRouteView
+          rawPath={route.rawPath}
+          onBack={handleBack}
+          onGoHome={handleGoHome}
+        />
+      );
+      break;
+  }
+
+  return (
+    <AppShell
+      currentRoute={route}
+      bridgeSource={session.bridgeSource}
+      authenticated={session.authenticated}
+      canGoBack={canGoBack}
+      onGoHome={handleGoHome}
+      onGoSettings={handleGoSettings}
+      onBack={handleBack}
+      onLogout={handleLogout}
+      onProjectSelected={handleProjectSelected}
+    >
+      {screen}
+    </AppShell>
+  );
+}
+
+function AppWithHomeAndPrefs({
+  route,
+  historyDepth,
+  goTo,
+  goBack,
+  onUnauthenticated,
+}: RoutedAppProps & { onUnauthenticated: () => void }) {
+  const session = useSession();
+  const home = useHome();
+
+  const prefScope = useMemo<PreferencesScopeSelector>(() => {
+    if (home.activeProjectId) {
+      return { kind: "TENANT", tenant_id: home.activeProjectId };
+    }
+    return { kind: "GLOBAL_OWNER" };
+  }, [home.activeProjectId]);
+
+  const communityDefaultLocale = normalizeLocale(
+    home.activeProject?.default_locale,
+    "ru",
+  );
+
+  return (
+    <PreferencesProvider
+      authenticated={session.authenticated}
+      scope={prefScope}
+      communityDefaultLocale={communityDefaultLocale}
+      onUnauthenticated={onUnauthenticated}
+    >
+      <AppRouterView
+        route={route}
+        historyDepth={historyDepth}
+        goTo={goTo}
+        goBack={goBack}
+      />
+    </PreferencesProvider>
+  );
+}
+
+function AppWithSession() {
+  const session = useSession();
+  const [route, setRoute] = useState<AppRoute>(() => getCurrentRoute());
+  const [historyDepth, setHistoryDepth] = useState<number>(0);
+  const routeRef = useRef<AppRoute>(route);
+  routeRef.current = route;
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const handlePopState = () => {
+      setRoute(getCurrentRoute());
+      setHistoryDepth((prev) => Math.max(0, prev - 1));
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  const goTo = useCallback((next: AppRoute, options?: { replace?: boolean }) => {
+    const currentPath = routeToPath(routeRef.current);
+    const nextPath = routeToPath(next);
+    navigateToRoute(next, options);
+    setRoute(next);
+    if (!options?.replace && currentPath !== nextPath) {
+      setHistoryDepth((prev) => prev + 1);
+    }
+  }, []);
+
+  const goBack = useCallback(
+    (fallback: AppRoute) => {
+      if (typeof window !== "undefined" && historyDepth > 0) {
+        window.history.back();
+        return;
+      }
+      goTo(fallback, { replace: true });
+    },
+    [goTo, historyDepth],
+  );
+
+  const handleSessionUnauthenticated = useCallback(() => {
+    session.handleUnauthenticated();
+    const kind = routeRef.current.kind;
+    if (
+      kind === "owner" ||
+      kind === "admin" ||
+      kind === "moderator" ||
+      kind === "member" ||
+      kind === "reentry"
+    ) {
+      goTo({ kind: "entry" }, { replace: true });
+    }
+  }, [goTo, session]);
+
+  return (
+    <HomeProvider
+      authenticated={session.authenticated}
+      sessionSubjectId={session.subjectId}
+      sessionKey={session.sessionKey}
+      defaultTenantId={session.defaultTenantId}
+      defaultCommunityId={session.defaultCommunityId}
+      onUnauthenticated={handleSessionUnauthenticated}
+    >
+      <AppWithHomeAndPrefs
+        route={route}
+        historyDepth={historyDepth}
+        goTo={goTo}
+        goBack={goBack}
+        onUnauthenticated={handleSessionUnauthenticated}
+      />
+    </HomeProvider>
+  );
+}
+
+export function App() {
+  return (
+    <LiveAnnouncerProvider>
+      <SessionProvider>
+        <AppWithSession />
+      </SessionProvider>
+    </LiveAnnouncerProvider>
+  );
+}
+
+export default App;
