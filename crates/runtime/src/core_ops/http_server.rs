@@ -1282,7 +1282,7 @@ impl BoundHttpServer {
         let dispatcher = build_core_ops_dispatcher()?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .enable_time()
+            .enable_all()
             .build()
             .map_err(|_| HttpServerError::RuntimeInitFailed)?;
 
