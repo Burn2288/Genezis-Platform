@@ -140,6 +140,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Upload verified functional browser screenshots
+        if: ${{ steps.ci_wrapper.outcome == 'success' && steps.ci_wrapper.outputs.publish_verified == 'true' && steps.ci_wrapper.outputs.publish_screenshots == 'true' && inputs.mode == 'functional' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: genezis-ci-screenshots-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-published/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Write fixed fallback failure manifest
         id: fallback_manifest
         if: ${{ failure() && steps.ci_wrapper.outputs.publish_failure_manifest != 'true' }}
