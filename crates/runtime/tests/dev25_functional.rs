@@ -209,6 +209,10 @@ fn make_static_config(
     migration_dir: &Path,
 ) -> Value {
     let origin = format!("http://{listen_addr}");
+    let mut allowed_origins = vec![origin];
+    if allowed_origins[0] != "http://127.0.0.1:8080" {
+        allowed_origins.push("http://127.0.0.1:8080".to_owned());
+    }
     json!({
         "deployment_id": DEPLOYMENT_ID,
         "region_id": "region-dev25-synth",
@@ -217,12 +221,12 @@ fn make_static_config(
         "process_mode": "all",
         "database_ref": "file:///database?version=1",
         "secrets_root": secrets_dir.to_str().expect("secrets_dir utf8"),
-        "public_origin": origin,
+        "public_origin": "http://127.0.0.1:8080",
         "assets_dir": assets_dir.to_str().expect("assets_dir utf8"),
         "migration_dir": migration_dir.to_str().expect("migration_dir utf8"),
         "external_effects_enabled": false,
         "max_attempts": 3,
-        "allowed_browser_origins": [origin],
+        "allowed_browser_origins": allowed_origins,
         "webauthn_rp_id": "127.0.0.1",
         "trusted_issuer_registry_ref": "file:///synthetic_ref?version=1",
         "trusted_reviewer_registry_ref": "file:///synthetic_ref?version=1",

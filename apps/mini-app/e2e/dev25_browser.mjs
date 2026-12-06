@@ -947,8 +947,8 @@ async function runPhase1(browser, opts, adapterToken) {
       );
       await page.click('[data-testid="reentry-complete-btn"]');
       await page.waitForCondition(
-        `(() => { const s = document.querySelector('[data-testid="reentry-status"]'); return Boolean(s && s.textContent && !document.querySelector('[data-testid="state-error"]')); })()`,
-        'reentry completed status',
+        `(() => { return (document.body.innerText || '').includes('CONSUMED') && !document.querySelector('[data-testid="state-error"]'); })()`,
+        'reentry completed CONSUMED receipt',
       );
       // Verify single-use handoff replay rejection directly via contract
       const start2 = await page.browserContractCall('CR-14.assurance.browser.start.v1', {
@@ -1531,19 +1531,18 @@ async function runPhase2(browser, opts) {
 
   const page = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 });
   try {
-    const parsedUrl = new URL(opts.baseUrl);
     await page.send('Network.setCookie', {
+      url: opts.baseUrl,
       name: 'genezis_session',
       value: persisted.sessionCookie,
-      domain: parsedUrl.hostname,
       path: '/',
       httpOnly: true,
       sameSite: 'Strict',
     });
     await page.send('Network.setCookie', {
+      url: opts.baseUrl,
       name: 'genezis_csrf',
       value: persisted.csrfCookie,
-      domain: parsedUrl.hostname,
       path: '/',
       httpOnly: false,
       sameSite: 'Strict',
@@ -1581,10 +1580,10 @@ async function runPhase2(browser, opts) {
       'preferences version incremented to v2',
     );
 
-    // Verify stale CAS expected_version=1 now returns 409 VERSION_CONFLICT
+    // Verify stale CAS expected_version=1 on TENANT proj-alpha (now v2) returns 409 VERSION_CONFLICT
     const staleCas = await page.browserContractCall('CR-02.preferences.update.v1', {
       request_id: randId('req'),
-      scope: { kind: 'GLOBAL_OWNER' },
+      scope: { kind: 'TENANT', tenant_id: 'proj-alpha' },
       input: { locale: 'ru', reduced_motion: false },
       idempotency_key: randId('idem-stale'),
       expected_version: 1,
