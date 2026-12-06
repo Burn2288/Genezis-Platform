@@ -1,0 +1,1251 @@
+//! DEV-24 B23-04 Part 2: Real durable DEV-16/17 PostgreSQL Inbox/Outbox
+//! `WorkerAdmission` bridge for `genezis-core serve`.
+//! Authenticates real DEV-10 access cookies, executes durable PostgreSQL
+//! transactions on `dev11_mfa.state` / `dev11_mfa.audit`, invokes the synthetic
+//! executor strictly outside SQL after confirmed `CommitReceipt`, and preserves
+//! `UNKNOWN` outcomes with `external_effects_enabled = false`.
+#![allow(dead_code)]
+
+use crate::{
+    byob::{custody::PrivateCustody, rotation::ActiveCredentialExpectation},
+    command_dispatch::identity_session::SessionGateway,
+    effect_outbox::{
+        authorization,
+        creation::{self, CreateRequest},
+        executor::{AdapterOutcome, SyntheticExecutor, scenario_for_user},
+        model::{Causation, EffectIntent, OperationStatus},
+        runner::{self, RunnerError},
+    },
+    event_inbox::{
+        consumers, ingress,
+        model::{MembershipStatus, ReceiveDisposition, SyntheticUpdate},
+        shared::SyntheticBotAdapter,
+    },
+    identity::{
+        audience::functional_fixture::{FixtureAuthority, FixtureProbe},
+        session::{CookiePurpose, PreparedSessionMac, PrivateCookieFrame},
+        store::{CookiePreflight, IdentityUnitOfWork},
+    },
+    mfa::{
+        shared::{MfaError, VerifiedActor},
+        store as mfa_store,
+    },
+    postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+    secret_resolver::{SecretRef, SecretResolver},
+};
+use genezis_contracts::PositiveInteger;
+use serde::{Deserialize, Serialize};
+use std::{
+    error::Error,
+    fmt,
+    path::{Component, Path, PathBuf},
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+    time::Duration,
+};
+
+const MAX_ID_LEN: usize = 128;
+const MAX_NUMERIC_ID_LEN: usize = 32;
+const UOW_TIMEOUT: Duration = Duration::from_secs(30);
+const DEFAULT_CA_CERT_PATH: &str = "/ca.crt";
+
+#[derive(Clone, Eq, PartialEq)]
+pub struct DurableWorkerRuntimeConfig {
+    pub db_dsn_env: String,
+    pub sslrootcert: Option<PathBuf>,
+    pub secrets_dir: PathBuf,
+    pub byob_custody_root: PathBuf,
+}
+
+impl fmt::Debug for DurableWorkerRuntimeConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DurableWorkerRuntimeConfig([REDACTED])")
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DurableWorkerRequest {
+    #[serde(default)]
+    pub op: Option<String>,
+    #[serde(default)]
+    pub actor_slot: Option<u8>,
+    #[serde(default)]
+    pub update_id: Option<u64>,
+    #[serde(default)]
+    pub provider_chat_id: Option<String>,
+    #[serde(default)]
+    pub provider_user_id: Option<String>,
+    #[serde(default)]
+    pub binding_id: Option<String>,
+    #[serde(default)]
+    pub custody_receipt_id: Option<String>,
+    #[serde(default)]
+    pub binding_epoch: Option<u64>,
+    #[serde(default)]
+    pub credential_epoch: Option<u64>,
+    #[serde(default)]
+    pub grant_id: Option<String>,
+    #[serde(default)]
+    pub resource_id: Option<String>,
+    #[serde(default)]
+    pub request_key: Option<String>,
+    #[serde(default)]
+    pub operation_id: Option<String>,
+    #[serde(default)]
+    pub create_effect: Option<bool>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct DurableWorkerOutcome {
+    pub status: String,
+    pub surface: &'static str,
+    pub disposition: Option<String>,
+    pub inbox_event_id: Option<String>,
+    pub consumer_applied_count: usize,
+    pub operation_id: Option<String>,
+    pub effect_id: Option<String>,
+    pub effect_status: Option<String>,
+    pub attempt_fence: Option<u64>,
+    pub adapter_calls: u64,
+    pub audit_receipts: Vec<String>,
+    pub external_effects_enabled: bool,
+    pub unknown_effect_id: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WorkerBridgeError {
+    InvalidRequest(&'static str),
+    Unauthenticated(&'static str),
+    Forbidden(&'static str),
+    Conflict(&'static str),
+    Unavailable(&'static str),
+}
+
+impl WorkerBridgeError {
+    pub fn http_status(self) -> u16 {
+        match self {
+            Self::InvalidRequest(_) => 400,
+            Self::Unauthenticated(_) => 401,
+            Self::Forbidden(_) => 403,
+            Self::Conflict(_) => 409,
+            Self::Unavailable(_) => 503,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::InvalidRequest(c)
+            | Self::Unauthenticated(c)
+            | Self::Forbidden(c)
+            | Self::Conflict(c)
+            | Self::Unavailable(c) => c,
+        }
+    }
+}
+
+impl fmt::Display for WorkerBridgeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}
+
+impl Error for WorkerBridgeError {}
+
+fn validate_safe_dir_path(path: &Path, code: &'static str) -> Result<(), WorkerBridgeError> {
+    if !path.is_absolute()
+        || path.as_os_str().is_empty()
+        || path
+            .components()
+            .any(|c| matches!(c, Component::ParentDir))
+    {
+        return Err(WorkerBridgeError::InvalidRequest(code));
+    }
+    Ok(())
+}
+
+fn validate_opaque_id<'a>(
+    value: Option<&'a str>,
+    code: &'static str,
+) -> Result<&'a str, WorkerBridgeError> {
+    let raw = value.ok_or(WorkerBridgeError::InvalidRequest(code))?;
+    if raw.is_empty()
+        || raw.len() > MAX_ID_LEN
+        || !raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b':'))
+    {
+        return Err(WorkerBridgeError::InvalidRequest(code));
+    }
+    Ok(raw)
+}
+
+fn validate_request_key(value: &str) -> Result<(), WorkerBridgeError> {
+    if value.is_empty()
+        || value.len() > MAX_ID_LEN
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+    {
+        return Err(WorkerBridgeError::InvalidRequest("INVALID_REQUEST_KEY"));
+    }
+    Ok(())
+}
+
+fn validate_provider_chat_id<'a>(
+    value: Option<&'a str>,
+) -> Result<&'a str, WorkerBridgeError> {
+    let raw = value.ok_or(WorkerBridgeError::InvalidRequest(
+        "INVALID_PROVIDER_CHAT_ID",
+    ))?;
+    if raw.is_empty()
+        || raw.len() > MAX_NUMERIC_ID_LEN
+        || raw == "-"
+        || !raw
+            .bytes()
+            .enumerate()
+            .all(|(i, b)| b.is_ascii_digit() || (i == 0 && b == b'-'))
+    {
+        return Err(WorkerBridgeError::InvalidRequest(
+            "INVALID_PROVIDER_CHAT_ID",
+        ));
+    }
+    Ok(raw)
+}
+
+fn validate_provider_user_id<'a>(
+    value: Option<&'a str>,
+) -> Result<&'a str, WorkerBridgeError> {
+    let raw = value.ok_or(WorkerBridgeError::InvalidRequest(
+        "INVALID_PROVIDER_USER_ID",
+    ))?;
+    if raw.is_empty()
+        || raw.len() > MAX_NUMERIC_ID_LEN
+        || !raw.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(WorkerBridgeError::InvalidRequest(
+            "INVALID_PROVIDER_USER_ID",
+        ));
+    }
+    Ok(raw)
+}
+
+fn fresh_worker_receipt_id(prefix: &str) -> Result<String, WorkerBridgeError> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes)
+        .map_err(|_| WorkerBridgeError::Unavailable("ENTROPY_UNAVAILABLE"))?;
+    Ok(format!(
+        "{prefix}.{}",
+        bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    ))
+}
+
+fn map_mfa_error(err: MfaError) -> WorkerBridgeError {
+    match err {
+        MfaError::InvalidInput => WorkerBridgeError::InvalidRequest("WORKER_INVALID_INPUT"),
+        MfaError::Denied | MfaError::Expired | MfaError::Consumed => {
+            WorkerBridgeError::Forbidden("WORKER_AUTHORITY_DENIED")
+        }
+        MfaError::Conflict => WorkerBridgeError::Conflict("WORKER_STATE_CONFLICT"),
+        MfaError::NotFound => WorkerBridgeError::Conflict("WORKER_TARGET_NOT_FOUND"),
+        MfaError::StorageUnavailable | MfaError::AuthorityUnavailable => {
+            WorkerBridgeError::Unavailable("WORKER_STORAGE_UNAVAILABLE")
+        }
+    }
+}
+
+fn map_runner_error(err: RunnerError) -> WorkerBridgeError {
+    match err {
+        RunnerError::InvalidInput => WorkerBridgeError::InvalidRequest("RUNNER_INVALID_INPUT"),
+        RunnerError::Denied | RunnerError::Expired => {
+            WorkerBridgeError::Forbidden("RUNNER_AUTHORITY_DENIED")
+        }
+        RunnerError::Conflict => WorkerBridgeError::Conflict("RUNNER_STATE_CONFLICT"),
+        RunnerError::EntropyUnavailable => {
+            WorkerBridgeError::Unavailable("RUNNER_ENTROPY_UNAVAILABLE")
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ValidatedReceivePlan {
+    actor_slot: u8,
+    update: SyntheticUpdate,
+    expected: ActiveCredentialExpectation,
+    effect_plan: Option<ValidatedEffectPlan>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ValidatedEffectPlan {
+    grant_id: String,
+    resource_id: String,
+    request_key: String,
+    provider_user_id: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum ValidatedWorkerCommand {
+    ReceiveAndProcess(ValidatedReceivePlan),
+    RunEffect {
+        actor_slot: u8,
+        operation_id: String,
+    },
+}
+
+fn validate_worker_request(
+    req: &DurableWorkerRequest,
+) -> Result<ValidatedWorkerCommand, WorkerBridgeError> {
+    let actor_slot = req.actor_slot.unwrap_or(0);
+    if actor_slot > 3 {
+        return Err(WorkerBridgeError::InvalidRequest("INVALID_ACTOR_SLOT"));
+    }
+
+    let op = req.op.as_deref().unwrap_or("receive_and_process");
+    match op {
+        "receive_and_process" => {
+            let update_id = req
+                .update_id
+                .ok_or(WorkerBridgeError::InvalidRequest("MISSING_UPDATE_ID"))?;
+            if update_id > i64::MAX as u64 {
+                return Err(WorkerBridgeError::InvalidRequest("INVALID_UPDATE_ID"));
+            }
+            let chat_id = validate_provider_chat_id(req.provider_chat_id.as_deref())?;
+            let user_id = validate_provider_user_id(req.provider_user_id.as_deref())?;
+            let binding_id = validate_opaque_id(req.binding_id.as_deref(), "MISSING_BINDING_ID")?;
+            let custody_receipt_id = validate_opaque_id(
+                req.custody_receipt_id.as_deref(),
+                "MISSING_CUSTODY_RECEIPT_ID",
+            )?;
+            let binding_epoch = req
+                .binding_epoch
+                .filter(|&e| e >= 1)
+                .ok_or(WorkerBridgeError::InvalidRequest("INVALID_BINDING_EPOCH"))?;
+            let credential_epoch = req
+                .credential_epoch
+                .filter(|&e| e >= 1)
+                .ok_or(WorkerBridgeError::InvalidRequest(
+                    "INVALID_CREDENTIAL_EPOCH",
+                ))?;
+
+            let update = SyntheticUpdate::MembershipSnapshot {
+                update_id,
+                provider_chat_id: chat_id.to_owned(),
+                provider_user_id: user_id.to_owned(),
+                membership: MembershipStatus::Present,
+            };
+            let encoded = serde_json::to_vec(&update)
+                .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_UPDATE_PAYLOAD"))?;
+            let update = ingress::parse_update(&encoded)
+                .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_UPDATE_PAYLOAD"))?;
+
+            let should_create = req
+                .create_effect
+                .unwrap_or(req.grant_id.is_some() && req.resource_id.is_some());
+            let effect_plan = if should_create {
+                let grant_id =
+                    validate_opaque_id(req.grant_id.as_deref(), "MISSING_GRANT_ID")?.to_owned();
+                let resource_id =
+                    validate_opaque_id(req.resource_id.as_deref(), "MISSING_RESOURCE_ID")?
+                        .to_owned();
+                let request_key = req
+                    .request_key
+                    .clone()
+                    .unwrap_or_else(|| format!("dev24-worker-{update_id}"));
+                validate_request_key(&request_key)?;
+                if scenario_for_user(user_id).is_none() {
+                    return Err(WorkerBridgeError::InvalidRequest(
+                        "UNSUPPORTED_EFFECT_USER",
+                    ));
+                }
+                Some(ValidatedEffectPlan {
+                    grant_id,
+                    resource_id,
+                    request_key,
+                    provider_user_id: user_id.to_owned(),
+                })
+            } else {
+                None
+            };
+
+            Ok(ValidatedWorkerCommand::ReceiveAndProcess(
+                ValidatedReceivePlan {
+                    actor_slot,
+                    update,
+                    expected: ActiveCredentialExpectation {
+                        binding_id: binding_id.to_owned(),
+                        custody_receipt_id: custody_receipt_id.to_owned(),
+                        binding_epoch,
+                        credential_epoch,
+                    },
+                    effect_plan,
+                },
+            ))
+        }
+        "run_effect" => {
+            let operation_id =
+                validate_opaque_id(req.operation_id.as_deref(), "MISSING_OPERATION_ID")?
+                    .to_owned();
+            Ok(ValidatedWorkerCommand::RunEffect {
+                actor_slot,
+                operation_id,
+            })
+        }
+        _ => Err(WorkerBridgeError::InvalidRequest("UNKNOWN_WORKER_OP")),
+    }
+}
+
+pub struct DurableWorkerService {
+    config: DurableWorkerRuntimeConfig,
+    custody: PrivateCustody,
+    ingress_adapter: SyntheticBotAdapter,
+    executor: SyntheticExecutor,
+    admitted_count: AtomicU64,
+}
+
+impl fmt::Debug for DurableWorkerService {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DurableWorkerService([REDACTED])")
+    }
+}
+
+impl DurableWorkerService {
+    pub fn new(config: DurableWorkerRuntimeConfig) -> Result<Self, WorkerBridgeError> {
+        validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
+        validate_safe_dir_path(&config.byob_custody_root, "INVALID_CUSTODY_ROOT")?;
+        let custody = PrivateCustody::open(&config.byob_custody_root)
+            .map_err(|_| WorkerBridgeError::Unavailable("BYOB_CUSTODY_UNAVAILABLE"))?;
+        Ok(Self {
+            config,
+            custody,
+            ingress_adapter: SyntheticBotAdapter::fixture(),
+            executor: SyntheticExecutor::fixture(),
+            admitted_count: AtomicU64::new(0),
+        })
+    }
+
+    pub fn admitted_count(&self) -> u64 {
+        self.admitted_count.load(Ordering::SeqCst)
+    }
+
+    async fn open_connection(
+        &self,
+    ) -> Result<(PostgresConnection, SecretResolver), WorkerBridgeError> {
+        let epoch: PositiveInteger = "1"
+            .parse()
+            .map_err(|_| WorkerBridgeError::Unavailable("SECRET_EPOCH_INVALID"))?;
+        let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch.clone())
+            .map_err(|_| WorkerBridgeError::Unavailable("SECRET_RESOLVER_UNAVAILABLE"))?;
+        let db_ref = SecretRef::parse("file:///database?version=1")
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_REF_INVALID"))?;
+        let db_secret = resolver
+            .resolve(&db_ref, &epoch)
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
+
+        let (host, port, database) = db_secret
+            .expose(|raw| -> Result<(String, u16, String), WorkerBridgeError> {
+                let parsed = url::Url::parse(raw)
+                    .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_MALFORMED"))?;
+                let host = parsed
+                    .host_str()
+                    .ok_or(WorkerBridgeError::Unavailable("DB_HOST_MISSING"))?
+                    .to_owned();
+                let port = parsed
+                    .port()
+                    .ok_or(WorkerBridgeError::Unavailable("DB_PORT_MISSING"))?;
+                let database = parsed
+                    .path()
+                    .strip_prefix('/')
+                    .filter(|db| !db.is_empty())
+                    .ok_or(WorkerBridgeError::Unavailable("DB_NAME_MISSING"))?
+                    .to_owned();
+                Ok((host, port, database))
+            })?;
+
+        let target = PrimaryTarget::new(&host, port, &database)
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_TARGET_INVALID"))?;
+        let ca_path = self
+            .config
+            .sslrootcert
+            .as_deref()
+            .unwrap_or_else(|| Path::new(DEFAULT_CA_CERT_PATH));
+        let ca_pem = std::fs::read(ca_path)
+            .map_err(|_| WorkerBridgeError::Unavailable("TLS_CA_UNAVAILABLE"))?;
+        let tls = TlsPolicy::verify_full(&ca_pem)
+            .map_err(|_| WorkerBridgeError::Unavailable("TLS_CA_INVALID"))?;
+        let params = ConnectionParameters::from_resolved(&db_secret, &target, &tls)
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_PARAMS_INVALID"))?;
+        let connection = PostgresConnection::connect(params)
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_CONNECT_FAILED"))?;
+        Ok((connection, resolver))
+    }
+
+    async fn begin_authenticated_uow(
+        &self,
+        session_cookie: &str,
+        actor_slot: u8,
+    ) -> Result<(IdentityUnitOfWork, VerifiedActor), WorkerBridgeError> {
+        let trimmed_cookie = session_cookie.trim();
+        if trimmed_cookie.is_empty() {
+            return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
+        }
+
+        let authority = FixtureAuthority::dev13_participant(actor_slot)
+            .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_ACTOR_SLOT"))?;
+        let subject = authority
+            .verify_case(FixtureProbe::Valid)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("IDENTITY_SOURCE_UNAVAILABLE"))?;
+        let ingress = Arc::new(authority.ingress());
+
+        let preflight = CookiePreflight::from_ingress(&ingress)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("COOKIE_PREFLIGHT_FAILED"))?;
+        let frame = PrivateCookieFrame::decode(trimmed_cookie, CookiePurpose::Access)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("INVALID_SESSION_COOKIE"))?;
+
+        let (connection, mut resolver) = self.open_connection().await?;
+        let mac_service = PreparedSessionMac::prepare(preflight, &mut resolver)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("SESSION_MAC_UNAVAILABLE"))?;
+
+        let deadline = tokio::time::Instant::now() + UOW_TIMEOUT;
+        let mut uow = IdentityUnitOfWork::begin_core_ops_functional(connection, deadline)
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("UOW_BEGIN_FAILED"))?;
+        let sources = uow
+            .lock_identity_sources(&subject)
+            .await
+            .map_err(|_| WorkerBridgeError::Unauthenticated("IDENTITY_SOURCES_UNAVAILABLE"))?;
+        let session = uow
+            .lock_session(frame.session_id().as_str())
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("SESSION_LOCK_FAILED"))?
+            .ok_or(WorkerBridgeError::Unauthenticated("SESSION_NOT_FOUND"))?;
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+        let cookie_config = uow
+            .cookie_configuration(&sources, &ingress)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("COOKIE_CONFIG_INVALID"))?;
+        let ctx = SessionGateway::unavailable()
+            .authenticate_current(
+                &uow,
+                &sources,
+                &session,
+                &clock,
+                Arc::clone(&ingress),
+                &frame,
+                &mac_service,
+                &cookie_config,
+            )
+            .map_err(|_| WorkerBridgeError::Unauthenticated("SESSION_AUTH_FAILED"))?;
+        let actor = ctx
+            .mfa_actor(&uow)
+            .map_err(|_| WorkerBridgeError::Unauthenticated("MFA_ACTOR_FAILED"))?;
+        Ok((uow, actor))
+    }
+
+    /// Lightweight read-only probe verifying `dev11_mfa.state` accessibility
+    /// over real TLS PostgreSQL without mutating any DB state.
+    pub async fn probe_durable_worker_ready(&self) -> Result<(), WorkerBridgeError> {
+        let (mut connection, _resolver) = self.open_connection().await?;
+        let query_res = {
+            let pg = connection
+                .connection_mut()
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CONNECTION_CLOSED"))?;
+            sqlx::query_scalar::<_, i64>(
+                "SELECT version FROM dev11_mfa.state WHERE id = 'isolated-functional'",
+            )
+            .fetch_optional(pg)
+            .await
+        };
+        let _ = connection.close().await;
+        query_res.map_err(|_| WorkerBridgeError::Unavailable("MFA_STATE_PROBE_FAILED"))?;
+        Ok(())
+    }
+
+    pub async fn execute(
+        &self,
+        session_cookie: &str,
+        req: &DurableWorkerRequest,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        let command = validate_worker_request(req)?;
+        match command {
+            ValidatedWorkerCommand::ReceiveAndProcess(plan) => {
+                self.execute_receive_and_process(session_cookie, plan).await
+            }
+            ValidatedWorkerCommand::RunEffect {
+                actor_slot,
+                operation_id,
+            } => {
+                self.run_effect_lifecycle(
+                    session_cookie,
+                    actor_slot,
+                    &operation_id,
+                    None,
+                    None,
+                    0,
+                    Vec::new(),
+                )
+                .await
+            }
+        }
+    }
+
+    async fn execute_receive_and_process(
+        &self,
+        session_cookie: &str,
+        plan: ValidatedReceivePlan,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        let mut audit_receipts: Vec<String> = Vec::new();
+
+        // UOW #1: Durable DEV-16 event_inbox::ingress::receive
+        let (receive_out, event_digest) = {
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, plan.actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            let resolved = self
+                .ingress_adapter
+                .resolve(
+                    &locked.state.byob,
+                    &locked.state.authority,
+                    &self.custody,
+                    &actor,
+                    &uow,
+                    plan.expected,
+                    plan.update.provider_chat_id(),
+                    &clock,
+                )
+                .map_err(map_mfa_error)?;
+            let receive_out = ingress::receive(
+                &mut locked.state.event_inbox,
+                &resolved,
+                plan.update,
+                &uow,
+                &clock,
+            )
+            .map_err(map_mfa_error)?;
+            let event_digest = locked
+                .state
+                .event_inbox
+                .records
+                .get(&receive_out.event_id)
+                .map(|r| r.normalized_digest.clone())
+                .ok_or(WorkerBridgeError::Conflict("INBOX_RECORD_MISSING"))?;
+            let receipt_id = fresh_worker_receipt_id("dev24-worker-rx")?;
+            let (completion, saved_receipt) = mfa_store::write(
+                &mut uow,
+                &actor,
+                locked,
+                "DEV24_WORKER_INBOX_RECEIVE",
+                receipt_id,
+            )
+            .await
+            .map_err(map_mfa_error)?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+            audit_receipts.push(saved_receipt);
+            (receive_out, event_digest)
+        };
+
+        match receive_out.disposition {
+            ReceiveDisposition::Duplicate => {
+                self.admitted_count.fetch_add(1, Ordering::SeqCst);
+                return Ok(DurableWorkerOutcome {
+                    status: "DUPLICATE".to_owned(),
+                    surface: "WorkerAdmission",
+                    disposition: Some("DUPLICATE".to_owned()),
+                    inbox_event_id: Some(receive_out.event_id),
+                    consumer_applied_count: 0,
+                    operation_id: None,
+                    effect_id: None,
+                    effect_status: None,
+                    attempt_fence: None,
+                    adapter_calls: 0,
+                    audit_receipts,
+                    external_effects_enabled: false,
+                    unknown_effect_id: None,
+                });
+            }
+            ReceiveDisposition::Quarantined => {
+                self.admitted_count.fetch_add(1, Ordering::SeqCst);
+                return Ok(DurableWorkerOutcome {
+                    status: "QUARANTINED".to_owned(),
+                    surface: "WorkerAdmission",
+                    disposition: Some("QUARANTINED".to_owned()),
+                    inbox_event_id: Some(receive_out.event_id),
+                    consumer_applied_count: 0,
+                    operation_id: None,
+                    effect_id: None,
+                    effect_status: None,
+                    attempt_fence: None,
+                    adapter_calls: 0,
+                    audit_receipts,
+                    external_effects_enabled: false,
+                    unknown_effect_id: None,
+                });
+            }
+            ReceiveDisposition::Received => {}
+        }
+
+        // UOW #2: Durable DEV-16 event_inbox::consumers::process (budget = 2)
+        let consumer_applied_count = {
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, plan.actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            let saved = locked
+                .state
+                .event_inbox
+                .records
+                .get(&receive_out.event_id)
+                .cloned()
+                .ok_or(WorkerBridgeError::Conflict("INBOX_RECORD_MISSING"))?;
+            let pin = &saved.coordinates;
+            let expected = ActiveCredentialExpectation {
+                binding_id: pin.binding_id.clone(),
+                custody_receipt_id: pin.custody_receipt_id.clone(),
+                binding_epoch: pin.binding_epoch,
+                credential_epoch: pin.credential_epoch,
+            };
+            let resolved = self
+                .ingress_adapter
+                .resolve(
+                    &locked.state.byob,
+                    &locked.state.authority,
+                    &self.custody,
+                    &actor,
+                    &uow,
+                    expected,
+                    &pin.provider_chat_id,
+                    &clock,
+                )
+                .map_err(map_mfa_error)?;
+            resolved
+                .ensure_for(pin, &uow, &clock)
+                .map_err(map_mfa_error)?;
+            let processed = consumers::process(
+                &mut locked.state.event_inbox,
+                &resolved,
+                &receive_out.event_id,
+                2,
+                &uow,
+                &clock,
+            )
+            .map_err(|_| WorkerBridgeError::Forbidden("INBOX_CONSUMER_DENIED"))?;
+            let applied = processed.applied.len();
+            let receipt_id = fresh_worker_receipt_id("dev24-worker-proc")?;
+            let (completion, saved_receipt) = mfa_store::write(
+                &mut uow,
+                &actor,
+                locked,
+                "DEV24_WORKER_INBOX_PROCESS",
+                receipt_id,
+            )
+            .await
+            .map_err(map_mfa_error)?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+            audit_receipts.push(saved_receipt);
+            applied
+        };
+
+        let Some(effect_plan) = plan.effect_plan else {
+            self.admitted_count.fetch_add(1, Ordering::SeqCst);
+            return Ok(DurableWorkerOutcome {
+                status: "PROCESSED".to_owned(),
+                surface: "WorkerAdmission",
+                disposition: Some("ACCEPTED".to_owned()),
+                inbox_event_id: Some(receive_out.event_id),
+                consumer_applied_count,
+                operation_id: None,
+                effect_id: None,
+                effect_status: None,
+                attempt_fence: None,
+                adapter_calls: 0,
+                audit_receipts,
+                external_effects_enabled: false,
+                unknown_effect_id: None,
+            });
+        };
+
+        // UOW #3: Durable DEV-17 effect_outbox::creation::create
+        let created = {
+            let create_req = CreateRequest {
+                request_key: effect_plan.request_key,
+                intent: EffectIntent::SyntheticModeration {
+                    provider_user_id: effect_plan.provider_user_id,
+                },
+                causation: Some(Causation {
+                    event_id: receive_out.event_id.clone(),
+                    normalized_digest: event_digest,
+                }),
+            };
+            let encoded = serde_json::to_vec(&create_req)
+                .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_CREATE_REQUEST"))?;
+            let parsed_req = creation::parse_request(&encoded).map_err(map_mfa_error)?;
+            let digest = creation::normalized_digest(&parsed_req).map_err(map_mfa_error)?;
+
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, plan.actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            let permit = authorization::for_creation(
+                &locked.state.authority,
+                &locked.state.byob,
+                &locked.state.event_inbox,
+                &self.custody,
+                &actor,
+                &uow,
+                &effect_plan.grant_id,
+                &effect_plan.resource_id,
+                &parsed_req.intent,
+                &digest,
+                parsed_req.causation.as_ref(),
+                &clock,
+            )
+            .map_err(|_| WorkerBridgeError::Forbidden("EFFECT_CREATE_DENIED"))?;
+            let created = creation::create(
+                &mut locked.state.effect_outbox,
+                &locked.state.event_inbox,
+                &parsed_req,
+                &permit,
+                &uow,
+                &clock,
+            )
+            .map_err(map_mfa_error)?;
+            let receipt_id = fresh_worker_receipt_id("dev24-worker-create")?;
+            let (completion, saved_receipt) = mfa_store::write(
+                &mut uow,
+                &actor,
+                locked,
+                "DEV24_WORKER_EFFECT_CREATE",
+                receipt_id,
+            )
+            .await
+            .map_err(map_mfa_error)?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+            audit_receipts.push(saved_receipt);
+            created
+        };
+
+        self.run_effect_lifecycle(
+            session_cookie,
+            plan.actor_slot,
+            &created.operation_id,
+            Some("ACCEPTED".to_owned()),
+            Some(receive_out.event_id),
+            consumer_applied_count,
+            audit_receipts,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn run_effect_lifecycle(
+        &self,
+        session_cookie: &str,
+        actor_slot: u8,
+        operation_id: &str,
+        disposition: Option<String>,
+        inbox_event_id: Option<String>,
+        consumer_applied_count: usize,
+        mut audit_receipts: Vec<String>,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        // UOW #4: Durable DEV-17 runner::claim (refuses resend of Confirmed/Unknown)
+        let prepared = {
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            if let Some(existing_op) = locked.state.effect_outbox.operations.get(operation_id) {
+                if matches!(
+                    existing_op.status,
+                    OperationStatus::Confirmed | OperationStatus::Unknown
+                ) {
+                    return Err(WorkerBridgeError::Conflict(
+                        "OPERATION_TERMINAL_OR_UNKNOWN",
+                    ));
+                }
+            }
+            let prepared = runner::claim(
+                &mut locked.state.effect_outbox,
+                operation_id,
+                &actor,
+                &uow,
+                &clock,
+            )
+            .map_err(map_runner_error)?;
+            let receipt_id = fresh_worker_receipt_id("dev24-worker-claim")?;
+            let (completion, saved_receipt) = mfa_store::write(
+                &mut uow,
+                &actor,
+                locked,
+                "DEV24_WORKER_EFFECT_CLAIM",
+                receipt_id,
+            )
+            .await
+            .map_err(map_mfa_error)?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+            audit_receipts.push(saved_receipt);
+            prepared
+        };
+
+        // UOW #5: Reauthorize + kill switch + runner::start_send + CommitReceipt release
+        let committed_work = {
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            let op = locked
+                .state
+                .effect_outbox
+                .operations
+                .get(operation_id)
+                .cloned()
+                .ok_or(WorkerBridgeError::Conflict("OPERATION_NOT_FOUND"))?;
+            let effect = locked
+                .state
+                .effect_outbox
+                .effects
+                .get(&op.effect_id)
+                .cloned()
+                .ok_or(WorkerBridgeError::Conflict("EFFECT_NOT_FOUND"))?;
+
+            let permit = authorization::for_dispatch(
+                &effect,
+                &locked.state.authority,
+                &locked.state.byob,
+                &locked.state.event_inbox,
+                &self.custody,
+                &actor,
+                &uow,
+                &clock,
+            );
+            let kill =
+                crate::rule_automation::kill::ensure_effect(&locked.state.automation_kill, &effect);
+
+            match (permit, kill) {
+                (Ok(permit), Ok(())) => {
+                    let pending = runner::start_send(
+                        &mut locked.state.effect_outbox,
+                        &prepared.attempt,
+                        &permit,
+                        &locked.state.automation_kill,
+                        &actor,
+                        &uow,
+                        &clock,
+                    )
+                    .map_err(map_runner_error)?;
+                    let receipt_id = fresh_worker_receipt_id("dev24-worker-start")?;
+                    let (completion, saved_receipt) = mfa_store::write(
+                        &mut uow,
+                        &actor,
+                        locked,
+                        "DEV24_WORKER_EFFECT_START_SEND",
+                        receipt_id,
+                    )
+                    .await
+                    .map_err(map_mfa_error)?;
+                    let commit_receipt = uow
+                        .commit_mfa(completion)
+                        .await
+                        .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+                    audit_receipts.push(saved_receipt);
+                    pending
+                        .release(&commit_receipt)
+                        .map_err(|_| WorkerBridgeError::Forbidden("COMMIT_RELEASE_DENIED"))?
+                }
+                _ => {
+                    let cancelled = runner::cancel_unsent(
+                        &mut locked.state.effect_outbox,
+                        &op.id,
+                        op.version,
+                        &actor,
+                        &uow,
+                        &clock,
+                    )
+                    .map_err(map_runner_error)?;
+                    let receipt_id = fresh_worker_receipt_id("dev24-worker-cancel")?;
+                    let (completion, saved_receipt) = mfa_store::write(
+                        &mut uow,
+                        &actor,
+                        locked,
+                        "DEV24_WORKER_EFFECT_CANCEL_UNSENT",
+                        receipt_id,
+                    )
+                    .await
+                    .map_err(map_mfa_error)?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+                    audit_receipts.push(saved_receipt);
+                    self.admitted_count.fetch_add(1, Ordering::SeqCst);
+                    let adapter_calls = self.executor.calls(&cancelled.effect_id);
+                    return Ok(DurableWorkerOutcome {
+                        status: "EFFECT_BLOCKED".to_owned(),
+                        surface: "WorkerAdmission",
+                        disposition,
+                        inbox_event_id,
+                        consumer_applied_count,
+                        operation_id: Some(cancelled.id),
+                        effect_id: Some(cancelled.effect_id),
+                        effect_status: Some("CANCELLED".to_owned()),
+                        attempt_fence: Some(prepared.attempt.fence),
+                        adapter_calls,
+                        audit_receipts,
+                        external_effects_enabled: false,
+                        unknown_effect_id: None,
+                    });
+                }
+            }
+        };
+
+        // OUTSIDE SQL: invoke bounded SyntheticExecutor only after confirmed CommitReceipt
+        let exec_receipt = self
+            .executor
+            .execute(committed_work)
+            .map_err(map_mfa_error)?;
+        let outcome_label = match exec_receipt.outcome() {
+            AdapterOutcome::Confirmed => "CONFIRMED",
+            AdapterOutcome::TemporaryNonApplication => "TEMPORARY_NON_APPLICATION",
+            AdapterOutcome::AmbiguousPossibleExecution => "UNKNOWN",
+        };
+
+        // UOW #6: Durable fenced completion via runner::complete
+        let completed_op = {
+            let (mut uow, actor) = self
+                .begin_authenticated_uow(session_cookie, actor_slot)
+                .await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock(&mut uow, &actor)
+                .await
+                .map_err(map_mfa_error)?;
+            let completed_op = runner::complete(
+                &mut locked.state.effect_outbox,
+                &exec_receipt,
+                &actor,
+                &uow,
+                &clock,
+            )
+            .map_err(map_runner_error)?;
+            let receipt_id = fresh_worker_receipt_id("dev24-worker-done")?;
+            let (completion, saved_receipt) = mfa_store::write(
+                &mut uow,
+                &actor,
+                locked,
+                "DEV24_WORKER_EFFECT_COMPLETE",
+                receipt_id,
+            )
+            .await
+            .map_err(map_mfa_error)?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+            audit_receipts.push(saved_receipt);
+            completed_op
+        };
+
+        self.admitted_count.fetch_add(1, Ordering::SeqCst);
+        let adapter_calls = self.executor.calls(&completed_op.effect_id);
+        let unknown_effect_id = if completed_op.status == OperationStatus::Unknown {
+            Some(completed_op.effect_id.clone())
+        } else {
+            None
+        };
+        let status = if inbox_event_id.is_some() {
+            "PROCESSED".to_owned()
+        } else {
+            "EFFECT_EXECUTED".to_owned()
+        };
+
+        Ok(DurableWorkerOutcome {
+            status,
+            surface: "WorkerAdmission",
+            disposition,
+            inbox_event_id,
+            consumer_applied_count,
+            operation_id: Some(completed_op.id),
+            effect_id: Some(completed_op.effect_id),
+            effect_status: Some(outcome_label.to_owned()),
+            attempt_fence: Some(prepared.attempt.fence),
+            adapter_calls,
+            audit_receipts,
+            external_effects_enabled: false,
+            unknown_effect_id,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn valid_receive_request() -> DurableWorkerRequest {
+        DurableWorkerRequest {
+            op: Some("receive_and_process".to_owned()),
+            actor_slot: Some(0),
+            update_id: Some(42),
+            provider_chat_id: Some("-100123456".to_owned()),
+            provider_user_id: Some("170001".to_owned()),
+            binding_id: Some("binding-001".to_owned()),
+            custody_receipt_id: Some("custody-0123456789abcdef0123456789abcdef".to_owned()),
+            binding_epoch: Some(1),
+            credential_epoch: Some(1),
+            grant_id: Some("grant-001".to_owned()),
+            resource_id: Some("resource-001".to_owned()),
+            request_key: Some("req-key-42".to_owned()),
+            operation_id: None,
+            create_effect: Some(true),
+        }
+    }
+
+    #[test]
+    fn validates_receive_and_run_effect_requests_and_rejects_bad_ids() {
+        let ok = validate_worker_request(&valid_receive_request()).unwrap();
+        assert!(matches!(ok, ValidatedWorkerCommand::ReceiveAndProcess(_)));
+
+        let mut bad_slot = valid_receive_request();
+        bad_slot.actor_slot = Some(4);
+        assert_eq!(
+            validate_worker_request(&bad_slot),
+            Err(WorkerBridgeError::InvalidRequest("INVALID_ACTOR_SLOT"))
+        );
+
+        let mut bad_chat = valid_receive_request();
+        bad_chat.provider_chat_id = Some("not-a-chat".to_owned());
+        assert_eq!(
+            validate_worker_request(&bad_chat),
+            Err(WorkerBridgeError::InvalidRequest(
+                "INVALID_PROVIDER_CHAT_ID"
+            ))
+        );
+
+        let mut dash_chat = valid_receive_request();
+        dash_chat.provider_chat_id = Some("-".to_owned());
+        assert_eq!(
+            validate_worker_request(&dash_chat),
+            Err(WorkerBridgeError::InvalidRequest(
+                "INVALID_PROVIDER_CHAT_ID"
+            ))
+        );
+
+        let mut neg_user = valid_receive_request();
+        neg_user.provider_user_id = Some("-170001".to_owned());
+        assert_eq!(
+            validate_worker_request(&neg_user),
+            Err(WorkerBridgeError::InvalidRequest(
+                "INVALID_PROVIDER_USER_ID"
+            ))
+        );
+
+        let mut unknown_user = valid_receive_request();
+        unknown_user.provider_user_id = Some("999999".to_owned());
+        assert_eq!(
+            validate_worker_request(&unknown_user),
+            Err(WorkerBridgeError::InvalidRequest("UNSUPPORTED_EFFECT_USER"))
+        );
+
+        let mut unknown_op = valid_receive_request();
+        unknown_op.op = Some("bogus_op".to_owned());
+        assert_eq!(
+            validate_worker_request(&unknown_op),
+            Err(WorkerBridgeError::InvalidRequest("UNKNOWN_WORKER_OP"))
+        );
+
+        let run_req = DurableWorkerRequest {
+            op: Some("run_effect".to_owned()),
+            actor_slot: Some(1),
+            update_id: None,
+            provider_chat_id: None,
+            provider_user_id: None,
+            binding_id: None,
+            custody_receipt_id: None,
+            binding_epoch: None,
+            credential_epoch: None,
+            grant_id: None,
+            resource_id: None,
+            request_key: None,
+            operation_id: Some("dev17.operation.abc123".to_owned()),
+            create_effect: None,
+        };
+        assert_eq!(
+            validate_worker_request(&run_req),
+            Ok(ValidatedWorkerCommand::RunEffect {
+                actor_slot: 1,
+                operation_id: "dev17.operation.abc123".to_owned(),
+            })
+        );
+    }
+
+    #[test]
+    fn config_debug_redacts_paths_and_env_names() {
+        let cfg = DurableWorkerRuntimeConfig {
+            db_dsn_env: "SECRET_DB_DSN_ENV".to_owned(),
+            sslrootcert: Some(PathBuf::from("/private/secret-ca.crt")),
+            secrets_dir: PathBuf::from("/run/dev10-secrets"),
+            byob_custody_root: PathBuf::from("/private/byob"),
+        };
+        let dbg = format!("{cfg:?}");
+        assert_eq!(dbg, "DurableWorkerRuntimeConfig([REDACTED])");
+        assert!(!dbg.contains("SECRET_DB_DSN_ENV"));
+        assert!(!dbg.contains("/run/dev10-secrets"));
+        assert!(!dbg.contains("/private/byob"));
+    }
+
+    #[test]
+    fn worker_bridge_error_http_status_mapping() {
+        assert_eq!(
+            WorkerBridgeError::InvalidRequest("A").http_status(),
+            400
+        );
+        assert_eq!(
+            WorkerBridgeError::Unauthenticated("B").http_status(),
+            401
+        );
+        assert_eq!(WorkerBridgeError::Forbidden("C").http_status(), 403);
+        assert_eq!(WorkerBridgeError::Conflict("D").http_status(), 409);
+        assert_eq!(WorkerBridgeError::Unavailable("E").http_status(), 503);
+    }
+}

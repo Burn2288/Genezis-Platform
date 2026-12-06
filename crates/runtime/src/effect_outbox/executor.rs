@@ -33,11 +33,8 @@ pub(crate) enum AdapterOutcome {
     TemporaryNonApplication,
     AmbiguousPossibleExecution,
 }
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
+#[allow(dead_code)]
 mod isolated {
     use super::*;
     use crate::{
@@ -46,6 +43,15 @@ mod isolated {
         postgres::unit_of_work::CommitReceipt,
     };
     use std::{collections::BTreeMap, sync::Mutex};
+
+    fn fresh_adapter_receipt_id() -> MfaResult<String> {
+        let mut bytes = [0u8; 16];
+        getrandom::getrandom(&mut bytes).map_err(|_| MfaError::StorageUnavailable)?;
+        Ok(format!(
+            "dev17-adapter.{}",
+            bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        ))
+    }
     /// Created by S2 ONLY while persisting SEND_STARTED after actual S3 guard.
     /// Not executable until matching kernel commit evidence releases it.
     pub(crate) struct PendingExecution {
@@ -109,7 +115,7 @@ mod isolated {
                 Scenario::TemporaryThenConfirmed => AdapterOutcome::Confirmed,
                 Scenario::Ambiguous => AdapterOutcome::AmbiguousPossibleExecution,
             };
-            let receipt_id = crate::mfa::service::fresh("dev17-adapter")?;
+            let receipt_id = fresh_adapter_receipt_id()?;
             Ok(ExecutionReceipt {
                 identity: work.identity,
                 outcome,
@@ -124,11 +130,7 @@ mod isolated {
         }
     }
 }
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
 pub(crate) use isolated::*;
 
 /// The selected fixture scenario comes from the actual saved source subject;

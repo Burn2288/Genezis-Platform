@@ -43,14 +43,26 @@ pub(crate) struct MfaState {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,
+    #[cfg(not(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) authority_demo: Option<serde_json::Value>,
     #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
     pub(crate) demo: service::DemoState,
+    #[cfg(not(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux")))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) demo: Option<serde_json::Value>,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) byob_demo:crate::byob::service::DemoState,
+    #[cfg(not(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) byob_demo: Option<serde_json::Value>,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) project_team_demo:crate::project_team::service::DemoState,
+    #[cfg(not(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) project_team_demo: Option<serde_json::Value>,
 }
 
 #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]

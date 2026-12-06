@@ -19,6 +19,7 @@
 //! later revocation/disable cannot relabel a possible send as cancelled.
 //! Definitive non-application may queue SAME operation/intent with NEW attempt,
 //! first retry delay1s, finite cap below. S1/S3/S4 consume this early seam.
+#![allow(dead_code)]
 use serde::{Deserialize, Serialize};
 
 pub(crate) const LEASE_SECONDS: i64 = 30;
@@ -414,11 +415,7 @@ pub(crate) fn cancel_unsent(
     Ok(result)
 }
 
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
 fn dispatch_identity(
     effect: &Effect,
     selected: &AttemptSelector,
@@ -439,11 +436,7 @@ fn dispatch_identity(
 /// S4 must commit SEND_STARTED, then release the returned pending work with the
 /// ACTUAL matching kernel CommitReceipt. Only then can its executor run outside
 /// SQL. This function never calls the executor or returns a reusable allow bool.
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
 pub(crate) fn start_send(
     state: &mut OutboxState,
     selected: &AttemptSelector,
@@ -487,11 +480,7 @@ pub(crate) fn start_send(
 /// exact operation/effect/intent/attempt/fence/ordinal/scenario + current lease.
 /// No S3 reauthorization here: once a possible send occurred, later authority
 /// revocation is NOT evidence to relabel the actual adapter outcome as cancelled.
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
+#[cfg(target_os = "linux")]
 pub(crate) fn complete(
     state: &mut OutboxState,
     receipt: &super::executor::ExecutionReceipt,
