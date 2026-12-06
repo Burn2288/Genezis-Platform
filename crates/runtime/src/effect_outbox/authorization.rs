@@ -449,6 +449,11 @@ pub(crate) fn for_creation<'a>(
         clock,
     )
 }
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn for_automation_creation<'a>(
     authority: &'a AuthorityState,
