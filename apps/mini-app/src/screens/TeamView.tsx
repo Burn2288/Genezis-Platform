@@ -53,6 +53,19 @@ export interface TeamViewProps extends Partial<Omit<ManagementPanelContext, "ten
 
 type InviteRoleOption = "MEMBER" | "MODERATOR" | "ADMIN";
 type LoadPhase = "LOADING" | "READY" | "ERROR";
+type StepUpCommandId = "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1";
+
+interface BoundStepUpProof {
+  readonly proof: StepUpReadyPayload;
+  readonly commandId: StepUpCommandId;
+  readonly targetId: string | null;
+}
+
+interface RevokeTargetOption {
+  readonly id: string;
+  readonly kind: "CAPABILITY" | "INVITATION";
+  readonly label: string;
+}
 
 interface MutationFeedback {
   readonly kind: "SUCCESS" | "ERROR" | "OFFLINE" | "UNKNOWN";
@@ -149,6 +162,15 @@ interface TeamCopy {
   readonly memberStateActive: string;
   readonly stepUpSectionTitle: string;
   readonly stepUpSectionDesc: string;
+  readonly stepUpActionLabel: string;
+  readonly stepUpActionInviteOption: string;
+  readonly stepUpActionRevokeOption: string;
+  readonly stepUpTargetLabel: string;
+  readonly stepUpTargetEmptyOption: string;
+  readonly stepUpTargetGrantPrefix: string;
+  readonly stepUpTargetInvPrefix: string;
+  readonly stepUpBoundCommandLabel: string;
+  readonly stepUpBoundTargetLabel: string;
   readonly activeProofBadge: string;
   readonly activeProofExpires: string;
   readonly noActiveProofHint: string;
@@ -274,7 +296,16 @@ const COPY: Record<Locale, TeamCopy> = {
     memberStateActive: "Активен (ACTIVE)",
     stepUpSectionTitle: "Одноразовое Step-Up подтверждение и причина отзыва",
     stepUpSectionDesc:
-      "Создание приглашения и отзыв гранта/приглашения требуют одноразового серверного StepUpProof (в памяти, без записи в хранилище браузера).",
+      "Создание приглашения и отзыв гранта/приглашения требуют одноразового серверного StepUpProof, строго привязанного к команде и цели (в памяти, без записи в хранилище браузера).",
+    stepUpActionLabel: "Целевая операция Step-Up",
+    stepUpActionInviteOption: "Создать приглашение (CR-12.capability.invite.v1)",
+    stepUpActionRevokeOption: "Отозвать грант / приглашение (CR-12.capability.revoke.v1)",
+    stepUpTargetLabel: "Цель отзыва (grant_id / invitation_id)",
+    stepUpTargetEmptyOption: "Нет активных грантов или приглашений для отзыва",
+    stepUpTargetGrantPrefix: "Грант",
+    stepUpTargetInvPrefix: "Приглашение",
+    stepUpBoundCommandLabel: "Привязанная команда",
+    stepUpBoundTargetLabel: "Привязанная цель",
     activeProofBadge: "Step-Up активен",
     activeProofExpires: "Действителен до",
     noActiveProofHint:
@@ -428,7 +459,16 @@ const COPY: Record<Locale, TeamCopy> = {
     memberStateActive: "Active (ACTIVE)",
     stepUpSectionTitle: "Single-Use Step-Up Proof & Revocation Reason",
     stepUpSectionDesc:
-      "Creating an invitation or revoking a grant/invitation requires a fresh single-use tenant StepUpProof held strictly in memory (never written to browser storage).",
+      "Creating an invitation or revoking a grant/invitation requires a fresh single-use tenant StepUpProof strictly bound to the exact command and target, held in memory only.",
+    stepUpActionLabel: "Step-Up target action",
+    stepUpActionInviteOption: "Create invitation (CR-12.capability.invite.v1)",
+    stepUpActionRevokeOption: "Revoke grant / invitation (CR-12.capability.revoke.v1)",
+    stepUpTargetLabel: "Revocation target (grant_id / invitation_id)",
+    stepUpTargetEmptyOption: "No active grants or invitations available to revoke",
+    stepUpTargetGrantPrefix: "Grant",
+    stepUpTargetInvPrefix: "Invitation",
+    stepUpBoundCommandLabel: "Bound command",
+    stepUpBoundTargetLabel: "Bound target",
     activeProofBadge: "Step-Up ready",
     activeProofExpires: "Valid until",
     noActiveProofHint:
@@ -600,6 +640,8 @@ export function TeamView({
   const resourceFieldId = useId();
   const expiresFieldId = useId();
   const revokeReasonFieldId = useId();
+  const stepUpActionFieldId = useId();
+  const stepUpTargetFieldId = useId();
   const directAcceptFieldId = useId();
   const directAcceptVerFieldId = useId();
 
@@ -608,7 +650,11 @@ export function TeamView({
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
-  const [stepUpProof, setStepUpProof] = useState<StepUpReadyPayload | null>(null);
+  const [stepUpCommandId, setStepUpCommandId] = useState<StepUpCommandId>(
+    "CR-12.capability.invite.v1",
+  );
+  const [stepUpTargetGrantId, setStepUpTargetGrantId] = useState<string>("");
+  const [boundStepUp, setBoundStepUp] = useState<BoundStepUpProof | null>(null);
   const [stepUpKey, setStepUpKey] = useState<number>(0);
 
   const [recipientSelector, setRecipientSelector] = useState<string>("subj-dev26-invitee");
@@ -641,7 +687,7 @@ export function TeamView({
   }, [effectiveLocale, copy.revokeReasonDefault]);
 
   const clearStepUpProof = useCallback(() => {
-    setStepUpProof(null);
+    setBoundStepUp(null);
     setStepUpKey((prev) => prev + 1);
   }, []);
 
@@ -710,9 +756,104 @@ export function TeamView({
     void loadTeam(false);
   }, [tenantId, clearStepUpProof, loadTeam]);
 
-  const handleStepUpReady = useCallback((payload: StepUpReadyPayload) => {
-    setStepUpProof(payload);
-  }, []);
+  const revokeTargetOptions = useMemo<readonly RevokeTargetOption[]>(() => {
+    if (!teamData) {
+      return [];
+    }
+    const items: RevokeTargetOption[] = [];
+    const seen = new Set<string>();
+    for (const member of teamData.members) {
+      if (member.grants.length > 0) {
+        for (const grant of member.grants) {
+          if (!seen.has(grant.grant_id)) {
+            seen.add(grant.grant_id);
+            items.push({
+              id: grant.grant_id,
+              kind: "CAPABILITY",
+              label: `${copy.stepUpTargetGrantPrefix}: ${grant.grant_id} (${member.subject_id})`,
+            });
+          }
+        }
+      } else if (member.capability_grant_id && !seen.has(member.capability_grant_id)) {
+        seen.add(member.capability_grant_id);
+        items.push({
+          id: member.capability_grant_id,
+          kind: "CAPABILITY",
+          label: `${copy.stepUpTargetGrantPrefix}: ${member.capability_grant_id} (${member.subject_id})`,
+        });
+      }
+    }
+    for (const inv of teamData.invitations) {
+      if (inv.state.toUpperCase() === "PENDING" && !seen.has(inv.id)) {
+        seen.add(inv.id);
+        items.push({
+          id: inv.id,
+          kind: "INVITATION",
+          label: `${copy.stepUpTargetInvPrefix}: ${inv.id} (${inv.recipient_subject_id})`,
+        });
+      }
+    }
+    return items;
+  }, [teamData, copy.stepUpTargetGrantPrefix, copy.stepUpTargetInvPrefix]);
+
+  useEffect(() => {
+    if (revokeTargetOptions.length === 0) {
+      if (stepUpTargetGrantId !== "") {
+        setStepUpTargetGrantId("");
+      }
+      return;
+    }
+    const stillPresent = revokeTargetOptions.some((opt) => opt.id === stepUpTargetGrantId);
+    if (!stillPresent) {
+      setStepUpTargetGrantId(revokeTargetOptions[0].id);
+    }
+  }, [revokeTargetOptions, stepUpTargetGrantId]);
+
+  useEffect(() => {
+    setBoundStepUp((prev) => {
+      if (!prev) {
+        return null;
+      }
+      const expectedTarget =
+        stepUpCommandId === "CR-12.capability.revoke.v1" && stepUpTargetGrantId
+          ? stepUpTargetGrantId
+          : null;
+      if (prev.commandId === stepUpCommandId && prev.targetId === expectedTarget) {
+        return prev;
+      }
+      return null;
+    });
+  }, [stepUpCommandId, stepUpTargetGrantId]);
+
+  const effectiveStepUpTargetId =
+    stepUpCommandId === "CR-12.capability.revoke.v1" && stepUpTargetGrantId
+      ? stepUpTargetGrantId
+      : undefined;
+
+  const handleStepUpReady = useCallback(
+    (payload: StepUpReadyPayload) => {
+      setBoundStepUp({
+        proof: payload,
+        commandId: stepUpCommandId,
+        targetId: effectiveStepUpTargetId ?? null,
+      });
+    },
+    [stepUpCommandId, effectiveStepUpTargetId],
+  );
+
+  const isInviteProofReady =
+    boundStepUp !== null && boundStepUp.commandId === "CR-12.capability.invite.v1";
+
+  const isRevokeProofReadyFor = useCallback(
+    (targetId: string | null | undefined): boolean =>
+      Boolean(
+        targetId &&
+          boundStepUp &&
+          boundStepUp.commandId === "CR-12.capability.revoke.v1" &&
+          boundStepUp.targetId === targetId,
+      ),
+    [boundStepUp],
+  );
 
   const refreshAuthoritySafely = useCallback(async () => {
     if (!onAuthorityRefresh) {
@@ -769,7 +910,11 @@ export function TeamView({
 
   const handleCreateInvitation = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    if (!stepUpProof || busyAction !== null) {
+    if (
+      !boundStepUp ||
+      boundStepUp.commandId !== "CR-12.capability.invite.v1" ||
+      busyAction !== null
+    ) {
       return;
     }
     const trimmedRecipient = recipientSelector.trim();
@@ -798,7 +943,7 @@ export function TeamView({
         role_label: inviteRole,
         resource_id: trimmedResource.length > 0 ? trimmedResource : undefined,
         expires_in_secs: parsedExpires,
-        proof_id: stepUpProof.proofId,
+        proof_id: boundStepUp.proof.proofId,
       });
 
       clearStepUpProof();
@@ -872,22 +1017,28 @@ export function TeamView({
     member: TeamMemberItem,
     grant: TeamMemberGrantItem | null,
   ) => {
-    if (!stepUpProof || busyAction !== null) {
+    const targetGrantId = grant?.grant_id ?? member.capability_grant_id ?? null;
+    if (
+      !boundStepUp ||
+      boundStepUp.commandId !== "CR-12.capability.revoke.v1" ||
+      !targetGrantId ||
+      boundStepUp.targetId !== targetGrantId ||
+      busyAction !== null
+    ) {
       return;
     }
-    const grantKey = grant?.grant_id ?? member.capability_grant_id ?? member.subject_id;
-    setBusyAction(`revoke-grant:${grantKey}`);
+    setBusyAction(`revoke-grant:${targetGrantId}`);
     setFeedback(null);
 
     try {
       const envelope = await revokeCapability({
         tenant_id: tenantId,
         target_kind: "CAPABILITY",
-        capability_grant_id: grant?.grant_id ?? member.capability_grant_id ?? undefined,
+        capability_grant_id: targetGrantId,
         member_subject_id: member.subject_id,
         reason: effectiveRevokeReason,
         expected_version: Math.max(1, grant ? grant.version : member.version),
-        proof_id: stepUpProof.proofId,
+        proof_id: boundStepUp.proof.proofId,
       });
 
       clearStepUpProof();
@@ -914,7 +1065,12 @@ export function TeamView({
   };
 
   const handleRevokeInvitation = async (inv: TeamInvitationItem) => {
-    if (!stepUpProof || busyAction !== null) {
+    if (
+      !boundStepUp ||
+      boundStepUp.commandId !== "CR-12.capability.revoke.v1" ||
+      boundStepUp.targetId !== inv.id ||
+      busyAction !== null
+    ) {
       return;
     }
     setBusyAction(`revoke-inv:${inv.id}`);
@@ -927,7 +1083,7 @@ export function TeamView({
         invitation_id: inv.id,
         reason: effectiveRevokeReason,
         expected_version: Math.max(1, inv.version),
-        proof_id: stepUpProof.proofId,
+        proof_id: boundStepUp.proof.proofId,
       });
 
       clearStepUpProof();
@@ -1010,7 +1166,7 @@ export function TeamView({
               {copy.communityLabel}: <code>{communityId}</code>
             </span>
           )}
-          {stepUpProof ? (
+          {boundStepUp ? (
             <StatusBadge
               tone="ok"
               label={copy.activeProofBadge}
@@ -1294,13 +1450,14 @@ export function TeamView({
                         {multiGrants ? (
                           member.grants.map((grant) => {
                             const actionKey = `revoke-grant:${grant.grant_id}`;
+                            const grantRevokeEnabled = isRevokeProofReadyFor(grant.grant_id);
                             return (
                               <button
                                 key={grant.grant_id}
                                 type="button"
                                 className="btn btn-danger touch-target"
                                 data-testid={`team-revoke-btn-${grant.grant_id}`}
-                                disabled={!stepUpProof || busyAction !== null}
+                                disabled={!grantRevokeEnabled || busyAction !== null}
                                 onClick={() => void handleRevokeMemberGrant(member, grant)}
                               >
                                 {busyAction === actionKey
@@ -1314,7 +1471,11 @@ export function TeamView({
                             type="button"
                             className="btn btn-danger touch-target"
                             data-testid={`team-revoke-btn-${primaryGrantKey}`}
-                            disabled={!stepUpProof || busyAction !== null}
+                            disabled={
+                              !isRevokeProofReadyFor(
+                                member.grants[0]?.grant_id ?? member.capability_grant_id,
+                              ) || busyAction !== null
+                            }
                             onClick={() =>
                               void handleRevokeMemberGrant(member, member.grants[0] ?? null)
                             }
@@ -1334,7 +1495,11 @@ export function TeamView({
                         </button>
                       </div>
 
-                      {!stepUpProof && (
+                      {!(multiGrants
+                        ? member.grants.some((g) => isRevokeProofReadyFor(g.grant_id))
+                        : isRevokeProofReadyFor(
+                            member.grants[0]?.grant_id ?? member.capability_grant_id,
+                          )) && (
                         <p className="text-xs text-muted" style={{ margin: 0 }}>
                           {copy.revokeNeedsStepUpHint}
                         </p>
@@ -1494,7 +1659,7 @@ export function TeamView({
                             type="button"
                             className="btn btn-danger touch-target"
                             data-testid={`team-revoke-inv-btn-${inv.id}`}
-                            disabled={!stepUpProof || busyAction !== null}
+                            disabled={!isRevokeProofReadyFor(inv.id) || busyAction !== null}
                             onClick={() => void handleRevokeInvitation(inv)}
                           >
                             {busyAction === `revoke-inv:${inv.id}`
@@ -1535,22 +1700,83 @@ export function TeamView({
               </p>
             </div>
 
+            <div className="stack-xs">
+              <div>
+                <label className="field-label" htmlFor={stepUpActionFieldId}>
+                  {copy.stepUpActionLabel}
+                </label>
+                <select
+                  id={stepUpActionFieldId}
+                  className="field-select"
+                  data-testid="team-stepup-action-select"
+                  value={stepUpCommandId}
+                  disabled={busyAction !== null}
+                  onChange={(ev) => setStepUpCommandId(ev.target.value as StepUpCommandId)}
+                >
+                  <option value="CR-12.capability.invite.v1">
+                    {copy.stepUpActionInviteOption}
+                  </option>
+                  <option value="CR-12.capability.revoke.v1">
+                    {copy.stepUpActionRevokeOption}
+                  </option>
+                </select>
+              </div>
+
+              {stepUpCommandId === "CR-12.capability.revoke.v1" && (
+                <div>
+                  <label className="field-label" htmlFor={stepUpTargetFieldId}>
+                    {copy.stepUpTargetLabel}
+                  </label>
+                  <select
+                    id={stepUpTargetFieldId}
+                    className="field-select"
+                    data-testid="team-stepup-target-select"
+                    value={stepUpTargetGrantId}
+                    disabled={busyAction !== null || revokeTargetOptions.length === 0}
+                    onChange={(ev) => setStepUpTargetGrantId(ev.target.value)}
+                  >
+                    {revokeTargetOptions.length === 0 ? (
+                      <option value="">{copy.stepUpTargetEmptyOption}</option>
+                    ) : (
+                      revokeTargetOptions.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              )}
+            </div>
+
             <StepUpPanel
               key={stepUpKey}
               scope={{ kind: "TENANT", tenant_id: tenantId }}
-              intentCommandId="CR-12.capability.invite.v1"
+              intentCommandId={stepUpCommandId}
+              intentTargetId={effectiveStepUpTargetId}
               testIdPrefix="team-stepup"
-              disabled={busyAction !== null}
+              disabled={
+                busyAction !== null ||
+                (stepUpCommandId === "CR-12.capability.revoke.v1" && !stepUpTargetGrantId)
+              }
               onReady={handleStepUpReady}
             />
 
-            {stepUpProof && (
+            {boundStepUp && (
               <div className="card-subtle stack-xs" data-testid="team-active-proof-summary">
                 <span className="text-xs text-muted">
-                  {copy.activeProofExpires}:{" "}
-                  {formatUtcDateTime(stepUpProof.expiresAt, effectiveLocale)}
+                  {copy.stepUpBoundCommandLabel}: <code>{boundStepUp.commandId}</code>
                 </span>
-                <span className="mono-id">proof_id: {stepUpProof.proofId}</span>
+                {boundStepUp.targetId && (
+                  <span className="text-xs text-muted">
+                    {copy.stepUpBoundTargetLabel}: <code>{boundStepUp.targetId}</code>
+                  </span>
+                )}
+                <span className="text-xs text-muted">
+                  {copy.activeProofExpires}:{" "}
+                  {formatUtcDateTime(boundStepUp.proof.expiresAt, effectiveLocale)}
+                </span>
+                <span className="mono-id">proof_id: {boundStepUp.proof.proofId}</span>
               </div>
             )}
 
@@ -1753,7 +1979,7 @@ export function TeamView({
                 className="btn btn-primary touch-target"
                 data-testid="team-invite-submit-btn"
                 disabled={
-                  !stepUpProof ||
+                  !isInviteProofReady ||
                   recipientSelector.trim().length === 0 ||
                   selectedCaps.length === 0 ||
                   busyAction !== null
