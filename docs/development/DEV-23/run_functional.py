@@ -23,8 +23,22 @@ def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
     if 'missing asserted criterion' in msg:
         return 'MISSING_CRITERION_MARKER'
 
+    rendered_chunks = []
+    for raw_line in (stdout_bytes or b'').splitlines():
+        if raw_line.startswith(b'{'):
+            try:
+                obj = json.loads(raw_line)
+            except Exception:
+                continue
+            if isinstance(obj, dict) and obj.get('reason') == 'compiler-message':
+                msg_obj = obj.get('message')
+                if isinstance(msg_obj, dict) and isinstance(msg_obj.get('rendered'), str):
+                    rendered_chunks.append(msg_obj['rendered'])
+
     text = (
-        (stdout_bytes or b'').decode('utf-8', errors='replace')
+        '\n'.join(rendered_chunks)
+        + '\n'
+        + (stdout_bytes or b'').decode('utf-8', errors='replace')
         + '\n'
         + (stderr_bytes or b'').decode('utf-8', errors='replace')
     )

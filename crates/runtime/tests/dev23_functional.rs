@@ -27,7 +27,7 @@ use genezis_runtime::core_ops::{
 };
 use serde_json::{Value, json};
 use sqlx::{
-    PgPool,
+    ConnectOptions, PgPool,
     postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
 };
 use std::{
@@ -671,6 +671,8 @@ async fn run_dev23_journey() {
     // 1-byte tamper in binary and in static asset must fail closed with exit 78.
     let tamper_dir = work_dir.join("tamper-rel-v1");
     copy_dir_recursive(&b1.release_dir, &tamper_dir);
+    let tamper_auth = tamper_dir.join("release-authorization.json");
+    let tamper_trust = tamper_dir.join("release-trust.json");
     let tamper_bin = tamper_dir.join("bin/genezis-core");
     let orig_bin_bytes = fs::read(&tamper_bin).expect("read tamper bin");
     let mut bad_bin = orig_bin_bytes.clone();
@@ -684,9 +686,9 @@ async fn run_dev23_journey() {
             "--manifest",
             "release.json",
             "--authorization",
-            tamper_dir.join("release-authorization.json").to_str().unwrap(),
+            tamper_auth.to_str().unwrap(),
             "--release-trust",
-            tamper_dir.join("release-trust.json").to_str().unwrap(),
+            tamper_trust.to_str().unwrap(),
             "--release-root",
             tamper_dir.to_str().unwrap(),
         ],
@@ -707,9 +709,9 @@ async fn run_dev23_journey() {
             "--manifest",
             "release.json",
             "--authorization",
-            tamper_dir.join("release-authorization.json").to_str().unwrap(),
+            tamper_auth.to_str().unwrap(),
             "--release-trust",
-            tamper_dir.join("release-trust.json").to_str().unwrap(),
+            tamper_trust.to_str().unwrap(),
             "--release-root",
             tamper_dir.to_str().unwrap(),
         ],
