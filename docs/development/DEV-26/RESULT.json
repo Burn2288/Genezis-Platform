@@ -1,0 +1,80 @@
+{
+  "schema": "GENEZIS_DEV_RESULT_V1",
+  "stage": "DEV-26",
+  "title": "Project, Team & Bot Management Mini App",
+  "status": "READY_FOR_DEV_26_INDEPENDENT_AUDIT",
+  "branch": "dev/dev-26-project-team-bot-management",
+  "engineering_progress": 100,
+  "acceptance_progress": 0,
+  "accepted_criteria_before_audit": "0/10",
+  "tested_criteria_ci": "10/10",
+  "tested_source_commit": "40f61d656a93c495d7b8c358fd0fbc77dcb8a084",
+  "tested_source_tree": "912888bd358b9c120ef96bbca5f7a1593b08c77c",
+  "main_baseline_commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
+  "dev25_baseline_commit": "f85a3bd5da1c3a73063166e76056558ee930d1c0",
+  "reconciled_baseline_commit": "8f50530ce49637d76c61713cffee00a21737b428",
+  "confirming_ci": {
+    "run_label": "dev26-functional-04",
+    "run_id": 47688337708,
+    "job_id": 146204898353,
+    "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47688337708",
+    "functional_artifact_id": 16004252504,
+    "screenshots_artifact_id": 16004053391,
+    "screenshots_count": 16,
+    "preflight_ok": true,
+    "cleanup_ok": true
+  },
+  "attempts": [
+    {
+      "run_label": "dev26-functional-01",
+      "run_id": 47685054714,
+      "commit": "359f3b1e26ef3a6d61f8f41e72c329cce966400d",
+      "status": "FAILED",
+      "failure_class": "BROWSER_FAIL_C05_CUSTODY"
+    },
+    {
+      "run_label": "dev26-functional-02",
+      "run_id": 47686076232,
+      "commit": "e1b8d1473003405b9fd6faa86ef889bdaa460fa7",
+      "status": "FAILED",
+      "failure_class": "BROWSER_FAIL_C07_RESOURCES"
+    },
+    {
+      "run_label": "dev26-functional-03",
+      "run_id": 47687046711,
+      "commit": "db740ad063e55f7734c9e892a1bdbdb69fca3f77",
+      "status": "FAILED",
+      "failure_class": "BROWSER_FAIL_C08_DISCONNECT"
+    },
+    {
+      "run_label": "dev26-functional-04",
+      "run_id": 47688337708,
+      "commit": "40f61d656a93c495d7b8c358fd0fbc77dcb8a084",
+      "status": "PASSED",
+      "failure_class": null
+    }
+  ],
+  "mandatory_features": [
+    "FC-BYOB-VERIFY-OWNER",
+    "FC-TEAM-INVITE",
+    "FC-TEAM-GRANT",
+    "FC-BYOB-CUSTODY",
+    "FC-BYOB-BIND",
+    "FC-BYOB-RESOURCE",
+    "FC-BYOB-ROTATE",
+    "FC-BYOB-DISCONNECT",
+    "FC-BYOB-TRANSFER",
+    "FC-DIAG-OWNER"
+  ],
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "deferred_items": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ]
+}
