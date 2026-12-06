@@ -1600,7 +1600,7 @@ impl BrowserSessionService {
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
-        let req_val: Value = match serde_json::from_slice(body) {
+        let req_val: Value = match serde_json::from_slice::<Value>(body) {
             Ok(v) if v.is_object() => v,
             _ => {
                 return BrowserSessionError::InvalidRequest("INVALID_JSON_BODY")
