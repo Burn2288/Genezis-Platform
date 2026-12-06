@@ -200,14 +200,55 @@ impl RecoverySnapshot {
         }
     }
 
-    /// DOC-P04 Genesis predicate: `Normal && fence == 0 && case_id.is_none()
-    /// && lease_id.is_none() && !cold_restore_ever_started`.
+    /// Fail-closed snapshot used when authoritative recovery control state,
+    /// recovery trust registry, or live DB consistency verification fails or
+    /// is unavailable (`B23-02`).
+    pub fn unverified_fail_closed() -> Self {
+        Self {
+            state: RecoveryMode::RestoreLocked,
+            generation: 0,
+            fence: 0,
+            case_id: None,
+            lease_id: None,
+            cold_restore_ever_started: true,
+            all_mandatory_targets_verified: false,
+            completed_case_stored: false,
+            final_receipt_fence_matches: false,
+            valid_recovery_ready_ack_generation: None,
+            privacy_and_unknown_barriers_clear: false,
+        }
+    }
+
+    /// True when this snapshot represents an unverified/missing fail-closed
+    /// recovery control state produced by `unverified_fail_closed()`.
+    pub fn is_unverified_fail_closed(&self) -> bool {
+        self.state == RecoveryMode::RestoreLocked
+            && self.generation == 0
+            && self.fence == 0
+            && self.case_id.is_none()
+            && self.lease_id.is_none()
+            && self.cold_restore_ever_started
+            && !self.all_mandatory_targets_verified
+            && !self.completed_case_stored
+            && !self.final_receipt_fence_matches
+            && self.valid_recovery_ready_ack_generation.is_none()
+            && !self.privacy_and_unknown_barriers_clear
+    }
+
+    /// DOC-P04 strict Genesis predicate: `Normal && generation == 0 && fence == 0
+    /// && case_id.is_none() && lease_id.is_none() && !cold_restore_ever_started`
+    /// with zero contradictory post-cold flags or ACKs.
     pub fn is_genesis(&self) -> bool {
         self.state == RecoveryMode::Normal
+            && self.generation == 0
             && self.fence == 0
             && self.case_id.is_none()
             && self.lease_id.is_none()
             && !self.cold_restore_ever_started
+            && !self.all_mandatory_targets_verified
+            && !self.completed_case_stored
+            && !self.final_receipt_fence_matches
+            && self.valid_recovery_ready_ack_generation.is_none()
     }
 
     /// True whenever any cold restore or non-genesis recovery history exists.
@@ -234,6 +275,25 @@ pub struct ReadinessInputs {
     pub draining: bool,
     pub recovery: RecoverySnapshot,
     pub external_effects_enabled: bool,
+}
+
+impl ReadinessInputs {
+    /// Fail-closed inputs used when authoritative readiness inputs cannot be
+    /// loaded or verified.
+    pub fn fail_closed() -> Self {
+        Self {
+            config_valid: false,
+            cli_mode_matches_config: false,
+            release_verified: false,
+            secrets_resolved: false,
+            db_connected: false,
+            schema_compatible: false,
+            db_clock_skew_secs: 0,
+            draining: false,
+            recovery: RecoverySnapshot::unverified_fail_closed(),
+            external_effects_enabled: false,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -296,8 +356,14 @@ pub fn evaluate_readiness(
         match rec.state {
             RecoveryMode::RestoreLocked | RecoveryMode::ReopenPending => {
                 codes.push("RESTORE_BARRIER_CLOSED".to_owned());
+                if rec.is_unverified_fail_closed() {
+                    codes.push("RECOVERY_CONTROL_UNVERIFIED".to_owned());
+                }
             }
             RecoveryMode::Normal => {
+                if !rec.cold_restore_ever_started {
+                    codes.push("RECOVERY_HISTORY_CONTRADICTION".to_owned());
+                }
                 if rec.fence == 0 {
                     codes.push("RESTORE_BARRIER_CLOSED".to_owned());
                     codes.push("RECOVERY_FENCE_INVALID".to_owned());
@@ -305,7 +371,7 @@ pub fn evaluate_readiness(
                 if rec.generation == 0 {
                     codes.push("RECOVERY_GENERATION_INVALID".to_owned());
                 }
-                if !rec.completed_case_stored {
+                if !rec.completed_case_stored || rec.case_id.as_deref().unwrap_or("").is_empty() {
                     codes.push("RECOVERY_CASE_INCOMPLETE".to_owned());
                 }
                 if !rec.all_mandatory_targets_verified {
@@ -787,6 +853,99 @@ mod tests {
             coord.unknown_effects(),
             vec!["eff-unknown-001".to_owned(), "eff-unknown-002".to_owned()]
         );
+    }
+
+    #[test]
+    fn all_five_surfaces_enforce_unified_fail_closed_invariants() {
+        let assert_all_five_denied = |inputs: &ReadinessInputs, expected_code: &str| {
+            let verdicts = evaluate_all_surfaces(inputs);
+            assert_eq!(verdicts.len(), 5);
+            let first_codes = &verdicts[0].codes;
+            for verdict in &verdicts {
+                assert!(
+                    !verdict.ready,
+                    "expected NOT_READY on {:?} for {expected_code}",
+                    verdict.surface
+                );
+                assert_eq!(verdict.status, "NOT_READY");
+                assert_eq!(
+                    &verdict.codes, first_codes,
+                    "surface {:?} diverged from unified predicate",
+                    verdict.surface
+                );
+                assert!(
+                    verdict.codes.iter().any(|c| c == expected_code),
+                    "expected code {expected_code} on {:?}, got {:?}",
+                    verdict.surface,
+                    verdict.codes
+                );
+            }
+        };
+
+        // Unverified fail-closed recovery snapshot & fail-closed inputs deny all 5 surfaces.
+        let mut unverified = healthy_genesis_inputs();
+        unverified.recovery = RecoverySnapshot::unverified_fail_closed();
+        assert!(unverified.recovery.is_unverified_fail_closed());
+        assert!(unverified.recovery.is_post_cold());
+        assert_all_five_denied(&unverified, "RESTORE_BARRIER_CLOSED");
+        assert_all_five_denied(&unverified, "RECOVERY_CONTROL_UNVERIFIED");
+
+        let fc_inputs = ReadinessInputs::fail_closed();
+        assert_all_five_denied(&fc_inputs, "RECOVERY_CONTROL_UNVERIFIED");
+        assert_all_five_denied(&fc_inputs, "CONFIG_INVALID");
+        assert_all_five_denied(&fc_inputs, "STORAGE_UNAVAILABLE");
+
+        // Every single prerequisite failure closes all 5 surfaces identically.
+        let mut no_db = healthy_genesis_inputs();
+        no_db.db_connected = false;
+        assert_all_five_denied(&no_db, "STORAGE_UNAVAILABLE");
+
+        let mut bad_schema = healthy_genesis_inputs();
+        bad_schema.schema_compatible = false;
+        assert_all_five_denied(&bad_schema, "SCHEMA_INCOMPATIBLE");
+
+        let mut bad_cfg = healthy_genesis_inputs();
+        bad_cfg.config_valid = false;
+        assert_all_five_denied(&bad_cfg, "CONFIG_INVALID");
+
+        let mut bad_rel = healthy_genesis_inputs();
+        bad_rel.release_verified = false;
+        assert_all_five_denied(&bad_rel, "RELEASE_INVALID");
+
+        let mut bad_sec = healthy_genesis_inputs();
+        bad_sec.secrets_resolved = false;
+        assert_all_five_denied(&bad_sec, "SECRET_UNAVAILABLE");
+
+        let mut bad_skew = healthy_genesis_inputs();
+        bad_skew.db_clock_skew_secs = 3;
+        assert_all_five_denied(&bad_skew, "CLOCK_UNSAFE");
+
+        // Contradictory Genesis histories (generation > 0, stray ACK, stray case/lease)
+        // never fall back to Genesis and deny all 5 surfaces.
+        let mut stray_gen = healthy_genesis_inputs();
+        stray_gen.recovery.generation = 2;
+        assert!(!stray_gen.recovery.is_genesis());
+        assert_all_five_denied(&stray_gen, "RECOVERY_HISTORY_CONTRADICTION");
+        assert_all_five_denied(&stray_gen, "RECOVERY_FENCE_INVALID");
+
+        let mut stray_ack = healthy_genesis_inputs();
+        stray_ack.recovery.valid_recovery_ready_ack_generation = Some(1);
+        assert!(!stray_ack.recovery.is_genesis());
+        assert_all_five_denied(&stray_ack, "RECOVERY_FENCE_INVALID");
+
+        let mut stray_lease = healthy_genesis_inputs();
+        stray_lease.recovery.lease_id = Some("lease-orphan".to_owned());
+        assert!(!stray_lease.recovery.is_genesis());
+        assert_all_five_denied(&stray_lease, "RECOVERY_FENCE_INVALID");
+
+        // PostCold Normal missing empty/none case_id or cold_restore_ever_started fails all 5.
+        let mut empty_case = healthy_post_cold_inputs();
+        empty_case.recovery.case_id = Some(String::new());
+        assert_all_five_denied(&empty_case, "RECOVERY_CASE_INCOMPLETE");
+
+        let mut wiped_flag = healthy_post_cold_inputs();
+        wiped_flag.recovery.cold_restore_ever_started = false;
+        assert_all_five_denied(&wiped_flag, "RECOVERY_HISTORY_CONTRADICTION");
     }
 
     #[test]
