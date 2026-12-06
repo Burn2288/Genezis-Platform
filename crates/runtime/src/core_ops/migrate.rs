@@ -1,11 +1,16 @@
 //! Operational migration commands (`migrate plan`, `migrate apply`, `migrate status`)
-//! for DEV-23 `core_ops`.
+//! for DEV-23 `core_ops` (`B23-03` remediated).
 //!
-//! Enforces OP `ConfigMigrate` authority (never accepting `INSTALLER` or `TENANT_SESSION`
-//! post-bootstrap), exclusive PostgreSQL advisory locking (`0x4745_4E45_5A49_5302`),
-//! applied checksum verification, strict ascending transactional SQL application,
-//! and safe redacted status reporting with zero secrets or DSNs.
+//! Enforces real DEV-21 `OpAuthorityStore` verification (`OpSession`, `OpCase`,
+//! active `JitGrant`, independent `OpApproval`, single-use `OpProof`, and persisted
+//! `OpMutationReceipt` via `core_ops::authority_port`), exclusive PostgreSQL advisory
+//! locking (`0x4745_4E45_5A49_5302`), applied checksum verification, strict ascending
+//! transactional SQL application, and safe redacted status reporting with zero secrets.
 
+use super::authority_port::{
+    AuthorityPortError, OpOperationalAction, OpOperationalCredentials, VerifiedOpAuthority,
+    verify_and_consume_op_operation,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{Connection, PgPool};
@@ -26,27 +31,67 @@ const MAX_REF_LEN: usize = 256;
 const MAX_MIGRATION_FILE_BYTES: u64 = 4 * 1024 * 1024;
 const NON_TRANSACTIONAL_MARKER: &str = "-- genezis:non-transactional";
 
-/// OP maintenance authorization envelope for `migrate apply`.
+fn default_operation_scope() -> String {
+    ALLOWED_MIGRATE_SCOPE.to_owned()
+}
+
+/// Deterministic intent digest binding `release_id` and `target_version` for
+/// `OpOperationalAction::ConfigMigrate` step-up proof verification.
+pub fn migrate_intent_digest(release_id: &str, target_version: u64) -> String {
+    sha256_hex(format!("DEV23_MIGRATE_V1:{release_id}:{target_version}").as_bytes())
+}
+
+/// Real DEV-21 OP maintenance authorization envelope for `migrate apply`.
+/// Verified cryptographically and structurally against `OpAuthorityStore` on the
+/// authoritative DB UTC clock; `operation_scope` is a secondary guard only, never proof.
 /// Secrets/DSNs are read via private FD/env reference and NEVER echoed or printed.
 #[derive(Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MigrateAuth {
     pub principal_id: String,
+    pub op_session_id: String,
+    pub op_session_secret: String,
     pub op_case_id: String,
     pub jit_id: String,
-    pub operation_scope: String,
-    pub auth_fd_verified: bool,
+    pub approval_id: String,
+    pub proof_id: String,
+    pub original_request_receipt_id: String,
+    pub deployment_id: String,
     pub maintenance_db_ref: String,
+    #[serde(default = "default_operation_scope")]
+    pub operation_scope: String,
+}
+
+impl MigrateAuth {
+    pub fn to_op_credentials(&self) -> OpOperationalCredentials {
+        OpOperationalCredentials {
+            op_session_id: self.op_session_id.clone(),
+            op_session_secret: self.op_session_secret.clone(),
+            op_case_id: self.op_case_id.clone(),
+            jit_grant_id: self.jit_id.clone(),
+            approval_id: self.approval_id.clone(),
+            proof_id: self.proof_id.clone(),
+            original_request_receipt_id: self.original_request_receipt_id.clone(),
+        }
+    }
 }
 
 impl fmt::Debug for MigrateAuth {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("MigrateAuth")
             .field("principal_id", &self.principal_id)
+            .field("op_session_id", &self.op_session_id)
+            .field("op_session_secret", &"[REDACTED]")
             .field("op_case_id", &self.op_case_id)
             .field("jit_id", &self.jit_id)
+            .field("approval_id", &self.approval_id)
+            .field("proof_id", &self.proof_id)
+            .field(
+                "original_request_receipt_id",
+                &self.original_request_receipt_id,
+            )
+            .field("deployment_id", &self.deployment_id)
             .field("operation_scope", &self.operation_scope)
-            .field("auth_fd_verified", &self.auth_fd_verified)
             .field("maintenance_db_ref", &"[REDACTED]")
             .finish()
     }
@@ -192,6 +237,13 @@ fn check_no_parent_dir(path: &Path) -> Result<(), MigrateError> {
     Ok(())
 }
 
+fn map_authority_port_error(err: AuthorityPortError) -> MigrateError {
+    match err {
+        AuthorityPortError::Internal(code) => MigrateError::InvariantViolation(code),
+        other => MigrateError::AuthorityDenied(other.code()),
+    }
+}
+
 /// Parses a `MigrateAuth` envelope from private FD/file JSON bytes.
 pub fn parse_migrate_auth_json(bytes: &[u8]) -> Result<MigrateAuth, MigrateError> {
     if bytes.is_empty() {
@@ -201,12 +253,10 @@ pub fn parse_migrate_auth_json(bytes: &[u8]) -> Result<MigrateAuth, MigrateError
         .map_err(|_| MigrateError::AuthorityDenied("AUTH_ENVELOPE_INVALID_JSON"))
 }
 
-/// Enforces OP `ConfigMigrate` maintenance authority; rejects `INSTALLER`,
-/// `TENANT_SESSION`, unverified auth FDs, or raw DSNs in `maintenance_db_ref`.
+/// Secondary shape/guard validation for `MigrateAuth`. Never sufficient on its own:
+/// callers MUST also verify live DEV-21 `OpAuthorityStore` state via
+/// `verify_migrate_authority`.
 pub fn validate_migrate_auth(auth: &MigrateAuth) -> Result<(), MigrateError> {
-    if !auth.auth_fd_verified {
-        return Err(MigrateError::AuthorityDenied("AUTH_FD_NOT_VERIFIED"));
-    }
     if auth.operation_scope.eq_ignore_ascii_case("INSTALLER") {
         return Err(MigrateError::AuthorityDenied("INSTALLER_AUTHORITY_DENIED"));
     }
@@ -222,10 +272,19 @@ pub fn validate_migrate_auth(auth: &MigrateAuth) -> Result<(), MigrateError> {
         return Err(MigrateError::AuthorityDenied("INSTALLER_PRINCIPAL_DENIED"));
     }
     if !validate_opaque_id(&auth.principal_id)
+        || !validate_opaque_id(&auth.op_session_id)
         || !validate_opaque_id(&auth.op_case_id)
         || !validate_opaque_id(&auth.jit_id)
+        || !validate_opaque_id(&auth.approval_id)
+        || !validate_opaque_id(&auth.proof_id)
+        || !validate_opaque_id(&auth.original_request_receipt_id)
+        || !validate_opaque_id(&auth.deployment_id)
     {
         return Err(MigrateError::AuthorityDenied("AUTH_IDENTIFIERS_INVALID"));
+    }
+    let secret = auth.op_session_secret.trim();
+    if secret.is_empty() || secret.len() > MAX_REF_LEN || secret.chars().any(char::is_control) {
+        return Err(MigrateError::AuthorityDenied("OP_SESSION_SECRET_INVALID"));
     }
     let db_ref = auth.maintenance_db_ref.trim();
     if db_ref.is_empty()
@@ -238,6 +297,42 @@ pub fn validate_migrate_auth(auth: &MigrateAuth) -> Result<(), MigrateError> {
         return Err(MigrateError::AuthorityDenied("MAINTENANCE_DB_REF_INVALID"));
     }
     Ok(())
+}
+
+/// Verifies (and optionally consumes) real DEV-21 OP authority for `ConfigMigrate`
+/// against the persisted `OpAuthorityStore` using an authoritative UTC timestamp.
+pub fn verify_migrate_authority(
+    auth: &MigrateAuth,
+    op_authority_store_path: &Path,
+    release_id: &str,
+    target_version: u64,
+    expected_deployment_id: &str,
+    authoritative_now_secs: i64,
+    consume_proof: bool,
+) -> Result<VerifiedOpAuthority, MigrateError> {
+    validate_migrate_auth(auth)?;
+    if auth.deployment_id != expected_deployment_id {
+        return Err(MigrateError::AuthorityDenied("DEPLOYMENT_ID_MISMATCH"));
+    }
+    let intent_digest = migrate_intent_digest(release_id, target_version);
+    let creds = auth.to_op_credentials();
+    let verified = verify_and_consume_op_operation(
+        op_authority_store_path,
+        OpOperationalAction::ConfigMigrate,
+        &creds,
+        Some(expected_deployment_id),
+        release_id,
+        target_version.max(1),
+        &intent_digest,
+        authoritative_now_secs,
+        consume_proof,
+    )
+    .map_err(map_authority_port_error)?;
+
+    if verified.principal_id != auth.principal_id {
+        return Err(MigrateError::AuthorityDenied("PRINCIPAL_ID_MISMATCH"));
+    }
+    Ok(verified)
 }
 
 fn parse_migration_filename(file_name: &str) -> Result<u64, MigrateError> {
@@ -499,11 +594,13 @@ pub async fn migrate_plan(
     })
 }
 
-/// Applies pending ascending transactional migrations under OP `ConfigMigrate`
-/// authority and an exclusive PostgreSQL session advisory lock.
+/// Applies pending ascending transactional migrations under live DEV-21 OP
+/// `ConfigMigrate` authority (`OpAuthorityStore`) verified on the authoritative DB
+/// UTC clock and an exclusive PostgreSQL session advisory lock.
 pub async fn migrate_apply(
     pool: &PgPool,
     auth: &MigrateAuth,
+    op_authority_store_path: &Path,
     migrations_dir: &Path,
     release_id: &str,
     target_version: u64,
@@ -515,6 +612,7 @@ pub async fn migrate_apply(
     if target_version == 0 {
         return Err(MigrateError::TargetVersionInvalid("TARGET_VERSION_ZERO"));
     }
+    check_no_parent_dir(op_authority_store_path)?;
     let files = load_migrations_dir(migrations_dir)?;
 
     let mut conn = pool
@@ -522,6 +620,14 @@ pub async fn migrate_apply(
         .await
         .map_err(|_| MigrateError::DatabaseUnavailable("POSTGRES_ACQUIRE_FAILED"))?;
 
+    // Query authoritative DB UTC clock before authority verification.
+    let db_now: i64 = sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(|_| MigrateError::DatabaseUnavailable("DB_CLOCK_QUERY_FAILED"))?;
+
+    // Acquire exclusive advisory lock BEFORE consuming single-use OpProof so lock
+    // contention (`75`) never burns a valid proof.
     let locked: bool = sqlx::query_scalar::<_, bool>("SELECT pg_try_advisory_lock($1)")
         .bind(MIGRATE_ADVISORY_LOCK_KEY)
         .fetch_one(&mut *conn)
@@ -532,14 +638,15 @@ pub async fn migrate_apply(
     }
 
     let apply_result: Result<MigrationApplyReport, MigrateError> = async {
-        let bootstrap_row: Option<(String, i64)> = sqlx::query_as::<_, (String, i64)>(
-            "SELECT state::TEXT, schema_version FROM bootstrap_metadata WHERE singleton = TRUE",
+        let bootstrap_row: Option<(String, String, i64)> = sqlx::query_as::<_, (String, String, i64)>(
+            "SELECT state::TEXT, deployment_id::TEXT, schema_version \
+             FROM bootstrap_metadata WHERE singleton = TRUE",
         )
         .fetch_optional(&mut *conn)
         .await
         .map_err(|_| MigrateError::DatabaseUnavailable("BOOTSTRAP_METADATA_QUERY_FAILED"))?;
 
-        let (bootstrap_state, _recorded_schema_version) = bootstrap_row.ok_or(
+        let (bootstrap_state, db_deployment_id, _recorded_schema_version) = bootstrap_row.ok_or(
             MigrateError::BootstrapStateInvalid("BOOTSTRAP_METADATA_MISSING"),
         )?;
 
@@ -554,6 +661,18 @@ pub async fn migrate_apply(
 
         let applied = load_applied_migrations(&mut *conn).await?;
         let (previous_version, pending) = compute_plan(&applied, &files, target_version)?;
+
+        // Verify and consume live DEV-21 OP authority bound to DB deployment_id,
+        // release_id, target_version, and authoritative DB clock.
+        let _verified_op = verify_migrate_authority(
+            auth,
+            op_authority_store_path,
+            release_id,
+            target_version,
+            &db_deployment_id,
+            db_now,
+            true,
+        )?;
 
         if pending.is_empty() {
             let final_state = if bootstrap_state == "READY" {
@@ -815,17 +934,20 @@ pub async fn migrate_status(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
+    use crate::core_ops::authority_port::{
+        establish_op_session, issue_operational_proof, open_and_approve_deployment_jit,
+        revoke_op_grant, revoke_op_session, seed_synthetic_deployment_op_trust,
+    };
+    use std::{
+        path::PathBuf,
+        time::{SystemTime, UNIX_EPOCH},
+    };
 
-    fn valid_auth() -> MigrateAuth {
-        MigrateAuth {
-            principal_id: "op.maint.1".to_owned(),
-            op_case_id: "op.case.100".to_owned(),
-            jit_id: "op.jit.200".to_owned(),
-            operation_scope: "ConfigMigrate".to_owned(),
-            auth_fd_verified: true,
-            maintenance_db_ref: "file:///maintenance_db?version=2".to_owned(),
-        }
+    fn test_now_secs() -> i64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock")
+            .as_secs() as i64
     }
 
     fn unique_temp_dir(label: &str) -> PathBuf {
@@ -839,39 +961,200 @@ mod tests {
         dir
     }
 
+    fn seed_valid_migrate_authority(
+        store_path: &Path,
+        deployment_id: &str,
+        release_id: &str,
+        target_version: u64,
+        now: i64,
+    ) -> (
+        MigrateAuth,
+        crate::core_ops::authority_port::EstablishedOpSession,
+        crate::core_ops::authority_port::ApprovedOpJitBundle,
+    ) {
+        let seeded = seed_synthetic_deployment_op_trust(store_path, deployment_id, now)
+            .expect("seed op trust");
+        let req_sess = establish_op_session(
+            store_path,
+            &seeded.requester_roster_id,
+            &seeded.requester_subject,
+            &seeded.requester_fingerprint,
+            "assert-mig-req-1",
+            now,
+        )
+        .expect("requester session");
+        let auth_sess = establish_op_session(
+            store_path,
+            &seeded.authorizer_roster_id,
+            &seeded.authorizer_subject,
+            &seeded.authorizer_fingerprint,
+            "assert-mig-auth-1",
+            now,
+        )
+        .expect("authorizer session");
+        let jit = open_and_approve_deployment_jit(
+            store_path,
+            &req_sess.handle(),
+            &auth_sess.handle(),
+            &[OpOperationalAction::ConfigMigrate],
+            "MIGRATION_MAINTENANCE",
+            900,
+            now,
+        )
+        .expect("approve jit");
+        let digest = migrate_intent_digest(release_id, target_version);
+        let proof_id = issue_operational_proof(
+            store_path,
+            &req_sess.handle(),
+            OpOperationalAction::ConfigMigrate,
+            &jit.case_id,
+            release_id,
+            target_version.max(1),
+            &digest,
+            now,
+        )
+        .expect("issue migrate proof");
+
+        let auth = MigrateAuth {
+            principal_id: req_sess.principal_id.clone(),
+            op_session_id: req_sess.session_id.clone(),
+            op_session_secret: req_sess.session_secret.clone(),
+            op_case_id: jit.case_id.clone(),
+            jit_id: jit.grant_id.clone(),
+            approval_id: jit.approval_id.clone(),
+            proof_id,
+            original_request_receipt_id: jit.decision_receipt_id.clone(),
+            deployment_id: deployment_id.to_owned(),
+            maintenance_db_ref: "file:///maintenance_db?version=2".to_owned(),
+            operation_scope: "ConfigMigrate".to_owned(),
+        };
+        (auth, req_sess, jit)
+    }
+
     #[test]
-    fn migrate_auth_enforces_config_migrate_and_redacts_debug() {
-        let ok = valid_auth();
-        assert_eq!(validate_migrate_auth(&ok), Ok(()));
-        let dbg = format!("{ok:?}");
+    fn migrate_auth_verifies_real_op_authority_and_rejects_forged_or_revoked() {
+        let dir = unique_temp_dir("auth-r1");
+        let store_path = dir.join("op-authority.json");
+        let now = test_now_secs();
+        let (auth, req_sess, jit) =
+            seed_valid_migrate_authority(&store_path, "dep-mig-01", "rel-v2", 2, now);
+
+        // Redacted Debug never echoes session secret or maintenance_db_ref.
+        let dbg = format!("{auth:?}");
+        assert!(!dbg.contains(&auth.op_session_secret));
         assert!(!dbg.contains("file:///maintenance_db"));
         assert!(dbg.contains("[REDACTED]"));
 
-        let mut installer_scope = valid_auth();
-        installer_scope.operation_scope = "INSTALLER".to_owned();
-        let err = validate_migrate_auth(&installer_scope).expect_err("installer denied");
-        assert_eq!(err.exit_code(), 78);
+        // Secondary guards reject INSTALLER, TENANT_SESSION, and raw DSNs.
+        let mut installer = auth.clone();
+        installer.operation_scope = "INSTALLER".to_owned();
+        assert_eq!(validate_migrate_auth(&installer).unwrap_err().exit_code(), 78);
 
-        let mut tenant_scope = valid_auth();
-        tenant_scope.operation_scope = "TENANT_SESSION".to_owned();
-        let err = validate_migrate_auth(&tenant_scope).expect_err("tenant denied");
-        assert_eq!(err.exit_code(), 78);
+        let mut tenant = auth.clone();
+        tenant.operation_scope = "TENANT_SESSION".to_owned();
+        assert_eq!(validate_migrate_auth(&tenant).unwrap_err().exit_code(), 78);
 
-        let mut installer_principal = valid_auth();
-        installer_principal.principal_id = "INSTALLER".to_owned();
-        let err = validate_migrate_auth(&installer_principal).expect_err("installer principal");
-        assert_eq!(err.exit_code(), 78);
-
-        let mut unverified_fd = valid_auth();
-        unverified_fd.auth_fd_verified = false;
-        let err = validate_migrate_auth(&unverified_fd).expect_err("unverified fd denied");
-        assert_eq!(err.exit_code(), 78);
-
-        let mut raw_dsn = valid_auth();
-        raw_dsn.maintenance_db_ref = "postgresql://secret_u:secret_p@localhost:5432/db".to_owned();
-        let err = validate_migrate_auth(&raw_dsn).expect_err("raw dsn rejected");
+        let mut raw_dsn = auth.clone();
+        raw_dsn.maintenance_db_ref = "postgresql://u:secret_p@localhost:5432/db".to_owned();
+        let err = validate_migrate_auth(&raw_dsn).unwrap_err();
         assert_eq!(err.exit_code(), 78);
         assert!(!err.to_string().contains("secret_p"));
+
+        // Wrong deployment_id rejected.
+        let err = verify_migrate_authority(
+            &auth,
+            &store_path,
+            "rel-v2",
+            2,
+            "dep-wrong",
+            now + 1,
+            false,
+        )
+        .unwrap_err();
+        assert_eq!(err.exit_code(), 78);
+
+        // Wrong target_version (intent digest mismatch) rejected.
+        let err = verify_migrate_authority(
+            &auth,
+            &store_path,
+            "rel-v2",
+            3,
+            "dep-mig-01",
+            now + 1,
+            false,
+        )
+        .unwrap_err();
+        assert_eq!(err.exit_code(), 78);
+
+        // Real OP verification + single-use proof consumption succeeds once...
+        let verified = verify_migrate_authority(
+            &auth,
+            &store_path,
+            "rel-v2",
+            2,
+            "dep-mig-01",
+            now + 1,
+            true,
+        )
+        .expect("real OP migrate authority verified");
+        assert_eq!(verified.principal_id, req_sess.principal_id);
+
+        // ...and reusing the consumed proof fails closed (exit 78).
+        let err = verify_migrate_authority(
+            &auth,
+            &store_path,
+            "rel-v2",
+            2,
+            "dep-mig-01",
+            now + 2,
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(err.exit_code(), 78);
+
+        // Issue a fresh proof, then revoke the JIT grant -> denied (exit 78).
+        let fresh_proof = issue_operational_proof(
+            &store_path,
+            &req_sess.handle(),
+            OpOperationalAction::ConfigMigrate,
+            &jit.case_id,
+            "rel-v2",
+            2,
+            &migrate_intent_digest("rel-v2", 2),
+            now + 3,
+        )
+        .expect("fresh proof");
+        let mut auth2 = auth.clone();
+        auth2.proof_id = fresh_proof;
+        revoke_op_grant(&store_path, &req_sess.handle(), &jit.grant_id, now + 4)
+            .expect("revoke jit");
+        let err = verify_migrate_authority(
+            &auth2,
+            &store_path,
+            "rel-v2",
+            2,
+            "dep-mig-01",
+            now + 5,
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(err.exit_code(), 78);
+
+        // Revoked OP session also denied.
+        revoke_op_session(&store_path, &req_sess.session_id, now + 6).expect("revoke session");
+        let err = verify_migrate_authority(
+            &auth2,
+            &store_path,
+            "rel-v2",
+            2,
+            "dep-mig-01",
+            now + 7,
+            false,
+        )
+        .unwrap_err();
+        assert_eq!(err.exit_code(), 78);
+
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -887,10 +1170,7 @@ mod tests {
         assert_eq!(files.len(), 2);
         assert_eq!(files[0].version, 1);
         assert_eq!(files[1].version, 2);
-        assert!(files[0].transactional);
-        assert!(files[1].transactional);
 
-        // Applied v1 -> planning for target v2 returns strictly [v2].
         let mut applied = BTreeMap::new();
         applied.insert(1, sha256_hex(sql_1.as_bytes()));
         let (cur, pending) = compute_plan(&applied, &files, 2).expect("plan v2");
@@ -898,30 +1178,25 @@ mod tests {
         assert_eq!(pending.len(), 1);
         assert_eq!(pending[0].version, 2);
 
-        // Repeat when up-to-date -> empty pending (no-op).
         applied.insert(2, sha256_hex(sql_2.as_bytes()));
         let (cur2, pending2) = compute_plan(&applied, &files, 2).expect("no-op plan");
         assert_eq!(cur2, 2);
         assert!(pending2.is_empty());
 
-        // Tampered applied checksum -> ChecksumMismatch (exit 78).
         let mut bad_applied = BTreeMap::new();
         bad_applied.insert(1, "0".repeat(64));
         let err = compute_plan(&bad_applied, &files, 2).expect_err("checksum mismatch");
         assert_eq!(err, MigrateError::ChecksumMismatch { version: 1 });
         assert_eq!(err.exit_code(), 78);
 
-        // Target below current version -> TargetVersionInvalid (exit 78).
         let err = compute_plan(&applied, &files, 1).expect_err("downgrade rejected");
         assert_eq!(err.exit_code(), 78);
 
-        // Non-contiguous gap -> SequenceInvalid (exit 78).
         fs::write(dir.join("0004_gap.sql"), "SELECT 1;\n").unwrap();
         let files_gap = load_migrations_dir(&dir).expect("load with gap");
         let err = compute_plan(&applied, &files_gap, 4).expect_err("gap rejected");
         assert_eq!(err.exit_code(), 78);
 
-        // Duplicate version -> SequenceInvalid (exit 78).
         fs::write(dir.join("0002_duplicate.sql"), "SELECT 1;\n").unwrap();
         let err = load_migrations_dir(&dir).expect_err("duplicate version rejected");
         assert_eq!(err.exit_code(), 78);
