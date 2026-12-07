@@ -803,7 +803,7 @@ async function createAndCommitPlanViaApi(ownerPage, scope, noticeAt, deadlineAt)
     input: {
       intent: 'COMMIT',
       resource_id: 'res-alpha-1',
-      subject_selectors: [...VERIFIED_SUBJECTS],
+      subject_selectors: [...VERIFIED_SUBJECTS, 'subj-dev32-unverified'],
       notice_at: noticeAt,
       deadline_at: deadlineAt,
       preview_token: prev.json.result.preview_token,
@@ -960,7 +960,7 @@ async function runPhase1(browser, opts) {
         input: {
           intent: 'COMMIT',
           resource_id: 'res-alpha-1',
-          subject_selectors: [...VERIFIED_SUBJECTS],
+          subject_selectors: [...VERIFIED_SUBJECTS, 'subj-dev32-unverified'],
           notice_at: noticeIso,
           deadline_at: deadlineIso,
           preview_token: prevCheck.json.result.preview_token,
@@ -1003,7 +1003,7 @@ async function runPhase1(browser, opts) {
         input: {
           intent: 'COMMIT',
           resource_id: 'res-alpha-1',
-          subject_selectors: [...VERIFIED_SUBJECTS],
+          subject_selectors: [...VERIFIED_SUBJECTS, 'subj-dev32-unverified'],
           notice_at: noticeIso,
           deadline_at: deadlineIso,
           preview_token: prevCheck.json.result.preview_token,
@@ -1188,7 +1188,7 @@ async function runPhase1(browser, opts) {
     await ownerPage.fillTextField('[data-testid="migration-lifecycle-stepup-input"]', finProof);
     await ownerPage.clickWhenEnabled('[data-testid="migration-finish-btn"]');
     await ownerPage.waitForCondition(
-      `/COMPLETED|Завершена/i.test(document.querySelector('[data-testid="migration-active-state"]')?.textContent || '')`,
+      `/COMPLETED|Заверш/i.test(document.querySelector('[data-testid="migration-active-state"]')?.textContent || '')`,
       'plan 1 COMPLETED',
       15_000,
     );

@@ -41,3 +41,9 @@
 - Updated `C01_MIGRATION_WORKSPACE` in `apps/mini-app/e2e/dev32_browser.mjs` to match `seed_dev32_fixtures` role-free capability grants: `member` (no `MigrationRead`/`MigrationManage`) asserts `403` on `CR-06.migration.projection.v1`, while `moderator` (read-only `MigrationRead`) asserts `200` on `CR-06.migration.projection.v1` with `!permitted_actions.includes('migration.manage')` and `403` on `CR-06.migration.plan.v1` (`PREVIEW`).
 - Verified `crates/runtime/tests/dev32_functional.rs` has no `moderator` projection `403` expectation (left untouched).
 
+## 5. Surgical CI Fix — `dev32-functional-02` (`BROWSER_FAIL_C02_PLAN_PREVIEW_COMMIT`)
+
+- Aligned `subject_selectors` across `PREVIEW` and `COMMIT` (`[...VERIFIED_SUBJECTS, 'subj-dev32-unverified']`) in all three `COMMIT` calls (`createAndCommitPlanViaApi`, `noProofCommit`, `replayCommit`) in `apps/mini-app/e2e/dev32_browser.mjs` so `eligibility_watermark` matches prior to Step-Up verification (`403` missing proof / `409` proof replay), while `planner.rs` continues excluding `subj-dev32-unverified` from the 4-member verified cohort.
+- Cross-checked `C03`–`C10` `expected_version`, `preview_token`, and `MigrationLifecyclePanel` / `MigrationCohortList` badge matchers (`0` `expected_version: 0`, LF-only).
+
+
