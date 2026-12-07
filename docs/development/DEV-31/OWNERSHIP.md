@@ -15,6 +15,7 @@ Strict ownership across restored existing swarm `ROOT + S1–S10`. No stream edi
 - **`S1`:**
   - `crates/runtime/src/mfa/mod.rs` (add `spaces: SpacesState` ONLY)
   - `crates/runtime/src/core_ops/mod.rs` (add `pub mod spaces;`)
+  - `crates/runtime/src/core_ops/management_ops.rs` (add `"CR-01.initial_spaces.publish.v1"` to `is_supported_assurance_command`)
   - `crates/runtime/src/core_ops/browser_session.rs` (wire `spaces` routes, seeding, `APPROVE` starter-grant hook & `SELF` grant enrichment hook)
   - `crates/runtime/src/core_ops/home_projection.rs` (add `spaces` permitted actions if applicable)
   - `crates/runtime/src/core_ops/spaces/model.rs`
