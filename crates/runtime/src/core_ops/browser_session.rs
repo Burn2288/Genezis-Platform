@@ -4305,6 +4305,80 @@ impl BrowserSessionService {
             .get("security_references")
             .and_then(|v| serde_json::from_value::<AccessSecurityReferencesInput>(v.clone()).ok());
 
+        if child_id == "CR-06.access.request.v1" {
+            let req_resource_id = req_val
+                .get("input")
+                .and_then(|i| i.get("resource_id"))
+                .and_then(Value::as_str);
+            if let Some(tid) = req_tenant_id {
+                if let Some(rid) = req_resource_id {
+                    let tenant_visible = access_queue::authz::ensure_tenant_visible(
+                        &locked.state.authority,
+                        &locked.state.access_queue,
+                        tid,
+                        &session.subject_id,
+                        now_secs,
+                    )
+                    .is_ok();
+                    if tenant_visible {
+                        let space_opt = locked
+                            .state
+                            .spaces
+                            .resources
+                            .get(rid)
+                            .filter(|s| s.tenant_id == tid)
+                            .cloned();
+                        if let Some(space) = space_opt {
+                            if space.navigation_only
+                                || space.kind == spaces::model::SpaceKind::ForumTopic
+                            {
+                                let _ = uow.rollback().await;
+                                return Ok(BrowserHttpOutcome {
+                                    status: 409,
+                                    body: spaces::SpacesError::invalid_state(
+                                        "FORUM_TOPIC_NOT_GRANTABLE",
+                                    )
+                                    .to_error_envelope(corr),
+                                    set_cookies: Vec::new(),
+                                });
+                            }
+                            if !locked.state.entry.resource_meta.contains_key(rid) {
+                                let resource_kind = match space.kind {
+                                    spaces::model::SpaceKind::Channel => {
+                                        entry::model::ResourceKind::Channel
+                                    }
+                                    spaces::model::SpaceKind::PrivateChat
+                                    | spaces::model::SpaceKind::AppSection
+                                    | spaces::model::SpaceKind::ForumTopic => {
+                                        entry::model::ResourceKind::Supergroup
+                                    }
+                                };
+                                locked.state.entry.resource_meta.insert(
+                                    space.resource_id.clone(),
+                                    entry::model::ResourceEntryMeta {
+                                        resource_id: space.resource_id,
+                                        tenant_id: space.tenant_id,
+                                        community_id: Some(space.community_id),
+                                        resource_kind,
+                                        linked_discussion_resource_id: None,
+                                        can_invite_users: false,
+                                        can_restrict_members: false,
+                                        bot_is_admin: false,
+                                        guard_capable: entry::model::TriState::Unknown,
+                                        guard_assigned: entry::model::TriState::Unknown,
+                                        guard_bot_id: None,
+                                        guard_last_verified_at: None,
+                                        degraded: false,
+                                        degraded_reason: None,
+                                    },
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         let ctx = AccessContext {
             subject_id: &session.subject_id,
             session_id: &session.session_id,
@@ -4324,7 +4398,7 @@ impl BrowserSessionService {
 
         match dispatch_res {
             Ok(outcome) => {
-                if matches!(
+                let approved_via_decision = matches!(
                     child_id,
                     "CR-07.request.decide.v1" | "CR-07.request.override.v1"
                 ) && outcome.mutated
@@ -4333,8 +4407,16 @@ impl BrowserSessionService {
                         .get("result")
                         .and_then(|r| r.get("decision"))
                         .and_then(Value::as_str)
-                        == Some("APPROVE")
-                {
+                        == Some("APPROVE");
+                let approved_via_request = child_id == "CR-06.access.request.v1"
+                    && outcome.mutated
+                    && outcome
+                        .envelope
+                        .get("result")
+                        .and_then(|r| r.get("state"))
+                        .and_then(Value::as_str)
+                        == Some("APPROVED");
+                if approved_via_decision || approved_via_request {
                     let _ = spaces::admission_bridge::issue_starter_grants_on_approval(
                         &mut locked.state.spaces,
                         &mut locked.state.entry,
