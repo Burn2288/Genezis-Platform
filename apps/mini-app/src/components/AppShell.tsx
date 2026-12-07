@@ -30,6 +30,8 @@ export interface AppShellProps {
   onGoOnboarding?: () => void;
   onGoAnalytics?: () => void;
   canViewAnalytics?: boolean;
+  onGoEntryControl?: () => void;
+  canViewEntryControl?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -42,12 +44,14 @@ const DEV27_NAV_COPY = {
     forms: "Формы",
     onboarding: "Анкета",
     analytics: "Источники трафика",
+    entryControl: "Вход",
   },
   en: {
     community: "Community",
     forms: "Forms",
     onboarding: "Onboarding",
     analytics: "Traffic Sources",
+    entryControl: "Entry",
   },
 } as const;
 
@@ -73,6 +77,8 @@ export function AppShell({
   onGoOnboarding,
   onGoAnalytics,
   canViewAnalytics,
+  onGoEntryControl,
+  canViewEntryControl,
   onBack,
   onLogout,
   onProjectSelected,
@@ -111,11 +117,17 @@ export function AppShell({
   const formsActive = currentRoute.kind === "forms";
   const onboardingActive = currentRoute.kind === "onboarding";
   const analyticsActive = currentRoute.kind === "analytics";
+  const entryControlActive = currentRoute.kind === "entryControl";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
     (home.hasPermittedAction("source.aggregate.read") ||
       home.hasPermittedAction("CR-05.analytics.read.v1"));
+  const entryControlPermitted =
+    canViewEntryControl ??
+    (home.hasPermittedAction("entry.manage") ||
+      home.hasPermittedAction("moderation.restrict") ||
+      home.hasPermittedAction("operation.read"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -260,6 +272,17 @@ export function AppShell({
                 onClick={onGoAnalytics}
               >
                 {dev27Nav.analytics}
+              </button>
+            )}
+            {showMgmtNav && onGoEntryControl && entryControlPermitted && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-entry-control"
+                aria-current={entryControlActive ? "page" : undefined}
+                onClick={onGoEntryControl}
+              >
+                {dev27Nav.entryControl}
               </button>
             )}
             <button
