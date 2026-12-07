@@ -1,0 +1,32 @@
+
+running 1 test
+test dev30_decision_queue_e2e_functional_test ... DEV30_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV30_CRITERION_01=PASS
+DEV30_SCREENSHOT 01_decision_queue.png bytes=77697 dims=390x844 sha256=c08159268556cd4d16f28b35fab6318e4e192cc7b3b4cfb49a0e5b4d9218e5ca
+DEV30_CRITERION_02=PASS
+DEV30_SCREENSHOT 02_request_details.png bytes=67344 dims=390x844 sha256=46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7
+DEV30_CRITERION_03=PASS
+DEV30_SCREENSHOT 03_approve_confirmation.png bytes=72483 dims=390x844 sha256=06f472101c8728b4ff503a2eef3b3a9fcb624fb65fe71288d7876a04f64c973a
+DEV30_SCREENSHOT 04_approved_request.png bytes=73113 dims=390x844 sha256=bbc405c973a637d8ca520ab96b7b7c5c730ec1fb6d7f397e073a54bc8537c72c
+DEV30_CRITERION_04=PASS
+DEV30_SCREENSHOT 05_decline_confirmation.png bytes=69284 dims=390x844 sha256=8e2fb2355c88fa1c9ec782c3f30ee755a05f80b98972b75195ea4cf32632a518
+DEV30_SCREENSHOT 06_declined_request.png bytes=72023 dims=390x844 sha256=8f369f2fa1cb476c462f5bb2b1fb7091862b16b47f1f8a29a8a0c49b1c576e6e
+DEV30_CRITERION_05=PASS
+DEV30_CRITERION_08=PASS
+DEV30_SCREENSHOT 07_owner_override.png bytes=66792 dims=390x844 sha256=8215c01ec8ebcbb4b380943c1feede870432694632499d1cc943ae5ab033c0a6
+DEV30_SCREENSHOT 08_decision_history.png bytes=70319 dims=390x844 sha256=31008467aac1c99f997b0550c897da59c684db034a85f7af6383c20837e51ef8
+DEV30_CRITERION_06=PASS
+DEV30_SCREENSHOT 09_applicant_status.png bytes=72513 dims=390x844 sha256=ab728dee96d16cea275f4d311d9befbec84c3671fdc7aeac507955cc78faf022
+DEV30_CRITERION_07=PASS
+DEV30_CRITERION_09=PASS
+DEV30_SCREENSHOT 10_empty_queue.png bytes=68700 dims=390x844 sha256=79fe6c904a44790e24eb9f573fef41c7712eea88c9cda95b7055df9cfb0986f8
+DEV30_SCREENSHOT 11_mobile_320px.png bytes=49882 dims=320x640 sha256=22e781d24b1aba373c9ab25561b1fc7eb888390206359a39febf030ec4e7fdc1
+DEV30_SCREENSHOT 12_desktop_queue.png bytes=118198 dims=1280x800 sha256=f7e0cd3f84da906c12334bb7a3b7a25e0b84e4098055b28ca7b6a99ecc419112
+DEV30_SCREENSHOT 13_english_queue.png bytes=70793 dims=390x844 sha256=ad618344347d3ced8526150db654f0ec34a318a3986bf93e4c677943df1ef1a1
+DEV30_QUEUE_MATRIX_JSON={"features":{"FC-ACCESS-QUEUE":"PASS","FC-ACCESS-DECIDE":"PASS","FC-ACCESS-OVERRIDE":"PASS"},"restart_persisted":true,"steps_count":10,"matrix":{"c01_product_build_serve_csp":true,"c02_onboarding_submit_enqueues_pending":true,"c03_queue_filters_and_detail_card":true,"c04_approve_decide_operation_no_fake_telegram":true,"c05_stale_cas_conflict_and_decline_reason":true,"c06_owner_override_and_immutable_history":true,"c07_applicant_status_decision_independent_telegram":true,"c08_role_capability_and_tenant_isolation":true,"c09_pg_restart_durability_fresh_port":true,"c10_empty_320px_1280px_en_offline_13_pngs":true}}
+DEV30_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.06s
+

@@ -1,82 +1,111 @@
-# DEV-30 Stream 10 — Wave 1 CI Functional Runner Preflight Report
+# DEV-30 Stream 10 — CI Functional Runner & Confirming Archival Report (`dev30-functional-03`)
 
-## 1. Scope & Provenance
+## 1. Confirming CI Run Provenance & Boundary Status
 
 - **Stream:** `s10` (CI Runner, Visual Evidence & Delivery Integrity)
 - **Branch:** `s10-dev30`
-- **Wave 0 Commit:** `72bccf0d21e82350451f042a36a8ae074de5d342`
-- **Wave 0 Tree:** `729ee63791892c0fbc0848e956e297616b4438a5`
-- **DEV-30 Baseline (Accepted DEV-29 Delivery):** `fa98139d94c41fc047fe1fdaf97470e10359a3a9` (`tree 28398e2807987af51eef5c342decf6e2deef03ff`)
-- **CI Control Ref (`origin/main`):** `c77318d9363f99cfdfb9e25bf8cab41a91197348` (`0` diff on `.github/workflows/functional-test-ci.yml` and `scripts/ci/run_functional_ci.py`)
-- **Wave 1 Exclusive Deliverables (strictly 2 files per `OWNERSHIP.md`):**
-  1. `docs/development/DEV-30/run_functional.py`
-  2. `docs/development/DEV-30/stream-10/REPORT.md`
+- **Confirming CI Run Label:** `dev30-functional-03`
+- **GitHub Actions Run:** `47821005765` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47821005765`)
+- **Job ID:** `146635204255`
+- **Workflow Control Ref (`--ref main`):** `c77318d9363f99cfdfb9e25bf8cab41a91197348` (`0` diff on `.github/workflows/functional-test-ci.yml` and `scripts/ci/run_functional_ci.py`)
+- **Verified Tested Source Commit:** `44ec062eab944d5356cbc7c68dd9a8f467d7f72c`
+- **Verified Tested Source Tree:** `0e9c798c9d34c0d9895153c4644cb3ad72940762`
+- **Runner:** `docs/development/DEV-30/run_functional.py` (unmodified in archival; `0` code/test/runner edits)
+- **Schemas:**
+  - `docs/development/DEV-10/migrations/001_isolated_identity_session.sql`
+  - `docs/development/DEV-11/migrations/001_isolated_mfa.sql`
+- **Status:** `RUNNER_PASSED` / `FUNCTIONAL_SCENARIOS_PASSED` (`10/10` criteria `PASS`, `13/13` distinct PNGs verified, `preflight_ok=true`, `cleanup_ok=true`, `runner_exit=0`, `build_exit=0`, `test_exit=0`, `finished in 30.06s`)
 - **Truthful Governance & Boundary Flags:**
-  - `level`: `FUNCTIONAL_TEST`
+  - `GUI_NOT_RUN`: `false` (real headless Chromium CDP `Chrome/158.0.8127.88` executed against `--release genezis-core` + isolated TLS `verify-full` PostgreSQL `16.8-alpine` across `SIGTERM` restart)
+  - `TELEGRAM_LIVE_GUI_NOT_RUN`: `true` (vendored `telegram-web-app.js` + synthetic fixtures only; zero live Telegram Bot API calls)
   - `audit_2`: `NOT_REQUIRED_FOR_FUNCTIONAL_TEST`
   - `production_ready`: `false`
   - `achieved_level`: `NONE`
-  - `TELEGRAM_LIVE_GUI_NOT_RUN`: `true`
-  - Preserved deferred items: `F14-01`, `F14-02`, `F17-02` (`DEFERRED_TO_LATER_FUNCTIONAL_TEST`), `F17-01` (`DEFERRED_TO_STANDARD`)
+  - Preserved deferred items without PASS: `F14-01`, `F14-02`, `F17-02` (`DEFERRED_TO_LATER_FUNCTIONAL_TEST`), `F17-01` (`DEFERRED_TO_STANDARD`)
 
 ---
 
-## 2. Runner Architecture & Compatibility with `scripts/ci/run_functional_ci.py` (`c77318d9`)
+## 2. GitHub Actions Artifacts & Confirmed Toolchain (Run `47821005765`)
 
-1. **Pinned Node `v22.14.0` & Mini App Build:**
-   - Downloads & SHA-256 verifies `node-v22.14.0-linux-x64.tar.xz` (`69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec`), extracts with `relative_to` traversal guard + `tar_filter`.
-   - Runs `npm ci --engine-strict` and `npm run build` in `apps/mini-app`, verifying `dist/index.html`, hashed `dist/assets/*.{js,css}`, exact vendored `dist/vendor/telegram-web-app.js` (`127770` B, `SHA-256 baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267`), and `0` `*.map` files.
-   - Retains bounded safe `TS\d+` TypeScript compiler error tag extraction inside `classify_safe_failure`.
-2. **Locked Rust Workspace Unit Tests, Regression Smoke & Release Core (`cargo +1.85.0 --locked`):**
-   - `unit-workspace-lib`: `cargo +1.85.0 test --locked --workspace --lib`
-   - `build-core`: `cargo +1.85.0 build --locked --release --bin genezis-core --message-format=json`
-   - `smoke-compile-dev25-dev29`: `cargo +1.85.0 test --locked --no-run -p genezis-runtime --test dev25_functional --test dev26_functional --test dev27_functional --test dev28_functional --test dev29_functional --features dev07-isolated-harness`
-   - `build-dev30-functional`: `cargo +1.85.0 test --locked --no-run -p genezis-runtime --test dev30_functional --features dev07-isolated-harness --message-format=json`
-3. **Isolated TLS `verify-full` PostgreSQL `16.8-alpine` (`dev30_core`):**
-   - Ephemeral CA + leaf certificate (`openssl`), container `s10-dev30-pg-<hex8>` (`--tmpfs /var/lib/postgresql/data`, `-p 127.0.0.1:0:5432`, `ssl=on`), blank `dev30_core` database verified at `0` public tables, unconditionally removed via `docker rm -f -v` in `finally`.
-4. **Functional Execution, Queue Matrix Contract (`DEV30_QUEUE_MATRIX_JSON`) & Strict 13-PNG Verification:**
-   - Executes `<dev30_functional_bin> --include-ignored --nocapture --test-threads=1` (`timeout=600s`) with `DEV30_*` env vars (`DEV30_CORE_BIN`, `DEV30_NODE_BIN`, `DEV30_CHROME_BIN`, `DEV30_REPO_ROOT`, `DEV30_PG_HOST`, `DEV30_PG_PORT`, `DEV30_PG_DB=dev30_core`, `DEV30_PG_USER=postgres`, `DEV30_PG_PASSWORD`, `DEV30_PG_CA_PATH`, `DEV30_SCHEMA_10`, `DEV30_SCHEMA_11`, `DEV30_WORK_DIR`, `DEV30_SCREENSHOT_DIR`).
-   - Asserts `test result: ok. [1-9]\d* passed; 0 failed; 0 ignored;`, `DEV30_CRITERION_01=PASS` .. `DEV30_CRITERION_10=PASS`, and validates single-line `DEV30_QUEUE_MATRIX_JSON=<json>` (`<= 16 KiB`, strict JSON object without duplicate keys or `NaN`/`Infinity`, zero secrets/PII):
-     - `features`: confirms all 3 required features (`FC-ACCESS-QUEUE`, `FC-ACCESS-DECIDE`, `FC-ACCESS-OVERRIDE`) present and passing (`true` / `"PASS"` / `{"status":"PASS"}` or feature list).
-     - `restart_persisted`: strictly `true`.
-     - `steps_count`: positive integer (`>= 1`).
-     - `matrix`: non-empty JSON object with zero failing checks (`false` / `"FAIL"` / `"FAILED"`).
-   - Ensures `TELEGRAM_LIVE_GUI_NOT_RUN=true` + all 13 `DEV30_SCREENSHOT` lines appear in `functional.stdout.txt`.
-   - Validates all 13 exact PNGs (`13 <= 20` CI limit, `<= 2 MiB`/file, `<= 20 MiB` total, valid signature/CRC-32/IHDR/IDAT/IEND, zero `tEXt`/`zTXt`/`iTXt` chunks, **strict `13/13` distinct SHA-256 hashes** failing closed with `DUPLICATE_SCREENSHOT_HASH` on collision).
-5. **Safe Artifact Schema Parity (`scripts/ci/run_functional_ci.py`):**
-   - `RESULT_SUMMARY.json` strictly conforms to `run_functional_ci.py`'s 12-key `SUMMARY_ALLOWED_KEYS` (`GUI_NOT_RUN: false` on pass, `true` otherwise; `production_ready: false`; `achieved_level: "NONE"`).
-   - `CI_RUN_MANIFEST.json` is emitted by `scripts/ci/run_functional_ci.py` with `audit_2="NOT_REQUIRED_FOR_FUNCTIONAL_TEST"`, and private `RESULT.json` also records `audit_2`, `TELEGRAM_LIVE_GUI_NOT_RUN`, and `queue_matrix`.
-   - Sensitive text + PII scanner blocks `DEV14/26/27/28/29/30_TEST:`, real Telegram bot tokens, DSNs, cookies/auth headers, private keys, GitHub tokens, emails, and ephemeral DB password (`PRIVATE_OUTPUT_WITHHELD`).
+### Official Artifacts
+
+| Artifact | Artifact ID | Name | Zip Size (bytes) | Artifact Digest | URL |
+|---|---|---|---|---|---|
+| Functional bundle | `16060538504` | `genezis-ci-functional-dev30-functional-03-47821005765-1` | `3677` | `sha256:883793b00f6193b2861162824a802dd28c4e1a3ab93cae306ef3a838c0e804dc` | `https://github.com/Burn2288/Genezis-Platform/actions/runs/47821005765/artifacts/16060538504` |
+| Screenshots bundle | `16060217837` | `genezis-ci-screenshots-dev30-functional-03-47821005765-1` | `925579` | `sha256:7321fb96950e1ccd2c94bc9afcc84884441d3612ed39672755311cdcca3c8751` | `https://github.com/Burn2288/Genezis-Platform/actions/runs/47821005765/artifacts/16060217837` |
+
+### Confirmed CI Toolchain
+
+| Tool | Exact Recorded Version |
+|---|---|
+| `rustc` | `rustc 1.85.0 (4d91de4e4 2025-02-17)` |
+| `cargo` | `cargo 1.85.0 (d73d2caf9 2024-12-31)` |
+| `python3` | `Python 3.12.16` |
+| `node` | `v22.14.0` (SHA-256 verified pinned tarball) |
+| `chrome` | `Chrome/158.0.8127.88` (real headless Chromium CDP) |
+| `openssl` | `OpenSSL 3.0.13 30 Jan 2024` |
+| `docker` | `Docker version 28.0.4, build b8034c0` (server `28.0.4`) |
 
 ---
 
-## 3. Required DEV-30 Screenshot Inventory (13 Files — Distinct SHA-256 Enforced)
+## 3. Verified `DEV30_QUEUE_MATRIX_JSON` Summary (Run `47821005765`)
 
-| # | Filename | Min W x H | Regex Valid |
+Verbatim JSON emitted in `docs/development/DEV-30/ci/dev30-functional-03/functional.stdout.txt` and validated leak-free (`0` PII/secrets):
+
+```json
+{"features":{"FC-ACCESS-QUEUE":"PASS","FC-ACCESS-DECIDE":"PASS","FC-ACCESS-OVERRIDE":"PASS"},"restart_persisted":true,"steps_count":10,"matrix":{"c01_product_build_serve_csp":true,"c02_onboarding_submit_enqueues_pending":true,"c03_queue_filters_and_detail_card":true,"c04_approve_decide_operation_no_fake_telegram":true,"c05_stale_cas_conflict_and_decline_reason":true,"c06_owner_override_and_immutable_history":true,"c07_applicant_status_decision_independent_telegram":true,"c08_role_capability_and_tenant_isolation":true,"c09_pg_restart_durability_fresh_port":true,"c10_empty_320px_1280px_en_offline_13_pngs":true}}
+```
+
+---
+
+## 4. Integrity Verification Checklist (`dev30-functional-03`)
+
+| Check | Expected | Observed | Status |
 |---|---|---|---|
-| 1 | `01_decision_queue.png` | `320x320` | PASS |
-| 2 | `02_request_details.png` | `320x320` | PASS |
-| 3 | `03_approve_confirmation.png` | `320x320` | PASS |
-| 4 | `04_approved_request.png` | `320x320` | PASS |
-| 5 | `05_decline_confirmation.png` | `320x320` | PASS |
-| 6 | `06_declined_request.png` | `320x320` | PASS |
-| 7 | `07_owner_override.png` | `320x320` | PASS |
-| 8 | `08_decision_history.png` | `320x320` | PASS |
-| 9 | `09_applicant_status.png` | `320x320` | PASS |
-| 10 | `10_empty_queue.png` | `320x320` | PASS |
-| 11 | `11_mobile_320px.png` | `320x320` | PASS |
-| 12 | `12_desktop_queue.png` | `1200x600` | PASS |
-| 13 | `13_english_queue.png` | `320x320` | PASS |
+| `CI_RUN_MANIFEST.json:status` | `RUNNER_PASSED` | `RUNNER_PASSED` | PASS |
+| `CI_RUN_MANIFEST.json:verified_commit` | `44ec062eab944d5356cbc7c68dd9a8f467d7f72c` | `44ec062eab944d5356cbc7c68dd9a8f467d7f72c` | PASS |
+| `CI_RUN_MANIFEST.json:verified_tree` | `0e9c798c9d34c0d9895153c4644cb3ad72940762` | `0e9c798c9d34c0d9895153c4644cb3ad72940762` | PASS |
+| `CI_RUN_MANIFEST.json:preflight_ok` / `cleanup_ok` / `runner_exit` | `true` / `true` / `0` | `true` / `true` / `0` | PASS |
+| `RESULT_SUMMARY.json:status` / `build_exit` / `test_exit` / `GUI_NOT_RUN` | `FUNCTIONAL_SCENARIOS_PASSED` / `0` / `0` / `false` | `FUNCTIONAL_SCENARIOS_PASSED` / `0` / `0` / `false` | PASS |
+| `RESULT_SUMMARY.json:criteria["1".."10"]` | All `PASS` | `10/10 PASS` | PASS |
+| `functional.stdout.txt` markers | `DEV30_CRITERION_01..10=PASS`, `DEV30_QUEUE_MATRIX_JSON`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, `13` `DEV30_SCREENSHOT` lines | All present (`1 passed; 0 failed; 0 ignored; 30.06s`) | PASS |
+| 1:1 SHA-256 parity (all 16 archived files) | `CI_RUN_MANIFEST` == CI download == archived repo file | `16/16` exact byte-for-byte match (`0` CR in text/JSON files) | PASS |
+| 13 PNG integrity & distinctness | Valid magic/IHDR/IDAT/IEND/CRC-32, `0` `tEXt`/`zTXt`/`iTXt`, `<= 2 MiB`/file, `<= 20 MiB` total, `13/13` distinct hashes | `13/13` PASS (`949,141` B total, `13/13` unique SHA-256s, `0` text chunks) | PASS |
+| Secret & PII leak scan | `0` tokens, DSNs, cookies, keys, emails | `0` matches across all archived files | PASS |
+| Code & runner invariance | `docs/development/DEV-30/run_functional.py` and all Rust/TS/config files unmodified | `0` diff outside `ci/dev30-functional-03/**` and `stream-10/REPORT.md` | PASS |
 
 ---
 
-## 4. Wave 1 Local Preflight Verification
+## 5. Exact Checksums of All 16 Verbatim Archived Files (`docs/development/DEV-30/ci/dev30-functional-03/`)
 
-- `python -m py_compile docs/development/DEV-30/run_functional.py`: **PASS** (`__pycache__` cleaned afterward).
-- `ast.parse` + `python docs/development/DEV-30/run_functional.py --help`: **PASS** (exit `0`).
-- Direct cross-validation suite in `tempfile.TemporaryDirectory()` (`PYTHONDONTWRITEBYTECODE=1`) against `scripts/ci/run_functional_ci.py`:
-  - `13/13` distinct PNG staging + `ci.stage_safe_screenshots` + `ci.audit_stage_dir` (`16` files), duplicate-hash rejection (`DUPLICATE_SCREENSHOT_HASH`), `tEXt`/`zTXt`/`iTXt` stripping, dimension/CRC/size checks: **PASS**.
-  - `validate_queue_matrix_line`: verified acceptance of all 3 required features (`FC-ACCESS-QUEUE`, `FC-ACCESS-DECIDE`, `FC-ACCESS-OVERRIDE`), `restart_persisted=true`, positive `steps_count`, passing `matrix`, and fail-closed rejection (`INVALID_QUEUE_MATRIX` / `PRIVATE_OUTPUT_WITHHELD`) on missing feature, `restart_persisted=false`, bad JSON, duplicate keys, failed matrix check, or secret/PII leak: **PASS**.
-  - `contains_sensitive_output` (including `DEV30_TEST:`) + `verify_mini_app_dist` + `classify_safe_failure` (including `TS\d+` tags) + `ci.validate_and_sanitize_summary` + `ci._evaluate_functional_pass`: **PASS**.
-- LF-only (`0` CR) and `0` tabs verified on both deliverables: **PASS**.
-- Wave 4 confirming CI archival tables will be appended after confirming CI run passes.
+### Functional Files (Clean LF, `0` CR, Byte-Identical to CI Download)
+
+| File | Bytes | SHA-256 (Downloaded Artifact == Archived Repo File) |
+|---|---:|---|
+| `CI_RUN_MANIFEST.json` | `4529` | `1a06ee2c10a32d0ee9460581c38d2869e49b3831dd7a4632730c8572ae106d0e` |
+| `RESULT_SUMMARY.json` | `536` | `3c6a2a8a501b48a33e7dfe71b6c8297b2eefd631e210a94d047138f185ae6ab9` |
+| `functional.stdout.txt` | `2928` | `bd6580b00aa1d0dde59cd098a46ed68e18c6ba3295d70c51a4ad829e95a31b21` |
+
+### Original Chromium PNG Screenshots (`screenshots/`, `13/13` Distinct Hashes, `949,141` Bytes Total)
+
+| # | Filename | Dimensions | Bytes | SHA-256 (Manifest == Artifact == Repo == Stdout) |
+|---|---|---|---:|---|
+| 1 | `01_decision_queue.png` | `390x844` | `77697` | `c08159268556cd4d16f28b35fab6318e4e192cc7b3b4cfb49a0e5b4d9218e5ca` |
+| 2 | `02_request_details.png` | `390x844` | `67344` | `46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7` |
+| 3 | `03_approve_confirmation.png` | `390x844` | `72483` | `06f472101c8728b4ff503a2eef3b3a9fcb624fb65fe71288d7876a04f64c973a` |
+| 4 | `04_approved_request.png` | `390x844` | `73113` | `bbc405c973a637d8ca520ab96b7b7c5c730ec1fb6d7f397e073a54bc8537c72c` |
+| 5 | `05_decline_confirmation.png` | `390x844` | `69284` | `8e2fb2355c88fa1c9ec782c3f30ee755a05f80b98972b75195ea4cf32632a518` |
+| 6 | `06_declined_request.png` | `390x844` | `72023` | `8f369f2fa1cb476c462f5bb2b1fb7091862b16b47f1f8a29a8a0c49b1c576e6e` |
+| 7 | `07_owner_override.png` | `390x844` | `66792` | `8215c01ec8ebcbb4b380943c1feede870432694632499d1cc943ae5ab033c0a6` |
+| 8 | `08_decision_history.png` | `390x844` | `70319` | `31008467aac1c99f997b0550c897da59c684db034a85f7af6383c20837e51ef8` |
+| 9 | `09_applicant_status.png` | `390x844` | `72513` | `ab728dee96d16cea275f4d311d9befbec84c3671fdc7aeac507955cc78faf022` |
+| 10 | `10_empty_queue.png` | `390x844` | `68700` | `79fe6c904a44790e24eb9f573fef41c7712eea88c9cda95b7055df9cfb0986f8` |
+| 11 | `11_mobile_320px.png` | `320x640` | `49882` | `22e781d24b1aba373c9ab25561b1fc7eb888390206359a39febf030ec4e7fdc1` |
+| 12 | `12_desktop_queue.png` | `1280x800` | `118198` | `f7e0cd3f84da906c12334bb7a3b7a25e0b84e4098055b28ca7b6a99ecc419112` |
+| 13 | `13_english_queue.png` | `390x844` | `70793` | `ad618344347d3ced8526150db654f0ec34a318a3986bf93e4c677943df1ef1a1` |
+
+---
+
+## 6. Wave 1 Runner Provenance (Unmodified in Wave 4)
+
+- `docs/development/DEV-30/run_functional.py` authored in Wave 1 (`90935c139aa31e783bb731b8686212238a9e249d`) and confirmed unmodified during Wave 4 archival (`0` code/test/runner edits).
