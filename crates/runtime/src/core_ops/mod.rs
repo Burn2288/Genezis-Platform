@@ -22,6 +22,7 @@ pub mod preferences;
 pub mod readiness;
 pub mod release_controller;
 pub mod restore_budget;
+pub mod spaces;
 pub mod worker_bridge;
 
 use chrono::{DateTime, SecondsFormat, Utc};

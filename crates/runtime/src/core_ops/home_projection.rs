@@ -1079,6 +1079,37 @@ pub fn handle_home_read_with_all_domains(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_spaces(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-31 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-31 Spaces & AccessGrant capabilities (`space.list`,
+/// `community.initial_spaces.read`, `community.initial_spaces.publish`, `grant.read`,
+/// `access.manage`) from `SpacesState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_spaces(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1291,6 +1322,40 @@ pub fn handle_home_read_with_all_domains(
             for (cap, cmd_id) in queue_caps {
                 if set.len() < MAX_PERMITTED_ACTIONS
                     && queue.has_access_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+        }
+        if let Some(spaces) = spaces_state {
+            let space_caps = [
+                (
+                    super::spaces::model::SpaceCapability::SpaceList,
+                    "space.list",
+                ),
+                (
+                    super::spaces::model::SpaceCapability::CommunityInitialSpacesRead,
+                    "community.initial_spaces.read",
+                ),
+                (
+                    super::spaces::model::SpaceCapability::CommunityInitialSpacesPublish,
+                    "community.initial_spaces.publish",
+                ),
+                (
+                    super::spaces::model::SpaceCapability::GrantRead,
+                    "grant.read",
+                ),
+                (
+                    super::spaces::model::SpaceCapability::AccessManage,
+                    "access.manage",
+                ),
+            ];
+            for (cap, cmd_id) in space_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && spaces.has_capability(&ob_comm.tenant_id, sid, cap)
                 {
                     set.insert(PermittedActionDescriptor {
                         command_id: cmd_id.to_owned(),
@@ -2462,5 +2527,79 @@ mod tests {
         assert!(!applicant_q_cmds.contains(&"access.read"));
         assert!(!applicant_q_cmds.contains(&"request.decide"));
         assert!(!applicant_q_cmds.contains(&"request.override"));
+
+        // DEV-31 role-free Spaces & AccessGrant permitted_actions projection:
+        let owner_s_resp = handle_home_read_with_all_domains_and_spaces(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with spaces succeeds");
+        let owner_s_cmds: Vec<&str> = owner_s_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(owner_s_cmds.contains(&"space.list"));
+        assert!(owner_s_cmds.contains(&"community.initial_spaces.read"));
+        assert!(owner_s_cmds.contains(&"community.initial_spaces.publish"));
+        assert!(owner_s_cmds.contains(&"grant.read"));
+        assert!(owner_s_cmds.contains(&"access.manage"));
+
+        let mod_s_resp = handle_home_read_with_all_domains_and_spaces(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            &state.authority,
+            Some("subj-dev25-mod"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("moderator home read with spaces succeeds");
+        let mod_s_cmds: Vec<&str> = mod_s_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("mod permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(mod_s_cmds.contains(&"space.list"));
+        assert!(mod_s_cmds.contains(&"community.initial_spaces.read"));
+        assert!(mod_s_cmds.contains(&"grant.read"));
+        assert!(!mod_s_cmds.contains(&"community.initial_spaces.publish"));
+        assert!(!mod_s_cmds.contains(&"access.manage"));
+
+        let member_s_resp = handle_home_read_with_all_domains_and_spaces(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            &state.authority,
+            Some("subj-dev25-member"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("member home read with spaces succeeds");
+        let member_s_cmds: Vec<&str> = member_s_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("member permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(member_s_cmds.contains(&"space.list"));
+        assert!(!member_s_cmds.contains(&"grant.read"));
+        assert!(!member_s_cmds.contains(&"access.manage"));
     }
 }
