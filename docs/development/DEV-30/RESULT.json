@@ -1,0 +1,170 @@
+{
+  "schema": "GENEZIS_DEV_RESULT_V1",
+  "task": "DEV-30",
+  "title": "DECISION QUEUE & ADMISSION DECISIONS",
+  "roadmap_task": 25,
+  "status": "READY_FOR_DEV_30_INDEPENDENT_AUDIT",
+  "active_level": "FUNCTIONAL_TEST",
+  "execution_model": "ROY_V3_ROOT_S1_TO_S10",
+  "engineering_progress": 100,
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "deferred": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ],
+  "branch": "dev/dev-30-decision-queue",
+  "base": {
+    "task": "DEV-29",
+    "commit": "fa98139d94c41fc047fe1fdaf97470e10359a3a9",
+    "tree": "28398e2807987af51eef5c342decf6e2deef03ff"
+  },
+  "main_commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
+  "tested_source": {
+    "commit": "44ec062eab944d5356cbc7c68dd9a8f467d7f72c",
+    "tree": "0e9c798c9d34c0d9895153c4644cb3ad72940762"
+  },
+  "ci_evidence_archive": {
+    "commit": "e680495be545bcb413863929cad48bfb5b8e1777",
+    "tree": "2c73bc80beeabe86aaf59c9c604c0c78c879e572",
+    "path": "docs/development/DEV-30/ci/dev30-functional-03"
+  },
+  "ci": {
+    "workflow": "functional-test-ci.yml",
+    "run_id": 47821005765,
+    "job_id": 146635204255,
+    "run_label": "dev30-functional-03",
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47821005765",
+    "conclusion": "success",
+    "runner_path": "docs/development/DEV-30/run_functional.py",
+    "artifacts": {
+      "functional": {
+        "id": 16060538504,
+        "name": "genezis-ci-functional-dev30-functional-03-47821005765-1",
+        "size_in_bytes": 3677,
+        "digest": "sha256:883793b00f6193b2861162824a802dd28c4e1a3ab93cae306ef3a838c0e804dc"
+      },
+      "screenshots": {
+        "id": 16060217837,
+        "name": "genezis-ci-screenshots-dev30-functional-03-47821005765-1",
+        "size_in_bytes": 925579,
+        "digest": "sha256:7321fb96950e1ccd2c94bc9afcc84884441d3612ed39672755311cdcca3c8751"
+      }
+    }
+  },
+  "features": {
+    "FC-ACCESS-QUEUE": "PASS",
+    "FC-ACCESS-DECIDE": "PASS",
+    "FC-ACCESS-OVERRIDE": "PASS"
+  },
+  "criteria": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS",
+    "C04": "PASS",
+    "C05": "PASS",
+    "C06": "PASS",
+    "C07": "PASS",
+    "C08": "PASS",
+    "C09": "PASS",
+    "C10": "PASS"
+  },
+  "screenshots": [
+    {
+      "name": "01_decision_queue.png",
+      "bytes": 77697,
+      "width": 390,
+      "height": 844,
+      "sha256": "c08159268556cd4d16f28b35fab6318e4e192cc7b3b4cfb49a0e5b4d9218e5ca"
+    },
+    {
+      "name": "02_request_details.png",
+      "bytes": 67344,
+      "width": 390,
+      "height": 844,
+      "sha256": "46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7"
+    },
+    {
+      "name": "03_approve_confirmation.png",
+      "bytes": 72483,
+      "width": 390,
+      "height": 844,
+      "sha256": "06f472101c8728b4ff503a2eef3b3a9fcb624fb65fe71288d7876a04f64c973a"
+    },
+    {
+      "name": "04_approved_request.png",
+      "bytes": 73113,
+      "width": 390,
+      "height": 844,
+      "sha256": "bbc405c973a637d8ca520ab96b7b7c5c730ec1fb6d7f397e073a54bc8537c72c"
+    },
+    {
+      "name": "05_decline_confirmation.png",
+      "bytes": 69284,
+      "width": 390,
+      "height": 844,
+      "sha256": "8e2fb2355c88fa1c9ec782c3f30ee755a05f80b98972b75195ea4cf32632a518"
+    },
+    {
+      "name": "06_declined_request.png",
+      "bytes": 72023,
+      "width": 390,
+      "height": 844,
+      "sha256": "8f369f2fa1cb476c462f5bb2b1fb7091862b16b47f1f8a29a8a0c49b1c576e6e"
+    },
+    {
+      "name": "07_owner_override.png",
+      "bytes": 66792,
+      "width": 390,
+      "height": 844,
+      "sha256": "8215c01ec8ebcbb4b380943c1feede870432694632499d1cc943ae5ab033c0a6"
+    },
+    {
+      "name": "08_decision_history.png",
+      "bytes": 70319,
+      "width": 390,
+      "height": 844,
+      "sha256": "31008467aac1c99f997b0550c897da59c684db034a85f7af6383c20837e51ef8"
+    },
+    {
+      "name": "09_applicant_status.png",
+      "bytes": 72513,
+      "width": 390,
+      "height": 844,
+      "sha256": "ab728dee96d16cea275f4d311d9befbec84c3671fdc7aeac507955cc78faf022"
+    },
+    {
+      "name": "10_empty_queue.png",
+      "bytes": 68700,
+      "width": 390,
+      "height": 844,
+      "sha256": "79fe6c904a44790e24eb9f573fef41c7712eea88c9cda95b7055df9cfb0986f8"
+    },
+    {
+      "name": "11_mobile_320px.png",
+      "bytes": 49882,
+      "width": 320,
+      "height": 640,
+      "sha256": "22e781d24b1aba373c9ab25561b1fc7eb888390206359a39febf030ec4e7fdc1"
+    },
+    {
+      "name": "12_desktop_queue.png",
+      "bytes": 118198,
+      "width": 1280,
+      "height": 800,
+      "sha256": "f7e0cd3f84da906c12334bb7a3b7a25e0b84e4098055b28ca7b6a99ecc419112"
+    },
+    {
+      "name": "13_english_queue.png",
+      "bytes": 70793,
+      "width": 390,
+      "height": 844,
+      "sha256": "ad618344347d3ced8526150db654f0ec34a318a3986bf93e4c677943df1ef1a1"
+    }
+  ]
+}
