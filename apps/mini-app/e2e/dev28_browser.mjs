@@ -583,9 +583,33 @@ class IsolatedPage {
       let afterY = Math.round(window.scrollY);
       const refY = ${minDeltaFromY === null ? 'null' : Number(minDeltaFromY)};
       if (refY !== null && Math.abs(afterY - refY) < 24) {
-        const altY = afterY >= 120 ? Math.max(0, afterY - 120) : afterY + 120;
-        window.scrollTo(0, altY);
-        afterY = Math.round(window.scrollY);
+        const candidates = [
+          afterY - 120,
+          afterY + 120,
+          afterY - 48,
+          afterY + 48,
+          afterY - 28,
+          afterY + 28,
+        ].map((y) => Math.max(0, y));
+        let picked = false;
+        for (const candY of candidates) {
+          window.scrollTo(0, candY);
+          const curY = Math.round(window.scrollY);
+          const candRect = el.getBoundingClientRect();
+          if (
+            Math.abs(curY - refY) >= 24
+            && candRect.bottom > headerBottom
+            && candRect.top < window.innerHeight
+          ) {
+            afterY = curY;
+            picked = true;
+            break;
+          }
+        }
+        if (!picked) {
+          window.scrollTo(0, targetY);
+          afterY = Math.round(window.scrollY);
+        }
       }
       rect = el.getBoundingClientRect();
       return {
@@ -1099,6 +1123,7 @@ async function runPhase1(browser, opts, adapterToken) {
     await applicantPage.waitForSelector('[data-testid="touch-first-card"]');
     await applicantPage.waitForSelector('[data-testid="touch-last-card"]');
     await applicantPage.waitForSelector('[data-testid="reentry-generation-badge"]');
+    await applicantPage.waitForSelector('[data-testid="source-read-panel"]');
 
     const m03 = await applicantPage.scrollBelowHeader('[data-testid="touch-first-card"]', { extraGap: 10 });
     await applicantPage.captureScreenshot('03_first_last_touch.png', 320, 320);
@@ -1761,6 +1786,7 @@ async function runPhase2(browser, opts) {
       await postAppPage.selectOptionWhenPresent('[data-testid="onb-ws-community-select"]', 'comm-alpha');
       await postAppPage.clickWhenEnabled('[data-testid="onb-ws-step-status"]');
       await postAppPage.waitForSelector('[data-testid="onb-status-view"]');
+      await postAppPage.waitForSelector('[data-testid="onb-status-decision-badge"]');
     } finally {
       postAppPage.allowExpectedNetworkErrors = false;
     }
@@ -1874,7 +1900,18 @@ async function runPhase2(browser, opts) {
     await respPage.clickWhenEnabled('[data-testid="nav-analytics"]');
     await respPage.waitForSelector('[data-testid="analytics-view"]');
     await respPage.selectOptionWhenPresent('[data-testid="analytics-community-select"]', 'comm-analytics');
-    await respPage.waitForSelector('[data-testid="analytics-kpi-completion"]');
+    await respPage.waitForCondition(
+      `(() => {
+        const sel = document.querySelector('[data-testid="analytics-community-select"]');
+        return Boolean(
+          sel && sel.value === 'comm-analytics' && !sel.disabled
+          && !document.querySelector('[data-testid="analytics-loading"]')
+          && document.querySelector('[data-testid="analytics-kpi-completion"]')
+        );
+      })()`,
+      'C10 comm-analytics settled with analytics-kpi-completion',
+      15_000,
+    );
 
     // 16_mobile_320px.png at 320x640 (zero horizontal overflow, >=44px touch targets)
     await respPage.setViewport(320, 640);
@@ -1921,7 +1958,16 @@ async function runPhase2(browser, opts) {
     );
     await respPage.clickWhenEnabled('[data-testid="analytics-refresh-btn"]');
     await respPage.waitForCondition(
-      `(() => { const el = document.querySelector('[data-testid="analytics-view"]'); const t = el ? (el.textContent || '') : ''; return /Traffic Sources|Analytics/i.test(t) && !/[А-Яа-яЁё]/.test(t); })()`,
+      `(() => {
+        const el = document.querySelector('[data-testid="analytics-view"]');
+        const t = el ? (el.textContent || '') : '';
+        return Boolean(
+          !document.querySelector('[data-testid="analytics-loading"]')
+          && document.querySelector('[data-testid="analytics-kpi-completion"]')
+          && /Traffic Sources|Analytics/i.test(t)
+          && !/[А-Яа-яЁё]/.test(t)
+        );
+      })()`,
       'EN locale analytics refreshed without Cyrillic',
       10_000,
     );
