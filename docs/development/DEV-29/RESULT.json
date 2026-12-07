@@ -1,0 +1,89 @@
+{
+  "task": "DEV-29",
+  "roadmap_task": 24,
+  "title": "Strict & Flexible Entry, Guard & Fallback",
+  "level": "FUNCTIONAL_TEST",
+  "status": "READY_FOR_DEV_29_INDEPENDENT_AUDIT",
+  "engineering_progress": 100,
+  "acceptance_progress": 0,
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "product_merge_performed": false,
+  "branch": "dev/dev-29-strict-flexible-entry",
+  "baseline": {
+    "ref": "origin/dev/dev-28-traffic-attribution-analytics",
+    "commit": "be0b41ad0e5d97e67dee2089b2689781110cf0b8",
+    "tree": "29eeffe3652bc15d57a45b138f4405a2df58cbd8"
+  },
+  "infra_main_untouched": {
+    "commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
+    "tree": "6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832"
+  },
+  "tested_source": {
+    "commit": "7a81686c884f85c48ed4ec8833861a3efdcb7551",
+    "tree": "193d26d52954fd1fb3fac0cedbc954f21321480d"
+  },
+  "ci_evidence_archive": {
+    "commit": "8bb23db43f56af7bf825e2a09d337edc0848f8c7",
+    "tree": "727f255949f9c268a509c49e8f6ced5d23abbcd3",
+    "path": "docs/development/DEV-29/ci/dev29-functional-04/"
+  },
+  "ci": {
+    "run_label": "dev29-functional-04",
+    "run_id": 47801451914,
+    "job_id": 146568300679,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47801451914",
+    "functional_artifact_id": 16051581720,
+    "functional_artifact_sha256": "0d0ee1fbfc5819ada9b1122f305bd50a2b46774fcd797a35dc74185172d22f6c",
+    "screenshots_artifact_id": 16051491895,
+    "screenshots_artifact_sha256": "40ba61816131089fbd4fc3152676e7bb1a9f8b7b9c339e739f6fab035e6ff7a4",
+    "preflight_ok": true,
+    "cleanup_ok": true,
+    "build_exit": 0,
+    "test_exit": 0,
+    "runner_exit": 0,
+    "screenshot_count": 18,
+    "distinct_screenshot_sha256_count": 18,
+    "criteria_engineered": {
+      "C01": "PASS",
+      "C02": "PASS",
+      "C03": "PASS",
+      "C04": "PASS",
+      "C05": "PASS",
+      "C06": "PASS",
+      "C07": "PASS",
+      "C08": "PASS",
+      "C09": "PASS",
+      "C10": "PASS"
+    }
+  },
+  "features_implemented": [
+    "FC-ENTRY-STRICT",
+    "FC-ENTRY-FLEXIBLE",
+    "FC-ENTRY-GUARD",
+    "FC-ENTRY-FALLBACK",
+    "FC-ENTRY-REMINDER"
+  ],
+  "deferred_preserved": {
+    "F14-01": "DEFERRED_TO_LATER_FUNCTIONAL_TEST",
+    "F14-02": "DEFERRED_TO_LATER_FUNCTIONAL_TEST",
+    "F17-01": "DEFERRED_TO_STANDARD",
+    "F17-02": "DEFERRED_TO_LATER_FUNCTIONAL_TEST"
+  },
+  "stream_weights": {
+    "ROOT": 10,
+    "S1": 12,
+    "S2": 8,
+    "S3": 9,
+    "S4": 9,
+    "S5": 9,
+    "S6": 9,
+    "S7": 9,
+    "S8": 9,
+    "S9": 10,
+    "S10": 6
+  }
+}
