@@ -24,6 +24,7 @@ import { TeamView } from "./screens/TeamView";
 import { DiagnosticsView } from "./screens/DiagnosticsView";
 import { AnalyticsView } from "./screens/AnalyticsView";
 import { EntryControlView } from "./screens/EntryControlView";
+import { DecisionQueueView } from "./screens/DecisionQueueView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -58,6 +59,7 @@ export interface RoleHomeScreenProps {
   onNavigateOnboarding?: () => void;
   onNavigateAnalytics?: () => void;
   onNavigateEntryControl?: () => void;
+  onNavigateQueue?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -213,6 +215,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "entryControl" });
   }, [goTo]);
 
+  const handleGoQueue = useCallback(() => {
+    goTo({ kind: "queue" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -242,6 +248,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "entry_control" || slug === "entry_policy") {
         goTo({ kind: "entryControl" });
+        return;
+      }
+      if (slug === "queue" || slug === "decision_queue" || slug === "access_queue") {
+        goTo({ kind: "queue" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -320,6 +330,13 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("moderation.restrict") ||
     home.hasPermittedAction("operation.read");
 
+  const canViewQueue =
+    home.hasPermittedAction("access.read") ||
+    home.hasPermittedAction("request.decide") ||
+    home.hasPermittedAction("request.override") ||
+    home.hasPermittedAction("CR-06.access.list.v1") ||
+    home.hasPermittedAction("CR-07.request.decide.v1");
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -333,6 +350,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateOnboarding: handleGoOnboarding,
     onNavigateAnalytics: handleGoAnalytics,
     onNavigateEntryControl: handleGoEntryControl,
+    onNavigateQueue: handleGoQueue,
   };
 
   let screen: ReactNode;
@@ -430,6 +448,14 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "entryControl":
       screen = <EntryControlView onBack={handleBack} />;
       break;
+    case "queue":
+      screen = (
+        <DecisionQueueView
+          onBack={handleBack}
+          onOpenEntryControl={handleGoEntryControl}
+        />
+      );
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -497,6 +523,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       canViewAnalytics={canViewAnalytics}
       onGoEntryControl={handleGoEntryControl}
       canViewEntryControl={canViewEntryControl}
+      onGoQueue={handleGoQueue}
+      canViewQueue={canViewQueue}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}
