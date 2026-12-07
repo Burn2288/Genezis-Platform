@@ -1,0 +1,24 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-32
+## EXISTING MEMBER MIGRATION (`FC-ENTRY-MIGRATION`)
+
+AUTHORIZATION: Owner command START DEV-32 (07.12.2026).
+ACTIVE_LEVEL: FUNCTIONAL_TEST.
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10 (STRICTLY NO SUBAGENTS OR EXTRA AI SESSIONS).
+
+### 0. Главная цель
+Создать упрощённый работающий функциональный билд миграции существующих участников (`Roadmap Task №27` / `FC-ENTRY-MIGRATION`) — демонстрационный тестовый стенд уровня `FUNCTIONAL_TEST` поверх принятого `DEV-31` (`9562065c206ca5ed5602949f9c929671927f831e`):
+- планирование известной когорты (`PREVIEW` + `COMMIT` со Step-Up) с честным учётом `PARTIAL`/`UNKNOWN` охвата и исключением непроверенных кандидатов;
+- запуск (`ACTIVATE` с `preview_token` + Step-Up) с уведомлением, grace-периодом и курсором (`last_committed_ordinal`);
+- `PAUSE` и `RESUME` (с новым `preview_token` + Step-Up), продолжающие с точной позиции курсора без дублирования операций и ключей;
+- явная пост-grace авторизация принуждения (`AUTHORIZE_ENFORCEMENT` с `preview_token` + Step-Up);
+- завершение (`FINISH` -> `COMPLETED`) и отмена (`CANCEL` -> `CANCELLED`), где терминальный статус плана НИКОГДА не скрывает индивидуальные `UNKNOWN` операции;
+- рестарт Core + PostgreSQL persistence (`dev11_mfa.state`) с сохранением плана, чекпоинта, когорты и честного `UNKNOWN`;
+- рабочий экран Mini App (`/app/migration`, RU/EN, `320px` + `1280px`, `10` Chromium PNG).
+
+### 1. Ограничения (STRICT)
+- ТОЛЬКО существующие потоки `ROOT + S1–S10`. Запрещены любые дочерние субагенты и новые AI-сессии.
+- Принцип `1 файл = 1 единственный редактор` (`OWNERSHIP.md`).
+- Уровень `FUNCTIONAL_TEST`: минимизировать лишние архитектурные надстройки и production hardening.
+- Rust `1.85.0` (edition 2024): ZERO `if let ... && ...`, ZERO `let gen`, ZERO `Utc::now()`/`Local::now()`, LF-only (`\n`).
+- Не изменять `main`, `docs/d2/v2/**`, `docs/auditor/**`, `DEV-01..31/**`, `.github/**`, `scripts/ci/**`, `Cargo.*`, `package*.json`, `vendor/**`, `crates/secret_resolver/**`. Не начинать `DEV-33`.
+- После прохождения CI и архивации артефактов выпустить `HANDOFF.md` и `RESULT.json` со статусом `READY_FOR_DEV_32_INDEPENDENT_AUDIT` (`engineering_progress=100`).

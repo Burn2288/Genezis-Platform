@@ -1,0 +1,23 @@
+# DEV-32 Baseline Anchor (`EXISTING MEMBER MIGRATION`)
+
+- **Authorizing Input:** Owner authorization (`START DEV-32`, `FUNCTIONAL_TEST` level, `РОЙ V3.0 — ROOT + S1–S10`)
+- **Roadmap Task:** [Task №27](../../roadmap/TASKS.md#task-27) — Добавить миграцию существующих участников (`FC-ENTRY-MIGRATION`)
+- **Parent Base (Accepted DEV-31 Delivery):**
+  - Commit: `9562065c206ca5ed5602949f9c929671927f831e`
+  - Tree: `da8e58ef8f860b4e77471e2cd20bc7239b3640d4`
+- **Accepted `main` Anchor (unchanged until final owner merge approval):**
+  - Commit: `1d9090ed98b37630329c80ed2a1b2d8ae56e9062`
+  - Tree: `226458180ac6b7040016341c01c87a96a9627259`
+- **Working Branch:** `dev/dev-32-member-migration`
+- **Frozen `docs/d2/v2` Tree (byte-for-byte identical):** `edc8f929ceea476e7a3a269e6417b69d10247f5f`
+- **Mandatory Feature (Catalog):**
+  - `FC-ENTRY-MIGRATION` — Cohort migration planning (`PREVIEW` + `COMMIT`), activation (`ACTIVATE`), grace/notice cursor advancement, `PAUSE` / `RESUME` preserving cursor & idempotency keys, explicit post-grace enforcement authorization (`AUTHORIZE_ENFORCEMENT`), `FINISH` (`COMPLETED`) / `CANCEL` (`CANCELLED`), honest unknown coverage / unverified candidate exclusion, and terminal-plan honesty (never hides `UNKNOWN` individual operations).
+- **Immutable Governance Constraints:**
+  - Active Level: `FUNCTIONAL_TEST`
+  - `audit_2`: `NOT_REQUIRED_FOR_FUNCTIONAL_TEST`
+  - `production_ready`: `false`
+  - `achieved_level`: `NONE`
+  - `GUI_NOT_RUN`: `false`
+  - `TELEGRAM_LIVE_GUI_NOT_RUN`: `true`
+  - `DEFERRED`: `F14-01`, `F14-02`, `F17-01`, `F17-02`
+  - Protected Paths (ZERO diff vs `9562065c`): `docs/d2/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package.json`, `apps/mini-app/package-lock.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..31/**`, `docs/development/DEV-25-30-CLOSURE/**`, `docs/auditor/**`, `main`.
