@@ -56,3 +56,8 @@ Complete symmetric RU & EN dictionary (`MIGRATION_COPY: Record<Locale, Migration
 ## Static Verification
 
 - Verified locally via Python static validator: LF-only (`0` CR), `0` tabs, UTF-8 clean, balanced `{}()[]` delimiters, 100% RU/EN key parity in `migrationCopy.ts` (0 Cyrillic in EN), zero forbidden tokens (`localStorage`/`sessionStorage`/`document.cookie`/`console.log`/`: any`/`as any`/`dangerouslySetInnerHTML`), all non-sibling imports verified exported, exact S6/S7 seam alignment, and strictly 4 new S3 files in `git status`.
+
+## CI Fix #1 (`BROWSER_FAIL_C10_ENGLISH_AND_MATRIX`, base `f7308dcd372222a76a2943b7a7ad459778c67bf7`)
+
+- Added a `useEffect(..., [locale])` in `apps/mini-app/src/screens/MigrationView.tsx` clearing `plannerFeedback`, `plannerError`, `lifecycleFeedback`, and `lifecycleError` whenever `locale` switches (`ru` <-> `en`), eliminating stale RU feedback text inside `[data-testid="migration-view"]` after toggling to EN.
+- Audited `MigrationView.tsx` (0 Cyrillic literals) and `migrationCopy.ts` (0 Cyrillic in EN block); verified LF-only (`0` CR), `0` tabs, balanced delimiters, and strictly 2 modified files.

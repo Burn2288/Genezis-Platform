@@ -134,6 +134,13 @@ export function MigrationView(props: MigrationViewProps) {
     }
   }, [activeTenantId]);
 
+  useEffect(() => {
+    setPlannerFeedback(null);
+    setPlannerError(null);
+    setLifecycleFeedback(null);
+    setLifecycleError(null);
+  }, [locale]);
+
   const mapActionError = useCallback(
     (err: unknown): string => {
       if (!isApiError(err)) {
