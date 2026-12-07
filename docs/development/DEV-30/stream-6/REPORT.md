@@ -43,3 +43,9 @@
   - `CommunityHomeView.tsx`: extracted live decision summary from the existing authenticated `CR-04.onboarding.projection.v1` (`SELF`) fetch and rendered a compact decision row (`community-personal-decision-badge`, `community-personal-decision-reason`, `community-personal-decision-next-step`) plus secondary CTA (`community-view-decision-status-btn`) while preserving 100% of existing props and DEV-27/28 `data-testid`s.
 - **Wave 3A Static Verification:** LF-only (`0` CR, `0` TABs), balanced TSX/JS delimiters, strict TypeScript property/type/tone/nullability audit clean (`tsc --noEmit` & `vite build` run in Linux CI).
 
+## Surgical Fix (`C07` CI Run `47817076964`)
+
+- **Base SHA:** `f6c76ee6a6655caa1a9b3c100d7a5ea38c63ffec`
+- **Fix:** Removed `personalOnboardingState !== "SUBMITTED"` guard on `[data-testid="community-view-decision-status-btn"]` in `apps/mini-app/src/screens/CommunityHomeView.tsx` so submitted applicants with an active decision (`personalDecisionBadge && onNavigateOnboarding`) always see and can click the Decision Status CTA cleanly on 320px/390px/desktop viewports.
+
+

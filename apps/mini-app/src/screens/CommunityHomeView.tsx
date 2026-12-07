@@ -1520,20 +1520,18 @@ export function CommunityHomeView({
               {onboardingCtaLabel}
             </button>
 
-            {personalDecisionBadge &&
-              personalOnboardingState !== "SUBMITTED" &&
-              onNavigateOnboarding && (
-                <button
-                  type="button"
-                  className="btn btn-secondary touch-target"
-                  style={{ minHeight: "44px", flex: "1 1 160px" }}
-                  disabled={isReadOnlyOffline}
-                  onClick={() => onNavigateOnboarding(selectedCommunityId)}
-                  data-testid="community-view-decision-status-btn"
-                >
-                  {copy.viewDecisionStatusBtn}
-                </button>
-              )}
+            {personalDecisionBadge && onNavigateOnboarding && (
+              <button
+                type="button"
+                className="btn btn-secondary touch-target"
+                style={{ minHeight: "44px", flex: "1 1 160px" }}
+                disabled={isReadOnlyOffline}
+                onClick={() => onNavigateOnboarding(selectedCommunityId)}
+                data-testid="community-view-decision-status-btn"
+              >
+                {copy.viewDecisionStatusBtn}
+              </button>
+            )}
 
             {canManageForms && onNavigateForms && (
               <button
