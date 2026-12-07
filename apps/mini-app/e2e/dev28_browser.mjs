@@ -1467,6 +1467,22 @@ async function runPhase1(browser, opts, adapterToken) {
       (an.source_groups || []).every((g) => g.meaning_source === 'FROZEN_FORM_VERSION_NO_INFERRED_MERGE'),
       'C07 meaning_source mismatch',
     );
+    const suppressedGroups = (an.source_groups || []).filter((g) => g.suppressed);
+    assert(
+      suppressedGroups.length >= 1,
+      `C07_B28_01 expected >= 1 suppressed source_group on comm-analytics, got ${suppressedGroups.length}`,
+    );
+    for (const g of suppressedGroups) {
+      assert(
+        g.choice_id === null
+          && g.choice_label === null
+          && g.campaign_id === null
+          && g.campaign_revision === null
+          && g.completed_count === 0
+          && g.unknown_count === 0,
+        `C07_B28_01 suppressed source_group leaked identifying fields or counts: ${JSON.stringify(g)}`,
+      );
+    }
 
     // Capture 10_analytics_overview, 11_analytics_source_groups, 12_analytics_coverage distinctly below header
     const m10 = await ownerPage.scrollBelowHeader('[data-testid="analytics-kpi-completion"]', { extraGap: 10 });
@@ -1584,6 +1600,13 @@ async function runPhase1(browser, opts, adapterToken) {
         `C07_RECALC_DEL expected answered=9 deleted_excluded>=1, got ${JSON.stringify(anDel)}`,
       );
       postDelAnswered = anDel.answered_count;
+      assert(
+        anDel.discrepancy_rate?.suppressed === true
+          && anDel.discrepancy_rate?.numerator === 0
+          && anDel.discrepancy_rate?.denominator === 0
+          && anDel.discrepancy_rate?.excluded_non_comparable_count === 0,
+        `C07_B28_01 post-delete discrepancy_rate must mask excluded_non_comparable_count when suppressed: ${JSON.stringify(anDel.discrepancy_rate)}`,
+      );
     } finally {
       await privacyPage.close();
     }
@@ -1601,6 +1624,12 @@ async function runPhase1(browser, opts, adapterToken) {
     assert(
       smallApi.status === 200 && smallApi.json?.result?.suppressed === true,
       `C07_SMALL_API expected suppressed=true, got ${JSON.stringify(smallApi.json)}`,
+    );
+    assert(
+      Array.isArray(smallApi.json?.result?.source_groups)
+        && smallApi.json.result.source_groups.length === 0
+        && (smallApi.json?.result?.next_cursor ?? null) === null,
+      `C07_B28_01 top-suppressed comm-small must emit empty source_groups and null next_cursor: ${JSON.stringify(smallApi.json?.result)}`,
     );
 
     const emptyApi = await ownerPage.browserContractCall(
