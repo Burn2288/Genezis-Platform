@@ -1075,14 +1075,14 @@ async function runPhase1(browser, opts, adapterToken) {
     }
     console.log('INT25_30_CRITERION_04=PASS');
 
-    // C05: Traffic Attribution & Analytics (CR-05.{source,analytics}.read.v1 + Applicant 403)
+    // C05: Traffic Attribution & Analytics (Owner source.read PII 403 + analytics 200; Applicant source.read 200 + analytics 403)
     setStep('C05_ATTRIBUTION_ANALYTICS');
-    const srcRead = await ownerPage.browserContractCall(
+    const ownerSrcDeny = await ownerPage.browserContractCall(
       'CR-05.source.read.v1',
       { request_id: randId('req'), scope: alphaScope, input: { submission_id: applicantSubId } },
-      { includeCsrf: false },
+      { includeCsrf: false, expectError: true },
     );
-    assert(srcRead.status === 200 && srcRead.json?.result?.answer?.choice_id === 'ch-telegram-channel', `C05_SRC_READ failed: ${srcRead.status}`);
+    assert(ownerSrcDeny.status === 403, `C05_OWNER_SRC_DENY expected 403, got ${ownerSrcDeny.status}`);
 
     const anRead = await ownerPage.browserContractCall(
       'CR-05.analytics.read.v1',
@@ -1104,6 +1104,15 @@ async function runPhase1(browser, opts, adapterToken) {
     const appAnDeny = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
     try {
       await appAnDeny.loginSyntheticApi('applicant');
+      const srcRead = await appAnDeny.browserContractCall(
+        'CR-05.source.read.v1',
+        { request_id: randId('req'), scope: alphaScope, input: { submission_id: applicantSubId } },
+        { includeCsrf: false },
+      );
+      assert(
+        srcRead.status === 200 && srcRead.json?.result?.answer?.choice_id === 'ch-telegram-channel',
+        `C05_SRC_READ failed: ${srcRead.status}`,
+      );
       const deny = await appAnDeny.browserContractCall(
         'CR-05.analytics.read.v1',
         {

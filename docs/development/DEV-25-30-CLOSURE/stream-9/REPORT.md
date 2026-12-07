@@ -47,3 +47,9 @@ All pre-existing `dev25_*` through `dev30_*` suites, product sources (`crates/ru
 - Updated `mintDirectStepUpProof` in `apps/mini-app/e2e/dev25_30_integration_browser.mjs` to match `apps/mini-app/e2e/dev26_browser.mjs` lines 769–819 verbatim: `CR-14.assurance.browser.complete.v1` now sends `{ handoff_id, state_nonce, browser_receipt_id }` parsed against `page.baseUrl`, and `CR-14.assurance.establish.v1` explicitly includes `require_approval: false`.
 - Aligned `C03` `CR-02.bootstrap.session.establish.v1` probe inputs (`bootstrap_audience: 'mini-app-bootstrap'`, `nomination_receipt_id: 'nom-dev26-boot-1'`) with `BootstrapIdentityView.tsx`, tightened the binding list render selector to `[data-testid="binding-list"] [data-testid="binding-card-${activeBindingId}"]`, and cross-verified all remaining `C03`–`C10` contract payloads/responses against `dev26..30_browser.mjs` and `crates/runtime/src/core_ops/**`.
 
+## 5. Surgical Fix — `dev25-30-integration-02` (`BROWSER_FAIL_C05_ATTRIBUTION_ANALYTICS`)
+
+- Enforced PII RBAC boundaries in `C05_ATTRIBUTION_ANALYTICS` (`apps/mini-app/e2e/dev25_30_integration_browser.mjs`): `ownerPage` now asserts `CR-05.source.read.v1` on `applicantSubId` returns `403` (owners cannot read raw applicant self-report PII), while the `200` `CR-05.source.read.v1` (`ch-telegram-channel`) self-read assertion runs under the `applicant` session (`appAnDeny`) alongside the `403` `CR-05.analytics.read.v1` check.
+- Re-verified `C06`–`C10` persona scopes, `DecisionQueueView` default `"ALL"` filter, `SCHEDULE_REMINDER` / `REMINDER_TICK`, and `OnboardingStatusView` selectors against `dev29..30_browser.mjs` and runtime handlers.
+
+
