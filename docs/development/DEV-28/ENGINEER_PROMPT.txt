@@ -1,0 +1,31 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-28
+## TRAFFIC ATTRIBUTION & ANALYTICS
+От: Главного аудитора №9.
+Кому: ROOT — Главному инженеру GENEZIS-Platform.
+Дата: 07.12.2026.
+AUTHORIZATION: START_DEV_28_AUTHORIZED.
+ACTIVE_LEVEL: FUNCTIONAL_TEST.
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10.
+
+0. Главная цель:
+Реализовать DEV-28 в полном предусмотренном Roadmap Task №23 объёме FUNCTIONAL_TEST поверх принятой поставки DEV-27 (`185f05f8203b2475bfd767fdeb16ead39491028f`, tree `94f2fbc47d5dd702476af852b27a0d40722bd3d7`):
+- фиксация наблюдаемого маршрута (`FC-ATTR-CAPTURE`);
+- серверное сопоставление кампании (`CampaignMappingRevision`);
+- сохранение добровольного ответа (`SourceAnswer` / `UNKNOWN` / `OTHER`);
+- история касаний (`AttributionTouch` history, dedup);
+- первое и последнее известное касание `(acceptedAt, evidenceId)`;
+- подтверждённые повторные входы и `REUSED_FORM` (`FC-ATTR-REENTRY`);
+- разрешённые версионные исправления и удаление с DEV-22 watermark/privacy инвариантами (`FC-ATTR-CORRECT`);
+- пересчёт аналитических проекций, показатели эффективности источников, suppression малых групп и UI аналитики (`FC-ATTR-METRIC`).
+
+Обязательные исходные рефы и ограничения:
+- CORE-FIRST baseline: `a49fa63274b8dc1f443a1866dadb355177b71dba`
+- Infra `origin/main` (untouched): `c77318d9363f99cfdfb9e25bf8cab41a91197348` (tree `6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832`)
+- DEV-25 Accepted Delivery (untouched): `f85a3bd5da1c3a73063166e76056558ee930d1c0`
+- DEV-26 Accepted Delivery (untouched): `b591ead942b71975e5ad754cad85b52cdeb822f3`
+- DEV-27 Accepted Delivery (base): `185f05f8203b2475bfd767fdeb16ead39491028f` (tree `94f2fbc47d5dd702476af852b27a0d40722bd3d7`)
+- DEV-27 Tested Source: `a61869219d3a9cb49ec0196721714850142c321d` (tree `66020030b692d0114d7a239620f47b5d03c67b96`), CI Run `47727663698`, Audit `be8f66b598af4c4da8a6ef20c84962144426077a`
+- Рабочая ветка: `dev/dev-28-traffic-attribution-analytics`
+- РОЙ V3.0 (`ROOT 10%, S1 12%, S2 9%, S3 8%, S4 11%, S5 10%, S6 10%, S7 12%, S8 7%, S9 6%, S10 5%`), строго 1 физический файл = 1 редактор, нулевые субагенты.
+- `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`.
+- Сохранять исторические `DEFERRED` (`F14-01`, `F14-02`, `F17-01`, `F17-02`). Запрещено начинать DEV-29, изменять `main`, менять Frozen `docs/d2/v2`, выполнять продуктовый merge или деплой.
