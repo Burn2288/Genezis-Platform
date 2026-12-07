@@ -1,15 +1,21 @@
-//! DEV-27 Wave 2 (S5 ownership): Onboarding Start, Idempotent Resume & Frozen Form Read
+//! DEV-27/DEV-28 (S4 ownership in DEV-28): Onboarding Start, Idempotent Resume,
+//! Frozen Form Read, Confirmed Entry Generation Binding & `REUSED_FORM` Receipt Creation
 //! (`CR-04.onboarding.start.v1`, `CR-04.onboarding.resume.v1`, `CR-04.form.read.v1`).
 //!
 //! Security & architectural invariants:
 //! - Role-free capability checks only (`OnboardingCapability::OnboardingSelf` / `SubmissionSelf`).
-//! - Server-derived monotonic `entry_generation` assigned exclusively on new attempt creation.
-//! - Atomic `AttributionTouchRecord` created in the same mutation as `OnboardingSubmissionRecord`
-//!   using declared synthetic observed routes only (never fabricating observed attribution, never
-//!   creating `AccessGrant`s).
+//! - `entry_generation` is derived strictly from `reentry::current_entry_generation(...)`;
+//!   retrying after `TTL_EXPIRED` or `POLICY_REPLACED` stays in the SAME confirmed
+//!   `entry_generation` and increments `SubmissionExtRecord::attempt_seq` instead.
+//! - `REUSED_FORM` triggers ONLY when `ReentryPolicy::IfRulesChanged` holds, a newer
+//!   confirmed `entry_generation > existing.entry_generation` exists, the prior non-deleted
+//!   `SUBMITTED` submission matches current `(form_id, form_version, rules_version)`, and
+//!   `!community.mandatory_rules_replacement` — emitting a fresh `v1` `SUBMITTED` receipt
+//!   conforming strictly to `CR-04.onboarding.start.v1.schema.json` and preserving prior
+//!   `first_touch` history.
 //! - `CR-04.onboarding.resume.v1` NEVER increments `version`, `entry_generation`, or `expires_at`.
-//! - `CR-04.form.read.v1` strictly enforces tenant + subject ownership and reads the EXACT frozen
-//!   `(form_id, form_version)` bound to `submission_id`.
+//! - `CR-04.form.read.v1` strictly enforces tenant + subject ownership, privacy deletion hiding,
+//!   and reads the EXACT frozen `(form_id, form_version)` bound to `submission_id`.
 //! - Rust 1.85.0 compatible (edition 2024, zero let-chains, zero ambient clock calls).
 
 use super::{
@@ -17,9 +23,10 @@ use super::{
     check_idempotency, ensure_not_bootstrap, format_utc_rfc3339, fresh_id, push_audit_event,
     push_event, record_commit_receipt, sha256_payload_hex, store_idempotency, wrap_ok,
     model::{
-        AttributionTouchRecord, DEFAULT_SUBMISSION_TTL_SECS, OnboardingCapability, OnboardingError,
-        OnboardingState, OnboardingSubmissionRecord, SubmissionState, has_capability,
-        is_valid_opaque_id, resolve_choice_label, resolve_localized_text,
+        AttributionTouchHistoryRecord, AttributionTouchRecord, DEFAULT_SUBMISSION_TTL_SECS,
+        OnboardingCapability, OnboardingError, OnboardingState, OnboardingSubmissionRecord,
+        ReentryPolicy, SubmissionState, has_capability, is_valid_opaque_id, resolve_choice_label,
+        resolve_localized_text,
     },
 };
 use serde::Deserialize;
@@ -109,7 +116,7 @@ fn validate_lifecycle_request(
     Ok((tenant_id, req.input.community_id.clone()))
 }
 
-fn latest_submission_id_for_scope(
+fn latest_visible_submission_id_for_scope(
     onboarding: &OnboardingState,
     tenant_id: &str,
     community_id: &str,
@@ -122,9 +129,40 @@ fn latest_submission_id_for_scope(
             s.tenant_id == tenant_id
                 && s.community_id == community_id
                 && s.subject_id == subject_id
+                && !onboarding.is_submission_deleted(&s.submission_id)
         })
-        .max_by_key(|s| (s.entry_generation, s.created_at_secs))
+        .max_by_key(|s| {
+            let attempt_seq = onboarding
+                .sub_ext(&s.submission_id)
+                .map(|e| e.attempt_seq)
+                .unwrap_or(0);
+            (
+                s.entry_generation,
+                s.created_at_secs,
+                attempt_seq,
+                s.submission_id.as_str(),
+            )
+        })
         .map(|s| s.submission_id.clone())
+}
+
+fn count_attempts_in_generation(
+    onboarding: &OnboardingState,
+    tenant_id: &str,
+    community_id: &str,
+    subject_id: &str,
+    generation: u64,
+) -> u64 {
+    onboarding
+        .submissions
+        .values()
+        .filter(|s| {
+            s.tenant_id == tenant_id
+                && s.community_id == community_id
+                && s.subject_id == subject_id
+                && s.entry_generation == generation
+        })
+        .count() as u64
 }
 
 fn next_action_for_state(state: SubmissionState) -> &'static str {
@@ -149,7 +187,63 @@ fn submission_attempt_result(sub: &OnboardingSubmissionRecord) -> Value {
     })
 }
 
-/// Handles `CR-04.onboarding.start.v1` (creates frozen attempt + atomic `AttributionTouchRecord`).
+fn resolve_observed_route_for_generation(
+    onboarding: &OnboardingState,
+    tenant_id: &str,
+    community_id: &str,
+    subject_id: &str,
+    generation: u64,
+    now_secs: i64,
+) -> (
+    Option<String>,
+    Option<String>,
+    Option<u64>,
+    Option<String>,
+    bool,
+    Option<i64>,
+) {
+    // Prefer an explicit observed touch recorded for this confirmed generation in touch_history.
+    let latest_gen_touch = onboarding
+        .touch_history
+        .iter()
+        .filter(|t| {
+            t.tenant_id == tenant_id
+                && t.community_id == community_id
+                && t.subject_id == subject_id
+                && t.entry_generation == generation
+                && (t.observed_invite.is_some() || t.campaign_id.is_some())
+        })
+        .max_by_key(|t| (t.accepted_at_secs, t.evidence_id.as_str()));
+
+    if let Some(t) = latest_gen_touch {
+        return (
+            t.observed_invite.clone(),
+            t.campaign_id.clone(),
+            t.campaign_revision,
+            t.observed_category_tag.clone(),
+            t.observed_synthetic,
+            t.observed_at_secs.or(Some(t.accepted_at_secs)),
+        );
+    }
+
+    match onboarding.lookup_observed_route(community_id, subject_id) {
+        Some(route) => {
+            let has_observed = route.observed_invite.is_some() || route.campaign_id.is_some();
+            (
+                route.observed_invite.clone(),
+                route.campaign_id.clone(),
+                route.campaign_revision,
+                None,
+                route.observed_synthetic,
+                if has_observed { Some(now_secs) } else { None },
+            )
+        }
+        None => (None, None, None, None, false, None),
+    }
+}
+
+/// Handles `CR-04.onboarding.start.v1` (creates frozen `IN_PROGRESS` attempt or
+/// `REUSED_FORM` v1 `SUBMITTED` receipt on confirmed reentry + atomic `AttributionTouchRecord`).
 pub fn handle_onboarding_start(
     onboarding: &mut OnboardingState,
     ctx: &mut OnboardingContext<'_>,
@@ -213,19 +307,41 @@ pub fn handle_onboarding_start(
         return Err(OnboardingError::unavailable("COMMUNITY_FORM_UNCONFIGURED"));
     }
 
-    if let Some(existing_id) =
-        latest_submission_id_for_scope(onboarding, &tenant_id, &community_id, ctx.subject_id)
-    {
-        if let Some(existing) = onboarding.submissions.get_mut(&existing_id) {
-            match existing.state {
+    let confirmed_gen = super::reentry::current_entry_generation(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+    );
+
+    let mut reuse_source: Option<OnboardingSubmissionRecord> = None;
+
+    if let Some(existing_id) = latest_visible_submission_id_for_scope(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+    ) {
+        if let Some(existing_clone) = onboarding.submissions.get(&existing_id).cloned() {
+            match existing_clone.state {
                 SubmissionState::InProgress => {
-                    if ctx.now_secs >= existing.expires_at_secs {
-                        existing.state = SubmissionState::Expired;
-                        if existing.expiry_reason.is_none() {
-                            existing.expiry_reason = Some("TTL_EXPIRED".to_owned());
+                    if ctx.now_secs >= existing_clone.expires_at_secs {
+                        if let Some(existing_mut) = onboarding.submissions.get_mut(&existing_id) {
+                            existing_mut.state = SubmissionState::Expired;
+                            if existing_mut.expiry_reason.is_none() {
+                                existing_mut.expiry_reason = Some("TTL_EXPIRED".to_owned());
+                            }
+                        }
+                    } else if confirmed_gen > existing_clone.entry_generation {
+                        if let Some(existing_mut) = onboarding.submissions.get_mut(&existing_id) {
+                            existing_mut.state = SubmissionState::Expired;
+                            if existing_mut.expiry_reason.is_none() {
+                                existing_mut.expiry_reason =
+                                    Some("SUPERSEDED_BY_REENTRY".to_owned());
+                            }
                         }
                     } else {
-                        let snapshot = submission_attempt_result(existing);
+                        let snapshot = submission_attempt_result(&existing_clone);
                         return Ok(OnboardingOutcome::read_only(wrap_ok(
                             &req.request_id,
                             snapshot,
@@ -234,27 +350,252 @@ pub fn handle_onboarding_start(
                     }
                 }
                 SubmissionState::Submitted => {
-                    return Err(OnboardingError::invalid_state(
-                        "SUBMISSION_ALREADY_SUBMITTED",
-                    ));
+                    if confirmed_gen <= existing_clone.entry_generation {
+                        return Err(OnboardingError::invalid_state(
+                            "SUBMISSION_ALREADY_SUBMITTED",
+                        ));
+                    }
+                    let same_form_and_rules = existing_clone.form_id == current_form_id
+                        && existing_clone.form_version == current_form_version
+                        && existing_clone.rules_version == current_rules_version
+                        && existing_clone.accepted_rules
+                        && existing_clone.answer.is_some();
+
+                    if comm.reentry_policy == ReentryPolicy::IfRulesChanged
+                        && !comm.mandatory_rules_replacement
+                        && same_form_and_rules
+                    {
+                        reuse_source = Some(existing_clone);
+                    }
+                    // Otherwise (`EveryConfirmedReentry` or rules/form changed), open a fresh
+                    // `IN_PROGRESS` submission for `confirmed_gen`.
                 }
                 SubmissionState::Expired => {}
             }
         }
     }
 
-    let entry_generation = onboarding
-        .submissions
-        .values()
-        .filter(|s| {
-            s.tenant_id == tenant_id
-                && s.community_id == community_id
-                && s.subject_id == ctx.subject_id
-        })
-        .map(|s| s.entry_generation)
-        .max()
-        .unwrap_or(0)
-        .saturating_add(1);
+    // Ensure an EntryGenerationRecord exists for `confirmed_gen` (keeps confirmed_present=false
+    // unless already confirmed via `reentry::record_admission_observation`).
+    super::reentry::ensure_generation_record(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+        confirmed_gen,
+        ctx.now_secs,
+    );
+
+    // Branch A: `REUSED_FORM` (confirmed reentry + unchanged form/rules + IfRulesChanged policy).
+    if let Some(existing) = reuse_source {
+        let submission_id = fresh_id(onboarding, "sub-onb");
+        let expires_at_secs = ctx.now_secs.saturating_add(DEFAULT_SUBMISSION_TTL_SECS);
+        let reused_submission = OnboardingSubmissionRecord {
+            submission_id: submission_id.clone(),
+            tenant_id: tenant_id.clone(),
+            community_id: community_id.clone(),
+            subject_id: ctx.subject_id.to_owned(),
+            form_id: current_form_id.clone(),
+            form_version: current_form_version,
+            rules_version: current_rules_version,
+            entry_generation: confirmed_gen,
+            state: SubmissionState::Submitted,
+            version: 1,
+            answer: existing.answer.clone(),
+            accepted_rules: true,
+            rules_accepted_at_secs: existing.rules_accepted_at_secs.or(Some(ctx.now_secs)),
+            initial_space_policy_id: comm.initial_space_policy_id.clone(),
+            initial_space_policy_revision: comm.initial_space_policy_revision,
+            expiry_reason: None,
+            created_at_secs: ctx.now_secs,
+            last_activity_at_secs: ctx.now_secs,
+            expires_at_secs,
+            submitted_at_secs: Some(ctx.now_secs),
+        };
+        onboarding
+            .submissions
+            .insert(submission_id.clone(), reused_submission);
+
+        {
+            let ext = onboarding.ensure_sub_ext_mut(&submission_id);
+            ext.attempt_seq = 1;
+            ext.reused_from_submission_id = Some(existing.submission_id.clone());
+        }
+
+        let (
+            observed_invite,
+            campaign_id,
+            campaign_revision,
+            observed_category_tag,
+            observed_synthetic,
+            observed_at_secs,
+        ) = resolve_observed_route_for_generation(
+            onboarding,
+            &tenant_id,
+            &community_id,
+            ctx.subject_id,
+            confirmed_gen,
+            ctx.now_secs,
+        );
+
+        let touch_id = fresh_id(onboarding, "touch-onb");
+        onboarding.attribution_touches.insert(
+            submission_id.clone(),
+            AttributionTouchRecord {
+                touch_id,
+                submission_id: submission_id.clone(),
+                tenant_id: tenant_id.clone(),
+                community_id: community_id.clone(),
+                subject_id: ctx.subject_id.to_owned(),
+                observed_invite: observed_invite.clone(),
+                campaign_id: campaign_id.clone(),
+                campaign_revision,
+                observed_synthetic,
+                observed_at_secs,
+                self_report: existing.answer.clone(),
+                self_reported_at_secs: Some(ctx.now_secs),
+                created_at_secs: ctx.now_secs,
+            },
+        );
+
+        let provenance = if campaign_id.is_some() {
+            "SERVER_MATCHED"
+        } else if observed_invite.is_some() {
+            "OBSERVED_CONTEXT"
+        } else {
+            "SELF_REPORTED"
+        };
+        let update_key = format!("reused-form-{submission_id}");
+        match super::touch_history::record_observed_route(
+            onboarding,
+            &tenant_id,
+            &community_id,
+            ctx.subject_id,
+            confirmed_gen,
+            "onboarding_reused_form",
+            &community_id,
+            &update_key,
+            observed_invite.as_deref(),
+            campaign_id.as_deref(),
+            campaign_revision,
+            observed_category_tag.as_deref(),
+            observed_synthetic,
+            provenance,
+            observed_at_secs,
+            ctx.now_secs,
+        ) {
+            Ok((true, Some(hist))) => {
+                if let Some(entry) = onboarding
+                    .touch_history
+                    .iter_mut()
+                    .rev()
+                    .find(|t| t.evidence_id == hist.evidence_id)
+                {
+                    entry.submission_id = Some(submission_id.clone());
+                    entry.self_report = existing.answer.clone();
+                    entry.is_reused_form = true;
+                }
+            }
+            Ok(_) => {}
+            Err(err) if err.detail_code == "DEV28_WAVE2_S2_STUB" => {
+                let seq = onboarding.next_seq();
+                onboarding.touch_history.push(AttributionTouchHistoryRecord {
+                    evidence_id: format!("ev-touch-{seq:06}"),
+                    tenant_id: tenant_id.clone(),
+                    community_id: community_id.clone(),
+                    subject_id: ctx.subject_id.to_owned(),
+                    entry_generation: confirmed_gen,
+                    submission_id: Some(submission_id.clone()),
+                    dedup_key: format!("onboarding_reused_form:{community_id}:{update_key}"),
+                    observed_invite,
+                    campaign_id,
+                    campaign_revision,
+                    observed_category_tag,
+                    observed_synthetic,
+                    provenance: provenance.to_owned(),
+                    observed_at_secs,
+                    accepted_at_secs: ctx.now_secs,
+                    self_report: existing.answer.clone(),
+                    is_reused_form: true,
+                });
+            }
+            Err(err) => return Err(err),
+        }
+
+        onboarding.bump_analytics_watermark(ctx.now_secs, "REUSED_FORM");
+
+        // Strictly matches `CR-04.onboarding.start.v1.schema.json` REUSED_FORM branch.
+        let result = json!({
+            "admission_mode": "REUSED_FORM",
+            "submission_id": submission_id,
+            "version": 1,
+            "form_version": current_form_version,
+            "state": "SUBMITTED",
+            "next_action": "NONE",
+            "entry_generation": confirmed_gen,
+            "reused_from_submission_id": existing.submission_id,
+            "initial_space_policy_id": comm.initial_space_policy_id,
+            "initial_space_policy_revision": comm.initial_space_policy_revision,
+        });
+
+        store_idempotency(
+            onboarding,
+            CMD_ONBOARDING_START,
+            ctx.subject_id,
+            &req.idempotency_key,
+            payload_sha,
+            result.clone(),
+            ctx.now_secs,
+        );
+        let _receipt_id = record_commit_receipt(
+            onboarding,
+            CMD_ONBOARDING_START,
+            ctx,
+            &tenant_id,
+            &submission_id,
+            1,
+        );
+        push_audit_event(
+            onboarding,
+            ctx,
+            AUDIT_ONBOARDING_START,
+            &tenant_id,
+            &submission_id,
+            "REUSED_FORM",
+        );
+        push_event(
+            onboarding,
+            "onboarding.attempt.reused_form",
+            &tenant_id,
+            &community_id,
+            &submission_id,
+            ctx,
+            json!({
+                "form_id": current_form_id,
+                "form_version": current_form_version,
+                "rules_version": current_rules_version,
+                "entry_generation": confirmed_gen,
+                "reused_from_submission_id": existing.submission_id,
+            }),
+        );
+
+        return Ok(OnboardingOutcome::mutated(wrap_ok(
+            &req.request_id,
+            result,
+            ctx.correlation_id,
+        )));
+    }
+
+    // Branch B: Fresh `IN_PROGRESS` attempt bound to `confirmed_gen` (retrying after
+    // `TTL_EXPIRED` or `POLICY_REPLACED` keeps the SAME `confirmed_gen` and bumps `attempt_seq`).
+    let attempt_seq = count_attempts_in_generation(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+        confirmed_gen,
+    )
+    .saturating_add(1);
 
     let submission_id = fresh_id(onboarding, "sub-onb");
     let expires_at_secs = ctx.now_secs.saturating_add(DEFAULT_SUBMISSION_TTL_SECS);
@@ -266,7 +607,7 @@ pub fn handle_onboarding_start(
         form_id: current_form_id.clone(),
         form_version: current_form_version,
         rules_version: current_rules_version,
-        entry_generation,
+        entry_generation: confirmed_gen,
         state: SubmissionState::InProgress,
         version: 1,
         answer: None,
@@ -285,32 +626,25 @@ pub fn handle_onboarding_start(
     onboarding
         .submissions
         .insert(submission_id.clone(), submission);
+    onboarding.ensure_sub_ext_mut(&submission_id).attempt_seq = attempt_seq;
 
     // Atomic initial AttributionTouchRecord (ZERO AccessGrant created).
-    let observed_route = onboarding
-        .lookup_observed_route(&community_id, ctx.subject_id)
-        .cloned();
+    let (
+        observed_invite,
+        campaign_id,
+        campaign_revision,
+        _observed_category_tag,
+        observed_synthetic,
+        observed_at_secs,
+    ) = resolve_observed_route_for_generation(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+        confirmed_gen,
+        ctx.now_secs,
+    );
     let touch_id = fresh_id(onboarding, "touch-onb");
-    let (observed_invite, campaign_id, campaign_revision, observed_synthetic, observed_at_secs) =
-        match observed_route {
-            Some(route) => {
-                let has_observed =
-                    route.observed_invite.is_some() || route.campaign_id.is_some();
-                (
-                    route.observed_invite,
-                    route.campaign_id,
-                    route.campaign_revision,
-                    route.observed_synthetic,
-                    if has_observed {
-                        Some(ctx.now_secs)
-                    } else {
-                        None
-                    },
-                )
-            }
-            None => (None, None, None, false, None),
-        };
-
     onboarding.attribution_touches.insert(
         submission_id.clone(),
         AttributionTouchRecord {
@@ -329,6 +663,8 @@ pub fn handle_onboarding_start(
             created_at_secs: ctx.now_secs,
         },
     );
+
+    onboarding.bump_analytics_watermark(ctx.now_secs, "ATTEMPT_STARTED");
 
     store_idempotency(
         onboarding,
@@ -366,7 +702,8 @@ pub fn handle_onboarding_start(
             "form_id": current_form_id,
             "form_version": current_form_version,
             "rules_version": current_rules_version,
-            "entry_generation": entry_generation,
+            "entry_generation": confirmed_gen,
+            "attempt_seq": attempt_seq,
         }),
     );
 
@@ -379,6 +716,7 @@ pub fn handle_onboarding_start(
 
 /// Handles `CR-04.onboarding.resume.v1`.
 /// MUST NEVER increment `version`, create a new `entry_generation`, or extend `expires_at`.
+/// Respects privacy deletion hiding (`is_submission_deleted`).
 pub fn handle_onboarding_resume(
     onboarding: &mut OnboardingState,
     ctx: &mut OnboardingContext<'_>,
@@ -404,6 +742,14 @@ pub fn handle_onboarding_resume(
         &req.idempotency_key,
         &payload_sha,
     )? {
+        // Never serve a deleted submission from idempotency cache.
+        let cached_deleted = prev
+            .get("submission_id")
+            .and_then(Value::as_str)
+            .is_some_and(|sid| onboarding.is_submission_deleted(sid));
+        if cached_deleted {
+            return Err(OnboardingError::not_found("SUBMISSION_DELETED"));
+        }
         return Ok(OnboardingOutcome::read_only(wrap_ok(
             &req.request_id,
             prev,
@@ -428,9 +774,12 @@ pub fn handle_onboarding_resume(
         return Err(OnboardingError::forbidden("ONBOARDING_SELF_FORBIDDEN"));
     }
 
-    let Some(sub_id) =
-        latest_submission_id_for_scope(onboarding, &tenant_id, &community_id, ctx.subject_id)
-    else {
+    let Some(sub_id) = latest_visible_submission_id_for_scope(
+        onboarding,
+        &tenant_id,
+        &community_id,
+        ctx.subject_id,
+    ) else {
         return Err(OnboardingError::not_found("SUBMISSION_NOT_FOUND"));
     };
 
@@ -535,6 +884,9 @@ pub fn handle_form_read(
     if sub.tenant_id != tenant_id {
         return Err(OnboardingError::not_found("SUBMISSION_NOT_FOUND"));
     }
+    if onboarding.is_submission_deleted(&sub.submission_id) {
+        return Err(OnboardingError::not_found("SUBMISSION_DELETED"));
+    }
     if !has_capability(
         onboarding,
         ctx.subject_id,
@@ -586,10 +938,14 @@ pub fn handle_form_read(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core_ops::onboarding::model::{
-        ChoiceKind, DEV27_SEED_TS_SECS, FormChoiceRecord, FormVersionRecord, FormVersionState,
-        LocalizedText, RulesVersionRecord, SUBJECT_APPLICANT_2, ensure_synthetic_dev27_fixtures,
-        serialize_form_text,
+    use crate::core_ops::onboarding::{
+        model::{
+            ChoiceKind, DEV27_SEED_TS_SECS, EntryGenerationEventKind, FormChoiceRecord,
+            FormVersionRecord, FormVersionState, LocalizedText, RulesVersionRecord,
+            SUBJECT_APPLICANT_2, SourceAnswer, SubmissionPrivacyStatus,
+            ensure_synthetic_dev27_fixtures, serialize_form_text,
+        },
+        reentry::record_admission_observation,
     };
 
     fn seeded_state() -> OnboardingState {
@@ -611,7 +967,7 @@ mod tests {
             session_purpose: "STANDARD",
             session_expires_at_secs: now_secs + 3600,
             locale,
-            correlation_id: "corr-s5-test",
+            correlation_id: "corr-s4-test",
             now_secs,
             idempotency_key: None,
             expected_version: None,
@@ -739,17 +1095,23 @@ mod tests {
         let now = DEV27_SEED_TS_SECS + 100;
         let mut ctx = make_ctx("subj-dev25-applicant", "ru", now);
 
-        // Unconfigured comm-gamma must fail with 503 TEMPORARILY_UNAVAILABLE
-        let err = handle_onboarding_start(&mut ob, &mut ctx, &start_req("proj-alpha", "comm-gamma", "idem-unconf"))
-            .expect_err("unconfigured community must fail");
+        let err = handle_onboarding_start(
+            &mut ob,
+            &mut ctx,
+            &start_req("proj-alpha", "comm-gamma", "idem-unconf"),
+        )
+        .expect_err("unconfigured community must fail");
         assert_eq!(err.status, 503);
         assert_eq!(err.code, "TEMPORARILY_UNAVAILABLE");
         assert_eq!(err.detail_code, "COMMUNITY_FORM_UNCONFIGURED");
 
-        // Publish comm-gamma v1 and start -> creates IN_PROGRESS v1 + observed synthetic touch
         publish_gamma_v1(&mut ob, now);
-        let out = handle_onboarding_start(&mut ob, &mut ctx, &start_req("proj-alpha", "comm-gamma", "idem-g1"))
-            .expect("published community start must succeed");
+        let out = handle_onboarding_start(
+            &mut ob,
+            &mut ctx,
+            &start_req("proj-alpha", "comm-gamma", "idem-g1"),
+        )
+        .expect("published community start must succeed");
         assert!(out.mutated);
         let res = &out.envelope["result"];
         let sub_id = res["submission_id"].as_str().expect("submission_id").to_owned();
@@ -764,23 +1126,32 @@ mod tests {
             .attribution_touches
             .get(&sub_id)
             .expect("atomic touch must exist");
-        assert_eq!(touch.observed_invite.as_deref(), Some("invite-gamma-synth-01"));
+        assert_eq!(
+            touch.observed_invite.as_deref(),
+            Some("invite-gamma-synth-01")
+        );
         assert_eq!(touch.campaign_id.as_deref(), Some("camp-gamma-synth-01"));
         assert!(touch.observed_synthetic);
         assert_eq!(touch.observed_at_secs, Some(now));
         assert!(touch.self_report.is_none());
 
-        // Second start with new idempotency key returns existing frozen snapshot read-only without duplicate
-        let out2 = handle_onboarding_start(&mut ob, &mut ctx, &start_req("proj-alpha", "comm-gamma", "idem-g2"))
-            .expect("existing active attempt returned");
+        let out2 = handle_onboarding_start(
+            &mut ob,
+            &mut ctx,
+            &start_req("proj-alpha", "comm-gamma", "idem-g2"),
+        )
+        .expect("existing active attempt returned");
         assert!(!out2.mutated);
         assert_eq!(out2.envelope["result"]["submission_id"], sub_id);
         assert_eq!(out2.envelope["result"]["version"], 1);
         assert_eq!(ob.submissions.len(), 1);
 
-        // Start on comm-alpha creates touch with observed fields = None / false
-        let out_alpha = handle_onboarding_start(&mut ob, &mut ctx, &start_req("proj-alpha", "comm-alpha", "idem-a1"))
-            .expect("comm-alpha start");
+        let out_alpha = handle_onboarding_start(
+            &mut ob,
+            &mut ctx,
+            &start_req("proj-alpha", "comm-alpha", "idem-a1"),
+        )
+        .expect("comm-alpha start");
         let alpha_sub_id = out_alpha.envelope["result"]["submission_id"]
             .as_str()
             .expect("alpha sub id");
@@ -812,9 +1183,14 @@ mod tests {
             .expect("sub_v1")
             .to_owned();
 
-        // Publish v2 with different rules & choices and advance community current pointer
-        let ru_v2 = serialize_form_text("Заголовок v2", "Введение v2", "Вопрос v2?", "Новые правила v2.");
-        let en_v2 = serialize_form_text("Heading v2", "Intro v2", "Question v2?", "New rules v2.");
+        let ru_v2 = serialize_form_text(
+            "Заголовок v2",
+            "Введение v2",
+            "Вопрос v2?",
+            "Новые правила v2.",
+        );
+        let en_v2 =
+            serialize_form_text("Heading v2", "Intro v2", "Question v2?", "New rules v2.");
         ob.forms.insert(
             OnboardingState::form_version_key("form-gamma", 2),
             FormVersionRecord {
@@ -854,7 +1230,6 @@ mod tests {
             c.current_rules_version = Some(2);
         }
 
-        // Reading frozen form for sub_v1 MUST still return v1 (EN localized)
         let ctx_en = make_ctx("subj-dev25-applicant", "en", now + 20);
         let read_v1 = handle_form_read(&ob, &ctx_en, &form_read_req("proj-alpha", &sub_v1))
             .expect("frozen v1 form read");
@@ -869,9 +1244,11 @@ mod tests {
                 .unwrap_or("")
                 .contains("Gamma Rules rev 1.")
         );
-        assert_eq!(read_v1.envelope["result"]["choices"][0]["label"], "Gamma Channel");
+        assert_eq!(
+            read_v1.envelope["result"]["choices"][0]["label"],
+            "Gamma Channel"
+        );
 
-        // Second applicant starting now receives v2
         let mut ctx_app2 = make_ctx(SUBJECT_APPLICANT_2, "ru", now + 30);
         let started_v2 = handle_onboarding_start(
             &mut ob,
@@ -883,7 +1260,7 @@ mod tests {
     }
 
     #[test]
-    fn resume_preserves_version_and_expiry_and_detects_ttl_expiration() {
+    fn resume_preserves_version_and_retry_after_expiry_keeps_same_entry_generation() {
         let mut ob = seeded_state();
         let now = DEV27_SEED_TS_SECS + 500;
         let mut ctx = make_ctx("subj-dev25-applicant", "ru", now);
@@ -907,7 +1284,6 @@ mod tests {
             .expect("last_act")
             .to_owned();
 
-        // Resume 1 hour later: version, entry_generation, last_activity_at, expires_at MUST NOT change
         let mut ctx_later = make_ctx("subj-dev25-applicant", "ru", now + 3600);
         let resumed = handle_onboarding_resume(
             &mut ob,
@@ -923,7 +1299,6 @@ mod tests {
         assert_eq!(resumed.envelope["result"]["last_activity_at"], orig_last_act);
         assert_eq!(ob.submissions[&sub_id].entry_generation, 1);
 
-        // Advance past TTL: resume marks EXPIRED without bumping version/expiry
         let past_ttl = now + DEFAULT_SUBMISSION_TTL_SECS + 10;
         let mut ctx_expired = make_ctx("subj-dev25-applicant", "ru", past_ttl);
         let resumed_exp = handle_onboarding_resume(
@@ -941,7 +1316,7 @@ mod tests {
             Some("TTL_EXPIRED")
         );
 
-        // Fresh start after expiry creates entry_generation = 2, version = 1
+        // Fresh retry after TTL_EXPIRED keeps the SAME entry_generation = 1 and increments attempt_seq = 2!
         let restarted = handle_onboarding_start(
             &mut ob,
             &mut ctx_expired,
@@ -955,11 +1330,145 @@ mod tests {
         assert_ne!(sub_id_2, sub_id);
         assert_eq!(restarted.envelope["result"]["state"], "IN_PROGRESS");
         assert_eq!(restarted.envelope["result"]["version"], 1);
-        assert_eq!(ob.submissions[&sub_id_2].entry_generation, 2);
+        assert_eq!(ob.submissions[&sub_id_2].entry_generation, 1);
+        assert_eq!(ob.sub_ext(&sub_id_2).expect("sub2 ext").attempt_seq, 2);
     }
 
     #[test]
-    fn form_read_rejects_foreign_subject_and_foreign_tenant() {
+    fn confirmed_reentry_with_unchanged_rules_emits_reused_form_v1_and_preserves_first_touch() {
+        let mut ob = seeded_state();
+        let now = DEV27_SEED_TS_SECS + 200;
+        publish_gamma_v1(&mut ob, now);
+
+        // Confirm gen 1 presence and seed an explicit first touch in touch_history.
+        record_admission_observation(
+            &mut ob,
+            "proj-alpha",
+            "comm-gamma",
+            "subj-dev25-applicant",
+            EntryGenerationEventKind::InitialPresent,
+            Some("dedup-g1-present"),
+            now,
+        )
+        .expect("gen 1 present");
+
+        ob.touch_history.push(AttributionTouchHistoryRecord {
+            evidence_id: "ev-touch-000001".to_owned(),
+            tenant_id: "proj-alpha".to_owned(),
+            community_id: "comm-gamma".to_owned(),
+            subject_id: "subj-dev25-applicant".to_owned(),
+            entry_generation: 1,
+            submission_id: None,
+            dedup_key: "tg:bind1:first".to_owned(),
+            observed_invite: Some("invite-first-gen1".to_owned()),
+            campaign_id: Some("camp-first".to_owned()),
+            campaign_revision: Some(1),
+            observed_category_tag: Some("tg_channel".to_owned()),
+            observed_synthetic: true,
+            provenance: "SERVER_MATCHED".to_owned(),
+            observed_at_secs: Some(now),
+            accepted_at_secs: now,
+            self_report: None,
+            is_reused_form: false,
+        });
+
+        let mut ctx1 = make_ctx("subj-dev25-applicant", "ru", now + 5);
+        let started = handle_onboarding_start(
+            &mut ob,
+            &mut ctx1,
+            &start_req("proj-alpha", "comm-gamma", "idem-rf-1"),
+        )
+        .expect("start gen 1");
+        let first_sub_id = started.envelope["result"]["submission_id"]
+            .as_str()
+            .expect("first sub id")
+            .to_owned();
+
+        // Mark first submission as SUBMITTED.
+        if let Some(sub) = ob.submissions.get_mut(&first_sub_id) {
+            sub.state = SubmissionState::Submitted;
+            sub.version = 2;
+            sub.answer = Some(SourceAnswer {
+                choice_id: "g-known".to_owned(),
+                other_text: None,
+            });
+            sub.accepted_rules = true;
+            sub.rules_accepted_at_secs = Some(now + 10);
+            sub.submitted_at_secs = Some(now + 10);
+        }
+
+        // Calling start again WITHOUT confirmed reentry MUST fail 409 SUBMISSION_ALREADY_SUBMITTED.
+        let err_dup = handle_onboarding_start(
+            &mut ob,
+            &mut ctx1,
+            &start_req("proj-alpha", "comm-gamma", "idem-rf-dup"),
+        )
+        .expect_err("duplicate start without reentry must fail");
+        assert_eq!(err_dup.status, 409);
+        assert_eq!(err_dup.detail_code, "SUBMISSION_ALREADY_SUBMITTED");
+
+        // Confirmed LEFT_ABSENT -> REENTER_PRESENT advances generation to 2.
+        record_admission_observation(
+            &mut ob,
+            "proj-alpha",
+            "comm-gamma",
+            "subj-dev25-applicant",
+            EntryGenerationEventKind::LeftAbsent,
+            Some("dedup-g1-left"),
+            now + 20,
+        )
+        .expect("left absent");
+        record_admission_observation(
+            &mut ob,
+            "proj-alpha",
+            "comm-gamma",
+            "subj-dev25-applicant",
+            EntryGenerationEventKind::ReenterPresent,
+            Some("dedup-g2-reenter"),
+            now + 30,
+        )
+        .expect("reenter gen 2");
+
+        // Start on gen 2 with unchanged form/rules & IfRulesChanged policy -> REUSED_FORM!
+        let mut ctx2 = make_ctx("subj-dev25-applicant", "ru", now + 40);
+        let reused = handle_onboarding_start(
+            &mut ob,
+            &mut ctx2,
+            &start_req("proj-alpha", "comm-gamma", "idem-rf-reenter"),
+        )
+        .expect("reused form succeeds");
+        assert!(reused.mutated);
+        let r = &reused.envelope["result"];
+        assert_eq!(r["admission_mode"], "REUSED_FORM");
+        assert_eq!(r["version"], 1);
+        assert_eq!(r["form_version"], 1);
+        assert_eq!(r["state"], "SUBMITTED");
+        assert_eq!(r["next_action"], "NONE");
+        assert_eq!(r["entry_generation"], 2);
+        assert_eq!(r["reused_from_submission_id"], first_sub_id);
+        assert_eq!(r["initial_space_policy_id"], "isp-gamma");
+        assert_eq!(r["initial_space_policy_revision"], 1);
+
+        let reused_sub_id = r["submission_id"].as_str().expect("reused sub id");
+        assert_ne!(reused_sub_id, first_sub_id);
+        assert_eq!(
+            ob.sub_ext(reused_sub_id)
+                .and_then(|e| e.reused_from_submission_id.as_deref()),
+            Some(first_sub_id.as_str())
+        );
+
+        // Earlier first_touch in touch_history remains 100% preserved!
+        assert_eq!(ob.touch_history[0].evidence_id, "ev-touch-000001");
+        assert_eq!(
+            ob.touch_history[0].observed_invite.as_deref(),
+            Some("invite-first-gen1")
+        );
+        assert!(!ob.touch_history[0].is_reused_form);
+        assert!(ob.touch_history.iter().any(|t| t.is_reused_form));
+    }
+
+    #[test]
+    fn form_read_and_resume_respect_privacy_deletion_and_foreign_isolation() {
         let mut ob = seeded_state();
         let now = DEV27_SEED_TS_SECS + 100;
         let mut ctx1 = make_ctx("subj-dev25-applicant", "ru", now);
@@ -975,18 +1484,31 @@ mod tests {
             .expect("sub id")
             .to_owned();
 
-        // Different applicant in same tenant MUST receive 403 FORBIDDEN
         let ctx_other_app = make_ctx(SUBJECT_APPLICANT_2, "ru", now);
         let err_subj = handle_form_read(&ob, &ctx_other_app, &form_read_req("proj-alpha", &sub_id))
             .expect_err("foreign subject must be rejected");
         assert_eq!(err_subj.status, 403);
         assert_eq!(err_subj.detail_code, "SUBMISSION_OWNERSHIP_FORBIDDEN");
 
-        // Foreign tenant MUST receive 404 NOT_FOUND without leaking existence
         let ctx_foreign = make_ctx("subj-dev25-foreign", "en", now);
         let err_tenant = handle_form_read(&ob, &ctx_foreign, &form_read_req("proj-beta", &sub_id))
             .expect_err("foreign tenant must receive NOT_FOUND");
         assert_eq!(err_tenant.status, 404);
         assert_eq!(err_tenant.code, "NOT_FOUND");
+
+        // Mark submission DELETION_PENDING -> form.read & resume must hide it (404).
+        ob.ensure_sub_ext_mut(&sub_id).deletion_status = SubmissionPrivacyStatus::DeletionPending;
+        let err_del_read = handle_form_read(&ob, &ctx1, &form_read_req("proj-alpha", &sub_id))
+            .expect_err("deleted submission must be hidden on form.read");
+        assert_eq!(err_del_read.status, 404);
+        assert_eq!(err_del_read.detail_code, "SUBMISSION_DELETED");
+
+        let err_del_resume = handle_onboarding_resume(
+            &mut ob,
+            &mut ctx1,
+            &resume_req("proj-alpha", "comm-alpha", "idem-del-res", 1),
+        )
+        .expect_err("deleted submission must not be resumed");
+        assert_eq!(err_del_resume.status, 404);
     }
 }

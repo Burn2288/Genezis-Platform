@@ -20,8 +20,9 @@ use super::{
     check_idempotency, ensure_not_bootstrap, fresh_id, push_audit_event, push_event,
     record_commit_receipt, sha256_payload_hex, store_idempotency, wrap_ok,
     model::{
-        AttributionTouchRecord, OnboardingCapability, OnboardingError, OnboardingState,
-        SourceAnswer, SubmissionState, has_capability, is_valid_opaque_id, validate_source_answer,
+        AttributionTouchHistoryRecord, AttributionTouchRecord, OnboardingCapability,
+        OnboardingError, OnboardingState, SourceAnswer, SubmissionState, has_capability,
+        is_valid_opaque_id, validate_source_answer,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -111,6 +112,10 @@ pub fn handle_source_submit(
     }
 
     let (tenant_id, _resource_id) = req.scope.require_tenant_scope()?;
+
+    if onboarding.is_submission_deleted(&req.input.submission_id) {
+        return Err(OnboardingError::not_found("SUBMISSION_DELETED"));
+    }
 
     // Check idempotency BEFORE mutating state or rejecting an already-SUBMITTED replay.
     let payload_digest = sha256_payload_hex(
@@ -296,6 +301,72 @@ pub fn handle_source_submit(
             },
         );
     }
+
+    // Record or update durable DEV-28 AttributionTouchHistoryRecord for
+    // `(submission_id, entry_generation)` while strictly preserving observed provenance.
+    let mut updated_existing_history = false;
+    for row in onboarding.touch_history.iter_mut() {
+        if row.submission_id.as_deref() == Some(req.input.submission_id.as_str())
+            && row.entry_generation == sub_entry_generation
+        {
+            row.self_report = Some(validated_answer.clone());
+            row.accepted_at_secs = ctx.now_secs;
+            updated_existing_history = true;
+        }
+    }
+    if !updated_existing_history {
+        let (
+            obs_invite,
+            obs_campaign_id,
+            obs_campaign_rev,
+            obs_synthetic,
+            obs_at_secs,
+        ) = match onboarding.attribution_touches.get(&req.input.submission_id) {
+            Some(t) => (
+                t.observed_invite.clone(),
+                t.campaign_id.clone(),
+                t.campaign_revision,
+                t.observed_synthetic,
+                t.observed_at_secs,
+            ),
+            None => (None, None, None, false, None),
+        };
+        let has_observed = obs_invite.is_some() || obs_campaign_id.is_some();
+        let provenance = if has_observed {
+            if obs_synthetic {
+                "OBSERVED_SYNTHETIC_AND_SELF_REPORT".to_owned()
+            } else {
+                "OBSERVED_AND_SELF_REPORT".to_owned()
+            }
+        } else {
+            "SELF_REPORT_ONLY".to_owned()
+        };
+        let evidence_id = fresh_id(onboarding, "ev-touch");
+        onboarding.touch_history.push(AttributionTouchHistoryRecord {
+            evidence_id,
+            tenant_id: tenant_id.clone(),
+            community_id: community_id.clone(),
+            subject_id: ctx.subject_id.to_owned(),
+            entry_generation: sub_entry_generation,
+            submission_id: Some(req.input.submission_id.clone()),
+            dedup_key: format!(
+                "submit:{}:{}:g{}",
+                tenant_id, req.input.submission_id, sub_entry_generation
+            ),
+            observed_invite: obs_invite,
+            campaign_id: obs_campaign_id,
+            campaign_revision: obs_campaign_rev,
+            observed_category_tag: None,
+            observed_synthetic: obs_synthetic,
+            provenance,
+            observed_at_secs: obs_at_secs,
+            accepted_at_secs: ctx.now_secs,
+            self_report: Some(validated_answer.clone()),
+            is_reused_form: false,
+        });
+    }
+
+    onboarding.bump_analytics_watermark(ctx.now_secs, "SUBMISSION_ACCEPTED");
 
     let result_val = json!({
         "submission_id": req.input.submission_id,
@@ -792,5 +863,64 @@ mod tests {
             mfa.onboarding.submissions["sub-sec"].expiry_reason.as_deref(),
             Some("TTL_EXPIRED")
         );
+    }
+
+    #[test]
+    fn source_submit_records_touch_history_bumps_watermark_and_rejects_deleted() {
+        let mut mfa = MfaState::default();
+        ensure_synthetic_dev27_fixtures(&mut mfa);
+        seed_submission(&mut mfa.onboarding, "sub-dev28-1", "subj-dev25-applicant", true);
+
+        let now = DEV27_SEED_TS_SECS + 150;
+        let mut ctx = make_ctx("subj-dev25-applicant", now);
+        let req = submit_request(
+            "sub-dev28-1",
+            "idem-dev28-submit-1",
+            1,
+            1,
+            1,
+            true,
+            json!({ "choice_id": "ch-telegram-channel" }),
+        );
+
+        let out = handle_source_submit(&mut mfa.onboarding, &mut ctx, &req)
+            .expect("submit succeeds and writes touch_history");
+        assert!(out.mutated);
+        assert_eq!(mfa.onboarding.last_recalc_reason, "SUBMISSION_ACCEPTED");
+        assert!(mfa.onboarding.analytics_watermark_epoch >= 1);
+        assert_eq!(mfa.onboarding.touch_history.len(), 1);
+        let row = &mfa.onboarding.touch_history[0];
+        assert_eq!(row.submission_id.as_deref(), Some("sub-dev28-1"));
+        assert_eq!(row.entry_generation, 1);
+        assert_eq!(row.accepted_at_secs, now);
+        assert_eq!(row.observed_invite.as_deref(), Some("invite-gamma-synth-01"));
+        assert_eq!(row.campaign_id.as_deref(), Some("camp-gamma-synth-01"));
+        assert_eq!(
+            row.self_report,
+            Some(SourceAnswer {
+                choice_id: "ch-telegram-channel".to_owned(),
+                other_text: None,
+            })
+        );
+
+        // Deleted submission MUST be rejected with 404 NOT_FOUND
+        seed_submission(&mut mfa.onboarding, "sub-dev28-del", "subj-dev25-applicant", false);
+        mfa.onboarding
+            .ensure_sub_ext_mut("sub-dev28-del")
+            .deletion_status =
+            crate::core_ops::onboarding::model::SubmissionPrivacyStatus::DeletionPending;
+        let del_req = submit_request(
+            "sub-dev28-del",
+            "idem-dev28-del-1",
+            1,
+            1,
+            1,
+            true,
+            json!({ "choice_id": "ch-unknown" }),
+        );
+        let err_del = handle_source_submit(&mut mfa.onboarding, &mut ctx, &del_req)
+            .expect_err("deleted submission must fail with 404");
+        assert_eq!(err_del.status, 404);
+        assert_eq!(err_del.detail_code, "SUBMISSION_DELETED");
     }
 }

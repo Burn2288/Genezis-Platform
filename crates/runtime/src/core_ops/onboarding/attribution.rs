@@ -18,11 +18,11 @@ use super::{
     OnboardingContext, OnboardingOutcome, SecurityReferencesInput, WireScopeSelector,
     ensure_not_bootstrap, format_utc_rfc3339,
     model::{
-        AttributionTouchRecord, CommunityConfigRecord, OnboardingCapability, OnboardingError,
-        OnboardingState, OnboardingSubmissionRecord, SubmissionState, has_capability,
-        is_valid_opaque_id,
+        AttributionTouchHistoryRecord, AttributionTouchRecord, CommunityConfigRecord,
+        OnboardingCapability, OnboardingError, OnboardingState, OnboardingSubmissionRecord,
+        SubmissionPrivacyStatus, SubmissionState, has_capability, is_valid_opaque_id,
     },
-    wrap_ok,
+    reentry, touch_history, wrap_ok,
 };
 use crate::{
     authority::model::{Action, AuthorityState, Scope},
@@ -76,9 +76,9 @@ fn find_touch_for_submission<'a>(
     }
 }
 
-fn build_attribution_summary(touch: &AttributionTouchRecord) -> Value {
+fn build_attribution_summary(touch: &AttributionTouchRecord, hide_self_report: bool) -> Value {
     let has_observed = touch.observed_invite.is_some() || touch.campaign_id.is_some();
-    let has_self_report = touch.self_report.is_some();
+    let has_self_report = !hide_self_report && touch.self_report.is_some();
 
     let observed_kind = if has_observed {
         "OBSERVED_CONTEXT"
@@ -94,9 +94,13 @@ fn build_attribution_summary(touch: &AttributionTouchRecord) -> Value {
     };
 
     let observed_at = touch.observed_at_secs.map(format_utc_rfc3339);
-    let self_report = match touch.self_report.as_ref() {
-        Some(ans) => serde_json::to_value(ans).unwrap_or(Value::Null),
-        None => Value::Null,
+    let self_report = if hide_self_report {
+        Value::Null
+    } else {
+        match touch.self_report.as_ref() {
+            Some(ans) => serde_json::to_value(ans).unwrap_or(Value::Null),
+            None => Value::Null,
+        }
     };
 
     json!({
@@ -111,11 +115,93 @@ fn build_attribution_summary(touch: &AttributionTouchRecord) -> Value {
     })
 }
 
+fn serialize_touch_history_item(
+    onboarding: &OnboardingState,
+    item: &AttributionTouchHistoryRecord,
+) -> Value {
+    let hide_self_report = item
+        .submission_id
+        .as_deref()
+        .is_some_and(|sid| onboarding.is_submission_deleted(sid));
+    let self_report = if hide_self_report {
+        Value::Null
+    } else {
+        match item.self_report.as_ref() {
+            Some(ans) => serde_json::to_value(ans).unwrap_or(Value::Null),
+            None => Value::Null,
+        }
+    };
+    json!({
+        "evidence_id": item.evidence_id,
+        "entry_generation": item.entry_generation,
+        "submission_id": item.submission_id,
+        "observed_invite": item.observed_invite,
+        "campaign_id": item.campaign_id,
+        "campaign_revision": item.campaign_revision,
+        "observed_category_tag": item.observed_category_tag,
+        "observed_synthetic": item.observed_synthetic,
+        "provenance": item.provenance,
+        "observed_at": item.observed_at_secs.map(format_utc_rfc3339),
+        "accepted_at": format_utc_rfc3339(item.accepted_at_secs),
+        "self_report": self_report,
+        "is_reused_form": item.is_reused_form,
+    })
+}
+
+fn collect_touch_history_views(
+    onboarding: &OnboardingState,
+    tenant_id: &str,
+    community_id: &str,
+    subject_id: &str,
+) -> (Vec<Value>, Value, Value) {
+    let mut history: Vec<&AttributionTouchHistoryRecord> = onboarding
+        .touch_history
+        .iter()
+        .filter(|h| {
+            h.tenant_id == tenant_id
+                && h.community_id == community_id
+                && h.subject_id == subject_id
+        })
+        .collect();
+    history.sort_by(|a, b| {
+        a.accepted_at_secs
+            .cmp(&b.accepted_at_secs)
+            .then_with(|| a.evidence_id.cmp(&b.evidence_id))
+    });
+
+    let (first_ref, last_ref) =
+        match touch_history::first_last_for_scope(onboarding, tenant_id, community_id, subject_id) {
+            (None, None) if !history.is_empty() => (history.first().copied(), history.last().copied()),
+            pair => pair,
+        };
+
+    let items: Vec<Value> = history
+        .iter()
+        .map(|h| serialize_touch_history_item(onboarding, h))
+        .collect();
+    let first_json = first_ref
+        .map(|h| serialize_touch_history_item(onboarding, h))
+        .unwrap_or(Value::Null);
+    let last_json = last_ref
+        .map(|h| serialize_touch_history_item(onboarding, h))
+        .unwrap_or(Value::Null);
+
+    (items, first_json, last_json)
+}
+
 fn build_self_projection(
     onboarding: &OnboardingState,
+    tenant_id: &str,
+    community_id: &str,
+    subject_id: &str,
     sub_opt: Option<&OnboardingSubmissionRecord>,
     now_secs: i64,
 ) -> Value {
+    let (touch_history_json, first_touch_json, last_touch_json) =
+        collect_touch_history_views(onboarding, tenant_id, community_id, subject_id);
+    let confirmed_entry_generation =
+        reentry::current_entry_generation(onboarding, tenant_id, community_id, subject_id);
+
     let Some(sub) = sub_opt else {
         return json!({
             "submission_id": Value::Null,
@@ -131,33 +217,73 @@ fn build_self_projection(
             "expires_at": Value::Null,
             "submitted_at": Value::Null,
             "attribution": Value::Null,
+            "touch_history": touch_history_json,
+            "first_touch": first_touch_json,
+            "last_touch": last_touch_json,
+            "confirmed_entry_generation": confirmed_entry_generation,
+            "reused_from_submission_id": Value::Null,
+            "correction_id": Value::Null,
+            "correction_state": Value::Null,
+            "deletion_state": "NONE",
             "grant_state": "NONE",
-            "decision_state": "PENDING_DEV28",
+            "decision_state": "NOT_ISSUED",
             "membership_observation": "UNKNOWN",
             "operation_state": "NONE",
         });
     };
 
-    let (effective_state, effective_expiry_reason) =
-        if sub.state == SubmissionState::InProgress && now_secs >= sub.expires_at_secs {
-            (
-                SubmissionState::Expired.as_str(),
-                sub.expiry_reason
-                    .clone()
-                    .or_else(|| Some("TTL_EXPIRED".to_owned())),
-            )
-        } else {
-            (sub.state.as_str(), sub.expiry_reason.clone())
-        };
+    let ext = onboarding.sub_ext(&sub.submission_id);
+    let deletion_status = ext
+        .map(|e| e.deletion_status)
+        .unwrap_or(SubmissionPrivacyStatus::Active);
+    let is_deleted = onboarding.is_submission_deleted(&sub.submission_id)
+        || deletion_status.is_deleted();
 
-    let answer_json = match sub.answer.as_ref() {
-        Some(ans) => serde_json::to_value(ans).unwrap_or(Value::Null),
-        None => Value::Null,
+    let (effective_state, effective_expiry_reason) = if is_deleted {
+        (deletion_status.as_str(), sub.expiry_reason.clone())
+    } else if sub.state == SubmissionState::InProgress && now_secs >= sub.expires_at_secs {
+        (
+            SubmissionState::Expired.as_str(),
+            sub.expiry_reason
+                .clone()
+                .or_else(|| Some("TTL_EXPIRED".to_owned())),
+        )
+    } else {
+        (sub.state.as_str(), sub.expiry_reason.clone())
+    };
+
+    // Privacy invariant: NEVER expose deleted/deletion-pending answer text.
+    let answer_json = if is_deleted {
+        Value::Null
+    } else {
+        match sub.answer.as_ref() {
+            Some(ans) => serde_json::to_value(ans).unwrap_or(Value::Null),
+            None => Value::Null,
+        }
     };
 
     let attribution_json = match find_touch_for_submission(onboarding, sub) {
-        Some(touch) => build_attribution_summary(touch),
+        Some(touch) => build_attribution_summary(touch, is_deleted),
         None => Value::Null,
+    };
+
+    let reused_from_submission_id = ext.and_then(|e| e.reused_from_submission_id.clone());
+    let correction_id = ext.and_then(|e| e.last_correction_id.clone());
+    let correction_state: Option<&'static str> = match deletion_status {
+        SubmissionPrivacyStatus::DeletionPending => Some("APPLYING"),
+        SubmissionPrivacyStatus::Deleted => Some("CONFIRMED"),
+        SubmissionPrivacyStatus::Active => {
+            if correction_id.is_some()
+                || onboarding
+                    .correction_records
+                    .values()
+                    .any(|rec| rec.submission_id == sub.submission_id)
+            {
+                Some("CONFIRMED")
+            } else {
+                None
+            }
+        }
     };
 
     json!({
@@ -174,8 +300,16 @@ fn build_self_projection(
         "expires_at": format_utc_rfc3339(sub.expires_at_secs),
         "submitted_at": sub.submitted_at_secs.map(format_utc_rfc3339),
         "attribution": attribution_json,
+        "touch_history": touch_history_json,
+        "first_touch": first_touch_json,
+        "last_touch": last_touch_json,
+        "confirmed_entry_generation": confirmed_entry_generation,
+        "reused_from_submission_id": reused_from_submission_id,
+        "correction_id": correction_id,
+        "correction_state": correction_state,
+        "deletion_state": deletion_status.as_str(),
         "grant_state": "NONE",
-        "decision_state": "PENDING_DEV28",
+        "decision_state": "NOT_ISSUED",
         "membership_observation": "UNKNOWN",
         "operation_state": "NONE",
     })
@@ -283,7 +417,14 @@ fn handle_self_view(
 
         return Ok(json!({
             "view": "SELF",
-            "self": build_self_projection(onboarding, Some(sub), ctx.now_secs),
+            "self": build_self_projection(
+                onboarding,
+                tenant_id,
+                &comm.community_id,
+                ctx.subject_id,
+                Some(sub),
+                ctx.now_secs,
+            ),
             "editor": Value::Null,
         }));
     }
@@ -306,7 +447,14 @@ fn handle_self_view(
 
     Ok(json!({
         "view": "SELF",
-        "self": build_self_projection(onboarding, latest_sub, ctx.now_secs),
+        "self": build_self_projection(
+            onboarding,
+            tenant_id,
+            &comm.community_id,
+            ctx.subject_id,
+            latest_sub,
+            ctx.now_secs,
+        ),
         "editor": Value::Null,
     }))
 }
@@ -737,7 +885,7 @@ mod tests {
         assert_eq!(alpha_self["submission_id"], "sub-alpha-1");
         assert_eq!(alpha_self["state"], "SUBMITTED");
         assert_eq!(alpha_self["grant_state"], "NONE");
-        assert_eq!(alpha_self["decision_state"], "PENDING_DEV28");
+        assert_eq!(alpha_self["decision_state"], "NOT_ISSUED");
         assert_eq!(alpha_self["membership_observation"], "UNKNOWN");
         assert_eq!(alpha_self["operation_state"], "NONE");
         assert_eq!(alpha_self["attribution"]["observed_kind"], "UNKNOWN");
@@ -917,5 +1065,119 @@ mod tests {
             handle_onboarding_projection(&mfa.onboarding, &authority, &foreign_ctx, &editor_req)
                 .expect_err("foreign editor view rejected");
         assert_eq!(foreign_err.status, 403);
+    }
+
+    #[test]
+    fn self_projection_scrubs_deleted_answers_and_exposes_touch_history_reentry_and_correction() {
+        let mut mfa = MfaState::default();
+        ensure_synthetic_dev27_fixtures(&mut mfa);
+        let authority = seed_authority_for_alpha();
+
+        seed_submission_and_touch(
+            &mut mfa.onboarding,
+            "sub-del-1",
+            "comm-alpha",
+            APPLICANT_ID,
+            SubmissionState::Submitted,
+            Some(SourceAnswer {
+                choice_id: "ch-other".to_owned(),
+                other_text: Some("Sensitive user answer to scrub".to_owned()),
+            }),
+        );
+        mfa.onboarding.touch_history.push(AttributionTouchHistoryRecord {
+            evidence_id: "ev-first-1".to_owned(),
+            tenant_id: "proj-alpha".to_owned(),
+            community_id: "comm-alpha".to_owned(),
+            subject_id: APPLICANT_ID.to_owned(),
+            entry_generation: 1,
+            submission_id: Some("sub-del-1".to_owned()),
+            dedup_key: "dk-1".to_owned(),
+            observed_invite: Some("invite-first".to_owned()),
+            campaign_id: Some("camp-1".to_owned()),
+            campaign_revision: Some(1),
+            observed_category_tag: Some("telegram_channel".to_owned()),
+            observed_synthetic: true,
+            provenance: "OBSERVED_SERVER".to_owned(),
+            observed_at_secs: Some(NOW - 200),
+            accepted_at_secs: NOW - 150,
+            self_report: Some(SourceAnswer {
+                choice_id: "ch-other".to_owned(),
+                other_text: Some("Sensitive user answer to scrub".to_owned()),
+            }),
+            is_reused_form: false,
+        });
+        mfa.onboarding.touch_history.push(AttributionTouchHistoryRecord {
+            evidence_id: "ev-last-2".to_owned(),
+            tenant_id: "proj-alpha".to_owned(),
+            community_id: "comm-alpha".to_owned(),
+            subject_id: APPLICANT_ID.to_owned(),
+            entry_generation: 2,
+            submission_id: Some("sub-del-1".to_owned()),
+            dedup_key: "dk-2".to_owned(),
+            observed_invite: Some("invite-second".to_owned()),
+            campaign_id: None,
+            campaign_revision: None,
+            observed_category_tag: None,
+            observed_synthetic: true,
+            provenance: "OBSERVED_SERVER".to_owned(),
+            observed_at_secs: Some(NOW - 40),
+            accepted_at_secs: NOW - 30,
+            self_report: None,
+            is_reused_form: true,
+        });
+        let gk = OnboardingState::entry_generation_key("proj-alpha", "comm-alpha", APPLICANT_ID);
+        mfa.onboarding
+            .entry_generations
+            .entry(gk)
+            .or_default()
+            .push(crate::core_ops::onboarding::model::EntryGenerationRecord {
+                generation_id: "gen-2".to_owned(),
+                tenant_id: "proj-alpha".to_owned(),
+                community_id: "comm-alpha".to_owned(),
+                subject_id: APPLICANT_ID.to_owned(),
+                entry_generation: 2,
+                status: "REENTER_PRESENT".to_owned(),
+                confirmed_present: true,
+                left_at_secs: Some(NOW - 60),
+                entered_at_secs: Some(NOW - 40),
+                created_at_secs: NOW - 40,
+                synthetic_adapter: true,
+                dedup_key: None,
+            });
+        {
+            let ext = mfa.onboarding.ensure_sub_ext_mut("sub-del-1");
+            ext.reused_from_submission_id = Some("sub-prev-0".to_owned());
+            ext.last_correction_id = Some("corr-del-1".to_owned());
+            ext.deletion_status = SubmissionPrivacyStatus::DeletionPending;
+        }
+
+        let ctx = make_ctx(APPLICANT_ID, NOW);
+        let req = json!({
+            "request_id": "req-del-self",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": { "community_id": "comm-alpha", "submission_id": "sub-del-1", "view": "SELF" }
+        });
+        let out = handle_onboarding_projection(&mfa.onboarding, &authority, &ctx, &req)
+            .expect("deleted self projection");
+        let self_val = &out.envelope["result"]["self"];
+
+        // Privacy scrubbing: deleted answer MUST NOT appear anywhere in self projection
+        assert_eq!(self_val["state"], "DELETION_PENDING");
+        assert_eq!(self_val["deletion_state"], "DELETION_PENDING");
+        assert!(self_val["answer"].is_null());
+        assert!(self_val["attribution"]["self_report"].is_null());
+        assert_eq!(self_val["decision_state"], "NOT_ISSUED");
+        assert_eq!(self_val["confirmed_entry_generation"], 2);
+        assert_eq!(self_val["reused_from_submission_id"], "sub-prev-0");
+        assert_eq!(self_val["correction_id"], "corr-del-1");
+        assert_eq!(self_val["correction_state"], "APPLYING");
+
+        // Touch history preserves first/last order while scrubbing deleted self_report
+        assert_eq!(self_val["first_touch"]["evidence_id"], "ev-first-1");
+        assert!(self_val["first_touch"]["self_report"].is_null());
+        assert_eq!(self_val["last_touch"]["evidence_id"], "ev-last-2");
+        assert_eq!(self_val["touch_history"].as_array().expect("arr").len(), 2);
+        let serialized = out.envelope.to_string();
+        assert!(!serialized.contains("Sensitive user answer to scrub"));
     }
 }
