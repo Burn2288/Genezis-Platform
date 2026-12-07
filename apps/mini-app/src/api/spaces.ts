@@ -583,7 +583,7 @@ export async function listSpaceGrants(
  * `CR-06.access.request.v1` (`crates/runtime/src/core_ops/access_queue/queue.rs`).
  *
  * Strictly conforms to `WireAccessRequest` (`#[serde(deny_unknown_fields)]`):
- * `{ request_id, scope: { kind: "TENANT", tenant_id, resource_id }, input: { resource_id, kind: "ADDITIONAL" }, idempotency_key, expected_version: 0 }`.
+ * `{ request_id, scope: { kind: "TENANT", tenant_id, resource_id }, input: { resource_id, kind: "ADDITIONAL" }, idempotency_key, expected_version: 1 }`.
  */
 export async function requestAdditionalSpaceAccess(
   tenantId: string,
@@ -604,7 +604,7 @@ export async function requestAdditionalSpaceAccess(
         kind: "ADDITIONAL",
       },
       idempotency_key: idempotencyKey ?? newIdempotencyKey("idem-space-req"),
-      expected_version: 0,
+      expected_version: 1,
     },
     { mutation: true, signal },
   );
