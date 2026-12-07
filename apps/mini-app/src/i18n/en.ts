@@ -213,6 +213,26 @@ export const en: Translations = {
         title: "Read Preferences",
         description: "Load persisted interface language and motion preferences.",
       },
+      "CR-05.source.read.v1": {
+        title: "Read Source Answer",
+        description: "Inspect the recorded source answer and evidence quality.",
+      },
+      "CR-05.analytics.read.v1": {
+        title: "Traffic Sources",
+        description: "Aggregate source and completion analytics with privacy suppression.",
+      },
+      "CR-13.submission.correct.v1": {
+        title: "Correct Answer",
+        description: "Versioned source answer correction against the frozen form version.",
+      },
+      "CR-13.submission.delete.v1": {
+        title: "Delete Answer",
+        description: "Privacy deletion of the source answer without affecting membership.",
+      },
+      "CR-13.correction.read.v1": {
+        title: "Correction / Deletion Status",
+        description: "Inspect propagation status for a privacy correction or deletion.",
+      },
       "CR-02.preferences.update.v1": {
         title: "Save Preferences",
         description: "Update persisted interface language and reduced-motion preference.",
@@ -239,7 +259,7 @@ export const en: Translations = {
       },
       moderation_console: {
         title: "Moderation & Rules Console",
-        milestone: "DEV-28",
+        milestone: "Roadmap Task №25",
       },
       default: {
         title: "Upcoming Module",

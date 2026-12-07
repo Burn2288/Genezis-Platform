@@ -29,7 +29,9 @@ export type SyntheticPersona =
   | "foreign_owner"
   | "bootstrap_owner"
   | "invitee"
-  | "approver";
+  | "approver"
+  | "analytics_only_admin"
+  | "privacy_agent";
 
 export type ScopeSelector =
   | {
@@ -702,6 +704,22 @@ export interface AttributionSummary {
   readonly evidence_quality: string;
 }
 
+export interface TouchHistoryItem {
+  readonly evidence_id: string;
+  readonly entry_generation: number;
+  readonly submission_id: string | null;
+  readonly observed_invite: string | null;
+  readonly campaign_id: string | null;
+  readonly campaign_revision: number | null;
+  readonly observed_category_tag: string | null;
+  readonly observed_synthetic: boolean;
+  readonly provenance: string;
+  readonly observed_at: string | null;
+  readonly accepted_at: string;
+  readonly self_report: SourceAnswer | null;
+  readonly is_reused_form: boolean;
+}
+
 export interface OnboardingSelfProjection {
   readonly submission_id: string | null;
   readonly state: OnboardingStateValue;
@@ -720,6 +738,14 @@ export interface OnboardingSelfProjection {
   readonly decision_state: string;
   readonly membership_observation: string;
   readonly operation_state: string;
+  readonly touch_history?: readonly TouchHistoryItem[];
+  readonly first_touch?: TouchHistoryItem | null;
+  readonly last_touch?: TouchHistoryItem | null;
+  readonly confirmed_entry_generation?: number | null;
+  readonly reused_from_submission_id?: string | null;
+  readonly correction_id?: string | null;
+  readonly correction_state?: string | null;
+  readonly deletion_state?: string | null;
 }
 
 export interface OnboardingEditorCapabilities {

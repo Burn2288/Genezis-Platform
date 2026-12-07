@@ -659,7 +659,10 @@ export interface ReadOnboardingProjectionParams {
   readonly scope: ScopeSelector;
   readonly community_id?: string;
   readonly submission_id?: string;
-  readonly view?: "SELF" | "EDITOR";
+  readonly view?: "SELF" | "EDITOR" | "ANALYTICS";
+  readonly from?: string;
+  readonly to?: string;
+  readonly as_of?: string;
 }
 
 export async function readOnboardingProjection(
@@ -674,6 +677,15 @@ export async function readOnboardingProjection(
   }
   if (params.view) {
     input.view = params.view;
+  }
+  if (params.from) {
+    input.from = params.from;
+  }
+  if (params.to) {
+    input.to = params.to;
+  }
+  if (params.as_of) {
+    input.as_of = params.as_of;
   }
   return callContract<OnboardingProjectionResult>(
     "CR-04.onboarding.projection.v1",

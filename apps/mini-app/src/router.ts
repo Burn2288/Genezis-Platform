@@ -16,6 +16,7 @@ export type AppRoute =
   | { kind: "community" }
   | { kind: "forms" }
   | { kind: "onboarding" }
+  | { kind: "analytics" }
   | { kind: "owner" }
   | { kind: "admin" }
   | { kind: "moderator" }
@@ -46,6 +47,8 @@ export function routeToPath(route: AppRoute): string {
       return `${APP_BASE_PATH}/forms`;
     case "onboarding":
       return `${APP_BASE_PATH}/onboarding`;
+    case "analytics":
+      return `${APP_BASE_PATH}/analytics`;
     case "owner":
       return `${APP_BASE_PATH}/owner`;
     case "admin":
@@ -108,6 +111,9 @@ export function parseRoutePath(pathname: string): AppRoute {
   }
   if (sub === "onboarding") {
     return { kind: "onboarding" };
+  }
+  if (sub === "analytics") {
+    return { kind: "analytics" };
   }
   if (sub === "owner") {
     return { kind: "owner" };

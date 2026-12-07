@@ -22,6 +22,7 @@ import { BootstrapIdentityView } from "./screens/BootstrapIdentityView";
 import { SetupView } from "./screens/SetupView";
 import { TeamView } from "./screens/TeamView";
 import { DiagnosticsView } from "./screens/DiagnosticsView";
+import { AnalyticsView } from "./screens/AnalyticsView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -54,6 +55,7 @@ export interface RoleHomeScreenProps {
   onNavigateCommunity?: () => void;
   onNavigateForms?: () => void;
   onNavigateOnboarding?: () => void;
+  onNavigateAnalytics?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -76,13 +78,13 @@ function resolvePostAuthRoute(hint?: string): AppRoute | null {
   ) {
     return { kind: "owner" };
   }
-  if (lowered === "admin") {
+  if (lowered === "admin" || lowered === "analytics_only_admin") {
     return { kind: "admin" };
   }
   if (lowered === "moderator") {
     return { kind: "moderator" };
   }
-  if (lowered === "member") {
+  if (lowered === "member" || lowered === "privacy_agent") {
     return { kind: "member" };
   }
   if (lowered === "applicant" || lowered === "visitor") {
@@ -201,6 +203,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "onboarding" });
   }, [goTo]);
 
+  const handleGoAnalytics = useCallback(() => {
+    goTo({ kind: "analytics" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -222,6 +228,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "onboarding_forms") {
         goTo({ kind: "forms" });
+        return;
+      }
+      if (slug === "analytics" || slug === "traffic_sources") {
+        goTo({ kind: "analytics" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -291,6 +301,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     session.defaultCommunityId ??
     "comm-alpha";
 
+  const canViewAnalytics =
+    home.hasPermittedAction("source.aggregate.read") ||
+    home.hasPermittedAction("CR-05.analytics.read.v1");
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -302,6 +316,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateCommunity: handleGoCommunity,
     onNavigateForms: handleGoForms,
     onNavigateOnboarding: handleGoOnboarding,
+    onNavigateAnalytics: handleGoAnalytics,
   };
 
   let screen: ReactNode;
@@ -393,6 +408,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "analytics":
+      screen = <AnalyticsView onBack={handleBack} />;
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -456,6 +474,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       onGoCommunity={handleGoCommunity}
       onGoForms={handleGoForms}
       onGoOnboarding={handleGoOnboarding}
+      onGoAnalytics={handleGoAnalytics}
+      canViewAnalytics={canViewAnalytics}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}

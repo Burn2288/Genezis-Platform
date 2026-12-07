@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import { DEV26_SHELL_COPY_EN } from "../i18n/en";
 import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
 import { usePreferences } from "../state/preferencesContext";
+import { useHome } from "../state/homeContext";
 import { useLiveAnnouncer } from "./LiveAnnouncer";
 import { ContextSelector } from "./ContextSelector";
 import { StatusBadge } from "./StatusBadge";
@@ -27,6 +28,8 @@ export interface AppShellProps {
   onGoCommunity?: () => void;
   onGoForms?: () => void;
   onGoOnboarding?: () => void;
+  onGoAnalytics?: () => void;
+  canViewAnalytics?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -38,11 +41,13 @@ const DEV27_NAV_COPY = {
     community: "Сообщество",
     forms: "Формы",
     onboarding: "Анкета",
+    analytics: "Источники трафика",
   },
   en: {
     community: "Community",
     forms: "Forms",
     onboarding: "Onboarding",
+    analytics: "Traffic Sources",
   },
 } as const;
 
@@ -66,6 +71,8 @@ export function AppShell({
   onGoCommunity,
   onGoForms,
   onGoOnboarding,
+  onGoAnalytics,
+  canViewAnalytics,
   onBack,
   onLogout,
   onProjectSelected,
@@ -75,6 +82,7 @@ export function AppShell({
   const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
   const dev27Nav = DEV27_NAV_COPY[locale];
   const { status: prefStatus, setLocaleQuick } = usePreferences();
+  const home = useHome();
   const { announce } = useLiveAnnouncer();
 
   const handleToggleLocale = async () => {
@@ -102,7 +110,12 @@ export function AppShell({
   const communityActive = currentRoute.kind === "community";
   const formsActive = currentRoute.kind === "forms";
   const onboardingActive = currentRoute.kind === "onboarding";
+  const analyticsActive = currentRoute.kind === "analytics";
   const settingsActive = currentRoute.kind === "settings";
+  const analyticsPermitted =
+    canViewAnalytics ??
+    (home.hasPermittedAction("source.aggregate.read") ||
+      home.hasPermittedAction("CR-05.analytics.read.v1"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -236,6 +249,17 @@ export function AppShell({
                 onClick={onGoDiagnostics}
               >
                 {shellCopy.navDiagnostics}
+              </button>
+            )}
+            {showMgmtNav && onGoAnalytics && analyticsPermitted && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-analytics"
+                aria-current={analyticsActive ? "page" : undefined}
+                onClick={onGoAnalytics}
+              >
+                {dev27Nav.analytics}
               </button>
             )}
             <button
