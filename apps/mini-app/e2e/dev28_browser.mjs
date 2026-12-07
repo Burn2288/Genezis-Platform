@@ -1766,7 +1766,7 @@ async function runPhase2(browser, opts) {
     }
     const statusText = await postAppPage.textOf('[data-testid="onb-status-view"]');
     assert(
-      Boolean(statusText && /Task\s*№?25|Задач[аеи]\s*№?\s*25|Roadmap Task №25/i.test(statusText)),
+      Boolean(statusText && /Task\s*№?25|Задач[аеи](?:\s+дорожной\s+карты)?\s*№?\s*25|Roadmap Task №25/i.test(statusText)),
       `C09_ROADMAP_LABEL missing Roadmap Task №25 on OnboardingStatusView: ${String(statusText).slice(0, 260)}`,
     );
     assert(!/DEV-28/.test(statusText || ''), `C09_ROADMAP_LABEL stale DEV-28 reference found on OnboardingStatusView`);
