@@ -156,11 +156,19 @@ def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
     elif m_panic:
         tag = f'PANIC_{m_panic.group(1)}_{m_panic.group(2)}'
     else:
+        m_ts = re.search(
+            r'(?:^|[/\\\s])([A-Za-z0-9_.-]+\.tsx?)(?:\((\d+),\d+\):|:(\d+):\d+\s*-)\s*error\s*(TS\d+)',
+            text,
+            re.MULTILINE,
+        )
         m_err_code = re.search(
             r'error\[(E\d{4})\][^\n]*\n\s*-->\s*(?:[^:\n]*[/\\])?([A-Za-z0-9_.-]+\.rs):(\d+)',
             text,
         )
-        if m_err_code:
+        if m_ts:
+            ts_line = m_ts.group(2) or m_ts.group(3)
+            tag = f'{m_ts.group(4)}_{m_ts.group(1)}_{ts_line}'
+        elif m_err_code:
             tag = f'{m_err_code.group(1)}_{m_err_code.group(2)}_{m_err_code.group(3)}'
         else:
             m_err = re.search(
@@ -171,8 +179,11 @@ def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
                 tag = f'ERR_{m_err.group(1)}_{m_err.group(2)}'
             else:
                 m_code_only = re.search(r'error\[(E\d{4})\]', text)
+                m_ts_only = re.search(r'\berror\s+(TS\d{4,})\b', text)
                 if m_code_only:
                     tag = m_code_only.group(1)
+                elif m_ts_only:
+                    tag = m_ts_only.group(1)
                 elif re.search(r'the lock file .* needs to be updated', text):
                     tag = 'CARGO_LOCK_OUTDATED'
                 elif 'no matching package named' in text:
