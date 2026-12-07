@@ -571,6 +571,7 @@ mod tests {
             subject_id: "subj-dev25-applicant".to_owned(),
             submission_id: Some("sub-hist-1".to_owned()),
             entry_generation: 1,
+            dedup_key: "synthetic:ctrl:ev-touch-000001".to_owned(),
             observed_invite: Some("invite-gamma-synth-01".to_owned()),
             campaign_id: Some("camp-gamma-synth-01".to_owned()),
             campaign_revision: Some(1),
