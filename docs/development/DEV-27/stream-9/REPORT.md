@@ -47,3 +47,13 @@
   - 100% `data-testid` cross-match between `apps/mini-app/e2e/dev27_browser.mjs` and `apps/mini-app/src/**/*.tsx`.
   - Exact 14 `DEV27_*` env vars, 18 PNG filenames, 10 `DEV27_CRITERION_01..10=PASS` markers, `#[test] #[ignore]` (`--include-ignored`), `public_origin: "http://127.0.0.1:8080"`, 14-arg `create_signed_test_release_with_web_dist`, and zero banned Rust/secret/PII patterns verified against `docs/development/DEV-27/run_functional.py`.
 - **Live Runtime Execution:** Executes on Linux CI (`dev27-functional`) via `docs/development/DEV-27/run_functional.py`.
+
+## 4. R1 Remediation Update (`B27-01` Live PG Verification & `V27-01` Distinct Screenshot Framing)
+
+- **R1 Base Commit:** `cc5fd0be15ce89818ccae210b9d5f933252b6bfa` (includes S1 `B27-01` shared `StepUpState` synchronization).
+- **Exclusive R1 Files Modified (3 files):**
+  1. `crates/runtime/tests/dev27_functional.rs` — Added live PostgreSQL `B27-01` parity verification right after Core Instance #1 `SIGTERM` shutdown: queries `dev11_mfa.state` (`id = 'isolated-functional'`, `payload::text`), asserts `>= 1` consumed `CR-01.settings.update.v1` proof and `>= 1` consumed `CR-04.form.publish.v1` proof in `management_ops.proofs`, verifies every consumed DEV-27 proof is synchronized in `step_up.proofs` with `state == "BOUND"`, non-empty `bound_at`, and non-empty `mutation_receipt_id` (zero lingering `"ACTIVE"`), and emits `DEV27_B27_01_STEP_UP_CONSISTENCY=PASS`.
+  2. `apps/mini-app/e2e/dev27_browser.mjs` —
+     - `B27-01` single-use replay assertions: after `C02` description update succeeds, replays the consumed `descProofId` against `CR-01.settings.update.v1` at the updated community version and asserts `409 INVALID_STATE`; after `C07` draft `v6` is saved, replays the consumed `pub5Proof` against `CR-04.form.publish.v1` (`expected_version=6`) and asserts `409 INVALID_STATE` before minting fresh `pub7Proof`.
+     - `V27-01` distinct framing: `07_form_publish_confirmation.png` frames `form-publish-success`; `08_form_versions.png` waits for `form-version-item-v3`, scrolls `form-versions-panel`/`form-versions-list` cleanly below sticky `app-header` (with bottom-clamp avoidance when `form-publish-section` collapses), verifies `form-versions-list` and `form-version-item-v3` visibility in viewport, and asserts `shot08.sha256 !== shot07.sha256`.
+  3. `docs/development/DEV-27/stream-9/REPORT.md` — Documented R1 remediation and verification checks.

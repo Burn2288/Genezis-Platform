@@ -751,6 +751,77 @@ async fn run_dev27_functional_async() {
 
     let _shutdown_1 = stop_serve_with_sigterm(core_1, "core-instance-1", &pg_password);
 
+    // 6b. B27-01 Live PG Verification: every consumed DEV-27 Step-Up proof in
+    //     `management_ops.proofs` MUST be synchronized to `BOUND` with non-empty
+    //     `bound_at` and `mutation_receipt_id` in `step_up.proofs` (zero lingering `ACTIVE`).
+    let mfa_payload_text: String = sqlx::query_scalar(
+        "SELECT payload::text FROM dev11_mfa.state WHERE id = 'isolated-functional'",
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("query dev11_mfa.state payload for B27-01 check");
+    let mfa_payload: Value =
+        serde_json::from_str(&mfa_payload_text).expect("parse dev11_mfa.state payload JSON");
+    let mgmt_proofs = mfa_payload["management_ops"]["proofs"]
+        .as_object()
+        .expect("dev11_mfa.state missing management_ops.proofs object");
+    let step_up_proofs = mfa_payload["step_up"]["proofs"]
+        .as_object()
+        .expect("dev11_mfa.state missing step_up.proofs object");
+
+    let mut saw_settings_update: usize = 0;
+    let mut saw_form_publish: usize = 0;
+    for (proof_id, mgmt_rec) in mgmt_proofs {
+        let intent_cmd = mgmt_rec
+            .get("intent_command_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if intent_cmd != "CR-01.settings.update.v1" && intent_cmd != "CR-04.form.publish.v1" {
+            continue;
+        }
+        let mgmt_state = mgmt_rec.get("state").and_then(|v| v.as_str()).unwrap_or("");
+        if mgmt_state != "CONSUMED" {
+            continue;
+        }
+        if intent_cmd == "CR-01.settings.update.v1" {
+            saw_settings_update += 1;
+        } else if intent_cmd == "CR-04.form.publish.v1" {
+            saw_form_publish += 1;
+        }
+        let su_rec = step_up_proofs.get(proof_id).unwrap_or_else(|| {
+            panic!(
+                "B27-01: consumed DEV-27 proof {proof_id} ({intent_cmd}) missing from step_up.proofs"
+            )
+        });
+        let su_state = su_rec.get("state").and_then(|v| v.as_str()).unwrap_or("");
+        assert_eq!(
+            su_state, "BOUND",
+            "B27-01: consumed DEV-27 proof {proof_id} ({intent_cmd}) has step_up.state={su_state}, expected BOUND"
+        );
+        let bound_at = su_rec.get("bound_at").and_then(|v| v.as_str()).unwrap_or("");
+        assert!(
+            !bound_at.is_empty(),
+            "B27-01: consumed DEV-27 proof {proof_id} ({intent_cmd}) missing bound_at in step_up.proofs"
+        );
+        let receipt_id = su_rec
+            .get("mutation_receipt_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        assert!(
+            !receipt_id.is_empty(),
+            "B27-01: consumed DEV-27 proof {proof_id} ({intent_cmd}) missing mutation_receipt_id in step_up.proofs"
+        );
+    }
+    assert!(
+        saw_settings_update >= 1,
+        "B27-01: expected >= 1 consumed CR-01.settings.update.v1 proof, saw {saw_settings_update}"
+    );
+    assert!(
+        saw_form_publish >= 1,
+        "B27-01: expected >= 1 consumed CR-04.form.publish.v1 proof, saw {saw_form_publish}"
+    );
+    println!("DEV27_B27_01_STEP_UP_CONSISTENCY=PASS");
+
     // 7. Start Core Instance #2 on SAME port & SAME PG DB, run Chromium Phase 2 (C08 durability, C09, C10 + PNGs 15, 16, 18), stop cleanly via SIGTERM.
     let mut core_2 = spawn_serve(
         &core_bin,

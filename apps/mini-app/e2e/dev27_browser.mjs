@@ -937,13 +937,44 @@ async function runPhase1(browser, opts) {
       '[data-testid="community-description-input"]',
       'Пространство сообщества Gamma для структурированного онбординга участников.',
     );
-    await ownerPage.completeStepUp('community-desc-stepup');
+    const descProofId = await ownerPage.completeStepUp('community-desc-stepup');
     await ownerPage.clickWhenEnabled('[data-testid="community-description-save-btn"]');
     await ownerPage.waitForSelector('[data-testid="community-description-saved-notice"]');
     const descAfter = await ownerPage.textOf('[data-testid="community-description-text"]');
     assert(
       Boolean(descAfter && descAfter.includes('Gamma')),
       `C02_DESC_UPDATE persisted description missing Gamma: ${descAfter}`,
+    );
+
+    // B27-01: verify single-use Step-Up proof replay denial on CR-01.settings.update.v1
+    const gammaSettingsAfter = await ownerPage.browserContractCall(
+      'CR-01.settings.read.v1',
+      {
+        request_id: randId('req'),
+        scope: alphaScope,
+        input: { view: 'SETTINGS', community_id: 'comm-gamma' },
+      },
+      { includeCsrf: false },
+    );
+    assert(
+      gammaSettingsAfter.status === 200 && Number(gammaSettingsAfter.json?.result?.community?.version) >= 2,
+      `C02_DESC_REPLAY settings.read failed: status=${gammaSettingsAfter.status} ver=${gammaSettingsAfter.json?.result?.community?.version}`,
+    );
+    const replayDesc = await ownerPage.browserContractCall('CR-01.settings.update.v1', {
+      request_id: randId('req'),
+      idempotency_key: randId('idem'),
+      expected_version: Number(gammaSettingsAfter.json.result.community.version),
+      scope: alphaScope,
+      input: {
+        intent: 'COMMUNITY_HOME',
+        community_id: 'comm-gamma',
+        description: 'Повторное использование Step-Up proof должно отклоняться сервером.',
+      },
+      security_references: { proof_id: descProofId },
+    });
+    assert(
+      replayDesc.status === 409 && replayDesc.json?.code === 'INVALID_STATE',
+      `C02_DESC_REPLAY expected 409 INVALID_STATE on consumed proof reuse, got status=${replayDesc.status} code=${replayDesc.json?.code || 'NONE'}`,
     );
     console.log('DEV27_CRITERION_02=PASS');
 
@@ -1048,13 +1079,57 @@ async function runPhase1(browser, opts) {
       'comm-gamma published v3',
     );
     await ownerPage.evalJs(`document.querySelector('[data-testid="form-publish-success"]')?.scrollIntoView({ block: 'center' })`);
-    await sleep(100);
-    await ownerPage.captureScreenshot('07_form_publish_confirmation.png', 320, 320);
+    await sleep(120);
+    const scrollY07 = await ownerPage.evalJs(`Math.round(window.scrollY)`);
+    const shot07 = await ownerPage.captureScreenshot('07_form_publish_confirmation.png', 320, 320);
 
+    // V27-01: Frame 08_form_versions.png distinctly on the form version history card & list
+    // cleanly below the sticky top header (avoiding bottom-clamp collision with 07).
     await ownerPage.waitForSelector('[data-testid="form-versions-list"]');
-    await ownerPage.evalJs(`document.querySelector('[data-testid="form-versions-list"]')?.scrollIntoView({ block: 'start' })`);
-    await sleep(100);
-    await ownerPage.captureScreenshot('08_form_versions.png', 320, 320);
+    await ownerPage.waitForSelector('[data-testid="form-version-item-v3"]');
+    const scrollMetrics08 = await ownerPage.evalJs(`(() => {
+      const header = document.querySelector('[data-testid="app-header"]');
+      const headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 56;
+      const panel = document.querySelector('[data-testid="form-versions-panel"]')
+        || document.querySelector('[data-testid="form-versions-list"]');
+      const list = document.querySelector('[data-testid="form-versions-list"]');
+      const pubSec = document.querySelector('[data-testid="form-publish-section"]');
+      if (!panel || !list) return { ok: false };
+      const beforeY = Math.round(window.scrollY);
+      const panelRect = panel.getBoundingClientRect();
+      const targetY = Math.max(0, Math.round(window.scrollY + panelRect.top - headerH - 12));
+      window.scrollTo(0, targetY);
+      let afterY = Math.round(window.scrollY);
+      if (Math.abs(afterY - beforeY) < 24) {
+        const listBottomNow = list.getBoundingClientRect().bottom;
+        const spaceBelowList = Math.floor(window.innerHeight - listBottomNow);
+        const pubH = pubSec ? Math.round(pubSec.getBoundingClientRect().height) : 200;
+        const shiftUp = spaceBelowList > 92
+          ? Math.max(80, Math.min(220, spaceBelowList - 12))
+          : Math.min(220, Math.max(80, pubH - 16));
+        window.scrollTo(0, Math.max(0, beforeY - shiftUp));
+        afterY = Math.round(window.scrollY);
+      }
+      const listRect = list.getBoundingClientRect();
+      const v3Rect = document.querySelector('[data-testid="form-version-item-v3"]')?.getBoundingClientRect();
+      return {
+        ok: true,
+        beforeY,
+        afterY,
+        listVisible: listRect.bottom > headerH && listRect.top < window.innerHeight,
+        v3Visible: Boolean(v3Rect && v3Rect.bottom > headerH && v3Rect.top < window.innerHeight),
+      };
+    })()`);
+    assert(
+      scrollMetrics08.ok && scrollMetrics08.listVisible && scrollMetrics08.v3Visible,
+      `V27-01 form-versions-list/v3 not visible in 08_form_versions.png: ${JSON.stringify(scrollMetrics08)}`,
+    );
+    await sleep(120);
+    const shot08 = await ownerPage.captureScreenshot('08_form_versions.png', 320, 320);
+    assert(
+      shot08.sha256 !== shot07.sha256,
+      `V27-01 08_form_versions.png must be visually distinct from 07_form_publish_confirmation.png (both sha256=${shot08.sha256}, scrollY07=${scrollY07}, scrollY08=${scrollMetrics08.afterY})`,
+    );
 
     await ownerPage.assertCleanRuntime('C02_04_OWNER');
     await ownerPage.assertNoSecretOrAnswerLeaks('C02_04_OWNER');
@@ -1375,6 +1450,27 @@ async function runPhase1(browser, opts) {
         assert(
           d6.status === 200 && d6.json?.result?.version === 6,
           `C07_V6 draft save failed: status=${d6.status} code=${d6.json?.code || 'NONE'} ver=${d6.json?.result?.version}`,
+        );
+
+        // B27-01: verify single-use Step-Up proof replay denial on CR-04.form.publish.v1
+        // With active draft v6 present, preconditions pass and proof consumption rejects reuse with 409 INVALID_STATE.
+        const replayPub5 = await ownerPage.browserContractCall('CR-04.form.publish.v1', {
+          request_id: randId('req'),
+          idempotency_key: randId('idem'),
+          expected_version: 6,
+          scope: alphaScope,
+          input: {
+            community_id: 'comm-gamma',
+            form_id: gammaFormId,
+            choices: v4Choices,
+            rules_text: v6Ru,
+            rules_i18n: { ru: v6Ru, en: v6En },
+          },
+          security_references: { proof_id: pub5Proof },
+        });
+        assert(
+          replayPub5.status === 409 && replayPub5.json?.code === 'INVALID_STATE',
+          `C07_PUB5_REPLAY expected 409 INVALID_STATE on consumed proof reuse, got status=${replayPub5.status} code=${replayPub5.json?.code || 'NONE'}`,
         );
 
         const pub7Proof = await mintDirectStepUpProof(ownerPage, alphaScope, 'CR-04.form.publish.v1', gammaFormId);
