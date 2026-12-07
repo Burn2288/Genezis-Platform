@@ -37,3 +37,4 @@
   - Exact parity with `docs/development/DEV-28/run_functional.py`: all 14 `DEV28_*` env vars, all 18 PNG filenames and min dimensions, `DEV28_CRITERION_01..10=PASS`, `DEV28_METRICS_VECTOR_JSON=`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, and zero sensitive/PII leak patterns.
   - All locked `data-testid`s aligned with Wave 3 contracts (`S3`, `S5`, `S8`).
 - **Live Runtime Execution:** Executes on Linux CI (`dev28-functional`) via `docs/development/DEV-28/run_functional.py`.
+- **CI Fix #1 (`dev28-functional-02` -> `03`):** Added closed-schema required `form_version` and `rules_version` to `C04_APP2_SUBMIT1` `CR-05.source.submit.v1` payload and added `analytics-refresh-btn` reload + non-Cyrillic settle wait in `C10_EN` before capturing `18_analytics_english.png`.

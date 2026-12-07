@@ -1137,7 +1137,9 @@ async function runPhase1(browser, opts, adapterToken) {
         scope: alphaScope,
         input: {
           submission_id: app2Sub1,
+          form_version: Number(st1.json.result.form_version || 1),
           answer: { choice_id: 'ch-telegram-channel' },
+          rules_version: 1,
           accepted_rules: true,
         },
       });
@@ -1872,6 +1874,12 @@ async function runPhase2(browser, opts) {
     await respPage.waitForCondition(
       `(() => { const t = document.querySelector('[data-testid="analytics-view"]')?.textContent || ''; return /Traffic Sources|Analytics/i.test(t); })()`,
       'EN locale analytics heading',
+      10_000,
+    );
+    await respPage.clickWhenEnabled('[data-testid="analytics-refresh-btn"]');
+    await respPage.waitForCondition(
+      `(() => { const el = document.querySelector('[data-testid="analytics-view"]'); const t = el ? (el.textContent || '') : ''; return /Traffic Sources|Analytics/i.test(t) && !/[А-Яа-яЁё]/.test(t); })()`,
+      'EN locale analytics refreshed without Cyrillic',
       10_000,
     );
     await respPage.assertNoRawI18nKeys('C10_EN');
