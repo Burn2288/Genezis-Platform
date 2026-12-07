@@ -786,7 +786,8 @@ class IsolatedPage {
   async assertNoRawI18nKeys(label) {
     const rawKeys = await this.evalJs(`(() => {
       const txt = document.body.innerText || '';
-      return (txt.match(/\\b(?:app|entry|home|settings|reentry|states|roles|unavailable|dialog|analytics)\\.[a-zA-Z0-9_.]+\\b/g) || []).slice(0, 10);
+      const cleaned = txt.replace(/\\bCR-\\d{2}\\.[a-zA-Z0-9_.]+\\.v\\d+\\b/g, ' ');
+      return (cleaned.match(/\\b(?:app|entry|home|settings|reentry|states|roles|unavailable|dialog|analytics)\\.[a-zA-Z0-9_.]+\\b/g) || []).slice(0, 10);
     })()`);
     assert(Array.isArray(rawKeys) && rawKeys.length === 0, `${label}: raw i18n keys: ${JSON.stringify(rawKeys)}`);
   }
@@ -1954,6 +1955,11 @@ async function runPhase2(browser, opts) {
     await respPage.waitForCondition(
       `(() => { const t = document.querySelector('[data-testid="analytics-view"]')?.textContent || ''; return /Traffic Sources|Analytics/i.test(t); })()`,
       'EN locale analytics heading',
+      10_000,
+    );
+    await respPage.waitForCondition(
+      `(() => { const btn = document.querySelector('[data-testid="lang-quick-toggle"]'); return Boolean(btn && !btn.disabled); })()`,
+      'EN locale lang-quick-toggle settled',
       10_000,
     );
     await respPage.clickWhenEnabled('[data-testid="analytics-refresh-btn"]');
