@@ -1,13 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { isApiError } from "../api/client";
 import { readCommunityHome, readOnboardingProjection } from "../api/onboarding";
 import type {
   ApiError,
   HomeReadResult,
   OnboardingSelfProjection,
-  OnboardingStateValue,
   ScopeSelector,
 } from "../api/types";
+import {
+  AttributionCaptureSummary,
+  type AttributionCaptureSummaryProps,
+  type TouchHistoryItem,
+} from "../components/AttributionCaptureSummary";
 import {
   ErrorState,
   LoadingState,
@@ -17,6 +31,7 @@ import {
 import { StatusBadge, type StatusTone } from "../components/StatusBadge";
 import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
+import { SourceCorrectionPanel } from "./SourceCorrectionPanel";
 
 export interface OnboardingStatusViewProps {
   readonly communityId: string;
@@ -26,6 +41,71 @@ export interface OnboardingStatusViewProps {
   readonly onStartOrResume?: () => void;
   readonly onBackToHome?: () => void;
   readonly onProjectionLoaded?: (projection: OnboardingSelfProjection | null) => void;
+}
+
+interface Dev28SelfProjectionFields {
+  readonly touchHistory: readonly TouchHistoryItem[] | null;
+  readonly firstTouch: TouchHistoryItem | null;
+  readonly lastTouch: TouchHistoryItem | null;
+  readonly confirmedEntryGeneration: number | null;
+  readonly reusedFromSubmissionId: string | null;
+  readonly correctionId: string | null;
+  readonly correctionState: string | null;
+  readonly deletionState: string | null;
+}
+
+function extractDev28Fields(
+  projection: OnboardingSelfProjection | null,
+): Dev28SelfProjectionFields {
+  if (!projection) {
+    return {
+      touchHistory: null,
+      firstTouch: null,
+      lastTouch: null,
+      confirmedEntryGeneration: null,
+      reusedFromSubmissionId: null,
+      correctionId: null,
+      correctionState: null,
+      deletionState: null,
+    };
+  }
+  const raw = projection as unknown as Record<string, unknown>;
+  const touchHistory = Array.isArray(raw.touch_history)
+    ? (raw.touch_history as readonly TouchHistoryItem[])
+    : null;
+  const firstTouch =
+    raw.first_touch && typeof raw.first_touch === "object"
+      ? (raw.first_touch as TouchHistoryItem)
+      : null;
+  const lastTouch =
+    raw.last_touch && typeof raw.last_touch === "object"
+      ? (raw.last_touch as TouchHistoryItem)
+      : null;
+  const confirmedEntryGeneration =
+    typeof raw.confirmed_entry_generation === "number"
+      ? raw.confirmed_entry_generation
+      : null;
+  const reusedFromSubmissionId =
+    typeof raw.reused_from_submission_id === "string"
+      ? raw.reused_from_submission_id
+      : null;
+  const correctionId =
+    typeof raw.correction_id === "string" ? raw.correction_id : null;
+  const correctionState =
+    typeof raw.correction_state === "string" ? raw.correction_state : null;
+  const deletionState =
+    typeof raw.deletion_state === "string" ? raw.deletion_state : null;
+
+  return {
+    touchHistory,
+    firstTouch,
+    lastTouch,
+    confirmedEntryGeneration,
+    reusedFromSubmissionId,
+    correctionId,
+    correctionState,
+    deletionState,
+  };
 }
 
 interface StatusCopy {
@@ -49,10 +129,14 @@ interface StatusCopy {
   readonly subInProgressBadge: string;
   readonly subSubmittedBadge: string;
   readonly subExpiredBadge: string;
+  readonly subDeletionPendingBadge: string;
+  readonly subDeletedBadge: string;
   readonly subNotStartedDesc: string;
   readonly subInProgressDesc: string;
   readonly subSubmittedDesc: string;
   readonly subExpiredDesc: string;
+  readonly subDeletionPendingDesc: string;
+  readonly subDeletedDesc: string;
   readonly decisionNotIssuedBadge: string;
   readonly decisionNotIssuedDesc: string;
   readonly grantNoneBadge: string;
@@ -82,26 +166,28 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
   ru: {
     title: "Статус анкеты и доступа",
     subtitle:
-      "Раздельные серверные статусы заявки, решения, доступа, наблюдения Telegram и внешних операций.",
+      "Раздельные серверные статусы заявки, решения о допуске, доступа, наблюдения Telegram и внешних операций.",
     recheckBtn: "Проверить статус повторно",
     recheckingBtn: "Проверка статуса…",
     recheckHint:
-      "Повторная проверка только читает текущее серверное состояние и никогда не создаёт дубликат отправки.",
-    loadingLabel: "Загрузка актуального статуса онбординга…",
+      "Повторная проверка только читает актуальное состояние сервера и никогда не создаёт дубликат отправки.",
+    loadingLabel: "Загрузка актуального статуса…",
     backToHomeBtn: "На главную сообщества",
     actionStartBtn: "Начать анкету",
     actionResumeBtn: "Продолжить заполнение",
     actionRestartBtn: "Начать новую попытку",
     communityLabel: "Сообщество",
-    rowSubmissionTitle: "1. Анкета участника (OnboardingSubmission)",
-    rowDecisionTitle: "2. Запрос доступа и решение (AccessRequest / Decision)",
-    rowGrantTitle: "3. Выдача доступа (AccessGrant)",
-    rowObservationTitle: "4. Наблюдение членства Telegram (TelegramMembershipObservation)",
-    rowOperationTitle: "5. Внешние операции (Operation)",
+    rowSubmissionTitle: "1. Статус анкеты",
+    rowDecisionTitle: "2. Запрос и решение о допуске",
+    rowGrantTitle: "3. Доступ к сообществу",
+    rowObservationTitle: "4. Наблюдение членства Telegram",
+    rowOperationTitle: "5. Внешние операции",
     subNotStartedBadge: "Не начата (NOT_STARTED)",
     subInProgressBadge: "Черновик в работе (IN_PROGRESS)",
     subSubmittedBadge: "Отправлена (SUBMITTED)",
     subExpiredBadge: "Срок истёк (EXPIRED)",
+    subDeletionPendingBadge: "Ожидает удаления (DELETION_PENDING)",
+    subDeletedBadge: "Удалена (DELETED)",
     subNotStartedDesc: "Попытка прохождения анкеты в этом сообществе ещё не создавалась.",
     subInProgressDesc:
       "Черновик сохранён на сервере и привязан к зафиксированным версиям анкеты и правил.",
@@ -109,14 +195,18 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "Анкета зафиксирована на сервере в статусе SUBMITTED. Отправка анкеты сама по себе НЕ означает одобрение или выдачу доступа.",
     subExpiredDesc:
       "Предыдущая попытка истекла и больше не редактируется. Вы можете начать новую попытку по актуальным правилам.",
-    decisionNotIssuedBadge: "Решение не вынесено (NOT_ISSUED / DEV-28 Queue)",
+    subDeletionPendingDesc:
+      "Ответ скрыт из активного чтения и аналитики и ожидает подтверждения барьера восстановления. Учётная запись и права доступа не затронуты.",
+    subDeletedDesc:
+      "Ответ удалён и подтверждён по всем контурам приватности. Операционная учётная запись и независимые права доступа сохранены.",
+    decisionNotIssuedBadge: "Решение не вынесено (Задача дорожной карты №25)",
     decisionNotIssuedDesc:
-      "Решение по допуску не принималось: очередь рассмотрения и модерации относится к этапу DEV-28.",
+      "Решение о допуске не принималось: очередь рассмотрения и одобрения заявок относится к задаче дорожной карты №25.",
     grantNoneBadge: "Нет выданного доступа (NONE)",
     grantNoneDesc: "Доступ никогда не выдаётся автоматически при отправке анкеты.",
     obsUnknownBadge: "Неизвестно — не наблюдалось (UNKNOWN)",
     obsUnknownDesc:
-      "Не наблюдалось / проверка членства в Telegram не входит в область DEV-27.",
+      "Фактическое членство в Telegram ещё не подтверждено отдельной проверкой.",
     opNoneBadge: "Нет операций (NONE)",
     opNoneDesc: "Никаких внешних действий в Telegram не выполнялось.",
     submissionIdLabel: "ID анкеты",
@@ -138,7 +228,7 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
   en: {
     title: "Onboarding & Access Status",
     subtitle:
-      "Authoritative server statuses separated across submission, decision, grant, Telegram observation, and external operations.",
+      "Authoritative server statuses separated across submission, admission decision, access grant, Telegram observation, and external operations.",
     recheckBtn: "Re-check status",
     recheckingBtn: "Re-checking…",
     recheckHint:
@@ -149,15 +239,17 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
     actionResumeBtn: "Resume form",
     actionRestartBtn: "Start new attempt",
     communityLabel: "Community",
-    rowSubmissionTitle: "1. OnboardingSubmission",
-    rowDecisionTitle: "2. AccessRequest / Decision",
-    rowGrantTitle: "3. AccessGrant",
-    rowObservationTitle: "4. TelegramMembershipObservation",
-    rowOperationTitle: "5. Operation",
+    rowSubmissionTitle: "1. Onboarding Submission",
+    rowDecisionTitle: "2. Admission Decision",
+    rowGrantTitle: "3. Community Access Grant",
+    rowObservationTitle: "4. Telegram Membership Observation",
+    rowOperationTitle: "5. External Operations",
     subNotStartedBadge: "Not started (NOT_STARTED)",
     subInProgressBadge: "In progress (IN_PROGRESS)",
     subSubmittedBadge: "Submitted (SUBMITTED)",
     subExpiredBadge: "Expired (EXPIRED)",
+    subDeletionPendingBadge: "Deletion pending (DELETION_PENDING)",
+    subDeletedBadge: "Deleted (DELETED)",
     subNotStartedDesc: "No onboarding attempt has been started in this community yet.",
     subInProgressDesc:
       "Your server-backed draft is active and bound to its frozen form and rules versions.",
@@ -165,13 +257,18 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "Your submission is recorded as SUBMITTED on the server. Submitting the form does NOT approve access or issue a grant.",
     subExpiredDesc:
       "This onboarding attempt has expired and can no longer be edited. Start a fresh attempt against current published rules.",
-    decisionNotIssuedBadge: "NOT_ISSUED / DEV-28 Queue",
+    subDeletionPendingDesc:
+      "Your source answer is hidden from active reads and analytics while awaiting restore-barrier confirmation. Operational identity and grants remain untouched.",
+    subDeletedDesc:
+      "Your source answer deletion is confirmed across privacy lanes. Operational identity and independent grants remain intact.",
+    decisionNotIssuedBadge: "Decision not issued (Roadmap Task №25)",
     decisionNotIssuedDesc:
-      "No access decision has been issued. Admission review and approval decisions belong to DEV-28.",
+      "No admission decision has been issued. Application review and approval belong to Roadmap Task №25.",
     grantNoneBadge: "NONE",
     grantNoneDesc: "Community access is never auto-granted upon form submission.",
     obsUnknownBadge: "UNKNOWN",
-    obsUnknownDesc: "Not observed / Telegram membership check is out of DEV-27 scope.",
+    obsUnknownDesc:
+      "Telegram chat membership has not yet been confirmed by a separate observation check.",
     opNoneBadge: "NONE",
     opNoneDesc: "No live Telegram effect executed.",
     submissionIdLabel: "Submission ID",
@@ -193,7 +290,7 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
 };
 
 function submissionStatusMeta(
-  state: OnboardingStateValue,
+  state: string,
   copy: StatusCopy,
 ): { tone: StatusTone; icon: string; label: string; description: string } {
   switch (state) {
@@ -211,6 +308,20 @@ function submissionStatusMeta(
         icon: "i",
         label: copy.subSubmittedBadge,
         description: copy.subSubmittedDesc,
+      };
+    case "DELETION_PENDING":
+      return {
+        tone: "warn",
+        icon: "!",
+        label: copy.subDeletionPendingBadge,
+        description: copy.subDeletionPendingDesc,
+      };
+    case "DELETED":
+      return {
+        tone: "neutral",
+        icon: "•",
+        label: copy.subDeletedBadge,
+        description: copy.subDeletedDesc,
       };
     case "EXPIRED":
       return {
@@ -245,13 +356,12 @@ function formatExpiryReason(reason: string | null, copy: StatusCopy): string | n
 }
 
 /**
- * DEV-27 S7: `ONB-STATUS` Onboarding Status Screen.
+ * DEV-27/DEV-28 `ONB-STATUS` Onboarding Status Screen.
  *
- * Strictly separates `OnboardingSubmission`, `AccessRequest / Decision`,
- * `AccessGrant`, `TelegramMembershipObservation`, and `Operation` so a
- * `SUBMITTED` form is NEVER presented as `APPROVED`, granted, or externally
- * confirmed in Telegram. Supports read-only status re-check without duplicating
- * any submission and stores zero form data in browser storage.
+ * Strictly separates submission, admission decision (Roadmap Task №25), access grant,
+ * Telegram membership observation, and external operations. Integrates `SourceCorrectionPanel`
+ * (`CR-05.source.read.v1`, `CR-13.submission.{correct,delete}.v1`, `CR-13.correction.read.v1`)
+ * and passes live DEV-28 touch-history / reentry / deletion fields into `AttributionCaptureSummary`.
  */
 export function OnboardingStatusView({
   communityId,
@@ -344,9 +454,13 @@ export function OnboardingStatusView({
     void loadStatus(false);
   }, [loadStatus]);
 
-  const submissionState: OnboardingStateValue =
-    selfProjection?.state ?? homeRead?.onboarding.state ?? "NOT_STARTED";
-  const subMeta = submissionStatusMeta(submissionState, copy);
+  const dev28 = useMemo(() => extractDev28Fields(selfProjection), [selfProjection]);
+
+  const rawState: string =
+    dev28.deletionState === "DELETION_PENDING" || dev28.deletionState === "DELETED"
+      ? dev28.deletionState
+      : (selfProjection?.state ?? homeRead?.onboarding.state ?? "NOT_STARTED");
+  const subMeta = submissionStatusMeta(rawState, copy);
 
   const resolvedSubmissionId =
     selfProjection?.submission_id ?? homeRead?.onboarding.submission_id ?? submissionId ?? null;
@@ -358,12 +472,56 @@ export function OnboardingStatusView({
   const operationState = selfProjection?.operation_state ?? "NONE";
   const observedAt = homeRead?.observed_at ?? null;
 
+  const isDeletedState = rawState === "DELETION_PENDING" || rawState === "DELETED";
+
   const actionButtonLabel =
-    submissionState === "IN_PROGRESS"
+    rawState === "IN_PROGRESS"
       ? copy.actionResumeBtn
-      : submissionState === "EXPIRED"
+      : rawState === "EXPIRED"
         ? copy.actionRestartBtn
         : copy.actionStartBtn;
+
+  const enhancedAttributionNode = useMemo<ReactNode>(() => {
+    const injectedProps: Partial<AttributionCaptureSummaryProps> = {
+      touchHistory: dev28.touchHistory,
+      firstTouch: dev28.firstTouch,
+      lastTouch: dev28.lastTouch,
+      confirmedEntryGeneration: dev28.confirmedEntryGeneration,
+      reusedFromSubmissionId: dev28.reusedFromSubmissionId,
+      deletionState: dev28.deletionState,
+      state: rawState,
+    };
+
+    if (attributionSlot) {
+      if (
+        isValidElement<AttributionCaptureSummaryProps>(attributionSlot) &&
+        attributionSlot.type === AttributionCaptureSummary
+      ) {
+        const el = attributionSlot as ReactElement<AttributionCaptureSummaryProps>;
+        return cloneElement(el, {
+          ...injectedProps,
+          attribution: el.props.attribution ?? selfProjection?.attribution ?? null,
+        });
+      }
+      return attributionSlot;
+    }
+
+    if (
+      selfProjection?.attribution ||
+      dev28.firstTouch ||
+      dev28.lastTouch ||
+      (dev28.touchHistory && dev28.touchHistory.length > 0)
+    ) {
+      return (
+        <AttributionCaptureSummary
+          attribution={selfProjection?.attribution ?? null}
+          locale={locale}
+          {...injectedProps}
+        />
+      );
+    }
+    return null;
+  }, [attributionSlot, dev28, locale, rawState, selfProjection]);
 
   const monoStyle = {
     fontFamily: "var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)",
@@ -543,7 +701,7 @@ export function OnboardingStatusView({
             )}
           </div>
 
-          {/* Row 2: AccessRequest / Decision */}
+          {/* Row 2: Admission Decision (Roadmap Task №25) */}
           <div className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
             <div
               style={{
@@ -651,10 +809,28 @@ export function OnboardingStatusView({
             </p>
           </div>
 
-          {/* Optional attribution summary slot (provided by S8/S9) */}
-          {attributionSlot && (
+          {/* DEV-28 Individual Source Read, Correction & Privacy Deletion */}
+          {resolvedSubmissionId && (
+            <SourceCorrectionPanel
+              tenantId={effectiveTenantId}
+              communityId={communityId}
+              submissionId={resolvedSubmissionId}
+              submissionVersion={selfProjection?.version ?? null}
+              formId={selfProjection?.form_id ?? null}
+              formVersion={selfProjection?.form_version ?? null}
+              state={rawState}
+              reusedFromSubmissionId={dev28.reusedFromSubmissionId}
+              deletionState={dev28.deletionState}
+              correctionId={dev28.correctionId}
+              correctionState={dev28.correctionState}
+              onMutated={handleRecheck}
+            />
+          )}
+
+          {/* Attribution & Touch History Summary */}
+          {enhancedAttributionNode && (
             <div className="stack-sm" data-testid="onb-status-attribution-slot">
-              {attributionSlot}
+              {enhancedAttributionNode}
             </div>
           )}
 
@@ -670,7 +846,7 @@ export function OnboardingStatusView({
             }}
           >
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              {onStartOrResume && submissionState !== "SUBMITTED" && (
+              {onStartOrResume && rawState !== "SUBMITTED" && !isDeletedState && (
                 <button
                   type="button"
                   className="btn btn-primary touch-target"
