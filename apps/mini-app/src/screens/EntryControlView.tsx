@@ -17,6 +17,7 @@ import {
   cancelReminder,
   completeFlexibleOnboarding,
   evaluateReminders,
+  liftRestriction,
   readEntryProjection,
   reconcileOperation,
   requestFallbackRecovery,
