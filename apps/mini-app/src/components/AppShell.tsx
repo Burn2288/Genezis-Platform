@@ -34,6 +34,8 @@ export interface AppShellProps {
   canViewEntryControl?: boolean;
   onGoQueue?: () => void;
   canViewQueue?: boolean;
+  onGoSpaces?: () => void;
+  spacesPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -48,6 +50,7 @@ const DEV27_NAV_COPY = {
     analytics: "Источники трафика",
     entryControl: "Вход",
     queue: "Очередь",
+    spaces: "Пространства",
   },
   en: {
     community: "Community",
@@ -56,6 +59,7 @@ const DEV27_NAV_COPY = {
     analytics: "Traffic Sources",
     entryControl: "Entry",
     queue: "Queue",
+    spaces: "Spaces",
   },
 } as const;
 
@@ -85,6 +89,8 @@ export function AppShell({
   canViewEntryControl,
   onGoQueue,
   canViewQueue,
+  onGoSpaces,
+  spacesPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -125,6 +131,7 @@ export function AppShell({
   const analyticsActive = currentRoute.kind === "analytics";
   const entryControlActive = currentRoute.kind === "entryControl";
   const queueActive = currentRoute.kind === "queue";
+  const spacesActive = currentRoute.kind === "spaces";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -308,6 +315,17 @@ export function AppShell({
                 onClick={onGoQueue}
               >
                 {dev27Nav.queue}
+              </button>
+            )}
+            {showMgmtNav && onGoSpaces && spacesPermitted !== false && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-spaces"
+                aria-current={spacesActive ? "page" : undefined}
+                onClick={onGoSpaces}
+              >
+                {dev27Nav.spaces}
               </button>
             )}
             <button

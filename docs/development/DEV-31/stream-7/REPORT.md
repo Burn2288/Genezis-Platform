@@ -52,3 +52,36 @@ Added fail-closed helpers and action constants:
 
 - Python static verification (LF-only `0` CR, `0` tabs, balanced delimiters, Rust 1.85.0 edition 2024 clean, zero let-chains, zero `gen`, zero ambient clock calls, zero unused imports, all preserved + added public signatures verified) passed cleanly.
 - `cargo` is not installed on this local Windows worktree host; full `cargo test` compilation and execution runs on GitHub Actions Linux CI after Wave 2 merge.
+
+---
+
+# DEV-31 Wave 3A — Stream S7 Report (Mini App `/app/spaces` Routing, Shell Nav & Responsive Styles)
+
+- **Base Commit:** `1f2dd127b674a55402621901d21c71c3e5cf17db` (DEV-31 Wave 2 merged)
+- **Owned Wave 3A Files Modified:**
+  1. `apps/mini-app/src/router.ts`
+  2. `apps/mini-app/src/components/AppShell.tsx`
+  3. `apps/mini-app/src/App.tsx`
+  4. `apps/mini-app/src/styles/global.css`
+  5. `docs/development/DEV-31/stream-7/REPORT.md`
+
+Strictly zero edits outside Wave 3A S7 ownership (`SpacesView.tsx`, `api/spaces.ts`, `i18n/spacesCopy.ts`, `InitialSpacesPolicyPanel.tsx`, `GrantsLifecyclePanel.tsx`, `OnboardingStatusView.tsx`, and Rust files untouched).
+
+## Wave 3A Changes
+
+1. **`apps/mini-app/src/router.ts`:**
+   - Added `{ kind: "spaces" }` to `AppRoute`.
+   - Mapped `routeToPath({ kind: "spaces" })` -> `"/app/spaces"` and `parseRoutePath("/app/spaces")` -> `{ kind: "spaces" }`.
+2. **`apps/mini-app/src/components/AppShell.tsx`:**
+   - Added optional props `onGoSpaces?: () => void` and `spacesPermitted?: boolean` (defaults to permitted for non-bootstrap authenticated sessions unless explicitly `false`).
+   - Added RU/EN labels (`"Пространства"` / `"Spaces"`) in `DEV27_NAV_COPY` and rendered `<button data-testid="nav-spaces" className="btn btn-nav touch-target" aria-current={spacesActive ? "page" : undefined}>` inside `<nav className="app-nav">`.
+3. **`apps/mini-app/src/App.tsx`:**
+   - Imported `{ SpacesView }` from `"./screens/SpacesView"` matching the locked `S3` `SpacesViewProps` contract (`locale`, `activeTenantId`, `subjectId`, `permittedActions: string[]`, `onGoOnboarding`, `onGoQueue`).
+   - Added `onNavigateSpaces?: () => void` to `RoleHomeScreenProps`, wired `handleGoSpaces` + feature slugs (`spaces`/`community_spaces`/`initial_spaces`), derived memoized `permittedActionIds: string[]` from `home.permittedActions`, rendered `<SpacesView ... />` for `case "spaces"`, and passed `onGoSpaces` / `spacesPermitted` into `<AppShell>`.
+4. **`apps/mini-app/src/styles/global.css`:**
+   - Added DEV-31 responsive styles (`spaces-*`, `policy-*`, `grants-*`) guaranteeing zero horizontal overflow at `320px`, `box-sizing: border-box; min-width: 0; max-width: 100%` on cards/controls/lists/pill rows, `>= 44px` touch targets on buttons/pills, compact non-stretched checkboxes, single-column layout `< 960px`, and clean 2-column grid layout `>= 960px`.
+
+## Wave 3A Local Verification
+
+- Python static verification (LF-only `0` CR, `0` tabs, balanced TS/JSX/CSS delimiters, `AppRoute` exhaustiveness, exact `SpacesView` import & props seam, `nav-spaces` RU/EN & testid, responsive CSS classes & media query) passed cleanly.
+- `tsc` / `vite` build and Playwright verification run on Linux CI after Wave 3A merge.
