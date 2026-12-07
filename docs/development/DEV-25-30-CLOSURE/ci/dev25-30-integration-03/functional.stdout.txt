@@ -1,0 +1,29 @@
+
+running 1 test
+test dev25_30_combined_functional_integration_test ... INT25_30_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+INT25_30_CRITERION_01=PASS
+INT25_30_SCREENSHOT 01_entry_roles.png bytes=66599 dims=390x844 sha256=791f009549a90d869ba85cd26f75d84c6241f9f6a35d02597d96113653652fde
+INT25_30_CRITERION_02=PASS
+INT25_30_SCREENSHOT 02_projects_team_bots.png bytes=66874 dims=390x844 sha256=3161d305ce17a4502f6ed46c91f222509c189ee60f446cbebd8fe1f600222e02
+INT25_30_CRITERION_03=PASS
+INT25_30_SCREENSHOT 03_forms_onboarding.png bytes=74188 dims=390x844 sha256=73a877ce77d5c3cabaf6eb79a9965f8d0b0e6fb2392e8a225a120a4bea606782
+INT25_30_CRITERION_04=PASS
+INT25_30_SCREENSHOT 04_attribution_analytics.png bytes=68434 dims=390x844 sha256=8ac0f0b45752e0919ee5235dea3a7133e3adcb66b46f0e8d013872b059ddfd43
+INT25_30_CRITERION_05=PASS
+INT25_30_SCREENSHOT 05_entry_policies.png bytes=72287 dims=390x844 sha256=b9ba1376f0a07462dff75c69e84ef91a45bd6afb2876dddd14726e285c619310
+INT25_30_CRITERION_06=PASS
+INT25_30_SCREENSHOT 06_guard_fallback.png bytes=67627 dims=390x844 sha256=b3ad1efd3d325619788aee487f074248c4dc8a678737d645e26e4f3daa8374c0
+INT25_30_CRITERION_07=PASS
+INT25_30_SCREENSHOT 07_decision_queue.png bytes=67344 dims=390x844 sha256=46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7
+INT25_30_CRITERION_08=PASS
+INT25_30_SCREENSHOT 08_override_applicant_status.png bytes=72772 dims=390x844 sha256=b40686623d2fdd525ea97a7c927c829bc8743d036eb6cd13a45cd1676dbb65d0
+INT25_30_CRITERION_09=PASS
+INT25_30_SCREENSHOT 09_post_restart_persistence.png bytes=72737 dims=390x844 sha256=90a372f06e1f75e0c23d51e1c863c74cf4bc5a30482f2602fe290b006f8500fe
+INT25_30_SCREENSHOT 10_desktop_overview.png bytes=118163 dims=1280x800 sha256=48abda9de959973741a08ca3c7fc5718c35b26ae401f3c7a283745b3f7b0abb4
+INT25_30_MATRIX_JSON={"scenarios_passed":10,"restart_persisted":true,"closure_ready":true,"dev_range":"DEV-25..DEV-30","scenarios":{"c01_launch_csp_spa_vendor":true,"c02_auth_session_roles_i18n":true,"c03_projects_team_custody_binding_bot_token_reject":true,"c04_forms_onboarding_submit":true,"c05_attribution_analytics_rbac":true,"c06_entry_policy_strict_flexible_basic_reject":true,"c07_guard_expiry_flexible_sanction_reminder_op":true,"c08_decision_queue_live_enqueue_three_axis":true,"c09_approve_cas_decline_override_applicant_status":true,"c10_post_restart_durability_desktop_tab_offline":true}}
+INT25_30_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.74s
+

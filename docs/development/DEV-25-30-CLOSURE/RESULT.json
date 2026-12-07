@@ -1,0 +1,248 @@
+{
+  "status": "READY_FOR_DEV_25_30_MAIN_MERGE",
+  "branch": "integration/dev-25-30-functional-closure",
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "deferred": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ],
+  "tested_source": {
+    "commit": "f5062a1286477a57665bd4cb7dbeb7356deaa786",
+    "tree": "ed68116443f8bba3b1714a5b56d9a0db4cfd45cf"
+  },
+  "main_fast_forward": {
+    "origin_main_commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
+    "is_ancestor": true,
+    "fast_forwardable": true,
+    "merged_to_main": false
+  },
+  "frozen_d2_v2": {
+    "tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "matches_origin_main": true,
+    "protected_paths_diff_vs_main": 0
+  },
+  "accepted_delivery_ancestors": {
+    "DEV-25": "f85a3bd5da1c3a73063166e76056558ee930d1c0",
+    "DEV-26": "b591ead942b71975e5ad754cad85b52cdeb822f3",
+    "DEV-27": "185f05f8203b2475bfd767fdeb16ead39491028f",
+    "DEV-28": "be0b41ad0e5d97e67dee2089b2689781110cf0b8",
+    "DEV-29": "fa98139d94c41fc047fe1fdaf97470e10359a3a9",
+    "DEV-30": "35e924c74496841f703d63d724e1712c4ba7e420"
+  },
+  "audit_reports": [
+    {
+      "task": "DEV-25",
+      "path": "docs/auditor/DEV-25-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md",
+      "blob_sha1": "7c7153bdf0cef558d12df6c7e6e306d5a8914d71",
+      "bytes": 3282,
+      "sha256": "53a707eb65adf6d56c0847649adde797ef57d5f5c97723320a12298054f6725f"
+    },
+    {
+      "task": "DEV-26",
+      "path": "docs/auditor/DEV-26-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md",
+      "blob_sha1": "e313226e0f7a8eb8609d43656ae87a381c9b4a8b",
+      "bytes": 3479,
+      "sha256": "5ba22d6c75e63538b07190bc8e46110cad8b0afb1c52e65d03dbdd8b7c71c8e0"
+    },
+    {
+      "task": "DEV-27",
+      "path": "docs/auditor/DEV-27-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "blob_sha1": "0146998cf8f41182dd09c11e5e4e7bc90d90af50",
+      "bytes": 3826,
+      "sha256": "82195f3736e63d2407f0a0e92918e2ac070826557f8c9e1f6761f80961b6c504"
+    },
+    {
+      "task": "DEV-28",
+      "path": "docs/auditor/DEV-28-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "blob_sha1": "678867fa14e61bad7c2907799f1cd4f857114a02",
+      "bytes": 3940,
+      "sha256": "bd1fea5ed8fc57a41fde48b6cb8da392148b43a381cda6932948d1edfc6f2185"
+    },
+    {
+      "task": "DEV-29",
+      "path": "docs/auditor/DEV-29-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "blob_sha1": "69c6b1f58a1fe34c5bfc443041928b5e4306d571",
+      "bytes": 2818,
+      "sha256": "ed92e1bfaf1a48c893e7aceaf131f89c66eb42e3b169731f6176312fe2bc8e51"
+    },
+    {
+      "task": "DEV-30",
+      "path": "docs/auditor/DEV-30-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "blob_sha1": "d0daed12845986f998df8cd823ee63051738d984",
+      "bytes": 2322,
+      "sha256": "a4c4c0415122b4d445a80a673dd841beaf2a1fdf3a8c48b2600e90e699ee5a9f"
+    }
+  ],
+  "ci_run": {
+    "workflow": "functional-test-ci.yml",
+    "run_label": "dev25-30-integration-03",
+    "run_id": 47832542760,
+    "job_id": 146674900698,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47832542760",
+    "conclusion": "success",
+    "criteria": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS",
+      "4": "PASS",
+      "5": "PASS",
+      "6": "PASS",
+      "7": "PASS",
+      "8": "PASS",
+      "9": "PASS",
+      "10": "PASS"
+    },
+    "artifacts": {
+      "functional": {
+        "id": 16066755265,
+        "name": "genezis-ci-functional-dev25-30-integration-03-47832542760-1",
+        "size_bytes": 3346,
+        "digest": "sha256:76ecb9505dea6427604f97ac94c6f5095770574f29207cb8bfdc172f64d4c9d4"
+      },
+      "screenshots": {
+        "id": 16066292953,
+        "name": "genezis-ci-screenshots-dev25-30-integration-03-47832542760-1",
+        "size_bytes": 726469,
+        "digest": "sha256:6f41eda0e9a3f8a6a31ef868bcede609dccc8967b6624014921a8122d23bea55"
+      }
+    },
+    "archived_files": {
+      "CI_RUN_MANIFEST.json": {
+        "bytes": 3866,
+        "sha256": "d4556e7b2903eb388e26879b5025aab9c812923fe3b3422f6f29920bed498c61"
+      },
+      "RESULT_SUMMARY.json": {
+        "bytes": 536,
+        "sha256": "6dede8331a43bb5f934653c6043c8ba27659118e036c2d0e749d368efff217ee"
+      },
+      "functional.stdout.txt": {
+        "bytes": 2567,
+        "sha256": "427c5a560291f9428dd44240f33e12da3ff174e64b77513aacc96b769b8033f4"
+      }
+    },
+    "screenshots": [
+      {
+        "name": "01_entry_roles.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 66599,
+        "sha256": "791f009549a90d869ba85cd26f75d84c6241f9f6a35d02597d96113653652fde"
+      },
+      {
+        "name": "02_projects_team_bots.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 66874,
+        "sha256": "3161d305ce17a4502f6ed46c91f222509c189ee60f446cbebd8fe1f600222e02"
+      },
+      {
+        "name": "03_forms_onboarding.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 74188,
+        "sha256": "73a877ce77d5c3cabaf6eb79a9965f8d0b0e6fb2392e8a225a120a4bea606782"
+      },
+      {
+        "name": "04_attribution_analytics.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 68434,
+        "sha256": "8ac0f0b45752e0919ee5235dea3a7133e3adcb66b46f0e8d013872b059ddfd43"
+      },
+      {
+        "name": "05_entry_policies.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 72287,
+        "sha256": "b9ba1376f0a07462dff75c69e84ef91a45bd6afb2876dddd14726e285c619310"
+      },
+      {
+        "name": "06_guard_fallback.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 67627,
+        "sha256": "b3ad1efd3d325619788aee487f074248c4dc8a678737d645e26e4f3daa8374c0"
+      },
+      {
+        "name": "07_decision_queue.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 67344,
+        "sha256": "46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7"
+      },
+      {
+        "name": "08_override_applicant_status.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 72772,
+        "sha256": "b40686623d2fdd525ea97a7c927c829bc8743d036eb6cd13a45cd1676dbb65d0"
+      },
+      {
+        "name": "09_post_restart_persistence.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 72737,
+        "sha256": "90a372f06e1f75e0c23d51e1c863c74cf4bc5a30482f2602fe290b006f8500fe"
+      },
+      {
+        "name": "10_desktop_overview.png",
+        "width": 1280,
+        "height": 800,
+        "bytes": 118163,
+        "sha256": "48abda9de959973741a08ca3c7fc5718c35b26ae401f3c7a283745b3f7b0abb4"
+      }
+    ],
+    "integration_matrix": {
+      "closure_ready": true,
+      "dev_range": "DEV-25..DEV-30",
+      "restart_persisted": true,
+      "scenarios_passed": 10,
+      "scenarios": {
+        "c01_launch_csp_spa_vendor": true,
+        "c02_auth_session_roles_i18n": true,
+        "c03_projects_team_custody_binding_bot_token_reject": true,
+        "c04_forms_onboarding_submit": true,
+        "c05_attribution_analytics_rbac": true,
+        "c06_entry_policy_strict_flexible_basic_reject": true,
+        "c07_guard_expiry_flexible_sanction_reminder_op": true,
+        "c08_decision_queue_live_enqueue_three_axis": true,
+        "c09_approve_cas_decline_override_applicant_status": true,
+        "c10_post_restart_durability_desktop_tab_offline": true
+      }
+    }
+  },
+  "changed_files_summary": {
+    "since_origin_main_count": 421,
+    "since_dev30_delivery_before_archival": [
+      "apps/mini-app/e2e/dev25_30_integration_browser.mjs",
+      "crates/runtime/tests/dev25_30_integration.rs",
+      "docs/auditor/DEV-25-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md",
+      "docs/auditor/DEV-26-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md",
+      "docs/auditor/DEV-27-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "docs/auditor/DEV-28-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "docs/auditor/DEV-29-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "docs/auditor/DEV-30-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "docs/development/DEV-25-30-CLOSURE/CLOSURE_PLAN.md",
+      "docs/development/DEV-25-30-CLOSURE/run_integration.py",
+      "docs/development/DEV-25-30-CLOSURE/stream-10/REPORT.md",
+      "docs/development/DEV-25-30-CLOSURE/stream-9/REPORT.md"
+    ]
+  },
+  "program_counters": {
+    "accepted_tasks": 30,
+    "total_tasks": 36,
+    "accepted_pct": 83.33,
+    "merged_tasks": 24,
+    "merged_pct": 66.67,
+    "dev25_30_cycle_ready": 6,
+    "dev25_30_cycle_total": 6,
+    "dev25_30_cycle_pct": 100.0
+  }
+}

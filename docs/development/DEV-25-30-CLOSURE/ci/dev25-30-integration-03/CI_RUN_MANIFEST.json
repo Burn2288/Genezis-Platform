@@ -1,0 +1,130 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "f5062a1286477a57665bd4cb7dbeb7356deaa786",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "ed68116443f8bba3b1714a5b56d9a0db4cfd45cf",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev25-30-integration-03",
+  "runner": "docs/development/DEV-25-30-CLOSURE/run_integration.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 66599,
+      "height": 844,
+      "name": "01_entry_roles.png",
+      "sha256": "791f009549a90d869ba85cd26f75d84c6241f9f6a35d02597d96113653652fde",
+      "width": 390
+    },
+    {
+      "bytes": 66874,
+      "height": 844,
+      "name": "02_projects_team_bots.png",
+      "sha256": "3161d305ce17a4502f6ed46c91f222509c189ee60f446cbebd8fe1f600222e02",
+      "width": 390
+    },
+    {
+      "bytes": 74188,
+      "height": 844,
+      "name": "03_forms_onboarding.png",
+      "sha256": "73a877ce77d5c3cabaf6eb79a9965f8d0b0e6fb2392e8a225a120a4bea606782",
+      "width": 390
+    },
+    {
+      "bytes": 68434,
+      "height": 844,
+      "name": "04_attribution_analytics.png",
+      "sha256": "8ac0f0b45752e0919ee5235dea3a7133e3adcb66b46f0e8d013872b059ddfd43",
+      "width": 390
+    },
+    {
+      "bytes": 72287,
+      "height": 844,
+      "name": "05_entry_policies.png",
+      "sha256": "b9ba1376f0a07462dff75c69e84ef91a45bd6afb2876dddd14726e285c619310",
+      "width": 390
+    },
+    {
+      "bytes": 67627,
+      "height": 844,
+      "name": "06_guard_fallback.png",
+      "sha256": "b3ad1efd3d325619788aee487f074248c4dc8a678737d645e26e4f3daa8374c0",
+      "width": 390
+    },
+    {
+      "bytes": 67344,
+      "height": 844,
+      "name": "07_decision_queue.png",
+      "sha256": "46c2972da2439867660dfb75dbc6dc67afc230032e8e1254a685064e3850cfe7",
+      "width": 390
+    },
+    {
+      "bytes": 72772,
+      "height": 844,
+      "name": "08_override_applicant_status.png",
+      "sha256": "b40686623d2fdd525ea97a7c927c829bc8743d036eb6cd13a45cd1676dbb65d0",
+      "width": 390
+    },
+    {
+      "bytes": 72737,
+      "height": 844,
+      "name": "09_post_restart_persistence.png",
+      "sha256": "90a372f06e1f75e0c23d51e1c863c74cf4bc5a30482f2602fe290b006f8500fe",
+      "width": 390
+    },
+    {
+      "bytes": 118163,
+      "height": 800,
+      "name": "10_desktop_overview.png",
+      "sha256": "48abda9de959973741a08ca3c7fc5718c35b26ae401f3c7a283745b3f7b0abb4",
+      "width": 1280
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_entry_roles.png",
+    "screenshots/02_projects_team_bots.png",
+    "screenshots/03_forms_onboarding.png",
+    "screenshots/04_attribution_analytics.png",
+    "screenshots/05_entry_policies.png",
+    "screenshots/06_guard_fallback.png",
+    "screenshots/07_decision_queue.png",
+    "screenshots/08_override_applicant_status.png",
+    "screenshots/09_post_restart_persistence.png",
+    "screenshots/10_desktop_overview.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "f5062a1286477a57665bd4cb7dbeb7356deaa786",
+  "verified_tree": "ed68116443f8bba3b1714a5b56d9a0db4cfd45cf"
+}
