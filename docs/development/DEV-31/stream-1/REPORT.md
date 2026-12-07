@@ -55,3 +55,9 @@
      - Otherwise, if `!entry.resource_meta.contains_key(rid)`: registers a matching `ResourceEntryMeta` entry (`Channel` -> `ResourceKind::Channel`; `PrivateChat`/`AppSection` -> `ResourceKind::Supergroup`, `community_id: Some(space.community_id)`, `tenant_id: space.tenant_id`) WITHOUT modifying `entry.policies` (zero DEV-29 impact).
   2. Right after `Ok(outcome)`, invokes `spaces::admission_bridge::issue_starter_grants_on_approval` for both `CR-07.request.{decide,override}.v1` (`decision == "APPROVE"`) and `CR-06.access.request.v1` (`state == "APPROVED"` when `outcome.mutated`).
 - **Static Verification:** Verified strictly 2 modified S1 files (`browser_session.rs`, `REPORT.md`), `0` CR, `0` TAB, `0` Rust 1.88 let-chains, `0` `let gen`, `0` ambient `Utc::now()`/`Local::now()`, exact 14 `ResourceEntryMeta` fields, and balanced Rust delimiters.
+
+## 4. CI Fix (`dev31-functional-01` Run `47899036461`, `BROWSER_FAIL_C02_STARTER_POLICY`)
+
+- **Root Cause:** `crates/runtime/src/core_ops/management_ops.rs::is_supported_assurance_command` did not include `"CR-01.initial_spaces.publish.v1"`, causing `CR-14.assurance.browser.start.v1` and `CR-14.assurance.establish.v1` to reject single-use Step-Up proof minting for starter-space policy publishing with `400 INVALID_ASSURANCE_COMMAND`.
+- **Fix:** Added `| "CR-01.initial_spaces.publish.v1"` to `is_supported_assurance_command` in `crates/runtime/src/core_ops/management_ops.rs` (1-line surgical addition, nothing else modified).
+- **Verification:** Strictly 2 files modified (`management_ops.rs`, `REPORT.md`), LF-only (`0` CR), `0` tabs, Rust 1.85.0 clean.
