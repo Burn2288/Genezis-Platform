@@ -850,19 +850,52 @@ async function runPhase1(browser, opts) {
   const vendorRes = await httpJson(`${opts.baseUrl}/app/vendor/telegram-web-app.js`, { method: 'GET' });
   assert(vendorRes.status === 200 && (vendorRes.headers.get('cache-control') || '').includes('immutable'), 'C01_VENDOR');
 
-  for (const deniedPersona of ['moderator', 'member']) {
-    const p = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
-    try {
-      await p.loginSyntheticApi(deniedPersona);
-      const r = await p.browserContractCall(
-        'CR-06.migration.projection.v1',
-        { request_id: randId('req'), scope: alphaScope, input: { community_id: 'comm-alpha' } },
-        { includeCsrf: false, expectError: true },
-      );
-      assert(r.status === 403, `C01_${deniedPersona.toUpperCase()}_DENY expected 403, got ${r.status}`);
-    } finally {
-      await p.close();
-    }
+  // Member lacks both migration.read and migration.manage -> 403 on projection
+  const memDenyPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
+  try {
+    await memDenyPage.loginSyntheticApi('member');
+    const r = await memDenyPage.browserContractCall(
+      'CR-06.migration.projection.v1',
+      { request_id: randId('req'), scope: alphaScope, input: { community_id: 'comm-alpha' } },
+      { includeCsrf: false, expectError: true },
+    );
+    assert(r.status === 403, `C01_MEMBER_DENY expected 403, got ${r.status}`);
+  } finally {
+    await memDenyPage.close();
+  }
+
+  // Moderator has read-only migration.read (projection -> 200 without migration.manage; plan PREVIEW -> 403)
+  const modCheckPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
+  try {
+    await modCheckPage.loginSyntheticApi('moderator');
+    const modProj = await modCheckPage.browserContractCall(
+      'CR-06.migration.projection.v1',
+      { request_id: randId('req'), scope: alphaScope, input: { community_id: 'comm-alpha' } },
+      { includeCsrf: false },
+    );
+    const modPerms = modProj.json?.result?.permitted_actions || [];
+    assert(
+      modProj.status === 200 && !modPerms.includes('migration.manage'),
+      `C01_MOD_READONLY expected 200 without migration.manage, got status=${modProj.status} perms=${JSON.stringify(modPerms)}`,
+    );
+    const modPlanDeny = await modCheckPage.browserContractCall(
+      'CR-06.migration.plan.v1',
+      {
+        request_id: randId('req'),
+        scope: alphaPrimaryScope,
+        input: {
+          intent: 'PREVIEW',
+          resource_id: 'res-alpha-1',
+          subject_selectors: [...VERIFIED_SUBJECTS],
+          notice_at: noticeIso,
+          deadline_at: deadlineIso,
+        },
+      },
+      { expectError: true },
+    );
+    assert(modPlanDeny.status === 403, `C01_MOD_PLAN_DENY expected 403, got ${modPlanDeny.status}`);
+  } finally {
+    await modCheckPage.close();
   }
 
   const ownerPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);

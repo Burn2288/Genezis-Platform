@@ -35,3 +35,9 @@
 ## 3. Static Verification Summary
 
 - Verified exclusive 3-file diff scope, LF-only (`0` CR), `0` tabs, Rust 1.85.0 / edition 2024 compliance (`0` let-chains, `0` `let gen`, `0` ambient wall-clock calls), all 14 `DEV32_*` env vars, all 10 PNG names, `0` `expected_version: 0` calls, all contract IDs verified in `crates/runtime/src/**`, all `data-testid`s verified in `apps/mini-app/src/**/*.tsx`, `DEV32_MIGRATION_MATRIX_JSON` validated directly against S10's `run_functional.py::validate_migration_matrix_line`, and `0` sensitive output patterns.
+
+## 4. Surgical CI Fix — `dev32-functional-01` (`BROWSER_FAIL_C01_MIGRATION_WORKSPACE`)
+
+- Updated `C01_MIGRATION_WORKSPACE` in `apps/mini-app/e2e/dev32_browser.mjs` to match `seed_dev32_fixtures` role-free capability grants: `member` (no `MigrationRead`/`MigrationManage`) asserts `403` on `CR-06.migration.projection.v1`, while `moderator` (read-only `MigrationRead`) asserts `200` on `CR-06.migration.projection.v1` with `!permitted_actions.includes('migration.manage')` and `403` on `CR-06.migration.plan.v1` (`PREVIEW`).
+- Verified `crates/runtime/tests/dev32_functional.rs` has no `moderator` projection `403` expectation (left untouched).
+

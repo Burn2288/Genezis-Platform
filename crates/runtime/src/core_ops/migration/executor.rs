@@ -408,7 +408,7 @@ pub fn handle_migration_step(
                 CohortItemState::Unknown,
                 "UNKNOWN",
                 None,
-                EntryOperationState::Queued,
+                EntryOperationState::Unknown,
                 ObservationPresence::Unknown,
                 "EXTERNAL_OUTCOME_UNKNOWN",
                 None,
@@ -783,7 +783,7 @@ mod tests {
         assert_eq!(op1.command_id, OP_CMD_MIGRATION_NOTICE);
         assert_eq!(op1.intent_id, PLAN_ID);
         assert_eq!(op1.cause_root_id.as_deref(), Some("coh-exec-1"));
-        assert_eq!(op1.state, EntryOperationState::Queued);
+        assert_eq!(op1.state, EntryOperationState::Unknown);
         assert_eq!(op1.telegram_observation, ObservationPresence::Unknown);
 
         let coh1 = &migration.cohorts["coh-exec-1"];
@@ -947,7 +947,7 @@ mod tests {
             .as_str()
             .expect("enforce op id");
         assert_eq!(entry.operations[op_id].command_id, OP_CMD_MIGRATION_ENFORCE);
-        assert_eq!(entry.operations[op_id].state, EntryOperationState::Queued);
+        assert_eq!(entry.operations[op_id].state, EntryOperationState::Unknown);
         assert_eq!(
             entry.operations[op_id].telegram_observation,
             ObservationPresence::Unknown
