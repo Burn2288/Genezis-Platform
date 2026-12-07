@@ -1,0 +1,194 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "7a81686c884f85c48ed4ec8833861a3efdcb7551",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "193d26d52954fd1fb3fac0cedbc954f21321480d",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev29-functional-04",
+  "runner": "docs/development/DEV-29/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 72745,
+      "height": 844,
+      "name": "01_entry_policy_strict_mobile.png",
+      "sha256": "a6fe22e2cdefda9f280b1a41872df927c9ba2cbe56225e996970e17e0d7d20ae",
+      "width": 390
+    },
+    {
+      "bytes": 72727,
+      "height": 844,
+      "name": "02_strict_policy_unsupported_error.png",
+      "sha256": "6c60bde87a91b30ef1a46445fe492848120d360b1e4f5133988d23392a37aeb7",
+      "width": 390
+    },
+    {
+      "bytes": 66344,
+      "height": 844,
+      "name": "03_strict_join_request_query.png",
+      "sha256": "d6c477a464ff59e75c062ec833d45b2608fd196afaf5310d2971073d074c2d7f",
+      "width": 390
+    },
+    {
+      "bytes": 62267,
+      "height": 844,
+      "name": "04_flexible_policy_onboarding_restriction.png",
+      "sha256": "ad8aefb9f6c7dcf6ab02584bd6a3181d25bc6a3017c3fdc716b3cf18f56aa985",
+      "width": 390
+    },
+    {
+      "bytes": 62316,
+      "height": 844,
+      "name": "05_flexible_complete_preserves_manual_sanction.png",
+      "sha256": "e60a9aba5dfc57558023c02de6f0b23e5d0c10620b2a3b99fcf62bb77bfdb893",
+      "width": 390
+    },
+    {
+      "bytes": 65182,
+      "height": 844,
+      "name": "06_basic_group_restriction_rejected.png",
+      "sha256": "088b0a79e3d051cdbea171ac925031dfc1953d65c175adf258e360975fde8d5b",
+      "width": 390
+    },
+    {
+      "bytes": 61357,
+      "height": 844,
+      "name": "07_guard_capability_vs_assignment.png",
+      "sha256": "1ca74e58feeda87eefcb56220ea2381eff0e757fcff66366b2a50148f35db9e5",
+      "width": 390
+    },
+    {
+      "bytes": 68990,
+      "height": 844,
+      "name": "08_guard_query_expired_form_preserved.png",
+      "sha256": "cd09210c9c961747d6b81c7612c617afe067e00e1081dcb24c7dda466c852838",
+      "width": 390
+    },
+    {
+      "bytes": 73949,
+      "height": 844,
+      "name": "09_guard_rights_lost_degraded.png",
+      "sha256": "9a66982056086b2d5b7038db05e3316dae29a2c784768335e65928c3b80f9f5f",
+      "width": 390
+    },
+    {
+      "bytes": 78573,
+      "height": 844,
+      "name": "10_fallback_bypass_reenter_action.png",
+      "sha256": "f2f28657c1f9a6310cee7b30a5541e3d477b6eed3ae5f028ba26960ecdb9dd12",
+      "width": 390
+    },
+    {
+      "bytes": 79052,
+      "height": 844,
+      "name": "11_entry_unavailable_support_only.png",
+      "sha256": "536731a64c54f49b494e9392a17a6d638060b39a0a3fc82aaa834d3ea7b9e5cd",
+      "width": 390
+    },
+    {
+      "bytes": 76777,
+      "height": 844,
+      "name": "12_channel_vs_discussion_separated.png",
+      "sha256": "35d413f3f185baad4d8f4414373a120f91a982fc8797bd540e8087547d89f53a",
+      "width": 390
+    },
+    {
+      "bytes": 78575,
+      "height": 844,
+      "name": "13_reminder_scheduled_and_suppressed_24h.png",
+      "sha256": "3eaf4c2d955280a07d060cbea7465c6ca763e1641cd09bb4d6fb29372519c026",
+      "width": 390
+    },
+    {
+      "bytes": 78942,
+      "height": 844,
+      "name": "14_reminder_unknown_gate_and_dm_fallback.png",
+      "sha256": "fa691709e2f6d607ff2de8f8d0eebfdaff69723025ae75e2c88a9bfd4d33acf8",
+      "width": 390
+    },
+    {
+      "bytes": 76814,
+      "height": 844,
+      "name": "15_operation_unknown_and_reconcile.png",
+      "sha256": "dac431bf29d6e586a80be1d1491a1c6eb7cf2ae0f3b03af8cf98e211e811796d",
+      "width": 390
+    },
+    {
+      "bytes": 47025,
+      "height": 640,
+      "name": "16_entry_control_mobile_320px.png",
+      "sha256": "57c1e912a0e278cc116768bed942b21059c31e024e169be22d5235921e9ddebe",
+      "width": 320
+    },
+    {
+      "bytes": 103168,
+      "height": 800,
+      "name": "17_entry_control_desktop_1280px.png",
+      "sha256": "6dba39a3f4ece99b16739df35f7e80878029513a6f246dfda8fd1cbaa0321fa9",
+      "width": 1280
+    },
+    {
+      "bytes": 69774,
+      "height": 844,
+      "name": "18_entry_control_english.png",
+      "sha256": "643957baa13e52eda7d9e6cb9d633966ebd89ffa2304fc9f2c8e76cfd5303d93",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_entry_policy_strict_mobile.png",
+    "screenshots/02_strict_policy_unsupported_error.png",
+    "screenshots/03_strict_join_request_query.png",
+    "screenshots/04_flexible_policy_onboarding_restriction.png",
+    "screenshots/05_flexible_complete_preserves_manual_sanction.png",
+    "screenshots/06_basic_group_restriction_rejected.png",
+    "screenshots/07_guard_capability_vs_assignment.png",
+    "screenshots/08_guard_query_expired_form_preserved.png",
+    "screenshots/09_guard_rights_lost_degraded.png",
+    "screenshots/10_fallback_bypass_reenter_action.png",
+    "screenshots/11_entry_unavailable_support_only.png",
+    "screenshots/12_channel_vs_discussion_separated.png",
+    "screenshots/13_reminder_scheduled_and_suppressed_24h.png",
+    "screenshots/14_reminder_unknown_gate_and_dm_fallback.png",
+    "screenshots/15_operation_unknown_and_reconcile.png",
+    "screenshots/16_entry_control_mobile_320px.png",
+    "screenshots/17_entry_control_desktop_1280px.png",
+    "screenshots/18_entry_control_english.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "7a81686c884f85c48ed4ec8833861a3efdcb7551",
+  "verified_tree": "193d26d52954fd1fb3fac0cedbc954f21321480d"
+}
