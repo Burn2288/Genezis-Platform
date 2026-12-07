@@ -15,3 +15,10 @@
 | **S8** | `crates/runtime/src/core_ops/onboarding/attribution.rs`, `apps/mini-app/src/components/AttributionCaptureSummary.tsx`, `docs/development/DEV-27/stream-8/REPORT.md` |
 | **S9** | `apps/mini-app/src/screens/FormConfigView.tsx`, `apps/mini-app/src/screens/OnboardingWorkspaceView.tsx`, `apps/mini-app/src/router.ts`, `apps/mini-app/src/App.tsx`, `apps/mini-app/src/components/AppShell.tsx`, `apps/mini-app/src/screens/OwnerHome.tsx`, `apps/mini-app/src/screens/AdminHome.tsx`, `apps/mini-app/src/screens/MemberApplicantHome.tsx`, `apps/mini-app/src/i18n/ru.ts`, `apps/mini-app/src/i18n/en.ts`, `apps/mini-app/src/styles/global.css`, `crates/runtime/tests/dev27_functional.rs`, `apps/mini-app/e2e/dev27_browser.mjs`, `docs/development/DEV-27/stream-9/REPORT.md` |
 | **S10** | `docs/development/DEV-27/run_functional.py`, `docs/development/DEV-27/ci/**`, `docs/development/DEV-27/stream-10/PREFLIGHT_REPORT.md`, `docs/development/DEV-27/stream-10/REPORT.md` |
+
+## R1 Amendment (`B27-01` — StepUpProof Synchronization, `2026-12-07`)
+
+Per Chief Auditor №9 R1 Disposition (`S2`–`S8` remain strictly `IDLE`), `S1` is explicitly authorized during R1 ONLY to:
+- Expose `pub(crate) fn consume_step_up_proof_shared(...)` in `crates/runtime/src/core_ops/management_ops.rs` delegating directly to accepted DEV-26 `consume_step_up_proof(...)`.
+- Update `crates/runtime/src/core_ops/onboarding/mod.rs` (`verify_and_consume_step_up_proof` and `dispatch_onboarding_contract`) to pass `&mut StepUpState` to `consume_step_up_proof_shared`.
+- Apply the mechanical `step_up: &StepUpState` -> `step_up: &mut StepUpState` signature propagation + StepUp unit-test parity assertions in `crates/runtime/src/core_ops/onboarding/community_settings.rs` and `crates/runtime/src/core_ops/onboarding/form_publish.rs` without waking `S2` or `S4`.
