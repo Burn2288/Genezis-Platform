@@ -1626,13 +1626,42 @@ async function runPhase1(browser, opts, adapterToken) {
     // =========================================================================
     setStep('C08_FILTERS_SUPPRESSION_EMPTY');
     await ownerPage.selectOptionWhenPresent('[data-testid="analytics-period-select"]', 'empty_past');
-    await ownerPage.waitForSelector('[data-testid="analytics-empty-state"]');
-    const m13 = await ownerPage.scrollBelowHeader('[data-testid="analytics-empty-state"]', { extraGap: 12 });
+    await ownerPage.waitForCondition(
+      `(() => {
+        const ps = document.querySelector('[data-testid="analytics-period-select"]');
+        const wb = document.querySelector('[data-testid="analytics-watermark-bar"]');
+        return Boolean(
+          ps && ps.value === 'empty_past' && !ps.disabled
+          && !document.querySelector('[data-testid="analytics-loading"]')
+          && document.querySelector('[data-testid="analytics-empty-state"]')
+          && /2020/.test(wb?.textContent || '')
+        );
+      })()`,
+      'C08 empty_past period filter settled with 2020 watermark',
+      15_000,
+    );
+    const m13 = await ownerPage.scrollBelowHeader('[data-testid="analytics-period-select"]', { extraGap: 10 });
     await ownerPage.captureScreenshot('13_analytics_period_filter.png', 320, 320);
 
     await ownerPage.selectOptionWhenPresent('[data-testid="analytics-period-select"]', 'cohort_24h');
     await ownerPage.selectOptionWhenPresent('[data-testid="analytics-community-select"]', 'comm-small');
-    await ownerPage.waitForSelector('[data-testid="analytics-suppressed-banner"]');
+    await ownerPage.waitForCondition(
+      `(() => {
+        const cs = document.querySelector('[data-testid="analytics-community-select"]');
+        const kpi = document.querySelector('[data-testid="analytics-kpi-completion"]');
+        const kpiText = kpi?.textContent || '';
+        return Boolean(
+          cs && cs.value === 'comm-small' && !cs.disabled
+          && !document.querySelector('[data-testid="analytics-loading"]')
+          && document.querySelector('[data-testid="analytics-suppressed-banner"]')
+          && kpi
+          && /Скрыто|Hidden/i.test(kpiText)
+          && !/\\d+%/.test(kpiText)
+        );
+      })()`,
+      'C08 comm-small suppressed banner & masked KPI settled',
+      15_000,
+    );
     const smallBannerText = await ownerPage.textOf('[data-testid="analytics-suppressed-banner"]');
     const smallKpiText = await ownerPage.textOf('[data-testid="analytics-kpi-completion"]');
     assert(
@@ -1652,13 +1681,27 @@ async function runPhase1(browser, opts, adapterToken) {
     await ownerPage.captureScreenshot('14_analytics_suppressed.png', 320, 320);
 
     await ownerPage.selectOptionWhenPresent('[data-testid="analytics-community-select"]', 'comm-empty');
-    await ownerPage.waitForSelector('[data-testid="analytics-empty-state"]');
+    await ownerPage.waitForCondition(
+      `(() => {
+        const cs = document.querySelector('[data-testid="analytics-community-select"]');
+        return Boolean(
+          cs && cs.value === 'comm-empty' && !cs.disabled
+          && !document.querySelector('[data-testid="analytics-loading"]')
+          && document.querySelector('[data-testid="analytics-empty-state"]')
+        );
+      })()`,
+      'C08 comm-empty zero-denominator empty state settled',
+      15_000,
+    );
     const emptyText = await ownerPage.textOf('[data-testid="analytics-empty-state"]');
     assert(
       Boolean(emptyText && /Нет данных|No data/i.test(emptyText) && !/\b0(?:\.0+)?%/.test(emptyText)),
       `C08_EMPTY expected 'Нет данных' without 0%, got: ${emptyText}`,
     );
-    await ownerPage.scrollBelowHeader('[data-testid="analytics-empty-state"]', { extraGap: 12 });
+    await ownerPage.scrollBelowHeader('[data-testid="analytics-empty-state"]', {
+      extraGap: 12,
+      minDeltaFromY: m13.afterY,
+    });
     await ownerPage.captureScreenshot('15_analytics_empty.png', 320, 320);
 
     await ownerPage.assertCleanRuntime('C07_08_OWNER');

@@ -38,3 +38,4 @@
   - All locked `data-testid`s aligned with Wave 3 contracts (`S3`, `S5`, `S8`).
 - **Live Runtime Execution:** Executes on Linux CI (`dev28-functional`) via `docs/development/DEV-28/run_functional.py`.
 - **CI Fix #1 (`dev28-functional-02` -> `03`):** Added closed-schema required `form_version` and `rules_version` to `C04_APP2_SUBMIT1` `CR-05.source.submit.v1` payload and added `analytics-refresh-btn` reload + non-Cyrillic settle wait in `C10_EN` before capturing `18_analytics_english.png`.
+- **CI Fix #2 (`dev28-functional-03` -> `04`):** Fixed `C08` framing (`13_analytics_period_filter.png` anchored on `analytics-period-select` with `2020` watermark settle wait, distinct from `15_analytics_empty.png` anchored on `analytics-empty-state` with `minDeltaFromY: m13.afterY`) and eliminated stale-DOM race on `14_analytics_suppressed.png` by waiting for `comm-small` masked KPI (`Скрыто|Hidden`, zero `%`) without `analytics-loading`.
