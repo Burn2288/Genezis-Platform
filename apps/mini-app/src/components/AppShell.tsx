@@ -36,6 +36,8 @@ export interface AppShellProps {
   canViewQueue?: boolean;
   onGoSpaces?: () => void;
   spacesPermitted?: boolean;
+  onGoMigration?: () => void;
+  migrationPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -51,6 +53,7 @@ const DEV27_NAV_COPY = {
     entryControl: "Вход",
     queue: "Очередь",
     spaces: "Пространства",
+    migration: "Миграция",
   },
   en: {
     community: "Community",
@@ -60,6 +63,7 @@ const DEV27_NAV_COPY = {
     entryControl: "Entry",
     queue: "Queue",
     spaces: "Spaces",
+    migration: "Migration",
   },
 } as const;
 
@@ -91,6 +95,8 @@ export function AppShell({
   canViewQueue,
   onGoSpaces,
   spacesPermitted,
+  onGoMigration,
+  migrationPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -132,6 +138,7 @@ export function AppShell({
   const entryControlActive = currentRoute.kind === "entryControl";
   const queueActive = currentRoute.kind === "queue";
   const spacesActive = currentRoute.kind === "spaces";
+  const migrationActive = currentRoute.kind === "migration";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -149,6 +156,10 @@ export function AppShell({
       home.hasPermittedAction("request.override") ||
       home.hasPermittedAction("CR-06.access.list.v1") ||
       home.hasPermittedAction("CR-07.request.decide.v1"));
+  const canShowMigration =
+    migrationPermitted ??
+    (home.hasPermittedAction("migration.read") ||
+      home.hasPermittedAction("migration.manage"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -326,6 +337,17 @@ export function AppShell({
                 onClick={onGoSpaces}
               >
                 {dev27Nav.spaces}
+              </button>
+            )}
+            {showMgmtNav && onGoMigration && canShowMigration && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-migration"
+                aria-current={migrationActive ? "page" : undefined}
+                onClick={onGoMigration}
+              >
+                {dev27Nav.migration}
               </button>
             )}
             <button
