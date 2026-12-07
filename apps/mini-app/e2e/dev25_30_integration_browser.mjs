@@ -744,49 +744,55 @@ class CdpPage {
   }
 }
 
-async function mintDirectStepUpProof(page, scope, intentCommandId, intentTargetId = undefined) {
+async function mintDirectStepUpProof(page, scope, intentCommandId, intentTargetId = null) {
   const intentId = randId('intent');
   const challengeId = randId('ch');
-  const start = await page.browserContractCall('CR-14.assurance.browser.start.v1', {
+  const startInput = {
+    intent_id: intentId,
+    challenge_id: challengeId,
+    intent_command_id: intentCommandId,
+  };
+  if (intentTargetId) {
+    startInput.intent_target_id = intentTargetId;
+  }
+  const st = await page.browserContractCall('CR-14.assurance.browser.start.v1', {
     request_id: randId('req'),
+    scope,
+    input: startInput,
     idempotency_key: randId('idem'),
     expected_version: 1,
-    scope,
-    input: {
-      intent_id: intentId,
-      challenge_id: challengeId,
-      intent_command_id: intentCommandId,
-      ...(intentTargetId ? { intent_target_id: intentTargetId } : {}),
-    },
   });
-  assert(start.status === 200 && start.json?.result?.authorization_url, `stepup start failed: ${start.status}`);
-  const u = new URL(start.json.result.authorization_url, 'http://127.0.0.1');
+  assert(st.status === 200 && st.json?.result?.authorization_url, `direct stepup start failed: ${st.status}`);
+  const parsed = new URL(st.json.result.authorization_url, page.baseUrl);
   const comp = await page.browserContractCall('CR-14.assurance.browser.complete.v1', {
     request_id: randId('req'),
-    idempotency_key: randId('idem'),
-    expected_version: Number(start.json.result.version || 1),
     scope,
     input: {
-      handoff_id: u.searchParams.get('handoff_id'),
-      state: u.searchParams.get('state'),
-      code: u.searchParams.get('code'),
-      challenge_id: u.searchParams.get('challenge_id'),
+      handoff_id: parsed.searchParams.get('handoff_id') || st.json.result.reference_id,
+      state_nonce: parsed.searchParams.get('state_nonce') || '',
+      browser_receipt_id: parsed.searchParams.get('browser_receipt_id') || '',
     },
+    idempotency_key: randId('idem'),
+    expected_version: Number(st.json.result.version || 1),
   });
-  assert(comp.status === 200 && comp.json?.result?.factor_receipt_id, `stepup complete failed: ${comp.status}`);
+  assert(comp.status === 200 && comp.json?.result?.factor_receipt_id, `direct stepup complete failed: ${comp.status}`);
+  const input = {
+    challenge_id: comp.json.result.challenge_id,
+    factor_receipt_id: comp.json.result.factor_receipt_id,
+    intent_command_id: intentCommandId,
+    require_approval: false,
+  };
+  if (intentTargetId) {
+    input.intent_target_id = intentTargetId;
+  }
   const est = await page.browserContractCall('CR-14.assurance.establish.v1', {
     request_id: randId('req'),
+    scope,
+    input,
     idempotency_key: randId('idem'),
     expected_version: 1,
-    scope,
-    input: {
-      challenge_id: comp.json.result.challenge_id,
-      factor_receipt_id: comp.json.result.factor_receipt_id,
-      intent_command_id: intentCommandId,
-      ...(intentTargetId ? { intent_target_id: intentTargetId } : {}),
-    },
   });
-  assert(est.status === 200 && est.json?.result?.reference_id, `stepup establish failed: ${est.status}`);
+  assert(est.status === 200 && est.json?.result?.reference_id, `direct stepup establish failed: ${est.status}`);
   return est.json.result.reference_id;
 }
 
@@ -919,8 +925,8 @@ async function runPhase1(browser, opts, adapterToken) {
         expected_version: 1,
         scope: { kind: 'GLOBAL_OWNER' },
         input: {
-          bootstrap_audience: 'aud-bootstrap-dev26',
-          nomination_receipt_id: 'nom-bootstrap-1',
+          bootstrap_audience: 'mini-app-bootstrap',
+          nomination_receipt_id: 'nom-dev26-boot-1',
           provider_assertion_receipt_id: synthToken('bot-900001-primary'),
         },
       },
@@ -1001,7 +1007,7 @@ async function runPhase1(browser, opts, adapterToken) {
     await ownerPage.clickWhenEnabled('[data-testid="nav-setup"]');
     await ownerPage.waitForSelector('[data-testid="setup-view"]');
     await ownerPage.clickWhenEnabled('[data-testid="setup-tab-binding"]');
-    await ownerPage.waitForSelector(`[data-testid="binding-card-${activeBindingId}"]`);
+    await ownerPage.waitForSelector(`[data-testid="binding-list"] [data-testid="binding-card-${activeBindingId}"]`);
     await ownerPage.scrollBelowHeader(`[data-testid="binding-card-${activeBindingId}"]`, { extraGap: 10 });
     await ownerPage.captureScreenshot('02_projects_team_bots.png', 320, 320);
     console.log('INT25_30_CRITERION_03=PASS');

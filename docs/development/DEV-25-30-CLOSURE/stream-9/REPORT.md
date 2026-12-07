@@ -41,3 +41,9 @@ All pre-existing `dev25_*` through `dev30_*` suites, product sources (`crates/ru
 - Verified Rust 1.85.0 / edition 2024 compliance in `crates/runtime/tests/dev25_30_integration.rs` (zero let-chains, zero `let gen`, zero ambient wall-clock calls, `payload::text` PG JSON decode, all 14 `INT25_30_*` env vars, all 10 `REQUIRED_SCREENSHOTS`, distinct loopback ports for Core #1 and Core #2).
 - Verified 100% of contract IDs, request/response shapes, and concrete `[data-testid="..."]` selectors in `apps/mini-app/e2e/dev25_30_integration_browser.mjs` against `crates/runtime/src/core_ops/**` and `apps/mini-app/src/**`.
 - Local execution note: host environment has no local `cargo`/`node`/`docker`; live functional execution runs via S10's `docs/development/DEV-25-30-CLOSURE/run_integration.py` on the GitHub Actions Linux runner.
+
+## 4. Surgical Fix — `dev25-30-integration-01` (`BROWSER_FAIL_C03_PROJECTS_TEAM_BOTS`)
+
+- Updated `mintDirectStepUpProof` in `apps/mini-app/e2e/dev25_30_integration_browser.mjs` to match `apps/mini-app/e2e/dev26_browser.mjs` lines 769–819 verbatim: `CR-14.assurance.browser.complete.v1` now sends `{ handoff_id, state_nonce, browser_receipt_id }` parsed against `page.baseUrl`, and `CR-14.assurance.establish.v1` explicitly includes `require_approval: false`.
+- Aligned `C03` `CR-02.bootstrap.session.establish.v1` probe inputs (`bootstrap_audience: 'mini-app-bootstrap'`, `nomination_receipt_id: 'nom-dev26-boot-1'`) with `BootstrapIdentityView.tsx`, tightened the binding list render selector to `[data-testid="binding-list"] [data-testid="binding-card-${activeBindingId}"]`, and cross-verified all remaining `C03`–`C10` contract payloads/responses against `dev26..30_browser.mjs` and `crates/runtime/src/core_ops/**`.
+
