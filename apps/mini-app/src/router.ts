@@ -20,6 +20,7 @@ export type AppRoute =
   | { kind: "entryControl" }
   | { kind: "queue" }
   | { kind: "spaces" }
+  | { kind: "migration" }
   | { kind: "owner" }
   | { kind: "admin" }
   | { kind: "moderator" }
@@ -58,6 +59,8 @@ export function routeToPath(route: AppRoute): string {
       return `${APP_BASE_PATH}/queue`;
     case "spaces":
       return `${APP_BASE_PATH}/spaces`;
+    case "migration":
+      return `${APP_BASE_PATH}/migration`;
     case "owner":
       return `${APP_BASE_PATH}/owner`;
     case "admin":
@@ -132,6 +135,9 @@ export function parseRoutePath(pathname: string): AppRoute {
   }
   if (sub === "spaces") {
     return { kind: "spaces" };
+  }
+  if (sub === "migration") {
+    return { kind: "migration" };
   }
   if (sub === "owner") {
     return { kind: "owner" };
