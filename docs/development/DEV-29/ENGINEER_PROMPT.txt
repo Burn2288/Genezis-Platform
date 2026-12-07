@@ -1,0 +1,42 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-29
+
+## STRICT & FLEXIBLE ENTRY, GUARD & FALLBACK (Roadmap Task №24)
+
+AUTHORIZATION: START_DEV_29_AUTHORIZED
+ACTIVE_LEVEL: FUNCTIONAL_TEST
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10
+
+---
+
+## 0. Goal & Scope
+
+Implement DEV-29 in full Roadmap Task №24 (`docs/roadmap/TASKS.md#task-24`) FUNCTIONAL_TEST scope across five required features:
+1. `FC-ENTRY-STRICT` — Closed managed-route strict entry, join-request generation binding, independent guard query expiry vs form submission TTL, no implicit admission without verified observation.
+2. `FC-ENTRY-FLEXIBLE` — Flexible direct/existing-member onboarding, onboarding-reason `ModerationRestriction` (`CR-08.restriction.{apply,lift}.v1`) respecting resource capabilities (`can_restrict_members`, supergroup vs basic group), strict isolation from independent sanctions.
+3. `FC-ENTRY-GUARD` — Separation of `guard_capable` (`getMe.supports_join_request_queries`) and `guard_assigned` (`getChat.guard_bot` manual appointment/read-back, never via `setMySettings`), `TG-M01` (10s initial WebApp window) and `TG-M02` (`APPROVE`/`DECLINE`/`QUEUE`), expiry, non-repurpose across episodes, `my_chat_member` rights-loss pause/degradation.
+4. `FC-ENTRY-FALLBACK` — Explicit bypass/degraded classification (missing guard, direct add, old/public link, another admin, lost bot rights, expired query), single server-derived recovery action (`COMPLETE` | `REENTER` | `SUPPORT` | `UNAVAILABLE`), channel reading vs discussion group membership separation, `ENTRY_UNAVAILABLE` without silent access.
+5. `FC-ENTRY-REMINDER` — Bounded `OnboardingReminder` (`SCHEDULED`/`ADMITTED`/`CANCELLED`/`EXPIRED`) + `ReminderSuppression` rolling 24h UTC gate (`unique(tenant_id, community_id, subject_id, notice_kind)`, `now >= next_eligible_at`, `23:59 -> 00:01` UTC denied), `UNKNOWN` delivery preserving gate without auto-reissue, cancellation on completion/withdrawal/revocation, DM unavailable -> fallback instruction, cap 100 due/resource/min.
+
+Plus unified `CR-10.operation.{list,read,reconcile,cancel}.v1` integration & explicit UI separation between System Decision (`local_decision`), Operation State (`Operation.state`), and Telegram Observation (`TelegramMembershipObservation`).
+
+## 1. Provenance & Hard Constraints
+
+- **Base Commit (Accepted Delivery DEV-28):** `be0b41ad0e5d97e67dee2089b2689781110cf0b8` (Tree `29eeffe3652bc15d57a45b138f4405a2df58cbd8`)
+- **Working Branch:** `dev/dev-29-strict-flexible-entry`
+- **Protected Paths (ZERO diffs permitted):** `origin/main` (`c77318d9`), `dev/dev-25..28-*`, `docs/d2/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package.json`, `apps/mini-app/package-lock.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..28/**`.
+- **Execution Governance:** Only `ROOT + S1–S10`. Zero new agents, zero subagents, zero nested swarms. Strictly 1 physical file = 1 sole editor per wave.
+- **Rust Toolchain:** `1.85.0` (edition `2024`). Zero `if let ... && ...` (let-chains), zero `chrono::Utc::now()` / `Local::now()` (use caller `now_secs` / `SystemTime::now()`).
+- **Preserved Non-Production & Deferred Flags:** `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `GUI_NOT_RUN=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, `DEFERRED={F14-01,F14-02,F17-01,F17-02}`.
+
+## 2. Ten Acceptance Criteria (`C01–C10`)
+
+- **C01 (`EntryPolicy` & Config):** `CR-01.resource.update.v1` configures `STRICT` vs `FLEXIBLE` + `initial_space_ids` atomically with `IP-entry-policy.write.v1`, Step-Up (`consume_step_up_proof_shared`), CAS, idempotency; unsupported resources (BasicGroup / missing `can_invite_users` / unverified guard) fail closed without partial write; `CR-04.onboarding.start.v1` freezes policy snapshot (`frozen_policy_revision`).
+- **C02 (`STRICT` Entry Lifecycle):** Guarded `CHAT_JOIN_REQUEST` creates `EntryEpisode` + `GuardQuery` (10s initial window, 300s query TTL), binds `entry_generation` and onboarding form submission independently, blocks implicit access without verified observation.
+- **C03 (`FLEXIBLE` Entry & Service Restrictions):** Existing/direct member in `FLEXIBLE` mode receives onboarding instruction + `CR-08.restriction.apply.v1` (`cause=ONBOARDING`) ONLY on `can_restrict_members`-capable supergroups (rejected on BasicGroup); completing onboarding executes `CR-08.restriction.lift.v1` on onboarding restriction while NEVER lifting independent `MANUAL`/`SPAM`/`ABUSE` sanction on the same user.
+- **C04 (`Guard` Capability, Assignment & Query Lifecycle):** Strictly separates `guard_capable` vs `guard_assigned` (missing = `UNKNOWN`, `setMySettings` does not appoint guard); handles `TG-M02` `APPROVE`/`DECLINE`/`QUEUE`; query expiry blocks late answer and cross-episode repurpose while preserving submitted form; `my_chat_member` rights loss degrades route cleanly.
+- **C05 (`Fallback`, Bypass Classification & Channel/Discussion):** Classifies direct add, old/public invite link, another admin, missing guard, rights loss, expired guard query; server returns single recovery action (`COMPLETE` | `REENTER` | `SUPPORT` | `UNAVAILABLE`); separates channel reading from linked discussion group membership; `ENTRY_UNAVAILABLE` never grants silent access.
+- **C06 (`OnboardingReminder` & Rolling 24h UTC Gate):** `first_received_at + 3600s` due schedule, `min(episode_expiry, policy_deadline, due + 24h)` expiry, rolling 24h suppression (`23:59 -> 00:01` UTC cross-midnight denied), `UNKNOWN` delivery preserves gate without auto-reissue, completion/withdrawal/revocation cancels unsent `SCHEDULED` reminders, DM unavailable uses fallback instruction, cap 100/resource/min.
+- **C07 (`Operation` Integration & Reconciliation):** Every synthetic Telegram effect creates durable `Operation` (`QUEUED`/`RUNNING`/`CONFIRMED`/`FAILED`/`UNKNOWN`/`CANCELLED`/`EXPIRED`/`SUPERSEDED`) with `CR-10.operation.{list,read,reconcile,cancel}.v1`; `UNKNOWN` preserves uncertainty and resolves via `reconcile`; `cancel` cancels proven-unsent `QUEUED` only and returns `UNKNOWN` if already dispatched.
+- **C08 (PostgreSQL Persistence Across `SIGTERM` Restart):** Core Instance #1 -> Phase 1 E2E mutations -> `SIGTERM` drain -> DB persistence verified -> Core Instance #2 -> Phase 2 E2E read-back & continuation -> `SIGTERM` drain.
+- **C09 (Mini App UX Quality, A11y, RU/EN & Non-Blocking UI Polish):** Dedicated `/app/entry-control` interactive view + clean banner/navigation; explicit visual separation of System Decision, Operation State, and Telegram Observation; RU & EN completeness; zero horizontal overflow on `320px`/`390px`/`1280px`; `>= 44px` touch targets; zero raw i18n keys; zero console/page errors; compact mobile header.
+- **C10 (18 Original Chromium PNGs & Security/CI Hygiene):** All 18 distinct validated clean PNG screenshots (`01`..`18`), zero duplicate SHA-256 hashes, zero `tEXt`/`zTXt`/`iTXt` chunks, zero leaked secrets/cookies/DSNs, full `DEV-25..28` compile smoke + unit tests green.
