@@ -960,18 +960,24 @@ async function runPhase1(browser, opts) {
       gammaSettingsAfter.status === 200 && Number(gammaSettingsAfter.json?.result?.community?.version) >= 2,
       `C02_DESC_REPLAY settings.read failed: status=${gammaSettingsAfter.status} ver=${gammaSettingsAfter.json?.result?.community?.version}`,
     );
-    const replayDesc = await ownerPage.browserContractCall('CR-01.settings.update.v1', {
-      request_id: randId('req'),
-      idempotency_key: randId('idem'),
-      expected_version: Number(gammaSettingsAfter.json.result.community.version),
-      scope: alphaScope,
-      input: {
-        intent: 'COMMUNITY_HOME',
-        community_id: 'comm-gamma',
-        description: 'Повторное использование Step-Up proof должно отклоняться сервером.',
-      },
-      security_references: { proof_id: descProofId },
-    });
+    let replayDesc;
+    ownerPage.allowExpectedNetworkErrors = true;
+    try {
+      replayDesc = await ownerPage.browserContractCall('CR-01.settings.update.v1', {
+        request_id: randId('req'),
+        idempotency_key: randId('idem'),
+        expected_version: Number(gammaSettingsAfter.json.result.community.version),
+        scope: alphaScope,
+        input: {
+          intent: 'COMMUNITY_HOME',
+          community_id: 'comm-gamma',
+          description: 'Повторное использование Step-Up proof должно отклоняться сервером.',
+        },
+        security_references: { proof_id: descProofId },
+      });
+    } finally {
+      ownerPage.allowExpectedNetworkErrors = false;
+    }
     assert(
       replayDesc.status === 409 && replayDesc.json?.code === 'INVALID_STATE',
       `C02_DESC_REPLAY expected 409 INVALID_STATE on consumed proof reuse, got status=${replayDesc.status} code=${replayDesc.json?.code || 'NONE'}`,
@@ -1083,41 +1089,36 @@ async function runPhase1(browser, opts) {
     const scrollY07 = await ownerPage.evalJs(`Math.round(window.scrollY)`);
     const shot07 = await ownerPage.captureScreenshot('07_form_publish_confirmation.png', 320, 320);
 
-    // V27-01: Frame 08_form_versions.png distinctly on the form version history card & list
-    // cleanly below the sticky top header (avoiding bottom-clamp collision with 07).
+    // V27-01: Frame 08_form_versions.png distinctly relative to form-versions-list and
+    // form-version-item-v3 cleanly below the sticky app-header bottom edge.
     await ownerPage.waitForSelector('[data-testid="form-versions-list"]');
     await ownerPage.waitForSelector('[data-testid="form-version-item-v3"]');
     const scrollMetrics08 = await ownerPage.evalJs(`(() => {
       const header = document.querySelector('[data-testid="app-header"]');
-      const headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 56;
-      const panel = document.querySelector('[data-testid="form-versions-panel"]')
-        || document.querySelector('[data-testid="form-versions-list"]');
+      const headerBottom = header ? Math.ceil(header.getBoundingClientRect().bottom) : 56;
       const list = document.querySelector('[data-testid="form-versions-list"]');
-      const pubSec = document.querySelector('[data-testid="form-publish-section"]');
-      if (!panel || !list) return { ok: false };
+      const v3El = document.querySelector('[data-testid="form-version-item-v3"]');
+      if (!list || !v3El) return { ok: false };
       const beforeY = Math.round(window.scrollY);
-      const panelRect = panel.getBoundingClientRect();
-      const targetY = Math.max(0, Math.round(window.scrollY + panelRect.top - headerH - 12));
+      let listRect = list.getBoundingClientRect();
+      let v3Rect = v3El.getBoundingClientRect();
+      const desiredListTop = Math.min(
+        headerBottom + 96,
+        Math.max(headerBottom + 16, window.innerHeight - Math.ceil(v3Rect.height) - 24),
+      );
+      const targetY = Math.max(0, Math.round(window.scrollY + listRect.top - desiredListTop));
       window.scrollTo(0, targetY);
-      let afterY = Math.round(window.scrollY);
-      if (Math.abs(afterY - beforeY) < 24) {
-        const listBottomNow = list.getBoundingClientRect().bottom;
-        const spaceBelowList = Math.floor(window.innerHeight - listBottomNow);
-        const pubH = pubSec ? Math.round(pubSec.getBoundingClientRect().height) : 200;
-        const shiftUp = spaceBelowList > 92
-          ? Math.max(80, Math.min(220, spaceBelowList - 12))
-          : Math.min(220, Math.max(80, pubH - 16));
-        window.scrollTo(0, Math.max(0, beforeY - shiftUp));
-        afterY = Math.round(window.scrollY);
-      }
-      const listRect = list.getBoundingClientRect();
-      const v3Rect = document.querySelector('[data-testid="form-version-item-v3"]')?.getBoundingClientRect();
+      const afterY = Math.round(window.scrollY);
+      listRect = list.getBoundingClientRect();
+      v3Rect = v3El.getBoundingClientRect();
       return {
         ok: true,
+        headerBottom,
         beforeY,
         afterY,
-        listVisible: listRect.bottom > headerH && listRect.top < window.innerHeight,
-        v3Visible: Boolean(v3Rect && v3Rect.bottom > headerH && v3Rect.top < window.innerHeight),
+        desiredListTop,
+        listVisible: listRect.bottom > headerBottom && listRect.top < window.innerHeight,
+        v3Visible: v3Rect.bottom > headerBottom && v3Rect.top < window.innerHeight,
       };
     })()`);
     assert(
@@ -1454,20 +1455,26 @@ async function runPhase1(browser, opts) {
 
         // B27-01: verify single-use Step-Up proof replay denial on CR-04.form.publish.v1
         // With active draft v6 present, preconditions pass and proof consumption rejects reuse with 409 INVALID_STATE.
-        const replayPub5 = await ownerPage.browserContractCall('CR-04.form.publish.v1', {
-          request_id: randId('req'),
-          idempotency_key: randId('idem'),
-          expected_version: 6,
-          scope: alphaScope,
-          input: {
-            community_id: 'comm-gamma',
-            form_id: gammaFormId,
-            choices: v4Choices,
-            rules_text: v6Ru,
-            rules_i18n: { ru: v6Ru, en: v6En },
-          },
-          security_references: { proof_id: pub5Proof },
-        });
+        let replayPub5;
+        ownerPage.allowExpectedNetworkErrors = true;
+        try {
+          replayPub5 = await ownerPage.browserContractCall('CR-04.form.publish.v1', {
+            request_id: randId('req'),
+            idempotency_key: randId('idem'),
+            expected_version: 6,
+            scope: alphaScope,
+            input: {
+              community_id: 'comm-gamma',
+              form_id: gammaFormId,
+              choices: v4Choices,
+              rules_text: v6Ru,
+              rules_i18n: { ru: v6Ru, en: v6En },
+            },
+            security_references: { proof_id: pub5Proof },
+          });
+        } finally {
+          ownerPage.allowExpectedNetworkErrors = false;
+        }
         assert(
           replayPub5.status === 409 && replayPub5.json?.code === 'INVALID_STATE',
           `C07_PUB5_REPLAY expected 409 INVALID_STATE on consumed proof reuse, got status=${replayPub5.status} code=${replayPub5.json?.code || 'NONE'}`,
