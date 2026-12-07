@@ -25,6 +25,7 @@ import { DiagnosticsView } from "./screens/DiagnosticsView";
 import { AnalyticsView } from "./screens/AnalyticsView";
 import { EntryControlView } from "./screens/EntryControlView";
 import { DecisionQueueView } from "./screens/DecisionQueueView";
+import { SpacesView } from "./screens/SpacesView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -60,6 +61,7 @@ export interface RoleHomeScreenProps {
   onNavigateAnalytics?: () => void;
   onNavigateEntryControl?: () => void;
   onNavigateQueue?: () => void;
+  onNavigateSpaces?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -105,7 +107,7 @@ interface RoutedAppProps {
 }
 
 function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { announce } = useLiveAnnouncer();
   const session = useSession();
   const home = useHome();
@@ -219,6 +221,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "queue" });
   }, [goTo]);
 
+  const handleGoSpaces = useCallback(() => {
+    goTo({ kind: "spaces" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -252,6 +258,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "queue" || slug === "decision_queue" || slug === "access_queue") {
         goTo({ kind: "queue" });
+        return;
+      }
+      if (slug === "spaces" || slug === "community_spaces" || slug === "initial_spaces") {
+        goTo({ kind: "spaces" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -337,6 +347,11 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("CR-06.access.list.v1") ||
     home.hasPermittedAction("CR-07.request.decide.v1");
 
+  const permittedActionIds = useMemo(
+    () => home.permittedActions.map((action) => action.command_id),
+    [home.permittedActions],
+  );
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -351,6 +366,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateAnalytics: handleGoAnalytics,
     onNavigateEntryControl: handleGoEntryControl,
     onNavigateQueue: handleGoQueue,
+    onNavigateSpaces: handleGoSpaces,
   };
 
   let screen: ReactNode;
@@ -456,6 +472,18 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "spaces":
+      screen = (
+        <SpacesView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+          onGoOnboarding={handleGoOnboarding}
+          onGoQueue={handleGoQueue}
+        />
+      );
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -525,6 +553,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       canViewEntryControl={canViewEntryControl}
       onGoQueue={handleGoQueue}
       canViewQueue={canViewQueue}
+      onGoSpaces={handleGoSpaces}
+      spacesPermitted={session.authenticated}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}
