@@ -502,7 +502,7 @@ pub fn handle_request_fallback_recovery(
             }
         } else {
             let ep_id = fresh_id(entry, "ep");
-            let gen = next_episode_generation(
+            let next_gen = next_episode_generation(
                 entry,
                 &tenant_id,
                 &req.input.resource_id,
@@ -514,7 +514,7 @@ pub fn handle_request_fallback_recovery(
                 community_id: community_id.clone(),
                 resource_id: req.input.resource_id.clone(),
                 subject_id: effective_subject.clone(),
-                entry_generation: gen,
+                entry_generation: next_gen,
                 frozen_policy_id: policy_id,
                 frozen_policy_revision: policy_revision,
                 frozen_entry_mode: policy_mode,
@@ -787,7 +787,7 @@ pub fn handle_testing_chat_member_join_direct(
         existing_id
     } else {
         let ep_id = fresh_id(entry, "ep");
-        let gen = next_episode_generation(entry, &tenant_id, &req.resource_id, &req.subject_id);
+        let next_gen = next_episode_generation(entry, &tenant_id, &req.resource_id, &req.subject_id);
         let disc_obs = if updated_meta.resource_kind == ResourceKind::DiscussionGroup {
             ObservationPresence::Present
         } else {
@@ -801,7 +801,7 @@ pub fn handle_testing_chat_member_join_direct(
                 community_id: req.community_id.clone(),
                 resource_id: req.resource_id.clone(),
                 subject_id: req.subject_id.clone(),
-                entry_generation: gen,
+                entry_generation: next_gen,
                 frozen_policy_id: policy_id,
                 frozen_policy_revision: policy_revision,
                 frozen_entry_mode: policy_mode,
@@ -1038,7 +1038,7 @@ pub fn handle_testing_channel_discussion_event(
         existing_id
     } else {
         let ep_id = fresh_id(entry, "ep");
-        let gen = next_episode_generation(
+        let next_gen = next_episode_generation(
             entry,
             &tenant_id,
             &req.channel_resource_id,
@@ -1052,7 +1052,7 @@ pub fn handle_testing_channel_discussion_event(
                 community_id: ch_community_id,
                 resource_id: req.channel_resource_id.clone(),
                 subject_id: req.subject_id.clone(),
-                entry_generation: gen,
+                entry_generation: next_gen,
                 frozen_policy_id: ch_pol_id,
                 frozen_policy_revision: ch_pol_rev,
                 frozen_entry_mode: ch_mode,
@@ -1112,7 +1112,7 @@ pub fn handle_testing_channel_discussion_event(
         existing_id
     } else {
         let ep_id = fresh_id(entry, "ep");
-        let gen = next_episode_generation(
+        let next_gen = next_episode_generation(
             entry,
             &tenant_id,
             &req.discussion_resource_id,
@@ -1126,7 +1126,7 @@ pub fn handle_testing_channel_discussion_event(
                 community_id: disc_community_id,
                 resource_id: req.discussion_resource_id.clone(),
                 subject_id: req.subject_id.clone(),
-                entry_generation: gen,
+                entry_generation: next_gen,
                 frozen_policy_id: disc_pol_id,
                 frozen_policy_revision: disc_pol_rev,
                 frozen_entry_mode: disc_mode,
