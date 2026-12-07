@@ -1,0 +1,44 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-30
+
+## DECISION QUEUE & ADMISSION DECISIONS (Roadmap Task №25)
+
+AUTHORIZATION: START_DEV_30_AUTHORIZED
+LEVEL: FUNCTIONAL_TEST
+EXECUTION_MODEL: РОЙ V3.0 — ROOT + S1–S10
+
+---
+
+## 1. Goal & Priority
+
+Build a clean, working FUNCTIONAL_TEST build & demo testbed of the admission Decision Queue:
+- Owner, Admin, and authorized Moderator can view permitted access requests, filter by state, inspect allowed application/entry details, and **Approve** or **Decline** with a reason (`CR-07.request.decide.v1`).
+- **Owner** can override previously decided requests with a reason while preserving immutable prior decision history (`CR-07.request.override.v1`). Arbitrary override MUST NOT be granted to Admins or Moderators.
+- Applicants see the real Core decision outcome (`PENDING` / `APPROVED` / `DECLINED` / `CANCELLED`, reason, next step) on `OnboardingStatusView` / `CommunityHomeView`, strictly without claiming confirmed Telegram membership from local `APPROVED` alone.
+- Real Core + PostgreSQL state only (zero hardcoded frontend arrays); integrated with `DEV-25..29` (submitted onboarding forms in `DEV-27/29` enqueue real requests; decisions sync with `STRICT`/`FLEXIBLE` and `Operation` ledger).
+
+## 2. Provenance & Constraints
+
+- **Base Commit (DEV-29 Accepted Delivery):** `fa98139d94c41fc047fe1fdaf97470e10359a3a9` (`tree 28398e2807987af51eef5c342decf6e2deef03ff`)
+- **Working Branch:** `dev/dev-30-decision-queue`
+- **Canonical Contracts:** `CR-06.access.request.v1`, `CR-06.access.cancel.v1`, `CR-06.access.list.v1`, `CR-07.request.decide.v1`, `CR-07.request.override.v1`, `CR-10.operation.read.v1`, plus read-only `CR-06.access.projection.v1` and `CR-04.onboarding.projection.v1` (`SELF` enrichment).
+- **Features:** `FC-ACCESS-QUEUE`, `FC-ACCESS-DECIDE`, `FC-ACCESS-OVERRIDE`.
+- **Forbidden Paths:** `origin/main` (`c77318d9`), `dev/dev-25..29-*`, `docs/d2/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package*.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..29/**`.
+- **Rust 1.85.0 (edition 2024):** Zero let-chains, zero reserved keyword `gen`, zero `chrono::Utc::now()` / `Local::now()`.
+- **Flags:** `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `GUI_NOT_RUN=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, preserved `DEFERRED={F14-01,F14-02,F17-01,F17-02}`.
+
+## 3. Allocation (`ROOT + S1–S10`)
+
+`ROOT` 10% | `S1` 12% | `S2` 10% | `S3` 10% | `S4` 12% | `S5` 10% | `S6` 8% | `S7` 8% | `S8` 8% | `S9` 7% | `S10` 5%.
+
+## 4. Mandatory Checks (`C01–C10`) & 13 PNGs
+
+- `C01`: Project builds cleanly and starts.
+- `C02`: Applicant submits form -> request appears in real server Decision Queue.
+- `C03`: Queue filtering & request detail card open cleanly.
+- `C04`: Approve persists real decision & version bump (`CR-07.request.decide.v1`).
+- `C05`: Decline persists decision, reason & version bump + stale version triggers refresh.
+- `C06`: Owner Override modifies decision while preserving immutable history (`CR-07.request.override.v1`).
+- `C07`: Applicant sees actual status/reason/next-step on `OnboardingStatusView` / `CommunityHomeView` without fake Telegram membership.
+- `C08`: Permitted roles (Owner/Admin/Moderator) can access permitted actions; unauthorized roles (Member/Applicant, Admin/Mod override, foreign tenant) are rejected (`403`/`404`).
+- `C09`: Decisions & history persist across login & `SIGTERM` Core restart; Local Decision, Operation State, and Telegram Observation stay strictly separated.
+- `C10`: Real Chromium CDP proves main flows, empty queue, `320px` mobile, `1280px` desktop, and RU/EN localization across 13 distinct original PNGs (`01_decision_queue.png` .. `13_english_queue.png`).
