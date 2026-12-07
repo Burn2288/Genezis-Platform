@@ -54,6 +54,8 @@ pub(crate) struct MfaState {
     pub(crate) access_queue: crate::core_ops::access_queue::model::AccessQueueState,
     #[serde(default)]
     pub(crate) spaces: crate::core_ops::spaces::model::SpacesState,
+    #[serde(default)]
+    pub(crate) migration: crate::core_ops::migration::model::MigrationState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,

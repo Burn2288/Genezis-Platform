@@ -1110,6 +1110,38 @@ pub fn handle_home_read_with_all_domains_and_spaces(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_migration(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        spaces_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-32 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-32 Existing Member Migration capabilities (`migration.read`,
+/// `migration.manage`) from `MigrationState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_migration(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    migration_state: Option<&super::migration::model::MigrationState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1356,6 +1388,28 @@ pub fn handle_home_read_with_all_domains_and_spaces(
             for (cap, cmd_id) in space_caps {
                 if set.len() < MAX_PERMITTED_ACTIONS
                     && spaces.has_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+        }
+        if let Some(migration) = migration_state {
+            let mig_caps = [
+                (
+                    super::migration::model::MigrationCapability::MigrationRead,
+                    "migration.read",
+                ),
+                (
+                    super::migration::model::MigrationCapability::MigrationManage,
+                    "migration.manage",
+                ),
+            ];
+            for (cap, cmd_id) in mig_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && migration.has_capability(&ob_comm.tenant_id, sid, cap)
                 {
                     set.insert(PermittedActionDescriptor {
                         command_id: cmd_id.to_owned(),
@@ -2601,5 +2655,75 @@ mod tests {
         assert!(member_s_cmds.contains(&"space.list"));
         assert!(!member_s_cmds.contains(&"grant.read"));
         assert!(!member_s_cmds.contains(&"access.manage"));
+
+        // DEV-32 role-free Existing Member Migration permitted_actions projection:
+        let owner_m_resp = handle_home_read_with_all_domains_and_migration(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with migration succeeds");
+        let owner_m_cmds: Vec<&str> = owner_m_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(owner_m_cmds.contains(&"migration.read"));
+        assert!(owner_m_cmds.contains(&"migration.manage"));
+
+        let mod_m_resp = handle_home_read_with_all_domains_and_migration(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            &state.authority,
+            Some("subj-dev25-mod"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("mod home read with migration succeeds");
+        let mod_m_cmds: Vec<&str> = mod_m_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("mod permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(mod_m_cmds.contains(&"migration.read"));
+        assert!(!mod_m_cmds.contains(&"migration.manage"));
+
+        let member_m_resp = handle_home_read_with_all_domains_and_migration(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            &state.authority,
+            Some("subj-dev25-member"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("member home read with migration succeeds");
+        let member_m_cmds: Vec<&str> = member_m_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("member permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(!member_m_cmds.contains(&"migration.read"));
+        assert!(!member_m_cmds.contains(&"migration.manage"));
     }
 }
