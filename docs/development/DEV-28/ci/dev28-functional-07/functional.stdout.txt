@@ -1,0 +1,37 @@
+
+running 1 test
+test dev28_attribution_analytics_e2e_functional_test ... DEV28_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV28_CRITERION_01=PASS
+DEV28_SCREENSHOT 01_source_capture_mobile.png bytes=67178 dims=390x844 sha256=6341920aa05b91429d3d98c7116b3343df7700329b25dcb37b8275471cd88acc
+DEV28_SCREENSHOT 02_observed_campaign_self_report.png bytes=72400 dims=390x844 sha256=fc62b4c076b1f4931562f992487b9d0b4ed6ae9f4c8329c11dc256f864575793
+DEV28_CRITERION_02=PASS
+DEV28_CRITERION_03=PASS
+DEV28_SCREENSHOT 03_first_last_touch.png bytes=64032 dims=390x844 sha256=4057b53a984110004c1227c0c94e11af3b894a507aa7ee6c411a8aca822ec489
+DEV28_SCREENSHOT 04_confirmed_reentry.png bytes=76149 dims=390x844 sha256=0c18911ac2fd9f01060e4fc7f2d899554c2dc814505ba4651de2e7c39c8fe40d
+DEV28_CRITERION_04=PASS
+DEV28_SCREENSHOT 05_source_answer_read.png bytes=68445 dims=390x844 sha256=184fd249741c8a3f2b8f7b6da4f257347e8f10716d58cf6f1d55632eadfc9e20
+DEV28_SCREENSHOT 06_source_correction_form.png bytes=70430 dims=390x844 sha256=1afa4256bddeddb41479fb4c14c63f83c23991d7100ab095c9a5cf5a1d0d0c38
+DEV28_SCREENSHOT 07_source_correction_saved.png bytes=75432 dims=390x844 sha256=a6121a65065e4d9f2c8f83d85b13af6c8015b9768897e17abfff164a2d670957
+DEV28_CRITERION_05=PASS
+DEV28_SCREENSHOT 08_source_delete_confirmation.png bytes=72566 dims=390x844 sha256=096bd5e9bc5b93d6d0beb4b34058cee33a6a6e22a960d6d869d0f22b4f31b915
+DEV28_SCREENSHOT 09_source_deleted_status.png bytes=63828 dims=390x844 sha256=ace617f07a2235bef4b5a9f463c149e4b21ef8d7d9eefa2ec149a42e93b487ae
+DEV28_CRITERION_06=PASS
+DEV28_SCREENSHOT 10_analytics_overview.png bytes=63773 dims=390x844 sha256=fc08ff164db4975a000f9bd7b1fc683045683026d6f5f4bb74ae734acc6e438c
+DEV28_SCREENSHOT 11_analytics_source_groups.png bytes=75551 dims=390x844 sha256=1797a277128896966e4ea9116ca76ca0857306da42a3066a1df99754a8cb4fdb
+DEV28_SCREENSHOT 12_analytics_coverage.png bytes=56771 dims=390x844 sha256=e89f43c7f615c2bbdf51fe4b0eee3755aaf477bcc46bf4e740ec02b208c1356f
+DEV28_METRICS_VECTOR_JSON={"population":"FIRST_ADMISSION_ATTEMPT_COHORT","control_cohort":{"community_id":"comm-analytics","eligible_count":12,"answered_count":10,"observed_coverage":{"numerator":7,"denominator":10},"campaign_coverage":{"numerator":4,"denominator":10},"discrepancy_rate":{"numerator":1,"denominator":3,"excluded_non_comparable_count":7},"confirmed_reentry_rate":{"numerator":3,"denominator":15},"unmerged_form_versions":[1,2]},"dedup_5x_inserted_count":1,"post_correction_discrepancy":"2/3","post_delete_answered_count":9,"cursor_stale_http_status":409,"comm_small_suppressed":true,"comm_empty_eligible_count":0}
+DEV28_CRITERION_07=PASS
+DEV28_SCREENSHOT 13_analytics_period_filter.png bytes=73336 dims=390x844 sha256=56fce736a0e8458dcef1438a0f5b7fb5d3fd7d59fee9e76c6f138a8d909fc82b
+DEV28_SCREENSHOT 14_analytics_suppressed.png bytes=78025 dims=390x844 sha256=b460dd833ea48b9be3306a41aac296cd383e85024202733009e32bb49a40ea82
+DEV28_SCREENSHOT 15_analytics_empty.png bytes=70312 dims=390x844 sha256=d02278e50aabe4760475747812d48781867806df74413101f450daca19f13f61
+DEV28_CRITERION_08=PASS
+DEV28_CRITERION_09=PASS
+DEV28_SCREENSHOT 16_mobile_320px.png bytes=47784 dims=320x640 sha256=5bfad71713b417a9f9d13fcee570fed260c609fcf165ffb5f8d115c493cce6fd
+DEV28_SCREENSHOT 17_desktop_analytics.png bytes=109792 dims=1280x800 sha256=d15f04d62f8690a02be45d11f11da1430d8b405e2839df1d65481babc60c68ab
+DEV28_SCREENSHOT 18_analytics_english.png bytes=59633 dims=390x844 sha256=047042d9e6ecdf355e4182ecef4adbeee3f9bc59a7a355af0d25c44fe1bdfb2f
+DEV28_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.67s
+

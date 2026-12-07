@@ -1,0 +1,194 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "553fdb962b91bca8667f027a3c6265a7eedf0a5b",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "a954f142153d66a7f9c8d136577a3da00ec87e07",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev28-functional-07",
+  "runner": "docs/development/DEV-28/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 67178,
+      "height": 844,
+      "name": "01_source_capture_mobile.png",
+      "sha256": "6341920aa05b91429d3d98c7116b3343df7700329b25dcb37b8275471cd88acc",
+      "width": 390
+    },
+    {
+      "bytes": 72400,
+      "height": 844,
+      "name": "02_observed_campaign_self_report.png",
+      "sha256": "fc62b4c076b1f4931562f992487b9d0b4ed6ae9f4c8329c11dc256f864575793",
+      "width": 390
+    },
+    {
+      "bytes": 64032,
+      "height": 844,
+      "name": "03_first_last_touch.png",
+      "sha256": "4057b53a984110004c1227c0c94e11af3b894a507aa7ee6c411a8aca822ec489",
+      "width": 390
+    },
+    {
+      "bytes": 76149,
+      "height": 844,
+      "name": "04_confirmed_reentry.png",
+      "sha256": "0c18911ac2fd9f01060e4fc7f2d899554c2dc814505ba4651de2e7c39c8fe40d",
+      "width": 390
+    },
+    {
+      "bytes": 68445,
+      "height": 844,
+      "name": "05_source_answer_read.png",
+      "sha256": "184fd249741c8a3f2b8f7b6da4f257347e8f10716d58cf6f1d55632eadfc9e20",
+      "width": 390
+    },
+    {
+      "bytes": 70430,
+      "height": 844,
+      "name": "06_source_correction_form.png",
+      "sha256": "1afa4256bddeddb41479fb4c14c63f83c23991d7100ab095c9a5cf5a1d0d0c38",
+      "width": 390
+    },
+    {
+      "bytes": 75432,
+      "height": 844,
+      "name": "07_source_correction_saved.png",
+      "sha256": "a6121a65065e4d9f2c8f83d85b13af6c8015b9768897e17abfff164a2d670957",
+      "width": 390
+    },
+    {
+      "bytes": 72566,
+      "height": 844,
+      "name": "08_source_delete_confirmation.png",
+      "sha256": "096bd5e9bc5b93d6d0beb4b34058cee33a6a6e22a960d6d869d0f22b4f31b915",
+      "width": 390
+    },
+    {
+      "bytes": 63828,
+      "height": 844,
+      "name": "09_source_deleted_status.png",
+      "sha256": "ace617f07a2235bef4b5a9f463c149e4b21ef8d7d9eefa2ec149a42e93b487ae",
+      "width": 390
+    },
+    {
+      "bytes": 63773,
+      "height": 844,
+      "name": "10_analytics_overview.png",
+      "sha256": "fc08ff164db4975a000f9bd7b1fc683045683026d6f5f4bb74ae734acc6e438c",
+      "width": 390
+    },
+    {
+      "bytes": 75551,
+      "height": 844,
+      "name": "11_analytics_source_groups.png",
+      "sha256": "1797a277128896966e4ea9116ca76ca0857306da42a3066a1df99754a8cb4fdb",
+      "width": 390
+    },
+    {
+      "bytes": 56771,
+      "height": 844,
+      "name": "12_analytics_coverage.png",
+      "sha256": "e89f43c7f615c2bbdf51fe4b0eee3755aaf477bcc46bf4e740ec02b208c1356f",
+      "width": 390
+    },
+    {
+      "bytes": 73336,
+      "height": 844,
+      "name": "13_analytics_period_filter.png",
+      "sha256": "56fce736a0e8458dcef1438a0f5b7fb5d3fd7d59fee9e76c6f138a8d909fc82b",
+      "width": 390
+    },
+    {
+      "bytes": 78025,
+      "height": 844,
+      "name": "14_analytics_suppressed.png",
+      "sha256": "b460dd833ea48b9be3306a41aac296cd383e85024202733009e32bb49a40ea82",
+      "width": 390
+    },
+    {
+      "bytes": 70312,
+      "height": 844,
+      "name": "15_analytics_empty.png",
+      "sha256": "d02278e50aabe4760475747812d48781867806df74413101f450daca19f13f61",
+      "width": 390
+    },
+    {
+      "bytes": 47784,
+      "height": 640,
+      "name": "16_mobile_320px.png",
+      "sha256": "5bfad71713b417a9f9d13fcee570fed260c609fcf165ffb5f8d115c493cce6fd",
+      "width": 320
+    },
+    {
+      "bytes": 109792,
+      "height": 800,
+      "name": "17_desktop_analytics.png",
+      "sha256": "d15f04d62f8690a02be45d11f11da1430d8b405e2839df1d65481babc60c68ab",
+      "width": 1280
+    },
+    {
+      "bytes": 59633,
+      "height": 844,
+      "name": "18_analytics_english.png",
+      "sha256": "047042d9e6ecdf355e4182ecef4adbeee3f9bc59a7a355af0d25c44fe1bdfb2f",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_source_capture_mobile.png",
+    "screenshots/02_observed_campaign_self_report.png",
+    "screenshots/03_first_last_touch.png",
+    "screenshots/04_confirmed_reentry.png",
+    "screenshots/05_source_answer_read.png",
+    "screenshots/06_source_correction_form.png",
+    "screenshots/07_source_correction_saved.png",
+    "screenshots/08_source_delete_confirmation.png",
+    "screenshots/09_source_deleted_status.png",
+    "screenshots/10_analytics_overview.png",
+    "screenshots/11_analytics_source_groups.png",
+    "screenshots/12_analytics_coverage.png",
+    "screenshots/13_analytics_period_filter.png",
+    "screenshots/14_analytics_suppressed.png",
+    "screenshots/15_analytics_empty.png",
+    "screenshots/16_mobile_320px.png",
+    "screenshots/17_desktop_analytics.png",
+    "screenshots/18_analytics_english.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "553fdb962b91bca8667f027a3c6265a7eedf0a5b",
+  "verified_tree": "a954f142153d66a7f9c8d136577a3da00ec87e07"
+}
