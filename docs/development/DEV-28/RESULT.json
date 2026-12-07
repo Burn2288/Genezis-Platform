@@ -1,12 +1,12 @@
 {
   "task": "DEV-28",
   "roadmap_task": 23,
-  "title": "Traffic Attribution & Analytics",
+  "title": "Traffic Attribution & Analytics (B28-01 Targeted Final Disposition)",
   "level": "FUNCTIONAL_TEST",
-  "status": "READY_FOR_DEV_28_INDEPENDENT_AUDIT",
+  "status": "READY_FOR_DEV_28_FINAL_DISPOSITION",
   "engineering_progress": 100,
-  "acceptance_progress_before_audit": 0,
-  "accepted_criteria_before_audit": "0/10",
+  "acceptance_progress_prior_to_final_disposition": 80,
+  "accepted_criteria_prior_to_final_disposition": "8/10",
   "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
   "production_ready": false,
   "achieved_level": "NONE",
@@ -23,23 +23,34 @@
     "commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
     "tree": "6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832"
   },
+  "initial_delivery_prior_to_b28_01": {
+    "commit": "5eb75c070a3fc8ed2d2648d28bc2870902b9f518",
+    "tree": "1c9c0bf10d4a929fa64b6842678a551de607897a",
+    "tested_source_commit": "553fdb962b91bca8667f027a3c6265a7eedf0a5b",
+    "tested_source_tree": "a954f142153d66a7f9c8d136577a3da00ec87e07",
+    "ci_run_id": 47743551241,
+    "ci_run_label": "dev28-functional-07",
+    "preserved_screenshots_artifact_id": 16026617841,
+    "preserved_archive_path": "docs/development/DEV-28/ci/dev28-functional-07/",
+    "preserved_untouched": true
+  },
   "tested_source": {
-    "commit": "553fdb962b91bca8667f027a3c6265a7eedf0a5b",
-    "tree": "a954f142153d66a7f9c8d136577a3da00ec87e07"
+    "commit": "746429ca88a02441765fefe6cf7579b3b9e6fc15",
+    "tree": "11615df9ba59403596316bc51b66c751259fee6b"
   },
   "ci_evidence_archive": {
-    "commit": "241ba3186ed00e8f8e75c2c3ff376c80982230d3",
-    "tree": "7a3754e42e18e2418ae7f085750caf7012cfd9e1"
+    "commit": "61e61ee653be6839ecb6953891038b645b44582d",
+    "tree": "7a964a61cb2e04615eaf08f470bea540d639273f"
   },
   "ci": {
-    "run_label": "dev28-functional-07",
-    "run_id": 47743551241,
-    "job_id": 146380068565,
-    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47743551241",
-    "functional_artifact_id": 16027555292,
-    "functional_artifact_sha256": "bdd81b644198bb1c019d0b3a07a4c5de782a46b44506dc81a2b51e7244029403",
-    "screenshots_artifact_id": 16026617841,
-    "screenshots_artifact_sha256": "0639b485744f5f2c27a1273d97bedde0b0b6b09ac2ada9bb0d54e0eca97add95",
+    "run_label": "dev28-functional-08",
+    "run_id": 47778298620,
+    "job_id": 146490812218,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47778298620",
+    "functional_artifact_id": 16041782704,
+    "functional_artifact_sha256": "0ef059814fcd4ca50bafa72555fcec04030a5c534c17cdc4f6d5878c687a6998",
+    "screenshots_artifact_id": 16041663268,
+    "screenshots_artifact_sha256": "572ac9339f0d34a1b8c60554455d6d6e1fb60eaf2136ebc49c815d2cff1eec5f",
     "preflight_ok": true,
     "cleanup_ok": true,
     "build_exit": 0,
@@ -59,6 +70,19 @@
       "C09": "PASS",
       "C10": "PASS"
     }
+  },
+  "b28_01": {
+    "status": "RESOLVED_FOR_FUNCTIONAL_TEST_SCOPE",
+    "effective_policy": "FUNCTIONAL_TEST min_group_size=3 (denominator-floor for rates + complement suppression + masked suppressed group labels + empty source_groups/cursor on top_suppressed)",
+    "issues_closed": [
+      "Issue A: excluded_non_comparable_count zeroed whenever discrepancy_rate.suppressed == true",
+      "Issue B: source_groups=[], next_cursor=null, suppressed_groups_count=0 on top_suppressed",
+      "Issue C: top_suppressed guard added to confirmed_reentry_rate",
+      "Issue D: masked choice_id/choice_label/campaign_id/campaign_revision on suppressed groups + safe_unknown subtraction guard"
+    ],
+    "s7_fix_commit": "ecc031dc7c072b4e3e8739853da0a3a07c735ba1",
+    "s9_assertions_commit": "746429ca88a02441765fefe6cf7579b3b9e6fc15",
+    "unit_test": "crates/runtime/src/core_ops/onboarding/analytics.rs:b28_01_suppression_consistency_closes_issues_a_b_c_d"
   },
   "metrics_vector": {
     "population": "FIRST_ADMISSION_ATTEMPT_COHORT",
@@ -83,24 +107,24 @@
     "comm_small_suppressed": true,
     "comm_empty_eligible_count": 0
   },
-  "screenshots": [
+  "screenshots_dev28_functional_08": [
     { "name": "01_source_capture_mobile.png", "width": 390, "height": 844, "bytes": 67178, "sha256": "6341920aa05b91429d3d98c7116b3343df7700329b25dcb37b8275471cd88acc" },
     { "name": "02_observed_campaign_self_report.png", "width": 390, "height": 844, "bytes": 72400, "sha256": "fc62b4c076b1f4931562f992487b9d0b4ed6ae9f4c8329c11dc256f864575793" },
-    { "name": "03_first_last_touch.png", "width": 390, "height": 844, "bytes": 64032, "sha256": "4057b53a984110004c1227c0c94e11af3b894a507aa7ee6c411a8aca822ec489" },
-    { "name": "04_confirmed_reentry.png", "width": 390, "height": 844, "bytes": 76149, "sha256": "0c18911ac2fd9f01060e4fc7f2d899554c2dc814505ba4651de2e7c39c8fe40d" },
+    { "name": "03_first_last_touch.png", "width": 390, "height": 844, "bytes": 64048, "sha256": "acb5fb92a70224c17d3b51660299bedeacaf8c43ab6b918d54927372d0542940" },
+    { "name": "04_confirmed_reentry.png", "width": 390, "height": 844, "bytes": 75730, "sha256": "9ae92893bc2e909cb2a9c13e614d087bc7804e2949abb416b7b06755ad0d15cc" },
     { "name": "05_source_answer_read.png", "width": 390, "height": 844, "bytes": 68445, "sha256": "184fd249741c8a3f2b8f7b6da4f257347e8f10716d58cf6f1d55632eadfc9e20" },
     { "name": "06_source_correction_form.png", "width": 390, "height": 844, "bytes": 70430, "sha256": "1afa4256bddeddb41479fb4c14c63f83c23991d7100ab095c9a5cf5a1d0d0c38" },
-    { "name": "07_source_correction_saved.png", "width": 390, "height": 844, "bytes": 75432, "sha256": "a6121a65065e4d9f2c8f83d85b13af6c8015b9768897e17abfff164a2d670957" },
-    { "name": "08_source_delete_confirmation.png", "width": 390, "height": 844, "bytes": 72566, "sha256": "096bd5e9bc5b93d6d0beb4b34058cee33a6a6e22a960d6d869d0f22b4f31b915" },
-    { "name": "09_source_deleted_status.png", "width": 390, "height": 844, "bytes": 63828, "sha256": "ace617f07a2235bef4b5a9f463c149e4b21ef8d7d9eefa2ec149a42e93b487ae" },
+    { "name": "07_source_correction_saved.png", "width": 390, "height": 844, "bytes": 75607, "sha256": "9105660001d136080be675c755d35cf9c84049e21773f0d187114ca42dc32c0d" },
+    { "name": "08_source_delete_confirmation.png", "width": 390, "height": 844, "bytes": 72579, "sha256": "13f08d24a8ccb20a61cefb940366d4dace4bc3435e21f591b8aead4bdad4806d" },
+    { "name": "09_source_deleted_status.png", "width": 390, "height": 844, "bytes": 65198, "sha256": "f01d1dbce994ea15af11b9c47bccfaf35249384d1e232e0776494784d9068cf1" },
     { "name": "10_analytics_overview.png", "width": 390, "height": 844, "bytes": 63773, "sha256": "fc08ff164db4975a000f9bd7b1fc683045683026d6f5f4bb74ae734acc6e438c" },
-    { "name": "11_analytics_source_groups.png", "width": 390, "height": 844, "bytes": 75551, "sha256": "1797a277128896966e4ea9116ca76ca0857306da42a3066a1df99754a8cb4fdb" },
+    { "name": "11_analytics_source_groups.png", "width": 390, "height": 844, "bytes": 74201, "sha256": "c868cad39fc88d7348060fc4b7c32f8dce5ac079222572b8e1f8f6952d8d2c07" },
     { "name": "12_analytics_coverage.png", "width": 390, "height": 844, "bytes": 56771, "sha256": "e89f43c7f615c2bbdf51fe4b0eee3755aaf477bcc46bf4e740ec02b208c1356f" },
-    { "name": "13_analytics_period_filter.png", "width": 390, "height": 844, "bytes": 73336, "sha256": "56fce736a0e8458dcef1438a0f5b7fb5d3fd7d59fee9e76c6f138a8d909fc82b" },
-    { "name": "14_analytics_suppressed.png", "width": 390, "height": 844, "bytes": 78025, "sha256": "b460dd833ea48b9be3306a41aac296cd383e85024202733009e32bb49a40ea82" },
+    { "name": "13_analytics_period_filter.png", "width": 390, "height": 844, "bytes": 73383, "sha256": "b8a88c2f59be2d73a359b5c59188f0b90ce728185d509063dfb044232bb1c802" },
+    { "name": "14_analytics_suppressed.png", "width": 390, "height": 844, "bytes": 77003, "sha256": "ce6a0e94de9a35510724066b806de12d41c9013272238c3cd8fd4d0789bc49f6" },
     { "name": "15_analytics_empty.png", "width": 390, "height": 844, "bytes": 70312, "sha256": "d02278e50aabe4760475747812d48781867806df74413101f450daca19f13f61" },
     { "name": "16_mobile_320px.png", "width": 320, "height": 640, "bytes": 47784, "sha256": "5bfad71713b417a9f9d13fcee570fed260c609fcf165ffb5f8d115c493cce6fd" },
-    { "name": "17_desktop_analytics.png", "width": 1280, "height": 800, "bytes": 109792, "sha256": "d15f04d62f8690a02be45d11f11da1430d8b405e2839df1d65481babc60c68ab" },
+    { "name": "17_desktop_analytics.png", "width": 1280, "height": 800, "bytes": 110049, "sha256": "251751ae8aa9ca47481686d85fec4a69fbdc541f91c983ef38786e2b0a59dc62" },
     { "name": "18_analytics_english.png", "width": 390, "height": 844, "bytes": 59633, "sha256": "047042d9e6ecdf355e4182ecef4adbeee3f9bc59a7a355af0d25c44fe1bdfb2f" }
   ],
   "features": [
@@ -115,7 +139,8 @@
     "F17-01",
     "F17-02"
   ],
-  "s9_final_audit": "S9_FINAL_AUDIT_PASS",
+  "b28_01_active_streams": ["ROOT", "S7", "S9", "S10"],
+  "b28_01_idle_untouched_streams": ["S1", "S2", "S3", "S4", "S5", "S6", "S8"],
   "streams": {
     "ROOT": 100,
     "S1": 100,

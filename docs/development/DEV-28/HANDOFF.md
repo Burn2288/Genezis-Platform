@@ -1,10 +1,11 @@
-# DEV-28 Engineering Handoff (`READY_FOR_DEV_28_INDEPENDENT_AUDIT`)
+# DEV-28 Engineering Handoff (`READY_FOR_DEV_28_FINAL_DISPOSITION`)
 
-- **Assignment:** DEV-28 — Traffic Attribution & Analytics (`Roadmap Task №23`, `START_DEV_28_AUTHORIZED`)
+- **Assignment:** DEV-28 — Traffic Attribution & Analytics (`Roadmap Task №23`, `DEV-28 Targeted Final Disposition / B28-01`)
 - **Active Level:** `FUNCTIONAL_TEST`
-- **Status:** `READY_FOR_DEV_28_INDEPENDENT_AUDIT`
-- **Engineering Progress:** `100%` (`10/10` functional criteria + `18/18` distinct Chromium PNGs verified in isolated CI; `0/10` independent audit criteria until Chief Auditor №9 disposition)
-- **Execution Model:** `РОЙ V3.0 — ROOT + S1–S10` (strictly 1 physical file = 1 sole editor, zero subagents/additional agents)
+- **Status:** `READY_FOR_DEV_28_FINAL_DISPOSITION`
+- **Engineering Progress:** `100%` (`10/10` functional criteria + `18/18` distinct Chromium PNGs + `B28-01` resolved & verified in `dev28-functional-08`)
+- **Independent Acceptance Prior to Final Disposition:** `8/10` (`C01–C07`, `C09` accepted; `B28-01` targeted suppression consistency disposition submitted to Chief Auditor №9)
+- **Execution Model:** `РОЙ V3.0 — ROOT + S1–S10` (active streams in `B28-01`: strictly `ROOT`, `S7`, `S9`, `S10`; `S1–S6`, `S8` strictly IDLE untouched; zero subagents/additional agents)
 
 ## 1. Exact Git Provenance & Protected Branch Invariance
 
@@ -14,13 +15,25 @@
 | **Infra `origin/main` (untouched)** | `c77318d9363f99cfdfb9e25bf8cab41a91197348` | `6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832` |
 | **DEV-25 Accepted Delivery (untouched)** | `f85a3bd5da1c3a73063166e76056558ee930d1c0` | `68d953cbfbd644b31c941bef1aef41b7c8d338f8` |
 | **DEV-26 Accepted Delivery (untouched)** | `b591ead942b71975e5ad754cad85b52cdeb822f3` | `03336ac7a05e7e4827ca893d70ef4e30d0dd6058` |
-| **Verified Tested Source (`dev28-functional-07`)** | `553fdb962b91bca8667f027a3c6265a7eedf0a5b` | `a954f142153d66a7f9c8d136577a3da00ec87e07` |
-| **CI Evidence Archive (`s10-dev28` merge)** | `241ba3186ed00e8f8e75c2c3ff376c80982230d3` | `7a3754e42e18e2418ae7f085750caf7012cfd9e1` |
-| **Working Branch** | `dev/dev-28-traffic-attribution-analytics` | Final Delivery commit is branch `HEAD`; `Tested Source -> Delivery` diff touches strictly `docs/development/DEV-28/**` (zero code/test/infra edits after CI). |
+| **Initial Tested Source (`dev28-functional-07`, preserved)** | `553fdb962b91bca8667f027a3c6265a7eedf0a5b` | `a954f142153d66a7f9c8d136577a3da00ec87e07` |
+| **Accepted Candidate Delivery (`dev28-functional-07`, base)** | `5eb75c070a3fc8ed2d2648d28bc2870902b9f518` | `1c9c0bf10d4a929fa64b6842678a551de607897a` |
+| **Confirming `B28-01` Tested Source (`dev28-functional-08`)** | `746429ca88a02441765fefe6cf7579b3b9e6fc15` | `11615df9ba59403596316bc51b66c751259fee6b` |
+| **Confirming CI Archive (`s10-dev28` merge)** | `61e61ee653be6839ecb6953891038b645b44582d` | `7a964a61cb2e04615eaf08f470bea540d639273f` |
+| **Working Branch** | `dev/dev-28-traffic-attribution-analytics` | Final Delivery commit is branch `HEAD`; `Tested Source (746429ca) -> Delivery` diff touches strictly `docs/development/DEV-28/**`. |
 
-Protected paths check (`185f05f8..HEAD` against `docs/d2/v2/**`, `docs/d1/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package.json`, `apps/mini-app/package-lock.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..27/**`): **0 modifications**.
+Protected paths check (`185f05f8..HEAD` against `docs/d2/v2/**`, `docs/d1/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package.json`, `apps/mini-app/package-lock.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..27/**`, plus `5eb75c07..HEAD` against `docs/development/DEV-28/ci/dev28-functional-07/**`): **0 modifications**.
 
-## 2. Confirming CI Run & Verified Evidence (`dev28-functional-07`)
+## 2. `B28-01` Confirming CI Run & Evidence (`dev28-functional-08`) + Preserved `dev28-functional-07`
+
+- **Confirming Run (`B28-01`):** [`dev28-functional-08` (Run `47778298620`)](https://github.com/Burn2288/Genezis-Platform/actions/runs/47778298620), Job `146490812218`, dispatched on `--ref main` (`c77318d9`) against exact `Tested Source` `746429ca88a02441765fefe6cf7579b3b9e6fc15` (`tree 11615df9ba59403596316bc51b66c751259fee6b`).
+  - Functional artifact: [`16041782704`](https://github.com/Burn2288/Genezis-Platform/actions/runs/47778298620/artifacts/16041782704) (`4328` B, `sha256:0ef059814fcd4ca50bafa72555fcec04030a5c534c17cdc4f6d5878c687a6998`)
+  - Screenshots artifact: [`16041663268`](https://github.com/Burn2288/Genezis-Platform/actions/runs/47778298620/artifacts/16041663268) (`1226833` B, `sha256:572ac9339f0d34a1b8c60554455d6d6e1fb60eaf2136ebc49c815d2cff1eec5f`)
+  - Result & Boundary Flags: `status = RUNNER_PASSED` / `FUNCTIONAL_SCENARIOS_PASSED`, `criteria = 10/10 PASS`, `18/18` distinct valid PNGs, `preflight_ok = true`, `cleanup_ok = true`, `build_exit = 0`, `test_exit = 0`, `runner_exit = 0`, `GUI_NOT_RUN = false`, `TELEGRAM_LIVE_GUI_NOT_RUN = true`, `audit_2 = NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready = false`, `achieved_level = NONE`.
+  - Complete disposition details & 10-field audit: [`docs/development/DEV-28/B28_01_DISPOSITION.md`](B28_01_DISPOSITION.md).
+- **Preserved Original `dev28-functional-07` Evidence (untouched):**
+  - Run [`47743551241`](https://github.com/Burn2288/Genezis-Platform/actions/runs/47743551241), Job `146380068565`, Screenshots Artifact [`16026617841`](https://github.com/Burn2288/Genezis-Platform/actions/runs/47743551241/artifacts/16026617841) archived at `docs/development/DEV-28/ci/dev28-functional-07/` (zero byte modification).
+
+### Initial `dev28-functional-07` Context (Preserved)
 
 - **Confirming Run:** [`dev28-functional-07` (Run `47743551241`)](https://github.com/Burn2288/Genezis-Platform/actions/runs/47743551241), Job `146380068565`, dispatched on `--ref main` (`c77318d9`) against exact `Tested Source` `553fdb962b91bca8667f027a3c6265a7eedf0a5b` (`tree a954f142153d66a7f9c8d136577a3da00ec87e07`).
 - **Artifacts:**
