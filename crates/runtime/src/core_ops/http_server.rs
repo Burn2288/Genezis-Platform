@@ -984,6 +984,7 @@ fn handle_testing_endpoint(
         "/v2/testing/seed-home"
             | "/v2/testing/mutate-capability"
             | "/v2/testing/attribution-event"
+            | "/v2/testing/entry-event"
     );
     if requires_adapter_secret {
         let tok = req
@@ -1020,6 +1021,7 @@ fn handle_testing_endpoint(
         "/v2/testing/attribution-event" => {
             rt_handle.block_on(svc.handle_attribution_event(&req.body))
         }
+        "/v2/testing/entry-event" => rt_handle.block_on(svc.handle_entry_event(&req.body)),
         _ => return HttpResponse::json(404, &json!({"error": "ROUTE_NOT_FOUND"})),
     };
 
@@ -1457,6 +1459,7 @@ fn route_http_request(
             | "/v2/testing/seed-home"
             | "/v2/testing/mutate-capability"
             | "/v2/testing/attribution-event"
+            | "/v2/testing/entry-event"
     ) {
         return handle_testing_endpoint(req, live_state, browser_service, rt_handle);
     }

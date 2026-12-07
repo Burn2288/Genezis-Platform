@@ -48,6 +48,8 @@ pub(crate) struct MfaState {
     pub(crate) management_ops: crate::core_ops::management_ops::ManagementOpsState,
     #[serde(default)]
     pub(crate) onboarding: crate::core_ops::onboarding::model::OnboardingState,
+    #[serde(default)]
+    pub(crate) entry: crate::core_ops::entry::model::EntryControlState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,

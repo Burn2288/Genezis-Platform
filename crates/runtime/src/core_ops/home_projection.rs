@@ -1024,6 +1024,33 @@ pub fn handle_home_read_with_onboarding(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_onboarding_and_entry(
+        home_state,
+        onboarding_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-29 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-29 entry, restriction, and operation capabilities (`entry.read`,
+/// `entry.manage`, `moderation.restrict`, `operation.read`, `operation.manage`)
+/// from `EntryControlState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_onboarding_and_entry(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1163,6 +1190,53 @@ pub fn handle_home_read_with_onboarding(
             {
                 set.insert(PermittedActionDescriptor {
                     command_id: cmd_id.to_owned(),
+                    resource_id: None,
+                });
+            }
+        }
+        if let Some(entry) = entry_state {
+            let entry_caps = [
+                (super::entry::model::EntryCapability::EntryRead, "entry.read"),
+                (
+                    super::entry::model::EntryCapability::EntryManage,
+                    "entry.manage",
+                ),
+                (
+                    super::entry::model::EntryCapability::ModerationRestrict,
+                    "moderation.restrict",
+                ),
+                (
+                    super::entry::model::EntryCapability::OperationRead,
+                    "operation.read",
+                ),
+                (
+                    super::entry::model::EntryCapability::OperationManage,
+                    "operation.manage",
+                ),
+            ];
+            for (cap, cmd_id) in entry_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && entry.has_entry_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+            if set.len() < MAX_PERMITTED_ACTIONS
+                && subject_has_action(
+                    authority,
+                    sid,
+                    &Scope::Project {
+                        project_id: ob_comm.tenant_id.clone(),
+                    },
+                    Action::ModerationRestrict,
+                    now_secs,
+                )
+            {
+                set.insert(PermittedActionDescriptor {
+                    command_id: "moderation.restrict".to_owned(),
                     resource_id: None,
                 });
             }
@@ -2210,5 +2284,57 @@ mod tests {
         assert!(privacy_cmds.contains(&"CR-13.submission.correct.v1"));
         assert!(privacy_cmds.contains(&"CR-13.submission.delete.v1"));
         assert!(!privacy_cmds.contains(&"source.aggregate.read"));
+
+        // DEV-29 role-free entry/restriction/operation permitted_actions projection:
+        let entry_req = json!({
+            "request_id": "req-home-entry-caps",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": { "community_id": "comm-alpha" },
+        });
+        let owner_entry_resp = handle_home_read_with_onboarding_and_entry(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with entry succeeds");
+        let owner_entry_cmds: Vec<&str> = owner_entry_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(owner_entry_cmds.contains(&"entry.read"));
+        assert!(owner_entry_cmds.contains(&"entry.manage"));
+        assert!(owner_entry_cmds.contains(&"moderation.restrict"));
+        assert!(owner_entry_cmds.contains(&"operation.read"));
+        assert!(owner_entry_cmds.contains(&"operation.manage"));
+
+        let admin_entry_resp = handle_home_read_with_onboarding_and_entry(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            &state.authority,
+            Some("subj-dev25-admin"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("admin home read with entry succeeds");
+        let admin_entry_cmds: Vec<&str> = admin_entry_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("admin permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(admin_entry_cmds.contains(&"entry.read"));
+        assert!(admin_entry_cmds.contains(&"moderation.restrict"));
+        assert!(admin_entry_cmds.contains(&"operation.read"));
+        assert!(!admin_entry_cmds.contains(&"entry.manage"));
+        assert!(!admin_entry_cmds.contains(&"operation.manage"));
     }
 }

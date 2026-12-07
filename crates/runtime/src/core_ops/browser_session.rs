@@ -12,6 +12,7 @@
 #![allow(dead_code)]
 
 use super::{
+    entry::{self, EntryContext, EntrySecurityReferencesInput},
     home_projection::{
         self, CommunityHomeConfig, CommunityRulesConfig, DiagnosticEntry, GrantState,
         HomeProjectRecord, HomeProjectState, MemberHomeObservation, ObservationState,
@@ -244,9 +245,11 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
-/// Returns true if `child_id` is handled by DEV-25 / DEV-26 / DEV-27 `BrowserSessionService`.
+/// Returns true if `child_id` is handled by DEV-25 / DEV-26 / DEV-27 / DEV-29 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
-    if onboarding::is_dev27_onboarding_contract(child_id) {
+    if onboarding::is_dev27_onboarding_contract(child_id)
+        || entry::is_dev29_entry_contract(child_id)
+    {
         return true;
     }
     matches!(
@@ -293,7 +296,9 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
 }
 
 fn is_browser_cookie_mutation(child_id: &str) -> bool {
-    if onboarding::is_dev27_mutation_contract(child_id) {
+    if onboarding::is_dev27_mutation_contract(child_id)
+        || entry::is_dev29_mutation_contract(child_id)
+    {
         return true;
     }
     matches!(
@@ -820,6 +825,14 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         if onboarding::model::ensure_synthetic_dev27_fixtures(state) {
             updated = true;
         }
+        if entry::model::seed_dev29_fixtures(
+            &mut state.entry,
+            &mut state.management_ops,
+            &mut state.onboarding,
+            entry::model::DEV29_SEED_TS_SECS,
+        ) {
+            updated = true;
+        }
         return updated;
     }
 
@@ -1298,6 +1311,12 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
     management_ops::ensure_synthetic_dev26_fixtures(&mut state.management_ops);
     management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
     let _ = onboarding::model::ensure_synthetic_dev27_fixtures(state);
+    let _ = entry::model::seed_dev29_fixtures(
+        &mut state.entry,
+        &mut state.management_ops,
+        &mut state.onboarding,
+        entry::model::DEV29_SEED_TS_SECS,
+    );
 
     true
 }
@@ -1963,22 +1982,22 @@ impl BrowserSessionService {
             | "CR-01.resource.register.v1"
             | "CR-01.resource.control.verify.v1"
             | "CR-01.resource.read.v1"
-            | "CR-01.resource.update.v1"
             | "CR-01.binding.list.v1"
             | "CR-01.binding.read.v1"
             | "CR-01.binding.stage.v1"
             | "CR-01.binding.activate.v1"
             | "CR-01.binding.rotate.v1"
             | "CR-01.binding.transfer.v1"
-            | "CR-01.binding.disconnect.v1"
-            | "CR-10.operation.list.v1"
-            | "CR-10.operation.read.v1" => {
+            | "CR-01.binding.disconnect.v1" => {
                 self.handle_management_contract(child_id, &req_val, meta, &corr)
                     .await
             }
             cid if onboarding::is_dev27_onboarding_contract(cid) => {
                 self.handle_onboarding_contract(cid, &req_val, meta, &corr)
                     .await
+            }
+            cid if entry::is_dev29_unified_contract(cid) => {
+                self.handle_entry_contract(cid, &req_val, meta, &corr).await
             }
             _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
         };
@@ -3110,9 +3129,10 @@ impl BrowserSessionService {
                 })
                 .map(|r| r.locale.clone())
         });
-        let outcome = match home_projection::handle_home_read_with_onboarding(
+        let outcome = match home_projection::handle_home_read_with_onboarding_and_entry(
             &locked.state.ux_home,
             &locked.state.onboarding,
+            Some(&locked.state.entry),
             &locked.state.authority,
             subject_opt.as_deref(),
             preferred_locale.as_deref(),
@@ -4009,6 +4029,16 @@ impl BrowserSessionService {
 
         match dispatch_res {
             Ok(outcome) => {
+                if child_id == "CR-04.onboarding.start.v1" && outcome.mutated {
+                    entry::policy::sync_frozen_policy_on_onboarding_start(
+                        &mut locked.state.entry,
+                        &locked.state.onboarding,
+                        &session.subject_id,
+                        req_val,
+                        &outcome.envelope,
+                        now_secs,
+                    );
+                }
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev27-onb")?;
                     let op_name = onboarding::dev27_audit_operation_name(child_id);
@@ -4024,6 +4054,116 @@ impl BrowserSessionService {
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("ONBOARDING_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(outcome.envelope))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
+    }
+
+    async fn handle_entry_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let req_tenant_id = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str);
+        let effective_locale = locked
+            .state
+            .preferences
+            .records
+            .values()
+            .find(|r| {
+                r.subject_id == session.subject_id
+                    && ((r.scope_kind == "TENANT"
+                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                        || r.scope_kind == "GLOBAL_OWNER")
+            })
+            .map(|r| r.locale.clone())
+            .or_else(|| {
+                req_tenant_id
+                    .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
+                    .map(|tp| tp.locale.clone())
+            })
+            .unwrap_or_else(|| "ru".to_owned());
+
+        let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
+        let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
+        let security_references = req_val
+            .get("security_references")
+            .and_then(|v| serde_json::from_value::<EntrySecurityReferencesInput>(v.clone()).ok());
+
+        let ctx = EntryContext {
+            subject_id: &session.subject_id,
+            session_id: &session.session_id,
+            session_purpose: &session.purpose,
+            session_expires_at_secs: session.expires_at_secs,
+            audience_bot_id: &session.audience_bot_id,
+            locale: &effective_locale,
+            correlation_id: corr,
+            now_secs,
+            idempotency_key,
+            expected_version,
+            security_references,
+        };
+
+        let dispatch_res =
+            entry::dispatch_entry_contract(child_id, &mut locked.state, &ctx, req_val);
+
+        match dispatch_res {
+            Ok(outcome) => {
+                if outcome.mutated || seeded {
+                    let rcpt = fresh_id("dev29-entry")?;
+                    let op_name = entry::dev29_audit_operation_name(child_id);
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        op_name,
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("ENTRY_COMMIT_FAILED"))?;
                 } else {
                     let _ = uow.rollback().await;
                 }
@@ -4760,6 +4900,95 @@ impl BrowserSessionService {
             "external_effects_enabled": false,
         })))
     }
+
+    /// `POST /v2/testing/entry-event`: strictly gated on private `X-Functional-Session-Token`
+    /// in isolated `FUNCTIONAL_TEST` runtime. Dispatches DEV-29 synthetic entry, guard,
+    /// fallback, reminder, and operation outcome events atomically inside a single PostgreSQL `uow`.
+    pub async fn handle_entry_event(
+        &self,
+        body: &[u8],
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req_val: Value = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_ENTRY_EVENT_JSON"))?;
+        let Some(kind) = req_val.get("kind").and_then(Value::as_str) else {
+            return Err(BrowserSessionError::InvalidRequest(
+                "ENTRY_EVENT_KIND_REQUIRED",
+            ));
+        };
+
+        let (mut uow, _mac_key) = self.open_uow_and_mac_key().await?;
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let map_entry_err = |err: entry::model::EntryError| match err.status {
+            401 => BrowserSessionError::Unauthenticated(err.detail_code),
+            403 => BrowserSessionError::Forbidden(err.detail_code),
+            404 => BrowserSessionError::NotFound(err.detail_code),
+            409 if err.code == "VERSION_CONFLICT" => {
+                BrowserSessionError::VersionConflict(err.detail_code)
+            }
+            409 if err.code == "IDEMPOTENCY_CONFLICT" => {
+                BrowserSessionError::IdempotencyConflict(err.detail_code)
+            }
+            409 if err.code == "CHALLENGE_EXPIRED" => {
+                BrowserSessionError::ChallengeExpired(err.detail_code)
+            }
+            409 => BrowserSessionError::InvalidState(err.detail_code),
+            503 => BrowserSessionError::Unavailable(err.detail_code),
+            _ => BrowserSessionError::InvalidRequest(err.detail_code),
+        };
+
+        let (op_name, result_val) = match entry::dispatch_entry_testing_event(
+            kind,
+            &mut locked.state,
+            &req_val,
+            now_secs,
+        )
+        .map_err(map_entry_err)
+        {
+            Ok(pair) => pair,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
+
+        let next_ver = locked.version + 1;
+        let rcpt = fresh_id("dev29-entry-ev")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            op_name,
+            rcpt,
+            "synthetic-adapter",
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("ENTRY_EVENT_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "kind": kind,
+            "result": result_val,
+            "state_version": next_ver,
+            "external_effects_enabled": false,
+        })))
+    }
 }
 
 #[cfg(test)]
@@ -4987,5 +5216,45 @@ mod tests {
         assert!(read_private_synthetic_secrets(&base).is_err());
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn dev29_entry_contract_routing_and_fixture_seeding_preserve_dev26_resources() {
+        assert!(is_dev25_contract("CR-01.resource.update.v1"));
+        assert!(is_dev25_contract("CR-08.restriction.apply.v1"));
+        assert!(is_dev25_contract("CR-08.restriction.lift.v1"));
+        assert!(is_dev25_contract("CR-10.operation.list.v1"));
+        assert!(is_dev25_contract("CR-10.operation.read.v1"));
+        assert!(is_dev25_contract("CR-10.operation.reconcile.v1"));
+        assert!(is_dev25_contract("CR-10.operation.cancel.v1"));
+        assert!(is_dev25_contract("CR-04.entry.projection.v1"));
+        assert!(is_dev25_contract("CR-04.entry.action.v1"));
+
+        assert!(is_browser_cookie_mutation("CR-01.resource.update.v1"));
+        assert!(is_browser_cookie_mutation("CR-08.restriction.apply.v1"));
+        assert!(is_browser_cookie_mutation("CR-08.restriction.lift.v1"));
+        assert!(is_browser_cookie_mutation("CR-10.operation.reconcile.v1"));
+        assert!(is_browser_cookie_mutation("CR-10.operation.cancel.v1"));
+        assert!(is_browser_cookie_mutation("CR-04.entry.action.v1"));
+        assert!(!is_browser_cookie_mutation("CR-04.entry.projection.v1"));
+        assert!(!is_browser_cookie_mutation("CR-10.operation.list.v1"));
+        assert!(!is_browser_cookie_mutation("CR-10.operation.read.v1"));
+
+        let mut state = MfaState::default();
+        assert!(ensure_synthetic_dev25_fixtures(&mut state));
+        assert!(!ensure_synthetic_dev25_fixtures(&mut state));
+
+        // Existing DEV-26 primary resource remains untouched while DEV-29 resources exist.
+        assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
+        assert!(state.management_ops.resources.contains_key("res-alpha-basic"));
+        assert!(state.management_ops.resources.contains_key("res-alpha-channel"));
+        assert!(
+            state
+                .management_ops
+                .resources
+                .contains_key("res-alpha-discussion")
+        );
+        assert!(state.entry.policies.contains_key("res-alpha-1"));
+        assert!(state.entry.resource_meta.contains_key("res-alpha-basic"));
     }
 }
