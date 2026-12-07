@@ -29,3 +29,17 @@
 
 - Static checks passed: exact public signatures preserved verbatim, LF-only (`0` CR, `0` TABs, trailing LF), Rust 1.85.0 edition 2024 clean (`0` let-chains, `0` reserved `gen` identifiers, `0` ambient clock calls, `0` unused imports/variables, balanced delimiters).
 - Local Windows worktree lacks `cargo`; full compilation and `cargo test --locked --workspace --lib` run in Linux CI.
+
+## Wave 3A (`C07` Applicant Status UI)
+
+- **Wave 3A Base SHA:** `8f21e7a27e7d22297688456637ed4abd3e207083`
+- **Additional Owned Files Modified:**
+  1. `apps/mini-app/src/screens/OnboardingStatusView.tsx`
+  2. `apps/mini-app/src/screens/CommunityHomeView.tsx`
+- **Changes:**
+  - `OnboardingStatusView.tsx`: added safe `extractDev30DecisionFields(selfProjection, rawProjectionResult)` reading live server fields (`decision_state`, `decision_request_id`, `decision_version`, `decision_reason`, `decision_overridden`, `decision_next_step`, `decision_operation_id`, `decision_operation_state`, `decision_telegram_observation`, `decision_updated_at`) from `CR-04.onboarding.projection.v1`, falling back to `NOT_ISSUED` only when absent.
+  - Replaced Row 2 static placeholder with live RU/EN status badges (`PENDING` warn, `APPROVED` ok + Owner override label, `DECLINED` danger + Owner override label, `CANCELLED` neutral, `EXPIRED` warn) on `onb-status-decision-badge`, plus `onb-status-decision-reason`, localized `onb-status-decision-next-step`, `onb-status-decision-operation`, and updated UTC timestamp.
+  - Kept Row 4 (`onb-status-observation-badge`) strictly independent from local `APPROVED` decisions (never fakes `PRESENT`), and wired Row 5 (`onb-status-operation-badge`) to reflect `decision_operation_state` cleanly when present.
+  - `CommunityHomeView.tsx`: extracted live decision summary from the existing authenticated `CR-04.onboarding.projection.v1` (`SELF`) fetch and rendered a compact decision row (`community-personal-decision-badge`, `community-personal-decision-reason`, `community-personal-decision-next-step`) plus secondary CTA (`community-view-decision-status-btn`) while preserving 100% of existing props and DEV-27/28 `data-testid`s.
+- **Wave 3A Static Verification:** LF-only (`0` CR, `0` TABs), balanced TSX/JS delimiters, strict TypeScript property/type/tone/nullability audit clean (`tsc --noEmit` & `vite build` run in Linux CI).
+

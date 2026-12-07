@@ -18,6 +18,7 @@ export type AppRoute =
   | { kind: "onboarding" }
   | { kind: "analytics" }
   | { kind: "entryControl" }
+  | { kind: "queue" }
   | { kind: "owner" }
   | { kind: "admin" }
   | { kind: "moderator" }
@@ -52,6 +53,8 @@ export function routeToPath(route: AppRoute): string {
       return `${APP_BASE_PATH}/analytics`;
     case "entryControl":
       return `${APP_BASE_PATH}/entry-control`;
+    case "queue":
+      return `${APP_BASE_PATH}/queue`;
     case "owner":
       return `${APP_BASE_PATH}/owner`;
     case "admin":
@@ -120,6 +123,9 @@ export function parseRoutePath(pathname: string): AppRoute {
   }
   if (sub === "entry-control") {
     return { kind: "entryControl" };
+  }
+  if (sub === "queue") {
+    return { kind: "queue" };
   }
   if (sub === "owner") {
     return { kind: "owner" };

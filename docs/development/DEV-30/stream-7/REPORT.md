@@ -56,3 +56,39 @@ Added public helpers and constants:
 
 - Static verification (Python AST/lexing check for Rust 1.85.0 syntax, balanced delimiters, LF-only, zero tabs, zero let-chains, zero `let gen`, zero ambient clock calls, preserved signatures) passed cleanly.
 - `cargo` is not installed on this local Windows worktree host; full `cargo test` compilation and execution runs on GitHub Actions Linux CI during Wave 3 integration.
+
+---
+
+# DEV-30 Wave 3A — Stream S7 Report (Mini App Routing, Shell Nav & Responsive Styles)
+
+- **Base Commit:** `8f21e7a27e7d22297688456637ed4abd3e207083` (DEV-30 Wave 2 integrated)
+- **Owned Wave 3A Files Modified:**
+  1. `apps/mini-app/src/router.ts`
+  2. `apps/mini-app/src/App.tsx`
+  3. `apps/mini-app/src/components/AppShell.tsx`
+  4. `apps/mini-app/src/styles/global.css`
+  5. `docs/development/DEV-30/stream-7/REPORT.md`
+
+Strictly zero edits to `DecisionQueueView.tsx` (`S3`), `OnboardingStatusView.tsx` (`S6`), or any Rust file.
+
+## Wave 3A Changes
+
+1. **`apps/mini-app/src/router.ts`:**
+   - Added `{ kind: "queue" }` to `AppRoute`.
+   - Mapped `routeToPath({ kind: "queue" })` -> `"/app/queue"` and `parseRoutePath("/app/queue")` -> `{ kind: "queue" }`.
+   - Kept `isHomeRoute` excluding `"queue"` so back navigation works cleanly from `/app/queue`.
+2. **`apps/mini-app/src/App.tsx`:**
+   - Imported `{ DecisionQueueView }` from `"./screens/DecisionQueueView"` (`{ onBack?: () => void; onOpenEntryControl?: () => void }` seam from `S3`).
+   - Added `onNavigateQueue?: () => void` to `RoleHomeScreenProps` and wired `handleGoQueue` into `sharedRoleProps` and `handleGoFeature` (`"queue"`, `"decision_queue"`, `"access_queue"`).
+   - Derived role-free `canViewQueue` strictly from `home.hasPermittedAction(...)` (`"access.read"`, `"request.decide"`, `"request.override"`, `"CR-06.access.list.v1"`, `"CR-07.request.decide.v1"`).
+   - Handled `case "queue"` in `AppRouterView` rendering `<DecisionQueueView onBack={handleBack} onOpenEntryControl={handleGoEntryControl} />` and passed `onGoQueue` / `canViewQueue` into `<AppShell>`.
+3. **`apps/mini-app/src/components/AppShell.tsx`:**
+   - Added optional `onGoQueue` and `canViewQueue` props, RU/EN labels (`"Очередь"` / `"Queue"`), and `queueActive` / `queuePermitted` checks.
+   - Rendered compact `<button data-testid="nav-queue" className="btn btn-nav touch-target">` strictly gated on `showMgmtNav && onGoQueue && queuePermitted` (`>= 44px` touch target). Members and Applicants lacking queue capabilities do not see `nav-queue`, while direct URL entry to `/app/queue` reaches `DecisionQueueView` for server `403 FORBIDDEN`.
+4. **`apps/mini-app/src/styles/global.css`:**
+   - Added `.btn-ok` (+ hover states on `.btn-danger` / `.btn-ok`) and DEV-30 responsive classes `.queue-workspace`, `.queue-grid`, `.queue-card`, `.queue-card--selected`, `.queue-history`, `.queue-history-item`, `.queue-confirm-box` (`--ok`, `--warn`, `--danger`), and `.field-textarea` / `textarea.input` constraints guaranteeing `box-sizing: border-box; min-width: 0; max-width: 100%` and `>= 44px` touch targets across `320px`, `390px`, and `1280px` viewports.
+
+## Wave 3A Local Verification
+
+- Static verification (LF-only `0` CR, `0` tabs, balanced TS/JSX/CSS delimiters, exhaustiveness across all `AppRoute` switches, exact `DecisionQueueView` import seam, `nav-queue` gating, CSS class presence) passed cleanly.
+- `tsc` / `vite` build and Playwright verification run on Linux CI after `S3`/`S6`/`S7` Wave 3A merge.

@@ -32,6 +32,8 @@ export interface AppShellProps {
   canViewAnalytics?: boolean;
   onGoEntryControl?: () => void;
   canViewEntryControl?: boolean;
+  onGoQueue?: () => void;
+  canViewQueue?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -45,6 +47,7 @@ const DEV27_NAV_COPY = {
     onboarding: "Анкета",
     analytics: "Источники трафика",
     entryControl: "Вход",
+    queue: "Очередь",
   },
   en: {
     community: "Community",
@@ -52,6 +55,7 @@ const DEV27_NAV_COPY = {
     onboarding: "Onboarding",
     analytics: "Traffic Sources",
     entryControl: "Entry",
+    queue: "Queue",
   },
 } as const;
 
@@ -79,6 +83,8 @@ export function AppShell({
   canViewAnalytics,
   onGoEntryControl,
   canViewEntryControl,
+  onGoQueue,
+  canViewQueue,
   onBack,
   onLogout,
   onProjectSelected,
@@ -118,6 +124,7 @@ export function AppShell({
   const onboardingActive = currentRoute.kind === "onboarding";
   const analyticsActive = currentRoute.kind === "analytics";
   const entryControlActive = currentRoute.kind === "entryControl";
+  const queueActive = currentRoute.kind === "queue";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -128,6 +135,13 @@ export function AppShell({
     (home.hasPermittedAction("entry.manage") ||
       home.hasPermittedAction("moderation.restrict") ||
       home.hasPermittedAction("operation.read"));
+  const queuePermitted =
+    canViewQueue ??
+    (home.hasPermittedAction("access.read") ||
+      home.hasPermittedAction("request.decide") ||
+      home.hasPermittedAction("request.override") ||
+      home.hasPermittedAction("CR-06.access.list.v1") ||
+      home.hasPermittedAction("CR-07.request.decide.v1"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -283,6 +297,17 @@ export function AppShell({
                 onClick={onGoEntryControl}
               >
                 {dev27Nav.entryControl}
+              </button>
+            )}
+            {showMgmtNav && onGoQueue && queuePermitted && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-queue"
+                aria-current={queueActive ? "page" : undefined}
+                onClick={onGoQueue}
+              >
+                {dev27Nav.queue}
               </button>
             )}
             <button

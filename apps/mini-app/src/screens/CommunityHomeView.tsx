@@ -110,6 +110,25 @@ interface CommunityHomeCopy {
   readonly personalScopeNote: string;
   readonly onboardingStatusLabel: string;
   readonly onboardingHonestNote: string;
+  readonly decisionStatusLabel: string;
+  readonly decisionHonestNote: string;
+  readonly decisionReasonPrefix: string;
+  readonly decisionPending: string;
+  readonly decisionApproved: string;
+  readonly decisionApprovedOverridden: string;
+  readonly decisionDeclined: string;
+  readonly decisionDeclinedOverridden: string;
+  readonly decisionCancelled: string;
+  readonly decisionExpired: string;
+  readonly decisionNextAwaiting: string;
+  readonly decisionNextApprovedStrict: string;
+  readonly decisionNextApprovedFlexible: string;
+  readonly decisionNextApprovedGeneric: string;
+  readonly decisionNextObserved: string;
+  readonly decisionNextDeclined: string;
+  readonly decisionNextCancelled: string;
+  readonly decisionNextExpired: string;
+  readonly viewDecisionStatusBtn: string;
   readonly grantStatusLabel: string;
   readonly grantHonestNote: string;
   readonly observationStatusLabel: string;
@@ -192,6 +211,26 @@ const COPY: Record<Locale, CommunityHomeCopy> = {
     onboardingStatusLabel: "Анкета вступления",
     onboardingHonestNote:
       "Отправка анкеты не означает одобрение заявки или фактическое членство в чате.",
+    decisionStatusLabel: "Решение о допуске",
+    decisionHonestNote:
+      "Актуальный статус из очереди рассмотрения; членство в Telegram отслеживается отдельно.",
+    decisionReasonPrefix: "Причина",
+    decisionPending: "Ожидает рассмотрения",
+    decisionApproved: "Заявка одобрена",
+    decisionApprovedOverridden: "Одобрена (пересмотрено владельцем)",
+    decisionDeclined: "Заявка отклонена",
+    decisionDeclinedOverridden: "Отклонена (пересмотрено владельцем)",
+    decisionCancelled: "Заявка отменена",
+    decisionExpired: "Срок заявки истёк",
+    decisionNextAwaiting: "Заявка находится в очереди рассмотрения.",
+    decisionNextApprovedStrict: "Ожидается синхронизация защищённого входа в Telegram.",
+    decisionNextApprovedFlexible: "Ожидается завершение гибкой синхронизации входа.",
+    decisionNextApprovedGeneric: "Фактическое членство в Telegram подтверждается отдельно.",
+    decisionNextObserved: "Членство в чате подтверждено наблюдением Telegram.",
+    decisionNextDeclined: "Ознакомьтесь с причиной решения или подайте новую заявку.",
+    decisionNextCancelled: "Заявка отменена заявителем.",
+    decisionNextExpired: "Начните новую попытку по актуальным правилам.",
+    viewDecisionStatusBtn: "Статус решения",
     grantStatusLabel: "Доступ (грант)",
     grantHonestNote:
       "Отдельный серверный статус допуска; не выдаётся автоматически при отправке анкеты.",
@@ -276,6 +315,26 @@ const COPY: Record<Locale, CommunityHomeCopy> = {
     onboardingStatusLabel: "Onboarding Form",
     onboardingHonestNote:
       "Submitting the form does not grant access or confirm Telegram chat membership.",
+    decisionStatusLabel: "Admission Decision",
+    decisionHonestNote:
+      "Live status from the decision queue; Telegram chat membership is tracked separately.",
+    decisionReasonPrefix: "Reason",
+    decisionPending: "Pending review",
+    decisionApproved: "Approved",
+    decisionApprovedOverridden: "Approved (Owner override)",
+    decisionDeclined: "Declined",
+    decisionDeclinedOverridden: "Declined (Owner override)",
+    decisionCancelled: "Cancelled",
+    decisionExpired: "Expired",
+    decisionNextAwaiting: "Your request is awaiting reviewer decision.",
+    decisionNextApprovedStrict: "Awaiting protected Telegram join synchronization.",
+    decisionNextApprovedFlexible: "Awaiting flexible entry synchronization.",
+    decisionNextApprovedGeneric: "Telegram chat membership is confirmed independently.",
+    decisionNextObserved: "Telegram chat membership confirmed by observation.",
+    decisionNextDeclined: "Review the decline reason or submit a new application.",
+    decisionNextCancelled: "Request was cancelled by the applicant.",
+    decisionNextExpired: "Start a fresh attempt under current rules.",
+    viewDecisionStatusBtn: "Decision Status",
     grantStatusLabel: "Access Grant",
     grantHonestNote:
       "Separate server authorization state; never granted automatically upon form submission.",
@@ -312,6 +371,109 @@ const COPY: Record<Locale, CommunityHomeCopy> = {
     unknownUpdateTitle: "Save community description",
   },
 };
+
+interface CommunityDecisionSummary {
+  readonly decisionState: string | null;
+  readonly decisionReason: string | null;
+  readonly decisionOverridden: boolean;
+  readonly decisionNextStep: string | null;
+}
+
+const COMMUNITY_DECISION_STATES = new Set([
+  "PENDING",
+  "APPROVED",
+  "DECLINED",
+  "CANCELLED",
+  "EXPIRED",
+]);
+
+function extractCommunityDecision(
+  projection: OnboardingSelfProjection | null,
+  rawResult: Record<string, unknown> | null,
+): CommunityDecisionSummary {
+  const selfRaw = projection ? (projection as unknown as Record<string, unknown>) : null;
+  const readStr = (key: string): string | null => {
+    const fromSelf = selfRaw?.[key];
+    if (typeof fromSelf === "string" && fromSelf.trim().length > 0) {
+      return fromSelf;
+    }
+    const fromTop = rawResult?.[key];
+    if (typeof fromTop === "string" && fromTop.trim().length > 0) {
+      return fromTop;
+    }
+    return null;
+  };
+  const rawState = readStr("decision_state");
+  const normalized = rawState ? rawState.toUpperCase() : null;
+  const decisionState =
+    normalized && COMMUNITY_DECISION_STATES.has(normalized) ? normalized : null;
+
+  return {
+    decisionState,
+    decisionReason: readStr("decision_reason"),
+    decisionOverridden:
+      selfRaw?.decision_overridden === true || rawResult?.decision_overridden === true,
+    decisionNextStep: readStr("decision_next_step"),
+  };
+}
+
+function decisionBadgeMeta(
+  state: string,
+  overridden: boolean,
+  copy: CommunityHomeCopy,
+): { tone: StatusTone; icon: string; label: string } {
+  switch (state) {
+    case "PENDING":
+      return { tone: "warn", icon: "…", label: copy.decisionPending };
+    case "APPROVED":
+      return {
+        tone: "ok",
+        icon: "✓",
+        label: overridden ? copy.decisionApprovedOverridden : copy.decisionApproved,
+      };
+    case "DECLINED":
+      return {
+        tone: "danger",
+        icon: "×",
+        label: overridden ? copy.decisionDeclinedOverridden : copy.decisionDeclined,
+      };
+    case "CANCELLED":
+      return { tone: "neutral", icon: "•", label: copy.decisionCancelled };
+    case "EXPIRED":
+      return { tone: "warn", icon: "!", label: copy.decisionExpired };
+    default:
+      return { tone: "neutral", icon: "•", label: state };
+  }
+}
+
+function formatCommunityDecisionNextStep(
+  code: string | null,
+  copy: CommunityHomeCopy,
+): string | null {
+  if (!code) {
+    return null;
+  }
+  switch (code.toUpperCase()) {
+    case "AWAITING_REVIEWER_DECISION":
+      return copy.decisionNextAwaiting;
+    case "APPROVED_AWAITING_STRICT_GUARD_JOIN_SYNC":
+      return copy.decisionNextApprovedStrict;
+    case "APPROVED_AWAITING_FLEXIBLE_ENTRY_SYNC":
+      return copy.decisionNextApprovedFlexible;
+    case "APPROVED_AWAITING_TELEGRAM_ENTRY_SYNC":
+      return copy.decisionNextApprovedGeneric;
+    case "TELEGRAM_MEMBERSHIP_OBSERVED":
+      return copy.decisionNextObserved;
+    case "DECLINED_REVIEW_REASON_OR_REAPPLY":
+      return copy.decisionNextDeclined;
+    case "CANCELLED_BY_APPLICANT_SUBMIT_NEW_REQUEST":
+      return copy.decisionNextCancelled;
+    case "EXPIRED_SUBMIT_NEW_ONBOARDING_REQUEST":
+      return copy.decisionNextExpired;
+    default:
+      return code;
+  }
+}
 
 function normalizeError(err: unknown): ApiError {
   if (isApiError(err)) {
@@ -455,6 +617,10 @@ export function CommunityHomeView({
   const [homeData, setHomeData] = useState<HomeReadResult | null>(null);
   const [settingsData, setSettingsData] = useState<SettingsReadResult | null>(null);
   const [selfProjection, setSelfProjection] = useState<OnboardingSelfProjection | null>(null);
+  const [rawSelfProjectionResult, setRawSelfProjectionResult] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
   const [editorProjection, setEditorProjection] = useState<OnboardingEditorProjection | null>(null);
 
   // Authorized inline description editor state (Step-Up proof strictly in memory)
@@ -544,8 +710,12 @@ export function CommunityHomeView({
 
         if (selfRes.status === "fulfilled") {
           setSelfProjection(selfRes.value.result.self ?? null);
+          setRawSelfProjectionResult(
+            selfRes.value.result as unknown as Record<string, unknown>,
+          );
         } else {
           setSelfProjection(null);
+          setRawSelfProjectionResult(null);
         }
 
         if (settingsRes.status === "fulfilled") {
@@ -556,6 +726,7 @@ export function CommunityHomeView({
       } else {
         setEditorProjection(null);
         setSelfProjection(null);
+        setRawSelfProjectionResult(null);
         setSettingsData(null);
       }
     } catch (rawErr) {
@@ -567,6 +738,7 @@ export function CommunityHomeView({
       setHomeData(null);
       setEditorProjection(null);
       setSelfProjection(null);
+      setRawSelfProjectionResult(null);
       setSettingsData(null);
     } finally {
       if (loadGenerationRef.current === gen) {
@@ -724,6 +896,17 @@ export function CommunityHomeView({
 
   const personalOnboardingState: OnboardingStateValue =
     selfProjection?.state ?? homeData?.onboarding.state ?? "NOT_STARTED";
+  const personalDecision = useMemo(
+    () => extractCommunityDecision(selfProjection, rawSelfProjectionResult),
+    [selfProjection, rawSelfProjectionResult],
+  );
+  const personalDecisionBadge = personalDecision.decisionState
+    ? decisionBadgeMeta(personalDecision.decisionState, personalDecision.decisionOverridden, copy)
+    : null;
+  const personalDecisionNextStep = formatCommunityDecisionNextStep(
+    personalDecision.decisionNextStep,
+    copy,
+  );
   const personalGrantState = selfProjection?.grant_state ?? homeData?.grant.state ?? "NONE";
   const personalObservationState =
     selfProjection?.membership_observation ?? homeData?.observation ?? "UNKNOWN";
@@ -1218,6 +1401,41 @@ export function CommunityHomeView({
               </dd>
             </div>
 
+            {personalDecisionBadge && (
+              <div className="status-dl-row">
+                <dt>
+                  <div>{copy.decisionStatusLabel}</div>
+                  <div className="text-xs text-muted">{copy.decisionHonestNote}</div>
+                  {personalDecision.decisionReason && (
+                    <div
+                      className="text-xs"
+                      style={{ marginTop: "4px", overflowWrap: "anywhere" }}
+                      data-testid="community-personal-decision-reason"
+                    >
+                      <strong>{copy.decisionReasonPrefix}:</strong> {personalDecision.decisionReason}
+                    </div>
+                  )}
+                  {personalDecisionNextStep && (
+                    <div
+                      className="text-xs text-muted"
+                      style={{ marginTop: "2px", overflowWrap: "anywhere" }}
+                      data-testid="community-personal-decision-next-step"
+                    >
+                      {personalDecisionNextStep}
+                    </div>
+                  )}
+                </dt>
+                <dd>
+                  <StatusBadge
+                    tone={personalDecisionBadge.tone}
+                    icon={personalDecisionBadge.icon}
+                    label={personalDecisionBadge.label}
+                    testId="community-personal-decision-badge"
+                  />
+                </dd>
+              </div>
+            )}
+
             <div className="status-dl-row">
               <dt>
                 <div>{copy.grantStatusLabel}</div>
@@ -1301,6 +1519,21 @@ export function CommunityHomeView({
             >
               {onboardingCtaLabel}
             </button>
+
+            {personalDecisionBadge &&
+              personalOnboardingState !== "SUBMITTED" &&
+              onNavigateOnboarding && (
+                <button
+                  type="button"
+                  className="btn btn-secondary touch-target"
+                  style={{ minHeight: "44px", flex: "1 1 160px" }}
+                  disabled={isReadOnlyOffline}
+                  onClick={() => onNavigateOnboarding(selectedCommunityId)}
+                  data-testid="community-view-decision-status-btn"
+                >
+                  {copy.viewDecisionStatusBtn}
+                </button>
+              )}
 
             {canManageForms && onNavigateForms && (
               <button

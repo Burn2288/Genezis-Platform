@@ -108,6 +108,76 @@ function extractDev28Fields(
   };
 }
 
+interface Dev30DecisionFields {
+  readonly decisionState: string | null;
+  readonly decisionRequestId: string | null;
+  readonly decisionVersion: number | null;
+  readonly decisionReason: string | null;
+  readonly decisionOverridden: boolean;
+  readonly decisionNextStep: string | null;
+  readonly decisionOperationId: string | null;
+  readonly decisionOperationState: string | null;
+  readonly decisionTelegramObservation: string | null;
+  readonly decisionUpdatedAt: string | null;
+}
+
+const ACTIVE_DECISION_STATES = new Set([
+  "PENDING",
+  "APPROVED",
+  "DECLINED",
+  "CANCELLED",
+  "EXPIRED",
+]);
+
+function extractDev30DecisionFields(
+  projection: OnboardingSelfProjection | null,
+  rawResult: Record<string, unknown> | null,
+): Dev30DecisionFields {
+  const selfRaw = projection ? (projection as unknown as Record<string, unknown>) : null;
+  const readStr = (key: string): string | null => {
+    const fromSelf = selfRaw?.[key];
+    if (typeof fromSelf === "string" && fromSelf.trim().length > 0) {
+      return fromSelf;
+    }
+    const fromTop = rawResult?.[key];
+    if (typeof fromTop === "string" && fromTop.trim().length > 0) {
+      return fromTop;
+    }
+    return null;
+  };
+  const readNum = (key: string): number | null => {
+    const fromSelf = selfRaw?.[key];
+    if (typeof fromSelf === "number" && Number.isFinite(fromSelf)) {
+      return fromSelf;
+    }
+    const fromTop = rawResult?.[key];
+    if (typeof fromTop === "number" && Number.isFinite(fromTop)) {
+      return fromTop;
+    }
+    return null;
+  };
+  const readBool = (key: string): boolean =>
+    selfRaw?.[key] === true || rawResult?.[key] === true;
+
+  const rawState = readStr("decision_state");
+  const normalizedState = rawState ? rawState.toUpperCase() : null;
+  const decisionState =
+    normalizedState && ACTIVE_DECISION_STATES.has(normalizedState) ? normalizedState : null;
+
+  return {
+    decisionState,
+    decisionRequestId: readStr("decision_request_id"),
+    decisionVersion: readNum("decision_version"),
+    decisionReason: readStr("decision_reason"),
+    decisionOverridden: readBool("decision_overridden"),
+    decisionNextStep: readStr("decision_next_step"),
+    decisionOperationId: readStr("decision_operation_id"),
+    decisionOperationState: readStr("decision_operation_state"),
+    decisionTelegramObservation: readStr("decision_telegram_observation"),
+    decisionUpdatedAt: readStr("decision_updated_at"),
+  };
+}
+
 interface StatusCopy {
   readonly title: string;
   readonly subtitle: string;
@@ -139,12 +209,41 @@ interface StatusCopy {
   readonly subDeletedDesc: string;
   readonly decisionNotIssuedBadge: string;
   readonly decisionNotIssuedDesc: string;
+  readonly decisionPendingBadge: string;
+  readonly decisionPendingDesc: string;
+  readonly decisionApprovedBadge: string;
+  readonly decisionApprovedOverriddenBadge: string;
+  readonly decisionApprovedDesc: string;
+  readonly decisionDeclinedBadge: string;
+  readonly decisionDeclinedOverriddenBadge: string;
+  readonly decisionDeclinedDesc: string;
+  readonly decisionCancelledBadge: string;
+  readonly decisionCancelledDesc: string;
+  readonly decisionExpiredBadge: string;
+  readonly decisionExpiredDesc: string;
+  readonly decisionReasonLabel: string;
+  readonly decisionNextStepLabel: string;
+  readonly decisionOperationLabel: string;
+  readonly decisionUpdatedAtLabel: string;
+  readonly nextStepAwaitingReviewer: string;
+  readonly nextStepApprovedStrict: string;
+  readonly nextStepApprovedFlexible: string;
+  readonly nextStepApprovedGeneric: string;
+  readonly nextStepTelegramObserved: string;
+  readonly nextStepDeclined: string;
+  readonly nextStepCancelled: string;
+  readonly nextStepExpired: string;
   readonly grantNoneBadge: string;
   readonly grantNoneDesc: string;
   readonly obsUnknownBadge: string;
   readonly obsUnknownDesc: string;
+  readonly obsPresentBadge: string;
+  readonly obsPresentDesc: string;
+  readonly obsAbsentBadge: string;
+  readonly obsAbsentDesc: string;
   readonly opNoneBadge: string;
   readonly opNoneDesc: string;
+  readonly opLinkedDesc: string;
   readonly submissionIdLabel: string;
   readonly versionLabel: string;
   readonly frozenFormVersionLabel: string;
@@ -199,16 +298,57 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "Ответ скрыт из активного чтения и аналитики и ожидает подтверждения барьера восстановления. Учётная запись и права доступа не затронуты.",
     subDeletedDesc:
       "Ответ удалён и подтверждён по всем контурам приватности. Операционная учётная запись и независимые права доступа сохранены.",
-    decisionNotIssuedBadge: "Решение не вынесено (Задача дорожной карты №25)",
+    decisionNotIssuedBadge: "Решение не вынесено",
     decisionNotIssuedDesc:
-      "Решение о допуске не принималось: очередь рассмотрения и одобрения заявок относится к задаче дорожной карты №25.",
+      "Решение о допуске ещё не принималось. После отправки анкеты заявка автоматически поступит в очередь рассмотрения.",
+    decisionPendingBadge: "Заявка ожидает рассмотрения",
+    decisionPendingDesc:
+      "Заявка находится в очереди рассмотрения. Отправка анкеты не выдаёт доступ автоматически.",
+    decisionApprovedBadge: "Заявка одобрена",
+    decisionApprovedOverriddenBadge: "Заявка одобрена (пересмотрено владельцем)",
+    decisionApprovedDesc:
+      "Сервер зафиксировал одобрение заявки. Фактическое членство в чате Telegram отслеживается независимо в блоке наблюдения ниже.",
+    decisionDeclinedBadge: "Заявка отклонена",
+    decisionDeclinedOverriddenBadge: "Заявка отклонена (пересмотрено владельцем)",
+    decisionDeclinedDesc:
+      "Заявка на вступление отклонена. Ознакомьтесь с указанной причиной и следующим шагом.",
+    decisionCancelledBadge: "Заявка отменена",
+    decisionCancelledDesc: "Заявка на доступ была отменена заявителем.",
+    decisionExpiredBadge: "Срок заявки истёк",
+    decisionExpiredDesc: "Срок действия заявки истёк. Начните новую попытку по актуальным правилам.",
+    decisionReasonLabel: "Причина решения",
+    decisionNextStepLabel: "Следующий шаг",
+    decisionOperationLabel: "Связанная операция",
+    decisionUpdatedAtLabel: "Решение обновлено (UTC)",
+    nextStepAwaitingReviewer:
+      "Ожидайте решения администратора или модератора. Статус обновится после рассмотрения заявки.",
+    nextStepApprovedStrict:
+      "Заявка одобрена. Ожидается синхронизация защищённого входа в Telegram (фактическое членство отслеживается отдельно ниже).",
+    nextStepApprovedFlexible:
+      "Заявка одобрена. Ожидается завершение гибкой синхронизации входа (фактическое членство в Telegram отслеживается отдельно ниже).",
+    nextStepApprovedGeneric:
+      "Заявка одобрена на сервере. Фактическое членство в Telegram подтверждается отдельной проверкой наблюдения ниже.",
+    nextStepTelegramObserved:
+      "Заявка одобрена, а фактическое присутствие в чате подтверждено наблюдением Telegram.",
+    nextStepDeclined:
+      "Ознакомьтесь с причиной отклонения. При необходимости свяжитесь с администрацией или подайте новую заявку.",
+    nextStepCancelled:
+      "Заявка отменена заявителем. Вы можете подать новую заявку на вступление.",
+    nextStepExpired:
+      "Срок рассмотрения заявки истёк. Начните новую попытку по актуальным правилам.",
     grantNoneBadge: "Нет выданного доступа (NONE)",
     grantNoneDesc: "Доступ никогда не выдаётся автоматически при отправке анкеты.",
     obsUnknownBadge: "Неизвестно — не наблюдалось (UNKNOWN)",
     obsUnknownDesc:
-      "Фактическое членство в Telegram ещё не подтверждено отдельной проверкой.",
+      "Фактическое членство в Telegram ещё не подтверждено отдельной проверкой (одобрение заявки само по себе не означает подтверждение членства).",
+    obsPresentBadge: "Подтверждено в чате (PRESENT)",
+    obsPresentDesc: "Фактическое присутствие в чате подтверждено отдельным наблюдением Telegram.",
+    obsAbsentBadge: "Нет в чате (ABSENT)",
+    obsAbsentDesc: "По данным отдельного наблюдения пользователь не присутствует в чате.",
     opNoneBadge: "Нет операций (NONE)",
     opNoneDesc: "Никаких внешних действий в Telegram не выполнялось.",
+    opLinkedDesc:
+      "Связанная операция синхронизации решения зафиксирована в журнале операций сервера.",
     submissionIdLabel: "ID анкеты",
     versionLabel: "Версия",
     frozenFormVersionLabel: "Зафиксированная версия формы",
@@ -261,16 +401,57 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "Your source answer is hidden from active reads and analytics while awaiting restore-barrier confirmation. Operational identity and grants remain untouched.",
     subDeletedDesc:
       "Your source answer deletion is confirmed across privacy lanes. Operational identity and independent grants remain intact.",
-    decisionNotIssuedBadge: "Decision not issued (Roadmap Task №25)",
+    decisionNotIssuedBadge: "Decision not issued",
     decisionNotIssuedDesc:
-      "No admission decision has been issued. Application review and approval belong to Roadmap Task №25.",
+      "No admission decision has been issued yet. Submitting your onboarding form automatically enqueues your request for review.",
+    decisionPendingBadge: "Pending review",
+    decisionPendingDesc:
+      "Your request is queued for reviewer decision. Submitting the form does not grant access automatically.",
+    decisionApprovedBadge: "Approved",
+    decisionApprovedOverriddenBadge: "Approved (Owner override)",
+    decisionApprovedDesc:
+      "The server recorded an Approved decision. Actual Telegram chat membership is tracked independently in the observation row below.",
+    decisionDeclinedBadge: "Declined",
+    decisionDeclinedOverriddenBadge: "Declined (Owner override)",
+    decisionDeclinedDesc:
+      "Your admission request was declined. Review the stated reason and next step below.",
+    decisionCancelledBadge: "Cancelled",
+    decisionCancelledDesc: "This access request was cancelled by the applicant.",
+    decisionExpiredBadge: "Expired",
+    decisionExpiredDesc: "This access request has expired. Start a new attempt under current rules.",
+    decisionReasonLabel: "Decision reason",
+    decisionNextStepLabel: "Next step",
+    decisionOperationLabel: "Linked operation",
+    decisionUpdatedAtLabel: "Decision updated (UTC)",
+    nextStepAwaitingReviewer:
+      "Your request is in the decision queue. Once a reviewer decides, your status will update here.",
+    nextStepApprovedStrict:
+      "Request approved. Awaiting protected Telegram join synchronization (actual chat membership is tracked separately below).",
+    nextStepApprovedFlexible:
+      "Request approved. Awaiting flexible entry synchronization (actual Telegram membership is tracked separately below).",
+    nextStepApprovedGeneric:
+      "Request approved on the server. Actual Telegram chat membership is confirmed independently via observation below.",
+    nextStepTelegramObserved:
+      "Request approved and chat presence has been confirmed by separate Telegram observation.",
+    nextStepDeclined:
+      "Review the decline reason. If appropriate, contact moderators or submit a new application.",
+    nextStepCancelled:
+      "Request was cancelled by the applicant. You may submit a new access request at any time.",
+    nextStepExpired:
+      "This request expired. Start a fresh onboarding attempt under current published rules.",
     grantNoneBadge: "NONE",
     grantNoneDesc: "Community access is never auto-granted upon form submission.",
     obsUnknownBadge: "UNKNOWN",
     obsUnknownDesc:
-      "Telegram chat membership has not yet been confirmed by a separate observation check.",
+      "Telegram chat membership has not yet been confirmed by a separate observation check (local approval never implies confirmed Telegram membership).",
+    obsPresentBadge: "PRESENT",
+    obsPresentDesc: "Telegram chat presence has been confirmed by an independent observation check.",
+    obsAbsentBadge: "ABSENT",
+    obsAbsentDesc: "Independent observation indicates the subject is currently absent from the chat.",
     opNoneBadge: "NONE",
     opNoneDesc: "No live Telegram effect executed.",
+    opLinkedDesc:
+      "A linked decision synchronization operation is recorded in the server operation ledger.",
     submissionIdLabel: "Submission ID",
     versionLabel: "Version",
     frozenFormVersionLabel: "Frozen form version",
@@ -341,6 +522,130 @@ function submissionStatusMeta(
   }
 }
 
+function decisionStatusMeta(
+  state: string | null,
+  overridden: boolean,
+  copy: StatusCopy,
+): { tone: StatusTone; icon: string; label: string; description: string } {
+  switch (state) {
+    case "PENDING":
+      return {
+        tone: "warn",
+        icon: "…",
+        label: copy.decisionPendingBadge,
+        description: copy.decisionPendingDesc,
+      };
+    case "APPROVED":
+      return {
+        tone: "ok",
+        icon: "✓",
+        label: overridden ? copy.decisionApprovedOverriddenBadge : copy.decisionApprovedBadge,
+        description: copy.decisionApprovedDesc,
+      };
+    case "DECLINED":
+      return {
+        tone: "danger",
+        icon: "×",
+        label: overridden ? copy.decisionDeclinedOverriddenBadge : copy.decisionDeclinedBadge,
+        description: copy.decisionDeclinedDesc,
+      };
+    case "CANCELLED":
+      return {
+        tone: "neutral",
+        icon: "•",
+        label: copy.decisionCancelledBadge,
+        description: copy.decisionCancelledDesc,
+      };
+    case "EXPIRED":
+      return {
+        tone: "warn",
+        icon: "!",
+        label: copy.decisionExpiredBadge,
+        description: copy.decisionExpiredDesc,
+      };
+    default:
+      return {
+        tone: "neutral",
+        icon: "•",
+        label: copy.decisionNotIssuedBadge,
+        description: copy.decisionNotIssuedDesc,
+      };
+  }
+}
+
+function formatDecisionNextStep(code: string | null, copy: StatusCopy): string | null {
+  if (!code) {
+    return null;
+  }
+  switch (code.toUpperCase()) {
+    case "AWAITING_REVIEWER_DECISION":
+      return copy.nextStepAwaitingReviewer;
+    case "APPROVED_AWAITING_STRICT_GUARD_JOIN_SYNC":
+      return copy.nextStepApprovedStrict;
+    case "APPROVED_AWAITING_FLEXIBLE_ENTRY_SYNC":
+      return copy.nextStepApprovedFlexible;
+    case "APPROVED_AWAITING_TELEGRAM_ENTRY_SYNC":
+      return copy.nextStepApprovedGeneric;
+    case "TELEGRAM_MEMBERSHIP_OBSERVED":
+      return copy.nextStepTelegramObserved;
+    case "DECLINED_REVIEW_REASON_OR_REAPPLY":
+      return copy.nextStepDeclined;
+    case "CANCELLED_BY_APPLICANT_SUBMIT_NEW_REQUEST":
+      return copy.nextStepCancelled;
+    case "EXPIRED_SUBMIT_NEW_ONBOARDING_REQUEST":
+      return copy.nextStepExpired;
+    default:
+      return code;
+  }
+}
+
+function observationMeta(
+  state: string,
+  copy: StatusCopy,
+): { tone: StatusTone; icon: string; label: string; description: string } {
+  switch (state) {
+    case "PRESENT":
+      return {
+        tone: "ok",
+        icon: "✓",
+        label: copy.obsPresentBadge,
+        description: copy.obsPresentDesc,
+      };
+    case "ABSENT":
+      return {
+        tone: "warn",
+        icon: "!",
+        label: copy.obsAbsentBadge,
+        description: copy.obsAbsentDesc,
+      };
+    case "UNKNOWN":
+    default:
+      return {
+        tone: "warn",
+        icon: "?",
+        label: state === "UNKNOWN" ? copy.obsUnknownBadge : state,
+        description: copy.obsUnknownDesc,
+      };
+  }
+}
+
+function operationTone(state: string): StatusTone {
+  switch (state) {
+    case "CONFIRMED":
+      return "ok";
+    case "QUEUED":
+    case "RUNNING":
+      return "info";
+    case "UNKNOWN":
+    case "EXPIRED":
+      return "warn";
+    case "FAILED":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
 function formatExpiryReason(reason: string | null, copy: StatusCopy): string | null {
   if (!reason) {
     return null;
@@ -385,6 +690,9 @@ export function OnboardingStatusView({
   );
 
   const [selfProjection, setSelfProjection] = useState<OnboardingSelfProjection | null>(null);
+  const [rawProjectionResult, setRawProjectionResult] = useState<Record<string, unknown> | null>(
+    null,
+  );
   const [homeRead, setHomeRead] = useState<HomeReadResult | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [rechecking, setRechecking] = useState<boolean>(false);
@@ -418,6 +726,7 @@ export function OnboardingStatusView({
         ]);
         const selfData = projEnv.result.self ?? null;
         setSelfProjection(selfData);
+        setRawProjectionResult(projEnv.result as unknown as Record<string, unknown>);
         setHomeRead(homeEnv.result);
         setLastCorrelationId(projEnv.correlation_id || homeEnv.correlation_id || null);
         try {
@@ -455,6 +764,12 @@ export function OnboardingStatusView({
   }, [loadStatus]);
 
   const dev28 = useMemo(() => extractDev28Fields(selfProjection), [selfProjection]);
+  const dev30 = useMemo(
+    () => extractDev30DecisionFields(selfProjection, rawProjectionResult),
+    [selfProjection, rawProjectionResult],
+  );
+  const decisionMeta = decisionStatusMeta(dev30.decisionState, dev30.decisionOverridden, copy);
+  const decisionNextStepText = formatDecisionNextStep(dev30.decisionNextStep, copy);
 
   const rawState: string =
     dev28.deletionState === "DELETION_PENDING" || dev28.deletionState === "DELETED"
@@ -467,9 +782,16 @@ export function OnboardingStatusView({
   const expiryReasonText = formatExpiryReason(selfProjection?.expiry_reason ?? null, copy);
 
   const grantState = selfProjection?.grant_state ?? homeRead?.grant.state ?? "NONE";
+  // Telegram observation is strictly independent from local APPROVED decision state.
   const observationState =
-    selfProjection?.membership_observation ?? homeRead?.observation ?? "UNKNOWN";
-  const operationState = selfProjection?.operation_state ?? "NONE";
+    selfProjection?.membership_observation && selfProjection.membership_observation !== "UNKNOWN"
+      ? selfProjection.membership_observation
+      : (dev30.decisionTelegramObservation ??
+        selfProjection?.membership_observation ??
+        homeRead?.observation ??
+        "UNKNOWN");
+  const obsMeta = observationMeta(observationState, copy);
+  const operationState = dev30.decisionOperationState ?? selfProjection?.operation_state ?? "NONE";
   const observedAt = homeRead?.observed_at ?? null;
 
   const isDeletedState = rawState === "DELETION_PENDING" || rawState === "DELETED";
@@ -701,7 +1023,7 @@ export function OnboardingStatusView({
             )}
           </div>
 
-          {/* Row 2: Admission Decision (Roadmap Task №25) */}
+          {/* Row 2: Admission Decision (DEV-30 Live Server State) */}
           <div className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
             <div
               style={{
@@ -715,16 +1037,55 @@ export function OnboardingStatusView({
             >
               <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.rowDecisionTitle}</h2>
               <StatusBadge
-                tone="neutral"
-                icon="•"
-                label={copy.decisionNotIssuedBadge}
+                tone={decisionMeta.tone}
+                icon={decisionMeta.icon}
+                label={decisionMeta.label}
                 testId="onb-status-decision-badge"
                 role="status"
               />
             </div>
             <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-              {copy.decisionNotIssuedDesc}
+              {decisionMeta.description}
             </p>
+            {(dev30.decisionReason ||
+              decisionNextStepText ||
+              dev30.decisionOperationState ||
+              dev30.decisionUpdatedAt) && (
+              <dl
+                style={{
+                  margin: 0,
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                  gap: "8px",
+                  fontSize: "0.875rem",
+                }}
+              >
+                {dev30.decisionReason && (
+                  <div data-testid="onb-status-decision-reason">
+                    <dt className="text-muted">{copy.decisionReasonLabel}</dt>
+                    <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{dev30.decisionReason}</dd>
+                  </div>
+                )}
+                {decisionNextStepText && (
+                  <div data-testid="onb-status-decision-next-step">
+                    <dt className="text-muted">{copy.decisionNextStepLabel}</dt>
+                    <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{decisionNextStepText}</dd>
+                  </div>
+                )}
+                {dev30.decisionOperationState && (
+                  <div data-testid="onb-status-decision-operation">
+                    <dt className="text-muted">{copy.decisionOperationLabel}</dt>
+                    <dd style={{ margin: 0, fontWeight: 600 }}>{dev30.decisionOperationState}</dd>
+                  </div>
+                )}
+                {dev30.decisionUpdatedAt && (
+                  <div>
+                    <dt className="text-muted">{copy.decisionUpdatedAtLabel}</dt>
+                    <dd style={{ margin: 0 }}>{formatUtcDateTime(dev30.decisionUpdatedAt)}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
 
           {/* Row 3: AccessGrant */}
@@ -767,15 +1128,15 @@ export function OnboardingStatusView({
             >
               <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.rowObservationTitle}</h2>
               <StatusBadge
-                tone="warn"
-                icon="?"
-                label={observationState === "UNKNOWN" ? copy.obsUnknownBadge : observationState}
+                tone={obsMeta.tone}
+                icon={obsMeta.icon}
+                label={obsMeta.label}
                 testId="onb-status-observation-badge"
                 role="status"
               />
             </div>
             <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-              {copy.obsUnknownDesc}
+              {obsMeta.description}
             </p>
             <p className="text-muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
               {copy.observedAtLabel}:{" "}
@@ -797,15 +1158,15 @@ export function OnboardingStatusView({
             >
               <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.rowOperationTitle}</h2>
               <StatusBadge
-                tone="neutral"
-                icon="•"
+                tone={operationTone(operationState)}
+                icon={operationState === "NONE" ? "•" : "i"}
                 label={operationState === "NONE" ? copy.opNoneBadge : operationState}
                 testId="onb-status-operation-badge"
                 role="status"
               />
             </div>
             <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-              {copy.opNoneDesc}
+              {operationState === "NONE" ? copy.opNoneDesc : copy.opLinkedDesc}
             </p>
           </div>
 
