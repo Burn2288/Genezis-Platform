@@ -115,3 +115,60 @@ Verbatim JSON emitted in `docs/development/DEV-28/ci/dev28-functional-07/functio
 - `docs/development/DEV-28/run_functional.py` authored in Wave 1 (`5f67d8e50c5070002bbf683790fdbd9b44468ef4`) and untouched in Wave 4 archival:
   - Pinned Node `v22.14.0` (`SHA-256 69b09dba...`) + vendored `telegram-web-app.js` (`127770` B, `SHA-256 baa788a6...`, `0` `.map` files).
   - Locked Rust tests (`core_ops::`, `privacy::correction::`, `authority::`), DEV-25/26/27 compile smoke (`--no-run`), release `genezis-core`, isolated TLS `verify-full` PG `dev28_core`, `dev28_functional`, strict `DEV28_METRICS_VECTOR_JSON` & `18/18` distinct PNG validation, and `SUMMARY_ALLOWED_KEYS` parity with `scripts/ci/run_functional_ci.py` (`c77318d9`).
+
+---
+
+## 7. `B28-01` Confirming CI Archival (`dev28-functional-08`, Run `47778298620`)
+
+- **Run Label:** `dev28-functional-08` (`B28-01` suppression-masking closure confirming run)
+- **GitHub Actions Run:** `47778298620` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47778298620`)
+- **Job ID:** `146490812218`
+- **Workflow Control Ref (`--ref main`):** `c77318d9363f99cfdfb9e25bf8cab41a91197348`
+- **Verified Tested Source Commit:** `746429ca88a02441765fefe6cf7579b3b9e6fc15`
+- **Verified Tested Source Tree:** `11615df9ba59403596316bc51b66c751259fee6b`
+- **Status:** `RUNNER_PASSED` / `FUNCTIONAL_SCENARIOS_PASSED` (`10/10` criteria `PASS`, `18/18` distinct PNGs verified, `preflight_ok=true`, `cleanup_ok=true`, `runner_exit=0`, `build_exit=0`, `test_exit=0`, `GUI_NOT_RUN=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `finished in 38.78s`)
+- **Preserved Prior Run:** `docs/development/DEV-28/ci/dev28-functional-07/**` remains 100% untouched (`0` diff).
+
+### GitHub Actions Artifacts (Run `47778298620`)
+
+| Artifact | Artifact ID | Name | Zip Size (bytes) | Artifact Digest |
+|---|---|---|---|---|
+| Functional bundle | `16041782704` | `genezis-ci-functional-dev28-functional-08-47778298620-1` | `4328` | `sha256:0ef059814fcd4ca50bafa72555fcec04030a5c534c17cdc4f6d5878c687a6998` |
+| Screenshots bundle | `16041663268` | `genezis-ci-screenshots-dev28-functional-08-47778298620-1` | `1226833` | `sha256:572ac9339f0d34a1b8c60554455d6d6e1fb60eaf2136ebc49c815d2cff1eec5f` |
+
+### Verbatim `DEV28_METRICS_VECTOR_JSON` (Run `47778298620`)
+
+```json
+{"population":"FIRST_ADMISSION_ATTEMPT_COHORT","control_cohort":{"community_id":"comm-analytics","eligible_count":12,"answered_count":10,"observed_coverage":{"numerator":7,"denominator":10},"campaign_coverage":{"numerator":4,"denominator":10},"discrepancy_rate":{"numerator":1,"denominator":3,"excluded_non_comparable_count":7},"confirmed_reentry_rate":{"numerator":3,"denominator":15},"unmerged_form_versions":[1,2]},"dedup_5x_inserted_count":1,"post_correction_discrepancy":"2/3","post_delete_answered_count":9,"cursor_stale_http_status":409,"comm_small_suppressed":true,"comm_empty_eligible_count":0}
+```
+
+### Exact Checksums of All 21 Verbatim Archived Files (`docs/development/DEV-28/ci/dev28-functional-08/`)
+
+| File | Bytes | SHA-256 (Downloaded Artifact == Archived Repo File) |
+|---|---:|---|
+| `CI_RUN_MANIFEST.json` | `5904` | `f03ffbf3fded981f27f0f0663046b8789b22924eb7201332f97784d9812f5b1f` |
+| `RESULT_SUMMARY.json` | `536` | `2ecd39a48c2202d24ab68d90731ea147d96345a414d31521d4729db926179a50` |
+| `functional.stdout.txt` | `3693` | `ae5589f1cbb482c760297245ad06670556085842cdfc3b37bd8004cd314def40` |
+
+| # | Screenshot (`screenshots/`) | Dimensions | Bytes | SHA-256 (Manifest == Artifact == Repo == Stdout) |
+|---|---|---|---:|---|
+| 1 | `01_source_capture_mobile.png` | `390x844` | `67178` | `6341920aa05b91429d3d98c7116b3343df7700329b25dcb37b8275471cd88acc` |
+| 2 | `02_observed_campaign_self_report.png` | `390x844` | `72400` | `fc62b4c076b1f4931562f992487b9d0b4ed6ae9f4c8329c11dc256f864575793` |
+| 3 | `03_first_last_touch.png` | `390x844` | `64048` | `acb5fb92a70224c17d3b51660299bedeacaf8c43ab6b918d54927372d0542940` |
+| 4 | `04_confirmed_reentry.png` | `390x844` | `75730` | `9ae92893bc2e909cb2a9c13e614d087bc7804e2949abb416b7b06755ad0d15cc` |
+| 5 | `05_source_answer_read.png` | `390x844` | `68445` | `184fd249741c8a3f2b8f7b6da4f257347e8f10716d58cf6f1d55632eadfc9e20` |
+| 6 | `06_source_correction_form.png` | `390x844` | `70430` | `1afa4256bddeddb41479fb4c14c63f83c23991d7100ab095c9a5cf5a1d0d0c38` |
+| 7 | `07_source_correction_saved.png` | `390x844` | `75607` | `9105660001d136080be675c755d35cf9c84049e21773f0d187114ca42dc32c0d` |
+| 8 | `08_source_delete_confirmation.png` | `390x844` | `72579` | `13f08d24a8ccb20a61cefb940366d4dace4bc3435e21f591b8aead4bdad4806d` |
+| 9 | `09_source_deleted_status.png` | `390x844` | `65198` | `f01d1dbce994ea15af11b9c47bccfaf35249384d1e232e0776494784d9068cf1` |
+| 10 | `10_analytics_overview.png` | `390x844` | `63773` | `fc08ff164db4975a000f9bd7b1fc683045683026d6f5f4bb74ae734acc6e438c` |
+| 11 | `11_analytics_source_groups.png` | `390x844` | `74201` | `c868cad39fc88d7348060fc4b7c32f8dce5ac079222572b8e1f8f6952d8d2c07` |
+| 12 | `12_analytics_coverage.png` | `390x844` | `56771` | `e89f43c7f615c2bbdf51fe4b0eee3755aaf477bcc46bf4e740ec02b208c1356f` |
+| 13 | `13_analytics_period_filter.png` | `390x844` | `73383` | `b8a88c2f59be2d73a359b5c59188f0b90ce728185d509063dfb044232bb1c802` |
+| 14 | `14_analytics_suppressed.png` | `390x844` | `77003` | `ce6a0e94de9a35510724066b806de12d41c9013272238c3cd8fd4d0789bc49f6` |
+| 15 | `15_analytics_empty.png` | `390x844` | `70312` | `d02278e50aabe4760475747812d48781867806df74413101f450daca19f13f61` |
+| 16 | `16_mobile_320px.png` | `320x640` | `47784` | `5bfad71713b417a9f9d13fcee570fed260c609fcf165ffb5f8d115c493cce6fd` |
+| 17 | `17_desktop_analytics.png` | `1280x800` | `110049` | `251751ae8aa9ca47481686d85fec4a69fbdc541f91c983ef38786e2b0a59dc62` |
+| 18 | `18_analytics_english.png` | `390x844` | `59633` | `047042d9e6ecdf355e4182ecef4adbeee3f9bc59a7a355af0d25c44fe1bdfb2f` |
+
+Total PNG payload (`dev28-functional-08`): `1,264,524` bytes (`~1.21 MiB <= 20 MiB`), `18/18` distinct SHA-256 hashes, `0` disallowed PNG text chunks, `0` secret/PII leaks.
