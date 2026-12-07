@@ -147,7 +147,9 @@ main:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 .row-between {
@@ -156,7 +158,9 @@ main:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 .text-muted {
@@ -305,6 +309,7 @@ main:focus-visible {
   border-radius: var(--radius-md);
   padding: var(--space-4);
   box-shadow: var(--shadow-card);
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
@@ -314,6 +319,7 @@ main:focus-visible {
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
@@ -424,6 +430,16 @@ main:focus-visible {
 }
 
 /* Form inputs & Context selector */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
 .field-label {
   display: block;
   font-size: var(--text-xs);
@@ -433,10 +449,16 @@ main:focus-visible {
 }
 
 .field-select,
-.field-input {
+.field-input,
+.select,
+select.select,
+.input,
+input.input {
+  display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   min-height: var(--touch-min);
   padding: 8px 12px;
   border-radius: var(--radius-sm);
@@ -445,6 +467,8 @@ main:focus-visible {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .context-selector-wrap {
@@ -938,36 +962,45 @@ main:focus-visible {
 
 /* DEV-29 Entry Control Workspace responsive layout (320px .. 1280px) */
 .entry-control-workspace {
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
 
 .entry-filter-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 .entry-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 .entry-split-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 .entry-three-axis-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 640px) {

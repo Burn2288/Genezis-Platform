@@ -761,10 +761,36 @@ class IsolatedPage {
   }
 
   async assertNoHorizontalOverflow(label) {
-    const metrics = await this.evalJs(`({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth })`);
+    const metrics = await this.evalJs(`(() => {
+      const innerW = window.innerWidth;
+      const scrollW = document.documentElement.scrollWidth;
+      const selectViolations = [];
+      for (const el of document.querySelectorAll('main select, main .select')) {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        const id = el.getAttribute('data-testid') || el.id || el.tagName;
+        if (rect.right > innerW + 1) {
+          selectViolations.push(id + ':right=' + Math.round(rect.right) + '>innerW=' + innerW);
+        }
+        const card = el.closest('.card');
+        if (card) {
+          const cardRect = card.getBoundingClientRect();
+          if (rect.right > cardRect.right + 1) {
+            selectViolations.push(id + ':right=' + Math.round(rect.right) + '>cardRight=' + Math.round(cardRect.right));
+          }
+        }
+      }
+      return { scrollW, innerW, selectViolations };
+    })()`);
     assert(
       metrics.scrollW <= metrics.innerW + 1,
       `${label}: horizontal overflow scrollW=${metrics.scrollW} > innerW=${metrics.innerW}`,
+    );
+    assert(
+      Array.isArray(metrics.selectViolations) && metrics.selectViolations.length === 0,
+      `${label}: visible select overflowed card/viewport: ${metrics.selectViolations.join(', ')}`,
     );
   }
 
@@ -917,6 +943,7 @@ async function runPhase1(browser, opts, adapterToken) {
 
     const modeText01 = await ownerPage.textOf('[data-testid="entry-policy-mode-badge"]');
     assert(Boolean(modeText01 && modeText01.includes('STRICT')), `C01 expected STRICT on res-alpha-1, got ${modeText01}`);
+    await ownerPage.assertNoHorizontalOverflow('C01_390PX');
     await ownerPage.scrollBelowHeader('[data-testid="entry-panel-policy"]', { extraGap: 10 });
     await ownerPage.captureScreenshot('01_entry_policy_strict_mobile.png', 320, 320);
 
