@@ -1051,6 +1051,34 @@ pub fn handle_home_read_with_onboarding_and_entry(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains(
+        home_state,
+        onboarding_state,
+        entry_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-30 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-30 Decision Queue capabilities (`access.read`, `request.decide`,
+/// `request.override`, `access.self`) from `AccessQueueState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1239,6 +1267,36 @@ pub fn handle_home_read_with_onboarding_and_entry(
                     command_id: "moderation.restrict".to_owned(),
                     resource_id: None,
                 });
+            }
+        }
+        if let Some(queue) = access_queue_state {
+            let queue_caps = [
+                (
+                    super::access_queue::model::AccessCapability::AccessRead,
+                    "access.read",
+                ),
+                (
+                    super::access_queue::model::AccessCapability::RequestDecide,
+                    "request.decide",
+                ),
+                (
+                    super::access_queue::model::AccessCapability::RequestOverride,
+                    "request.override",
+                ),
+                (
+                    super::access_queue::model::AccessCapability::AccessSelf,
+                    "access.self",
+                ),
+            ];
+            for (cap, cmd_id) in queue_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && queue.has_access_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
             }
         }
         permitted_actions = set.into_iter().collect();
@@ -2336,5 +2394,73 @@ mod tests {
         assert!(admin_entry_cmds.contains(&"operation.read"));
         assert!(!admin_entry_cmds.contains(&"entry.manage"));
         assert!(!admin_entry_cmds.contains(&"operation.manage"));
+
+        // DEV-30 role-free Decision Queue permitted_actions projection:
+        let owner_q_resp = handle_home_read_with_all_domains(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with access_queue succeeds");
+        let owner_q_cmds: Vec<&str> = owner_q_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(owner_q_cmds.contains(&"access.read"));
+        assert!(owner_q_cmds.contains(&"request.decide"));
+        assert!(owner_q_cmds.contains(&"request.override"));
+
+        let admin_q_resp = handle_home_read_with_all_domains(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            &state.authority,
+            Some("subj-dev25-admin"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("admin home read with access_queue succeeds");
+        let admin_q_cmds: Vec<&str> = admin_q_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("admin permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(admin_q_cmds.contains(&"access.read"));
+        assert!(admin_q_cmds.contains(&"request.decide"));
+        assert!(!admin_q_cmds.contains(&"request.override"));
+
+        let applicant_q_resp = handle_home_read_with_all_domains(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            &state.authority,
+            Some("subj-dev25-applicant"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("applicant home read with access_queue succeeds");
+        let applicant_q_cmds: Vec<&str> = applicant_q_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("applicant permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(applicant_q_cmds.contains(&"access.self"));
+        assert!(!applicant_q_cmds.contains(&"access.read"));
+        assert!(!applicant_q_cmds.contains(&"request.decide"));
+        assert!(!applicant_q_cmds.contains(&"request.override"));
     }
 }

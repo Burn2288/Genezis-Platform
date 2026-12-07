@@ -5,6 +5,7 @@
 //! `--db-ref-env` (never reading DSNs from CLI argv), and supplies safe redacted CLI
 //! entry points for `genezis-core`.
 
+pub mod access_queue;
 pub mod artifacts;
 pub mod authority_port;
 pub mod bootstrap_bridge;
