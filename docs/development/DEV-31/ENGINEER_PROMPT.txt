@@ -1,0 +1,41 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-31 (Упрощённое задание FUNCTIONAL_TEST)
+
+## STARTER SPACES & ADDITIONAL ACCESS GRANTS
+
+Основание: прямое разрешение владельца GENEZIS-Platform от 07.12.2026 на запуск DEV-31 в контуре `FUNCTIONAL_TEST` восстановленным составом `РОЙ V3.0 — ROOT + S1–S10`.
+
+## 0. Главная цель
+
+Создать первый полноценно работающий на тестовом стенде функциональный билд по Roadmap Task №26 (`Starter Spaces & Additional Access Grants`) без избыточных проверок, сложной обработки редких исключений и преждевременного production hardening:
+
+1. Настройка и публикация версионированной `InitialSpacePolicy` (`CR-01.initial_spaces.publish.v1` со Step-Up proof, `CR-01.initial_spaces.read.v1`) без перезаписи ранее выданных прав при изменении defaults.
+2. Разделение типов пространств в каталоге (`CR-03.spaces.list.v1`, `CR-03.spaces.projection.v1`): секция приложения (`APP_SECTION`), приватный чат (`PRIVATE_CHAT`), канал (`CHANNEL`) и обычная тема форума (`FORUM_TOPIC` — только навигация, никогда не даёт private read ACL).
+3. Интересы участника (`CR-03.spaces.interest.v1`) и отдельный запрос дополнительного доступа к закрытому ресурсу (через существующий `CR-06.access.request.v1` -> очередь заявок).
+4. Автоматическая фиксация стартовых пространств по закреплённой ревизии `InitialSpacePolicy` при одобрении заявки вхождения (`APPROVE`).
+5. Жизненный цикл отдельных `AccessGrant` (`CR-08.grant.{grant,revoke,expire,read,list}.v1`) с привязкой операции (`CR-10.operation.read.v1`) и независимым наблюдением Telegram (`PRESENT`/`ABSENT`/`UNKNOWN`), без автоснятия сторонних санкций (`MANUAL`/`SPAM`/`ABUSE`).
+6. Живой Mini App UI (`/app/spaces`) с переключением RU/EN, адаптацией под `320px`/`1280px` и отображением выданных пространств в `OnboardingStatusView`.
+
+## 1. Обязательные контракты и фичи
+
+- Фичи каталога: `FC-SPACE-STARTER`, `FC-SPACE-INTEREST`, `FC-SPACE-REQUEST`, `FC-SPACE-GRANT`, `FC-SPACE-RESOURCE-GUARD`.
+- Контракты D2: `CR-01.initial_spaces.publish.v1`, `CR-01.initial_spaces.read.v1`, `CR-03.spaces.list.v1`, `CR-08.grant.grant.v1`, `CR-08.grant.revoke.v1`, `CR-08.grant.expire.v1`, `CR-08.grant.read.v1`, `CR-08.grant.list.v1` (+ UI/projection `CR-03.spaces.projection.v1`, `CR-03.spaces.interest.v1`).
+
+## 2. Критерии приёмки C01–C10 и 10 PNG
+
+- `C01`: Сборка Mini App + Core (`--release`) и раздача `/app/spaces` с жёстким CSP и vendored `telegram-web-app.js`.
+- `C02`: Публикация новой ревизии `InitialSpacePolicy` (с одноразовым Step-Up proof и отказом повторного replay) и проверка, что существующие ранее гранты не перезаписываются (`01_spaces_catalog.png`).
+- `C03`: Закрепление стартовых пространств по текущей ревизии политики при одобрении заявки участника (`02_starter_policy_publish.png`).
+- `C04`: Интересы участника сохраняются на сервере и различимы в каталоге (`APP_SECTION` vs `PRIVATE_CHAT` vs `CHANNEL` vs navigation-only `FORUM_TOPIC`, `03_interests_and_topic_nav.png`).
+- `C05`: Запрос дополнительного доступа к приватному пространству (`CR-06.access.request.v1`) попадает в очередь / отображается со статусом `PENDING` (`04_additional_space_request.png`).
+- `C06`: Прямая выдача (`CR-08.grant.grant.v1`) создаёт `GRANTED` v1 + операцию, сохраняя независимость `observation_state` (`05_grant_issued.png`).
+- `C07`: Отзыв (`CR-08.grant.revoke.v1`) и истечение (`CR-08.grant.expire.v1`) + CAS `409 VERSION_CONFLICT` (`06_grant_revoked_expired.png`).
+- `C08`: Изоляция прав и ресурсов: `FORUM_TOPIC` не выдаёт private grant/read, участник не может публиковать политику или управлять чужими грантами (`403`), чужой tenant -> `404` (`07_onboarding_grant_status.png`).
+- `C09`: Сохранность политик, интересов и грантов в PostgreSQL (`dev11_mfa.state.spaces`) через реальный `SIGTERM` перезапуск Core на новом порту (`08_mobile_320px.png`).
+- `C10`: Реальный Chromium CDP `320px` + `1280px` (`09_desktop_spaces.png`) + EN UI (`10_english_spaces.png`), offline-баннер, `DEV31_CRITERION_01..10=PASS`, `DEV31_SPACES_MATRIX_JSON`, `10/10` уникальных чистых PNG.
+
+## 3. Жёсткие границы
+
+- Уровень исключительно `FUNCTIONAL_TEST`.
+- Не начинать `DEV-32`, не выполнять `merge` в `main`.
+- Сохранять `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`, `DEFERRED={F14-01,F14-02,F17-01,F17-02}`.
+- Исключительно существующий состав `ROOT + S1–S10`, без создания новых агентов.

@@ -1,0 +1,24 @@
+# DEV-31 Baseline Anchor (`STARTER SPACES & ADDITIONAL ACCESS GRANTS`)
+
+- **Authorizing Input:** Owner authorization (`START DEV-31`, `FUNCTIONAL_TEST` level, restored `РОЙ V3.0 — ROOT + S1–S10`)
+- **Roadmap Task:** [Task №26](../../roadmap/TASKS.md#task-26) — Добавить стартовые пространства и дополнительные доступы
+- **Accepted `main` Anchor (unchanged until owner merge approval):**
+  - Commit: `1d9090ed98b37630329c80ed2a1b2d8ae56e9062`
+  - Tree: `226458180ac6b7040016341c01c87a96a9627259`
+- **Working Branch:** `dev/dev-31-starter-spaces-grants`
+- **Frozen `docs/d2/v2` Tree (must remain byte-for-byte identical):** `edc8f929ceea476e7a3a269e6417b69d10247f5f`
+- **Mandatory Features (Catalog):**
+  - `FC-SPACE-STARTER` — Versioned `InitialSpacePolicy` (publish + read, immutable revisions, new entrant uses pinned revision, default changes never overwrite prior grants)
+  - `FC-SPACE-INTEREST` — Member interest tracking & non-privileged topic navigation
+  - `FC-SPACE-REQUEST` — Separate access request for additional private chats/channels/sections (reuse `CR-06.access.{request,cancel}.v1` + Decision Queue bridge)
+  - `FC-SPACE-GRANT` — Explicit `AccessGrant` lifecycle (`CR-08.grant.{grant,revoke,expire,read,list}.v1` + linked `EntryOperationRecord` + separate Telegram observation)
+  - `FC-SPACE-RESOURCE-GUARD` — Strict ACL distinction across App section (`APP_SECTION`), Private chat (`PRIVATE_CHAT`), Channel (`CHANNEL`), and ordinary Forum topic (`FORUM_TOPIC`, navigation-only — never grants private reading ACL)
+- **Immutable Governance Constraints:**
+  - Active Level: `FUNCTIONAL_TEST`
+  - `audit_2`: `NOT_REQUIRED_FOR_FUNCTIONAL_TEST`
+  - `production_ready`: `false`
+  - `achieved_level`: `NONE`
+  - `GUI_NOT_RUN`: `false`
+  - `TELEGRAM_LIVE_GUI_NOT_RUN`: `true`
+  - `DEFERRED`: `F14-01`, `F14-02`, `F17-01`, `F17-02`
+  - Protected Paths (ZERO diff vs `1d9090ed`): `docs/d2/v2/**`, `.github/**`, `scripts/ci/**`, `Cargo.toml`, `Cargo.lock`, `apps/mini-app/package.json`, `apps/mini-app/package-lock.json`, `vendor/**`, `crates/secret_resolver/**`, `docs/development/DEV-01..30/**`, `docs/development/DEV-25-30-CLOSURE/**`, `docs/auditor/**`, `main`.
