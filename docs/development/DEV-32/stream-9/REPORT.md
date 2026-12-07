@@ -46,4 +46,36 @@
 - Aligned `subject_selectors` across `PREVIEW` and `COMMIT` (`[...VERIFIED_SUBJECTS, 'subj-dev32-unverified']`) in all three `COMMIT` calls (`createAndCommitPlanViaApi`, `noProofCommit`, `replayCommit`) in `apps/mini-app/e2e/dev32_browser.mjs` so `eligibility_watermark` matches prior to Step-Up verification (`403` missing proof / `409` proof replay), while `planner.rs` continues excluding `subj-dev32-unverified` from the 4-member verified cohort.
 - Cross-checked `C03`–`C10` `expected_version`, `preview_token`, and `MigrationLifecyclePanel` / `MigrationCohortList` badge matchers (`0` `expected_version: 0`, LF-only).
 
+## Wave 4 Final Verification Audit
+
+- **Audited Commit (`ARCHIVE_MERGE`):** `8cff7c0b205755d9576c20b8bee1f73a5348da7e` (tree `68998f85dad507b7241cd9e954e1f6b030572edd`)
+- **Tested Source:** `931d263e42ead51ffba5bf82c903cb2f44cfa01c` (tree `76c37b706ff538b36e6bbd9ce0b8eee7ae9387f0`)
+- **Confirming CI Run:** `dev32-functional-04` — Run `47928347329` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47928347329`, Artifacts `16107613494` & `16106809496`)
+- **Verdict:** **PASS** (`0` errors, `0` code/test/script/PNG changes)
+
+| Audit Check | Result | Verified Evidence |
+|---|---|---|
+| `931d263e..8cff7c0b` scope | `PASS` | Strictly `15` files inside `docs/development/DEV-32/**` (`ci/dev32-functional-04/**` + `stream-10/REPORT.md`); `0` code/test/runner changes after `Tested Source` |
+| `9562065c..8cff7c0b` & `1d9090ed..8cff7c0b` protected paths | `PASS` | `55` files vs `9562065c`, `103` files vs `1d9090ed`; `0` diffs in `DEV-01..31/**`, `docs/d2/v2/**`, `docs/auditor/**`, `.github/**`, `scripts/ci/**`, `Cargo.*`, `apps/mini-app/package*.json`, `vendor/**`, `crates/secret_resolver/**` |
+| Criteria & Matrix | `PASS` | `DEV32_CRITERION_01..10=PASS` (`10/10`); `DEV32_MIGRATION_MATRIX_JSON` validated via `run_functional.py::validate_migration_matrix_line` (`FC-ENTRY-MIGRATION=PASS`, `restart_persisted=true`, `unknown_ops_preserved=true`, `scenarios_count=10`) |
+| Governance & Secret Hygiene | `PASS` | `TELEGRAM_LIVE_GUI_NOT_RUN=true`, `GUI_NOT_RUN=false`, `achieved_level=NONE`, `production_ready=false`, `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, `0` secrets/tokens/DSN/PII in `functional.stdout.txt` |
+| Archived Text/JSON Parity | `PASS` | `CI_RUN_MANIFEST.json` (`3910` B, `a68529c6ab7e855dc64e1f157bd16d9cb320dc476668e22c30bd5679546cf0e9`), `RESULT_SUMMARY.json` (`536` B, `c823780e2b75a2fcd7bddc0721729d72243d7b1c818c23f37aae563bfb1730d5`), `functional.stdout.txt` (`2666` B, `4f382297c9e2cfd7283a9a166dfa6af74c9e0bdae93a0e592c870db1d030b1e9`), `ARTIFACT_INDEX.json` (`4080` B, `32b7dec39abb1ec46c9c78f82a2f70189524a3803c4e6fb8ec8bc7d9d2930b6b`) |
+| 10 Archived PNG Parity | `PASS` | `10/10` distinct hashes (`769,545` B total), 1:1 parity across disk, `CI_RUN_MANIFEST.json`, `ARTIFACT_INDEX.json`, and `functional.stdout.txt`; valid PNG magic/dims (`08_mobile_320px.png` exact `320x640`, `09_desktop_migration.png` `1280x800`), `0` disallowed text chunks |
+
+### Verified 10-PNG SHA-256 Parity Table (`dev32-functional-04`)
+
+| # | Filename | Dims | Bytes | Recomputed SHA-256 (Disk == Manifest == Stdout == Index) |
+|---|---|---|---:|---|
+| 1 | `01_migration_workspace.png` | `390x844` | `76184` | `19cffd2c93cfa0fbe83d647e4776d86785fd20cf503b5b199828d2e467780c4a` |
+| 2 | `02_migration_plan_commit.png` | `390x844` | `78099` | `8a4d3631301dc97243d1cf59f12d958fad8079686d82ab46a06c613201c510bd` |
+| 3 | `03_migration_running_notice.png` | `390x844` | `71441` | `21d916b6108c7806233f3029bd8f643c43d5ee400a5bd0f24eb67848ef4e3cb1` |
+| 4 | `04_migration_pause_resume.png` | `390x844` | `72192` | `4d44a6af5407a010131cef8b4a4ce947606d6a98cdf229842a5b1d2226cf444c` |
+| 5 | `05_enforcement_authorized.png` | `390x844` | `72174` | `bb8968c7f42f00641c58bdfff4032b87d511e8306f74bc87027946a1c3cd7812` |
+| 6 | `06_migration_finished_unknown_ops.png` | `390x844` | `78294` | `3a6aedc0ca6493b783033dc8134fa0459430dd343bc92d6638e486ab92fa3945` |
+| 7 | `07_post_restart_resume.png` | `390x844` | `71496` | `66a75fcb84873759c842a49ce372e90b5170b80588adf8e90e81749d04a9ae63` |
+| 8 | `08_mobile_320px.png` | `320x640` | `52364` | `54edcb10234c61b9b5d62dadc0f2fcd835f4fdaf652ea0f4c312a6f2a252679a` |
+| 9 | `09_desktop_migration.png` | `1280x800` | `114672` | `ea3ea848e603cdbb4c0bb89321e883378e0856ff3aee8a1246b9114b334006b0` |
+| 10 | `10_english_migration.png` | `390x844` | `82629` | `240991df0ae5f9c7d21f4aa77ebf8157ebb1235c413beea9f44d62fb88c8bd01` |
+
+
 
