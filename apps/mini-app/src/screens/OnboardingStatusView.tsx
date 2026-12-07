@@ -178,6 +178,180 @@ function extractDev30DecisionFields(
   };
 }
 
+interface Dev31GrantItem {
+  readonly grant_id: string;
+  readonly version: number;
+  readonly resource_id: string;
+  readonly resource_name: string;
+  readonly kind: string;
+  readonly state: string;
+  readonly reason: string | null;
+  readonly source_policy_id: string | null;
+  readonly source_policy_revision: number | null;
+  readonly last_operation_id: string | null;
+  readonly observation_state: string;
+  readonly updated_at: string | null;
+}
+
+interface Dev31StarterPolicyPin {
+  readonly policy_id: string;
+  readonly policy_revision: number;
+  readonly granted_resource_ids: readonly string[];
+  readonly pinned_at: string | null;
+}
+
+interface Dev31InitialSpacesSummary {
+  readonly policy_id: string | null;
+  readonly policy_revision: number | null;
+  readonly starter_count: number;
+  readonly active_grants_count: number;
+  readonly revoked_grants_count: number;
+  readonly expired_grants_count: number;
+}
+
+interface Dev31GrantFields {
+  readonly accessGrants: readonly Dev31GrantItem[];
+  readonly starterPolicyPin: Dev31StarterPolicyPin | null;
+  readonly initialSpacesSummary: Dev31InitialSpacesSummary | null;
+}
+
+function parseDev31GrantItem(raw: unknown): Dev31GrantItem | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  const grantId = typeof obj.grant_id === "string" ? obj.grant_id : null;
+  const resourceId = typeof obj.resource_id === "string" ? obj.resource_id : null;
+  const state = typeof obj.state === "string" ? obj.state : null;
+  if (!grantId || !resourceId || !state) {
+    return null;
+  }
+  return {
+    grant_id: grantId,
+    version: typeof obj.version === "number" && Number.isFinite(obj.version) ? obj.version : 1,
+    resource_id: resourceId,
+    resource_name:
+      typeof obj.resource_name === "string" && obj.resource_name.trim().length > 0
+        ? obj.resource_name
+        : resourceId,
+    kind: typeof obj.kind === "string" ? obj.kind : "PRIVATE_CHAT",
+    state,
+    reason:
+      typeof obj.reason === "string" && obj.reason.trim().length > 0 ? obj.reason : null,
+    source_policy_id:
+      typeof obj.source_policy_id === "string" && obj.source_policy_id.trim().length > 0
+        ? obj.source_policy_id
+        : null,
+    source_policy_revision:
+      typeof obj.source_policy_revision === "number" && Number.isFinite(obj.source_policy_revision)
+        ? obj.source_policy_revision
+        : null,
+    last_operation_id:
+      typeof obj.last_operation_id === "string" && obj.last_operation_id.trim().length > 0
+        ? obj.last_operation_id
+        : null,
+    observation_state:
+      typeof obj.observation_state === "string" && obj.observation_state.trim().length > 0
+        ? obj.observation_state
+        : "UNKNOWN",
+    updated_at:
+      typeof obj.updated_at === "string" && obj.updated_at.trim().length > 0
+        ? obj.updated_at
+        : null,
+  };
+}
+
+function extractDev31GrantFields(
+  projection: OnboardingSelfProjection | null,
+  rawResult: Record<string, unknown> | null,
+): Dev31GrantFields {
+  const selfRaw = projection ? (projection as unknown as Record<string, unknown>) : null;
+  const rawGrants = Array.isArray(selfRaw?.access_grants)
+    ? selfRaw.access_grants
+    : Array.isArray(rawResult?.access_grants)
+      ? rawResult.access_grants
+      : [];
+
+  const accessGrants: Dev31GrantItem[] = [];
+  for (const item of rawGrants) {
+    const parsed = parseDev31GrantItem(item);
+    if (parsed) {
+      accessGrants.push(parsed);
+    }
+  }
+
+  const rawPin =
+    selfRaw?.starter_policy_pin && typeof selfRaw.starter_policy_pin === "object"
+      ? (selfRaw.starter_policy_pin as Record<string, unknown>)
+      : rawResult?.starter_policy_pin && typeof rawResult.starter_policy_pin === "object"
+        ? (rawResult.starter_policy_pin as Record<string, unknown>)
+        : null;
+
+  let starterPolicyPin: Dev31StarterPolicyPin | null = null;
+  if (
+    rawPin &&
+    typeof rawPin.policy_id === "string" &&
+    typeof rawPin.policy_revision === "number" &&
+    Number.isFinite(rawPin.policy_revision)
+  ) {
+    const grantedIds = Array.isArray(rawPin.granted_resource_ids)
+      ? rawPin.granted_resource_ids.filter((id): id is string => typeof id === "string")
+      : [];
+    starterPolicyPin = {
+      policy_id: rawPin.policy_id,
+      policy_revision: rawPin.policy_revision,
+      granted_resource_ids: grantedIds,
+      pinned_at:
+        typeof rawPin.pinned_at === "string" && rawPin.pinned_at.trim().length > 0
+          ? rawPin.pinned_at
+          : null,
+    };
+  }
+
+  const rawSummary =
+    selfRaw?.initial_spaces_summary && typeof selfRaw.initial_spaces_summary === "object"
+      ? (selfRaw.initial_spaces_summary as Record<string, unknown>)
+      : rawResult?.initial_spaces_summary && typeof rawResult.initial_spaces_summary === "object"
+        ? (rawResult.initial_spaces_summary as Record<string, unknown>)
+        : null;
+
+  let initialSpacesSummary: Dev31InitialSpacesSummary | null = null;
+  if (rawSummary) {
+    initialSpacesSummary = {
+      policy_id: typeof rawSummary.policy_id === "string" ? rawSummary.policy_id : null,
+      policy_revision:
+        typeof rawSummary.policy_revision === "number" && Number.isFinite(rawSummary.policy_revision)
+          ? rawSummary.policy_revision
+          : null,
+      starter_count:
+        typeof rawSummary.starter_count === "number" && Number.isFinite(rawSummary.starter_count)
+          ? rawSummary.starter_count
+          : 0,
+      active_grants_count:
+        typeof rawSummary.active_grants_count === "number" &&
+        Number.isFinite(rawSummary.active_grants_count)
+          ? rawSummary.active_grants_count
+          : 0,
+      revoked_grants_count:
+        typeof rawSummary.revoked_grants_count === "number" &&
+        Number.isFinite(rawSummary.revoked_grants_count)
+          ? rawSummary.revoked_grants_count
+          : 0,
+      expired_grants_count:
+        typeof rawSummary.expired_grants_count === "number" &&
+        Number.isFinite(rawSummary.expired_grants_count)
+          ? rawSummary.expired_grants_count
+          : 0,
+    };
+  }
+
+  return {
+    accessGrants,
+    starterPolicyPin,
+    initialSpacesSummary,
+  };
+}
+
 interface StatusCopy {
   readonly title: string;
   readonly subtitle: string;
@@ -235,6 +409,22 @@ interface StatusCopy {
   readonly nextStepExpired: string;
   readonly grantNoneBadge: string;
   readonly grantNoneDesc: string;
+  readonly grantGrantedBadge: string;
+  readonly grantGrantedDesc: string;
+  readonly grantRevokedBadge: string;
+  readonly grantRevokedDesc: string;
+  readonly grantExpiredBadge: string;
+  readonly grantExpiredDesc: string;
+  readonly grantItemGranted: string;
+  readonly grantItemRevoked: string;
+  readonly grantItemExpired: string;
+  readonly grantStarterPinTitle: string;
+  readonly grantStarterPinNote: string;
+  readonly grantStarterRevisionLabel: string;
+  readonly grantStarterCountLabel: string;
+  readonly grantPinnedAtLabel: string;
+  readonly grantObsPrefix: string;
+  readonly grantPolicyRevPrefix: string;
   readonly obsUnknownBadge: string;
   readonly obsUnknownDesc: string;
   readonly obsPresentBadge: string;
@@ -338,6 +528,24 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "Срок рассмотрения заявки истёк. Начните новую попытку по актуальным правилам.",
     grantNoneBadge: "Нет выданного доступа (NONE)",
     grantNoneDesc: "Доступ никогда не выдаётся автоматически при отправке анкеты.",
+    grantGrantedBadge: "Доступ выдан (GRANTED)",
+    grantGrantedDesc:
+      "Серверные гранты выданы. Фактическое членство в Telegram отслеживается отдельно и не считается подтверждённым до наблюдения.",
+    grantRevokedBadge: "Доступ отозван (REVOKED)",
+    grantRevokedDesc: "Выданные ранее гранты доступа были отозваны администратором.",
+    grantExpiredBadge: "Срок доступа истёк (EXPIRED)",
+    grantExpiredDesc: "Срок действия выданных грантов доступа истёк.",
+    grantItemGranted: "Выдан (GRANTED)",
+    grantItemRevoked: "Отозван (REVOKED)",
+    grantItemExpired: "Истёк (EXPIRED)",
+    grantStarterPinTitle: "Зафиксированная ревизия стартовой политики",
+    grantStarterPinNote:
+      "Стартовый набор зафиксирован на момент одобрения; будущие изменения политики не переписывают ваши стартовые гранты.",
+    grantStarterRevisionLabel: "Ревизия",
+    grantStarterCountLabel: "Стартовых пространств",
+    grantPinnedAtLabel: "Зафиксировано (UTC)",
+    grantObsPrefix: "Наблюдение Telegram",
+    grantPolicyRevPrefix: "Политика рев.",
     obsUnknownBadge: "Неизвестно — не наблюдалось (UNKNOWN)",
     obsUnknownDesc:
       "Фактическое членство в Telegram ещё не подтверждено отдельной проверкой (одобрение заявки само по себе не означает подтверждение членства).",
@@ -441,6 +649,24 @@ const COPY: Record<"ru" | "en", StatusCopy> = {
       "This request expired. Start a fresh onboarding attempt under current published rules.",
     grantNoneBadge: "NONE",
     grantNoneDesc: "Community access is never auto-granted upon form submission.",
+    grantGrantedBadge: "Granted (GRANTED)",
+    grantGrantedDesc:
+      "Server access grants have been issued. Actual Telegram membership is tracked independently and is never assumed confirmed before observation.",
+    grantRevokedBadge: "Revoked (REVOKED)",
+    grantRevokedDesc: "Previously issued access grants have been revoked.",
+    grantExpiredBadge: "Expired (EXPIRED)",
+    grantExpiredDesc: "Previously issued access grants have expired.",
+    grantItemGranted: "Granted (GRANTED)",
+    grantItemRevoked: "Revoked (REVOKED)",
+    grantItemExpired: "Expired (EXPIRED)",
+    grantStarterPinTitle: "Pinned Starter Policy Revision",
+    grantStarterPinNote:
+      "Your starter spaces were pinned at approval time; later policy revisions never rewrite existing pinned starter grants.",
+    grantStarterRevisionLabel: "Revision",
+    grantStarterCountLabel: "Starter spaces",
+    grantPinnedAtLabel: "Pinned at (UTC)",
+    grantObsPrefix: "Telegram observation",
+    grantPolicyRevPrefix: "Policy rev.",
     obsUnknownBadge: "UNKNOWN",
     obsUnknownDesc:
       "Telegram chat membership has not yet been confirmed by a separate observation check (local approval never implies confirmed Telegram membership).",
@@ -596,6 +822,60 @@ function formatDecisionNextStep(code: string | null, copy: StatusCopy): string |
       return copy.nextStepExpired;
     default:
       return code;
+  }
+}
+
+function grantStatusMeta(
+  state: string,
+  copy: StatusCopy,
+): { tone: StatusTone; icon: string; label: string; description: string } {
+  switch (state.toUpperCase()) {
+    case "GRANTED":
+    case "ACTIVE":
+      return {
+        tone: "ok",
+        icon: "✓",
+        label: copy.grantGrantedBadge,
+        description: copy.grantGrantedDesc,
+      };
+    case "REVOKED":
+      return {
+        tone: "danger",
+        icon: "×",
+        label: copy.grantRevokedBadge,
+        description: copy.grantRevokedDesc,
+      };
+    case "EXPIRED":
+      return {
+        tone: "warn",
+        icon: "!",
+        label: copy.grantExpiredBadge,
+        description: copy.grantExpiredDesc,
+      };
+    case "NONE":
+    default:
+      return {
+        tone: "neutral",
+        icon: "•",
+        label: state === "NONE" ? copy.grantNoneBadge : state,
+        description: copy.grantNoneDesc,
+      };
+  }
+}
+
+function grantItemStateMeta(
+  state: string,
+  copy: StatusCopy,
+): { tone: StatusTone; icon: string; label: string } {
+  switch (state.toUpperCase()) {
+    case "GRANTED":
+      return { tone: "ok", icon: "✓", label: copy.grantItemGranted };
+    case "REVOKED":
+      return { tone: "danger", icon: "×", label: copy.grantItemRevoked };
+    case "EXPIRED":
+      return { tone: "warn", icon: "!", label: copy.grantItemExpired };
+    default:
+      return { tone: "neutral", icon: "•", label: state };
   }
 }
 
@@ -768,6 +1048,10 @@ export function OnboardingStatusView({
     () => extractDev30DecisionFields(selfProjection, rawProjectionResult),
     [selfProjection, rawProjectionResult],
   );
+  const dev31 = useMemo(
+    () => extractDev31GrantFields(selfProjection, rawProjectionResult),
+    [selfProjection, rawProjectionResult],
+  );
   const decisionMeta = decisionStatusMeta(dev30.decisionState, dev30.decisionOverridden, copy);
   const decisionNextStepText = formatDecisionNextStep(dev30.decisionNextStep, copy);
 
@@ -782,6 +1066,7 @@ export function OnboardingStatusView({
   const expiryReasonText = formatExpiryReason(selfProjection?.expiry_reason ?? null, copy);
 
   const grantState = selfProjection?.grant_state ?? homeRead?.grant.state ?? "NONE";
+  const grantMeta = grantStatusMeta(grantState, copy);
   // Telegram observation is strictly independent from local APPROVED decision state.
   const observationState =
     selfProjection?.membership_observation && selfProjection.membership_observation !== "UNKNOWN"
@@ -1102,16 +1387,134 @@ export function OnboardingStatusView({
             >
               <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.rowGrantTitle}</h2>
               <StatusBadge
-                tone="neutral"
-                icon="•"
-                label={grantState === "NONE" ? copy.grantNoneBadge : grantState}
+                tone={grantMeta.tone}
+                icon={grantMeta.icon}
+                label={grantMeta.label}
                 testId="onb-status-grant-badge"
                 role="status"
               />
             </div>
             <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-              {copy.grantNoneDesc}
+              {grantMeta.description}
             </p>
+
+            {dev31.starterPolicyPin && (
+              <div
+                className="card-subtle stack-xs"
+                data-testid="onboarding-starter-pin"
+                style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+              >
+                <strong className="text-xs">{copy.grantStarterPinTitle}</strong>
+                <div className="text-xs" style={{ overflowWrap: "anywhere" }}>
+                  {copy.grantStarterRevisionLabel}:{" "}
+                  <strong>v{dev31.starterPolicyPin.policy_revision}</strong> (
+                  {dev31.starterPolicyPin.policy_id}) · {copy.grantStarterCountLabel}:{" "}
+                  <strong>{dev31.starterPolicyPin.granted_resource_ids.length}</strong>
+                  {dev31.starterPolicyPin.pinned_at && (
+                    <>
+                      {" · "}
+                      {copy.grantPinnedAtLabel}:{" "}
+                      {formatUtcDateTime(dev31.starterPolicyPin.pinned_at)}
+                    </>
+                  )}
+                </div>
+                <p className="text-xs text-muted" style={{ margin: 0 }}>
+                  {copy.grantStarterPinNote}
+                </p>
+              </div>
+            )}
+
+            {!dev31.starterPolicyPin &&
+              dev31.initialSpacesSummary &&
+              dev31.initialSpacesSummary.policy_revision !== null && (
+                <div
+                  className="card-subtle stack-xs"
+                  data-testid="onboarding-starter-pin"
+                  style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+                >
+                  <strong className="text-xs">{copy.grantStarterPinTitle}</strong>
+                  <div className="text-xs" style={{ overflowWrap: "anywhere" }}>
+                    {copy.grantStarterRevisionLabel}:{" "}
+                    <strong>v{dev31.initialSpacesSummary.policy_revision}</strong>
+                    {dev31.initialSpacesSummary.policy_id
+                      ? ` (${dev31.initialSpacesSummary.policy_id})`
+                      : ""}{" "}
+                    · {copy.grantStarterCountLabel}:{" "}
+                    <strong>{dev31.initialSpacesSummary.starter_count}</strong>
+                  </div>
+                </div>
+              )}
+
+            {dev31.accessGrants.length > 0 && (
+              <ul
+                data-testid="onboarding-grants-list"
+                className="stack-xs"
+                style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}
+              >
+                {dev31.accessGrants.map((g) => {
+                  const itemMeta = grantItemStateMeta(g.state, copy);
+                  const itemObsMeta = observationMeta(g.observation_state, copy);
+                  return (
+                    <li
+                      key={g.grant_id}
+                      className="card-subtle stack-xs"
+                      style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "8px",
+                          minWidth: 0,
+                        }}
+                      >
+                        <strong className="text-sm" style={{ overflowWrap: "anywhere" }}>
+                          {g.resource_name}
+                        </strong>
+                        <StatusBadge
+                          tone={itemMeta.tone}
+                          icon={itemMeta.icon}
+                          label={itemMeta.label}
+                          role="status"
+                        />
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: "8px",
+                          minWidth: 0,
+                        }}
+                      >
+                        <StatusBadge
+                          tone={itemObsMeta.tone}
+                          icon={itemObsMeta.icon}
+                          label={`${copy.grantObsPrefix}: ${itemObsMeta.label}`}
+                        />
+                        {g.source_policy_revision !== null && (
+                          <StatusBadge
+                            tone="neutral"
+                            icon="•"
+                            label={`${copy.grantPolicyRevPrefix} ${g.source_policy_revision}`}
+                          />
+                        )}
+                      </div>
+                      {g.reason && (
+                        <p
+                          className="text-xs text-muted"
+                          style={{ margin: 0, overflowWrap: "anywhere" }}
+                        >
+                          {g.reason}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
           {/* Row 4: TelegramMembershipObservation */}
