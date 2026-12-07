@@ -11,14 +11,20 @@
 //! - Rust 1.85.0 compatible (edition 2024, zero let-chains).
 #![allow(dead_code)]
 
+pub mod analytics;
 pub mod attribution;
+pub mod campaign_mapping;
 pub mod community_settings;
 pub mod draft_save;
 pub mod form_draft;
 pub mod form_publish;
 pub mod lifecycle;
 pub mod model;
+pub mod privacy_bridge;
+pub mod reentry;
+pub mod source_correction;
 pub mod submit;
+pub mod touch_history;
 
 use crate::{
     core_ops::management_ops::ManagementOpsState,
@@ -421,8 +427,8 @@ pub fn verify_and_consume_step_up_proof(
 // DEV-27 Contract Routing Table & Unified Dispatcher
 // ============================================================================
 
-/// Returns `true` for the 11 new DEV-27 canonical contracts plus the declared
-/// read-only `CR-04.onboarding.projection.v1` projection (`CR-03.home.read.v1`
+/// Returns `true` for DEV-27/DEV-28 onboarding, attribution, correction, deletion,
+/// and analytics contracts routed through `handle_onboarding_contract` (`CR-03.home.read.v1`
 /// continues through `browser_session::handle_home_read`).
 pub fn is_dev27_onboarding_contract(child_id: &str) -> bool {
     matches!(
@@ -438,11 +444,16 @@ pub fn is_dev27_onboarding_contract(child_id: &str) -> bool {
             | "CR-04.onboarding.resume.v1"
             | "CR-04.onboarding.draft.save.v1"
             | "CR-05.source.submit.v1"
+            | "CR-05.source.read.v1"
+            | "CR-05.analytics.read.v1"
+            | "CR-13.submission.correct.v1"
+            | "CR-13.correction.read.v1"
+            | "CR-13.submission.delete.v1"
             | "CR-04.onboarding.projection.v1"
     )
 }
 
-/// Returns `true` for DEV-27 contracts requiring browser Origin + CSRF enforcement.
+/// Returns `true` for DEV-27/DEV-28 contracts requiring browser Origin + CSRF enforcement.
 pub fn is_dev27_mutation_contract(child_id: &str) -> bool {
     matches!(
         child_id,
@@ -453,6 +464,8 @@ pub fn is_dev27_mutation_contract(child_id: &str) -> bool {
             | "CR-04.onboarding.resume.v1"
             | "CR-04.onboarding.draft.save.v1"
             | "CR-05.source.submit.v1"
+            | "CR-13.submission.correct.v1"
+            | "CR-13.submission.delete.v1"
     )
 }
 
@@ -466,11 +479,13 @@ pub fn dev27_audit_operation_name(child_id: &str) -> &'static str {
         "CR-04.onboarding.resume.v1" => "dev27.onboarding.resume.v1",
         "CR-04.onboarding.draft.save.v1" => "dev27.onboarding.draft.save.v1",
         "CR-05.source.submit.v1" => "dev27.source.submit.v1",
+        "CR-13.submission.correct.v1" => "dev28.submission.correct.v1",
+        "CR-13.submission.delete.v1" => "dev28.submission.delete.v1",
         _ => "dev27.onboarding.op.v1",
     }
 }
 
-/// Dispatches a DEV-27 contract call to the owning Wave 2 submodule.
+/// Dispatches a DEV-27/DEV-28 contract call to the owning submodule.
 pub(crate) fn dispatch_onboarding_contract(
     child_id: &str,
     state: &mut crate::mfa::MfaState,
@@ -520,12 +535,53 @@ pub(crate) fn dispatch_onboarding_contract(
         "CR-05.source.submit.v1" => {
             submit::handle_source_submit(&mut state.onboarding, ctx, req_val)
         }
-        "CR-04.onboarding.projection.v1" => attribution::handle_onboarding_projection(
-            &state.onboarding,
+        "CR-05.source.read.v1" => {
+            source_correction::handle_source_read(&state.onboarding, &state.privacy, ctx, req_val)
+        }
+        "CR-05.analytics.read.v1" => {
+            analytics::handle_analytics_read(&state.onboarding, &state.privacy, ctx, req_val)
+        }
+        "CR-13.submission.correct.v1" => source_correction::handle_submission_correct(
+            &mut state.onboarding,
+            &mut state.privacy,
             &state.authority,
             ctx,
             req_val,
         ),
+        "CR-13.correction.read.v1" => source_correction::handle_correction_read(
+            &state.onboarding,
+            &state.privacy,
+            ctx,
+            req_val,
+        ),
+        "CR-13.submission.delete.v1" => privacy_bridge::handle_submission_delete(
+            &mut state.onboarding,
+            &mut state.privacy,
+            &state.authority,
+            ctx,
+            req_val,
+        ),
+        "CR-04.onboarding.projection.v1" => {
+            let view = req_val
+                .get("input")
+                .and_then(|i| i.get("view"))
+                .and_then(Value::as_str);
+            if view == Some("ANALYTICS") {
+                analytics::handle_analytics_projection(
+                    &state.onboarding,
+                    &state.privacy,
+                    ctx,
+                    req_val,
+                )
+            } else {
+                attribution::handle_onboarding_projection(
+                    &state.onboarding,
+                    &state.authority,
+                    ctx,
+                    req_val,
+                )
+            }
+        }
         _ => Err(OnboardingError::not_found("UNKNOWN_ONBOARDING_COMMAND")),
     }
 }

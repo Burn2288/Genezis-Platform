@@ -20,7 +20,13 @@ use std::{
 };
 
 pub const SUBJECT_APPLICANT_2: &str = "sub-applicant-2";
+pub const SUBJECT_ANALYTICS_ADMIN: &str = "subj-dev28-analyst";
+pub const SUBJECT_PRIVACY_AGENT: &str = "subj-dev28-privacy";
 pub const DEFAULT_SUBMISSION_TTL_SECS: i64 = 7 * 24 * 60 * 60;
+pub const RETENTION_DRAFT_SECS: i64 = 7 * 24 * 60 * 60;
+pub const RETENTION_ATTRIBUTION_SECS: i64 = 90 * 24 * 60 * 60;
+pub const RETENTION_PRIVACY_LEDGER_MIN_SECS: i64 = 37 * 24 * 60 * 60;
+pub const DEFAULT_MIN_GROUP_SIZE: u64 = 3;
 pub const MAX_OPAQUE_ID_LEN: usize = 128;
 pub const MAX_DESCRIPTION_LEN: usize = 1024;
 pub const MAX_HEADING_LEN: usize = 100;
@@ -214,6 +220,23 @@ pub struct LocalizedText {
     pub en: Option<String>,
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ReentryPolicy {
+    #[default]
+    IfRulesChanged,
+    EveryConfirmedReentry,
+}
+
+impl ReentryPolicy {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::IfRulesChanged => "IF_RULES_CHANGED",
+            Self::EveryConfirmedReentry => "EVERY_CONFIRMED_REENTRY",
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CommunityConfigRecord {
@@ -235,6 +258,8 @@ pub struct CommunityConfigRecord {
     pub initial_space_policy_revision: u64,
     #[serde(default)]
     pub mandatory_rules_replacement: bool,
+    #[serde(default)]
+    pub reentry_policy: ReentryPolicy,
     pub updated_at_secs: i64,
 }
 
@@ -447,6 +472,9 @@ pub enum OnboardingCapability {
     FormConfigure,
     OnboardingSelf,
     SubmissionSelf,
+    SourceAnswerRead,
+    SourceAggregateRead,
+    SubmissionPrivacyAgent,
 }
 
 impl OnboardingCapability {
@@ -460,10 +488,13 @@ impl OnboardingCapability {
             Self::FormConfigure => "form.configure",
             Self::OnboardingSelf => "onboarding.self",
             Self::SubmissionSelf => "submission.self",
+            Self::SourceAnswerRead => "source.answer.read",
+            Self::SourceAggregateRead => "source.aggregate.read",
+            Self::SubmissionPrivacyAgent => "submission.self_or_privacy_agent",
         }
     }
 
-    pub const fn all() -> [Self; 8] {
+    pub const fn all() -> [Self; 11] {
         [
             Self::HomeRead,
             Self::SettingsConfigure,
@@ -473,7 +504,204 @@ impl OnboardingCapability {
             Self::FormConfigure,
             Self::OnboardingSelf,
             Self::SubmissionSelf,
+            Self::SourceAnswerRead,
+            Self::SourceAggregateRead,
+            Self::SubmissionPrivacyAgent,
         ]
+    }
+}
+
+// ============================================================================
+// DEV-28 Traffic Attribution, Campaign Mapping, Reentry, Privacy & Analytics
+// ============================================================================
+
+/// Privacy deletion lifecycle overlay for `OnboardingSubmissionRecord` stored in
+/// `OnboardingState::submission_ext` (preserves DEV-27 `SubmissionState` source compatibility).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SubmissionPrivacyStatus {
+    #[default]
+    Active,
+    DeletionPending,
+    Deleted,
+}
+
+impl SubmissionPrivacyStatus {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Active => "ACTIVE",
+            Self::DeletionPending => "DELETION_PENDING",
+            Self::Deleted => "DELETED",
+        }
+    }
+
+    pub const fn is_deleted(self) -> bool {
+        matches!(self, Self::DeletionPending | Self::Deleted)
+    }
+}
+
+/// Per-submission DEV-28 metadata extension keyed by `submission_id` in
+/// `OnboardingState::submission_ext`.
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SubmissionExtRecord {
+    pub attempt_seq: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reused_from_submission_id: Option<String>,
+    pub correction_count: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_corrected_at_secs: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_correction_id: Option<String>,
+    pub deletion_status: SubmissionPrivacyStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deleted_at_secs: Option<i64>,
+    pub is_suppressed_excluded: bool,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AttributionTouchHistoryRecord {
+    pub evidence_id: String,
+    pub tenant_id: String,
+    pub community_id: String,
+    pub subject_id: String,
+    pub entry_generation: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub submission_id: Option<String>,
+    pub dedup_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_invite: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub campaign_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub campaign_revision: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_category_tag: Option<String>,
+    pub observed_synthetic: bool,
+    pub provenance: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at_secs: Option<i64>,
+    pub accepted_at_secs: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub self_report: Option<SourceAnswer>,
+    pub is_reused_form: bool,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CampaignRouteRule {
+    pub route_fingerprint: String,
+    pub observed_invite: String,
+    pub campaign_id: String,
+    pub category_tag: String,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CampaignMappingRevisionRecord {
+    pub mapping_id: String,
+    pub tenant_id: String,
+    pub community_id: String,
+    pub revision: u64,
+    pub bundle_sha256: String,
+    pub effective_at_secs: i64,
+    pub config_version: u64,
+    pub active: bool,
+    pub routes: Vec<CampaignRouteRule>,
+    pub created_at_secs: i64,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ActiveCampaignMappingRef {
+    pub mapping_id: String,
+    pub revision: u64,
+    pub bundle_sha256: String,
+    pub activated_at_secs: i64,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum EntryGenerationEventKind {
+    #[default]
+    InitialPending,
+    InitialPresent,
+    LeftAbsent,
+    ReenterPresent,
+    AppOpenIgnored,
+    DuplicateIgnored,
+}
+
+impl EntryGenerationEventKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::InitialPending => "INITIAL_PENDING",
+            Self::InitialPresent => "INITIAL_PRESENT",
+            Self::LeftAbsent => "LEFT_ABSENT",
+            Self::ReenterPresent => "REENTER_PRESENT",
+            Self::AppOpenIgnored => "APP_OPEN_IGNORED",
+            Self::DuplicateIgnored => "DUPLICATE_IGNORED",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct EntryGenerationRecord {
+    pub generation_id: String,
+    pub tenant_id: String,
+    pub community_id: String,
+    pub subject_id: String,
+    pub entry_generation: u64,
+    pub status: String,
+    pub confirmed_present: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left_at_secs: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entered_at_secs: Option<i64>,
+    pub created_at_secs: i64,
+    pub synthetic_adapter: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dedup_key: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CorrectionHistoryRecord {
+    pub correction_id: String,
+    pub submission_id: String,
+    pub tenant_id: String,
+    pub community_id: String,
+    pub subject_id: String,
+    pub action_kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prev_answer: Option<SourceAnswer>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_answer: Option<SourceAnswer>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_code: Option<String>,
+    pub actor_subject_id: String,
+    pub recorded_at_secs: i64,
+    pub privacy_watermark_id: String,
+    pub version: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SuppressionPolicyConfig {
+    pub enabled: bool,
+    pub min_group_size: u64,
+    pub synthetic_policy: bool,
+}
+
+impl Default for SuppressionPolicyConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            min_group_size: DEFAULT_MIN_GROUP_SIZE,
+            synthetic_policy: true,
+        }
     }
 }
 
@@ -536,7 +764,8 @@ pub struct AuditEvent {
     pub recorded_at_secs: i64,
 }
 
-/// Authoritative DEV-27 Onboarding & Forms aggregate persisted inside `MfaState::onboarding`.
+/// Authoritative DEV-27/DEV-28 Onboarding, Forms, Attribution & Analytics aggregate
+/// persisted inside `MfaState::onboarding`.
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct OnboardingState {
@@ -549,8 +778,39 @@ pub struct OnboardingState {
     pub rules_versions: BTreeMap<String, RulesVersionRecord>,
     /// Keyed by `submission_id`.
     pub submissions: BTreeMap<String, OnboardingSubmissionRecord>,
+    /// DEV-28 per-submission metadata & privacy deletion status keyed by `submission_id`.
+    #[serde(default)]
+    pub submission_ext: BTreeMap<String, SubmissionExtRecord>,
     /// Keyed by `submission_id` (1:1 per onboarding attempt).
     pub attribution_touches: BTreeMap<String, AttributionTouchRecord>,
+    /// DEV-28 durable observed/self-reported attribution timeline.
+    #[serde(default)]
+    pub touch_history: Vec<AttributionTouchHistoryRecord>,
+    /// DEV-28 provider event deduplication ledger (`(provider, binding_id, update_key)`).
+    #[serde(default)]
+    pub event_dedup_keys: BTreeSet<String>,
+    /// DEV-28 immutable campaign mapping revisions keyed by `"{mapping_id}:r{revision}"`.
+    #[serde(default)]
+    pub campaign_mappings: BTreeMap<String, CampaignMappingRevisionRecord>,
+    /// DEV-28 active campaign mapping pointers keyed by `community_id`.
+    #[serde(default)]
+    pub active_campaign_mapping_refs: BTreeMap<String, ActiveCampaignMappingRef>,
+    /// DEV-28 confirmed entry generations keyed by `"{tenant_id}:{community_id}:{subject_id}"`.
+    #[serde(default)]
+    pub entry_generations: BTreeMap<String, Vec<EntryGenerationRecord>>,
+    /// DEV-28 correction & deletion history keyed by `correction_id`.
+    #[serde(default)]
+    pub correction_records: BTreeMap<String, CorrectionHistoryRecord>,
+    /// DEV-28 synthetic small-group & complement suppression policy (`min_group_size = 3`).
+    #[serde(default)]
+    pub suppression_policy: SuppressionPolicyConfig,
+    /// Monotonic analytics snapshot watermark epoch bumped on correction/delete/mapping changes.
+    #[serde(default)]
+    pub analytics_watermark_epoch: u64,
+    #[serde(default)]
+    pub analytics_watermark_at_secs: i64,
+    #[serde(default)]
+    pub last_recalc_reason: String,
     /// Keyed by `"{community_id}:{subject_id}"` or `"{community_id}:*"`.
     pub observed_routes: BTreeMap<String, SyntheticObservedRoute>,
     /// Keyed by `tenant_id`.
@@ -591,6 +851,53 @@ impl OnboardingState {
 
     pub fn idempotency_key(command_id: &str, subject_id: &str, key: &str) -> String {
         format!("{command_id}:{subject_id}:{key}")
+    }
+
+    pub fn campaign_mapping_key(mapping_id: &str, revision: u64) -> String {
+        format!("{mapping_id}:r{revision}")
+    }
+
+    pub fn entry_generation_key(tenant_id: &str, community_id: &str, subject_id: &str) -> String {
+        format!("{tenant_id}:{community_id}:{subject_id}")
+    }
+
+    pub fn sub_ext(&self, submission_id: &str) -> Option<&SubmissionExtRecord> {
+        self.submission_ext.get(submission_id)
+    }
+
+    pub fn ensure_sub_ext_mut(&mut self, submission_id: &str) -> &mut SubmissionExtRecord {
+        self.submission_ext
+            .entry(submission_id.to_owned())
+            .or_default()
+    }
+
+    pub fn is_submission_deleted(&self, submission_id: &str) -> bool {
+        self.submission_ext
+            .get(submission_id)
+            .is_some_and(|ext| ext.deletion_status.is_deleted())
+    }
+
+    pub fn effective_submission_state_str(
+        &self,
+        sub: &OnboardingSubmissionRecord,
+        now_secs: i64,
+    ) -> &'static str {
+        if let Some(ext) = self.submission_ext.get(&sub.submission_id) {
+            if ext.deletion_status.is_deleted() {
+                return ext.deletion_status.as_str();
+            }
+        }
+        if sub.state == SubmissionState::InProgress && now_secs >= sub.expires_at_secs {
+            return SubmissionState::Expired.as_str();
+        }
+        sub.state.as_str()
+    }
+
+    pub fn bump_analytics_watermark(&mut self, now_secs: i64, reason: &str) -> u64 {
+        self.analytics_watermark_epoch = self.analytics_watermark_epoch.saturating_add(1).max(1);
+        self.analytics_watermark_at_secs = now_secs;
+        self.last_recalc_reason = reason.to_owned();
+        self.analytics_watermark_epoch
     }
 
     pub fn get_form_version(&self, form_id: &str, version: u64) -> Option<&FormVersionRecord> {
@@ -1357,39 +1664,57 @@ fn default_beta_choices() -> Vec<FormChoiceRecord> {
     ]
 }
 
-/// Seeds deterministic DEV-27 communities, published v1 forms (`comm-alpha`, `comm-beta`),
-/// unconfigured `comm-gamma` under `proj-alpha`, tenant presentation records, explicit
-/// role-free capability grants, and synthetic observed attribution route fixtures.
+/// Seeds deterministic DEV-27/DEV-28 communities, published v1 forms (`comm-alpha`,
+/// `comm-beta`, `comm-analytics`, `comm-small`, `comm-empty`), unconfigured `comm-gamma`
+/// under `proj-alpha`, tenant presentation records, explicit role-free capability grants
+/// (with strict `SourceAggregateRead` vs `SourceAnswerRead` / `SubmissionPrivacyAgent`
+/// separation), initial campaign mapping revisions, DEV-22 `PrivacyState::store_registry`
+/// 5-lane initialization, and synthetic observed attribution route fixtures.
 ///
-/// Returns `true` if `state.onboarding` was newly seeded.
+/// Returns `true` if `state.onboarding` was newly seeded or upgraded with DEV-28 fixtures.
 pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) -> bool {
-    if !state.onboarding.communities.is_empty() {
+    if state.onboarding.communities.contains_key("comm-alpha")
+        && state.onboarding.communities.contains_key("comm-analytics")
+        && state.onboarding.communities.contains_key("comm-small")
+        && state.onboarding.communities.contains_key("comm-empty")
+    {
         return false;
     }
 
+    crate::privacy::correction::ensure_store_registry_initialized(
+        &mut state.privacy,
+        DEV27_SEED_TS_SECS,
+    );
+
     let ob = &mut state.onboarding;
+    if ob.analytics_watermark_epoch == 0 {
+        ob.analytics_watermark_epoch = 1;
+        ob.analytics_watermark_at_secs = DEV27_SEED_TS_SECS;
+        ob.last_recalc_reason = "INITIAL_SEED".to_owned();
+    }
+    if ob.suppression_policy.min_group_size == 0 {
+        ob.suppression_policy = SuppressionPolicyConfig::default();
+    }
 
     // 1. Tenant presentation defaults
-    ob.tenant_presentation.insert(
-        "proj-alpha".to_owned(),
-        TenantPresentationState {
+    ob.tenant_presentation
+        .entry("proj-alpha".to_owned())
+        .or_insert_with(|| TenantPresentationState {
             tenant_id: "proj-alpha".to_owned(),
             locale: "ru".to_owned(),
             timezone: "UTC".to_owned(),
             version: 1,
             updated_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
-    ob.tenant_presentation.insert(
-        "proj-beta".to_owned(),
-        TenantPresentationState {
+        });
+    ob.tenant_presentation
+        .entry("proj-beta".to_owned())
+        .or_insert_with(|| TenantPresentationState {
             tenant_id: "proj-beta".to_owned(),
             locale: "en".to_owned(),
             timezone: "UTC".to_owned(),
             version: 1,
             updated_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
+        });
 
     // 2. comm-alpha (proj-alpha): PUBLISHED v1 form & rules (DEV-25/DEV-26 compatible)
     let alpha_ru = serialize_form_text(
@@ -1409,9 +1734,9 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
         en: Some(alpha_en.clone()),
     };
 
-    ob.communities.insert(
-        "comm-alpha".to_owned(),
-        CommunityConfigRecord {
+    ob.communities
+        .entry("comm-alpha".to_owned())
+        .or_insert_with(|| CommunityConfigRecord {
             community_id: "comm-alpha".to_owned(),
             tenant_id: "proj-alpha".to_owned(),
             primary_resource_id: Some("res-alpha-1".to_owned()),
@@ -1426,12 +1751,12 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             initial_space_policy_id: "isp-alpha".to_owned(),
             initial_space_policy_revision: 1,
             mandatory_rules_replacement: false,
+            reentry_policy: ReentryPolicy::IfRulesChanged,
             updated_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
-    ob.forms.insert(
-        OnboardingState::form_version_key("form-alpha-v1", 1),
-        FormVersionRecord {
+        });
+    ob.forms
+        .entry(OnboardingState::form_version_key("form-alpha-v1", 1))
+        .or_insert_with(|| FormVersionRecord {
             form_id: "form-alpha-v1".to_owned(),
             community_id: "comm-alpha".to_owned(),
             tenant_id: "proj-alpha".to_owned(),
@@ -1445,31 +1770,29 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             updated_at_secs: DEV27_SEED_TS_SECS,
             published_at_secs: Some(DEV27_SEED_TS_SECS),
             retired_at_secs: None,
-        },
-    );
-    ob.rules_versions.insert(
-        OnboardingState::rules_version_key("comm-alpha", 1),
-        RulesVersionRecord {
+        });
+    ob.rules_versions
+        .entry(OnboardingState::rules_version_key("comm-alpha", 1))
+        .or_insert_with(|| RulesVersionRecord {
             community_id: "comm-alpha".to_owned(),
             tenant_id: "proj-alpha".to_owned(),
             rules_version: 1,
             form_id: "form-alpha-v1".to_owned(),
             form_version: 1,
-            rules_text: alpha_ru,
-            rules_i18n: alpha_i18n,
+            rules_text: alpha_ru.clone(),
+            rules_i18n: alpha_i18n.clone(),
             rules_body_ru: "Соблюдайте правила сообщества и уважительное общение в чатах."
                 .to_owned(),
             rules_body_en: Some(
                 "Respect community guidelines and server-verified onboarding rules.".to_owned(),
             ),
             published_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
+        });
 
     // 3. comm-gamma (proj-alpha): UNCONFIGURED (no draft, no published form)
-    ob.communities.insert(
-        "comm-gamma".to_owned(),
-        CommunityConfigRecord {
+    ob.communities
+        .entry("comm-gamma".to_owned())
+        .or_insert_with(|| CommunityConfigRecord {
             community_id: "comm-gamma".to_owned(),
             tenant_id: "proj-alpha".to_owned(),
             primary_resource_id: Some("res-alpha-1".to_owned()),
@@ -1483,11 +1806,93 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             initial_space_policy_id: "isp-gamma".to_owned(),
             initial_space_policy_revision: 1,
             mandatory_rules_replacement: false,
+            reentry_policy: ReentryPolicy::IfRulesChanged,
             updated_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
+        });
 
-    // 4. comm-beta (proj-beta): PUBLISHED v1 for cross-tenant isolation
+    // 4. DEV-28 analytics & edge-cohort communities in proj-alpha:
+    //    comm-analytics (10/7/4 + 1/3 control cohort), comm-small (suppression < 3),
+    //    comm-empty (zero-denominator cohort).
+    let dev28_comms = [
+        (
+            "comm-analytics",
+            "GENEZIS Traffic Analytics Hub",
+            "Community for live traffic attribution and cohort analytics verification.",
+            "form-analytics-v1",
+            "isp-analytics",
+        ),
+        (
+            "comm-small",
+            "GENEZIS Small Cohort Community",
+            "Community validating small-group and complement suppression policy.",
+            "form-small-v1",
+            "isp-small",
+        ),
+        (
+            "comm-empty",
+            "GENEZIS Empty Cohort Community",
+            "Community validating honest zero-denominator empty analytics display.",
+            "form-empty-v1",
+            "isp-empty",
+        ),
+    ];
+    for (cid, name, desc, fid, isp_id) in dev28_comms {
+        ob.communities
+            .entry(cid.to_owned())
+            .or_insert_with(|| CommunityConfigRecord {
+                community_id: cid.to_owned(),
+                tenant_id: "proj-alpha".to_owned(),
+                primary_resource_id: Some("res-alpha-1".to_owned()),
+                name: name.to_owned(),
+                description: desc.to_owned(),
+                default_locale: "ru".to_owned(),
+                version: 1,
+                current_form_id: Some(fid.to_owned()),
+                current_form_version: Some(1),
+                current_rules_version: Some(1),
+                initial_space_policy_id: isp_id.to_owned(),
+                initial_space_policy_revision: 1,
+                mandatory_rules_replacement: false,
+                reentry_policy: ReentryPolicy::IfRulesChanged,
+                updated_at_secs: DEV27_SEED_TS_SECS,
+            });
+        ob.forms
+            .entry(OnboardingState::form_version_key(fid, 1))
+            .or_insert_with(|| FormVersionRecord {
+                form_id: fid.to_owned(),
+                community_id: cid.to_owned(),
+                tenant_id: "proj-alpha".to_owned(),
+                version: 1,
+                state: FormVersionState::Published,
+                rules_text: alpha_ru.clone(),
+                rules_i18n: alpha_i18n.clone(),
+                choices: default_alpha_choices(),
+                rules_version: Some(1),
+                created_at_secs: DEV27_SEED_TS_SECS,
+                updated_at_secs: DEV27_SEED_TS_SECS,
+                published_at_secs: Some(DEV27_SEED_TS_SECS),
+                retired_at_secs: None,
+            });
+        ob.rules_versions
+            .entry(OnboardingState::rules_version_key(cid, 1))
+            .or_insert_with(|| RulesVersionRecord {
+                community_id: cid.to_owned(),
+                tenant_id: "proj-alpha".to_owned(),
+                rules_version: 1,
+                form_id: fid.to_owned(),
+                form_version: 1,
+                rules_text: alpha_ru.clone(),
+                rules_i18n: alpha_i18n.clone(),
+                rules_body_ru: "Соблюдайте правила сообщества и уважительное общение в чатах."
+                    .to_owned(),
+                rules_body_en: Some(
+                    "Respect community guidelines and server-verified onboarding rules.".to_owned(),
+                ),
+                published_at_secs: DEV27_SEED_TS_SECS,
+            });
+    }
+
+    // 5. comm-beta (proj-beta): PUBLISHED v1 for cross-tenant isolation
     let beta_ru = serialize_form_text(
         "Вход в Foreign Tenant Beta",
         "Анкета изолированного внешнего проекта.",
@@ -1505,9 +1910,9 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
         en: Some(beta_en),
     };
 
-    ob.communities.insert(
-        "comm-beta".to_owned(),
-        CommunityConfigRecord {
+    ob.communities
+        .entry("comm-beta".to_owned())
+        .or_insert_with(|| CommunityConfigRecord {
             community_id: "comm-beta".to_owned(),
             tenant_id: "proj-beta".to_owned(),
             primary_resource_id: Some("res-beta-1".to_owned()),
@@ -1521,12 +1926,12 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             initial_space_policy_id: "isp-beta".to_owned(),
             initial_space_policy_revision: 1,
             mandatory_rules_replacement: false,
+            reentry_policy: ReentryPolicy::IfRulesChanged,
             updated_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
-    ob.forms.insert(
-        OnboardingState::form_version_key("form-beta-v1", 1),
-        FormVersionRecord {
+        });
+    ob.forms
+        .entry(OnboardingState::form_version_key("form-beta-v1", 1))
+        .or_insert_with(|| FormVersionRecord {
             form_id: "form-beta-v1".to_owned(),
             community_id: "comm-beta".to_owned(),
             tenant_id: "proj-beta".to_owned(),
@@ -1540,11 +1945,10 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             updated_at_secs: DEV27_SEED_TS_SECS,
             published_at_secs: Some(DEV27_SEED_TS_SECS),
             retired_at_secs: None,
-        },
-    );
-    ob.rules_versions.insert(
-        OnboardingState::rules_version_key("comm-beta", 1),
-        RulesVersionRecord {
+        });
+    ob.rules_versions
+        .entry(OnboardingState::rules_version_key("comm-beta", 1))
+        .or_insert_with(|| RulesVersionRecord {
             community_id: "comm-beta".to_owned(),
             tenant_id: "proj-beta".to_owned(),
             rules_version: 1,
@@ -1555,28 +1959,72 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
             rules_body_ru: "Правила изолированного внешнего сообщества Beta.".to_owned(),
             rules_body_en: Some("Foreign tenant community rules.".to_owned()),
             published_at_secs: DEV27_SEED_TS_SECS,
-        },
-    );
+        });
 
-    // 5. Explicit role-free capability grants (role labels NEVER grant capabilities)
-    let all_caps = OnboardingCapability::all();
+    // 6. Explicit role-free capability grants (role labels NEVER grant capabilities)
+    //    Strict DEV-28 capability separation:
+    //    - owner / owner_with_diag: aggregate analytics (`SourceAggregateRead`), NO personal `SourceAnswerRead`
+    //    - analytics_only_admin: strictly `[HomeRead, SourceAggregateRead]`
+    //    - privacy_agent: strictly `[HomeRead, SourceAnswerRead, SubmissionPrivacyAgent]`
+    //    - applicant / applicant_2: `[HomeRead, OnboardingSelf, SubmissionSelf, SourceAnswerRead]` (own only)
+    let owner_caps = [
+        OnboardingCapability::HomeRead,
+        OnboardingCapability::SettingsConfigure,
+        OnboardingCapability::FormDraft,
+        OnboardingCapability::FormPreview,
+        OnboardingCapability::FormPublish,
+        OnboardingCapability::FormConfigure,
+        OnboardingCapability::OnboardingSelf,
+        OnboardingCapability::SubmissionSelf,
+        OnboardingCapability::SourceAggregateRead,
+    ];
     let admin_caps = [
         OnboardingCapability::HomeRead,
         OnboardingCapability::FormDraft,
         OnboardingCapability::FormPreview,
         OnboardingCapability::FormConfigure,
     ];
+    let analyst_caps = [
+        OnboardingCapability::HomeRead,
+        OnboardingCapability::SourceAggregateRead,
+    ];
+    let privacy_agent_caps = [
+        OnboardingCapability::HomeRead,
+        OnboardingCapability::SourceAnswerRead,
+        OnboardingCapability::SubmissionPrivacyAgent,
+    ];
     let applicant_caps = [
         OnboardingCapability::HomeRead,
         OnboardingCapability::OnboardingSelf,
         OnboardingCapability::SubmissionSelf,
+        OnboardingCapability::SourceAnswerRead,
     ];
     let member_caps = [OnboardingCapability::HomeRead];
 
-    for comm in ["comm-alpha", "comm-gamma"] {
-        grant_capabilities(ob, "proj-alpha", comm, "subj-dev25-owner", &all_caps);
-        grant_capabilities(ob, "proj-alpha", comm, "subj-dev25-owner-diag", &all_caps);
+    for comm in [
+        "comm-alpha",
+        "comm-gamma",
+        "comm-analytics",
+        "comm-small",
+        "comm-empty",
+    ] {
+        grant_capabilities(ob, "proj-alpha", comm, "subj-dev25-owner", &owner_caps);
+        grant_capabilities(ob, "proj-alpha", comm, "subj-dev25-owner-diag", &owner_caps);
         grant_capabilities(ob, "proj-alpha", comm, "subj-dev25-admin", &admin_caps);
+        grant_capabilities(
+            ob,
+            "proj-alpha",
+            comm,
+            SUBJECT_ANALYTICS_ADMIN,
+            &analyst_caps,
+        );
+        grant_capabilities(
+            ob,
+            "proj-alpha",
+            comm,
+            SUBJECT_PRIVACY_AGENT,
+            &privacy_agent_caps,
+        );
         grant_capabilities(
             ob,
             "proj-alpha",
@@ -1589,22 +2037,91 @@ pub(crate) fn ensure_synthetic_dev27_fixtures(state: &mut crate::mfa::MfaState) 
     }
 
     // Foreign owner isolated strictly to (proj-beta, comm-beta)
-    grant_capabilities(ob, "proj-beta", "comm-beta", "subj-dev25-foreign", &all_caps);
+    grant_capabilities(ob, "proj-beta", "comm-beta", "subj-dev25-foreign", &owner_caps);
 
-    // 6. Synthetic observed attribution route fixtures
+    // 7. Initial synthetic campaign mapping revisions (DEV-28)
+    let gamma_map_key = OnboardingState::campaign_mapping_key("map-gamma", 1);
+    ob.campaign_mappings
+        .entry(gamma_map_key)
+        .or_insert_with(|| CampaignMappingRevisionRecord {
+            mapping_id: "map-gamma".to_owned(),
+            tenant_id: "proj-alpha".to_owned(),
+            community_id: "comm-gamma".to_owned(),
+            revision: 1,
+            bundle_sha256: "dev28-seed-map-gamma-r1".to_owned(),
+            effective_at_secs: DEV27_SEED_TS_SECS,
+            config_version: 1,
+            active: true,
+            routes: vec![CampaignRouteRule {
+                route_fingerprint: "fp-invite-gamma-synth-01".to_owned(),
+                observed_invite: "invite-gamma-synth-01".to_owned(),
+                campaign_id: "camp-gamma-synth-01".to_owned(),
+                category_tag: "telegram_channel".to_owned(),
+            }],
+            created_at_secs: DEV27_SEED_TS_SECS,
+        });
+    ob.active_campaign_mapping_refs
+        .entry("comm-gamma".to_owned())
+        .or_insert_with(|| ActiveCampaignMappingRef {
+            mapping_id: "map-gamma".to_owned(),
+            revision: 1,
+            bundle_sha256: "dev28-seed-map-gamma-r1".to_owned(),
+            activated_at_secs: DEV27_SEED_TS_SECS,
+        });
+
+    let analytics_map_key = OnboardingState::campaign_mapping_key("map-analytics", 1);
+    ob.campaign_mappings
+        .entry(analytics_map_key)
+        .or_insert_with(|| CampaignMappingRevisionRecord {
+            mapping_id: "map-analytics".to_owned(),
+            tenant_id: "proj-alpha".to_owned(),
+            community_id: "comm-analytics".to_owned(),
+            revision: 1,
+            bundle_sha256: "dev28-seed-map-analytics-r1".to_owned(),
+            effective_at_secs: DEV27_SEED_TS_SECS,
+            config_version: 1,
+            active: true,
+            routes: vec![
+                CampaignRouteRule {
+                    route_fingerprint: "fp-invite-analytics-tg".to_owned(),
+                    observed_invite: "invite-analytics-tg".to_owned(),
+                    campaign_id: "camp-analytics-tg".to_owned(),
+                    category_tag: "telegram_channel".to_owned(),
+                },
+                CampaignRouteRule {
+                    route_fingerprint: "fp-invite-analytics-ref".to_owned(),
+                    observed_invite: "invite-analytics-ref".to_owned(),
+                    campaign_id: "camp-analytics-ref".to_owned(),
+                    category_tag: "member_referral".to_owned(),
+                },
+            ],
+            created_at_secs: DEV27_SEED_TS_SECS,
+        });
+    ob.active_campaign_mapping_refs
+        .entry("comm-analytics".to_owned())
+        .or_insert_with(|| ActiveCampaignMappingRef {
+            mapping_id: "map-analytics".to_owned(),
+            revision: 1,
+            bundle_sha256: "dev28-seed-map-analytics-r1".to_owned(),
+            activated_at_secs: DEV27_SEED_TS_SECS,
+        });
+
+    // 8. Synthetic observed attribution route fixtures
     // comm-gamma (applicant): deterministic observed invite & campaign
     // comm-alpha: deliberately absent (no entry -> observed fields remain None / UNKNOWN)
-    ob.observed_routes.insert(
-        OnboardingState::observed_route_key("comm-gamma", Some("subj-dev25-applicant")),
-        SyntheticObservedRoute {
+    ob.observed_routes
+        .entry(OnboardingState::observed_route_key(
+            "comm-gamma",
+            Some("subj-dev25-applicant"),
+        ))
+        .or_insert_with(|| SyntheticObservedRoute {
             community_id: "comm-gamma".to_owned(),
             subject_id: Some("subj-dev25-applicant".to_owned()),
             observed_invite: Some("invite-gamma-synth-01".to_owned()),
             campaign_id: Some("camp-gamma-synth-01".to_owned()),
             campaign_revision: Some(1),
             observed_synthetic: true,
-        },
-    );
+        });
 
     true
 }
@@ -1826,5 +2343,82 @@ mod tests {
         assert!(ob
             .lookup_observed_route("comm-alpha", "subj-dev25-applicant")
             .is_none());
+    }
+
+    #[test]
+    fn dev28_fixtures_seed_analytics_communities_privacy_registry_and_capability_separation() {
+        let mut mfa = crate::mfa::MfaState::default();
+        assert!(ensure_synthetic_dev27_fixtures(&mut mfa));
+        assert!(!ensure_synthetic_dev27_fixtures(&mut mfa));
+
+        assert_eq!(mfa.privacy.store_registry.generations.len(), 5);
+        let ob = &mfa.onboarding;
+        assert!(ob.communities["comm-analytics"].is_published());
+        assert!(ob.communities["comm-small"].is_published());
+        assert!(ob.communities["comm-empty"].is_published());
+        assert_eq!(ob.suppression_policy.min_group_size, DEFAULT_MIN_GROUP_SIZE);
+        assert!(ob.active_campaign_mapping_refs.contains_key("comm-analytics"));
+
+        // analytics_only_admin has SourceAggregateRead ONLY (NO SourceAnswerRead, NO SubmissionPrivacyAgent)
+        assert!(has_capability(
+            ob,
+            SUBJECT_ANALYTICS_ADMIN,
+            "proj-alpha",
+            "comm-analytics",
+            OnboardingCapability::SourceAggregateRead,
+        ));
+        assert!(!has_capability(
+            ob,
+            SUBJECT_ANALYTICS_ADMIN,
+            "proj-alpha",
+            "comm-analytics",
+            OnboardingCapability::SourceAnswerRead,
+        ));
+        assert!(!has_capability(
+            ob,
+            SUBJECT_ANALYTICS_ADMIN,
+            "proj-alpha",
+            "comm-analytics",
+            OnboardingCapability::SubmissionPrivacyAgent,
+        ));
+
+        // privacy_agent has SourceAnswerRead + SubmissionPrivacyAgent (NO SourceAggregateRead)
+        assert!(has_capability(
+            ob,
+            SUBJECT_PRIVACY_AGENT,
+            "proj-alpha",
+            "comm-gamma",
+            OnboardingCapability::SourceAnswerRead,
+        ));
+        assert!(has_capability(
+            ob,
+            SUBJECT_PRIVACY_AGENT,
+            "proj-alpha",
+            "comm-gamma",
+            OnboardingCapability::SubmissionPrivacyAgent,
+        ));
+        assert!(!has_capability(
+            ob,
+            SUBJECT_PRIVACY_AGENT,
+            "proj-alpha",
+            "comm-gamma",
+            OnboardingCapability::SourceAggregateRead,
+        ));
+
+        // owner has SourceAggregateRead and NOT personal SourceAnswerRead
+        assert!(has_capability(
+            ob,
+            "subj-dev25-owner",
+            "proj-alpha",
+            "comm-analytics",
+            OnboardingCapability::SourceAggregateRead,
+        ));
+        assert!(!has_capability(
+            ob,
+            "subj-dev25-owner",
+            "proj-alpha",
+            "comm-analytics",
+            OnboardingCapability::SourceAnswerRead,
+        ));
     }
 }

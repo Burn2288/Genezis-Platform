@@ -21,7 +21,8 @@ use super::{
         self, ActorContext, SUBJECT_APPROVER, SUBJECT_BOOTSTRAP_OWNER, SUBJECT_INVITEE,
     },
     onboarding::{
-        self, OnboardingContext, SecurityReferencesInput, model::SUBJECT_APPLICANT_2,
+        self, OnboardingContext, SecurityReferencesInput,
+        model::{SUBJECT_ANALYTICS_ADMIN, SUBJECT_APPLICANT_2, SUBJECT_PRIVACY_AGENT},
     },
     preferences,
 };
@@ -756,6 +757,26 @@ fn resolve_persona(name: &str) -> Option<PersonaSpec> {
             default_community_id: DEV25_COMMUNITY_ALPHA,
             authority_class: "PRIVILEGED",
         }),
+        "analytics_only_admin" => Some(PersonaSpec {
+            persona: "analytics_only_admin",
+            subject_id: SUBJECT_ANALYTICS_ADMIN,
+            provider_subject: "92801",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: "comm-analytics",
+            authority_class: "PRIVILEGED",
+        }),
+        "privacy_agent" => Some(PersonaSpec {
+            persona: "privacy_agent",
+            subject_id: SUBJECT_PRIVACY_AGENT,
+            provider_subject: "92802",
+            bot_id: DEV25_BOT_ALPHA,
+            resource_id: DEV25_RESOURCE_ALPHA,
+            default_tenant_id: DEV25_PROJECT_ALPHA,
+            default_community_id: DEV25_COMMUNITY_GAMMA,
+            authority_class: "PRIVILEGED",
+        }),
         _ => None,
     }
 }
@@ -773,6 +794,8 @@ fn provider_subject_for_subject_id(subject_id: &str) -> &str {
         SUBJECT_INVITEE => "92602",
         SUBJECT_APPROVER => "92603",
         SUBJECT_APPLICANT_2 => "92701",
+        SUBJECT_ANALYTICS_ADMIN => "92801",
+        SUBJECT_PRIVACY_AGENT => "92802",
         other => other,
     }
 }
@@ -794,8 +817,7 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
             management_ops::ensure_synthetic_dev26_project_team_fixtures(&mut state.project_team);
             updated = true;
         }
-        if state.onboarding.communities.is_empty() {
-            onboarding::model::ensure_synthetic_dev27_fixtures(state);
+        if onboarding::model::ensure_synthetic_dev27_fixtures(state) {
             updated = true;
         }
         return updated;
@@ -831,6 +853,8 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         ("mem-dev25-alpha-admin", SUBJECT_ADMIN, DEV25_PROJECT_ALPHA, Role::Admin),
         ("mem-dev25-alpha-mod", SUBJECT_MODERATOR, DEV25_PROJECT_ALPHA, Role::Moderator),
         ("mem-dev25-alpha-member", SUBJECT_MEMBER, DEV25_PROJECT_ALPHA, Role::Member),
+        ("mem-dev28-alpha-analyst", SUBJECT_ANALYTICS_ADMIN, DEV25_PROJECT_ALPHA, Role::Admin),
+        ("mem-dev28-alpha-privacy", SUBJECT_PRIVACY_AGENT, DEV25_PROJECT_ALPHA, Role::Admin),
         ("mem-dev25-gamma-root", SUBJECT_ROOT_ALPHA, DEV25_PROJECT_GAMMA, Role::Owner),
         ("mem-dev25-gamma-owner", SUBJECT_OWNER, DEV25_PROJECT_GAMMA, Role::Owner),
         ("mem-dev25-gamma-owner-diag", SUBJECT_OWNER_DIAG, DEV25_PROJECT_GAMMA, Role::Owner),
@@ -950,6 +974,23 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
             },
             actions: owner_with_diag,
             delegable: true,
+            issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
+            parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        },
+        CapabilityGrant {
+            id: "grant-dev28-alpha-privacy".to_owned(),
+            subject_id: SUBJECT_PRIVACY_AGENT.to_owned(),
+            scope: Scope::Project {
+                project_id: DEV25_PROJECT_ALPHA.to_owned(),
+            },
+            actions: [Action::SubmissionPrivacy].into_iter().collect(),
+            delegable: false,
             issuer_subject_id: SUBJECT_ROOT_ALPHA.to_owned(),
             parent_grant_id: Some("grant-dev25-alpha-root".to_owned()),
             issuer_epoch: 1,
@@ -4563,6 +4604,158 @@ impl BrowserSessionService {
             "subject_id": target_subject,
             "tenant_id": req.tenant_id,
             "action": req.action.as_str(),
+            "state_version": next_ver,
+            "external_effects_enabled": false,
+        })))
+    }
+
+    /// `POST /v2/testing/attribution-event`: strictly gated on private `X-Functional-Session-Token`
+    /// in isolated `FUNCTIONAL_TEST` runtime. Executes real DEV-28 domain mutations (`OBSERVED_ROUTE`,
+    /// `CAMPAIGN_MAPPING_PUBLISH`, `REENTRY_OBSERVATION`, `SEED_CONTROL_COHORT`,
+    /// `CONFIRM_RESTORE_BARRIER`) atomically inside a single PostgreSQL `uow`.
+    pub async fn handle_attribution_event(
+        &self,
+        body: &[u8],
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let req_val: Value = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_ATTRIBUTION_EVENT_JSON"))?;
+        let Some(kind) = req_val.get("kind").and_then(Value::as_str) else {
+            return Err(BrowserSessionError::InvalidRequest(
+                "ATTRIBUTION_EVENT_KIND_REQUIRED",
+            ));
+        };
+
+        let (mut uow, _mac_key) = self.open_uow_and_mac_key().await?;
+        let now_secs = uow
+            .mfa_kernel()
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                        .fetch_one(conn)
+                        .await
+                })
+            })
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let map_onb_err = |err: onboarding::model::OnboardingError| match err.status {
+            403 => BrowserSessionError::Forbidden(err.detail_code),
+            404 => BrowserSessionError::NotFound(err.detail_code),
+            409 if err.code == "VERSION_CONFLICT" => {
+                BrowserSessionError::VersionConflict(err.detail_code)
+            }
+            409 if err.code == "IDEMPOTENCY_CONFLICT" => {
+                BrowserSessionError::IdempotencyConflict(err.detail_code)
+            }
+            409 => BrowserSessionError::InvalidState(err.detail_code),
+            _ => BrowserSessionError::InvalidRequest(err.detail_code),
+        };
+
+        let event_res: Result<(&'static str, Value), BrowserSessionError> = match kind {
+            "OBSERVED_ROUTE" => onboarding::touch_history::handle_testing_observed_route(
+                &mut locked.state.onboarding,
+                &req_val,
+                now_secs,
+            )
+            .map(|res| ("dev28.testing.observed_route.v1", res))
+            .map_err(map_onb_err),
+            "CAMPAIGN_MAPPING_PUBLISH" => {
+                onboarding::campaign_mapping::handle_testing_campaign_mapping_publish(
+                    &mut locked.state.onboarding,
+                    &req_val,
+                    now_secs,
+                )
+                .map(|res| ("dev28.testing.campaign_mapping_publish.v1", res))
+                .map_err(map_onb_err)
+            }
+            "REENTRY_OBSERVATION" => onboarding::reentry::handle_testing_reentry_observation(
+                &mut locked.state.onboarding,
+                &req_val,
+                now_secs,
+            )
+            .map(|res| ("dev28.testing.reentry_observation.v1", res))
+            .map_err(map_onb_err),
+            "SEED_CONTROL_COHORT" => onboarding::analytics::handle_testing_seed_control_cohort(
+                &mut locked.state.onboarding,
+                &mut locked.state.privacy,
+                &req_val,
+                now_secs,
+            )
+            .map(|res| ("dev28.testing.seed_control_cohort.v1", res))
+            .map_err(map_onb_err),
+            "CONFIRM_RESTORE_BARRIER" => {
+                let corr_id = req_val.get("correction_id").and_then(Value::as_str);
+                match crate::privacy::correction::confirm_onboarding_restore_barrier(
+                    &mut locked.state.privacy,
+                    corr_id,
+                    now_secs,
+                ) {
+                    Ok(confirmed_subs) => {
+                        for sid in &confirmed_subs {
+                            let ext = locked.state.onboarding.ensure_sub_ext_mut(sid);
+                            ext.deletion_status = onboarding::model::SubmissionPrivacyStatus::Deleted;
+                            if ext.deleted_at_secs.is_none() {
+                                ext.deleted_at_secs = Some(now_secs);
+                            }
+                        }
+                        let epoch = locked
+                            .state
+                            .onboarding
+                            .bump_analytics_watermark(now_secs, "RESTORE_BARRIER_CONFIRMED");
+                        Ok((
+                            "dev28.testing.confirm_restore_barrier.v1",
+                            json!({
+                                "status": "RESTORE_BARRIER_CONFIRMED",
+                                "confirmed_deleted_submissions": confirmed_subs,
+                                "analytics_watermark_epoch": epoch,
+                                "external_effects_enabled": false,
+                            }),
+                        ))
+                    }
+                    Err(crate::privacy::model::PrivacyError::NotFound) => {
+                        Err(BrowserSessionError::NotFound("CORRECTION_JOB_NOT_FOUND"))
+                    }
+                    Err(_) => Err(BrowserSessionError::InvalidRequest(
+                        "RESTORE_BARRIER_CONFIRM_FAILED",
+                    )),
+                }
+            }
+            _ => Err(BrowserSessionError::InvalidRequest(
+                "UNKNOWN_ATTRIBUTION_EVENT_KIND",
+            )),
+        };
+
+        let (op_name, result_val) = match event_res {
+            Ok(pair) => pair,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
+
+        let next_ver = locked.version + 1;
+        let rcpt = fresh_id("dev28-attr-ev")?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            op_name,
+            rcpt,
+            "synthetic-adapter",
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("ATTRIBUTION_EVENT_COMMIT_FAILED"))?;
+
+        Ok(BrowserHttpOutcome::ok(json!({
+            "kind": kind,
+            "result": result_val,
             "state_version": next_ver,
             "external_effects_enabled": false,
         })))

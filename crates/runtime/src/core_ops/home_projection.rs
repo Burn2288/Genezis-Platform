@@ -1130,6 +1130,26 @@ pub fn handle_home_read_with_onboarding(
                 super::onboarding::model::OnboardingCapability::FormConfigure,
                 "CR-04.form.versions.list.v1",
             ),
+            (
+                super::onboarding::model::OnboardingCapability::SourceAggregateRead,
+                "source.aggregate.read",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::SourceAggregateRead,
+                "CR-05.analytics.read.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::SourceAnswerRead,
+                "CR-05.source.read.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::SubmissionPrivacyAgent,
+                "CR-13.submission.correct.v1",
+            ),
+            (
+                super::onboarding::model::OnboardingCapability::SubmissionPrivacyAgent,
+                "CR-13.submission.delete.v1",
+            ),
         ];
         for (cap, cmd_id) in extra_caps {
             if set.len() < MAX_PERMITTED_ACTIONS
@@ -2141,5 +2161,54 @@ mod tests {
             assert_eq!(foreign_err.http_status, 404);
             assert_eq!(foreign_err.code, "NOT_FOUND");
         }
+
+        // DEV-28 server-derived permitted_actions separation:
+        // analytics_only_admin gets source.aggregate.read & CR-05.analytics.read.v1 (NO CR-05.source.read.v1);
+        // privacy_agent gets CR-05.source.read.v1 & CR-13.* (NO source.aggregate.read).
+        let analytics_req = json!({
+            "request_id": "req-home-analytics-caps",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": { "community_id": "comm-analytics" },
+        });
+        let analyst_resp = handle_home_read_with_onboarding(
+            &state.ux_home,
+            &state.onboarding,
+            &state.authority,
+            Some(crate::core_ops::onboarding::model::SUBJECT_ANALYTICS_ADMIN),
+            Some("ru"),
+            &analytics_req,
+            now,
+        )
+        .expect("analytics_only_admin home read succeeds");
+        let analyst_cmds: Vec<&str> = analyst_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(analyst_cmds.contains(&"source.aggregate.read"));
+        assert!(analyst_cmds.contains(&"CR-05.analytics.read.v1"));
+        assert!(!analyst_cmds.contains(&"CR-05.source.read.v1"));
+
+        let privacy_resp = handle_home_read_with_onboarding(
+            &state.ux_home,
+            &state.onboarding,
+            &state.authority,
+            Some(crate::core_ops::onboarding::model::SUBJECT_PRIVACY_AGENT),
+            Some("ru"),
+            &analytics_req,
+            now,
+        )
+        .expect("privacy_agent home read succeeds");
+        let privacy_cmds: Vec<&str> = privacy_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(privacy_cmds.contains(&"CR-05.source.read.v1"));
+        assert!(privacy_cmds.contains(&"CR-13.submission.correct.v1"));
+        assert!(privacy_cmds.contains(&"CR-13.submission.delete.v1"));
+        assert!(!privacy_cmds.contains(&"source.aggregate.read"));
     }
 }
