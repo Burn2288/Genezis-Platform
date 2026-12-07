@@ -1,0 +1,29 @@
+
+running 1 test
+test dev32_entry_migration_functional_test ... DEV32_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV32_SCREENSHOT 01_migration_workspace.png bytes=76184 dims=390x844 sha256=19cffd2c93cfa0fbe83d647e4776d86785fd20cf503b5b199828d2e467780c4a
+DEV32_CRITERION_01=PASS
+DEV32_SCREENSHOT 02_migration_plan_commit.png bytes=78099 dims=390x844 sha256=8a4d3631301dc97243d1cf59f12d958fad8079686d82ab46a06c613201c510bd
+DEV32_CRITERION_02=PASS
+DEV32_SCREENSHOT 03_migration_running_notice.png bytes=71441 dims=390x844 sha256=21d916b6108c7806233f3029bd8f643c43d5ee400a5bd0f24eb67848ef4e3cb1
+DEV32_CRITERION_03=PASS
+DEV32_SCREENSHOT 04_migration_pause_resume.png bytes=72192 dims=390x844 sha256=4d44a6af5407a010131cef8b4a4ce947606d6a98cdf229842a5b1d2226cf444c
+DEV32_CRITERION_04=PASS
+DEV32_SCREENSHOT 05_enforcement_authorized.png bytes=72174 dims=390x844 sha256=bb8968c7f42f00641c58bdfff4032b87d511e8306f74bc87027946a1c3cd7812
+DEV32_CRITERION_05=PASS
+DEV32_SCREENSHOT 06_migration_finished_unknown_ops.png bytes=78294 dims=390x844 sha256=3a6aedc0ca6493b783033dc8134fa0459430dd343bc92d6638e486ab92fa3945
+DEV32_CRITERION_06=PASS
+DEV32_SCREENSHOT 07_post_restart_resume.png bytes=71496 dims=390x844 sha256=66a75fcb84873759c842a49ce372e90b5170b80588adf8e90e81749d04a9ae63
+DEV32_CRITERION_07=PASS
+DEV32_SCREENSHOT 08_mobile_320px.png bytes=52364 dims=320x640 sha256=54edcb10234c61b9b5d62dadc0f2fcd835f4fdaf652ea0f4c312a6f2a252679a
+DEV32_CRITERION_08=PASS
+DEV32_SCREENSHOT 09_desktop_migration.png bytes=114672 dims=1280x800 sha256=ea3ea848e603cdbb4c0bb89321e883378e0856ff3aee8a1246b9114b334006b0
+DEV32_CRITERION_09=PASS
+DEV32_SCREENSHOT 10_english_migration.png bytes=82629 dims=390x844 sha256=240991df0ae5f9c7d21f4aa77ebf8157ebb1235c413beea9f44d62fb88c8bd01
+DEV32_MIGRATION_MATRIX_JSON={"features":{"FC-ENTRY-MIGRATION":"PASS"},"restart_persisted":true,"unknown_ops_preserved":true,"scenarios_count":10,"matrix":{"c01_workspace_rbac_tenant_isolation_unverified_excluded":"PASS","c02_plan_preview_commit_stepup_and_replay_409":"PASS","c03_activate_grace_guard_409_and_notice_step":"PASS","c04_pause_cas_409_resume_preserves_cursor_and_ops":"PASS","c05_post_grace_authorize_enforcement_and_op_read":"PASS","c06_finish_preserves_unknown_ops_and_cancel_terminal_409":"PASS","c07_post_restart_pg_resume_zero_dupes_zero_unverified":"PASS","c08_mobile_320px_zero_overflow_touch_targets":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner":"PASS","c10_english_locale_clean_runtime_and_10_pngs":"PASS"}}
+DEV32_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.34s
+

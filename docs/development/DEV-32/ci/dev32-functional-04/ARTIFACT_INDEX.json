@@ -1,0 +1,126 @@
+{
+  "task": "DEV-32",
+  "run_label": "dev32-functional-04",
+  "workflow": "functional-test-ci.yml",
+  "run_id": 47928347329,
+  "job_id": 147009682694,
+  "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47928347329",
+  "conclusion": "success",
+  "tested_commit": "931d263e42ead51ffba5bf82c903cb2f44cfa01c",
+  "tested_tree": "76c37b706ff538b36e6bbd9ce0b8eee7ae9387f0",
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "artifacts": [
+    {
+      "kind": "functional",
+      "id": 16107613494,
+      "name": "genezis-ci-functional-dev32-functional-04-47928347329-1",
+      "zip_bytes": 3392,
+      "digest": "sha256:4dbcaeaadf312d97ba2ac3603b14053a638253ec0bec3ffede6dc5b87b2356d8",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47928347329/artifacts/16107613494"
+    },
+    {
+      "kind": "screenshots",
+      "id": 16106809496,
+      "name": "genezis-ci-screenshots-dev32-functional-04-47928347329-1",
+      "zip_bytes": 748851,
+      "digest": "sha256:a43a3e5c72f6a135619ace976b841de187e23be33ac2599b64f96024293b1a56",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47928347329/artifacts/16106809496"
+    }
+  ],
+  "archived_file_count": 13,
+  "total_png_bytes": 769545,
+  "functional_files": [
+    {
+      "path": "CI_RUN_MANIFEST.json",
+      "bytes": 3910,
+      "sha256": "a68529c6ab7e855dc64e1f157bd16d9cb320dc476668e22c30bd5679546cf0e9"
+    },
+    {
+      "path": "RESULT_SUMMARY.json",
+      "bytes": 536,
+      "sha256": "c823780e2b75a2fcd7bddc0721729d72243d7b1c818c23f37aae563bfb1730d5"
+    },
+    {
+      "path": "functional.stdout.txt",
+      "bytes": 2666,
+      "sha256": "4f382297c9e2cfd7283a9a166dfa6af74c9e0bdae93a0e592c870db1d030b1e9"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "screenshots/01_migration_workspace.png",
+      "bytes": 76184,
+      "width": 390,
+      "height": 844,
+      "sha256": "19cffd2c93cfa0fbe83d647e4776d86785fd20cf503b5b199828d2e467780c4a"
+    },
+    {
+      "path": "screenshots/02_migration_plan_commit.png",
+      "bytes": 78099,
+      "width": 390,
+      "height": 844,
+      "sha256": "8a4d3631301dc97243d1cf59f12d958fad8079686d82ab46a06c613201c510bd"
+    },
+    {
+      "path": "screenshots/03_migration_running_notice.png",
+      "bytes": 71441,
+      "width": 390,
+      "height": 844,
+      "sha256": "21d916b6108c7806233f3029bd8f643c43d5ee400a5bd0f24eb67848ef4e3cb1"
+    },
+    {
+      "path": "screenshots/04_migration_pause_resume.png",
+      "bytes": 72192,
+      "width": 390,
+      "height": 844,
+      "sha256": "4d44a6af5407a010131cef8b4a4ce947606d6a98cdf229842a5b1d2226cf444c"
+    },
+    {
+      "path": "screenshots/05_enforcement_authorized.png",
+      "bytes": 72174,
+      "width": 390,
+      "height": 844,
+      "sha256": "bb8968c7f42f00641c58bdfff4032b87d511e8306f74bc87027946a1c3cd7812"
+    },
+    {
+      "path": "screenshots/06_migration_finished_unknown_ops.png",
+      "bytes": 78294,
+      "width": 390,
+      "height": 844,
+      "sha256": "3a6aedc0ca6493b783033dc8134fa0459430dd343bc92d6638e486ab92fa3945"
+    },
+    {
+      "path": "screenshots/07_post_restart_resume.png",
+      "bytes": 71496,
+      "width": 390,
+      "height": 844,
+      "sha256": "66a75fcb84873759c842a49ce372e90b5170b80588adf8e90e81749d04a9ae63"
+    },
+    {
+      "path": "screenshots/08_mobile_320px.png",
+      "bytes": 52364,
+      "width": 320,
+      "height": 640,
+      "sha256": "54edcb10234c61b9b5d62dadc0f2fcd835f4fdaf652ea0f4c312a6f2a252679a"
+    },
+    {
+      "path": "screenshots/09_desktop_migration.png",
+      "bytes": 114672,
+      "width": 1280,
+      "height": 800,
+      "sha256": "ea3ea848e603cdbb4c0bb89321e883378e0856ff3aee8a1246b9114b334006b0"
+    },
+    {
+      "path": "screenshots/10_english_migration.png",
+      "bytes": 82629,
+      "width": 390,
+      "height": 844,
+      "sha256": "240991df0ae5f9c7d21f4aa77ebf8157ebb1235c413beea9f44d62fb88c8bd01"
+    }
+  ]
+}
