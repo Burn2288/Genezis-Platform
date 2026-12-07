@@ -57,3 +57,8 @@ Complete symmetric RU & EN copy (`SPACES_COPY: Record<Locale, SpacesCopy>`) plus
 ## Static Verification
 
 - Verified locally via Python static validator: LF-only (`0` CR), `0` tabs, UTF-8 clean, balanced `{}()[]` delimiters, 100% RU/EN key parity in `spacesCopy.ts`, zero forbidden tokens (`localStorage`/`sessionStorage`/`document.cookie`/`console.log`/`: any`/`as any`/`dangerouslySetInnerHTML`), exact S6/S7 seam alignment, and strictly 4 new S3 files in `git status`.
+
+## CI Fix #1 (`BROWSER_FAIL_C04_ADDITIONAL_REQUEST`, base `4031cb8ca8190b7fb87ce9b2049f7a6954263d20`)
+
+- Updated `requestAdditionalSpaceAccess` in `apps/mini-app/src/api/spaces.ts` (line 607 + JSDoc on line 586) to send `expected_version: 1` instead of `0`, matching `crates/runtime/src/core_ops/access_queue/queue.rs:354` (`expected_version >= 1`).
+- Verified LF-only (`0` CR), `0` tabs, and strictly 2 modified files (`apps/mini-app/src/api/spaces.ts`, `docs/development/DEV-31/stream-3/REPORT.md`).

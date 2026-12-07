@@ -1065,7 +1065,7 @@ async function runPhase1(browser, opts) {
           scope: { kind: 'TENANT', tenant_id: 'proj-alpha', resource_id: 'res-alpha-topic' },
           input: { resource_id: 'res-alpha-topic', kind: 'ADDITIONAL' },
           idempotency_key: randId('idem'),
-          expected_version: 0,
+          expected_version: 1,
         },
         { expectError: true },
       );
@@ -1120,6 +1120,7 @@ async function runPhase1(browser, opts) {
       await ownerPage.fillTextField('[data-testid="grant-subject-input"]', 'subj-dev25-member');
       await ownerPage.fillTextField('[data-testid="grant-reason-input"]', 'Direct App Section access for member');
       await ownerPage.clickWhenEnabled('[data-testid="grant-submit-btn"]');
+      await ownerPage.waitForSelector('[data-testid="spaces-grants-panel"] .state-panel--ok', 15_000);
 
       const appGrants = await ownerPage.browserContractCall(
         'CR-08.grant.list.v1',

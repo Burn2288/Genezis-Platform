@@ -39,3 +39,9 @@
 ## 4. Static Verification Summary
 
 - Verified exclusive 3-file diff scope, LF-only (`0` CR), `0` tabs, Rust 1.85.0 / edition 2024 compliance (`0` let-chains, `0` `let gen`, `0` ambient wall-clock calls), all 14 `DEV31_*` env vars, all 10 PNG names, all contract IDs against `crates/runtime/src/core_ops/**`, all concrete & dynamic `data-testid`s against `apps/mini-app/src/**/*.tsx`, and `0` sensitive output patterns.
+
+## 5. Surgical CI Fix — `dev31-functional-02` (`BROWSER_FAIL_C04_ADDITIONAL_REQUEST`)
+
+- Updated `CR-06.access.request.v1` negative `FORUM_TOPIC` check (`topicReqDeny`) in `apps/mini-app/e2e/dev31_browser.mjs` from `expected_version: 0` to `expected_version: 1` (matching `access_queue/queue.rs:354` `expected_version >= 1` requirement) so the request reaches the `409 FORUM_TOPIC_NOT_GRANTABLE` guard cleanly; verified zero remaining `expected_version: 0` calls across `dev31_browser.mjs` and `dev31_functional.rs`.
+- Added an explicit `waitForSelector('[data-testid="spaces-grants-panel"] .state-panel--ok')` after clicking `grant-submit-btn` in `C05` to eliminate any submit/readback race.
+
