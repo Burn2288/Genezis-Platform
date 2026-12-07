@@ -4,8 +4,9 @@
 //!
 //! Security & architectural invariants:
 //! - Strictly rejects `BOOTSTRAP_RESTRICTED` sessions (`403 FORBIDDEN`).
-//! - Zero new writers to `StepUpState`: reads `&StepUpState` strictly read-only
-//!   and consumes single-use proofs via `ManagementOpsState::proofs`.
+//! - Reuses accepted DEV-26 `management_ops::consume_step_up_proof_shared`
+//!   (zero new independent `StepUpState` writers; synchronizes both
+//!   `ManagementOpsState::proofs` and `StepUpState::proofs` atomically).
 //! - Uses caller-supplied `now_secs` only; zero ambient `chrono::Utc::now()` calls.
 //! - Rust 1.85.0 compatible (edition 2024, zero let-chains).
 #![allow(dead_code)]
@@ -335,13 +336,14 @@ pub fn push_event(
 /// Verifies and consumes a fresh single-use intent-bound Step-Up proof established via
 /// `CR-14.assurance.*` (`CR-01.settings.update.v1` and `CR-04.form.publish.v1`).
 ///
-/// Architectural invariant: reads `&StepUpState` strictly read-only (ZERO new writers
-/// to `StepUpState`), and marks the single-use `ManagementOpsState::proofs` record
-/// `CONSUMED` inside the same atomic PostgreSQL transaction.
+/// Architectural invariant: delegates directly to accepted DEV-26
+/// `management_ops::consume_step_up_proof_shared` so both `ManagementOpsState::proofs`
+/// (`ACTIVE -> CONSUMED` / `EXPIRED`) and `StepUpState::proofs` (`Active -> Bound` /
+/// `Expired`) transition atomically inside the same PostgreSQL transaction.
 #[allow(clippy::too_many_arguments)]
 pub fn verify_and_consume_step_up_proof(
     mgmt: &mut ManagementOpsState,
-    step_up: &StepUpState,
+    step_up: &mut StepUpState,
     sec_refs: Option<&SecurityReferencesInput>,
     ctx: &OnboardingContext<'_>,
     expected_tenant_id: &str,
@@ -350,50 +352,69 @@ pub fn verify_and_consume_step_up_proof(
     require_target_match: bool,
 ) -> Result<String, OnboardingError> {
     let effective_refs = sec_refs.or(ctx.security_references.as_ref());
-    let proof_id = effective_refs
-        .and_then(|s| s.proof_id.as_deref())
-        .filter(|id| is_valid_opaque_id(id))
-        .ok_or(OnboardingError::forbidden("STEP_UP_PROOF_REQUIRED"))?;
+    let proof_id_opt = effective_refs.and_then(|s| s.proof_id.as_deref());
 
-    if let Some(su_record) = step_up.proofs.get(proof_id) {
-        if su_record.state != StepUpProofStatus::Active {
-            return Err(OnboardingError::invalid_state("STEP_UP_PROOF_NOT_ACTIVE"));
+    if let Some(pid) = proof_id_opt {
+        let mut su_expired = false;
+        let mut su_not_active = false;
+        let mut su_already_bound = false;
+        if let Some(su_record) = step_up.proofs.get_mut(pid) {
+            if su_record.state != StepUpProofStatus::Active {
+                su_not_active = true;
+                su_already_bound = su_record.state == StepUpProofStatus::Bound;
+            } else if ctx.now_secs >= su_record.expires_at.timestamp() {
+                su_record.state = StepUpProofStatus::Expired;
+                su_expired = true;
+            }
         }
-        if ctx.now_secs >= su_record.expires_at.timestamp() {
+        if su_expired {
+            if let Some(mgmt_record) = mgmt.proofs.get_mut(pid) {
+                mgmt_record.state = "EXPIRED".to_owned();
+            }
             return Err(OnboardingError::challenge_expired("STEP_UP_PROOF_EXPIRED"));
         }
-    }
-
-    let Some(record) = mgmt.proofs.get_mut(proof_id) else {
-        return Err(OnboardingError::forbidden("STEP_UP_PROOF_INVALID"));
-    };
-    if record.subject_id != ctx.subject_id || record.session_id != ctx.session_id {
-        return Err(OnboardingError::forbidden("STEP_UP_PROOF_SUBJECT_MISMATCH"));
-    }
-    if record.state != "ACTIVE" {
-        return Err(OnboardingError::invalid_state(
-            "STEP_UP_PROOF_ALREADY_CONSUMED",
-        ));
-    }
-    if ctx.now_secs >= record.expires_at_secs || ctx.now_secs >= ctx.session_expires_at_secs {
-        record.state = "EXPIRED".to_owned();
-        return Err(OnboardingError::challenge_expired("STEP_UP_PROOF_EXPIRED"));
-    }
-    if record.scope_kind != "TENANT" || record.tenant_id.as_deref() != Some(expected_tenant_id) {
-        return Err(OnboardingError::forbidden("STEP_UP_PROOF_SCOPE_MISMATCH"));
-    }
-    if record.intent_command_id.as_deref() != Some(expected_command_id) {
-        return Err(OnboardingError::forbidden("STEP_UP_PROOF_COMMAND_MISMATCH"));
-    }
-    if require_target_match || record.intent_target_id.is_some() {
-        if record.intent_target_id.as_deref() != expected_target_id {
-            return Err(OnboardingError::forbidden("STEP_UP_PROOF_TARGET_MISMATCH"));
+        if su_not_active {
+            let mgmt_already_consumed = mgmt
+                .proofs
+                .get(pid)
+                .is_some_and(|r| r.state != "ACTIVE");
+            if su_already_bound || mgmt_already_consumed {
+                return Err(OnboardingError::invalid_state(
+                    "STEP_UP_PROOF_ALREADY_CONSUMED",
+                ));
+            }
+            return Err(OnboardingError::invalid_state("STEP_UP_PROOF_NOT_ACTIVE"));
         }
     }
 
-    record.state = "CONSUMED".to_owned();
-    record.version = record.version.saturating_add(1);
-    Ok(proof_id.to_owned())
+    crate::core_ops::management_ops::consume_step_up_proof_shared(
+        mgmt,
+        step_up,
+        proof_id_opt,
+        ctx.subject_id,
+        ctx.session_id,
+        ctx.session_purpose,
+        ctx.now_secs,
+        ctx.session_expires_at_secs,
+        ctx.correlation_id,
+        "TENANT",
+        Some(expected_tenant_id),
+        expected_command_id,
+        expected_target_id,
+        require_target_match,
+    )
+    .map(|consumed| consumed.reference_id)
+    .map_err(|err| match err.contract_code {
+        "INVALID_REQUEST" => OnboardingError::invalid_request(err.detail_code),
+        "UNAUTHENTICATED" => OnboardingError::unauthenticated(err.detail_code),
+        "FORBIDDEN" => OnboardingError::forbidden(err.detail_code),
+        "NOT_FOUND" => OnboardingError::not_found(err.detail_code),
+        "VERSION_CONFLICT" => OnboardingError::version_conflict(err.detail_code),
+        "IDEMPOTENCY_CONFLICT" => OnboardingError::idempotency_conflict(err.detail_code),
+        "INVALID_STATE" => OnboardingError::invalid_state(err.detail_code),
+        "CHALLENGE_EXPIRED" => OnboardingError::challenge_expired(err.detail_code),
+        _ => OnboardingError::unavailable(err.detail_code),
+    })
 }
 
 // ============================================================================
@@ -465,7 +486,7 @@ pub(crate) fn dispatch_onboarding_contract(
         "CR-01.settings.update.v1" => community_settings::handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             ctx,
             req_val,
         ),
@@ -479,7 +500,7 @@ pub(crate) fn dispatch_onboarding_contract(
             &mut state.onboarding,
             &state.authority,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             ctx,
             req_val,
         ),
@@ -510,9 +531,99 @@ pub(crate) fn dispatch_onboarding_contract(
 }
 
 #[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn seed_synchronized_step_up_proof_for_test(
+    mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
+    proof_id: &str,
+    subject_id: &str,
+    session_id: &str,
+    tenant_id: &str,
+    command_id: &str,
+    target_id: &str,
+    created_at_secs: i64,
+    expires_at_secs: i64,
+) {
+    use crate::{
+        core_ops::management_ops::StepUpProofRecord,
+        mfa::step_up::{
+            ActorBinding as StepUpActorBinding, EpochBinding as StepUpEpochBinding,
+            IntentBinding as StepUpIntentBinding, IntentScope as StepUpIntentScope,
+            ProofRecord as StepUpProofRow, ProofStatus,
+        },
+    };
+    use genezis_contracts::PositiveInteger;
+
+    mgmt.proofs.insert(
+        proof_id.to_owned(),
+        StepUpProofRecord {
+            reference_id: proof_id.to_owned(),
+            subject_id: subject_id.to_owned(),
+            session_id: session_id.to_owned(),
+            scope_kind: "TENANT".to_owned(),
+            tenant_id: Some(tenant_id.to_owned()),
+            resource_id: None,
+            intent_id: format!("intent-{proof_id}"),
+            intent_command_id: Some(command_id.to_owned()),
+            intent_target_id: Some(target_id.to_owned()),
+            challenge_id: format!("chg-{proof_id}"),
+            factor_receipt_id: format!("frec-{proof_id}"),
+            state: "ACTIVE".to_owned(),
+            version: 1,
+            created_at_secs,
+            expires_at_secs,
+            approval_id: None,
+        },
+    );
+
+    let one = "1"
+        .parse::<PositiveInteger>()
+        .expect("1 is positive integer");
+    let issued_at = DateTime::<Utc>::from_timestamp(created_at_secs, 0)
+        .expect("valid created_at timestamp");
+    let expires_at = DateTime::<Utc>::from_timestamp(expires_at_secs, 0)
+        .expect("valid expires_at timestamp");
+    step_up.proofs.insert(
+        proof_id.to_owned(),
+        StepUpProofRow {
+            id: proof_id.to_owned(),
+            challenge_id: format!("chg-{proof_id}"),
+            confirmation_id: format!("intent-{proof_id}"),
+            factor_id: format!("frec-{proof_id}"),
+            intent: StepUpIntentBinding {
+                restricted_nomination_id: None,
+                project_control_nomination_id: None,
+                actor: StepUpActorBinding {
+                    subject_id: subject_id.to_owned(),
+                    session_id: session_id.to_owned(),
+                    audience: "dev26-browser-session".to_owned(),
+                    scope: StepUpIntentScope::Tenant {
+                        tenant_id: tenant_id.to_owned(),
+                    },
+                    epochs: StepUpEpochBinding {
+                        identity: one.clone(),
+                        session: one.clone(),
+                        membership: None,
+                        binding: None,
+                    },
+                },
+                action: command_id.to_owned(),
+                target_id: target_id.to_owned(),
+                target_version: one,
+                payload_digest: [0u8; 32],
+            },
+            state: ProofStatus::Active,
+            issued_at,
+            expires_at,
+            mutation_receipt_id: None,
+            bound_at: None,
+        },
+    );
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core_ops::management_ops::StepUpProofRecord;
 
     fn test_ctx(proof_id: Option<&str>, now_secs: i64) -> OnboardingContext<'static> {
         OnboardingContext {
@@ -536,54 +647,34 @@ mod tests {
         }
     }
 
-    fn seed_proof(
-        mgmt: &mut ManagementOpsState,
-        proof_id: &str,
-        command_id: &str,
-        target_id: &str,
-        expires_at_secs: i64,
-    ) {
-        mgmt.proofs.insert(
-            proof_id.to_owned(),
-            StepUpProofRecord {
-                reference_id: proof_id.to_owned(),
-                subject_id: "subj-dev25-owner".to_owned(),
-                session_id: "sess-1".to_owned(),
-                scope_kind: "TENANT".to_owned(),
-                tenant_id: Some("proj-alpha".to_owned()),
-                resource_id: None,
-                intent_id: "intent-1".to_owned(),
-                intent_command_id: Some(command_id.to_owned()),
-                intent_target_id: Some(target_id.to_owned()),
-                challenge_id: "chg-1".to_owned(),
-                factor_receipt_id: "frec-1".to_owned(),
-                state: "ACTIVE".to_owned(),
-                version: 1,
-                created_at_secs: 1_796_558_400,
-                expires_at_secs,
-                approval_id: None,
-            },
-        );
-    }
-
     #[test]
-    fn step_up_verification_enforces_intent_target_expiry_and_single_use_without_writing_step_up() {
+    fn step_up_verification_synchronizes_mgmt_and_step_up_on_consume_replay_and_expiry() {
         let now = 1_796_558_400;
         let mut mgmt = ManagementOpsState::default();
-        let step_up = StepUpState::default();
-        seed_proof(
+        let mut step_up = StepUpState::default();
+        seed_synchronized_step_up_proof_for_test(
             &mut mgmt,
+            &mut step_up,
             "proof-publish-1",
+            "subj-dev25-owner",
+            "sess-1",
+            "proj-alpha",
             "CR-04.form.publish.v1",
             "form-gamma-1",
+            now,
             now + 300,
+        );
+        assert_eq!(mgmt.proofs["proof-publish-1"].state, "ACTIVE");
+        assert_eq!(
+            step_up.proofs["proof-publish-1"].state,
+            StepUpProofStatus::Active
         );
 
         // Missing proof rejected
         let no_proof_ctx = test_ctx(None, now);
         let err_missing = verify_and_consume_step_up_proof(
             &mut mgmt,
-            &step_up,
+            &mut step_up,
             None,
             &no_proof_ctx,
             "proj-alpha",
@@ -594,11 +685,11 @@ mod tests {
         .expect_err("missing proof must fail");
         assert_eq!(err_missing.status, 403);
 
-        // Wrong command rejected
+        // Wrong command rejected without mutating either store
         let ctx = test_ctx(Some("proof-publish-1"), now);
         let err_cmd = verify_and_consume_step_up_proof(
             &mut mgmt,
-            &step_up,
+            &mut step_up,
             None,
             &ctx,
             "proj-alpha",
@@ -610,10 +701,10 @@ mod tests {
         assert_eq!(err_cmd.status, 403);
         assert_eq!(err_cmd.detail_code, "STEP_UP_PROOF_COMMAND_MISMATCH");
 
-        // Wrong target rejected
+        // Wrong target rejected without mutating either store
         let err_target = verify_and_consume_step_up_proof(
             &mut mgmt,
-            &step_up,
+            &mut step_up,
             None,
             &ctx,
             "proj-alpha",
@@ -625,10 +716,10 @@ mod tests {
         assert_eq!(err_target.status, 403);
         assert_eq!(err_target.detail_code, "STEP_UP_PROOF_TARGET_MISMATCH");
 
-        // Matching proof consumed once
+        // Matching proof consumed once and synchronized in BOTH mgmt.proofs and step_up.proofs
         let consumed = verify_and_consume_step_up_proof(
             &mut mgmt,
-            &step_up,
+            &mut step_up,
             None,
             &ctx,
             "proj-alpha",
@@ -639,11 +730,16 @@ mod tests {
         .expect("matching proof succeeds");
         assert_eq!(consumed, "proof-publish-1");
         assert_eq!(mgmt.proofs["proof-publish-1"].state, "CONSUMED");
+        assert_eq!(mgmt.proofs["proof-publish-1"].version, 2);
+        let su_row = &step_up.proofs["proof-publish-1"];
+        assert_eq!(su_row.state, StepUpProofStatus::Bound);
+        assert!(su_row.bound_at.is_some());
+        assert_eq!(su_row.mutation_receipt_id.as_deref(), Some("corr-test-1"));
 
         // Replay fails with 409 INVALID_STATE
         let replay = verify_and_consume_step_up_proof(
             &mut mgmt,
-            &step_up,
+            &mut step_up,
             None,
             &ctx,
             "proj-alpha",
@@ -654,6 +750,39 @@ mod tests {
         .expect_err("replayed proof must fail");
         assert_eq!(replay.status, 409);
         assert_eq!(replay.code, "INVALID_STATE");
+
+        // Expiry transitions BOTH mgmt.proofs and step_up.proofs to EXPIRED / Expired
+        seed_synchronized_step_up_proof_for_test(
+            &mut mgmt,
+            &mut step_up,
+            "proof-expired-1",
+            "subj-dev25-owner",
+            "sess-1",
+            "proj-alpha",
+            "CR-01.settings.update.v1",
+            "comm-gamma",
+            now - 600,
+            now - 1,
+        );
+        let expired_ctx = test_ctx(Some("proof-expired-1"), now);
+        let err_exp = verify_and_consume_step_up_proof(
+            &mut mgmt,
+            &mut step_up,
+            None,
+            &expired_ctx,
+            "proj-alpha",
+            "CR-01.settings.update.v1",
+            Some("comm-gamma"),
+            true,
+        )
+        .expect_err("expired proof must fail");
+        assert_eq!(err_exp.status, 409);
+        assert_eq!(err_exp.code, "CHALLENGE_EXPIRED");
+        assert_eq!(mgmt.proofs["proof-expired-1"].state, "EXPIRED");
+        assert_eq!(
+            step_up.proofs["proof-expired-1"].state,
+            StepUpProofStatus::Expired
+        );
     }
 
     #[test]

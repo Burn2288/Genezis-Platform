@@ -1127,6 +1127,53 @@ fn consume_step_up_proof(
     Ok(consumed)
 }
 
+/// Narrow `pub(crate)` bridge reusing accepted DEV-26 `consume_step_up_proof`
+/// directly so DEV-27 sensitive onboarding mutations synchronize both
+/// `ManagementOpsState::proofs` and `StepUpState::proofs` atomically with zero
+/// duplicated proof lifecycle logic.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn consume_step_up_proof_shared(
+    mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
+    proof_id: Option<&str>,
+    subject_id: &str,
+    session_id: &str,
+    session_purpose: &str,
+    now_secs: i64,
+    session_expires_at_secs: i64,
+    correlation_id: &str,
+    expected_scope_kind: &str,
+    expected_tenant_id: Option<&str>,
+    expected_command_id: &str,
+    expected_target_id: Option<&str>,
+    require_target_match: bool,
+) -> Result<StepUpProofRecord, ManagementError> {
+    let sec_refs = proof_id.map(|id| WireSecurityReferences {
+        proof_id: Some(id.to_owned()),
+        approval_ids: None,
+        jit_id: None,
+    });
+    let actor = ActorContext {
+        subject_id,
+        session_id,
+        purpose: session_purpose,
+        now_secs,
+        session_expires_at_secs,
+        correlation_id,
+    };
+    consume_step_up_proof(
+        mgmt,
+        step_up,
+        sec_refs.as_ref(),
+        &actor,
+        expected_scope_kind,
+        expected_tenant_id,
+        expected_command_id,
+        expected_target_id,
+        require_target_match,
+    )
+}
+
 #[allow(clippy::too_many_arguments)]
 fn consume_dual_approval(
     mgmt: &mut ManagementOpsState,

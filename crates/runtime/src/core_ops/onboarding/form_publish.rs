@@ -92,7 +92,7 @@ pub fn handle_form_publish(
     onboarding: &mut OnboardingState,
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &StepUpState,
+    step_up: &mut StepUpState,
     ctx: &mut OnboardingContext<'_>,
     req_val: &Value,
 ) -> Result<OnboardingOutcome, OnboardingError> {
@@ -618,14 +618,14 @@ mod tests {
         authority::model::{
             CapabilityGrant, Membership, Project, ProjectStatus, Role, Status,
         },
-        core_ops::{
-            management_ops::StepUpProofRecord,
-            onboarding::model::{
+        core_ops::onboarding::{
+            model::{
                 ChoiceKind, DEV27_SEED_TS_SECS, OnboardingSubmissionRecord, SourceAnswer,
                 ensure_synthetic_dev27_fixtures, serialize_form_text,
             },
+            seed_synchronized_step_up_proof_for_test,
         },
-        mfa::MfaState,
+        mfa::{MfaState, step_up::ProofStatus as StepUpProofStatus},
     };
     use std::collections::BTreeSet;
 
@@ -755,8 +755,10 @@ mod tests {
         );
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn seed_step_up(
         mgmt: &mut ManagementOpsState,
+        step_up: &mut StepUpState,
         proof_id: &str,
         subject_id: &str,
         tenant_id: &str,
@@ -764,26 +766,17 @@ mod tests {
         target_id: &str,
         now_secs: i64,
     ) {
-        mgmt.proofs.insert(
-            proof_id.to_owned(),
-            StepUpProofRecord {
-                reference_id: proof_id.to_owned(),
-                subject_id: subject_id.to_owned(),
-                session_id: "sess-test".to_owned(),
-                scope_kind: "TENANT".to_owned(),
-                tenant_id: Some(tenant_id.to_owned()),
-                resource_id: None,
-                intent_id: "intent-pub".to_owned(),
-                intent_command_id: Some(command_id.to_owned()),
-                intent_target_id: Some(target_id.to_owned()),
-                challenge_id: "chg-pub".to_owned(),
-                factor_receipt_id: "frec-pub".to_owned(),
-                state: "ACTIVE".to_owned(),
-                version: 1,
-                created_at_secs: now_secs,
-                expires_at_secs: now_secs + 300,
-                approval_id: None,
-            },
+        seed_synchronized_step_up_proof_for_test(
+            mgmt,
+            step_up,
+            proof_id,
+            subject_id,
+            "sess-test",
+            tenant_id,
+            command_id,
+            target_id,
+            now_secs,
+            now_secs + 300,
         );
     }
 
@@ -901,6 +894,7 @@ mod tests {
         // 1. Admin rejected 403 even with a valid Step-Up proof.
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-admin",
             "subj-dev25-admin",
             "proj-alpha",
@@ -923,7 +917,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut admin_ctx,
             &admin_req,
         )
@@ -947,7 +941,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut owner_ctx,
             &no_proof_req,
         )
@@ -957,6 +951,7 @@ mod tests {
         // 3. Stale CAS rejected 409 VERSION_CONFLICT without burning Step-Up proof.
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-owner-1",
             "subj-dev25-owner",
             "proj-alpha",
@@ -978,7 +973,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut owner_ctx,
             &stale_req,
         )
@@ -986,6 +981,10 @@ mod tests {
         assert_eq!(err_cas.status, 409);
         assert_eq!(err_cas.code, "VERSION_CONFLICT");
         assert_eq!(mfa.management_ops.proofs["proof-owner-1"].state, "ACTIVE");
+        assert_eq!(
+            mfa.step_up.proofs["proof-owner-1"].state,
+            StepUpProofStatus::Active
+        );
 
         // 4. Valid publish creates immutable v2 PUBLISHED, retires v1 DRAFT, updates community pointers.
         let ok_req = make_publish_req(
@@ -1002,7 +1001,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut owner_ctx,
             &ok_req,
         )
@@ -1011,6 +1010,17 @@ mod tests {
         assert_eq!(out.envelope["result"]["form_id"], "form-gamma-1");
         assert_eq!(out.envelope["result"]["version"], 2);
         assert_eq!(mfa.management_ops.proofs["proof-owner-1"].state, "CONSUMED");
+        assert_eq!(
+            mfa.step_up.proofs["proof-owner-1"].state,
+            StepUpProofStatus::Bound
+        );
+        assert!(mfa.step_up.proofs["proof-owner-1"].bound_at.is_some());
+        assert_eq!(
+            mfa.step_up.proofs["proof-owner-1"]
+                .mutation_receipt_id
+                .as_deref(),
+            Some("corr-pub-test")
+        );
 
         let comm = &mfa.onboarding.communities["comm-gamma"];
         assert_eq!(comm.current_form_id.as_deref(), Some("form-gamma-1"));
@@ -1037,13 +1047,46 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut owner_ctx,
             &ok_req,
         )
         .expect("identical replay succeeds");
         assert!(!replay.mutated);
         assert_eq!(replay.envelope["result"]["version"], 2);
+
+        // 6. Reusing consumed Step-Up proof on a new draft fails with 409 INVALID_STATE.
+        seed_draft(
+            &mut mfa.onboarding,
+            "proj-alpha",
+            "comm-gamma",
+            "form-gamma-1",
+            3,
+            &rules_v1,
+            &choices_v1,
+            now + 5,
+        );
+        let replay_proof_req = make_publish_req(
+            "proj-alpha",
+            "comm-gamma",
+            "form-gamma-1",
+            3,
+            "idem-pub-reuse-proof",
+            Some("proof-owner-1"),
+            &rules_v1,
+            &choices_v1,
+        );
+        let err_replay_proof = handle_form_publish(
+            &mut mfa.onboarding,
+            &mfa.authority,
+            &mut mfa.management_ops,
+            &mut mfa.step_up,
+            &mut owner_ctx,
+            &replay_proof_req,
+        )
+        .expect_err("replayed proof must be rejected");
+        assert_eq!(err_replay_proof.status, 409);
+        assert_eq!(err_replay_proof.code, "INVALID_STATE");
     }
 
     #[test]
@@ -1073,6 +1116,7 @@ mod tests {
         );
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-p1",
             "subj-dev25-owner",
             "proj-alpha",
@@ -1085,7 +1129,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut ctx,
             &make_publish_req(
                 "proj-alpha",
@@ -1099,6 +1143,7 @@ mod tests {
             ),
         )
         .expect("publish v2");
+        assert_eq!(mfa.step_up.proofs["proof-p1"].state, StepUpProofStatus::Bound);
 
         // Seed one IN_PROGRESS and one SUBMITTED attempt bound to (form v2, rules v1).
         mfa.onboarding.submissions.insert(
@@ -1171,6 +1216,7 @@ mod tests {
         );
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-p2",
             "subj-dev25-owner",
             "proj-alpha",
@@ -1183,7 +1229,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut ctx2,
             &make_publish_req(
                 "proj-alpha",
@@ -1197,6 +1243,7 @@ mod tests {
             ),
         )
         .expect("choice-only publish v4 succeeds");
+        assert_eq!(mfa.step_up.proofs["proof-p2"].state, StepUpProofStatus::Bound);
         assert_eq!(out2.envelope["result"]["version"], 4);
         assert_eq!(mfa.onboarding.communities["comm-gamma"].current_rules_version, Some(1));
         assert_eq!(
@@ -1234,6 +1281,7 @@ mod tests {
         );
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-p3",
             "subj-dev25-owner",
             "proj-alpha",
@@ -1246,7 +1294,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut ctx3,
             &make_publish_req(
                 "proj-alpha",
@@ -1260,6 +1308,7 @@ mod tests {
             ),
         )
         .expect("rules-changed publish v6 succeeds");
+        assert_eq!(mfa.step_up.proofs["proof-p3"].state, StepUpProofStatus::Bound);
         assert_eq!(out3.envelope["result"]["version"], 6);
         assert_eq!(mfa.onboarding.communities["comm-gamma"].current_rules_version, Some(2));
         assert_eq!(
@@ -1366,6 +1415,7 @@ mod tests {
         );
         seed_step_up(
             &mut mfa.management_ops,
+            &mut mfa.step_up,
             "proof-bad-choice",
             "subj-dev25-owner",
             "proj-alpha",
@@ -1378,7 +1428,7 @@ mod tests {
             &mut mfa.onboarding,
             &mfa.authority,
             &mut mfa.management_ops,
-            &mfa.step_up,
+            &mut mfa.step_up,
             &mut ctx,
             &make_publish_req(
                 "proj-alpha",
@@ -1394,5 +1444,9 @@ mod tests {
         .expect_err("repurposing historical choice_id kind must fail");
         assert_eq!(err.status, 409);
         assert_eq!(err.detail_code, "CHOICE_ID_KIND_IMMUTABLE");
+        assert_eq!(
+            mfa.step_up.proofs["proof-bad-choice"].state,
+            StepUpProofStatus::Active
+        );
     }
 }

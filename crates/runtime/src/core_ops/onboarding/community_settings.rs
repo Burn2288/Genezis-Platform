@@ -10,7 +10,8 @@
 //!   `404 NOT_FOUND` (`COMMUNITY_NOT_FOUND`) without leaking existence.
 //! - Mutations require `OnboardingCapability::SettingsConfigure`, CAS `expected_version`,
 //!   idempotency ledger verification, and a fresh single-use intent-bound Step-Up proof
-//!   verified via `verify_and_consume_step_up_proof` (ZERO new writers to `StepUpState`).
+//!   verified via `verify_and_consume_step_up_proof` (reusing accepted DEV-26
+//!   `management_ops::consume_step_up_proof_shared`).
 //! - Description updates NEVER alter capability grants or authority permissions.
 //! - Uses caller-supplied `ctx.now_secs` only; zero ambient wall-clock calls.
 //! - Rust 1.85.0 compatible (edition 2024, zero let-chains).
@@ -428,7 +429,7 @@ pub fn handle_settings_read(
 pub fn handle_settings_update(
     onboarding: &mut OnboardingState,
     mgmt: &mut ManagementOpsState,
-    step_up: &StepUpState,
+    step_up: &mut StepUpState,
     ctx: &mut OnboardingContext<'_>,
     req_val: &Value,
 ) -> Result<OnboardingOutcome, OnboardingError> {
@@ -733,11 +734,11 @@ pub fn handle_settings_update(
 mod tests {
     use super::*;
     use crate::{
-        core_ops::{
-            management_ops::StepUpProofRecord,
-            onboarding::model::{DEV27_SEED_TS_SECS, ensure_synthetic_dev27_fixtures},
+        core_ops::onboarding::{
+            model::{DEV27_SEED_TS_SECS, ensure_synthetic_dev27_fixtures},
+            seed_synchronized_step_up_proof_for_test,
         },
-        mfa::MfaState,
+        mfa::{MfaState, step_up::ProofStatus as StepUpProofStatus},
     };
 
     fn seeded_state() -> MfaState {
@@ -765,8 +766,10 @@ mod tests {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn seed_step_up(
         mgmt: &mut ManagementOpsState,
+        step_up: &mut StepUpState,
         proof_id: &str,
         subject_id: &str,
         tenant_id: &str,
@@ -774,26 +777,17 @@ mod tests {
         target_id: &str,
         now_secs: i64,
     ) {
-        mgmt.proofs.insert(
-            proof_id.to_owned(),
-            StepUpProofRecord {
-                reference_id: proof_id.to_owned(),
-                subject_id: subject_id.to_owned(),
-                session_id: "sess-s2-1".to_owned(),
-                scope_kind: "TENANT".to_owned(),
-                tenant_id: Some(tenant_id.to_owned()),
-                resource_id: None,
-                intent_id: "intent-s2-1".to_owned(),
-                intent_command_id: Some(command_id.to_owned()),
-                intent_target_id: Some(target_id.to_owned()),
-                challenge_id: "chg-s2-1".to_owned(),
-                factor_receipt_id: "frec-s2-1".to_owned(),
-                state: "ACTIVE".to_owned(),
-                version: 1,
-                created_at_secs: now_secs,
-                expires_at_secs: now_secs + 300,
-                approval_id: None,
-            },
+        seed_synchronized_step_up_proof_for_test(
+            mgmt,
+            step_up,
+            proof_id,
+            subject_id,
+            "sess-s2-1",
+            tenant_id,
+            command_id,
+            target_id,
+            now_secs,
+            now_secs + 300,
         );
     }
 
@@ -857,6 +851,7 @@ mod tests {
         let mut admin_ctx = make_ctx("subj-dev25-admin", now);
         seed_step_up(
             &mut state.management_ops,
+            &mut state.step_up,
             "proof-admin-1",
             "subj-dev25-admin",
             "proj-alpha",
@@ -879,7 +874,7 @@ mod tests {
         let admin_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut admin_ctx,
             &admin_req,
         )
@@ -903,7 +898,7 @@ mod tests {
         let no_proof_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &no_proof_req,
         )
@@ -914,6 +909,7 @@ mod tests {
         // 3. Proof bound to wrong target (comm-alpha instead of comm-gamma) -> 403
         seed_step_up(
             &mut state.management_ops,
+            &mut state.step_up,
             "proof-wrong-target",
             "subj-dev25-owner",
             "proj-alpha",
@@ -936,7 +932,7 @@ mod tests {
         let wrong_target_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &wrong_target_req,
         )
@@ -947,6 +943,7 @@ mod tests {
         // 4. Stale expected_version -> 409 VERSION_CONFLICT without burning valid proof
         seed_step_up(
             &mut state.management_ops,
+            &mut state.step_up,
             "proof-owner-gamma-1",
             "subj-dev25-owner",
             "proj-alpha",
@@ -969,7 +966,7 @@ mod tests {
         let stale_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &stale_req,
         )
@@ -977,6 +974,10 @@ mod tests {
         assert_eq!(stale_err.status, 409);
         assert_eq!(stale_err.code, "VERSION_CONFLICT");
         assert_eq!(state.management_ops.proofs["proof-owner-gamma-1"].state, "ACTIVE");
+        assert_eq!(
+            state.step_up.proofs["proof-owner-gamma-1"].state,
+            StepUpProofStatus::Active
+        );
 
         // 5. Authorized update with matching Step-Up proof & Cyrillic combining NFC sequence
         let ok_req = json!({
@@ -994,7 +995,7 @@ mod tests {
         let ok = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &ok_req,
         )
@@ -1009,6 +1010,17 @@ mod tests {
         assert_eq!(state.onboarding.communities["comm-gamma"].version, 2);
         assert_eq!(state.onboarding.communities["comm-gamma"].updated_at_secs, now);
         assert_eq!(state.management_ops.proofs["proof-owner-gamma-1"].state, "CONSUMED");
+        assert_eq!(
+            state.step_up.proofs["proof-owner-gamma-1"].state,
+            StepUpProofStatus::Bound
+        );
+        assert!(state.step_up.proofs["proof-owner-gamma-1"].bound_at.is_some());
+        assert_eq!(
+            state.step_up.proofs["proof-owner-gamma-1"]
+                .mutation_receipt_id
+                .as_deref(),
+            Some("corr-s2-test")
+        );
         assert_eq!(state.onboarding.grants, grants_before);
         assert_eq!(state.onboarding.commit_receipts.len(), 1);
         assert_eq!(state.onboarding.audit_events.len(), 1);
@@ -1018,7 +1030,7 @@ mod tests {
         let replay = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &ok_req,
         )
@@ -1043,7 +1055,7 @@ mod tests {
         let mismatch_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &mismatch_req,
         )
@@ -1067,7 +1079,7 @@ mod tests {
         let reuse_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &reuse_proof_req,
         )
@@ -1097,7 +1109,7 @@ mod tests {
         let html_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &html_req,
         )
@@ -1119,7 +1131,7 @@ mod tests {
         let det_err = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &det_req,
         )
@@ -1130,6 +1142,7 @@ mod tests {
         // TENANT_PRESENTATION updates locale from ru -> en with tenant-bound Step-Up proof
         seed_step_up(
             &mut state.management_ops,
+            &mut state.step_up,
             "proof-tenant-pres-1",
             "subj-dev25-owner",
             "proj-alpha",
@@ -1151,7 +1164,7 @@ mod tests {
         let pres_ok = handle_settings_update(
             &mut state.onboarding,
             &mut state.management_ops,
-            &state.step_up,
+            &mut state.step_up,
             &mut owner_ctx,
             &pres_req,
         )
@@ -1161,5 +1174,9 @@ mod tests {
         assert_eq!(pres_ok.envelope["result"]["version"], 2);
         assert_eq!(state.onboarding.tenant_presentation["proj-alpha"].locale, "en");
         assert_eq!(state.onboarding.tenant_presentation["proj-alpha"].version, 2);
+        assert_eq!(
+            state.step_up.proofs["proof-tenant-pres-1"].state,
+            StepUpProofStatus::Bound
+        );
     }
 }
