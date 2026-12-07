@@ -1,0 +1,151 @@
+{
+  "schema": "GENEZIS_DEV32_RESULT_V1",
+  "task_id": "DEV-32",
+  "roadmap_task": 27,
+  "title": "Existing Member Migration",
+  "status": "READY_FOR_DEV_32_INDEPENDENT_AUDIT",
+  "engineering_progress": 100,
+  "active_level": "FUNCTIONAL_TEST",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "deferred_items": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ],
+  "repository": "https://github.com/Burn2288/Genezis-Platform",
+  "branch": "dev/dev-32-member-migration",
+  "baseline": {
+    "dev31_accepted_commit": "9562065c206ca5ed5602949f9c929671927f831e",
+    "dev31_accepted_tree": "da8e58ef8f860b4e77471e2cd20bc7239b3640d4",
+    "main_commit": "1d9090ed98b37630329c80ed2a1b2d8ae56e9062",
+    "main_tree": "226458180ac6b7040016341c01c87a96a9627259",
+    "frozen_d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "tested_source": {
+    "commit": "931d263e42ead51ffba5bf82c903cb2f44cfa01c",
+    "tree": "76c37b706ff538b36e6bbd9ce0b8eee7ae9387f0"
+  },
+  "ci": {
+    "run_label": "dev32-functional-04",
+    "run_id": 47928347329,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47928347329",
+    "conclusion": "success",
+    "build_exit": 0,
+    "test_exit": 0,
+    "runner_exit": 0,
+    "preflight_ok": true,
+    "cleanup_ok": true,
+    "restart_persisted": true,
+    "unknown_ops_preserved": true,
+    "archive_dir": "docs/development/DEV-32/ci/dev32-functional-04",
+    "artifacts": [
+      {
+        "id": 16107613494,
+        "name": "genezis-ci-functional-dev32-functional-04-47928347329-1",
+        "size_in_bytes": 3392,
+        "digest": "sha256:4dbcaeaadf312d97ba2ac3603b14053a638253ec0bec3ffede6dc5b87b2356d8"
+      },
+      {
+        "id": 16106809496,
+        "name": "genezis-ci-screenshots-dev32-functional-04-47928347329-1",
+        "size_in_bytes": 748851,
+        "digest": "sha256:a43a3e5c72f6a135619ace976b841de187e23be33ac2599b64f96024293b1a56"
+      }
+    ]
+  },
+  "features": {
+    "FC-ENTRY-MIGRATION": "PASS"
+  },
+  "criteria": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS",
+    "C04": "PASS",
+    "C05": "PASS",
+    "C06": "PASS",
+    "C07": "PASS",
+    "C08": "PASS",
+    "C09": "PASS",
+    "C10": "PASS"
+  },
+  "screenshots": [
+    {
+      "name": "01_migration_workspace.png",
+      "bytes": 76184,
+      "dims": "390x844",
+      "sha256": "19cffd2c93cfa0fbe83d647e4776d86785fd20cf503b5b199828d2e467780c4a"
+    },
+    {
+      "name": "02_migration_plan_commit.png",
+      "bytes": 78099,
+      "dims": "390x844",
+      "sha256": "8a4d3631301dc97243d1cf59f12d958fad8079686d82ab46a06c613201c510bd"
+    },
+    {
+      "name": "03_migration_running_notice.png",
+      "bytes": 71441,
+      "dims": "390x844",
+      "sha256": "21d916b6108c7806233f3029bd8f643c43d5ee400a5bd0f24eb67848ef4e3cb1"
+    },
+    {
+      "name": "04_migration_pause_resume.png",
+      "bytes": 72192,
+      "dims": "390x844",
+      "sha256": "4d44a6af5407a010131cef8b4a4ce947606d6a98cdf229842a5b1d2226cf444c"
+    },
+    {
+      "name": "05_enforcement_authorized.png",
+      "bytes": 72174,
+      "dims": "390x844",
+      "sha256": "bb8968c7f42f00641c58bdfff4032b87d511e8306f74bc87027946a1c3cd7812"
+    },
+    {
+      "name": "06_migration_finished_unknown_ops.png",
+      "bytes": 78294,
+      "dims": "390x844",
+      "sha256": "3a6aedc0ca6493b783033dc8134fa0459430dd343bc92d6638e486ab92fa3945"
+    },
+    {
+      "name": "07_post_restart_resume.png",
+      "bytes": 71496,
+      "dims": "390x844",
+      "sha256": "66a75fcb84873759c842a49ce372e90b5170b80588adf8e90e81749d04a9ae63"
+    },
+    {
+      "name": "08_mobile_320px.png",
+      "bytes": 52364,
+      "dims": "320x640",
+      "sha256": "54edcb10234c61b9b5d62dadc0f2fcd835f4fdaf652ea0f4c312a6f2a252679a"
+    },
+    {
+      "name": "09_desktop_migration.png",
+      "bytes": 114672,
+      "dims": "1280x800",
+      "sha256": "ea3ea848e603cdbb4c0bb89321e883378e0856ff3aee8a1246b9114b334006b0"
+    },
+    {
+      "name": "10_english_migration.png",
+      "bytes": 82629,
+      "dims": "390x844",
+      "sha256": "240991df0ae5f9c7d21f4aa77ebf8157ebb1235c413beea9f44d62fb88c8bd01"
+    }
+  ],
+  "swarm_streams": [
+    "ROOT",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10"
+  ]
+}
