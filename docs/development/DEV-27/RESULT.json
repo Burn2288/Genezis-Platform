@@ -1,12 +1,12 @@
 {
   "task": "DEV-27",
   "roadmap_task": 22,
-  "title": "Community Home & Onboarding Forms",
+  "title": "Community Home & Onboarding Forms (R1 Targeted Final Disposition)",
   "level": "FUNCTIONAL_TEST",
-  "status": "READY_FOR_DEV_27_INDEPENDENT_AUDIT",
+  "status": "READY_FOR_DEV_27_FINAL_DISPOSITION",
   "engineering_progress": 100,
-  "acceptance_progress": 0,
-  "accepted_criteria": "0/10",
+  "acceptance_progress_prior_to_r1": 70,
+  "accepted_criteria_prior_to_r1": "7/10",
   "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
   "production_ready": false,
   "achieved_level": "NONE",
@@ -23,27 +23,38 @@
     "commit": "c77318d9363f99cfdfb9e25bf8cab41a91197348",
     "tree": "6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832"
   },
+  "initial_delivery_r1_base": {
+    "commit": "c8aef2ed11f8504427e96e3c9a4b90faa0f3e68e",
+    "tree": "a7dfbe35ef224d3af926682d242d6ead224b94d2",
+    "tested_source_commit": "035e20c4e8cb9f26831c9efb90ddd4a3ee87902f",
+    "ci_run_id": 47707921523,
+    "ci_run_label": "dev27-functional-04"
+  },
   "tested_source": {
-    "commit": "035e20c4e8cb9f26831c9efb90ddd4a3ee87902f",
-    "tree": "8d91198ddb86a8a18f2d3943f3565798d2e51d84"
+    "commit": "a61869219d3a9cb49ec0196721714850142c321d",
+    "tree": "66020030b692d0114d7a239620f47b5d03c67b96"
   },
   "ci_evidence_archive": {
-    "commit": "540e0280548f4f653f845e86c64dbee53e8a8ee3",
-    "tree": "60dbc8c9ad59bb48b8752271554cda5e7e67f3de"
+    "commit": "9b0ace6443f85a0f8078f4dad75af14c6fc04d6a",
+    "tree": "5aaf888a68e2fe4450dac283b1da4dbef6740426"
   },
   "ci": {
-    "run_label": "dev27-functional-04",
-    "run_id": 47707921523,
-    "job_id": 146266619766,
-    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47707921523",
-    "functional_artifact_id": 16012222284,
-    "screenshots_artifact_id": 16011909081,
+    "run_label": "dev27-functional-05",
+    "run_id": 47727663698,
+    "job_id": 146329565148,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47727663698",
+    "functional_artifact_id": 16020083308,
+    "functional_artifact_sha256": "dfb0f0cb1b31b34382cda02c7a3a15d1ca76c45831423701cfaed27f561f9a83",
+    "screenshots_artifact_id": 16020159035,
+    "screenshots_artifact_sha256": "c42213dff924c1763327a36b25c57d7797cb71053f56c4d144ff846aef69d06d",
     "preflight_ok": true,
     "cleanup_ok": true,
     "build_exit": 0,
     "test_exit": 0,
     "runner_exit": 0,
     "screenshot_count": 18,
+    "distinct_screenshot_sha256_count": 18,
+    "b27_01_pg_consistency": "PASS",
     "criteria_engineered": {
       "C01": "PASS",
       "C02": "PASS",
@@ -57,12 +68,30 @@
       "C10": "PASS"
     }
   },
+  "r1_resolutions": {
+    "B27-01": {
+      "status": "RESOLVED_FOR_FINAL_DISPOSITION",
+      "shared_bridge": "crates/runtime/src/core_ops/management_ops.rs:consume_step_up_proof_shared -> consume_step_up_proof",
+      "onboarding_entrypoint": "crates/runtime/src/core_ops/onboarding/mod.rs:verify_and_consume_step_up_proof(&mut StepUpState)",
+      "pg_verification": "crates/runtime/tests/dev27_functional.rs:DEV27_B27_01_STEP_UP_CONSISTENCY=PASS",
+      "browser_replay_checks": [
+        "C02_DESC_REPLAY (CR-01.settings.update.v1 -> 409 INVALID_STATE)",
+        "C07_PUB5_REPLAY (CR-04.form.publish.v1 -> 409 INVALID_STATE)"
+      ]
+    },
+    "V27-01": {
+      "status": "RESOLVED_FOR_FINAL_DISPOSITION",
+      "dev27_functional_04_reason": "Both 07 and 08 clamped window.scrollY to maxScrollY near page bottom on 390x844 (4ec545a98d9dd448d3886b117eaead2157dd340297bfcadc4baad9edc51dce2f)",
+      "shot07_05_sha256": "10616228ef05eb9858042f5eeae7b5e9d21605f95d1c4d1dc63a9511cc2c528e",
+      "shot08_05_sha256": "ead0778842a05d2363678554e32f1e38e804b42d9bf8967b13eac6aa689d022d"
+    }
+  },
   "features": [
     "FC-ENTRY-HOME",
+    "FC-FORM-CONFIG",
     "FC-FORM-START",
     "FC-FORM-RESUME",
     "FC-FORM-SUBMIT",
-    "FC-FORM-CONFIG",
     "FC-ATTR-CAPTURE"
   ],
   "deferred_preserved": [
@@ -70,6 +99,21 @@
     "F14-02",
     "F17-01",
     "F17-02"
+  ],
+  "r1_active_streams": [
+    "ROOT",
+    "S1",
+    "S9",
+    "S10"
+  ],
+  "r1_idle_untouched_streams": [
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
   ],
   "streams": {
     "ROOT": 100,
