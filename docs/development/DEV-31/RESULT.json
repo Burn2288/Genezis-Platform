@@ -1,0 +1,152 @@
+{
+  "schema": "GENEZIS_DEV31_RESULT_V1",
+  "task_id": "DEV-31",
+  "roadmap_task": 26,
+  "title": "Starter Spaces & Additional Access Grants",
+  "status": "READY_FOR_DEV_31_INDEPENDENT_AUDIT",
+  "engineering_progress": 100,
+  "active_level": "FUNCTIONAL_TEST",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "deferred_items": [
+    "F14-01",
+    "F14-02",
+    "F17-01",
+    "F17-02"
+  ],
+  "repository": "https://github.com/Burn2288/Genezis-Platform",
+  "branch": "dev/dev-31-starter-spaces-grants",
+  "baseline": {
+    "main_commit": "1d9090ed98b37630329c80ed2a1b2d8ae56e9062",
+    "main_tree": "226458180ac6b7040016341c01c87a96a9627259",
+    "frozen_d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "tested_source": {
+    "commit": "d2bf01e5f1810285651058268b4ab8568036f1f8",
+    "tree": "ff90e272e79ca744066acc10717a374c06172464"
+  },
+  "ci": {
+    "run_label": "dev31-functional-03",
+    "run_id": 47908822787,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47908822787",
+    "conclusion": "success",
+    "build_exit": 0,
+    "test_exit": 0,
+    "runner_exit": 0,
+    "preflight_ok": true,
+    "cleanup_ok": true,
+    "restart_persisted": true,
+    "archive_dir": "docs/development/DEV-31/ci/dev31-functional-03",
+    "artifacts": [
+      {
+        "id": 16100252545,
+        "name": "genezis-ci-functional-dev31-functional-03-47908822787-1",
+        "size_in_bytes": 3415,
+        "digest": "sha256:d138cde1ac7d9c1ae8f7bde6508845587888cdc3a14a38346e9e3435337cd685"
+      },
+      {
+        "id": 16099817493,
+        "name": "genezis-ci-screenshots-dev31-functional-03-47908822787-1",
+        "size_in_bytes": 725288,
+        "digest": "sha256:a89e9899a30f44eeec62a48b2edd363913d6da4ae9292979083aa2ec706a4008"
+      }
+    ]
+  },
+  "features": {
+    "FC-SPACE-STARTER": "PASS",
+    "FC-SPACE-INTEREST": "PASS",
+    "FC-SPACE-REQUEST": "PASS",
+    "FC-SPACE-GRANT": "PASS",
+    "FC-SPACE-RESOURCE-GUARD": "PASS"
+  },
+  "criteria": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS",
+    "C04": "PASS",
+    "C05": "PASS",
+    "C06": "PASS",
+    "C07": "PASS",
+    "C08": "PASS",
+    "C09": "PASS",
+    "C10": "PASS"
+  },
+  "screenshots": [
+    {
+      "name": "01_spaces_catalog.png",
+      "bytes": 73880,
+      "dims": "390x844",
+      "sha256": "07194d26d0da17428221a9ce53f548d086764adf79e4ff977b032b2ebea6ac93"
+    },
+    {
+      "name": "02_starter_policy_publish.png",
+      "bytes": 81628,
+      "dims": "390x844",
+      "sha256": "3a2a3116e77b4b54cb498f8b8f0b08bbae4945398f9e81f7bcc183ef2e7b5956"
+    },
+    {
+      "name": "03_interests_and_topic_nav.png",
+      "bytes": 64485,
+      "dims": "390x844",
+      "sha256": "1cc62ba134a9e963e6706d01d80b279c5602857d305e77a809769443b4faf0ec"
+    },
+    {
+      "name": "04_additional_space_request.png",
+      "bytes": 74799,
+      "dims": "390x844",
+      "sha256": "e11ed7c3026b844ac18020e4f523a28ef99afe2be01359b9942ab1a68f9c8e57"
+    },
+    {
+      "name": "05_grant_issued.png",
+      "bytes": 74541,
+      "dims": "390x844",
+      "sha256": "1708eb02121e75903fc20a7534c091bbdcb7a9957ef96ab5293204697e1c0ddf"
+    },
+    {
+      "name": "06_grant_revoked_expired.png",
+      "bytes": 76612,
+      "dims": "390x844",
+      "sha256": "1dfca1d9d7c1bdd72ede2d4a2185ab127aebf84997b4aef9ab24af974adb3d19"
+    },
+    {
+      "name": "07_onboarding_grant_status.png",
+      "bytes": 80602,
+      "dims": "390x844",
+      "sha256": "be36fb7b33a01c6cbbf2e320dc26dd7bce8d08aaad3d93a88cc385634f8f0857"
+    },
+    {
+      "name": "08_mobile_320px.png",
+      "bytes": 52683,
+      "dims": "320x640",
+      "sha256": "672b80f35eb19600eab5e41f1d1168577722ea1606294aa26203aea0c98b1b83"
+    },
+    {
+      "name": "09_desktop_spaces.png",
+      "bytes": 93979,
+      "dims": "1280x800",
+      "sha256": "cbdd87476c7e6bba4fdd7911e40d0dbad418e154ddb56d7b8adb4c7b756e8145"
+    },
+    {
+      "name": "10_english_spaces.png",
+      "bytes": 70021,
+      "dims": "390x844",
+      "sha256": "4154883811daea697ae0a02dec4720b7e623bc05f7407b247e3c402a202cf1d3"
+    }
+  ],
+  "swarm_streams": [
+    "ROOT",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10"
+  ]
+}
