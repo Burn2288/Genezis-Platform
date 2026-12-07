@@ -21,3 +21,9 @@ All DEV-28 state mutations execute strictly inside a single PostgreSQL `uow` tra
 
 - **DEV-26/27 `StepUpProof` (`B26-01` / `B27-01`):** untouched; `onboarding::verify_and_consume_step_up_proof` continues delegating atomically to `management_ops::consume_step_up_proof_shared` -> `consume_step_up_proof`.
 - **DEV-22 Privacy Consumer Mapping:** `PrivacyState::store_registry` maps all 5 canonical lanes (`Source`, `Projection` -> `"dev28_onboarding_analytics_projection"`, `Jobs`, `Cache`, `Restore`). Deleted `OnboardingSubmissionRecord` (`DELETION_PENDING`/`DELETED`) and `PrivacyState::submissions` (`DeletionPending`/`Deleted`) are excluded from active reads and self-report analytics immediately, while operational identity, `AuthorityState` memberships, and independent grants remain untouched.
+
+## 3. PostgreSQL Restart Durability Verification (`dev28-functional-07`)
+
+- Verified live in `crates/runtime/tests/dev28_functional.rs` (`Run 47743551241`, `dev28_core` isolated TLS PostgreSQL `16.8-alpine`, `Tested Source 553fdb962b91bca8667f027a3c6265a7eedf0a5b`):
+  - After Phase 1 (`C01–C08`) and clean Core `SIGTERM` shutdown, PostgreSQL `dev11_mfa.state` persisted `>= 10` `touch_history` records, `>= 10` `entry_generations` keys, `>= 2` `campaign_mappings` revisions, sealed privacy `watermarks`, and `tombstones`.
+  - After restarting Core Instance #2 against the same `dev28_core` database (`C09–C10`), deleted submission `CR-05.source.read.v1` remained `404`, `analytics_only_admin` read durable `answered_count === 9` on `comm-analytics` while denied `403` on `CR-05.source.read.v1`, and `foreign_owner` remained isolated (`403/404`).

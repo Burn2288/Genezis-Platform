@@ -11,4 +11,4 @@
 
 ## 2. Ten Acceptance Criteria (`C01–C10`) & 18 Planned PNGs
 
-Criteria `C01–C10` follow `ENGINEER_PROMPT DEV-28 §19` verbatim. Planned PNG set (`01_source_capture_mobile.png` .. `18_analytics_english.png`) matches `§20` cleanly (`16` mobile `390x844` / `320x640` + desktop `1280x800`), with strict `18/18` distinct SHA-256 assertion. Status: `PENDING_IMPLEMENTATION`.
+Criteria `C01–C10` follow `ENGINEER_PROMPT DEV-28 §19` verbatim. Verified PNG set (`01_source_capture_mobile.png` .. `18_analytics_english.png`, `16` mobile `390x844`, `1` `320x640`, `1` desktop `1280x800`) executed cleanly in headless Chromium CDP in [`dev28-functional-07` (Run `47743551241`)](https://github.com/Burn2288/Genezis-Platform/actions/runs/47743551241) on `Tested Source` `553fdb962b91bca8667f027a3c6265a7eedf0a5b` (`tree a954f142153d66a7f9c8d136577a3da00ec87e07`) with `10/10` criteria `PASS` and `18/18` distinct SHA-256 digests (`GUI_NOT_RUN=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`). Status: `READY_FOR_DEV_28_INDEPENDENT_AUDIT` (`achieved_level=NONE`, `production_ready=false`, `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`).

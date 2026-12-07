@@ -42,3 +42,16 @@ All metrics are computed strictly server-side from authoritative records inside 
   - **J.** Suppressed small group (`comm-small`, count `< 3`) -> `suppressed: true` without reconstructible leak.
   - **K.** Cross-tenant / capability-split isolation (`source.aggregate.read` denied `CR-05.source.read.v1`).
   - **L.** Durability across Core `SIGTERM` restart on same PostgreSQL `dev11_mfa.state`.
+
+## 4. Verified CI Metrics Vector (`dev28-functional-07`, Run `47743551241`)
+
+Emitted verbatim in `docs/development/DEV-28/ci/dev28-functional-07/functional.stdout.txt`:
+
+- **Completion (`comm-analytics`):** `10 / 12` (`83.33%`), `population = FIRST_ADMISSION_ATTEMPT_COHORT`, post-delete `answered_count = 9` (`75%`)
+- **Observed route coverage:** `7 / 10` (`70%`), `dedup_5x_inserted_count = 1`
+- **Campaign coverage:** `4 / 10` (`40%`)
+- **Discrepancy rate:** `1 / 3` (`33.33%`), `excluded_non_comparable_count = 7`; post-correction live recalculation `1/3 -> 2/3` (`66.67%`)
+- **Confirmed reentry rate:** `3 / 15` (`20%`)
+- **Unmerged frozen form versions:** `[1, 2]` (`FROZEN_FORM_VERSION_NO_INFERRED_MERGE`)
+- **Pagination cursor safety:** stale cursor after cohort mutation rejected with `409 VERSION_CONFLICT` (`cursor_stale_http_status = 409`)
+- **Small-group & zero-denominator safeguards:** `comm_small_suppressed = true` (`min_group_size = 3`, zero `0%` leakage), `comm_empty_eligible_count = 0` (`"Нет данных"` / `"No data"`, zero `0%` leakage)
