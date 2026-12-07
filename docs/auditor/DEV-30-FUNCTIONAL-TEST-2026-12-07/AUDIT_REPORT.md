@@ -1,0 +1,11 @@
+# DEV-30 simplified functional acceptance — 2026-12-07
+
+Auditor #9. PASS_FOR_DEV_30_FUNCTIONAL_TEST_SCOPE. DEV-30=ACCEPTED_PENDING_MERGE. Owner priority: functional demonstration/test stand, not production qualification.
+
+Accepted Delivery 35e924c74496841f703d63d724e1712c4ba7e420 (reported tree d825b213896fa02f77439783953fe851315d4c30). Tested Source 44ec062eab944d5356cbc7c68dd9a8f467d7f72c (manifest tree 0e9c798c9d34c0d9895153c4644cb3ad72940762). GitHub compare confirms exact remote HEAD, main c77318d9363f99cfdfb9e25bf8cab41a91197348 unchanged, accepted DEV-29 ancestry, source-to-delivery ahead 2 behind 0, 19 docs/evidence paths only. CI applicability PASS.
+
+CI https://github.com/Burn2288/Genezis-Platform/actions/runs/47821005765 job 146635204255 success. Manifest, summary, stdout independently read. 10/10 criteria and 3/3 features, restart_persisted=true, 30.06s. Browser test assertions inspected: real submit enqueues pending; filters/details; approve linked operation without fake membership; decline reason and stale CAS; owner override/history; applicant status; role/scope isolation; restart persistence; responsive/EN/offline and PNG checks. C01–C10 accepted within simplified functional demonstration scope. No production qualification.
+
+Visual evidence: original screenshot artifact 16060217837 downloaded via GitHub connector, manifest lists 13 distinct PNG hashes and browser CI asserts capture and uniqueness. Independent visual pixel inspection and ZIP byte hash verification not completed in this audit; visual acceptance relies on CI and engineer visual report. No claim of independent visual inspection. No extra correction assigned based on available functional evidence.
+
+GUI_NOT_RUN=false; TELEGRAM_LIVE_GUI_NOT_RUN=true; audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST; production_ready=false; achieved_level=NONE. Preserve F14-01/F14-02/F17-02 deferred to later FUNCTIONAL_TEST, F17-01 to STANDARD; prior DEV-26/27/28 limitations retained. Runtime not independently rerun. Tree hashes from manifest/ROOT. Swarm states reported by ROOT. 30/36 accepted (83.33%), 24/36 merged (66.67%), cycle 25–30 6/6. Main and product branches unchanged by auditor. Integration preparation only; merge requires separate owner authorization and exact reviewed integration candidate. DEV-31 not authorized.
