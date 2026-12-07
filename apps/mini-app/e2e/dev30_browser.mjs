@@ -1200,6 +1200,8 @@ async function runPhase1(browser, opts) {
   try {
     await appStatusPage.loginPersona('applicant', 'home-applicant');
     await appStatusPage.clickWhenEnabled('[data-testid="nav-community"]');
+    await appStatusPage.waitForSelector('[data-testid="onb-ws-community-select"]', 15_000);
+    await appStatusPage.selectOptionWhenPresent('[data-testid="onb-ws-community-select"]', 'comm-alpha');
     await appStatusPage.waitForSelector('[data-testid="community-personal-decision-badge"]', 15_000);
     await appStatusPage.waitForSelector('[data-testid="community-personal-decision-reason"]');
     await appStatusPage.waitForSelector('[data-testid="community-personal-decision-next-step"]');
@@ -1209,7 +1211,7 @@ async function runPhase1(browser, opts) {
     await appStatusPage.waitForSelector('[data-testid="onboarding-workspace-view"]');
     await appStatusPage.clickWhenEnabled('[data-testid="onb-ws-step-status"]');
     await appStatusPage.waitForCondition(
-      `!document.querySelector('[data-testid="onb-status-loading"]') && Boolean(document.querySelector('[data-testid="onb-status-decision-badge"]'))`,
+      `!document.querySelector('[data-testid="onb-status-loading"]') && Boolean(document.querySelector('[data-testid="onb-status-decision-badge"]')) && Boolean(document.querySelector('[data-testid="onb-status-decision-reason"]'))`,
       'OnboardingStatusView loaded',
       15_000,
     );
