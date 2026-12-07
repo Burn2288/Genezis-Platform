@@ -1,13 +1,40 @@
 import { useMemo } from "react";
-import type { AttributionSummary, ChoiceKind, FormChoiceView } from "../api/types";
+import type {
+  AttributionSummary,
+  ChoiceKind,
+  FormChoiceView,
+  SourceAnswer,
+} from "../api/types";
 import { formatUtcDateTime, useI18n, type Locale } from "../i18n";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
+
+export interface TouchHistoryItem {
+  readonly evidence_id: string;
+  readonly entry_generation: number;
+  readonly submission_id: string | null;
+  readonly observed_invite: string | null;
+  readonly campaign_id: string | null;
+  readonly campaign_revision: number | null;
+  readonly observed_category_tag: string | null;
+  readonly observed_synthetic: boolean;
+  readonly provenance: string;
+  readonly observed_at: string | null;
+  readonly accepted_at: string;
+  readonly self_report: SourceAnswer | null;
+  readonly is_reused_form: boolean;
+}
 
 export interface AttributionCaptureSummaryProps {
   readonly attribution: AttributionSummary | null;
   readonly choices?: readonly FormChoiceView[];
   readonly state?: string;
   readonly locale?: Locale;
+  readonly touchHistory?: readonly TouchHistoryItem[] | null;
+  readonly firstTouch?: TouchHistoryItem | null;
+  readonly lastTouch?: TouchHistoryItem | null;
+  readonly confirmedEntryGeneration?: number | null;
+  readonly reusedFromSubmissionId?: string | null;
+  readonly deletionState?: string | null;
 }
 
 interface AttributionCopy {
@@ -25,6 +52,8 @@ interface AttributionCopy {
   readonly selfReportBlockTitle: string;
   readonly selfReportedBadgeLabel: string;
   readonly notYetSubmittedBadgeLabel: string;
+  readonly deletedSelfReportBadgeLabel: string;
+  readonly deletedSelfReportBody: string;
   readonly notYetSubmittedBody: string;
   readonly selectedChoiceLabel: string;
   readonly choiceKindLabel: string;
@@ -33,13 +62,24 @@ interface AttributionCopy {
   readonly evidenceLabels: Record<string, string>;
   readonly choiceKindLabels: Record<ChoiceKind, string>;
   readonly submissionStatePrefix: string;
+  readonly entryGenerationPrefix: string;
+  readonly reentrySuffix: string;
+  readonly reusedFormPrefix: string;
+  readonly firstTouchTitle: string;
+  readonly lastTouchTitle: string;
+  readonly touchHistoryTitle: string;
+  readonly evidenceIdLabel: string;
+  readonly provenanceLabel: string;
+  readonly acceptedAtLabel: string;
+  readonly generationLabel: string;
+  readonly reusedTagLabel: string;
 }
 
 const COPY: Record<Locale, AttributionCopy> = {
   ru: {
-    title: "Фиксация источника входа",
+    title: "Фиксация источника входа и история касаний",
     subtitle:
-      "Раздельная сводка наблюдаемого маршрута входа и самостоятельного ответа участника.",
+      "Раздельная сводка наблюдаемого маршрута входа, истории касаний (first/last touch) и ответа участника.",
     observedBlockTitle: "Наблюдаемый маршрут / кампания",
     observedBadgeLabel: "Наблюдаемый контекст (OBSERVED_CONTEXT)",
     observedUnknownBadgeLabel: "Не определено (UNKNOWN)",
@@ -52,12 +92,15 @@ const COPY: Record<Locale, AttributionCopy> = {
     selfReportBlockTitle: "Ответ участника (Self-Report)",
     selfReportedBadgeLabel: "Ответ участника (SELF_REPORTED)",
     notYetSubmittedBadgeLabel: "Не отправлено",
+    deletedSelfReportBadgeLabel: "Удалено по запросу приватности",
+    deletedSelfReportBody:
+      "Ответ участника скрыт и удалён из активных представлений. Наблюдаемая история маршрутов и права доступа не затронуты.",
     notYetSubmittedBody: "Ответ участника ещё не отправлен.",
     selectedChoiceLabel: "Выбранный вариант",
     choiceKindLabel: "Тип варианта",
     otherTextLabel: "Уточнение (Другое)",
     separationNote:
-      "Наблюдаемый маршрут и ответ участника хранятся раздельно: ответ участника никогда не заполняет наблюдаемые поля. Сводная аналитика и коррекция атрибуции не входят в DEV-27.",
+      "Наблюдаемый маршрут (first/last touch) и самостоятельный ответ участника хранятся раздельно: ответ участника никогда не заполняет и не перезаписывает наблюдаемые поля.",
     evidenceLabels: {
       OBSERVED_AND_SELF_REPORTED: "Наблюдение и ответ (OBSERVED_AND_SELF_REPORTED)",
       OBSERVED_ONLY: "Только наблюдение (OBSERVED_ONLY)",
@@ -70,11 +113,22 @@ const COPY: Record<Locale, AttributionCopy> = {
       UNKNOWN: "Не указано (UNKNOWN)",
     },
     submissionStatePrefix: "Статус анкеты",
+    entryGenerationPrefix: "Поколение входа",
+    reentrySuffix: "подтверждённый повторный вход",
+    reusedFormPrefix: "Повторное использование формы (REUSED_FORM)",
+    firstTouchTitle: "Первое касание (First Touch)",
+    lastTouchTitle: "Последнее касание (Last Touch)",
+    touchHistoryTitle: "Хронология касаний",
+    evidenceIdLabel: "ID записи",
+    provenanceLabel: "Происхождение",
+    acceptedAtLabel: "Принято (UTC)",
+    generationLabel: "Поколение",
+    reusedTagLabel: "REUSED_FORM",
   },
   en: {
-    title: "Initial Attribution Capture",
+    title: "Attribution Capture & Touch History",
     subtitle:
-      "Separated summary of observed entry route context and the applicant's self-reported source.",
+      "Separated summary of observed entry routes, first/last touch history, and the applicant's self-reported source.",
     observedBlockTitle: "Observed Route / Campaign",
     observedBadgeLabel: "Observed context (OBSERVED_CONTEXT)",
     observedUnknownBadgeLabel: "Unknown (UNKNOWN)",
@@ -87,12 +141,15 @@ const COPY: Record<Locale, AttributionCopy> = {
     selfReportBlockTitle: "User Self-Report",
     selfReportedBadgeLabel: "Self-reported (SELF_REPORTED)",
     notYetSubmittedBadgeLabel: "Not yet submitted",
+    deletedSelfReportBadgeLabel: "Removed for privacy",
+    deletedSelfReportBody:
+      "The self-reported answer has been removed from active read views. Observed route history and operational access remain separate.",
     notYetSubmittedBody: "Not yet submitted.",
     selectedChoiceLabel: "Selected choice",
     choiceKindLabel: "Choice kind",
     otherTextLabel: "Other details",
     separationNote:
-      "Observed route context and user self-report stay strictly separate: self-reported answers never fill observed fields. Aggregate analytics and re-attribution are outside DEV-27 scope.",
+      "Observed route evidence (first/last touch) and user self-reports stay strictly separate: self-reported answers never fill or overwrite observed fields.",
     evidenceLabels: {
       OBSERVED_AND_SELF_REPORTED: "Observed + Self-reported (OBSERVED_AND_SELF_REPORTED)",
       OBSERVED_ONLY: "Observed only (OBSERVED_ONLY)",
@@ -105,6 +162,17 @@ const COPY: Record<Locale, AttributionCopy> = {
       UNKNOWN: "Unknown (UNKNOWN)",
     },
     submissionStatePrefix: "Submission state",
+    entryGenerationPrefix: "Entry generation",
+    reentrySuffix: "confirmed reentry",
+    reusedFormPrefix: "Reused form (REUSED_FORM)",
+    firstTouchTitle: "First Touch",
+    lastTouchTitle: "Last Touch",
+    touchHistoryTitle: "Touch History",
+    evidenceIdLabel: "Evidence ID",
+    provenanceLabel: "Provenance",
+    acceptedAtLabel: "Accepted (UTC)",
+    generationLabel: "Generation",
+    reusedTagLabel: "REUSED_FORM",
   },
 };
 
@@ -144,33 +212,58 @@ function resolveChoiceLabel(choice: FormChoiceView, locale: Locale): string {
 }
 
 /**
- * DEV-27 S8: Read-only initial attribution capture summary (`FC-ATTR-CAPTURE`).
+ * DEV-27/DEV-28 Attribution Capture & Touch History Summary (`FC-ATTR-CAPTURE`, `FC-ATTR-REENTRY`).
  *
- * Strictly separates server-observed entry route / campaign context from user
- * self-reported source answers. Never auto-fills observed fields from self-report
- * and never exposes aggregate analytics or correction workflows.
+ * Strictly separates server-observed entry route / campaign context and deterministic
+ * first/last touch history from user self-reported source answers. Never auto-fills
+ * observed fields from self-report and NEVER displays deleted self-report answers.
  */
 export function AttributionCaptureSummary({
   attribution,
   choices,
   state,
   locale: localeProp,
+  touchHistory,
+  firstTouch,
+  lastTouch,
+  confirmedEntryGeneration,
+  reusedFromSubmissionId,
+  deletionState,
 }: AttributionCaptureSummaryProps) {
   const i18n = useI18n();
   const activeLocale: Locale = localeProp ?? i18n.locale;
   const copy = useMemo(() => COPY[activeLocale], [activeLocale]);
 
-  const observedInvite = attribution?.observed_invite ?? null;
-  const campaignId = attribution?.campaign_id ?? null;
-  const campaignRevision = attribution?.campaign_revision ?? null;
-  const observedAt = attribution?.observed_at ?? null;
-  const observedSynthetic = attribution?.observed_synthetic === true;
+  const isDeleted =
+    deletionState === "DELETION_PENDING" ||
+    deletionState === "DELETED" ||
+    state === "DELETION_PENDING" ||
+    state === "DELETED";
+
+  const observedInvite =
+    attribution?.observed_invite ?? lastTouch?.observed_invite ?? firstTouch?.observed_invite ?? null;
+  const campaignId =
+    attribution?.campaign_id ?? lastTouch?.campaign_id ?? firstTouch?.campaign_id ?? null;
+  const campaignRevision =
+    attribution?.campaign_revision ??
+    lastTouch?.campaign_revision ??
+    firstTouch?.campaign_revision ??
+    null;
+  const observedAt =
+    attribution?.observed_at ?? lastTouch?.observed_at ?? firstTouch?.observed_at ?? null;
+  const observedSynthetic =
+    attribution?.observed_synthetic === true ||
+    lastTouch?.observed_synthetic === true ||
+    firstTouch?.observed_synthetic === true;
 
   const hasObservedContext =
-    attribution?.observed_kind === "OBSERVED_CONTEXT" &&
+    (attribution?.observed_kind === "OBSERVED_CONTEXT" ||
+      Boolean(observedInvite) ||
+      Boolean(campaignId)) &&
     (Boolean(observedInvite) || Boolean(campaignId));
 
-  const selfReport = attribution?.self_report ?? null;
+  // Privacy invariant: NEVER display self_report when submission is deleted/deletion-pending.
+  const selfReport = isDeleted ? null : (attribution?.self_report ?? null);
   const matchedChoice = useMemo(() => {
     if (!selfReport || !choices || choices.length === 0) {
       return null;
@@ -178,9 +271,8 @@ export function AttributionCaptureSummary({
     return choices.find((c) => c.choice_id === selfReport.choice_id) ?? null;
   }, [choices, selfReport]);
 
-  const evidenceQuality = attribution?.evidence_quality ?? "UNKNOWN";
-  const evidenceLabel =
-    copy.evidenceLabels[evidenceQuality] ?? `${evidenceQuality}`;
+  const evidenceQuality = attribution?.evidence_quality ?? (hasObservedContext ? "OBSERVED_ONLY" : "UNKNOWN");
+  const evidenceLabel = copy.evidenceLabels[evidenceQuality] ?? `${evidenceQuality}`;
 
   const resolvedChoiceDisplay = selfReport
     ? matchedChoice
@@ -191,6 +283,78 @@ export function AttributionCaptureSummary({
     selfReport?.other_text && selfReport.other_text.trim()
       ? selfReport.other_text.trim()
       : null;
+
+  const renderTouchCard = (
+    touch: TouchHistoryItem,
+    title: string,
+    testId: string,
+  ) => {
+    const safeSelfReport = isDeleted ? null : touch.self_report;
+    return (
+      <div
+        className="card-subtle stack-xs"
+        data-testid={testId}
+        style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+      >
+        <div className="row-between">
+          <strong className="text-sm">{title}</strong>
+          <div className="row-wrap">
+            <StatusBadge
+              tone={touch.observed_invite || touch.campaign_id ? "info" : "neutral"}
+              label={touch.provenance}
+            />
+            {touch.is_reused_form && (
+              <StatusBadge tone="info" label={copy.reusedTagLabel} />
+            )}
+          </div>
+        </div>
+        <dl className="status-dl">
+          <div className="status-dl-row">
+            <dt>{copy.evidenceIdLabel}</dt>
+            <dd>
+              <code className="mono-id">{touch.evidence_id}</code>
+            </dd>
+          </div>
+          <div className="status-dl-row">
+            <dt>{copy.generationLabel}</dt>
+            <dd>#{touch.entry_generation}</dd>
+          </div>
+          {touch.observed_invite && (
+            <div className="status-dl-row">
+              <dt>{copy.observedInviteLabel}</dt>
+              <dd>
+                <code className="mono-id">{touch.observed_invite}</code>
+              </dd>
+            </div>
+          )}
+          {touch.campaign_id && (
+            <div className="status-dl-row">
+              <dt>{copy.campaignIdLabel}</dt>
+              <dd>
+                <code className="mono-id">
+                  {touch.campaign_revision !== null
+                    ? `${touch.campaign_id} (${copy.campaignRevisionPrefix} ${touch.campaign_revision})`
+                    : touch.campaign_id}
+                </code>
+              </dd>
+            </div>
+          )}
+          {safeSelfReport && (
+            <div className="status-dl-row">
+              <dt>{copy.selectedChoiceLabel}</dt>
+              <dd>
+                <code className="mono-id">{safeSelfReport.choice_id}</code>
+              </dd>
+            </div>
+          )}
+          <div className="status-dl-row">
+            <dt>{copy.acceptedAtLabel}</dt>
+            <dd>{formatUtcDateTime(touch.accepted_at, activeLocale)}</dd>
+          </div>
+        </dl>
+      </div>
+    );
+  };
 
   return (
     <section
@@ -216,11 +380,31 @@ export function AttributionCaptureSummary({
         />
       </div>
 
-      {state && (
-        <p className="text-xs text-muted" style={{ margin: 0 }}>
-          {copy.submissionStatePrefix}: <code className="mono-id">{state}</code>
-        </p>
-      )}
+      <div className="row-wrap">
+        {state && (
+          <span className="text-xs text-muted">
+            {copy.submissionStatePrefix}: <code className="mono-id">{state}</code>
+          </span>
+        )}
+        {typeof confirmedEntryGeneration === "number" && confirmedEntryGeneration >= 1 && (
+          <StatusBadge
+            tone={confirmedEntryGeneration > 1 ? "ok" : "info"}
+            label={
+              confirmedEntryGeneration > 1
+                ? `${copy.entryGenerationPrefix}: #${confirmedEntryGeneration} (${copy.reentrySuffix})`
+                : `${copy.entryGenerationPrefix}: #${confirmedEntryGeneration}`
+            }
+            testId="reentry-generation-badge"
+          />
+        )}
+        {reusedFromSubmissionId && (
+          <StatusBadge
+            tone="info"
+            label={`${copy.reusedFormPrefix}: ${reusedFromSubmissionId}`}
+            testId="reused-form-badge"
+          />
+        )}
+      </div>
 
       {/* Block 1: Observed Route / Campaign (NEVER populated from self-report) */}
       <div
@@ -289,7 +473,7 @@ export function AttributionCaptureSummary({
         </div>
       </div>
 
-      {/* Block 2: User Self-Report */}
+      {/* Block 2: User Self-Report (scrubbed when deleted) */}
       <div
         className="card-subtle stack-xs"
         data-testid="attr-self-report-block"
@@ -298,17 +482,23 @@ export function AttributionCaptureSummary({
         <div className="row-between">
           <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.selfReportBlockTitle}</h3>
           <StatusBadge
-            tone={selfReport ? "ok" : "neutral"}
+            tone={isDeleted ? "warn" : selfReport ? "ok" : "neutral"}
             label={
-              selfReport
-                ? copy.selfReportedBadgeLabel
-                : copy.notYetSubmittedBadgeLabel
+              isDeleted
+                ? copy.deletedSelfReportBadgeLabel
+                : selfReport
+                  ? copy.selfReportedBadgeLabel
+                  : copy.notYetSubmittedBadgeLabel
             }
             testId="attr-self-report-badge"
           />
         </div>
 
-        {selfReport ? (
+        {isDeleted ? (
+          <p className="text-muted text-sm" style={{ margin: 0 }}>
+            {copy.deletedSelfReportBody}
+          </p>
+        ) : selfReport ? (
           <dl className="status-dl" data-testid="attr-self-report-details">
             <div className="status-dl-row">
               <dt>{copy.selectedChoiceLabel}</dt>
@@ -339,6 +529,88 @@ export function AttributionCaptureSummary({
           </p>
         )}
       </div>
+
+      {/* Block 3: Deterministic First / Last Touch cards */}
+      {(firstTouch || lastTouch) && (
+        <div className="stack-xs" style={{ minWidth: 0 }}>
+          {firstTouch &&
+            renderTouchCard(firstTouch, copy.firstTouchTitle, "touch-first-card")}
+          {lastTouch &&
+            renderTouchCard(lastTouch, copy.lastTouchTitle, "touch-last-card")}
+        </div>
+      )}
+
+      {/* Block 4: Ordered Touch History timeline */}
+      {touchHistory && touchHistory.length > 0 && (
+        <div
+          className="card-subtle stack-xs"
+          data-testid="touch-history-list"
+          style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+        >
+          <div className="row-between">
+            <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.touchHistoryTitle}</h3>
+            <StatusBadge tone="neutral" label={String(touchHistory.length)} />
+          </div>
+          <ul
+            className="stack-xs"
+            style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}
+          >
+            {touchHistory.map((item) => {
+              const safeSelf = isDeleted ? null : item.self_report;
+              return (
+                <li
+                  key={item.evidence_id}
+                  className="card stack-xs"
+                  data-testid={`touch-history-item-${item.evidence_id}`}
+                  style={{ padding: "10px", minWidth: 0 }}
+                >
+                  <div className="row-between">
+                    <span className="text-xs">
+                      <strong>#{item.entry_generation}</strong> ·{" "}
+                      <code className="mono-id">{item.evidence_id}</code>
+                    </span>
+                    <StatusBadge
+                      tone={item.observed_invite || item.campaign_id ? "info" : "neutral"}
+                      label={item.provenance}
+                    />
+                  </div>
+                  <div className="row-wrap text-xs text-muted">
+                    <span>
+                      {copy.provenanceLabel}: {item.provenance}
+                    </span>
+                    {item.observed_invite && (
+                      <span>
+                        {copy.observedInviteLabel}:{" "}
+                        <code className="mono-id">{item.observed_invite}</code>
+                      </span>
+                    )}
+                    {item.campaign_id && (
+                      <span>
+                        {copy.campaignIdLabel}:{" "}
+                        <code className="mono-id">
+                          {item.campaign_revision !== null
+                            ? `${item.campaign_id} (${copy.campaignRevisionPrefix} ${item.campaign_revision})`
+                            : item.campaign_id}
+                        </code>
+                      </span>
+                    )}
+                    {safeSelf && (
+                      <span>
+                        {copy.selectedChoiceLabel}:{" "}
+                        <code className="mono-id">{safeSelf.choice_id}</code>
+                      </span>
+                    )}
+                    <span>
+                      {copy.acceptedAtLabel}:{" "}
+                      {formatUtcDateTime(item.accepted_at, activeLocale)}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <p className="text-xs text-muted" style={{ margin: 0 }}>
         {copy.separationNote}
