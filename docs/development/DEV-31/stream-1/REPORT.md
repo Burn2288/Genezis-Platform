@@ -45,3 +45,13 @@
   - Balanced `()`, `{}`, `[]` delimiters verified via token-aware Rust scanner across all 11 Rust files.
   - Trait-bound and signature audit: verified `Default` enums, zero invalid `Eq` derives on structs holding `serde_json::Value` (`SpacesIdempotencyRecord`, `SpacesState`), and exact signature alignment between `spaces/mod.rs`, `browser_session.rs`, and all 5 Wave 2 stubs.
   - Protected paths untouched: `docs/d2/v2/**`, `Cargo.*`, `vendor/**`, `.github/**`, `scripts/ci/**`, `crates/runtime/src/authority/**`, `docs/development/DEV-01..30/**`, and `main`.
+
+## 3. Post-Wave 3A Seam Fix (`browser_session.rs` on `9428139f`)
+
+- **Issue (`S9` analysis of `WAVE3A_MERGE=9428139f`):** `CR-06.access.request.v1` checks `req.input.resource_id` in `entry.resource_meta`, which did not contain DEV-31 resources from `spaces.resources` (`res-alpha-vip`, `res-alpha-app`, `res-alpha-news`, `res-alpha-topic`, `res-beta-app`), causing `res-alpha-vip` requests to return `404 RESOURCE_NOT_FOUND` and `res-alpha-topic` (`FORUM_TOPIC`) to return `404` instead of `409 INVALID_STATE`.
+- **Fix in `crates/runtime/src/core_ops/browser_session.rs::handle_access_queue_contract`:**
+  1. For `CR-06.access.request.v1`, after `ensure_synthetic_dev25_fixtures` and tenant visibility check (`access_queue::authz::ensure_tenant_visible`, preserving `404` cross-tenant isolation), looks up `spaces.resources[rid]` for `tenant_id`:
+     - If `space.navigation_only || space.kind == SpaceKind::ForumTopic`: rolls back UOW and returns `409 INVALID_STATE` (`FORUM_TOPIC_NOT_GRANTABLE`).
+     - Otherwise, if `!entry.resource_meta.contains_key(rid)`: registers a matching `ResourceEntryMeta` entry (`Channel` -> `ResourceKind::Channel`; `PrivateChat`/`AppSection` -> `ResourceKind::Supergroup`, `community_id: Some(space.community_id)`, `tenant_id: space.tenant_id`) WITHOUT modifying `entry.policies` (zero DEV-29 impact).
+  2. Right after `Ok(outcome)`, invokes `spaces::admission_bridge::issue_starter_grants_on_approval` for both `CR-07.request.{decide,override}.v1` (`decision == "APPROVE"`) and `CR-06.access.request.v1` (`state == "APPROVED"` when `outcome.mutated`).
+- **Static Verification:** Verified strictly 2 modified S1 files (`browser_session.rs`, `REPORT.md`), `0` CR, `0` TAB, `0` Rust 1.88 let-chains, `0` `let gen`, `0` ambient `Utc::now()`/`Local::now()`, exact 14 `ResourceEntryMeta` fields, and balanced Rust delimiters.
