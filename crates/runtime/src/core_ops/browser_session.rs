@@ -22,6 +22,7 @@ use super::{
     management_ops::{
         self, ActorContext, SUBJECT_APPROVER, SUBJECT_BOOTSTRAP_OWNER, SUBJECT_INVITEE,
     },
+    migration::{self, MigrationContext, MigrationSecurityReferencesInput},
     onboarding::{
         self, OnboardingContext, SecurityReferencesInput,
         model::{SUBJECT_ANALYTICS_ADMIN, SUBJECT_APPLICANT_2, SUBJECT_PRIVACY_AGENT},
@@ -247,12 +248,13 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
-/// Returns true if `child_id` is handled by DEV-25 / DEV-26 / DEV-27 / DEV-29 / DEV-30 / DEV-31 `BrowserSessionService`.
+/// Returns true if `child_id` is handled by DEV-25..DEV-32 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
         || spaces::is_dev31_spaces_contract(child_id)
+        || migration::is_dev32_migration_contract(child_id)
     {
         return true;
     }
@@ -304,6 +306,7 @@ fn is_browser_cookie_mutation(child_id: &str) -> bool {
         || entry::is_dev29_mutation_contract(child_id)
         || access_queue::is_dev30_mutation_contract(child_id)
         || spaces::is_dev31_mutation_contract(child_id)
+        || migration::is_dev32_mutation_contract(child_id)
     {
         return true;
     }
@@ -852,6 +855,12 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         ) {
             updated = true;
         }
+        if migration::model::seed_dev32_fixtures(
+            &mut state.migration,
+            migration::model::DEV32_SEED_TS_SECS,
+        ) {
+            updated = true;
+        }
         return updated;
     }
 
@@ -1344,6 +1353,10 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
     let _ = spaces::model::seed_dev31_fixtures(
         &mut state.spaces,
         spaces::model::DEV31_SEED_TS_SECS,
+    );
+    let _ = migration::model::seed_dev32_fixtures(
+        &mut state.migration,
+        migration::model::DEV32_SEED_TS_SECS,
     );
 
     true
@@ -2033,6 +2046,10 @@ impl BrowserSessionService {
             }
             cid if spaces::is_dev31_spaces_contract(cid) => {
                 self.handle_spaces_contract(cid, &req_val, meta, &corr)
+                    .await
+            }
+            cid if migration::is_dev32_migration_contract(cid) => {
+                self.handle_migration_contract(cid, &req_val, meta, &corr)
                     .await
             }
             _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
@@ -3165,12 +3182,13 @@ impl BrowserSessionService {
                 })
                 .map(|r| r.locale.clone())
         });
-        let outcome = match home_projection::handle_home_read_with_all_domains_and_spaces(
+        let outcome = match home_projection::handle_home_read_with_all_domains_and_migration(
             &locked.state.ux_home,
             &locked.state.onboarding,
             Some(&locked.state.entry),
             Some(&locked.state.access_queue),
             Some(&locked.state.spaces),
+            Some(&locked.state.migration),
             &locked.state.authority,
             subject_opt.as_deref(),
             preferred_locale.as_deref(),
@@ -4566,6 +4584,116 @@ impl BrowserSessionService {
         }
     }
 
+    async fn handle_migration_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let req_tenant_id = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str);
+        let effective_locale = locked
+            .state
+            .preferences
+            .records
+            .values()
+            .find(|r| {
+                r.subject_id == session.subject_id
+                    && ((r.scope_kind == "TENANT"
+                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                        || r.scope_kind == "GLOBAL_OWNER")
+            })
+            .map(|r| r.locale.clone())
+            .or_else(|| {
+                req_tenant_id
+                    .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
+                    .map(|tp| tp.locale.clone())
+            })
+            .unwrap_or_else(|| "ru".to_owned());
+
+        let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
+        let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
+        let security_references = req_val.get("security_references").and_then(|v| {
+            serde_json::from_value::<MigrationSecurityReferencesInput>(v.clone()).ok()
+        });
+
+        let ctx = MigrationContext {
+            subject_id: &session.subject_id,
+            session_id: &session.session_id,
+            session_purpose: &session.purpose,
+            session_expires_at_secs: session.expires_at_secs,
+            audience_bot_id: &session.audience_bot_id,
+            locale: &effective_locale,
+            correlation_id: corr,
+            now_secs,
+            idempotency_key,
+            expected_version,
+            security_references,
+        };
+
+        let dispatch_res =
+            migration::dispatch_migration_contract(child_id, &mut locked.state, &ctx, req_val);
+
+        match dispatch_res {
+            Ok(outcome) => {
+                if outcome.mutated || seeded {
+                    let rcpt = fresh_id("dev32-mig")?;
+                    let op_name = migration::dev32_audit_operation_name(child_id);
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        op_name,
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("MIGRATION_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(outcome.envelope))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
+    }
+
     async fn handle_guarded_preflight(
         &self,
         command_id: &str,
@@ -5729,6 +5857,53 @@ mod tests {
                 .spaces
                 .grants
                 .contains_key(spaces::model::GRANT_ALPHA_SEED_1)
+        );
+        assert_eq!(state.access_queue.requests.len(), 2);
+        assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
+    }
+
+    #[test]
+    fn dev32_migration_contract_routing_and_fixture_seeding_preserve_prior_fixtures() {
+        for cid in [
+            "CR-06.migration.plan.v1",
+            "CR-06.migration.start.v1",
+            "CR-06.migration.pause.v1",
+            "CR-06.migration.resume.v1",
+            "CR-06.migration.cancel.v1",
+            "CR-06.migration.finish.v1",
+            "CR-06.migration.read.v1",
+            "CR-06.migration.projection.v1",
+            "CR-06.migration.step.v1",
+        ] {
+            assert!(is_dev25_contract(cid));
+        }
+
+        assert!(is_browser_cookie_mutation("CR-06.migration.plan.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.start.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.pause.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.resume.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.cancel.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.finish.v1"));
+        assert!(is_browser_cookie_mutation("CR-06.migration.step.v1"));
+        assert!(!is_browser_cookie_mutation("CR-06.migration.read.v1"));
+        assert!(!is_browser_cookie_mutation("CR-06.migration.projection.v1"));
+
+        let mut state = MfaState::default();
+        assert!(ensure_synthetic_dev25_fixtures(&mut state));
+        assert!(!ensure_synthetic_dev25_fixtures(&mut state));
+
+        assert_eq!(state.migration.candidates.len(), 7);
+        assert!(
+            state
+                .migration
+                .candidates
+                .contains_key(migration::model::CAND_ALPHA_UNVERIFIED)
+        );
+        assert!(
+            state
+                .migration
+                .candidates
+                .contains_key(migration::model::CAND_BETA_1)
         );
         assert_eq!(state.access_queue.requests.len(), 2);
         assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);

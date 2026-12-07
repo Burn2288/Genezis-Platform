@@ -265,6 +265,12 @@ pub fn is_supported_assurance_command(cmd: &str) -> bool {
             | "CR-04.form.publish.v1"
             | "CR-01.settings.update.v1"
             | "CR-01.initial_spaces.publish.v1"
+            | "CR-06.migration.plan.v1"
+            | "CR-06.migration.start.v1"
+            | "CR-06.migration.pause.v1"
+            | "CR-06.migration.resume.v1"
+            | "CR-06.migration.cancel.v1"
+            | "CR-06.migration.finish.v1"
     )
 }
 
