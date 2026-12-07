@@ -833,13 +833,7 @@ fn compute_cohort_analytics(
         })
         .collect();
 
-    if top_suppressed {
-        for g in &mut all_groups {
-            if g.completed_count > 0 {
-                g.suppressed = true;
-            }
-        }
-    } else if policy_enabled && !all_groups.is_empty() {
+    if !top_suppressed && policy_enabled && !all_groups.is_empty() {
         // Primary small-group pass: mark every group with 0 < completed_count < min_k.
         let mut suppressed_count = 0usize;
         for g in &mut all_groups {
@@ -876,12 +870,23 @@ fn compute_cohort_analytics(
         }
     }
 
-    // Zero suppressed group counts as protocol placeholders and track suppressed unknowns.
+    // B28-01 Issue B (06_ONBOARDING.md:177): on a top-level suppressed slice, clear all
+    // source groups so zero group rows, zero cursor, and zero group-count hints are emitted.
+    if top_suppressed {
+        all_groups.clear();
+    }
+
+    // Zero suppressed group counts as protocol placeholders, mask nullable identifying
+    // fields (B28-01 Issue D), and track visible unknowns.
     let mut suppressed_groups_count: u64 = 0;
     let mut visible_unknown_sum: u64 = 0;
     for g in &mut all_groups {
         if g.suppressed {
             suppressed_groups_count = suppressed_groups_count.saturating_add(1);
+            g.choice_id = None;
+            g.choice_label = None;
+            g.campaign_id = None;
+            g.campaign_revision = None;
             g.completed_count = 0;
             g.unknown_count = 0;
         } else {
@@ -892,8 +897,10 @@ fn compute_cohort_analytics(
     let (eligible_count, answered_count, unknown_count) = if top_suppressed {
         (0, 0, 0)
     } else {
-        // Never leak a suppressed UNKNOWN group's exact count through top-level unknown_count.
-        let safe_unknown = if policy_enabled && raw_unknown_count > 0 && raw_unknown_count < min_k {
+        // B28-01 Issue D: never leak a suppressed UNKNOWN group's exact count even when
+        // mixed with visible (>= min_k) UNKNOWN groups.
+        let hidden_unknown = raw_unknown_count.saturating_sub(visible_unknown_sum);
+        let safe_unknown = if policy_enabled && hidden_unknown > 0 && hidden_unknown < min_k {
             visible_unknown_sum
         } else {
             raw_unknown_count
@@ -920,17 +927,15 @@ fn compute_cohort_analytics(
 
     let observed_coverage = make_rate(raw_observed_num, raw_answered_count);
     let campaign_coverage = make_rate(raw_campaign_num, raw_answered_count);
+    // B28-01 Issue A: always zero excluded_non_comparable_count when discrepancy_rate is
+    // suppressed so answered_count - excluded_non_comparable_count cannot reconstruct den.
     let discrepancy_rate = if top_suppressed
         || (policy_enabled && raw_comparable_den > 0 && raw_comparable_den < min_k)
     {
         DiscrepancyMetric {
             numerator: 0,
             denominator: 0,
-            excluded_non_comparable_count: if top_suppressed {
-                0
-            } else {
-                raw_excluded_non_comparable
-            },
+            excluded_non_comparable_count: 0,
             suppressed: true,
         }
     } else {
@@ -941,39 +946,46 @@ fn compute_cohort_analytics(
             suppressed: false,
         }
     };
-    let confirmed_reentry_rate = if policy_enabled && reentry_den > 0 && reentry_den < min_k {
-        RateMetric {
-            numerator: 0,
-            denominator: 0,
-            suppressed: true,
-        }
-    } else {
-        RateMetric {
-            numerator: reentry_num,
-            denominator: reentry_den,
-            suppressed: false,
-        }
-    };
+    // B28-01 Issue C: enforce top_suppressed guard on confirmed_reentry_rate as well.
+    let confirmed_reentry_rate =
+        if top_suppressed || (policy_enabled && reentry_den > 0 && reentry_den < min_k) {
+            RateMetric {
+                numerator: 0,
+                denominator: 0,
+                suppressed: true,
+            }
+        } else {
+            RateMetric {
+                numerator: reentry_num,
+                denominator: reentry_den,
+                suppressed: false,
+            }
+        };
 
     // 5. Paginate deterministic source_groups with snapshot-pinned cursor.
-    let total_groups = all_groups.len();
-    let page_slice = if offset >= total_groups {
-        Vec::new()
+    let (page_slice, next_cursor) = if top_suppressed {
+        (Vec::new(), None)
     } else {
-        let end = offset.saturating_add(limit).min(total_groups);
-        all_groups[offset..end].to_vec()
-    };
-    let next_cursor = if offset.saturating_add(limit) < total_groups {
-        Some(encode_cursor(
-            community_filter,
-            from_secs,
-            to_secs,
-            as_of_secs,
-            offset.saturating_add(limit),
-            current_watermark_epoch,
-        ))
-    } else {
-        None
+        let total_groups = all_groups.len();
+        let slice = if offset >= total_groups {
+            Vec::new()
+        } else {
+            let end = offset.saturating_add(limit).min(total_groups);
+            all_groups[offset..end].to_vec()
+        };
+        let cursor = if offset.saturating_add(limit) < total_groups {
+            Some(encode_cursor(
+                community_filter,
+                from_secs,
+                to_secs,
+                as_of_secs,
+                offset.saturating_add(limit),
+                current_watermark_epoch,
+            ))
+        } else {
+            None
+        };
+        (slice, cursor)
     };
 
     let snapshot_watermark_secs = if onboarding.analytics_watermark_at_secs > 0 {
@@ -2215,14 +2227,23 @@ mod tests {
         assert_eq!(v1_other["completed_count"], 3);
         assert_eq!(v1_other["suppressed"], false);
 
-        // Small v1 groups (< 3) MUST be suppressed with placeholder 0
-        let v1_unknown = groups
+        // Small v1 groups (< 3) MUST be suppressed with placeholder 0 AND masked nullable
+        // identifying fields so (choice_id, campaign_id) cannot cross-reveal hidden counts.
+        let suppressed_rows: Vec<&Value> = groups
             .iter()
-            .find(|g| g["form_version"] == 1 && g["choice_id"] == "ch-unknown")
-            .expect("v1 ch-unknown group");
-        assert_eq!(v1_unknown["suppressed"], true);
-        assert_eq!(v1_unknown["completed_count"], 0);
-        assert_eq!(v1_unknown["unknown_count"], 0);
+            .filter(|g| g["suppressed"] == true)
+            .collect();
+        assert_eq!(suppressed_rows.len(), 3);
+        for g in suppressed_rows {
+            assert_eq!(g["form_version"], 1);
+            assert!(g["choice_id"].is_null());
+            assert!(g["choice_label"].is_null());
+            assert!(g["campaign_id"].is_null());
+            assert!(g["campaign_revision"].is_null());
+            assert_eq!(g["completed_count"], 0);
+            assert_eq!(g["unknown_count"], 0);
+            assert_eq!(g["meaning_source"], MEANING_SOURCE);
+        }
         // Top-level unknown_count must not leak suppressed 1-row unknown group
         assert_eq!(res["unknown_count"], 0);
 
@@ -2322,6 +2343,10 @@ mod tests {
         assert_eq!(groups.len(), 2);
         assert!(groups.iter().all(|g| g["suppressed"] == true));
         assert!(groups.iter().all(|g| g["completed_count"] == 0));
+        assert!(groups.iter().all(|g| g["choice_id"].is_null()));
+        assert!(groups.iter().all(|g| g["choice_label"].is_null()));
+        assert!(groups.iter().all(|g| g["campaign_id"].is_null()));
+        assert!(groups.iter().all(|g| g["campaign_revision"].is_null()));
     }
 
     #[test]
@@ -2503,5 +2528,171 @@ mod tests {
         let err_win = handle_analytics_read(&mfa.onboarding, &mfa.privacy, &ctx, &bad_win)
             .expect_err("from >= to must fail");
         assert_eq!(err_win.status, 400);
+    }
+
+    #[test]
+    fn b28_01_suppression_consistency_closes_issues_a_b_c_d() {
+        let mut mfa = MfaState::default();
+        seed_control_domain_records(&mut mfa);
+        let ctx = make_ctx(SUBJECT_ANALYTICS_ADMIN, T1);
+
+        // 1. Issue B & C: comm-small (top_suppressed == true) with page.limit = 1 AND >= 3
+        //    entry_generations on comm-small MUST emit source_groups=[], next_cursor=null,
+        //    suppressed_groups_count=0, and confirmed_reentry_rate.suppressed=true.
+        for i in 0..3 {
+            let subj = format!("subj-sm-gen-{i}");
+            let gk = OnboardingState::entry_generation_key("proj-alpha", "comm-small", &subj);
+            mfa.onboarding
+                .entry_generations
+                .entry(gk)
+                .or_default()
+                .push(EntryGenerationRecord {
+                    generation_id: format!("gen-sm-{i}"),
+                    tenant_id: "proj-alpha".to_owned(),
+                    community_id: "comm-small".to_owned(),
+                    subject_id: subj,
+                    entry_generation: 1,
+                    status: "INITIAL_PRESENT".to_owned(),
+                    confirmed_present: true,
+                    left_at_secs: None,
+                    entered_at_secs: Some(T0 + 100 + i * 10),
+                    created_at_secs: T0 + 100 + i * 10,
+                    synthetic_adapter: true,
+                    dedup_key: None,
+                });
+        }
+
+        let small_read_req = json!({
+            "request_id": "req-b28-small-read",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha", "resource_id": "comm-small" },
+            "input": {
+                "from": format_utc_rfc3339(T0),
+                "to": format_utc_rfc3339(T1),
+                "as_of": format_utc_rfc3339(T1),
+                "page": { "limit": 1 }
+            }
+        });
+        let small_read =
+            handle_analytics_read(&mfa.onboarding, &mfa.privacy, &ctx, &small_read_req)
+                .expect("comm-small read");
+        assert_eq!(small_read.envelope["result"]["suppressed"], true);
+        assert_eq!(
+            small_read.envelope["result"]["source_groups"]
+                .as_array()
+                .expect("arr")
+                .len(),
+            0
+        );
+        assert!(small_read.envelope["result"]["next_cursor"].is_null());
+
+        let small_proj_req = json!({
+            "request_id": "req-b28-small-proj",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": {
+                "view": "ANALYTICS",
+                "community_id": "comm-small",
+                "from": format_utc_rfc3339(T0),
+                "to": format_utc_rfc3339(T1),
+                "as_of": format_utc_rfc3339(T1),
+                "page": { "limit": 1 }
+            }
+        });
+        let small_proj =
+            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &small_proj_req)
+                .expect("comm-small projection");
+        let small_an = &small_proj.envelope["result"]["analytics"];
+        assert_eq!(small_an["suppressed"], true);
+        assert_eq!(small_an["source_groups"].as_array().expect("arr").len(), 0);
+        assert!(small_an["next_cursor"].is_null());
+        assert_eq!(small_an["suppressed_groups_count"], 0);
+        assert_eq!(small_an["confirmed_reentry_rate"]["suppressed"], true);
+        assert_eq!(small_an["confirmed_reentry_rate"]["numerator"], 0);
+        assert_eq!(small_an["confirmed_reentry_rate"]["denominator"], 0);
+
+        // 2. Issue A: comm-analytics post-deletion of comparable submission sub-c2
+        //    (answered_count=9, raw_comparable_den=2 < 3) MUST suppress discrepancy_rate AND
+        //    zero excluded_non_comparable_count so 9 - 7 = 2 cannot reconstruct hidden den.
+        mfa.onboarding
+            .ensure_sub_ext_mut("sub-c2")
+            .deletion_status = SubmissionPrivacyStatus::DeletionPending;
+        mfa.onboarding
+            .bump_analytics_watermark(T1 + 20, "SUBMISSION_DELETED");
+
+        let post_del_req = json!({
+            "request_id": "req-b28-post-del",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": {
+                "view": "ANALYTICS",
+                "community_id": "comm-analytics",
+                "from": format_utc_rfc3339(T0),
+                "to": format_utc_rfc3339(T1),
+                "as_of": format_utc_rfc3339(T1)
+            }
+        });
+        let post_del =
+            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &post_del_req)
+                .expect("post-del projection");
+        let post_del_an = &post_del.envelope["result"]["analytics"];
+        assert_eq!(post_del_an["suppressed"], false);
+        assert_eq!(post_del_an["answered_count"], 9);
+        assert_eq!(post_del_an["discrepancy_rate"]["suppressed"], true);
+        assert_eq!(post_del_an["discrepancy_rate"]["numerator"], 0);
+        assert_eq!(post_del_an["discrepancy_rate"]["denominator"], 0);
+        assert_eq!(
+            post_del_an["discrepancy_rate"]["excluded_non_comparable_count"],
+            0
+        );
+
+        // 3. Issue D (unknown_count): mixed visible UNKNOWN group (3 on v2) + suppressed UNKNOWN
+        //    group (1 on v1) MUST report unknown_count == 3 (visible_unknown_sum), NOT 4.
+        let mut mfa_unk = MfaState::default();
+        seed_control_domain_records(&mut mfa_unk);
+        for i in 0..3 {
+            let sid = format!("sub-unk-v2-{i}");
+            let subj = format!("subj-unk-v2-{i}");
+            mfa_unk.onboarding.submissions.insert(
+                sid.clone(),
+                OnboardingSubmissionRecord {
+                    submission_id: sid,
+                    tenant_id: "proj-alpha".to_owned(),
+                    community_id: "comm-analytics".to_owned(),
+                    subject_id: subj,
+                    form_id: "form-analytics-v1".to_owned(),
+                    form_version: 2,
+                    rules_version: 1,
+                    entry_generation: 1,
+                    state: SubmissionState::Submitted,
+                    version: 2,
+                    answer: Some(SourceAnswer {
+                        choice_id: "ch-unknown".to_owned(),
+                        other_text: None,
+                    }),
+                    accepted_rules: true,
+                    rules_accepted_at_secs: Some(T0 + 700 + i),
+                    initial_space_policy_id: "isp-analytics".to_owned(),
+                    initial_space_policy_revision: 1,
+                    expiry_reason: None,
+                    created_at_secs: T0 + 680 + i,
+                    last_activity_at_secs: T0 + 700 + i,
+                    expires_at_secs: T0 + DEFAULT_SUBMISSION_TTL_SECS,
+                    submitted_at_secs: Some(T0 + 700 + i),
+                },
+            );
+        }
+
+        let mixed_unk_req = json!({
+            "request_id": "req-b28-mixed-unk",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha", "resource_id": "comm-analytics" },
+            "input": {
+                "from": format_utc_rfc3339(T0),
+                "to": format_utc_rfc3339(T1),
+                "as_of": format_utc_rfc3339(T1)
+            }
+        });
+        let mixed_unk =
+            handle_analytics_read(&mfa_unk.onboarding, &mfa_unk.privacy, &ctx, &mixed_unk_req)
+                .expect("mixed unknown read");
+        assert_eq!(mixed_unk.envelope["result"]["suppressed"], false);
+        assert_eq!(mixed_unk.envelope["result"]["unknown_count"], 3);
     }
 }
