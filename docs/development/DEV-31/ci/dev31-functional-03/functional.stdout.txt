@@ -1,0 +1,29 @@
+
+running 1 test
+test dev31_spaces_grants_functional_test ... DEV31_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV31_SCREENSHOT 01_spaces_catalog.png bytes=73880 dims=390x844 sha256=07194d26d0da17428221a9ce53f548d086764adf79e4ff977b032b2ebea6ac93
+DEV31_CRITERION_01=PASS
+DEV31_SCREENSHOT 02_starter_policy_publish.png bytes=81628 dims=390x844 sha256=3a2a3116e77b4b54cb498f8b8f0b08bbae4945398f9e81f7bcc183ef2e7b5956
+DEV31_CRITERION_02=PASS
+DEV31_SCREENSHOT 03_interests_and_topic_nav.png bytes=64485 dims=390x844 sha256=1cc62ba134a9e963e6706d01d80b279c5602857d305e77a809769443b4faf0ec
+DEV31_CRITERION_03=PASS
+DEV31_SCREENSHOT 04_additional_space_request.png bytes=74799 dims=390x844 sha256=e11ed7c3026b844ac18020e4f523a28ef99afe2be01359b9942ab1a68f9c8e57
+DEV31_CRITERION_04=PASS
+DEV31_SCREENSHOT 05_grant_issued.png bytes=74541 dims=390x844 sha256=1708eb02121e75903fc20a7534c091bbdcb7a9957ef96ab5293204697e1c0ddf
+DEV31_CRITERION_05=PASS
+DEV31_SCREENSHOT 06_grant_revoked_expired.png bytes=76612 dims=390x844 sha256=1dfca1d9d7c1bdd72ede2d4a2185ab127aebf84997b4aef9ab24af974adb3d19
+DEV31_CRITERION_06=PASS
+DEV31_SCREENSHOT 07_onboarding_grant_status.png bytes=80602 dims=390x844 sha256=be36fb7b33a01c6cbbf2e320dc26dd7bce8d08aaad3d93a88cc385634f8f0857
+DEV31_CRITERION_07=PASS
+DEV31_SCREENSHOT 08_mobile_320px.png bytes=52683 dims=320x640 sha256=672b80f35eb19600eab5e41f1d1168577722ea1606294aa26203aea0c98b1b83
+DEV31_CRITERION_08=PASS
+DEV31_SCREENSHOT 09_desktop_spaces.png bytes=93979 dims=1280x800 sha256=cbdd87476c7e6bba4fdd7911e40d0dbad418e154ddb56d7b8adb4c7b756e8145
+DEV31_CRITERION_09=PASS
+DEV31_SCREENSHOT 10_english_spaces.png bytes=70021 dims=390x844 sha256=4154883811daea697ae0a02dec4720b7e623bc05f7407b247e3c402a202cf1d3
+DEV31_SPACES_MATRIX_JSON={"features":{"FC-SPACE-STARTER":"PASS","FC-SPACE-INTEREST":"PASS","FC-SPACE-REQUEST":"PASS","FC-SPACE-GRANT":"PASS","FC-SPACE-RESOURCE-GUARD":"PASS"},"restart_persisted":true,"scenarios_count":10,"matrix":{"c01_catalog_filters_topic_nav_tenant_isolation":"PASS","c02_starter_policy_stepup_replay_legacy_pin":"PASS","c03_member_interests_and_topic_nav_only":"PASS","c04_additional_vip_request_approval_and_topic_409":"PASS","c05_direct_grant_idempotency_rbac_honest_observation":"PASS","c06_grant_revoke_expire_cas_409_terminal_409":"PASS","c07_sanction_blocks_grant_and_onboarding_row3_pin":"PASS","c08_post_restart_pg_durability_and_mobile_320px":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner":"PASS","c10_english_locale_clean_runtime_and_10_pngs":"PASS"}}
+DEV31_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.33s
+

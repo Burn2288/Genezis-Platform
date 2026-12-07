@@ -1,0 +1,126 @@
+{
+  "task": "DEV-31",
+  "run_label": "dev31-functional-03",
+  "workflow": "functional-test-ci.yml",
+  "run_id": 47908822787,
+  "job_id": 146940452914,
+  "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47908822787",
+  "conclusion": "success",
+  "tested_commit": "d2bf01e5f1810285651058268b4ab8568036f1f8",
+  "tested_tree": "ff90e272e79ca744066acc10717a374c06172464",
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "artifacts": [
+    {
+      "kind": "functional",
+      "id": 16100252545,
+      "name": "genezis-ci-functional-dev31-functional-03-47908822787-1",
+      "zip_bytes": 3415,
+      "digest": "sha256:d138cde1ac7d9c1ae8f7bde6508845587888cdc3a14a38346e9e3435337cd685",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47908822787/artifacts/16100252545"
+    },
+    {
+      "kind": "screenshots",
+      "id": 16099817493,
+      "name": "genezis-ci-screenshots-dev31-functional-03-47908822787-1",
+      "zip_bytes": 725288,
+      "digest": "sha256:a89e9899a30f44eeec62a48b2edd363913d6da4ae9292979083aa2ec706a4008",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/47908822787/artifacts/16099817493"
+    }
+  ],
+  "archived_file_count": 13,
+  "total_png_bytes": 743230,
+  "functional_files": [
+    {
+      "path": "CI_RUN_MANIFEST.json",
+      "bytes": 3861,
+      "sha256": "040b7b83328fb3cb2ab329811581c5ea51d276d8865a8b117b0c7c954e8115da"
+    },
+    {
+      "path": "RESULT_SUMMARY.json",
+      "bytes": 536,
+      "sha256": "c0a35304abebdf8210dc1a08a8b16b94b6ca6080b0763310f79f041304abf575"
+    },
+    {
+      "path": "functional.stdout.txt",
+      "bytes": 2690,
+      "sha256": "914165725ca963c88a0842a2b98eac1331dde3cfa7af553f170aca06a2097926"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "screenshots/01_spaces_catalog.png",
+      "bytes": 73880,
+      "width": 390,
+      "height": 844,
+      "sha256": "07194d26d0da17428221a9ce53f548d086764adf79e4ff977b032b2ebea6ac93"
+    },
+    {
+      "path": "screenshots/02_starter_policy_publish.png",
+      "bytes": 81628,
+      "width": 390,
+      "height": 844,
+      "sha256": "3a2a3116e77b4b54cb498f8b8f0b08bbae4945398f9e81f7bcc183ef2e7b5956"
+    },
+    {
+      "path": "screenshots/03_interests_and_topic_nav.png",
+      "bytes": 64485,
+      "width": 390,
+      "height": 844,
+      "sha256": "1cc62ba134a9e963e6706d01d80b279c5602857d305e77a809769443b4faf0ec"
+    },
+    {
+      "path": "screenshots/04_additional_space_request.png",
+      "bytes": 74799,
+      "width": 390,
+      "height": 844,
+      "sha256": "e11ed7c3026b844ac18020e4f523a28ef99afe2be01359b9942ab1a68f9c8e57"
+    },
+    {
+      "path": "screenshots/05_grant_issued.png",
+      "bytes": 74541,
+      "width": 390,
+      "height": 844,
+      "sha256": "1708eb02121e75903fc20a7534c091bbdcb7a9957ef96ab5293204697e1c0ddf"
+    },
+    {
+      "path": "screenshots/06_grant_revoked_expired.png",
+      "bytes": 76612,
+      "width": 390,
+      "height": 844,
+      "sha256": "1dfca1d9d7c1bdd72ede2d4a2185ab127aebf84997b4aef9ab24af974adb3d19"
+    },
+    {
+      "path": "screenshots/07_onboarding_grant_status.png",
+      "bytes": 80602,
+      "width": 390,
+      "height": 844,
+      "sha256": "be36fb7b33a01c6cbbf2e320dc26dd7bce8d08aaad3d93a88cc385634f8f0857"
+    },
+    {
+      "path": "screenshots/08_mobile_320px.png",
+      "bytes": 52683,
+      "width": 320,
+      "height": 640,
+      "sha256": "672b80f35eb19600eab5e41f1d1168577722ea1606294aa26203aea0c98b1b83"
+    },
+    {
+      "path": "screenshots/09_desktop_spaces.png",
+      "bytes": 93979,
+      "width": 1280,
+      "height": 800,
+      "sha256": "cbdd87476c7e6bba4fdd7911e40d0dbad418e154ddb56d7b8adb4c7b756e8145"
+    },
+    {
+      "path": "screenshots/10_english_spaces.png",
+      "bytes": 70021,
+      "width": 390,
+      "height": 844,
+      "sha256": "4154883811daea697ae0a02dec4720b7e623bc05f7407b247e3c402a202cf1d3"
+    }
+  ]
+}
