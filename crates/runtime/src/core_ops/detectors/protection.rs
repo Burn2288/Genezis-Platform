@@ -1733,6 +1733,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         let already = handle_protection_start(
             &auth,
             &mut mgmt,
@@ -1750,7 +1751,7 @@ mod tests {
                     "activated_at_ms": expires_12_15_ms - 1,
                 },
                 "idempotency_key": "idem-start-dup",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-start-active" },
             }),
         )
@@ -1830,6 +1831,7 @@ mod tests {
             Some(&mode_id_1),
             t0,
         );
+        let expected_ver = detectors.version;
         let stop_expired = handle_protection_stop(
             &auth,
             &mut mgmt,
@@ -1846,7 +1848,7 @@ mod tests {
                     "stopped_at_ms": expires_12_15_ms + 1_000,
                 },
                 "idempotency_key": "idem-stop-exp",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-stop-expired" },
             }),
         )
@@ -1855,6 +1857,7 @@ mod tests {
         assert_eq!(stop_expired.envelope["result"]["state"], "EXPIRED");
 
         // Start generation 2 using the unburned proof-start-active, then manually stop it.
+        let expected_ver = detectors.version;
         let started_2 = handle_protection_start(
             &auth,
             &mut mgmt,
@@ -1872,7 +1875,7 @@ mod tests {
                     "activated_at_ms": expires_12_15_ms + 5_000,
                 },
                 "idempotency_key": "idem-start-2",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-start-active" },
             }),
         )
@@ -1892,6 +1895,7 @@ mod tests {
             Some(&mode_id_2),
             t0,
         );
+        let expected_ver = detectors.version;
         let stopped_2 = handle_protection_stop(
             &auth,
             &mut mgmt,
@@ -1908,7 +1912,7 @@ mod tests {
                     "stopped_at_ms": expires_12_15_ms + 10_000,
                 },
                 "idempotency_key": "idem-stop-2",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-stop-2" },
             }),
         )
@@ -1967,6 +1971,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         handle_protection_start(
             &auth,
             &mut mgmt,
@@ -1984,7 +1989,7 @@ mod tests {
                     "activated_at_ms": TS_12_00_Z_MS,
                 },
                 "idempotency_key": "idem-s1",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-s1" },
             }),
         )
@@ -2119,6 +2124,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         handle_protection_start(
             &auth,
             &mut mgmt,
@@ -2136,7 +2142,7 @@ mod tests {
                     "activated_at_ms": TS_12_00_Z_MS,
                 },
                 "idempotency_key": "idem-q-start",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-quota-1" },
             }),
         )
@@ -2406,6 +2412,7 @@ mod tests {
         assert_eq!(replay.envelope["result"], first.envelope["result"]);
 
         // Replaying consumed proof with a new idempotency key -> 409 INVALID_STATE.
+        let expected_ver = detectors.version;
         let proof_replay = handle_protection_start(
             &auth,
             &mut mgmt,
@@ -2423,7 +2430,7 @@ mod tests {
                     "activated_at_ms": TS_12_00_Z_MS + 1_000_000,
                 },
                 "idempotency_key": "idem-su-replay",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-once" },
             }),
         )
@@ -2515,6 +2522,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         let s1 = handle_protection_start(
             &auth,
             &mut mgmt,
@@ -2532,7 +2540,7 @@ mod tests {
                     "activated_at_ms": TS_23_59_Z_MS,
                 },
                 "idempotency_key": "idem-ms1",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-m-start-1" },
             }),
         )
@@ -2577,6 +2585,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         let s2 = handle_protection_start(
             &auth,
             &mut mgmt,
@@ -2594,7 +2603,7 @@ mod tests {
                     "activated_at_ms": ts_00_01_z_ms,
                 },
                 "idempotency_key": "idem-ms2",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-m-start-2" },
             }),
         )
@@ -2649,6 +2658,7 @@ mod tests {
             None,
             t0,
         );
+        let expected_ver = detectors.version;
         handle_protection_start(
             &auth,
             &mut mgmt,
@@ -2666,7 +2676,7 @@ mod tests {
                     "activated_at_ms": ts_next_23_59_ms,
                 },
                 "idempotency_key": "idem-ms3",
-                "expected_version": detectors.version,
+                "expected_version": expected_ver,
                 "security_references": { "proof_id": "proof-m-start-3" },
             }),
         )

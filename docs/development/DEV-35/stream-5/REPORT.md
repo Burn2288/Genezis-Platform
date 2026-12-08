@@ -46,3 +46,10 @@ No other files were touched (zero changes to `detectors/{mod,model,authz,project
   5. `independent_protection_rolling_24h_suppression_across_utc_midnight`
 - Local Windows host lacks `cargo`; full Rust/Clippy/CI verification runs on Linux `ubuntu-24.04` CI.
 - Local Python static audit PASS: LF-only (`0` CR), `0` tabs, trailing LF, `0` Cyrillic/non-ASCII, `0` Rust let-chains, `0` reserved `gen` identifiers, `0` ambient clock calls, balanced delimiters, exact Wave 1 handler signatures, zero unused imports, and exact model struct field verification.
+
+## CI Fix (`E0502` Two-Phase Borrow in Unit Tests)
+
+- Base SHA: `30d28b09c3c4aaedba2b0c78cd09dd70e0917e96` (after `dev35-functional-01` `unit-workspace-lib` failure `E0502_protection.rs_1743`).
+- Hoisted `let expected_ver = detectors.version;` before all 10 unit test calls in `crates/runtime/src/core_ops/detectors/protection.rs` that previously passed `&mut detectors` and read `detectors.version` inside `&json!({ ... })` in the same call expression.
+- Re-ran static AST/regex scan across the entire `protection.rs`: `0` `&mut var` + `var.*` conflicts remain, LF-only (`0` CR, `0` tabs, `0` non-ASCII), balanced delimiters.
+
