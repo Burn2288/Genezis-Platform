@@ -42,6 +42,8 @@ export interface AppShellProps {
   moderationPermitted?: boolean;
   onGoRules?: () => void;
   rulesPermitted?: boolean;
+  onGoProtection?: () => void;
+  protectionPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -60,6 +62,7 @@ const DEV27_NAV_COPY = {
     migration: "Миграция",
     moderation: "Модерация",
     rules: "Правила",
+    protection: "Защита",
   },
   en: {
     community: "Community",
@@ -72,6 +75,7 @@ const DEV27_NAV_COPY = {
     migration: "Migration",
     moderation: "Moderation",
     rules: "Rules",
+    protection: "Protection",
   },
 } as const;
 
@@ -109,6 +113,8 @@ export function AppShell({
   moderationPermitted,
   onGoRules,
   rulesPermitted,
+  onGoProtection,
+  protectionPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -153,6 +159,7 @@ export function AppShell({
   const migrationActive = currentRoute.kind === "migration";
   const moderationActive = currentRoute.kind === "moderation";
   const rulesActive = currentRoute.kind === "rules";
+  const protectionActive = currentRoute.kind === "protection";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -185,6 +192,14 @@ export function AppShell({
       home.hasPermittedAction("rule.preview") ||
       home.hasPermittedAction("rule.draft") ||
       home.hasPermittedAction("rule.publish"));
+  const canShowProtection =
+    protectionPermitted ??
+    (home.hasPermittedAction("detectors.read") ||
+      home.hasPermittedAction("detectors.evaluate") ||
+      home.hasPermittedAction("detectors.review") ||
+      home.hasPermittedAction("detectors.policy.manage") ||
+      home.hasPermittedAction("detectors.protection.manage") ||
+      home.hasPermittedAction("CR-18.detectors.projection.v1"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -395,6 +410,17 @@ export function AppShell({
                 onClick={onGoRules}
               >
                 {dev27Nav.rules}
+              </button>
+            )}
+            {showMgmtNav && onGoProtection && canShowProtection && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-protection"
+                aria-current={protectionActive ? "page" : undefined}
+                onClick={onGoProtection}
+              >
+                {dev27Nav.protection}
               </button>
             )}
             <button
