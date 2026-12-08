@@ -11,6 +11,7 @@ pub mod authority_port;
 pub mod bootstrap_bridge;
 pub mod browser_session;
 pub mod config_native;
+pub mod detectors;
 pub mod entry;
 pub mod home_projection;
 pub mod http_server;

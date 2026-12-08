@@ -1212,6 +1212,46 @@ pub fn handle_home_read_with_all_domains_and_rule_editor(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_detectors(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        spaces_state,
+        migration_state,
+        moderation_state,
+        rule_editor_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-35 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-35 Detectors & Newcomer/Raid Protection capabilities
+/// (`detectors.read`, `detectors.evaluate`, `detectors.review`, `detectors.policy.manage`,
+/// `detectors.protection.manage`, plus `CR-18.detectors.projection.v1` when `detectors.read`
+/// is held) from `DetectorsState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_detectors(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    migration_state: Option<&super::migration::model::MigrationState>,
+    moderation_state: Option<&super::moderation::model::ModerationState>,
+    rule_editor_state: Option<&super::rule_editor::model::RuleEditorState>,
+    detectors_state: Option<&super::detectors::model::DetectorsState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1550,6 +1590,62 @@ pub fn handle_home_read_with_all_domains_and_rule_editor(
                         resource_id: None,
                     });
                 }
+            }
+        }
+        if let Some(detectors) = detectors_state {
+            let det_caps = [
+                (
+                    super::detectors::model::DetectorCapability::DetectorsRead,
+                    "detectors.read",
+                ),
+                (
+                    super::detectors::model::DetectorCapability::DetectorsEvaluate,
+                    "detectors.evaluate",
+                ),
+                (
+                    super::detectors::model::DetectorCapability::DetectorsReview,
+                    "detectors.review",
+                ),
+                (
+                    super::detectors::model::DetectorCapability::DetectorsPolicyManage,
+                    "detectors.policy.manage",
+                ),
+                (
+                    super::detectors::model::DetectorCapability::DetectorsProtectionManage,
+                    "detectors.protection.manage",
+                ),
+            ];
+            for (cap, cmd_id) in det_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && super::detectors::authz::has_detector_capability(
+                        authority,
+                        detectors,
+                        &ob_comm.tenant_id,
+                        sid,
+                        cap,
+                        now_secs,
+                    )
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+            if set.len() < MAX_PERMITTED_ACTIONS
+                && super::detectors::authz::has_detector_capability(
+                    authority,
+                    detectors,
+                    &ob_comm.tenant_id,
+                    sid,
+                    super::detectors::model::DetectorCapability::DetectorsRead,
+                    now_secs,
+                )
+            {
+                set.insert(PermittedActionDescriptor {
+                    command_id: "CR-18.detectors.projection.v1".to_owned(),
+                    resource_id: None,
+                });
             }
         }
         permitted_actions = set.into_iter().collect();
@@ -2973,5 +3069,96 @@ mod tests {
         assert!(!mod_d34_cmds.contains(&"rule.publish"));
         assert!(!mod_d34_cmds.contains(&"rule.rollback"));
         assert!(!mod_d34_cmds.contains(&"rule.disable"));
+
+        // DEV-35 role-free Detectors & Protection permitted_actions projection:
+        let owner_d35_resp = handle_home_read_with_all_domains_and_detectors(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with detectors succeeds");
+        let owner_d35_cmds: Vec<&str> = owner_d35_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        for cap in [
+            "detectors.read",
+            "detectors.evaluate",
+            "detectors.review",
+            "detectors.policy.manage",
+            "detectors.protection.manage",
+            "CR-18.detectors.projection.v1",
+        ] {
+            assert!(owner_d35_cmds.contains(&cap));
+        }
+
+        let mod_d35_resp = handle_home_read_with_all_domains_and_detectors(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            &state.authority,
+            Some("subj-dev25-mod"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("mod home read with detectors succeeds");
+        let mod_d35_cmds: Vec<&str> = mod_d35_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("mod permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(mod_d35_cmds.contains(&"detectors.read"));
+        assert!(mod_d35_cmds.contains(&"detectors.evaluate"));
+        assert!(mod_d35_cmds.contains(&"detectors.review"));
+        assert!(mod_d35_cmds.contains(&"CR-18.detectors.projection.v1"));
+        assert!(!mod_d35_cmds.contains(&"detectors.policy.manage"));
+        assert!(!mod_d35_cmds.contains(&"detectors.protection.manage"));
+
+        let member_d35_resp = handle_home_read_with_all_domains_and_detectors(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            &state.authority,
+            Some("subj-dev25-member"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("member home read with detectors succeeds");
+        let member_d35_cmds: Vec<&str> = member_d35_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("member permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(!member_d35_cmds.contains(&"detectors.read"));
+        assert!(!member_d35_cmds.contains(&"CR-18.detectors.projection.v1"));
     }
 }

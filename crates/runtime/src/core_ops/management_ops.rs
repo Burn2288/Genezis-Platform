@@ -274,6 +274,8 @@ pub fn is_supported_assurance_command(cmd: &str) -> bool {
             | "CR-09.rule.publish.v1"
             | "CR-09.rule.rollback.v1"
             | "CR-09.rule.disable.v1"
+            | "CR-18.protection.start.v1"
+            | "CR-18.protection.stop.v1"
     )
 }
 
