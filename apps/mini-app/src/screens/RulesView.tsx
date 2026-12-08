@@ -1,0 +1,1157 @@
+/**
+ * DEV-34 S3 Rule Editor, Dry-Run Preview & Version Lifecycle Workspace (`/app/rules`).
+ *
+ * Server-backed workspace wired to all 7 DEV-34 contracts + CR-14 Step-Up:
+ * - `CR-09.rule.projection.v1`, `CR-09.rule.list.v1`, `CR-09.rule.preview.v1`
+ * - `CR-09.rule.draft.save.v1` (`CREATE` / `UPDATE`)
+ * - `CR-09.rule.{publish,rollback,disable}.v1` (Step-Up guarded, monotonic history)
+ * - `CR-14.assurance.browser.{start,complete}.v1` + `CR-14.assurance.establish.v1`
+ *
+ * Maintains a single canonical `RuleSpec` across Simple and Advanced JSON modes
+ * without overwriting complex predicates (`all` | `any` | `not` | `regex`), resets
+ * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isApiError } from "../api/client";
+import {
+  disableRuleVersion,
+  fetchRuleProjection,
+  mintRuleStepUpProof,
+  previewRuleDryRun,
+  publishRuleVersion,
+  rollbackRuleVersion,
+  saveRuleDraft,
+  type RuleDetailWire,
+  type RuleProjectionResult,
+  type RuleSpec,
+  type RuleStepUpCommandId,
+  type RuleWriteMode,
+} from "../api/ruleEditor";
+import type { ApiError } from "../api/types";
+import { useI18n } from "../i18n";
+import {
+  RULE_EDITOR_COPY,
+  formatEvaluationLabel,
+  formatRuleStateLabel,
+} from "../i18n/ruleEditorCopy";
+import { StatusBadge, type StatusTone } from "../components/StatusBadge";
+import {
+  ErrorState,
+  LoadingState,
+  OfflineLimitedBanner,
+} from "../components/StateViews";
+import { useLiveAnnouncer } from "../components/LiveAnnouncer";
+import { RuleSimpleEditorPanel } from "../components/RuleSimpleEditorPanel";
+import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
+import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
+
+export interface RulesViewProps {
+  locale: "ru" | "en";
+  activeTenantId: string;
+  subjectId: string;
+  permittedActions: readonly string[];
+  onGoModeration?: () => void;
+}
+
+type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
+type EditorMode = "SIMPLE" | "ADVANCED";
+
+const NEW_RULE_SENTINEL = "__new__";
+
+function makeDefaultDraftSpec(tenantId: string, resourceId: string): RuleSpec {
+  return {
+    ruleId: "rule-custom-draft-1",
+    tenantId,
+    resourceId,
+    version: 1,
+    enabled: true,
+    trigger: "MESSAGE",
+    predicate: {
+      op: "contains",
+      field: "event.text",
+      value: "http://",
+    },
+    actions: [{ type: "warn" }],
+    limitsVersion: 2,
+    priority: 50,
+  };
+}
+
+function cloneRuleSpec(spec: RuleSpec): RuleSpec {
+  return JSON.parse(JSON.stringify(spec)) as RuleSpec;
+}
+
+function computeIsComplexPredicate(spec: RuleSpec): boolean {
+  const op =
+    typeof spec.predicate?.op === "string" ? spec.predicate.op.toLowerCase() : "";
+  if (
+    op === "all" ||
+    op === "any" ||
+    op === "not" ||
+    op === "regex" ||
+    op === "in" ||
+    op === "lt" ||
+    op === "lte"
+  ) {
+    return true;
+  }
+  if (Array.isArray(spec.actions) && spec.actions.length > 1) {
+    return true;
+  }
+  return false;
+}
+
+function extractLatestSpec(
+  rule: RuleDetailWire | null,
+  tenantId: string,
+  resourceId: string,
+): RuleSpec {
+  if (!rule || rule.versions.length === 0) {
+    return makeDefaultDraftSpec(tenantId, resourceId);
+  }
+  const exact =
+    rule.versions.find((v) => v.version === rule.current_version) ??
+    rule.versions[rule.versions.length - 1];
+  return cloneRuleSpec(exact.spec);
+}
+
+function ruleStateTone(state: string): StatusTone {
+  switch (state) {
+    case "PUBLISHED":
+      return "ok";
+    case "DRAFT":
+      return "warn";
+    case "DISABLED":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+export function RulesView(props: RulesViewProps) {
+  const { locale, activeTenantId, permittedActions, onGoModeration } = props;
+  const { translateErrorCode } = useI18n();
+  const copy = RULE_EDITOR_COPY[locale];
+  const { announce } = useLiveAnnouncer();
+
+  const [phase, setPhase] = useState<LoadPhase>("LOADING");
+  const [projection, setProjection] = useState<RuleProjectionResult | null>(null);
+  const [selectedResourceId, setSelectedResourceId] = useState<string>("");
+  const [selectedRuleId, setSelectedRuleId] = useState<string>("");
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
+
+  // Canonical single RuleSpec draft + Simple/Advanced view state
+  const [editorMode, setEditorMode] = useState<EditorMode>("SIMPLE");
+  const [draftSpec, setDraftSpec] = useState<RuleSpec>(() =>
+    makeDefaultDraftSpec(activeTenantId, "res-alpha-1"),
+  );
+  const [advancedJsonText, setAdvancedJsonText] = useState<string>(() =>
+    JSON.stringify(makeDefaultDraftSpec(activeTenantId, "res-alpha-1"), null, 2),
+  );
+  const [advancedJsonError, setAdvancedJsonError] = useState<string | null>(null);
+
+  // Preview & Step-Up state
+  const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);
+  const [previewOutcome, setPreviewOutcome] = useState<{
+    rule_id: string;
+    version: number;
+    state: string;
+    evaluation: string;
+  } | null>(null);
+  const [stepUpProofId, setStepUpProofId] = useState<string>("");
+
+  // Action feedback & error banners
+  const [mutating, setMutating] = useState<boolean>(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedResourceRef = useRef<string>("");
+  const selectedRuleRef = useRef<string>("");
+  const prevTenantRef = useRef<string>(activeTenantId);
+
+  // Clear transient banners on locale switch so RU text never leaks into EN.
+  useEffect(() => {
+    setFeedback(null);
+    setError(null);
+    setAdvancedJsonError(null);
+  }, [locale]);
+
+  useEffect(() => {
+    if (prevTenantRef.current !== activeTenantId) {
+      prevTenantRef.current = activeTenantId;
+      selectedResourceRef.current = "";
+      selectedRuleRef.current = "";
+      setSelectedResourceId("");
+      setSelectedRuleId("");
+      setPreviewOutcome(null);
+      setStepUpProofId("");
+      setFeedback(null);
+      setError(null);
+      setAdvancedJsonError(null);
+      const fresh = makeDefaultDraftSpec(activeTenantId, "res-alpha-1");
+      setDraftSpec(fresh);
+      setAdvancedJsonText(JSON.stringify(fresh, null, 2));
+    }
+  }, [activeTenantId]);
+
+  const mapActionError = useCallback(
+    (err: unknown): string => {
+      if (!isApiError(err)) {
+        return copy.errors.genericActionError;
+      }
+      if (err.offline || err.code === "NETWORK_OFFLINE") {
+        return copy.errors.offlineReadOnly;
+      }
+      switch (err.code) {
+        case "INVALID_RULE_SPEC":
+        case "INVALID_RULE_SCOPE":
+          return copy.errors.invalidRuleSpec;
+        case "STEP_UP_REQUIRED":
+          return copy.errors.stepUpRequired;
+        case "STEP_UP_EXPIRED":
+        case "CHALLENGE_EXPIRED":
+          return copy.errors.stepUpExpired;
+        case "STEP_UP_PROOF_ALREADY_CONSUMED":
+          return copy.errors.stepUpConsumed;
+        case "VERSION_CONFLICT":
+        case "CREATE_EXPECTED_VERSION_CONFLICT":
+          return copy.errors.versionConflict;
+        case "INVALID_STATE":
+          return copy.errors.invalidState;
+        case "FORBIDDEN":
+          return copy.errors.forbiddenAction;
+        default:
+          return translateErrorCode(err.code);
+      }
+    },
+    [copy.errors, translateErrorCode],
+  );
+
+  const parseAdvancedJsonToSpec = useCallback(
+    (
+      rawText: string,
+      fallbackResourceId: string,
+    ): { readonly ok: true; readonly spec: RuleSpec } | { readonly ok: false; readonly message: string } => {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        return { ok: false, message: copy.errors.invalidJsonSyntax };
+      }
+
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { ok: false, message: copy.errors.invalidRuleShape };
+      }
+      const obj = parsed as Record<string, unknown>;
+      const ruleId = typeof obj.ruleId === "string" ? obj.ruleId.trim() : "";
+      const trigger = typeof obj.trigger === "string" ? obj.trigger.trim() : "";
+      const predicate = obj.predicate;
+      const actions = obj.actions;
+      const limitsVersion = obj.limitsVersion;
+
+      if (
+        ruleId.length === 0 ||
+        trigger.length === 0 ||
+        !predicate ||
+        typeof predicate !== "object" ||
+        Array.isArray(predicate) ||
+        typeof (predicate as Record<string, unknown>).op !== "string" ||
+        !Array.isArray(actions) ||
+        limitsVersion !== 2
+      ) {
+        return { ok: false, message: copy.errors.invalidRuleShape };
+      }
+
+      const normalized: RuleSpec = {
+        ruleId,
+        tenantId:
+          typeof obj.tenantId === "string" && obj.tenantId.trim().length > 0
+            ? obj.tenantId.trim()
+            : activeTenantId,
+        resourceId:
+          typeof obj.resourceId === "string" && obj.resourceId.trim().length > 0
+            ? obj.resourceId.trim()
+            : fallbackResourceId,
+        version:
+          typeof obj.version === "number" && Number.isFinite(obj.version) && obj.version >= 1
+            ? Math.floor(obj.version)
+            : 1,
+        enabled: typeof obj.enabled === "boolean" ? obj.enabled : true,
+        trigger,
+        predicate: JSON.parse(JSON.stringify(predicate)) as RuleSpec["predicate"],
+        actions: JSON.parse(JSON.stringify(actions)) as RuleSpec["actions"],
+        limitsVersion: 2,
+        priority:
+          typeof obj.priority === "number" && Number.isFinite(obj.priority)
+            ? Math.floor(obj.priority)
+            : 50,
+      };
+      return { ok: true, spec: normalized };
+    },
+    [activeTenantId, copy.errors.invalidJsonSyntax, copy.errors.invalidRuleShape],
+  );
+
+  const loadWorkspace = useCallback(
+    async (opts?: {
+      readonly resourceId?: string;
+      readonly preferredRuleId?: string;
+      readonly syncDraftFromServer?: boolean;
+      readonly silent?: boolean;
+      readonly signal?: AbortSignal;
+    }) => {
+      if (!opts?.silent) {
+        setPhase("LOADING");
+      }
+      setLoadError(null);
+
+      const reqResourceId =
+        opts && "resourceId" in opts
+          ? (opts.resourceId ?? "")
+          : selectedResourceRef.current;
+
+      try {
+        const res = await fetchRuleProjection(activeTenantId, {
+          resourceId: reqResourceId || undefined,
+          signal: opts?.signal,
+        });
+        if (opts?.signal?.aborted) {
+          return;
+        }
+        const proj = res.result;
+        setProjection(proj);
+        selectedResourceRef.current = proj.resource_id;
+        setSelectedResourceId(proj.resource_id);
+
+        const targetRuleId = (() => {
+          if (opts?.preferredRuleId === NEW_RULE_SENTINEL) {
+            return NEW_RULE_SENTINEL;
+          }
+          if (
+            opts?.preferredRuleId &&
+            proj.rules.some((r) => r.rule_id === opts.preferredRuleId)
+          ) {
+            return opts.preferredRuleId;
+          }
+          if (
+            selectedRuleRef.current &&
+            selectedRuleRef.current !== NEW_RULE_SENTINEL &&
+            proj.rules.some((r) => r.rule_id === selectedRuleRef.current)
+          ) {
+            return selectedRuleRef.current;
+          }
+          return proj.rules[0]?.rule_id ?? NEW_RULE_SENTINEL;
+        })();
+
+        const changedRule = selectedRuleRef.current !== targetRuleId;
+        selectedRuleRef.current = targetRuleId;
+        setSelectedRuleId(targetRuleId);
+
+        if (opts?.syncDraftFromServer !== false || changedRule) {
+          const matchedRule =
+            proj.rules.find((r) => r.rule_id === targetRuleId) ?? null;
+          const nextSpec =
+            targetRuleId === NEW_RULE_SENTINEL
+              ? makeDefaultDraftSpec(activeTenantId, proj.resource_id)
+              : extractLatestSpec(matchedRule, activeTenantId, proj.resource_id);
+          setDraftSpec(nextSpec);
+          setAdvancedJsonText(JSON.stringify(nextSpec, null, 2));
+          setAdvancedJsonError(null);
+        }
+
+        setSelectedSampleIds((prev) => {
+          const validPrev = prev.filter((id) =>
+            proj.sample_events.some((ev) => ev.id === id),
+          );
+          if (validPrev.length > 0) {
+            return validPrev;
+          }
+          return proj.sample_events.length > 0 ? [proj.sample_events[0].id] : [];
+        });
+
+        setPhase("READY");
+        announce(`${copy.announcements.loadedPrefix} ${proj.rules.length}`);
+      } catch (err) {
+        if (opts?.signal?.aborted) {
+          return;
+        }
+        if (isApiError(err)) {
+          setLoadError(err);
+          if (err.offline || err.code === "NETWORK_OFFLINE") {
+            setPhase("OFFLINE_LIMITED");
+            return;
+          }
+          if (err.code === "FORBIDDEN" || err.httpStatus === 403) {
+            setPhase("FORBIDDEN");
+            return;
+          }
+        } else {
+          setLoadError({
+            code: "INVALID_REQUEST",
+            retryable: true,
+          });
+        }
+        setPhase("ERROR");
+      }
+    },
+    [activeTenantId, announce, copy.announcements.loadedPrefix],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadWorkspace({ syncDraftFromServer: true, signal: controller.signal });
+    return () => {
+      controller.abort();
+    };
+  }, [loadWorkspace]);
+
+  const effectivePermitted = useMemo(() => {
+    const set = new Set<string>(permittedActions);
+    if (projection) {
+      for (const action of projection.permitted_actions) {
+        set.add(action);
+      }
+    }
+    return set;
+  }, [permittedActions, projection]);
+
+  const canDraft = effectivePermitted.has("rule.draft");
+  const canPreview =
+    effectivePermitted.has("rule.preview") || effectivePermitted.has("rule.read");
+  const canPublish = effectivePermitted.has("rule.publish");
+  const canRollback = effectivePermitted.has("rule.rollback");
+  const canDisable = effectivePermitted.has("rule.disable");
+  const isOffline = phase === "OFFLINE_LIMITED";
+
+  const activeResourceId =
+    selectedResourceId || projection?.resource_id || "res-alpha-1";
+
+  const activeRule = useMemo<RuleDetailWire | null>(() => {
+    if (!projection || selectedRuleId === NEW_RULE_SENTINEL) {
+      return null;
+    }
+    return projection.rules.find((r) => r.rule_id === selectedRuleId) ?? null;
+  }, [projection, selectedRuleId]);
+
+  const existingRuleForDraft = useMemo<RuleDetailWire | null>(() => {
+    if (!projection) {
+      return null;
+    }
+    const cleanId = draftSpec.ruleId.trim();
+    return projection.rules.find((r) => r.rule_id === cleanId) ?? null;
+  }, [projection, draftSpec.ruleId]);
+
+  const draftWriteMode: RuleWriteMode = existingRuleForDraft ? "UPDATE" : "CREATE";
+  const isComplexPredicate = useMemo(
+    () => computeIsComplexPredicate(draftSpec),
+    [draftSpec],
+  );
+
+  const handleSelectResource = (nextResourceId: string) => {
+    selectedResourceRef.current = nextResourceId;
+    selectedRuleRef.current = "";
+    setSelectedResourceId(nextResourceId);
+    setSelectedRuleId("");
+    setPreviewOutcome(null);
+    setFeedback(null);
+    setError(null);
+    void loadWorkspace({
+      resourceId: nextResourceId,
+      syncDraftFromServer: true,
+      silent: true,
+    });
+  };
+
+  const handleSelectRule = (nextRuleId: string) => {
+    selectedRuleRef.current = nextRuleId;
+    setSelectedRuleId(nextRuleId);
+    setPreviewOutcome(null);
+    setFeedback(null);
+    setError(null);
+    setAdvancedJsonError(null);
+
+    if (nextRuleId === NEW_RULE_SENTINEL) {
+      const fresh = makeDefaultDraftSpec(activeTenantId, activeResourceId);
+      setDraftSpec(fresh);
+      setAdvancedJsonText(JSON.stringify(fresh, null, 2));
+      return;
+    }
+
+    const found = projection?.rules.find((r) => r.rule_id === nextRuleId) ?? null;
+    const nextSpec = extractLatestSpec(found, activeTenantId, activeResourceId);
+    setDraftSpec(nextSpec);
+    setAdvancedJsonText(JSON.stringify(nextSpec, null, 2));
+  };
+
+  const handleSwitchToAdvanced = () => {
+    setAdvancedJsonText(JSON.stringify(draftSpec, null, 2));
+    setAdvancedJsonError(null);
+    setEditorMode("ADVANCED");
+  };
+
+  const handleSwitchToSimple = () => {
+    if (editorMode === "SIMPLE") {
+      return;
+    }
+    const parsed = parseAdvancedJsonToSpec(advancedJsonText, activeResourceId);
+    if (!parsed.ok) {
+      setAdvancedJsonError(parsed.message);
+      return;
+    }
+    setDraftSpec(parsed.spec);
+    setAdvancedJsonError(null);
+    setEditorMode("SIMPLE");
+  };
+
+  const handleSimpleSpecChange = (next: RuleSpec) => {
+    setDraftSpec(next);
+    setAdvancedJsonText(JSON.stringify(next, null, 2));
+    setAdvancedJsonError(null);
+  };
+
+  const handleAdvancedTextChange = (next: string) => {
+    setAdvancedJsonText(next);
+    setAdvancedJsonError(null);
+  };
+
+  const handleFormatJson = () => {
+    const parsed = parseAdvancedJsonToSpec(advancedJsonText, activeResourceId);
+    if (!parsed.ok) {
+      setAdvancedJsonError(parsed.message);
+      return;
+    }
+    setAdvancedJsonText(JSON.stringify(parsed.spec, null, 2));
+    setAdvancedJsonError(null);
+    setFeedback(copy.feedback.jsonFormatted);
+  };
+
+  const handleApplyJson = () => {
+    const parsed = parseAdvancedJsonToSpec(advancedJsonText, activeResourceId);
+    if (!parsed.ok) {
+      setAdvancedJsonError(parsed.message);
+      return;
+    }
+    setDraftSpec(parsed.spec);
+    setAdvancedJsonText(JSON.stringify(parsed.spec, null, 2));
+    setAdvancedJsonError(null);
+    setError(null);
+    setFeedback(copy.feedback.jsonApplied);
+  };
+
+  const handleSaveDraft = async () => {
+    if (isOffline || mutating || !canDraft) {
+      return;
+    }
+
+    let specToUse = draftSpec;
+    if (editorMode === "ADVANCED") {
+      const parsed = parseAdvancedJsonToSpec(advancedJsonText, activeResourceId);
+      if (!parsed.ok) {
+        setAdvancedJsonError(parsed.message);
+        setError(parsed.message);
+        return;
+      }
+      specToUse = parsed.spec;
+      setDraftSpec(parsed.spec);
+      setAdvancedJsonError(null);
+    }
+
+    const cleanRuleId = specToUse.ruleId.trim();
+    if (!cleanRuleId) {
+      setError(copy.errors.invalidRuleShape);
+      return;
+    }
+
+    const existing =
+      projection?.rules.find((r) => r.rule_id === cleanRuleId) ?? null;
+    const writeMode: RuleWriteMode = existing ? "UPDATE" : "CREATE";
+    const expectedVersion = existing ? Math.max(1, existing.current_version) : 1;
+    const targetRuleVersion = existing ? existing.current_version + 1 : 1;
+
+    const canonicalSpec: RuleSpec = {
+      ...specToUse,
+      ruleId: cleanRuleId,
+      tenantId: activeTenantId,
+      resourceId: specToUse.resourceId.trim() || activeResourceId,
+      version: targetRuleVersion,
+      limitsVersion: 2,
+    };
+
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await saveRuleDraft(activeTenantId, {
+        ruleId: cleanRuleId,
+        ruleVersion: targetRuleVersion,
+        rule: canonicalSpec,
+        writeMode,
+        expectedVersion,
+        resourceId: canonicalSpec.resourceId,
+      });
+      setPreviewOutcome(null);
+      setFeedback(`${copy.feedback.draftSavedPrefix} v${res.result.version}`);
+      announce(copy.announcements.draftSaved);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredRuleId: res.result.rule_id,
+        syncDraftFromServer: true,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({
+          resourceId: activeResourceId,
+          preferredRuleId: cleanRuleId,
+          syncDraftFromServer: true,
+          silent: true,
+        });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleToggleSampleId = (id: string) => {
+    setSelectedSampleIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleRunPreview = async () => {
+    if (isOffline || mutating || !canPreview || !activeRule) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await previewRuleDryRun(activeTenantId, {
+        ruleId: activeRule.rule_id,
+        ruleVersion: Math.max(1, activeRule.current_version),
+        sampleEventIds: selectedSampleIds,
+        resourceId: activeRule.resource_id,
+      });
+      setPreviewOutcome(res.result);
+      setFeedback(
+        `${copy.feedback.previewCompletedPrefix} ${formatEvaluationLabel(res.result.evaluation, copy)}`,
+      );
+      announce(copy.announcements.previewCompleted);
+    } catch (err) {
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleMintStepUpProof = async (commandId: RuleStepUpCommandId) => {
+    if (isOffline || mutating) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const targetId = activeRule?.rule_id || draftSpec.ruleId.trim() || undefined;
+      const proofId = await mintRuleStepUpProof(activeTenantId, commandId, targetId);
+      setStepUpProofId(proofId);
+      setFeedback(copy.feedback.stepUpMinted);
+    } catch (err) {
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handlePublish = async (proofId: string) => {
+    if (isOffline || mutating || !canPublish || !activeRule) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await publishRuleVersion(activeTenantId, {
+        ruleId: activeRule.rule_id,
+        ruleVersion: Math.max(1, activeRule.current_version),
+        expectedVersion: Math.max(1, activeRule.current_version),
+        stepUpProofId: proofId,
+        resourceId: activeRule.resource_id,
+      });
+      setStepUpProofId("");
+      setFeedback(`${copy.feedback.publishedPrefix} v${res.result.version}`);
+      announce(copy.announcements.published);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredRuleId: activeRule.rule_id,
+        syncDraftFromServer: true,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({
+          resourceId: activeResourceId,
+          preferredRuleId: activeRule.rule_id,
+          syncDraftFromServer: true,
+          silent: true,
+        });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleRollback = async (targetVersion: number, proofId: string) => {
+    if (isOffline || mutating || !canRollback || !activeRule) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await rollbackRuleVersion(activeTenantId, {
+        ruleId: activeRule.rule_id,
+        targetVersion: Math.max(1, targetVersion),
+        expectedVersion: Math.max(1, activeRule.current_version),
+        stepUpProofId: proofId,
+        resourceId: activeRule.resource_id,
+      });
+      setStepUpProofId("");
+      setFeedback(`${copy.feedback.rolledBackPrefix} v${res.result.version}`);
+      announce(copy.announcements.rolledBack);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredRuleId: activeRule.rule_id,
+        syncDraftFromServer: true,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({
+          resourceId: activeResourceId,
+          preferredRuleId: activeRule.rule_id,
+          syncDraftFromServer: true,
+          silent: true,
+        });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleDisable = async (proofId: string) => {
+    if (isOffline || mutating || !canDisable || !activeRule) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await disableRuleVersion(activeTenantId, {
+        ruleId: activeRule.rule_id,
+        ruleVersion: Math.max(1, activeRule.current_version),
+        expectedVersion: Math.max(1, activeRule.current_version),
+        stepUpProofId: proofId,
+        resourceId: activeRule.resource_id,
+      });
+      setStepUpProofId("");
+      setFeedback(`${copy.feedback.disabledPrefix} v${res.result.version}`);
+      announce(copy.announcements.disabled);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredRuleId: activeRule.rule_id,
+        syncDraftFromServer: true,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({
+          resourceId: activeResourceId,
+          preferredRuleId: activeRule.rule_id,
+          syncDraftFromServer: true,
+          silent: true,
+        });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  return (
+    <section
+      className="rules-workspace stack-md"
+      data-testid="rules-view"
+      aria-label={copy.title}
+      style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+    >
+      {/* Header */}
+      <header
+        className="card rules-card stack-sm"
+        style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+      >
+        <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
+          <div className="stack-xs" style={{ minWidth: 0 }}>
+            <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
+              {copy.title}
+            </h1>
+            <p className="text-sm text-muted" style={{ margin: 0 }}>
+              {copy.subtitle}
+            </p>
+          </div>
+
+          <div className="row-wrap" style={{ gap: "8px" }}>
+            {onGoModeration && (
+              <button
+                type="button"
+                className="btn btn-secondary touch-target"
+                data-testid="rules-go-moderation-btn"
+                onClick={onGoModeration}
+                style={{ minHeight: "44px" }}
+              >
+                {copy.goModerationBtn}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="rules-refresh-btn"
+              disabled={phase === "LOADING" || mutating}
+              onClick={() => {
+                void loadWorkspace({
+                  resourceId: activeResourceId,
+                  preferredRuleId: selectedRuleId || undefined,
+                  syncDraftFromServer: true,
+                });
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {copy.refreshBtn}
+            </button>
+          </div>
+        </div>
+
+        {/* Resource + Rule selectors & Mode Switcher */}
+        {projection && (
+          <div className="stack-sm" style={{ minWidth: 0 }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
+                gap: "12px",
+                minWidth: 0,
+              }}
+            >
+              {projection.resources.length > 0 && (
+                <div className="stack-xs" style={{ minWidth: 0 }}>
+                  <label className="field-label" htmlFor="rules-resource-select">
+                    {copy.resourceLabel}
+                  </label>
+                  <select
+                    id="rules-resource-select"
+                    className="field-select"
+                    data-testid="rules-resource-select"
+                    value={activeResourceId}
+                    disabled={mutating}
+                    onChange={(e) => handleSelectResource(e.target.value)}
+                    style={{
+                      width: "100%",
+                      maxWidth: "100%",
+                      minHeight: "44px",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    {projection.resources.map((res) => (
+                      <option key={res.resource_id} value={res.resource_id}>
+                        {res.name} ({res.resource_type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="stack-xs" style={{ minWidth: 0 }}>
+                <label className="field-label" htmlFor="rules-select">
+                  {copy.ruleSelectLabel}
+                </label>
+                <select
+                  id="rules-select"
+                  className="field-select"
+                  data-testid="rules-select"
+                  value={selectedRuleId || NEW_RULE_SENTINEL}
+                  disabled={mutating}
+                  onChange={(e) => handleSelectRule(e.target.value)}
+                  style={{
+                    width: "100%",
+                    maxWidth: "100%",
+                    minHeight: "44px",
+                    boxSizing: "border-box",
+                  }}
+                >
+                  {projection.rules.map((r) => (
+                    <option key={r.rule_id} value={r.rule_id}>
+                      {r.rule_id} (v{r.current_version} ·{" "}
+                      {formatRuleStateLabel(r.latest_state, copy)})
+                    </option>
+                  ))}
+                  <option value={NEW_RULE_SENTINEL}>{copy.newRuleOption}</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Editor Mode & Draft Save toolbar */}
+            <div
+              className="row-between row-wrap"
+              style={{ gap: "10px", alignItems: "center", minWidth: 0 }}
+            >
+              <div
+                className="row-wrap"
+                role="group"
+                aria-label={copy.editorModeLabel}
+                style={{ gap: "8px", minWidth: 0 }}
+              >
+                <button
+                  type="button"
+                  className={
+                    editorMode === "SIMPLE"
+                      ? "btn btn-primary touch-target"
+                      : "btn btn-secondary touch-target"
+                  }
+                  data-testid="editor-mode-simple-btn"
+                  aria-pressed={editorMode === "SIMPLE"}
+                  onClick={handleSwitchToSimple}
+                  style={{ minHeight: "44px" }}
+                >
+                  {copy.modeSimpleBtn}
+                </button>
+                <button
+                  type="button"
+                  className={
+                    editorMode === "ADVANCED"
+                      ? "btn btn-primary touch-target"
+                      : "btn btn-secondary touch-target"
+                  }
+                  data-testid="editor-mode-advanced-btn"
+                  aria-pressed={editorMode === "ADVANCED"}
+                  onClick={handleSwitchToAdvanced}
+                  style={{ minHeight: "44px" }}
+                >
+                  {copy.modeAdvancedBtn}
+                </button>
+              </div>
+
+              <div className="row-wrap" style={{ gap: "8px", alignItems: "center" }}>
+                {activeRule && (
+                  <StatusBadge
+                    tone={ruleStateTone(activeRule.latest_state)}
+                    label={`v${activeRule.current_version} · ${formatRuleStateLabel(activeRule.latest_state, copy)}`}
+                  />
+                )}
+                <StatusBadge
+                  tone={draftWriteMode === "CREATE" ? "info" : "neutral"}
+                  label={
+                    draftWriteMode === "CREATE"
+                      ? copy.createDraftBadge
+                      : copy.updateDraftBadge
+                  }
+                />
+                {canDraft && (
+                  <button
+                    type="button"
+                    className="btn btn-primary touch-target"
+                    data-testid="rule-draft-save-btn"
+                    disabled={mutating || isOffline}
+                    onClick={() => {
+                      void handleSaveDraft();
+                    }}
+                    style={{ minHeight: "44px" }}
+                  >
+                    {mutating ? copy.savingDraftBtn : copy.saveDraftBtn}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Offline limited banner */}
+      {isOffline && (
+        <OfflineLimitedBanner
+          scopeLabel={activeResourceId}
+          onRetry={() => {
+            void loadWorkspace({
+              resourceId: activeResourceId,
+              preferredRuleId: selectedRuleId || undefined,
+              syncDraftFromServer: false,
+            });
+          }}
+          testId="rules-offline-banner"
+        />
+      )}
+
+      {/* Loading / Forbidden / Error states */}
+      {phase === "LOADING" && (
+        <LoadingState
+          message={copy.loadingMessage}
+          testId="rules-loading-state"
+        />
+      )}
+
+      {phase === "FORBIDDEN" && (
+        <ErrorState
+          code="FORBIDDEN"
+          message={copy.forbiddenTitle}
+          detail={copy.forbiddenBody}
+          correlationId={loadError?.correlation_id ?? null}
+          retryable={false}
+          testId="rules-forbidden-state"
+        />
+      )}
+
+      {phase === "ERROR" && (
+        <ErrorState
+          code={loadError?.code ?? "INVALID_REQUEST"}
+          correlationId={loadError?.correlation_id ?? null}
+          retryable={loadError?.retryable ?? true}
+          onRetry={() => {
+            void loadWorkspace({
+              resourceId: activeResourceId,
+              syncDraftFromServer: true,
+            });
+          }}
+          testId="rules-error-state"
+        />
+      )}
+
+      {/* Feedback & error banners */}
+      {feedback && (
+        <div
+          className="card state-panel state-panel--ok"
+          data-testid="rules-feedback"
+          role="status"
+          aria-live="polite"
+          style={{
+            minWidth: 0,
+            boxSizing: "border-box",
+            border: "1px solid var(--success, #15803D)",
+          }}
+        >
+          <p className="text-sm" style={{ margin: 0, fontWeight: 600 }}>
+            {feedback}
+          </p>
+        </div>
+      )}
+
+      {error && (
+        <div
+          className="card state-panel state-panel--danger"
+          data-testid="rules-error"
+          role="alert"
+          aria-live="assertive"
+          style={{
+            minWidth: 0,
+            boxSizing: "border-box",
+            border: "1px solid var(--danger, #B91C1C)",
+          }}
+        >
+          <p className="text-sm" style={{ margin: 0, fontWeight: 600 }}>
+            {error}
+          </p>
+        </div>
+      )}
+
+      {/* Main Editor + Preview/History Grid */}
+      {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
+        projection !== null && (
+          <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
+            {!canDraft && (
+              <div
+                className="card card-subtle"
+                data-testid="rules-readonly-notice"
+                role="status"
+                style={{ minWidth: 0, boxSizing: "border-box" }}
+              >
+                <p className="text-sm text-muted" style={{ margin: 0 }}>
+                  {copy.readOnlyNotice}
+                </p>
+              </div>
+            )}
+
+            <div
+              className="rules-grid"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
+                gap: "16px",
+                alignItems: "start",
+                minWidth: 0,
+                maxWidth: "100%",
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                {editorMode === "SIMPLE" ? (
+                  <RuleSimpleEditorPanel
+                    locale={locale}
+                    draftSpec={draftSpec}
+                    canDraft={canDraft && !isOffline}
+                    busy={mutating}
+                    isComplexPredicate={isComplexPredicate}
+                    onChangeSpec={handleSimpleSpecChange}
+                  />
+                ) : (
+                  <RuleAdvancedEditorPanel
+                    locale={locale}
+                    jsonText={advancedJsonText}
+                    parseError={advancedJsonError}
+                    canDraft={canDraft && !isOffline}
+                    busy={mutating}
+                    onChangeJsonText={handleAdvancedTextChange}
+                    onFormatJson={handleFormatJson}
+                    onApplyJson={handleApplyJson}
+                  />
+                )}
+              </div>
+
+              <div style={{ minWidth: 0 }}>
+                <RulePreviewAndHistoryPanel
+                  locale={locale}
+                  activeRule={activeRule}
+                  draftVersion={activeRule?.current_version ?? draftSpec.version}
+                  sampleEvents={projection.sample_events}
+                  selectedSampleIds={selectedSampleIds}
+                  previewOutcome={previewOutcome}
+                  durableQuotaUsed={projection.durable_quota_used}
+                  effectsEmittedCount={projection.effects_emitted_count}
+                  auditLog={projection.audit_log}
+                  canPreview={canPreview && !isOffline}
+                  canPublish={canPublish && !isOffline}
+                  canRollback={canRollback && !isOffline}
+                  canDisable={canDisable && !isOffline}
+                  busy={mutating}
+                  stepUpProofId={stepUpProofId}
+                  onChangeStepUpProofId={setStepUpProofId}
+                  onMintStepUpProof={handleMintStepUpProof}
+                  onToggleSampleId={handleToggleSampleId}
+                  onRunPreview={handleRunPreview}
+                  onPublish={handlePublish}
+                  onRollback={handleRollback}
+                  onDisable={handleDisable}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+    </section>
+  );
+}
+
+export default RulesView;
