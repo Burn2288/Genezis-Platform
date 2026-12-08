@@ -91,3 +91,12 @@
   - `0` Rust 1.88 let-chains, `0` edition-2024 reserved `gen` identifiers, `0` ambient `Utc::now()` / `Local::now()`.
   - Balanced Rust delimiters (`()`, `{}`, `[]`) across all Rust files in the change set.
   - Verified zero `Eq` derives on structs holding `serde_json::Value` and verified 1:1 dispatcher-to-stub symbol & parameter arity across all 30 Wave 2 handlers + `handle_portal_projection`.
+
+## 4. Targeted CI Fix #2 (`dev36-functional-02` — `C06_HANDLE_REISSUE`)
+
+- **Base Commit:** `6fc65c2c0dd2d2a41550f7cc4ec4bcec455a5ea3`
+- **Root Cause:** After `CR-16.handle.reissue.review.v1` (`APPROVE`, `reclaim_to_subject_id=None`) transitions a quarantined handle to `HandleState::Available` with `owner_subject_id=None` and `generation=2` (retaining `tenant_id=Some(tenant_id)`), `handle_portal_projection` filtered `handle_records` only to owned handles or `HandleState::Quarantined`, omitting the newly reissued `Available` handle from `HandleRegistryPanel`.
+- **Fix (`crates/runtime/src/core_ops/portal/mod.rs`):**
+  - Updated `handle_records` filter inside `handle_portal_projection` so callers holding `portal.handle.reissue` also see tenant-scoped `HandleState::Available` handles (`h.tenant_id.as_deref() == Some(tenant_id.as_str())`), keeping `owner_subject_id: null` cleanly via `handle_record_to_wire` with zero owner disclosure and strict tenant isolation.
+  - Added regression unit test `portal_projection_exposes_reissued_available_handle_for_reissue_reviewer_only` verifying `AVAILABLE` + `generation=2` + `owner_subject_id=null` visibility for `portal.handle.reissue`, cross-tenant exclusion (`proj-beta` hidden), and exclusion for callers lacking `portal.handle.reissue`.
+- **Static Verification:** Exact 2 exclusive S1 files modified (`portal/mod.rs`, `stream-1/REPORT.md`), LF-only (`0` CR, `0` TAB, `0` non-ASCII in `portal/mod.rs`), `0` Rust 1.88 let-chains, `0` reserved `gen`, `0` ambient `Utc::now()`/`Local::now()`, balanced Rust delimiters, `git diff --cached --check` PASS.

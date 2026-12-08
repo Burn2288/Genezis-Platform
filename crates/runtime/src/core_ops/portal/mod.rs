@@ -745,7 +745,10 @@ pub fn handle_portal_projection(
         .values()
         .filter(|h| {
             h.owner_subject_id.as_deref() == Some(ctx.subject_id)
-                || (has_handle_reissue && h.state == HandleState::Quarantined)
+                || (has_handle_reissue
+                    && (h.state == HandleState::Quarantined
+                        || (h.state == HandleState::Available
+                            && h.tenant_id.as_deref() == Some(tenant_id.as_str()))))
         })
         .map(|h| {
             let own = h.owner_subject_id.as_deref() == Some(ctx.subject_id);
@@ -1174,5 +1177,83 @@ mod tests {
         assert!(is_dev36_mutation_contract("CR-14.op.case.open.v1"));
         assert!(is_dev36_mutation_contract("CR-16.handle.reissue.review.v1"));
         assert!(is_dev36_mutation_contract("CR-19.plan.change.v1"));
+    }
+
+    #[test]
+    fn portal_projection_exposes_reissued_available_handle_for_reissue_reviewer_only() {
+        let mut mfa = crate::mfa::MfaState::default();
+        assert!(crate::core_ops::browser_session::ensure_synthetic_dev25_fixtures(&mut mfa));
+
+        mfa.portal.handles.insert(
+            "nova_handle".to_owned(),
+            HandleRecord {
+                reservation_id: "hres-alpha-1".to_owned(),
+                normalized_handle: "nova_handle".to_owned(),
+                owner_subject_id: None,
+                tenant_id: Some("proj-alpha".to_owned()),
+                state: HandleState::Available,
+                generation: 2,
+                handle_link_token: "hlt-2".to_owned(),
+                last_reissue_reason: Some("REISSUE_CLEARED".to_owned()),
+                version: 3,
+                updated_at_secs: model::DEV36_SEED_TS_SECS,
+            },
+        );
+        mfa.portal.handles.insert(
+            "beta_handle".to_owned(),
+            HandleRecord {
+                reservation_id: "hres-beta-1".to_owned(),
+                normalized_handle: "beta_handle".to_owned(),
+                owner_subject_id: None,
+                tenant_id: Some("proj-beta".to_owned()),
+                state: HandleState::Available,
+                generation: 2,
+                handle_link_token: "hlt-beta-2".to_owned(),
+                last_reissue_reason: Some("BETA_REISSUE".to_owned()),
+                version: 3,
+                updated_at_secs: model::DEV36_SEED_TS_SECS,
+            },
+        );
+
+        let proj_req = json!({
+            "request_id": "req-portal-proj-reissue",
+            "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+            "input": {}
+        });
+
+        // Owner with `portal.handle.reissue` sees tenant-scoped Available generation=2 handle
+        // with `owner_subject_id: null` and NEVER sees foreign `proj-beta` Available handles.
+        let owner_ctx = test_ctx("subj-dev25-owner", model::DEV36_SEED_TS_SECS, "STANDARD");
+        let owner_out = dispatch_portal_contract(
+            "CR-19.portal.projection.v1",
+            &mut mfa,
+            &owner_ctx,
+            &proj_req,
+        )
+        .expect("owner projection succeeds");
+        let handles = owner_out.envelope["result"]["handle_records"]
+            .as_array()
+            .expect("handle_records array");
+        assert_eq!(handles.len(), 1);
+        assert_eq!(handles[0]["normalized_handle"], json!("nova_handle"));
+        assert_eq!(handles[0]["state"], json!("AVAILABLE"));
+        assert_eq!(handles[0]["generation"], json!(2));
+        assert!(handles[0]["owner_subject_id"].is_null());
+
+        // Member without `portal.handle.reissue` does NOT see unowned Available handle records.
+        let member_ctx = test_ctx("subj-dev25-member", model::DEV36_SEED_TS_SECS, "STANDARD");
+        let member_out = dispatch_portal_contract(
+            "CR-19.portal.projection.v1",
+            &mut mfa,
+            &member_ctx,
+            &proj_req,
+        )
+        .expect("member projection succeeds");
+        assert_eq!(
+            member_out.envelope["result"]["handle_records"]
+                .as_array()
+                .map(Vec::len),
+            Some(0)
+        );
     }
 }
