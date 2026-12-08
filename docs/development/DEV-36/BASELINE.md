@@ -1,0 +1,29 @@
+# DEV-36 Authoritative Baseline (`FUNCTIONAL_TEST`)
+
+- **Feature Scope:** Tasks 31, 32, 33, 34 (`24` catalog features):
+  - **Task 31 (Support, Appeals & OP Handoff, `11`):** `FC-SUPPORT-CREATE`, `FC-SUPPORT-LIST`, `FC-SUPPORT-ASSIGN`, `FC-SUPPORT-REPLY`, `FC-SUPPORT-ESCALATE`, `FC-SUPPORT-CLOSE`, `FC-SUPPORT-REOPEN`, `FC-SUPPORT-APPEAL`, `FC-SUPPORT-HOURS`, `FC-DIAG-CASE-LINK`, `FC-OP-JIT`
+  - **Task 32 (Voluntary Profile & Privacy, `6`):** `FC-PROFILE-CREATE`, `FC-PROFILE-READ`, `FC-PROFILE-UPDATE`, `FC-PROFILE-PUBLISH`, `FC-PROFILE-WITHDRAW`, `FC-PROFILE-DELETE`
+  - **Task 33 (Global Handle & Reissue, `4`):** `FC-HANDLE-AVAILABILITY`, `FC-HANDLE-CLAIM`, `FC-HANDLE-RELEASE`, `FC-HANDLE-REISSUE`
+  - **Task 34 (Freemium Plans & Quotas, `3`):** `FC-PLAN-ENTITLEMENT`, `FC-PLAN-QUOTA`, `FC-PLAN-CHANGE`
+  - **Deliverable Horizon:** Final functional build package completing `36/36` roadmap tasks at `FUNCTIONAL_TEST` + Russian owner launch guide (`TEST_STAND_RUNBOOK.md`) and manual testing checklist (`MANUAL_TEST_CHECKLIST.md`).
+- **Working Branch:** `dev/dev-36-support-profile-plans`
+- **Base Commit (DEV-35 Accepted Delivery):** `f251661d822f43ad8ea965f4f8c8c3cff80f83f1`
+- **Base Tree:** `937b9708864c47bd26c0f5a395a1ce80f2186c4b`
+- **Untouched Main (`origin/main`):** `1d9090ed98b37630329c80ed2a1b2d8ae56e9062`
+- **Protected Paths (0 diffs allowed vs base commit):**
+  - `docs/d2/v2/**`, `docs/auditor/**`, `.github/**`, `scripts/ci/**`
+  - `Cargo.toml`, `Cargo.lock`, `crates/*/Cargo.toml`, `apps/*/Cargo.toml`, `apps/mini-app/package*.json`, `vendor/**`, `crates/secret_resolver/**`
+  - `crates/runtime/src/{rules,rule_automation,support_tickets,op_case,privacy}/**`
+  - `crates/runtime/src/core_ops/{entry/flexible.rs,entry/model.rs,moderation/**,rule_editor/**,detectors/**}`
+  - `docs/development/DEV-01..35/**`, `docs/development/DEV-25-30-CLOSURE/**`
+- **Compiler & Runtime Constraints:** Rust `1.85.0` (edition 2024); ZERO `if let ... && ...`, ZERO `let gen`, ZERO `Utc::now()`/`Local::now()` (pass caller `now_secs`), LF-only (`0` CR, `0` tabs in all created/modified files).
+- **Non-Claims & Deferred Boundaries Preserved:**
+  - `active_level=FUNCTIONAL_TEST`
+  - `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`
+  - `production_ready=false`
+  - `achieved_level=NONE`
+  - `GUI_NOT_RUN=false`
+  - `TELEGRAM_LIVE_GUI_NOT_RUN=true`
+  - `OBSERVED_ONLY` preserved (no live Telegram messaging, no OP-portal external auth claims, no live billing/payment provider).
+  - `FC-PLAN-PAYMENTS` remains `PROPOSED` / UNIMPLEMENTED (pricing, billing, and payment provider excluded without a separate owner decision).
+  - `DEFERRED={F14-01,F14-02,F17-01,F17-02}`.

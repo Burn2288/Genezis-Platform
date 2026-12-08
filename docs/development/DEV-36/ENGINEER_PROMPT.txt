@@ -1,0 +1,24 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-36
+
+## FINAL FUNCTIONAL BUILD: SUPPORT, PROFILE/HANDLE, FREEMIUM PLANS & OWNER TEST STAND (`FUNCTIONAL_TEST`)
+
+AUTHORIZATION: START_DEV_36_AUTHORIZED (Owner Directive 2026-12-08).
+LEVEL: FUNCTIONAL_TEST.
+SWARM: ROY V3.0 — ROOT + S1-S10 (existing streams only; zero extra agents).
+
+### 1. Goal
+Complete the final functional build package (`DEV-36`) at `FUNCTIONAL_TEST` level covering all 24 catalog features of Tasks 31–34 plus clear owner launch & manual testing instructions:
+1. **Support, Appeals & OP Handoff (`11` features: `FC-SUPPORT-CREATE`, `FC-SUPPORT-LIST`, `FC-SUPPORT-ASSIGN`, `FC-SUPPORT-REPLY`, `FC-SUPPORT-ESCALATE`, `FC-SUPPORT-CLOSE`, `FC-SUPPORT-REOPEN`, `FC-SUPPORT-APPEAL`, `FC-SUPPORT-HOURS`, `FC-DIAG-CASE-LINK`, `FC-OP-JIT`):**
+   - Synthetic support workspace `/app/support`: unified support availability hours, tenant-scoped ticket creation (`GENERAL` and `APPEAL` bound to a specific `restriction_id`), participant vs team visibility (`INTERNAL` replies hidden from participant), assignee & escalation with reason/audit, close with explanation, version-checked CAS reopen (`expected_version`), appeal review isolated to target `restriction_id` (sibling measures unaffected), redacted diagnostic link (`FC-DIAG-CASE-LINK`), and real-ticket-anchored OP case + independent-authorizer JIT handoff (`FC-OP-JIT`: tenant-only callers rejected `403`, self-approval rejected `403`, bounded expiry & revoke).
+2. **Voluntary Profile & Global Handle (`10` features: `FC-PROFILE-CREATE`, `FC-PROFILE-READ`, `FC-PROFILE-UPDATE`, `FC-PROFILE-PUBLISH`, `FC-PROFILE-WITHDRAW`, `FC-PROFILE-DELETE`, `FC-HANDLE-AVAILABILITY`, `FC-HANDLE-CLAIM`, `FC-HANDLE-RELEASE`, `FC-HANDLE-REISSUE`):**
+   - Synthetic identity workspace `/app/profile`: operational UID works without creating a profile; voluntary `create` with private default (`published_fields=[]`); `update` with CAS `expected_version`; explicit `publish` & `lookup` restricted by audience (`COMMUNITY`/`PUBLIC`); `unpublish` (withdraw) keeping operational UID and handle reserve intact; `delete` terminating Profile separately from operational UID and advancing cleanup watermark + `cache_ack_generation`; normalized global Handle `availability` (no owner disclosure, rate/volume safe), atomic `claim` (`409` duplicate), `release` with quarantine restriction, and Step-Up `reissue.review` advancing handle `generation` so old generation links/cache fail closed.
+3. **Freemium Plans, Quotas & Downgrade Preservation (`3` features: `FC-PLAN-ENTITLEMENT`, `FC-PLAN-QUOTA`, `FC-PLAN-CHANGE`):**
+   - Synthetic plans workspace `/app/plans`: server-enforced plan entitlements (`FREE`, `PRO`, `ENTERPRISE`) strictly separated from RBAC/capabilities (entitlement never grants admin rights) and operations; `quota.check` displaying remaining quota and failing closed (`403 QUOTA_EXCEEDED`) above limit; Step-Up `plan.change` with CAS `expected_version` verifying downgrade (`PRO -> FREE`) preserves tenant data and `read`/`support`/`export`/`correction` access, while upgrade (`FREE -> PRO`) restores quota. No billing/payment provider (`FC-PLAN-PAYMENTS` remains unimplemented).
+4. **Owner Test Stand Docs:** `TEST_STAND_RUNBOOK.md` and `MANUAL_TEST_CHECKLIST.md` in Russian enabling immediate standalone launch and manual verification of all core screens by the owner.
+
+### 2. Constraints
+- Do NOT execute DEV-31–36 integration closure or merge into `main` (awaits independent audit acceptance + separate owner merge decision).
+- Preserve all protected paths (`0` diffs) and all historical non-claims & `DEFERRED={F14-01,F14-02,F17-01,F17-02}`.
+- Strict `1 file = 1 sole editor` (`OWNERSHIP.md`), existing `ROOT + S1-S10` only.
+- Linux CI (`dev36-functional-*`) green with `10/10` criteria, `24/24` features `PASS`, and `10/10` unique clean visually verified PNGs.
+- Full Russian report with 20-segment progress bars, clickable `file:///` links, verified SHAs, and clean `waiting` swarm.
