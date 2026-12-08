@@ -615,16 +615,16 @@ class CdpPage {
     const scope = { kind: 'TENANT', tenant_id: tenantId };
     const intentId = randId('intent-det');
     const challengeId = randId('chg-det');
+    const startInput = {
+      intent_id: intentId,
+      challenge_id: challengeId,
+    };
+    if (intentCommandId) startInput.intent_command_id = intentCommandId;
+    if (intentTargetId) startInput.intent_target_id = intentTargetId;
     const startRes = await this.browserContractCall('CR-14.assurance.browser.start.v1', {
       request_id: randId('req-su-s'),
       scope,
-      input: {
-        intent_id: intentId,
-        challenge_id: challengeId,
-        factor_kind: 'WEBAUTHN',
-        intent_command_id: intentCommandId,
-        intent_target_id: intentTargetId,
-      },
+      input: startInput,
       idempotency_key: randId('idem-su-s'),
       expected_version: 1,
     });
@@ -632,31 +632,36 @@ class CdpPage {
     const u = new URL(startRes.json.result.authorization_url, 'http://127.0.0.1');
     const handoffId = u.searchParams.get('handoff_id') || '';
     const stateNonce = u.searchParams.get('state_nonce') || '';
-    assert(handoffId.length > 0 && stateNonce.length > 0, 'stepup handoff params missing');
+    const browserReceiptId = u.searchParams.get('browser_receipt_id') || '';
+    assert(
+      handoffId.length > 0 && stateNonce.length > 0 && browserReceiptId.length > 0,
+      'stepup handoff params missing',
+    );
 
     const compRes = await this.browserContractCall('CR-14.assurance.browser.complete.v1', {
       request_id: randId('req-su-c'),
       scope,
       input: {
         handoff_id: handoffId,
+        browser_receipt_id: browserReceiptId,
         state_nonce: stateNonce,
-        browser_receipt_id: randId('rcpt-det'),
       },
       idempotency_key: randId('idem-su-c'),
       expected_version: Math.max(1, Number(startRes.json.result.version || 1)),
     });
     assert(compRes.status === 200 && typeof compRes.json?.result?.factor_receipt_id === 'string', `stepup complete failed: ${compRes.status}`);
 
+    const estInput = {
+      challenge_id: compRes.json.result.challenge_id || challengeId,
+      factor_receipt_id: compRes.json.result.factor_receipt_id,
+      require_approval: false,
+    };
+    if (intentCommandId) estInput.intent_command_id = intentCommandId;
+    if (intentTargetId) estInput.intent_target_id = intentTargetId;
     const estRes = await this.browserContractCall('CR-14.assurance.establish.v1', {
       request_id: randId('req-su-e'),
       scope,
-      input: {
-        challenge_id: compRes.json.result.challenge_id || challengeId,
-        factor_receipt_id: compRes.json.result.factor_receipt_id,
-        intent_command_id: intentCommandId,
-        intent_target_id: intentTargetId,
-        require_approval: false,
-      },
+      input: estInput,
       idempotency_key: randId('idem-su-e'),
       expected_version: 1,
     });
@@ -1449,7 +1454,7 @@ async function runPhase1(browser, opts) {
     console.log('DEV35_CRITERION_05=PASS');
 
     // C06: Newcomer / Raid Protection (missing Step-Up 403, UI start 12:00Z 900s, newcomer join -> REVIEW, dup join, unknown history, 12:15Z -> MODE_EXPIRED, Step-Up proof replay 409, UI stop)
-    setStep('C06_NEWCOMER_RAID_PROTECTION');
+    setStep('C06_NO_SU');
     const t1200 = Date.UTC(2026, 11, 14, 12, 0, 0);
     const t1201 = Date.UTC(2026, 11, 14, 12, 1, 0);
     const t1202 = Date.UTC(2026, 11, 14, 12, 2, 0);
@@ -1472,6 +1477,7 @@ async function runPhase1(browser, opts) {
     assert(noSuStart.status === 403, `C06_MISSING_STEPUP expected 403, got ${noSuStart.status}`);
 
     // Start protection at 12:00Z for 900s via UI Step-Up
+    setStep('C06_UI_START');
     await ownerPage.fillTextField('[data-testid="protection-duration-input"]', '900');
     await ownerPage.selectOptionWhenPresent('[data-testid="protection-reason-select"]', 'MANUAL_RAID');
     await ownerPage.fillTextField('[data-testid="protection-time-input"]', String(t1200));
@@ -1497,6 +1503,7 @@ async function runPhase1(browser, opts) {
     curVer = Math.max(1, Number(projActive.json.result.state_version || curVer));
 
     // Observe younger verified newcomer join via UI -> NEWCOMER_PROTECTION_REVIEW (review only)
+    setStep('C06_UI_JOIN');
     await ownerPage.fillTextField('[data-testid="protection-join-subject-input"]', 'subj-dev35-newcomer');
     await ownerPage.fillTextField('[data-testid="protection-join-key-input"]', 'join-dev35-1');
     await ownerPage.setCheckbox('[data-testid="protection-history-known-checkbox"]', true);
@@ -1523,6 +1530,7 @@ async function runPhase1(browser, opts) {
     assert(Boolean(protSupp), 'C06_PROTECTION_SUPPRESSION missing');
 
     // Duplicate join key -> DUPLICATE_JOIN_DEDUP (no extension, 0 extra review)
+    setStep('C06_DUP_UNK_EXP');
     const dupJoin = await ownerPage.browserContractCall('CR-18.protection.observe_join.v1', {
       request_id: randId('req-dj'),
       scope: alphaPrimaryScope,
@@ -1593,6 +1601,7 @@ async function runPhase1(browser, opts) {
     curVer = Math.max(1, Number(expJoin.json?.result?.state_version || curVer));
 
     // Start second mode via API with minted Step-Up proof, then replay consumed proof -> 409, then stop via UI
+    setStep('C06_START2_REPLAY');
     const startProof2 = await ownerPage.mintStepUpProof('proj-alpha', 'CR-18.protection.start.v1', 'res-alpha-1');
     const start2Res = await ownerPage.browserContractCall('CR-18.protection.start.v1', {
       request_id: randId('req-ps2'),
@@ -1622,6 +1631,7 @@ async function runPhase1(browser, opts) {
     assert(replayRes.status === 409, `C06_PROOF_REPLAY expected 409, got ${replayRes.status}`);
 
     // Refresh UI and stop second mode cleanly via Step-Up UI
+    setStep('C06_UI_STOP');
     await ownerPage.clickWhenEnabled('[data-testid="protection-refresh-btn"]');
     await ownerPage.waitProtectionSettled();
     await ownerPage.fillTextField('[data-testid="protection-time-input"]', String(t1300 + 60_000));
