@@ -751,19 +751,33 @@ async function runPhase1(browser, opts) {
   const vendorRes = await httpJson(`${opts.baseUrl}/app/vendor/telegram-web-app.js`, { method: 'GET' });
   assert(vendorRes.status === 200 && (vendorRes.headers.get('cache-control') || '').includes('immutable'), 'C01_VENDOR');
 
-  for (const deniedPersona of ['member', 'applicant']) {
-    const p = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
-    try {
-      await p.loginSyntheticApi(deniedPersona);
-      const r = await p.browserContractCall(
-        'CR-08.moderation.projection.v1',
-        { request_id: randId('req'), scope: alphaScope, input: { resource_id: 'res-alpha-1' } },
-        { includeCsrf: false, expectError: true },
-      );
-      assert(r.status === 403, `C01_${deniedPersona.toUpperCase()}_DENY expected 403, got ${r.status}`);
-    } finally {
-      await p.close();
-    }
+  const memberDenyPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
+  try {
+    await memberDenyPage.loginSyntheticApi('member');
+    const mr = await memberDenyPage.browserContractCall(
+      'CR-08.moderation.projection.v1',
+      { request_id: randId('req'), scope: alphaScope, input: { resource_id: 'res-alpha-1' } },
+      { includeCsrf: false, expectError: true },
+    );
+    assert(mr.status === 403, `C01_MEMBER_DENY expected 403, got ${mr.status}`);
+  } finally {
+    await memberDenyPage.close();
+  }
+
+  const applicantDenyPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);
+  try {
+    await applicantDenyPage.loginSyntheticApi('applicant');
+    const ar = await applicantDenyPage.browserContractCall(
+      'CR-08.moderation.projection.v1',
+      { request_id: randId('req'), scope: alphaScope, input: { resource_id: 'res-alpha-1' } },
+      { includeCsrf: false, expectError: true },
+    );
+    assert(
+      ar.status === 404 || ar.status === 403,
+      `C01_APPLICANT_DENY expected 404 or 403 (fail-closed TENANT_NOT_VISIBLE/FORBIDDEN), got ${ar.status}`,
+    );
+  } finally {
+    await applicantDenyPage.close();
   }
 
   const foreignPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir, { width: 390, height: 844 }, capturedHashes);

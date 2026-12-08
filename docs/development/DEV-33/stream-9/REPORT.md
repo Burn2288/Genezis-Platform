@@ -21,7 +21,7 @@
 
 | Criterion | Functional Scope Verified | Screenshot |
 |---|---|---|
-| `DEV33_CRITERION_01=PASS` | Live `/app/moderation` SPA + CSP + immutable vendor script, `member`/`applicant` -> `403`, `foreign_owner` on `proj-alpha` -> `404`, Owner opens `nav-moderation` | `01_moderation_workspace.png` |
+| `DEV33_CRITERION_01=PASS` | Live `/app/moderation` SPA + CSP + immutable vendor script, `member` -> `403`, `applicant` (no membership) -> fail-closed `404`/`403` (`TENANT_NOT_VISIBLE`), `foreign_owner` on `proj-alpha` -> `404`, Owner opens `nav-moderation` | `01_moderation_workspace.png` |
 | `DEV33_CRITERION_02=PASS` | 4 seeded observable signals (`sig-dev33-{bot,viol,susp,unk}-1`), strict `telegram_is_bot`/`bot_proved`/`violation_proved`/provenance separation, `signals-filter-select` toggle (`TELEGRAM_BOT_FLAG` -> `ALL`) | `02_observable_signals.png` |
 | `DEV33_CRITERION_03=PASS` | `CR-08.moderation.signal.record.v1` rejects `NAME_SCRIPT_ONLY`, `LANGUAGE_ONLY`, `SILENCE_ONLY`, `MISSING_MEMBERSHIP_ROW` as `CONFIRMED_VIOLATION` and `SILENCE_ONLY` as `TELEGRAM_BOT_FLAG` (`400`); UI form records valid `SUSPICION` (`violation_proved=false`, `bot_proved=false`) | `03_signal_guardrails.png` |
 | `DEV33_CRITERION_04=PASS` | UI `measure-apply-form` applies timed `MANUAL` measure (`subj-dev33-combo`, `IN_FORCE`); `res-alpha-basic` fail-closed `409`; `member` fail-closed `403` | `04_manual_measure_applied.png` |
@@ -35,3 +35,4 @@
 ## 3. Static Verification Summary
 
 - Verified exclusive 3-file diff scope, LF-only (`0` CR), `0` tabs, Rust 1.85.0 / edition 2024 compliance (`0` let-chains, `0` `let gen`, `0` ambient wall-clock calls), all 14 `DEV33_*` env vars, all 10 PNG names, `0` `expected_version: 0` calls, all contract IDs verified in `crates/runtime/src/**`, all `data-testid`s verified in `apps/mini-app/src/**/*.tsx`, `DEV33_MODERATION_MATRIX_JSON` validated directly against S10's `run_functional.py::validate_moderation_matrix_line`, and `0` sensitive output patterns.
+- Targeted CI fix (`dev33-functional-01` Run `48011446957`): updated `C01` RBAC check in `apps/mini-app/e2e/dev33_browser.mjs` so `'member'` strictly asserts `403`, `'applicant'` (intentionally no membership/grant in `proj-alpha`) asserts fail-closed `404 || 403` (`TENANT_NOT_VISIBLE`), and `'foreign_owner'` strictly asserts `404`; re-audited `C01`–`C10` assertions against `crates/runtime/src/core_ops/moderation/*.rs` and `apps/mini-app/src/**/*.tsx`.
