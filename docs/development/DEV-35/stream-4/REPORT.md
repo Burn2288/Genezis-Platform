@@ -31,3 +31,11 @@ Preserved the exact Wave 1 public signature locked in `detectors/mod.rs`:
 - **`rbac_member_403_foreign_404_and_foreign_resource_404`:** verifies `403` member denial, `404` foreign tenant isolation, and `404 RESOURCE_NOT_FOUND` on cross-tenant `res-beta-1`.
 - **`privacy_invariant_zero_raw_text_in_flood_projection_and_effective_mode_expiry`:** proves raw secret text is absent from serialized projection JSON (only SHA-256 `message_text_hash` present), separate `FLOOD` & `PROTECTION` suppression entries, and read-only effective `ACTIVE -> EXPIRED` at exact `expires_at_ms` boundary without mutating `DetectorsState`.
 - **Static audit:** LF-only (`0` CR), `0` tabs, `0` non-ASCII bytes in `projection.rs`, balanced delimiters, Rust 1.85.0 / edition 2024 clean (`0` let-chains, `0` `let gen`, `0` ambient `Utc::now()`/`Local::now()`), strictly 2 exclusive S4 files, zero subagents.
+
+---
+
+## 3. Targeted CI Fix (`dev35-functional-02` / `C06`)
+
+- **Root Cause:** `is_mode_effectively_expired` previously inspected `flood_windows.watermark_at_ms` across domains; synthetic anti-flood timestamps in `C05` (`2026-12-16T00:00Z`) prematurely projected `C06` `ProtectionMode` (`2026-12-14T13:00Z..13:10Z`) as `EXPIRED` when `input.now_ms` was omitted.
+- **Fix:** Removed cross-domain `flood_windows` fallback from `is_mode_effectively_expired` and restricted `newcomer_episodes` fallback strictly to post-activation episodes (`e.updated_at_ms >= mode.activated_at_ms`) while preserving explicit `input.now_ms >= mode.expires_at_ms` read-only expiry checks.
+- **Regression Test:** Added `future_flood_watermark_never_expires_active_protection_mode` verifying future flood watermarks and pre-activation episodes never expire an active mode, while explicit `now_ms` and post-activation episodes at `>= expires_at_ms` still project `EXPIRED` read-only.

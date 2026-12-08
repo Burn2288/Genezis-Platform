@@ -175,8 +175,9 @@ fn inactive_protection_mode_wire(tenant_id: &str, community_id: &str, resource_i
 }
 
 /// Computes read-only effective expiration for an `ACTIVE` protection mode against either
-/// an explicit caller `now_ms` or the latest synthetic observation timestamp recorded on
-/// the same `(tenant_id, resource_id)` without mutating state.
+/// an explicit caller `now_ms` or post-activation `newcomer_episodes` recorded on the same
+/// `(tenant_id, resource_id)` without mutating state. Independent `flood_windows` clocks
+/// are never consulted.
 fn is_mode_effectively_expired(
     detectors: &DetectorsState,
     mode: &ProtectionModeRecord,
@@ -191,24 +192,15 @@ fn is_mode_effectively_expired(
     let latest_newcomer_ms = detectors
         .newcomer_episodes
         .values()
-        .filter(|e| e.tenant_id == mode.tenant_id && e.resource_id == mode.resource_id)
+        .filter(|e| {
+            e.tenant_id == mode.tenant_id
+                && e.resource_id == mode.resource_id
+                && e.updated_at_ms >= mode.activated_at_ms
+        })
         .map(|e| e.updated_at_ms)
         .max();
     if let Some(ts_ms) = latest_newcomer_ms {
-        if ts_ms >= mode.expires_at_ms {
-            return true;
-        }
-    }
-    let latest_flood_ms = detectors
-        .flood_windows
-        .values()
-        .filter(|w| w.tenant_id == mode.tenant_id && w.resource_id == mode.resource_id)
-        .map(|w| w.watermark_at_ms)
-        .max();
-    if let Some(ts_ms) = latest_flood_ms {
-        if ts_ms >= mode.expires_at_ms {
-            return true;
-        }
+        return ts_ms >= mode.expires_at_ms;
     }
     false
 }
@@ -971,6 +963,170 @@ mod tests {
         assert_eq!(
             detectors.protection_modes[RESOURCE_ALPHA_PRIMARY].state,
             ProtectionModeState::Active
+        );
+    }
+
+    #[test]
+    fn future_flood_watermark_never_expires_active_protection_mode() {
+        let (auth, mgmt, entry, mut detectors) = seeded();
+        // C05 anti-flood synthetic clock (2026-12-16T00:00:00Z) ahead of C06 protection mode2
+        let flood_future_ms: i64 = 1_797_379_200_000;
+        // C06 mode2 activated at 2026-12-14T13:00:00Z, expires at 2026-12-14T13:10:00Z
+        let mode2_start_ms: i64 = 1_797_253_200_000;
+        let mode2_expires_ms: i64 = mode2_start_ms + 600_000;
+
+        let win_key =
+            DetectorsState::flood_window_key("proj-alpha", RESOURCE_ALPHA_PRIMARY, "subj-flood-c05");
+        detectors.flood_windows.insert(
+            win_key.clone(),
+            FloodWindowRecord {
+                window_key: win_key,
+                tenant_id: "proj-alpha".to_owned(),
+                community_id: "comm-alpha".to_owned(),
+                resource_id: RESOURCE_ALPHA_PRIMARY.to_owned(),
+                subject_id: "subj-flood-c05".to_owned(),
+                binding_epoch: 1,
+                watermark_at_ms: flood_future_ms,
+                threshold_active: true,
+                episode_version: 1,
+                items: Vec::new(),
+            },
+        );
+
+        // Pre-activation newcomer episode from earlier mode1 (2026-12-14T12:15:00Z < mode2_start_ms)
+        let ep1_key =
+            DetectorsState::newcomer_key("proj-alpha", RESOURCE_ALPHA_PRIMARY, "subj-old-newcomer");
+        detectors.newcomer_episodes.insert(
+            ep1_key.clone(),
+            NewcomerEpisodeRecord {
+                episode_key: ep1_key,
+                tenant_id: "proj-alpha".to_owned(),
+                community_id: "comm-alpha".to_owned(),
+                resource_id: RESOURCE_ALPHA_PRIMARY.to_owned(),
+                subject_id: "subj-old-newcomer".to_owned(),
+                history_known: true,
+                first_provider_join_event_key: Some("join-old-1".to_owned()),
+                observed_join_at_ms: Some(mode2_start_ms - 3_600_000),
+                newcomer_until_ms: Some(mode2_start_ms + 82_800_000),
+                seen_join_event_keys: BTreeSet::new(),
+                last_review_mode_id: Some("pmode-1".to_owned()),
+                last_review_item_id: None,
+                updated_at_ms: mode2_start_ms - 2_700_000,
+            },
+        );
+
+        detectors.protection_modes.insert(
+            RESOURCE_ALPHA_PRIMARY.to_owned(),
+            ProtectionModeRecord {
+                mode_id: "pmode-2".to_owned(),
+                version: 1,
+                generation: 2,
+                tenant_id: "proj-alpha".to_owned(),
+                community_id: "comm-alpha".to_owned(),
+                resource_id: RESOURCE_ALPHA_PRIMARY.to_owned(),
+                state: ProtectionModeState::Active,
+                reason_code: ProtectionReasonCode::ManualRaid,
+                coverage: ProtectionCoverage::ObservedOnly,
+                activated_at_ms: mode2_start_ms,
+                expires_at_ms: mode2_expires_ms,
+                stopped_at_ms: None,
+                facts_emitted_total: 0,
+                minute_bucket: 0,
+                facts_emitted_in_minute: 0,
+                activated_by: "subj-dev25-owner".to_owned(),
+                stopped_by: None,
+            },
+        );
+
+        let owner_ctx = make_ctx("subj-dev25-owner", DEV35_SEED_TS_SECS + 10);
+
+        // With input.now_ms omitted, future flood watermark MUST NOT expire active protection mode2
+        let active_out = handle_detectors_projection(
+            &auth,
+            &mgmt,
+            &entry,
+            &detectors,
+            &owner_ctx,
+            &json!({
+                "request_id": "req-det-c06-active",
+                "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+                "input": {},
+            }),
+        )
+        .expect("projection with future flood watermark must succeed");
+        assert_eq!(
+            active_out.envelope["result"]["protection_mode"]["state"],
+            "ACTIVE"
+        );
+        assert_eq!(
+            active_out.envelope["result"]["protection_mode"]["effective_expired"],
+            false
+        );
+
+        // Explicit now_ms >= expires_at_ms still projects EXPIRED read-only
+        let explicit_exp = handle_detectors_projection(
+            &auth,
+            &mgmt,
+            &entry,
+            &detectors,
+            &owner_ctx,
+            &json!({
+                "request_id": "req-det-c06-explicit-exp",
+                "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+                "input": { "now_ms": mode2_expires_ms },
+            }),
+        )
+        .expect("explicit now_ms expiry check succeeds");
+        assert_eq!(
+            explicit_exp.envelope["result"]["protection_mode"]["state"],
+            "EXPIRED"
+        );
+        assert_eq!(
+            explicit_exp.envelope["result"]["protection_mode"]["effective_expired"],
+            true
+        );
+
+        // Post-activation newcomer episode updated at >= expires_at_ms also projects EXPIRED read-only
+        let ep2_key =
+            DetectorsState::newcomer_key("proj-alpha", RESOURCE_ALPHA_PRIMARY, "subj-post-newcomer");
+        detectors.newcomer_episodes.insert(
+            ep2_key.clone(),
+            NewcomerEpisodeRecord {
+                episode_key: ep2_key,
+                tenant_id: "proj-alpha".to_owned(),
+                community_id: "comm-alpha".to_owned(),
+                resource_id: RESOURCE_ALPHA_PRIMARY.to_owned(),
+                subject_id: "subj-post-newcomer".to_owned(),
+                history_known: true,
+                first_provider_join_event_key: Some("join-post-1".to_owned()),
+                observed_join_at_ms: Some(mode2_expires_ms),
+                newcomer_until_ms: Some(mode2_expires_ms + 86_400_000),
+                seen_join_event_keys: BTreeSet::new(),
+                last_review_mode_id: None,
+                last_review_item_id: None,
+                updated_at_ms: mode2_expires_ms,
+            },
+        );
+        let post_ep_exp = handle_detectors_projection(
+            &auth,
+            &mgmt,
+            &entry,
+            &detectors,
+            &owner_ctx,
+            &json!({
+                "request_id": "req-det-c06-post-ep-exp",
+                "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+                "input": {},
+            }),
+        )
+        .expect("post-activation newcomer episode expiry check succeeds");
+        assert_eq!(
+            post_ep_exp.envelope["result"]["protection_mode"]["state"],
+            "EXPIRED"
+        );
+        assert_eq!(
+            post_ep_exp.envelope["result"]["protection_mode"]["effective_expired"],
+            true
         );
     }
 }
