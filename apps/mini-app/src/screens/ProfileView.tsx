@@ -80,6 +80,8 @@ export function ProfileView(props: PortalScreenProps) {
   const [error, setError] = useState<string | null>(null);
 
   const prevTenantRef = useRef<string>(activeTenantId);
+  const loadedAnnouncementRef = useRef(copy.announcements.profileLoaded);
+  loadedAnnouncementRef.current = copy.announcements.profileLoaded;
 
   // Clear transient banners on locale switch so RU text never leaks into EN.
   useEffect(() => {
@@ -128,7 +130,7 @@ export function ProfileView(props: PortalScreenProps) {
         setProjection(env.result);
         setPhase("READY");
         if (!opts?.silent) {
-          announce(copy.announcements.profileLoaded);
+          announce(loadedAnnouncementRef.current);
         }
       } catch (err) {
         if (opts?.signal?.aborted) {
@@ -158,7 +160,7 @@ export function ProfileView(props: PortalScreenProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce, copy.announcements.profileLoaded],
+    [activeTenantId, announce],
   );
 
   useEffect(() => {

@@ -84,6 +84,8 @@ export function SupportView(props: PortalScreenProps) {
 
   const selectedTicketRef = useRef<string>("");
   const prevTenantRef = useRef<string>(activeTenantId);
+  const loadedAnnouncementRef = useRef(copy.announcements.supportLoaded);
+  loadedAnnouncementRef.current = copy.announcements.supportLoaded;
 
   // Clear transient banners on locale switch so RU text never leaks into EN.
   useEffect(() => {
@@ -149,7 +151,7 @@ export function SupportView(props: PortalScreenProps) {
 
         setPhase("READY");
         if (!opts?.silent) {
-          announce(copy.announcements.supportLoaded);
+          announce(loadedAnnouncementRef.current);
         }
       } catch (err) {
         if (opts?.signal?.aborted) {
@@ -179,7 +181,7 @@ export function SupportView(props: PortalScreenProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce, copy.announcements.supportLoaded],
+    [activeTenantId, announce],
   );
 
   useEffect(() => {

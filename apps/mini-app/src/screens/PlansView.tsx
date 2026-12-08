@@ -66,6 +66,8 @@ export function PlansView(props: PortalScreenProps) {
   const [error, setError] = useState<string | null>(null);
 
   const prevTenantRef = useRef<string>(activeTenantId);
+  const loadedAnnouncementRef = useRef(copy.announcements.plansLoaded);
+  loadedAnnouncementRef.current = copy.announcements.plansLoaded;
 
   // Clear transient banners on locale switch so RU text never leaks into EN.
   useEffect(() => {
@@ -113,7 +115,7 @@ export function PlansView(props: PortalScreenProps) {
         setProjection(env.result);
         setPhase("READY");
         if (!opts?.silent) {
-          announce(copy.announcements.plansLoaded);
+          announce(loadedAnnouncementRef.current);
         }
       } catch (err) {
         if (opts?.signal?.aborted) {
@@ -143,7 +145,7 @@ export function PlansView(props: PortalScreenProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce, copy.announcements.plansLoaded],
+    [activeTenantId, announce],
   );
 
   useEffect(() => {
