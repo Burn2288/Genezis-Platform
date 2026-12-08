@@ -1,0 +1,19 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-33
+
+## MANUAL MODERATION, EFFECTIVE COMBINED MEASURES & OBSERVABLE SIGNALS
+
+AUTHORIZATION: START_DEV_33_AUTHORIZED (Owner Directive 2026-12-08).
+LEVEL: FUNCTIONAL_TEST.
+SWARM: ROY V3.0 — ROOT + S1-S10 (existing streams only; zero extra agents).
+
+### 1. Goal
+Build a working functional testbed demonstrating:
+1. `FC-MOD-MANUAL`: Inspect allowed violation/bot/suspicion signals, apply timed manual measure with reason (`CR-08.restriction.apply.v1`), review & lift by own restriction ID (`CR-08.restriction.lift.v1`), enforce live pre-effect capability and group type guards (`res-alpha-basic` fail-closed `409`).
+2. `FC-MOD-EFFECTIVE`: Compute combined effective permissions deterministically across co-existing independent causes (`ONBOARDING`, `SPAM`, `ABUSE`, `MANUAL`) and external manual deny facts (`CONFIRMED` / `ABSENT` / `UNKNOWN`). Lifting `ONBOARDING` or `MANUAL` or expiry of one sanction NEVER lifts another active sanction or external deny; `UNKNOWN` external readback defers raising rights (`raise_rights_deferred=true`).
+3. `FC-MOD-SIGNALS`: Separate observable signals with explicit provenance & timestamps (`TELEGRAM_BOT_FLAG` via `telegram_is_bot=true`, `CONFIRMED_VIOLATION`, `SUSPICION`, `UNKNOWN_OBSERVATION`); reject treating `NAME_SCRIPT_ONLY`, `LANGUAGE_ONLY`, `SILENCE_ONLY`, or `MISSING_MEMBERSHIP_ROW` as a proved violation or Telegram bot (`400 INVALID_SIGNAL_EVIDENCE_BASIS`).
+
+### 2. Constraints
+- Do NOT start DEV-34 or merge into `main`.
+- Preserve all protected paths and historical DEFERRED items (`F14-01`, `F14-02`, `F17-01`, `F17-02`).
+- Strict 1 file = 1 sole editor (`OWNERSHIP.md`).
+- Full Russian report with 20-segment progress bars, clickable local file links, Verified SHAs, and clean idle swarm at handoff.
