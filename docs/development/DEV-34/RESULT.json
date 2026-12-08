@@ -1,0 +1,45 @@
+{
+  "package": "DEV-34",
+  "status": "READY_FOR_DEV_34_INDEPENDENT_AUDIT",
+  "level": "FUNCTIONAL_TEST",
+  "engineering_progress": 100,
+  "criteria_passed": 10,
+  "criteria_total": 10,
+  "features": {
+    "FC-UX-SIMPLE-EDIT": "PASS",
+    "FC-UX-ADVANCED-EDIT": "PASS",
+    "FC-MOD-RULE": "PASS",
+    "FC-MOD-PREVIEW": "PASS",
+    "FC-MOD-PUBLISH": "PASS",
+    "FC-MOD-ROLLBACK": "PASS"
+  },
+  "branch": "dev/dev-34-rule-editors",
+  "base_commit": "9adb5440c3cfc7737ae46d59796b3651a84d371b",
+  "base_tree": "23048378b1854943db3a7c0aa38f5878daf6ed75",
+  "tested_commit": "7688b9cd78bb371c0c5ea95276ad7e6b2bf61f03",
+  "tested_tree": "c2808bd6a65f54253e3f5fb45c2a3669ed2fd001",
+  "untouched_main": "1d9090ed98b37630329c80ed2a1b2d8ae56e9062",
+  "ci": {
+    "run_label": "dev34-functional-01",
+    "run_id": 48022131150,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48022131150",
+    "status": "RUNNER_PASSED",
+    "build_exit": 0,
+    "test_exit": 0,
+    "functional_artifact_id": 16151505783,
+    "screenshots_artifact_id": 16150966322,
+    "screenshots_count": 10
+  },
+  "governance": {
+    "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+    "production_ready": false,
+    "achieved_level": "NONE",
+    "GUI_NOT_RUN": false,
+    "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+    "DEFERRED": ["F14-01", "F14-02", "F17-01", "F17-02"],
+    "lossless_roundtrip_verified": true,
+    "preview_side_effect_free": true,
+    "rollback_history_verified": true,
+    "restart_persisted": true
+  }
+}
