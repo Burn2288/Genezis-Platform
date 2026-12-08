@@ -810,11 +810,12 @@ def run_stand01_lifecycle(
     def run_stand_script(step_name, script_name, extra_args=(), check=True, timeout=180):
         script_path = repo / 'scripts' / 'test_stand' / script_name
         if not script_path.is_file():
-            raise ValueError(f'STAND01_SCRIPT_MISSING_{step_name.upper()}')
+            step_tag = step_name.upper().removeprefix('STAND01-').replace('-', '_')
+            raise ValueError(f'STAND01_SCRIPT_MISSING_{step_tag}')
         proc = command(
             step_name,
             ['bash', str(script_path), *extra_args],
-            check=check,
+            check=False,
             public=False,
             timeout=timeout,
             cwd=repo,
@@ -825,6 +826,25 @@ def run_stand01_lifecycle(
             proc.stderr, private_values
         ):
             raise ValueError('private material in stand01 output; withheld')
+        if check and proc.returncode != 0:
+            combined = (
+                (proc.stdout or b'').decode('utf-8', errors='replace')
+                + '\n'
+                + (proc.stderr or b'').decode('utf-8', errors='replace')
+            )
+            if 'PG_STAND_CTL_ERROR' in combined:
+                subtag = 'PG'
+            elif 'SEED_DEMO_DATA_ERROR' in combined:
+                subtag = 'SEED'
+            elif 'provision_stand01_bundle' in combined or 'panicked at' in combined:
+                subtag = 'PROVISION'
+            elif 'exited prematurely' in combined or 'timed out waiting' in combined:
+                subtag = 'CORE_START'
+            else:
+                subtag = 'FAIL'
+            step_tag = step_name.upper().removeprefix('STAND01-').replace('-', '_')
+            rc_tag = str(proc.returncode) if proc.returncode >= 0 else f'SIG{abs(proc.returncode)}'
+            raise ValueError(f'STAND01_{step_tag}_{subtag}_RC_{rc_tag}')
         return proc
 
     lifecycle_summary = {
@@ -932,23 +952,23 @@ def run_stand01_lifecycle(
         stop_script = repo / 'scripts' / 'test_stand' / 'STOP_TEST_STAND.sh'
         if stop_script.is_file():
             try:
-                command(
-                    'stand01-cleanup-stop-purge',
+                subprocess.run(
                     ['bash', str(stop_script), '--purge'],
-                    check=False,
-                    public=False,
-                    timeout=120,
                     cwd=repo,
                     env=stand_env,
+                    capture_output=True,
+                    timeout=120,
+                    check=False,
                 )
             except Exception:
                 pass
         try:
-            command(
-                'stand01-cleanup-pg-rm',
+            subprocess.run(
                 ['docker', 'rm', '-f', '-v', pg_name],
+                cwd=repo,
+                capture_output=True,
+                timeout=60,
                 check=False,
-                public=False,
             )
         except Exception:
             pass

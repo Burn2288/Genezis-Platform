@@ -68,3 +68,10 @@ Modeled cleanly on `DEV-25-30-CLOSURE/run_integration.py` and `DEV-36/run_functi
 - `ast.parse` on `docs/development/DEV-31-36-CLOSURE/run_integration.py`: PASS
 - `python docs/development/DEV-31-36-CLOSURE/run_integration.py --help`: PASS (all `scripts/ci/run_functional_ci.py` CLI flags verified)
 - Smoke tests on `validate_integration_matrix_line`, `enrich_verified_stdout` (`STAND01_LIFECYCLE_VERIFIED=PASS`), `classify_safe_failure` (`INT31_36_BROWSER_FAIL`, `STAND01_*`, `TS\d+`), `contains_sensitive_output`, and LF-only (`0` CR, `0` TABs, trailing LF) on both authored files: PASS
+
+---
+
+## 4. Targeted Diagnostic Hardening (`#671`)
+
+- Updated `run_stand01_lifecycle::run_stand_script` in `docs/development/DEV-31-36-CLOSURE/run_integration.py` to execute scripts with `check=False`, harvest secrets and enforce `contains_sensitive_output`, and classify non-zero exits into bounded safe tags `STAND01_{STEP_TAG}_{SUBTAG}_RC_{RC}` (`PG`, `SEED`, `PROVISION`, `CORE_START`, `FAIL`).
+- Updated the `finally:` cleanup block in `run_stand01_lifecycle` to call `subprocess.run(...)` directly (instead of `command(...)`) so `stage`, `last_cmd_stdout`, and `last_cmd_stderr` from any failing `STAND-01` step are preserved intact for `RESULT_SUMMARY.json` diagnostics.
