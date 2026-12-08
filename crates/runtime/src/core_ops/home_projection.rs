@@ -1142,6 +1142,40 @@ pub fn handle_home_read_with_all_domains_and_migration(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_moderation(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        spaces_state,
+        migration_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-33 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-33 Moderation capabilities (`moderation.read`, `moderation.signals.read`,
+/// `moderation.restrict`) from `ModerationState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_moderation(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    migration_state: Option<&super::migration::model::MigrationState>,
+    moderation_state: Option<&super::moderation::model::ModerationState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1410,6 +1444,32 @@ pub fn handle_home_read_with_all_domains_and_migration(
             for (cap, cmd_id) in mig_caps {
                 if set.len() < MAX_PERMITTED_ACTIONS
                     && migration.has_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+        }
+        if let Some(moderation) = moderation_state {
+            let mod_caps = [
+                (
+                    super::moderation::model::ModerationCapability::ModerationRead,
+                    "moderation.read",
+                ),
+                (
+                    super::moderation::model::ModerationCapability::ModerationSignalsRead,
+                    "moderation.signals.read",
+                ),
+                (
+                    super::moderation::model::ModerationCapability::ModerationRestrict,
+                    "moderation.restrict",
+                ),
+            ];
+            for (cap, cmd_id) in mod_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && moderation.has_capability(&ob_comm.tenant_id, sid, cap)
                 {
                     set.insert(PermittedActionDescriptor {
                         command_id: cmd_id.to_owned(),
@@ -2725,5 +2785,56 @@ mod tests {
             .collect();
         assert!(!member_m_cmds.contains(&"migration.read"));
         assert!(!member_m_cmds.contains(&"migration.manage"));
+
+        // DEV-33 role-free Moderation permitted_actions projection:
+        let mod_d33_resp = handle_home_read_with_all_domains_and_moderation(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            &state.authority,
+            Some("subj-dev25-mod"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("mod home read with moderation succeeds");
+        let mod_d33_cmds: Vec<&str> = mod_d33_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("mod permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(mod_d33_cmds.contains(&"moderation.read"));
+        assert!(mod_d33_cmds.contains(&"moderation.signals.read"));
+        assert!(mod_d33_cmds.contains(&"moderation.restrict"));
+
+        let member_d33_resp = handle_home_read_with_all_domains_and_moderation(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            &state.authority,
+            Some("subj-dev25-member"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("member home read with moderation succeeds");
+        let member_d33_cmds: Vec<&str> = member_d33_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("member permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(!member_d33_cmds.contains(&"moderation.read"));
+        assert!(!member_d33_cmds.contains(&"moderation.signals.read"));
+        assert!(!member_d33_cmds.contains(&"moderation.restrict"));
     }
 }
