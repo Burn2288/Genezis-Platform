@@ -89,3 +89,9 @@ Local Windows environment has `python.exe` (no `node`/`tsc`/`cargo`; full `tsc`,
 - Zero forbidden tokens (`document.cookie`, browser storage APIs, `console.log`, `dangerouslySetInnerHTML`, `: any`, `as any`, `@ts-ignore`, `@ts-nocheck`).
 - Verified all non-S6-sibling imports resolve to existing workspace files and exported symbols, with zero unused imports.
 - Verified exact `git status` contains strictly the 6 assigned new files.
+
+## 4. Targeted CI Fix #1 (`dev36-functional-01` `tsc-check`)
+
+- Fixed `TS2339` on `ApiError` across `SupportView.tsx`, `ProfileView.tsx`, and `PlansView.tsx`: replaced `err.status === 403 || err.status === 404` with `err.httpStatus === 403 || err.httpStatus === 404` matching `ApiError` in `apps/mini-app/src/api/types.ts`.
+- Updated offline detection in `loadWorkspace` and `mapActionError` across all 3 screen files to `(err.offline || err.code === "NETWORK_OFFLINE")`.
+- Re-audited all imports, JSX props, and `ApiError`/`PortalProjectionResult`/S6 panel interface compatibility against the full synced worktree (`e6c2d94b8b1a60f9846b25800fe8d29856b9d9cc`), confirming zero remaining type mismatches, LF-only (`0` CR, `0` tabs), and `0` Cyrillic in `PORTAL_COPY.en`.

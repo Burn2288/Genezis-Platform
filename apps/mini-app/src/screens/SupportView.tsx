@@ -107,6 +107,9 @@ export function SupportView(props: PortalScreenProps) {
       if (!isApiError(err)) {
         return copy.errors.genericActionError;
       }
+      if (err.offline || err.code === "NETWORK_OFFLINE") {
+        return copy.errors.offlineReadOnly;
+      }
       return mapPortalErrorCode(err.code, copy, translateErrorCode);
     },
     [copy, translateErrorCode],
@@ -155,15 +158,15 @@ export function SupportView(props: PortalScreenProps) {
         if (isApiError(err)) {
           setLoadError(err);
           if (
-            err.status === 403 ||
-            err.status === 404 ||
+            err.httpStatus === 403 ||
+            err.httpStatus === 404 ||
             err.code === "FORBIDDEN" ||
             err.code === "UNAUTHORIZED"
           ) {
             setPhase("FORBIDDEN");
             return;
           }
-          if (err.code === "NETWORK_OFFLINE") {
+          if (err.offline || err.code === "NETWORK_OFFLINE") {
             setPhase("OFFLINE_LIMITED");
             return;
           }
