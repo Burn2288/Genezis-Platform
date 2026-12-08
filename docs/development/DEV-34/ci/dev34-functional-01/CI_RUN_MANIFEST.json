@@ -1,0 +1,130 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "7688b9cd78bb371c0c5ea95276ad7e6b2bf61f03",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "c2808bd6a65f54253e3f5fb45c2a3669ed2fd001",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev34-functional-01",
+  "runner": "docs/development/DEV-34/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 74381,
+      "height": 844,
+      "name": "01_rules_workspace.png",
+      "sha256": "69c1866a9e2b0d04d70494e9a6156db35cd1a4318d6fa0884fe8a8a2283fe5cd",
+      "width": 390
+    },
+    {
+      "bytes": 67129,
+      "height": 844,
+      "name": "02_simple_rule_editor.png",
+      "sha256": "158b0527ef335d7728dda49d59f999bd4467b6197c2f48adee96bf1159041c94",
+      "width": 390
+    },
+    {
+      "bytes": 70866,
+      "height": 844,
+      "name": "03_advanced_lossless_roundtrip.png",
+      "sha256": "7d852e0251d05fec48099eba92715a9642e7eab6561d871eaea68555a4bf6874",
+      "width": 390
+    },
+    {
+      "bytes": 75419,
+      "height": 844,
+      "name": "04_preview_dry_run.png",
+      "sha256": "eb72e908537ea29fbd8b19146c55cb1af491ec0936852263893f6f57c3099b57",
+      "width": 390
+    },
+    {
+      "bytes": 75254,
+      "height": 844,
+      "name": "05_published_stepup.png",
+      "sha256": "b17f2fc580d891c9a971898e5f8e3daef1fe343a83144c77bb59a1320f80fcb8",
+      "width": 390
+    },
+    {
+      "bytes": 74950,
+      "height": 844,
+      "name": "06_rollback_and_disable.png",
+      "sha256": "c70b2dea0d26dcfb6c4597bbb8b26f3d9e70eccac9180b402661b28df7b1ffea",
+      "width": 390
+    },
+    {
+      "bytes": 71362,
+      "height": 844,
+      "name": "07_post_restart_history.png",
+      "sha256": "98e599fa90d28d5c218a923e65a8d9c58f5be273de16e7569d5e80371b303c81",
+      "width": 390
+    },
+    {
+      "bytes": 56207,
+      "height": 640,
+      "name": "08_mobile_320px.png",
+      "sha256": "4bae23573f245aba203309c420c305ca19c8e0ef30f4164a9a0208ded6bee84f",
+      "width": 320
+    },
+    {
+      "bytes": 125453,
+      "height": 800,
+      "name": "09_desktop_rules.png",
+      "sha256": "6a6f2ba25d8706d1f26606ac9a32e625ea487624bc000cf757e11fc1092f67a5",
+      "width": 1280
+    },
+    {
+      "bytes": 73405,
+      "height": 844,
+      "name": "10_english_rules.png",
+      "sha256": "29811043b3a1ec8ffd3ef97ebd8b375eb1ade9f0c6bd510c5fa4b1ce89b9a13f",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_rules_workspace.png",
+    "screenshots/02_simple_rule_editor.png",
+    "screenshots/03_advanced_lossless_roundtrip.png",
+    "screenshots/04_preview_dry_run.png",
+    "screenshots/05_published_stepup.png",
+    "screenshots/06_rollback_and_disable.png",
+    "screenshots/07_post_restart_history.png",
+    "screenshots/08_mobile_320px.png",
+    "screenshots/09_desktop_rules.png",
+    "screenshots/10_english_rules.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "7688b9cd78bb371c0c5ea95276ad7e6b2bf61f03",
+  "verified_tree": "c2808bd6a65f54253e3f5fb45c2a3669ed2fd001"
+}

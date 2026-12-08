@@ -1,0 +1,29 @@
+
+running 1 test
+test dev34_rule_editors_functional_test ... DEV34_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV34_SCREENSHOT 01_rules_workspace.png bytes=74381 dims=390x844 sha256=69c1866a9e2b0d04d70494e9a6156db35cd1a4318d6fa0884fe8a8a2283fe5cd
+DEV34_CRITERION_01=PASS
+DEV34_SCREENSHOT 02_simple_rule_editor.png bytes=67129 dims=390x844 sha256=158b0527ef335d7728dda49d59f999bd4467b6197c2f48adee96bf1159041c94
+DEV34_CRITERION_02=PASS
+DEV34_SCREENSHOT 03_advanced_lossless_roundtrip.png bytes=70866 dims=390x844 sha256=7d852e0251d05fec48099eba92715a9642e7eab6561d871eaea68555a4bf6874
+DEV34_CRITERION_03=PASS
+DEV34_SCREENSHOT 04_preview_dry_run.png bytes=75419 dims=390x844 sha256=eb72e908537ea29fbd8b19146c55cb1af491ec0936852263893f6f57c3099b57
+DEV34_CRITERION_04=PASS
+DEV34_SCREENSHOT 05_published_stepup.png bytes=75254 dims=390x844 sha256=b17f2fc580d891c9a971898e5f8e3daef1fe343a83144c77bb59a1320f80fcb8
+DEV34_CRITERION_05=PASS
+DEV34_SCREENSHOT 06_rollback_and_disable.png bytes=74950 dims=390x844 sha256=c70b2dea0d26dcfb6c4597bbb8b26f3d9e70eccac9180b402661b28df7b1ffea
+DEV34_CRITERION_06=PASS
+DEV34_SCREENSHOT 07_post_restart_history.png bytes=71362 dims=390x844 sha256=98e599fa90d28d5c218a923e65a8d9c58f5be273de16e7569d5e80371b303c81
+DEV34_CRITERION_07=PASS
+DEV34_SCREENSHOT 08_mobile_320px.png bytes=56207 dims=320x640 sha256=4bae23573f245aba203309c420c305ca19c8e0ef30f4164a9a0208ded6bee84f
+DEV34_CRITERION_08=PASS
+DEV34_SCREENSHOT 09_desktop_rules.png bytes=125453 dims=1280x800 sha256=6a6f2ba25d8706d1f26606ac9a32e625ea487624bc000cf757e11fc1092f67a5
+DEV34_CRITERION_09=PASS
+DEV34_SCREENSHOT 10_english_rules.png bytes=73405 dims=390x844 sha256=29811043b3a1ec8ffd3ef97ebd8b375eb1ade9f0c6bd510c5fa4b1ce89b9a13f
+DEV34_RULES_MATRIX_JSON={"features":{"FC-UX-SIMPLE-EDIT":"PASS","FC-UX-ADVANCED-EDIT":"PASS","FC-MOD-RULE":"PASS","FC-MOD-PREVIEW":"PASS","FC-MOD-PUBLISH":"PASS","FC-MOD-ROLLBACK":"PASS"},"lossless_roundtrip_verified":true,"preview_side_effect_free":true,"rollback_history_verified":true,"restart_persisted":true,"scenarios_count":10,"matrix":{"c01_rules_workspace_rbac_and_dev25_preflight":"PASS","c02_simple_editor_draft_save_cas_409_bad_regex_400":"PASS","c03_advanced_json_lossless_roundtrip_and_v2_draft":"PASS","c04_dry_run_preview_zero_side_effects":"PASS","c05_stepup_publish_replay_409_and_multi_version":"PASS","c06_monotonic_rollback_v6_and_disable_rule":"PASS","c07_post_restart_pg_durability_and_history":"PASS","c08_mobile_320px_zero_overflow_touch_targets":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner":"PASS","c10_english_locale_clean_runtime_and_10_pngs":"PASS"}}
+DEV34_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.57s
+
