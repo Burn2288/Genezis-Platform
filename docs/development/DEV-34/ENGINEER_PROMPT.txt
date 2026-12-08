@@ -1,0 +1,22 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-34
+
+## RULE EDITORS & VERSION LIFECYCLE (`FUNCTIONAL_TEST`)
+
+AUTHORIZATION: START_DEV_34_AUTHORIZED (Owner Directive 2026-12-08).
+LEVEL: FUNCTIONAL_TEST.
+SWARM: ROY V3.0 — ROOT + S1-S10 (existing streams only; zero extra agents).
+
+### 1. Goal
+Build a working functional testbed demonstrating all 6 catalog features of Task 29:
+1. `FC-UX-SIMPLE-EDIT`: Simple rule editor over shared canonical `RuleSpec` (predicate, action, trigger, priority, enabled).
+2. `FC-UX-ADVANCED-EDIT`: Advanced JSON/AST editor over the exact same `RuleSpec`, proving lossless round-trip when switching `SIMPLE <-> ADVANCED` (complex regex/nested logical predicates survive switching cleanly).
+3. `FC-MOD-RULE`: Save/update draft versions (`CR-09.rule.draft.save.v1`) and list rules (`CR-09.rule.list.v1`) with server syntax & safe-regex compilation checks, CAS (`expected_version >= 1`), and idempotency.
+4. `FC-MOD-PREVIEW`: Dry-run read-only rule preview (`CR-09.rule.preview.v1`) against synthetic sample events returning `MATCH` / `NO_MATCH` / `NOT_EVALUATED` / `STOPPED` with zero durable state mutation, zero quota deduction, and zero effect emission.
+5. `FC-MOD-PUBLISH`: Step-Up authorized publish (`CR-09.rule.publish.v1`, `version >= 2`, missing Step-Up `403`, replay `409`) and disable (`CR-09.rule.disable.v1`, `state = "DISABLED"`).
+6. `FC-MOD-ROLLBACK`: Step-Up authorized rollback (`CR-09.rule.rollback.v1`) to a historical published version by appending a new forward monotonic `PUBLISHED` version while preserving full immutable version history.
+
+### 2. Constraints
+- Do NOT start DEV-35 or merge into `main`.
+- Preserve all protected paths and historical DEFERRED items (`F14-01`, `F14-02`, `F17-01`, `F17-02`).
+- Strict 1 file = 1 sole editor (`OWNERSHIP.md`).
+- Full Russian report with 20-segment progress bars, clickable links, Verified SHAs, and clean idle swarm at handoff.
