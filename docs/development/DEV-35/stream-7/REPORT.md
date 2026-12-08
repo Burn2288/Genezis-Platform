@@ -55,3 +55,39 @@ Added review-exception authorization helper:
 
 - Python static verification (LF-only `0` CR, `0` tabs, strict ASCII in `authz.rs`, balanced delimiters, Rust 1.85.0 edition 2024 clean, zero let-chains, zero `gen`, zero ambient clock calls, zero unused imports, all preserved + added signatures verified) passed cleanly.
 - `cargo` is not installed on this local Windows worktree host; full `cargo test` compilation and execution runs on Linux CI after Wave 2 merge.
+
+---
+
+# DEV-35 Wave 3A — Stream S7 Report (Mini App `/app/protection` Routing, Shell Nav & Responsive CSS)
+
+- **Base Commit:** `a30c67c75432bca645136b12c0872f6f9a53dc91` (DEV-35 Wave 2 merged)
+- **Owned Wave 3A Files Modified:**
+  1. `apps/mini-app/src/router.ts`
+  2. `apps/mini-app/src/components/AppShell.tsx`
+  3. `apps/mini-app/src/App.tsx`
+  4. `apps/mini-app/src/styles/global.css`
+  5. `docs/development/DEV-35/stream-7/REPORT.md` (Wave 2 section preserved above)
+
+Strictly zero edits outside Wave 3A S7 UI shell ownership (`ProtectionView.tsx`, `AntiSpamProfanityPanel.tsx`, `AntiFloodPanel.tsx`, `NewcomerRaidPanel.tsx`, `api/detectors.ts`, `i18n/detectorsCopy.ts`, and Rust files untouched).
+
+## Wave 3A Changes
+
+1. **`apps/mini-app/src/router.ts`:**
+   - Added `| { kind: "protection" }` to `AppRoute`.
+   - Mapped `routeToPath({ kind: "protection" })` -> `"/app/protection"` and `parseRoutePath("/app/protection")` -> `{ kind: "protection" }` without modifying existing routes.
+2. **`apps/mini-app/src/components/AppShell.tsx`:**
+   - Added optional props `onGoProtection?: () => void` and `protectionPermitted?: boolean`.
+   - Added RU/EN labels (`"Защита"` / `"Protection"`) in `DEV27_NAV_COPY`.
+   - Computed `protectionActive = currentRoute.kind === "protection"` and `canShowProtection = protectionPermitted ?? (...)` from `detectors.read` / `detectors.evaluate` / `detectors.review` / `detectors.policy.manage` / `detectors.protection.manage` / `CR-18.detectors.projection.v1`.
+   - Added `<button data-testid="nav-protection" className="btn btn-nav touch-target" aria-current={protectionActive ? "page" : undefined}>` alongside `nav-rules`, gated on `showMgmtNav && onGoProtection && canShowProtection`.
+3. **`apps/mini-app/src/App.tsx`:**
+   - Imported `{ ProtectionView }` from `"./screens/ProtectionView"` matching the locked `S3` `ProtectionViewProps` seam (`locale`, `activeTenantId`, `subjectId`, `permittedActions`, `onGoModeration`, `onGoRules`).
+   - Added `onNavigateProtection`, `handleGoProtection`, `"protection"`/`"detectors"`/`"anti_flood"` slugs in `handleGoFeature`, and `protectionPermitted`.
+   - Handled `case "protection"` rendering `<ProtectionView ... />` and passed `onGoProtection` / `protectionPermitted` into `<AppShell />`.
+4. **`apps/mini-app/src/styles/global.css`:**
+   - Added responsive DEV-35 classes (`.protection-workspace`, `.protection-card`, `.protection-grid`, `.protection-panels-grid`, `.protection-summary-grid`, `.protection-list`, `.protection-row`, `.protection-table-wrap`, and `[data-testid="protection-view"]` / `[data-testid="flood-suppression-table"]` rules) ensuring `min-width: 0; max-width: 100%; overflow-wrap: anywhere; box-sizing: border-box;` (`0` horizontal overflow at `320px`), `>= 44px` touch targets, compact checkboxes, and 2-column desktop grid at `@media (min-width: 960px)`.
+
+## Wave 3A Local Verification
+
+- Python static verification (LF-only `0` CR, `0` tabs, balanced TS/JSX/CSS delimiters, `AppRoute` exhaustiveness, exact `ProtectionView` import & props seam, `nav-protection` RU/EN & gating, responsive `protection-*` CSS rules) passed cleanly.
+- `tsc --noEmit` / `vite` build and Playwright verification run on Linux CI after Wave 3A merge.

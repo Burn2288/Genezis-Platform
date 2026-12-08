@@ -29,6 +29,7 @@ import { SpacesView } from "./screens/SpacesView";
 import { MigrationView } from "./screens/MigrationView";
 import { ModerationView } from "./screens/ModerationView";
 import { RulesView } from "./screens/RulesView";
+import { ProtectionView } from "./screens/ProtectionView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -68,6 +69,7 @@ export interface RoleHomeScreenProps {
   onNavigateMigration?: () => void;
   onNavigateModeration?: () => void;
   onNavigateRules?: () => void;
+  onNavigateProtection?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -243,6 +245,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "rules" });
   }, [goTo]);
 
+  const handleGoProtection = useCallback(() => {
+    goTo({ kind: "protection" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -292,6 +298,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "rules" || slug === "rule_editor" || slug === "rulespec") {
         goTo({ kind: "rules" });
+        return;
+      }
+      if (slug === "protection" || slug === "detectors" || slug === "anti_flood") {
+        goTo({ kind: "protection" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -397,6 +407,14 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("rule.draft") ||
     home.hasPermittedAction("rule.publish");
 
+  const protectionPermitted =
+    home.hasPermittedAction("detectors.read") ||
+    home.hasPermittedAction("detectors.evaluate") ||
+    home.hasPermittedAction("detectors.review") ||
+    home.hasPermittedAction("detectors.policy.manage") ||
+    home.hasPermittedAction("detectors.protection.manage") ||
+    home.hasPermittedAction("CR-18.detectors.projection.v1");
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -415,6 +433,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateMigration: handleGoMigration,
     onNavigateModeration: handleGoModeration,
     onNavigateRules: handleGoRules,
+    onNavigateProtection: handleGoProtection,
   };
 
   let screen: ReactNode;
@@ -566,6 +585,18 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "protection":
+      screen = (
+        <ProtectionView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+          onGoModeration={handleGoModeration}
+          onGoRules={handleGoRules}
+        />
+      );
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -643,6 +674,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       moderationPermitted={moderationPermitted}
       onGoRules={handleGoRules}
       rulesPermitted={rulesPermitted}
+      onGoProtection={handleGoProtection}
+      protectionPermitted={protectionPermitted}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}

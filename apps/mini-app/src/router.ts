@@ -23,6 +23,7 @@ export type AppRoute =
   | { kind: "migration" }
   | { kind: "moderation" }
   | { kind: "rules" }
+  | { kind: "protection" }
   | { kind: "owner" }
   | { kind: "admin" }
   | { kind: "moderator" }
@@ -67,6 +68,8 @@ export function routeToPath(route: AppRoute): string {
       return `${APP_BASE_PATH}/moderation`;
     case "rules":
       return `${APP_BASE_PATH}/rules`;
+    case "protection":
+      return `${APP_BASE_PATH}/protection`;
     case "owner":
       return `${APP_BASE_PATH}/owner`;
     case "admin":
@@ -150,6 +153,9 @@ export function parseRoutePath(pathname: string): AppRoute {
   }
   if (sub === "rules") {
     return { kind: "rules" };
+  }
+  if (sub === "protection") {
+    return { kind: "protection" };
   }
   if (sub === "owner") {
     return { kind: "owner" };
