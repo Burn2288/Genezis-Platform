@@ -30,6 +30,9 @@ import { MigrationView } from "./screens/MigrationView";
 import { ModerationView } from "./screens/ModerationView";
 import { RulesView } from "./screens/RulesView";
 import { ProtectionView } from "./screens/ProtectionView";
+import { SupportView } from "./screens/SupportView";
+import { ProfileView } from "./screens/ProfileView";
+import { PlansView } from "./screens/PlansView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -70,6 +73,9 @@ export interface RoleHomeScreenProps {
   onNavigateModeration?: () => void;
   onNavigateRules?: () => void;
   onNavigateProtection?: () => void;
+  onNavigateSupport?: () => void;
+  onNavigateProfile?: () => void;
+  onNavigatePlans?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -249,6 +255,18 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "protection" });
   }, [goTo]);
 
+  const handleGoSupport = useCallback(() => {
+    goTo({ kind: "support" });
+  }, [goTo]);
+
+  const handleGoProfile = useCallback(() => {
+    goTo({ kind: "profile" });
+  }, [goTo]);
+
+  const handleGoPlans = useCallback(() => {
+    goTo({ kind: "plans" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -302,6 +320,18 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "protection" || slug === "detectors" || slug === "anti_flood") {
         goTo({ kind: "protection" });
+        return;
+      }
+      if (slug === "support" || slug === "tickets" || slug === "appeals" || slug === "support_portal") {
+        goTo({ kind: "support" });
+        return;
+      }
+      if (slug === "profile" || slug === "handles" || slug === "profile_privacy") {
+        goTo({ kind: "profile" });
+        return;
+      }
+      if (slug === "plans" || slug === "entitlements" || slug === "quotas" || slug === "plan_limits") {
+        goTo({ kind: "plans" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -415,6 +445,36 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("detectors.protection.manage") ||
     home.hasPermittedAction("CR-18.detectors.projection.v1");
 
+  const supportPermitted =
+    home.hasPermittedAction("portal.read") ||
+    home.hasPermittedAction("portal.support.read") ||
+    home.hasPermittedAction("portal.support.self") ||
+    home.hasPermittedAction("portal.support.team") ||
+    home.hasPermittedAction("portal.support.appeal") ||
+    home.hasPermittedAction("portal.op.read") ||
+    home.hasPermittedAction("CR-19.portal.projection.v1") ||
+    home.hasPermittedAction("CR-11.ticket.list.v1") ||
+    home.hasPermittedAction("CR-11.ticket.create.v1") ||
+    home.hasPermittedAction("CR-11.appeal.review.v1");
+
+  const profilePermitted =
+    home.hasPermittedAction("portal.read") ||
+    home.hasPermittedAction("portal.profile.self") ||
+    home.hasPermittedAction("portal.profile.visible") ||
+    home.hasPermittedAction("portal.handle.self") ||
+    home.hasPermittedAction("portal.handle.reissue") ||
+    home.hasPermittedAction("CR-19.portal.projection.v1") ||
+    home.hasPermittedAction("CR-15.profile.read.v1") ||
+    home.hasPermittedAction("CR-15.profile.create.v1") ||
+    home.hasPermittedAction("CR-16.handle.availability.v1");
+
+  const plansPermitted =
+    home.hasPermittedAction("portal.read") ||
+    home.hasPermittedAction("portal.plan.read") ||
+    home.hasPermittedAction("portal.plan.manage") ||
+    home.hasPermittedAction("CR-19.portal.projection.v1") ||
+    home.hasPermittedAction("CR-03.entitlements.read.v1");
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -434,6 +494,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateModeration: handleGoModeration,
     onNavigateRules: handleGoRules,
     onNavigateProtection: handleGoProtection,
+    onNavigateSupport: handleGoSupport,
+    onNavigateProfile: handleGoProfile,
+    onNavigatePlans: handleGoPlans,
   };
 
   let screen: ReactNode;
@@ -597,6 +660,36 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "support":
+      screen = (
+        <SupportView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+        />
+      );
+      break;
+    case "profile":
+      screen = (
+        <ProfileView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+        />
+      );
+      break;
+    case "plans":
+      screen = (
+        <PlansView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+        />
+      );
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -676,6 +769,12 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       rulesPermitted={rulesPermitted}
       onGoProtection={handleGoProtection}
       protectionPermitted={protectionPermitted}
+      onGoSupport={handleGoSupport}
+      supportPermitted={supportPermitted}
+      onGoProfile={handleGoProfile}
+      profilePermitted={profilePermitted}
+      onGoPlans={handleGoPlans}
+      plansPermitted={plansPermitted}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}

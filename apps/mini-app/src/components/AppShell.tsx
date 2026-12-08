@@ -44,6 +44,12 @@ export interface AppShellProps {
   rulesPermitted?: boolean;
   onGoProtection?: () => void;
   protectionPermitted?: boolean;
+  onGoSupport?: () => void;
+  supportPermitted?: boolean;
+  onGoProfile?: () => void;
+  profilePermitted?: boolean;
+  onGoPlans?: () => void;
+  plansPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -63,6 +69,9 @@ const DEV27_NAV_COPY = {
     moderation: "Модерация",
     rules: "Правила",
     protection: "Защита",
+    support: "Поддержка",
+    profile: "Профиль",
+    plans: "Тарифы",
   },
   en: {
     community: "Community",
@@ -76,6 +85,9 @@ const DEV27_NAV_COPY = {
     moderation: "Moderation",
     rules: "Rules",
     protection: "Protection",
+    support: "Support",
+    profile: "Profile",
+    plans: "Plans",
   },
 } as const;
 
@@ -115,6 +127,12 @@ export function AppShell({
   rulesPermitted,
   onGoProtection,
   protectionPermitted,
+  onGoSupport,
+  supportPermitted,
+  onGoProfile,
+  profilePermitted,
+  onGoPlans,
+  plansPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -160,6 +178,9 @@ export function AppShell({
   const moderationActive = currentRoute.kind === "moderation";
   const rulesActive = currentRoute.kind === "rules";
   const protectionActive = currentRoute.kind === "protection";
+  const supportActive = currentRoute.kind === "support";
+  const profileActive = currentRoute.kind === "profile";
+  const plansActive = currentRoute.kind === "plans";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -200,6 +221,36 @@ export function AppShell({
       home.hasPermittedAction("detectors.policy.manage") ||
       home.hasPermittedAction("detectors.protection.manage") ||
       home.hasPermittedAction("CR-18.detectors.projection.v1"));
+  const canShowSupport =
+    supportPermitted ??
+    (home.hasPermittedAction("portal.read") ||
+      home.hasPermittedAction("portal.support.read") ||
+      home.hasPermittedAction("portal.support.self") ||
+      home.hasPermittedAction("portal.support.team") ||
+      home.hasPermittedAction("portal.support.appeal") ||
+      home.hasPermittedAction("portal.op.read") ||
+      home.hasPermittedAction("CR-19.portal.projection.v1") ||
+      home.hasPermittedAction("CR-11.ticket.list.v1") ||
+      home.hasPermittedAction("CR-11.ticket.create.v1") ||
+      home.hasPermittedAction("CR-11.appeal.review.v1"));
+  const canShowProfile =
+    profilePermitted ??
+    (home.hasPermittedAction("portal.read") ||
+      home.hasPermittedAction("portal.profile.self") ||
+      home.hasPermittedAction("portal.profile.visible") ||
+      home.hasPermittedAction("portal.handle.self") ||
+      home.hasPermittedAction("portal.handle.reissue") ||
+      home.hasPermittedAction("CR-19.portal.projection.v1") ||
+      home.hasPermittedAction("CR-15.profile.read.v1") ||
+      home.hasPermittedAction("CR-15.profile.create.v1") ||
+      home.hasPermittedAction("CR-16.handle.availability.v1"));
+  const canShowPlans =
+    plansPermitted ??
+    (home.hasPermittedAction("portal.read") ||
+      home.hasPermittedAction("portal.plan.read") ||
+      home.hasPermittedAction("portal.plan.manage") ||
+      home.hasPermittedAction("CR-19.portal.projection.v1") ||
+      home.hasPermittedAction("CR-03.entitlements.read.v1"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -421,6 +472,39 @@ export function AppShell({
                 onClick={onGoProtection}
               >
                 {dev27Nav.protection}
+              </button>
+            )}
+            {showMgmtNav && onGoSupport && canShowSupport && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-support"
+                aria-current={supportActive ? "page" : undefined}
+                onClick={onGoSupport}
+              >
+                {dev27Nav.support}
+              </button>
+            )}
+            {showMgmtNav && onGoProfile && canShowProfile && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-profile"
+                aria-current={profileActive ? "page" : undefined}
+                onClick={onGoProfile}
+              >
+                {dev27Nav.profile}
+              </button>
+            )}
+            {showMgmtNav && onGoPlans && canShowPlans && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-plans"
+                aria-current={plansActive ? "page" : undefined}
+                onClick={onGoPlans}
+              >
+                {dev27Nav.plans}
               </button>
             )}
             <button
