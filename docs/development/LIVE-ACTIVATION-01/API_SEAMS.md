@@ -1,0 +1,193 @@
+# FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
+
+All Wave 1–3 modules MUST adhere strictly to these signatures and invariants. No circular module dependencies between `telegram_bot_api`, `telegram_auth`, `telegram_platform_bot`, and `telegram_live_adapter`.
+
+## 1. Secret Custody Layout (Reusing Frozen `SecretResolver::open`)
+
+Secrets reside under `<secrets_dir>` (on VDS `/var/lib/genezis-platform/secrets`, owned by UID/GID `10001` (`genezis`), directory `0700`, secret files `0600`). For test runs executed under arbitrary UIDs in `synthetic` or explicit test host-secret mode, use `browser_session`'s host secret reader helper parity or test temp dirs with explicit opt-in helper.
+
+Secret IDs (`<secret_id>/<version>`):
+- `platform_bot_token/1` — `@GenezisPlatformBot` token
+- `platform_webhook_secret/1` — Telegram webhook `X-Telegram-Bot-Api-Secret-Token` value
+- `owner_telegram_user_id/1` — decimal Telegram numeric user ID of initial Owner (optional until seeded/installed; never hardcoded in repo)
+
+Helper in `telegram_auth` / `telegram_platform_bot`:
+- `pub fn read_runtime_secret(secrets_dir: &Path, secret_ref: &str, allow_non_owner_uid_fallback: bool) -> Result<String, ...>`
+  - Always tries `crate::secret_resolver::SecretResolver::open(secrets_dir)?.resolve(secret_ref, true)` first; only when `allow_non_owner_uid_fallback` is true (loopback CI/tests running as runner UID instead of `10001`), falls back to strict regular-file non-symlink read in `secrets_dir`! NEVER enable `allow_non_owner_uid_fallback` in VDS `pilot` deployment unless explicitly false in `pilot`.
+- NEVER log, Debug-format, or return raw token/secret/URI strings containing the bot token in any `Err(...)`, `Debug` impl, JSON response, or log line! Mask via `[REDACTED_SECRET]`.
+
+## 2. `crates/runtime/src/core_ops/telegram_bot_api.rs` (S5)
+
+Pure synchronous HTTPS/HTTP-loopback Telegram Bot API client using `std::net::TcpStream` + `rustls = "=0.23.23"` (`ClientConnection` + `StreamOwned`, loading PEM CAs via `CertificateDer::pem_slice_iter` from `ca_cert_path` or `/etc/ssl/certs/ca-certificates.crt`). HTTP plaintext is FORBIDDEN except loopback `127.0.0.1` / `::1` / `localhost` for isolated local mock tests!
+
+```rust
+#[derive(Clone)]
+pub struct TelegramApiConfig {
+    pub base_url: String, // e.g. "https://api.telegram.org" or "http://127.0.0.1:<port>" in tests
+    pub ca_cert_path: Option<PathBuf>,
+    pub timeout_secs: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BotApiErrorKind {
+    InvalidConfig,
+    InsecureRemoteUrl,
+    Network,
+    Tls,
+    HttpStatus(u16),
+    TelegramRejected { error_code: i64, description: String },
+    InvalidJson,
+}
+
+#[derive(Debug, Clone)]
+pub struct BotApiError {
+    pub kind: BotApiErrorKind,
+    pub message: String, // MUST NEVER include bot_token
+}
+
+pub struct TelegramBotApiClient { ... }
+
+impl TelegramBotApiClient {
+    pub fn new(config: TelegramApiConfig) -> Result<Self, BotApiError>;
+    pub fn call_method(&self, bot_token: &str, method: &str, params: &serde_json::Value) -> Result<serde_json::Value, BotApiError>;
+    pub fn get_me(&self, bot_token: &str) -> Result<serde_json::Value, BotApiError>;
+    pub fn get_chat(&self, bot_token: &str, chat_id: i64) -> Result<serde_json::Value, BotApiError>;
+    pub fn get_chat_member(&self, bot_token: &str, chat_id: i64, user_id: u64) -> Result<serde_json::Value, BotApiError>;
+    pub fn send_message(&self, bot_token: &str, chat_id: i64, text: &str, reply_markup: Option<&serde_json::Value>) -> Result<serde_json::Value, BotApiError>;
+    pub fn set_chat_menu_button(&self, bot_token: &str, chat_id: Option<i64>, menu_button: &serde_json::Value) -> Result<serde_json::Value, BotApiError>;
+    pub fn set_webhook(&self, bot_token: &str, url: &str, secret_token: &str) -> Result<serde_json::Value, BotApiError>;
+    pub fn approve_chat_join_request(&self, bot_token: &str, chat_id: i64, user_id: u64) -> Result<serde_json::Value, BotApiError>;
+    pub fn decline_chat_join_request(&self, bot_token: &str, chat_id: i64, user_id: u64) -> Result<serde_json::Value, BotApiError>;
+    pub fn restrict_chat_member(&self, bot_token: &str, chat_id: i64, user_id: u64, permissions: &serde_json::Value, until_date: Option<i64>) -> Result<serde_json::Value, BotApiError>;
+    pub fn delete_message(&self, bot_token: &str, chat_id: i64, message_id: i64) -> Result<serde_json::Value, BotApiError>;
+}
+```
+Note on `Debug` for `TelegramBotApiClient` / `TelegramApiConfig`: implement custom `Debug` that omits sensitive fields if any. Handle `Connection: close` and both `Content-Length` and `Transfer-Encoding: chunked` HTTP/1.1 responses robustly!
+
+## 3. `crates/runtime/src/core_ops/telegram_auth.rs` (S5)
+
+Pure Telegram Mini App `initData` cryptographic validation per official Telegram WebApp spec:
+- Key: `secret_key = HMAC_SHA256(key = b"WebAppData", msg = bot_token.as_bytes())`
+- Data check string: form-urlencoded pairs from `raw_init_data`, excluding `"hash"`, sorted lexicographically by key (`key=value` joined by `"\n"`, URL-decoded per `application/x-www-form-urlencoded` before joining!).
+- Verify `HMAC_SHA256(key = secret_key, msg = data_check_string.as_bytes()) == hex_decode(hash)` using constant-time equality!
+- Reject missing/empty `hash`, non-hex or wrong-length `hash`, missing/non-numeric `auth_date`, `auth_date > now_secs + 60` (future skew), `now_secs - auth_date > max_age_secs` (default `86400`), missing `user` JSON or missing/zero `user.id`.
+- Compute deterministic `init_data_hash = hex(SHA256(raw_init_data.as_bytes()))` for audit/replay tracking without storing raw `initData`.
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VerifiedTelegramWebAppUser {
+    pub user_id: u64,
+    pub auth_date: i64,
+    pub query_id: Option<String>,
+    pub username: Option<String>,
+    pub first_name: Option<String>,
+    pub init_data_hash: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TelegramAuthError {
+    MissingHash,
+    InvalidHashFormat,
+    SignatureMismatch,
+    MissingAuthDate,
+    ExpiredAuthDate,
+    FutureAuthDate,
+    MissingUser,
+    InvalidUserJson,
+}
+
+pub const DEFAULT_INIT_DATA_MAX_AGE_SECS: i64 = 86_400;
+
+pub fn verify_telegram_webapp_init_data(
+    raw_init_data: &str,
+    bot_token: &str,
+    now_secs: i64,
+    max_age_secs: i64,
+) -> Result<VerifiedTelegramWebAppUser, TelegramAuthError>;
+
+pub fn telegram_subject_id(user_id: u64) -> String; // format!("subj-tg-{user_id}")
+pub fn owner_session_id(user_id: u64) -> String; // deterministic opaque session tag if needed
+
+// Replay cache / test sign helper (for unit & functional tests):
+pub fn sign_telegram_webapp_init_data_for_test(
+    pairs: &[(&str, &str)],
+    bot_token: &str,
+) -> String;
+```
+Also export `read_runtime_secret(secrets_dir: &Path, secret_ref: &str, allow_non_owner_uid_fallback: bool) -> Result<String, String>`.
+
+## 4. `crates/runtime/src/core_ops/telegram_platform_bot.rs` (S2)
+
+Handles `@GenezisPlatformBot` webhooks & menu setup (uses `telegram_bot_api::TelegramBotApiClient` and `telegram_auth::read_runtime_secret`):
+- `verify_webhook_secret(expected: &str, provided: Option<&str>) -> bool`: constant-time comparison (`!expected.is_empty()` and byte lengths match and constant-time XOR fold == 0).
+- `build_start_reply_markup(mini_app_url: &str) -> serde_json::Value`: returns Telegram `InlineKeyboardMarkup` with a single `web_app` button opening `mini_app_url` (`https://genezis.jcmir.ru/app/`).
+- `build_menu_button(mini_app_url: &str, text: &str) -> serde_json::Value`: returns `{ "type": "web_app", "text": text, "web_app": { "url": mini_app_url } }`.
+- `PlatformBotConfig`:
+  ```rust
+  #[derive(Debug, Clone)]
+  pub struct PlatformBotConfig {
+      pub public_origin: String, // e.g. "https://genezis.jcmir.ru"
+      pub bot_username: String,  // e.g. "GenezisPlatformBot"
+      pub mini_app_path: String, // "/app/"
+      pub api_config: TelegramApiConfig,
+      pub allow_non_owner_uid_fallback: bool,
+  }
+  ```
+- `PlatformBotError`: structured error with HTTP status (`401`/`403` invalid secret, `400` invalid update JSON, `503` bot secret unavailable/outbound failure).
+- `handle_webhook_request(secrets_dir: &Path, config: &PlatformBotConfig, provided_secret: Option<&str>, body: &[u8]) -> Result<(u16, serde_json::Value), PlatformBotError>`:
+  1. Read `platform_webhook_secret/1` -> constant-time verify `provided_secret`; on mismatch return `401 Unauthorized` without outbound calls or secret leakage.
+  2. Parse Telegram `Update` JSON (`update_id`, optional `message.text`, `message.chat.id`).
+  3. On `/start` (or `/start <payload>`), read `platform_bot_token/1` and call `TelegramBotApiClient::send_message` to `chat.id` with greeting + `build_start_reply_markup(&format!("{}{}", config.public_origin.trim_end_matches('/'), config.mini_app_path))`, and best-effort/return outcome summary in JSON `{ "ok": true, "handled": "start", "update_id": ..., "outbound_sent": ... }`.
+  4. On other valid Telegram updates, return `(200, json!({ "ok": true, "handled": "ignored", "update_id": ... }))`.
+- `configure_platform_bot_menu_and_webhook(secrets_dir: &Path, config: &PlatformBotConfig, webhook_url: &str) -> Result<serde_json::Value, PlatformBotError>` (called explicitly during setup/verification or admin CLI if needed).
+
+## 5. `crates/runtime/src/core_ops/telegram_live_adapter.rs` (S3)
+
+Real BYOB resource discovery & live Telegram effect execution/reconciliation using `TelegramBotApiClient`:
+- `probe_byob_resource_control(client: &TelegramBotApiClient, bot_token: &str, chat_id: i64, observed_at_utc: &str) -> Result<crate::byob::resources::SignedControlObservation, String>`:
+  - Calls `client.get_me(bot_token)` -> resolves `bot_id`, `bot_username`.
+  - Calls `client.get_chat(bot_token, chat_id)` -> resolves `chat_type` (`group`, `supergroup`, `channel`).
+  - Calls `client.get_chat_member(bot_token, chat_id, bot_id)` -> inspects `status` (`administrator`/`creator`) and boolean admin permissions (`can_restrict_members`, `can_delete_messages`, `can_invite_users`, `can_manage_chat`), mapping into `BotRights` / `ControlClaims`.
+  - Maps missing permissions / non-admin status strictly into accurate false flags in `ControlClaims` (never fabricates granted rights!).
+- `execute_and_reconcile_live_effect(client: &TelegramBotApiClient, bot_token: &str, action_kind: &str, chat_id: i64, target_user_id: Option<u64>, message_id: Option<i64>, permissions: Option<&serde_json::Value>, until_date: Option<i64>) -> LiveEffectOutcome`:
+  - Supports `"approve_join_request"`, `"decline_join_request"`, `"restrict_chat_member"`, `"delete_message"`, `"send_message"`.
+  - Returns `LiveEffectOutcome { outcome: crate::effect_outbox::executor::AdapterOutcome, detail_code: String, telegram_response: Option<serde_json::Value> }`:
+    - `200 ok: true` -> `AdapterOutcome::Confirmed`
+    - `400`/`403` permanent Bot API rejection -> `AdapterOutcome::TemporaryNonApplication` (with sanitized `detail_code`, no token!)
+    - `429`/`5xx`/network timeout/transport uncertainty -> `AdapterOutcome::AmbiguousPossibleExecution`
+
+## 6. HTTP Routes & Pilot Mode Behavior (`crates/runtime/src/core_ops/{mod.rs,http_server.rs,browser_session.rs}`, S1)
+
+1. `StaticConfig` origin/mode wiring:
+   - Read `environment`, `public_origin`, `allowed_browser_origins`, optional `telegram_api_base_url` / `telegram_ca_cert_path` / `telegram_bot_username` / `webhook_route_id` / `max_init_data_age_secs` (or env/config override for tests WITHOUT altering `config/validate.rs` unless allowed — note `config/validate.rs` rejects unknown top-level keys if schema checks `additionalProperties`; check before adding keys to `StaticConfig`! Prefer runtime config parameters or `CORE_OPS_TEST_*` / explicit `StaticConfig` fields only if schema allows! Safer: check `StaticConfig` schema first or read optional env vars ONLY inside `core_ops` for test `telegram_api_base_url` while reading `public_origin`, `allowed_browser_origins`, `environment` from `StaticConfig`!).
+   - Build `BrowserRequestMeta.expected_origin` from `public_origin` (when configured in `StaticConfig`), NOT hardcoded `http://{bound_addr}`!
+   - When `environment == "pilot"`:
+     - Cookie flags: add `; Secure` alongside `HttpOnly; SameSite=Strict; Path=/` (and CSRF cookie `SameSite=Strict; Path=/; Secure`). Keep without `Secure` in `synthetic` loopback `http://127.0.0.1:...`.
+     - `/v2/testing/*` MUST return `404` when `environment != "synthetic"` OR `live_state.session_adapter.is_none()`.
+     - Reject non-allowed `Origin` / `Host` against `allowed_browser_origins` / `public_origin`.
+     - Never disable CSRF checks for browser mutations.
+2. New HTTP Endpoints:
+   - `POST /v2/auth/telegram/webapp` (browser-facing JSON `{ "initData": "..." }`, validates `Origin`/`Host`, resolves `platform_bot_token/1`, calls `verify_telegram_webapp_init_data`, maps user to `subj-tg-<user_id>`, ensures single `owner` vs ordinary role per `owner_telegram_user_id/1` & DB bootstrap state, establishes standard `SessionCookie` + `CsrfCookie` + returns sanitized `{ "authenticated": true, "subject_id": "subj-tg-...", "telegram_user_id": ..., "role": "owner"|"member", "owner_bootstrap_required": bool, "csrf_token": "..." }` — NEVER returns `bot_token` or raw `initData`).
+   - `POST /v2/auth/telegram/owner-bootstrap` (requires valid `SessionCookie` + matching `X-CSRF-Token` + allowed `Origin`; verifies verified Telegram subject matches `owner_telegram_user_id/1` in secrets if configured OR claims first-owner only when DB owner table is empty and `owner_telegram_user_id/1` matches; fails closed with `403` for any second/non-owner Telegram user!).
+   - `POST /v2/telegram/webhook/<route_id>` (non-browser server-to-server endpoint from Telegram via Cloudflare Tunnel; validates `<route_id>` against expected route id when configured, verifies `X-Telegram-Bot-Api-Secret-Token` via `telegram_platform_bot::handle_webhook_request`; NEVER requires browser session/CSRF cookies; fail-closed `401` on invalid secret, `404` on wrong route id).
+
+## 7. Mini App UI (`apps/mini-app`, S6)
+
+- In `EntryGate.tsx`, `sessionContext.tsx`, `telegram.ts`:
+  - Read runtime capabilities/environment from server/session endpoint (never trust client query params in `pilot`!).
+  - When running in Telegram WebApp (`window.Telegram?.WebApp?.initData` non-empty): authenticate via `POST /v2/auth/telegram/webapp` sending `{ initData }` (never trust `initDataUnsafe` as authority).
+  - If response indicates `owner_bootstrap_required: true`, render explicit **Owner Bootstrap** button (`POST /v2/auth/telegram/owner-bootstrap` with `X-CSRF-Token`).
+  - When `environment === "pilot"` / non-synthetic: **NEVER** render synthetic persona selector or call `/v2/testing/*`; outside Telegram Mini App container, show clear fail-closed notice prompting user to open `@GenezisPlatformBot` -> Mini App (`https://genezis.jcmir.ru/app/`).
+
+## 8. 10 Functional Criteria (`LIVE_ACT_CRITERION_01..10`)
+
+1. `01`: `@GenezisPlatformBot` `/start` webhook -> secret verified, `sendMessage` with `web_app` button `https://genezis.jcmir.ru/app/`, wrong secret `401` rejected.
+2. `02`: Real `initData` HMAC-SHA256 verified -> session + CSRF cookies issued for `subj-tg-<id>`, tampered/expired/wrong-bot rejected, `initDataUnsafe` ignored.
+3. `03`: Owner bootstrap claim binds single `owner` (`owner_telegram_user_id/1`), second non-owner Telegram user fails closed (`403`), `/v2/testing/*` returns `404` in `pilot`.
+4. `04`: Chromium headless Mini App against `--release genezis-core` in `pilot` establishes real session without persona switcher or `/v2/testing/*`, captures screenshot + clean console (`0` pageerror/500).
+5. `05`: BYOB onboarding wizard + `getMe`/`getChat`/`getChatMember` live probe maps true admin rights vs missing rights into `SignedControlObservation`.
+6. `06`: Live moderation/join-request policy + effect outbox execution/reconciliation (`Confirmed`, `TemporaryNonApplication`, `AmbiguousPossibleExecution`).
+7. `07`: Live Mini App domain flows (workspace/community home, moderation log, rules/settings toggle + CSRF enforcement, post-reload persistence across Core restart).
+8. `08`: `Secure; HttpOnly; SameSite=Strict` cookie attributes + `allowed_browser_origins` `https://genezis.jcmir.ru` + `frame-ancestors` CSP + `0` token/secret leaks in HTTP responses and stdout/stderr logs.
+9. `09`: Reproducible `linux-x86_64` release bundle (`MANIFEST.json`, `SHA256SUMS`, `bin/genezis-core`, `web/`, `migrations/`, `deploy/`), `genezis-cloudflared.service` isolated from `cloudflared.service`, systemd/PG isolation verified (`127.0.0.1:18080`, `127.0.0.1:55433`, `172.30.0.0/24`).
+10. `10`: Honest status invariants (`FUNCTIONAL_TEST`, `production_ready=false`, `achieved_level=NONE`, `FC-PLAN-PAYMENTS=PROPOSED`, `billing_payments_enabled=false`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`).
