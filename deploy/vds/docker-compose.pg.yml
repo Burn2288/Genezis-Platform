@@ -1,0 +1,34 @@
+name: genezis-platform-pg
+
+services:
+  genezis-pg:
+    image: postgres:16-alpine
+    container_name: genezis-platform-pg
+    restart: unless-stopped
+    env_file:
+      - /var/lib/genezis-platform/secrets/postgres.env
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - /var/lib/genezis-platform/postgres/data:/var/lib/postgresql/data
+    networks:
+      - genezis_pg_net
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-genezis} -d $${POSTGRES_DB:-genezis}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  genezis_pg_net:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.30.0.0/24

@@ -1,0 +1,54 @@
+[Unit]
+Description=GENEZIS Platform Core Runtime (Isolated Pilot)
+Documentation=file:///opt/genezis-platform/current/deploy/vds/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=genezis
+Group=genezis
+WorkingDirectory=/opt/genezis-platform/current
+EnvironmentFile=/var/lib/genezis-platform/env/runtime.env
+ExecStart=/opt/genezis-platform/current/bin/genezis-core serve \
+  --mode all \
+  --config /var/lib/genezis-platform/config/config.pilot.json \
+  --release /opt/genezis-platform/current \
+  --release-authorization /var/lib/genezis-platform/config/release-authorization.json \
+  --release-trust /var/lib/genezis-platform/config/release-trust.json \
+  --listen 127.0.0.1:18080 \
+  --db-ref-env GENEZIS_DB_DSN \
+  --bootstrap-secrets-dir /var/lib/genezis-platform/secrets \
+  --byob-custody-root /var/lib/genezis-platform/byob
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+# Resource limits (isolated VDS budget)
+MemoryMax=768M
+CPUQuota=100%
+TasksMax=256
+
+# Filesystem & privilege hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/genezis-platform
+ReadOnlyPaths=/opt/genezis-platform
+UMask=0077
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=genezis-core
+
+[Install]
+WantedBy=multi-user.target
