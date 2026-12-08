@@ -42,3 +42,11 @@ Zero files outside exclusive S9 ownership were touched.
   - Rust `1.85.0` edition 2024 clean (`0` let-chains, `0` `let gen`, `0` ambient `Utc::now()`/`Local::now()`, `payload::text` PG query, balanced delimiters).
   - JS balanced delimiters, all `C<NN>_<TAG>` step tags match `^C\d{2}_[A-Z0-9_]{1,24}$`, all static `data-testid`s verified in `apps/mini-app/src/**`, all contract IDs verified in `crates/runtime/src/**`, all 10 PNG filenames match `run_integration.py::REQUIRED_SCREENSHOTS`, and `INT31_36_MATRIX_JSON` validated directly via `run_integration.py::validate_integration_matrix_line`.
 - Live Linux CI execution (`run_integration.py`) is required for runtime PASS; `production_ready=false`, `achieved_level=NONE`, `TELEGRAM_LIVE_GUI_NOT_RUN=true`.
+
+## Targeted CI Fix #1 (`#669` — `dev31-36-integration-01` `C01_SESS_READ`)
+
+- **Base SHA:** `f6564176eba291bb06c827a3049753485dd29317` (`s9-closure36`)
+- **Files Modified (exclusive S9 scope):**
+  1. `apps/mini-app/e2e/dev31_36_integration_browser.mjs`: added `setStep('C01_SESS_READ')` before `CR-02.session.read.v1`, switched its scope to `{ kind: 'GLOBAL_OWNER' }`, and asserted `Boolean(sessRead.json?.result?.subject_id)`.
+  2. `docs/development/DEV-31-36-CLOSURE/stream-9/REPORT.md`: appended this Targeted CI Fix #1 note.
+- **Verification:** LF-only (`0` CR, `0` TAB), `C01_SESS_READ` matches `^C\d{2}_[A-Z0-9_]{1,24}$`, `0` sensitive output patterns, `0` changes outside exclusive S9 files.

@@ -778,12 +778,13 @@ async function runPhase1(browser, opts) {
     }
 
     await ownerPage.loginPersona('owner', 'home-owner');
+    setStep('C01_SESS_READ');
     const sessRead = await ownerPage.browserContractCall(
       'CR-02.session.read.v1',
-      { request_id: randId('req-sr'), scope: alphaScope, input: {} },
+      { request_id: randId('req-sr'), scope: { kind: 'GLOBAL_OWNER' }, input: {} },
       { includeCsrf: false },
     );
-    assert(sessRead.status === 200 && Boolean(sessRead.json?.result?.session_id), `C01 session.read failed: ${sessRead.status}`);
+    assert(sessRead.status === 200 && Boolean(sessRead.json?.result?.subject_id), `C01 session.read failed: ${sessRead.status}`);
 
     setStep('C01_SETUP_TEAM');
     await ownerPage.clickWhenEnabled('[data-testid="nav-setup"]');
