@@ -40,6 +40,8 @@ export interface AppShellProps {
   migrationPermitted?: boolean;
   onGoModeration?: () => void;
   moderationPermitted?: boolean;
+  onGoRules?: () => void;
+  rulesPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -57,6 +59,7 @@ const DEV27_NAV_COPY = {
     spaces: "Пространства",
     migration: "Миграция",
     moderation: "Модерация",
+    rules: "Правила",
   },
   en: {
     community: "Community",
@@ -68,6 +71,7 @@ const DEV27_NAV_COPY = {
     spaces: "Spaces",
     migration: "Migration",
     moderation: "Moderation",
+    rules: "Rules",
   },
 } as const;
 
@@ -103,6 +107,8 @@ export function AppShell({
   migrationPermitted,
   onGoModeration,
   moderationPermitted,
+  onGoRules,
+  rulesPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -146,6 +152,7 @@ export function AppShell({
   const spacesActive = currentRoute.kind === "spaces";
   const migrationActive = currentRoute.kind === "migration";
   const moderationActive = currentRoute.kind === "moderation";
+  const rulesActive = currentRoute.kind === "rules";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -172,6 +179,12 @@ export function AppShell({
     (home.hasPermittedAction("moderation.read") ||
       home.hasPermittedAction("moderation.signals.read") ||
       home.hasPermittedAction("moderation.restrict"));
+  const canShowRules =
+    rulesPermitted ??
+    (home.hasPermittedAction("rule.read") ||
+      home.hasPermittedAction("rule.preview") ||
+      home.hasPermittedAction("rule.draft") ||
+      home.hasPermittedAction("rule.publish"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -371,6 +384,17 @@ export function AppShell({
                 onClick={onGoModeration}
               >
                 {dev27Nav.moderation}
+              </button>
+            )}
+            {showMgmtNav && onGoRules && canShowRules && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-rules"
+                aria-current={rulesActive ? "page" : undefined}
+                onClick={onGoRules}
+              >
+                {dev27Nav.rules}
               </button>
             )}
             <button

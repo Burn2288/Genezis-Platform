@@ -28,6 +28,7 @@ import { DecisionQueueView } from "./screens/DecisionQueueView";
 import { SpacesView } from "./screens/SpacesView";
 import { MigrationView } from "./screens/MigrationView";
 import { ModerationView } from "./screens/ModerationView";
+import { RulesView } from "./screens/RulesView";
 import { FormConfigView } from "./screens/FormConfigView";
 import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
@@ -66,6 +67,7 @@ export interface RoleHomeScreenProps {
   onNavigateSpaces?: () => void;
   onNavigateMigration?: () => void;
   onNavigateModeration?: () => void;
+  onNavigateRules?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -237,6 +239,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "moderation" });
   }, [goTo]);
 
+  const handleGoRules = useCallback(() => {
+    goTo({ kind: "rules" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -282,6 +288,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "moderation" || slug === "manual_moderation" || slug === "moderation_signals") {
         goTo({ kind: "moderation" });
+        return;
+      }
+      if (slug === "rules" || slug === "rule_editor" || slug === "rulespec") {
+        goTo({ kind: "rules" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -381,6 +391,12 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("moderation.signals.read") ||
     home.hasPermittedAction("moderation.restrict");
 
+  const rulesPermitted =
+    home.hasPermittedAction("rule.read") ||
+    home.hasPermittedAction("rule.preview") ||
+    home.hasPermittedAction("rule.draft") ||
+    home.hasPermittedAction("rule.publish");
+
   const sharedRoleProps: RoleHomeScreenProps = {
     onNavigateFeature: handleGoFeature,
     onNavigateReentry: handleGoReentry,
@@ -398,6 +414,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateSpaces: handleGoSpaces,
     onNavigateMigration: handleGoMigration,
     onNavigateModeration: handleGoModeration,
+    onNavigateRules: handleGoRules,
   };
 
   let screen: ReactNode;
@@ -538,6 +555,17 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "rules":
+      screen = (
+        <RulesView
+          locale={locale}
+          activeTenantId={resolvedTenantId}
+          subjectId={session.subjectId ?? ""}
+          permittedActions={permittedActionIds}
+          onGoModeration={handleGoModeration}
+        />
+      );
+      break;
     case "owner":
       screen = <OwnerHome {...sharedRoleProps} />;
       break;
@@ -613,6 +641,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       migrationPermitted={migrationPermitted}
       onGoModeration={handleGoModeration}
       moderationPermitted={moderationPermitted}
+      onGoRules={handleGoRules}
+      rulesPermitted={rulesPermitted}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}
