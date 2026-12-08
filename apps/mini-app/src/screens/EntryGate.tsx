@@ -35,6 +35,8 @@ const PERSONA_OPTIONS: ReadonlyArray<{
   { value: "bootstrap_owner", roleHint: "OWNER", labelSuffix: "bootstrap owner" },
   { value: "invitee", roleHint: "MEMBER", labelSuffix: "invitee" },
   { value: "approver", roleHint: "OWNER", labelSuffix: "approver" },
+  { value: "analytics_only_admin", roleHint: "ADMIN", labelSuffix: "analytics-only admin" },
+  { value: "privacy_agent", roleHint: "ADMIN", labelSuffix: "OP privacy agent" },
 ];
 
 function roleHintForPersona(persona: SyntheticPersona): PresentationRole {
