@@ -276,6 +276,8 @@ pub fn is_supported_assurance_command(cmd: &str) -> bool {
             | "CR-09.rule.disable.v1"
             | "CR-18.protection.start.v1"
             | "CR-18.protection.stop.v1"
+            | "CR-16.handle.reissue.review.v1"
+            | "CR-19.plan.change.v1"
     )
 }
 

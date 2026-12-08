@@ -21,6 +21,7 @@ pub mod migrate;
 pub mod migration;
 pub mod moderation;
 pub mod onboarding;
+pub mod portal;
 pub mod preferences;
 pub mod readiness;
 pub mod release_controller;

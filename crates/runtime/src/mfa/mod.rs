@@ -62,6 +62,8 @@ pub(crate) struct MfaState {
     pub(crate) rule_editor: crate::core_ops::rule_editor::model::RuleEditorState,
     #[serde(default)]
     pub(crate) detectors: crate::core_ops::detectors::model::DetectorsState,
+    #[serde(default)]
+    pub(crate) portal: crate::core_ops::portal::model::PortalState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,

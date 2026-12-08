@@ -1252,6 +1252,46 @@ pub fn handle_home_read_with_all_domains_and_detectors(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_portal(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        spaces_state,
+        migration_state,
+        moderation_state,
+        rule_editor_state,
+        detectors_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-36 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-36 Portal capabilities (`portal.*` plus `CR-19.portal.projection.v1`
+/// when `portal.read` is held) from `PortalState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_portal(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    migration_state: Option<&super::migration::model::MigrationState>,
+    moderation_state: Option<&super::moderation::model::ModerationState>,
+    rule_editor_state: Option<&super::rule_editor::model::RuleEditorState>,
+    detectors_state: Option<&super::detectors::model::DetectorsState>,
+    portal_state: Option<&super::portal::model::PortalState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1644,6 +1684,40 @@ pub fn handle_home_read_with_all_domains_and_detectors(
             {
                 set.insert(PermittedActionDescriptor {
                     command_id: "CR-18.detectors.projection.v1".to_owned(),
+                    resource_id: None,
+                });
+            }
+        }
+        if let Some(portal) = portal_state {
+            for cap in super::portal::model::PortalCapability::ALL {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && super::portal::authz::has_portal_capability(
+                        authority,
+                        portal,
+                        &ob_comm.tenant_id,
+                        sid,
+                        cap,
+                        now_secs,
+                    )
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cap.as_str().to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+            if set.len() < MAX_PERMITTED_ACTIONS
+                && super::portal::authz::has_portal_capability(
+                    authority,
+                    portal,
+                    &ob_comm.tenant_id,
+                    sid,
+                    super::portal::model::PortalCapability::PortalRead,
+                    now_secs,
+                )
+            {
+                set.insert(PermittedActionDescriptor {
+                    command_id: "CR-19.portal.projection.v1".to_owned(),
                     resource_id: None,
                 });
             }
@@ -3160,5 +3234,112 @@ mod tests {
             .collect();
         assert!(!member_d35_cmds.contains(&"detectors.read"));
         assert!(!member_d35_cmds.contains(&"CR-18.detectors.projection.v1"));
+
+        // DEV-36 role-free Portal permitted_actions projection (with strict OP separation):
+        let owner_d36_resp = handle_home_read_with_all_domains_and_portal(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            Some(&state.portal),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with portal succeeds");
+        let owner_d36_cmds: Vec<&str> = owner_d36_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        for cap in [
+            "portal.read",
+            "portal.support.read",
+            "portal.support.self",
+            "portal.support.team",
+            "portal.support.appeal",
+            "portal.profile.self",
+            "portal.profile.visible",
+            "portal.handle.self",
+            "portal.handle.reissue",
+            "portal.plan.read",
+            "portal.plan.manage",
+            "CR-19.portal.projection.v1",
+        ] {
+            assert!(owner_d36_cmds.contains(&cap), "missing {cap}");
+        }
+        assert!(!owner_d36_cmds.contains(&"portal.op.read"));
+        assert!(!owner_d36_cmds.contains(&"portal.op.case"));
+        assert!(!owner_d36_cmds.contains(&"portal.op.jit_authorize"));
+
+        let op_d36_resp = handle_home_read_with_all_domains_and_portal(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            Some(&state.portal),
+            &state.authority,
+            Some("subj-dev25-owner-diag"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("op actor home read with portal succeeds");
+        let op_d36_cmds: Vec<&str> = op_d36_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("op permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(op_d36_cmds.contains(&"portal.op.read"));
+        assert!(op_d36_cmds.contains(&"portal.op.case"));
+        assert!(op_d36_cmds.contains(&"portal.op.jit_authorize"));
+
+        let member_d36_resp = handle_home_read_with_all_domains_and_portal(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            Some(&state.detectors),
+            Some(&state.portal),
+            &state.authority,
+            Some("subj-dev25-member"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("member home read with portal succeeds");
+        let member_d36_cmds: Vec<&str> = member_d36_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("member permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(member_d36_cmds.contains(&"portal.read"));
+        assert!(member_d36_cmds.contains(&"portal.support.self"));
+        assert!(member_d36_cmds.contains(&"portal.profile.self"));
+        assert!(member_d36_cmds.contains(&"portal.handle.self"));
+        assert!(member_d36_cmds.contains(&"portal.plan.read"));
+        assert!(member_d36_cmds.contains(&"CR-19.portal.projection.v1"));
+        assert!(!member_d36_cmds.contains(&"portal.support.team"));
+        assert!(!member_d36_cmds.contains(&"portal.plan.manage"));
+        assert!(!member_d36_cmds.contains(&"portal.op.read"));
     }
 }
