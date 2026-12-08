@@ -1,0 +1,130 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "375d51c9d7665adb6d1081a687cf5a80b161329b",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "9befb90a049f5e79bd69a852ac7318bbc37aaf21",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev35-functional-04",
+  "runner": "docs/development/DEV-35/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 81139,
+      "height": 844,
+      "name": "01_protection_workspace.png",
+      "sha256": "813c3bfa318b3c1a1a24ae7225860a1896ebd304284062444657aadd05f5b92a",
+      "width": 390
+    },
+    {
+      "bytes": 81870,
+      "height": 844,
+      "name": "02_anti_spam_review.png",
+      "sha256": "75abe51cc18f6005a84366c7ec8c1f68de5cb936149171dcc5c20645d4242863",
+      "width": 390
+    },
+    {
+      "bytes": 75415,
+      "height": 844,
+      "name": "03_anti_profanity_review.png",
+      "sha256": "65098196904fa33292b2dd54a73b29836e7e4f1a9ab62a02aeb40e00d77d9cc9",
+      "width": 390
+    },
+    {
+      "bytes": 78161,
+      "height": 844,
+      "name": "04_anti_flood_sliding_window.png",
+      "sha256": "d699db83b52cdb859b798f1d3afa552f2a18bdafed9401b7e5f00c525702165b",
+      "width": 390
+    },
+    {
+      "bytes": 74049,
+      "height": 844,
+      "name": "05_rolling_24h_suppression.png",
+      "sha256": "ddd4120ea53f68a2bb0bdb77dd59f6b88f099fc6a621e3a431380728affdc328",
+      "width": 390
+    },
+    {
+      "bytes": 79589,
+      "height": 844,
+      "name": "06_newcomer_raid_protection.png",
+      "sha256": "fe25d5f1bf554753c513d846e870aef67200bf35f509f65c6c15677b8b8aa27e",
+      "width": 390
+    },
+    {
+      "bytes": 86187,
+      "height": 844,
+      "name": "07_post_restart_protection.png",
+      "sha256": "bdfbe8d51f36aaa9be05f6596ca5a2cc4bfc3fe7afc25caac71e10e86a241843",
+      "width": 390
+    },
+    {
+      "bytes": 57309,
+      "height": 640,
+      "name": "08_mobile_320px.png",
+      "sha256": "0d09dd9523932ff97bd9d1ebdee691f9b226dde7e644ea4e7a9c32fe5d598998",
+      "width": 320
+    },
+    {
+      "bytes": 118965,
+      "height": 800,
+      "name": "09_desktop_protection.png",
+      "sha256": "940101b7639a1cc3594917ed42a0c2ba62cbe4452c49df737ce5e8ebb9d75849",
+      "width": 1280
+    },
+    {
+      "bytes": 84800,
+      "height": 844,
+      "name": "10_english_protection.png",
+      "sha256": "3dadbb283b3217e4fa632c897bbb05b372b013c8f1865b0e9df048a82e17b186",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_protection_workspace.png",
+    "screenshots/02_anti_spam_review.png",
+    "screenshots/03_anti_profanity_review.png",
+    "screenshots/04_anti_flood_sliding_window.png",
+    "screenshots/05_rolling_24h_suppression.png",
+    "screenshots/06_newcomer_raid_protection.png",
+    "screenshots/07_post_restart_protection.png",
+    "screenshots/08_mobile_320px.png",
+    "screenshots/09_desktop_protection.png",
+    "screenshots/10_english_protection.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "375d51c9d7665adb6d1081a687cf5a80b161329b",
+  "verified_tree": "9befb90a049f5e79bd69a852ac7318bbc37aaf21"
+}

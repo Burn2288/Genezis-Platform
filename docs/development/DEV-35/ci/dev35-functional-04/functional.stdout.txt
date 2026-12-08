@@ -1,0 +1,29 @@
+
+running 1 test
+test dev35_detectors_functional_test ... DEV35_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV35_SCREENSHOT 01_protection_workspace.png bytes=81139 dims=390x844 sha256=813c3bfa318b3c1a1a24ae7225860a1896ebd304284062444657aadd05f5b92a
+DEV35_CRITERION_01=PASS
+DEV35_SCREENSHOT 02_anti_spam_review.png bytes=81870 dims=390x844 sha256=75abe51cc18f6005a84366c7ec8c1f68de5cb936149171dcc5c20645d4242863
+DEV35_CRITERION_02=PASS
+DEV35_SCREENSHOT 03_anti_profanity_review.png bytes=75415 dims=390x844 sha256=65098196904fa33292b2dd54a73b29836e7e4f1a9ab62a02aeb40e00d77d9cc9
+DEV35_CRITERION_03=PASS
+DEV35_SCREENSHOT 04_anti_flood_sliding_window.png bytes=78161 dims=390x844 sha256=d699db83b52cdb859b798f1d3afa552f2a18bdafed9401b7e5f00c525702165b
+DEV35_CRITERION_04=PASS
+DEV35_SCREENSHOT 05_rolling_24h_suppression.png bytes=74049 dims=390x844 sha256=ddd4120ea53f68a2bb0bdb77dd59f6b88f099fc6a621e3a431380728affdc328
+DEV35_CRITERION_05=PASS
+DEV35_SCREENSHOT 06_newcomer_raid_protection.png bytes=79589 dims=390x844 sha256=fe25d5f1bf554753c513d846e870aef67200bf35f509f65c6c15677b8b8aa27e
+DEV35_CRITERION_06=PASS
+DEV35_SCREENSHOT 07_post_restart_protection.png bytes=86187 dims=390x844 sha256=bdfbe8d51f36aaa9be05f6596ca5a2cc4bfc3fe7afc25caac71e10e86a241843
+DEV35_CRITERION_07=PASS
+DEV35_SCREENSHOT 08_mobile_320px.png bytes=57309 dims=320x640 sha256=0d09dd9523932ff97bd9d1ebdee691f9b226dde7e644ea4e7a9c32fe5d598998
+DEV35_CRITERION_08=PASS
+DEV35_SCREENSHOT 09_desktop_protection.png bytes=118965 dims=1280x800 sha256=940101b7639a1cc3594917ed42a0c2ba62cbe4452c49df737ce5e8ebb9d75849
+DEV35_CRITERION_09=PASS
+DEV35_SCREENSHOT 10_english_protection.png bytes=84800 dims=390x844 sha256=3dadbb283b3217e4fa632c897bbb05b372b013c8f1865b0e9df048a82e17b186
+DEV35_DETECTORS_MATRIX_JSON={"features":{"FC-MOD-ANTI-SPAM":"PASS","FC-MOD-ANTI-PROFANITY":"PASS","FC-MOD-ANTI-FLOOD":"PASS","FC-MOD-NEWCOMER-RAID":"PASS"},"anti_spam_exception_verified":true,"anti_profanity_locale_isolated":true,"anti_flood_sliding_verified":true,"rolling_24h_suppression_verified":true,"newcomer_raid_expiry_verified":true,"restart_persisted":true,"scenarios_count":10,"matrix":{"c01_protection_workspace_nonclaim_and_rbac":"PASS","c02_anti_spam_match_exceptions_false_positive_cas_409":"PASS","c03_anti_profanity_ru_en_locale_isolation_and_quoted_exempt":"PASS","c04_anti_flood_sliding_window_dedup_edit_clock_unsafe_privacy":"PASS","c05_rolling_24h_suppression_midnight_crossing":"PASS","c06_newcomer_raid_stepup_expiry_dedup_unknown_replay_409":"PASS","c07_post_restart_pg_durability_and_audit_log":"PASS","c08_mobile_320px_zero_overflow_touch_targets":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner":"PASS","c10_english_locale_clean_runtime_and_10_pngs":"PASS"}}
+DEV35_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.08s
+
