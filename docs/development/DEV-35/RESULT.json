@@ -1,0 +1,47 @@
+{
+  "package": "DEV-35",
+  "status": "READY_FOR_DEV_35_INDEPENDENT_AUDIT",
+  "level": "FUNCTIONAL_TEST",
+  "engineering_progress": 100,
+  "criteria_passed": 10,
+  "criteria_total": 10,
+  "features": {
+    "FC-MOD-ANTI-SPAM": "PASS",
+    "FC-MOD-ANTI-PROFANITY": "PASS",
+    "FC-MOD-ANTI-FLOOD": "PASS",
+    "FC-MOD-NEWCOMER-RAID": "PASS"
+  },
+  "branch": "dev/dev-35-detectors-protection",
+  "base_commit": "76bed845c2284e20a94b0cfe6922955f9c5a6a5d",
+  "base_tree": "ade142be1dc609674ed5b496f48a0b9657e39f20",
+  "tested_commit": "375d51c9d7665adb6d1081a687cf5a80b161329b",
+  "tested_tree": "9befb90a049f5e79bd69a852ac7318bbc37aaf21",
+  "untouched_main": "1d9090ed98b37630329c80ed2a1b2d8ae56e9062",
+  "ci": {
+    "run_label": "dev35-functional-04",
+    "run_id": 48047751705,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48047751705",
+    "status": "RUNNER_PASSED",
+    "build_exit": 0,
+    "test_exit": 0,
+    "functional_artifact_id": 16161972227,
+    "screenshots_artifact_id": 16161564889,
+    "screenshots_count": 10
+  },
+  "governance": {
+    "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+    "production_ready": false,
+    "achieved_level": "NONE",
+    "GUI_NOT_RUN": false,
+    "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+    "DEFERRED": ["F14-01", "F14-02", "F17-01", "F17-02"],
+    "anti_spam_exception_verified": true,
+    "anti_profanity_locale_isolated": true,
+    "anti_flood_sliding_verified": true,
+    "rolling_24h_suppression_verified": true,
+    "newcomer_raid_expiry_verified": true,
+    "restart_persisted": true,
+    "observed_only_non_claim_preserved": true,
+    "raw_flood_text_persisted": false
+  }
+}
