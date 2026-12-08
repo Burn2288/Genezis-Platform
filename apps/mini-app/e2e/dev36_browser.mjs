@@ -2176,6 +2176,7 @@ async function runPhase2(browser, opts) {
       await ownerPage.waitForSelector('[data-testid="support-offline-banner"]', 12_000);
     } finally {
       await ownerPage.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await sleep(350);
       ownerPage.allowExpectedNetworkErrors = false;
     }
     await ownerPage.clickWhenEnabled('[data-testid="support-refresh-btn"]');
@@ -2190,7 +2191,7 @@ async function runPhase2(browser, opts) {
     // --------------------------------------------------------------------------
     // C10: Pure English Locale Across All 3 Portal Views + Clean Runtime + Matrix JSON
     // --------------------------------------------------------------------------
-    setStep('C10_ENGLISH_MATRIX');
+    setStep('C10_TOGGLE_EN');
     await ownerPage.setViewport(390, 844);
     await sleep(140);
     await ownerPage.clickWhenEnabled('[data-testid="lang-quick-toggle"]');
@@ -2214,27 +2215,43 @@ async function runPhase2(browser, opts) {
       assert(!/\b(common|support|profile|plans|i18n|errors)\.[a-z]+\.[a-z]+/i.test(cleaned), `C10 raw i18n key leaked in ${label}`);
     };
 
+    setStep('C10_EN_SUPPORT');
+    await ownerPage.waitSupportSettled();
     await assertPureEnglishView('support-view', 'support-view');
+    await sleep(150);
+
+    setStep('C10_EN_PROFILE');
     await ownerPage.clickWhenEnabled('[data-testid="nav-profile"]');
     await ownerPage.waitProfileSettled();
     await assertPureEnglishView('profile-view', 'profile-view');
+    await sleep(150);
+
+    setStep('C10_EN_PLANS');
     await ownerPage.clickWhenEnabled('[data-testid="nav-plans"]');
     await ownerPage.waitPlansSettled();
     await assertPureEnglishView('plans-view', 'plans-view');
+    await sleep(150);
 
+    setStep('C10_EN_FINAL');
     await ownerPage.clickWhenEnabled('[data-testid="nav-support"]');
     await ownerPage.waitSupportSettled();
     await assertPureEnglishView('support-view', 'support-view-final');
+    await sleep(150);
+
+    setStep('C10_PNG_10');
     await ownerPage.evalJs(`window.scrollTo(0, 0)`);
     await sleep(120);
     await ownerPage.captureScreenshot('10_english_portal.png', 320, 320);
 
+    setStep('C10_CLEAN_RUNTIME');
     await ownerPage.assertCleanRuntime('PHASE2_OWNER');
+    setStep('C10_SECRET_LEAKS');
     await ownerPage.assertNoSecretLeaks('PHASE2_OWNER');
   } finally {
     await ownerPage.close();
   }
 
+  setStep('C10_PNG_VERIFY');
   for (const name of REQUIRED_SCREENSHOTS) {
     assert(Boolean(capturedHashes[name]), `C10 PNG missing marker ${name}`);
     assert(fs.existsSync(path.join(opts.screenshotDir, name)), `C10 PNG missing on disk ${name}`);
