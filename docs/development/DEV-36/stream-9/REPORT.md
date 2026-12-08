@@ -58,3 +58,11 @@ Zero files outside exclusive S9 ownership were modified.
      - In `C10`, split `setStep` into granular diagnostic tags (`C10_TOGGLE_EN`, `C10_EN_SUPPORT`, `C10_EN_PROFILE`, `C10_EN_PLANS`, `C10_EN_FINAL`, `C10_PNG_10`, `C10_CLEAN_RUNTIME`, `C10_SECRET_LEAKS`, `C10_PNG_VERIFY`) and added explicit `waitSupportSettled()` + `await sleep(150)` settle pauses after each English view check.
   2. `docs/development/DEV-36/stream-9/REPORT.md`: appended this Targeted CI Fix #1 note.
 - **Verification:** LF-only (`0` CR, `0` TAB), balanced JS delimiters, all step tags verified against `run_functional.py` `C\d{2}_[A-Z0-9_]{1,24}` regex, `0` changes outside exclusive S9 files.
+
+## Targeted Micro-Diagnostic Edit (`#653` — `dev36-functional-05` `C10` Pinpointing)
+
+- **Base SHA:** `c8549e4c2632e836cb7c9d2922a2268b6ef269e4` (`s9-dev36`)
+- **Files Modified (exclusive S9 scope):**
+  1. `apps/mini-app/e2e/dev36_browser.mjs`: split `assertPureEnglishView` into micro-step tags (`<prefix>_{BTN,LEN,CYR_HDR,CYR_VIEW,CYR_{PRIV,HNDL,PLAN,TCKT,OP,SHELL},RAWKEY,KEY_*}`) for `C10_SU`/`C10_PR`/`C10_PL`/`C10_SF`, and added `C10_PR_CLICK` + `C10_PR_SETTLE` DOM-state classifier (`C10_PR_ST_{LOAD,ERR,FORB,OFF,SUP,NOPRV,NOHND,OTH}`).
+  2. `docs/development/DEV-36/stream-9/REPORT.md`: appended this micro-diagnostic note.
+- **Verification:** LF-only (`0` CR, `0` TAB), balanced JS delimiters, every literal and expanded `setStep(...)` tag verified against `^C\d{2}_[A-Z0-9_]{1,24}$`, `0` changes outside exclusive S9 files.

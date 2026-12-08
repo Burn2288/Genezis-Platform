@@ -2196,46 +2196,96 @@ async function runPhase2(browser, opts) {
     await sleep(140);
     await ownerPage.clickWhenEnabled('[data-testid="lang-quick-toggle"]');
 
-    const assertPureEnglishView = async (viewTestId, label) => {
+    const assertPureEnglishView = async (viewTestId, label, prefix) => {
+      setStep(`${prefix}_BTN`);
       await ownerPage.waitForCondition(
-        `(() => {
-          const b = document.querySelector('[data-testid="lang-quick-toggle"]');
-          const viewTxt = document.querySelector('[data-testid="${viewTestId}"]')?.innerText || '';
-          const headerTxt = document.querySelector('header')?.innerText || '';
-          return Boolean(b && !b.disabled && viewTxt.length > 40 && !/[А-Яа-яЁё]/.test(viewTxt) && !/[А-Яа-яЁё]/.test(headerTxt));
-        })()`,
-        `EN ${label} settled with 0 Cyrillic`,
+        `(() => { const b = document.querySelector('[data-testid="lang-quick-toggle"]'); return Boolean(b && !b.disabled); })()`,
+        `EN ${label} lang toggle enabled`,
         15_000,
       );
+      setStep(`${prefix}_LEN`);
+      await ownerPage.waitForCondition(
+        `((document.querySelector('[data-testid="${viewTestId}"]')?.innerText || '').length > 40)`,
+        `EN ${label} innerText len > 40`,
+        15_000,
+      );
+      setStep(`${prefix}_CYR_HDR`);
+      await ownerPage.waitForCondition(
+        `!/[А-Яа-яЁё]/.test(document.querySelector('header')?.innerText || '')`,
+        `EN ${label} header 0 Cyrillic`,
+        15_000,
+      );
+      setStep(`${prefix}_CYR_VIEW`);
+      try {
+        await ownerPage.waitForCondition(
+          `!/[А-Яа-яЁё]/.test(document.querySelector('[data-testid="${viewTestId}"]')?.innerText || '')`,
+          `EN ${label} view 0 Cyrillic`,
+          15_000,
+        );
+      } catch (err) {
+        const cyrPanel = await ownerPage.evalJs(`(() => {
+          const hasCyr = (tid) => /[А-Яа-яЁё]/.test(document.querySelector('[data-testid="' + tid + '"]')?.innerText || '');
+          if (hasCyr('profile-privacy-panel')) return 'PRIV';
+          if (hasCyr('handle-registry-panel')) return 'HNDL';
+          if (hasCyr('plans-entitlements-panel')) return 'PLAN';
+          if (hasCyr('support-tickets-panel')) return 'TCKT';
+          if (hasCyr('support-op-panel')) return 'OP';
+          return 'SHELL';
+        })()`).catch(() => 'SHELL');
+        setStep(`${prefix}_CYR_${cyrPanel}`);
+        throw err;
+      }
+      setStep(`${prefix}_RAWKEY`);
       const viewTxt = await ownerPage.evalJs(`document.querySelector('[data-testid="${viewTestId}"]')?.innerText || ''`);
       const hdrTxt = await ownerPage.evalJs(`document.querySelector('header')?.innerText || ''`);
-      const cleaned = viewTxt.replace(/CR-\d+\.[a-z0-9_.-]+\.v\d+/gi, '');
       assert(!/[А-Яа-яЁё]/.test(viewTxt), `C10 Cyrillic leaked in ${label}`);
       assert(!/[А-Яа-яЁё]/.test(hdrTxt), `C10 Cyrillic leaked in header on ${label}`);
-      assert(!/\b(common|support|profile|plans|i18n|errors)\.[a-z]+\.[a-z]+/i.test(cleaned), `C10 raw i18n key leaked in ${label}`);
+      const cleaned = viewTxt.replace(/CR-\d+\.[a-z0-9_.-]+\.v\d+/gi, '');
+      const m = cleaned.match(/\b(common|support|profile|plans|i18n|errors)\.[a-z]+\.[a-z]+/i);
+      if (m) {
+        setStep(`${prefix}_KEY_${m[1].toUpperCase()}`);
+        assert(false, `C10 raw i18n key leaked in ${label}: ${m[0]}`);
+      }
     };
 
     setStep('C10_EN_SUPPORT');
     await ownerPage.waitSupportSettled();
-    await assertPureEnglishView('support-view', 'support-view');
+    await assertPureEnglishView('support-view', 'support-view', 'C10_SU');
     await sleep(150);
 
-    setStep('C10_EN_PROFILE');
+    setStep('C10_PR_CLICK');
     await ownerPage.clickWhenEnabled('[data-testid="nav-profile"]');
-    await ownerPage.waitProfileSettled();
-    await assertPureEnglishView('profile-view', 'profile-view');
+    setStep('C10_PR_SETTLE');
+    try {
+      await ownerPage.waitProfileSettled();
+    } catch (err) {
+      const stTag = await ownerPage.evalJs(`(() => {
+        const has = (tid) => Boolean(document.querySelector('[data-testid="' + tid + '"]'));
+        if (has('profile-loading-state')) return 'C10_PR_ST_LOAD';
+        if (has('profile-error-state')) return 'C10_PR_ST_ERR';
+        if (has('profile-forbidden-state')) return 'C10_PR_ST_FORB';
+        if (has('profile-offline-banner')) return 'C10_PR_ST_OFF';
+        if (has('support-view')) return 'C10_PR_ST_SUP';
+        if (has('profile-view') && !has('profile-privacy-panel')) return 'C10_PR_ST_NOPRV';
+        if (has('profile-view') && !has('handle-registry-panel')) return 'C10_PR_ST_NOHND';
+        return 'C10_PR_ST_OTH';
+      })()`).catch(() => 'C10_PR_ST_OTH');
+      setStep(stTag);
+      throw err;
+    }
+    await assertPureEnglishView('profile-view', 'profile-view', 'C10_PR');
     await sleep(150);
 
     setStep('C10_EN_PLANS');
     await ownerPage.clickWhenEnabled('[data-testid="nav-plans"]');
     await ownerPage.waitPlansSettled();
-    await assertPureEnglishView('plans-view', 'plans-view');
+    await assertPureEnglishView('plans-view', 'plans-view', 'C10_PL');
     await sleep(150);
 
     setStep('C10_EN_FINAL');
     await ownerPage.clickWhenEnabled('[data-testid="nav-support"]');
     await ownerPage.waitSupportSettled();
-    await assertPureEnglishView('support-view', 'support-view-final');
+    await assertPureEnglishView('support-view', 'support-view-final', 'C10_SF');
     await sleep(150);
 
     setStep('C10_PNG_10');
