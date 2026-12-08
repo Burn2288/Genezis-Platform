@@ -18,6 +18,7 @@ pub mod install;
 pub mod management_ops;
 pub mod migrate;
 pub mod migration;
+pub mod moderation;
 pub mod onboarding;
 pub mod preferences;
 pub mod readiness;
