@@ -95,3 +95,9 @@ Local Windows environment has `python.exe` (no `node`/`tsc`/`cargo`; full `tsc`,
 - Fixed `TS2339` on `ApiError` across `SupportView.tsx`, `ProfileView.tsx`, and `PlansView.tsx`: replaced `err.status === 403 || err.status === 404` with `err.httpStatus === 403 || err.httpStatus === 404` matching `ApiError` in `apps/mini-app/src/api/types.ts`.
 - Updated offline detection in `loadWorkspace` and `mapActionError` across all 3 screen files to `(err.offline || err.code === "NETWORK_OFFLINE")`.
 - Re-audited all imports, JSX props, and `ApiError`/`PortalProjectionResult`/S6 panel interface compatibility against the full synced worktree (`e6c2d94b8b1a60f9846b25800fe8d29856b9d9cc`), confirming zero remaining type mismatches, LF-only (`0` CR, `0` tabs), and `0` Cyrillic in `PORTAL_COPY.en`.
+
+## 5. Targeted CI Fix #2 (`dev36-functional-03` `BROWSER_FAIL_C10_ENGLISH_MATRIX`)
+
+- Decoupled `loadWorkspace` from locale changes across `SupportView.tsx`, `ProfileView.tsx`, and `PlansView.tsx`: stored `copy.announcements.{supportLoaded,profileLoaded,plansLoaded}` in `loadedAnnouncementRef`, passed `loadedAnnouncementRef.current` to `announce(...)`, and narrowed `loadWorkspace`'s `useCallback` dependencies to `[activeTenantId, announce]`.
+- Prevents RU <-> EN locale toggles from recreating `loadWorkspace`, resetting `phase` to `"LOADING"`, and firing abortable redundant projection refetches during view switches.
+- Verified LF-only (`0` CR, `0` tabs), balanced delimiters, and zero edits outside exclusive S3 files.
