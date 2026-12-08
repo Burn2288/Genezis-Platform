@@ -1978,3 +1978,244 @@ textarea.input {
     align-items: start;
   }
 }
+
+/* DEV-36 Support, Voluntary Profile, Global Handle & Freemium Plans Portal layout (320px .. 1280px) */
+.portal-workspace,
+.portal-view,
+.portal-panel,
+.support-workspace,
+.profile-workspace,
+.plans-workspace,
+[data-testid="support-view"],
+[data-testid="profile-view"],
+[data-testid="plans-view"],
+[data-testid="support-tickets-panel"],
+[data-testid="support-op-panel"],
+[data-testid="profile-privacy-panel"],
+[data-testid="handle-registry-panel"],
+[data-testid="plans-entitlements-panel"] {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.portal-workspace select,
+.portal-workspace input:not([type="checkbox"]):not([type="radio"]),
+.portal-workspace textarea,
+.portal-panel select,
+.portal-panel input:not([type="checkbox"]):not([type="radio"]),
+.portal-panel textarea,
+[data-testid="support-view"] select,
+[data-testid="support-view"] input:not([type="checkbox"]):not([type="radio"]),
+[data-testid="support-view"] textarea,
+[data-testid="profile-view"] select,
+[data-testid="profile-view"] input:not([type="checkbox"]):not([type="radio"]),
+[data-testid="profile-view"] textarea,
+[data-testid="plans-view"] select,
+[data-testid="plans-view"] input:not([type="checkbox"]):not([type="radio"]),
+[data-testid="plans-view"] textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.portal-workspace textarea,
+.portal-panel textarea,
+[data-testid="support-view"] textarea,
+[data-testid="profile-view"] textarea,
+[data-testid="plans-view"] textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.portal-workspace input[type="checkbox"],
+.portal-workspace input[type="radio"],
+.portal-panel input[type="checkbox"],
+.portal-panel input[type="radio"],
+[data-testid="support-view"] input[type="checkbox"],
+[data-testid="support-view"] input[type="radio"],
+[data-testid="profile-view"] input[type="checkbox"],
+[data-testid="profile-view"] input[type="radio"],
+[data-testid="plans-view"] input[type="checkbox"],
+[data-testid="plans-view"] input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent-primary);
+}
+
+.portal-workspace button,
+.portal-panel button,
+[data-testid="support-view"] button,
+[data-testid="profile-view"] button,
+[data-testid="plans-view"] button {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.portal-header,
+.portal-pills,
+.portal-actions,
+.portal-badge-row,
+.support-actions,
+.profile-actions,
+.plans-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-grid,
+.portal-panels-grid,
+.portal-summary-grid,
+.support-grid,
+.profile-grid,
+.plans-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-card,
+.support-card,
+.profile-card,
+.plans-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.portal-banner,
+[data-testid="support-hours-banner"],
+[data-testid="support-nonclaim-banner"],
+[data-testid="support-offline-banner"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.portal-badge,
+[data-testid="profile-uid-badge"],
+[data-testid="handle-availability-badge"],
+[data-testid="handle-generation-badge"],
+[data-testid="plans-tier-badge"],
+[data-testid="plans-quota-status"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.portal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.portal-table-wrap,
+.portal-scroll-x,
+[data-testid="support-view"] table,
+[data-testid="profile-view"] table,
+[data-testid="plans-view"] table,
+[data-testid="op-diag-output"],
+[data-testid="profile-lookup-result"],
+[data-testid="plans-audit-log"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="support-view"] pre,
+[data-testid="support-view"] code,
+[data-testid="profile-view"] pre,
+[data-testid="profile-view"] code,
+[data-testid="plans-view"] pre,
+[data-testid="plans-view"] code {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 960px) {
+  .portal-grid,
+  .portal-panels-grid,
+  .portal-summary-grid,
+  .support-grid,
+  .profile-grid,
+  .plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

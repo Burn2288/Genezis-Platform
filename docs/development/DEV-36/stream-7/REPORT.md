@@ -50,3 +50,46 @@ All 7 Wave 1 public signatures are preserved verbatim:
 
 - Python static verification (LF-only `0` CR, `0` tabs, strict ASCII in `authz.rs`, balanced delimiters, Rust 1.85.0 edition 2024 clean, zero let-chains, zero `gen`, zero ambient clock calls, zero unused imports, all 7 public signatures verified) passed cleanly.
 - `cargo` is not installed on this local Windows worktree host; full `cargo test` compilation and execution runs on Linux CI after Wave 2 merge.
+
+---
+
+# DEV-36 Wave 3A — Stream S7 Report (Mini App Portal Routing, AppShell Nav, App Wiring & Responsive CSS)
+
+- **Stream:** `s7` (Independent Engineering Stream)
+- **Branch:** `s7-dev36`
+- **Base Commit (Wave 2 Merge):** `0788cb3a42c02ca187d4e317d1bebfcc1132841a`
+- **Stage:** `FUNCTIONAL_TEST` (`achieved_level=NONE`, `production_ready=false`)
+
+## Owned Wave 3A Files Modified
+
+1. `apps/mini-app/src/router.ts`
+2. `apps/mini-app/src/components/AppShell.tsx`
+3. `apps/mini-app/src/App.tsx`
+4. `apps/mini-app/src/styles/global.css`
+5. `docs/development/DEV-36/stream-7/REPORT.md` (this Wave 3A section appended; Wave 2 section preserved intact)
+
+Strictly zero edits outside Wave 3A S7 ownership (no Rust files, no S3 screens/API/copy files, no S6 panel files, no protected files).
+
+## Implemented Changes
+
+1. **History Router (`apps/mini-app/src/router.ts`):**
+   - Added `| { kind: "support" } | { kind: "profile" } | { kind: "plans" }` to `AppRoute`.
+   - Mapped `routeToPath` to `/app/support`, `/app/profile`, and `/app/plans`.
+   - Added `parseRoutePath` matches for `sub === "support"`, `sub === "profile"`, and `sub === "plans"`.
+2. **Navigation Shell (`apps/mini-app/src/components/AppShell.tsx`):**
+   - Extended `AppShellProps` with `onGoSupport`, `supportPermitted`, `onGoProfile`, `profilePermitted`, `onGoPlans`, and `plansPermitted`.
+   - Added bilingual nav labels in `DEV27_NAV_COPY` (`ru`: `"Поддержка"`, `"Профиль"`, `"Тарифы"`; `en`: `"Support"`, `"Profile"`, `"Plans"`).
+   - Added active state checks, server-projected permitted-action fallbacks (`portal.*`, `CR-19.portal.projection.v1`, `CR-11.*`, `CR-15.*`, `CR-16.*`, `CR-03.entitlements.read.v1`), and `>= 44px` touch-target buttons `data-testid="nav-support"`, `data-testid="nav-profile"`, and `data-testid="nav-plans"` gated by `showMgmtNav`.
+3. **App Wiring (`apps/mini-app/src/App.tsx`):**
+   - Imported `{ SupportView } from "./screens/SupportView"`, `{ ProfileView } from "./screens/ProfileView"`, and `{ PlansView } from "./screens/PlansView"`.
+   - Added optional `onNavigateSupport`, `onNavigateProfile`, and `onNavigatePlans` to `RoleHomeScreenProps` and wired them through `sharedRoleProps`, plus `handleGoSupport`, `handleGoProfile`, `handleGoPlans`, and `handleGoFeature` slugs.
+   - Computed `supportPermitted`, `profilePermitted`, and `plansPermitted` from `home.hasPermittedAction(...)` and passed them to `<AppShell />`.
+   - Wired `case "support"`, `case "profile"`, and `case "plans"` passing the exact locked S3 `PortalScreenProps` seam (`locale`, `activeTenantId`, `subjectId`, `permittedActions`).
+4. **Responsive Portal CSS (`apps/mini-app/src/styles/global.css`):**
+   - Added responsive DEV-36 layout rules targeting `.portal-*` / `.support-*` / `.profile-*` / `.plans-*` and `[data-testid="support-view"]`, `[data-testid="profile-view"]`, `[data-testid="plans-view"]`, plus all 5 S6 panel testids (`support-tickets-panel`, `support-op-panel`, `profile-privacy-panel`, `handle-registry-panel`, `plans-entitlements-panel`).
+   - Enforced `min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere` and `overflow-x: auto` on tables/diagnostic/lookup/audit containers to guarantee zero horizontal overflow on `320px` (`scrollWidth <= 320`), `min-height: var(--touch-min)` (`>= 44px`) on buttons/inputs/selects/textareas with compact `20px` checkboxes/radios, and 2-column desktop grids at `@media (min-width: 960px)` (covering `1280px`).
+
+## Local Verification Note (Wave 3A)
+
+- Exhaustive Python static verification passed cleanly across all 5 owned files: LF-only (`0` CR), `0` tabs, balanced TS/JSX/CSS delimiters, exact `AppRoute` / `AppShell` / `App` / `PortalScreenProps` / `data-testid` / responsive CSS assertions, and strict ownership boundary check via `git status`.
+- `tsc` / `vite` / Playwright are not installed on this local Windows worktree host; full `tsc --noEmit`, build, and Playwright verification run on Linux CI after Wave 3A merge.

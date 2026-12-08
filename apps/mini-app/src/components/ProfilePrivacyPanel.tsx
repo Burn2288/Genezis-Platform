@@ -1,0 +1,491 @@
+import { useEffect, useState } from "react";
+import { StatusBadge, type StatusTone } from "./StatusBadge";
+
+export interface ProfileRecordView {
+  readonly profile_id: string;
+  readonly subject_id: string;
+  readonly tenant_id?: string;
+  readonly notice_version?: string;
+  readonly opt_in?: boolean;
+  readonly display_name?: string | null;
+  readonly bio?: string | null;
+  readonly preferred_badge?: string | null;
+  readonly visibility: string;
+  readonly published_fields: readonly string[];
+  readonly deleted: boolean;
+  readonly generation: number;
+  readonly version: number;
+  readonly created_at?: string;
+  readonly updated_at?: string;
+  readonly deleted_at?: string | null;
+}
+
+export interface ProfileLookupView {
+  readonly profile_id: string;
+  readonly visibility: string;
+  readonly generation: number;
+  readonly version?: number;
+  readonly published_fields: readonly string[];
+  readonly fields?: object | null;
+  readonly uid_active?: boolean;
+}
+
+export interface ProfilePrivacyPanelProps {
+  readonly locale: "ru" | "en";
+  readonly busy: boolean;
+  readonly subjectId: string;
+  readonly uidActive: boolean;
+  readonly deleteWatermark: number;
+  readonly cacheAckGeneration: number;
+  readonly ownProfile: ProfileRecordView | null;
+  readonly lookupResult: ProfileLookupView | null;
+  readonly onCreateProfile: (p: { displayName: string; bio: string }) => void;
+  readonly onUpdateProfile: (p: { displayName: string; bio: string }) => void;
+  readonly onPublishProfile: (p: {
+    publishedFields: readonly string[];
+    visibility: "COMMUNITY" | "PUBLIC";
+  }) => void;
+  readonly onLookupProfile: (
+    profileId: string,
+    audience: "COMMUNITY" | "PUBLIC",
+    expectedGeneration?: number,
+  ) => void;
+  readonly onWithdrawProfile: () => void;
+  readonly onDeleteProfile: (reasonCode: string) => void;
+}
+
+interface ProfilePrivacyCopy {
+  readonly heading: string;
+  readonly subtitle: string;
+  readonly uidActiveLabel: string;
+  readonly uidInactiveLabel: string;
+  readonly uidSeparationNote: string;
+  readonly watermarkLabel: string;
+  readonly cacheAckLabel: string;
+  readonly noProfileBadge: string;
+  readonly nameLabel: string;
+  readonly bioLabel: string;
+  readonly createBtn: string;
+  readonly saveBtn: string;
+  readonly publishHeading: string;
+  readonly audienceLabel: string;
+  readonly audienceCommunity: string;
+  readonly audiencePublic: string;
+  readonly fieldDisplayName: string;
+  readonly fieldBio: string;
+  readonly publishBtn: string;
+  readonly withdrawBtn: string;
+  readonly deleteReasonLabel: string;
+  readonly deleteBtn: string;
+  readonly lookupHeading: string;
+  readonly lookupBtn: string;
+  readonly lookupEmpty: string;
+  readonly publishedFieldsPrefix: string;
+  readonly generationPrefix: string;
+}
+
+const COPY: Record<"ru" | "en", ProfilePrivacyCopy> = {
+  ru: {
+    heading: "Добровольный профиль и приватность",
+    subtitle:
+      "Операционный UID работает без профиля. Создание по умолчанию приватное (published_fields=[]); отзыв скрывает публикацию, не удаляя профиль и UID.",
+    uidActiveLabel: "Операционный UID активен",
+    uidInactiveLabel: "Операционный UID неактивен",
+    uidSeparationNote:
+      "Отзыв публикации != удаление профиля. Удаление профиля сохраняет рабочий UID и инкрементирует кэш-метку.",
+    watermarkLabel: "Метка удаления",
+    cacheAckLabel: "Поколение кэша",
+    noProfileBadge: "Профиль не создан",
+    nameLabel: "Отображаемое имя",
+    bioLabel: "Краткое описание (bio)",
+    createBtn: "Создать профиль (opt-in)",
+    saveBtn: "Сохранить профиль (CAS)",
+    publishHeading: "Публикация и отзыв видимости",
+    audienceLabel: "Аудитория видимости",
+    audienceCommunity: "Сообщество (COMMUNITY)",
+    audiencePublic: "Публично (PUBLIC)",
+    fieldDisplayName: "Публиковать отображаемое имя",
+    fieldBio: "Публиковать описание (bio)",
+    publishBtn: "Опубликовать",
+    withdrawBtn: "Отозвать публикацию",
+    deleteReasonLabel: "Причина удаления профиля",
+    deleteBtn: "Удалить профиль",
+    lookupHeading: "Проверка видимой проекции (Lookup)",
+    lookupBtn: "Проверить видимость",
+    lookupEmpty: "Результат проверки видимости ещё не получен.",
+    publishedFieldsPrefix: "Опубликованные поля",
+    generationPrefix: "поколение",
+  },
+  en: {
+    heading: "Voluntary Profile & Privacy Controls",
+    subtitle:
+      "Operational UID works independently of any profile. Creation defaults to PRIVATE (published_fields=[]); withdraw hides public projection without deleting profile or UID.",
+    uidActiveLabel: "Operational UID active",
+    uidInactiveLabel: "Operational UID inactive",
+    uidSeparationNote:
+      "Withdraw != delete. Deleting the voluntary profile keeps operational UID active and advances the cache ack generation.",
+    watermarkLabel: "Delete watermark",
+    cacheAckLabel: "Cache ack gen",
+    noProfileBadge: "No voluntary profile",
+    nameLabel: "Display name",
+    bioLabel: "Bio",
+    createBtn: "Create profile (opt-in)",
+    saveBtn: "Save profile (CAS)",
+    publishHeading: "Publication & Withdrawal",
+    audienceLabel: "Visibility audience",
+    audienceCommunity: "Community (COMMUNITY)",
+    audiencePublic: "Public (PUBLIC)",
+    fieldDisplayName: "Publish display_name",
+    fieldBio: "Publish bio",
+    publishBtn: "Publish profile",
+    withdrawBtn: "Withdraw publication",
+    deleteReasonLabel: "Deletion reason code",
+    deleteBtn: "Delete profile",
+    lookupHeading: "Visible Projection Lookup",
+    lookupBtn: "Lookup projection",
+    lookupEmpty: "No visibility lookup result yet.",
+    publishedFieldsPrefix: "Published fields",
+    generationPrefix: "gen",
+  },
+};
+
+function visibilityTone(visibility: string): StatusTone {
+  const upper = visibility.toUpperCase();
+  if (upper === "PUBLIC") {
+    return "warn";
+  }
+  if (upper === "COMMUNITY") {
+    return "info";
+  }
+  return "ok";
+}
+
+export function ProfilePrivacyPanel({
+  locale,
+  busy,
+  subjectId,
+  uidActive,
+  deleteWatermark,
+  cacheAckGeneration,
+  ownProfile,
+  lookupResult,
+  onCreateProfile,
+  onUpdateProfile,
+  onPublishProfile,
+  onLookupProfile,
+  onWithdrawProfile,
+  onDeleteProfile,
+}: ProfilePrivacyPanelProps) {
+  const copy = COPY[locale];
+
+  const [displayName, setDisplayName] = useState<string>(ownProfile?.display_name ?? "");
+  const [bio, setBio] = useState<string>(ownProfile?.bio ?? "");
+  const [audience, setAudience] = useState<"COMMUNITY" | "PUBLIC">("COMMUNITY");
+  const [pubName, setPubName] = useState<boolean>(true);
+  const [pubBio, setPubBio] = useState<boolean>(true);
+  const [deleteReason, setDeleteReason] = useState<string>("USER_REQUESTED_DELETE");
+
+  useEffect(() => {
+    if (ownProfile) {
+      setDisplayName(ownProfile.display_name ?? "");
+      setBio(ownProfile.bio ?? "");
+    }
+  }, [ownProfile?.profile_id, ownProfile?.version]);
+
+  const selectedFields = [
+    ...(pubName ? ["display_name"] : []),
+    ...(pubBio ? ["bio"] : []),
+  ];
+
+  return (
+    <section
+      className="card portal-card stack-md"
+      data-testid="profile-privacy-panel"
+      style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
+    >
+      <div className="stack-xs">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.heading}</h2>
+          <StatusBadge
+            tone={uidActive ? "ok" : "danger"}
+            icon={uidActive ? "✓" : "×"}
+            label={uidActive ? copy.uidActiveLabel : copy.uidInactiveLabel}
+            role="status"
+          />
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
+          {copy.subtitle}
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+          <span className="muted" style={{ fontSize: "0.8125rem" }}>
+            UID: <code>{subjectId}</code> · {copy.watermarkLabel}:{" "}
+            <strong>{deleteWatermark}</strong> · {copy.cacheAckLabel}:{" "}
+            <strong>{cacheAckGeneration}</strong>
+          </span>
+          {ownProfile ? (
+            <StatusBadge
+              tone={visibilityTone(ownProfile.visibility)}
+              label={`${ownProfile.visibility} · v${ownProfile.version} · ${copy.generationPrefix} #${ownProfile.generation}`}
+            />
+          ) : (
+            <StatusBadge tone="neutral" label={copy.noProfileBadge} />
+          )}
+        </div>
+      </div>
+
+      <div className="stack-sm">
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.nameLabel}</span>
+          <input
+            type="text"
+            className="field-input"
+            data-testid="profile-name-input"
+            value={displayName}
+            disabled={busy}
+            onChange={(e) => setDisplayName(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          />
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.bioLabel}</span>
+          <textarea
+            className="field-textarea"
+            data-testid="profile-bio-input"
+            rows={2}
+            value={bio}
+            disabled={busy}
+            onChange={(e) => setBio(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          />
+        </label>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button
+            type="button"
+            className="btn btn-primary touch-target"
+            data-testid="profile-create-btn"
+            disabled={busy || Boolean(ownProfile && !ownProfile.deleted)}
+            onClick={() =>
+              onCreateProfile({
+                displayName: displayName.trim() || "Member Profile",
+                bio: bio.trim(),
+              })
+            }
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.createBtn}
+          </button>
+          <button
+            type="button"
+            className="btn touch-target"
+            data-testid="profile-save-btn"
+            disabled={busy || !ownProfile || ownProfile.deleted}
+            onClick={() =>
+              onUpdateProfile({
+                displayName: displayName.trim() || "Member Profile",
+                bio: bio.trim(),
+              })
+            }
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.saveBtn}
+          </button>
+        </div>
+      </div>
+
+      <div className="stack-sm">
+        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.publishHeading}</h3>
+        <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
+          {copy.uidSeparationNote}
+        </p>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.audienceLabel}</span>
+          <select
+            className="field-select"
+            data-testid="profile-audience-select"
+            value={audience}
+            disabled={busy}
+            onChange={(e) =>
+              setAudience(e.target.value === "PUBLIC" ? "PUBLIC" : "COMMUNITY")
+            }
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          >
+            <option value="COMMUNITY">{copy.audienceCommunity}</option>
+            <option value="PUBLIC">{copy.audiencePublic}</option>
+          </select>
+        </label>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              minHeight: "44px",
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={pubName}
+              disabled={busy}
+              onChange={(e) => setPubName(e.target.checked)}
+            />
+            <span style={{ fontSize: "0.875rem" }}>{copy.fieldDisplayName}</span>
+          </label>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              minHeight: "44px",
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={pubBio}
+              disabled={busy}
+              onChange={(e) => setPubBio(e.target.checked)}
+            />
+            <span style={{ fontSize: "0.875rem" }}>{copy.fieldBio}</span>
+          </label>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button
+            type="button"
+            className="btn btn-primary touch-target"
+            data-testid="profile-publish-btn"
+            disabled={busy || !ownProfile || ownProfile.deleted}
+            onClick={() =>
+              onPublishProfile({
+                publishedFields: selectedFields.length > 0 ? selectedFields : ["display_name"],
+                visibility: audience,
+              })
+            }
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.publishBtn}
+          </button>
+          <button
+            type="button"
+            className="btn touch-target"
+            data-testid="profile-withdraw-btn"
+            disabled={busy || !ownProfile || ownProfile.deleted}
+            onClick={() => onWithdrawProfile()}
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.withdrawBtn}
+          </button>
+        </div>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.deleteReasonLabel}</span>
+          <input
+            type="text"
+            className="field-input"
+            value={deleteReason}
+            disabled={busy}
+            onChange={(e) => setDeleteReason(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          />
+        </label>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button
+            type="button"
+            className="btn touch-target"
+            data-testid="profile-delete-btn"
+            disabled={busy || !ownProfile || ownProfile.deleted}
+            onClick={() =>
+              onDeleteProfile(deleteReason.trim() || "USER_REQUESTED_DELETE")
+            }
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.deleteBtn}
+          </button>
+          <button
+            type="button"
+            className="btn touch-target"
+            disabled={busy || !ownProfile}
+            onClick={() => {
+              if (!ownProfile) return;
+              onLookupProfile(ownProfile.profile_id, audience, ownProfile.generation);
+            }}
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.lookupBtn}
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="stack-xs"
+        data-testid="profile-lookup-result"
+        style={{
+          padding: "10px",
+          borderRadius: "8px",
+          border: "1px solid var(--border-hairline, #CBD5E1)",
+          backgroundColor: "var(--bg-subtle, #F8FAFC)",
+          minWidth: 0,
+          maxWidth: "100%",
+          overflowWrap: "anywhere",
+        }}
+      >
+        <h3 style={{ margin: 0, fontSize: "0.9rem" }}>{copy.lookupHeading}</h3>
+        {!lookupResult ? (
+          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
+            {copy.lookupEmpty}
+          </p>
+        ) : (
+          <div className="stack-xs" style={{ fontSize: "0.8125rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
+              <code>{lookupResult.profile_id}</code>
+              <StatusBadge
+                tone={visibilityTone(lookupResult.visibility)}
+                label={`${lookupResult.visibility} · ${copy.generationPrefix} #${lookupResult.generation}`}
+              />
+            </div>
+            <p className="muted" style={{ margin: 0 }}>
+              {copy.publishedFieldsPrefix}:{" "}
+              {lookupResult.published_fields.length > 0
+                ? lookupResult.published_fields.join(", ")
+                : "none"}
+            </p>
+            {lookupResult.fields && Object.keys(lookupResult.fields).length > 0 ? (
+              <ul
+                style={{
+                  listStyle: "none",
+                  padding: 0,
+                  margin: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "2px",
+                }}
+              >
+                {Object.entries(lookupResult.fields as Record<string, unknown>).map(([k, v]) => (
+                  <li key={k}>
+                    <code>{k}</code>: {String(v ?? "")}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default ProfilePrivacyPanel;
