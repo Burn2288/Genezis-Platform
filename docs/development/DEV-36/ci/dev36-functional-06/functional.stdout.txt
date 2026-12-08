@@ -1,0 +1,29 @@
+
+running 1 test
+test dev36_portal_functional_test ... DEV36_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV36_SCREENSHOT 01_support_workspace.png width=390 height=844 bytes=71955 sha256=e4feef56350a431eed802fc9f583eec2abbd9cecd44ab2061f5432444546103f
+DEV36_CRITERION_01=PASS
+DEV36_SCREENSHOT 02_support_lifecycle.png width=390 height=844 bytes=70253 sha256=5a432b6bd1ae8c84196cac6c86d80674f5225104118aa08a871a721015234b3c
+DEV36_CRITERION_02=PASS
+DEV36_SCREENSHOT 03_support_appeal.png width=390 height=844 bytes=70006 sha256=c00c0281a8e43b7bf092c7edc34d128fd1bcd5223249554414e59ec980679a10
+DEV36_CRITERION_03=PASS
+DEV36_SCREENSHOT 04_op_case_diagnostics.png width=390 height=844 bytes=74115 sha256=90505b1ae3c7a7ed17421e51726388a42c2083b5f141a1ee63a1cae48d62f442
+DEV36_CRITERION_04=PASS
+DEV36_SCREENSHOT 05_profile_privacy.png width=390 height=844 bytes=73840 sha256=fe9133e19cf3d1601e4d6843beb1c3ff66fa702317fb8fade53882f9f66ff2ef
+DEV36_CRITERION_05=PASS
+DEV36_SCREENSHOT 06_handle_registry.png width=390 height=844 bytes=79786 sha256=0a0976dafc1bdfb2eb3d2175b9f0540c54a9daa35347918cdf95d1206b06e121
+DEV36_CRITERION_06=PASS
+DEV36_SCREENSHOT 07_plans_entitlements.png width=390 height=844 bytes=82083 sha256=a126980e13f2c092b1e74ad161b7be5d9782be21425c546e1187c1582f6c53b0
+DEV36_CRITERION_07=PASS
+DEV36_SCREENSHOT 08_mobile_320px.png width=320 height=640 bytes=52543 sha256=a31a215ab4d96757d78a0a1bd6e944e8389617de9c2047feafd0cbf6efbdf238
+DEV36_CRITERION_08=PASS
+DEV36_SCREENSHOT 09_desktop_portal.png width=1280 height=800 bytes=121261 sha256=b95fd5877a9a6163160e1003a1e274fdbb3a9351dafc6141d5ecb29d6f078e9c
+DEV36_CRITERION_09=PASS
+DEV36_SCREENSHOT 10_english_portal.png width=390 height=844 bytes=82727 sha256=1e82c5ea7db2cf7e558127804600c6ee533c88d3bb5c01bf5677da9889359362
+DEV36_PORTAL_MATRIX_JSON={"features":{"FC-SUPPORT-CREATE":"PASS","FC-SUPPORT-LIST":"PASS","FC-SUPPORT-ASSIGN":"PASS","FC-SUPPORT-REPLY":"PASS","FC-SUPPORT-ESCALATE":"PASS","FC-SUPPORT-CLOSE":"PASS","FC-SUPPORT-REOPEN":"PASS","FC-SUPPORT-APPEAL":"PASS","FC-SUPPORT-HOURS":"PASS","FC-DIAG-CASE-LINK":"PASS","FC-OP-JIT":"PASS","FC-PROFILE-CREATE":"PASS","FC-PROFILE-READ":"PASS","FC-PROFILE-UPDATE":"PASS","FC-PROFILE-PUBLISH":"PASS","FC-PROFILE-WITHDRAW":"PASS","FC-PROFILE-DELETE":"PASS","FC-HANDLE-AVAILABILITY":"PASS","FC-HANDLE-CLAIM":"PASS","FC-HANDLE-RELEASE":"PASS","FC-HANDLE-REISSUE":"PASS","FC-PLAN-ENTITLEMENT":"PASS","FC-PLAN-QUOTA":"PASS","FC-PLAN-CHANGE":"PASS"},"support_visibility_isolated":true,"appeal_measure_isolated":true,"op_jit_independent_verified":true,"profile_uid_separated":true,"handle_reissue_generation_verified":true,"plan_downgrade_preserved":true,"entitlement_no_admin_escalation":true,"restart_persisted":true,"scenarios_count":10,"matrix":{"c01_delivery_csp_deeplinks_support_workspace_and_rbac":"PASS","c02_support_ticket_lifecycle_internal_isolation_and_cas_reopen":"PASS","c03_appeal_submission_and_measure_isolated_review":"PASS","c04_diag_link_op_case_independent_jit_redacted_read_and_revoke":"PASS","c05_voluntary_profile_uid_separation_minimization_withdraw_delete":"PASS","c06_global_handle_availability_claim_quarantine_stepup_reissue_gen2":"PASS","c07_freemium_plans_quotas_stepup_downgrade_and_pg_restart_durability":"PASS","c08_mobile_320px_zero_overflow_touch_targets_all_portal_views":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner_recovery":"PASS","c10_english_locale_clean_runtime_zero_leaks_and_10_distinct_pngs":"PASS"}}
+DEV36_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.89s
+

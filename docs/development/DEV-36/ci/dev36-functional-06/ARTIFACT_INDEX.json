@@ -1,0 +1,124 @@
+{
+  "schema": "GENEZIS_DEV36_CI_ARTIFACT_INDEX_V1",
+  "run_label": "dev36-functional-06",
+  "run_id": 48074003330,
+  "job_id": 147504034346,
+  "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48074003330",
+  "tested_commit_sha": "5709af8c2c622d38fa6f493067d11dcefc9d14b9",
+  "tested_tree_sha": "445f51c8505c985027c4d7f8b6a7df1c822c8e0b",
+  "overall_status": "RUNNER_PASSED",
+  "criteria_passed": 10,
+  "features_passed": 24,
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "artifacts": [
+    {
+      "kind": "functional",
+      "id": 16174358136,
+      "name": "genezis-ci-functional-dev36-functional-06-48074003330-1",
+      "zip_bytes": 3754,
+      "digest": "sha256:fac729f8372d15a10a06650ac525548ded1e0490e6ba56568541d5a2f1145b3d",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48074003330/artifacts/16174358136"
+    },
+    {
+      "kind": "screenshots",
+      "id": 16174296812,
+      "name": "genezis-ci-screenshots-dev36-functional-06-48074003330-1",
+      "zip_bytes": 755096,
+      "digest": "sha256:487d744f97fb94fa2900c55e7ec2cb78b5914a08c5a00005c61ea052d2475d6b",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48074003330/artifacts/16174296812"
+    }
+  ],
+  "total_png_bytes": 778569,
+  "files": [
+    {
+      "filename": "CI_RUN_MANIFEST.json",
+      "size": 3814,
+      "sha256": "606aaade20a1a2ae0812e27641fdb0f34c4df869205f1f6f7e1799b4552b0adf"
+    },
+    {
+      "filename": "RESULT_SUMMARY.json",
+      "size": 536,
+      "sha256": "8607b96fdedba5b4160abc10e56d2296c1a20a3f3a500087822ffddf61459a6e"
+    },
+    {
+      "filename": "functional.stdout.txt",
+      "size": 3630,
+      "sha256": "fe2ec0aec50a0df65922180b7ab1f3fe0c54992a8db22141b4cd7b369b16ae7c"
+    },
+    {
+      "filename": "01_support_workspace.png",
+      "size": 71955,
+      "width": 390,
+      "height": 844,
+      "sha256": "e4feef56350a431eed802fc9f583eec2abbd9cecd44ab2061f5432444546103f"
+    },
+    {
+      "filename": "02_support_lifecycle.png",
+      "size": 70253,
+      "width": 390,
+      "height": 844,
+      "sha256": "5a432b6bd1ae8c84196cac6c86d80674f5225104118aa08a871a721015234b3c"
+    },
+    {
+      "filename": "03_support_appeal.png",
+      "size": 70006,
+      "width": 390,
+      "height": 844,
+      "sha256": "c00c0281a8e43b7bf092c7edc34d128fd1bcd5223249554414e59ec980679a10"
+    },
+    {
+      "filename": "04_op_case_diagnostics.png",
+      "size": 74115,
+      "width": 390,
+      "height": 844,
+      "sha256": "90505b1ae3c7a7ed17421e51726388a42c2083b5f141a1ee63a1cae48d62f442"
+    },
+    {
+      "filename": "05_profile_privacy.png",
+      "size": 73840,
+      "width": 390,
+      "height": 844,
+      "sha256": "fe9133e19cf3d1601e4d6843beb1c3ff66fa702317fb8fade53882f9f66ff2ef"
+    },
+    {
+      "filename": "06_handle_registry.png",
+      "size": 79786,
+      "width": 390,
+      "height": 844,
+      "sha256": "0a0976dafc1bdfb2eb3d2175b9f0540c54a9daa35347918cdf95d1206b06e121"
+    },
+    {
+      "filename": "07_plans_entitlements.png",
+      "size": 82083,
+      "width": 390,
+      "height": 844,
+      "sha256": "a126980e13f2c092b1e74ad161b7be5d9782be21425c546e1187c1582f6c53b0"
+    },
+    {
+      "filename": "08_mobile_320px.png",
+      "size": 52543,
+      "width": 320,
+      "height": 640,
+      "sha256": "a31a215ab4d96757d78a0a1bd6e944e8389617de9c2047feafd0cbf6efbdf238"
+    },
+    {
+      "filename": "09_desktop_portal.png",
+      "size": 121261,
+      "width": 1280,
+      "height": 800,
+      "sha256": "b95fd5877a9a6163160e1003a1e274fdbb3a9351dafc6141d5ecb29d6f078e9c"
+    },
+    {
+      "filename": "10_english_portal.png",
+      "size": 82727,
+      "width": 390,
+      "height": 844,
+      "sha256": "1e82c5ea7db2cf7e558127804600c6ee533c88d3bb5c01bf5677da9889359362"
+    }
+  ]
+}
