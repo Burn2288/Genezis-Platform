@@ -143,9 +143,9 @@ fn make_static_config(
     assets_dir: &Path,
     migration_dir: &Path,
 ) -> Value {
-    let public_origin = format!("http://127.0.0.1:{listen_port}");
+    let listen_origin = format!("http://127.0.0.1:{listen_port}");
     let localhost_origin = format!("http://localhost:{listen_port}");
-    let mut allowed_origins = vec![public_origin.clone(), localhost_origin];
+    let mut allowed_origins = vec![listen_origin, localhost_origin];
     if listen_port != 8080 {
         allowed_origins.push("http://127.0.0.1:8080".to_owned());
     }
@@ -157,7 +157,7 @@ fn make_static_config(
         "process_mode": "all",
         "database_ref": "file:///database?version=1",
         "secrets_root": secrets_dir.to_str().expect("secrets_dir utf8"),
-        "public_origin": public_origin,
+        "public_origin": "http://127.0.0.1:8080",
         "assets_dir": assets_dir.to_str().expect("assets_dir utf8"),
         "migration_dir": migration_dir.to_str().expect("migration_dir utf8"),
         "external_effects_enabled": false,
@@ -251,8 +251,7 @@ async fn run_provision_async(work_dir: PathBuf) {
                 .join("migrations")
                 .join("001_isolated_mfa.sql")
         });
-    let db_dsn = env_non_empty(DB_ENV_NAME)
-        .unwrap_or_else(|| format!("postgresql://{pg_user}:{pg_password}@{pg_host}:{pg_port}/{pg_db}"));
+    let clean_db_dsn = format!("postgresql://{pg_user}:{pg_password}@{pg_host}:{pg_port}/{pg_db}");
 
     assert!(core_bin.is_file(), "STAND01_CORE_BIN missing");
     assert!(ca_cert.is_file(), "STAND01_CA_CERT missing");
@@ -346,7 +345,10 @@ async fn run_provision_async(work_dir: PathBuf) {
     // 3. Provision 0700/0600 bootstrap secrets dir, adapter.json, OP store, and static config.
     let secrets_dir = work_dir.join("secrets");
     create_private_dir(&secrets_dir);
-    write_private_file(&secrets_dir.join("database").join("1"), db_dsn.as_bytes());
+    write_private_file(
+        &secrets_dir.join("database").join("1"),
+        clean_db_dsn.as_bytes(),
+    );
     let session_mac_path = secrets_dir.join("dev10_session_mac").join("1");
     if !session_mac_path.is_file() {
         let mac_secret = random_urlsafe_b64(32);
@@ -430,7 +432,7 @@ async fn run_provision_async(work_dir: PathBuf) {
                 "--sslrootcert",
                 &ca_cert_str,
             ],
-            &[(DB_ENV_NAME, &db_dsn)],
+            &[(DB_ENV_NAME, &clean_db_dsn)],
         );
         assert_eq!(
             inst_code,

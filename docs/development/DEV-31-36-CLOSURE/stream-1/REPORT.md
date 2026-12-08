@@ -39,3 +39,9 @@
   - `stand01_provision.rs`: `0` non-ASCII, `0` Rust 1.88 let-chains, `0` reserved `gen`, `0` ambient `Utc::now()`/`Local::now()`, balanced Rust delimiters.
   - Zero secret/DSN/password echoes across all scripts and Rust provisioning code.
 - **Toolchain Note:** No `cargo`/`rustc`/WSL2 distro on this Windows host; full `stand01_provision` compilation and real Linux `START -> RESTART -> RESET -> STOP` lifecycle verification run on `ubuntu-24.04` GitHub Actions CI via `docs/development/DEV-31-36-CLOSURE/run_integration.py`.
+
+## 3. Targeted `STAND-01` Fix (`eadd6e9d` -> `s1-closure36`)
+
+- **DSN query-parameter compliance (`crates/runtime/tests/stand01_provision.rs::run_provision_async`):** Always construct `clean_db_dsn = format!("postgresql://{pg_user}:{pg_password}@{pg_host}:{pg_port}/{pg_db}")` strictly without `?`/`#` query parameters (satisfying `ConnectionParameters::parse` in `crates/runtime/src/postgres/connection.rs`), write `clean_db_dsn` to `secrets/database/1`, and pass `clean_db_dsn` via `STAND01_DB_DSN` to `genezis-core config install` (which enforces `PgSslMode::VerifyFull` via `--sslrootcert`).
+- **Synthetic `public_origin` compliance (`make_static_config`):** Always set `"public_origin": "http://127.0.0.1:8080"` as required by `crates/runtime/src/config/validate.rs` for `environment == "synthetic"`, while preserving deduplicated `allowed_browser_origins` (`http://127.0.0.1:<port>`, `http://localhost:<port>`, plus `http://127.0.0.1:8080` when `listen_port != 8080`).
+- **Static Verification:** Exact 2 exclusive S1 files modified, LF-only (`0` CR, `0` TAB, `0` non-ASCII in `stand01_provision.rs`), Rust `1.85.0` edition 2024 clean, balanced delimiters, `git diff --cached --check` PASS.
