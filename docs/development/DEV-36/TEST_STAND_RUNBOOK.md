@@ -1,141 +1,152 @@
-# Инструкция запуска продукта и тестового стенда GENEZIS-Platform (`FUNCTIONAL_TEST`)
+# Инструкция запуска продукта и тестового стенда GENEZIS-Platform (`STAND-01`, `FUNCTIONAL_TEST`)
 
-> **Важно (границы контура):** Данная инструкция описывает локальный синтетический стенд уровня **`FUNCTIONAL_TEST`** (первый работающий демонстрационный билд). Внешние Telegram-операции эмулируются синтетическим адаптером (`TELEGRAM_LIVE_GUI_NOT_RUN=true`), платежи/биллинг не подключены (`FC-PLAN-PAYMENTS=PROPOSED`), статус готовности — `production_ready=false`, `achieved_level=NONE`.
-
----
-
-## 1. Системные требования
-
-- **ОС:** Linux (рекомендуется Ubuntu 24.04 или WSL2 Ubuntu 24.04)
-- **Rust:** `1.85.0` (`rustup toolchain install 1.85.0`)
-- **Node.js / npm:** `22.14.0` / `10.9.2`
-- **PostgreSQL:** `16.8` (или локальный контейнер Docker `postgres:16.8-alpine` с включённым TLS)
-- **OpenSSL:** для генерации локального CA и TLS-сертификата PostgreSQL (`verify-full`)
-- **Браузер:** Chromium / Chrome (для автоматического или визуального открытия Mini App по HTTP)
+> **Границы контура и non-claim:** Данная инструкция описывает локальный синтетический стенд **`STAND-01`** уровня **`FUNCTIONAL_TEST`** (первый целостный работающий демонстрационный билд `DEV-25`–`DEV-36`).
+> - Внешние Telegram-вызовы эмулируются синтетическим адаптером (`TELEGRAM_LIVE_GUI_NOT_RUN=true`).
+> - Защита от рейдов и сигналы модерации работают в режиме **`OBSERVED_ONLY`** (без гарантии выявления всех ботов).
+> - Биллинг и оплата отключены (`FC-PLAN-PAYMENTS=PROPOSED`).
+> - Формальные статусы: `production_ready=false`, `achieved_level=NONE`, `audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST`, отложенные позиции сохранены как `DEFERRED={F14-01, F14-02, F17-01, F17-02}`.
 
 ---
 
-## 2. Способ А — Полный автоматический прогон стенда (одна команда)
+## 1. Быстрый старт (`STAND-01`) — основные команды жизненного цикла
 
-Самый быстрый способ воспроизвести весь билд (`genezis-core --release` + PostgreSQL TLS + Mini App + 10 функциональных сценариев) на Linux / WSL2 — запустить CI-раннер DEV-36 (требуется установленный Docker, Rust 1.85.0, Chromium и OpenSSL):
+Автоматический контур **`STAND-01`** одной командой собирает Mini App и `genezis-core`, поднимает изолированный PostgreSQL `16.8-alpine` с TLS (`verify-full`), применяет SQL-миграции (`DEV-10` и `DEV-11`), формирует подписанный release-пакет, запускает постоянно работающий фоновый сервер `genezis-core serve --mode all` и наполняет стенд безопасными синтетическими демо-данными через реальные HTTP-контракты (`scripts/test_stand/seed_demo_data.py`, без обхода авторизации и без реальных ПДн).
 
-```bash
-python3 docs/development/DEV-36/run_functional.py --out-dir /tmp/genezis-dev36-out
-```
+### Linux (Ubuntu 24.04 напрямую) или терминал WSL2 Ubuntu 24.04
 
-Скрипт:
-1. Соберёт Mini App (`apps/mini-app/dist`) с проверкой вендорного `telegram-web-app.js`.
-2. Выполнит unit-тесты Rust и соберёт release-бинарник `genezis-core`.
-3. Поднимет изолированный контейнер PostgreSQL `16.8-alpine` со схемой `dev10_identity` и `dev11_mfa` (`verify-full` TLS).
-4. Запустит `genezis-core serve --mode all`, проверит устойчивость состояния после реального `SIGTERM`-перезапуска и сохранит 10 скриншотов в `/tmp/genezis-dev36-out/screenshots/`.
+| Действие | Команда | Что происходит |
+| --- | --- | --- |
+| **Запуск стенда (`START_TEST_STAND`)** | `bash scripts/test_stand/START_TEST_STAND.sh` | Сборка Mini App и `genezis-core` (если ещё не собраны), запуск PostgreSQL TLS (`genezis-stand01-pg`), миграции, выпуск release-пакета, фоновый старт сервера (`core.pid`), первичное демо-наполнение (`seed_demo_data.py`), проверка `/health/live`, `/health/ready`, `/app/`. Для принудительной пересборки добавьте `--rebuild`. |
+| **Остановка стенда (`STOP_TEST_STAND`)** | `bash scripts/test_stand/STOP_TEST_STAND.sh` | Корректная остановка `genezis-core` сигналом `SIGTERM` и остановка контейнера PostgreSQL с сохранением каталога данных `pgdata`. С флагом `--purge` также очищается `pgdata`. |
+| **Перезапуск Core с сохранением БД (`RESTART_TEST_STAND`)** | `bash scripts/test_stand/RESTART_TEST_STAND.sh` | Отправляет `SIGTERM` только процессу `genezis-core`, не останавливая PostgreSQL, и поднимает сервер заново. Используется для проверки сохранности данных после перезапуска. |
+| **Полный сброс в исходное состояние (`RESET_TEST_STAND`)** | `bash scripts/test_stand/RESET_TEST_STAND.sh` | Останавливает стенд с `--purge`, удаляет рабочую директорию стенда (`$STAND01_DIR`), заново поднимает чистый PostgreSQL и заново прогоняет `START_TEST_STAND` с чистым набором демо-данных. |
 
----
+### Windows 10/11 (PowerShell 5.1 -> WSL2 Ubuntu 24.04)
 
-## 3. Способ Б — Ручной запуск интерактивного стенда для тестирования в браузере
+| Действие | Команда в PowerShell |
+| --- | --- |
+| **Запуск (`START_TEST_STAND`)** | `powershell -ExecutionPolicy Bypass -File scripts/test_stand/START_TEST_STAND.ps1` |
+| **Остановка (`STOP_TEST_STAND`)** | `powershell -ExecutionPolicy Bypass -File scripts/test_stand/STOP_TEST_STAND.ps1` |
+| **Перезапуск (`RESTART_TEST_STAND`)** | `powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESTART_TEST_STAND.ps1` |
+| **Сброс (`RESET_TEST_STAND`)** | `powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESET_TEST_STAND.ps1` |
 
-Чтобы открыть работающий Mini App в браузере и вручную проверять все экраны, роли и сценарии:
-
-### Шаг 1. Сборка Mini App и Core
-
-```bash
-cd apps/mini-app
-npm ci
-npm run build
-cd ../..
-
-cargo +1.85.0 build --release --bin genezis-core
-```
-
-Исполняемый файл появится в `target/release/genezis-core`.
-
-### Шаг 2. Запуск PostgreSQL с TLS и применение SQL-миграций
-
-Подготовьте базу данных `dev36_core` (логин/пароль по вашему выбору для локального стенда) и примените две обязательные схемы:
-
-1. [`docs/development/DEV-10/migrations/001_isolated_identity_session.sql`](../DEV-10/migrations/001_isolated_identity_session.sql)
-2. [`docs/development/DEV-11/migrations/001_isolated_mfa.sql`](../DEV-11/migrations/001_isolated_mfa.sql)
-
-Пример для локального PostgreSQL (`127.0.0.1:5432`):
-
-```bash
-export DEV36_DB_DSN="postgresql://postgres:LOCAL_TEST_PASS@127.0.0.1:5432/dev36_core?sslmode=verify-full"
-psql "$DEV36_DB_DSN" -f docs/development/DEV-10/migrations/001_isolated_identity_session.sql
-psql "$DEV36_DB_DSN" -f docs/development/DEV-11/migrations/001_isolated_mfa.sql
-```
-
-> В `genezis-core` подключение к БД передаётся **только через имя переменной окружения** (`--db-ref-env DEV36_DB_DSN`), а не напрямую строкой подключения в аргументах CLI.
-
-### Шаг 3. Создание подписанного release-пакета для локального сервера
-
-В изолированном режиме стенда (`dev07-isolated-harness`) можно использовать готовый тестовый раннер `crates/runtime/tests/dev36_functional.rs` или сгенерировать release-пакет, permit, trust-файл и адаптерный секрет (`secrets_dir`). Для интерактивной ручной сессии проще всего выполнить один из вариантов:
-
-```bash
-cargo +1.85.0 test --release -p genezis-runtime --test dev36_functional --features dev07-isolated-harness -- --nocapture
-```
-
-Если вы запускаете `genezis-core serve` как самостоятельный демон, точный набор CLI-флагов:
-
-```bash
-./target/release/genezis-core serve \
-  --mode all \
-  --config <path/to/config.json> \
-  --release <path/to/signed-release-dir> \
-  --release-authorization <path/to/release-auth.json> \
-  --release-trust <path/to/release-trust.json> \
-  --listen 127.0.0.1:8080 \
-  --db-ref-env DEV36_DB_DSN \
-  --sslrootcert <path/to/ca.crt> \
-  --functional-session-adapter <path/to/adapter-secret.txt> \
-  --op-authority-store <path/to/op-authority.json> \
-  --deployment-id dep-dev36-functional \
-  --bootstrap-secrets-dir <path/to/secrets-dir>
-```
-
-Проверка готовности сервера:
-
-```bash
-curl -fsS http://127.0.0.1:8080/health/live
-curl -fsS http://127.0.0.1:8080/health/ready
-```
-
-Обе команды должны вернуть HTTP `200`.
+> PowerShell-обёртки автоматически проверяют наличие установленного дистрибутива WSL2, конвертируют путь репозитория через `wsl wslpath -a` и передают управление соответствующему `.sh`-скрипту внутри WSL2. Если WSL2 не установлен, скрипт выведет пошаговую инструкцию установки и завершится с кодом `1`.
 
 ---
 
-## 4. Синтетические тестовые учётные записи (переключение ролей на стенде)
+## 2. Адрес входа и проверка готовности стенда
 
-В предзагруженных фикстурах стенда (`proj-alpha`, сообщество `comm-alpha`, ресурс `res-alpha-1`) доступны следующие субъекты:
+После успешного завершения `START_TEST_STAND` сервер продолжает работать в фоне. Откройте в браузере (Chrome / Chromium / Edge):
 
-| Субъект (`subject_id`) | Роль / Назначение в стенде | Доступные экраны и операции |
-|---|---|---|
-| `subj-dev25-owner` | Владелец (`proj-alpha`) | Полный доступ: настройка проекта, команда, BYOB-бот, формы, очереди, пространства, миграция, правила, защита, поддержка, профиль/handle, тарифы/квоты (`Step-Up`). Без OP-доступа. |
-| `subj-dev25-admin` | Администратор (`proj-alpha`) | Административные и модерационные разделы, правила, квоты/планы. |
-| `subj-dev25-mod` | Модератор (`proj-alpha`) | Очередь заявок, ручная модерация, оценка детекторов и review, разбор тикетов/апелляций (`INTERNAL`/`PUBLIC` ответы). Запрещены смена тарифов (`403`) и изменение политик защиты (`403`). |
-| `subj-dev25-member` | Участник (`proj-alpha`) | Стартовые пространства, анкета/редактирование данных, личные тикеты поддержки и апелляция, добровольный профиль, handle, просмотр квот. Запрещены админ/командные операции (`403`). |
-| `subj-dev25-applicant` | Заявитель (`proj-alpha`) | Подача и возобновление заявки на вступление (`onboarding`), просмотр публичного дома сообщества. Внутренние разделы портала закрыты (`404`/`403`). |
-| `subj-dev25-owner-diag` | Независимый OP-диагност + владелец | OP Case / OP JIT авторизация (независимый подтверждающий) и чтение отредактированной диагностики (`CR-10.op.case.diagnostics.read.v1`). |
-| `subj-dev25-privacy` | OP Privacy / Оператор (`proj-alpha`) | Открытие `OpCase`, запрос `OpJit` (`CR-14.op.jit.request.v1`), проверка приватности/экспорта и чтение диагностики после независимого одобрения. |
-| `subj-dev25-foreign` | Владелец чужого проекта (`proj-beta`) | Тест изоляции арендаторов: на ресурсы `proj-alpha` возвращает `404 TENANT_NOT_VISIBLE`. |
+- **Точка входа Mini App:** `http://127.0.0.1:8080/app/`
+- **Проверка liveness:** `http://127.0.0.1:8080/health/live` (HTTP `200`)
+- **Проверка readiness:** `http://127.0.0.1:8080/health/ready` (HTTP `200`)
 
-Переключение роли в браузерном E2E/стенде выполняется через подписанный синтетический запуск (`POST /v2/auth/browser-launch` с заголовком `X-Functional-Session-Token` из файла `--functional-session-adapter` -> `CR-02.session.establish.v1`).
+### Настраиваемые переменные окружения `STAND-01` (при необходимости)
+
+| Переменная | Значение по умолчанию | Назначение |
+| --- | --- | --- |
+| `STAND01_PORT` | `8080` | HTTP-порт `genezis-core` (origin `http://127.0.0.1:<port>`) |
+| `STAND01_PG_PORT` | `55432` | Локальный TCP-порт PostgreSQL TLS (`127.0.0.1:<port>`) |
+| `STAND01_DIR` | `$HOME/.genezis-stand01` | Рабочий каталог стенда (`pgdata`, `tls`, `runtime`, `core.pid`, `core.log`, `demo_seeded.marker`) |
+| `STAND01_PG_CONTAINER` | `genezis-stand01-pg` | Имя Docker-контейнера PostgreSQL |
+| `STAND01_SKIP_BUILD` | `0` | Установите `1`, чтобы пропустить пересборку Mini App и Rust при уже собранных артефактах |
+
+> **Безопасность:** Пароли БД (`pg_pass.txt`), DSN (`pg.env`) и токены синтетического адаптера (`runtime.env`) хранятся локально с правами `0600` внутри `$STAND01_DIR` и никогда не выводятся в консоль.
 
 ---
 
-## 5. Проверка перезапуска (сохранение состояния в PostgreSQL)
+## 3. Предварительные требования хоста
 
-1. Остановите процесс `genezis-core serve` сигналом `SIGTERM`:
-   ```bash
-   kill -TERM <PID>
+### Вариант А — Windows 10/11 (рекомендуемая схема через WSL2)
+
+1. Установите **WSL2 с Ubuntu 24.04**:
+   ```powershell
+   wsl --install -d Ubuntu-24.04
    ```
-   Процесс должен завершиться штатно с кодом выхода `0`.
-2. Запустите `genezis-core serve` повторно с теми же `--db-ref-env` и `--sslrootcert` (допустим другой `--listen` порт).
-3. Обновите страницу в браузере: созданные тикеты, апелляции, OP-кейсы, профили, резервы handle, смена тарифа, правила модерации и аудит-логи полностью сохраняются.
+2. Установите **Docker Desktop for Windows** с включённой интеграцией WSL2 для `Ubuntu-24.04` (либо Docker Engine внутри WSL2).
+3. Внутри терминала **Ubuntu 24.04 (WSL2)** убедитесь, что установлены:
+   - **Rust `1.85.0`:** `rustup toolchain install 1.85.0`
+   - **Node.js `22.14.0` / npm `10.9.2`:** через `nvm` или официальный бинарный дистрибутив
+   - **Системные утилиты:** `python3` (`3.10+`), `openssl`, `curl`, `docker`
+4. Клонируйте или откройте репозиторий и выполните `START_TEST_STAND.ps1` (из PowerShell) либо `bash scripts/test_stand/START_TEST_STAND.sh` (из терминала WSL2).
+
+### Вариант Б — Прямой запуск на Linux (без WSL2)
+
+- **ОС:** Linux (рекомендуется Ubuntu 24.04 LTS)
+- **Обязательные инструменты:** Docker Engine (`postgres:16.8-alpine`), Rust `1.85.0`, Node.js `22.14.0` / npm `10.9.2`, Python `3.10+`, OpenSSL, `curl`, `bash`
+- **Браузер:** Chromium / Chrome / Firefox для визуальной работы на `http://127.0.0.1:8080/app/`
+- Запуск выполняется напрямую командой `bash scripts/test_stand/START_TEST_STAND.sh`.
 
 ---
 
-## 6. Сброс стенда и частые проблемы
+## 4. Все 12 синтетических персон в выпадающем списке `EntryGate`
 
-- **Сброс всех данных стенда:** пересоздайте БД `dev36_core` и заново примените 2 SQL-файла миграций (`001_isolated_identity_session.sql` и `001_isolated_mfa.sql`).
-- **`HTTP 403 ORIGIN_FORBIDDEN` при POST-запросах:** открывайте UI строго по тому же origin (`http://127.0.0.1:<port>`), на котором слушает `genezis-core`, не смешивайте `localhost` и `127.0.0.1`.
-- **`HTTP 403 STEP_UP_REQUIRED`:** чувствительные действия (активация бота, публикация/откат правил, включение/остановка защиты новичков, `handle.reissue.review`, смена тарифного плана) требуют выполнения демо-шага Step-Up подтверждения на экране (кнопка Step-Up в соответствующей панели).
-- **`HTTP 409 VERSION_CONFLICT`:** запись обновилась параллельно; нажмите кнопку обновления (`Обновить` / Refresh) на экране, чтобы подгрузить актуальный `expected_version`.
+На стартовом экране `http://127.0.0.1:8080/app/` (или `/app/entry`) отображается бейдж `SYNTHETIC TEST ADAPTER` и выпадающий список выбора персоны (`persona-select`). Смена роли выполняется **полностью через UI**: нажмите «Выйти» (`logout-btn`) в шапке или на `/app/entry`, выберите нужную персону и нажмите «Войти». Ручные вызовы API или SQL не требуются.
+
+| Персона в списке `EntryGate` | Подпись в UI | `subject_id` | Проект / Сообщество | Назначение и ключевые права на стенде |
+| --- | --- | --- | --- | --- |
+| `owner` | `owner` | `subj-dev25-owner` | `proj-alpha` / `comm-alpha` | Полный владелец проекта: настройка (`/app/setup`), команда (`/app/team`), формы, аналитика, контроль входа, очередь (`owner override`), пространства, миграция, модерация, редакторы правил (`Step-Up`), детекторы и защита (`Step-Up`), поддержка, профиль/handle (`reissue` + `Step-Up`), тарифы и смена плана (`Step-Up`). **Не имеет OP-контура** (`403 OP_LANE_REQUIRED`). |
+| `owner_with_diag` | `owner + diagnostics.read` | `subj-dev25-owner-diag` | `proj-alpha` / `comm-alpha` | Владелец с правом OP-диагностики и **независимый OP-согласующий**: одобряет/отклоняет JIT-запросы от `privacy_agent` (`CR-14.op.jit.decide.v1`), читает отредактированную диагностику (`/app/diagnostics`, `/app/support`). |
+| `admin` | `admin` | `subj-dev25-admin` | `proj-alpha` / `comm-alpha` | Администратор `proj-alpha`: настройка, команда, пространства, миграция, модерация, правила, защита, поддержка, планы и квоты. |
+| `moderator` | `moderator` | `subj-dev25-mod` | `proj-alpha` / `comm-alpha` | Модератор `proj-alpha`: очередь заявок (`/app/queue`), ручная модерация (`/app/moderation`), оценка детекторов и разбор review (`/app/protection`), командная работа с тикетами и апелляциями (`PUBLIC`/`INTERNAL` ответы на `/app/support`). Запрещены изменение политик защиты, перевыпуск handle, смена тарифа (`403`) и OP-контур (`403 OP_LANE_REQUIRED`). |
+| `member` | `member` | `subj-dev25-member` | `proj-alpha` / `comm-alpha` | Участник `proj-alpha`: стартовые пространства (`/app/spaces`), личные обращения и апелляции (`/app/support`, скрыты `INTERNAL`-заметки команды), добровольный профиль и handle (`/app/profile`), просмотр тарифа и квот (`/app/plans`). Административные и командные операции закрыты (`403`). |
+| `applicant` | `applicant` | `subj-dev25-applicant` | `proj-alpha` / `comm-alpha` | Заявитель `proj-alpha`: публичный экран сообщества (`/app/community`), подача, сохранение черновика и возобновление анкеты (`/app/onboarding`). Внутренние разделы портала и управления закрыты (`403`/`404`). |
+| `foreign_owner` | `foreign tenant owner` | `subj-dev25-foreign` | `proj-beta` / `comm-beta` | Владелец изолированного чужого проекта `proj-beta`. Используется для проверки межтенантной изоляции: попытка доступа к ресурсам `proj-alpha` завершается `404 TENANT_NOT_VISIBLE`. |
+| `bootstrap_owner` | `bootstrap owner` | `subj-dev26-boot-owner` | `proj-alpha` / `comm-alpha` | Учётка для проверки ограниченного режима первичного запуска (`/app/bootstrap`, `BOOTSTRAP_RESTRICTED`). Обычные доменные мутации запрещены (`403`). |
+| `invitee` | `invitee` | `subj-dev26-invitee` | `proj-alpha` / `comm-alpha` | Приглашённый участник команды для сценария принятия приглашения на `/app/team`. |
+| `approver` | `approver` | `subj-dev26-approver` | `proj-alpha` / `comm-alpha` | Независимый второй подтверждающий (`dual-control`) для сценариев делегирования прав и двухстороннего одобрения на `/app/team`. |
+| `analytics_only_admin` | `analytics-only admin` | `subj-dev28-analyst` | `proj-alpha` / `comm-analytics` | Администратор с узким правом чтения аналитики источников трафика (`/app/analytics`) без доступа к управлению ролями/правилами. |
+| `privacy_agent` | `OP privacy agent` | `subj-dev28-privacy` | `proj-alpha` / `comm-alpha` | Независимый OP-оператор приватности и расследований: открывает `OpCase` по `ticket_id`, запрашивает JIT-доступ на `/app/support` (самосогласование блокируется `403 SELF_APPROVAL_FORBIDDEN`), читает отредактированную диагностику после одобрения `owner_with_diag` и отзывает JIT. |
+
+---
+
+## 5. Автоматическое демо-наполнение и проверка перезапуска
+
+### Что создаёт `seed_demo_data.py` при первом запуске `START_TEST_STAND`
+
+После поднятия сервера `START_TEST_STAND` однократно запускает `scripts/test_stand/seed_demo_data.py` (маркер идемпотентности — `$STAND01_DIR/demo_seeded.marker`):
+1. От имени `member` создаёт демонстрационное обращение в поддержку (`Demo: Check starter spaces access`) и опциональный приватный профиль (`PRIVATE`, `published_fields=[]`).
+2. От имени `moderator` назначает обращение на себя, добавляет один публичный (`PUBLIC`) ответ и одну скрытую командную (`INTERNAL`) заметку.
+3. От имени `owner` проверяет проекцию портала (`CR-19.portal.projection.v1` == `200`).
+
+### Как проверить сохранность данных после перезапуска
+
+1. Создайте или измените данные в UI (например, новое обращение на `/app/support` или смену тарифа на `/app/plans`).
+2. Выполните `RESTART_TEST_STAND`:
+   ```bash
+   bash scripts/test_stand/RESTART_TEST_STAND.sh
+   ```
+   (Windows: `powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESTART_TEST_STAND.ps1`).
+3. Обновите страницу браузера (`F5`): все изменения сохранены в PostgreSQL.
+4. Для возврата к чистому исходному состоянию выполните `RESET_TEST_STAND`:
+   ```bash
+   bash scripts/test_stand/RESET_TEST_STAND.sh
+   ```
+   (Windows: `powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESET_TEST_STAND.ps1`).
+
+---
+
+## 6. Автоматические регрессионные прогоны (справочно)
+
+Помимо интерактивного стенда `STAND-01`, на Linux / WSL2 доступны полностью автоматические headless-раннеры (сборка + PostgreSQL TLS + headless Chromium CDP + 10 скриншотов):
+
+- **Сквозная интеграционная проверка `DEV-31`–`DEV-36` + автотест жизненного цикла `STAND-01`:**
+  ```bash
+  python3 docs/development/DEV-31-36-CLOSURE/run_integration.py --out-dir /tmp/genezis-closure36-out
+  ```
+- **Точечный функциональный прогон портала `DEV-36`:**
+  ```bash
+  python3 docs/development/DEV-36/run_functional.py --out-dir /tmp/genezis-dev36-out
+  ```
+
+---
+
+## 7. Частые проблемы и диагностика
+
+- **На Windows скрипт сообщает об отсутствии WSL2:** выполните `wsl --install -d Ubuntu-24.04`, перезагрузите ПК, установите Docker Desktop (с интеграцией WSL2), Rust `1.85.0` и Node.js `22.14.0` внутри Ubuntu, затем повторите `START_TEST_STAND.ps1`.
+- **Порт `8080` или `55432` уже занят:** запустите стенд на свободных портах, задав `STAND01_PORT=8088 STAND01_PG_PORT=55433 bash scripts/test_stand/START_TEST_STAND.sh` и открывайте `http://127.0.0.1:8088/app/`.
+- **`HTTP 403 ORIGIN_FORBIDDEN`:** открывайте интерфейс строго по адресу `http://127.0.0.1:<STAND01_PORT>/app/`, не заменяйте `127.0.0.1` на `localhost`.
+- **`HTTP 403 STEP_UP_REQUIRED`:** чувствительные действия (публикация/откат правил, запуск/остановка режима защиты, перевыпуск handle, смена тарифа) требуют сначала нажать кнопку Step-Up подтверждения на соответствующей панели.
+- **`HTTP 409 VERSION_CONFLICT`:** запись была обновлена из другой вкладки/сессии — нажмите кнопку «Обновить» (`Refresh`) в верхней части экрана и повторите действие.
+- **Логи сервера:** при необходимости диагностируйте запуск через `tail -n 100 "$HOME/.genezis-stand01/core.log"`.
