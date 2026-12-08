@@ -1,0 +1,20 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-35
+
+## AUTOMATED MODERATION DETECTORS & PROTECTION (`FUNCTIONAL_TEST`)
+
+AUTHORIZATION: START_DEV_35_AUTHORIZED (Owner Directive 2026-12-08).
+LEVEL: FUNCTIONAL_TEST.
+SWARM: ROY V3.0 — ROOT + S1-S10 (existing streams only; zero extra agents).
+
+### 1. Goal
+Build a simplified working functional testbed demonstrating all 4 catalog features of Task 30:
+1. `FC-MOD-ANTI-SPAM`: Denied link predicate MATCH -> configured REVIEW action, explicit text-exception & subject-allowlist NO_MATCH, manual review disposition (`CR-18.rule.evaluate.v1`, `CR-18.detectors.policy.update.v1`, `CR-18.detectors.review.decide.v1`), without claiming general URL classification.
+2. `FC-MOD-ANTI-PROFANITY`: Localized `RU` and `EN` profanity policies where synthetic prohibited tokens match selected policy, quoted/context-exempt predicate returns `NO_MATCH`, and policy content tokens are NEVER automatically translated when Mini App UI locale toggles.
+3. `FC-MOD-ANTI-FLOOD`: Frozen D2 `AF-RECEIVE-SLIDING-2` (`10s` sliding window `(T-10s, T]`, threshold `>5`, `max_items=128`): distinct `m1..m6` at `0..5s` yield counts `1..6` and ONE review episode; duplicate `m6` redelivery and `is_edit=true` do not increment; distinct `m7` with identical text increments count (`7`) without a second episode review; `t=10s` excludes `t=0s`; rolling `86400s` `SuppressionState` (`FLOOD`) blocks midnight wrap (`23:59Z -> 00:01Z`); raw message text is NOT stored in `MessageDedup`/`FloodWindow`.
+4. `FC-MOD-NEWCOMER-RAID`: Bounded Step-Up manual protection (`60..3600s`, default `900s`, e.g., `12:00Z + 900s => 12:15:00Z` exclusive expiry), verified younger episode creates ONE `NEWCOMER_PROTECTION_REVIEW` (`review` only, never auto-ban/mute), unknown history emits none, duplicate join does not extend `newcomer_until` or emit a second review, `12:15:00Z` auto-expires mode, and independent `PROTECTION` rolling `86400s` `SuppressionState` coexists separately from `FLOOD`. Explicit non-claim notice: does not detect all inflated/bought bots.
+
+### 2. Constraints
+- Do NOT start DEV-36 or merge into `main`.
+- Preserve all protected paths and historical DEFERRED items (`F14-01`, `F14-02`, `F17-01`, `F17-02`).
+- Strict 1 file = 1 sole editor (`OWNERSHIP.md`).
+- Full Russian report with 20-segment progress bars, clickable links, Verified SHAs, and clean idle swarm at handoff.
