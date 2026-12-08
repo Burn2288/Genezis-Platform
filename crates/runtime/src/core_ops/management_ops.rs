@@ -271,6 +271,9 @@ pub fn is_supported_assurance_command(cmd: &str) -> bool {
             | "CR-06.migration.resume.v1"
             | "CR-06.migration.cancel.v1"
             | "CR-06.migration.finish.v1"
+            | "CR-09.rule.publish.v1"
+            | "CR-09.rule.rollback.v1"
+            | "CR-09.rule.disable.v1"
     )
 }
 

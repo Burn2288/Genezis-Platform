@@ -1176,6 +1176,42 @@ pub fn handle_home_read_with_all_domains_and_moderation(
     req_val: &Value,
     now_secs: i64,
 ) -> Result<Value, HomeProjectionError> {
+    handle_home_read_with_all_domains_and_rule_editor(
+        home_state,
+        onboarding_state,
+        entry_state,
+        access_queue_state,
+        spaces_state,
+        migration_state,
+        moderation_state,
+        None,
+        authority,
+        subject_id,
+        preferred_locale,
+        req_val,
+        now_secs,
+    )
+}
+
+/// DEV-34 enhanced variant of `CR-03.home.read.v1` that additionally projects explicit,
+/// role-free DEV-34 Rule Editor capabilities (`rule.read`, `rule.draft`, `rule.preview`,
+/// `rule.publish`, `rule.rollback`, `rule.disable`) from `RuleEditorState` when supplied.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_home_read_with_all_domains_and_rule_editor(
+    home_state: &UxHomeState,
+    onboarding_state: &super::onboarding::model::OnboardingState,
+    entry_state: Option<&super::entry::model::EntryControlState>,
+    access_queue_state: Option<&super::access_queue::model::AccessQueueState>,
+    spaces_state: Option<&super::spaces::model::SpacesState>,
+    migration_state: Option<&super::migration::model::MigrationState>,
+    moderation_state: Option<&super::moderation::model::ModerationState>,
+    rule_editor_state: Option<&super::rule_editor::model::RuleEditorState>,
+    authority: &AuthorityState,
+    subject_id: Option<&str>,
+    preferred_locale: Option<&str>,
+    req_val: &Value,
+    now_secs: i64,
+) -> Result<Value, HomeProjectionError> {
     let req: WireHomeReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| HomeProjectionError::invalid_request_plain())?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -1470,6 +1506,44 @@ pub fn handle_home_read_with_all_domains_and_moderation(
             for (cap, cmd_id) in mod_caps {
                 if set.len() < MAX_PERMITTED_ACTIONS
                     && moderation.has_capability(&ob_comm.tenant_id, sid, cap)
+                {
+                    set.insert(PermittedActionDescriptor {
+                        command_id: cmd_id.to_owned(),
+                        resource_id: None,
+                    });
+                }
+            }
+        }
+        if let Some(rule_editor) = rule_editor_state {
+            let rule_caps = [
+                (
+                    super::rule_editor::model::RuleEditorCapability::RuleRead,
+                    "rule.read",
+                ),
+                (
+                    super::rule_editor::model::RuleEditorCapability::RuleDraft,
+                    "rule.draft",
+                ),
+                (
+                    super::rule_editor::model::RuleEditorCapability::RulePreview,
+                    "rule.preview",
+                ),
+                (
+                    super::rule_editor::model::RuleEditorCapability::RulePublish,
+                    "rule.publish",
+                ),
+                (
+                    super::rule_editor::model::RuleEditorCapability::RuleRollback,
+                    "rule.rollback",
+                ),
+                (
+                    super::rule_editor::model::RuleEditorCapability::RuleDisable,
+                    "rule.disable",
+                ),
+            ];
+            for (cap, cmd_id) in rule_caps {
+                if set.len() < MAX_PERMITTED_ACTIONS
+                    && rule_editor.has_capability(&ob_comm.tenant_id, sid, cap)
                 {
                     set.insert(PermittedActionDescriptor {
                         command_id: cmd_id.to_owned(),
@@ -2836,5 +2910,68 @@ mod tests {
         assert!(!member_d33_cmds.contains(&"moderation.read"));
         assert!(!member_d33_cmds.contains(&"moderation.signals.read"));
         assert!(!member_d33_cmds.contains(&"moderation.restrict"));
+
+        // DEV-34 role-free Rule Editor permitted_actions projection:
+        let owner_d34_resp = handle_home_read_with_all_domains_and_rule_editor(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            &state.authority,
+            Some("subj-dev25-owner"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("owner home read with rule_editor succeeds");
+        let owner_d34_cmds: Vec<&str> = owner_d34_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("owner permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        for cap in [
+            "rule.read",
+            "rule.draft",
+            "rule.preview",
+            "rule.publish",
+            "rule.rollback",
+            "rule.disable",
+        ] {
+            assert!(owner_d34_cmds.contains(&cap));
+        }
+
+        let mod_d34_resp = handle_home_read_with_all_domains_and_rule_editor(
+            &state.ux_home,
+            &state.onboarding,
+            Some(&state.entry),
+            Some(&state.access_queue),
+            Some(&state.spaces),
+            Some(&state.migration),
+            Some(&state.moderation),
+            Some(&state.rule_editor),
+            &state.authority,
+            Some("subj-dev25-mod"),
+            Some("ru"),
+            &entry_req,
+            now,
+        )
+        .expect("mod home read with rule_editor succeeds");
+        let mod_d34_cmds: Vec<&str> = mod_d34_resp["result"]["permitted_actions"]
+            .as_array()
+            .expect("mod permitted_actions")
+            .iter()
+            .filter_map(|v| v["command_id"].as_str())
+            .collect();
+        assert!(mod_d34_cmds.contains(&"rule.read"));
+        assert!(mod_d34_cmds.contains(&"rule.preview"));
+        assert!(!mod_d34_cmds.contains(&"rule.draft"));
+        assert!(!mod_d34_cmds.contains(&"rule.publish"));
+        assert!(!mod_d34_cmds.contains(&"rule.rollback"));
+        assert!(!mod_d34_cmds.contains(&"rule.disable"));
     }
 }

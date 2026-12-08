@@ -24,6 +24,7 @@ pub mod preferences;
 pub mod readiness;
 pub mod release_controller;
 pub mod restore_budget;
+pub mod rule_editor;
 pub mod spaces;
 pub mod worker_bridge;
 
