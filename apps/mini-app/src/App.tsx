@@ -158,6 +158,17 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     }
   }, [goTo, home.viewState, resolveHomeRoute, session.authenticated]);
 
+  // Recover authoritative server home capabilities when connectivity returns after OFFLINE_LIMITED.
+  useEffect(() => {
+    if (
+      session.authenticated &&
+      !home.isOffline &&
+      home.viewState === "OFFLINE_LIMITED"
+    ) {
+      void home.refreshHome();
+    }
+  }, [home.isOffline, home.refreshHome, home.viewState, session.authenticated]);
+
   // Move focus cleanly to main landmark after route transitions (never on first paint).
   const routeKey = routeToPath(route);
   useEffect(() => {

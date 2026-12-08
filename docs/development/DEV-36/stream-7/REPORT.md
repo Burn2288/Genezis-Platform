@@ -93,3 +93,18 @@ Strictly zero edits outside Wave 3A S7 ownership (no Rust files, no S3 screens/A
 
 - Exhaustive Python static verification passed cleanly across all 5 owned files: LF-only (`0` CR), `0` tabs, balanced TS/JSX/CSS delimiters, exact `AppRoute` / `AppShell` / `App` / `PortalScreenProps` / `data-testid` / responsive CSS assertions, and strict ownership boundary check via `git status`.
 - `tsc` / `vite` / Playwright are not installed on this local Windows worktree host; full `tsc --noEmit`, build, and Playwright verification run on Linux CI after Wave 3A merge.
+
+---
+
+# DEV-36 Targeted CI Fix #1 — Stream S7 Report (`BROWSER_FAIL_C10_PR_CLICK`)
+
+- **Stream:** `s7` (Independent Engineering Stream)
+- **Branch:** `s7-dev36`
+- **Base Commit:** `41d6fddfdd24a996ec3bd477b4a9a8d6e10be81f`
+- **Owned Files Modified:** `apps/mini-app/src/App.tsx`, `docs/development/DEV-36/stream-7/REPORT.md`
+
+## Root Cause & Fix
+
+- During `C09` offline emulation (`offline: true`), `HomeProvider` enters `isOffline = true` and `viewState = "OFFLINE_LIMITED"`, clearing live `permittedActions`. When connectivity returns (`offline: false`), `isOffline` becomes `false` while `viewState` remained `"OFFLINE_LIMITED"`, leaving `nav-profile` / `nav-plans` hidden in `<nav>` until `home.refreshHome()` executes.
+- Added a recovery `useEffect` in `AppRouterView` (`apps/mini-app/src/App.tsx`) that calls `void home.refreshHome()` whenever `session.authenticated && !home.isOffline && home.viewState === "OFFLINE_LIMITED"`, restoring authoritative server-projected capabilities and navigation items immediately upon reconnect.
+- Local static verification: LF-only (`0` CR), `0` TAB, balanced TS/JSX delimiters, zero edits outside S7 exclusive files.
