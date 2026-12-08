@@ -29,6 +29,7 @@ use super::{
         model::{SUBJECT_ANALYTICS_ADMIN, SUBJECT_APPLICANT_2, SUBJECT_PRIVACY_AGENT},
     },
     preferences,
+    rule_editor::{self, RuleEditorContext, RuleEditorSecurityReferencesInput},
     spaces::{self, SpaceContext, SpaceSecurityReferencesInput},
 };
 use crate::{
@@ -249,7 +250,7 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
-/// Returns true if `child_id` is handled by DEV-25..DEV-33 `BrowserSessionService`.
+/// Returns true if `child_id` is handled by DEV-25..DEV-34 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
@@ -257,6 +258,7 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
         || spaces::is_dev31_spaces_contract(child_id)
         || migration::is_dev32_migration_contract(child_id)
         || moderation::is_dev33_moderation_contract(child_id)
+        || rule_editor::is_dev34_rule_editor_contract(child_id)
     {
         return true;
     }
@@ -310,6 +312,7 @@ fn is_browser_cookie_mutation(child_id: &str) -> bool {
         || spaces::is_dev31_mutation_contract(child_id)
         || migration::is_dev32_mutation_contract(child_id)
         || moderation::is_dev33_mutation_contract(child_id)
+        || rule_editor::is_dev34_mutation_contract(child_id)
     {
         return true;
     }
@@ -870,6 +873,12 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         ) {
             updated = true;
         }
+        if rule_editor::model::seed_dev34_fixtures(
+            &mut state.rule_editor,
+            rule_editor::model::DEV34_SEED_TS_SECS,
+        ) {
+            updated = true;
+        }
         return updated;
     }
 
@@ -1370,6 +1379,10 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
     let _ = moderation::model::seed_dev33_fixtures(
         &mut state.moderation,
         moderation::model::DEV33_SEED_TS_SECS,
+    );
+    let _ = rule_editor::model::seed_dev34_fixtures(
+        &mut state.rule_editor,
+        rule_editor::model::DEV34_SEED_TS_SECS,
     );
 
     true
@@ -2014,8 +2027,17 @@ impl BrowserSessionService {
                 self.handle_diagnostics_read(&req_val, meta, &corr).await
             }
             "CR-09.rule.publish.v1" => {
-                self.handle_guarded_preflight(child_id, &req_val, meta, &corr)
-                    .await
+                let has_rule_id = req_val
+                    .get("input")
+                    .and_then(|i| i.get("rule_id"))
+                    .is_some();
+                if has_rule_id {
+                    self.handle_rule_editor_contract(child_id, &req_val, meta, &corr)
+                        .await
+                } else {
+                    self.handle_guarded_preflight(child_id, &req_val, meta, &corr)
+                        .await
+                }
             }
             "CR-02.preferences.read.v1" => {
                 self.handle_preferences_read(&req_val, meta, &corr).await
@@ -2067,6 +2089,10 @@ impl BrowserSessionService {
             }
             cid if moderation::is_dev33_moderation_contract(cid) => {
                 self.handle_moderation_contract(cid, &req_val, meta, &corr)
+                    .await
+            }
+            cid if rule_editor::is_dev34_rule_editor_contract(cid) => {
+                self.handle_rule_editor_contract(cid, &req_val, meta, &corr)
                     .await
             }
             _ => Err(BrowserSessionError::NotFound("UNKNOWN_COMMAND")),
@@ -3199,7 +3225,7 @@ impl BrowserSessionService {
                 })
                 .map(|r| r.locale.clone())
         });
-        let outcome = match home_projection::handle_home_read_with_all_domains_and_moderation(
+        let outcome = match home_projection::handle_home_read_with_all_domains_and_rule_editor(
             &locked.state.ux_home,
             &locked.state.onboarding,
             Some(&locked.state.entry),
@@ -3207,6 +3233,7 @@ impl BrowserSessionService {
             Some(&locked.state.spaces),
             Some(&locked.state.migration),
             Some(&locked.state.moderation),
+            Some(&locked.state.rule_editor),
             &locked.state.authority,
             subject_opt.as_deref(),
             preferred_locale.as_deref(),
@@ -4837,6 +4864,116 @@ impl BrowserSessionService {
         }
     }
 
+    async fn handle_rule_editor_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        let Some(ref raw_cookie) = meta.session_cookie else {
+            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+        };
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, now_secs) =
+            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                Ok(v) => v,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
+        if session.purpose == "BOOTSTRAP_RESTRICTED" {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_SESSION_RESTRICTED",
+            ));
+        }
+
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+
+        let req_tenant_id = req_val
+            .get("scope")
+            .and_then(|s| s.get("tenant_id"))
+            .and_then(Value::as_str);
+        let effective_locale = locked
+            .state
+            .preferences
+            .records
+            .values()
+            .find(|r| {
+                r.subject_id == session.subject_id
+                    && ((r.scope_kind == "TENANT"
+                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                        || r.scope_kind == "GLOBAL_OWNER")
+            })
+            .map(|r| r.locale.clone())
+            .or_else(|| {
+                req_tenant_id
+                    .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
+                    .map(|tp| tp.locale.clone())
+            })
+            .unwrap_or_else(|| "ru".to_owned());
+
+        let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
+        let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
+        let security_references = req_val.get("security_references").and_then(|v| {
+            serde_json::from_value::<RuleEditorSecurityReferencesInput>(v.clone()).ok()
+        });
+
+        let ctx = RuleEditorContext {
+            subject_id: &session.subject_id,
+            session_id: &session.session_id,
+            session_purpose: &session.purpose,
+            session_expires_at_secs: session.expires_at_secs,
+            audience_bot_id: &session.audience_bot_id,
+            locale: &effective_locale,
+            correlation_id: corr,
+            now_secs,
+            idempotency_key,
+            expected_version,
+            security_references,
+        };
+
+        let dispatch_res =
+            rule_editor::dispatch_rule_editor_contract(child_id, &mut locked.state, &ctx, req_val);
+
+        match dispatch_res {
+            Ok(outcome) => {
+                if outcome.mutated || seeded {
+                    let rcpt = fresh_id("dev34-rule")?;
+                    let op_name = rule_editor::dev34_audit_operation_name(child_id);
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        op_name,
+                        rcpt,
+                        &session.session_id,
+                    )
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| BrowserSessionError::Unavailable("RULE_EDITOR_COMMIT_FAILED"))?;
+                } else {
+                    let _ = uow.rollback().await;
+                }
+                Ok(BrowserHttpOutcome::ok(outcome.envelope))
+            }
+            Err(err) => {
+                let _ = uow.rollback().await;
+                Ok(BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                })
+            }
+        }
+    }
+
     async fn handle_guarded_preflight(
         &self,
         command_id: &str,
@@ -6077,6 +6214,40 @@ mod tests {
         assert_eq!(state.moderation.version, 1);
         assert_eq!(state.moderation.signals.len(), 4);
         assert_eq!(state.moderation.external_facts.len(), 1);
+        assert_eq!(state.migration.candidates.len(), 7);
+        assert_eq!(state.access_queue.requests.len(), 2);
+        assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
+    }
+
+    #[test]
+    fn dev34_rule_editor_contract_routing_and_fixture_seeding_preserve_prior_fixtures() {
+        for cid in [
+            "CR-09.rule.list.v1",
+            "CR-09.rule.draft.save.v1",
+            "CR-09.rule.preview.v1",
+            "CR-09.rule.publish.v1",
+            "CR-09.rule.rollback.v1",
+            "CR-09.rule.disable.v1",
+            "CR-09.rule.projection.v1",
+        ] {
+            assert!(is_dev25_contract(cid));
+        }
+
+        assert!(is_browser_cookie_mutation("CR-09.rule.draft.save.v1"));
+        assert!(is_browser_cookie_mutation("CR-09.rule.publish.v1"));
+        assert!(is_browser_cookie_mutation("CR-09.rule.rollback.v1"));
+        assert!(is_browser_cookie_mutation("CR-09.rule.disable.v1"));
+        assert!(!is_browser_cookie_mutation("CR-09.rule.list.v1"));
+        assert!(!is_browser_cookie_mutation("CR-09.rule.preview.v1"));
+        assert!(!is_browser_cookie_mutation("CR-09.rule.projection.v1"));
+
+        let mut state = MfaState::default();
+        assert!(ensure_synthetic_dev25_fixtures(&mut state));
+        assert!(!ensure_synthetic_dev25_fixtures(&mut state));
+
+        assert_eq!(state.rule_editor.rules.len(), 2);
+        assert_eq!(state.rule_editor.sample_events.len(), 4);
+        assert_eq!(state.moderation.version, 1);
         assert_eq!(state.migration.candidates.len(), 7);
         assert_eq!(state.access_queue.requests.len(), 2);
         assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
