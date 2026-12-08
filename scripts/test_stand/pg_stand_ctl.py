@@ -114,10 +114,9 @@ def ensure_pg_password(stand_dir):
 
 def write_pg_env(stand_dir, port, db, password, ca_crt):
     ca_str = str(ca_crt.resolve())
-    dsn = (
-        f'postgresql://postgres:{urllib.parse.quote(password, safe="")}@127.0.0.1:{port}'
-        f'/{db}?sslmode=verify-full&sslrootcert={urllib.parse.quote(ca_str, safe="/:")}'
-    )
+    # ConnectionParameters::parse strictly rejects '?' query params in DSN;
+    # TLS verify-full is enforced via --sslrootcert "$STAND01_CA_CERT".
+    dsn = f'postgresql://postgres:{urllib.parse.quote(password, safe="")}@127.0.0.1:{port}/{db}'
     lines = [
         f'export STAND01_PG_HOST={shlex.quote("127.0.0.1")}',
         f'export STAND01_PG_PORT={shlex.quote(str(port))}',

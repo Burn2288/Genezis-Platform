@@ -39,3 +39,10 @@ Docker and Cargo are executed on Linux CI (`ubuntu-24.04`); local host verificat
 - CLI `--help` smoke tests (`pg_stand_ctl.py --help`, `up --help`, `down --help`, `status --help`, `seed_demo_data.py --help`): PASS.
 - Mocked unit smoke tests (in-process `seed_demo_data.py` against local `http.server` simulating cookies, CSRF, `synthetic-entry`, and all contract endpoints, plus idempotent `--force` re-run and marker skip; `pg_stand_ctl.py` password/env/output leak checks): PASS.
 - Hygiene & ownership audit (`0` CR / LF-only, `0` tabs, `100%` ASCII, zero stdlib-external imports, zero password/DSN/cookie leaks, `git status` strictly 3 owned files): PASS.
+
+## Targeted Fix #1 (STAND-01 DSN & CSRF/Referer Hardening, Base `eadd6e9d`)
+
+- `scripts/test_stand/pg_stand_ctl.py`: updated `write_pg_env()` to emit `STAND01_DB_DSN` strictly without query parameters (`postgresql://postgres:<url_quoted_pass>@127.0.0.1:<port>/<db>`), satisfying `ConnectionParameters::parse` while `--sslrootcert "$STAND01_CA_CERT"` enforces `PgSslMode::VerifyFull`.
+- `scripts/test_stand/seed_demo_data.py`: imported `urllib.parse`, decoded `_csrf_token()` via `urllib.parse.unquote(cookie.value)`, added `'Referer': self.base_url + '/app/'` alongside `'Origin'` in `_post_json()`, and standardized every error message to emit `step=<step_name> ... status=<http_status>` with zero secret/cookie/DSN leakage.
+- Verification (`python -m py_compile`, LF-only `0` CR / `0` TAB / 100% ASCII, `pg_stand_ctl.py` queryless DSN unit check, and `seed_demo_data.py` mock HTTP check asserting `Referer`, URL-decoded CSRF token, and clean error tags): PASS.
+
