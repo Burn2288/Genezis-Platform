@@ -1,0 +1,130 @@
+{
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "cleanup_ok": true,
+  "error": null,
+  "expected_commit": "b86d10116ac8f26909840e8b225e68ecb2fa81d4",
+  "expected_criteria": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "expected_tree": "ecb3f49daa6692f4c7c2208e9a87959bc5e51b44",
+  "mode": "functional",
+  "preflight_ok": true,
+  "production_ready": false,
+  "run_label": "dev33-functional-02",
+  "runner": "docs/development/DEV-33/run_functional.py",
+  "runner_exit": 0,
+  "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+  "schemas": [
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+    "docs/development/DEV-11/migrations/001_isolated_mfa.sql"
+  ],
+  "screenshots": [
+    {
+      "bytes": 79971,
+      "height": 844,
+      "name": "01_moderation_workspace.png",
+      "sha256": "185078c38f4da5033f7f9e6845139ddf8694c329b5ff746965dcd433cd5e83ba",
+      "width": 390
+    },
+    {
+      "bytes": 79052,
+      "height": 844,
+      "name": "02_observable_signals.png",
+      "sha256": "51055d4bbc6ba0b9b769d82d986f450a0b612183736773ad8cdf2f39db9def1f",
+      "width": 390
+    },
+    {
+      "bytes": 75381,
+      "height": 844,
+      "name": "03_signal_guardrails.png",
+      "sha256": "ea31c0f2d92f8a2c0df7fb2aea56c9266ad3b4956620a00144a627b1b00a6a33",
+      "width": 390
+    },
+    {
+      "bytes": 76185,
+      "height": 844,
+      "name": "04_manual_measure_applied.png",
+      "sha256": "36ce171f9450859f6bb2adf45dfeadb2b154ecfc89e5c7dad28ebdcf70894dec",
+      "width": 390
+    },
+    {
+      "bytes": 78558,
+      "height": 844,
+      "name": "05_combined_measures.png",
+      "sha256": "82ab9fb576f350e1ee4939b1b215f1205ef6cc886db2dba914b03688dc39de6a",
+      "width": 390
+    },
+    {
+      "bytes": 78021,
+      "height": 844,
+      "name": "06_cause_isolation_lift.png",
+      "sha256": "4baf68a4a1c267c13606ab8095d2362aa35bc714ac6042e05f514102028f22fc",
+      "width": 390
+    },
+    {
+      "bytes": 74906,
+      "height": 844,
+      "name": "07_post_restart_effective.png",
+      "sha256": "25c469ad2fe5e23972f51b3092532ac839835f0b9c35ea15742fdcac618a5e27",
+      "width": 390
+    },
+    {
+      "bytes": 49082,
+      "height": 640,
+      "name": "08_mobile_320px.png",
+      "sha256": "9bf672a504471912ef6bce316ce3c08f7aacd9e3e5d933c6259b01e592862caf",
+      "width": 320
+    },
+    {
+      "bytes": 109116,
+      "height": 800,
+      "name": "09_desktop_moderation.png",
+      "sha256": "bbee06204e49263dcaaf339359b4e316d207f66815f0d81f35e620dd1db0cb16",
+      "width": 1280
+    },
+    {
+      "bytes": 78225,
+      "height": 844,
+      "name": "10_english_moderation.png",
+      "sha256": "8f3e2088072a9e7ccb08fca6d6b1e223d2a5283d0b03b70f77a66aa590a4fc74",
+      "width": 390
+    }
+  ],
+  "smoke": null,
+  "staged_files": [
+    "CI_RUN_MANIFEST.json",
+    "RESULT_SUMMARY.json",
+    "functional.stdout.txt",
+    "screenshots/01_moderation_workspace.png",
+    "screenshots/02_observable_signals.png",
+    "screenshots/03_signal_guardrails.png",
+    "screenshots/04_manual_measure_applied.png",
+    "screenshots/05_combined_measures.png",
+    "screenshots/06_cause_isolation_lift.png",
+    "screenshots/07_post_restart_effective.png",
+    "screenshots/08_mobile_320px.png",
+    "screenshots/09_desktop_moderation.png",
+    "screenshots/10_english_moderation.png"
+  ],
+  "status": "RUNNER_PASSED",
+  "tools": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "docker": "Docker version 28.0.4, build b8034c0",
+    "docker_server": "28.0.4",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.16",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "verified_commit": "b86d10116ac8f26909840e8b225e68ecb2fa81d4",
+  "verified_tree": "ecb3f49daa6692f4c7c2208e9a87959bc5e51b44"
+}

@@ -1,0 +1,126 @@
+{
+  "task": "DEV-33",
+  "run_label": "dev33-functional-02",
+  "workflow": "functional-test-ci.yml",
+  "run_id": 48013130023,
+  "job_id": 147295644481,
+  "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48013130023",
+  "conclusion": "success",
+  "tested_commit": "b86d10116ac8f26909840e8b225e68ecb2fa81d4",
+  "tested_tree": "ecb3f49daa6692f4c7c2208e9a87959bc5e51b44",
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "artifacts": [
+    {
+      "kind": "functional",
+      "id": 16146337987,
+      "name": "genezis-ci-functional-dev33-functional-02-48013130023-1",
+      "zip_bytes": 3397,
+      "digest": "sha256:5085ed3a0c992473af4c8166f05e530731fa6063b00f4974a4f64ad31c4c6a21",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48013130023/artifacts/16146337987"
+    },
+    {
+      "kind": "screenshots",
+      "id": 16147105841,
+      "name": "genezis-ci-screenshots-dev33-functional-02-48013130023-1",
+      "zip_bytes": 758515,
+      "digest": "sha256:8beac9c3976dfc13ae7d1013571d32f6094996458e8e346ac7a5db26bce529e8",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48013130023/artifacts/16147105841"
+    }
+  ],
+  "archived_file_count": 13,
+  "total_png_bytes": 778497,
+  "functional_files": [
+    {
+      "path": "CI_RUN_MANIFEST.json",
+      "bytes": 3872,
+      "sha256": "eafc996551e748216fdbb51bc311f18f0f5aff475dd5e4b3716d830dca832ad0"
+    },
+    {
+      "path": "RESULT_SUMMARY.json",
+      "bytes": 536,
+      "sha256": "77b47cd433c19442da5fdcde576aa3e19f68de77ad359ebcf74604c538fa7125"
+    },
+    {
+      "path": "functional.stdout.txt",
+      "bytes": 2706,
+      "sha256": "c967baca1fc3c5b4e3eddd310734ed9a184b7e001b0d6753b4171189caa88edf"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "screenshots/01_moderation_workspace.png",
+      "bytes": 79971,
+      "width": 390,
+      "height": 844,
+      "sha256": "185078c38f4da5033f7f9e6845139ddf8694c329b5ff746965dcd433cd5e83ba"
+    },
+    {
+      "path": "screenshots/02_observable_signals.png",
+      "bytes": 79052,
+      "width": 390,
+      "height": 844,
+      "sha256": "51055d4bbc6ba0b9b769d82d986f450a0b612183736773ad8cdf2f39db9def1f"
+    },
+    {
+      "path": "screenshots/03_signal_guardrails.png",
+      "bytes": 75381,
+      "width": 390,
+      "height": 844,
+      "sha256": "ea31c0f2d92f8a2c0df7fb2aea56c9266ad3b4956620a00144a627b1b00a6a33"
+    },
+    {
+      "path": "screenshots/04_manual_measure_applied.png",
+      "bytes": 76185,
+      "width": 390,
+      "height": 844,
+      "sha256": "36ce171f9450859f6bb2adf45dfeadb2b154ecfc89e5c7dad28ebdcf70894dec"
+    },
+    {
+      "path": "screenshots/05_combined_measures.png",
+      "bytes": 78558,
+      "width": 390,
+      "height": 844,
+      "sha256": "82ab9fb576f350e1ee4939b1b215f1205ef6cc886db2dba914b03688dc39de6a"
+    },
+    {
+      "path": "screenshots/06_cause_isolation_lift.png",
+      "bytes": 78021,
+      "width": 390,
+      "height": 844,
+      "sha256": "4baf68a4a1c267c13606ab8095d2362aa35bc714ac6042e05f514102028f22fc"
+    },
+    {
+      "path": "screenshots/07_post_restart_effective.png",
+      "bytes": 74906,
+      "width": 390,
+      "height": 844,
+      "sha256": "25c469ad2fe5e23972f51b3092532ac839835f0b9c35ea15742fdcac618a5e27"
+    },
+    {
+      "path": "screenshots/08_mobile_320px.png",
+      "bytes": 49082,
+      "width": 320,
+      "height": 640,
+      "sha256": "9bf672a504471912ef6bce316ce3c08f7aacd9e3e5d933c6259b01e592862caf"
+    },
+    {
+      "path": "screenshots/09_desktop_moderation.png",
+      "bytes": 109116,
+      "width": 1280,
+      "height": 800,
+      "sha256": "bbee06204e49263dcaaf339359b4e316d207f66815f0d81f35e620dd1db0cb16"
+    },
+    {
+      "path": "screenshots/10_english_moderation.png",
+      "bytes": 78225,
+      "width": 390,
+      "height": 844,
+      "sha256": "8f3e2088072a9e7ccb08fca6d6b1e223d2a5283d0b03b70f77a66aa590a4fc74"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "GUI_NOT_RUN": false,
+  "achieved_level": "NONE",
+  "build_exit": 0,
+  "cleanup_ok": true,
+  "criteria": {
+    "1": "PASS",
+    "10": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "PASS",
+    "8": "PASS",
+    "9": "PASS"
+  },
+  "failed_stage": null,
+  "failure_class": null,
+  "production_ready": false,
+  "source": "b86d10116ac8f26909840e8b225e68ecb2fa81d4",
+  "status": "FUNCTIONAL_SCENARIOS_PASSED",
+  "test_exit": 0,
+  "tree": "ecb3f49daa6692f4c7c2208e9a87959bc5e51b44"
+}

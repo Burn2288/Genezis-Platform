@@ -1,0 +1,29 @@
+
+running 1 test
+test dev33_moderation_functional_test ... DEV33_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+DEV33_SCREENSHOT 01_moderation_workspace.png bytes=79971 dims=390x844 sha256=185078c38f4da5033f7f9e6845139ddf8694c329b5ff746965dcd433cd5e83ba
+DEV33_CRITERION_01=PASS
+DEV33_SCREENSHOT 02_observable_signals.png bytes=79052 dims=390x844 sha256=51055d4bbc6ba0b9b769d82d986f450a0b612183736773ad8cdf2f39db9def1f
+DEV33_CRITERION_02=PASS
+DEV33_SCREENSHOT 03_signal_guardrails.png bytes=75381 dims=390x844 sha256=ea31c0f2d92f8a2c0df7fb2aea56c9266ad3b4956620a00144a627b1b00a6a33
+DEV33_CRITERION_03=PASS
+DEV33_SCREENSHOT 04_manual_measure_applied.png bytes=76185 dims=390x844 sha256=36ce171f9450859f6bb2adf45dfeadb2b154ecfc89e5c7dad28ebdcf70894dec
+DEV33_CRITERION_04=PASS
+DEV33_SCREENSHOT 05_combined_measures.png bytes=78558 dims=390x844 sha256=82ab9fb576f350e1ee4939b1b215f1205ef6cc886db2dba914b03688dc39de6a
+DEV33_CRITERION_05=PASS
+DEV33_SCREENSHOT 06_cause_isolation_lift.png bytes=78021 dims=390x844 sha256=4baf68a4a1c267c13606ab8095d2362aa35bc714ac6042e05f514102028f22fc
+DEV33_CRITERION_06=PASS
+DEV33_SCREENSHOT 07_post_restart_effective.png bytes=74906 dims=390x844 sha256=25c469ad2fe5e23972f51b3092532ac839835f0b9c35ea15742fdcac618a5e27
+DEV33_CRITERION_07=PASS
+DEV33_SCREENSHOT 08_mobile_320px.png bytes=49082 dims=320x640 sha256=9bf672a504471912ef6bce316ce3c08f7aacd9e3e5d933c6259b01e592862caf
+DEV33_CRITERION_08=PASS
+DEV33_SCREENSHOT 09_desktop_moderation.png bytes=109116 dims=1280x800 sha256=bbee06204e49263dcaaf339359b4e316d207f66815f0d81f35e620dd1db0cb16
+DEV33_CRITERION_09=PASS
+DEV33_SCREENSHOT 10_english_moderation.png bytes=78225 dims=390x844 sha256=8f3e2088072a9e7ccb08fca6d6b1e223d2a5283d0b03b70f77a66aa590a4fc74
+DEV33_MODERATION_MATRIX_JSON={"features":{"FC-MOD-MANUAL":"PASS","FC-MOD-EFFECTIVE":"PASS","FC-MOD-SIGNALS":"PASS"},"restart_persisted":true,"cause_isolation_verified":true,"signal_separation_verified":true,"scenarios_count":10,"matrix":{"c01_moderation_workspace_rbac_and_foreign_404":"PASS","c02_observable_signals_separation_and_filter":"PASS","c03_signal_guardrails_400_and_suspicion_record":"PASS","c04_manual_measure_applied_basic_409_member_403":"PASS","c05_combined_onboarding_manual_spam_effective":"PASS","c06_cause_isolation_lift_preserves_spam_and_unknown_ext":"PASS","c07_post_restart_pg_durability_and_deferred_raise":"PASS","c08_mobile_320px_zero_overflow_touch_targets":"PASS","c09_desktop_1280px_tab_focus_and_offline_banner":"PASS","c10_english_locale_clean_runtime_and_10_pngs":"PASS"}}
+DEV33_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.70s
+
