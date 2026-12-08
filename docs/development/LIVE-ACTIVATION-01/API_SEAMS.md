@@ -143,18 +143,21 @@ Handles `@GenezisPlatformBot` webhooks & menu setup (uses `telegram_bot_api::Tel
 
 ## 5. `crates/runtime/src/core_ops/telegram_live_adapter.rs` (S3)
 
-Real BYOB resource discovery & live Telegram effect execution/reconciliation using `TelegramBotApiClient`:
-- `probe_byob_resource_control(client: &TelegramBotApiClient, bot_token: &str, chat_id: i64, observed_at_utc: &str) -> Result<crate::byob::resources::SignedControlObservation, String>`:
+Real BYOB resource discovery & live Telegram effect execution/reconciliation using `TelegramBotApiClient` (with crate-internal bridges to `byob::resources::BotRights` and `effect_outbox::executor::AdapterOutcome` so external integration tests never hit `private_interfaces`):
+- `LiveBotRights { pub is_administrator: bool, pub can_invite_users: bool, pub can_restrict_members: bool, pub can_delete_messages: bool, pub can_post_messages: bool, pub can_manage_chat: bool }` + `pub(crate) fn to_byob_rights(&self) -> crate::byob::resources::BotRights`
+- `LiveControlProbeObservation { pub bot_id: u64, pub bot_username: String, pub chat_id: i64, pub chat_type: String, pub member_status: String, pub rights: LiveBotRights, pub observed_at_utc: String }`
+- `probe_byob_resource_control(client: &TelegramBotApiClient, bot_token: &str, chat_id: i64, observed_at_utc: &str) -> Result<LiveControlProbeObservation, String>`:
   - Calls `client.get_me(bot_token)` -> resolves `bot_id`, `bot_username`.
   - Calls `client.get_chat(bot_token, chat_id)` -> resolves `chat_type` (`group`, `supergroup`, `channel`).
-  - Calls `client.get_chat_member(bot_token, chat_id, bot_id)` -> inspects `status` (`administrator`/`creator`) and boolean admin permissions (`can_restrict_members`, `can_delete_messages`, `can_invite_users`, `can_manage_chat`), mapping into `BotRights` / `ControlClaims`.
-  - Maps missing permissions / non-admin status strictly into accurate false flags in `ControlClaims` (never fabricates granted rights!).
+  - Calls `client.get_chat_member(bot_token, chat_id, bot_id)` -> inspects `status` (`administrator`/`creator`) and boolean admin permissions (`can_restrict_members`, `can_delete_messages`, `can_invite_users`, `can_manage_chat`), mapping into `LiveBotRights` (`to_byob_rights()` bridges cleanly into `SignedControlObservation` in S4).
+  - Maps missing permissions / non-admin status strictly into accurate `false` flags (never fabricates granted rights!).
+- `LiveAdapterOutcome { Confirmed, TemporaryNonApplication, AmbiguousPossibleExecution }` + `pub(crate) fn to_executor_outcome(self) -> crate::effect_outbox::executor::AdapterOutcome`
+- `LiveEffectOutcome { pub outcome: LiveAdapterOutcome, pub detail_code: String, pub telegram_response: Option<serde_json::Value> }` + `pub(crate) fn executor_outcome(&self) -> crate::effect_outbox::executor::AdapterOutcome`
 - `execute_and_reconcile_live_effect(client: &TelegramBotApiClient, bot_token: &str, action_kind: &str, chat_id: i64, target_user_id: Option<u64>, message_id: Option<i64>, permissions: Option<&serde_json::Value>, until_date: Option<i64>) -> LiveEffectOutcome`:
   - Supports `"approve_join_request"`, `"decline_join_request"`, `"restrict_chat_member"`, `"delete_message"`, `"send_message"`.
-  - Returns `LiveEffectOutcome { outcome: crate::effect_outbox::executor::AdapterOutcome, detail_code: String, telegram_response: Option<serde_json::Value> }`:
-    - `200 ok: true` -> `AdapterOutcome::Confirmed`
-    - `400`/`403` permanent Bot API rejection -> `AdapterOutcome::TemporaryNonApplication` (with sanitized `detail_code`, no token!)
-    - `429`/`5xx`/network timeout/transport uncertainty -> `AdapterOutcome::AmbiguousPossibleExecution`
+  - `200 ok: true` -> `LiveAdapterOutcome::Confirmed`
+  - `400`/`401`/`403`/`404` Bot API rejection -> `LiveAdapterOutcome::TemporaryNonApplication` (sanitized `detail_code`, no token!)
+  - `429`/`5xx`/network timeout/transport uncertainty -> `LiveAdapterOutcome::AmbiguousPossibleExecution`
 
 ## 6. HTTP Routes & Pilot Mode Behavior (`crates/runtime/src/core_ops/{mod.rs,http_server.rs,browser_session.rs}`, S1)
 
