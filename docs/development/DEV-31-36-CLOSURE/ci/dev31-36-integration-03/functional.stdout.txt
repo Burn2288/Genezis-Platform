@@ -1,0 +1,30 @@
+
+running 1 test
+test dev31_36_integration_test ... INT31_36_BROWSER_VERSIONS node=v22.14.0 chrome=Chrome/158.0.8127.88
+INT31_36_SCREENSHOT 01_roles_projects_team.png width=390 height=844 bytes=71215 sha256=92e66c0942865cf92a6741d3502f61ff034a1671164fcfed280d053265c0dcdb
+INT31_36_CRITERION_01=PASS
+INT31_36_SCREENSHOT 02_forms_analytics_queue.png width=390 height=844 bytes=66531 sha256=6afc313eeabe88a7089b708ee44f8b7d03ae12508d3aa5c8559457049e07cf27
+INT31_36_CRITERION_02=PASS
+INT31_36_SCREENSHOT 03_spaces_grants.png width=390 height=844 bytes=67374 sha256=406d3cac4ac1f40c097fcd5506870fa0c0921d3e19de3c941ac0def5e1eeca9f
+INT31_36_CRITERION_03=PASS
+INT31_36_SCREENSHOT 04_migration_workflow.png width=390 height=844 bytes=69114 sha256=e4ede7db35dc5bac5f45251e923d819a29fcdf65933db9bcab3c86e8cc71f286
+INT31_36_CRITERION_04=PASS
+INT31_36_SCREENSHOT 05_moderation_signals.png width=390 height=844 bytes=74052 sha256=068114a4cba43e6f7f4383739cdcbe5214eae776d98f1ae2c5a55a6010e47e5d
+INT31_36_CRITERION_05=PASS
+INT31_36_SCREENSHOT 06_rules_editor.png width=390 height=844 bytes=76575 sha256=ccce038d93fcd598de34b9339d8d362b98c0e6a5f3dd2e77b595ab2d1d6c31dc
+INT31_36_CRITERION_06=PASS
+INT31_36_SCREENSHOT 07_protection_detectors.png width=390 height=844 bytes=73558 sha256=fe10af2b19d3d596b1f89f18b29a37571f0e0bb8fbba9419684964f5f2ffe676
+INT31_36_CRITERION_07=PASS
+INT31_36_SCREENSHOT 08_support_appeals_op_jit.png width=390 height=844 bytes=70725 sha256=958b7c567f99da995716e8a2bc66d35d7afa8bc50a8086139fc5488658bb99f0
+INT31_36_CRITERION_08=PASS
+INT31_36_SCREENSHOT 09_profile_handle_plans.png width=390 height=844 bytes=82083 sha256=a126980e13f2c092b1e74ad161b7be5d9782be21425c546e1187c1582f6c53b0
+INT31_36_CRITERION_09=PASS
+INT31_36_SCREENSHOT 10_post_restart_desktop.png width=1280 height=800 bytes=117073 sha256=c2224e2f0549c23929a56f967c9c25ae5d5c110656bdeea084cdbdce7be9b132
+INT31_36_MATRIX_JSON={"scenarios_passed":10,"restart_persisted":true,"closure_ready":true,"dev_range":"DEV-31..DEV-36","matrix":{"c01_core_miniapp_roles_projects_team":"PASS","c02_communities_forms_analytics_queue":"PASS","c03_starter_spaces_grants":"PASS","c04_member_migration":"PASS","c05_manual_moderation_signals":"PASS","c06_simple_advanced_rule_editors":"PASS","c07_antispam_profanity_flood_raid":"PASS","c08_support_appeals_op_jit":"PASS","c09_profile_handle_plans_quotas":"PASS","c10_post_restart_desktop_en_clean":"PASS"}}
+INT31_36_CRITERION_10=PASS
+TELEGRAM_LIVE_GUI_NOT_RUN=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.01s
+
+STAND01_LIFECYCLE_VERIFIED=PASS

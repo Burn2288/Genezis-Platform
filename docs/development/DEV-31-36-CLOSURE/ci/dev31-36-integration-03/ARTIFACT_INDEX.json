@@ -1,0 +1,123 @@
+{
+  "run_label": "dev31-36-integration-03",
+  "ci_run_id": 48093455181,
+  "ci_job_id": 147573072580,
+  "ci_run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48093455181",
+  "tested_commit": "1f373a9b084640cc1b4ed06ac48ce25681f545b8",
+  "tested_tree": "4c1e37fe296cfc904599fb1addb5c758a7971bc8",
+  "overall_status": "RUNNER_PASSED",
+  "functional_status": "FUNCTIONAL_SCENARIOS_PASSED",
+  "criteria_passed": 10,
+  "stand01_lifecycle_verified": "PASS",
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "artifacts": {
+    "functional": {
+      "id": 16183481265,
+      "name": "genezis-ci-functional-dev31-36-integration-03-48093455181-1",
+      "zip_bytes": 3333,
+      "digest": "sha256:2930c0865e116de9dcfd0155bd8c647ca30c5b131427e0455f55fe26c2382ad1",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48093455181/artifacts/16183481265"
+    },
+    "screenshots": {
+      "id": 16182867314,
+      "name": "genezis-ci-screenshots-dev31-36-integration-03-48093455181-1",
+      "zip_bytes": 742410,
+      "digest": "sha256:455f18cc52d7ee038c95265676815878c72a88311785f3aa384d71b8b9e71389",
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48093455181/artifacts/16182867314"
+    }
+  },
+  "archived_file_count": 13,
+  "total_png_bytes": 768300,
+  "files": [
+    {
+      "path": "CI_RUN_MANIFEST.json",
+      "bytes": 3886,
+      "sha256": "1a284494c50791fd6647f7969167a86732a10ee8704a4fe23a806609779e0deb"
+    },
+    {
+      "path": "RESULT_SUMMARY.json",
+      "bytes": 536,
+      "sha256": "6340e1395cbbd14b1d53469bb123fa9813cf4c2c3d87f6556951e37deef9676e"
+    },
+    {
+      "path": "functional.stdout.txt",
+      "bytes": 2600,
+      "sha256": "77640dac763a2a1452380deb6974f6cc48bde89da3c3b4428b40a830976695a4"
+    },
+    {
+      "path": "screenshots/01_roles_projects_team.png",
+      "bytes": 71215,
+      "width": 390,
+      "height": 844,
+      "sha256": "92e66c0942865cf92a6741d3502f61ff034a1671164fcfed280d053265c0dcdb"
+    },
+    {
+      "path": "screenshots/02_forms_analytics_queue.png",
+      "bytes": 66531,
+      "width": 390,
+      "height": 844,
+      "sha256": "6afc313eeabe88a7089b708ee44f8b7d03ae12508d3aa5c8559457049e07cf27"
+    },
+    {
+      "path": "screenshots/03_spaces_grants.png",
+      "bytes": 67374,
+      "width": 390,
+      "height": 844,
+      "sha256": "406d3cac4ac1f40c097fcd5506870fa0c0921d3e19de3c941ac0def5e1eeca9f"
+    },
+    {
+      "path": "screenshots/04_migration_workflow.png",
+      "bytes": 69114,
+      "width": 390,
+      "height": 844,
+      "sha256": "e4ede7db35dc5bac5f45251e923d819a29fcdf65933db9bcab3c86e8cc71f286"
+    },
+    {
+      "path": "screenshots/05_moderation_signals.png",
+      "bytes": 74052,
+      "width": 390,
+      "height": 844,
+      "sha256": "068114a4cba43e6f7f4383739cdcbe5214eae776d98f1ae2c5a55a6010e47e5d"
+    },
+    {
+      "path": "screenshots/06_rules_editor.png",
+      "bytes": 76575,
+      "width": 390,
+      "height": 844,
+      "sha256": "ccce038d93fcd598de34b9339d8d362b98c0e6a5f3dd2e77b595ab2d1d6c31dc"
+    },
+    {
+      "path": "screenshots/07_protection_detectors.png",
+      "bytes": 73558,
+      "width": 390,
+      "height": 844,
+      "sha256": "fe10af2b19d3d596b1f89f18b29a37571f0e0bb8fbba9419684964f5f2ffe676"
+    },
+    {
+      "path": "screenshots/08_support_appeals_op_jit.png",
+      "bytes": 70725,
+      "width": 390,
+      "height": 844,
+      "sha256": "958b7c567f99da995716e8a2bc66d35d7afa8bc50a8086139fc5488658bb99f0"
+    },
+    {
+      "path": "screenshots/09_profile_handle_plans.png",
+      "bytes": 82083,
+      "width": 390,
+      "height": 844,
+      "sha256": "a126980e13f2c092b1e74ad161b7be5d9782be21425c546e1187c1582f6c53b0"
+    },
+    {
+      "path": "screenshots/10_post_restart_desktop.png",
+      "bytes": 117073,
+      "width": 1280,
+      "height": 800,
+      "sha256": "c2224e2f0549c23929a56f967c9c25ae5d5c110656bdeea084cdbdce7be9b132"
+    }
+  ]
+}
