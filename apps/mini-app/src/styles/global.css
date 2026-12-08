@@ -1564,3 +1564,138 @@ textarea.input {
     align-items: start;
   }
 }
+
+/* DEV-33 Manual Moderation, Effective Measures & Signals responsive layout (320px .. 1280px) */
+.moderation-workspace,
+.moderation-view,
+.moderation-panel,
+[data-testid="moderation-view"],
+[data-testid="moderation-signals-panel"],
+[data-testid="moderation-measures-panel"],
+[data-testid="moderation-effective-panel"] {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.moderation-workspace select,
+.moderation-workspace input:not([type="checkbox"]):not([type="radio"]),
+.moderation-workspace textarea,
+.moderation-panel select,
+.moderation-panel input:not([type="checkbox"]):not([type="radio"]),
+.moderation-panel textarea,
+[data-testid="moderation-view"] select,
+[data-testid="moderation-view"] input:not([type="checkbox"]):not([type="radio"]),
+[data-testid="moderation-view"] textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.moderation-workspace input[type="checkbox"],
+.moderation-panel input[type="checkbox"],
+[data-testid="moderation-view"] input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent-primary);
+}
+
+.moderation-workspace button,
+.moderation-panel button,
+[data-testid="moderation-view"] button {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.moderation-header,
+.moderation-pills,
+.moderation-actions,
+.moderation-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moderation-grid,
+.moderation-panels-grid,
+.moderation-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moderation-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.moderation-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moderation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 960px) {
+  .moderation-grid,
+  .moderation-panels-grid,
+  .moderation-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

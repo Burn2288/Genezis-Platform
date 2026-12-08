@@ -38,6 +38,8 @@ export interface AppShellProps {
   spacesPermitted?: boolean;
   onGoMigration?: () => void;
   migrationPermitted?: boolean;
+  onGoModeration?: () => void;
+  moderationPermitted?: boolean;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
@@ -54,6 +56,7 @@ const DEV27_NAV_COPY = {
     queue: "Очередь",
     spaces: "Пространства",
     migration: "Миграция",
+    moderation: "Модерация",
   },
   en: {
     community: "Community",
@@ -64,6 +67,7 @@ const DEV27_NAV_COPY = {
     queue: "Queue",
     spaces: "Spaces",
     migration: "Migration",
+    moderation: "Moderation",
   },
 } as const;
 
@@ -97,6 +101,8 @@ export function AppShell({
   spacesPermitted,
   onGoMigration,
   migrationPermitted,
+  onGoModeration,
+  moderationPermitted,
   onBack,
   onLogout,
   onProjectSelected,
@@ -139,6 +145,7 @@ export function AppShell({
   const queueActive = currentRoute.kind === "queue";
   const spacesActive = currentRoute.kind === "spaces";
   const migrationActive = currentRoute.kind === "migration";
+  const moderationActive = currentRoute.kind === "moderation";
   const settingsActive = currentRoute.kind === "settings";
   const analyticsPermitted =
     canViewAnalytics ??
@@ -160,6 +167,11 @@ export function AppShell({
     migrationPermitted ??
     (home.hasPermittedAction("migration.read") ||
       home.hasPermittedAction("migration.manage"));
+  const canShowModeration =
+    moderationPermitted ??
+    (home.hasPermittedAction("moderation.read") ||
+      home.hasPermittedAction("moderation.signals.read") ||
+      home.hasPermittedAction("moderation.restrict"));
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const showPublicCommunityNav =
@@ -348,6 +360,17 @@ export function AppShell({
                 onClick={onGoMigration}
               >
                 {dev27Nav.migration}
+              </button>
+            )}
+            {showMgmtNav && onGoModeration && canShowModeration && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-moderation"
+                aria-current={moderationActive ? "page" : undefined}
+                onClick={onGoModeration}
+              >
+                {dev27Nav.moderation}
               </button>
             )}
             <button
