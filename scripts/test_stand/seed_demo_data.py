@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -39,7 +40,7 @@ class PersonaClient:
     def _csrf_token(self):
         for cookie in self.jar:
             if cookie.name == 'genezis_csrf' and cookie.value:
-                return cookie.value
+                return urllib.parse.unquote(cookie.value)
         return None
 
     def _post_json(self, path, payload, extra_headers=None, timeout=20):
@@ -47,6 +48,7 @@ class PersonaClient:
         headers = {
             'Content-Type': 'application/json',
             'Origin': self.base_url,
+            'Referer': self.base_url + '/app/',
         }
         if extra_headers:
             headers.update(extra_headers)
@@ -72,7 +74,7 @@ class PersonaClient:
     def login_persona(self, persona):
         status, entry = self._post_json('/v2/testing/synthetic-entry', {'persona': persona})
         if status != 200 or not isinstance(entry, dict) or not entry.get('launch_context'):
-            raise RuntimeError(f'synthetic-entry failed for {persona}: status={status}')
+            raise RuntimeError(f'step=synthetic_entry persona={persona} status={status}')
 
         self.tenant_id = entry.get('default_tenant_id') or 'proj-alpha'
         self.resource_id = entry.get('resource_id') or 'res-alpha-1'
@@ -93,14 +95,15 @@ class PersonaClient:
             extra_headers={'X-Contract-Manifest': '2'},
         )
         if est_status != 200 or not est_body.get('result', {}).get('session_id'):
-            raise RuntimeError(f'session.establish failed for {persona}: status={est_status}')
+            raise RuntimeError(f'step=session_establish persona={persona} status={est_status}')
 
     def call_contract(self, child_id, body, mutation=True):
         headers = {'X-Contract-Manifest': '2'}
         if mutation:
             csrf = self._csrf_token()
-            if csrf:
-                headers['X-CSRF-Token'] = csrf
+            if not csrf:
+                raise RuntimeError(f'step=csrf_cookie_missing child_id={child_id} status=0')
+            headers['X-CSRF-Token'] = csrf
         return self._post_json(
             f'/v2/contracts/{child_id}',
             body,
@@ -123,7 +126,7 @@ def seed_member_demo(base_url):
         mutation=False,
     )
     if list_status != 200:
-        raise RuntimeError(f'member ticket.list failed: status={list_status}')
+        raise RuntimeError(f'step=member_ticket_list status={list_status}')
 
     existing_tickets = list_body.get('result', {}).get('tickets', [])
     demo_ticket = next(
@@ -148,10 +151,10 @@ def seed_member_demo(base_url):
             mutation=True,
         )
         if create_status != 200:
-            raise RuntimeError(f'member ticket.create failed: status={create_status}')
+            raise RuntimeError(f'step=member_ticket_create status={create_status}')
         demo_ticket = create_body.get('result', {}).get('ticket')
     if not isinstance(demo_ticket, dict) or not demo_ticket.get('ticket_id'):
-        raise RuntimeError('demo ticket missing ticket_id after seed')
+        raise RuntimeError('step=member_ticket_id_missing status=200')
 
     # Create opt-in private voluntary profile (ignore 409 if already exists).
     prof_status, _prof_body = client.call_contract(
@@ -171,7 +174,7 @@ def seed_member_demo(base_url):
         mutation=True,
     )
     if prof_status not in (200, 409):
-        raise RuntimeError(f'member profile.create failed: status={prof_status}')
+        raise RuntimeError(f'step=member_profile_create status={prof_status}')
 
     return demo_ticket['ticket_id'], (prof_status in (200, 409))
 
@@ -190,12 +193,12 @@ def seed_moderator_triage(base_url, ticket_id):
         mutation=False,
     )
     if list_status != 200:
-        raise RuntimeError(f'moderator ticket.list failed: status={list_status}')
+        raise RuntimeError(f'step=moderator_ticket_list status={list_status}')
 
     tickets = list_body.get('result', {}).get('tickets', [])
     ticket = next((t for t in tickets if t.get('ticket_id') == ticket_id), None)
     if ticket is None:
-        raise RuntimeError(f'moderator queue did not find seeded ticket {ticket_id}')
+        raise RuntimeError(f'step=moderator_ticket_not_found status=200 ticket_id={ticket_id}')
 
     version = int(ticket.get('version', 1))
     if not ticket.get('assignee_id'):
@@ -215,7 +218,7 @@ def seed_moderator_triage(base_url, ticket_id):
             mutation=True,
         )
         if assign_status != 200:
-            raise RuntimeError(f'moderator ticket.assign failed: status={assign_status}')
+            raise RuntimeError(f'step=moderator_ticket_assign status={assign_status}')
         ticket = assign_body['result']['ticket']
         version = int(ticket['version'])
 
@@ -240,7 +243,7 @@ def seed_moderator_triage(base_url, ticket_id):
             mutation=True,
         )
         if pub_status != 200:
-            raise RuntimeError(f'moderator public reply failed: status={pub_status}')
+            raise RuntimeError(f'step=moderator_public_reply status={pub_status}')
         ticket = pub_body['result']['ticket']
         version = int(ticket['version'])
 
@@ -261,7 +264,7 @@ def seed_moderator_triage(base_url, ticket_id):
             mutation=True,
         )
         if int_status != 200:
-            raise RuntimeError(f'moderator internal note failed: status={int_status}')
+            raise RuntimeError(f'step=moderator_internal_note status={int_status}')
         version = int(int_body['result']['ticket']['version'])
 
     return version
@@ -303,7 +306,7 @@ def seed_owner_draft_and_verify_projection(base_url, ticket_id):
         mutation=True,
     )
     if rule_status not in (200, 409):
-        raise RuntimeError(f'owner rule.draft.save failed: status={rule_status}')
+        raise RuntimeError(f'step=owner_rule_draft_save status={rule_status}')
 
     proj_status, proj_body = client.call_contract(
         'CR-19.portal.projection.v1',
@@ -315,11 +318,11 @@ def seed_owner_draft_and_verify_projection(base_url, ticket_id):
         mutation=False,
     )
     if proj_status != 200:
-        raise RuntimeError(f'owner portal.projection failed: status={proj_status}')
+        raise RuntimeError(f'step=owner_portal_projection status={proj_status}')
 
     proj_tickets = proj_body.get('result', {}).get('tickets', [])
     if not any(t.get('ticket_id') == ticket_id for t in proj_tickets):
-        raise RuntimeError('portal.projection did not include seeded demo ticket')
+        raise RuntimeError('step=owner_portal_projection_ticket_missing status=200')
     return True
 
 
