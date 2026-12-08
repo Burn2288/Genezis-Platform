@@ -1,0 +1,559 @@
+import { useState } from "react";
+import { StatusBadge, type StatusTone } from "./StatusBadge";
+
+export interface PlanLimitsView {
+  readonly max_rules: number;
+  readonly max_resources: number;
+  readonly max_exports_per_day: number;
+  readonly retention_days: number;
+  readonly custom_spaces_enabled: boolean;
+}
+
+export interface EntitlementSnapshotView {
+  readonly plan_id: string;
+  readonly tenant_id?: string;
+  readonly plan_tier: string;
+  readonly rules_used: number;
+  readonly resources_used: number;
+  readonly exports_used: number;
+  readonly limits: PlanLimitsView;
+  readonly downgrade_preserved_capabilities: readonly string[];
+  readonly entitlement_grants_admin_rights: boolean;
+  readonly billing_payments_enabled: boolean;
+  readonly downgrade_preserved_data: boolean;
+  readonly last_change_reason?: string | null;
+  readonly version: number;
+  readonly updated_at?: string;
+}
+
+export interface QuotaCheckView {
+  readonly plan_id?: string;
+  readonly plan_tier?: string;
+  readonly quota_kind: string;
+  readonly allowed: boolean;
+  readonly consumed?: boolean;
+  readonly used: number;
+  readonly limit: number;
+  readonly remaining: number;
+  readonly entitlement_grants_admin_rights?: boolean;
+  readonly billing_payments_enabled?: boolean;
+}
+
+export interface PortalAuditView {
+  readonly id: string;
+  readonly at: string;
+  readonly tenant_id?: string;
+  readonly actor_id: string;
+  readonly command_id: string;
+  readonly target_id: string;
+  readonly outcome_state: string;
+  readonly is_op_lane?: boolean;
+  readonly summary: string;
+}
+
+export interface PlansEntitlementsPanelProps {
+  readonly locale: "ru" | "en";
+  readonly busy: boolean;
+  readonly canManagePlan: boolean;
+  readonly hasStepUpProof: boolean;
+  readonly entitlements: EntitlementSnapshotView | null;
+  readonly lastQuotaCheck: QuotaCheckView | null;
+  readonly auditLog: readonly PortalAuditView[];
+  readonly onCheckQuota: (
+    quotaKind: "rules" | "resources" | "exports",
+    delta: number,
+    consume: boolean,
+  ) => void;
+  readonly onMintPlanStepUp: () => void;
+  readonly onChangePlan: (
+    targetPlan: "FREE" | "PRO" | "ENTERPRISE",
+    reasonCode: string,
+  ) => void;
+}
+
+interface PlansEntitlementsCopy {
+  readonly heading: string;
+  readonly subtitle: string;
+  readonly nonBillingNote: string;
+  readonly noAdminBadge: string;
+  readonly noBillingBadge: string;
+  readonly downgradeSafeBadge: string;
+  readonly tierUnknown: string;
+  readonly usageHeading: string;
+  readonly colMetric: string;
+  readonly colUsed: string;
+  readonly colLimit: string;
+  readonly metricRules: string;
+  readonly metricResources: string;
+  readonly metricExports: string;
+  readonly retentionLabel: string;
+  readonly preservedCapsLabel: string;
+  readonly quotaHeading: string;
+  readonly quotaKindLabel: string;
+  readonly quotaRules: string;
+  readonly quotaResources: string;
+  readonly quotaExports: string;
+  readonly deltaLabel: string;
+  readonly consumeLabel: string;
+  readonly checkQuotaBtn: string;
+  readonly quotaIdle: string;
+  readonly quotaAllowed: string;
+  readonly quotaBlocked: string;
+  readonly remainingLabel: string;
+  readonly changeHeading: string;
+  readonly targetTierLabel: string;
+  readonly reasonLabel: string;
+  readonly stepUpBtn: string;
+  readonly stepUpReady: string;
+  readonly stepUpMissing: string;
+  readonly changeBtn: string;
+  readonly manageRestrictedHint: string;
+  readonly auditHeading: string;
+  readonly auditEmpty: string;
+}
+
+const COPY: Record<"ru" | "en", PlansEntitlementsCopy> = {
+  ru: {
+    heading: "Тарифный план, лимиты и квоты",
+    subtitle:
+      "Проверка квот с отказом по умолчанию (403 QUOTA_EXCEEDED), смена тарифа по Step-Up и сохранение данных при понижении.",
+    nonBillingNote:
+      "Биллинг и оплата отключены (FC-PLAN-PAYMENTS PROPOSED). Тариф никогда не выдаёт права администратора или модератора.",
+    noAdminBadge: "Без прав администратора",
+    noBillingBadge: "Без оплаты / биллинга",
+    downgradeSafeBadge: "Данные сохраняются при понижении",
+    tierUnknown: "Тариф не загружен",
+    usageHeading: "Использование и лимиты",
+    colMetric: "Квота",
+    colUsed: "Использовано",
+    colLimit: "Лимит",
+    metricRules: "Правила",
+    metricResources: "Ресурсы",
+    metricExports: "Экспорты / день",
+    retentionLabel: "Хранение (дней)",
+    preservedCapsLabel: "Сохраняемые права при понижении",
+    quotaHeading: "Проверка и потребление квоты",
+    quotaKindLabel: "Тип квоты",
+    quotaRules: "Правила (rules)",
+    quotaResources: "Ресурсы (resources)",
+    quotaExports: "Экспорты (exports)",
+    deltaLabel: "Запрашиваемый объём (delta)",
+    consumeLabel: "Зафиксировать использование (consume)",
+    checkQuotaBtn: "Проверить квоту",
+    quotaIdle: "Проверка квоты ещё не выполнялась.",
+    quotaAllowed: "ДОПУЩЕНО",
+    quotaBlocked: "ПРЕВЫШЕНО",
+    remainingLabel: "остаток",
+    changeHeading: "Смена тарифа (Step-Up + CAS)",
+    targetTierLabel: "Целевой тариф",
+    reasonLabel: "Код причины смены",
+    stepUpBtn: "Подтвердить Step-Up для смены тарифа",
+    stepUpReady: "Step-Up подтверждён",
+    stepUpMissing: "Требуется Step-Up",
+    changeBtn: "Применить тариф",
+    manageRestrictedHint: "Смена тарифа требует права portal.plan.manage.",
+    auditHeading: "Журнал аудита портала",
+    auditEmpty: "Записей аудита пока нет.",
+  },
+  en: {
+    heading: "Freemium Plans, Entitlements & Quotas",
+    subtitle:
+      "Fail-closed quota enforcement (403 QUOTA_EXCEEDED), Step-Up plan transitions, and downgrade data preservation.",
+    nonBillingNote:
+      "Billing and payments are disabled (FC-PLAN-PAYMENTS PROPOSED). Plan entitlements never grant admin or moderator rights.",
+    noAdminBadge: "No admin escalation",
+    noBillingBadge: "Billing disabled",
+    downgradeSafeBadge: "Downgrade preserves data",
+    tierUnknown: "Plan not loaded",
+    usageHeading: "Usage & Quota Limits",
+    colMetric: "Quota",
+    colUsed: "Used",
+    colLimit: "Limit",
+    metricRules: "Rules",
+    metricResources: "Resources",
+    metricExports: "Exports / day",
+    retentionLabel: "Retention (days)",
+    preservedCapsLabel: "Downgrade-preserved capabilities",
+    quotaHeading: "Quota Check & Probe",
+    quotaKindLabel: "Quota kind",
+    quotaRules: "Rules (rules)",
+    quotaResources: "Resources (resources)",
+    quotaExports: "Exports (exports)",
+    deltaLabel: "Delta",
+    consumeLabel: "Consume quota (mutation)",
+    checkQuotaBtn: "Check quota",
+    quotaIdle: "No quota check executed yet.",
+    quotaAllowed: "ALLOWED",
+    quotaBlocked: "EXCEEDED",
+    remainingLabel: "remaining",
+    changeHeading: "Change Plan Tier (Step-Up + CAS)",
+    targetTierLabel: "Target plan tier",
+    reasonLabel: "Reason code",
+    stepUpBtn: "Mint Step-Up for plan change",
+    stepUpReady: "Step-Up ready",
+    stepUpMissing: "Step-Up required",
+    changeBtn: "Apply plan change",
+    manageRestrictedHint: "Plan changes require portal.plan.manage capability.",
+    auditHeading: "Portal Audit Log",
+    auditEmpty: "No audit entries recorded yet.",
+  },
+};
+
+function tierTone(tier: string): StatusTone {
+  const upper = tier.toUpperCase();
+  if (upper === "ENTERPRISE") {
+    return "ok";
+  }
+  if (upper === "PRO") {
+    return "info";
+  }
+  return "neutral";
+}
+
+export function PlansEntitlementsPanel({
+  locale,
+  busy,
+  canManagePlan,
+  hasStepUpProof,
+  entitlements,
+  lastQuotaCheck,
+  auditLog,
+  onCheckQuota,
+  onMintPlanStepUp,
+  onChangePlan,
+}: PlansEntitlementsPanelProps) {
+  const copy = COPY[locale];
+
+  const [quotaKind, setQuotaKind] = useState<"rules" | "resources" | "exports">("rules");
+  const [deltaInput, setDeltaInput] = useState<string>("1");
+  const [consume, setConsume] = useState<boolean>(false);
+  const [targetTier, setTargetTier] = useState<"FREE" | "PRO" | "ENTERPRISE">("PRO");
+  const [reasonCode, setReasonCode] = useState<string>("PLAN_TIER_UPDATE");
+
+  const parsedDelta = (() => {
+    const n = Number.parseInt(deltaInput, 10);
+    return Number.isFinite(n) && n >= 1 ? n : 1;
+  })();
+
+  const tierLabel = entitlements
+    ? `${entitlements.plan_tier} (v${entitlements.version})`
+    : copy.tierUnknown;
+
+  return (
+    <section
+      className="card portal-card stack-md"
+      data-testid="plans-entitlements-panel"
+      style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
+    >
+      <div className="stack-xs">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.heading}</h2>
+          <StatusBadge
+            tone={entitlements ? tierTone(entitlements.plan_tier) : "neutral"}
+            label={tierLabel}
+            testId="plans-tier-badge"
+            role="status"
+          />
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
+          {copy.subtitle}
+        </p>
+        <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
+          {copy.nonBillingNote}
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <StatusBadge tone="ok" icon="✓" label={copy.noAdminBadge} />
+          <StatusBadge tone="info" icon="i" label={copy.noBillingBadge} />
+          <StatusBadge tone="ok" icon="✓" label={copy.downgradeSafeBadge} />
+        </div>
+      </div>
+
+      {entitlements ? (
+        <div className="stack-xs">
+          <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.usageHeading}</h3>
+          <div
+            className="protection-table-wrap"
+            style={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}
+          >
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "0.8125rem",
+              }}
+            >
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left", padding: "6px", borderBottom: "1px solid var(--border-hairline, #CBD5E1)" }}>
+                    {copy.colMetric}
+                  </th>
+                  <th style={{ textAlign: "right", padding: "6px", borderBottom: "1px solid var(--border-hairline, #CBD5E1)" }}>
+                    {copy.colUsed}
+                  </th>
+                  <th style={{ textAlign: "right", padding: "6px", borderBottom: "1px solid var(--border-hairline, #CBD5E1)" }}>
+                    {copy.colLimit}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ padding: "6px" }}>{copy.metricRules}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.rules_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_rules}</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: "6px" }}>{copy.metricResources}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.resources_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_resources}</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: "6px" }}>{copy.metricExports}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.exports_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_exports_per_day}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
+            {copy.retentionLabel}: <strong>{entitlements.limits.retention_days}</strong> ·{" "}
+            {copy.preservedCapsLabel}:{" "}
+            <code>{entitlements.downgrade_preserved_capabilities.join(", ")}</code>
+          </p>
+        </div>
+      ) : null}
+
+      <div className="stack-sm">
+        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.quotaHeading}</h3>
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.quotaKindLabel}</span>
+          <select
+            className="field-select"
+            data-testid="plans-quota-kind-select"
+            value={quotaKind}
+            disabled={busy}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "rules" || v === "resources" || v === "exports") {
+                setQuotaKind(v);
+              }
+            }}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          >
+            <option value="rules">{copy.quotaRules}</option>
+            <option value="resources">{copy.quotaResources}</option>
+            <option value="exports">{copy.quotaExports}</option>
+          </select>
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.deltaLabel}</span>
+          <input
+            type="number"
+            className="field-input"
+            min={1}
+            value={deltaInput}
+            disabled={busy}
+            onChange={(e) => setDeltaInput(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          />
+        </label>
+
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            minHeight: "44px",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={consume}
+            disabled={busy}
+            onChange={(e) => setConsume(e.target.checked)}
+          />
+          <span style={{ fontSize: "0.875rem" }}>{copy.consumeLabel}</span>
+        </label>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+          <button
+            type="button"
+            className="btn touch-target"
+            data-testid="plans-quota-check-btn"
+            disabled={busy}
+            onClick={() => onCheckQuota(quotaKind, parsedDelta, consume)}
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.checkQuotaBtn}
+          </button>
+        </div>
+
+        <div
+          data-testid="plans-quota-status"
+          style={{
+            padding: "8px 10px",
+            borderRadius: "6px",
+            border: "1px solid var(--border-hairline, #CBD5E1)",
+            backgroundColor: "var(--bg-subtle, #F8FAFC)",
+            fontSize: "0.8125rem",
+          }}
+        >
+          {!lastQuotaCheck ? (
+            <span className="muted">{copy.quotaIdle}</span>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+              <StatusBadge
+                tone={lastQuotaCheck.allowed ? "ok" : "danger"}
+                icon={lastQuotaCheck.allowed ? "✓" : "×"}
+                label={lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked}
+              />
+              <span>
+                <code>{lastQuotaCheck.quota_kind}</code>: {lastQuotaCheck.used}/
+                {lastQuotaCheck.limit} ({copy.remainingLabel}: {lastQuotaCheck.remaining})
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="stack-sm">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "6px",
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.changeHeading}</h3>
+          <StatusBadge
+            tone={hasStepUpProof ? "ok" : "warn"}
+            icon={hasStepUpProof ? "✓" : "!"}
+            label={hasStepUpProof ? copy.stepUpReady : copy.stepUpMissing}
+          />
+        </div>
+
+        {!canManagePlan ? (
+          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
+            {copy.manageRestrictedHint}
+          </p>
+        ) : null}
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.targetTierLabel}</span>
+          <select
+            className="field-select"
+            data-testid="plans-target-tier-select"
+            value={targetTier}
+            disabled={busy}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "FREE" || v === "PRO" || v === "ENTERPRISE") {
+                setTargetTier(v);
+              }
+            }}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          >
+            <option value="FREE">FREE</option>
+            <option value="PRO">PRO</option>
+            <option value="ENTERPRISE">ENTERPRISE</option>
+          </select>
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <span className="field-label">{copy.reasonLabel}</span>
+          <input
+            type="text"
+            className="field-input"
+            value={reasonCode}
+            disabled={busy}
+            onChange={(e) => setReasonCode(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+          />
+        </label>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <button
+            type="button"
+            className="btn touch-target"
+            data-testid="plans-stepup-btn"
+            disabled={busy || !canManagePlan}
+            onClick={() => onMintPlanStepUp()}
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.stepUpBtn}
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary touch-target"
+            data-testid="plans-change-btn"
+            disabled={busy || !canManagePlan || !hasStepUpProof}
+            onClick={() =>
+              onChangePlan(targetTier, reasonCode.trim() || "PLAN_TIER_UPDATE")
+            }
+            style={{ minHeight: "44px", minWidth: "44px" }}
+          >
+            {copy.changeBtn}
+          </button>
+        </div>
+      </div>
+
+      <div className="stack-xs">
+        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.auditHeading}</h3>
+        <ul
+          data-testid="plans-audit-log"
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            fontSize: "0.8125rem",
+          }}
+        >
+          {auditLog.length === 0 ? (
+            <li className="muted">{copy.auditEmpty}</li>
+          ) : (
+            auditLog.map((entry) => (
+              <li
+                key={entry.id}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border-hairline, #CBD5E1)",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px" }}>
+                  <code>{entry.command_id}</code>
+                  <StatusBadge
+                    tone={entry.outcome_state === "OK" ? "ok" : "info"}
+                    label={entry.outcome_state}
+                  />
+                </div>
+                <div className="muted" style={{ marginTop: "2px" }}>
+                  {entry.actor_id} · <code>{entry.target_id}</code> · {entry.summary}
+                </div>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export default PlansEntitlementsPanel;
