@@ -1,0 +1,319 @@
+{
+  "status": "READY_FOR_FINAL_FUNCTIONAL_TEST_INTEGRATION_AUDIT",
+  "stand01_status": "READY_FOR_OWNER_TESTING",
+  "branch": "integration/dev-31-36-functional-closure",
+  "base_dev36_commit": "75c1765d2bf4a62c97b86aecf6e51fbb1bdf79ae",
+  "base_dev36_tree": "d1a61aea0511184cc0fbda60b3cc65f7e1cad3ab",
+  "tested_source": {
+    "commit": "1f373a9b084640cc1b4ed06ac48ce25681f545b8",
+    "tree": "4c1e37fe296cfc904599fb1addb5c758a7971bc8"
+  },
+  "main_fast_forward": {
+    "origin_main_commit": "1d9090ed98b37630329c80ed2a1b2d8ae56e9062",
+    "is_ancestor_of_head": true,
+    "merged_to_main": false
+  },
+  "frozen_d2_v2": {
+    "tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "matches_origin_main": true,
+    "protected_paths_diff_vs_dev36": 0
+  },
+  "active_level": "FUNCTIONAL_TEST",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": false,
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "observed_only": true,
+  "fc_plan_payments": "PROPOSED",
+  "billing_payments_enabled": false,
+  "deferred": [
+    {
+      "id": "F14-01",
+      "status": "DEFERRED_TO_LATER_FUNCTIONAL_TEST",
+      "marked_pass": false,
+      "reason": "Group/channel live Telegram Bot API probe not executed in synthetic functional closure."
+    },
+    {
+      "id": "F14-02",
+      "status": "DEFERRED_TO_LATER_FUNCTIONAL_TEST",
+      "marked_pass": false,
+      "reason": "Unavailable Telegram resource / insufficient permissions live Bot API rejection requires live Telegram probe."
+    },
+    {
+      "id": "F17-02",
+      "status": "DEFERRED_TO_LATER_FUNCTIONAL_TEST",
+      "marked_pass": false,
+      "reason": "External Telegram Effect Outbox UNKNOWN reconciliation not exercised in closure."
+    },
+    {
+      "id": "F17-01",
+      "status": "DEFERRED_TO_STANDARD",
+      "marked_pass": false,
+      "reason": "Stale lease/fence rejection retained deferred until STANDARD operational hardening."
+    }
+  ],
+  "accepted_delivery_ancestors": {
+    "DEV-31": "9562065c206ca5ed5602949f9c929671927f831e",
+    "DEV-32": "150dd02c90753445087271f5826d81b169d23b79",
+    "DEV-33": "9adb5440c3cfc7737ae46d59796b3651a84d371b",
+    "DEV-34": "76bed845c2284e20a94b0cfe6922955f9c5a6a5d",
+    "DEV-35": "f251661d822f43ad8ea965f4f8c8c3cff80f83f1",
+    "DEV-36": "75c1765d2bf4a62c97b86aecf6e51fbb1bdf79ae"
+  },
+  "audit_reports": [
+    {
+      "task": "DEV-31",
+      "source_audit_commit": "dd4f86444dcc7df46f38629c22165395b911fe9f",
+      "path": "docs/auditor/DEV-31-FUNCTIONAL-TEST-2026-12-07/AUDIT_REPORT.md",
+      "blob_sha1": "6268df278afc97073610cee78fdcc75f9467ca62",
+      "bytes": 2863,
+      "sha256": "2399bcaa00fc54bd54b5c67a56a7858debf0409722c686de9602a714d961c939"
+    },
+    {
+      "task": "DEV-32",
+      "source_audit_commit": "1257ec11035865b145208bdb12827c40d1ccd06a",
+      "path": "docs/auditor/DEV-32-FUNCTIONAL-TEST-2026-12-08/AUDIT_REPORT.md",
+      "blob_sha1": "cc85bd7ea35a3cedda30a568ff1208ce829ed842",
+      "bytes": 2642,
+      "sha256": "760590a047e1df74dbbf30c91282bf0712c9a7a7cb4372fe194e68830c0cf3d7"
+    },
+    {
+      "task": "DEV-33",
+      "source_audit_commit": "4909ab22cea1edfbe5dad4e31b3515519c618294",
+      "path": "docs/auditor/DEV-33-FUNCTIONAL-TEST-2026-12-08/AUDIT_REPORT.md",
+      "blob_sha1": "2ead303df9559de62d45e337d67693c57ad1a3bf",
+      "bytes": 2760,
+      "sha256": "eba11c02bb88a2cea59a3520487634abb9b45917c824c16064a7b0e0f948568e"
+    },
+    {
+      "task": "DEV-34",
+      "source_audit_commit": "ccbf6bbc96e70f0d0c2f0eedab91bec117dd57e2",
+      "path": "docs/auditor/DEV-34-FUNCTIONAL-TEST-2026-12-08/AUDIT_REPORT.md",
+      "blob_sha1": "d85343f9388da24ca1b2598866e9025fba3e43ad",
+      "bytes": 2851,
+      "sha256": "2806168375f45a4d258cfee148df86fa041c08dc1f7393130a7b52b3b048067c"
+    },
+    {
+      "task": "DEV-35",
+      "source_audit_commit": "ec46caa9078b0b12e0fe4a5524fa809fe7b512b3",
+      "path": "docs/auditor/DEV-35-FUNCTIONAL-TEST-2026-12-08/AUDIT_REPORT.md",
+      "blob_sha1": "f9eb011d28cdc884ca06c9ae3e954f3ad5013eb3",
+      "bytes": 2734,
+      "sha256": "11a25de47c8c1344282f613416cd65a4dfcc349380af4bcb14cd2f43857e192c"
+    },
+    {
+      "task": "DEV-36",
+      "source_audit_commit": "a9d9054de2b3f202111ea96181c3fbb8dd166d44",
+      "path": "docs/auditor/DEV-36-FUNCTIONAL-TEST-2026-12-08/AUDIT_REPORT.md",
+      "blob_sha1": "6a66fc3e40ecd88afda518fdf104e19aafb3d2c8",
+      "bytes": 3097,
+      "sha256": "b7f953e1c4a32e96fdad840249c47492e46dd34ddcb805970693398a55758452"
+    }
+  ],
+  "ci_run": {
+    "workflow": "functional-test-ci.yml",
+    "run_label": "dev31-36-integration-03",
+    "run_id": 48093455181,
+    "job_id": 147573072580,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48093455181",
+    "conclusion": "success",
+    "runner": "docs/development/DEV-31-36-CLOSURE/run_integration.py",
+    "criteria": {
+      "1": "PASS",
+      "2": "PASS",
+      "3": "PASS",
+      "4": "PASS",
+      "5": "PASS",
+      "6": "PASS",
+      "7": "PASS",
+      "8": "PASS",
+      "9": "PASS",
+      "10": "PASS"
+    },
+    "integration_matrix": {
+      "scenarios_passed": 10,
+      "restart_persisted": true,
+      "closure_ready": true,
+      "dev_range": "DEV-31..DEV-36",
+      "matrix": {
+        "c01_core_miniapp_roles_projects_team": "PASS",
+        "c02_communities_forms_analytics_queue": "PASS",
+        "c03_starter_spaces_grants": "PASS",
+        "c04_member_migration": "PASS",
+        "c05_manual_moderation_signals": "PASS",
+        "c06_simple_advanced_rule_editors": "PASS",
+        "c07_antispam_profanity_flood_raid": "PASS",
+        "c08_support_appeals_op_jit": "PASS",
+        "c09_profile_handle_plans_quotas": "PASS",
+        "c10_post_restart_desktop_en_clean": "PASS"
+      }
+    },
+    "stand01_lifecycle_verified": "PASS",
+    "artifacts": {
+      "functional": {
+        "id": 16183481265,
+        "name": "genezis-ci-functional-dev31-36-integration-03-48093455181-1",
+        "zip_bytes": 3333,
+        "digest": "sha256:2930c0865e116de9dcfd0155bd8c647ca30c5b131427e0455f55fe26c2382ad1"
+      },
+      "screenshots": {
+        "id": 16182867314,
+        "name": "genezis-ci-screenshots-dev31-36-integration-03-48093455181-1",
+        "zip_bytes": 742410,
+        "digest": "sha256:455f18cc52d7ee038c95265676815878c72a88311785f3aa384d71b8b9e71389"
+      }
+    },
+    "archived_dir": "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03",
+    "archived_files_count": 13,
+    "archived_files": {
+      "CI_RUN_MANIFEST.json": {
+        "bytes": 3886,
+        "sha256": "1a284494c50791fd6647f7969167a86732a10ee8704a4fe23a806609779e0deb"
+      },
+      "RESULT_SUMMARY.json": {
+        "bytes": 536,
+        "sha256": "6340e1395cbbd14b1d53469bb123fa9813cf4c2c3d87f6556951e37deef9676e"
+      },
+      "functional.stdout.txt": {
+        "bytes": 2600,
+        "sha256": "77640dac763a2a1452380deb6974f6cc48bde89da3c3b4428b40a830976695a4"
+      }
+    },
+    "screenshots": [
+      {
+        "name": "01_roles_projects_team.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 71215,
+        "sha256": "92e66c0942865cf92a6741d3502f61ff034a1671164fcfed280d053265c0dcdb"
+      },
+      {
+        "name": "02_forms_analytics_queue.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 66531,
+        "sha256": "6afc313eeabe88a7089b708ee44f8b7d03ae12508d3aa5c8559457049e07cf27"
+      },
+      {
+        "name": "03_spaces_grants.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 67374,
+        "sha256": "406d3cac4ac1f40c097fcd5506870fa0c0921d3e19de3c941ac0def5e1eeca9f"
+      },
+      {
+        "name": "04_migration_workflow.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 69114,
+        "sha256": "e4ede7db35dc5bac5f45251e923d819a29fcdf65933db9bcab3c86e8cc71f286"
+      },
+      {
+        "name": "05_moderation_signals.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 74052,
+        "sha256": "068114a4cba43e6f7f4383739cdcbe5214eae776d98f1ae2c5a55a6010e47e5d"
+      },
+      {
+        "name": "06_rules_editor.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 76575,
+        "sha256": "ccce038d93fcd598de34b9339d8d362b98c0e6a5f3dd2e77b595ab2d1d6c31dc"
+      },
+      {
+        "name": "07_protection_detectors.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 73558,
+        "sha256": "fe10af2b19d3d596b1f89f18b29a37571f0e0bb8fbba9419684964f5f2ffe676"
+      },
+      {
+        "name": "08_support_appeals_op_jit.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 70725,
+        "sha256": "958b7c567f99da995716e8a2bc66d35d7afa8bc50a8086139fc5488658bb99f0"
+      },
+      {
+        "name": "09_profile_handle_plans.png",
+        "width": 390,
+        "height": 844,
+        "bytes": 82083,
+        "sha256": "a126980e13f2c092b1e74ad161b7be5d9782be21425c546e1187c1582f6c53b0"
+      },
+      {
+        "name": "10_post_restart_desktop.png",
+        "width": 1280,
+        "height": 800,
+        "bytes": 117073,
+        "sha256": "c2224e2f0549c23929a56f967c9c25ae5d5c110656bdeea084cdbdce7be9b132"
+      }
+    ]
+  },
+  "stand01": {
+    "entry_url": "http://127.0.0.1:8080/app/",
+    "health_live": "http://127.0.0.1:8080/health/live",
+    "health_ready": "http://127.0.0.1:8080/health/ready",
+    "commands": {
+      "START_TEST_STAND": "bash scripts/test_stand/START_TEST_STAND.sh",
+      "STOP_TEST_STAND": "bash scripts/test_stand/STOP_TEST_STAND.sh",
+      "RESTART_TEST_STAND": "bash scripts/test_stand/RESTART_TEST_STAND.sh",
+      "RESET_TEST_STAND": "bash scripts/test_stand/RESET_TEST_STAND.sh",
+      "WINDOWS_START": "powershell -ExecutionPolicy Bypass -File scripts/test_stand/START_TEST_STAND.ps1",
+      "WINDOWS_STOP": "powershell -ExecutionPolicy Bypass -File scripts/test_stand/STOP_TEST_STAND.ps1",
+      "WINDOWS_RESTART": "powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESTART_TEST_STAND.ps1",
+      "WINDOWS_RESET": "powershell -ExecutionPolicy Bypass -File scripts/test_stand/RESET_TEST_STAND.ps1"
+    },
+    "selectable_roles": [
+      "owner",
+      "owner_with_diag",
+      "admin",
+      "moderator",
+      "member",
+      "applicant",
+      "foreign_owner",
+      "bootstrap_owner",
+      "invitee",
+      "approver",
+      "analytics_only_admin",
+      "privacy_agent"
+    ],
+    "runbook": "docs/development/DEV-36/TEST_STAND_RUNBOOK.md",
+    "manual_checklist": "docs/development/DEV-36/MANUAL_TEST_CHECKLIST.md",
+    "windows_host_blocker": "Operator Windows host lacks an installed WSL2 distro, Docker Engine, Rust toolchain, Node.js, and local PostgreSQL binaries; Windows PowerShell WSL2 wrappers are provided and live STAND-01 runtime lifecycle was factually verified end-to-end on real Linux (ubuntu-24.04) in CI Run 48093455181."
+  },
+  "stream9_audit": {
+    "verdict": "ENGINEERING_AUDIT_PASS",
+    "commit": "da305e60691a6e77ff78ca5987c36de369f1762e",
+    "tree": "5866df8e46c256d60ee56f053b6e2b6f801f9134",
+    "report": "docs/development/DEV-31-36-CLOSURE/stream-9/FINAL_AUDIT.md"
+  },
+  "post_test_diff": {
+    "from_commit": "1f373a9b084640cc1b4ed06ac48ce25681f545b8",
+    "file_count": 18,
+    "code_or_runner_or_protected_diffs": 0,
+    "files": [
+      "docs/development/DEV-31-36-CLOSURE/HANDOFF.md",
+      "docs/development/DEV-31-36-CLOSURE/RESULT.json",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/ARTIFACT_INDEX.json",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/CI_RUN_MANIFEST.json",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/RESULT_SUMMARY.json",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/functional.stdout.txt",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/01_roles_projects_team.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/02_forms_analytics_queue.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/03_spaces_grants.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/04_migration_workflow.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/05_moderation_signals.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/06_rules_editor.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/07_protection_detectors.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/08_support_appeals_op_jit.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/09_profile_handle_plans.png",
+      "docs/development/DEV-31-36-CLOSURE/ci/dev31-36-integration-03/screenshots/10_post_restart_desktop.png",
+      "docs/development/DEV-31-36-CLOSURE/stream-10/REPORT.md",
+      "docs/development/DEV-31-36-CLOSURE/stream-9/FINAL_AUDIT.md"
+    ]
+  }
+}
