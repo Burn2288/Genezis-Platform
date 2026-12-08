@@ -1,0 +1,715 @@
+/**
+ * DEV-33 S3 Moderation Workspace (`/app/moderation`).
+ *
+ * Server-backed workspace wired to all 7 DEV-33 contracts:
+ * - `CR-08.moderation.projection.v1`, `CR-08.moderation.signals.read.v1`, `CR-08.moderation.effective.read.v1`
+ * - `CR-08.moderation.signal.record.v1`, `CR-08.moderation.external.set.v1`
+ * - `CR-08.restriction.apply.v1`, `CR-08.restriction.lift.v1`
+ *
+ * Enforces honest signal/proof separation, isolated restriction causes, truthful
+ * external readback (`UNKNOWN_EXTERNAL` / `raise_rights_deferred`), locale-safe
+ * banner reset on `ru <-> en` toggle, and responsive 320px/1280px layout.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isApiError, newRequestId } from "../api/client";
+import {
+  applyModerationRestriction,
+  fetchModerationProjection,
+  liftModerationRestriction,
+  readEffectiveSubject,
+  recordModerationSignal,
+  setExternalRestrictionFact,
+  type EffectiveSubjectWire,
+  type ModerationProjectionResult,
+  type ModerationSignalKind,
+  type RestrictionCause,
+  type SignalEvidenceBasis,
+} from "../api/moderation";
+import type { ApiError } from "../api/types";
+import { useI18n } from "../i18n";
+import { MODERATION_COPY } from "../i18n/moderationCopy";
+import { StatusBadge } from "../components/StatusBadge";
+import {
+  ErrorState,
+  LoadingState,
+  OfflineLimitedBanner,
+} from "../components/StateViews";
+import { useLiveAnnouncer } from "../components/LiveAnnouncer";
+import { ModerationSignalsPanel } from "../components/ModerationSignalsPanel";
+import { ModerationMeasuresPanel } from "../components/ModerationMeasuresPanel";
+import { ModerationEffectivePanel } from "../components/ModerationEffectivePanel";
+
+export interface ModerationViewProps {
+  locale: "ru" | "en";
+  activeTenantId: string;
+  subjectId: string;
+  permittedActions: readonly string[];
+  onGoEntryControl?: () => void;
+}
+
+type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
+
+function currentUtcRfc3339Z(): string {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+export function ModerationView(props: ModerationViewProps) {
+  const { locale, activeTenantId, permittedActions, onGoEntryControl } = props;
+  const { translateErrorCode } = useI18n();
+  const copy = MODERATION_COPY[locale];
+  const { announce } = useLiveAnnouncer();
+
+  const [phase, setPhase] = useState<LoadPhase>("LOADING");
+  const [projection, setProjection] = useState<ModerationProjectionResult | null>(null);
+  const [selectedResourceId, setSelectedResourceId] = useState<string>("");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
+  const [explicitEffective, setExplicitEffective] = useState<EffectiveSubjectWire | null>(null);
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
+
+  const [mutating, setMutating] = useState<boolean>(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedResourceRef = useRef<string>("");
+  const prevTenantRef = useRef<string>(activeTenantId);
+
+  // Reset transient feedback/error banners when locale changes so RU text never leaks into EN.
+  useEffect(() => {
+    setFeedback(null);
+    setError(null);
+  }, [locale]);
+
+  useEffect(() => {
+    if (prevTenantRef.current !== activeTenantId) {
+      prevTenantRef.current = activeTenantId;
+      selectedResourceRef.current = "";
+      setSelectedResourceId("");
+      setSelectedSubjectId("");
+      setExplicitEffective(null);
+      setFeedback(null);
+      setError(null);
+    }
+  }, [activeTenantId]);
+
+  const mapActionError = useCallback(
+    (err: unknown): string => {
+      if (!isApiError(err)) {
+        return copy.errors.genericActionError;
+      }
+      if (err.offline || err.code === "NETWORK_OFFLINE") {
+        return copy.errors.offlineReadOnly;
+      }
+      switch (err.code) {
+        case "INVALID_SIGNAL_EVIDENCE_BASIS":
+          return copy.errors.invalidSignalEvidenceBasis;
+        case "INVALID_TELEGRAM_BOT_FLAG":
+          return copy.errors.invalidTelegramBotFlag;
+        case "BASIC_GROUP_RESTRICTION_UNSUPPORTED":
+          return copy.errors.basicGroupUnsupported;
+        case "VERSION_CONFLICT":
+        case "MODERATION_VERSION_CONFLICT":
+          return copy.errors.versionConflict;
+        case "INVALID_STATE":
+          return copy.errors.invalidState;
+        case "FORBIDDEN":
+          return copy.errors.forbiddenAction;
+        default:
+          return translateErrorCode(err.code);
+      }
+    },
+    [copy.errors, translateErrorCode],
+  );
+
+  const loadWorkspace = useCallback(
+    async (opts?: {
+      readonly resourceId?: string;
+      readonly preferredSubjectId?: string;
+      readonly silent?: boolean;
+      readonly signal?: AbortSignal;
+    }) => {
+      if (!opts?.silent) {
+        setPhase("LOADING");
+      }
+      setLoadError(null);
+
+      const requestedResourceId =
+        opts && "resourceId" in opts
+          ? (opts.resourceId ?? "")
+          : selectedResourceRef.current;
+
+      try {
+        const res = await fetchModerationProjection(activeTenantId, {
+          resourceId: requestedResourceId || undefined,
+          signal: opts?.signal,
+        });
+        if (opts?.signal?.aborted) {
+          return;
+        }
+        const proj = res.result;
+        setProjection(proj);
+        selectedResourceRef.current = proj.resource_id;
+        setSelectedResourceId(proj.resource_id);
+        setExplicitEffective(null);
+
+        setSelectedSubjectId((prev) => {
+          const preferred = opts?.preferredSubjectId?.trim();
+          if (
+            preferred &&
+            proj.effective_subjects.some((s) => s.subject_id === preferred)
+          ) {
+            return preferred;
+          }
+          if (prev && proj.effective_subjects.some((s) => s.subject_id === prev)) {
+            return prev;
+          }
+          return proj.effective_subjects[0]?.subject_id ?? "";
+        });
+
+        setPhase("READY");
+        announce(`${copy.announcements.loadedPrefix} ${proj.signals.length}`);
+      } catch (err) {
+        if (opts?.signal?.aborted) {
+          return;
+        }
+        if (isApiError(err)) {
+          setLoadError(err);
+          if (err.offline || err.code === "NETWORK_OFFLINE") {
+            setPhase("OFFLINE_LIMITED");
+            return;
+          }
+          if (err.code === "FORBIDDEN" || err.httpStatus === 403) {
+            setPhase("FORBIDDEN");
+            return;
+          }
+        } else {
+          setLoadError({
+            code: "INVALID_REQUEST",
+            retryable: true,
+          });
+        }
+        setPhase("ERROR");
+      }
+    },
+    [activeTenantId, announce, copy.announcements.loadedPrefix],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadWorkspace({ signal: controller.signal });
+    return () => {
+      controller.abort();
+    };
+  }, [loadWorkspace]);
+
+  const effectivePermitted = useMemo(() => {
+    const set = new Set<string>(permittedActions);
+    if (projection) {
+      for (const action of projection.permitted_actions) {
+        set.add(action);
+      }
+    }
+    return set;
+  }, [permittedActions, projection]);
+
+  const canRestrict = effectivePermitted.has("moderation.restrict");
+  const isOffline = phase === "OFFLINE_LIMITED";
+
+  const activeResourceId =
+    selectedResourceId || projection?.resource_id || "res-alpha-1";
+
+  const activeResource = useMemo(() => {
+    if (!projection) {
+      return null;
+    }
+    return (
+      projection.resources.find((r) => r.resource_id === activeResourceId) ??
+      projection.resources[0] ??
+      null
+    );
+  }, [projection, activeResourceId]);
+
+  const selectedEffective = useMemo<EffectiveSubjectWire | null>(() => {
+    if (
+      explicitEffective &&
+      explicitEffective.subject_id === selectedSubjectId &&
+      explicitEffective.resource_id === activeResourceId
+    ) {
+      return explicitEffective;
+    }
+    if (!projection) {
+      return null;
+    }
+    return (
+      projection.effective_subjects.find((s) => s.subject_id === selectedSubjectId) ??
+      projection.effective_subjects[0] ??
+      null
+    );
+  }, [explicitEffective, projection, selectedSubjectId, activeResourceId]);
+
+  const handleResourceChange = (nextResourceId: string) => {
+    selectedResourceRef.current = nextResourceId;
+    setSelectedResourceId(nextResourceId);
+    setSelectedSubjectId("");
+    setExplicitEffective(null);
+    setFeedback(null);
+    setError(null);
+    void loadWorkspace({ resourceId: nextResourceId, silent: true });
+  };
+
+  const handleSelectSubject = (nextSubjectId: string) => {
+    setSelectedSubjectId(nextSubjectId);
+    setExplicitEffective(null);
+  };
+
+  const handleRecordSignal = async (input: {
+    subjectId: string;
+    kind: ModerationSignalKind;
+    evidenceBasis: SignalEvidenceBasis;
+    provenance: string;
+    sourceEventId: string;
+    telegramIsBot: boolean;
+    summary: string;
+  }): Promise<void> => {
+    if (isOffline || mutating) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const nowUtc = currentUtcRfc3339Z();
+      const expectedVersion = Math.max(1, projection?.moderation_version ?? 1);
+      await recordModerationSignal(activeTenantId, {
+        resourceId: activeResourceId,
+        subjectId: input.subjectId,
+        kind: input.kind,
+        provenance: input.provenance.trim() || "moderator.ui.v1",
+        evidenceBasis: input.evidenceBasis,
+        sourceEventId: input.sourceEventId.trim() || newRequestId("evt-mod"),
+        observedAt: nowUtc,
+        watermarkAt: nowUtc,
+        telegramIsBot: input.telegramIsBot,
+        summary: input.summary,
+        expectedVersion,
+      });
+      setFeedback(copy.feedback.signalRecorded);
+      announce(copy.announcements.signalRecorded);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredSubjectId: input.subjectId,
+        silent: true,
+      });
+    } catch (err) {
+      if (
+        isApiError(err) &&
+        (err.code === "VERSION_CONFLICT" || err.code === "MODERATION_VERSION_CONFLICT")
+      ) {
+        await loadWorkspace({ resourceId: activeResourceId, silent: true });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleApplyRestriction = async (input: {
+    subjectSelector: string;
+    cause: RestrictionCause;
+    until: string;
+    reason: string;
+  }): Promise<void> => {
+    if (isOffline || mutating) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const expectedVersion = Math.max(
+        1,
+        activeResource?.policy_version ?? projection?.resource_policy_version ?? 1,
+      );
+      await applyModerationRestriction(activeTenantId, {
+        resourceId: activeResourceId,
+        subjectSelector: input.subjectSelector,
+        cause: input.cause,
+        until: input.until,
+        reason: input.reason,
+        expectedVersion,
+      });
+      setFeedback(copy.feedback.restrictionApplied);
+      announce(copy.announcements.restrictionApplied);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredSubjectId: input.subjectSelector,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({ resourceId: activeResourceId, silent: true });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleLiftRestriction = async (input: {
+    restrictionId: string;
+    version: number;
+    reason: string;
+  }): Promise<void> => {
+    if (isOffline || mutating) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const targetRec = projection?.restrictions.find((r) => r.id === input.restrictionId);
+      await liftModerationRestriction(activeTenantId, {
+        restrictionId: input.restrictionId,
+        reason: input.reason,
+        expectedVersion: Math.max(1, input.version),
+        resourceId: targetRec?.resource_id ?? activeResourceId,
+      });
+      setFeedback(copy.feedback.restrictionLifted);
+      announce(copy.announcements.restrictionLifted);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredSubjectId: targetRec?.subject_id,
+        silent: true,
+      });
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        await loadWorkspace({ resourceId: activeResourceId, silent: true });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleRefreshEffective = async (targetSubjectId: string): Promise<void> => {
+    if (isOffline || mutating || !targetSubjectId.trim()) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await readEffectiveSubject(activeTenantId, {
+        resourceId: activeResourceId,
+        subjectId: targetSubjectId,
+      });
+      setSelectedSubjectId(targetSubjectId);
+      setExplicitEffective(res.result);
+      setFeedback(copy.feedback.effectiveRefreshed);
+    } catch (err) {
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleSetExternalFact = async (input: {
+    subjectId: string;
+    readbackState: "CONFIRMED" | "ABSENT" | "UNKNOWN";
+    reason: string;
+  }): Promise<void> => {
+    if (isOffline || mutating) {
+      return;
+    }
+    setMutating(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const expectedVersion = Math.max(1, projection?.moderation_version ?? 1);
+      await setExternalRestrictionFact(activeTenantId, {
+        resourceId: activeResourceId,
+        subjectId: input.subjectId,
+        readbackState: input.readbackState,
+        reason: input.reason,
+        expectedVersion,
+      });
+      setFeedback(copy.feedback.externalFactUpdated);
+      announce(copy.announcements.externalFactUpdated);
+      await loadWorkspace({
+        resourceId: activeResourceId,
+        preferredSubjectId: input.subjectId,
+        silent: true,
+      });
+    } catch (err) {
+      if (
+        isApiError(err) &&
+        (err.code === "VERSION_CONFLICT" || err.code === "MODERATION_VERSION_CONFLICT")
+      ) {
+        await loadWorkspace({ resourceId: activeResourceId, silent: true });
+      }
+      setError(mapActionError(err));
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  return (
+    <section
+      className="moderation-workspace stack-md"
+      data-testid="moderation-view"
+      aria-label={copy.title}
+      style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+    >
+      {/* Header */}
+      <header
+        className="card moderation-card stack-sm"
+        style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+      >
+        <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
+          <div className="stack-xs" style={{ minWidth: 0 }}>
+            <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
+              {copy.title}
+            </h1>
+            <p className="text-sm text-muted" style={{ margin: 0 }}>
+              {copy.subtitle}
+            </p>
+          </div>
+
+          <div className="row-wrap" style={{ gap: "8px" }}>
+            {onGoEntryControl && (
+              <button
+                type="button"
+                className="btn btn-secondary touch-target"
+                data-testid="moderation-go-entry-control-btn"
+                onClick={onGoEntryControl}
+                style={{ minHeight: "44px" }}
+              >
+                {copy.goEntryControlBtn}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="moderation-refresh-btn"
+              disabled={phase === "LOADING" || mutating}
+              onClick={() => {
+                void loadWorkspace({ resourceId: activeResourceId });
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {copy.refreshBtn}
+            </button>
+          </div>
+        </div>
+
+        {/* Resource selector & capability summary */}
+        {projection && projection.resources.length > 0 && (
+          <div className="stack-xs" style={{ minWidth: 0, maxWidth: "460px" }}>
+            <label className="field-label" htmlFor="moderation-resource-select">
+              {copy.resourceLabel}
+            </label>
+            <select
+              id="moderation-resource-select"
+              className="field-select"
+              data-testid="moderation-resource-select"
+              value={activeResourceId}
+              disabled={mutating}
+              onChange={(e) => handleResourceChange(e.target.value)}
+              style={{
+                width: "100%",
+                maxWidth: "100%",
+                minHeight: "44px",
+                boxSizing: "border-box",
+              }}
+            >
+              {projection.resources.map((res) => (
+                <option key={res.resource_id} value={res.resource_id}>
+                  {res.name} ({res.resource_type})
+                </option>
+              ))}
+            </select>
+
+            {activeResource && (
+              <div className="row-wrap" style={{ gap: "6px", minWidth: 0 }}>
+                <StatusBadge
+                  tone={activeResource.bot_is_admin ? "ok" : "warn"}
+                  label={`${copy.resourceMeta.botAdminLabel}: ${
+                    activeResource.bot_is_admin
+                      ? copy.resourceMeta.yes
+                      : copy.resourceMeta.no
+                  }`}
+                />
+                <StatusBadge
+                  tone={activeResource.can_restrict_members ? "ok" : "danger"}
+                  label={`${copy.resourceMeta.canRestrictLabel}: ${
+                    activeResource.can_restrict_members
+                      ? copy.resourceMeta.yes
+                      : copy.resourceMeta.no
+                  }`}
+                />
+                <StatusBadge
+                  tone="neutral"
+                  label={`${copy.resourceMeta.policyVersionLabel}: v${activeResource.policy_version}`}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </header>
+
+      {/* Offline limited banner */}
+      {isOffline && (
+        <OfflineLimitedBanner
+          scopeLabel={activeResource?.name ?? activeResourceId}
+          onRetry={() => {
+            void loadWorkspace({ resourceId: activeResourceId });
+          }}
+          testId="moderation-offline-banner"
+        />
+      )}
+
+      {/* Loading / Forbidden / Error states */}
+      {phase === "LOADING" && (
+        <LoadingState
+          message={copy.loadingMessage}
+          testId="moderation-loading-state"
+        />
+      )}
+
+      {phase === "FORBIDDEN" && (
+        <ErrorState
+          code="FORBIDDEN"
+          message={copy.forbiddenTitle}
+          detail={copy.forbiddenBody}
+          correlationId={loadError?.correlation_id ?? null}
+          retryable={false}
+          testId="moderation-forbidden-state"
+        />
+      )}
+
+      {phase === "ERROR" && (
+        <ErrorState
+          code={loadError?.code ?? "INVALID_REQUEST"}
+          correlationId={loadError?.correlation_id ?? null}
+          retryable={loadError?.retryable ?? true}
+          onRetry={() => {
+            void loadWorkspace({ resourceId: activeResourceId });
+          }}
+          testId="moderation-error-state"
+        />
+      )}
+
+      {/* Feedback & action error banners */}
+      {feedback && (
+        <div
+          className="card state-panel state-panel--ok"
+          data-testid="moderation-feedback"
+          role="status"
+          aria-live="polite"
+          style={{
+            minWidth: 0,
+            boxSizing: "border-box",
+            border: "1px solid var(--success, #15803D)",
+          }}
+        >
+          <p className="text-sm" style={{ margin: 0, fontWeight: 600 }}>
+            {feedback}
+          </p>
+        </div>
+      )}
+
+      {error && (
+        <div
+          className="card state-panel state-panel--danger"
+          data-testid="moderation-error"
+          role="alert"
+          aria-live="assertive"
+          style={{
+            minWidth: 0,
+            boxSizing: "border-box",
+            border: "1px solid var(--danger, #B91C1C)",
+          }}
+        >
+          <p className="text-sm" style={{ margin: 0, fontWeight: 600 }}>
+            {error}
+          </p>
+        </div>
+      )}
+
+      {/* Ready workspace */}
+      {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
+        projection !== null && (
+          <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
+            {!canRestrict && (
+              <div
+                className="card card-subtle"
+                data-testid="moderation-readonly-notice"
+                role="status"
+                style={{ minWidth: 0, boxSizing: "border-box" }}
+              >
+                <p className="text-sm text-muted" style={{ margin: 0 }}>
+                  {copy.readOnlyNotice}
+                </p>
+              </div>
+            )}
+
+            <div
+              className="moderation-grid"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
+                gap: "16px",
+                alignItems: "start",
+                minWidth: 0,
+                maxWidth: "100%",
+              }}
+            >
+              <div className="stack-md" style={{ minWidth: 0 }}>
+                <ModerationSignalsPanel
+                  locale={locale}
+                  resourceId={activeResourceId}
+                  signals={projection.signals}
+                  canRestrict={canRestrict && !isOffline}
+                  busy={mutating}
+                  onRecordSignal={handleRecordSignal}
+                />
+
+                <ModerationMeasuresPanel
+                  locale={locale}
+                  resourceId={activeResourceId}
+                  restrictions={projection.restrictions}
+                  canRestrict={canRestrict && !isOffline}
+                  busy={mutating}
+                  onApplyRestriction={handleApplyRestriction}
+                  onLiftRestriction={handleLiftRestriction}
+                />
+              </div>
+
+              <div style={{ minWidth: 0 }}>
+                <ModerationEffectivePanel
+                  locale={locale}
+                  resourceId={activeResourceId}
+                  effectiveSubjects={projection.effective_subjects}
+                  selectedSubjectId={selectedSubjectId}
+                  selectedEffective={selectedEffective}
+                  externalFacts={projection.external_facts}
+                  auditLog={projection.audit_log}
+                  canRestrict={canRestrict && !isOffline}
+                  busy={mutating}
+                  onSelectSubject={handleSelectSubject}
+                  onRefreshEffective={handleRefreshEffective}
+                  onSetExternalFact={handleSetExternalFact}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+    </section>
+  );
+}
+
+export default ModerationView;
