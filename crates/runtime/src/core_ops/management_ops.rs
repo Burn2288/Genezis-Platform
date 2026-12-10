@@ -1005,12 +1005,7 @@ fn resolve_recipient_subject_id(selector: &str) -> Result<String, ManagementErro
 }
 
 fn parse_role_label(label: Option<&str>) -> (&'static str, Role) {
-    match label
-        .map(str::trim)
-        .unwrap_or("MEMBER")
-        .to_ascii_uppercase()
-        .as_str()
-    {
+    match label.map(str::trim).unwrap_or("MEMBER").to_ascii_uppercase().as_str() {
         "OWNER" => ("OWNER", Role::Owner),
         "ADMIN" => ("ADMIN", Role::Admin),
         "MODERATOR" => ("MODERATOR", Role::Moderator),
@@ -1826,7 +1821,8 @@ pub fn handle_assurance_read(
         if !can_view {
             return Err(ManagementError::forbidden("ASSURANCE_APPROVAL_FORBIDDEN"));
         }
-        let effective_state = if appr.state == "PENDING" && actor.now_secs >= appr.expires_at_secs {
+        let effective_state = if appr.state == "PENDING" && actor.now_secs >= appr.expires_at_secs
+        {
             "EXPIRED"
         } else {
             appr.state.as_str()
@@ -1997,7 +1993,9 @@ pub(crate) fn handle_assurance_establish(
     let needs_approval =
         server_requires_dual_approval(&bound_cmd) || req.input.require_approval.unwrap_or(false);
 
-    let step_up_target = bound_target.clone().unwrap_or_else(|| intent_id.clone());
+    let step_up_target = bound_target
+        .clone()
+        .unwrap_or_else(|| intent_id.clone());
     let intent_binding = build_step_up_intent_binding(
         actor,
         &req.scope.kind,
@@ -3982,11 +3980,7 @@ pub(crate) fn handle_resource_control_verify(
         Some(&req.input.resource_id),
         "CR-01.resource.control.verify.v1",
         actor,
-        if state == "VERIFIED" {
-            "SUCCEEDED"
-        } else {
-            "FAILED"
-        },
+        if state == "VERIFIED" { "SUCCEEDED" } else { "FAILED" },
         state,
         ext_state,
         if state == "VERIFIED" {
@@ -4532,11 +4526,7 @@ pub(crate) fn handle_binding_stage(
         return Err(ManagementError::not_found("RESOURCE_TENANT_MISMATCH"));
     }
 
-    let Some(rcpt) = mgmt
-        .custody_receipts
-        .get(&req.input.custody_receipt_id)
-        .cloned()
-    else {
+    let Some(rcpt) = mgmt.custody_receipts.get(&req.input.custody_receipt_id).cloned() else {
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt.tenant_id != tenant_id {
@@ -5076,11 +5066,7 @@ fn handle_activate_bot_binding(
         ));
     }
 
-    let Some(res_snap) = mgmt
-        .resources
-        .get(&binding_snap.primary_resource_id)
-        .cloned()
-    else {
+    let Some(res_snap) = mgmt.resources.get(&binding_snap.primary_resource_id).cloned() else {
         return Err(ManagementError::not_found("PRIMARY_RESOURCE_NOT_FOUND"));
     };
     if res_snap.state != "VERIFIED" && res_snap.state != "ACTIVE" {
@@ -5184,10 +5170,7 @@ fn handle_activate_bot_binding(
         res.state = "ACTIVE".to_owned();
         res.updated_at_secs = actor.now_secs;
     }
-    if let Some(auth_res) = authority
-        .resources
-        .get_mut(&binding_snap.primary_resource_id)
-    {
+    if let Some(auth_res) = authority.resources.get_mut(&binding_snap.primary_resource_id) {
         auth_res.status = ResourceStatus::Active;
         auth_res.version = auth_res.version.saturating_add(1);
     }
@@ -5350,11 +5333,7 @@ pub(crate) fn handle_binding_rotate(
         ));
     }
 
-    let Some(rcpt_snap) = mgmt
-        .custody_receipts
-        .get(&req.input.custody_receipt_id)
-        .cloned()
-    else {
+    let Some(rcpt_snap) = mgmt.custody_receipts.get(&req.input.custody_receipt_id).cloned() else {
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt_snap.tenant_id != tenant_id {
@@ -6108,10 +6087,7 @@ mod tests {
         let cid = format!("ch-unit-{seq}");
         let frid = format!("frec-unit-{seq}");
         let intent_id = format!("intent-srv-{seq}");
-        let scope_kind = scope_json["kind"]
-            .as_str()
-            .unwrap_or("GLOBAL_OWNER")
-            .to_owned();
+        let scope_kind = scope_json["kind"].as_str().unwrap_or("GLOBAL_OWNER").to_owned();
         let tenant_id = scope_json["tenant_id"].as_str().map(str::to_owned);
         let resource_id = scope_json["resource_id"].as_str().map(str::to_owned);
         record_completed_browser_handoff(
@@ -6224,10 +6200,7 @@ mod tests {
             &create_req,
         )
         .expect("project create");
-        let pid = created.envelope["result"]["id"]
-            .as_str()
-            .unwrap()
-            .to_owned();
+        let pid = created.envelope["result"]["id"].as_str().unwrap().to_owned();
         let permit = created.envelope["result"]["bootstrap_permit_id"]
             .as_str()
             .unwrap()
@@ -6237,10 +6210,7 @@ mod tests {
             .unwrap()
             .to_owned();
         assert_eq!(created.envelope["result"]["state"], "STAGED");
-        assert_eq!(
-            project_team.projects.get(&pid).unwrap().status,
-            PtProjectStatus::Staged
-        );
+        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Staged);
 
         // Bootstrap session cannot call team.list before upgrade.
         let team_req = json!({
@@ -6264,10 +6234,7 @@ mod tests {
             Some(&pid),
             false,
         );
-        assert_eq!(
-            step_up.proofs.get(&proof_id).unwrap().state,
-            StepUpProofStatus::Active
-        );
+        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Active);
 
         let act_req = json!({
             "request_id": "req-fo-1",
@@ -6295,16 +6262,10 @@ mod tests {
         .expect("first owner activate");
         assert!(activated.upgrade_bootstrap_session);
         assert_eq!(activated.envelope["result"]["state"], "ACTIVE");
-        assert_eq!(
-            project_team.projects.get(&pid).unwrap().status,
-            PtProjectStatus::Active
-        );
+        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Active);
         assert!(project_team.activations.contains_key(&pid));
         assert!(project_team.member(&pid, SUBJECT_BOOTSTRAP_OWNER).is_some());
-        assert_eq!(
-            step_up.proofs.get(&proof_id).unwrap().state,
-            StepUpProofStatus::Bound
-        );
+        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Bound);
 
         // Upgraded owner has binding.manage & operation.read, NEVER diagnostics.read!
         assert!(subject_has_capability(
@@ -6766,18 +6727,8 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        assert_eq!(
-            byob.bindings.get(&b1).unwrap().status,
-            ByobBindingStatus::Staged
-        );
-        assert_eq!(
-            byob.custody_receipts
-                .get(&rcpt1)
-                .unwrap()
-                .binding_id
-                .as_deref(),
-            Some(b1.as_str())
-        );
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Staged);
+        assert_eq!(byob.custody_receipts.get(&rcpt1).unwrap().binding_id.as_deref(), Some(b1.as_str()));
 
         let (pa1, _, _) = mint_proof(
             &mut mgmt,
@@ -6806,10 +6757,7 @@ mod tests {
             }),
         )
         .unwrap();
-        assert_eq!(
-            byob.bindings.get(&b1).unwrap().status,
-            ByobBindingStatus::Active
-        );
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Active);
         assert!(byob.validate_bindings().is_ok());
 
         // Attempting to activate the SAME bot_id in P2 MUST fail 409 (global uniqueness)!
@@ -7087,18 +7035,9 @@ mod tests {
             .to_owned();
         assert_eq!(tr.envelope["result"]["external_state"], "UNKNOWN");
         assert_eq!(mgmt.bindings.get(&b1).unwrap().binding_state, "DISABLED");
-        assert_eq!(
-            mgmt.bindings.get(&target_b).unwrap().binding_state,
-            "ACTIVE"
-        );
-        assert_eq!(
-            byob.bindings.get(&b1).unwrap().status,
-            ByobBindingStatus::Disabled
-        );
-        assert_eq!(
-            byob.bindings.get(&target_b).unwrap().status,
-            ByobBindingStatus::Active
-        );
+        assert_eq!(mgmt.bindings.get(&target_b).unwrap().binding_state, "ACTIVE");
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Disabled);
+        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Active);
         assert!(byob.validate_bindings().is_ok());
 
         // Disconnect target binding -> DISABLED, external_state=UNKNOWN.
@@ -7129,10 +7068,7 @@ mod tests {
         .unwrap();
         assert_eq!(disc.envelope["result"]["state"], "DISABLED");
         assert_eq!(disc.envelope["result"]["external_state"], "UNKNOWN");
-        assert_eq!(
-            byob.bindings.get(&target_b).unwrap().status,
-            ByobBindingStatus::Disabled
-        );
+        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Disabled);
         assert!(byob.validate_bindings().is_ok());
     }
 
@@ -7337,7 +7273,10 @@ mod tests {
             None,
             false,
         );
-        assert_eq!(mgmt.proofs.get(&p_short).unwrap().expires_at_secs, NOW + 45);
+        assert_eq!(
+            mgmt.proofs.get(&p_short).unwrap().expires_at_secs,
+            NOW + 45
+        );
     }
 }
 
@@ -7397,12 +7336,13 @@ pub(crate) fn prepare_live_wizard(
     request: &Value,
     correlation: &str,
 ) -> Result<PendingLiveWizard, ManagementError> {
-    if !actor.subject_id().starts_with("subj-tg-")
+    if actor.purpose() != crate::identity::session::SessionPurpose::Standard
         || !actor.matches_uow(uow)
         || !uow.matches_binding(clock.binding())
     {
-        return Err(ManagementError::forbidden("TELEGRAM_ACTOR_REQUIRED"));
+        return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED"));
     }
+    live_error(actor.ensure_current(clock.value()))?;
     let context = ActorContext {
         subject_id: actor.subject_id(),
         session_id: actor.session_id(),
@@ -7816,11 +7756,13 @@ pub(crate) fn handle_live_binding_activate(
     let req: BindingActivateRequest = serde_json::from_value(request.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_BINDING_ACTIVATE_REQUEST"))?;
     if req.input.intent != "BINDING"
-        || !actor.subject_id().starts_with("subj-tg-")
+        || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+        || !actor.matches_uow(uow)
         || !uow.matches_binding(clock.binding())
     {
         return Err(ManagementError::forbidden("LIVE_BINDING_ACTOR_REQUIRED"));
     }
+    live_error(actor.ensure_current(clock.value()))?;
     let binding_id = req
         .input
         .binding_id
