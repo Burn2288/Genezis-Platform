@@ -134,3 +134,26 @@ Concrete unresolved step: `bootstrap_reviewer_telegram_user_id/1` (distinct from
 Minimal decision for Chief9/ROOT: either (1) use the already provisioned current registry reviewer with a genuinely established phishing-resistant credential and legitimate session/admission provenance, then perform the actual independent owner review; no extra owner/tenant/OP rights are implied; or (2) if B08 specifically requires a zero-factor reviewer to enroll solely from server configuration, explicitly reconcile that narrowly scoped initial-reviewer enrollment source with the frozen closed admission contracts before implementation. This report does not authorize or modify D2, add a new source, or demand extra historical qualification. Until the source is identified or reconciled, keep B08 reviewer enrollment blocked and owner activation/C05 NOT_RUN/BLOCKED. No self-review, fake factor, membership authority or configuration-to-privilege shortcut.
 
 Pinned evidence: [Frozen D2 auth](https://github.com/Burn2288/Genezis-Platform/blob/57628a134c1677f805b0e9494dca0c94f822672b/docs/d2/v2/12_AUTH_PRIVACY.md), [trust roots](https://github.com/Burn2288/Genezis-Platform/blob/57628a134c1677f805b0e9494dca0c94f822672b/docs/d2/v2/BUILD_RUN_CONFIG.md), [closed enrollment admission](https://github.com/Burn2288/Genezis-Platform/blob/57628a134c1677f805b0e9494dca0c94f822672b/docs/d2/v2/schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json).
+
+## B08-R2 Stream5 initial typed interface checkpoint
+
+Implementation Base `eded8ba7019ae08171340a992a828be7a383f6e6`, tree `492d44a27c7a289191ee2681a7100d9cac491272`; existing branch advanced by ordinary fast-forward merge. Sole new code paths: identity/bootstrap_receipts.rs and identity/bootstrap_source.rs (audience child declared by S1). R1 resolves initial reviewer as external preinstalled input, R2 permits full source chain; historical conflict is not a functional PASS.
+
+Concrete receipt API being implemented at `crate::identity::bootstrap_receipts`:
+
+```rust
+pub(crate) enum ReceiptError { Shape, Signature, Expired, Binding, Trust }
+pub(crate) struct VerifiedTelegramCandidateReceipt; // exact closed wire shape, not authority
+pub(crate) struct BootstrapNominationSourceReceipt; // exact closed wire shape, not authority
+pub(crate) struct VerifiedTelegramBootstrapReceipt; // exact closed wire shape, not authority
+pub(crate) fn parse_candidate(bytes: &[u8]) -> Result<VerifiedTelegramCandidateReceipt, ReceiptError>;
+pub(crate) fn parse_nomination(bytes: &[u8]) -> Result<BootstrapNominationSourceReceipt, ReceiptError>;
+pub(crate) fn parse_final(bytes: &[u8]) -> Result<VerifiedTelegramBootstrapReceipt, ReceiptError>;
+pub(crate) fn nomination_digest(receipt: &BootstrapNominationSourceReceipt) -> Result<[u8;32], ReceiptError>;
+```
+
+Wire structs have no authority constructor: strict duplicate/unknown fields, required null identity_link_receipt_id, safe integral numerics, bounded strings, exact constants, canonical base64url signature, UTC/time and lowercase digest validation. Purpose-separated Ed25519 verification signs `{body,protected}` with signature omitted from body, NUL domain and RFC8785. Crypto validity alone never mints BoundBootstrapSubject.
+
+Required peer contract before the final source API can be made concrete: S3 supplies sealed VerifiedProviderAssertion plus validated current policy/registries, including actual issuer key+role+deployment/audience scopes and deterministic eligible distinct reviewer; S4 supplies a non-publicly constructible locked current context/admission/reservation/receipt capability tied to the actual same IdentityUnitOfWork, provider replay/identity epochs/auth_generation/privacy/readiness and committed consume/CAS lineage. Please relay exact published import paths/accessors for these types; do not construct substitutes. S1 declares `bootstrap_receipts` as identity sibling and `bootstrap_source` as audience child using path attribute. Source factory will take these sealed peer objects by reference, not JSON/role booleans. Current policy/storage recheck at bind/consume remains mandatory; Arc lifetime is not a DB freshness proof.
+
+Implementation/CI/live provisioning/initial reviewer/GUI states remain separate PENDING/NOT_RUN. No new module is claimed compiled before S1 declares it in the actual graph. Next checkpoint supplies implemented receipt crypto; source factory follows exact peer APIs, with no visibility widening in audience.rs.

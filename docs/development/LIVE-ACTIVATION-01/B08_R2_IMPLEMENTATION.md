@@ -42,6 +42,10 @@ Stream2 retains its previously approved B05/B06 files for actual adapter fixes. 
 
 ## Dependency and integration order
 
+### Registered current primary-kernel integration, before edits
+
+Stream4 additionally owns exactly crates/runtime/src/postgres/unit_of_work.rs and crates/runtime/src/postgres/migration.rs. Purpose: a sealed audited bootstrap SourceCompletion accepted by the existing commit_bound machinery (no fake Session/MFA mutation for context begin/verify/bind), and applying only the new signed-empty identity_private migration through the existing authorized migration path/readiness gates. Existing completion obligations/poisoning/binding/atomicity and historical migration behavior/tests remain. Stream1 alone adds the corresponding IdentityUnitOfWork wrapper in its existing store.rs. This is a concrete necessary R2 runtime extension registered by ROOT under the final consolidated authorization, not a protected dependency/schema exception or a new PG engine. No other postgres file is assigned by this entry.
+
 All five begin from the exact published register commit/tree supplied in their prompts. Preserve previous branches/worktrees/dirty deltas. One editor per path. Results and interface changes through GitHub. Module declarations belong to Stream1; other streams must not edit them or replace normal product compilation with a synthetic success harness.
 
 1. Stream3 publishes the exact policy/current registry and sealed verified-provider output API; first check actual locked crypto/TLS/JSON components. Stream4 publishes exact current locked row/CAS/receipt storage API. Stream5 publishes exact receipt/typed source API. Publish initial concrete signatures as small GitHub checkpoints, not invented DTO contracts. ROOT relays them; continue independent owned implementation.
