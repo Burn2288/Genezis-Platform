@@ -1,5 +1,11 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — verified release; first security execution needs a safe cause, 2026-12-10
+
+Candidate `638aba1dc20242ed5c0fbea901820aac131bf445`, tree `be73ffcbc23e1158fb72f42ae055f332d454b488`: [release48617983071](https://github.com/Burn2288/Genezis-Platform/actions/runs/48617983071) SUCCESS. Published archive SHA256 `ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a`; ROOT downloaded the public artifact, verified its actual bytes and source/tree against published RELEASE_VERIFICATION.json/checksum. The two packaging defects below are resolved for this source.
+
+[Functional48617994023](https://github.com/Burn2288/Genezis-Platform/actions/runs/48617994023) FAILED at actual `live_activation_security`, `command_failed`, cleanup_ok=true and exact pins/preflight passed. Package verification and target compilation/linking completed; no dynamic criterion PASS is assigned. The safe manifest does not identify the runtime cause. Stream2/4 are adding only closed static phase/error classification into the existing failure_class field; no private stdout/body/trace publication or bypass, no fabricated failure explanation. Do not retry unchanged inputs. Engineering80%, Wave3=100%; Wave4/Final=0%; Chief9 acceptance NOT_SUBMITTED. Other streams IDLE, main unchanged.
+
 ## Current — Wave4 second execution: generated build directories, 2026-12-10
 
 Candidate `3cde7f3b0334646239e6c6c9e8e95d60aef81d64`, tree `7b8190d300ee42d52eaa4fe2fa0b09a7aae96e18`: [functional48616013935](https://github.com/Burn2288/Genezis-Platform/actions/runs/48616013935) and [release48616002824](https://github.com/Burn2288/Genezis-Platform/actions/runs/48616002824) both FAILED at post-package provenance, `dirty_checkout`, cleanup_ok=true. The archive credential check now passes; dynamic criteria remain NOT_RUN. The runner builds npm outputs inside checkout, but no repository ignore entry covered its generated node_modules/dist.
