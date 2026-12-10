@@ -366,14 +366,16 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     void (async () => {
       let synthetic = false;
       try {
-        const runtime = await authRequest("/v2/auth/runtime");
+        const runtime = await authRequest("/v2/runtime");
+        const capabilities = runtime.capabilities;
         if (typeof runtime.environment !== "string" || !runtime.environment
-            || typeof runtime.synthetic_entry_available !== "boolean") {
+            || !capabilities || typeof capabilities !== "object" || Array.isArray(capabilities)
+            || typeof (capabilities as Record<string, unknown>).synthetic_personas !== "boolean") {
           throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
         }
         setRuntimeEnvironment(runtime.environment);
         synthetic = runtime.environment === "synthetic"
-          && runtime.synthetic_entry_available === true;
+          && (capabilities as Record<string, unknown>).synthetic_personas === true;
       } catch (rawErr) {
         // Missing/unknown runtime capability NEVER falls back to test entry.
         setLastError(normalizeError(rawErr));
