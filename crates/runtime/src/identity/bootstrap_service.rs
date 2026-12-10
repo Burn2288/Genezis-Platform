@@ -12,12 +12,14 @@ use sha2::{Digest, Sha256};
 pub(crate) enum BootstrapServiceError {
     InvalidContextCredential,
     EntropyUnavailable,
+    InvalidRequest,
 }
 impl BootstrapServiceError {
     pub(crate) fn code(self) -> &'static str {
         match self {
             Self::InvalidContextCredential => "BOOTSTRAP_CONTEXT_DENIED",
             Self::EntropyUnavailable => "BOOTSTRAP_ENTROPY_UNAVAILABLE",
+            Self::InvalidRequest => "BOOTSTRAP_INVALID_REQUEST",
         }
     }
 }
@@ -112,4 +114,116 @@ fn digest_hex(value: &[u8]) -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
+}
+
+// Closed public wire metadata; none of these request types is a trusted source.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct BootstrapBeginRequest {
+    pub(crate) request_id: String,
+    pub(crate) bootstrap_audience: String,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct BootstrapVerifyRequest {
+    pub(crate) request_id: String,
+    pub(crate) pre_session_context_ref: String,
+    pub(crate) id_token: String,
+}
+impl Drop for BootstrapVerifyRequest {
+    fn drop(&mut self) {
+        let mut bytes = std::mem::take(&mut self.id_token).into_bytes();
+        bytes.fill(0);
+    }
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct BootstrapBindRequest {
+    pub(crate) request_id: String,
+    pub(crate) pre_session_context_ref: String,
+    pub(crate) candidate_receipt_id: String,
+    pub(crate) nomination_receipt_id: String,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct BootstrapStatusRequest {
+    pub(crate) request_id: String,
+    pub(crate) pre_session_context_ref: String,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct BootstrapNominationIssueRequest {
+    pub(crate) candidate_receipt_id: String,
+    pub(crate) expected_admission_version: u64,
+}
+fn wire<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, BootstrapServiceError> {
+    if bytes.is_empty() || bytes.len() > 20 * 1024 {
+        return Err(BootstrapServiceError::InvalidRequest);
+    }
+    serde_json::from_slice(bytes).map_err(|_| BootstrapServiceError::InvalidRequest)
+}
+fn bounded_ids(values: &[&str]) -> Result<(), BootstrapServiceError> {
+    if values
+        .iter()
+        .any(|value| value.is_empty() || value.chars().count() > 128)
+    {
+        return Err(BootstrapServiceError::InvalidRequest);
+    }
+    Ok(())
+}
+pub(crate) fn parse_begin_request(
+    bytes: &[u8],
+) -> Result<BootstrapBeginRequest, BootstrapServiceError> {
+    let value: BootstrapBeginRequest = wire(bytes)?;
+    bounded_ids(&[&value.request_id, &value.bootstrap_audience])?;
+    Ok(value)
+}
+pub(crate) fn parse_verify_request(
+    bytes: &[u8],
+) -> Result<BootstrapVerifyRequest, BootstrapServiceError> {
+    let value: BootstrapVerifyRequest = wire(bytes)?;
+    bounded_ids(&[&value.request_id, &value.pre_session_context_ref])?;
+    let parts: Vec<_> = value.id_token.split('.').collect();
+    if value.id_token.len() < 32
+        || value.id_token.len() > 16384
+        || parts.len() != 3
+        || parts.iter().any(|part| {
+            part.is_empty()
+                || !part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        })
+    {
+        return Err(BootstrapServiceError::InvalidRequest);
+    }
+    Ok(value)
+}
+pub(crate) fn parse_bind_request(
+    bytes: &[u8],
+) -> Result<BootstrapBindRequest, BootstrapServiceError> {
+    let value: BootstrapBindRequest = wire(bytes)?;
+    bounded_ids(&[
+        &value.request_id,
+        &value.pre_session_context_ref,
+        &value.candidate_receipt_id,
+        &value.nomination_receipt_id,
+    ])?;
+    Ok(value)
+}
+pub(crate) fn parse_status_request(
+    bytes: &[u8],
+) -> Result<BootstrapStatusRequest, BootstrapServiceError> {
+    let value: BootstrapStatusRequest = wire(bytes)?;
+    bounded_ids(&[&value.request_id, &value.pre_session_context_ref])?;
+    Ok(value)
+}
+pub(crate) fn parse_nomination_issue_request(
+    bytes: &[u8],
+) -> Result<BootstrapNominationIssueRequest, BootstrapServiceError> {
+    let value: BootstrapNominationIssueRequest = wire(bytes)?;
+    bounded_ids(&[&value.candidate_receipt_id])?;
+    if !(1..=9_007_199_254_740_991).contains(&value.expected_admission_version) {
+        return Err(BootstrapServiceError::InvalidRequest);
+    }
+    Ok(value)
 }

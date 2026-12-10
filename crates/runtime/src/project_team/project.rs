@@ -236,31 +236,17 @@ pub(crate) fn activation_intent(
         expected_version: row.version,
     })
     .map_err(denied)?;
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
-    {
-        IntentBinding::first_owner(
-            actor,
-            bound,
-            &row.id,
-            row.version.to_string().parse().map_err(denied)?,
-            &payload,
-            now,
-        )
-        .map_err(denied)
-    }
-    #[cfg(not(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    )))]
-    {
-        let _ = payload;
-        Err(ProjectTeamError::Denied)
-    }
+    // The native API checks current restricted actor/nomination/epochs. This
+    // path must remain available for the genuine release bootstrap source.
+    IntentBinding::first_owner(
+        actor,
+        bound,
+        &row.id,
+        row.version.to_string().parse().map_err(denied)?,
+        &payload,
+        now,
+    )
+    .map_err(denied)
 }
 /// Move-only internal metadata derived after actual MFA consumption, not a bool
 /// approval/Session promotion receipt and not a public HTTP constructor.
