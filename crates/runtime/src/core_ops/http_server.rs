@@ -394,6 +394,13 @@ impl LiveReadinessState {
     }
 
     fn verify_functional_token(&self, token_header: Option<&str>) -> bool {
+        if self
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment != "synthetic")
+        {
+            return false;
+        }
         match (&self.session_adapter, token_header) {
             (Some(adapter), Some(candidate)) => adapter.verify_token(candidate),
             _ => false,
@@ -1564,6 +1571,16 @@ fn route_http_request(
 ) -> HttpResponse {
     let head_only = req.method == "HEAD";
 
+    // This older endpoint is a FixtureAuthority bootstrap adapter, not live
+    // Telegram owner admission; keep it absent outside the isolated profile.
+    if req.path == "/v2/bootstrap/admit"
+        && live_state
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment != "synthetic")
+    {
+        return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
     // Testing routes are absent in pilot, including unrecognized testing paths.
     if req.path.starts_with("/v2/testing/")
         && (live_state.session_adapter.is_none()
@@ -2731,5 +2748,41 @@ mod live01_route_tests {
         req.headers
             .insert("origin".into(), "https://attacker.invalid".into());
         assert!(!browser_boundary_allowed(&req, &config, true));
+        let state = LiveReadinessState::new(
+            ProcessMode::All,
+            Arc::new(RwLock::new(ReadinessInputs::fail_closed())),
+            Arc::new(ShutdownCoordinator::new()),
+            Some(FunctionalSessionAdapter {
+                token: "synthetic-adapter-token".into(),
+            }),
+            None,
+        )
+        .with_browser_config(config);
+        assert!(!state.verify_functional_token(Some("synthetic-adapter-token")));
+        let dispatcher = build_core_ops_dispatcher().unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        for path in [
+            "/v2/testing/synthetic-entry",
+            "/v2/testing/unknown",
+            "/v2/bootstrap/admit",
+            "/v2/telegram/webhook/wrong-route",
+        ] {
+            req.path = path.into();
+            let response = route_http_request(
+                &req,
+                "127.0.0.1:8080".parse().unwrap(),
+                Path::new("/tmp/unused-live01"),
+                &state,
+                &dispatcher,
+                None,
+                None,
+                None,
+                runtime.handle(),
+            );
+            assert_eq!(response.status, 404);
+        }
     }
 }
