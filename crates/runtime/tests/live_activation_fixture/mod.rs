@@ -219,10 +219,16 @@ impl TargetFixture {
     /// Explicit Node CLI: serve --config PRIVATE_JSON --ready PRIVATE_JSON.
     /// This launches actual loopback services; it does not install runtime trust.
     pub fn start_mock(&mut self, config: &Path, ready: &Path) -> Result<()> {
-        let script = self
+        let source = self
             .inputs
             .path("REPO_ROOT")?
             .join("docs/development/LIVE-ACTIVATION-01/live_activation_fixture.mjs");
+        // Child UID10001 cannot traverse a runner-owned private checkout. Copy
+        // identical public helper bytes beside the already copied Node/Core;
+        // leave source pins, checkout parents and private input modes untouched.
+        let script = self.work.join("tools/live_activation_fixture.mjs");
+        fs::copy(source, &script).map_err(err)?;
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o644)).map_err(err)?;
         let child = Command::new(self.inputs.get("NODE_BIN")?)
             .arg(script)
             .args(["serve", "--config"])
