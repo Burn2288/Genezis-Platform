@@ -498,8 +498,11 @@ fn fetch_jwks(endpoint: &url::Url, tls: Arc<ClientConfig>) -> Result<Vec<u8>> {
             .map(|a| a.take(16).collect::<Vec<_>>());
         let _ = sender.send(result);
     });
+    let dns_budget = deadline
+        .checked_duration_since(Instant::now())
+        .ok_or(BootstrapInputError::Unavailable)?;
     let addresses = receiver
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(dns_budget)
         .map_err(|_| BootstrapInputError::Unavailable)?
         .map_err(|_| BootstrapInputError::Unavailable)?;
     let mut socket = None;
