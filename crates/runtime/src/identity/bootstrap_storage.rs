@@ -1201,91 +1201,195 @@ fn receipt_body_valid(r: &ReceiptRecord) -> bool {
     }
 }
 
-pub(crate) async fn reserve_candidate(
+/// Actual inserted private reservation; no InternalIdentity is created for the
+/// CREATE_RESERVED branch. The kernel obligation survives dropping this token:
+/// no signed candidate/context CAS means no commit, even via another completion.
+pub(crate) struct PendingCandidate {
+    admission: Locked<AdmissionRow>,
+    context: ContextRow,
+    obligation: CompletionObligation,
+}
+impl PendingCandidate {
+    pub(crate) fn admission(&self) -> &Locked<AdmissionRow> {
+        &self.admission
+    }
+}
+
+/// Network/provider verification must finish before locks. All authority inputs
+/// are sealed actual peer outputs; IDs and admission fields are derived here.
+pub(crate) async fn reserve_pending_candidate(
     u: &mut IdentityUnitOfWork,
     c: &DbUtc,
-    ctx: &mut Locked<ContextRow>,
+    ctx: &Locked<ContextRow>,
+    authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+    policy: &super::bootstrap_policy::BootstrapPolicy,
+    verified: &super::bootstrap_provider::VerifiedProviderAssertion,
     p: &ProviderIdentityLock,
-    mut a: AdmissionRow,
-    mut candidate: ReceiptRecord,
-    assertion: AssertionUse,
-) -> Result<(Locked<AdmissionRow>, SourceCompletion)> {
+) -> Result<PendingCandidate> {
     same(u, &ctx.binding, c)?;
     same(u, &p.binding, c)?;
     let now = u.db_utc().await?;
     live(u, ctx, &now)?;
-    if ctx.row.state != ContextState::Issued
+    if authenticated.ensure_current(u, &now, ctx, policy).is_err()
+        || verified
+            .ensure_policy_current(policy, now.value().timestamp())
+            .is_err()
+        || ctx.row.state != ContextState::Issued
         || p.context_id != ctx.row.id
-        || a.context_id != ctx.row.id
-        || a.deployment_id != ctx.row.deployment_id
-        || a.version != 1
-        || a.state != AdmissionState::Verified
-        || a.nomination_digest.is_some()
-        || a.prospective_project_id.is_some()
-        || a.final_receipt_id.is_some()
-        || a.consume_receipt_id.is_some()
+        || p.tuple.provider_subject() != verified.provider_subject()
+        || p.tuple.audience() != ctx.row.bootstrap_audience
+        || verified.nonce_hash() != ctx.row.nonce_hash
+        || now.value().timestamp() < verified.jwks_checked_at()
+        || now.value().timestamp() - verified.jwks_checked_at() >= 60
     {
-        return reject(u, TransactionErrorKind::InvalidRequest);
+        return reject(u, TransactionErrorKind::AuthorityUnavailable);
     }
-    let source_matches = match (&p.provider, &p.identity, a.identity_admission) {
-        (None, None, IdentityAdmission::CreateReserved) => {
-            a.identity_epoch == 1
-                && a.existing_provider_binding_id.is_none()
-                && a.existing_provider_binding_version.is_none()
-        }
-        (Some(b), Some(i), IdentityAdmission::ExistingExactBinding) => {
-            i.state() == IdentityState::Established
-                && b.state() == ProviderBindingState::Verified
-                && i.id().as_str() == a.identity_id
-                && i.epoch().to_pg_i64().ok() == Some(a.identity_epoch)
-                && a.existing_provider_binding_id.as_deref() == Some(b.id().as_str())
-                && b.version().to_string().parse::<PositiveInteger>().is_ok()
-                && super::principal::positive_to_pg_i64(b.version()).ok()
-                    == a.existing_provider_binding_version
-        }
-        _ => false,
+    let fail = || TransactionError::new(TransactionErrorKind::InvalidReceipt);
+    let (identity_id, identity_epoch, branch, binding_id, binding_version) =
+        match (&p.provider, &p.identity) {
+            (None, None) => (
+                fresh_id()?,
+                1,
+                IdentityAdmission::CreateReserved,
+                None,
+                None,
+            ),
+            (Some(b), Some(i))
+                if i.state() == IdentityState::Established
+                    && b.state() == ProviderBindingState::Verified =>
+            {
+                (
+                    i.id().as_str().to_owned(),
+                    i.epoch().to_pg_i64().map_err(|_| fail())?,
+                    IdentityAdmission::ExistingExactBinding,
+                    Some(b.id().as_str().to_owned()),
+                    Some(super::principal::positive_to_pg_i64(b.version()).map_err(|_| fail())?),
+                )
+            }
+            _ => return reject(u, TransactionErrorKind::AuthorityUnavailable),
+        };
+    let to_utc = |t| DateTime::from_timestamp(t, 0).ok_or_else(fail);
+    let parse_utc = |t: &str| {
+        DateTime::parse_from_rfc3339(t)
+            .map(|v| v.with_timezone(&Utc))
+            .map_err(|_| fail())
     };
-    a.created_at = now.value();
-    a.updated_at = now.value();
-    candidate.created_at = now.value();
-    if !source_matches
-        || !a.valid()
-        || !assertion.valid()
-        || a.expires_at <= now.value()
-        || a.verified_at > now.value()
-        || a.expires_at > ctx.row.expires_at
-        || a.provider_subject != p.tuple.provider_subject()
-        || a.audience != p.tuple.audience()
-        || a.client_id != ctx.row.client_id
-        || a.nonce_hash != ctx.row.nonce_hash
-        || a.policy_version != ctx.row.policy_version
-        || a.policy_sha256 != ctx.row.policy_sha256
-        || a.trust_registry_version != ctx.row.trust_registry_version
-        || a.auth_generation != ctx.row.auth_generation
-        || a.mac_key_version != ctx.row.mac_key_version
-        || candidate.kind != ReceiptKind::Candidate
-        || !receipt_matches_admission(&candidate, &a, &ctx.row)
-        || receipt_expiry(&candidate) != Some(a.expires_at)
-        || assertion.context_id != ctx.row.id
-        || assertion.admission_id != a.id
-        || assertion.identity_id != a.identity_id
-        || assertion.deployment_id != a.deployment_id
-        || assertion.client_id != a.client_id
-        || assertion.nonce_hash != a.nonce_hash
-        || assertion.assertion_mac != a.assertion_mac
-        || assertion.mac_key_version != a.mac_key_version
-        || assertion.expires_at != a.expires_at
-        || assertion.consumed_at > now.value()
-    {
+    let doc = policy.document();
+    let issuer = match policy.signing_issuer(false, now.value().timestamp()) {
+        Ok(v) => v,
+        Err(_) => return reject(u, TransactionErrorKind::AuthorityUnavailable),
+    };
+    let expires = ctx
+        .row
+        .expires_at
+        .min(to_utc(verified.expires_at())?)
+        .min(parse_utc(&doc.expires_at)?)
+        .min(parse_utc(&issuer.expires_at)?);
+    let a = AdmissionRow {
+        id: fresh_id()?,
+        version: 1,
+        created_at: now.value(),
+        updated_at: now.value(),
+        deployment_id: ctx.row.deployment_id.clone(),
+        state: AdmissionState::Verified,
+        context_id: ctx.row.id.clone(),
+        identity_id,
+        identity_admission: branch,
+        identity_link_receipt_id: (),
+        identity_epoch,
+        existing_provider_binding_id: binding_id,
+        existing_provider_binding_version: binding_version,
+        provider: "TELEGRAM".into(),
+        provider_subject: verified.provider_subject().into(),
+        oidc_subject_sha256: format!("{:x}", Sha256::digest(verified.oidc_subject().as_bytes())),
+        audience: ctx.row.bootstrap_audience.clone(),
+        client_id: ctx.row.client_id.clone(),
+        nonce_hash: ctx.row.nonce_hash.clone(),
+        assertion_mac: verified.proof_mac().into(),
+        mac_key_version: ctx.row.mac_key_version,
+        jwks_sha256: verified.jwks_sha256().into(),
+        policy_version: ctx.row.policy_version,
+        policy_sha256: ctx.row.policy_sha256.clone(),
+        trust_registry_version: ctx.row.trust_registry_version,
+        provider_issued_at: verified.issued_at(),
+        verified_at: to_utc(verified.verified_at())?,
+        expires_at: to_utc(expires.timestamp())?,
+        nomination_digest: None,
+        prospective_project_id: None,
+        final_receipt_id: None,
+        consume_receipt_id: None,
+        auth_generation: ctx.row.auth_generation,
+        provider_key_id: verified.key_id().into(),
+        provider_key_sha256: verified.key_sha256().into(),
+        provider_expires_at: verified.expires_at(),
+    };
+    let assertion = AssertionUse {
+        deployment_id: a.deployment_id.clone(),
+        provider_issuer: "https://oauth.telegram.org".into(),
+        client_id: a.client_id.clone(),
+        nonce_hash: a.nonce_hash.clone(),
+        assertion_mac: a.assertion_mac.clone(),
+        mac_key_version: a.mac_key_version,
+        context_id: a.context_id.clone(),
+        admission_id: a.id.clone(),
+        identity_id: a.identity_id.clone(),
+        consumed_at: now.value(),
+        expires_at: a.expires_at,
+    };
+    if !a.valid() || !assertion.valid() || expires <= now.value() {
         return reject(u, TransactionErrorKind::InvalidReceipt);
     }
     let obligation = u.mfa_kernel().register_obligation()?;
     let admission_json = encode(u, &a)?;
     let assertion_json = encode(u, &assertion)?;
-    u.mfa_kernel().run(move|conn|Box::pin(async move {
+    let raw = u.mfa_kernel().run(move|conn|Box::pin(async move {
         sqlx::query("INSERT INTO identity_private.bootstrap_telegram_admission SELECT n.* FROM jsonb_populate_record(NULL::identity_private.bootstrap_telegram_admission,$1::text::jsonb) n").bind(admission_json).execute(&mut *conn).await?;
-        sqlx::query("INSERT INTO identity_private.bootstrap_assertion_use SELECT n.* FROM jsonb_populate_record(NULL::identity_private.bootstrap_assertion_use,$1::text::jsonb) n").bind(assertion_json).execute(conn).await?;Ok(())
+        sqlx::query("INSERT INTO identity_private.bootstrap_assertion_use SELECT n.* FROM jsonb_populate_record(NULL::identity_private.bootstrap_assertion_use,$1::text::jsonb) n").bind(assertion_json).execute(&mut *conn).await?;
+        sqlx::query_scalar::<_,String>("SELECT row_to_json(a)::text FROM identity_private.bootstrap_telegram_admission a WHERE id=$1 FOR UPDATE").bind(a.id).fetch_one(conn).await
     })).await?;
+    let row: AdmissionRow = match serde_json::from_str(&raw) {
+        Ok(v) => v,
+        Err(_) => return reject(u, TransactionErrorKind::InvalidReceipt),
+    };
+    if !row.valid() {
+        return reject(u, TransactionErrorKind::InvalidReceipt);
+    }
+    Ok(PendingCandidate {
+        admission: Locked {
+            row,
+            binding: u.binding(),
+        },
+        context: ctx.row.clone(),
+        obligation,
+    })
+}
+
+/// Consume the actual pending reservation after S5 signs its SQL-created row.
+/// No new reservation/identity/expiry is chosen from the signed JSON.
+pub(crate) async fn finish_candidate(
+    u: &mut IdentityUnitOfWork,
+    c: &DbUtc,
+    ctx: &mut Locked<ContextRow>,
+    pending: PendingCandidate,
+    authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+    policy: &super::bootstrap_policy::BootstrapPolicy,
+    candidate: ReceiptRecord,
+) -> Result<(Locked<AdmissionRow>, SourceCompletion)> {
+    same(u, &ctx.binding, c)?;
+    same(u, &pending.admission.binding, c)?;
+    let now = u.db_utc().await?;
+    live(u, ctx, &now)?;
+    let a = pending.admission.row();
+    if authenticated.ensure_current(u, &now, ctx, policy).is_err()
+        || pending.context != ctx.row
+        || ctx.row.state != ContextState::Issued
+        || a.expires_at <= now.value()
+        || candidate.kind != ReceiptKind::Candidate
+        || !receipt_matches_admission(&candidate, a, &ctx.row)
+        || receipt_expiry(&candidate) != Some(a.expires_at)
+    {
+        return reject(u, TransactionErrorKind::InvalidReceipt);
+    }
     let saved = insert_receipt(u, &ctx.row, candidate, &now).await?;
     let mut next = ctx.row.clone();
     next.version = step_version(u, next.version)?;
@@ -1299,18 +1403,12 @@ pub(crate) async fn reserve_candidate(
         u,
         &now,
         &ctx.row,
-        Some(&a),
+        Some(a),
         "identity.bootstrap.telegram.verify.v1",
-        obligation,
+        pending.obligation,
     )
     .await?;
-    Ok((
-        Locked {
-            row: a,
-            binding: u.binding(),
-        },
-        completion,
-    ))
+    Ok((pending.admission, completion))
 }
 /// Exact verified-JWT replay comparison; result is stored DATA/status only.
 /// Service rechecks private handle/current policy before invoking this read.
