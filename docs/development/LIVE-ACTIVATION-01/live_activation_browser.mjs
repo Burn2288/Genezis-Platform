@@ -1,0 +1,241 @@
+#!/usr/bin/env node
+// One Chromium process, two isolated real cookie contexts. No npm dependencies.
+// This module mocks only the official SDK/provider boundary, never Core HTTP.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const SDK = 'https://oauth.telegram.org/js/telegram-login.js?6';
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const id = value => { assert.equal(typeof value, 'string', 'missing_returned_id'); assert(value.length > 0 && value.length <= 256, 'invalid_returned_id'); return value; };
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+
+class Cdp {
+  constructor(socket) {
+    this.socket = socket; this.seq = 0; this.pending = new Map(); this.listeners = new Set();
+    socket.onmessage = ({ data }) => {
+      const message = JSON.parse(String(data));
+      if (message.id) {
+        const pending = this.pending.get(message.id); if (!pending) return;
+        this.pending.delete(message.id); clearTimeout(pending.timer);
+        if (message.error) pending.reject(new Error('cdp_command_failed')); else pending.resolve(message.result);
+      } else for (const listener of this.listeners) listener(message);
+    };
+    socket.onclose = () => { for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(new Error('cdp_closed')); } this.pending.clear(); };
+  }
+  static async connect(url) {
+    const socket = new WebSocket(url);
+    await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('cdp_unavailable')); });
+    return new Cdp(socket);
+  }
+  call(method, params = {}, sessionId) {
+    const messageId = ++this.seq;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.pending.delete(messageId); reject(new Error('cdp_timeout')); }, 20_000);
+      this.pending.set(messageId, { resolve, reject, timer });
+      this.socket.send(JSON.stringify({ id: messageId, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+  }
+}
+
+class Page {
+  constructor(cdp, sessionId, origin) {
+    this.cdp = cdp; this.sessionId = sessionId; this.origin = origin;
+    this.records = []; this.inflight = new Map(); this.tasks = new Set(); this.failure = null;
+    this.counts = new Map(); this.sdkCalls = 0;
+    this.listener = message => {
+      if (message.sessionId !== this.sessionId) return;
+      const task = this.event(message).catch(() => { this.failure = new Error('browser_event_failed'); });
+      this.tasks.add(task); void task.finally(() => this.tasks.delete(task));
+    };
+    cdp.listeners.add(this.listener);
+  }
+  call(method, params) { return this.cdp.call(method, params, this.sessionId); }
+  async evaluate(expression) {
+    const value = await this.call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    assert(!value.exceptionDetails, 'page_evaluation_failed'); return value.result.value;
+  }
+  async wait(predicate, label) {
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+      if (this.failure) throw this.failure;
+      const value = await predicate(); if (value) return value;
+      await pause(75);
+    }
+    throw new Error(`browser_wait_${label}`);
+  }
+  async visible(selector) {
+    return this.wait(() => this.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e&&e.getClientRects().length>0})()`), 'visible');
+  }
+  async fill(selector, value) {
+    await this.visible(selector);
+    await this.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});const p=e instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  }
+  async click(selector) {
+    await this.wait(() => this.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e&&!e.disabled&&e.getClientRects().length>0})()`), 'enabled');
+    await this.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  }
+  async result(pathname, action, matches = () => true) {
+    const start = this.records.length;
+    await action();
+    const record = await this.wait(() => this.records.slice(start).find(r => r.path === pathname && matches(r)), 'response');
+    assert(record.status >= 200 && record.status < 300, 'core_http_rejected');
+    assert(record.body && typeof record.body.result === 'object', 'core_result_missing');
+    return record;
+  }
+  async event({ method, params }) {
+    if (method === 'Network.requestWillBeSent') {
+      const url = new URL(params.request.url);
+      if (url.origin !== this.origin || !url.pathname.startsWith('/v2/')) return;
+      assert(!url.search, 'credential_query_prohibited');
+      assert(/^\/v2\/[A-Za-z0-9._/-]+$/.test(url.pathname), 'unsafe_request_path');
+      let request;
+      if (params.request.postData) request = JSON.parse(params.request.postData);
+      this.inflight.set(params.requestId, { path: url.pathname, method: params.request.method, request });
+    } else if (method === 'Network.responseReceived') {
+      const request = this.inflight.get(params.requestId); if (request) request.status = params.response.status;
+    } else if (method === 'Network.loadingFinished') {
+      const request = this.inflight.get(params.requestId); if (!request) return;
+      this.inflight.delete(params.requestId);
+      const reply = await this.call('Network.getResponseBody', { requestId: params.requestId });
+      const bytes = reply.base64Encoded ? Buffer.from(reply.body, 'base64').toString() : reply.body;
+      const body = JSON.parse(bytes);
+      const key = `${request.method} ${request.path} ${request.status}`;
+      this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
+      assert(this.records.length < 512, 'bounded_http_journal');
+      this.records.push({ ...request, body });
+    } else if (method === 'Fetch.requestPaused') {
+      assert.equal(params.request.url, SDK, 'unexpected_interception');
+      const source = `window.Telegram=window.Telegram||{};window.Telegram.Login={auth(options,callback){window.__liveActOidcCallback=callback;window.liveActOidc(JSON.stringify(options));}};`;
+      await this.call('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: 200,
+        responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }], body: Buffer.from(source).toString('base64') });
+    } else if (method === 'Runtime.bindingCalled' && params.name === 'liveActOidc') {
+      this.sdkCalls++;
+      const options = JSON.parse(params.payload);
+      assert(Number.isSafeInteger(options.client_id) && options.client_id > 0, 'official_numeric_client_id');
+      assert.deepEqual(options.scope, ['profile']); assert.match(options.nonce, /^[A-Za-z0-9_-]{43}$/);
+      // Supplied by S4's published actual RSA/JWKS fixture, not a verifier stub.
+      let token = await this.issueIdToken(options);
+      assert.match(token, /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+      await this.evaluate(`window.__liveActOidcCallback({id_token:${JSON.stringify(token)},user:{id:999999999}});delete window.__liveActOidcCallback`);
+      token = '';
+    }
+  }
+  async screenshot(directory, name, canaries) {
+    assert.match(name, /^[0-9]{2}_[a-z_]+\.png$/);
+    const clean = await this.evaluate(`(()=>{const inputs=[...document.querySelectorAll('input[type=password]')];return inputs.every(e=>e.value==='')&&!${JSON.stringify(canaries)}.some(v=>v&&document.body.innerText.includes(v));})()`);
+    assert(clean, 'screenshot_secret_guard');
+    const png = Buffer.from((await this.call('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+    assert(png.length >= 100 && png.length <= 4 * 1024 * 1024, 'screenshot_size');
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    await writeFile(path.join(directory, name), png, { mode: 0o600, flag: 'wx' });
+  }
+  purge() { this.records.length = 0; this.inflight.clear(); }
+}
+
+export async function launchJourneyBrowser(chromeBin, origin) {
+  assert.match(origin, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
+  const profile = await mkdtemp(path.join(tmpdir(), 'live-act-browser-'));
+  const child = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+    '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  let cdp;
+  const contexts = [];
+  const close = async () => {
+    if (cdp) { for (const browserContextId of contexts) await cdp.call('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); cdp.socket.close(); }
+    child.kill('SIGTERM');
+    await Promise.race([new Promise(resolve => child.once('exit', resolve)), pause(3000)]);
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    await rm(profile, { recursive: true, force: true });
+  };
+  try {
+    let port;
+    for (let n = 0; n < 200; n++) {
+      try { port = (await readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n'); break; } catch { await pause(50); }
+    }
+    assert(port && /^[0-9]+$/.test(port[0]), 'chromium_start_failed');
+    cdp = await Cdp.connect(`ws://127.0.0.1:${port[0]}${port[1]}`);
+    const page = async () => {
+      const { browserContextId } = await cdp.call('Target.createBrowserContext'); contexts.push(browserContextId);
+      const { targetId } = await cdp.call('Target.createTarget', { url: 'about:blank', browserContextId });
+      const { sessionId } = await cdp.call('Target.attachToTarget', { targetId, flatten: true });
+      const result = new Page(cdp, sessionId, origin);
+      await result.call('Page.enable'); await result.call('Runtime.enable'); await result.call('Network.enable');
+      await result.call('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
+      return result;
+    };
+    return { owner: await page(), reviewer: await page(), close };
+  } catch { await close(); throw new Error('browser_start_failed'); }
+}
+
+export async function installProviderBoundary(page, issueIdToken) {
+  page.issueIdToken = issueIdToken;
+  await page.call('Runtime.addBinding', { name: 'liveActOidc' });
+  await page.call('Fetch.enable', { patterns: [{ urlPattern: SDK, requestStage: 'Request' }] });
+}
+
+const FIRST_OWNER = '/v2/identity/bootstrap/first-owner';
+export async function firstOwnerAdmission(owner, reviewer, inputs) {
+  const create = await owner.result(FIRST_OWNER, () => owner.click('[data-testid=native-project-create]'));
+  const projectId = id(create.body.result.project_id);
+  id(create.body.result.community_id); assert.equal(create.body.result.tenant_authority, false);
+  const contextRef = id(create.request.pre_session_context_ref);
+  const review = '[data-testid=first-owner-reviewer]';
+  await reviewer.fill(`${review} input:nth-of-type(1)`, contextRef);
+  // label-owned inputs are deliberately indexed within this one scoped form.
+  const field = index => `${review} label:nth-of-type(${index}) input`;
+  await reviewer.fill(field(1), contextRef); await reviewer.fill(field(2), inputs.reviewerCredential);
+  const admission = await reviewer.result(FIRST_OWNER, () => reviewer.click(`${review} button[type=submit]`));
+  assert.equal(admission.request.command.op, 'review_first');
+  assert.equal(admission.body.result.tenant_authority, false);
+  const enrollment = '[data-testid=first-owner-enrollment]';
+  await owner.fill(`${enrollment} input`, id(admission.body.result.admission_id));
+  const begin = await owner.result(FIRST_OWNER, () => owner.click(`${enrollment} button`));
+  assert.equal(begin.request.command.op, 'begin_first');
+  await owner.fill(`${enrollment} input[type=password]`, inputs.ownerCredential);
+  const complete = await owner.result(FIRST_OWNER, () => owner.click(`${enrollment} button`));
+  assert.equal(complete.request.command.challenge_response, begin.body.result.challenge);
+  assert.equal(complete.request.command.enrollment_id, begin.body.result.enrollment_id);
+  const factorId = id(complete.body.result.factor_id);
+  await owner.result(FIRST_OWNER, () => owner.click(`${enrollment} button`), r => r.request.command.op === 'confirm');
+  await owner.fill(`${enrollment} input[type=password]`, inputs.ownerCredential);
+  const proof = await owner.result(FIRST_OWNER, () => owner.click(`${enrollment} button`));
+  assert.equal(proof.request.command.factor_id, factorId);
+  const approvalId = id(proof.body.result.approval_id);
+  await reviewer.fill(field(2), inputs.reviewerCredential); await reviewer.fill(field(3), projectId);
+  await reviewer.fill(field(4), id(begin.body.result.enrollment_id)); await reviewer.fill(field(5), approvalId);
+  const approved = await reviewer.result(FIRST_OWNER, () => reviewer.click(`${review} button[type=button]`));
+  assert.equal(approved.body.result.state, 'APPROVED'); assert.equal(approved.body.result.approval_id, approvalId);
+  const activated = await owner.result(FIRST_OWNER, () => owner.click(`${enrollment} button`));
+  assert.equal(activated.body.result.scope_kind, 'TENANT'); assert.equal(activated.body.result.tenant_id, projectId);
+  assert.equal(activated.body.result.tenant_authority, true);
+  const session = await owner.wait(() => owner.records.findLast(r => r.path === '/v2/contracts/CR-02.session.read.v1'
+    && r.body.result?.scope_kind === 'TENANT'), 'tenant_cookie_read');
+  assert.equal(session.body.result.tenant_id, projectId); assert.equal(session.body.result.purpose, 'STANDARD');
+  return { projectId, factorId, enrollmentId: begin.body.result.enrollment_id, contextRef };
+}
+
+export async function confirmedMutation(owner, reviewer, commandId, prepare, inputs, factorId) {
+  const assurance = '/v2/contracts/CR-14.assurance.establish.v1';
+  const confirm = await owner.result(assurance, prepare, r => r.request.input.op === 'confirm');
+  assert.equal(confirm.request.input.command_id, commandId);
+  const frozen = digest(canonical(confirm.request.input.request));
+  await owner.fill('[data-testid=native-owner-factor]', factorId);
+  await owner.fill('[data-testid=native-owner-credential]', inputs.ownerCredential);
+  const proof = await owner.result(assurance, () => owner.click('[data-testid=native-register-prove]'));
+  assert.equal(digest(canonical(proof.request.input.request)), frozen, 'mutation_changed_before_prove');
+  const approvalId = id(proof.body.result.approval_id);
+  await reviewer.fill('[data-testid=native-review-id]', approvalId);
+  await reviewer.fill('[data-testid=native-review-credential]', inputs.reviewerCredential);
+  const approved = await reviewer.result('/v2/contracts/CR-14.assurance.approve.v1', () => reviewer.click('[data-testid=native-review-submit]'));
+  assert.equal(approved.body.result.approval_id, approvalId);
+  const consumed = await owner.result(`/v2/contracts/${commandId}`, () => owner.click('[data-testid=native-register-consume]'));
+  const request = { ...consumed.request }; delete request.security_refs;
+  assert.equal(digest(canonical(request)), frozen, 'mutation_changed_before_consume');
+  return consumed.body.result;
+}
