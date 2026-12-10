@@ -4,7 +4,7 @@
 mod live_activation_fixture;
 
 use live_activation_fixture::{FixtureError, PreparedPilot, Result, TargetFixture};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs,
@@ -13,9 +13,12 @@ use std::{
 
 /// Private browser child output. Fields are observations asserted by the browser,
 /// not configuration flags, prefilled criteria, or copied expected outcomes.
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct BrowserEvidence {
+    project_id: String,
+    resource_id: String,
+    binding_id: String,
     source_commit: String,
     source_tree: String,
     separate_cookie_contexts: u8,
@@ -29,7 +32,7 @@ struct BrowserEvidence {
     screenshot_names: Vec<String>,
     safe_requests: Vec<SafeRequestCount>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct SafeRequestCount {
     method: String,
@@ -45,6 +48,16 @@ fn require(condition: bool, code: &'static str) -> Result<()> {
     }
 }
 fn validate_browser(evidence: &BrowserEvidence, fixture: &TargetFixture) -> Result<()> {
+    require(
+        [
+            &evidence.project_id,
+            &evidence.resource_id,
+            &evidence.binding_id,
+        ]
+        .iter()
+        .all(|id| !id.is_empty() && id.len() <= 128),
+        "LIVE_ACT_BROWSER_RETURNED_IDS_INVALID",
+    )?;
     require(
         evidence.source_commit == fixture.inputs.get("SOURCE_COMMIT")?
             && evidence.source_tree == fixture.inputs.get("SOURCE_TREE")?,
@@ -418,6 +431,220 @@ fn publish_after_cleanup(observed: &BTreeMap<u8, bool>, cleanup_ok: bool) -> Res
     Ok(())
 }
 
-// No #[test] or pretend executed row while S4's actual signed install/R1 setup,
-// source-bound S2 receipt and packaging/restart APIs remain unpublished.
-// This checkpoint is deliberately NOT_RUN; runner rejects a zero-test target.
+fn mock_counts(pilot: &PreparedPilot) -> Result<serde_json::Value> {
+    let reply = pilot.fixture.request(
+        &serde_json::json!({"url":format!("{}/__fixture/counts",pilot.mock_ready.bot_api_url)}),
+    )?;
+    require(
+        reply["status"] == 200 && reply["body"].is_object(),
+        "LIVE_ACT_MOCK_COUNTS_MISSING",
+    )?;
+    Ok(reply["body"].clone())
+}
+/// A policy-created effect must have actual causal evaluation/plan/item rows,
+/// a committed live receipt and a real ACK attempt. SyntheticConfirmed is denied.
+async fn observed_policy_effect(pilot: &PreparedPilot, browser: &BrowserEvidence) -> Result<()> {
+    let state = pilot.read_aggregate_private().await?;
+    let outbox = &state["effect_outbox"];
+    let operations = outbox["operations"]
+        .as_object()
+        .ok_or(FixtureError("LIVE_ACT_OUTBOX_MISSING"))?;
+    for (operation_id, operation) in operations {
+        if operation["status"] != "CONFIRMED" {
+            continue;
+        }
+        let Some(effect_id) = operation["effect_id"].as_str() else {
+            continue;
+        };
+        let effect = &outbox["effects"][effect_id];
+        if effect["authority"]["coordinates"]["project_id"] != browser.project_id
+            || effect["authority"]["coordinates"]["resource_id"] != browser.resource_id
+        {
+            continue;
+        }
+        let automation = &effect["automation"];
+        let Some(root) = automation["root_id"].as_str() else {
+            continue;
+        };
+        let Some(evaluation) = automation["evaluation_id"].as_str() else {
+            continue;
+        };
+        let Some(plan) = automation["plan_id"].as_str() else {
+            continue;
+        };
+        let Some(item) = automation["item_id"].as_str() else {
+            continue;
+        };
+        let causal = &state["causal"];
+        if causal["roots"][root].is_null()
+            || causal["evaluations"][evaluation]["commit_id"]
+                .as_str()
+                .is_none()
+            || causal["plans"][plan].is_null()
+            || causal["items"][item]["outbox"]["operation_id"] != *operation_id
+        {
+            continue;
+        }
+        let Some(attempts) = effect["attempt_ids"].as_array() else {
+            continue;
+        };
+        for attempt in attempts {
+            let Some(attempt_id) = attempt.as_str() else {
+                continue;
+            };
+            let ack = &outbox["attempts"][attempt_id];
+            let live = &outbox["live_evidence"][attempt_id];
+            if ack["status"] == "ACK_SUCCESS"
+                && ack["result"].is_null()
+                && ack["send_started_at"].is_number()
+                && ack["completed_at"].is_number()
+                && live["kind"] == "LiveConfirmed"
+                && live["operation_id"] == *operation_id
+                && live["effect_id"] == effect_id
+                && live["receipt_id"].as_str().is_some_and(|s| !s.is_empty())
+            {
+                return Ok(());
+            }
+        }
+    }
+    Err(FixtureError(
+        "LIVE_ACT_POLICY_CREATED_LIVE_EFFECT_NOT_OBSERVED",
+    ))
+}
+
+async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bool>> {
+    use serde_json::json;
+    let security = read_security(&pilot.fixture)?;
+    let mut observed = BTreeMap::new();
+    let before = mock_counts(pilot)?;
+    let user: u64 = pilot
+        .fixture
+        .inputs
+        .get("OWNER_TELEGRAM_USER_ID")?
+        .parse()
+        .map_err(|_| FixtureError("LIVE_ACT_OWNER_INPUT_INVALID"))?;
+    let start = pilot.webhook(json!({"update_id":1,"message":{"message_id":1,
+        "from":{"id":user,"is_bot":false,"first_name":"Synthetic"},"chat":{"id":user,"type":"private"},
+        "date":chrono::Utc::now().timestamp(),"text":"/start"}}))?;
+    require(
+        start["status"] == 200 && pilot.observed_start_url()? == format!("{}/app/", pilot.origin),
+        "LIVE_ACT_PLATFORM_START_NOT_OBSERVED",
+    )?;
+    let started = mock_counts(pilot)?;
+    require(
+        started["sendMessage"].as_u64() == Some(before["sendMessage"].as_u64().unwrap_or(0) + 1),
+        "LIVE_ACT_PLATFORM_START_SEND_COUNT",
+    )?;
+    observed.insert(1, true);
+    let config = json!({"origin":pilot.origin,"chromeBin":pilot.fixture.inputs.path("CHROME_BIN")?,
+        "screenshotDir":pilot.fixture.inputs.path("SCREENSHOT_DIR")?,"sourceCommit":pilot.fixture.inputs.get("SOURCE_COMMIT")?,
+        "sourceTree":pilot.fixture.inputs.get("SOURCE_TREE")?,"reviewerInitData":pilot.reviewer_init_data,
+        "mockConfigPath":pilot.mock_config,"caPath":pilot.ca_path,"ownerCredential":pilot.owner_credential,
+        "reviewerCredential":pilot.reviewer_credential,"byobToken":pilot.byob_token,"chatId":pilot.byob_chat_id.to_string()});
+    let browser = invoke_browser(pilot, config).await?;
+    let webapp = browser
+        .safe_requests
+        .iter()
+        .filter(|r| r.path == "/v2/auth/telegram/webapp" && r.status == 200)
+        .map(|r| r.count)
+        .sum::<u32>();
+    require(webapp == 1, "LIVE_ACT_SIGNED_WEBAPP_NOT_VERIFIED")?;
+    observed.insert(2, true);
+    require(
+        browser.verified_provider_consumes == 1 && browser.tenant_session_reads >= 2,
+        "LIVE_ACT_OWNER_NATIVE_ADMISSION_MISSING",
+    )?;
+    observed.insert(3, true);
+    require(
+        browser.separate_cookie_contexts == 2 && browser.screenshot_names.len() >= 1,
+        "LIVE_ACT_BROWSER_NOT_OBSERVED",
+    )?;
+    observed.insert(4, true);
+    let after = mock_counts(pilot)?;
+    for method in ["getMe", "getChat", "getChatMember"] {
+        require(
+            after[method].as_u64().unwrap_or(0) > started[method].as_u64().unwrap_or(0),
+            "LIVE_ACT_ACTUAL_BYOB_PROBE_MISSING",
+        )?;
+    }
+    require(
+        browser.frozen_mutations == 5,
+        "LIVE_ACT_BYOB_MUTATION_MISSING",
+    )?;
+    observed.insert(5, true);
+    // Missing producer/worker outcome is a real failure, never an empty PASS.
+    observed_policy_effect(pilot, &browser).await?;
+    observed.insert(6, true);
+    require(
+        browser.persisted_after_restart
+            && browser.acknowledged_mutations == 1
+            && browser.no_repeated_exchange,
+        "LIVE_ACT_PERSISTENCE_NOT_OBSERVED",
+    )?;
+    observed.insert(7, true);
+    require(
+        security.no_secret_leak && security.cleanup_ok,
+        "LIVE_ACT_SECURITY_RECEIPT_INCOMPLETE",
+    )?;
+    observed.insert(8, true);
+    let repo = pilot.fixture.inputs.path("REPO_ROOT")?;
+    let epoch = Command::new("git")
+        .arg("-C")
+        .arg(&repo)
+        .args([
+            "show",
+            "-s",
+            "--format=%ct",
+            pilot.fixture.inputs.get("SOURCE_COMMIT")?,
+        ])
+        .output()
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?;
+    require(epoch.status.success(), "LIVE_ACT_SOURCE_EPOCH_FAILED")?;
+    let epoch: u64 = std::str::from_utf8(&epoch.stdout)
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?
+        .trim()
+        .parse()
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?;
+    let digest = pilot.fixture.compare_packaging(
+        &repo.join("apps/mini-app/dist"),
+        &repo.join("migrations"),
+        &repo.join("deploy"),
+        epoch,
+    )?;
+    require(
+        digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()),
+        "LIVE_ACT_PACKAGING_PROOF_INVALID",
+    )?;
+    observed.insert(9, true);
+    let safe =
+        serde_json::to_vec(&browser).map_err(|_| FixtureError("LIVE_ACT_SAFE_EVIDENCE_INVALID"))?;
+    for canary in [
+        &pilot.owner_credential,
+        &pilot.reviewer_credential,
+        &pilot.byob_token,
+    ] {
+        require(
+            canary.len() >= 16
+                && !safe
+                    .windows(canary.len())
+                    .any(|part| part == canary.as_bytes()),
+            "LIVE_ACT_SAFE_EVIDENCE_SECRET",
+        )?;
+    }
+    observed.insert(10, true);
+    Ok(observed)
+}
+
+/// FUNCTIONAL_TEST native credential/challenge comparison only. No FIDO,
+/// hardware or phishing-resistance qualification is made by this journey.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires ROOT-pinned isolated live activation runner"]
+async fn release_pilot_connected_browser_journey() -> Result<()> {
+    let mut pilot = live_activation_fixture::prepare("functional").await?;
+    let result = connected_scenario(&mut pilot).await;
+    // Always clean actual Core/mock/owned DB/files, including assertion failure.
+    let cleanup = pilot.cleanup().await;
+    let observed = result?;
+    cleanup?;
+    publish_after_cleanup(&observed, true)
+}

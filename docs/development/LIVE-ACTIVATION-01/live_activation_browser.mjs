@@ -384,7 +384,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     await owner.fill('[data-testid=native-project-name]', 'Wave3 connected project');
     const admitted = await firstOwnerAdmission(owner, reviewer, inputs);
     await screenshot(owner, '03_committed_tenant.png');
-    await nativeByob(owner, reviewer, inputs, admitted.factorId);
+    const byob = await nativeByob(owner, reviewer, inputs, admitted.factorId);
     await screenshot(owner, '04_active_byob.png');
     const persisted = await persistPreferenceAcrossRestart(owner, restartCore);
     assert(persisted.acknowledged && persisted.persisted && persisted.noRepeatedExchange);
@@ -403,7 +403,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     assert.equal(countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'), 1);
     assert.equal(countPath('/v2/contracts/CR-02.preferences.update.v1'), 1);
     assert(owner.tenantReads >= 2, 'two_actual_tenant_hydrations_required');
-    evidence = { source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
+    evidence = { project_id: admitted.projectId, resource_id: byob.resourceId, binding_id: byob.bindingId, source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
       sdk_boundary_calls: owner.sdkCalls, verified_provider_consumes: countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'),
       tenant_session_reads: owner.tenantReads, acknowledged_mutations: 1,
       persisted_after_restart: true, no_repeated_exchange: true, frozen_mutations: 5,
