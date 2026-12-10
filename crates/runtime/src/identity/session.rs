@@ -2581,11 +2581,15 @@ mod int05_deadline_tests {
 /// Real platform admission uses the EXISTING browser cookie codec and normal
 /// SessionRecord states/epochs. No deterministic Telegram ID is a credential.
 pub(crate) struct TelegramSessionPlan {
+    binding: UowBinding,
     record: SessionRecord,
     cookie: String,
     csrf: String,
 }
 impl TelegramSessionPlan {
+    pub(crate) fn matches_uow(&self, uow: &IdentityUnitOfWork) -> bool {
+        uow.matches_binding(&self.binding)
+    }
     pub(crate) fn record(&self) -> &SessionRecord {
         &self.record
     }
@@ -2596,7 +2600,7 @@ pub(crate) struct PendingTelegramSession {
 }
 /// Credentials cannot leave the PG writer before its matching real UOW commit.
 impl PendingTelegramSession {
-    pub(crate) fn staged(plan: TelegramSessionPlan, uow: &IdentityUnitOfWork) -> Self {
+    pub(super) fn staged(plan: TelegramSessionPlan, uow: &IdentityUnitOfWork) -> Self {
         Self {
             plan,
             binding: uow.binding(),
@@ -2708,6 +2712,7 @@ pub(crate) fn plan_telegram_establish(
     };
     row.validate_shape()?;
     Ok(TelegramSessionPlan {
+        binding: uow.binding(),
         record: row,
         cookie,
         csrf,
@@ -2740,6 +2745,7 @@ pub(crate) fn plan_telegram_owner_promotion(
     row.refresh_token_hash = hash;
     row.validate_shape()?;
     Ok(TelegramSessionPlan {
+        binding: uow.binding(),
         record: row,
         cookie,
         csrf,

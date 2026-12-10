@@ -3334,7 +3334,8 @@ impl IdentityUnitOfWork {
         plan: TelegramSessionPlan,
     ) -> Result<PendingTelegramSession> {
         let clock = self.db_utc().await?;
-        if !self.matches_binding(identity.binding())
+        if !plan.matches_uow(self)
+            || !self.matches_binding(identity.binding())
             || proof.ensure_current(clock.value()).is_err()
             || identity.subject_id() != plan.record().subject_id.as_str()
             || self.telegram_replay_session(proof).await?.is_some()
@@ -3365,7 +3366,8 @@ impl IdentityUnitOfWork {
         plan: TelegramSessionPlan,
     ) -> Result<PendingTelegramSession> {
         let clock = self.db_utc().await?;
-        if permit.ensure_current(self, current, &clock).is_err()
+        if !plan.matches_uow(self)
+            || permit.ensure_current(self, current, &clock).is_err()
             || plan.record().id.as_str() != current.session_id()
         {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
