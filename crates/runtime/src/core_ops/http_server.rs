@@ -981,6 +981,15 @@ fn handle_contract_dispatch(
         );
     };
 
+    if child_id == "CR-02.bootstrap.session.establish.v1" && live_state.browser_config.as_ref().is_some_and(|c| c.environment == "pilot") {
+        let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
+        if !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
+        let Some(svc) = browser_service else { return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"})); };
+        let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
+        let outcome = rt_handle.block_on(svc.handle_native_bootstrap_consume(&req.body, req.headers.get("origin").map(String::as_str).unwrap_or(""), cookies.get("__Host-genezis_bootstrap_context").map(String::as_str), req.headers.get("x-csrf-token").map(String::as_str)));
+        return match outcome { Ok(value) => HttpResponse::from_browser_outcome(value), Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})) };
+    }
+
     if is_dev25_contract(child_id) {
         let Some(svc) = browser_service else {
             return HttpResponse::json(
@@ -1541,6 +1550,24 @@ fn browser_boundary_allowed(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn handle_native_first_owner_endpoint(
+    req: &ParsedHttpRequest, bound_addr: SocketAddr, live_state: &LiveReadinessState,
+    browser_service: Option<&BrowserSessionService>, rt_handle: &tokio::runtime::Handle,
+) -> HttpResponse {
+    if req.method != "POST" { return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"})); }
+    let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
+    if !live_state.mode.allows_ingress() || !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
+    let verdict = live_state.evaluate(AdmissionSurface::BootstrapAdmission);
+    if !verdict.ready { return HttpResponse::json(503, &json!({"error":"NOT_READY","codes":verdict.codes})); }
+    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else { return HttpResponse::json(503, &json!({"error":"DRAINING"})); };
+    let Some(service) = browser_service else { return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"})); };
+    let meta = build_browser_request_meta(req, bound_addr, live_state);
+    match rt_handle.block_on(service.handle_native_first_owner_http(&req.body, &meta)) {
+        Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
+        Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})),
+    }
+}
+
 fn handle_bootstrap_begin_endpoint(
     req: &ParsedHttpRequest,
     live_state: &LiveReadinessState,
@@ -1557,7 +1584,14 @@ fn handle_bootstrap_begin_endpoint(
     let Some(service) = browser_service else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
     let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
     let origin = req.headers.get("origin").map(String::as_str).unwrap_or("");
-    match rt_handle.block_on(service.handle_bootstrap_begin(&req.body, origin, cookies.get("__Host-genezis_bootstrap_context").map(String::as_str))) {
+    let cookie = cookies.get("__Host-genezis_bootstrap_context").map(String::as_str);
+    let action = req.path.rsplit('/').next().unwrap_or("");
+    let result = if action == "begin" {
+        rt_handle.block_on(service.handle_bootstrap_begin(&req.body, origin, cookie))
+    } else {
+        rt_handle.block_on(service.handle_bootstrap_protocol(action, &req.body, origin, cookie, req.headers.get("x-csrf-token").map(String::as_str)))
+    };
+    match result {
         Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
         Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})),
     }
@@ -1670,7 +1704,10 @@ fn route_http_request(
     {
         return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
     }
-    if req.path == "/v2/identity/bootstrap/telegram/begin" {
+    if req.path == "/v2/identity/bootstrap/first-owner" {
+        return handle_native_first_owner_endpoint(req, bound_addr, live_state, browser_service, rt_handle);
+    }
+    if matches!(req.path.as_str(), "/v2/identity/bootstrap/telegram/begin" | "/v2/identity/bootstrap/telegram/verify" | "/v2/identity/bootstrap/telegram/nomination" | "/v2/identity/bootstrap/telegram/bind" | "/v2/identity/bootstrap/telegram/status") {
         return handle_bootstrap_begin_endpoint(req, live_state, browser_service, rt_handle);
     }
     if matches!(

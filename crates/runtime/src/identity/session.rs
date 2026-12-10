@@ -977,8 +977,10 @@ impl<'operation> PreparedSessionMac<'operation> {
         preflight: CookiePreflight,
         resolver: &'operation mut SecretResolver,
     ) -> Result<Self> {
-        if preflight.profile_id() != "DEV10_ISOLATED_CODEC_V1"
-            || preflight.key_ref().version() != preflight.key_version()
+        if !matches!(
+            preflight.profile_id(),
+            "DEV10_ISOLATED_CODEC_V1" | "BOOTSTRAP_TELEGRAM_V2_CODEC_V1"
+        ) || preflight.key_ref().version() != preflight.key_version()
         {
             return Err(SessionError::InvalidProfile);
         }
@@ -1003,6 +1005,9 @@ impl<'operation> PreparedSessionMac<'operation> {
             _resolver: resolver,
         })
     }
+    pub(crate) fn preflight(&self) -> &CookiePreflight {
+        &self.preflight
+    }
     pub(crate) fn check_configuration(
         &self,
         config: &CookieConfiguration,
@@ -1015,7 +1020,8 @@ impl<'operation> PreparedSessionMac<'operation> {
             || !self.preflight.matches_configuration(config)
             || self.preflight.key_ref() != config.key_ref()
             || config.audience() != ingress.audience()
-            || ingress.provenance() != SourceProvenance::IsolatedNonProduction
+            || !(ingress.provenance() == SourceProvenance::IsolatedNonProduction
+                || ingress.is_verified_bootstrap_source())
         {
             return Err(SessionError::SourceMismatch);
         }
@@ -2857,4 +2863,24 @@ pub(crate) fn plan_native_first_owner_tenant_transition(
         cookie,
         csrf,
     })
+}
+
+/// Canonical normal native Access frame digest for the existing browser cookie
+/// verifier. Only the server-resolved current key is accepted by the caller.
+pub(crate) fn native_browser_access_digest(
+    raw: &str,
+    key_text: &[u8],
+) -> Result<(String, i64, String)> {
+    let frame = PrivateCookieFrame::decode(raw, CookiePurpose::Access)?;
+    let text = std::str::from_utf8(key_text).map_err(|_| SessionError::InvalidProfile)?;
+    let key = decode_secret(text.trim())?;
+    let name = CookieName::parse("genezis_session")?;
+    let hash = credential_mac(&key, &name, &frame)?.finalize().into_bytes();
+    let generation =
+        positive_to_pg_i64(frame.generation()).map_err(|_| SessionError::InvalidRecord)?;
+    Ok((
+        frame.session_id().as_str().to_owned(),
+        generation,
+        hash.iter().map(|b| format!("{b:02x}")).collect(),
+    ))
 }
