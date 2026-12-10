@@ -3630,6 +3630,13 @@ pub(crate) fn handle_resource_register(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    handle_resource_register_inner(authority, mgmt, step_up, actor, req_val, None)
+}
+fn handle_resource_register_inner(
+    authority: &mut AuthorityState, mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState, actor: &ActorContext<'_>, req_val: &Value,
+    native: Option<&NativeManagementConsumption>,
+) -> Result<ManagementOutcome, ManagementError> {
     ensure_not_bootstrap(actor)?;
     let req: ResourceRegisterRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_RESOURCE_REGISTER_REQUEST"))?;
@@ -3688,6 +3695,9 @@ pub(crate) fn handle_resource_register(
         return Err(ManagementError::forbidden("BINDING_MANAGE_FORBIDDEN"));
     }
 
+    if let Some(native) = native {
+        native.check(actor, "CR-01.resource.register.v1", &tenant_id)?;
+    } else {
     let _proof = consume_step_up_proof(
         mgmt,
         step_up,
@@ -3699,6 +3709,7 @@ pub(crate) fn handle_resource_register(
         None,
         false,
     )?;
+    }
 
     let has_primary = mgmt
         .resources
@@ -5005,6 +5016,14 @@ fn handle_activate_bot_binding(
     actor: &ActorContext<'_>,
     req: &BindingActivateRequest,
 ) -> Result<ManagementOutcome, ManagementError> {
+    handle_activate_bot_binding_inner(authority, byob, mgmt, step_up, actor, req, None)
+}
+fn handle_activate_bot_binding_inner(
+    authority: &mut AuthorityState, byob: &mut ByobState,
+    mgmt: &mut ManagementOpsState, step_up: &mut StepUpState,
+    actor: &ActorContext<'_>, req: &BindingActivateRequest,
+    native: Option<&NativeManagementConsumption>,
+) -> Result<ManagementOutcome, ManagementError> {
     let (tenant_id, _scope_res_id, target_scope) = req.scope.require_tenant_scope()?;
     let binding_id = req
         .input
@@ -5099,6 +5118,9 @@ fn handle_activate_bot_binding(
         ));
     }
 
+    if let Some(native) = native {
+        native.check(actor, "CR-01.binding.activate.v1", &tenant_id)?;
+    } else {
     let _proof = consume_step_up_proof(
         mgmt,
         step_up,
@@ -5110,15 +5132,16 @@ fn handle_activate_bot_binding(
         Some(binding_id),
         true,
     )?;
+    }
 
     let now_iso = format_utc_rfc3339(actor.now_secs);
     let new_ver = if let Some(b) = mgmt.bindings.get_mut(binding_id) {
         b.binding_state = "ACTIVE".to_owned();
         b.version = b.version.saturating_add(1);
         b.guard_capable = true;
-        b.guard_assigned = !actor.subject_id.starts_with("subj-tg-");
+        b.guard_assigned = native.is_none() && !actor.subject_id.starts_with("subj-tg-");
         b.checked_at = Some(now_iso.clone());
-        b.external_state = if actor.subject_id.starts_with("subj-tg-") {
+        b.external_state = if native.is_some() || actor.subject_id.starts_with("subj-tg-") {
             "OBSERVED_ONLY"
         } else {
             "CONFIRMED"
@@ -5184,7 +5207,7 @@ fn handle_activate_bot_binding(
         actor,
         "SUCCEEDED",
         "ACTIVE",
-        if actor.subject_id.starts_with("subj-tg-") {
+        if native.is_some() || actor.subject_id.starts_with("subj-tg-") {
             "OBSERVED_ONLY"
         } else {
             "CONFIRMED"
@@ -7325,6 +7348,9 @@ fn live_error<T, E>(v: Result<T, E>) -> Result<T, ManagementError> {
     v.map_err(|_| ManagementError::forbidden("LIVE_BYOB_DENIED"))
 }
 
+/// S1 MUST mint the MFA mutation receipt BEFORE this call, pass its actual ID
+/// here, and persist write_op with that SAME ID before releasing external work.
+/// An audit correlation ID is not a substitute for the mutation receipt.
 pub(crate) fn prepare_live_wizard(
     state: &mut crate::mfa::MfaState,
     actor: &crate::mfa::shared::VerifiedActor,
@@ -7334,7 +7360,7 @@ pub(crate) fn prepare_live_wizard(
     provider: &crate::byob::resources::LiveResourceProvider,
     command: &str,
     request: &Value,
-    correlation: &str,
+    mutation_receipt: &str,
 ) -> Result<PendingLiveWizard, ManagementError> {
     if actor.purpose() != crate::identity::session::SessionPurpose::Standard
         || !actor.matches_uow(uow)
@@ -7343,15 +7369,7 @@ pub(crate) fn prepare_live_wizard(
         return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED"));
     }
     live_error(actor.ensure_current(clock.value()))?;
-    let context = ActorContext {
-        subject_id: actor.subject_id(),
-        session_id: actor.session_id(),
-        purpose: "STANDARD",
-        now_secs: clock.value().timestamp(),
-        session_expires_at_secs: actor.not_after().timestamp(),
-        correlation_id: correlation,
-    };
-    let (cmd, rid, key, tenant, resource, version, refs, digest, work) = match command {
+    let (cmd, rid, key, tenant, resource, version, _refs, digest, work) = match command {
         "CR-01.custody.intake.v1" => {
             let mut req: CustodyIntakeRequest = serde_json::from_value(request.clone())
                 .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
@@ -7508,17 +7526,7 @@ pub(crate) fn prepare_live_wizard(
             "LIVE_REQUEST_ALREADY_COMPLETED",
         ));
     }
-    consume_step_up_proof(
-        &mut state.management_ops,
-        &mut state.step_up,
-        refs.as_ref(),
-        &context,
-        "TENANT",
-        Some(&tenant),
-        cmd,
-        Some(&resource),
-        cmd == "CR-01.resource.control.verify.v1",
-    )?;
+    let _native = consume_native_management_assurance(state, actor, uow, clock, cmd, request, mutation_receipt)?;
     Ok(PendingLiveWizard {
         pin: LiveWizardPin {
             command: cmd,
@@ -7727,6 +7735,7 @@ pub(crate) fn complete_live_wizard(
             json!({"resource_id":p.resource,"evidence_id":id,"state":"VERIFIED","bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":"UNASSIGNED"})
         }
     };
+    sync_native_resource_projection(state, &p.tenant, &p.resource)?;
     store_idempotency(
         &mut state.management_ops,
         p.command,
@@ -7744,6 +7753,8 @@ pub(crate) fn complete_live_wizard(
 
 /// Activation uses the existing wizard proof/dual-approval and binding writer,
 /// then registers the actual signed live control under that same mutation/UOW.
+/// mutation_receipt must be the actual write_op receipt ID minted BEFORE calling;
+/// S1 persists state/audit/receipt in that UOW with this exact ID or rolls back.
 pub(crate) fn handle_live_binding_activate(
     state: &mut crate::mfa::MfaState,
     actor: &crate::mfa::shared::VerifiedActor,
@@ -7751,7 +7762,7 @@ pub(crate) fn handle_live_binding_activate(
     clock: &crate::identity::store::DbUtc,
     provider: &crate::byob::resources::LiveResourceProvider,
     request: &Value,
-    correlation: &str,
+    mutation_receipt: &str,
 ) -> Result<ManagementOutcome, ManagementError> {
     let req: BindingActivateRequest = serde_json::from_value(request.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_BINDING_ACTIVATE_REQUEST"))?;
@@ -7800,15 +7811,17 @@ pub(crate) fn handle_live_binding_activate(
         purpose: "STANDARD",
         now_secs: clock.value().timestamp(),
         session_expires_at_secs: actor.not_after().timestamp(),
-        correlation_id: correlation,
+        correlation_id: mutation_receipt,
     };
-    let outcome = handle_activate_bot_binding(
+    let native = consume_native_management_assurance(state, actor, uow, clock, "CR-01.binding.activate.v1", request, mutation_receipt)?;
+    let outcome = handle_activate_bot_binding_inner(
         &mut state.authority,
         &mut state.byob,
         &mut state.management_ops,
         &mut state.step_up,
         &context,
         &req,
+        Some(&native),
     )?;
     let verified = live_error(crate::byob::resources::after_live_activation(
         verified,
@@ -7830,6 +7843,7 @@ pub(crate) fn handle_live_binding_activate(
         binding.guard_assigned = false;
         binding.external_state = "OBSERVED_ONLY".into()
     }
+    sync_native_resource_projection(state, &target.project_id, &target.resource_id)?;
     Ok(outcome)
 }
 
@@ -8014,7 +8028,8 @@ pub(crate) fn apply_native_first_owner(
     let detail = match command {
         NativeFirstOwnerCommand::Create { name } => {
             let project = checked(crate::project_team::project::create_staged(&mut state.project_team,uow,trust.owner_session(),owner,source,&name,clock))?;
-            json!({"project_id":project.id,"version":project.version,"state":"STAGED","tenant_authority":false})
+            let project_id = project.id.clone();
+            native_project_data_projection(state, owner, &project_id, clock)?
         }
         NativeFirstOwnerCommand::ReviewFirst { credential } => {
             checked(state.factors.verify_credential(
@@ -8181,8 +8196,11 @@ pub(crate) fn apply_native_first_owner(
                 &approval_id,
                 mutation_receipt,
             )?;
+            if admission.project_id() != project_id || !admission.owner() { return Err(MfaError::Denied); }
+            let mut detail = native_project_data_projection(&mut locked.state, owner, &project_id, clock)?;
+            detail["state"] = json!("ACTIVATED_PENDING_SESSION_COMMIT");
             return Ok(NativeFirstOwnerOutcome {
-                detail: json!({"project_id":project_id,"state":"ACTIVATED_PENDING_SESSION_COMMIT"}),
+                detail,
                 admission: Some(admission),
             });
         }
@@ -8191,6 +8209,263 @@ pub(crate) fn apply_native_first_owner(
         detail,
         admission: None,
     })
+}
+
+/// DATA only. Authority, memberships and owner grants are produced exclusively
+/// by the native project/activation bridge, never by these Home projections.
+fn native_project_data_projection(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    project_id: &str,
+    clock: &crate::identity::store::DbUtc,
+) -> crate::mfa::shared::MfaResult<Value> {
+    use crate::{mfa::shared::MfaError, project_team::model::ProjectStatus as NativeStatus};
+    actor.ensure_current(clock.value())?;
+    let project = state.project_team.projects.get(project_id).ok_or(MfaError::Denied)?;
+    if project.candidate_owner_subject_id != actor.subject_id()
+        || project.bootstrap_session_id != actor.session_id()
+        || project.audience != actor.audience()
+        || actor.bootstrap_nomination_id() != Some(project.nomination_id.as_str())
+    { return Err(MfaError::Denied); }
+    let active = project.status == NativeStatus::Active;
+    if active {
+        let authority = state.authority.projects.get(project_id).ok_or(MfaError::Denied)?;
+        if project.owner_subject_id.as_deref() != Some(actor.subject_id())
+            || authority.owner_subject_id != actor.subject_id()
+            || authority.status != ProjectStatus::Active
+        { return Err(MfaError::Denied); }
+    }
+    let name = project.name.clone();
+    let version = project.version;
+    if !state.ux_home.projects.contains_key(project_id) {
+        let community_id = fresh_id("community", state.management_ops.next_seq());
+        if state.ux_home.communities.contains_key(&community_id) { return Err(MfaError::Conflict); }
+        state.ux_home.communities.insert(community_id.clone(), CommunityHomeConfig {
+            community_id: community_id.clone(), tenant_id: project_id.into(), name: name.clone(),
+            description: String::new(), publication_state: PublicationState::Unconfigured,
+            default_locale: "ru".into(), rules: None, primary_resource_id: None,
+        });
+        state.ux_home.projects.insert(project_id.into(), HomeProjectRecord {
+            project_id: project_id.into(), name: name.clone(), version,
+            state: HomeProjectState::Staged, community_id, default_locale: "ru".into(), resource_setup: None,
+        });
+    }
+    let home = state.ux_home.projects.get_mut(project_id).ok_or(MfaError::Denied)?;
+    let community = state.ux_home.communities.get(&home.community_id).ok_or(MfaError::Denied)?;
+    if community.tenant_id != project_id { return Err(MfaError::Denied); }
+    home.name = name;
+    home.version = version;
+    home.state = if active { HomeProjectState::Active } else { HomeProjectState::Staged };
+    Ok(json!({"project_id":project_id,"version":version,"state":home.state.as_str(),
+        "community_id":home.community_id,"resource_setup":home.resource_setup,
+        "next_action":"REGISTER_PRIMARY_RESOURCE","tenant_authority":false}))
+}
+
+/// S1 implements this using the actual current deployment reviewer registry and
+/// scoped current Session, including revocation/version checks. No request role.
+pub(crate) trait NativeStandardReviewTrust {
+    fn ensure_current(&self, actor: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor, uow: &crate::identity::store::IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc) -> crate::mfa::shared::MfaResult<()>;
+    fn reviewer_factor_id(&self) -> &str;
+}
+
+#[derive(Deserialize)]
+#[serde(tag="op",rename_all="snake_case",deny_unknown_fields)]
+pub(crate) enum NativeStandardAssuranceCommand {
+    Confirm { command_id: String, request: Value },
+    Prove { command_id: String, request: Value, challenge_id: String, factor_id: String, credential: FirstOwnerCredential },
+    Approve { approval_id: String, credential: FirstOwnerCredential },
+}
+
+/// Reconstructed both at confirmation and consumption from current authority,
+/// current target version and the SAME mutation bytes, excluding proof selectors.
+fn native_management_intent(
+    state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    command: &str, request: &Value,
+) -> Result<(StepUpIntentBinding, String), ManagementError> {
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+    { return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED")); }
+    live_error(actor.ensure_current(clock.value()))?;
+    let (tenant, target, version) = match command {
+        "CR-01.resource.register.v1" => {
+            let req: ResourceRegisterRequest = serde_json::from_value(request.clone())
+                .map_err(|_|ManagementError::invalid_request("INVALID_RESOURCE_REGISTER_REQUEST"))?;
+            let (tenant, _, _) = req.scope.require_tenant_scope()?;
+            let home = state.ux_home.projects.get(&tenant).ok_or(ManagementError::not_found("PROJECT_NOT_FOUND"))?;
+            let community = state.ux_home.communities.get(&req.input.community_id).ok_or(ManagementError::not_found("COMMUNITY_NOT_FOUND"))?;
+            if home.state != HomeProjectState::Active || home.community_id != req.input.community_id || community.tenant_id != tenant {
+                return Err(ManagementError::forbidden("COMMUNITY_PROJECT_MISMATCH"));
+            }
+            let project = state.authority.projects.get(&tenant).ok_or(ManagementError::not_found("PROJECT_NOT_FOUND"))?;
+            (tenant.clone(), tenant, project.version)
+        }
+        "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => {
+            let (tenant, resource, version) = if command == "CR-01.custody.intake.v1" {
+                let mut req: CustodyIntakeRequest = serde_json::from_value(request.clone())
+                    .map_err(|_|ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
+                // This copy is not persisted; the intended token is represented
+                // only by the canonical payload digest in the native intent.
+                zeroize_string(&mut req.input.token);
+                (req.scope.require_tenant_scope()?.0, req.input.resource_id, req.expected_version)
+            } else {
+                let req: ResourceControlVerifyRequest = serde_json::from_value(request.clone())
+                    .map_err(|_|ManagementError::invalid_request("INVALID_RESOURCE_VERIFY_REQUEST"))?;
+                (req.scope.require_tenant_scope()?.0, req.input.resource_id, req.expected_version)
+            };
+            let record = state.management_ops.resources.get(&resource).ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+            if record.tenant_id != tenant || record.version != version { return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT")); }
+            (tenant, resource, version)
+        }
+        "CR-01.binding.activate.v1" => {
+            let req: BindingActivateRequest = serde_json::from_value(request.clone())
+                .map_err(|_|ManagementError::invalid_request("INVALID_BINDING_ACTIVATE_REQUEST"))?;
+            if req.input.intent != "BINDING" { return Err(ManagementError::forbidden("LIVE_BINDING_INTENT_REQUIRED")); }
+            let tenant = req.scope.require_tenant_scope()?.0;
+            let binding = req.input.binding_id.ok_or(ManagementError::invalid_request("BINDING_ID_REQUIRED"))?;
+            let row = state.management_ops.bindings.get(&binding).ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?;
+            if row.project_id != tenant || row.version != req.expected_version { return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT")); }
+            (tenant, binding, row.version)
+        }
+        _ => return Err(ManagementError::invalid_request("UNSUPPORTED_NATIVE_ASSURANCE_COMMAND")),
+    };
+    if actor.tenant_id() != Some(tenant.as_str()) { return Err(ManagementError::forbidden("CURRENT_TENANT_SESSION_REQUIRED")); }
+    live_error(crate::byob::binding::authorize_owner(&state.authority, actor, uow, &tenant, clock.value()))?;
+    let mut payload = request.clone();
+    payload.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?.remove("security_references");
+    let mut bytes = serde_json::to_vec(&payload).map_err(|_|ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?;
+    if let Some(Value::String(raw)) = payload.pointer_mut("/input/token") { zeroize_string(raw); }
+    let binding = live_error(StepUpActorBinding::from_actor(actor))?;
+    let intent = live_error(StepUpIntentBinding::new(binding, command, &target, positive_u64(version), &bytes));
+    bytes.fill(0);
+    Ok((intent?, tenant))
+}
+
+fn ensure_native_management_target(
+    state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    intent: &StepUpIntentBinding,
+) -> Result<(), ManagementError> {
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding()) {
+        return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED"));
+    }
+    live_error(actor.ensure_current(clock.value()))?;
+    if intent.actor != live_error(StepUpActorBinding::from_actor(actor))? { return Err(ManagementError::forbidden("APPROVAL_ACTOR_CHANGED")); }
+    let tenant = actor.tenant_id().ok_or(ManagementError::forbidden("CURRENT_TENANT_SESSION_REQUIRED"))?;
+    live_error(crate::byob::binding::authorize_owner(&state.authority, actor, uow, tenant, clock.value()))?;
+    let version = match intent.action.as_str() {
+        "CR-01.resource.register.v1" if intent.target_id == tenant => state.authority.projects.get(tenant).map(|p|p.version),
+        "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => state.management_ops.resources.get(&intent.target_id).filter(|r|r.tenant_id==tenant).map(|r|r.version),
+        "CR-01.binding.activate.v1" => state.management_ops.bindings.get(&intent.target_id).filter(|r|r.project_id==tenant).map(|r|r.version),
+        _ => None,
+    }.ok_or(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"))?;
+    if intent.target_version != positive_u64(version) { return Err(ManagementError::version_conflict("APPROVAL_TARGET_CHANGED")); }
+    Ok(())
+}
+
+/// Actual factor-backed native assurance. Native StepUp consumption requires an
+/// independent approved reviewer; no body flag suppresses this native invariant.
+pub(crate) fn apply_native_standard_assurance(
+    state: &mut crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    reviewer: &crate::mfa::shared::VerifiedActor, executing: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    trust: &dyn NativeStandardReviewTrust, command: NativeStandardAssuranceCommand,
+) -> Result<Value, ManagementError> {
+    if !reviewer.matches_uow(uow) || !executing.matches_uow(uow)
+        || reviewer.subject_id() == actor.subject_id() || reviewer.audience() != actor.audience()
+    { return Err(ManagementError::forbidden("INDEPENDENT_CURRENT_REVIEWER_REQUIRED")); }
+    live_error(trust.ensure_current(actor, reviewer, uow, clock))?;
+    live_error(reviewer.ensure_current(clock.value()))?;
+    live_error(executing.ensure_current(clock.value()))?;
+    let expected = if matches!(&command, NativeStandardAssuranceCommand::Approve{..}) { reviewer } else { actor };
+    if executing.subject_id() != expected.subject_id() || executing.session_id() != expected.session_id()
+        || executing.audience() != expected.audience()
+    { return Err(ManagementError::forbidden("EXECUTING_SESSION_MISMATCH")); }
+    let now = clock.value();
+    let expires = actor.not_after().min(reviewer.not_after());
+    match command {
+        NativeStandardAssuranceCommand::Confirm { command_id, request } => {
+            let (intent, _) = native_management_intent(state, actor, uow, clock, &command_id, &request)?;
+            let confirmation = live_error(state.step_up.confirm_action(actor, intent.clone(), expires, now))?;
+            let challenge = live_error(state.step_up.begin(actor, &confirmation.id, &intent, expires, now))?;
+            Ok(json!({"intent_id":confirmation.id,"challenge_id":challenge.id,"expires_at":challenge.expires_at,"next_action":"PROVE"}))
+        }
+        NativeStandardAssuranceCommand::Prove { command_id, request, challenge_id, factor_id, credential } => {
+            let (intent, _) = native_management_intent(state, actor, uow, clock, &command_id, &request)?;
+            let proof = live_error(state.step_up.issue_proof(actor, &intent, &state.factors, &challenge_id, &factor_id, &credential.0, expires, now))?;
+            let approval = live_error(state.step_up.request_approval(actor, reviewer, &intent, expires, now))?;
+            Ok(json!({"reference_id":proof.id,"proof_id":proof.id,"intent_id":proof.confirmation_id,"approval_id":approval.id,"expires_at":proof.expires_at,"state":"ACTIVE","approval_status":"PENDING","next_action":"APPROVE"}))
+        }
+        NativeStandardAssuranceCommand::Approve { approval_id, credential } => {
+            // Reviewer approves the already confirmed native intent, never receives
+            // the owner's custody token. Consumption rehashes the exact mutation.
+            let row = state.step_up.approvals.get(&approval_id).ok_or(ManagementError::not_found("APPROVAL_NOT_FOUND"))?;
+            ensure_native_management_target(state, actor, uow, clock, &row.intent)?;
+            let binding = live_error(StepUpActorBinding::from_actor(reviewer))?;
+            let row = live_error(state.step_up.decide_approval(reviewer, &binding, &state.factors, &approval_id, trust.reviewer_factor_id(), &credential.0, true, expires, now))?;
+            Ok(json!({"approval_id":row.id,"state":"APPROVED","next_action":"PROCEED"}))
+        }
+    }
+}
+
+/// Private one-call capability derived ONLY from actual native consumption.
+/// It is never serialized, stored as a fixture proof or constructed by a DTO.
+struct NativeManagementConsumption {
+    subject: String, session: String, tenant: String, command: String, receipt: String,
+}
+impl NativeManagementConsumption {
+    fn check(&self, actor: &ActorContext<'_>, command: &str, tenant: &str) -> Result<(), ManagementError> {
+        if self.subject != actor.subject_id || self.session != actor.session_id || self.tenant != tenant
+            || self.command != command || self.receipt != actor.correlation_id
+        { return Err(ManagementError::forbidden("NATIVE_ASSURANCE_CONSUMPTION_MISMATCH")); }
+        Ok(())
+    }
+}
+fn consume_native_management_assurance(
+    state: &mut crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    command: &str, request: &Value, receipt: &str,
+) -> Result<NativeManagementConsumption, ManagementError> {
+    let (intent, tenant) = native_management_intent(state, actor, uow, clock, command, request)?;
+    let refs: WireSecurityReferences = serde_json::from_value(request.get("security_references").cloned().unwrap_or(Value::Null))
+        .map_err(|_|ManagementError::forbidden("NATIVE_SECURITY_REFERENCES_REQUIRED"))?;
+    let approval = refs.approval_ids.as_ref().filter(|v|v.len()==1).and_then(|v|v.first()).map(String::as_str)
+        .ok_or(ManagementError::forbidden("ONE_NATIVE_APPROVAL_REQUIRED"))?;
+    live_error(state.step_up.consume_for_mutation(actor, &intent, &state.factors, refs.proof_id.as_deref(), Some(approval), receipt, clock.value()))?;
+    Ok(NativeManagementConsumption { subject: actor.subject_id().into(), session: actor.session_id().into(), tenant, command: command.into(), receipt: receipt.into() })
+}
+
+/// S1 routes CR-01.resource.register.v1 here after actual Tenant admission. Same
+/// primary locked MFA/UOW, persist DATA/audit/receipt together or roll back all.
+/// mutation_receipt is the actual write_op ID minted before calling, not corr.
+pub(crate) fn handle_live_resource_register(
+    state: &mut crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    request: &Value, mutation_receipt: &str,
+) -> Result<ManagementOutcome, ManagementError> {
+    let native = consume_native_management_assurance(state, actor, uow, clock, "CR-01.resource.register.v1", request, mutation_receipt)?;
+    let context = ActorContext { subject_id:actor.subject_id(), session_id:actor.session_id(), purpose:"STANDARD",
+        now_secs:clock.value().timestamp(), session_expires_at_secs:actor.not_after().timestamp(), correlation_id:mutation_receipt };
+    let outcome = handle_resource_register_inner(&mut state.authority, &mut state.management_ops, &mut state.step_up, &context, request, Some(&native))?;
+    let resource_id = outcome.envelope.pointer("/result/resource_id").and_then(Value::as_str).ok_or(ManagementError::invalid_state("REGISTERED_RESOURCE_RESULT_MISSING"))?;
+    sync_native_resource_projection(state, &native.tenant, resource_id)?;
+    Ok(outcome)
+}
+
+fn sync_native_resource_projection(state: &mut crate::mfa::MfaState, tenant: &str, resource_id: &str) -> Result<(), ManagementError> {
+    let resource = state.management_ops.resources.get(resource_id).ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+    let home = state.ux_home.projects.get_mut(tenant).ok_or(ManagementError::not_found("PROJECT_NOT_FOUND"))?;
+    if resource.tenant_id != tenant || home.community_id != resource.community_id { return Err(ManagementError::forbidden("COMMUNITY_PROJECT_MISMATCH")); }
+    if resource.role == "PRIMARY" {
+        let community = state.ux_home.communities.get_mut(&resource.community_id).ok_or(ManagementError::not_found("COMMUNITY_NOT_FOUND"))?;
+        if community.tenant_id != tenant { return Err(ManagementError::forbidden("COMMUNITY_PROJECT_MISMATCH")); }
+        community.primary_resource_id = Some(resource_id.into());
+        home.resource_setup = Some(ResourceSetupRecord { community_id:resource.community_id.clone(), community_version:1,
+            primary_resource_id:resource_id.into(), resource_version:resource.version });
+    }
+    Ok(())
 }
 
 #[cfg(test)]
