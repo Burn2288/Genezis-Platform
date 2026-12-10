@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Priority B08-R1 implementation allocation
+
+Chief9 resolves the specific D2 admission conflict using a preprovisioned reviewer, not zero-factor config enrollment. Existing Stream1 owns typed current trusted inputs/nomination/issuer/reviewer/session/admission and commit-bound browser routing in its B01 paths. Existing Stream2 owns actual FactorState/StepUpState/FIRST_OWNER orchestration in management_ops.rs and adapter fixes in its existing B05/B06 files. ROOT publishes their concrete interface agreement through GitHub before conflicting work; one physical file remains one editor. No service/shared/dependency/schema/SecretResolver/old-test ownership extension. Stream3/4 IDLE until published Wave2; Stream5 read-only engineering compatibility, not independent audit. Real reviewer provisioning remains external PENDING; isolated CI may use an explicitly preinstalled legitimate registry/credential fixture while verifying all actual operations.
+
 ## L01-B08 bounded trust bootstrap — 2026-12-10
 
 Chief Auditor #9 approves the complete minimal genuine FIRST_OWNER prerequisite within existing B01/B06 ownership. Sole Stream1 editor: crates/runtime/src/identity/audience.rs, identity/store.rs, identity/session.rs, project_team/authority_bridge.rs, project_team/project.rs only if necessary, core_ops/browser_session.rs. Sole Stream2 editor: crates/runtime/src/core_ops/management_ops.rs. Paths after the first shorthand are relative to crates/runtime/src/. Do not open historical project_team/service.rs from isolated cfg or modify shared.rs. No new files are assigned. Full initial response and separately received completion are preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md.

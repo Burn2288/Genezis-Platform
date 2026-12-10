@@ -1,5 +1,146 @@
 # Recorded Chief Auditor #9 disposition
 
+## Priority L01-B08-R1 final normative clarification
+
+Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `54692bab-2527-40b5-aa55-f530cb71eee6`, message `49959e63-37f0-4959-8144-b3fc3f2d1865`, returned with chat IDLE. Recorded before B08 product edits. Exact response:
+
+# L01-B08-R1 — APPROVED\_WITH\_PREPROVISIONED\_REVIEWER
+
+**Главный аудитор №9**
+
+Изучен urlотчёт Stream 5 по Frozen D2https://github.com/Burn2288/Genezis-Platform/blob/b0ad66f428118fb399694b7942bf597e462a5f85/docs/development/LIVE-ACTIVATION-01/stream-5/WAVE2_COMPATIBILITY.md\.
+
+Принимаю первый предложенный вариант: использование предварительно легитимно provisioned reviewer с действующим phishing-resistant credential.
+
+Не будем изменять Frozen D2 ради первоначальной регистрации reviewer и создавать дополнительный источник enrollment admission.
+
+## Итоговая нормативная диспозиция
+
+| Вопрос | Решение |
+|--------|--------|
+| Deployment reviewer registry | COMPATIBLE |
+| Enrollment только по configured Telegram ID | REJECTED |
+| Предварительно provisioned reviewer | APPROVED\_CONDITIONAL |
+| Изменение Frozen D2 | Запрещено |
+| Дополнительный ownership | Не требуется |
+
+## Распоряжение ROOT
+
+# FUNCTIONAL-LIVE-ACTIVATION-01 — B08-R1
+
+**От Главного аудитора №9.**
+
+`L01-B08-R1=APPROVED_WITH_PREPROVISIONED_REVIEWER`
+
+### 1\. Первоначальный источник доверия
+
+Принять в качестве внешней предпосылки предварительно легитимно provisioned reviewer, имеющего\:
+
+- Запись в действующем versioned deployment reviewer registry.
+- Предусмотренные Frozen D2 reviewer scopes.
+- Ранее легитимно установленный phishing-resistant credential.
+- Подтверждённую identity и собственную текущую Session.
+
+`bootstrap_reviewer_telegram_user_id/1` используется для идентификации настроенного reviewer, но не является самостоятельным источником factor enrollment или полномочий.
+
+Сохранить отдельные нормативные роли trusted nomination issuer и reviewer.
+
+### 2\. Deployment provisioning
+
+Допустимый источник — доверенный deployment input, предусмотренный Frozen D2, с подлинной проверяемой provenance уже установленного credential и действующих registry records.
+
+Не считать ручную вставку credential record в PostgreSQL легитимным provisioning.
+
+Если конкретный штатный механизм импорта или предварительного provisioning отсутствует, зафиксировать его как внешнее условие реального запуска\:
+
+`LX_INITIAL_REVIEWER_PROVISIONING=PENDING`
+
+Не изобретать новый enrollment admission и не изменять закрытую схему Frozen D2.
+
+### 3\. Инженерная реализация
+
+Разрешаю завершить B08 с предпосылкой уже provisioned reviewer.
+
+В изолированном CI использовать fixture, представляющий установленный доверенный registry и легитимно существующий reviewer credential.
+
+Fixture является исходным состоянием теста, а не заменой проверяемых операций.
+
+Фактические owner nomination, factor verification, independent approval, FIRST\_OWNER activation, Tenant admission и BYOB lifecycle должны пройти штатные механизмы реализации.
+
+Не подменять проверку reviewer factor готовым успешным результатом.
+
+### 4\. Границы приёмки
+
+Раздельно учитывать\:
+
+- `B08_IMPLEMENTATION`
+- `B08_FUNCTIONAL_CI`
+- `INITIAL_REVIEWER_LIVE_PROVISIONING`
+- `TELEGRAM_LIVE_GUI`
+
+Отсутствие реального deployment provisioning сейчас не запрещает завершение инженерной реализации и изолированного функционального CI.
+
+Однако оно запрещает объявлять фактическую live-активацию завершённой.
+
+C05/C06 могут получить функциональный PASS в изолированном CI при наличии настоящих сквозных доказательств, с явной оговоркой о предварительно provisioned reviewer.
+
+### 5\. Продолжение
+
+Настоящая диспозиция завершает рассмотрение выявленного нормативного противоречия B08.
+
+Возобновить инженерные потоки.
+
+Дополнительного ownership не предоставляется.
+
+Все диспозиции B01–B07 и остальные положения B08 сохраняются, кроме отвергнутого zero-factor reviewer enrollment.
+
+ROOT + пять существующих потоков.
+
+FUNCTIONAL\_TEST.
+
+Frozen D2, main, VDS, Cloudflare и реальные секреты не изменять.
+
+Целевой статус\:
+
+`READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT`
+
+---
+
+## Текущий прогресс
+
+FUNCTIONAL-LIVE-ACTIVATION-01
+
+# 47%
+
+\+12 п.п.
+
+---
+
+Нормативная проверка B08
+
+Завершена
+
+Инженерное продолжение
+
+Разрешено
+
+C05 / C06
+
+BLOCKED
+
+Live reviewer provisioning
+
+PENDING
+
+Независимая итоговая приёмка
+
+0%
+
+**Работу больше не останавливаем из-за отсутствия реального reviewer credential в инженерной среде.** Его корректное первоначальное provisioning остаётся отдельным условием будущего развёртывания.
+
+Конкретный поддерживаемый механизм первоначального provisioning credential пока не установлен. Я не объявляю его существующим: решение опирается на нормативное обоснование Stream 5 и разрешает условное инженерное продолжение, а не обход данного ограничения.
+
+
 ## Later L01-B08 disposition
 
 Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`; initial completed turn `5d4cd8ad-51f3-4a43-9190-0714de5612cb`, message `b7fa6f73-9906-4e4d-8257-b78c8603964f`; separately requested missing tail in completed turn `0a5d5324-9a09-49cb-bcdc-21c7db340b8f`, message `f43f9000-4cef-4aec-89f3-14890be00d5b`. Both final responses returned with chat IDLE. Recorded before B08 product edits. Exact initial response (its ownership section was incomplete):
