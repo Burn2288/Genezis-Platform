@@ -1804,9 +1804,33 @@ struct LiveBrowserManagement {
     client: super::telegram_bot_api::TelegramBotApiClient,
 }
 
+// Volatile private cookie handles for independent native assurance requests.
+// Entries are learned ONLY after the normal cookie verifier succeeds. They are
+// never emitted, serialized, persisted, or used as role/authority records.
+struct CachedAssuranceCookie {
+    raw: String,
+    subject: String,
+    audience: String,
+    expires: i64,
+}
+impl Drop for CachedAssuranceCookie {
+    fn drop(&mut self) {
+        let mut bytes = std::mem::take(&mut self.raw).into_bytes();
+        bytes.fill(0);
+    }
+}
+struct PrivateAssuranceCookie(String);
+impl Drop for PrivateAssuranceCookie {
+    fn drop(&mut self) {
+        let mut bytes = std::mem::take(&mut self.0).into_bytes();
+        bytes.fill(0);
+    }
+}
+
 pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
+    assurance_cookies: Mutex<BTreeMap<String, CachedAssuranceCookie>>,
     live_management: Option<LiveBrowserManagement>,
     bootstrap_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
     bootstrap_readiness: Option<std::sync::Arc<super::http_server::LiveReadinessState>>,
@@ -1920,6 +1944,7 @@ impl BrowserSessionService {
         Ok(Self {
             config,
             assurance: Mutex::new(BrowserAssuranceStore::default()),
+            assurance_cookies: Mutex::new(BTreeMap::new()),
             live_management: None,
             bootstrap_runtime: None,
             bootstrap_readiness: None,
@@ -2062,18 +2087,134 @@ impl BrowserSessionService {
             ));
         }
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await?;
-        let current = uow
-            .current_telegram_session(&session.session_id, &session.access_token_hash)
-            .await
-            .map_err(|_| {
-                BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED")
-            })?;
-        let actor = current
-            .into_verified_actor(&mut uow)
-            .await
-            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_ACTOR_REQUIRED"))?;
+        let actor = self
+            .actor_from_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await?;
         Ok((uow, actor))
+    }
+
+    fn native_session_authority(
+        &self,
+        now: i64,
+    ) -> Result<crate::identity::bootstrap_service::BootstrapSessionAuthority, BrowserSessionError>
+    {
+        let runtime = self
+            .bootstrap_runtime
+            .as_ref()
+            .ok_or(BrowserSessionError::Unavailable(
+                "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            ))?;
+        let readiness =
+            self.bootstrap_readiness
+                .clone()
+                .ok_or(BrowserSessionError::Unavailable(
+                    "BOOTSTRAP_READINESS_UNAVAILABLE",
+                ))?;
+        runtime
+            .current_session_authority(readiness, now)
+            .map_err(Self::bootstrap_service_error)
+    }
+
+    async fn actor_from_cookie_in_uow(
+        &self,
+        uow: &mut IdentityUnitOfWork,
+        mac_key: &[u8],
+        cookie: &str,
+    ) -> Result<crate::mfa::shared::VerifiedActor, BrowserSessionError> {
+        let (session, now) = self
+            .authenticate_cookie_in_uow(uow, mac_key, cookie)
+            .await?;
+        if session.telegram_user_id.is_some() {
+            return uow
+                .current_telegram_session(&session.session_id, &session.access_token_hash)
+                .await
+                .map_err(|_| {
+                    BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED")
+                })?
+                .into_verified_actor(uow)
+                .await
+                .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_ACTOR_REQUIRED"));
+        }
+        let authority = self.native_session_authority(now)?;
+        let current = uow
+            .current_native_bootstrap_session(
+                &session.session_id,
+                &session.access_token_hash,
+                &authority,
+            )
+            .await
+            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_NATIVE_SESSION_REQUIRED"))?;
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        current
+            .into_verified_actor(uow, &clock)
+            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_ACTOR_REQUIRED"))
+    }
+
+    fn remember_assurance_cookie(
+        &self,
+        raw: &str,
+        session: &AuthenticatedBrowserSession,
+        now: i64,
+    ) -> Result<(), BrowserSessionError> {
+        if self.environment != "pilot" {
+            return Ok(());
+        }
+        let mut cache = self
+            .assurance_cookies
+            .lock()
+            .map_err(|_| BrowserSessionError::Unavailable("PRIVATE_SESSION_HANDLE_UNAVAILABLE"))?;
+        cache.retain(|id, entry| {
+            entry.expires > now
+                && (id == &session.session_id
+                    || entry.subject != session.subject_id
+                    || entry.audience != session.audience_bot_id)
+        });
+        if cache.len() >= 64 && !cache.contains_key(&session.session_id) {
+            if let Some(first) = cache.keys().next().cloned() {
+                cache.remove(&first);
+            }
+        }
+        cache.insert(
+            session.session_id.clone(),
+            CachedAssuranceCookie {
+                raw: raw.to_owned(),
+                subject: session.subject_id.clone(),
+                audience: session.audience_bot_id.clone(),
+                expires: session.expires_at_secs,
+            },
+        );
+        Ok(())
+    }
+
+    fn private_assurance_cookie(
+        &self,
+        subject: &str,
+        audience: &str,
+        exact_session: Option<&str>,
+        now: i64,
+    ) -> Result<PrivateAssuranceCookie, BrowserSessionError> {
+        let cache = self
+            .assurance_cookies
+            .lock()
+            .map_err(|_| BrowserSessionError::Unavailable("PRIVATE_SESSION_HANDLE_UNAVAILABLE"))?;
+        let mut matches = cache.iter().filter(|(id, entry)| {
+            entry.subject == subject
+                && entry.audience == audience
+                && entry.expires > now
+                && exact_session.is_none_or(|session| id.as_str() == session)
+        });
+        let (_, found) = matches.next().ok_or(BrowserSessionError::Unauthenticated(
+            "INDEPENDENT_SESSION_MUST_AUTHENTICATE",
+        ))?;
+        if matches.next().is_some() {
+            return Err(BrowserSessionError::Unauthenticated(
+                "INDEPENDENT_SESSION_AMBIGUOUS",
+            ));
+        }
+        Ok(PrivateAssuranceCookie(found.raw.clone()))
     }
 
     pub(crate) fn database_ref(&self) -> &str {
@@ -2199,7 +2340,9 @@ impl BrowserSessionService {
                     "INIT_DATA_REPLAYED",
                 ));
             };
-            let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await?;
+            let (session, _) = self
+                .authenticate_cookie_in_uow(&mut uow, &mac_key, cookie)
+                .await?;
             if session.session_id != prior || session.subject_id != subject {
                 let _ = uow.rollback().await;
                 return Err(BrowserSessionError::Forbidden(
@@ -2310,7 +2453,9 @@ impl BrowserSessionService {
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await?;
+        let (session, _) = self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, cookie)
+            .await?;
         let current = uow
             .current_telegram_session(&session.session_id, &session.access_token_hash)
             .await
@@ -2425,6 +2570,7 @@ impl BrowserSessionService {
     }
 
     async fn authenticate_cookie_in_uow(
+        &self,
         uow: &mut IdentityUnitOfWork,
         mac_key: &[u8],
         raw_cookie: &str,
@@ -2432,7 +2578,7 @@ impl BrowserSessionService {
         let parsed = verify_session_cookie(mac_key, raw_cookie)?;
         let expected_hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
         let sid = parsed.session_id.clone();
-        if sid.starts_with("tg-session-") {
+        if self.environment == "pilot" || sid.starts_with("tg-session-") {
             uow.mfa_kernel().run(|conn|Box::pin(async move {sqlx::query("SELECT id FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE").execute(conn).await?;Ok(())})).await.map_err(|_|BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         }
 
@@ -2548,27 +2694,38 @@ impl BrowserSessionService {
             owner_bootstrap_required = current.claimed_owner().is_none()
                 && telegram_user_id == Some(current.configured_owner());
         }
-        Ok((
-            AuthenticatedBrowserSession {
-                session_id,
-                subject_id,
-                audience_bot_id,
-                scope_kind,
-                tenant_id,
-                purpose,
-                version,
-                refresh_generation,
-                identity_epoch,
-                expires_at_secs,
-                hard_expires_at_secs,
-                inactivity_seconds,
-                access_token_hash,
-                telegram_user_id,
-                telegram_owner,
-                owner_bootstrap_required,
-            },
-            now_secs,
-        ))
+        let authenticated = AuthenticatedBrowserSession {
+            session_id,
+            subject_id,
+            audience_bot_id,
+            scope_kind,
+            tenant_id,
+            purpose,
+            version,
+            refresh_generation,
+            identity_epoch,
+            expires_at_secs,
+            hard_expires_at_secs,
+            inactivity_seconds,
+            access_token_hash,
+            telegram_user_id,
+            telegram_owner,
+            owner_bootstrap_required,
+        };
+        if self.environment == "pilot" && audience_binding_id.is_none() {
+            let authority = self.native_session_authority(now_secs)?;
+            uow.current_native_bootstrap_session(
+                &authenticated.session_id,
+                &authenticated.access_token_hash,
+                &authority,
+            )
+            .await
+            .map_err(|_| {
+                BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
+            })?;
+        }
+        self.remember_assurance_cookie(raw_cookie, &authenticated, now_secs)?;
+        Ok((authenticated, now_secs))
     }
 
     /// Main contract entrypoint for all DEV-25 browser & UX contracts under
@@ -3011,7 +3168,9 @@ impl BrowserSessionService {
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let auth_res = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await;
+        let auth_res = self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await;
         let (session, _now_secs) = match auth_res {
             Ok(v) => v,
             Err(err) => {
@@ -3083,14 +3242,16 @@ impl BrowserSessionService {
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
 
         if session.session_id != req.input.session_id {
             let _ = uow.rollback().await;
@@ -3336,14 +3497,16 @@ impl BrowserSessionService {
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
 
         if session.session_id != req.input.session_id {
             let _ = uow.rollback().await;
@@ -3514,14 +3677,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         let _ = uow.rollback().await;
 
         let idem_key = format!("{}:{}", session.subject_id, req.idempotency_key);
@@ -3640,14 +3805,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
 
         let idem_key = format!("{}:{}", session.subject_id, req.idempotency_key);
         let payload_sha = sha256_hex(
@@ -3812,7 +3979,10 @@ impl BrowserSessionService {
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (subject_opt, now_secs) = match meta.session_cookie.as_deref() {
             Some(raw_cookie) => {
-                match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
+                match self
+                    .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+                    .await
+                {
                     Ok((sess, now)) => (Some(sess.subject_id), now),
                     Err(err) => {
                         let _ = uow.rollback().await;
@@ -3913,14 +4083,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -3961,14 +4133,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -4008,14 +4182,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -4055,14 +4231,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -4586,6 +4764,16 @@ impl BrowserSessionService {
         if self.environment == "pilot"
             && matches!(
                 child_id,
+                "CR-14.assurance.establish.v1" | "CR-14.assurance.approve.v1"
+            )
+        {
+            return self
+                .handle_native_standard_assurance_contract(child_id, req_val, meta, corr)
+                .await;
+        }
+        if self.environment == "pilot"
+            && matches!(
+                child_id,
                 "CR-01.custody.intake.v1"
                     | "CR-01.resource.register.v1"
                     | "CR-01.resource.control.verify.v1"
@@ -4602,14 +4790,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
 
         if (self.environment == "pilot" || session.telegram_user_id.is_some())
             && child_id == "CR-01.project.create.v1"
@@ -4893,14 +5083,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5043,14 +5235,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5164,14 +5358,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5371,14 +5567,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5477,14 +5675,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5583,14 +5783,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5689,14 +5891,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5795,14 +5999,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -5901,14 +6107,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -6007,14 +6215,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -6054,14 +6264,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, _now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, _now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -6115,14 +6327,16 @@ impl BrowserSessionService {
             ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (session, now_secs) =
-            match Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await {
-                Ok(v) => v,
-                Err(err) => {
-                    let _ = uow.rollback().await;
-                    return Err(err);
-                }
-            };
+        let (session, now_secs) = match self
+            .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
+            .await
+        {
+            Ok(v) => v,
+            Err(err) => {
+                let _ = uow.rollback().await;
+                return Err(err);
+            }
+        };
         if session.purpose == "BOOTSTRAP_RESTRICTED" {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden(
@@ -7773,5 +7987,177 @@ mod live01_pg_admission_tests {
         let json = serde_json::to_string(&login.body).unwrap();
         assert!(!json.contains(own.session_cookie.as_deref().unwrap()));
         assert!(!json.contains("synthetic-wave2-only"));
+    }
+}
+
+/// Registry-selected independent reviewer trust, not a requester role/handoff.
+struct CurrentNativeStandardReviewTrust {
+    authority: crate::identity::bootstrap_service::BootstrapSessionAuthority,
+    owner_session: String,
+    reviewer_session: String,
+    reviewer_identity: String,
+    reviewer_registry_id: String,
+    factor_id: String,
+}
+impl management_ops::NativeStandardReviewTrust for CurrentNativeStandardReviewTrust {
+    fn ensure_current(
+        &self,
+        actor: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+    ) -> crate::mfa::shared::MfaResult<()> {
+        use crate::mfa::shared::MfaError;
+        if !actor.matches_uow(uow)
+            || !reviewer.matches_uow(uow)
+            || !uow.matches_binding(clock.binding())
+            || actor.session_id() != self.owner_session
+            || reviewer.session_id() != self.reviewer_session
+            || reviewer.subject_id() != self.reviewer_identity
+            || actor.subject_id() == reviewer.subject_id()
+            || actor.audience() != reviewer.audience()
+            || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+            || reviewer.purpose() != crate::identity::session::SessionPurpose::Standard
+            || actor.tenant_id().is_none()
+        {
+            return Err(MfaError::Denied);
+        }
+        actor.ensure_current(clock.value())?;
+        reviewer.ensure_current(clock.value())?;
+        self.authority
+            .ensure_current(clock.value().timestamp())
+            .map_err(|_| MfaError::Denied)?;
+        self.authority
+            .policy()
+            .reviewer(
+                &self.reviewer_registry_id,
+                &self.reviewer_identity,
+                actor.subject_id(),
+                clock.value().timestamp(),
+            )
+            .map_err(|_| MfaError::Denied)?;
+        Ok(())
+    }
+    fn reviewer_factor_id(&self) -> &str {
+        &self.factor_id
+    }
+}
+impl BrowserSessionService {
+    fn review_deployment_selectors(&self) -> Result<(String, String, String), BrowserSessionError> {
+        let epoch: PositiveInteger = "1"
+            .parse()
+            .map_err(|_| BrowserSessionError::Unavailable("SECRET_EPOCH_INVALID"))?;
+        let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch.clone())
+            .map_err(|_| BrowserSessionError::Unavailable("REVIEW_DEPLOYMENT_INPUT_UNAVAILABLE"))?;
+        let mut read = |key: &str| -> Result<String, BrowserSessionError> {
+            let reference = SecretRef::parse(&format!("file:///{key}?version=1"))
+                .map_err(|_| BrowserSessionError::Unavailable("REVIEW_DEPLOYMENT_INPUT_INVALID"))?;
+            resolver
+                .resolve(&reference, &epoch)
+                .map_err(|_| {
+                    BrowserSessionError::Unavailable("REVIEW_DEPLOYMENT_INPUT_UNAVAILABLE")
+                })?
+                .expose(|raw| Ok(raw.trim().to_owned()))
+        };
+        let owner = read("owner_telegram_user_id")?;
+        let reviewer = read("bootstrap_reviewer_telegram_user_id")?;
+        let factor = read("bootstrap_reviewer_factor_id")?;
+        for id in [&owner, &reviewer] {
+            if id
+                .parse::<u64>()
+                .ok()
+                .filter(|v| *v > 0)
+                .is_none_or(|v| v.to_string() != *id)
+            {
+                return Err(BrowserSessionError::Unavailable(
+                    "REVIEW_DEPLOYMENT_INPUT_INVALID",
+                ));
+            }
+        }
+        if owner == reviewer {
+            return Err(BrowserSessionError::Forbidden(
+                "INDEPENDENT_REVIEWER_REQUIRED",
+            ));
+        }
+        let _: genezis_contracts::OpaqueId = factor
+            .clone()
+            .try_into()
+            .map_err(|_| BrowserSessionError::Unavailable("REVIEW_FACTOR_REFERENCE_INVALID"))?;
+        Ok((owner, reviewer, factor))
+    }
+
+    async fn handle_native_standard_assurance_contract(
+        &self,
+        child_id: &str,
+        request: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use management_ops::{
+            ManagementError, NativeStandardAssuranceCommand, NativeStandardReviewTrust,
+        };
+        let cookie = meta
+            .session_cookie
+            .as_deref()
+            .ok_or(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ))?;
+        let result: Result<Value, ManagementError> = async {
+            let (mut uow, mac_key) = self.open_uow_and_mac_key().await.map_err(|e| ManagementError::unavailable(e.code()))?;
+            let executing = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            let command: NativeStandardAssuranceCommand = serde_json::from_value(request.get("input").cloned().ok_or(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_REQUIRED"))?)
+                .map_err(|_| ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_INVALID"))?;
+            if (child_id == "CR-14.assurance.approve.v1") != matches!(&command, NativeStandardAssuranceCommand::Approve { .. }) {
+                return Err(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_MISMATCH"));
+            }
+            let clock = uow.db_utc().await.map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            // Approver selects only a stored native approval ID. The owner and
+            // exact owner session are derived from that actual native intent.
+            let owner = if let NativeStandardAssuranceCommand::Approve { approval_id, .. } = &command {
+                let approval = locked.state.step_up.approvals.get(approval_id).ok_or(ManagementError::forbidden("NATIVE_APPROVAL_REQUIRED"))?;
+                let handle = self.private_assurance_cookie(&approval.intent.actor.subject_id, &approval.intent.actor.audience, Some(&approval.intent.actor.session_id), clock.value().timestamp())
+                    .map_err(|e| ManagementError::unauthenticated(e.code()))?;
+                self.actor_from_cookie_in_uow(&mut uow, &mac_key, &handle.0).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
+            } else {
+                self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
+            };
+            let authority = self.native_session_authority(clock.value().timestamp()).map_err(|e| ManagementError::unavailable(e.code()))?;
+            let selected = authority.policy().eligible_reviewer(owner.subject_id(), clock.value().timestamp()).map_err(|_| ManagementError::forbidden("CURRENT_SCOPED_REVIEWER_REQUIRED"))?;
+            let reviewer_identity = selected.identity_ref.clone();
+            let reviewer_registry_id = selected.reviewer_id.clone();
+            let (_, reviewer_telegram_id, factor_id) = self.review_deployment_selectors().map_err(|e| ManagementError::unavailable(e.code()))?;
+            let handle = self.private_assurance_cookie(&reviewer_identity, owner.audience(), None, clock.value().timestamp())
+                .map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            let reviewer = self.actor_from_cookie_in_uow(&mut uow, &mac_key, &handle.0).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            let factor = locked.state.factors.factor(&factor_id).ok_or(ManagementError::forbidden("PREPROVISIONED_REVIEWER_FACTOR_REQUIRED"))?;
+            if factor.subject != reviewer_identity || factor.audience != reviewer.audience() || factor.status != crate::mfa::factors::FactorStatus::Active {
+                return Err(ManagementError::forbidden("CURRENT_REVIEWER_FACTOR_REQUIRED"));
+            }
+            let identity = reviewer.subject_id().to_owned(); let audience = reviewer.audience().to_owned();
+            let epoch = crate::identity::principal::positive_to_pg_i64(&reviewer.epochs().identity).map_err(|_|ManagementError::forbidden("CURRENT_REVIEWER_IDENTITY_REQUIRED"))?;
+            let current: bool = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.provider_binding p JOIN dev10_identity.internal_identity i ON i.id=p.identity_id WHERE p.identity_id=$1 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND p.audience=$2 AND p.provider_subject=$3 AND i.state='ESTABLISHED' AND i.identity_epoch=$4)")
+                    .bind(identity).bind(audience).bind(reviewer_telegram_id).bind(epoch).fetch_one(conn).await
+            })).await.map_err(|_| ManagementError::unavailable("CURRENT_REVIEWER_IDENTITY_UNAVAILABLE"))?;
+            if !current { return Err(ManagementError::forbidden("CONFIGURED_REVIEWER_IDENTITY_MISMATCH")); }
+            let trust = CurrentNativeStandardReviewTrust { authority, owner_session: owner.session_id().into(), reviewer_session: reviewer.session_id().into(), reviewer_identity, reviewer_registry_id, factor_id };
+            trust.ensure_current(&owner, &reviewer, &uow, &clock).map_err(|_| ManagementError::forbidden("CURRENT_REVIEW_TRUST_REQUIRED"))?;
+            let receipt = fresh_id("native-standard-assurance").map_err(|_|ManagementError::unavailable("RECEIPT_FAILED"))?;
+            let detail = management_ops::apply_native_standard_assurance(&mut locked.state, &owner, &reviewer, &executing, &uow, &clock, &trust, command)?;
+            let (completion, _) = mfa_store::write_op(&mut uow, locked, "live01.native.standard.assurance.v1", receipt, executing.session_id()).await.map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;
+            uow.commit_mfa(completion).await.map_err(|_| ManagementError::unavailable("MGMT_COMMIT_FAILED"))?;
+            Ok(detail)
+        }.await;
+        Ok(match result {
+            Ok(detail) => BrowserHttpOutcome::ok(
+                json!({"request_id":request.get("request_id"),"result":detail,"correlation_id":corr}),
+            ),
+            Err(err) => BrowserHttpOutcome {
+                status: err.status,
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        })
     }
 }
