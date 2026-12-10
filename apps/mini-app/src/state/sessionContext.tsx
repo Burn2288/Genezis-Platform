@@ -29,6 +29,7 @@ import type {
 import {
   initTelegramBridge,
   openInstalledTelegramProviderLogin,
+  loadTelegramProviderClient,
   type TelegramBridgeInfo,
   type TelegramBridgeSource,
 } from "../bridge/telegram";
@@ -236,6 +237,7 @@ export interface SessionContextValue {
   readonly runtimeEnvironment: string | null;
   readonly providerBootstrap: ProviderBootstrapState | null;
   readonly providerBootstrapAvailable: boolean;
+  readonly providerClientState: "IDLE" | "LOADING" | "READY" | "UNAVAILABLE";
   readonly providerNominationReady: boolean;
   readonly beginProviderBootstrap: () => Promise<boolean>;
   readonly launchProviderLogin: () => Promise<boolean>;
@@ -310,6 +312,17 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   // WebApp user data, a synthetic constant, or an entered assertion/reference.
   const [providerBootstrapAudience, setProviderBootstrapAudience] = useState<string | null>(null);
   const [providerBootstrap, setProviderBootstrap] = useState<ProviderBootstrapState | null>(null);
+  const [providerClientState, setProviderClientState] = useState<"IDLE" | "LOADING" | "READY" | "UNAVAILABLE">("IDLE");
+  useEffect(() => {
+    if (providerBootstrap?.state !== "ISSUED") return;
+    let cancelled = false;
+    setProviderClientState("LOADING");
+    void loadTelegramProviderClient().then(
+      () => { if (!cancelled) setProviderClientState("READY"); },
+      () => { if (!cancelled) setProviderClientState("UNAVAILABLE"); },
+    );
+    return () => { cancelled = true; };
+  }, [providerBootstrap?.state]);
   const providerContext = useRef<PrivateProviderContext | null>(null);
   const providerBusy = useRef(false);
   const [syntheticEntryAvailable, setSyntheticEntryAvailable] = useState(false);
@@ -1099,6 +1112,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     () => ({
       runtimeEnvironment,
       providerBootstrap,
+      providerClientState,
       providerBootstrapAvailable: runtimeEnvironment === "pilot" && providerBootstrapAudience !== null,
       providerNominationReady: providerBootstrap?.state === "VERIFIED"
         && Boolean(providerContext.current?.candidateReceiptId && providerContext.current?.nominationReceiptId),
@@ -1152,6 +1166,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     [
       runtimeEnvironment,
       providerBootstrap,
+      providerClientState,
       providerBootstrapAudience,
       beginProviderBootstrap,
       launchProviderLogin,
