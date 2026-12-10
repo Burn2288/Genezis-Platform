@@ -1,5 +1,11 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — mock startup boundary identified and corrected, 2026-12-10
+
+Diagnostic source `1b9fc43ae51af6ff4259d9e355cb9a25b3f11e37`, tree `ae26df68bac73c7b1d0df982cc3e7c7ce6deb035`, [functional48621264728](https://github.com/Burn2288/Genezis-Platform/actions/runs/48621264728): FAILED with closed code `live_act_prepare_mock`, cleanup_ok=true, exact pins/preflight passed. No duplicated release build was started for that diagnostic-only source. Namespace/database/tools/external input phases completed; actual security families/browser remain NOT_RUN.
+
+Stream4 `6ccea6d1536fe847615a43da51d50ac10a0d800f` reproduced EACCES for child UID10001 reading the helper through a UID1000/0700 checkout. An identical public helper copy under owned tools starts the actual Node22.14 mock and HTTPS JWKS successfully with the same private inputs; component cleanup passed. `start_mock` now uses that copy, preserving source pins, original checkout permissions and private files10001/0600. This is a demonstrated traversal defect/correction, not a claim that unavailable private CI logs reveal exact errno. Six fixture lines changed; product sources remain unchanged. Intentional integration confirmation is pending; engineering80%, no functional PASS. All streams IDLE.
+
 ## Current — verified release; first security execution needs a safe cause, 2026-12-10
 
 Candidate `638aba1dc20242ed5c0fbea901820aac131bf445`, tree `be73ffcbc23e1158fb72f42ae055f332d454b488`: [release48617983071](https://github.com/Burn2288/Genezis-Platform/actions/runs/48617983071) SUCCESS. Published archive SHA256 `ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a`; ROOT downloaded the public artifact, verified its actual bytes and source/tree against published RELEASE_VERIFICATION.json/checksum. The two packaging defects below are resolved for this source.
