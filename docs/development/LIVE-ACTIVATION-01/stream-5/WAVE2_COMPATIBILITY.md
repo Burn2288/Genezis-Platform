@@ -1,5 +1,19 @@
 # Wave2 compatibility: Stream5 read-only baseline
 
+## Current C06 example correction — ROOT-directed, NOT_RUN
+
+This documentary correction supersedes the older fe84acd2 proposal below; no product inspection, tests/build/CI/runtime or audit was performed. ROOT supplies actual S2 implementation7fe7a60d, S1 live ingress4b1921e5 and S4 getUpdates mock141bf450. The inherited rules model requires **limitsVersion:2**, not1 (rules/model.rs:166 as identified by ROOT).
+
+**Actual minimal C06 scenario:** provider `chat_member` update through actual BYOB getUpdates -> immutable `MODERATION_FACT` with `fact.kind=TELEGRAM_MEMBERSHIP_PRESENT` or `TELEGRAM_MEMBERSHIP_ABSENT`, `fact.count=1`, **no event.text** -> existing RuleSpec predicate on the selected membership fact -> one Restrict action with durationSeconds>=30 -> existing causal reservation/evaluation/atomic plan/outbox -> committed live adapter observation. Rule configuration uses **limitsVersion:2** and actual Tenant/resource/version inputs. Do not use MESSAGE/Contains text as the implemented example, and do not substitute ready inbox/input/plan/outbox/confirmed rows or a direct send for the operation under test.
+
+**Current sole-editor routing from ROOT934+39ca:** S1 owns genuine ingress; **S2 owns orchestration** (including the existing rule/causal integration); S3 owns browser. S4 owns its shared fixture/getUpdates mock. The older suggestion of S1 orchestration and proposed unassigned path routing below is superseded by this published allocation, not an instruction to reopen ownership or another auditor loop.
+
+C06 remains **NOT_RUN**. ROOT reports the7fe7a60d E0521 compile issue is known and being corrected by S2; this document neither repeats compilation nor claims a successful build or functional result. All live provisioning/real GUI nonclaims and FUNCTIONAL_TEST limits remain unchanged.
+
+## Superseded historical C06 proposal (fe84acd2)
+
+The following analysis is retained as historical source evidence only. Its MESSAGE/Contains/limitsVersion1 example and suggested ownership are superseded by the current membership/limitsVersion2 scenario above.
+
 ## C06 narrow RuleSpec -> causal atomic plan -> outbox seam
 
 Read-only Base `fe84acd2a12b11628dc7121a9ff2ab169465c439`, tree `3ce4eb9b419a4c8970cb5ac2a665c95c41d25430`. No product edits, tests/CI/runtime, second audit or historical qualification. This concrete C06 gap supersedes any broader inference from the earlier positive C05 callsite readback: that readback did not prove event -> RuleSpec -> atomic outbox execution.
