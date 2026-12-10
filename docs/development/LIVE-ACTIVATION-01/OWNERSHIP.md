@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## L01-B08 bounded trust bootstrap — 2026-12-10
+
+Chief Auditor #9 approves the complete minimal genuine FIRST_OWNER prerequisite within existing B01/B06 ownership. Sole Stream1 editor: crates/runtime/src/identity/audience.rs, identity/store.rs, identity/session.rs, project_team/authority_bridge.rs, project_team/project.rs only if necessary, core_ops/browser_session.rs. Sole Stream2 editor: crates/runtime/src/core_ops/management_ops.rs. Paths after the first shorthand are relative to crates/runtime/src/. Do not open historical project_team/service.rs from isolated cfg or modify shared.rs. No new files are assigned. Full initial response and separately received completion are preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md.
+
+ROOT selects mounted bootstrap_reviewer_telegram_user_id/1 alongside existing owner_telegram_user_id/1. IDs must differ; missing/equal/unverified blocks bootstrap. Config grants only initial bootstrap eligibility, never factor verification, independent approval, GlobalOwner/OP/tenant-admin authority. Use actual separate Session/factor and native lifecycle, no fo-permit fallback. Before product edits check initial reviewer trust/first-factor compatibility with Frozen D2; an exact normative conflict must return to Chief, not be bypassed. All prior ownership and protected paths remain.
+
 ## L01-B07 within existing Stream1 ownership — 2026-12-10
 
 Chief Auditor #9 explicitly approved the minimal genuine tenant-session transition in Stream1's existing project_team/authority_bridge.rs, identity/session.rs, identity/store.rs and core_ops/browser_session.rs. No new editor or file assignment. Use sealed ProjectSessionAdmission after actual Authority lifecycle and contractual confirmations; preserve lineage/versions/epochs/generation. Do not derive Tenant authority from role/membership/request alone or fabricate MFA/approval/nomination. Exact disposition is recorded before edits in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md; this is not criterion PASS.

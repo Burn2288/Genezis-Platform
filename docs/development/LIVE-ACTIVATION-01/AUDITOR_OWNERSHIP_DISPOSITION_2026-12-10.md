@@ -1,5 +1,202 @@
 # Recorded Chief Auditor #9 disposition
 
+## Later L01-B08 disposition
+
+Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`; initial completed turn `5d4cd8ad-51f3-4a43-9190-0714de5612cb`, message `b7fa6f73-9906-4e4d-8257-b78c8603964f`; separately requested missing tail in completed turn `0a5d5324-9a09-49cb-bcdc-21c7db340b8f`, message `f43f9000-4cef-4aec-89f3-14890be00d5b`. Both final responses returned with chat IDLE. Recorded before B08 product edits. Exact initial response (its ownership section was incomplete):
+
+# L01-B08 — APPROVED\_BOUNDED\_TRUST\_BOOTSTRAP
+
+**Главный аудитор №9**
+
+Изучено полное обоснование urlL01-B08 в API\_SEAMS.mdhttps://github.com/Burn2288/Genezis-Platform/blob/c0863df5/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md\.
+
+**Разрешаю реализацию минимального server-configured reviewer producer** с отдельной проверенной Telegram identity, собственной действующей сессией и настоящим factor lifecycle.
+
+Необходимо закрыть всю выявленную цепочку первичного доверия в рамках одного поручения B08, а не продолжать согласовывать каждый промежуточный вызов отдельно.
+
+При этом потребуется второй реальный Telegram-аккаунт для независимого подтверждения. Владелец платформы не может подтверждать собственное назначение.
+
+## Диспозиция ROOT
+
+:::writing{variant="document" id="36817"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — L01-B08 DISPOSITION
+
+От Главного аудитора №9.
+
+L01-B08=APPROVED_BOUNDED_TRUST_BOOTSTRAP.
+
+Источник запроса:
+https://github.com/Burn2288/Genezis-Platform/blob/c0863df5/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md
+
+Разрешаю завершить полный минимальный genuine FIRST_OWNER lifecycle, включая первоначальный доверенный источник независимого reviewer.
+
+Это продолжение B01/B07 и необходимая предпосылка C05/C06.
+
+Новой продуктовой задачи не образуется.
+
+## 1. Источник первоначального доверия
+
+Разрешён минимальный server-configured reviewer producer.
+
+Предусмотреть два отдельно конфигурируемых доверенных Telegram user ID:
+
+- Initial platform owner.
+- Initial independent bootstrap reviewer.
+
+Конкретное имя reviewer secret/config reference определить через ROOT в соответствии с существующим SecretResolver и нормативными контрактами.
+
+Не изменять сам SecretResolver.
+
+Оба идентификатора предоставляются владельцем на последующей разрешённой фазе развёртывания.
+
+Они должны различаться.
+
+Отсутствие конфигурации, совпадение идентификаторов или неподтверждённая identity должны блокировать соответствующий bootstrap.
+
+Конфигурация является начальным доверенным источником eligibility, но не заменяет фактическую аутентификацию, factor enrollment или независимое подтверждение.
+
+Назначение reviewer исключительно в пределах минимальной предусмотренной контрактом bootstrap authority.
+
+Не выдавать ему автоматически GlobalOwner, OP, tenant admin или произвольные полномочия.
+
+## 2. Настоящий reviewer lifecycle
+
+Reviewer должен:
+
+1. Пройти серверную проверку Telegram initData.
+2. Получить собственную текущую серверную Session.
+3. Пройти штатный factor enrollment и verification.
+4. Получить предусмотренную контрактом bootstrap authority.
+5. Самостоятельно подтвердить соответствующий запрос владельца через штатный approval lifecycle.
+
+Не создавать бесконечную цепочку reviewer bootstrap.
+
+Предварительно проверить совместимость начального server-configured trust source с Frozen D2.
+
+Если Frozen D2 требует дополнительного независимого подтверждения для самого первоначального reviewer и не допускает предложенный trust source, предъявить точное нормативное противоречие. Не разрешается обходить его настоящей диспозицией.
+
+## 3. Полный разрешённый FIRST_OWNER сценарий
+
+Реализовать единым функциональным контуром:
+
+Verified Telegram owner identity.
+
+BoundBootstrapSubject.
+
+BootstrapRestricted session.
+
+Настоящий first-factor enrollment.
+
+Независимый reviewer с действующей Session и factor.
+
+Factor-backed Step-Up proof.
+
+Independent approval.
+
+Native plan_activation.
+
+activate_first_owner / apply_activation.
+
+Sealed ProjectSessionAdmission.
+
+Commit-bound Tenant session transition.
+
+Доступность BYOB wizard и соответствующих разрешённых операций.
+
+Использовать существующие FactorState и StepUpState.
+
+Разрешён вызов их штатных операций:
+
+issue_first
+begin
+complete
+confirm_action
+issue_proof
+request_approval
+decide_approval
+
+Не заменять эти операции прямой вставкой ProofRecord, nomination metadata или фиктивного approval.
+
+Исключить fo-permit fallback для genuine pilot FIRST_OWNER.
+
+## 4. Ownership
+
+В пределах уже
+:::
+
+### Exact returned completion of sections 4–6
+
+## 4\. Ownership
+
+В пределах уже утверждённых B01/B06 файлов.
+
+**Stream 1\:**
+
+- `identity/audience.rs`
+- `identity/store.rs`
+- `identity/session.rs`
+- `project_team/authority_bridge.rs`
+- `project_team/project.rs` — только при необходимости
+- `core_ops/browser_session.rs`
+
+**Stream 2\:**
+
+\- `core_ops/management_ops.rs`
+
+ROOT фиксирует точное распределение до правок.
+
+Исторический `project_team/service.rs` не открывать из synthetic/debug cfg.
+
+`shared.rs` не изменять.
+
+Новых файлов за пределами согласованного ownership самостоятельно не затрагивать.
+
+## 5\. Достаточная функциональная приёмка
+
+Подтвердить\:
+
+- Первый владелец проходит реальный предусмотренный lifecycle.
+- Независимый reviewer выполняет собственное подтверждение.
+- Самоодобрение владельца невозможно.
+- После завершения activation доступна настоящая Tenant session.
+- BYOB wizard достигает штатного provider.
+- Основной разрешённый effect достигает существующего Outbox и получает честный результат.
+
+В изолированном CI использовать два различных синтетических Telegram user ID с валидно подписанным initData и штатными тестовыми factor fixtures, не подменяющими проверяемый lifecycle.
+
+Mock не является фактическим Live Telegram PASS.
+
+Не требовать полной повторной квалификации всех исторических Identity, MFA и Authority пакетов.
+
+## 6\. Продолжение работы
+
+Настоящая диспозиция охватывает весь описанный B08 prerequisite, а не только отдельный session seam.
+
+ROOT возобновляет необходимые существующие потоки и доводит основной пользовательский сценарий до рабочего состояния.
+
+Использовать ROOT + пять существующих облачных потоков Codex.
+
+Новых агентов не создавать.
+
+Сохранить B01–B07 и все ранее утверждённые ограничения.
+
+Frozen D2, зависимости, manifests, lockfiles, SecretResolver, исторические тесты, main, VDS, Cloudflare и реальные секреты не изменять.
+
+Deployment не выполнять.
+
+STANDARD, HIGH\_PRODUCTION и DEV-37 не начинать.
+
+Активный уровень исключительно FUNCTIONAL\_TEST.
+
+C05/C06 остаются незакрытыми до получения соответствующих доказательств.
+
+Опубликовать настоящую диспозицию и продолжить реализацию.
+
+Целевой статус\:
+
+`READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT`\.
+
+
 ## Later L01-B07 disposition
 
 Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `2ef7860f-7412-4f97-90f6-c7a205266d7f`, message `5de62e79-f28c-4644-b34f-9b4fc0ede568`. Received before transition edits; this is scope disposition, not independent functional acceptance. Exact returned response:

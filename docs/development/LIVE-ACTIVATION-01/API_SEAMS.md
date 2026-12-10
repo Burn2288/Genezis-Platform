@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Later L01-B08 approval and mandatory trust check — 2026-12-10
+
+L01-B08=APPROVED_BOUNDED_TRUST_BOOTSTRAP. Chief #9 approves the entire minimal FIRST_OWNER chain and server-configured distinct reviewer eligibility within existing B01/B06 files; exact response and missing-tail completion are recorded with provenance. ROOT reference: bootstrap_reviewer_telegram_user_id/1; owner_telegram_user_id/1 unchanged. Both must authenticate independently, receive current Sessions, pass actual factor lifecycle and native proof/approval/activation; no owner self-review, synthetic records, arbitrary grants or fallback. In isolated CI use two distinct synthetic Telegram IDs with signed initData and actual fixture factor verification; this is not live Telegram evidence. Required preliminary check: initial reviewer admission must comply with Frozen D2. Stream5 performs this narrow read-only check, not historical qualification. If the first-factor admission has no permitted initial source, present its exact normative conflict before implementation; B08 does not override Frozen D2. Proposal below remains historical; C05/C06 still unproven.
+
 ## L01-B08 — complete genuine FIRST_OWNER producer prerequisite, before edits
 
 Stream1 and Stream2 read-only investigation of `14cfa6e6` found no release-callable genuine FIRST_OWNER producer. Historical project_team/service.rs is cfg-isolated and depends on SyntheticRoster/Nominations; enabling it is not acceptable. Current management project creation synthesizes enrollment/nomination metadata, assurance directly inserts ProofRecord instead of FactorState verification, and FIRST_OWNER permits a fallback fo-permit-* rather than mandatory independent approval. These historical synthetic paths cannot mint the real sealed admission authorized by B07. Pilot binding.activate currently routes to the B06 BINDING-only producer, so FIRST_OWNER needs explicit routing as well.
