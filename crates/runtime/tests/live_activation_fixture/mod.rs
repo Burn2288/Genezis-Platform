@@ -5,6 +5,7 @@ use sqlx::{
     postgres::{PgConnectOptions, PgSslMode},
 };
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
+use std::os::unix::process::CommandExt;
 use std::{
     env, fmt, fs,
     path::{Path, PathBuf},
@@ -186,6 +187,8 @@ impl TargetFixture {
             .arg(config)
             .arg("--ready")
             .arg(ready)
+            .uid(10001)
+            .gid(10001)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -207,6 +210,8 @@ impl TargetFixture {
         }
         let child = Command::new(self.inputs.get("CORE_BIN")?)
             .args(args)
+            .uid(10001)
+            .gid(10001)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -409,6 +414,8 @@ impl TargetFixture {
             .env("GENEZIS_ISOLATED_BOOTSTRAP_CA_CERT", ca)
             .env("GENEZIS_ISOLATED_TELEGRAM_API_URL", &ready.bot_api_url)
             .env("LIVE_ACT_DB_DSN", self.database_dsn()?)
+            .uid(10001)
+            .gid(10001)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -681,5 +688,517 @@ impl TargetFixture {
             phase0_sha256: checksum,
             executed_prior_versions: [1, 2],
         })
+    }
+}
+
+/// Private live scenario handle. No Debug/Serialize: credentials/cookies must
+/// never enter target stdout. No pre-created owner/Session/proof/approval.
+pub struct PreparedPilot {
+    pub fixture: TargetFixture,
+    pub core_http_url: String,
+    pub origin: String,
+    pub bootstrap_audience: String,
+    pub mock_config: PathBuf,
+    pub mock_ready: MockReady,
+    pub ca_path: PathBuf,
+    pub owner_init_data: String,
+    pub reviewer_init_data: String,
+    pub owner_credential: String,
+    pub reviewer_credential: String,
+    pub reviewer_factor_id: String,
+    pub byob_token: String,
+    pub byob_chat_id: i64,
+    core_args: Vec<String>,
+}
+fn require_namespace() -> Result<()> {
+    let uid = fs::read_to_string("/proc/self/status").map_err(err)?;
+    if !uid
+        .lines()
+        .any(|l| l.starts_with("Uid:") && l.split_whitespace().nth(2) == Some("0"))
+    {
+        return Err(FixtureError("LIVE_ACT_TRUSTED_NAMESPACE_ROOT_REQUIRED"));
+    }
+    let work = env::var("LIVE_ACT_WORK_DIR").map_err(err)?;
+    let mounts = fs::read_to_string("/proc/self/mountinfo").map_err(err)?;
+    if !work.starts_with("/run/liveact-")
+        || !mounts
+            .lines()
+            .any(|l| l.contains(" /etc ") && l.contains(" - tmpfs "))
+    {
+        return Err(FixtureError("LIVE_ACT_DISPOSABLE_MOUNT_NAMESPACE_REQUIRED"));
+    }
+    Ok(())
+}
+fn fixed_mount(source: &Path, target: &Path) -> Result<()> {
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent).map_err(err)?;
+    }
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(target)
+        .map_err(err)?;
+    for args in [
+        vec![
+            "--bind".into(),
+            source.as_os_str().to_owned(),
+            target.as_os_str().to_owned(),
+        ],
+        vec![
+            "-o".into(),
+            "remount,bind,ro".into(),
+            target.as_os_str().to_owned(),
+        ],
+    ] {
+        if !Command::new("mount")
+            .args(args)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map_err(err)?
+            .success()
+        {
+            return Err(FixtureError("LIVE_ACT_READONLY_VERIFIER_MOUNT_FAILED"));
+        }
+    }
+    Ok(())
+}
+impl TargetFixture {
+    fn node_operation(
+        &self,
+        op: &str,
+        input: &serde_json::Value,
+        out_name: &str,
+    ) -> Result<serde_json::Value> {
+        let request = self.work.join(format!("{out_name}-input.json"));
+        let out = self.work.join(format!("{out_name}.json"));
+        self.write_private(&request, &serde_json::to_vec(input).map_err(err)?)?;
+        let script = self
+            .inputs
+            .path("REPO_ROOT")?
+            .join("docs/development/LIVE-ACTIVATION-01/live_activation_fixture.mjs");
+        let status = Command::new(self.inputs.get("NODE_BIN")?)
+            .arg(script)
+            .arg(op)
+            .arg("--input")
+            .arg(&request)
+            .arg("--out")
+            .arg(&out)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map_err(err)?;
+        if !status.success() {
+            return Err(FixtureError("LIVE_ACT_NODE_PROVISIONING_FAILED"));
+        }
+        serde_json::from_slice(&fs::read(out).map_err(err)?).map_err(err)
+    }
+}
+/// Shared real setup entry for both existing targets. It fails on actual missing
+/// permissions/readiness rather than returning a fabricated admitted fixture.
+pub async fn prepare(target: &str) -> Result<PreparedPilot> {
+    use genezis_runtime::{
+        postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+        release_authorization::{TrustedIssuerRegistry, TrustedTime},
+        release_integrity::{EntryKind, SnapshotEntry},
+        release_verification::ExpectedSnapshot,
+        secret_resolver::{SecretRef, SecretResolver},
+    };
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    require_namespace()?;
+    let mut f = TargetFixture::allocate(target).await?;
+    fs::set_permissions(&f.work, fs::Permissions::from_mode(0o700)).map_err(err)?;
+    std::os::unix::fs::chown(&f.work, Some(10001), Some(10001)).map_err(err)?;
+    // Child10001 cannot traverse the parent runner's private /tmp tree. Copy
+    // only identical public executables/CA into this owned trusted namespace.
+    let tools = f.work.join("tools");
+    fs::create_dir(&tools).map_err(err)?;
+    fs::set_permissions(&tools, fs::Permissions::from_mode(0o755)).map_err(err)?;
+    for name in ["CORE_BIN", "NODE_BIN"] {
+        let p = tools.join(name);
+        fs::copy(f.inputs.path(name)?, &p).map_err(err)?;
+        fs::set_permissions(&p, fs::Permissions::from_mode(0o755)).map_err(err)?;
+        f.inputs
+            .values
+            .insert(name, p.to_string_lossy().into_owned());
+    }
+    let ca = f.work.join("postgres-ca.crt");
+    fs::copy(f.inputs.path("PG_CA_PATH")?, &ca).map_err(err)?;
+    fs::set_permissions(&ca, fs::Permissions::from_mode(0o644)).map_err(err)?;
+    f.inputs
+        .values
+        .insert("PG_CA_PATH", ca.to_string_lossy().into_owned());
+    let socket = std::net::TcpListener::bind("127.0.0.1:0").map_err(err)?;
+    let port = socket.local_addr().map_err(err)?.port();
+    drop(socket);
+    let mut credential = url::Url::parse(&f.database_dsn()?).map_err(err)?;
+    credential.set_query(None);
+    let external=f.node_operation("external",&json!({"work":f.work,"core_port":port,"owner_id":f.inputs.get("OWNER_TELEGRAM_USER_ID")?,"platform_token":f.inputs.get("PLATFORM_BOT_TOKEN")?,"webhook_secret":f.inputs.get("WEBHOOK_SECRET")?,"database_dsn":credential.as_str()}),"external")?;
+    let mock_config = f.work.join("mock.json");
+    let ready_path = f.work.join("mock-ready.json");
+    f.start_mock(&mock_config, &ready_path)?;
+    let ready = f.wait_mock_ready(&ready_path)?;
+    let deployment = format!("liveact-{target}");
+    let release_id = format!("liveact-{target}-signed");
+    let epoch = Command::new("git")
+        .arg("-C")
+        .arg(f.inputs.path("REPO_ROOT")?)
+        .args(["show", "-s", "--format=%ct", f.inputs.get("SOURCE_COMMIT")?])
+        .output()
+        .map_err(err)?;
+    if !epoch.status.success() {
+        return Err(FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"));
+    }
+    let epoch: u64 = std::str::from_utf8(&epoch.stdout)
+        .map_err(err)?
+        .trim()
+        .parse()
+        .map_err(err)?;
+    let release = f.work.join("signed-release");
+    let core_release = f.work.join("core-release");
+    let authorization = f.work.join("release-authorization.json");
+    let registry = f.work.join("release-registry.json");
+    let _signed=f.node_operation("release",&json!({"root":release,"core_root":core_release,"repo":f.inputs.path("REPO_ROOT")?,"core":f.inputs.path("CORE_BIN")?,"web":f.inputs.path("REPO_ROOT")?.join("apps/mini-app/dist"),"schema10":f.inputs.path("SCHEMA_10")?,"schema11":f.inputs.path("SCHEMA_11")?,"source_commit":f.inputs.get("SOURCE_COMMIT")?,"source_tree":f.inputs.get("SOURCE_TREE")?,"deployment_id":deployment,"release_id":release_id,"channel":"liveact-fixture","built_epoch":epoch,"authorization":authorization,"registry":registry}),"signed-release-inputs")?;
+    let pilot=f.node_operation("pilot",&json!({"work":f.work,"repo":f.inputs.path("REPO_ROOT")?,"release_root":core_release,"deployment_id":deployment,"core_port":port}),"pilot-inputs")?;
+    // Read retained signed snapshot into one immutable set for actual crypto and
+    // truthful initial DDL execution. No ready migration/Session result inserts.
+    fn collect(root: &Path, rel: &Path, out: &mut Vec<(String, Vec<u8>)>) -> Result<()> {
+        for entry in fs::read_dir(root.join(rel)).map_err(err)? {
+            let e = entry.map_err(err)?;
+            let p = rel.join(e.file_name());
+            let m = fs::symlink_metadata(e.path()).map_err(err)?;
+            if m.is_dir() {
+                collect(root, &p, out)?;
+            } else if m.is_file() {
+                out.push((
+                    p.to_string_lossy().into_owned(),
+                    fs::read(e.path()).map_err(err)?,
+                ));
+            } else {
+                return Err(FixtureError("LIVE_ACT_SIGNED_SNAPSHOT_SPECIAL"));
+            }
+        }
+        Ok(())
+    }
+    let mut files = Vec::new();
+    collect(&release, Path::new(""), &mut files)?;
+    let entries = files
+        .iter()
+        .map(|(path, bytes)| SnapshotEntry {
+            path,
+            bytes,
+            kind: EntryKind::File,
+            migration_transactional: if path.starts_with("migrations/")
+                && path != "migrations/phase0.sql"
+            {
+                Some(true)
+            } else {
+                None
+            },
+        })
+        .collect::<Vec<_>>();
+    let trust = TrustedIssuerRegistry::from_trusted_json(&fs::read(&registry).map_err(err)?)
+        .map_err(err)?;
+    let mut db = f.connect().await?;
+    let now: String = sqlx::query_scalar(
+        "SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')",
+    )
+    .fetch_one(&mut db)
+    .await
+    .map_err(err)?;
+    db.close().await.map_err(err)?;
+    let expected = ExpectedSnapshot {
+        deployment_id: &deployment,
+        channel: "liveact-fixture",
+        release_id: &release_id,
+        source_commit: f.inputs.get("SOURCE_COMMIT")?,
+        source_tree: f.inputs.get("SOURCE_TREE")?,
+        from_schema: 2,
+    };
+    let _base = f
+        .initialize_legacy_base(
+            &entries,
+            &fs::read(&authorization).map_err(err)?,
+            &trust,
+            expected,
+            TrustedTime::KnownUtc(&now),
+        )
+        .await?;
+    // Only disclosed initial deployment config and legitimate R1 credential.
+    // Owner/candidate/factor enrollment/proofs/approvals remain empty.
+    let config = fs::read(f.work.join("pilot.json")).map_err(err)?;
+    let _validated = genezis_runtime::config::from_bytes(&config).map_err(err)?;
+    let config_value: serde_json::Value = serde_json::from_slice(&config).map_err(err)?;
+    let (_, digest) =
+        genezis_runtime::core_ops::config_native::canonicalize_config_json(&config_value)
+            .map_err(err)?;
+    let factor = external["reviewer_factor_id"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_R1_INPUT_MISSING"))?;
+    let proof = external["reviewer_credential"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_R1_INPUT_MISSING"))?;
+    let mut h = Sha256::new();
+    h.update(b"DEV11_SYNTHETIC_FACTOR_V1\0");
+    h.update((factor.len() as u64).to_be_bytes());
+    h.update(factor.as_bytes());
+    h.update(proof.as_bytes());
+    let hash: [u8; 32] = h.finalize().into();
+    let state = json!({"counter":0,"demo":null,"factors":{"admissions":{},"enrollments":{},"challenges":{},"proofs":{},"factors":{factor:{"id":factor,"subject":pilot["reviewer_identity"],"audience":pilot["reviewer_audience"],"status":"ACTIVE","credential_digest":hash}}},"step_up":{"confirmations":{},"challenges":{},"proofs":{},"approvals":{}},"recovery":{"cases":{},"authorizations":{}}});
+    let mut db = f.connect().await?;
+    let mut tx = db.begin().await.map_err(err)?;
+    sqlx::query("INSERT INTO public.config_revision(deployment_id,version,expected_parent,digest,normalized_config,installation_receipt_id,created_at,status) VALUES($1,1,0,$2,$3,'DECLARED_ALREADY_INSTALLED_BASE_INPUT',clock_timestamp(),'ACTIVE')").bind(&deployment).bind(digest).bind(&config_value).execute(&mut *tx).await.map_err(err)?;
+    sqlx::query(
+        "INSERT INTO public.active_config(deployment_id,version,generation) VALUES($1,1,1)",
+    )
+    .bind(&deployment)
+    .execute(&mut *tx)
+    .await
+    .map_err(err)?;
+    sqlx::query(
+        "INSERT INTO dev11_mfa.state(id,version,payload) VALUES('isolated-functional',1,$1)",
+    )
+    .bind(state)
+    .execute(&mut *tx)
+    .await
+    .map_err(err)?;
+    tx.commit().await.map_err(err)?;
+    db.close().await.map_err(err)?;
+    let secrets = f.work.join("secrets");
+    let mut resolver = SecretResolver::open(&secrets, "1".parse().map_err(err)?).map_err(err)?;
+    let value = resolver
+        .resolve(
+            &SecretRef::parse("file:///database?version=1").map_err(err)?,
+            &"1".parse().map_err(err)?,
+        )
+        .map_err(err)?;
+    let parameters = ConnectionParameters::from_resolved(
+        &value,
+        &PrimaryTarget::new(
+            "127.0.0.1",
+            f.inputs.get("PG_PORT")?.parse().map_err(err)?,
+            f.database_name(),
+        )
+        .map_err(err)?,
+        &TlsPolicy::verify_full(&fs::read(f.inputs.path("PG_CA_PATH")?).map_err(err)?)
+            .map_err(err)?,
+    )
+    .map_err(err)?;
+    let protected_registry = Path::new("/etc/genezis/release-trust/registry.json");
+    fixed_mount(&registry, protected_registry)?;
+    let context_request = json!({"release_root":release,"registry_file":registry,"registry_path":protected_registry,"deployment_id":deployment,"release_id":release_id,"channel":"liveact-fixture","source_commit":f.inputs.get("SOURCE_COMMIT")?,"source_tree":f.inputs.get("SOURCE_TREE")?});
+    // context CLI emits exact JSON, not the metadata wrapper parsed by node_operation.
+    let ci = f.work.join("context-input.json");
+    f.write_private(&ci, &serde_json::to_vec(&context_request).map_err(err)?)?;
+    let co = f.work.join("context.json");
+    let status = Command::new(f.inputs.get("NODE_BIN")?)
+        .arg(
+            f.inputs
+                .path("REPO_ROOT")?
+                .join("docs/development/LIVE-ACTIVATION-01/live_activation_fixture.mjs"),
+        )
+        .args(["context", "--input"])
+        .arg(ci)
+        .arg("--out")
+        .arg(&co)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(err)?;
+    if !status.success() {
+        return Err(FixtureError("LIVE_ACT_CONTEXT_PROVISION_FAILED"));
+    }
+    fixed_mount(
+        &co,
+        Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH),
+    )?;
+    let mut primary = PostgresConnection::connect(parameters).await.map_err(err)?;
+    let op_store = f.work.join("op-authority.json");
+    let result = f
+        .apply_signed_bootstrap(
+            &mut primary,
+            &authorization,
+            protected_registry,
+            &op_store,
+            &deployment,
+            &release_id,
+            3,
+        )
+        .await?;
+    result.require_serve_compatible().map_err(err)?;
+    primary.close().await.map_err(err)?;
+    let recovery = f.work.join("recovery.json");
+    let recovery_trust = f.work.join("recovery-trust.json");
+    let mut seed = [0u8; 32];
+    getrandom::getrandom(&mut seed).map_err(err)?;
+    let public = ed25519_dalek::SigningKey::from_bytes(&seed).verifying_key();
+    use base64::Engine;
+    let key = base64::engine::general_purpose::STANDARD.encode(public.as_bytes());
+    genezis_runtime::core_ops::authority_port::write_cold_recovery_trust(
+        &recovery_trust,
+        &deployment,
+        &key,
+    )
+    .map_err(err)?;
+    genezis_runtime::core_ops::restore_budget::RecoveryControlStore::genesis()
+        .save(&recovery)
+        .map_err(err)?;
+    // Core10001 uses an identical public trust copy; maintenance custody remains
+    // root0600 at the real readonly verifier path, never weakened for child UID.
+    let core_trust = f.work.join("core-release-trust.json");
+    f.write_private(&core_trust, &fs::read(&registry).map_err(err)?)?;
+    for p in [&recovery, &recovery_trust, &op_store] {
+        std::os::unix::fs::chown(p, Some(10001), Some(10001)).map_err(err)?;
+    }
+    let ca_path = PathBuf::from(
+        external["ca_file"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_CA_MISSING"))?,
+    );
+    let args = vec![
+        "serve".into(),
+        "--mode".into(),
+        "all".into(),
+        "--config".into(),
+        f.work.join("pilot.json").to_string_lossy().into_owned(),
+        "--release".into(),
+        core_release.to_string_lossy().into_owned(),
+        "--release-authorization".into(),
+        authorization.to_string_lossy().into_owned(),
+        "--release-trust".into(),
+        core_trust.to_string_lossy().into_owned(),
+        "--listen".into(),
+        format!("127.0.0.1:{port}"),
+        "--db-ref-env".into(),
+        "LIVE_ACT_DB_DSN".into(),
+        "--sslrootcert".into(),
+        f.inputs.get("PG_CA_PATH")?.into(),
+        "--bootstrap-secrets-dir".into(),
+        secrets.to_string_lossy().into_owned(),
+        "--recovery-state".into(),
+        recovery.to_string_lossy().into_owned(),
+        "--recovery-trust".into(),
+        recovery_trust.to_string_lossy().into_owned(),
+        "--op-authority-store".into(),
+        op_store.to_string_lossy().into_owned(),
+        "--deployment-id".into(),
+        deployment,
+    ];
+    f.start_core_with_mock(&args, &ready, &ca_path)?;
+    let core_http_url = pilot["core_http_url"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_CORE_URL_MISSING"))?
+        .to_owned();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if f.request(&json!({"url":format!("{core_http_url}/health/ready")}))
+            .ok()
+            .is_some_and(|v| v["status"] == 200)
+        {
+            break;
+        }
+        if std::time::Instant::now() >= deadline {
+            return Err(FixtureError("LIVE_ACT_REAL_CORE_NOT_READY"));
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    let wire = |id: &serde_json::Value| {
+        f.request(&json!({"url":format!("{}/__fixture/webapp",ready.oidc_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"user_id":id},"ca_file":ca_path}))
+    };
+    let owner = wire(&external["owner_id"])?["body"]["init_data"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_WEBAPP_WIRE_MISSING"))?
+        .to_owned();
+    let reviewer = wire(&external["reviewer_id"])?["body"]["init_data"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_WEBAPP_WIRE_MISSING"))?
+        .to_owned();
+    Ok(PreparedPilot {
+        core_http_url,
+        origin: ready.gateway_url.clone(),
+        bootstrap_audience: pilot["bootstrap_audience"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_AUDIENCE_MISSING"))?
+            .into(),
+        mock_config,
+        mock_ready: ready,
+        ca_path,
+        owner_init_data: owner,
+        reviewer_init_data: reviewer,
+        owner_credential: external["owner_credential"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
+            .into(),
+        reviewer_credential: external["reviewer_credential"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
+            .into(),
+        reviewer_factor_id: factor.into(),
+        byob_token: external["byob_token"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
+            .into(),
+        byob_chat_id: -10012345,
+        core_args: args,
+        fixture: f,
+    })
+}
+impl PreparedPilot {
+    pub fn restart(&mut self) -> Result<()> {
+        self.fixture.stop_core()?;
+        self.fixture
+            .start_core_with_mock(&self.core_args, &self.mock_ready, &self.ca_path)
+    }
+    /// Real platform ingress; no direct mock send or fake start URL.
+    pub fn webhook(&self, update: serde_json::Value) -> Result<serde_json::Value> {
+        let origin = url::Url::parse(&self.origin).map_err(err)?;
+        let host = origin[url::Position::BeforeHost..url::Position::AfterPort].to_owned();
+        self.fixture.request(&serde_json::json!({"url":format!("{}/v2/telegram/webhook/platform",self.core_http_url),"method":"POST","headers":{"host":host,"content-type":"application/json","x-telegram-bot-api-secret-token":self.fixture.inputs.get("WEBHOOK_SECRET")?},"body":update}))
+    }
+    pub fn observed_start_url(&self) -> Result<String> {
+        let value = self.fixture.request(
+            &serde_json::json!({"url":format!("{}/__fixture/start",self.mock_ready.bot_api_url)}),
+        )?;
+        if value["status"] != 200 {
+            return Err(FixtureError("LIVE_ACT_REAL_START_NOT_OBSERVED"));
+        }
+        value["body"]["url"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or(FixtureError("LIVE_ACT_REAL_START_NOT_OBSERVED"))
+    }
+    /// Actual current native cookie goes through the real WorkerAdmission gate.
+    /// Caller supplies actual operation/event IDs returned by protocol outcomes.
+    pub fn worker(
+        &self,
+        session_cookie: &str,
+        request: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let u = url::Url::parse(&self.origin).map_err(err)?;
+        self.fixture.request(&serde_json::json!({"url":format!("{}/internal/worker/admit",self.core_http_url),"method":"POST","headers":{"host":u[url::Position::BeforeHost..url::Position::AfterPort].to_owned(),"content-type":"application/json","x-worker-session-cookie":session_cookie},"body":request}))
+    }
+    /// Read-only PRIVATE aggregate observation, not a response/authority object.
+    pub async fn read_aggregate_private(&self) -> Result<serde_json::Value> {
+        let mut db = self.fixture.connect().await?;
+        let value = sqlx::query_scalar::<_, serde_json::Value>(
+            "SELECT payload FROM dev11_mfa.state WHERE id='isolated-functional'",
+        )
+        .fetch_one(&mut db)
+        .await
+        .map_err(err)?;
+        db.close().await.map_err(err)?;
+        Ok(value)
+    }
+    pub async fn effect_operation_private(&self, id: &str) -> Result<serde_json::Value> {
+        self.read_aggregate_private().await?["effect_outbox"]["operations"]
+            .get(id)
+            .cloned()
+            .ok_or(FixtureError("LIVE_ACT_ACTUAL_EFFECT_NOT_FOUND"))
+    }
+    pub async fn cleanup(&mut self) -> Result<()> {
+        self.fixture.cleanup().await
     }
 }
