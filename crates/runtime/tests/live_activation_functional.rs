@@ -21,6 +21,7 @@ struct BrowserEvidence {
     project_id: String,
     resource_id: String,
     binding_id: String,
+    policy: PolicyEvidence,
     source_commit: String,
     source_tree: String,
     separate_cookie_contexts: u8,
@@ -33,6 +34,23 @@ struct BrowserEvidence {
     frozen_mutations: u32,
     screenshot_names: Vec<String>,
     safe_requests: Vec<SafeRequestCount>,
+}
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct PolicyEvidence {
+    provider_update_id: u64,
+    event_id: String,
+    input_id: String,
+    rule_id: String,
+    rule_version: String,
+    evaluation_id: String,
+    causal_commit_id: String,
+    plan_id: String,
+    root_id: String,
+    operation_id: String,
+    effect_id: String,
+    adapter_calls: u64,
+    terminal_replay_no_send: bool,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -161,6 +179,90 @@ async fn current_admission_version(fixture: &TargetFixture, candidate: &str) -> 
     Ok(version as u64)
 }
 
+/// Read-only selectors, never a capability: worker reauthenticates the Node-only
+/// Tenant cookie and performs all current PDP/source/UOW checks itself.
+async fn current_membership_scope(
+    pilot: &PreparedPilot,
+    project: &str,
+    resource: &str,
+    binding_id: &str,
+    subject: &str,
+) -> Result<serde_json::Value> {
+    use serde_json::json;
+    let state = pilot.read_aggregate_private().await?;
+    let binding = &state["byob"]["bindings"][binding_id];
+    let record = &state["byob"]["resources"]["records"][resource];
+    require(
+        binding["status"] == "ACTIVE"
+            && binding["project_id"] == project
+            && binding["primary_resource_id"] == resource
+            && record["target"]["project_id"] == project
+            && record["target"]["binding_id"] == binding_id
+            && record["target"]["resource_id"] == resource,
+        "LIVE_ACT_CURRENT_MEMBERSHIP_SCOPE_MISSING",
+    )?;
+    let mut db = pilot.fixture.connect().await?;
+    let now: i64 =
+        sqlx::query_scalar("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint")
+            .fetch_one(&mut db)
+            .await
+            .map_err(|_| FixtureError("LIVE_ACT_DB_CLOCK_FAILED"))?;
+    sqlx::Connection::close(db)
+        .await
+        .map_err(|_| FixtureError("LIVE_ACT_OBSERVER_CLOSE_FAILED"))?;
+    let grants = state["authority"]["grants"]
+        .as_object()
+        .ok_or(FixtureError("LIVE_ACT_ACTUAL_GRANTS_MISSING"))?;
+    let grant = grants
+        .values()
+        .find(|grant| {
+            grant["subject_id"] == subject
+                && grant["status"] == "ACTIVE"
+                && grant["ownership_epoch"] == binding["ownership_epoch"]
+                && grant["expires_at"]
+                    .as_i64()
+                    .is_none_or(|expires| expires > now)
+                && grant["actions"]
+                    .as_array()
+                    .is_some_and(|actions| actions.iter().any(|a| a == "moderation.restrict"))
+                && grant["scope"]["project_id"] == project
+                && (grant["scope"]["kind"] == "PROJECT"
+                    || (grant["scope"]["kind"] == "RESOURCE"
+                        && grant["scope"]["resource_id"] == resource))
+        })
+        .ok_or(FixtureError("LIVE_ACT_ACTUAL_RESTRICT_GRANT_MISSING"))?;
+    for value in [
+        &binding["version"],
+        &binding["epoch"],
+        &binding["credential_epoch"],
+        &record["version"],
+    ] {
+        require(
+            value
+                .as_u64()
+                .is_some_and(|v| v > 0 && v <= 9_007_199_254_740_991),
+            "LIVE_ACT_CURRENT_SCOPE_VERSION_INVALID",
+        )?;
+    }
+    for value in [
+        &grant["id"],
+        &binding["custody_receipt_id"],
+        &binding["bot_id"],
+    ] {
+        require(
+            value
+                .as_str()
+                .is_some_and(|v| !v.is_empty() && v.len() <= 128),
+            "LIVE_ACT_CURRENT_SCOPE_ID_INVALID",
+        )?;
+    }
+    Ok(
+        json!({"grant_id":grant["id"],"binding_epoch":binding["epoch"],"credential_epoch":binding["credential_epoch"],
+        "custody_receipt_id":binding["custody_receipt_id"],"binding_version":binding["version"],"resource_version":record["version"],
+        "bot_id":binding["bot_id"],"now_seconds":now}),
+    )
+}
+
 /// S2's source-bound private receipt. Agreement recorded in this commit body;
 /// absent/stale/incomplete receipts fail closed and never supply template PASS.
 #[derive(Deserialize)]
@@ -236,6 +338,14 @@ enum BrowserMessage {
     AdmissionVersion {
         id: u8,
         candidate_receipt_id: String,
+    },
+    #[serde(rename = "membership_scope")]
+    MembershipScope {
+        id: u8,
+        project_id: String,
+        resource_id: String,
+        binding_id: String,
+        subject_id: String,
     },
     #[serde(rename = "restart")]
     Restart { id: u8 },
@@ -358,9 +468,38 @@ async fn invoke_browser(
                 )?;
                 expected += 1;
             }
+            BrowserMessage::MembershipScope {
+                id,
+                project_id,
+                resource_id,
+                binding_id,
+                subject_id,
+            } => {
+                require(
+                    expected == 2
+                        && id == expected
+                        && [&project_id, &resource_id, &binding_id, &subject_id]
+                            .iter()
+                            .all(|v| !v.is_empty() && v.len() <= 128),
+                    "LIVE_ACT_IPC_SEQUENCE_INVALID",
+                )?;
+                let scope = current_membership_scope(
+                    pilot,
+                    &project_id,
+                    &resource_id,
+                    &binding_id,
+                    &subject_id,
+                )
+                .await?;
+                send_browser(
+                    &mut writer,
+                    &serde_json::json!({"type":"reply","id":id,"scope":scope}),
+                )?;
+                expected += 1;
+            }
             BrowserMessage::Restart { id } => {
                 require(
-                    expected == 2 && id == expected,
+                    expected == 3 && id == expected,
                     "LIVE_ACT_IPC_SEQUENCE_INVALID",
                 )?;
                 pilot.restart()?;
@@ -382,7 +521,7 @@ async fn invoke_browser(
             }
             BrowserMessage::Evidence { id, evidence } => {
                 require(
-                    expected == 3 && id == expected,
+                    expected == 4 && id == expected,
                     "LIVE_ACT_IPC_SEQUENCE_INVALID",
                 )?;
                 validate_browser(&evidence, &pilot.fixture)?;
@@ -456,71 +595,114 @@ fn mock_counts(pilot: &PreparedPilot) -> Result<serde_json::Value> {
 /// a committed live receipt and a real ACK attempt. SyntheticConfirmed is denied.
 async fn observed_policy_effect(pilot: &PreparedPilot, browser: &BrowserEvidence) -> Result<()> {
     let state = pilot.read_aggregate_private().await?;
-    let outbox = &state["effect_outbox"];
-    let operations = outbox["operations"]
-        .as_object()
-        .ok_or(FixtureError("LIVE_ACT_OUTBOX_MISSING"))?;
-    for (operation_id, operation) in operations {
-        if operation["status"] != "CONFIRMED" {
-            continue;
-        }
-        let Some(effect_id) = operation["effect_id"].as_str() else {
-            continue;
-        };
-        let effect = &outbox["effects"][effect_id];
-        if effect["authority"]["coordinates"]["project_id"] != browser.project_id
-            || effect["authority"]["coordinates"]["resource_id"] != browser.resource_id
-        {
-            continue;
-        }
-        let automation = &effect["automation"];
-        let Some(root) = automation["root_id"].as_str() else {
-            continue;
-        };
-        let Some(evaluation) = automation["evaluation_id"].as_str() else {
-            continue;
-        };
-        let Some(plan) = automation["plan_id"].as_str() else {
-            continue;
-        };
-        let Some(item) = automation["item_id"].as_str() else {
-            continue;
-        };
-        let causal = &state["causal"];
-        if causal["roots"][root].is_null()
-            || causal["evaluations"][evaluation]["commit_id"]
-                .as_str()
-                .is_none()
-            || causal["plans"][plan].is_null()
-            || causal["items"][item]["outbox"]["operation_id"] != *operation_id
-        {
-            continue;
-        }
-        let Some(attempts) = effect["attempt_ids"].as_array() else {
-            continue;
-        };
-        for attempt in attempts {
-            let Some(attempt_id) = attempt.as_str() else {
-                continue;
-            };
-            let ack = &outbox["attempts"][attempt_id];
-            let live = &outbox["live_evidence"][attempt_id];
-            if ack["status"] == "ACK_SUCCESS"
-                && ack["result"].is_null()
-                && ack["send_started_at"].is_number()
-                && ack["completed_at"].is_number()
-                && live["kind"] == "LiveConfirmed"
-                && live["operation_id"] == *operation_id
-                && live["effect_id"] == effect_id
-                && live["receipt_id"].as_str().is_some_and(|s| !s.is_empty())
-            {
-                return Ok(());
-            }
-        }
+    let p = &browser.policy;
+    require(
+        p.provider_update_id > 0 && p.adapter_calls == 1 && p.terminal_replay_no_send,
+        "LIVE_ACT_POLICY_REPLAY_OR_ADAPTER_NOT_OBSERVED",
+    )?;
+    let event = &state["event_inbox"]["records"][&p.event_id];
+    let input = &state["rules_inputs"]["records"][&p.input_id];
+    require(
+        event["event_id"] == p.event_id
+            && event["quarantined"] == false
+            && event["update"]["update_id"].as_u64() == Some(p.provider_update_id)
+            && event["update"]["membership"] == "PRESENT"
+            && input["source_event_id"] == p.event_id
+            && input["source_digest"] == event["normalized_digest"]
+            && input["fixture"] == "PROVIDER_MEMBERSHIP_PRESENT"
+            && input["coordinates"]["resource_id"] == browser.resource_id
+            && input["coordinates"]["binding_id"] == browser.binding_id,
+        "LIVE_ACT_POLICY_SOURCE_NOT_CORRELATED",
+    )?;
+    for consumer in ["OBSERVATION_PROJECTION", "LOCAL_REVIEW_PROJECTION"] {
+        let progress = &state["event_inbox"]["consumers"]["progress"][&p.event_id][consumer];
+        let result_id = progress["result_id"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_POLICY_CONSUMER_MARKER_MISSING"))?;
+        let result = &state["event_inbox"]["consumers"]["results"][result_id];
+        require(
+            result["event_id"] == p.event_id
+                && result["digest"] == event["normalized_digest"]
+                && progress["digest"] == result["digest"],
+            "LIVE_ACT_POLICY_CONSUMER_RESULT_MISMATCH",
+        )?;
     }
-    Err(FixtureError(
-        "LIVE_ACT_POLICY_CREATED_LIVE_EFFECT_NOT_OBSERVED",
-    ))
+    let causal = &state["causal"];
+    let evaluation = &causal["evaluations"][&p.evaluation_id];
+    let commit = &causal["commits"][&p.causal_commit_id];
+    let plan = &causal["plans"][&p.plan_id];
+    let canonical = evaluation["key"]["rule_version"]
+        .to_string()
+        .parse::<genezis_contracts::PositiveInteger>()
+        .map_err(|_| FixtureError("LIVE_ACT_POLICY_RULE_VERSION_INVALID"))?
+        .to_string();
+    require(
+        canonical == p.rule_version
+            && evaluation["key"]["rule_id"] == p.rule_id
+            && evaluation["key"]["input_id"] == p.input_id
+            && evaluation["input"]["source_event_id"] == p.event_id
+            && evaluation["root_id"] == p.root_id
+            && evaluation["commit_id"] == p.causal_commit_id
+            && commit["status"] == "MATCH"
+            && commit["evaluation_id"] == p.evaluation_id
+            && commit["plan_id"] == p.plan_id
+            && plan["evaluation_id"] == p.evaluation_id
+            && plan["commit_id"] == p.causal_commit_id
+            && plan["root_id"] == p.root_id
+            && plan["input_id"] == p.input_id
+            && causal["roots"][&p.root_id]["key"]["source_event_id"] == p.event_id,
+        "LIVE_ACT_POLICY_EVALUATION_PLAN_MISMATCH",
+    )?;
+    let items = plan["item_ids"]
+        .as_array()
+        .ok_or(FixtureError("LIVE_ACT_POLICY_PLAN_ITEMS_MISSING"))?;
+    require(items.len() == 1, "LIVE_ACT_POLICY_WHOLE_PLAN_MISMATCH")?;
+    let item_id = items[0]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_POLICY_ITEM_ID_MISSING"))?;
+    let item = &causal["items"][item_id];
+    let outbox = &state["effect_outbox"];
+    let operation = &outbox["operations"][&p.operation_id];
+    let effect = &outbox["effects"][&p.effect_id];
+    require(
+        item["outbox"]["operation_id"] == p.operation_id
+            && item["outbox"]["effect_id"] == p.effect_id
+            && operation["effect_id"] == p.effect_id
+            && operation["status"] == "CONFIRMED"
+            && effect["operation_id"] == p.operation_id
+            && effect["automation"]["item_id"] == item_id
+            && effect["automation"]["evaluation_id"] == p.evaluation_id
+            && effect["automation"]["plan_id"] == p.plan_id
+            && effect["automation"]["rule_version"] == p.rule_version
+            && effect["causation"]["event_id"] == p.event_id
+            && effect["intent"]["kind"] == "AUTOMATIC_RULE"
+            && effect["intent"]["action"]["type"] == "restrict"
+            && effect["intent"]["action"]["durationSeconds"] == 30
+            && effect["intent"]["provider_user_id"] == event["update"]["provider_user_id"]
+            && effect["authority"]["coordinates"]["project_id"] == browser.project_id
+            && effect["authority"]["coordinates"]["resource_id"] == browser.resource_id,
+        "LIVE_ACT_POLICY_OUTBOX_LINK_MISMATCH",
+    )?;
+    let attempts = effect["attempt_ids"]
+        .as_array()
+        .ok_or(FixtureError("LIVE_ACT_POLICY_ACK_MISSING"))?;
+    require(attempts.len() == 1, "LIVE_ACT_POLICY_REPLAY_RESENT")?;
+    let attempt = attempts[0]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_POLICY_ACK_MISSING"))?;
+    let ack = &outbox["attempts"][attempt];
+    let live = &outbox["live_evidence"][attempt];
+    require(
+        ack["status"] == "ACK_SUCCESS"
+            && ack["result"].is_null()
+            && ack["send_started_at"].is_number()
+            && ack["completed_at"].is_number()
+            && live["kind"] == "LiveConfirmed"
+            && live["operation_id"] == p.operation_id
+            && live["effect_id"] == p.effect_id
+            && live["receipt_id"].as_str().is_some_and(|s| !s.is_empty()),
+        "LIVE_ACT_REAL_POLICY_ACK_MISSING",
+    )
 }
 
 /// Consume exact current S4 mounted input paths/pins, then run S2's actual
@@ -629,7 +811,7 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
     )?;
     observed.insert(1, true);
     let config = json!({"origin":pilot.origin,"chromeBin":pilot.fixture.inputs.path("CHROME_BIN")?,
-        "screenshotDir":pilot.fixture.inputs.path("SCREENSHOT_DIR")?,"sourceCommit":pilot.fixture.inputs.get("SOURCE_COMMIT")?,
+        "botApiUrl":pilot.mock_ready.bot_api_url,"screenshotDir":pilot.fixture.inputs.path("SCREENSHOT_DIR")?,"sourceCommit":pilot.fixture.inputs.get("SOURCE_COMMIT")?,
         "sourceTree":pilot.fixture.inputs.get("SOURCE_TREE")?,"reviewerInitData":pilot.reviewer_init_data,
         "mockConfigPath":pilot.mock_config,"caPath":pilot.ca_path,"ownerCredential":pilot.owner_credential,
         "reviewerCredential":reviewer.credential(),"reviewerSubjectId":reviewer.subject_id(),"byobToken":pilot.byob_token,"chatId":pilot.byob_chat_id.to_string()});
@@ -664,7 +846,7 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
         "LIVE_ACT_BYOB_MUTATION_MISSING",
     )?;
     observed.insert(5, true);
-    // Missing producer/worker outcome is a real failure, never an empty PASS.
+    // Exact policy producer/worker correlation must survive the later restart.
     observed_policy_effect(pilot, &browser).await?;
     let effects = mock_counts(pilot)?;
     let methods = [

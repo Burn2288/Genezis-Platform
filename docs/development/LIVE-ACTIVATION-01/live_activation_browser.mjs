@@ -3,12 +3,12 @@
 // This module mocks only the official SDK/provider boundary, never Core HTTP.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash, X509Certificate } from 'node:crypto';
+import { createHash, X509Certificate, randomInt, randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { signProviderAssertion, readPrivateJson } from './live_activation_fixture.mjs';
+import { signProviderAssertion, readPrivateJson, requestJson } from './live_activation_fixture.mjs';
 
 const SDK = 'https://oauth.telegram.org/js/telegram-login.js?6';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -226,7 +226,7 @@ export async function firstOwnerAdmission(owner, reviewer, inputs) {
   const session = await owner.wait(() => owner.records.findLast(r => r.path === '/v2/contracts/CR-02.session.read.v1'
     && r.body.result?.scope_kind === 'TENANT'), 'tenant_cookie_read');
   assert.equal(session.body.result.tenant_id, projectId); assert.equal(session.body.result.purpose, 'STANDARD');
-  return { projectId, factorId, enrollmentId: begin.body.result.enrollment_id, contextRef };
+  return { projectId, factorId, subjectId: id(session.body.result.subject_id), enrollmentId: begin.body.result.enrollment_id, contextRef };
 }
 
 export async function confirmedMutation(owner, reviewer, commandId, prepare, inputs, factorId) {
@@ -356,9 +356,9 @@ export async function installSignedWebAppBoundary(page, initData) {
 // by the Rust/fixture entrypoint. No dynamic success is claimed before that wiring.
 export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, sourceCommit, sourceTree,
   reviewerInitData, reviewerSubjectId, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId, certificateSpki,
-  nominate, restartCore }) {
+  nominate, membershipScope, restartCore, botApiUrl, caPath }) {
   assert.match(sourceCommit, /^[a-f0-9]{40}$/); assert.match(sourceTree, /^[a-f0-9]{40}$/);
-  assert.equal(typeof nominate, 'function'); assert.equal(typeof restartCore, 'function');
+  assert.equal(typeof nominate, 'function'); assert.equal(typeof membershipScope, 'function'); assert.equal(typeof restartCore, 'function');
   assert.match(chatId, /^-[1-9][0-9]*$/);
   const inputs = { ownerCredential, reviewerCredential, byobToken, chatId };
   const canaries = [ownerCredential, reviewerCredential, byobToken, reviewerInitData];
@@ -387,6 +387,8 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     await screenshot(owner, '03_committed_tenant.png');
     const byob = await nativeByob(owner, reviewer, inputs, admitted.factorId);
     await screenshot(owner, '04_active_byob.png');
+    const scope = await membershipScope({ projectId: admitted.projectId, resourceId: byob.resourceId, bindingId: byob.bindingId, subjectId: admitted.subjectId });
+    const policy = await policyMembershipJourney(owner, { ...admitted, ...byob }, scope, { botApiUrl, caPath, oidcConfig });
     const persisted = await persistPreferenceAcrossRestart(owner, restartCore);
     assert(persisted.acknowledged && persisted.persisted && persisted.noRepeatedExchange);
     await screenshot(owner, '05_persisted_reload.png');
@@ -404,7 +406,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     assert.equal(countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'), 1);
     assert.equal(countPath('/v2/contracts/CR-02.preferences.update.v1'), 1);
     assert(owner.tenantReads >= 2, 'two_actual_tenant_hydrations_required');
-    evidence = { project_id: admitted.projectId, resource_id: byob.resourceId, binding_id: byob.bindingId, source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
+    evidence = { policy, project_id: admitted.projectId, resource_id: byob.resourceId, binding_id: byob.bindingId, source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
       sdk_boundary_calls: owner.sdkCalls, verified_provider_consumes: countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'),
       tenant_session_reads: owner.tenantReads, acknowledged_mutations: 1,
       persisted_after_restart: true, no_repeated_exchange: true, frozen_mutations: 5,
@@ -431,7 +433,7 @@ export async function issueCurrentNomination(owner, candidateReceiptId, csrf, cu
 }
 
 // Private stdin/stdout are an IPC transport, never functional stdout/artifacts.
-// Exactly one initial config, two requests/replies, then one safe evidence line.
+// Exactly one initial config, three bounded requests/replies, then safe evidence.
 class PrivateLines {
   constructor() {
     this.buffer = ''; this.lines = []; this.waiter = null; this.failed = false; this.received = 0;
@@ -442,7 +444,7 @@ class PrivateLines {
       let split;
       while ((split = this.buffer.indexOf('\n')) >= 0) {
         const line = this.buffer.slice(0, split); this.buffer = this.buffer.slice(split + 1);
-        if (++this.received > 3 || !line || Buffer.byteLength(line) > 262144) { this.fail(); return; }
+        if (++this.received > 4 || !line || Buffer.byteLength(line) > 262144) { this.fail(); return; }
         if (this.waiter) { const waiter = this.waiter; this.waiter = null; waiter.resolve(line); }
         else if (this.lines.length < 1) this.lines.push(line); else { this.fail(); return; }
       }
@@ -476,7 +478,7 @@ async function main() {
     const initial = await channel.read(); closedKeys(initial, ['type', 'config']); assert.equal(initial.type, 'init');
     config = initial.config;
     closedKeys(config, ['origin', 'chromeBin', 'screenshotDir', 'sourceCommit', 'sourceTree', 'reviewerInitData',
-      'mockConfigPath', 'caPath', 'ownerCredential', 'reviewerCredential', 'reviewerSubjectId', 'byobToken', 'chatId']);
+      'mockConfigPath', 'caPath', 'botApiUrl', 'ownerCredential', 'reviewerCredential', 'reviewerSubjectId', 'byobToken', 'chatId']);
     const oidcConfig = readPrivateJson(config.mockConfigPath);
     // Trust only this disposable fixture leaf's verified key in this process.
     // Core independently validates actual JWKS TLS against its mounted CA.
@@ -494,15 +496,21 @@ async function main() {
         assert.equal(reply.type, 'reply'); assert.equal(reply.id, sequence);
         return issueCurrentNomination(owner, candidateReceiptId, csrf, reply.admission_version);
       },
-      restartCore: async () => {
+      membershipScope: async ({ projectId, resourceId, bindingId, subjectId }) => {
         assert.equal(++sequence, 2);
+        await channel.send({ type: 'membership_scope', id: sequence, project_id: id(projectId), resource_id: id(resourceId), binding_id: id(bindingId), subject_id: id(subjectId) });
+        const reply = await channel.read(); closedKeys(reply, ['type', 'id', 'scope']);
+        assert.equal(reply.type, 'reply'); assert.equal(reply.id, sequence); return reply.scope;
+      },
+      restartCore: async () => {
+        assert.equal(++sequence, 3);
         await channel.send({ type: 'restart', id: sequence });
         const reply = await channel.read(); closedKeys(reply, ['type', 'id', 'restarted']);
         assert.equal(reply.type, 'reply'); assert.equal(reply.id, sequence); assert.equal(reply.restarted, true);
       },
     });
-    assert.equal(sequence, 2);
-    await channel.send({ type: 'evidence', id: 3, evidence });
+    assert.equal(sequence, 3);
+    await channel.send({ type: 'evidence', id: 4, evidence });
   } catch {
     // No caught exception, provider payload or credential reaches the parent.
     await channel.send({ type: 'failed' }).catch(() => {}); process.exitCode = 1;
@@ -512,3 +520,72 @@ async function main() {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+
+// Only the existing Chromium Tenant cookie authenticates Core; it never crosses
+// stdout IPC. External membership is a declared mock observation, not an outcome.
+export async function policyMembershipJourney(owner, ids, scope, { botApiUrl, caPath, oidcConfig }) {
+  closedKeys(scope, ['grant_id', 'binding_epoch', 'credential_epoch', 'custody_receipt_id', 'binding_version', 'resource_version', 'bot_id', 'now_seconds']);
+  for (const field of ['binding_epoch', 'credential_epoch', 'binding_version', 'resource_version', 'now_seconds']) {
+    assert(Number.isSafeInteger(scope[field]) && scope[field] > 0, 'actual_membership_scope_counter');
+  }
+  const binding = await pageContract(owner, 'CR-01.binding.read.v1', { binding_id: ids.bindingId }, { kind: 'TENANT', tenant_id: ids.projectId });
+  for (const [field, expected] of [['binding_id', ids.bindingId], ['primary_resource_id', ids.resourceId],
+    ['custody_receipt_id', scope.custody_receipt_id], ['binding_epoch', scope.binding_epoch],
+    ['credential_epoch', scope.credential_epoch], ['version', scope.binding_version], ['bot_id', scope.bot_id]]) assert.equal(binding[field], expected);
+  assert.equal(binding.binding_state, 'ACTIVE');
+  const byob = oidcConfig.bots.find(bot => String(bot.id) === scope.bot_id);
+  assert(byob && byob !== oidcConfig.bots[0], 'actual_byob_scope_required');
+  assert.match(botApiUrl, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
+  const mock = async (endpoint, body) => {
+    const reply = await requestJson({ url: `${botApiUrl}${endpoint}`, ...(body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body }) });
+    assert.equal(reply.status, 200, 'membership_mock_request_failed'); return reply.body;
+  };
+  const cookies = await owner.call('Network.getCookies', { urls: [owner.origin] });
+  let cookie = cookies.cookies.find(value => value.name === 'genezis_session')?.value;
+  assert.equal(typeof cookie, 'string'); assert(cookie.length > 32, 'actual_tenant_cookie_missing');
+  const selectors = { binding_id: ids.bindingId, custody_receipt_id: id(scope.custody_receipt_id),
+    binding_epoch: scope.binding_epoch, credential_epoch: scope.credential_epoch,
+    resource_id: ids.resourceId, grant_id: id(scope.grant_id) };
+  const worker = async bodyText => {
+    const reply = await requestJson({ url: `${owner.origin}/internal/worker/admit`, method: 'POST', ca_file: caPath,
+      headers: { 'content-type': 'application/json', origin: owner.origin, 'x-worker-session-cookie': cookie }, body_text: bodyText });
+    assert.equal(reply.status, 200, 'actual_policy_worker_rejected'); return reply.body;
+  };
+  try {
+    const rule = { ruleId: `liveact-membership-${randomUUID()}`, tenantId: ids.projectId, resourceId: ids.resourceId,
+      version: 1, enabled: true, trigger: 'MODERATION_FACT', limitsVersion: 2,
+      predicate: { op: 'all', args: [{ op: 'eq', field: 'fact.kind', value: 'TELEGRAM_MEMBERSHIP_PRESENT' }, { op: 'eq', field: 'fact.count', value: 1 }] },
+      actions: [{ type: 'restrict', durationSeconds: 30, dimension: 'sendMessages' }] };
+    const configured = await worker(JSON.stringify({ op: 'configure_membership_rule', ...selectors, rule_json: JSON.stringify(rule) }));
+    assert.equal(configured.status, 'RULE_SAVED'); assert.equal(configured.rule_id, rule.ruleId);
+    // Preserve the actual unbounded canonical JSON number without Number/float.
+    assert.match(configured.rule_version, /^[1-9][0-9]*e[0-9]+$/);
+    const pollBase = JSON.stringify({ op: 'poll_membership_event', ...selectors, rule_id: id(configured.rule_id) });
+    const poll = pollBase.slice(0, -1) + ',"rule_version":' + configured.rule_version + '}';
+    const membership = { update_id: randomInt(1, 2147483647), date: scope.now_seconds,
+      user_id: randomInt(1000000000, 2000000000), status: 'member' };
+    assert(!oidcConfig.bots.some(bot => Number(bot.id) === membership.user_id));
+    assert.notEqual(membership.user_id, Number(oidcConfig.oidc.user_id));
+    assert.notEqual(membership.user_id, Number(oidcConfig.reviewer_user_id));
+    await mock('/__fixture/membership', { bot_id: Number(scope.bot_id), membership });
+    const before = await mock('/__fixture/counts');
+    const outcome = await worker(poll);
+    assert.equal(outcome.status, 'POLICY_EVALUATED'); assert.equal(outcome.disposition, 'MATCH');
+    assert.equal(outcome.provider_update_id, membership.update_id); assert.equal(outcome.consumer_applied_count, 2);
+    assert.equal(outcome.rule_id, configured.rule_id); assert.equal(outcome.rule_version, configured.rule_version);
+    assert.equal(outcome.effect_status, 'CONFIRMED'); assert.equal(outcome.adapter_calls, 1);
+    assert.equal(outcome.unknown_effect_id, null);
+    assert.equal(outcome.operation_ids.length, 1); assert.equal(outcome.operation_ids[0], outcome.operation_id);
+    const after = await mock('/__fixture/counts');
+    assert.equal(after.restrictChatMember, (before.restrictChatMember ?? 0) + 1);
+    const replay = await worker(poll);
+    assert.equal(replay.status, 'EVALUATION_REPLAY'); assert.equal(replay.consumer_applied_count, 0); assert.equal(replay.adapter_calls, 0);
+    for (const field of ['inbox_event_id', 'input_id', 'rule_id', 'rule_version', 'evaluation_id', 'causal_commit_id', 'plan_id', 'root_id']) assert.equal(replay[field], outcome[field]);
+    assert.deepEqual(replay.operation_ids, outcome.operation_ids);
+    const terminal = await mock('/__fixture/counts'); assert.equal(terminal.restrictChatMember, after.restrictChatMember);
+    return { provider_update_id: outcome.provider_update_id, event_id: id(outcome.inbox_event_id), input_id: id(outcome.input_id),
+      rule_id: id(outcome.rule_id), rule_version: outcome.rule_version, evaluation_id: id(outcome.evaluation_id),
+      causal_commit_id: id(outcome.causal_commit_id), plan_id: id(outcome.plan_id), root_id: id(outcome.root_id),
+      operation_id: id(outcome.operation_id), effect_id: id(outcome.effect_id), adapter_calls: outcome.adapter_calls, terminal_replay_no_send: true };
+  } finally { cookie = ''; for (const value of cookies.cookies) value.value = ''; }
+}
