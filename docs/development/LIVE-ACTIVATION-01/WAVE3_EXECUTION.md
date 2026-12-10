@@ -20,6 +20,14 @@ One file has one editor. No source/template/fixture is accepted as executed evid
 
 ## Shared setup contract
 
+## Progress accounting, fixed before implementation
+
+Engineering total is65% after Wave2. Wave3 contributes15 points through five equal delivery gates: shared fixture, security target, functional Rust target, browser journey, ROOT integrated compilation/contract check. A complete published gate adds3 total points/20 Wave3 points; partial code/time/file counts do not close a gate. Wave4 actual CI/release and Final remain separate. Per-stream bars describe the current assignment: actual API checkpoint20%, owned implementation40%, connected peer inputs60%, necessary verification80%, complete GitHub delivery100%. S1's finite support guide and S5's read-only matrix do not substitute for the five implementation gates. ROOT coordination is3/7=43%; independent acceptance remains separate and NOT_SUBMITTED.
+
+All five full assignments were actually delivered to the existing durable chat IDs after registration commit562fefd2; no rejected ACTIVE send is counted as delivery. No new chat/session/automation was created. New Wave3 per-stream bars start at0, preserving completed Wave2 work.
+
+## Shared setup contract (continued)
+
 Use the existing pinned Rust1.85/Node22.14/Cargo.lock/vendor and runner CLI: `--repo PATH --output NEW_OUTSIDE_REPO --schema DEV10_SQL --schema DEV11_SQL --run-once`. Use exactly its 22 private LIVE_ACT_ environment names; no guessed new runner target/environment convention. Additional fixture-private files/explicit CLI arguments must be published by Stream4 and shared with2/3. Keep secrets out of public stdout, URLs, screenshots and artifacts.
 
 The two Rust integration targets may include the same Stream4-owned fixture module. Security executes once before functional; each gets fresh owned state/work directories and isolated database lifecycle, without production services or copied ready outcomes. Reuse existing libraries/helpers, not a generic test framework. Actual HTTP/cookies/current guards remain the subject; the debug harness feature may support declared initial fixture provisioning but may not turn release Core into a session adapter or open fixture authority constructors in pilot.
