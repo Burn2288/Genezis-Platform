@@ -601,3 +601,69 @@ impl BootstrapPolicy {
         window(&r.not_before, &r.expires_at, now)
     }
 }
+
+#[cfg(test)]
+pub(super) mod tests {
+    use super::*;
+    use std::{os::fd::AsFd, path::PathBuf};
+    pub(crate) const NOW: i64 = 1_900_000_000;
+    pub(crate) fn fixture_policy(name: &str) -> Result<BootstrapPolicy> {
+        let root = PathBuf::from(
+            std::env::var("B08_S3_FIXTURES")
+                .expect("explicit isolated mounted policy fixture required"),
+        )
+        .join(name);
+        let dir = std::fs::File::open(&root).expect("owned fixture directory");
+        let epoch: PositiveInteger = "1".parse().unwrap();
+        let mut resolver = SecretResolver::new(dir.as_fd(), epoch.clone())
+            .expect("actual strict SecretResolver custody");
+        let hash = |key: &str| sha256(&std::fs::read(root.join(key).join("1")).unwrap());
+        let refs = BootstrapPolicyRefs {
+            policy_ref: "file:///policy?version=1".into(),
+            policy_sha256: hash("policy"),
+            issuer_registry_sha256: hash("issuers"),
+            reviewer_registry_sha256: hash("reviewers"),
+            deployment_id: "isolated-b08".into(),
+            bootstrap_audience: "isolated-bootstrap".into(),
+            origin: "https://example.invalid".into(),
+        };
+        BootstrapPolicy::load(&mut resolver, &epoch, &refs, NOW)
+    }
+    #[test]
+    fn current_mounted_policy_key_scopes_and_distinct_reviewer() {
+        let policy = fixture_policy("valid").unwrap();
+        assert_eq!(
+            policy
+                .eligible_reviewer("nominee-identity", NOW)
+                .unwrap()
+                .reviewer_id,
+            "reviewer-a"
+        );
+        assert!(policy.eligible_reviewer("reviewer-identity", NOW).is_err());
+        assert!(policy.ensure_valid_at(NOW + 100_000_000).is_err());
+        let changed = fixture_policy("version2").unwrap();
+        assert_eq!(
+            policy.ensure_current(&changed, NOW),
+            Err(BootstrapInputError::Stale)
+        );
+        assert!(fixture_policy("revoked").is_err());
+        assert!(fixture_policy("wrong_scope").is_err());
+        assert!(fixture_policy("wrong_key").is_err());
+        assert!(fixture_policy("expired").is_err());
+        assert!(fixture_policy("duplicate").is_err());
+        assert!(fixture_policy("unknown").is_err());
+    }
+    #[test]
+    fn duplicate_json_at_all_depths_and_unknown_closed_policy_denied() {
+        assert!(strict_json::<serde_json::Value>(br#"{"x":{"y":1,"y":2}}"#, 128).is_err());
+        assert!(
+            strict_json::<IssuerRegistry>(br#"{"version":1,"issuers":[],"unknown":true}"#, 128)
+                .is_err()
+        );
+        assert!(
+            strict_json::<ReviewerRegistry>(br#"{"version":1,"version":2,"reviewers":[]}"#, 128)
+                .is_err()
+        );
+        assert!(strict_json::<serde_json::Value>(br#"{"x":1} {}"#, 128).is_err());
+    }
+}
