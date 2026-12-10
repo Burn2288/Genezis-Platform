@@ -7371,7 +7371,7 @@ pub(crate) fn prepare_live_wizard(
     live_error(actor.ensure_current(clock.value()))?;
     let (cmd, rid, key, tenant, resource, version, _refs, digest, work) = match command {
         "CR-01.custody.intake.v1" => {
-            let mut req: CustodyIntakeRequest = serde_json::from_value(request.clone())
+            let mut req: LiveStageCustodyRequest = serde_json::from_value(request.clone())
                 .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
             let token_hash = sha256_domain_hex(CUSTODY_MAC_DOMAIN, req.input.token.as_bytes());
             let bytes = std::mem::take(&mut req.input.token).into_bytes();
@@ -7392,8 +7392,8 @@ pub(crate) fn prepare_live_wizard(
             let digest = sha256_domain_hex(
                 IDEM_PAYLOAD_DOMAIN,
                 format!(
-                    "live-intake:{tenant}:{}:{}:{}:{token_hash}",
-                    req.input.resource_id, req.input.binding_id, req.input.purpose
+                    "live-intake:{tenant}:{}:{}:{token_hash}",
+                    req.input.resource_id, req.input.purpose
                 )
                 .as_bytes(),
             );
@@ -8261,6 +8261,28 @@ fn native_project_data_projection(
         "next_action":"REGISTER_PRIMARY_RESOURCE","tenant_authority":false}))
 }
 
+// Closed LIVE STAGE DTOs. Historical input structs above remain unchanged.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LiveStageCustodyInput { resource_id: String, token: String, purpose: String }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LiveStageCustodyRequest {
+    request_id: String, idempotency_key: String, expected_version: u64,
+    scope: WireScope, input: LiveStageCustodyInput,
+    #[serde(default)] security_references: Option<WireSecurityReferences>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LiveBindingStageInput { resource_id: String, custody_receipt_id: String, expected_receipt_version: u64 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LiveBindingStageRequest {
+    request_id: String, idempotency_key: String, expected_version: u64,
+    scope: WireScope, input: LiveBindingStageInput,
+    #[serde(default)] security_references: Option<WireSecurityReferences>,
+}
+
 /// S1 implements this using the actual current deployment reviewer registry and
 /// scoped current Session, including revocation/version checks. No request role.
 pub(crate) trait NativeStandardReviewTrust {
@@ -8304,11 +8326,12 @@ fn native_management_intent(
         }
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => {
             let (tenant, resource, version) = if command == "CR-01.custody.intake.v1" {
-                let mut req: CustodyIntakeRequest = serde_json::from_value(request.clone())
+                let mut req: LiveStageCustodyRequest = serde_json::from_value(request.clone())
                     .map_err(|_|ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
                 // This copy is not persisted; the intended token is represented
                 // only by the canonical payload digest in the native intent.
                 zeroize_string(&mut req.input.token);
+                if req.input.purpose != "STAGE" { return Err(ManagementError::invalid_request("LIVE_INTAKE_REQUIRES_STAGE")); }
                 (req.scope.require_tenant_scope()?.0, req.input.resource_id, req.expected_version)
             } else {
                 let req: ResourceControlVerifyRequest = serde_json::from_value(request.clone())
@@ -8318,6 +8341,12 @@ fn native_management_intent(
             let record = state.management_ops.resources.get(&resource).ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
             if record.tenant_id != tenant || record.version != version { return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT")); }
             (tenant, resource, version)
+        }
+        "CR-01.binding.stage.v1" => {
+            let req = parse_live_binding_stage(request)?;
+            let tenant = req.scope.require_tenant_scope()?.0;
+            validate_live_stage_data(state, actor, clock, &tenant, &req)?;
+            (tenant, req.input.custody_receipt_id, req.input.expected_receipt_version)
         }
         "CR-01.binding.activate.v1" => {
             let req: BindingActivateRequest = serde_json::from_value(request.clone())
@@ -8358,6 +8387,13 @@ fn ensure_native_management_target(
     let version = match intent.action.as_str() {
         "CR-01.resource.register.v1" if intent.target_id == tenant => state.authority.projects.get(tenant).map(|p|p.version),
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => state.management_ops.resources.get(&intent.target_id).filter(|r|r.tenant_id==tenant).map(|r|r.version),
+        "CR-01.binding.stage.v1" => state.byob.custody_receipts.get(&intent.target_id)
+            .filter(|r| r.binding_id.is_none() && r.view.tenant_id==tenant
+                && r.view.actor_subject_id==actor.subject_id() && r.view.actor_session_id==actor.session_id()
+                && r.view.audience==actor.audience() && r.view.identity_epoch==actor.epochs().identity.to_string()
+                && r.view.session_epoch==actor.epochs().session.to_string()
+                && clock.value().timestamp() >= r.view.issued_at && clock.value().timestamp() < r.view.expires_at)
+            .map(|r|r.version),
         "CR-01.binding.activate.v1" => state.management_ops.bindings.get(&intent.target_id).filter(|r|r.project_id==tenant).map(|r|r.version),
         _ => None,
     }.ok_or(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"))?;
@@ -8452,6 +8488,118 @@ pub(crate) fn handle_live_resource_register(
     let resource_id = outcome.envelope.pointer("/result/resource_id").and_then(Value::as_str).ok_or(ManagementError::invalid_state("REGISTERED_RESOURCE_RESULT_MISSING"))?;
     sync_native_resource_projection(state, &native.tenant, resource_id)?;
     Ok(outcome)
+}
+
+fn parse_live_binding_stage(request: &Value) -> Result<LiveBindingStageRequest, ManagementError> {
+    let req: LiveBindingStageRequest = serde_json::from_value(request.clone())
+        .map_err(|_|ManagementError::invalid_request("INVALID_LIVE_BINDING_STAGE_REQUEST"))?;
+    if !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.idempotency_key)
+        || !is_valid_opaque_id(&req.input.resource_id) || !is_valid_opaque_id(&req.input.custody_receipt_id)
+        || req.expected_version == 0 || req.input.expected_receipt_version == 0
+    { return Err(ManagementError::invalid_request("INVALID_LIVE_BINDING_STAGE_FIELDS")); }
+    Ok(req)
+}
+
+/// These are current DATA consistency checks, not a seal/authority constructor.
+/// The live mutation below additionally resolves actual private custody bytes.
+fn validate_live_stage_data(
+    state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    clock: &crate::identity::store::DbUtc, tenant: &str, req: &LiveBindingStageRequest,
+) -> Result<(), ManagementError> {
+    let resource = state.management_ops.resources.get(&req.input.resource_id)
+        .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+    let authority_resource = state.authority.resources.get(&req.input.resource_id)
+        .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+    let project = state.authority.projects.get(tenant).ok_or(ManagementError::not_found("PROJECT_NOT_FOUND"))?;
+    if project.status != ProjectStatus::Active || project.owner_subject_id != actor.subject_id()
+        || project.ownership_epoch == 0 || resource.tenant_id != tenant || resource.role != "PRIMARY"
+        || resource.state != "STAGED" || authority_resource.project_id != tenant
+        || authority_resource.status != ResourceStatus::Staged
+    { return Err(ManagementError::forbidden("LIVE_STAGE_RESOURCE_PROJECT_MISMATCH")); }
+    if resource.version != req.expected_version { return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT")); }
+    let saved = state.byob.custody_receipts.get(&req.input.custody_receipt_id)
+        .ok_or(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"))?;
+    let projection = state.management_ops.custody_receipts.get(&req.input.custody_receipt_id)
+        .ok_or(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"))?;
+    let view = &saved.view;
+    if saved.version != req.input.expected_receipt_version || saved.binding_id.is_some() {
+        return Err(ManagementError::version_conflict("CUSTODY_RECEIPT_VERSION_CONFLICT"));
+    }
+    if view.receipt_id != req.input.custody_receipt_id || view.tenant_id != tenant
+        || view.actor_subject_id != actor.subject_id() || view.actor_session_id != actor.session_id()
+        || view.audience != actor.audience() || view.identity_epoch != actor.epochs().identity.to_string()
+        || view.session_epoch != actor.epochs().session.to_string()
+        || projection.tenant_id != tenant || projection.resource_id != req.input.resource_id
+        || projection.bot_id != view.bot_id || projection.receipt_state != "STORED"
+        || !projection.receipt_usable || !projection.binding_id.is_empty()
+        || projection.receipt_version != saved.version
+    { return Err(ManagementError::forbidden("LIVE_STAGE_CUSTODY_MISMATCH")); }
+    if clock.value().timestamp() < view.issued_at || clock.value().timestamp() >= view.expires_at {
+        return Err(ManagementError::challenge_expired("CUSTODY_RECEIPT_EXPIRED"));
+    }
+    Ok(())
+}
+
+/// S1 routes genuine CR-01.binding.stage.v1 here. Mint mutation_receipt BEFORE
+/// call; write all native/MFA/projection/audit state using SAME receipt/UOW or
+/// roll back all. No legacy proof handoff, fixture audience or assumed rights.
+pub(crate) fn handle_live_binding_stage(
+    state: &mut crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    custody: &crate::byob::custody::PrivateCustody, provider: &crate::byob::resources::LiveResourceProvider,
+    request: &Value, mutation_receipt: &str,
+) -> Result<ManagementOutcome, ManagementError> {
+    let req = parse_live_binding_stage(request)?;
+    let tenant = req.scope.require_tenant_scope()?.0;
+    // Rebuild canonical native intent/current authority before touching custody.
+    let _ = native_management_intent(state, actor, uow, clock, "CR-01.binding.stage.v1", request)?;
+    let receipt = live_error(custody.resolve(&req.input.custody_receipt_id, actor, uow, &tenant, clock))?;
+    let saved = state.byob.custody_receipts.get(&req.input.custody_receipt_id)
+        .ok_or(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"))?;
+    if &saved.view != receipt.view() { return Err(ManagementError::forbidden("PRIVATE_CUSTODY_RECEIPT_MISMATCH")); }
+    let plan = live_error(crate::byob::binding::plan_mutation(
+        &state.byob, &state.authority, actor, uow,
+        crate::byob::binding::BindingMutation::Stage {
+            project_id: tenant.clone(), resource_id: req.input.resource_id.clone(),
+            custody_receipt_id: req.input.custody_receipt_id.clone(),
+            expected_receipt_version: req.input.expected_receipt_version,
+        }, &receipt, &provider.verifying_key(), clock,
+    ))?;
+    let _consumed = consume_native_management_assurance(state, actor, uow, clock, "CR-01.binding.stage.v1", request, mutation_receipt)?;
+    let _view = live_error(crate::byob::binding::apply_plan(
+        &mut state.byob, &state.authority, actor, uow, plan, &receipt, &provider.verifying_key(), clock,
+    ))?;
+    let saved = state.byob.custody_receipts.get(&req.input.custody_receipt_id)
+        .ok_or(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"))?;
+    let receipt_version = saved.version;
+    let id = saved.binding_id.as_deref().ok_or(ManagementError::invalid_state("NATIVE_BINDING_RESULT_MISSING"))?;
+    let binding = state.byob.bindings.get(id).ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?.clone();
+    // Resolves/MAC-checks private receipt and parses actual LIVE token bytes.
+    // A synthetic receipt/token cannot enter this live path. No network here.
+    drop(live_error(custody.prepare_live_candidate(&binding, actor, uow, clock))?);
+    if state.management_ops.bindings.contains_key(&binding.id) { return Err(ManagementError::invalid_state("BINDING_ALREADY_PROJECTED")); }
+    state.management_ops.bindings.insert(binding.id.clone(), BotBindingRecord {
+        binding_id:binding.id.clone(), project_id:binding.project_id.clone(), bot_id:binding.bot_id.clone(),
+        primary_resource_id:binding.primary_resource_id.clone(), custody_receipt_id:binding.custody_receipt_id.clone(),
+        binding_state:"STAGED".into(), binding_epoch:binding.epoch, credential_epoch:binding.credential_epoch,
+        version:binding.version, rights:Vec::new(), guard_capable:false, guard_assigned:false,
+        checked_at:None, external_state:"UNVERIFIED".into(), created_at_secs:binding.created_at,
+        updated_at_secs:clock.value().timestamp(),
+    });
+    let projection = state.management_ops.custody_receipts.get_mut(&req.input.custody_receipt_id)
+        .ok_or(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"))?;
+    projection.binding_id = binding.id.clone();
+    projection.receipt_version = receipt_version;
+    let context = ActorContext { subject_id:actor.subject_id(), session_id:actor.session_id(), purpose:"STANDARD",
+        now_secs:clock.value().timestamp(), session_expires_at_secs:actor.not_after().timestamp(), correlation_id:mutation_receipt };
+    let operation = record_operation(&mut state.management_ops, &tenant, Some(&binding.primary_resource_id),
+        "CR-01.binding.stage.v1", &context, "SUCCEEDED", "STAGED", "UNVERIFIED", None,
+        "Binding staged from current private custody receipt and native assurance.", "BINDING_STAGED");
+    let result = json!({"binding_id":binding.id,"version":binding.version,"state":"STAGED","bot_id":binding.bot_id,
+        "binding_epoch":binding.epoch,"credential_epoch":binding.credential_epoch,"operation_id":operation,
+        "custody_receipt_id":binding.custody_receipt_id,"receipt_version":receipt_version,
+        "resource_id":binding.primary_resource_id,"resource_version":req.expected_version});
+    Ok(ManagementOutcome { envelope:wrap_ok(&req.request_id,result,mutation_receipt), mutated:true, upgrade_bootstrap_session:false })
 }
 
 fn sync_native_resource_projection(state: &mut crate::mfa::MfaState, tenant: &str, resource_id: &str) -> Result<(), ManagementError> {
