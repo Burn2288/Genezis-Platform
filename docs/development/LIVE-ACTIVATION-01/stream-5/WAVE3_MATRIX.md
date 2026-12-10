@@ -34,3 +34,7 @@ Assigned future tests are `crates/runtime/tests/live_activation_security.rs`, `c
 A criterion can receive local FUNCTIONAL_TEST evidence only after its mandatory positive and negatives actually execute on the pinned integrated revision. Report external live checks separately as NOT_RUN/BLOCKED. No aggregate live Telegram, VDS, deployment, independent audit, STANDARD or HIGH_PRODUCTION PASS follows from this matrix.
 
 `audit2=NOT_REQUIRED`; no production readiness change; F14/F17 deferred; DEV37 not started.
+
+## Intermediate compile evidence, separate from criterion results
+
+Ordinary Linux Cargo1.85.0 `check --locked --offline -p genezis-core --release` on intermediate source `a2deaf3310daafbe00d4de898bb3235d0b39294e` / tree `b128cffa40574c6c0a8b405b5287bb83e3dc3de8` completed with exit0 (59.11s), with warnings. See [exact command and scope](WAVE2_COMPATIBILITY.md). This is **INTERMEDIATE_CHECK_OK / NOT_FUNCTIONAL_PASS**, not WAVE2_FINAL, a release build artifact or execution of any row01–10. All criterion statuses remain NOT_RUN; browser wizard/worker integration and final published integrated source are still pending.
