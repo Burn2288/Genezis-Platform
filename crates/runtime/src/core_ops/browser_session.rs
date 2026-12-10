@@ -422,9 +422,7 @@ fn is_valid_opaque_id(value: &str) -> bool {
 fn validate_safe_dir_path(path: &Path, code: &'static str) -> Result<(), BrowserSessionError> {
     if !path.is_absolute()
         || path.as_os_str().is_empty()
-        || path
-            .components()
-            .any(|c| matches!(c, Component::ParentDir))
+        || path.components().any(|c| matches!(c, Component::ParentDir))
     {
         return Err(BrowserSessionError::InvalidConfig(code));
     }
@@ -464,24 +462,38 @@ fn build_clear_session_cookies() -> Vec<String> {
 }
 
 fn is_allowed_origin(origin: &str, expected_origin: &str, host_header: Option<&str>) -> bool {
-    let trimmed = origin.trim().trim_end_matches('/');
-    if trimmed.is_empty() {
+    let Ok(expected) = url::Url::parse(expected_origin) else {
+        return false;
+    };
+    let Ok(supplied) = url::Url::parse(origin) else {
+        return false;
+    };
+    if supplied.origin() != expected.origin()
+        || supplied.path() != "/"
+        || supplied.query().is_some()
+        || supplied.fragment().is_some()
+        || !supplied.username().is_empty()
+        || supplied.password().is_some()
+    {
         return false;
     }
-    if !expected_origin.is_empty() && trimmed == expected_origin.trim_end_matches('/') {
-        return true;
-    }
     if let Some(host) = host_header {
-        let host_clean = host.trim();
-        if !host_clean.is_empty() {
-            let http_origin = format!("http://{host_clean}");
-            let https_origin = format!("https://{host_clean}");
-            if trimmed == http_origin || trimmed == https_origin {
-                return true;
-            }
+        let Ok(host_url) = url::Url::parse(&format!("{}://{host}/", expected.scheme())) else {
+            return false;
+        };
+        if host_url.origin() != expected.origin()
+            || host_url.path() != "/"
+            || !host_url.username().is_empty()
+            || host_url.password().is_some()
+            || host_url.query().is_some()
+            || host_url.fragment().is_some()
+        {
+            return false;
         }
+    } else if expected.scheme() == "https" {
+        return false;
     }
-    false
+    true
 }
 
 /// Verifies `Origin` (when present) and double-submit `X-CSRF-Token == genezis_csrf` cookie
@@ -494,6 +506,10 @@ pub fn verify_browser_origin_and_csrf(
         if !is_allowed_origin(origin, &meta.expected_origin, meta.host_header.as_deref()) {
             return Err(BrowserSessionError::Forbidden("ORIGIN_MISMATCH"));
         }
+    }
+    if require_csrf && meta.expected_origin.starts_with("https://") && meta.origin_header.is_none()
+    {
+        return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
     }
     if require_csrf {
         let Some(ref csrf_cookie) = meta.csrf_cookie else {
@@ -861,10 +877,8 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         ) {
             updated = true;
         }
-        if spaces::model::seed_dev31_fixtures(
-            &mut state.spaces,
-            spaces::model::DEV31_SEED_TS_SECS,
-        ) {
+        if spaces::model::seed_dev31_fixtures(&mut state.spaces, spaces::model::DEV31_SEED_TS_SECS)
+        {
             updated = true;
         }
         if migration::model::seed_dev32_fixtures(
@@ -902,51 +916,135 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
 
     // 1. AuthorityState projects & resources
     let projects_seed = [
-        (DEV25_PROJECT_ALPHA, SUBJECT_ROOT_ALPHA, DEV25_RESOURCE_ALPHA),
-        (DEV25_PROJECT_GAMMA, SUBJECT_ROOT_ALPHA, DEV25_RESOURCE_GAMMA),
-        (DEV25_PROJECT_BETA, SUBJECT_FOREIGN_OWNER, DEV25_RESOURCE_BETA),
+        (
+            DEV25_PROJECT_ALPHA,
+            SUBJECT_ROOT_ALPHA,
+            DEV25_RESOURCE_ALPHA,
+        ),
+        (
+            DEV25_PROJECT_GAMMA,
+            SUBJECT_ROOT_ALPHA,
+            DEV25_RESOURCE_GAMMA,
+        ),
+        (
+            DEV25_PROJECT_BETA,
+            SUBJECT_FOREIGN_OWNER,
+            DEV25_RESOURCE_BETA,
+        ),
     ];
     for (pid, owner_sid, rid) in projects_seed {
-        state.authority.projects.entry(pid.to_owned()).or_insert_with(|| Project {
-            id: pid.to_owned(),
-            owner_subject_id: owner_sid.to_owned(),
-            ownership_epoch: 1,
-            version: 1,
-            status: ProjectStatus::Active,
-        });
-        state.authority.resources.entry(rid.to_owned()).or_insert_with(|| Resource {
-            id: rid.to_owned(),
-            project_id: pid.to_owned(),
-            version: 1,
-            status: ResourceStatus::Active,
-        });
+        state
+            .authority
+            .projects
+            .entry(pid.to_owned())
+            .or_insert_with(|| Project {
+                id: pid.to_owned(),
+                owner_subject_id: owner_sid.to_owned(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Active,
+            });
+        state
+            .authority
+            .resources
+            .entry(rid.to_owned())
+            .or_insert_with(|| Resource {
+                id: rid.to_owned(),
+                project_id: pid.to_owned(),
+                version: 1,
+                status: ResourceStatus::Active,
+            });
     }
 
     // 2. Memberships (Applicant intentionally has NO membership and NO grant!)
     let memberships_seed = [
-        ("mem-dev25-alpha-root", SUBJECT_ROOT_ALPHA, DEV25_PROJECT_ALPHA, Role::Owner),
-        ("mem-dev25-alpha-owner", SUBJECT_OWNER, DEV25_PROJECT_ALPHA, Role::Owner),
-        ("mem-dev25-alpha-owner-diag", SUBJECT_OWNER_DIAG, DEV25_PROJECT_ALPHA, Role::Owner),
-        ("mem-dev25-alpha-admin", SUBJECT_ADMIN, DEV25_PROJECT_ALPHA, Role::Admin),
-        ("mem-dev25-alpha-mod", SUBJECT_MODERATOR, DEV25_PROJECT_ALPHA, Role::Moderator),
-        ("mem-dev25-alpha-member", SUBJECT_MEMBER, DEV25_PROJECT_ALPHA, Role::Member),
-        ("mem-dev28-alpha-analyst", SUBJECT_ANALYTICS_ADMIN, DEV25_PROJECT_ALPHA, Role::Admin),
-        ("mem-dev28-alpha-privacy", SUBJECT_PRIVACY_AGENT, DEV25_PROJECT_ALPHA, Role::Admin),
-        ("mem-dev25-gamma-root", SUBJECT_ROOT_ALPHA, DEV25_PROJECT_GAMMA, Role::Owner),
-        ("mem-dev25-gamma-owner", SUBJECT_OWNER, DEV25_PROJECT_GAMMA, Role::Owner),
-        ("mem-dev25-gamma-owner-diag", SUBJECT_OWNER_DIAG, DEV25_PROJECT_GAMMA, Role::Owner),
-        ("mem-dev25-beta-foreign", SUBJECT_FOREIGN_OWNER, DEV25_PROJECT_BETA, Role::Owner),
+        (
+            "mem-dev25-alpha-root",
+            SUBJECT_ROOT_ALPHA,
+            DEV25_PROJECT_ALPHA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-alpha-owner",
+            SUBJECT_OWNER,
+            DEV25_PROJECT_ALPHA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-alpha-owner-diag",
+            SUBJECT_OWNER_DIAG,
+            DEV25_PROJECT_ALPHA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-alpha-admin",
+            SUBJECT_ADMIN,
+            DEV25_PROJECT_ALPHA,
+            Role::Admin,
+        ),
+        (
+            "mem-dev25-alpha-mod",
+            SUBJECT_MODERATOR,
+            DEV25_PROJECT_ALPHA,
+            Role::Moderator,
+        ),
+        (
+            "mem-dev25-alpha-member",
+            SUBJECT_MEMBER,
+            DEV25_PROJECT_ALPHA,
+            Role::Member,
+        ),
+        (
+            "mem-dev28-alpha-analyst",
+            SUBJECT_ANALYTICS_ADMIN,
+            DEV25_PROJECT_ALPHA,
+            Role::Admin,
+        ),
+        (
+            "mem-dev28-alpha-privacy",
+            SUBJECT_PRIVACY_AGENT,
+            DEV25_PROJECT_ALPHA,
+            Role::Admin,
+        ),
+        (
+            "mem-dev25-gamma-root",
+            SUBJECT_ROOT_ALPHA,
+            DEV25_PROJECT_GAMMA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-gamma-owner",
+            SUBJECT_OWNER,
+            DEV25_PROJECT_GAMMA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-gamma-owner-diag",
+            SUBJECT_OWNER_DIAG,
+            DEV25_PROJECT_GAMMA,
+            Role::Owner,
+        ),
+        (
+            "mem-dev25-beta-foreign",
+            SUBJECT_FOREIGN_OWNER,
+            DEV25_PROJECT_BETA,
+            Role::Owner,
+        ),
     ];
     for (mid, sid, pid, role) in memberships_seed {
-        state.authority.memberships.entry(mid.to_owned()).or_insert_with(|| Membership {
-            id: mid.to_owned(),
-            subject_id: sid.to_owned(),
-            project_id: pid.to_owned(),
-            role,
-            epoch: 1,
-            version: 1,
-            status: Status::Active,
-        });
+        state
+            .authority
+            .memberships
+            .entry(mid.to_owned())
+            .or_insert_with(|| Membership {
+                id: mid.to_owned(),
+                subject_id: sid.to_owned(),
+                project_id: pid.to_owned(),
+                role,
+                epoch: 1,
+                version: 1,
+                status: Status::Active,
+            });
     }
 
     // 3. Explicit DEV-12 Capability Grants (delegated cleanly from active root grants).
@@ -1198,7 +1296,11 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         },
     ];
     for grant in grants_seed {
-        state.authority.grants.entry(grant.id.clone()).or_insert(grant);
+        state
+            .authority
+            .grants
+            .entry(grant.id.clone())
+            .or_insert(grant);
     }
 
     // 4. UxHomeState projects, communities, observations & redacted diagnostics
@@ -1358,8 +1460,9 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
                     category: "DELIVERY_OBSERVATION".to_owned(),
                     state: "HEALTHY".to_owned(),
                     recorded_at: "2026-12-06T12:00:00Z".to_owned(),
-                    safe_summary: "Synthetic worker intake healthy; external_effects_enabled=false."
-                        .to_owned(),
+                    safe_summary:
+                        "Synthetic worker intake healthy; external_effects_enabled=false."
+                            .to_owned(),
                 },
                 DiagnosticEntry {
                     entry_id: "diag-alpha-02".to_owned(),
@@ -1386,10 +1489,8 @@ pub fn ensure_synthetic_dev25_fixtures(state: &mut MfaState) -> bool {
         &state.entry,
         access_queue::model::DEV30_SEED_TS_SECS,
     );
-    let _ = spaces::model::seed_dev31_fixtures(
-        &mut state.spaces,
-        spaces::model::DEV31_SEED_TS_SECS,
-    );
+    let _ =
+        spaces::model::seed_dev31_fixtures(&mut state.spaces, spaces::model::DEV31_SEED_TS_SECS);
     let _ = migration::model::seed_dev32_fixtures(
         &mut state.migration,
         migration::model::DEV32_SEED_TS_SECS,
@@ -1438,7 +1539,9 @@ impl WireScope {
                 let _ = tid;
                 if let Some(ref rid) = self.resource_id {
                     if !is_valid_opaque_id(rid) {
-                        return Err(BrowserSessionError::InvalidRequest("SCOPE_RESOURCE_INVALID"));
+                        return Err(BrowserSessionError::InvalidRequest(
+                            "SCOPE_RESOURCE_INVALID",
+                        ));
                     }
                 }
                 Ok(())
@@ -1695,6 +1798,9 @@ struct AuthenticatedBrowserSession {
 pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
+    environment: String,
+    database_ref: String,
+    session_mac_ref: String,
 }
 
 impl fmt::Debug for BrowserSessionService {
@@ -1796,14 +1902,173 @@ impl BrowserSessionService {
     pub fn new(config: BrowserSessionRuntimeConfig) -> Result<Self, BrowserSessionError> {
         validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
         if config.deployment_id.is_empty() || config.deployment_id.len() > MAX_OPAQUE_ID_LEN {
-            return Err(BrowserSessionError::InvalidConfig(
-                "INVALID_DEPLOYMENT_ID",
-            ));
+            return Err(BrowserSessionError::InvalidConfig("INVALID_DEPLOYMENT_ID"));
         }
         Ok(Self {
             config,
             assurance: Mutex::new(BrowserAssuranceStore::default()),
+            environment: "synthetic".into(),
+            database_ref: "file:///database?version=1".into(),
+            session_mac_ref: "file:///dev10_session_mac?version=1".into(),
         })
+    }
+
+    /// Existing closed StaticConfig only. Pilot cannot enable UID fallback or
+    /// seed synthetic identities/authority through any browser contract.
+    pub fn with_static_config(mut self, config: &crate::config::StaticConfig) -> Self {
+        self.environment = config.environment().to_owned();
+        if self.environment != "synthetic" {
+            self.config.allow_synthetic_host_secrets = false;
+        }
+        if let Some(value) = config.value("database_ref").and_then(Value::as_str) {
+            self.database_ref = value.into();
+        }
+        if let Some(value) = config
+            .value("session_credential_hash_key_ref")
+            .and_then(Value::as_str)
+        {
+            self.session_mac_ref = value.into();
+        }
+        self
+    }
+
+    fn seed_synthetic_fixtures(&self, state: &mut MfaState) -> bool {
+        self.environment == "synthetic" && ensure_synthetic_dev25_fixtures(state)
+    }
+
+    fn transport_outcome(&self, mut outcome: BrowserHttpOutcome) -> BrowserHttpOutcome {
+        if self.environment == "pilot" {
+            for cookie in &mut outcome.set_cookies {
+                if !cookie.split(';').any(|p| p.trim() == "Secure") {
+                    cookie.push_str("; Secure");
+                }
+            }
+        }
+        outcome
+    }
+
+    pub fn secrets_dir(&self) -> &Path {
+        &self.config.secrets_dir
+    }
+    pub fn allow_host_secret_fallback(&self) -> bool {
+        self.environment == "synthetic" && self.config.allow_synthetic_host_secrets
+    }
+
+    /// Actual HMAC admission; Session issuance remains denied until the identity
+    /// owner provides a current Telegram ingress producer. No fixture or SQL bypass.
+    pub async fn handle_telegram_webapp(
+        &self,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> BrowserHttpOutcome {
+        let corr = fresh_correlation_id();
+        let checked = (|| -> Result<(), BrowserSessionError> {
+            verify_browser_origin_and_csrf(meta, false)?;
+            if meta.origin_header.is_none() {
+                return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
+            }
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Input {
+                #[serde(rename = "initData")]
+                init_data: String,
+            }
+            if body.len() > MAX_LAUNCH_CONTEXT_LEN {
+                return Err(BrowserSessionError::InvalidRequest("INIT_DATA_TOO_LARGE"));
+            }
+            let input: Input = serde_json::from_slice(body).map_err(|_| {
+                BrowserSessionError::InvalidRequest("INVALID_TELEGRAM_AUTH_REQUEST")
+            })?;
+            let token = super::telegram_auth::read_runtime_secret(
+                &self.config.secrets_dir,
+                "platform_bot_token/1",
+                self.allow_host_secret_fallback(),
+            )
+            .map_err(|_| BrowserSessionError::Unavailable("PLATFORM_BOT_SECRET_UNAVAILABLE"))?;
+            let verified = super::telegram_auth::verify_telegram_webapp_init_data(
+                &input.init_data,
+                &token,
+                current_unix_secs(),
+                super::telegram_auth::DEFAULT_INIT_DATA_MAX_AGE_SECS,
+            )
+            .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_INIT_DATA_REJECTED"))?;
+            let _subject_id = super::telegram_auth::telegram_subject_id(verified.user_id);
+            crate::identity::audience::require_production_subject_source().map_err(|_| {
+                BrowserSessionError::Unavailable("TELEGRAM_SESSION_ISSUER_UNAVAILABLE")
+            })?;
+            Err(BrowserSessionError::Unavailable(
+                "TELEGRAM_SESSION_ISSUER_UNAVAILABLE",
+            ))
+        })();
+        checked
+            .err()
+            .unwrap_or(BrowserSessionError::Unavailable(
+                "TELEGRAM_SESSION_ISSUER_UNAVAILABLE",
+            ))
+            .to_outcome(&corr)
+    }
+
+    pub async fn handle_telegram_owner_bootstrap(
+        &self,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> BrowserHttpOutcome {
+        let corr = fresh_correlation_id();
+        self.telegram_owner_bootstrap_checked(body, meta)
+            .await
+            .err()
+            .unwrap_or(BrowserSessionError::Unavailable(
+                "TELEGRAM_OWNER_ADMISSION_UNAVAILABLE",
+            ))
+            .to_outcome(&corr)
+    }
+    async fn telegram_owner_bootstrap_checked(
+        &self,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> Result<(), BrowserSessionError> {
+        verify_browser_origin_and_csrf(meta, true)?;
+        if meta.origin_header.is_none() {
+            return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Input {}
+        if !body.is_empty() {
+            let _: Input = serde_json::from_slice(body).map_err(|_| {
+                BrowserSessionError::InvalidRequest("INVALID_OWNER_BOOTSTRAP_REQUEST")
+            })?;
+        }
+        let cookie = meta
+            .session_cookie
+            .as_deref()
+            .ok_or(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ))?;
+        let owner = super::telegram_auth::read_runtime_secret(
+            &self.config.secrets_dir,
+            "owner_telegram_user_id/1",
+            self.allow_host_secret_fallback(),
+        )
+        .map_err(|_| BrowserSessionError::Forbidden("OWNER_NOT_CONFIGURED"))?;
+        let owner_id = owner
+            .parse::<u64>()
+            .ok()
+            .filter(|id| *id > 0)
+            .ok_or(BrowserSessionError::Forbidden("OWNER_NOT_CONFIGURED"))?;
+        let expected = super::telegram_auth::telegram_subject_id(owner_id);
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let current = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await;
+        let _ = uow.rollback().await;
+        let (session, _) = current?;
+        if session.subject_id != expected {
+            return Err(BrowserSessionError::Forbidden("OWNER_IDENTITY_MISMATCH"));
+        }
+        // Existing owner activation requires a real independent nomination and
+        // enrollment. Neither matching IDs nor a cookie can fabricate that proof.
+        Err(BrowserSessionError::Unavailable(
+            "TELEGRAM_OWNER_ADMISSION_UNAVAILABLE",
+        ))
     }
 
     async fn open_uow_and_mac_key(
@@ -1825,13 +2090,13 @@ impl BrowserSessionService {
         let (params, mac_key) = match SecretResolver::open(&self.config.secrets_dir, epoch.clone())
         {
             Ok(mut resolver) => {
-                let db_ref = SecretRef::parse("file:///database?version=1")
+                let db_ref = SecretRef::parse(&self.database_ref)
                     .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_REF_INVALID"))?;
                 let db_secret = resolver
                     .resolve(&db_ref, &epoch)
                     .map_err(|_| BrowserSessionError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
 
-                let mac_ref = SecretRef::parse("file:///dev10_session_mac?version=1")
+                let mac_ref = SecretRef::parse(&self.session_mac_ref)
                     .map_err(|_| BrowserSessionError::Unavailable("MAC_SECRET_REF_INVALID"))?;
                 let mac_secret = resolver
                     .resolve(&mac_ref, &epoch)
@@ -2005,11 +2270,18 @@ impl BrowserSessionService {
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
+        if self.environment != "synthetic"
+            && matches!(
+                child_id,
+                "CR-02.session.establish.v1" | "CR-02.bootstrap.session.establish.v1"
+            )
+        {
+            return BrowserSessionError::Forbidden("SYNTHETIC_LAUNCH_DISABLED").to_outcome(&corr);
+        }
         let req_val: Value = match serde_json::from_slice::<Value>(body) {
             Ok(v) if v.is_object() => v,
             _ => {
-                return BrowserSessionError::InvalidRequest("INVALID_JSON_BODY")
-                    .to_outcome(&corr);
+                return BrowserSessionError::InvalidRequest("INVALID_JSON_BODY").to_outcome(&corr);
             }
         };
 
@@ -2131,7 +2403,7 @@ impl BrowserSessionService {
         };
 
         match res {
-            Ok(outcome) => outcome,
+            Ok(outcome) => self.transport_outcome(outcome),
             Err(err) => err.to_outcome(&corr),
         }
     }
@@ -2149,7 +2421,9 @@ impl BrowserSessionService {
             || !is_valid_opaque_id(&req.input.resource_id)
             || req.expected_version < 1
         {
-            return Err(BrowserSessionError::InvalidRequest("INVALID_ESTABLISH_FIELDS"));
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_ESTABLISH_FIELDS",
+            ));
         }
         req.scope.validate()?;
 
@@ -2264,7 +2538,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         let sid_ins = session_id.clone();
         let subj_ins = claims.subject_id.clone();
@@ -2421,7 +2695,9 @@ impl BrowserSessionService {
         req.scope.validate()?;
 
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
@@ -2479,12 +2755,16 @@ impl BrowserSessionService {
             || !is_valid_opaque_id(&req.input.session_id)
             || req.expected_version < 1
         {
-            return Err(BrowserSessionError::InvalidRequest("INVALID_REFRESH_FIELDS"));
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_REFRESH_FIELDS",
+            ));
         }
         req.scope.validate()?;
 
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
@@ -2735,7 +3015,9 @@ impl BrowserSessionService {
         req.scope.validate()?;
 
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
 
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
@@ -2912,7 +3194,9 @@ impl BrowserSessionService {
         }
 
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3036,7 +3320,9 @@ impl BrowserSessionService {
         req.scope.validate()?;
 
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3097,7 +3383,9 @@ impl BrowserSessionService {
             }
             if record.consumed {
                 let _ = uow.rollback().await;
-                return Err(BrowserSessionError::InvalidState("HANDOFF_ALREADY_CONSUMED"));
+                return Err(BrowserSessionError::InvalidState(
+                    "HANDOFF_ALREADY_CONSUMED",
+                ));
             }
             if now_secs >= record.expires_at_secs {
                 let _ = uow.rollback().await;
@@ -3222,11 +3510,9 @@ impl BrowserSessionService {
                     .mfa_kernel()
                     .run(|conn| {
                         Box::pin(async move {
-                            sqlx::query_scalar::<_, i64>(
-                                "SELECT EXTRACT(EPOCH FROM now())::BIGINT",
-                            )
-                            .fetch_one(conn)
-                            .await
+                            sqlx::query_scalar::<_, i64>("SELECT EXTRACT(EPOCH FROM now())::BIGINT")
+                                .fetch_one(conn)
+                                .await
                         })
                     })
                     .await
@@ -3238,7 +3524,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
         let req_tenant_id = req_val
             .get("scope")
             .and_then(|s| s.get("tenant_id"))
@@ -3307,7 +3593,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3353,7 +3641,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3398,7 +3688,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3443,7 +3735,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3487,7 +3781,9 @@ impl BrowserSessionService {
                         op_id,
                     ) {
                         Some(op_json) => {
-                            if let Some(res_obj) = val.get_mut("result").and_then(Value::as_object_mut) {
+                            if let Some(res_obj) =
+                                val.get_mut("result").and_then(Value::as_object_mut)
+                            {
                                 res_obj.insert("operation".to_owned(), op_json);
                             }
                             BrowserHttpOutcome::ok(val)
@@ -3560,22 +3856,26 @@ impl BrowserSessionService {
             .await
             .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
 
-        let (subject_id, provider_subject) =
-            if req.input.provider_assertion_receipt_id.trim().starts_with("v1.") {
-                match verify_launch_context(
-                    &mac_key,
-                    &req.input.provider_assertion_receipt_id,
-                    now_secs,
-                ) {
-                    Ok(c) => (c.subject_id, c.provider_subject),
-                    Err(err) => {
-                        let _ = uow.rollback().await;
-                        return Err(err);
-                    }
+        let (subject_id, provider_subject) = if req
+            .input
+            .provider_assertion_receipt_id
+            .trim()
+            .starts_with("v1.")
+        {
+            match verify_launch_context(
+                &mac_key,
+                &req.input.provider_assertion_receipt_id,
+                now_secs,
+            ) {
+                Ok(c) => (c.subject_id, c.provider_subject),
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
                 }
-            } else {
-                (SUBJECT_BOOTSTRAP_OWNER.to_owned(), "92601".to_owned())
-            };
+            }
+        } else {
+            (SUBJECT_BOOTSTRAP_OWNER.to_owned(), "92601".to_owned())
+        };
 
         let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
         let payload_canonical = format!(
@@ -3653,7 +3953,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         let sid_ins = session_id.clone();
         let subj_ins = subject_id.clone();
@@ -3800,7 +4100,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -3815,7 +4117,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let actor = ActorContext {
             subject_id: &session.subject_id,
@@ -3995,7 +4297,9 @@ impl BrowserSessionService {
                 &actor,
                 req_val,
             ),
-            _ => Err(management_ops::ManagementError::not_found("UNKNOWN_COMMAND")),
+            _ => Err(management_ops::ManagementError::not_found(
+                "UNKNOWN_COMMAND",
+            )),
         };
 
         match dispatch_res {
@@ -4050,15 +4354,10 @@ impl BrowserSessionService {
                         "CR-01.binding.disconnect.v1" => "dev26.binding.disconnect.v1",
                         _ => "dev26.management.op.v1",
                     };
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("MGMT_COMMIT_FAILED"))?;
@@ -4086,7 +4385,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4107,7 +4408,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4120,8 +4421,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4204,18 +4504,13 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev27-onb")?;
                     let op_name = onboarding::dev27_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
-                    uow.commit_mfa(completion)
-                        .await
-                        .map_err(|_| BrowserSessionError::Unavailable("ONBOARDING_COMMIT_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion).await.map_err(|_| {
+                        BrowserSessionError::Unavailable("ONBOARDING_COMMIT_FAILED")
+                    })?;
                 } else {
                     let _ = uow.rollback().await;
                 }
@@ -4240,7 +4535,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4261,7 +4558,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4274,8 +4571,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4329,15 +4625,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev29-entry")?;
                     let op_name = entry::dev29_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("ENTRY_COMMIT_FAILED"))?;
@@ -4365,7 +4656,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4386,7 +4679,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4399,8 +4692,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4540,15 +4832,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev30-access")?;
                     let op_name = access_queue::dev30_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("ACCESS_COMMIT_FAILED"))?;
@@ -4576,7 +4863,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4597,7 +4886,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4610,8 +4899,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4650,15 +4938,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev31-spaces")?;
                     let op_name = spaces::dev31_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("SPACES_COMMIT_FAILED"))?;
@@ -4686,7 +4969,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4707,7 +4992,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4720,8 +5005,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4760,15 +5044,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev32-mig")?;
                     let op_name = migration::dev32_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("MIGRATION_COMMIT_FAILED"))?;
@@ -4796,7 +5075,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4817,7 +5098,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4830,8 +5111,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4870,18 +5150,13 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev33-mod")?;
                     let op_name = moderation::dev33_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
-                    uow.commit_mfa(completion)
-                        .await
-                        .map_err(|_| BrowserSessionError::Unavailable("MODERATION_COMMIT_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion).await.map_err(|_| {
+                        BrowserSessionError::Unavailable("MODERATION_COMMIT_FAILED")
+                    })?;
                 } else {
                     let _ = uow.rollback().await;
                 }
@@ -4906,7 +5181,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -4927,7 +5204,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -4940,8 +5217,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -4980,18 +5256,13 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev34-rule")?;
                     let op_name = rule_editor::dev34_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
-                    uow.commit_mfa(completion)
-                        .await
-                        .map_err(|_| BrowserSessionError::Unavailable("RULE_EDITOR_COMMIT_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion).await.map_err(|_| {
+                        BrowserSessionError::Unavailable("RULE_EDITOR_COMMIT_FAILED")
+                    })?;
                 } else {
                     let _ = uow.rollback().await;
                 }
@@ -5016,7 +5287,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -5037,7 +5310,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -5050,8 +5323,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -5090,15 +5362,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev35-det")?;
                     let op_name = detectors::dev35_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("DETECTORS_COMMIT_FAILED"))?;
@@ -5126,7 +5393,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -5147,7 +5416,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
             .get("scope")
@@ -5160,8 +5429,7 @@ impl BrowserSessionService {
             .values()
             .find(|r| {
                 r.subject_id == session.subject_id
-                    && ((r.scope_kind == "TENANT"
-                        && req_tenant_id == Some(r.scope_owner.as_str()))
+                    && ((r.scope_kind == "TENANT" && req_tenant_id == Some(r.scope_owner.as_str()))
                         || r.scope_kind == "GLOBAL_OWNER")
             })
             .map(|r| r.locale.clone())
@@ -5174,9 +5442,9 @@ impl BrowserSessionService {
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
-        let security_references = req_val.get("security_references").and_then(|v| {
-            serde_json::from_value::<PortalSecurityReferencesInput>(v.clone()).ok()
-        });
+        let security_references = req_val
+            .get("security_references")
+            .and_then(|v| serde_json::from_value::<PortalSecurityReferencesInput>(v.clone()).ok());
 
         let ctx = PortalContext {
             subject_id: &session.subject_id,
@@ -5200,15 +5468,10 @@ impl BrowserSessionService {
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev36-portal")?;
                     let op_name = portal::dev36_audit_operation_name(child_id);
-                    let (completion, _) = mfa_store::write_op(
-                        &mut uow,
-                        locked,
-                        op_name,
-                        rcpt,
-                        &session.session_id,
-                    )
-                    .await
-                    .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                    let (completion, _) =
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                            .await
+                            .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("PORTAL_COMMIT_FAILED"))?;
@@ -5236,7 +5499,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -5281,7 +5546,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, _now_secs) =
@@ -5340,7 +5607,9 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
-            return Err(BrowserSessionError::Unauthenticated("SESSION_COOKIE_REQUIRED"));
+            return Err(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ));
         };
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         let (session, now_secs) =
@@ -5415,6 +5684,9 @@ impl BrowserSessionService {
         &self,
         body: &[u8],
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        if self.environment != "synthetic" {
+            return Err(BrowserSessionError::NotFound("SYNTHETIC_ENTRY_DISABLED"));
+        }
         let req: SyntheticEntryRequest = serde_json::from_slice(body)
             .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_SYNTHETIC_ENTRY"))?;
         let Some(spec) = resolve_persona(req.persona.trim()) else {
@@ -5437,7 +5709,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
         if seeded {
             let rcpt = fresh_id("dev25-seed")?;
             let (completion, _) = mfa_store::write_op(
@@ -5495,7 +5767,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         let comm_id = req
             .community_id
@@ -5521,7 +5793,9 @@ impl BrowserSessionService {
                 comm.rules = Some(rules.clone());
             }
         } else if let Some(tid) = req.tenant_id.as_deref().filter(|s| is_valid_opaque_id(s)) {
-            let pub_state = req.publication_state.unwrap_or(PublicationState::Unconfigured);
+            let pub_state = req
+                .publication_state
+                .unwrap_or(PublicationState::Unconfigured);
             locked.state.ux_home.communities.insert(
                 comm_id.clone(),
                 CommunityHomeConfig {
@@ -5552,9 +5826,14 @@ impl BrowserSessionService {
                 ob_comm.current_form_version = Some(ver);
                 ob_comm.current_rules_version = Some(ver);
                 let tenant_id = ob_comm.tenant_id.clone();
-                let fkey = onboarding::model::OnboardingState::form_version_key(&rules.form_id, ver);
-                let form_entry = locked.state.onboarding.forms.entry(fkey).or_insert_with(|| {
-                    onboarding::model::FormVersionRecord {
+                let fkey =
+                    onboarding::model::OnboardingState::form_version_key(&rules.form_id, ver);
+                let form_entry = locked
+                    .state
+                    .onboarding
+                    .forms
+                    .entry(fkey)
+                    .or_insert_with(|| onboarding::model::FormVersionRecord {
                         form_id: rules.form_id.clone(),
                         community_id: comm_id.clone(),
                         tenant_id,
@@ -5575,8 +5854,7 @@ impl BrowserSessionService {
                         updated_at_secs: onboarding::model::DEV27_SEED_TS_SECS,
                         published_at_secs: Some(onboarding::model::DEV27_SEED_TS_SECS),
                         retired_at_secs: None,
-                    }
-                });
+                    });
                 form_entry.rules_text = rules.rules_text.clone();
                 if rules.locale == "en" {
                     form_entry.rules_i18n.en = Some(rules.rules_text.clone());
@@ -5586,15 +5864,12 @@ impl BrowserSessionService {
             }
         }
 
-        let target_subject = req
-            .subject_id
-            .clone()
-            .or_else(|| {
-                req.persona
-                    .as_deref()
-                    .and_then(resolve_persona)
-                    .map(|p| p.subject_id.to_owned())
-            });
+        let target_subject = req.subject_id.clone().or_else(|| {
+            req.persona
+                .as_deref()
+                .and_then(resolve_persona)
+                .map(|p| p.subject_id.to_owned())
+        });
         if let Some(sid) = target_subject {
             let key = UxHomeState::observation_key(&comm_id, &sid);
             let entry = locked.state.ux_home.observations.entry(key).or_default();
@@ -5680,7 +5955,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         if req.operation == "revoke" {
             for grant in locked.state.authority.grants.values_mut() {
@@ -5696,9 +5971,10 @@ impl BrowserSessionService {
                 }
             }
         } else {
-            let existing = locked.state.authority.grants.values_mut().find(|g| {
-                g.subject_id == target_subject && g.scope.project_id() == req.tenant_id
-            });
+            let existing =
+                locked.state.authority.grants.values_mut().find(|g| {
+                    g.subject_id == target_subject && g.scope.project_id() == req.tenant_id
+                });
             if let Some(grant) = existing {
                 grant.actions.insert(req.action);
                 grant.status = Status::Active;
@@ -5829,7 +6105,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         let map_onb_err = |err: onboarding::model::OnboardingError| match err.status {
             403 => BrowserSessionError::Forbidden(err.detail_code),
@@ -5886,7 +6162,8 @@ impl BrowserSessionService {
                     Ok(confirmed_subs) => {
                         for sid in &confirmed_subs {
                             let ext = locked.state.onboarding.ensure_sub_ext_mut(sid);
-                            ext.deletion_status = onboarding::model::SubmissionPrivacyStatus::Deleted;
+                            ext.deletion_status =
+                                onboarding::model::SubmissionPrivacyStatus::Deleted;
                             if ext.deleted_at_secs.is_none() {
                                 ext.deleted_at_secs = Some(now_secs);
                             }
@@ -5928,15 +6205,10 @@ impl BrowserSessionService {
 
         let next_ver = locked.version + 1;
         let rcpt = fresh_id("dev28-attr-ev")?;
-        let (completion, _) = mfa_store::write_op(
-            &mut uow,
-            locked,
-            op_name,
-            rcpt,
-            "synthetic-adapter",
-        )
-        .await
-        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        let (completion, _) =
+            mfa_store::write_op(&mut uow, locked, op_name, rcpt, "synthetic-adapter")
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
         uow.commit_mfa(completion)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("ATTRIBUTION_EVENT_COMMIT_FAILED"))?;
@@ -5980,7 +6252,7 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let _ = ensure_synthetic_dev25_fixtures(&mut locked.state);
+        let _ = self.seed_synthetic_fixtures(&mut locked.state);
 
         let map_entry_err = |err: entry::model::EntryError| match err.status {
             401 => BrowserSessionError::Unauthenticated(err.detail_code),
@@ -6000,32 +6272,23 @@ impl BrowserSessionService {
             _ => BrowserSessionError::InvalidRequest(err.detail_code),
         };
 
-        let (op_name, result_val) = match entry::dispatch_entry_testing_event(
-            kind,
-            &mut locked.state,
-            &req_val,
-            now_secs,
-        )
-        .map_err(map_entry_err)
-        {
-            Ok(pair) => pair,
-            Err(err) => {
-                let _ = uow.rollback().await;
-                return Err(err);
-            }
-        };
+        let (op_name, result_val) =
+            match entry::dispatch_entry_testing_event(kind, &mut locked.state, &req_val, now_secs)
+                .map_err(map_entry_err)
+            {
+                Ok(pair) => pair,
+                Err(err) => {
+                    let _ = uow.rollback().await;
+                    return Err(err);
+                }
+            };
 
         let next_ver = locked.version + 1;
         let rcpt = fresh_id("dev29-entry-ev")?;
-        let (completion, _) = mfa_store::write_op(
-            &mut uow,
-            locked,
-            op_name,
-            rcpt,
-            "synthetic-adapter",
-        )
-        .await
-        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        let (completion, _) =
+            mfa_store::write_op(&mut uow, locked, op_name, rcpt, "synthetic-adapter")
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
         uow.commit_mfa(completion)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("ENTRY_EVENT_COMMIT_FAILED"))?;
@@ -6049,8 +6312,9 @@ mod tests {
     #[test]
     fn session_cookie_and_launch_context_mac_roundtrip_and_tamper_rejection() {
         let key = b"synthetic-dev25-test-hmac-secret-32b!";
-        let cookie = sign_session_cookie(key, "sess-dev25-01", 2, "0123456789abcdef0123456789abcdef")
-            .expect("sign cookie");
+        let cookie =
+            sign_session_cookie(key, "sess-dev25-01", 2, "0123456789abcdef0123456789abcdef")
+                .expect("sign cookie");
         let parsed = verify_session_cookie(key, &cookie).expect("verify cookie");
         assert_eq!(parsed.session_id, "sess-dev25-01");
         assert_eq!(parsed.generation, 2);
@@ -6227,15 +6491,16 @@ mod tests {
         let mac_dir = base.join("dev10_session_mac");
         std::fs::create_dir_all(&db_dir).expect("create db_dir");
         std::fs::create_dir_all(&mac_dir).expect("create mac_dir");
-        std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700)).expect("chmod root");
-        std::fs::set_permissions(&db_dir, std::fs::Permissions::from_mode(0o700)).expect("chmod db");
+        std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700))
+            .expect("chmod root");
+        std::fs::set_permissions(&db_dir, std::fs::Permissions::from_mode(0o700))
+            .expect("chmod db");
         std::fs::set_permissions(&mac_dir, std::fs::Permissions::from_mode(0o700))
             .expect("chmod mac");
 
         let db_file = db_dir.join("1");
         let mac_file = mac_dir.join("1");
-        std::fs::write(&db_file, "postgresql://u:p@127.0.0.1:5432/dev25_core\n")
-            .expect("write db");
+        std::fs::write(&db_file, "postgresql://u:p@127.0.0.1:5432/dev25_core\n").expect("write db");
         std::fs::write(&mac_file, "synthetic-mac-secret-value\n").expect("write mac");
         std::fs::set_permissions(&db_file, std::fs::Permissions::from_mode(0o600))
             .expect("chmod db file");
@@ -6294,8 +6559,18 @@ mod tests {
 
         // Existing DEV-26 primary resource remains untouched while DEV-29 resources exist.
         assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
-        assert!(state.management_ops.resources.contains_key("res-alpha-basic"));
-        assert!(state.management_ops.resources.contains_key("res-alpha-channel"));
+        assert!(
+            state
+                .management_ops
+                .resources
+                .contains_key("res-alpha-basic")
+        );
+        assert!(
+            state
+                .management_ops
+                .resources
+                .contains_key("res-alpha-channel")
+        );
         assert!(
             state
                 .management_ops
@@ -6359,7 +6634,9 @@ mod tests {
             assert!(is_dev25_contract(cid));
         }
 
-        assert!(is_browser_cookie_mutation("CR-01.initial_spaces.publish.v1"));
+        assert!(is_browser_cookie_mutation(
+            "CR-01.initial_spaces.publish.v1"
+        ));
         assert!(is_browser_cookie_mutation("CR-03.spaces.interest.v1"));
         assert!(is_browser_cookie_mutation("CR-08.grant.grant.v1"));
         assert!(is_browser_cookie_mutation("CR-08.grant.revoke.v1"));
@@ -6455,11 +6732,21 @@ mod tests {
             assert!(is_dev25_contract(cid));
         }
 
-        assert!(is_browser_cookie_mutation("CR-08.moderation.signal.record.v1"));
-        assert!(is_browser_cookie_mutation("CR-08.moderation.external.set.v1"));
-        assert!(!is_browser_cookie_mutation("CR-08.moderation.projection.v1"));
-        assert!(!is_browser_cookie_mutation("CR-08.moderation.signals.read.v1"));
-        assert!(!is_browser_cookie_mutation("CR-08.moderation.effective.read.v1"));
+        assert!(is_browser_cookie_mutation(
+            "CR-08.moderation.signal.record.v1"
+        ));
+        assert!(is_browser_cookie_mutation(
+            "CR-08.moderation.external.set.v1"
+        ));
+        assert!(!is_browser_cookie_mutation(
+            "CR-08.moderation.projection.v1"
+        ));
+        assert!(!is_browser_cookie_mutation(
+            "CR-08.moderation.signals.read.v1"
+        ));
+        assert!(!is_browser_cookie_mutation(
+            "CR-08.moderation.effective.read.v1"
+        ));
 
         let mut state = MfaState::default();
         assert!(ensure_synthetic_dev25_fixtures(&mut state));
@@ -6527,9 +6814,15 @@ mod tests {
         assert!(is_browser_cookie_mutation("CR-18.flood.observe.v1"));
         assert!(is_browser_cookie_mutation("CR-18.protection.start.v1"));
         assert!(is_browser_cookie_mutation("CR-18.protection.stop.v1"));
-        assert!(is_browser_cookie_mutation("CR-18.protection.observe_join.v1"));
-        assert!(is_browser_cookie_mutation("CR-18.detectors.policy.update.v1"));
-        assert!(is_browser_cookie_mutation("CR-18.detectors.review.decide.v1"));
+        assert!(is_browser_cookie_mutation(
+            "CR-18.protection.observe_join.v1"
+        ));
+        assert!(is_browser_cookie_mutation(
+            "CR-18.detectors.policy.update.v1"
+        ));
+        assert!(is_browser_cookie_mutation(
+            "CR-18.detectors.review.decide.v1"
+        ));
 
         let mut state = MfaState::default();
         assert!(ensure_synthetic_dev25_fixtures(&mut state));
@@ -6586,10 +6879,14 @@ mod tests {
         }
 
         assert!(!is_browser_cookie_mutation("CR-19.portal.projection.v1"));
-        assert!(!is_browser_cookie_mutation("CR-11.ticket.get_availability.v1"));
+        assert!(!is_browser_cookie_mutation(
+            "CR-11.ticket.get_availability.v1"
+        ));
         assert!(!is_browser_cookie_mutation("CR-11.ticket.list.v1"));
         assert!(!is_browser_cookie_mutation("CR-11.ticket.read.v1"));
-        assert!(!is_browser_cookie_mutation("CR-10.op.case.diagnostics.read.v1"));
+        assert!(!is_browser_cookie_mutation(
+            "CR-10.op.case.diagnostics.read.v1"
+        ));
         assert!(!is_browser_cookie_mutation("CR-15.profile.read.v1"));
         assert!(!is_browser_cookie_mutation("CR-15.profile.lookup.v1"));
         assert!(!is_browser_cookie_mutation("CR-16.handle.availability.v1"));
@@ -6643,5 +6940,122 @@ mod tests {
         assert_eq!(state.migration.candidates.len(), 7);
         assert_eq!(state.access_queue.requests.len(), 2);
         assert_eq!(state.management_ops.resources["res-alpha-1"].version, 1);
+    }
+}
+
+#[cfg(test)]
+mod live01_transport_tests {
+    use super::*;
+    #[test]
+    fn live01_origin_host_and_secure_cookie_boundary() {
+        let origin = "https://genezis.jcmir.ru";
+        assert!(is_allowed_origin(origin, origin, Some("genezis.jcmir.ru")));
+        assert!(!is_allowed_origin(
+            "https://attacker.invalid",
+            origin,
+            Some("attacker.invalid")
+        ));
+        assert!(!is_allowed_origin(origin, origin, Some("attacker.invalid")));
+        assert!(!is_allowed_origin(origin, origin, None));
+        assert!(!is_allowed_origin(
+            "http://genezis.jcmir.ru",
+            origin,
+            Some("genezis.jcmir.ru")
+        ));
+        assert!(!is_allowed_origin(
+            "https://genezis.jcmir.ru@attacker.invalid",
+            origin,
+            Some("genezis.jcmir.ru")
+        ));
+        let mut service = BrowserSessionService::new(BrowserSessionRuntimeConfig {
+            db_dsn_env: "UNUSED".into(),
+            sslrootcert: None,
+            secrets_dir: "/tmp/live01-no-io".into(),
+            deployment_id: "live01-test".into(),
+            allow_synthetic_host_secrets: false,
+        })
+        .unwrap();
+        service.environment = "pilot".into();
+        let cookies = service
+            .transport_outcome(BrowserHttpOutcome::ok_with_cookies(
+                json!({}),
+                build_session_set_cookies("synthetic-cookie", "synthetic-csrf"),
+            ))
+            .set_cookies;
+        assert!(cookies[0].contains("HttpOnly; SameSite=Strict; Path=/; Secure"));
+        assert!(cookies[1].contains("SameSite=Strict; Path=/; Secure"));
+        let mut state = MfaState::default();
+        assert!(!service.seed_synthetic_fixtures(&mut state));
+        assert!(state.authority.projects.is_empty());
+        let meta = BrowserRequestMeta {
+            session_cookie: None,
+            csrf_cookie: Some("x".into()),
+            csrf_header: Some("x".into()),
+            origin_header: None,
+            host_header: Some("genezis.jcmir.ru".into()),
+            expected_origin: origin.into(),
+        };
+        assert!(verify_browser_origin_and_csrf(&meta, true).is_err());
+    }
+    #[tokio::test]
+    async fn live01_init_data_rejected_or_explicitly_blocked_without_session_mint() {
+        use std::fs;
+        let root = std::env::temp_dir().join(format!("live01-s1-{}", random_hex(8).unwrap()));
+        fs::create_dir(&root).unwrap();
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
+        let dir = root.join("platform_bot_token");
+        fs::create_dir(&dir).unwrap();
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+        let token = "123456:synthetic-wave2-only";
+        let file = dir.join("1");
+        fs::write(&file, token).unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        let svc = BrowserSessionService::new(BrowserSessionRuntimeConfig {
+            db_dsn_env: "UNUSED".into(),
+            sslrootcert: None,
+            secrets_dir: root.clone(),
+            deployment_id: "live01-test".into(),
+            allow_synthetic_host_secrets: true,
+        })
+        .unwrap();
+        let meta = BrowserRequestMeta {
+            session_cookie: None,
+            csrf_cookie: None,
+            csrf_header: None,
+            origin_header: Some("http://127.0.0.1:8080".into()),
+            host_header: Some("127.0.0.1:8080".into()),
+            expected_origin: "http://127.0.0.1:8080".into(),
+        };
+        let now = current_unix_secs().to_string();
+        let user = r#"{"id":42}"#;
+        let signed = super::super::telegram_auth::sign_telegram_webapp_init_data_for_test(
+            &[("auth_date", &now), ("user", user)],
+            token,
+        );
+        let valid = serde_json::to_vec(&json!({"initData":signed})).unwrap();
+        let blocked = svc.handle_telegram_webapp(&valid, &meta).await;
+        assert_eq!(blocked.status, 503);
+        assert!(blocked.set_cookies.is_empty());
+        assert_eq!(blocked.body["code"], "TEMPORARILY_UNAVAILABLE");
+        let invalid =
+            serde_json::to_vec(&json!({"initData":signed.replace("id%22%3A42","id%22%3A43")}))
+                .unwrap();
+        // Signature from another bot is invalid regardless of URL encoding.
+        let other = super::super::telegram_auth::sign_telegram_webapp_init_data_for_test(
+            &[("auth_date", &now), ("user", user)],
+            "other-synthetic-key",
+        );
+        let invalid = if invalid == valid {
+            serde_json::to_vec(&json!({"initData":other})).unwrap()
+        } else {
+            invalid
+        };
+        let denied = svc.handle_telegram_webapp(&invalid, &meta).await;
+        assert_eq!(denied.status, 403);
+        assert!(denied.set_cookies.is_empty());
+        let body = serde_json::to_string(&blocked.body).unwrap();
+        assert!(!body.contains(token));
+        assert!(!body.contains(&signed));
+        fs::remove_dir_all(&root).unwrap();
     }
 }
