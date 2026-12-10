@@ -38,3 +38,9 @@ A criterion can receive local FUNCTIONAL_TEST evidence only after its mandatory 
 ## Intermediate compile evidence, separate from criterion results
 
 Ordinary Linux Cargo1.85.0 `check --locked --offline -p genezis-core --release` on intermediate source `a2deaf3310daafbe00d4de898bb3235d0b39294e` / tree `b128cffa40574c6c0a8b405b5287bb83e3dc3de8` completed with exit0 (59.11s), with warnings. See [exact command and scope](WAVE2_COMPATIBILITY.md). This is **INTERMEDIATE_CHECK_OK / NOT_FUNCTIONAL_PASS**, not WAVE2_FINAL, a release build artifact or execution of any row01–10. All criterion statuses remain NOT_RUN; browser wizard/worker integration and final published integrated source are still pending.
+
+## Follow-up intermediate check and explicit C05 gate
+
+Source `14cfa6e605b3f0e955cebcd50d240ab5e4f45104` / tree `5b93c92f8e7d5ea3ca59e3531e853c7d8504f0d6` adds S1 wizard/worker ports, literal-loopback environment and validated pilot effects startup/readiness. Same actual integrated Cargo1.85.0 offline/locked release check: **exit0**, 42.20s, warnings; **INTERMEDIATE_CHECK_OK / NOT_FUNCTIONAL_PASS**. Previous a2deaf33 result does not cover this source; this follow-up does. No runtime or criterion execution occurred.
+
+**B07 / criterion05: BLOCKED pending genuine GlobalOwner-to-Tenant transition.** Custody current_actor requires Standard purpose + Tenant scope + matching tenant + current UOW/clock binding; wiring current Telegram actor alone cannot meet this from GlobalOwner context. ROOT has already raised B07 to Chief9. Do not repair this with membership lookup authority, fixture actor, scope weakening or a synthetic pilot fallback. Later test evidence must show the authorized tenant transition before BYOB custody/probe/wizard can count as C05 evidence. C06 must also not be inferred from worker wiring or effects readiness flags. All criterion execution statuses remain NOT_RUN; no C05/C06 PASS is claimed.
