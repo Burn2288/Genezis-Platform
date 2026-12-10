@@ -739,3 +739,96 @@ pub(crate) async fn bootstrap_configured_owner(
         .await
         .map_err(|_| GrantError::Denied)
 }
+
+/// Native FIRST_OWNER boundary shared with live management orchestration.
+/// The bound nomination must come from the current trusted deployment producer;
+/// IDs, role strings and membership rows cannot substitute for that proof.
+pub(crate) fn activate_first_owner_and_admit(
+    locked: &mut crate::mfa::store::LockedMfa,
+    owner: &VerifiedActor,
+    reviewer: &VerifiedActor,
+    owner_bound: &crate::identity::audience::BoundBootstrapSubject,
+    locked_session: &crate::identity::store::LockedSessionRows,
+    uow: &mut IdentityUnitOfWork,
+    project_id: &str,
+    enrollment_id: &str,
+    proof_id: &str,
+    approval_id: &str,
+    receipt_id: &str,
+    clock: &crate::identity::store::DbUtc,
+) -> crate::mfa::shared::MfaResult<super::shared::ProjectSessionAdmission> {
+    use crate::mfa::shared::MfaError;
+    if !locked.matches_uow(uow)
+        || !reviewer.matches_uow(uow)
+        || reviewer.ensure_current(clock.value()).is_err()
+        || owner_bound.ensure_current(clock.value()).is_err()
+        || reviewer.subject_id() == owner.subject_id()
+        || reviewer.subject_id() != owner_bound.reviewer_identity_ref()
+        || reviewer.audience() != owner.audience()
+        || reviewer.purpose() != crate::identity::session::SessionPurpose::Standard
+    {
+        return Err(MfaError::Denied);
+    }
+    let approval = locked
+        .state
+        .step_up
+        .approvals
+        .get(approval_id)
+        .ok_or(MfaError::Denied)?;
+    let by = approval.approved_by.as_ref().ok_or(MfaError::Denied)?;
+    let epochs = reviewer.epochs();
+    if approval.approver_subject_id.as_deref() != Some(reviewer.subject_id())
+        || by.subject_id != reviewer.subject_id()
+        || by.session_id != reviewer.session_id()
+        || by.audience != reviewer.audience()
+        || by.epochs.identity != epochs.identity
+        || by.epochs.session != epochs.session
+        || by.epochs.binding != epochs.binding
+    {
+        return Err(MfaError::Denied);
+    }
+    let before = locked.state.clone();
+    let result = (|| {
+        let plan = super::project::plan_activation(
+            &locked.state.project_team,
+            uow,
+            locked_session,
+            owner,
+            owner_bound,
+            &locked.state.factors,
+            &mut locked.state.step_up,
+            project_id,
+            enrollment_id,
+            Some(proof_id),
+            Some(approval_id),
+            receipt_id,
+            clock,
+        )
+        .map_err(|_| MfaError::Denied)?;
+        activate_first_owner(
+            &mut locked.state.authority,
+            &locked.state.project_team,
+            owner,
+            uow,
+            &plan,
+            clock.value(),
+        )
+        .map_err(|_| MfaError::Denied)?;
+        super::project::apply_activation(&mut locked.state.project_team, uow, &plan, clock)
+            .map_err(|_| MfaError::Denied)?;
+        super::shared::ProjectSessionAdmission::from_candidate(
+            locked,
+            owner,
+            uow,
+            project_id,
+            proof_id,
+            approval_id,
+            receipt_id,
+            clock.value(),
+        )
+    })();
+    if result.is_err() {
+        locked.state = before;
+    }
+    result
+}
