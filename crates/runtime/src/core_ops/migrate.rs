@@ -416,7 +416,11 @@ fn load_migrations_dir(migrations_dir: &Path) -> Result<Vec<ParsedMigrationFile>
         let transactional = !sql
             .lines()
             .find(|line| !line.trim().is_empty())
-            .is_some_and(|first| first.trim().eq_ignore_ascii_case(NON_TRANSACTIONAL_MARKER));
+            .is_some_and(|first| {
+                first
+                    .trim()
+                    .eq_ignore_ascii_case(NON_TRANSACTIONAL_MARKER)
+            });
 
         by_version.insert(
             version,
@@ -716,13 +720,12 @@ pub async fn migrate_apply(
                     .await
                     .map_err(|_| MigrateError::DatabaseUnavailable("MIGRATION_TX_BEGIN_FAILED"))?;
 
-                sqlx::raw_sql(&mig.sql)
-                    .execute(&mut *tx)
-                    .await
-                    .map_err(|_| MigrateError::MigrationExecutionFailed {
+                sqlx::raw_sql(&mig.sql).execute(&mut *tx).await.map_err(|_| {
+                    MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_SQL_EXECUTION_FAILED",
-                    })?;
+                    }
+                })?;
 
                 sqlx::query(
                     "INSERT INTO schema_migrations \
@@ -754,20 +757,19 @@ pub async fn migrate_apply(
                     code: "BOOTSTRAP_SCHEMA_UPDATE_FAILED",
                 })?;
 
-                tx.commit()
-                    .await
-                    .map_err(|_| MigrateError::MigrationExecutionFailed {
+                tx.commit().await.map_err(|_| {
+                    MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_TX_COMMIT_FAILED",
-                    })?;
+                    }
+                })?;
             } else {
-                sqlx::raw_sql(&mig.sql)
-                    .execute(&mut *conn)
-                    .await
-                    .map_err(|_| MigrateError::MigrationExecutionFailed {
+                sqlx::raw_sql(&mig.sql).execute(&mut *conn).await.map_err(|_| {
+                    MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_SQL_EXECUTION_FAILED",
-                    })?;
+                    }
+                })?;
 
                 let mut tx = Connection::begin(&mut *conn)
                     .await
@@ -803,12 +805,12 @@ pub async fn migrate_apply(
                     code: "BOOTSTRAP_SCHEMA_UPDATE_FAILED",
                 })?;
 
-                tx.commit()
-                    .await
-                    .map_err(|_| MigrateError::MigrationExecutionFailed {
+                tx.commit().await.map_err(|_| {
+                    MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_TX_COMMIT_FAILED",
-                    })?;
+                    }
+                })?;
             }
 
             current_version = mig.version;

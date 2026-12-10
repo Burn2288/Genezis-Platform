@@ -934,19 +934,16 @@ async fn fetch_audit_summaries(
         String,
         String,
         i64,
-    )> = sqlx::query_as::<
-        _,
-        (
-            String,
-            String,
-            String,
-            Option<String>,
-            Option<i64>,
-            String,
-            String,
-            i64,
-        ),
-    >(
+    )> = sqlx::query_as::<_, (
+        String,
+        String,
+        String,
+        Option<String>,
+        Option<i64>,
+        String,
+        String,
+        i64,
+    )>(
         "SELECT audit_id, action, principal_id, op_case_id, target_version, outcome, receipt_id, \
                 EXTRACT(EPOCH FROM created_at)::BIGINT \
          FROM config_audit \
@@ -2190,35 +2187,33 @@ pub async fn execute_native_config_client(
         }
 
         let sock_path_owned = sock_path.to_path_buf();
-        let raw_resp =
-            tokio::task::spawn_blocking(move || -> Result<Vec<u8>, ConfigNativeError> {
-                let mut stream = UnixStream::connect(&sock_path_owned).map_err(|_| {
-                    ConfigNativeError::DependencyUnavailable("SOCKET_CONNECT_FAILED")
-                })?;
-                let _ = stream.set_read_timeout(Some(SOCKET_IO_TIMEOUT));
-                let _ = stream.set_write_timeout(Some(SOCKET_IO_TIMEOUT));
-                stream
-                    .write_all(&encoded_req)
-                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_WRITE_FAILED"))?;
-                stream
-                    .flush()
-                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_FLUSH_FAILED"))?;
-                stream.shutdown(Shutdown::Write).map_err(|_| {
-                    ConfigNativeError::DependencyUnavailable("SOCKET_SHUTDOWN_FAILED")
-                })?;
+        let raw_resp = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, ConfigNativeError> {
+            let mut stream = UnixStream::connect(&sock_path_owned)
+                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_CONNECT_FAILED"))?;
+            let _ = stream.set_read_timeout(Some(SOCKET_IO_TIMEOUT));
+            let _ = stream.set_write_timeout(Some(SOCKET_IO_TIMEOUT));
+            stream
+                .write_all(&encoded_req)
+                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_WRITE_FAILED"))?;
+            stream
+                .flush()
+                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_FLUSH_FAILED"))?;
+            stream
+                .shutdown(Shutdown::Write)
+                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_SHUTDOWN_FAILED"))?;
 
-                let mut out = Vec::new();
-                stream
-                    .take((MAX_NATIVE_RESPONSE_BYTES + 1) as u64)
-                    .read_to_end(&mut out)
-                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_READ_FAILED"))?;
-                if out.len() > MAX_NATIVE_RESPONSE_BYTES {
-                    return Err(ConfigNativeError::Internal("WIRE_RESPONSE_TOO_LARGE"));
-                }
-                Ok(out)
-            })
-            .await
-            .map_err(|_| ConfigNativeError::Internal("SOCKET_CLIENT_JOIN_FAILED"))??;
+            let mut out = Vec::new();
+            stream
+                .take((MAX_NATIVE_RESPONSE_BYTES + 1) as u64)
+                .read_to_end(&mut out)
+                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_READ_FAILED"))?;
+            if out.len() > MAX_NATIVE_RESPONSE_BYTES {
+                return Err(ConfigNativeError::Internal("WIRE_RESPONSE_TOO_LARGE"));
+            }
+            Ok(out)
+        })
+        .await
+        .map_err(|_| ConfigNativeError::Internal("SOCKET_CLIENT_JOIN_FAILED"))??;
 
         let wire_resp: ConfigNativeWireResponse = serde_json::from_slice(&raw_resp)
             .map_err(|_| ConfigNativeError::Internal("WIRE_RESPONSE_JSON_INVALID"))?;
@@ -2607,8 +2602,9 @@ mod tests {
             recovery: RecoverySnapshot::unverified_fail_closed(),
             external_effects_enabled: false,
         };
-        let closed_gate: OpEntryGate =
-            Arc::new(move || evaluate_readiness(&closed_inputs, AdmissionSurface::OpEntry));
+        let closed_gate: OpEntryGate = Arc::new(move || {
+            evaluate_readiness(&closed_inputs, AdmissionSurface::OpEntry)
+        });
         assert_eq!(
             check_op_entry_gate(Some(&closed_gate)),
             Err(ConfigNativeError::NotReady("OP_ENTRY_NOT_READY"))
@@ -2626,8 +2622,9 @@ mod tests {
             recovery: RecoverySnapshot::genesis(),
             external_effects_enabled: false,
         };
-        let open_gate: OpEntryGate =
-            Arc::new(move || evaluate_readiness(&open_inputs, AdmissionSurface::OpEntry));
+        let open_gate: OpEntryGate = Arc::new(move || {
+            evaluate_readiness(&open_inputs, AdmissionSurface::OpEntry)
+        });
         assert!(check_op_entry_gate(Some(&open_gate)).is_ok());
     }
 

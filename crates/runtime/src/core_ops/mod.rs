@@ -28,11 +28,11 @@ pub mod release_controller;
 pub mod restore_budget;
 pub mod rule_editor;
 pub mod spaces;
+pub mod worker_bridge;
 pub mod telegram_auth;
 pub mod telegram_bot_api;
-pub mod telegram_live_adapter;
 pub mod telegram_platform_bot;
-pub mod worker_bridge;
+pub mod telegram_live_adapter;
 
 use chrono::{DateTime, SecondsFormat, Utc};
 impl worker_bridge::PilotWorkerPorts for browser_session::BrowserSessionService {
@@ -320,9 +320,8 @@ pub fn cli_artifact_verify_bundle(
 ) -> CliCommandOutput {
     let now_utc = current_utc_rfc3339();
     match artifacts::verify_release_bundle(release_root, auth_path, trust_path, &now_utc) {
-        Ok(summary) => {
-            CliCommandOutput::ok_json(&summary).unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
-        }
+        Ok(summary) => CliCommandOutput::ok_json(&summary)
+            .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code() as u8, err.code()),
     }
 }
@@ -342,9 +341,8 @@ pub fn cli_artifact_compatibility(
         release_dir_or_manifest.to_path_buf()
     };
     match artifacts::check_release_compatibility(current_schema, &manifest_path, from_release) {
-        Ok(report) => {
-            CliCommandOutput::ok_json(&report).unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
-        }
+        Ok(report) => CliCommandOutput::ok_json(&report)
+            .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code() as u8, err.code()),
     }
 }
@@ -382,9 +380,8 @@ pub async fn cli_config_install(
         sslrootcert,
     };
     match install::execute_blank_db_install(params).await {
-        Ok(outcome) => {
-            CliCommandOutput::ok_json(&outcome).unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
-        }
+        Ok(outcome) => CliCommandOutput::ok_json(&outcome)
+            .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code(), err.code()),
     }
 }
@@ -1412,9 +1409,8 @@ pub fn cli_release_status(
     lock_path: &Path,
 ) -> CliCommandOutput {
     match release_controller::release_controller_status(journal_path, pointer_path, lock_path) {
-        Ok(report) => {
-            CliCommandOutput::ok_json(&report).unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
-        }
+        Ok(report) => CliCommandOutput::ok_json(&report)
+            .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code() as u8, err.code()),
     }
 }
@@ -1770,9 +1766,8 @@ pub fn cli_ops_launch_gates(input_path: &Path) -> CliCommandOutput {
         Err((c, m)) => return CliCommandOutput::err(c, m),
     };
     match restore_budget::evaluate_launch_gates_json(&bytes) {
-        Ok(report) => {
-            CliCommandOutput::ok_json(&report).unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m))
-        }
+        Ok(report) => CliCommandOutput::ok_json(&report)
+            .unwrap_or_else(|(c, m)| CliCommandOutput::err(c, m)),
         Err(err) => CliCommandOutput::err(err.exit_code() as u8, "LAUNCH_GATES_INPUT_INVALID"),
     }
 }
