@@ -1,5 +1,14 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Wave 2 observed gaps — 2026-12-10, presented before ownership deviation
+
+These observations do not authorize peer edits or silently change the accepted functional requirements.
+
+- **L01-B01 / Session + owner bootstrap:** exact Wave1 identity/audience.rs has only SourceProvenance::IsolatedNonProduction; ConfiguredAudience, ServerVerifiedSubject and TrustedSessionIngress constructors are closed. require_production_subject_source() unconditionally returns SourceUnavailable. Existing bootstrap reservation/binding producer is FixtureAuthority. browser_session::handle_session_establish requires synthetic launch context and seeds fixtures. Thus HMAC-verified WebApp data alone currently has no installed typed producer into actual Identity/Session/UOW; reusing fixture authority or inventing binding/nomination/SQL authority is not acceptable. Physical Stream1 continues independent HTTP/module/pilot work, reports this exact blocker. Before any ownership exception, Chief Auditor #9 is asked to confirm the bounded real provider/owner-admission seam or identify an existing callable compliant path. Proposed candidate file boundary for an explicit exception: identity/audience.rs (real typed provider), and only if needed identity/session.rs, identity/store.rs, project_team/authority_bridge.rs, project_team/project.rs. None is automatically assigned or edited by this note. No frozen D2/manifests/dependencies/SecretResolver/old tests change, no STANDARD expansion.
+- **L01-B02 / client session identity:** physical Stream3 observed that CR-02.session.read.v1 omits opaque session_id while refresh/revoke consumers require it. Physical Stream1 should supply the current server session_id in its owned auth/session response; Stream3 clears stale synthetic hints and accepts only server identity. This is within existing file ownership. Response shape coordination remains through ROOT; no client-manufactured session ID.
+- **L01-B03 / release reproducibility:** physical Stream4 observed S7 packager built_at_utc uses current wall time; identical-input byte reproducibility is not yet demonstrated. Any required change to scripts/release/package_linux_x86_64.sh belongs to a separately explicit owner assignment and must be presented before deviation. Do not silently use --allow-non-elf or claim reproducibility from archive existence.
+- **L01-B04 / Wave3 harness contract:** S8/S9 tests and browser CLI/env contract do not exist on Wave1. Stream4 defines the bounded runner interface and publishes it for subsequent Wave3; absence is a dependency, never an invented criterion PASS.
+
 All Wave 1–3 modules MUST adhere strictly to these signatures and invariants. No circular module dependencies between `telegram_bot_api`, `telegram_auth`, `telegram_platform_bot`, and `telegram_live_adapter`.
 
 ## 1. Secret Custody Layout (Reusing Frozen `SecretResolver::open`)
