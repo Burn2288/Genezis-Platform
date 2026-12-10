@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum Scenario {
+    Live,
     Confirmed,
     TemporaryThenConfirmed,
     Ambiguous,
@@ -74,6 +75,7 @@ mod isolated {
             mut self,
             effect: &crate::effect_outbox::model::Effect,
             permit: &crate::effect_outbox::authorization::DispatchPermit<'_>,
+            byob: &crate::byob::model::ByobState,
             uow: &IdentityUnitOfWork,
             clock: &crate::identity::store::DbUtc,
         ) -> MfaResult<Self> {
@@ -88,6 +90,23 @@ mod isolated {
             permit
                 .ensure_for(effect, uow, clock)
                 .map_err(|_| MfaError::Denied)?;
+            if matches!(
+                &effect.intent,
+                crate::effect_outbox::model::EffectIntent::Live {
+                    action: crate::effect_outbox::model::LiveAction::ApproveJoinRequest
+                        | crate::effect_outbox::model::LiveAction::DeclineJoinRequest,
+                    ..
+                }
+            ) && !permit
+                .snapshot()
+                .grant
+                .actions
+                .contains(&crate::authority::model::Action::AccessManage)
+            {
+                return Err(MfaError::Denied);
+            }
+            let resource=byob.resources.records.get(&effect.authority.coordinates.resource_id).ok_or(MfaError::Denied)?;
+            if !live_rights_allow(&effect.intent,&resource.rights){return Err(MfaError::Denied)}
             self.live = Some(LiveDispatch::from_effect(
                 effect,
                 clock.value().timestamp(),
@@ -115,26 +134,42 @@ mod isolated {
         chat_id: i64,
         user_id: u64,
         until_date: i64,
+        action_kind: &'static str,
+        message_id: Option<i64>,
     }
     impl LiveDispatch {
         fn from_effect(effect: &crate::effect_outbox::model::Effect, now: i64) -> MfaResult<Self> {
+            use crate::effect_outbox::model::LiveAction;
             use crate::{effect_outbox::model::EffectIntent, rules::model::RuleAction};
-            let duration = match &effect.intent {
+            if !effect.intent.validate() {
+                return Err(MfaError::InvalidInput);
+            }
+            let (action_kind, duration, message_id) = match &effect.intent {
                 EffectIntent::AutomaticRule {
                     action:
                         RuleAction::Restrict {
                             duration_seconds, ..
                         },
                     ..
-                } if effect.intent.validate() => *duration_seconds,
-                // SyntheticModeration has no live semantics. Warn/review and
-                // join decisions need their own canonical persisted intents.
+                }
+                | EffectIntent::Live {
+                    action: LiveAction::RestrictChatMember { duration_seconds },
+                    ..
+                } if *duration_seconds >= 30 => ("restrict_chat_member", *duration_seconds, None),
+                EffectIntent::Live {
+                    action: LiveAction::ApproveJoinRequest,
+                    ..
+                } => ("approve_join_request", 0, None),
+                EffectIntent::Live {
+                    action: LiveAction::DeclineJoinRequest,
+                    ..
+                } => ("decline_join_request", 0, None),
+                EffectIntent::Live {
+                    action: LiveAction::DeleteMessage { message_id },
+                    ..
+                } => ("delete_message", 0, Some(*message_id)),
                 _ => return Err(MfaError::Denied),
             };
-            // Telegram interprets <30 seconds as forever, not a short timeout.
-            if duration < 30 {
-                return Err(MfaError::InvalidInput);
-            }
             let coordinates = &effect.authority.coordinates;
             let bot_id = coordinates
                 .bot_id
@@ -163,6 +198,8 @@ mod isolated {
                 chat_id,
                 user_id,
                 until_date,
+                action_kind,
+                message_id,
             })
         }
     }
@@ -204,10 +241,11 @@ mod isolated {
                 value.get("id").and_then(serde_json::Value::as_u64) == Some(request.bot_id)
             });
             let outcome = if matches_bot
-                && request
-                    .until_date
-                    .checked_sub(now_seconds())
-                    .is_some_and(|remaining| remaining >= 30)
+                && (request.action_kind != "restrict_chat_member"
+                    || request
+                        .until_date
+                        .checked_sub(now_seconds())
+                        .is_some_and(|remaining| remaining >= 30))
             {
                 {
                     let mut calls = self
@@ -217,17 +255,29 @@ mod isolated {
                     let count = calls.entry(work.identity.effect_id.clone()).or_default();
                     *count = count.checked_add(1).ok_or(MfaError::Conflict)?;
                 }
-                crate::core_ops::telegram_live_adapter::execute_and_reconcile_live_effect(
-                    &self.client,
-                    byob_token,
-                    "restrict_chat_member",
-                    request.chat_id,
-                    Some(request.user_id),
-                    None,
-                    Some(&serde_json::json!({"can_send_messages": false})),
-                    Some(request.until_date),
-                )
-                .executor_outcome()
+                let live =
+                    crate::core_ops::telegram_live_adapter::execute_and_reconcile_live_effect(
+                        &self.client,
+                        byob_token,
+                        request.action_kind,
+                        request.chat_id,
+                        Some(request.user_id),
+                        request.message_id,
+                        (request.action_kind == "restrict_chat_member")
+                            .then_some(&serde_json::json!({"can_send_messages":false})),
+                        (request.action_kind == "restrict_chat_member")
+                            .then_some(request.until_date),
+                    );
+                let classification = live.executor_outcome();
+                let acknowledged = live.telegram_response.as_ref().is_some_and(|value| {
+                    value.as_bool() == Some(true)
+                        || value.get("result").and_then(serde_json::Value::as_bool) == Some(true)
+                });
+                if classification == AdapterOutcome::Confirmed && !acknowledged {
+                    AdapterOutcome::AmbiguousPossibleExecution
+                } else {
+                    classification
+                }
             } else {
                 // Only getMe was attempted; no effect request was sent.
                 AdapterOutcome::TemporaryNonApplication
@@ -236,6 +286,7 @@ mod isolated {
                 identity: work.identity,
                 outcome,
                 receipt_id,
+                live: true,
             })
         }
     }
@@ -244,8 +295,12 @@ mod isolated {
         identity: DispatchIdentity,
         outcome: AdapterOutcome,
         receipt_id: String,
+        live: bool,
     }
     impl ExecutionReceipt {
+        pub(crate) fn is_live(&self) -> bool {
+            self.live
+        }
         pub(crate) fn identity(&self) -> &DispatchIdentity {
             &self.identity
         }
@@ -273,6 +328,7 @@ mod isolated {
             let n = calls.entry(work.identity.effect_id.clone()).or_default();
             *n = n.checked_add(1).ok_or(MfaError::Conflict)?;
             let outcome = match work.identity.scenario {
+                Scenario::Live => return Err(MfaError::Denied),
                 Scenario::Confirmed => AdapterOutcome::Confirmed,
                 Scenario::TemporaryThenConfirmed if work.identity.attempt_number == 1 => {
                     AdapterOutcome::TemporaryNonApplication
@@ -285,6 +341,7 @@ mod isolated {
                 identity: work.identity,
                 outcome,
                 receipt_id,
+                live: false,
             })
         }
         pub(crate) fn calls(&self, effect_id: &str) -> u64 {
@@ -318,6 +375,8 @@ mod isolated {
                     chat_id: -1001,
                     user_id: 42,
                     until_date: 1_800_000_120,
+                    action_kind: "restrict_chat_member",
+                    message_id: None,
                 }),
             }
         }
@@ -326,6 +385,7 @@ mod isolated {
         fn live_receipts_keep_confirmed_refused_and_unknown_distinct() {
             for (reply, outcome) in [
                 (json!({"ok":true,"result":true}), AdapterOutcome::Confirmed),
+                (json!({"ok":true,"result":false}), AdapterOutcome::AmbiguousPossibleExecution),
                 (
                     json!({"ok":false,"error_code":403,"description":"mock refusal"}),
                     AdapterOutcome::TemporaryNonApplication,
@@ -358,6 +418,52 @@ mod isolated {
         }
 
         #[test]
+        fn missing_invite_or_delete_right_never_authorizes_that_live_action(){
+            use crate::effect_outbox::model::{EffectIntent,LiveAction};
+            let rights=crate::byob::resources::BotRights{is_administrator:true,can_invite_users:false,can_restrict_members:true,can_delete_messages:false,can_post_messages:false};
+            let join=EffectIntent::Live{provider_user_id:"42".into(),action:LiveAction::ApproveJoinRequest};
+            let delete=EffectIntent::Live{provider_user_id:"42".into(),action:LiveAction::DeleteMessage{message_id:12}};
+            let restrict=EffectIntent::Live{provider_user_id:"42".into(),action:LiveAction::RestrictChatMember{duration_seconds:300}};
+            assert!(!live_rights_allow(&join,&rights));assert!(!live_rights_allow(&delete,&rights));assert!(live_rights_allow(&restrict,&rights));
+        }
+
+        #[test]
+        fn canonical_join_and_delete_use_actual_adapter_acknowledgment() {
+            for (action, method, message) in [
+                ("approve_join_request", "approveChatJoinRequest", None),
+                ("decline_join_request", "declineChatJoinRequest", None),
+                ("delete_message", "deleteMessage", Some(12)),
+            ] {
+                let (client, server) = mock_api(vec![
+                    (
+                        "getMe",
+                        json!({"ok":true,"result":{"id":900001,"is_bot":true}}),
+                    ),
+                    (method, json!({"ok":true,"result":true})),
+                ]);
+                let mut prepared = work(true);
+                let live = prepared.live.as_mut().unwrap();
+                live.action_kind = action;
+                live.message_id = message;
+                live.until_date = 0;
+                let executor = LiveExecutor::new(client);
+                let receipt = executor
+                    .execute(prepared, "isolated-mock-credential", &|| 1_800_000_000)
+                    .unwrap();
+                assert!(receipt.is_live());
+                assert_eq!(receipt.outcome(), AdapterOutcome::Confirmed);
+                assert_eq!(executor.calls("e"), 1);
+                let requests = server.join().unwrap();
+                assert_eq!(requests.len(), 2);
+                if let Some(message) = message {
+                    assert_eq!(requests[1]["message_id"], message)
+                } else {
+                    assert_eq!(requests[1]["user_id"], 42)
+                }
+            }
+        }
+
+        #[test]
         fn wrong_bot_or_expired_duration_never_sends_effect() {
             for (bot_id, now) in [(900002, 1_800_000_000), (900001, 1_800_000_100)] {
                 let (client, server) =
@@ -375,6 +481,17 @@ mod isolated {
 #[cfg(target_os = "linux")]
 pub(crate) use isolated::*;
 
+pub(crate) fn live_rights_allow(intent:&super::model::EffectIntent,rights:&crate::byob::resources::BotRights)->bool {
+    use super::model::{EffectIntent,LiveAction};
+    if !rights.is_administrator{return false}
+    match intent {
+        EffectIntent::Live{action:LiveAction::ApproveJoinRequest|LiveAction::DeclineJoinRequest,..}=>rights.can_invite_users,
+        EffectIntent::Live{action:LiveAction::DeleteMessage{..},..}=>rights.can_delete_messages,
+        EffectIntent::Live{action:LiveAction::RestrictChatMember{..},..}|EffectIntent::AutomaticRule{action:crate::rules::model::RuleAction::Restrict{..},..}=>rights.can_restrict_members,
+        _=>false,
+    }
+}
+
 /// The selected fixture scenario comes from the actual saved source subject;
 /// automatic warn/review/restrict keep their complete action/correlation in the
 /// immutable digest. No target-user substitution or real provider enforcement.
@@ -382,5 +499,11 @@ pub(crate) fn scenario_for_intent(intent: &super::model::EffectIntent) -> Option
     if !intent.validate() {
         return None;
     }
-    scenario_for_user(intent.provider_user_id())
+    match intent {
+        super::model::EffectIntent::Live { .. } => Some(Scenario::Live),
+        super::model::EffectIntent::AutomaticRule { .. } => {
+            scenario_for_user(intent.provider_user_id()).or(Some(Scenario::Live))
+        }
+        _ => scenario_for_user(intent.provider_user_id()),
+    }
 }

@@ -62,6 +62,12 @@ pub(crate) enum ResourceError {
     InvalidInput,
 }
 impl VerifiedResourceControl {
+    pub(crate) fn rights(&self) -> &BotRights {
+        &self.claims.rights
+    }
+    pub(crate) fn provider_chat_id(&self) -> &str {
+        &self.claims.provider_chat_id
+    }
     pub(crate) fn target(&self) -> &ControlTarget {
         &self.claims.target
     }
@@ -998,4 +1004,82 @@ pub(crate) mod live_tests {
             assert_eq!(claims.expires_at - claims.observed_at, 300);
         }
     }
+}
+
+/// The same owner activation UOW may bind an already verified bot/chat fact to
+/// the immediately next LOCAL binding version. No provider rights are invented;
+/// epochs, bot/chat/resource/actor and observation expiry remain pinned.
+pub(crate) fn after_live_activation(
+    mut verified: VerifiedResourceControl,
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    now: DateTime<Utc>,
+) -> Result<VerifiedResourceControl, ResourceError> {
+    let old = verified.claims.target.clone();
+    verified.ensure_for(actor, uow, &old, now)?;
+    let binding = state
+        .bindings
+        .get(&old.binding_id)
+        .ok_or(ResourceError::Denied)?;
+    if binding.status != BindingStatus::Active
+        || binding.version
+            != old
+                .binding_version
+                .checked_add(1)
+                .ok_or(ResourceError::Conflict)?
+        || binding.epoch != old.binding_epoch
+        || binding.bot_id != old.bot_id
+        || binding.project_id != old.project_id
+    {
+        return Err(ResourceError::Denied);
+    }
+    verified.claims.target.binding_version = binding.version;
+    current_target(state, authority, actor, uow, &verified.claims.target, now)?;
+    Ok(verified)
+}
+
+pub(crate) fn refresh_live_resource(
+    state: &mut ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    verified: VerifiedResourceControl,
+    now: DateTime<Utc>,
+) -> Result<ResourceView, ResourceError> {
+    let target = verified.claims.target.clone();
+    current_target(state, authority, actor, uow, &target, now)?;
+    verified.ensure_for(actor, uow, &target, now)?;
+    let old = state
+        .resources
+        .records
+        .get(&target.resource_id)
+        .ok_or(ResourceError::Denied)?;
+    if state.bindings[&target.binding_id].status != BindingStatus::Active
+        || old.target.binding_id != target.binding_id
+        || old.provider_chat_id != verified.claims.provider_chat_id
+    {
+        return Err(ResourceError::Denied);
+    }
+    let version = old.version.checked_add(1).ok_or(ResourceError::Conflict)?;
+    let next = state
+        .version
+        .checked_add(1)
+        .ok_or(ResourceError::Conflict)?;
+    let record = ResourceRecord {
+        target: target.clone(),
+        version,
+        provider_chat_id: verified.claims.provider_chat_id,
+        provider_actor_id: verified.claims.provider_actor_id,
+        controller_subject_id: verified.claims.actor_subject,
+        audience: verified.claims.actor_audience,
+        rights: verified.claims.rights,
+        observed_at: verified.claims.observed_at,
+        control_expires_at: verified.claims.expires_at,
+    };
+    let result = view(state, &record, now);
+    state.resources.records.insert(target.resource_id, record);
+    state.version = next;
+    Ok(result)
 }

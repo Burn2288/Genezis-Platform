@@ -16,9 +16,21 @@ pub(crate) struct AutomationCorrelation {
     pub(crate) input_id: String,
     pub(crate) kill_epoch: u64,
 }
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum LiveAction {
+    ApproveJoinRequest,
+    DeclineJoinRequest,
+    RestrictChatMember { duration_seconds: u32 },
+    DeleteMessage { message_id: i64 },
+}
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum EffectIntent {
+    Live {
+        provider_user_id: String,
+        action: LiveAction,
+    },
     SyntheticModeration {
         provider_user_id: String,
     },
@@ -47,6 +59,10 @@ impl<'de> Deserialize<'de> for EffectIntent {
         #[derive(Deserialize)]
         #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
         enum Wire {
+            Live {
+                provider_user_id: String,
+                action: LiveAction,
+            },
             SyntheticModeration {
                 provider_user_id: String,
             },
@@ -58,6 +74,13 @@ impl<'de> Deserialize<'de> for EffectIntent {
         }
         use crate::rules::model::RuleAction;
         Ok(match Wire::deserialize(d)? {
+            Wire::Live {
+                provider_user_id,
+                action,
+            } => Self::Live {
+                provider_user_id,
+                action,
+            },
             Wire::SyntheticModeration { provider_user_id } => {
                 Self::SyntheticModeration { provider_user_id }
             }
@@ -86,7 +109,10 @@ impl<'de> Deserialize<'de> for EffectIntent {
 impl EffectIntent {
     pub(crate) fn provider_user_id(&self) -> &str {
         match self {
-            Self::SyntheticModeration { provider_user_id }
+            Self::Live {
+                provider_user_id, ..
+            }
+            | Self::SyntheticModeration { provider_user_id }
             | Self::AutomaticRule {
                 provider_user_id, ..
             } => provider_user_id,
@@ -101,6 +127,22 @@ impl EffectIntent {
     pub(crate) fn semantic_kind(&self) -> &'static str {
         use crate::rules::model::RuleAction;
         match self {
+            Self::Live {
+                action: LiveAction::ApproveJoinRequest,
+                ..
+            } => "telegram.approve_join_request",
+            Self::Live {
+                action: LiveAction::DeclineJoinRequest,
+                ..
+            } => "telegram.decline_join_request",
+            Self::Live {
+                action: LiveAction::RestrictChatMember { .. },
+                ..
+            } => "telegram.restrict_chat_member",
+            Self::Live {
+                action: LiveAction::DeleteMessage { .. },
+                ..
+            } => "telegram.delete_message",
             Self::SyntheticModeration { .. } => "moderation.restrict",
             Self::AutomaticRule {
                 action: RuleAction::Warn,
@@ -120,6 +162,20 @@ impl EffectIntent {
         let id = self.provider_user_id();
         if id.is_empty() || id.len() > 32 || !id.bytes().all(|b| b.is_ascii_digit()) {
             return false;
+        }
+        if let Self::Live { action, .. } = self {
+            if id.parse::<u64>().ok().filter(|v| *v > 0).is_none() {
+                return false;
+            }
+            match action {
+                LiveAction::RestrictChatMember { duration_seconds }
+                    if !(30..=2592000).contains(duration_seconds) =>
+                {
+                    return false;
+                }
+                LiveAction::DeleteMessage { message_id } if *message_id <= 0 => return false,
+                _ => {}
+            }
         }
         if let Self::AutomaticRule {
             action,
@@ -253,9 +309,23 @@ pub(crate) struct LocalAction {
     pub(crate) normalized_digest: String,
     pub(crate) created_at: i64,
 }
+/// Genuine live adapter acknowledgment, separate from historical synthetic
+/// AttemptResult and preserved atomically in the same Outbox aggregate/UOW.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub(crate) enum LiveEvidence {
+    LiveConfirmed {
+        receipt_id: String,
+        operation_id: String,
+        effect_id: String,
+        intent_digest: String,
+        fence: u64,
+    },
+}
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct OutboxState {
+    pub(crate) live_evidence: BTreeMap<String, LiveEvidence>,
     pub(crate) actions: BTreeMap<String, LocalAction>,
     pub(crate) operations: BTreeMap<String, Operation>,
     pub(crate) effects: BTreeMap<String, Effect>,
@@ -269,4 +339,52 @@ pub(crate) struct CreationResult {
     pub(crate) operation_id: String,
     pub(crate) effect_id: String,
     pub(crate) replayed: bool,
+}
+
+#[cfg(test)]
+mod live_tests {
+    use super::*;
+    #[test]
+    fn canonical_live_intents_roundtrip_and_evidence_preserves_legacy_state() {
+        for action in [
+            LiveAction::ApproveJoinRequest,
+            LiveAction::DeclineJoinRequest,
+            LiveAction::RestrictChatMember {
+                duration_seconds: 300,
+            },
+            LiveAction::DeleteMessage { message_id: 12 },
+        ] {
+            let intent = EffectIntent::Live {
+                provider_user_id: "987654321".into(),
+                action,
+            };
+            assert!(intent.validate());
+            let decoded: EffectIntent =
+                serde_json::from_slice(&serde_json::to_vec(&intent).unwrap()).unwrap();
+            assert_eq!(decoded, intent);
+        }
+        let bad = EffectIntent::Live {
+            provider_user_id: "987654321".into(),
+            action: LiveAction::RestrictChatMember {
+                duration_seconds: 1,
+            },
+        };
+        assert!(!bad.validate());
+        let mut old: OutboxState = serde_json::from_str("{}").unwrap();
+        assert!(old.live_evidence.is_empty());
+        old.live_evidence.insert(
+            "attempt".into(),
+            LiveEvidence::LiveConfirmed {
+                receipt_id: "receipt".into(),
+                operation_id: "op".into(),
+                effect_id: "effect".into(),
+                intent_digest: "digest".into(),
+                fence: 1,
+            },
+        );
+        let wire = serde_json::to_string(&old).unwrap();
+        assert!(wire.contains("LiveConfirmed"));
+        assert!(!wire.contains("SyntheticConfirmed"));
+        assert_eq!(serde_json::from_str::<OutboxState>(&wire).unwrap(), old);
+    }
 }

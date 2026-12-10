@@ -163,9 +163,7 @@ impl Error for WorkerBridgeError {}
 fn validate_safe_dir_path(path: &Path, code: &'static str) -> Result<(), WorkerBridgeError> {
     if !path.is_absolute()
         || path.as_os_str().is_empty()
-        || path
-            .components()
-            .any(|c| matches!(c, Component::ParentDir))
+        || path.components().any(|c| matches!(c, Component::ParentDir))
     {
         return Err(WorkerBridgeError::InvalidRequest(code));
     }
@@ -223,9 +221,7 @@ fn validate_provider_user_id<'a>(value: Option<&'a str>) -> Result<&'a str, Work
     let raw = value.ok_or(WorkerBridgeError::InvalidRequest(
         "INVALID_PROVIDER_USER_ID",
     ))?;
-    if raw.is_empty()
-        || raw.len() > MAX_NUMERIC_ID_LEN
-        || !raw.bytes().all(|b| b.is_ascii_digit())
+    if raw.is_empty() || raw.len() > MAX_NUMERIC_ID_LEN || !raw.bytes().all(|b| b.is_ascii_digit())
     {
         return Err(WorkerBridgeError::InvalidRequest(
             "INVALID_PROVIDER_USER_ID",
@@ -382,8 +378,7 @@ fn validate_worker_request(
         }
         "run_effect" => {
             let operation_id =
-                validate_opaque_id(req.operation_id.as_deref(), "MISSING_OPERATION_ID")?
-                    .to_owned();
+                validate_opaque_id(req.operation_id.as_deref(), "MISSING_OPERATION_ID")?.to_owned();
             Ok(ValidatedWorkerCommand::RunEffect {
                 actor_slot,
                 operation_id,
@@ -417,7 +412,10 @@ pub(crate) trait PilotWorkerPorts: Send + Sync {
         expected: &ActiveCredentialExpectation,
         uow: &IdentityUnitOfWork,
         clock: &crate::identity::store::DbUtc,
-    ) -> Result<PendingLiveCredential, WorkerBridgeError>;
+    ) -> Result<PendingLiveCredential, WorkerBridgeError> {
+        rotation::prepare_live_credential(custody, state, authority, actor, uow, expected, clock)
+            .map_err(|_| WorkerBridgeError::Forbidden("LIVE_CREDENTIAL_NOT_CURRENT"))
+    }
 }
 
 enum WorkerExecutor {
@@ -463,6 +461,7 @@ pub struct DurableWorkerService {
     executor: WorkerExecutor,
     pilot_ports: Option<Arc<dyn PilotWorkerPorts>>,
     external_effects_enabled: bool,
+    database_ref: String,
     admitted_count: AtomicU64,
 }
 
@@ -509,8 +508,16 @@ impl DurableWorkerService {
             executor,
             pilot_ports: None,
             external_effects_enabled,
+            database_ref: if environment=="pilot"{"file:///database_dsn?version=1"}else{"file:///database?version=1"}.into(),
             admitted_count: AtomicU64::new(0),
         })
+    }
+
+    /// S1 passes the same validated StaticConfig database_ref used by browser
+    /// UOWs, keeping the worker probe/auth/effect paths on the same deployment DB.
+    pub fn with_database_ref(mut self,reference:&str)->Result<Self,WorkerBridgeError>{
+        SecretRef::parse(reference).map_err(|_|WorkerBridgeError::InvalidRequest("INVALID_WORKER_DATABASE_REF"))?;
+        self.database_ref=reference.into();Ok(self)
     }
 
     pub(crate) fn with_pilot_ports(
@@ -546,14 +553,14 @@ impl DurableWorkerService {
             .map_err(|_| WorkerBridgeError::Unavailable("SECRET_EPOCH_INVALID"))?;
         let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch.clone())
             .map_err(|_| WorkerBridgeError::Unavailable("SECRET_RESOLVER_UNAVAILABLE"))?;
-        let db_ref = SecretRef::parse("file:///database?version=1")
+        let db_ref = SecretRef::parse(&self.database_ref)
             .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_REF_INVALID"))?;
         let db_secret = resolver
             .resolve(&db_ref, &epoch)
             .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_UNAVAILABLE"))?;
 
-        let (host, port, database) = db_secret
-            .expose(|raw| -> Result<(String, u16, String), WorkerBridgeError> {
+        let (host, port, database) =
+            db_secret.expose(|raw| -> Result<(String, u16, String), WorkerBridgeError> {
                 let parsed = url::Url::parse(raw)
                     .map_err(|_| WorkerBridgeError::Unavailable("DB_SECRET_MALFORMED"))?;
                 let host = parsed
@@ -711,7 +718,22 @@ impl DurableWorkerService {
                 return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
             }
             // Client-created SyntheticUpdate is never Telegram ingress evidence.
-            if req.op.as_deref() != Some("run_effect") || req.actor_slot.is_some() {
+            if req.actor_slot.is_some() {
+                return Err(WorkerBridgeError::InvalidRequest(
+                    "PILOT_ACTOR_SLOT_FORBIDDEN",
+                ));
+            }
+            if matches!(
+                req.op.as_deref(),
+                Some(
+                    "queue_approve_join_request"
+                        | "queue_decline_join_request"
+                        | "queue_restrict_chat_member"
+                )
+            ) {
+                return self.queue_live_effect(session_cookie, req).await;
+            }
+            if req.op.as_deref() != Some("run_effect") {
                 return Err(WorkerBridgeError::InvalidRequest(
                     "PILOT_REQUIRES_DURABLE_EFFECT",
                 ));
@@ -738,6 +760,129 @@ impl DurableWorkerService {
                 .await
             }
         }
+    }
+
+    /// The existing WorkerAdmission HTTP route supplies current authenticated
+    /// cookie/CSRF. This queues canonical intent in the normal Outbox UOW; it
+    /// never directly invokes Telegram. Manual restrict has an explicit 300s
+    /// FUNCTIONAL_TEST duration, not a synthetic scenario or permanent ban.
+    async fn queue_live_effect(
+        &self,
+        cookie: &str,
+        request: &DurableWorkerRequest,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        use crate::effect_outbox::model::LiveAction;
+        let user = request
+            .provider_user_id
+            .as_deref()
+            .filter(|v| v.parse::<u64>().ok().is_some_and(|id| id > 0))
+            .ok_or(WorkerBridgeError::InvalidRequest(
+                "INVALID_PROVIDER_USER_ID",
+            ))?;
+        let action = match request.op.as_deref() {
+            Some("queue_approve_join_request") => LiveAction::ApproveJoinRequest,
+            Some("queue_decline_join_request") => LiveAction::DeclineJoinRequest,
+            Some("queue_restrict_chat_member") => LiveAction::RestrictChatMember {
+                duration_seconds: 300,
+            },
+            _ => return Err(WorkerBridgeError::InvalidRequest("INVALID_LIVE_ACTION")),
+        };
+        let req = CreateRequest {
+            request_key: request
+                .request_key
+                .clone()
+                .ok_or(WorkerBridgeError::InvalidRequest("MISSING_REQUEST_KEY"))?,
+            intent: EffectIntent::Live {
+                provider_user_id: user.into(),
+                action,
+            },
+            causation: None,
+        };
+        req.validate().map_err(map_mfa_error)?;
+        let grant = validate_opaque_id(request.grant_id.as_deref(), "MISSING_GRANT_ID")?;
+        let resource = validate_opaque_id(request.resource_id.as_deref(), "MISSING_RESOURCE_ID")?;
+        let (mut uow, actor) = self.begin_authenticated_uow(cookie, 0).await?;
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+        let mut locked = mfa_store::lock(&mut uow, &actor)
+            .await
+            .map_err(map_mfa_error)?;
+        let current_resource=locked.state.byob.resources.records.get(resource).ok_or(WorkerBridgeError::Forbidden("RESOURCE_NOT_CURRENT"))?;
+        if !crate::effect_outbox::executor::live_rights_allow(&req.intent,&current_resource.rights){return Err(WorkerBridgeError::Forbidden("LIVE_BOT_RIGHTS_INSUFFICIENT"))}
+        let digest = creation::normalized_digest(&req).map_err(map_mfa_error)?;
+        if matches!(
+            &req.intent,
+            EffectIntent::Live {
+                action: LiveAction::ApproveJoinRequest | LiveAction::DeclineJoinRequest,
+                ..
+            }
+        ) {
+            let g = locked
+                .state
+                .authority
+                .grants
+                .get(grant)
+                .ok_or(WorkerBridgeError::Forbidden("ACCESS_GRANT_REQUIRED"))?;
+            if !g
+                .actions
+                .contains(&crate::authority::model::Action::AccessManage)
+            {
+                return Err(WorkerBridgeError::Forbidden("ACCESS_GRANT_REQUIRED"));
+            }
+        }
+        let permit = authorization::for_creation(
+            &locked.state.authority,
+            &locked.state.byob,
+            &locked.state.event_inbox,
+            &self.custody,
+            &actor,
+            &uow,
+            grant,
+            resource,
+            &req.intent,
+            &digest,
+            None,
+            &clock,
+        )
+        .map_err(|_| WorkerBridgeError::Forbidden("EFFECT_CREATE_DENIED"))?;
+        let created = creation::create(
+            &mut locked.state.effect_outbox,
+            &locked.state.event_inbox,
+            &req,
+            &permit,
+            &uow,
+            &clock,
+        )
+        .map_err(map_mfa_error)?;
+        let (completion, receipt) = mfa_store::write(
+            &mut uow,
+            &actor,
+            locked,
+            "LIVE_WORKER_EFFECT_QUEUE",
+            fresh_worker_receipt_id("live-queue")?,
+        )
+        .await
+        .map_err(map_mfa_error)?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
+        Ok(DurableWorkerOutcome {
+            status: "QUEUED".into(),
+            surface: "WorkerAdmission",
+            disposition: None,
+            inbox_event_id: None,
+            consumer_applied_count: 0,
+            operation_id: Some(created.operation_id),
+            effect_id: Some(created.effect_id),
+            effect_status: Some("QUEUED".into()),
+            attempt_fence: None,
+            adapter_calls: 0,
+            audit_receipts: vec![receipt],
+            external_effects_enabled: self.external_effects_enabled,
+            unknown_effect_id: None,
+        })
     }
 
     async fn execute_receive_and_process(
@@ -1168,7 +1313,7 @@ impl DurableWorkerService {
                     .map_err(map_runner_error)?;
                     let pending = if self.executor.is_pilot() {
                         pending
-                            .for_live_effect(&effect, &permit, &uow, &clock)
+                            .for_live_effect(&effect, &permit, &locked.state.byob, &uow, &clock)
                             .map_err(map_mfa_error)?
                     } else {
                         pending
@@ -1482,14 +1627,8 @@ mod tests {
 
     #[test]
     fn worker_bridge_error_http_status_mapping() {
-        assert_eq!(
-            WorkerBridgeError::InvalidRequest("A").http_status(),
-            400
-        );
-        assert_eq!(
-            WorkerBridgeError::Unauthenticated("B").http_status(),
-            401
-        );
+        assert_eq!(WorkerBridgeError::InvalidRequest("A").http_status(), 400);
+        assert_eq!(WorkerBridgeError::Unauthenticated("B").http_status(), 401);
         assert_eq!(WorkerBridgeError::Forbidden("C").http_status(), 403);
         assert_eq!(WorkerBridgeError::Conflict("D").http_status(), 409);
         assert_eq!(WorkerBridgeError::Unavailable("E").http_status(), 503);
