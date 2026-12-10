@@ -1,5 +1,15 @@
 # Wave2 compatibility: Stream5 read-only baseline
 
+## Wave3 factor-contract correction — documentary checkpoint only
+
+Base `562fefd2c44903fca05cb347f28159519db6075c` / tree `5b6c6ab19c5f5f2f7c255c4335ea2a46486b57c8`; product Wave2 `ffbeeb7de7b18e39ea7decd702c0598c5f621b00` / tree `f8abcaca0593c36fc92af824f0cc74bb26a9c4e6`. Read the published WAVE3_EXECUTION and runner contract only; unchanged product/D2/history was not rechecked. ROOT-reported normal release check on that product is separate from previous S5 exact-source evidence and is not a new S5 execution result.
+
+Current accepted native FactorState complete/verify_credential verifies the challenge and compares credential_digest. It is an inherited FUNCTIONAL_TEST comparison model, not actual WebAuthn/FIDO hardware/phishing-resistant verification. Corrected Step6 in [WAVE3_MATRIX](WAVE3_MATRIX.md): exercise that actual API, owner enrollment, native proof and independent approval, with no new virtual authenticator/auth engine and no hardware/phishing-resistance PASS. Historical stronger wording below is not evidence that such verification exists.
+
+Declared R1 preinstalled reviewer credential is initial trust only: it does not seed owner authority, candidate/Session/proof/approval/effect success or pre-approve any owner action. Actual supported credential checking and owner operations must run. Live provider and real reviewer provisioning remain PENDING; real Telegram/all real GUI evidence NOT_RUN. All functional results stay NOT_RUN until actual CI; the future simulated provider/browser boundary is separately labeled.
+
+This first short checkpoint changes only the two owned Markdown files. Next finite compatibility/coverage readback uses actual S2 security/S3 functional/S4 two-path shared fixture publications when ROOT supplies them; no invented imports or exhaustive rejection expansion. No product edits, new code checks/tests/runtime, CI dispatch, independent audit or historical qualification.
+
 ## Connected positive-route compatibility — S1 edd59662
 
 Read-only engineering API check, not an independent audit or functional qualification. Exact reviewed connected source: `edd5966201bba49b9081fde2e02c1a4cd4a1dc69`, tree `5c68348fea2dfc16307f37ef0168e99de8c718bb`; ROOT checkpoint `69ceeb63dec60fe29adaca20bcf75a6f96964a74`, tree `4d6a43896fb862f13b06b33e6f7dabd7703c4c65`. S1 source explicitly includes S2 native stage29f1114f and S3 signed root-ID/SDK f87bf398. Read relevant commit messages and bounded callsite windows only; no new build/tests/runtime/PG/audit, exhaustive negatives or historical review.
