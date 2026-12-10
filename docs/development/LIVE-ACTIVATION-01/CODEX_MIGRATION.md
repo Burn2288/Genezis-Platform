@@ -1,5 +1,13 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Second accepted Wave2 component / release registration — 2026-12-10
+
+Physical Stream4 baa3cf6f1be19ad978ad89d7ca0a428e337ff00d/tree5720756ae8d8a07fe45dcbd8edf1606eef1a4095 reviewed: exact Base ancestry/tree, only3 assigned paths (workflow,runner,approved packager), diff-check, full workflow/runner contract and packager delta. Reported same-input packaging comparison uses native ELF fixture and does not qualify compiler/Core reproducibility. ROOT independently fetched GitHub run48547510249 jobs: registration success, release skipped. Workflow448379534 is registered without main; actual release remains NOT_BUILT/NOT_PUBLISHED. New workflow ordinary feature push runs only registration unless ROOT deliberately selects the exact-tree LIVE01_RELEASE_CANDIDATE marker; do not emit that marker before the chosen tested candidate. Stream4 merged at1c35f2d54f47a33584b36054f428e5b01800018a. No duplicate product qualification was run by ROOT.
+
+Engineering_progress=47%,delta+6: base35+2 accepted delivery gates*(30/5). Wave2=40% (2/5); missing gates Stream1 complete admission,Stream2 complete live integration,ROOT published integrated check. Wave0/1=100%; Wave3/4/Final=0%; independent acceptance0%. ROOT29%; Streams1~50%,2~80% partial (actual B06 continuation delivered after idle),3=100% component/IDLE,4=100% pipeline component/IDLE,5=100% initial docs with bounded matrix update active. Stream2 B06 assignment receipt confirmed in same thread after its B05 partial18b39570; no new session. All later-source bars are component/engineering estimates, not functional/live PASS.
+
+Main/VDS/Cloudflare unchanged. Current next task remains completion and integration of Wave2, not release selection or Wave3 execution.
+
 ## Active monitoring / first accepted Wave2 component — 2026-12-10
 
 ROOT is actively waiting on the same five threads with per-thread cursors; no background wake-up is assumed after a completed ROOT turn. User explicitly requested continued monitoring and per-stream bars. Initial post-compaction greeting-only endings in Stream2 and Stream5 were not accepted as deliveries; the same existing threads were resumed, without new agents.

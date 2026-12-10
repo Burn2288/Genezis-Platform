@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Published Wave3 runner contract / strict secret fixture prerequisites
+
+Physical Stream4 source baa3cf6f1be19ad978ad89d7ca0a428e337ff00d publishes the closed22-variable LIVE_ACT_ contract in run_live_activation_ci.py (read-only --print-contract). Existing functional wrapper CLI remains --repo/--output/--schema/--schema/--run-once with INPUT_SOURCE_COMMIT/TREE. Fresh real release Core (no isolated feature), security target then functional target, each once; functional owns its loopback mock/Core/browser fixture and invokes Node browser script once. Matrix/markers/screenshots are required; missing inputs are FAILED/SKIPPED, not PASS. Release-only packaging is separate from functional results. Outputs allowlisted summary/stdout/sanitized PNG only; release archive uses the new registered workflow, not an unsafe addition to protected wrapper staging.
+
+Before Wave3 execution, fixture owners must preserve actual SecretResolver ownership (secret files UID10001/0600, trusted directory rules), no pilot non-owner fallback. Account for private runner parent-directory and CA/DB-path accessibility when starting Core with the intended service UID in isolated CI. Set up synthetic credentials with correct ownership/layout through the isolated fixture, not weaker runtime checks or real VDS user changes. No change to SecretResolver or extra production hardening is authorized by this fixture reminder.
+
 ## Later B06 approval — 2026-12-10
 
 L01-B06=APPROVED_BOUNDED_OWNERSHIP_EXPANSION by Chief Auditor #9, replacing pending state of the earlier observation. Six exact paths and sole physical editor Stream2 are recorded in OWNERSHIP.md before edits; full decision is preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md. B05+B06 is one C05/C06 implementation using existing Custody/Authority/Binding/WorkerAdmission/UOW/CommitReceipt/Outbox. No platform credential substitution, raw secrets in domain/public artifacts, SyntheticConfirmed-as-live, pilot fallback or UNKNOWN resend. All prior dispositions and protected paths remain. Approval is not PASS or actual Live Telegram evidence.
