@@ -58,6 +58,13 @@ export function EntryGate({
     expiresAt,
     bridgeSource,
     runtimeEnvironment,
+    providerBootstrap,
+    providerBootstrapAvailable,
+    providerNominationReady,
+    beginProviderBootstrap,
+    readProviderBootstrapStatus,
+    bindProviderBootstrap,
+    consumeProviderBootstrap,
     syntheticEntryAvailable,
     ownerBootstrapRequired,
     nativeBootstrapSession,
@@ -65,6 +72,11 @@ export function EntryGate({
     nativeTenantAdmitted,
     createNativeProject,
     nativeRegistration,
+    nativeByobSetup,
+    confirmNativeCustody,
+    confirmNativeBindingStage,
+    confirmNativeControl,
+    confirmNativeBindingActivation,
     nativeReviewerApprovalId,
     confirmNativeRegistration,
     proveNativeRegistration,
@@ -90,11 +102,15 @@ export function EntryGate({
   const [ownerCredential, setOwnerCredential] = useState("");
   const [reviewApprovalId, setReviewApprovalId] = useState("");
   const [reviewCredential, setReviewCredential] = useState("");
+  const [custodyToken, setCustodyToken] = useState("");
+  const [controlChatId, setControlChatId] = useState("");
 
   const isSynthetic = syntheticEntryAvailable && runtimeEnvironment === "synthetic"
     && bridgeSource === "SYNTHETIC_ADAPTER";
   const isTelegram = bridgeSource === "TELEGRAM_WEBAPP";
   const isBusy = loading || submitting;
+  const canPrepareNativeAction = !nativeRegistration
+    || nativeRegistration.phase === "REGISTERED" || nativeRegistration.phase === "COMPLETED";
 
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -260,6 +276,55 @@ export function EntryGate({
         </div>
       )}
 
+      {runtimeEnvironment === "pilot" && isTelegram && !nativeBootstrapSession && !nativeProjectSetup && (
+        <div className="card stack-sm" data-testid="provider-bootstrap-entry">
+          <h2 style={{ margin: 0, fontSize: "1rem" }}>
+            {locale === "ru" ? "Независимый вход первого владельца" : "Independent first-owner sign-in"}
+          </h2>
+          {!providerBootstrapAvailable && (
+            <p role="status" style={{ margin: 0 }}>
+              {locale === "ru" ? "Подтверждённый вход владельца пока недоступен." : "Verified owner sign-in is currently unavailable."}
+            </p>
+          )}
+          {(!providerBootstrap || ["EXPIRED", "REVOKED", "CONSUMED"].includes(providerBootstrap.state)) && (
+            <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-begin"
+              disabled={isBusy || !providerBootstrapAvailable} onClick={() => void beginProviderBootstrap()}>
+              {locale === "ru" ? "Начать подтверждённый вход" : "Begin verified sign-in"}
+            </button>
+          )}
+          {providerBootstrap && (
+            <>
+              <p role="status" data-testid="provider-bootstrap-state" style={{ margin: 0 }}>{providerBootstrap.state}</p>
+              {providerBootstrap.state === "ISSUED" && (
+                <p style={{ margin: 0 }}>
+                  {locale === "ru"
+                    ? "Запрос входа создан. Вход через Telegram Login для этого окна пока не подключён."
+                    : "A sign-in request was created. Telegram Login is not yet connected for this window."}
+                </p>
+              )}
+              {!["EXPIRED", "REVOKED", "CONSUMED"].includes(providerBootstrap.state) && (
+                <button type="button" className="btn btn-secondary touch-target" data-testid="provider-bootstrap-status"
+                  disabled={isBusy} onClick={() => void readProviderBootstrapStatus()}>
+                  {locale === "ru" ? "Проверить состояние входа" : "Check sign-in status"}
+                </button>
+              )}
+              {providerBootstrap.state === "VERIFIED" && (
+                <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-bind"
+                  disabled={isBusy || !providerNominationReady} onClick={() => void bindProviderBootstrap()}>
+                  {locale === "ru" ? "Продолжить подтверждённый вход" : "Continue verified sign-in"}
+                </button>
+              )}
+              {providerBootstrap.state === "BOUND" && (
+                <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-consume"
+                  disabled={isBusy} onClick={() => void consumeProviderBootstrap()}>
+                  {locale === "ru" ? "Установить ограниченную сессию" : "Establish restricted session"}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
       {(nativeBootstrapSession || nativeProjectSetup) && (
         <div className="card stack-sm" data-testid="native-project-setup">
           <h2 style={{ margin: 0, fontSize: "1rem" }}>
@@ -317,12 +382,13 @@ export function EntryGate({
         </div>
       )}
 
-      {runtimeEnvironment === "pilot" && nativeTenantAdmitted && nativeProjectSetup && !nativeProjectSetup.resourceId && (
+      {runtimeEnvironment === "pilot" && nativeTenantAdmitted && nativeProjectSetup
+        && (!nativeProjectSetup.resourceId || (nativeByobSetup && !nativeByobSetup.active)) && (
         <div className="card stack-sm" data-testid="native-registration-wizard">
           <h2 style={{ margin: 0, fontSize: "1rem" }}>
-            {locale === "ru" ? "Регистрация основного ресурса" : "Register primary resource"}
+            {locale === "ru" ? "Подключение основного ресурса и бота" : "Connect primary resource and bot"}
           </h2>
-          {!nativeRegistration && (
+          {canPrepareNativeAction && !nativeProjectSetup.resourceId && (
             <form className="stack-sm" onSubmit={(event) => {
               event.preventDefault();
               if (!isBusy) void confirmNativeRegistration({ name: resourceName, resource_type: resourceType,
@@ -344,6 +410,52 @@ export function EntryGate({
                 {locale === "ru" ? "Подтвердить действие" : "Confirm action"}
               </button>
             </form>
+          )}
+          {canPrepareNativeAction && nativeProjectSetup.resourceId && nativeByobSetup && (
+            <>
+              {!nativeByobSetup.custodyReceiptId ? (
+                <form className="stack-sm" autoComplete="off" onSubmit={(event) => {
+                  event.preventDefault();
+                  if (isBusy) return;
+                  const token = custodyToken;
+                  setCustodyToken("");
+                  void confirmNativeCustody(token);
+                }}>
+                  <label htmlFor="native-custody-token">{locale === "ru" ? "Токен подключаемого бота" : "Token of the bot being connected"}</label>
+                  <input id="native-custody-token" data-testid="native-custody-token" type="password"
+                    autoComplete="off" spellCheck={false} value={custodyToken} required disabled={isBusy}
+                    onChange={(event) => setCustodyToken(event.target.value)} />
+                  <button type="submit" className="btn btn-primary touch-target" data-testid="native-custody-confirm"
+                    disabled={isBusy || !custodyToken}>
+                    {locale === "ru" ? "Подтвердить передачу в custody" : "Confirm custody intake"}
+                  </button>
+                </form>
+              ) : !nativeByobSetup.bindingId ? (
+                <button type="button" className="btn btn-primary touch-target" data-testid="native-stage-confirm"
+                  disabled={isBusy} onClick={() => void confirmNativeBindingStage()}>
+                  {locale === "ru" ? "Подтвердить подготовку привязки" : "Confirm binding stage"}
+                </button>
+              ) : !nativeByobSetup.evidenceId ? (
+                <form className="stack-sm" onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!isBusy) void confirmNativeControl(controlChatId.trim());
+                }}>
+                  <label htmlFor="native-control-chat">{locale === "ru" ? "Telegram chat ID для проверки" : "Telegram chat ID to verify"}</label>
+                  <input id="native-control-chat" data-testid="native-control-chat" value={controlChatId}
+                    pattern="-[1-9][0-9]*" required disabled={isBusy}
+                    onChange={(event) => setControlChatId(event.target.value)} />
+                  <button type="submit" className="btn btn-primary touch-target" data-testid="native-control-confirm"
+                    disabled={isBusy || !/^-[1-9][0-9]*$/.test(controlChatId.trim())}>
+                    {locale === "ru" ? "Подтвердить проверку прав бота" : "Confirm bot control verification"}
+                  </button>
+                </form>
+              ) : (
+                <button type="button" className="btn btn-primary touch-target" data-testid="native-activate-confirm"
+                  disabled={isBusy} onClick={() => void confirmNativeBindingActivation()}>
+                  {locale === "ru" ? "Подтвердить активацию привязки" : "Confirm binding activation"}
+                </button>
+              )}
+            </>
           )}
           {nativeRegistration?.phase === "CONFIRMED" && (
             <form className="stack-sm" autoComplete="off" onSubmit={(event) => {
@@ -376,13 +488,23 @@ export function EntryGate({
               <code data-testid="native-register-approval-id" style={{ overflowWrap: "anywhere" }}>{nativeRegistration.approvalId}</code>
               <button type="button" className="btn btn-primary touch-target" data-testid="native-register-consume"
                 disabled={isBusy} onClick={() => void consumeNativeRegistration()}>
-                {locale === "ru" ? "Зарегистрировать после одобрения reviewer" : "Register after reviewer approval"}
+                {locale === "ru" ? "Выполнить после одобрения reviewer" : "Execute after reviewer approval"}
               </button>
             </>
           )}
           {nativeRegistration?.phase === "UNKNOWN" && (
             <p role="alert">{t.states.ui.unknown} {t.states.ui.noRetryOnUnknown}</p>
           )}
+        </div>
+      )}
+
+      {nativeByobSetup?.active && (
+        <div className="card stack-sm" data-testid="native-byob-active" role="status">
+          <p style={{ margin: 0 }}>
+            {locale === "ru" ? "Сервер подтвердил активацию привязки." : "The server confirmed binding activation."}
+          </p>
+          <code style={{ overflowWrap: "anywhere" }}>{nativeByobSetup.bindingId}</code>
+          <span>OBSERVED_ONLY</span>
         </div>
       )}
 
