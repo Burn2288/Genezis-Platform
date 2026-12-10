@@ -4444,23 +4444,41 @@ impl BrowserSessionService {
             let mut locked = mfa_store::lock_op(&mut uow)
                 .await
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
-            if child_id == "CR-01.binding.activate.v1" {
-                let outcome = management_ops::handle_live_binding_activate(
-                    &mut locked.state,
-                    &actor,
-                    &uow,
-                    &clock,
-                    &ports.provider,
-                    req_val,
-                    corr,
-                )?;
+            if matches!(
+                child_id,
+                "CR-01.binding.activate.v1" | "CR-01.resource.register.v1"
+            ) {
+                let receipt = fresh_id("live-management-mutation")
+                    .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
+                let outcome = if child_id == "CR-01.resource.register.v1" {
+                    management_ops::handle_live_resource_register(
+                        &mut locked.state,
+                        &actor,
+                        &uow,
+                        &clock,
+                        req_val,
+                        &receipt,
+                    )?
+                } else {
+                    management_ops::handle_live_binding_activate(
+                        &mut locked.state,
+                        &actor,
+                        &uow,
+                        &clock,
+                        &ports.provider,
+                        req_val,
+                        &receipt,
+                    )?
+                };
                 if outcome.mutated {
-                    let receipt = fresh_id("live-binding-activate")
-                        .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
                     let (completion, _) = mfa_store::write_op(
                         &mut uow,
                         locked,
-                        "live01.binding.activate.v1",
+                        if child_id == "CR-01.resource.register.v1" {
+                            "live01.resource.register.v1"
+                        } else {
+                            "live01.binding.activate.v1"
+                        },
                         receipt,
                         actor.session_id(),
                     )
@@ -4476,6 +4494,8 @@ impl BrowserSessionService {
                 }
                 return Ok(outcome);
             }
+            let receipt = fresh_id("live-wizard-prepare")
+                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
             let pending = management_ops::prepare_live_wizard(
                 &mut locked.state,
                 &actor,
@@ -4485,10 +4505,8 @@ impl BrowserSessionService {
                 &ports.provider,
                 child_id,
                 req_val,
-                corr,
+                &receipt,
             )?;
-            let receipt = fresh_id("live-wizard-prepare")
-                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
             let (completion, _) = mfa_store::write_op(
                 &mut uow,
                 locked,
@@ -4521,6 +4539,8 @@ impl BrowserSessionService {
             let mut locked = mfa_store::lock_op(&mut uow)
                 .await
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            let receipt = fresh_id("live-wizard-complete")
+                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
             let outcome = management_ops::complete_live_wizard(
                 &mut locked.state,
                 &actor,
@@ -4529,10 +4549,8 @@ impl BrowserSessionService {
                 &ports.custody,
                 &ports.provider,
                 observed,
-                corr,
+                &receipt,
             )?;
-            let receipt = fresh_id("live-wizard-complete")
-                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
             let (completion, _) = mfa_store::write_op(
                 &mut uow,
                 locked,
@@ -4569,6 +4587,7 @@ impl BrowserSessionService {
             && matches!(
                 child_id,
                 "CR-01.custody.intake.v1"
+                    | "CR-01.resource.register.v1"
                     | "CR-01.resource.control.verify.v1"
                     | "CR-01.binding.activate.v1"
             )
