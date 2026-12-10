@@ -652,6 +652,90 @@ mod tests {
         assert!(verify_candidate_signature(&c, &key.verifying_key()).is_err());
     }
     #[test]
+    fn chain_rejects_rebinding_and_expiry() {
+        let vk = SigningKey::from_bytes(&[7; 32]);
+        let nk = SigningKey::from_bytes(&[8; 32]);
+        let mut c = candidate();
+        c.signature.value = URL_SAFE_NO_PAD.encode(
+            vk.sign(&signing_message(&c, b"BOOT_CANDIDATE_V1").unwrap())
+                .to_bytes(),
+        );
+        let mut n = BootstrapNominationSourceReceipt {
+            receipt_id: "nom".into(),
+            kind: "BOOTSTRAP_NOMINATION".into(),
+            candidate_receipt_id: c.receipt_id.clone(),
+            context_id: c.context_id.clone(),
+            subject_id: c.identity_id.clone(),
+            bootstrap_audience: c.audience.clone(),
+            prospective_project_id: "project".into(),
+            nomination_digest: "00".repeat(32),
+            issued_at: c.verified_at.clone(),
+            expires_at: c.expires_at.clone(),
+            reviewer_id: "reviewer".into(),
+            reviewer_identity_ref: "distinct".into(),
+            reviewer_registry_version: 1,
+            signature: Signature {
+                issuer_id: "nomination-issuer".into(),
+                key_id: "nom-key".into(),
+                ..c.signature.clone()
+            },
+        };
+        n.nomination_digest = hex(&nomination_digest(&n).unwrap());
+        n.signature.value = URL_SAFE_NO_PAD.encode(
+            nk.sign(&signing_message(&n, b"BOOT_NOMINATION_V1").unwrap())
+                .to_bytes(),
+        );
+        let mut v = serde_json::to_value(&c).unwrap();
+        let obj = v.as_object_mut().unwrap();
+        obj.insert("receipt_id".into(), "final".into());
+        obj.insert("kind".into(), "INDEPENDENT_TELEGRAM_BOOTSTRAP".into());
+        obj.insert("nomination_receipt_id".into(), n.receipt_id.clone().into());
+        for k in [
+            "nomination_digest",
+            "prospective_project_id",
+            "reviewer_id",
+            "reviewer_identity_ref",
+            "reviewer_registry_version",
+        ] {
+            obj.insert(k.into(), serde_json::to_value(&n).unwrap()[k].clone());
+        }
+        let mut f: VerifiedTelegramBootstrapReceipt = serde_json::from_value(v).unwrap();
+        f.signature.value = URL_SAFE_NO_PAD.encode(
+            vk.sign(&signing_message(&f, b"BOOT_TELEGRAM_V1").unwrap())
+                .to_bytes(),
+        );
+        let now = timestamp("2026-12-10T00:01:00Z").unwrap();
+        assert!(
+            verify_chain(
+                c.clone(),
+                n.clone(),
+                f.clone(),
+                &vk.verifying_key(),
+                &nk.verifying_key(),
+                now
+            )
+            .is_ok()
+        );
+        assert!(
+            verify_chain(
+                c.clone(),
+                n.clone(),
+                f.clone(),
+                &vk.verifying_key(),
+                &nk.verifying_key(),
+                timestamp(&f.expires_at).unwrap()
+            )
+            .is_err()
+        );
+        f.context_id = "rebound".into();
+        f.signature.value = URL_SAFE_NO_PAD.encode(
+            vk.sign(&signing_message(&f, b"BOOT_TELEGRAM_V1").unwrap())
+                .to_bytes(),
+        );
+        assert!(verify_chain(c, n, f, &vk.verifying_key(), &nk.verifying_key(), now).is_err());
+    }
+
+    #[test]
     fn nomination_digest_binds_reviewer_fields() {
         let mut n = BootstrapNominationSourceReceipt {
             receipt_id: "nom".into(),
