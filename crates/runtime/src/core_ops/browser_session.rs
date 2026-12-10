@@ -1924,6 +1924,9 @@ impl BrowserSessionService {
     /// seed synthetic identities/authority through any browser contract.
     pub fn with_static_config(mut self, config: &crate::config::StaticConfig) -> Self {
         self.environment = config.environment().to_owned();
+        if self.environment == "pilot" {
+            self.database_ref = "file:///database_dsn?version=1".into();
+        }
         self.credential_key_version = config.session_credential_hash_key_version().clone();
         if self.environment != "synthetic" {
             self.config.allow_synthetic_host_secrets = false;
@@ -1938,6 +1941,36 @@ impl BrowserSessionService {
             self.session_mac_ref = value.into();
         }
         self
+    }
+
+    /// Worker authentication uses the same mounted key, database and transaction
+    /// as browser session reads. No role or subject supplied by HTTP is accepted.
+    pub(crate) async fn begin_telegram_actor(
+        &self,
+        raw_cookie: &str,
+    ) -> Result<(IdentityUnitOfWork, crate::mfa::shared::VerifiedActor), BrowserSessionError> {
+        if self.environment != "pilot" {
+            return Err(BrowserSessionError::Unauthenticated(
+                "PILOT_SESSION_REQUIRED",
+            ));
+        }
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await?;
+        let current = uow
+            .current_telegram_session(&session.session_id, &session.access_token_hash)
+            .await
+            .map_err(|_| {
+                BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED")
+            })?;
+        let actor = current
+            .into_verified_actor(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_ACTOR_REQUIRED"))?;
+        Ok((uow, actor))
+    }
+
+    pub(crate) fn database_ref(&self) -> &str {
+        &self.database_ref
     }
 
     fn seed_synthetic_fixtures(&self, state: &mut MfaState) -> bool {
