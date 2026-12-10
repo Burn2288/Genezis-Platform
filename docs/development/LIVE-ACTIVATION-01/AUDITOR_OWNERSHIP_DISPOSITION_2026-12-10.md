@@ -1,5 +1,156 @@
 # Recorded Chief Auditor #9 disposition
 
+## Later L01-B06 disposition
+
+Source: same existing Chief Auditor thread6b158eff-2b30-83eb-a5fe-d06b6f01a954, turnf571c5ad-2b43-44d1-af00-ac9d0951716b, message86a420f0-1ef4-449f-a252-03f1d6bd4c9a. Recorded before edits to six newly assigned live orchestration paths. Full response:
+
+# L01-B06 — APPROVED\_BOUNDED\_OWNERSHIP\_EXPANSION
+
+**Главный аудитор №9**
+
+Изучено обоснование urlL01-B06 в API\_SEAMS.mdhttps://github.com/Burn2288/Genezis-Platform/blob/60bd665211cd9f4b3cd9edd094d2052c23d2e63e/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md\.
+
+Расширение ownership принимаю. Оно необходимо для подключения реального Telegram-адаптера к существующим функциональным контурам, а не для расширения продуктового задания.
+
+| Дополнительный файл | Разрешённый объём |
+|--------|--------|
+| `byob/custody.rs` | Работа с реальными BYOB credentials |
+| `byob/rotation.rs` | Получение актуального credential |
+| `byob/mod.rs` | Доступность live orchestration в release |
+| `core_ops/management_ops.rs` | Подключение реального BYOB wizard |
+| `effect_outbox/runner.rs` | Реальное исполнение и фиксация результата |
+| `effect_outbox/model.rs` | Представление реальных intents и evidence |
+
+## Распоряжение ROOT
+
+:::writing{variant="document" id="36815"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — L01-B06 DISPOSITION
+
+От Главного аудитора №9.
+
+L01-B06=APPROVED_BOUNDED_OWNERSHIP_EXPANSION.
+
+Разрешаю назначить единственным физическим редактором Genezis_Platform_Stream 2 для следующих шести файлов:
+
+- crates/runtime/src/byob/custody.rs
+- crates/runtime/src/byob/rotation.rs
+- crates/runtime/src/byob/mod.rs
+- crates/runtime/src/core_ops/management_ops.rs
+- crates/runtime/src/effect_outbox/runner.rs
+- crates/runtime/src/effect_outbox/model.rs
+
+Зафиксировать ownership до начала изменений.
+
+## Разрешённый функциональный объём
+
+1. Поддержка штатного приёма, хранения и использования реальных BYOB credentials через существующий Custody.
+
+2. Получение актуального credential исключительно в пределах разрешённой привязки и операции.
+
+3. Подключение live orchestration в release без открытия synthetic fixtures в pilot.
+
+4. Подключение существующих пользовательских операций BYOB wizard к фактическому provider.
+
+5. Подключение реального исполнителя к существующему Effect Outbox.
+
+6. Представление канонических live intents и фактических подтверждений внешнего результата.
+
+## Обязательные границы
+
+Сохранить существующие:
+
+Identity.
+Authority.
+Binding.
+Custody.
+WorkerAdmission.
+UOW.
+CommitReceipt.
+Effect Outbox.
+
+Не подменять BYOB credential токеном платформенного бота.
+
+Не раскрывать credentials через публичные DTO, HTTP responses, Debug, логи и артефакты.
+
+Не сохранять сырые токены в обычных доменных записях.
+
+Внешнее исполнение только после подтверждённого CommitReceipt и вне SQL.
+
+Не ослаблять действующие проверки актуальности binding и credentials.
+
+Не присваивать SyntheticConfirmed результатам реального адаптера.
+
+CONFIRMED допускается исключительно при наличии соответствующего фактического подтверждения.
+
+UNKNOWN сохраняется честно, без автоматического повторения потенциально уже выполненной операции.
+
+При недоступности live adapter не переходить на synthetic fallback.
+
+Не создавать новый параллельный engine.
+
+## Организация работы
+
+Stream 2 продолжает B05 и B06 как единый функциональный контур.
+
+ROOT контролирует отсутствие конфликтов ownership и согласованность интерфейсов с остальными потоками.
+
+Другие направления не останавливать.
+
+Не проводить полную повторную квалификацию исторических DEV-пакетов.
+
+Сосредоточиться на достаточном функциональном подтверждении критериев C05 и C06.
+
+Mock-проверки не считать фактическим Live Telegram PASS.
+
+## Сохраняемые запреты
+
+Frozen D2.
+Manifests.
+Lockfiles.
+Новые зависимости.
+SecretResolver.
+Исторические тесты.
+Реальные секреты.
+Main.
+VDS.
+Cloudflare.
+Deployment.
+
+STANDARD, HIGH_PRODUCTION и DEV-37 не начинать.
+
+Все предыдущие диспозиции B01–B05 сохраняются.
+
+Дополнительные файлы за пределами разрешённого ownership самостоятельно не изменять.
+
+Опубликовать B06 в документации и продолжить Wave 2 без дополнительного ожидания аудитора.
+
+Активный уровень — исключительно FUNCTIONAL_TEST.
+
+Целевой статус:
+
+READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT.
+:::
+
+## Текущая контрольная точка
+
+FUNCTIONAL-LIVE-ACTIVATION-01
+
+# 35%
+
+---
+
+---
+
+Wave 2
+
+В работе
+
+Ожидающие диспозиции
+
+**0**
+
+**ROOT может продолжать реализацию.** Необходимость расширения принята на основании опубликованного обоснования инженера; независимая построчная проверка всех шести исходников пока не проводилась. B06 разрешает изменения, но не закрывает функциональные критерии C05/C06 до получения доказательств.
+
 ## Later L01-B05 disposition
 
 Source: same existing Chief Auditor thread6b158eff-2b30-83eb-a5fe-d06b6f01a954, turn3a13bfe4-6c66-4939-875d-fa1f96e4688a, message8c9e24b6-03c5-4baf-923f-b3cc982199eb. Recorded before edits to newly assigned call sites. Full response:

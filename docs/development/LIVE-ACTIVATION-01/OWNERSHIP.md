@@ -1,5 +1,17 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Later approved L01-B06 exception — 2026-12-10
+
+Chief Auditor response to60bd6652 preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md. Sole physical editor Genezis_Platform_Stream 2, only these six necessary additional paths for the same C05/C06 contour:
+- crates/runtime/src/byob/custody.rs — live credential intake/storage/scoped use in existing Custody, no raw token in ordinary domain records/public DTO/logs.
+- crates/runtime/src/byob/rotation.rs — current bound-operation credential lease preserving binding and credential freshness.
+- crates/runtime/src/byob/mod.rs — expose genuine live orchestration in release, preserve synthetic fixture gates outside pilot.
+- crates/runtime/src/core_ops/management_ops.rs — actual browser BYOB wizard routes into existing live provider/Custody.
+- crates/runtime/src/effect_outbox/runner.rs — canonical live dispatch and completion through existing Outbox/CommitReceipt, network outside SQL.
+- crates/runtime/src/effect_outbox/model.rs — canonical live intents and genuine confirmed/UNKNOWN evidence, not SyntheticConfirmed for real adapter.
+
+Stream2 implements B05+B06 as one contour. No platform-token substitution, new engine, synthetic pilot fallback, unsafe UNKNOWN retry, protected inputs or further files. This is pre-edit ownership authorization, not functional acceptance. Other physical editors retain their assigned paths.
+
 ## Later approved L01-B05 call-site exception — 2026-12-10
 
 Chief Auditor response to c13b1500 preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md authorizes exactly two further paths, sole physical editor Genezis_Platform_Stream 2:
