@@ -1,5 +1,19 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Priority Codex executor mapping — 2026-12-10
+
+Owner/Chief Auditor #9 CODEX SWARM CORRECTION supersedes the former ten-Codex-task organization. Only ROOT and the FIVE EXISTING Genezis_Platform_Stream 1–5 are used. No new threads, subagents, nested AI sessions or swarms. S1–S10 headings below remain historical AntiGravity responsibility IDs; product file ownership is not widened.
+
+| Existing physical Codex stream | Wave 2 responsibility | Subsequent assignment after published Wave 2 |
+|---|---|---|
+| Stream 1 | historical S1 Runtime Integration | preserve ownership for necessary runtime fixes |
+| Stream 2 | historical S4 Live Adapter Integration | historical S8 security test/verification; adapter fixes in its existing scope |
+| Stream 3 | historical S6 Telegram Mini App Integration | historical S9 functional test/browser, then read-only final report after CI |
+| Stream 4 | historical S10 CI/release runner/workflow | same CI/release responsibility and post-CI ci/** archival |
+| Stream 5 | read-only product/interface review; only docs/development/LIVE-ACTIVATION-01/stream-5/WAVE2_COMPATIBILITY.md and WAVE3_MATRIX.md may be written | independent engineering compatibility/criterion review, not Chief Auditor acceptance |
+
+ROOT additionally owns CODEX_MIGRATION.md and codex-wave2 assignment documents. ROOT dispatches to existing streams and integrates GitHub results. A prepared assignment is not delivered or running. Full thread IDs, channel blocker, base and branches are in CODEX_MIGRATION.md. Subsequent-wave assignments require the actual published base SHA/tree and do not start automatically from this table.
+
 ## ROOT
 - `docs/development/LIVE-ACTIVATION-01/PLAN.md`
 - `docs/development/LIVE-ACTIVATION-01/OWNERSHIP.md`

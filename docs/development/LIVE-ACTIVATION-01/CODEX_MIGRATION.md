@@ -1,5 +1,53 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Приоритетная CODEX SWARM CORRECTION — 2026-12-10
+
+CODEX_RECOVERY=ACCEPTED; engineering_progress=35%, delta0. Текущий принятый checkpoint033fa1817cf43fd5579c306998a32a797dd72efb/tree6f1cb18022b7f8cb79a9e90e803bf542180697c5. Main a08f7feccaec2b3c4488d136c32d33c7265d33d4 неизменяемый. Wave0/1 завершены, не повторять. Product Base для всех назначений — edb4bde7b6efaa964cfb805bd7b179bfbc45c5a7/treebcc2d7468debfb34989db7359059ec1ae1b78fe1.
+
+**Только ROOT и пять СУЩЕСТВУЮЩИХ Genezis_Platform_Stream 1–5.** Прежнее решение о десяти физических Codex задачах и ручном копировании владельцем отменено. S1–S10 остаются историческими AntiGravity responsibility IDs. Без новых потоков/субагентов/вложенных AI-сессий/reviewers/роёв. ROOT сам доставляет назначения и интегрирует, результаты через GitHub. OWNERSHIP дополнен mapping без расширения продуктовых границ.
+
+| Физический stream / существующий thread ID (hostId=durable) | Историческая ответственность / prompt | План ветки |
+|---|---|---|
+| Stream1 / 6b09de0f-9c64-83ed-b293-91d7b7436047 | S1 Runtime / [prompt](codex-wave2/S1_ENGINEER_PROMPT.md) | codex/live01/stream-1-wave2 |
+| Stream2 / 6b09df4a-ced4-83eb-8ee3-346b45201072 | S4 Live Adapter / [prompt](codex-wave2/S4_ENGINEER_PROMPT.md) | codex/live01/stream-2-wave2 |
+| Stream3 / 6b09df8f-bdec-83ed-94b8-b8a858f44078 | S6 Mini App / [prompt](codex-wave2/S6_ENGINEER_PROMPT.md) | codex/live01/stream-3-wave2 |
+| Stream4 / 6b09dfa8-96d0-83eb-bb63-c471c6eae077 | S10 CI/release / [prompt](codex-wave2/S10_ENGINEER_PROMPT.md) | codex/live01/stream-4-wave2 |
+| Stream5 / 6b09dff6-1da8-83ed-924c-d4fe64b7e064 | read-only seams + Wave3 matrix / [prompt](codex-wave2/STREAM5_ENGINEER_PROMPT.md) | codex/live01/stream-5-wave2 |
+
+У Streams1–4 точные прежние product paths из OWNERSHIP и prompts; не пересекаются. Stream5 продукт только читает, пишет лишь stream-5/WAVE2_COMPATIBILITY.md и WAVE3_MATRIX.md. Все назначения **PREPARED_NOT_DELIVERED; execution NOT_CONFIRMED**. Это план веток, не заявление о создании. Исторические IDLE от05.12 не являются подтверждением current10.12 status.
+
+### Конкретный блокер управления потоками
+
+Восстановленный механизм: mcp__codex_app__list_threads/read_thread/send_message_to_thread/wait_threads, существующие IDs, hostId=durable и индивидуальные status/cursors. Для active turn — статус и доставка в тот же поток, не создание нового. GitHub — артефакты, не shared filesystem.
+
+Проверка текущего runtime: ALL_TOOLS не содержит этих4 методов; для каждого registered=false/callable=false (typeof tools[name] не function). **EXISTING_CODEX_THREAD_CONTROL_TOOLS_NOT_EXPOSED.** RPC фактически не вызывался: вызов не зарегистрирован. Это не предполагаемая quota или отказ GitHub; GitHub работает. Нельзя заявлять ни доставку, ни текущий статус5 threads.
+Windows inventory: OpenAI.Codex_2p2nqsd0c76g0!App, title ChatGPT. Загруженный computer-use запрещает ChatGPT desktop UI automation; ввод не выполнялся. Private IPC/database/endpoints/новые агенты как обход не используются.
+
+Нужно восстановить зарегистрированный read/send/wait канал прежних threads в ROOT. После этого ROOT сам прочитает5 текущих статусов, направит5 готовых полных заданий, запишет delivery receipt/cursors и продолжит. Не требуется ручное копирование владельцем. Продуктовый blocker по Wave1 не заявляется.
+
+### Следующие волны теми же пятью исполнителями
+
+- Wave2: Streams1–4 четыре самостоятельные поставки; Stream5 параллельно готовит матрицу, затем read-only review exact published deltas. ROOT Base/ownership/seams/protected checks, integration/build и published WAVE2 SHA/tree.
+- Wave3 только от опубликованного Wave2: Stream2 получает historical S8 security test+verification; Stream3 получает historical S9 functional test+browser. Stream1 сохраняет runtime fixes; Stream4 runner/workflow; Stream5 read-only criterion/interface review. Новые назначения содержат actual base/tree, таблица не запускает их заранее.
+- Wave4: ROOT+Stream4 existing CI/reproducible published release; Stream5 сверяет actual evidence; Streams1–3 только адресные fixes в своих файлах. Source/tree pinned; новый workflow dispatch availability проверяется без изменения main.
+- Final: Stream4 ci/** archival, Stream3 read-only stream-9/FINAL_AUDIT.md, ROOT HANDOFF.md/RESULT.json → READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT. Это не independent Chief Auditor PASS. После сдачи IDLE; merge/deployment не выполнять.
+
+### Актуальные шкалы и обязательные три блока
+
+Формула P=5R+5W0+25W1+30W2+15W3+15W4+5F сохраняется; matrix Stream5 — вспомогательный gate без нового автоматического процента.
+Общий [#######-------------]35%; ROOT [######--------------]29% (2/7 milestones, назначения подготовлены, доставка заблокирована).
+Stream1 [--------------------]0%; Stream2 [--------------------]0%; Stream3 [--------------------]0%; Stream4 [--------------------]0%; Stream5 [--------------------]0%.
+Wave0/Wave1 [####################]100% каждая; Wave2/Wave3/Wave4/Final [--------------------]0% каждая. Independent acceptance0%, NOT_SUBMITTED.
+**Выполнено:** recovery принят, восстановлены механизм/IDs, исправлены mapping и5 заданий.
+**Выполняется:** публикация доступного документарного остатка; current execution потоков не подтверждено.
+**Остаток и блокеры:** восстановить зарегистрированную thread-control поверхность; затем ROOT сам ведёт Wave2→3→4→Final без ручного запуска владельцем.
+Main/VDS/Cloudflare/реальные secrets/deployment запрещены. Только FUNCTIONAL_TEST, production_ready=false, achieved_level=NONE, deferred F14/F17 не PASS, payments disabled, real Telegram GUI not run. STANDARD/HIGH_PRODUCTION/DEV37 не начинать.
+
+## Историческая запись RECOVERY-00 до correction (не действующее распределение)
+
+<details>
+<summary>Снимок checkpoint033fa181; прежние десять Codex задач и ручной запуск отменены корректировкой выше</summary>
+
 Срез 2026-12-10 Europe/Kiev. Основание: полное распоряжение владельца/Главного аудитора №9 о восстановлении FUNCTIONAL-LIVE-ACTIVATION-01 от09.12, переданное ROOT10.12. Предыдущая остановка RESOURCE_EXHAUSTED429 — по переданному отчёту, не диагностированный продуктовый дефект.
 
 ## Проверенные факты
@@ -62,3 +110,5 @@ P=5R+5W0+25W1+30W2+15W3+15W4+5F, где R=все7 RECOVERY проверок, W0=
 Остаток:4 Wave2 поставки → ROOT integration/build/protected diff → published WAVE2 SHA/tree → S8/S9 Wave3 → TESTED SHA/tree → CI + фактический release artifact → S10 archive → S9 read-only report → ROOT HANDOFF/RESULT. Новый workflow не гарантированно dispatchable вне main: S10 обязан фактически проверить и сообщить блокер; main для регистрации не менять. Новый audit/deployment/merge не считать разрешёнными текущей разработкой.
 
 Ни main, ни VDS, ни Cloudflare не изменены. Запрет реальных credentials сохраняется. Только FUNCTIONAL_TEST, production_ready=false, achieved_level=NONE, audit2 NOT_REQUIRED, TELEGRAM_LIVE_GUI_NOT_RUN=true, OBSERVED_ONLY, payments PROPOSED/disabled. Deferred F14/F17 сохраняются. Цель READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT пока не достигнута.
+
+</details>
