@@ -3592,8 +3592,13 @@ impl IdentityUnitOfWork {
 pub(crate) struct CurrentNativeBootstrapSession {
     binding: UowBinding,
     record: SessionRecord,
+    context_ref: String,
 }
 impl CurrentNativeBootstrapSession {
+    pub(crate) fn bootstrap_context_ref(&self) -> &str {
+        &self.context_ref
+    }
+
     pub(crate) fn authenticated_session(
         &self,
         uow: &IdentityUnitOfWork,
@@ -3670,16 +3675,17 @@ impl IdentityUnitOfWork {
             .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
         // No context/JWT/nomination expiry test here: those delimit admission.
         // The current Session's own idle/access/hard deadlines remain mandatory.
-        let valid: bool = self.kernel.run(move |conn| Box::pin(async move {
-            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM identity_private.bootstrap_session_consume sc JOIN identity_private.bootstrap_telegram_context c ON c.id=sc.context_id JOIN identity_private.bootstrap_telegram_admission a ON a.id=sc.admission_id AND a.context_id=c.id JOIN dev10_identity.internal_identity i ON i.id=sc.identity_id JOIN dev10_identity.provider_binding pb ON pb.id=sc.provider_binding_id AND pb.identity_id=i.id JOIN dev10_identity.session_receipt sr ON sr.id=sc.mutation_receipt_id AND sr.session_id=sc.session_id JOIN dev10_identity.session_audit sa ON sa.receipt_id=sr.id AND sa.session_id=sr.session_id AND sa.actor_id=sr.actor_id AND sa.operation=sr.operation WHERE sc.session_id=$1 AND sc.identity_id=$2 AND sr.actor_id=$2 AND sc.command_id='CR-02.bootstrap.session.establish.v1' AND sc.bootstrap_nomination_id=$3 AND sc.deployment_id=$4 AND c.deployment_id=$4 AND a.deployment_id=$4 AND c.state='CONSUMED' AND a.state='CONSUMED' AND c.auth_generation=$5 AND a.auth_generation=$5 AND c.policy_version=$6 AND a.policy_version=$6 AND c.policy_sha256=$7 AND a.policy_sha256=$7 AND c.trust_registry_version=$10 AND a.trust_registry_version=$10 AND i.state='ESTABLISHED' AND i.identity_epoch=$8 AND a.identity_epoch=$8 AND a.identity_id=i.id AND pb.provider='TELEGRAM' AND pb.state='VERIFIED' AND pb.audience=$9 AND a.audience=$9 AND pb.provider_subject=a.provider_subject AND c.final_receipt_id=sc.final_receipt_id AND a.final_receipt_id=sc.final_receipt_id AND c.consume_receipt_id=a.consume_receipt_id)")
-                .bind(sid).bind(subject).bind(nomination).bind(deployment).bind(generation).bind(policy_version).bind(policy_digest).bind(epoch).bind(audience).bind(registry_version).fetch_one(conn).await
+        let context_ref: Option<String> = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT sc.context_id FROM identity_private.bootstrap_session_consume sc JOIN identity_private.bootstrap_telegram_context c ON c.id=sc.context_id JOIN identity_private.bootstrap_telegram_admission a ON a.id=sc.admission_id AND a.context_id=c.id JOIN dev10_identity.internal_identity i ON i.id=sc.identity_id JOIN dev10_identity.provider_binding pb ON pb.id=sc.provider_binding_id AND pb.identity_id=i.id JOIN dev10_identity.session_receipt sr ON sr.id=sc.mutation_receipt_id AND sr.session_id=sc.session_id JOIN dev10_identity.session_audit sa ON sa.receipt_id=sr.id AND sa.session_id=sr.session_id AND sa.actor_id=sr.actor_id AND sa.operation=sr.operation WHERE sc.session_id=$1 AND sc.identity_id=$2 AND sr.actor_id=$2 AND sc.command_id='CR-02.bootstrap.session.establish.v1' AND sc.bootstrap_nomination_id=$3 AND sc.deployment_id=$4 AND c.deployment_id=$4 AND a.deployment_id=$4 AND c.state='CONSUMED' AND a.state='CONSUMED' AND c.auth_generation=$5 AND a.auth_generation=$5 AND c.policy_version=$6 AND a.policy_version=$6 AND c.policy_sha256=$7 AND a.policy_sha256=$7 AND c.trust_registry_version=$10 AND a.trust_registry_version=$10 AND i.state='ESTABLISHED' AND i.identity_epoch=$8 AND a.identity_epoch=$8 AND a.identity_id=i.id AND pb.provider='TELEGRAM' AND pb.state='VERIFIED' AND pb.audience=$9 AND a.audience=$9 AND pb.provider_subject=a.provider_subject AND c.final_receipt_id=sc.final_receipt_id AND a.final_receipt_id=sc.final_receipt_id AND c.consume_receipt_id=a.consume_receipt_id")
+                .bind(sid).bind(subject).bind(nomination).bind(deployment).bind(generation).bind(policy_version).bind(policy_digest).bind(epoch).bind(audience).bind(registry_version).fetch_optional(conn).await
         })).await?;
-        if !valid {
+        let Some(context_ref) = context_ref else {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
-        }
+        };
         Ok(CurrentNativeBootstrapSession {
             binding: self.binding(),
             record: row,
+            context_ref,
         })
     }
 }

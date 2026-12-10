@@ -1781,6 +1781,7 @@ struct AuthenticatedBrowserSession {
     audience_bot_id: String,
     scope_kind: String,
     tenant_id: Option<String>,
+    bootstrap_context_ref: Option<String>,
     purpose: String,
     version: i64,
     refresh_generation: i64,
@@ -1983,6 +1984,22 @@ impl BrowserSessionService {
             }
             _ => BrowserSessionError::Unavailable(error.code()),
         }
+    }
+
+    /// Public selector from the same strict current policy used by begin.
+    /// No client input, key material, role, or admission grant is exposed.
+    pub(crate) fn bootstrap_audience_metadata(
+        &self,
+    ) -> Result<Option<String>, BrowserSessionError> {
+        self.bootstrap_runtime
+            .as_ref()
+            .map(|runtime| {
+                runtime
+                    .current_policy(current_unix_secs())
+                    .map(|policy| policy.document().bootstrap_audience.clone())
+                    .map_err(Self::bootstrap_service_error)
+            })
+            .transpose()
     }
 
     pub(crate) async fn handle_bootstrap_begin(
@@ -2577,27 +2594,20 @@ impl BrowserSessionService {
         mac_key: &[u8],
         raw_cookie: &str,
     ) -> Result<(AuthenticatedBrowserSession, i64), BrowserSessionError> {
-        let (parsed, expected_hash) = if raw_cookie.starts_with("v1.") {
-            let parsed = verify_session_cookie(mac_key, raw_cookie)?;
-            let hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
-            (parsed, hash)
-        } else {
-            let (session_id, generation, hash) =
-                crate::identity::session::native_browser_access_digest(raw_cookie, mac_key)
-                    .map_err(|_| {
-                        BrowserSessionError::Unauthenticated("NATIVE_ACCESS_CREDENTIAL_INVALID")
-                    })?;
-            (
-                ParsedSessionCookie {
-                    session_id,
-                    generation,
-                    nonce: String::new(),
-                    raw_cookie: raw_cookie.to_owned(),
-                },
-                hash,
-            )
-        };
-        let sid = parsed.session_id.clone();
+        let (credential_sid, credential_generation, expected_hash) =
+            if raw_cookie.starts_with("v1.") {
+                let parsed = verify_session_cookie(mac_key, raw_cookie)?;
+                let hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
+                (parsed.session_id, parsed.generation, hash)
+            } else {
+                let (session_id, generation, hash) =
+                    crate::identity::session::native_browser_access_digest(raw_cookie, mac_key)
+                        .map_err(|_| {
+                            BrowserSessionError::Unauthenticated("NATIVE_ACCESS_CREDENTIAL_INVALID")
+                        })?;
+                (session_id, generation, hash)
+            };
+        let sid = credential_sid;
         if self.environment == "pilot" || sid.starts_with("tg-session-") {
             uow.mfa_kernel().run(|conn|Box::pin(async move {sqlx::query("SELECT id FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE").execute(conn).await?;Ok(())})).await.map_err(|_|BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         }
@@ -2687,7 +2697,7 @@ impl BrowserSessionService {
         if now_secs >= expires_at_secs || now_secs >= hard_expires_at_secs {
             return Err(BrowserSessionError::SessionExpired("SESSION_EXPIRED"));
         }
-        if parsed.generation != refresh_generation
+        if credential_generation != refresh_generation
             || !constant_time_eq(expected_hash.as_bytes(), access_token_hash.as_bytes())
         {
             return Err(BrowserSessionError::Unauthenticated(
@@ -2714,12 +2724,13 @@ impl BrowserSessionService {
             owner_bootstrap_required = current.claimed_owner().is_none()
                 && telegram_user_id == Some(current.configured_owner());
         }
-        let authenticated = AuthenticatedBrowserSession {
+        let mut authenticated = AuthenticatedBrowserSession {
             session_id,
             subject_id,
             audience_bot_id,
             scope_kind,
             tenant_id,
+            bootstrap_context_ref: None,
             purpose,
             version,
             refresh_generation,
@@ -2734,15 +2745,17 @@ impl BrowserSessionService {
         };
         if self.environment == "pilot" && audience_binding_id.is_none() {
             let authority = self.native_session_authority(now_secs)?;
-            uow.current_native_bootstrap_session(
-                &authenticated.session_id,
-                &authenticated.access_token_hash,
-                &authority,
-            )
-            .await
-            .map_err(|_| {
-                BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
-            })?;
+            let native = uow
+                .current_native_bootstrap_session(
+                    &authenticated.session_id,
+                    &authenticated.access_token_hash,
+                    &authority,
+                )
+                .await
+                .map_err(|_| {
+                    BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
+                })?;
+            authenticated.bootstrap_context_ref = Some(native.bootstrap_context_ref().to_owned());
         }
         self.remember_assurance_cookie(raw_cookie, &authenticated, now_secs)?;
         Ok((authenticated, now_secs))
@@ -3224,6 +3237,7 @@ impl BrowserSessionService {
                 "session_id": session.session_id,
                 "scope_kind": session.scope_kind,
                 "tenant_id": session.tenant_id,
+                "bootstrap_context_ref": session.bootstrap_context_ref,
                 "csrf_token": meta.csrf_cookie,
                 "telegram_user_id":session.telegram_user_id,
                 "role":if session.telegram_owner {"owner"} else {"member"},
@@ -4647,7 +4661,9 @@ impl BrowserSessionService {
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
             if matches!(
                 child_id,
-                "CR-01.binding.activate.v1" | "CR-01.resource.register.v1"
+                "CR-01.binding.activate.v1"
+                    | "CR-01.binding.stage.v1"
+                    | "CR-01.resource.register.v1"
             ) {
                 let receipt = fresh_id("live-management-mutation")
                     .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
@@ -4657,6 +4673,17 @@ impl BrowserSessionService {
                         &actor,
                         &uow,
                         &clock,
+                        req_val,
+                        &receipt,
+                    )?
+                } else if child_id == "CR-01.binding.stage.v1" {
+                    management_ops::handle_live_binding_stage(
+                        &mut locked.state,
+                        &actor,
+                        &uow,
+                        &clock,
+                        &ports.custody,
+                        &ports.provider,
                         req_val,
                         &receipt,
                     )?
@@ -4677,6 +4704,8 @@ impl BrowserSessionService {
                         locked,
                         if child_id == "CR-01.resource.register.v1" {
                             "live01.resource.register.v1"
+                        } else if child_id == "CR-01.binding.stage.v1" {
+                            "live01.binding.stage.v1"
                         } else {
                             "live01.binding.activate.v1"
                         },
@@ -4800,6 +4829,7 @@ impl BrowserSessionService {
                 "CR-01.custody.intake.v1"
                     | "CR-01.resource.register.v1"
                     | "CR-01.resource.control.verify.v1"
+                    | "CR-01.binding.stage.v1"
                     | "CR-01.binding.activate.v1"
             )
         {

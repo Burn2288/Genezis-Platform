@@ -314,16 +314,26 @@ mod live01_isolated_api_tests {
 
     #[test]
     fn live01_isolated_api_allows_only_loopback_fixture_origins() {
-        for value in ["http://127.0.0.1:18080", "http://[::1]:18080/", "http://127.0.0.1:80"] {
+        for value in [
+            "http://127.0.0.1:18080",
+            "http://[::1]:18080/",
+            "http://127.0.0.1:80",
+        ] {
             assert!(isolated_telegram_api_url(value).is_ok());
         }
         for value in [
-            "http://localhost:18080", "http://example.com:18080",
-            "http://192.168.1.1:18080", "https://api.telegram.org",
-            "http://127.0.0.1", "http://127.0.0.1:0",
-            "http://user@127.0.0.1:18080", "http://127.0.0.1:18080/bot",
-            "http://127.0.0.1:18080/?x=1", "http://127.0.0.1:18080/#x",
-            " http://127.0.0.1:18080", "http://127.0.0.1:18080\n",
+            "http://localhost:18080",
+            "http://example.com:18080",
+            "http://192.168.1.1:18080",
+            "https://api.telegram.org",
+            "http://127.0.0.1",
+            "http://127.0.0.1:0",
+            "http://user@127.0.0.1:18080",
+            "http://127.0.0.1:18080/bot",
+            "http://127.0.0.1:18080/?x=1",
+            "http://127.0.0.1:18080/#x",
+            " http://127.0.0.1:18080",
+            "http://127.0.0.1:18080\n",
         ] {
             assert!(isolated_telegram_api_url(value).is_err(), "{value}");
         }
@@ -981,13 +991,36 @@ fn handle_contract_dispatch(
         );
     };
 
-    if child_id == "CR-02.bootstrap.session.establish.v1" && live_state.browser_config.as_ref().is_some_and(|c| c.environment == "pilot") {
-        let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
-        if !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
-        let Some(svc) = browser_service else { return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"})); };
+    if child_id == "CR-02.bootstrap.session.establish.v1"
+        && live_state
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment == "pilot")
+    {
+        let Some(config) = live_state.browser_config.as_ref() else {
+            return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"}));
+        };
+        if !browser_boundary_allowed(req, config, true) {
+            return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+        }
+        let Some(svc) = browser_service else {
+            return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"}));
+        };
         let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
-        let outcome = rt_handle.block_on(svc.handle_native_bootstrap_consume(&req.body, req.headers.get("origin").map(String::as_str).unwrap_or(""), cookies.get("__Host-genezis_bootstrap_context").map(String::as_str), req.headers.get("x-csrf-token").map(String::as_str)));
-        return match outcome { Ok(value) => HttpResponse::from_browser_outcome(value), Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})) };
+        let outcome = rt_handle.block_on(
+            svc.handle_native_bootstrap_consume(
+                &req.body,
+                req.headers.get("origin").map(String::as_str).unwrap_or(""),
+                cookies
+                    .get("__Host-genezis_bootstrap_context")
+                    .map(String::as_str),
+                req.headers.get("x-csrf-token").map(String::as_str),
+            ),
+        );
+        return match outcome {
+            Ok(value) => HttpResponse::from_browser_outcome(value),
+            Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})),
+        };
     }
 
     if is_dev25_contract(child_id) {
@@ -1551,16 +1584,31 @@ fn browser_boundary_allowed(
 
 #[allow(clippy::too_many_arguments)]
 fn handle_native_first_owner_endpoint(
-    req: &ParsedHttpRequest, bound_addr: SocketAddr, live_state: &LiveReadinessState,
-    browser_service: Option<&BrowserSessionService>, rt_handle: &tokio::runtime::Handle,
+    req: &ParsedHttpRequest,
+    bound_addr: SocketAddr,
+    live_state: &LiveReadinessState,
+    browser_service: Option<&BrowserSessionService>,
+    rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
-    if req.method != "POST" { return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"})); }
-    let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
-    if !live_state.mode.allows_ingress() || !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"}));
+    }
+    let Some(config) = live_state.browser_config.as_ref() else {
+        return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"}));
+    };
+    if !live_state.mode.allows_ingress() || !browser_boundary_allowed(req, config, true) {
+        return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+    }
     let verdict = live_state.evaluate(AdmissionSurface::BootstrapAdmission);
-    if !verdict.ready { return HttpResponse::json(503, &json!({"error":"NOT_READY","codes":verdict.codes})); }
-    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else { return HttpResponse::json(503, &json!({"error":"DRAINING"})); };
-    let Some(service) = browser_service else { return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"})); };
+    if !verdict.ready {
+        return HttpResponse::json(503, &json!({"error":"NOT_READY","codes":verdict.codes}));
+    }
+    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(503, &json!({"error":"DRAINING"}));
+    };
+    let Some(service) = browser_service else {
+        return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"}));
+    };
     let meta = build_browser_request_meta(req, bound_addr, live_state);
     match rt_handle.block_on(service.handle_native_first_owner_http(&req.body, &meta)) {
         Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
@@ -1574,22 +1622,44 @@ fn handle_bootstrap_begin_endpoint(
     browser_service: Option<&BrowserSessionService>,
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
-    if !live_state.mode.allows_ingress() { return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"})); }
-    if req.method != "POST" { return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"})); }
-    let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
-    if !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
+    if !live_state.mode.allows_ingress() {
+        return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"}));
+    }
+    let Some(config) = live_state.browser_config.as_ref() else {
+        return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"}));
+    };
+    if !browser_boundary_allowed(req, config, true) {
+        return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+    }
     let verdict = live_state.evaluate(AdmissionSurface::BootstrapAdmission);
-    if !verdict.ready { return HttpResponse::json(503, &json!({"error":"NOT_READY", "codes":verdict.codes})); }
-    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else { return HttpResponse::json(503, &json!({"error":"DRAINING"})); };
-    let Some(service) = browser_service else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
+    if !verdict.ready {
+        return HttpResponse::json(503, &json!({"error":"NOT_READY", "codes":verdict.codes}));
+    }
+    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(503, &json!({"error":"DRAINING"}));
+    };
+    let Some(service) = browser_service else {
+        return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"}));
+    };
     let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
     let origin = req.headers.get("origin").map(String::as_str).unwrap_or("");
-    let cookie = cookies.get("__Host-genezis_bootstrap_context").map(String::as_str);
+    let cookie = cookies
+        .get("__Host-genezis_bootstrap_context")
+        .map(String::as_str);
     let action = req.path.rsplit('/').next().unwrap_or("");
     let result = if action == "begin" {
         rt_handle.block_on(service.handle_bootstrap_begin(&req.body, origin, cookie))
     } else {
-        rt_handle.block_on(service.handle_bootstrap_protocol(action, &req.body, origin, cookie, req.headers.get("x-csrf-token").map(String::as_str)))
+        rt_handle.block_on(service.handle_bootstrap_protocol(
+            action,
+            &req.body,
+            origin,
+            cookie,
+            req.headers.get("x-csrf-token").map(String::as_str),
+        ))
     };
     match result {
         Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
@@ -1705,9 +1775,22 @@ fn route_http_request(
         return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
     }
     if req.path == "/v2/identity/bootstrap/first-owner" {
-        return handle_native_first_owner_endpoint(req, bound_addr, live_state, browser_service, rt_handle);
+        return handle_native_first_owner_endpoint(
+            req,
+            bound_addr,
+            live_state,
+            browser_service,
+            rt_handle,
+        );
     }
-    if matches!(req.path.as_str(), "/v2/identity/bootstrap/telegram/begin" | "/v2/identity/bootstrap/telegram/verify" | "/v2/identity/bootstrap/telegram/nomination" | "/v2/identity/bootstrap/telegram/bind" | "/v2/identity/bootstrap/telegram/status") {
+    if matches!(
+        req.path.as_str(),
+        "/v2/identity/bootstrap/telegram/begin"
+            | "/v2/identity/bootstrap/telegram/verify"
+            | "/v2/identity/bootstrap/telegram/nomination"
+            | "/v2/identity/bootstrap/telegram/bind"
+            | "/v2/identity/bootstrap/telegram/status"
+    ) {
         return handle_bootstrap_begin_endpoint(req, live_state, browser_service, rt_handle);
     }
     if matches!(
@@ -1726,6 +1809,15 @@ fn route_http_request(
                 return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
             }
         }
+        let bootstrap_audience = match browser_service
+            .map(|svc| svc.bootstrap_audience_metadata())
+            .transpose()
+        {
+            Ok(value) => value.flatten(),
+            Err(_) => {
+                return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_POLICY_UNAVAILABLE"}));
+            }
+        };
         let environment = live_state
             .browser_config
             .as_ref()
@@ -1733,7 +1825,7 @@ fn route_http_request(
             .unwrap_or("synthetic");
         return HttpResponse::json(
             200,
-            &json!({"environment":environment,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
+            &json!({"environment":environment,"bootstrap_audience":bootstrap_audience,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
         );
     }
     if req.path.starts_with("/v2/") {
