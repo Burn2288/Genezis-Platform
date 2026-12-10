@@ -479,6 +479,88 @@ def tls_pg(commands, private, containers):
                 PG_PASSWORD=password, PG_CA_PATH=str(private / 'ca.crt'), DB_DSN=dsn)
 
 
+def fixture_namespace(commands, private):
+    """Explicit disposable-only privilege preflight; never a product-ready flag."""
+    prefix = [] if os.geteuid() == 0 else ['sudo', '-n']
+    require(not prefix or shutil.which('sudo') is not None, 'fixture_namespace_sudo_unavailable')
+    require(shutil.which('unshare') is not None and shutil.which('mount') is not None
+            and shutil.which('setpriv') is not None,
+            'fixture_namespace_tools_unavailable')
+    code, _, _ = commands.call('fixture-namespace-preflight', prefix +
+        ['unshare', '--mount', '--pid', '--fork', '--kill-child=SIGKILL', '--mount-proc',
+         'sh', '-ec', 'mount --make-rprivate /; setpriv --reuid=10001 --regid=10001 --clear-groups --inh-caps=+dac_read_search --ambient-caps=+dac_read_search true'], check=False, timeout=30)
+    require(code == 0, 'fixture_namespace_cap_sys_admin_unavailable')
+    root = Path('/run/liveact-' + uuid.uuid4().hex[:16])
+    script = private / 'fixture-namespace.sh'
+    # Positional arguments are public paths/UID only. All 22 private values stay
+    # in the preserved process environment, never interpolated into shell/argv.
+    script.write_text(r'''#!/bin/sh
+set -eu
+binary="$1"; host_work="$2"; host_shots="$3"; root="$4"; target="$5"; collector_uid="$6"
+umask 077
+mount --make-rprivate /
+mkdir -m 0711 "$root"
+mount -t tmpfs -o mode=0711,nosuid,nodev tmpfs "$root"
+cp -L /etc/ssl/openssl.cnf "$root/openssl.cnf"
+if [ -d /etc/fonts ]; then cp -a /etc/fonts "$root/fonts"; fi
+# Mask only this owned mount namespace's /etc, never edit host /etc/VDS.
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /etc
+mkdir -m 0755 /etc/ssl
+cp "$root/openssl.cnf" /etc/ssl/openssl.cnf
+if [ -d "$root/fonts" ]; then cp -a "$root/fonts" /etc/fonts; fi
+printf '127.0.0.1 localhost\n::1 localhost\n' > /etc/hosts
+printf 'hosts: files dns\npasswd: files\ngroup: files\n' > /etc/nsswitch.conf
+printf 'root:x:0:0:fixture:/nonexistent:/bin/false\ngenezis:x:10001:10001:fixture:/nonexistent:/bin/false\n' > /etc/passwd
+printf 'root:x:0:\ngenezis:x:10001:\n' > /etc/group
+mkdir -m 0755 "$root/work" "$root/screenshots"
+mkdir -m 0700 "$root/tmp"
+# Standard process temporary files (Chromium profile/Node) stay on owned tmpfs.
+export TMPDIR="$root/tmp"
+export LIVE_ACT_WORK_DIR="$root/work"
+export LIVE_ACT_SCREENSHOT_DIR="$root/screenshots"
+if [ "$target" = live_activation_functional ] && [ -f "$host_work/security-result.json" ] && [ ! -L "$host_work/security-result.json" ]; then
+    cp "$host_work/security-result.json" "$root/work/security-result.json"
+    chmod 0600 "$root/work/security-result.json"
+fi
+set +e
+"$binary" --include-ignored --nocapture --test-threads=1
+result=$?
+set -e
+# Only closed source-bound security receipt and bounded PNGs may cross back.
+if [ "$result" -eq 0 ] && [ "$target" = live_activation_security ] && [ -f "$root/work/security-result.json" ] && [ ! -L "$root/work/security-result.json" ]; then
+    test "$(wc -c < "$root/work/security-result.json")" -le 65536
+    cp "$root/work/security-result.json" "$host_work/security-result.json"
+    chmod 0600 "$host_work/security-result.json"
+    chown "$collector_uid" "$host_work/security-result.json"
+fi
+if [ "$result" -eq 0 ] && [ "$target" = live_activation_functional ]; then
+    count=0
+    for shot in "$root/screenshots"/*.png; do
+        [ -f "$shot" ] && [ ! -L "$shot" ] || continue
+        count=$((count+1)); test "$count" -le 20
+        test "$(wc -c < "$shot")" -le 2097152
+        name="${shot##*/}"
+        cp "$shot" "$host_shots/$name"
+        chmod 0600 "$host_shots/$name"
+        chown "$collector_uid" "$host_shots/$name"
+    done
+fi
+exit "$result"
+''')
+    script.chmod(0o700)
+    return dict(prefix=prefix, root=root, script=script)
+
+
+def namespace_target(namespace, binary, target, work, shots):
+    preserve = ','.join('LIVE_ACT_' + name for name in ENV_CONTRACT)
+    prefix = namespace['prefix']
+    if prefix:
+        prefix = prefix + ['--preserve-env=' + preserve]
+    return prefix + ['unshare', '--mount', '--pid', '--fork', '--kill-child=SIGKILL',
+                     '--mount-proc', 'sh', str(namespace['script']), str(binary),
+                     str(work), str(shots), str(namespace['root']), target, str(os.getuid())]
+
+
 def test_binary(raw, target):
     found = []
     for line in raw.splitlines():
@@ -505,6 +587,7 @@ def execute(repo, output, schemas, source, tree, release_only):
                    build_exit=None, test_exit=None, GUI_NOT_RUN=True,
                    failed_stage='preflight', failure_class=None)
     containers, steps, matrix = [], [], None
+    namespace = None
     success, cleanup_ok = False, True
     old_umask = os.umask(0o077)
     private = Path(tempfile.mkdtemp(prefix='liveact-private-'))
@@ -536,6 +619,7 @@ def execute(repo, output, schemas, source, tree, release_only):
                 'live_activation_functional', '--features', 'dev07-isolated-harness',
                 '--message-format=json'], timeout=900)[1]
             chrome = helpers.locate_chromium()
+            namespace = fixture_namespace(commands, private)
             pg = tls_pg(commands, private, containers)
             work, shots = private / 'work', private / 'raw-screenshots'
             work.mkdir()
@@ -550,8 +634,8 @@ def execute(repo, output, schemas, source, tree, release_only):
             test_env = dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()})
             for target in ('live_activation_security', 'live_activation_functional'):
                 binary = test_binary(built, target)
-                _, stdout, stderr = commands.call(target, [str(binary), '--include-ignored',
-                    '--nocapture', '--test-threads=1'], env=test_env, timeout=600)
+                _, stdout, stderr = commands.call(target, namespace_target(namespace, binary, target, work, shots),
+                    env=test_env, timeout=600)
                 summary['test_exit'] = 0
                 require(not sensitive(stdout + stderr, [values[k].encode() for k in
                         ('PG_PASSWORD', 'DB_DSN', 'PLATFORM_BOT_TOKEN', 'WEBHOOK_SECRET')]), 'private_test_output_detected')
@@ -559,6 +643,8 @@ def execute(repo, output, schemas, source, tree, release_only):
                         is not None, 'empty_or_failed_test_target')
                 if target == 'live_activation_functional':
                     matrix = validate_matrix(stdout)
+                commands.call('fixture-namespace-mountpoint-cleanup',
+                              namespace['prefix'] + ['rmdir', str(namespace['root'])], timeout=15)
             # Accepted validator removes text metadata and enforces bounded PNGs.
             commands.stage = 'browser-evidence'
             metadata = stage_screenshots(helpers, shots, output / 'screenshots')
@@ -586,6 +672,13 @@ def execute(repo, output, schemas, source, tree, release_only):
                 inspect = subprocess.run(['docker', 'ps', '-a', '--filter', 'name=^/' + container + '$',
                                           '--format', '{{.Names}}'], capture_output=True, timeout=15, env=env)
                 cleanup_ok = cleanup_ok and inspect.returncode == 0 and not inspect.stdout.strip()
+            except Exception:
+                cleanup_ok = False
+        if namespace is not None:
+            try:
+                result = subprocess.run(namespace['prefix'] + ['rmdir', str(namespace['root'])],
+                                        capture_output=True, timeout=15, env=env)
+                cleanup_ok = cleanup_ok and (result.returncode == 0 or not namespace['root'].exists())
             except Exception:
                 cleanup_ok = False
         steps = commands.steps
