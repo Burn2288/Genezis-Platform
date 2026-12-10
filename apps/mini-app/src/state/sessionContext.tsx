@@ -170,10 +170,22 @@ function telegramAuthResult(value: Record<string, unknown>): TelegramAuthResult 
   return value as unknown as TelegramAuthResult;
 }
 
+/** Server-returned setup DATA, never owner/Tenant admission or a resource permit. */
+export interface NativeProjectSetup {
+  readonly projectId: string;
+  readonly communityId: string;
+  readonly version: number;
+  readonly resourceId: null;
+}
+
 export interface SessionContextValue {
   readonly runtimeEnvironment: string | null;
   readonly syntheticEntryAvailable: boolean;
   readonly ownerBootstrapRequired: boolean;
+  readonly nativeBootstrapSession: boolean;
+  readonly nativeProjectSetup: NativeProjectSetup | null;
+  readonly nativeTenantAdmitted: boolean;
+  readonly createNativeProject: (name: string) => Promise<boolean>;
   readonly establishWithTelegram: () => Promise<boolean>;
   readonly bootstrapOwner: () => Promise<boolean>;
   readonly authenticated: boolean;
@@ -223,6 +235,9 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const [runtimeEnvironment, setRuntimeEnvironment] = useState<string | null>(null);
   const [syntheticEntryAvailable, setSyntheticEntryAvailable] = useState(false);
   const [ownerBootstrapRequired, setOwnerBootstrapRequired] = useState(false);
+  const [nativeBootstrapSession, setNativeBootstrapSession] = useState(false);
+  const [nativeProjectSetup, setNativeProjectSetup] = useState<NativeProjectSetup | null>(null);
+  const [nativeTenantAdmitted, setNativeTenantAdmitted] = useState(false);
   const authCsrf = useRef<string | null>(null);
   const entryInFlight = useRef(false);
   const initialized = useRef(false);
@@ -248,6 +263,9 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const clearLocalSession = useCallback((showExpiredNotice: boolean) => {
     setAuthenticated(false);
     setOwnerBootstrapRequired(false);
+    setNativeBootstrapSession(false);
+    setNativeProjectSetup(null);
+    setNativeTenantAdmitted(false);
     authCsrf.current = null;
     setSubjectId(null);
     setSessionId(null);
@@ -269,10 +287,14 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const readSession = useCallback(async (): Promise<boolean> => {
     setLoading(true);
     sessionReadStatus.current = "failed";
+    setNativeBootstrapSession(false);
+    setNativeTenantAdmitted(false);
     try {
       const env = await callContract<SessionReadResult & {
         session_id?: string;
         owner_bootstrap_required?: boolean;
+        scope_kind?: string;
+        tenant_id?: string | null;
       }>("CR-02.session.read.v1", {
         request_id: newRequestId("sess-read"),
         scope: { kind: "GLOBAL_OWNER" },
@@ -283,8 +305,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         setLastError({ code: "INVALID_RESPONSE", retryable: false });
         return false;
       }
-      const pendingOwner = bridgeInfo.isTelegram && env.result.owner_bootstrap_required === true;
-      if (bridgeInfo.isTelegram && env.result.purpose !== "STANDARD" && !pendingOwner) {
+      const nativeRestricted = bridgeInfo.isTelegram && env.result.purpose === "BOOTSTRAP_RESTRICTED";
+      const pendingOwner = bridgeInfo.isTelegram && !nativeRestricted
+        && env.result.owner_bootstrap_required === true;
+      if (bridgeInfo.isTelegram && env.result.purpose !== "STANDARD" && !pendingOwner && !nativeRestricted) {
         // A restricted purpose is not proof of eligibility for Telegram owner
         // bootstrap. The server must explicitly identify that pending flow.
         clearLocalSession(false);
@@ -293,8 +317,20 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         return false;
       }
       setOwnerBootstrapRequired(pendingOwner);
-      setAuthenticated(!pendingOwner);
-      sessionReadStatus.current = pendingOwner ? "restricted" : "ready";
+      setNativeBootstrapSession(nativeRestricted);
+      setAuthenticated(!pendingOwner && !nativeRestricted);
+      sessionReadStatus.current = pendingOwner || nativeRestricted ? "restricted" : "ready";
+      // Neither Create DATA nor ACTIVATED_PENDING_SESSION_COMMIT proves Tenant
+      // admission. Require the actual current server session after commit.
+      const tenantAdmitted = nativeProjectSetup !== null
+        && env.result.purpose === "STANDARD" && env.result.scope_kind === "TENANT"
+        && env.result.tenant_id === nativeProjectSetup.projectId;
+      setNativeTenantAdmitted(tenantAdmitted);
+      if (tenantAdmitted) {
+        setDefaultTenantId(nativeProjectSetup.projectId);
+        setDefaultCommunityId(nativeProjectSetup.communityId);
+        writeStoredScopeHint(nativeProjectSetup.projectId, nativeProjectSetup.communityId);
+      }
       if (typeof env.result.session_id === "string" && env.result.session_id) {
         setSessionId(env.result.session_id);
         writeStoredSessionId(env.result.session_id);
@@ -309,7 +345,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setSessionExpiredNotice(false);
       setLastError(null);
       setLastCorrelationId(env.correlation_id);
-      return !pendingOwner;
+      return !pendingOwner && !nativeRestricted;
     } catch (rawErr) {
       const err = normalizeError(rawErr);
       if (err.httpStatus === 401 || err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
@@ -324,7 +360,49 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [bridgeInfo.isTelegram, clearLocalSession]);
+  }, [bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
+
+  const createNativeProject = useCallback(async (name: string): Promise<boolean> => {
+    if (!nativeBootstrapSession || !sessionId || entryInFlight.current) return false;
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.length > 120) {
+      setLastError({ code: "INVALID_REQUEST", retryable: false });
+      return false;
+    }
+    entryInFlight.current = true;
+    setLoading(true);
+    setLastError(null);
+    try {
+      const env = await callContract<Record<string, unknown>>("CR-01.project.create.v1", {
+        request_id: newRequestId("native-project"),
+        idempotency_key: newRequestId("native-project-idem"),
+        expected_version: 1,
+        scope: { kind: "GLOBAL_OWNER" },
+        input: { name: trimmed },
+      }, { mutation: true });
+      const data = env.result;
+      if (typeof data.project_id !== "string" || !data.project_id || data.project_id.length > 128
+          || typeof data.community_id !== "string" || !data.community_id || data.community_id.length > 128
+          || typeof data.version !== "number" || !Number.isSafeInteger(data.version) || data.version < 1
+          || data.state !== "STAGED" || data.resource_setup !== null
+          || data.next_action !== "REGISTER_PRIMARY_RESOURCE" || data.tenant_authority !== false) {
+        throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
+      }
+      setNativeProjectSetup({ projectId: data.project_id, communityId: data.community_id,
+        version: data.version, resourceId: null });
+      setNativeTenantAdmitted(false);
+      setLastCorrelationId(env.correlation_id);
+      return true;
+    } catch (rawErr) {
+      const err = normalizeError(rawErr);
+      setLastError(err);
+      setLastCorrelationId(err.correlation_id ?? null);
+      return false;
+    } finally {
+      entryInFlight.current = false;
+      setLoading(false);
+    }
+  }, [nativeBootstrapSession, sessionId]);
 
   const establishWithTelegram = useCallback(async (): Promise<boolean> => {
     if (entryInFlight.current) return false;
@@ -582,6 +660,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       runtimeEnvironment,
       syntheticEntryAvailable,
       ownerBootstrapRequired,
+      nativeBootstrapSession,
+      nativeProjectSetup,
+      nativeTenantAdmitted,
+      createNativeProject,
       establishWithTelegram,
       bootstrapOwner,
       authenticated,
@@ -611,6 +693,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       runtimeEnvironment,
       syntheticEntryAvailable,
       ownerBootstrapRequired,
+      nativeBootstrapSession,
+      nativeProjectSetup,
+      nativeTenantAdmitted,
+      createNativeProject,
       establishWithTelegram,
       bootstrapOwner,
       audienceBotId,
