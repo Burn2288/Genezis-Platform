@@ -42,8 +42,22 @@ export async function requestJson(input) {
  const bytes=input.body_text!==undefined?Buffer.from(input.body_text):input.body===undefined?null:Buffer.from(JSON.stringify(input.body));if(bytes&&bytes.length>65536)throw Error('FIXTURE_BODY_LIMIT');
  return new Promise((resolve,reject)=>{const q=(u.protocol==='https:'?https:http).request(u,{method:input.method??'GET',headers:input.headers??{},ca:u.protocol==='https:'?fs.readFileSync(input.ca_file):undefined,timeout:10000},r=>{let chunks=[],size=0;r.on('data',c=>{size+=c.length;if(size>2*1024*1024){r.destroy();reject(Error('FIXTURE_RESPONSE_LIMIT'));}else chunks.push(c);});r.on('error',()=>reject(Error('FIXTURE_RESPONSE_FAILED')));r.on('end',()=>{const text=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(text);}catch{body=text;}resolve({status:r.statusCode,headers:r.headers,body});});});q.on('timeout',()=>q.destroy());q.on('error',()=>reject(Error('FIXTURE_REQUEST_FAILED')));if(bytes)q.write(bytes);q.end();});
 }
+// Ordinary external Telegram envelope only; no Inbox/effect/authority objects.
+function membershipEnvelope(bot,scenario){
+ const positive=n=>Number.isSafeInteger(n)&&n>0;
+ if(!positive(bot.id)||!Number.isSafeInteger(bot.chat_id)||bot.chat_id>=0||!positive(scenario.update_id)||!positive(scenario.date)||!positive(scenario.user_id)||!['creator','administrator','member','left','kicked','restricted'].includes(scenario.status))throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ if(scenario.status==='restricted'&&typeof scenario.is_member!=='boolean')throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ const user={id:scenario.user_id,is_bot:false,first_name:'Synthetic'};
+ const member={user,status:scenario.status,...(scenario.status==='restricted'?{is_member:scenario.is_member}:{})};
+ const rows=[{update_id:scenario.update_id,chat_member:{chat:{id:bot.chat_id,type:'supergroup',title:'Synthetic fixture'},from:{id:bot.id,is_bot:true,first_name:'Synthetic'},date:scenario.date,old_chat_member:{user,status:'left'},new_chat_member:member}}];
+ if(Buffer.byteLength(JSON.stringify(rows))>4096)throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ return rows;
+}
 export async function serve(config,readyPath){
- const counts={},modes=new Map();let sequence=0,lastStart=null;
+ const counts={},modes=new Map(),rights=new Map(),membership=new Map();let sequence=0,lastStart=null;
+ // A declared private mock scenario may provide one retained update per BYOB.
+ // No implicit event and no ACK/offset advance: repeated polls exercise dedup.
+ for(const b of config.bots)if(b.membership!==undefined){if(b===config.bots[0])throw Error('FIXTURE_BYOB_REQUIRED');membership.set(String(b.id),membershipEnvelope(b,b.membership));}
  const key=crypto.createPublicKey(readPrivateBytes(config.oidc.private_key));
  if(key.asymmetricKeyType!=='rsa'||key.asymmetricKeyDetails.modulusLength<2048)throw Error('FIXTURE_RSA_INVALID');
  const jwk=key.export({format:'jwk'});const jwks={keys:[{...jwk,kid:config.oidc.key_id,alg:'RS256',use:'sig'}]};
@@ -64,14 +78,30 @@ export async function serve(config,readyPath){
   if(req.method==='GET'&&req.url==='/__fixture/start')return json(res,lastStart?200:404,lastStart?{url:lastStart}:{error:'START_NOT_OBSERVED'});
   if(req.method==='GET'&&req.url==='/__fixture/counts')return json(res,200,{...counts});
   if(req.method==='POST'&&req.url==='/__fixture/mode'){const b=await body(req);if(!['ok','definite_failure','ambiguous'].includes(b.mode))throw Error();modes.set(String(b.bot_id),b.mode);return json(res,200,{ok:true});}
+  // Private loopback scenario control. Bot/chat identity comes from the current
+  // declared BYOB config; callers supply only external provider observations.
+  if(req.method==='POST'&&(req.url==='/__fixture/membership'||req.url==='/__fixture/rights')){
+   const input=await body(req),b=config.bots.find(b=>String(b.id)===String(input.bot_id));
+   if(!b||b===config.bots[0])throw Error('FIXTURE_BYOB_REQUIRED');
+   if(req.url==='/__fixture/rights'){if(typeof input.rights!=='boolean')throw Error();rights.set(String(b.id),input.rights);}
+   else if(input.membership===null)membership.delete(String(b.id));
+   else membership.set(String(b.id),membershipEnvelope(b,input.membership));
+   return json(res,200,{ok:true});
+  }
   const match=/^\/bot([^/]+)\/([A-Za-z]+)$/.exec(req.url??'');if(!match)return json(res,404,{ok:false,error_code:404});
   const method=match[2];counts[method]=(counts[method]??0)+1;
   const b=config.bots.find(b=>b.token===match[1]);if(!b)return json(res,401,{ok:false,error_code:401});
   const input=await body(req);
+  if(method==='getUpdates'){
+   let allowed=input.allowed_updates;if(typeof allowed==='string')allowed=JSON.parse(allowed);
+   if(b===config.bots[0]||Number(input.limit)!==1||Number(input.timeout)!==0||!Array.isArray(allowed)||allowed.length!==1||allowed[0]!=='chat_member'||input.offset!==undefined)return json(res,400,{ok:false,error_code:400,description:'Unsupported fixture poll'});
+   return json(res,200,{ok:true,result:membership.get(String(b.id))??[]});
+  }
+  const hasRights=rights.get(String(b.id))??(b.rights!==false);
   if(method==='getMe')return json(res,200,{ok:true,result:{id:b.id,is_bot:true,first_name:'Synthetic',username:b.username}});
   if(['getChat','getChatMember','sendMessage','approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)&&!(b.allowed_chat_ids??[b.chat_id]).map(String).includes(String(input.chat_id??b.chat_id)))return json(res,400,{ok:false,error_code:400,description:'Synthetic chat not configured'});
   if(method==='getChat')return json(res,200,{ok:true,result:{id:Number(input.chat_id??b.chat_id),type:'supergroup',title:'Synthetic fixture'}});
-  if(method==='getChatMember')return json(res,200,{ok:true,result:{status:b.rights===false?'member':'administrator',user:{id:b.id,is_bot:true,first_name:'Synthetic'},can_delete_messages:b.rights!==false,can_restrict_members:b.rights!==false,can_invite_users:b.rights!==false,can_post_messages:b.rights!==false,can_manage_chat:b.rights!==false,can_change_info:b.rights!==false,can_pin_messages:b.rights!==false,can_manage_topics:b.rights!==false}});
+  if(method==='getChatMember')return json(res,200,{ok:true,result:{status:hasRights?'administrator':'member',user:{id:b.id,is_bot:true,first_name:'Synthetic'},can_delete_messages:hasRights,can_restrict_members:hasRights,can_invite_users:hasRights,can_post_messages:hasRights,can_manage_chat:hasRights,can_change_info:hasRights,can_pin_messages:hasRights,can_manage_topics:hasRights}});
   if(method==='sendMessage'){let markup=input.reply_markup;if(typeof markup==='string')markup=JSON.parse(markup);for(const row of markup?.inline_keyboard??[])for(const button of row)if(button.web_app?.url)lastStart=button.web_app.url;const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:{message_id:++sequence,date:Math.floor(Date.now()/1000),chat:{id:Number(input.chat_id),type:'supergroup'},text:'Synthetic fixture response'}});}
   if(['approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)){const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:true});}
   return json(res,400,{ok:false,error_code:400,description:'Unsupported fixture method'});
@@ -139,20 +169,20 @@ export function prepareExternalInputs(i){
  for(const leaf of ['ca.crt','server.crt'])fs.chmodSync(cert+'/'+leaf,0o644);
  for(const leaf of ['ca.key','server.key']){fs.chmodSync(cert+'/'+leaf,0o600);fs.chownSync(cert+'/'+leaf,10001,10001);}
  const owner=Number(i.owner_id),reviewer=owner+1,platformId=Number(i.platform_token.split(':')[0]);if(!Number.isSafeInteger(owner)||!Number.isSafeInteger(reviewer)||!Number.isSafeInteger(platformId))throw Error('FIXTURE_ID_INVALID');
- const byobId=platformId===222222222?333333333:222222222,byobToken=byobId+':AA'+crypto.randomBytes(24).toString('base64url'),reviewerCredential=crypto.randomBytes(24).toString('base64url'),ownerCredential=crypto.randomBytes(24).toString('base64url');
+ const byobId=platformId===222222222?333333333:222222222,byobToken=byobId+':AA'+crypto.randomBytes(24).toString('base64url'),ownerCredential=crypto.randomBytes(24).toString('base64url');
  const rsa=crypto.generateKeyPairSync('rsa',{modulusLength:2048});fs.writeFileSync(w+'/oidc.key',rsa.privateKey.export({type:'pkcs8',format:'pem'}),{mode:0o600});fs.chownSync(w+'/oidc.key',10001,10001);
  write('database',i.database_dsn);write('platform_bot_token',i.platform_token);write('platform_webhook_secret',i.webhook_secret);write('owner_telegram_user_id',String(owner));write('bootstrap_reviewer_telegram_user_id',String(reviewer));write('bootstrap_reviewer_factor_id','liveact-preinstalled-R1');
  write('session_mac',crypto.randomBytes(32).toString('base64url'));write('bootstrap_mac',crypto.randomBytes(32).toString('base64url'));
  const mock={tls:{key:cert+'/server.key',cert:cert+'/server.crt'},core:{host:'127.0.0.1',port:i.core_port},oidc:{client_id:String(platformId),key_id:'liveact-oidc-rsa',private_key:w+'/oidc.key',user_id:owner},reviewer_user_id:reviewer,bots:[{token:i.platform_token,id:platformId,username:'GenezisPlatformBot',chat_id:owner,allowed_chat_ids:[owner,reviewer],rights:true},{token:byobToken,id:byobId,username:'LiveactByobBot',chat_id:-10012345,rights:true}]};
  privateWrite(w+'/mock.json',mock);
- return {schema:'LIVE_ACT_EXTERNAL_INPUTS_V1',chromium_spki:crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(cert+'/server.crt')).publicKey.export({format:'der',type:'spki'})).digest('base64'),mock_config:w+'/mock.json',ca_file:cert+'/ca.crt',owner_id:owner,reviewer_id:reviewer,platform_id:platformId,byob_id:byobId,byob_token:byobToken,byob_chat_id:-10012345,owner_credential:ownerCredential,reviewer_credential:reviewerCredential,reviewer_factor_id:'liveact-preinstalled-R1',secrets_root:w+'/secrets'};
+ return {schema:'LIVE_ACT_EXTERNAL_INPUTS_V1',chromium_spki:crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(cert+'/server.crt')).publicKey.export({format:'der',type:'spki'})).digest('base64'),mock_config:w+'/mock.json',ca_file:cert+'/ca.crt',owner_id:owner,reviewer_id:reviewer,platform_id:platformId,byob_id:byobId,byob_token:byobToken,byob_chat_id:-10012345,owner_credential:ownerCredential,reviewer_factor_id:'liveact-preinstalled-R1',secrets_root:w+'/secrets'};
 }
 export function preparePilotInputs(i){
  if(process.getuid()!==0||!i.work.startsWith('/run/liveact-'))throw Error('FIXTURE_TRUSTED_NAMESPACE_REQUIRED');
  const external=readPrivateJson(i.work+'/external.json'),ready=readPrivateJson(i.work+'/mock-ready.json'),root=external.secrets_root;
  const put=(name,bytes)=>{const dir=root+'/'+name;fs.mkdirSync(dir,{recursive:true,mode:0o700});fs.chownSync(dir,10001,10001);const fd=fs.openSync(dir+'/1','wx',0o600);try{fs.writeFileSync(fd,bytes);fs.fchownSync(fd,10001,10001);}finally{fs.closeSync(fd);}};
  const now=Date.now(),before=new Date(now-60000).toISOString(),until=new Date(now+3600000).toISOString();
- const audience='liveact-independent-bootstrap',dep=i.deployment_id,scope=['deployment-sha256:'+sha(Buffer.from(dep)),'audience-sha256:'+sha(Buffer.from(audience))];
+ const audience=String(external.platform_id),dep=i.deployment_id,scope=['deployment-sha256:'+sha(Buffer.from(dep)),'audience-sha256:'+sha(Buffer.from(audience))];
  const verifier=crypto.generateKeyPairSync('ed25519'),nomination=crypto.generateKeyPairSync('ed25519');
  put('bootstrap_verifier_ed25519',verifier.privateKey.export({format:'jwk'}).d);put('bootstrap_nomination_ed25519',nomination.privateKey.export({format:'jwk'}).d);
  const issuers={version:1,issuers:[{issuer_id:'liveact-installed-verifier',key_id:'liveact-verifier-k1',algorithm:'Ed25519',public_key:verifier.publicKey.export({format:'jwk'}).x,scopes:['BootstrapAssertionVerifier',...scope],not_before:before,expires_at:until,revoked:false},{issuer_id:'liveact-installed-nomination',key_id:'liveact-nomination-k1',algorithm:'Ed25519',public_key:nomination.publicKey.export({format:'jwk'}).x,scopes:['BootstrapNominationIssuer',...scope],not_before:before,expires_at:until,revoked:false}]};

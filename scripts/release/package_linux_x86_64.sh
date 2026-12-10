@@ -113,8 +113,8 @@ if [ "${#positional[@]}" -ge 2 ]; then
 fi
 
 if [ -z "${VERSION}" ]; then
-  if command -v git >/dev/null 2>&1 && git -C "${REPO_ROOT}" rev-parse --short HEAD >/dev/null 2>&1; then
-    VERSION="0.1.0-$(git -C "${REPO_ROOT}" rev-parse --short HEAD)"
+  if command -v git >/dev/null 2>&1 && git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" rev-parse --short HEAD >/dev/null 2>&1; then
+    VERSION="0.1.0-$(git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" rev-parse --short HEAD)"
   else
     VERSION="0.1.0-dev"
   fi
@@ -186,12 +186,12 @@ if [ -n "${secret_hits}" ]; then
 fi
 
 git_commit="unknown"
-if command -v git >/dev/null 2>&1 && git -C "${REPO_ROOT}" rev-parse HEAD >/dev/null 2>&1; then
-  git_commit="$(git -C "${REPO_ROOT}" rev-parse HEAD)"
+if command -v git >/dev/null 2>&1 && git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" rev-parse HEAD >/dev/null 2>&1; then
+  git_commit="$(git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" rev-parse HEAD)"
 fi
 git_tree="unknown"
 if [ "${git_commit}" != "unknown" ]; then
-  git_tree="$(git -C "${REPO_ROOT}" rev-parse 'HEAD^{tree}')"
+  git_tree="$(git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" rev-parse 'HEAD^{tree}')"
 fi
 
 # Stable build metadata: explicit reproducible-build input, or source commit time.
@@ -199,7 +199,7 @@ fi
 # independent compiler executions produce the same genezis-core binary.
 source_epoch="${SOURCE_DATE_EPOCH:-}"
 if [ -z "${source_epoch}" ] && [ "${git_commit}" != "unknown" ]; then
-  source_epoch="$(git -C "${REPO_ROOT}" show -s --format=%ct HEAD)"
+  source_epoch="$(git -c safe.directory="${REPO_ROOT}" -C "${REPO_ROOT}" show -s --format=%ct HEAD)"
 fi
 [[ "${source_epoch}" =~ ^[0-9]{1,12}$ ]] || fail "Stable SOURCE_DATE_EPOCH or git source timestamp required."
 source_epoch="$((10#${source_epoch}))"
