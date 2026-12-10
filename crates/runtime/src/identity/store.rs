@@ -3106,6 +3106,7 @@ pub(crate) struct TelegramIdentity {
     binding: UowBinding,
     subject_id: String,
     epoch: i64,
+    owner: bool,
 }
 impl TelegramIdentity {
     pub(crate) fn binding(&self) -> &UowBinding {
@@ -3116,6 +3117,9 @@ impl TelegramIdentity {
     }
     pub(crate) fn epoch(&self) -> i64 {
         self.epoch
+    }
+    pub(crate) fn is_owner(&self) -> bool {
+        self.owner
     }
 }
 /// Only a current access-hash/current identity/provider/application join mints it.
@@ -3217,10 +3221,12 @@ impl IdentityUnitOfWork {
             let s = subject.clone();
             self.kernel.run(move|conn|Box::pin(async move {sqlx::query("INSERT INTO dev10_identity.provider_binding(id,version,created_at,updated_at,identity_id,provider,audience,provider_subject,verified_at,state) VALUES($1,1,$2::text::timestamptz,$2::text::timestamptz,$3,'TELEGRAM',$4,$5,$2::text::timestamptz,'VERIFIED')").bind(id).bind(now).bind(s).bind(audience).bind(external).execute(conn).await?;Ok(())})).await?;
         }
+        let owner = self.telegram_owner_claimed().await?.as_deref() == Some(subject.as_str());
         Ok(TelegramIdentity {
             binding: self.binding(),
             subject_id: subject,
             epoch,
+            owner,
         })
     }
     pub(crate) async fn telegram_replay_session(

@@ -2670,7 +2670,12 @@ pub(crate) fn plan_telegram_establish(
     ))?;
     let (cookie, csrf, hash) = platform_cookie(mac_key, id.as_str(), 1)?;
     let now = clock.value();
-    let hard = add_seconds(now, AuthorityClass::Member.hard_seconds())?;
+    let class = if identity.is_owner() {
+        AuthorityClass::Privileged
+    } else {
+        AuthorityClass::Member
+    };
+    let hard = add_seconds(now, class.hard_seconds())?;
     let epoch = positive(identity.epoch())?;
     let row = SessionRecord {
         id,
@@ -2681,7 +2686,7 @@ pub(crate) fn plan_telegram_establish(
         subject_id: opaque(identity.subject_id())?,
         audience: source.subject().audience().as_str().into(),
         session_epoch: positive(1)?,
-        expires_at: access_deadline(now, hard, now, 86400)?,
+        expires_at: access_deadline(now, hard, now, class.idle_seconds())?,
         state: StoredSessionState::Active,
         scope_kind: SessionScopeKind::GlobalOwner,
         global_owner_id: Some(opaque(identity.subject_id())?),
@@ -2689,8 +2694,8 @@ pub(crate) fn plan_telegram_establish(
         bootstrap_nomination_id: None,
         last_activity_at: now,
         hard_expires_at: hard,
-        inactivity_seconds: 86400,
-        authority_class: AuthorityClass::Member,
+        inactivity_seconds: class.idle_seconds(),
+        authority_class: class,
         access_token_hash: hash,
         refresh_token_hash: hash,
         credential_hash_key_version: key_version,

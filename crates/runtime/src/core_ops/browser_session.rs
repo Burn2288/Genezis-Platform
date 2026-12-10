@@ -2011,6 +2011,11 @@ impl BrowserSessionService {
         if body.len() > MAX_LAUNCH_CONTEXT_LEN {
             return Err(BrowserSessionError::InvalidRequest("INIT_DATA_TOO_LARGE"));
         }
+        if body.iter().copied().find(|b| !b.is_ascii_whitespace()) != Some(b'{') {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_TELEGRAM_AUTH_REQUEST",
+            ));
+        }
         let input: Input = serde_json::from_slice(body)
             .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_TELEGRAM_AUTH_REQUEST"))?;
         let (token, owner) = self.telegram_credentials()?;
@@ -2145,6 +2150,11 @@ impl BrowserSessionService {
         #[serde(deny_unknown_fields)]
         struct Input {}
         if !body.is_empty() {
+            if body.iter().copied().find(|b| !b.is_ascii_whitespace()) != Some(b'{') {
+                return Err(BrowserSessionError::InvalidRequest(
+                    "INVALID_OWNER_BOOTSTRAP_REQUEST",
+                ));
+            }
             let _: Input = serde_json::from_slice(body).map_err(|_| {
                 BrowserSessionError::InvalidRequest("INVALID_OWNER_BOOTSTRAP_REQUEST")
             })?;
@@ -4279,7 +4289,7 @@ impl BrowserSessionService {
                 }
             };
 
-        if self.environment == "pilot"
+        if (self.environment == "pilot" || session.telegram_user_id.is_some())
             && child_id == "CR-01.project.create.v1"
             && !session.telegram_owner
         {
@@ -7234,5 +7244,212 @@ mod live01_transport_tests {
         assert!(!body.contains(token));
         assert!(!body.contains(&signed));
         fs::remove_dir_all(&root).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod live01_pg_admission_tests {
+    use super::*;
+    fn meta() -> BrowserRequestMeta {
+        BrowserRequestMeta {
+            session_cookie: None,
+            csrf_cookie: None,
+            csrf_header: None,
+            origin_header: Some("https://genezis.jcmir.ru".into()),
+            host_header: Some("genezis.jcmir.ru".into()),
+            expected_origin: "https://genezis.jcmir.ru".into(),
+        }
+    }
+    fn cookies(outcome: &BrowserHttpOutcome) -> BrowserRequestMeta {
+        let header = outcome
+            .set_cookies
+            .iter()
+            .map(|value| value.split(';').next().unwrap())
+            .collect::<Vec<_>>()
+            .join("; ");
+        let parsed = parse_cookie_header(Some(&header));
+        let mut meta = meta();
+        meta.session_cookie = parsed.get(SESSION_COOKIE_NAME).cloned();
+        meta.csrf_cookie = parsed.get(CSRF_COOKIE_NAME).cloned();
+        meta.csrf_header = meta.csrf_cookie.clone();
+        meta
+    }
+    fn signed(user: u64, query: &str, auth_date: i64) -> String {
+        let user = serde_json::to_string(&json!({"id":user})).unwrap();
+        super::super::telegram_auth::sign_telegram_webapp_init_data_for_test(
+            &[
+                ("user", &user),
+                ("auth_date", &auth_date.to_string()),
+                ("query_id", query),
+            ],
+            "123456:synthetic-wave2-only",
+        )
+    }
+    #[tokio::test]
+    #[ignore = "requires explicit isolated TLS PG and UID10001 mounted synthetic secrets"]
+    async fn live01_real_pg_login_replay_owner_and_revoke() {
+        let root = std::env::var_os("LIVE01_TEST_SECRETS_DIR")
+            .map(PathBuf::from)
+            .expect("isolated fixture secrets required");
+        let ca = std::env::var_os("LIVE01_TEST_CA_CERT")
+            .map(PathBuf::from)
+            .expect("isolated TLS CA required");
+        let mut service = BrowserSessionService::new(BrowserSessionRuntimeConfig {
+            db_dsn_env: "UNUSED".into(),
+            sslrootcert: Some(ca),
+            secrets_dir: root,
+            deployment_id: "live01-pg-test".into(),
+            allow_synthetic_host_secrets: false,
+        })
+        .unwrap();
+        service.environment = "pilot".into();
+        let visitor = service
+            .handle_telegram_webapp(
+                &serde_json::to_vec(
+                    &json!({"initData":signed(43,"first-visitor",current_unix_secs())}),
+                )
+                .unwrap(),
+                &meta(),
+            )
+            .await;
+        assert_eq!(visitor.status, 200);
+        assert_eq!(visitor.body["role"], "member");
+        assert_eq!(visitor.body["owner_bootstrap_required"], false);
+        assert_eq!(
+            service
+                .handle_telegram_owner_bootstrap(b"{}", &cookies(&visitor))
+                .await
+                .status,
+            403
+        );
+        let raw = signed(42, "first", current_unix_secs());
+        let body = serde_json::to_vec(&json!({"initData":raw})).unwrap();
+        let login = service.handle_telegram_webapp(&body, &meta()).await;
+        assert_eq!(login.status, 200, "login kind={}", login.body["code"]);
+        assert_eq!(login.body["role"], "member");
+        assert_eq!(login.body["owner_bootstrap_required"], true);
+        let session_id = login.body["session_id"].as_str().unwrap().to_owned();
+        assert!(session_id.starts_with("tg-session-"));
+        assert_ne!(session_id, "subj-tg-42");
+        assert!(login.set_cookies[0].contains("; Secure"));
+        let own = cookies(&login);
+        let replay = service.handle_telegram_webapp(&body, &meta()).await;
+        assert_eq!(replay.status, 409);
+        let reordered = raw
+            .split('&')
+            .rev()
+            .collect::<Vec<_>>()
+            .join("&")
+            .replace('+', "%20");
+        let reordered = serde_json::to_vec(&json!({"initData":reordered})).unwrap();
+        assert_eq!(
+            service
+                .handle_telegram_webapp(&reordered, &meta())
+                .await
+                .status,
+            409
+        );
+        let resumed = service.handle_telegram_webapp(&reordered, &own).await;
+        assert_eq!(resumed.status, 200);
+        assert_eq!(resumed.body["session_id"], session_id);
+        assert!(resumed.set_cookies.is_empty());
+        let owner = service.handle_telegram_owner_bootstrap(b"{}", &own).await;
+        assert_eq!(owner.status, 200, "owner kind={}", owner.body["code"]);
+        assert_eq!(owner.body["role"], "owner");
+        assert_eq!(owner.body["session_id"], session_id);
+        let owner_meta = cookies(&owner);
+        assert_ne!(own.session_cookie, owner_meta.session_cookie);
+        assert_eq!(
+            service
+                .handle_telegram_owner_bootstrap(b"{}", &owner_meta)
+                .await
+                .status,
+            403
+        );
+        let read_body = serde_json::to_vec(
+            &json!({"request_id":"read","scope":{"kind":"GLOBAL_OWNER"},"input":{}}),
+        )
+        .unwrap();
+        let stale = service
+            .dispatch_contract("CR-02.session.read.v1", &read_body, &own)
+            .await;
+        assert_eq!(stale.status, 401);
+        let read = service
+            .dispatch_contract("CR-02.session.read.v1", &read_body, &owner_meta)
+            .await;
+        assert_eq!(read.status, 200);
+        assert_eq!(read.body["result"]["session_id"], session_id);
+        assert_eq!(read.body["result"]["role"], "owner");
+        let foreign = service
+            .handle_telegram_webapp(
+                &serde_json::to_vec(&json!({"initData":signed(43,"foreign",current_unix_secs())}))
+                    .unwrap(),
+                &meta(),
+            )
+            .await;
+        assert_eq!(foreign.status, 200);
+        assert_eq!(foreign.body["role"], "member");
+        assert_eq!(foreign.body["owner_bootstrap_required"], false);
+        assert_ne!(foreign.body["session_id"], session_id);
+        assert_eq!(
+            service
+                .handle_telegram_owner_bootstrap(b"{}", &cookies(&foreign))
+                .await
+                .status,
+            403
+        );
+        let mut no_csrf = owner_meta.clone();
+        no_csrf.csrf_header = None;
+        assert_eq!(
+            service
+                .handle_telegram_owner_bootstrap(b"{}", &no_csrf)
+                .await
+                .status,
+            403
+        );
+        let expired = service
+            .handle_telegram_webapp(
+                &serde_json::to_vec(
+                    &json!({"initData":signed(42,"expired",current_unix_secs()-301)}),
+                )
+                .unwrap(),
+                &meta(),
+            )
+            .await;
+        assert_eq!(expired.status, 403);
+        let revoke=serde_json::to_vec(&json!({"request_id":"revoke","scope":{"kind":"GLOBAL_OWNER"},"input":{"session_id":session_id},"expected_version":2,"idempotency_key":"revoke"})).unwrap();
+        let revoked = service
+            .dispatch_contract("CR-02.session.revoke.v1", &revoke, &owner_meta)
+            .await;
+        assert_eq!(revoked.status, 200, "revoke kind={}", revoked.body["code"]);
+        assert_eq!(
+            service
+                .dispatch_contract("CR-02.session.read.v1", &read_body, &owner_meta)
+                .await
+                .status,
+            401
+        );
+        let next = service
+            .handle_telegram_webapp(
+                &serde_json::to_vec(
+                    &json!({"initData":signed(42,"new-session-after-revoke",current_unix_secs())}),
+                )
+                .unwrap(),
+                &meta(),
+            )
+            .await;
+        assert_eq!(next.status, 200);
+        assert_eq!(next.body["role"], "owner");
+        assert_eq!(next.body["owner_bootstrap_required"], false);
+        assert_ne!(next.body["session_id"], session_id);
+        let (mut uow, _) = service.open_uow_and_mac_key().await.unwrap();
+        let locked = mfa_store::lock_op(&mut uow).await.unwrap();
+        assert!(locked.state.authority.projects.is_empty());
+        assert!(locked.state.project_team.projects.is_empty());
+        assert!(locked.state.authority.grants.is_empty());
+        let _ = uow.rollback().await;
+        let json = serde_json::to_string(&login.body).unwrap();
+        assert!(!json.contains(own.session_cookie.as_deref().unwrap()));
+        assert!(!json.contains("synthetic-wave2-only"));
     }
 }
