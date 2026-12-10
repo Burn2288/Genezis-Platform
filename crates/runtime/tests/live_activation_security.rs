@@ -188,11 +188,13 @@ fn actual_send_count(mock: &str) -> u64 {
 }
 /// Ready to join S4's actual installed/admitted Core setup; no fabricated status.
 async fn bounded_ingress_checks(fixture: &live_activation_fixture::TargetFixture, core: &str, origin: &str, mock: &str, webhook: &str) {
+    live_activation_fixture::diagnostic_phase("sec_webhook");
     let mut db = fixture.connect().await.expect("security read-only connection failed");
     let before = observe_authority(&mut db,actual_send_count(mock)).await;
     zero_sends(&before);
     invalid_webhook_is_rejected(core,origin,webhook);
     pilot_testing_routes_are_closed(core,origin);
+    live_activation_fixture::diagnostic_phase("sec_webapp_replay");
     let token = fixture.inputs.get("PLATFORM_BOT_TOKEN").expect("platform input missing");
     let owner: u64 = fixture.inputs.get("OWNER_TELEGRAM_USER_ID").expect("owner selector missing").parse().expect("owner selector type");
     let user = owner.checked_add(1000).filter(|v|*v<=9_007_199_254_740_991).expect("foreign platform control ID range");
@@ -512,6 +514,7 @@ async fn byob_credential_and_outcome_checks(p:&PreparedPilot,flow:&OwnerFlow,byo
     std::fs::write(&path,p.fixture.inputs.get("PLATFORM_BOT_TOKEN").expect("platform input").as_bytes()).expect("disposable platform substitution input");
     let before=snapshot(p).await;let substituted=p.worker(flow.browser.session_cookie(),poll.clone()).expect("actual platform substitution response");
     rejected(substituted["status"].as_u64().expect("worker status") as u16,"platform-token-not-BYOB");no_authority_or_effect_delta(&before,&snapshot(p).await);drop(restore);
+    live_activation_fixture::diagnostic_phase("sec_provider_outcome");
     let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("external provider clock").as_secs();
     let event=|update:u64| {ok(&p.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/membership",p.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"bot_id":byob.bot,"membership":{"update_id":update,"date":now,"user_id":10055,"status":"member"}}})).expect("actual external provider event input"));};
     mock_mode(p,&byob.bot,"definite_failure",None);event(73011);
@@ -569,19 +572,29 @@ fn assert_source_pin(p:&PreparedPilot) {
     assert!(lines.next()==Some(p.fixture.inputs.get("SOURCE_COMMIT").expect("source input"))&&lines.next()==Some(p.fixture.inputs.get("SOURCE_TREE").expect("tree input")),"security executable source pin mismatch");
 }
 async fn execute_security()->ExecutedSecurity {
+    live_activation_fixture::diagnostic_phase("sec_prepare");
     let mut p=live_activation_fixture::prepare("security").await.expect("actual installed/admitted release pilot preparation failed");assert_source_pin(&p);
+    live_activation_fixture::diagnostic_phase("sec_reviewer");
     let r=install_reviewer(&p).await;
     let mut families=std::collections::BTreeSet::new();
     bounded_ingress_checks(&p.fixture,&p.core_http_url,&p.origin,&p.mock_ready.bot_api_url,"/v2/telegram/webhook/platform").await;
     families.insert("webhook");families.insert("webapp_replay");
+    live_activation_fixture::diagnostic_phase("sec_request_boundary");
     bounded_context_checks(&p.fixture,&p.core_http_url,&p.origin,&p.bootstrap_audience,&p.mock_ready.bot_api_url).await;families.insert("request_boundary");
+    live_activation_fixture::diagnostic_phase("sec_oidc_trust");
     bounded_oidc_checks(&p.fixture,&p.core_http_url,&p.origin,&p.bootstrap_audience,&p.mock_ready.bot_api_url,&p.mock_config).await;current_trust_check(&p).await;families.insert("oidc_trust");
+    live_activation_fixture::diagnostic_phase("sec_factor_review");
     let mut flow=native_owner_and_review_checks(&p,&r).await;families.insert("factor_review");
+    live_activation_fixture::diagnostic_phase("sec_byob_scope");
     let byob=native_byob_checks(&p,&mut flow,&r).await;
     byob_credential_and_outcome_checks(&p,&flow,&byob).await;families.insert("byob_scope");families.insert("provider_outcome");
+    live_activation_fixture::diagnostic_phase("sec_secret_outputs");
     safe_output_checks(&p,&r,&flow);families.insert("secret_outputs");
     let executed=ExecutedSecurity {work:p.fixture.inputs.path("WORK_DIR").expect("private parent work input"),source:p.fixture.inputs.get("SOURCE_COMMIT").expect("source pin").into(),tree:p.fixture.inputs.get("SOURCE_TREE").expect("tree pin").into(),families};
     drop(flow);drop(r);
+    // Failure unwinding retains the original phase; this marks only explicit
+    // cleanup after every scenario assertion succeeded.
+    live_activation_fixture::diagnostic_phase("sec_cleanup");
     p.cleanup().await.expect("security fixture explicit cleanup failed");
     executed
 }
