@@ -442,8 +442,12 @@ pub struct AuthenticatedSession {
     credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
-    pub(crate) fn bootstrap_nomination_id(&self)->Option<&OpaqueId> {self.record.bootstrap_nomination_id.as_ref()}
-    pub(crate) fn mfa_not_after(&self) -> DateTime<Utc> { self.record.expires_at }
+    pub(crate) fn bootstrap_nomination_id(&self) -> Option<&OpaqueId> {
+        self.record.bootstrap_nomination_id.as_ref()
+    }
+    pub(crate) fn mfa_not_after(&self) -> DateTime<Utc> {
+        self.record.expires_at
+    }
     pub(crate) fn matches_mfa_uow(&self, uow: &super::store::IdentityUnitOfWork) -> bool {
         uow.matches_binding(&self.binding)
     }
@@ -1273,32 +1277,83 @@ pub(crate) fn plan_bootstrap_establish(
     ))
 }
 /// Narrow DEV13 transition: no caller tenant selector or in-memory actor rewrite.
-#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
 pub(crate) fn plan_project_transition(
-    uow:&IdentityUnitOfWork,authenticated:&AuthenticatedSession,
-    admission:crate::project_team::shared::ProjectSessionAdmission,
-    sources:&CurrentSources,clock:&DbUtc,ingress:&TrustedSessionIngress,
-    service:&PreparedSessionMac<'_>,config:&CookieConfiguration,
-)->Result<(VerifiedSessionChange,PendingCookieDelivery)> {
-    admission.check(uow,authenticated).map_err(|_|SessionError::AuthorityUnavailable)?;
-    same_transaction(uow,sources,clock)?;
-    service.check_configuration(config,uow,clock,ingress)?;
-    if authenticated.credential_purpose!=CookiePurpose::Access
-        ||ingress.provenance()!=SourceProvenance::IsolatedNonProduction {return Err(SessionError::AuthorityUnavailable);}
-    let mut row=authenticated.record.clone();row.check_deadlines(clock.value(),true)?;
-    let previous=row.version.clone();let generation=increment(&row.refresh_generation)?;
-    let (access,refresh,ah,rh)=service.pair(&row.id,&generation)?;
-    row.version=increment(&row.version)?;row.session_epoch=increment(&row.session_epoch)?;
-    row.refresh_generation=generation;row.updated_at=clock.value();row.last_activity_at=clock.value();
-    row.state=StoredSessionState::Active;row.purpose=SessionPurpose::Standard;
-    row.scope_kind=SessionScopeKind::Tenant;row.tenant_id=Some(opaque(admission.project_id())?);row.global_owner_id=None;
-    row.authority_class=if admission.owner(){AuthorityClass::Privileged}else{AuthorityClass::Member};
-    row.inactivity_seconds=row.authority_class.idle_seconds();
-    row.expires_at=access_deadline(clock.value(),row.hard_expires_at,row.last_activity_at,row.inactivity_seconds)?;
-    row.access_token_hash=ah;row.refresh_token_hash=rh;row.credential_hash_key_version=service.version().clone();
-    row.validate_shape()?;check_current(&row,sources,clock,ingress)?;
-    let pending=PendingCookieDelivery{access,refresh,binding:uow.binding(),version:row.version.clone(),operation:SessionOperation::ProjectTransition};
-    Ok((VerifiedSessionChange{record:row,kind:SessionChangeKind::ProjectTransition,basis:CommitCredentialBasis::ProjectTransition{not_after:authenticated.record.expires_at},binding:uow.binding(),expected_version:Some(previous),refresh_use:None},pending))
+    uow: &IdentityUnitOfWork,
+    authenticated: &AuthenticatedSession,
+    admission: crate::project_team::shared::ProjectSessionAdmission,
+    sources: &CurrentSources,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
+) -> Result<(VerifiedSessionChange, PendingCookieDelivery)> {
+    admission
+        .check(uow, authenticated)
+        .map_err(|_| SessionError::AuthorityUnavailable)?;
+    same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
+    if authenticated.credential_purpose != CookiePurpose::Access
+        || ingress.provenance() != SourceProvenance::IsolatedNonProduction
+    {
+        return Err(SessionError::AuthorityUnavailable);
+    }
+    let mut row = authenticated.record.clone();
+    row.check_deadlines(clock.value(), true)?;
+    let previous = row.version.clone();
+    let generation = increment(&row.refresh_generation)?;
+    let (access, refresh, ah, rh) = service.pair(&row.id, &generation)?;
+    row.version = increment(&row.version)?;
+    row.session_epoch = increment(&row.session_epoch)?;
+    row.refresh_generation = generation;
+    row.updated_at = clock.value();
+    row.last_activity_at = clock.value();
+    row.state = StoredSessionState::Active;
+    row.purpose = SessionPurpose::Standard;
+    row.scope_kind = SessionScopeKind::Tenant;
+    row.tenant_id = Some(opaque(admission.project_id())?);
+    row.global_owner_id = None;
+    row.authority_class = if admission.owner() {
+        AuthorityClass::Privileged
+    } else {
+        AuthorityClass::Member
+    };
+    row.inactivity_seconds = row.authority_class.idle_seconds();
+    row.expires_at = access_deadline(
+        clock.value(),
+        row.hard_expires_at,
+        row.last_activity_at,
+        row.inactivity_seconds,
+    )?;
+    row.access_token_hash = ah;
+    row.refresh_token_hash = rh;
+    row.credential_hash_key_version = service.version().clone();
+    row.validate_shape()?;
+    check_current(&row, sources, clock, ingress)?;
+    let pending = PendingCookieDelivery {
+        access,
+        refresh,
+        binding: uow.binding(),
+        version: row.version.clone(),
+        operation: SessionOperation::ProjectTransition,
+    };
+    Ok((
+        VerifiedSessionChange {
+            record: row,
+            kind: SessionChangeKind::ProjectTransition,
+            basis: CommitCredentialBasis::ProjectTransition {
+                not_after: authenticated.record.expires_at,
+            },
+            binding: uow.binding(),
+            expected_version: Some(previous),
+            refresh_use: None,
+        },
+        pending,
+    ))
 }
 pub(crate) fn plan_revoke(
     uow: &IdentityUnitOfWork,
@@ -2461,8 +2516,10 @@ fn check_commit_deadlines(
     basis: CommitCredentialBasis,
     now: DateTime<Utc>,
 ) -> Result<()> {
-    if let CommitCredentialBasis::ProjectTransition{not_after}=basis {
-        if now>=not_after{return Err(SessionError::Expired);}
+    if let CommitCredentialBasis::ProjectTransition { not_after } = basis {
+        if now >= not_after {
+            return Err(SessionError::Expired);
+        }
     }
     if now < row.created_at
         || now >= row.hard_expires_at
@@ -2519,4 +2576,167 @@ mod int05_deadline_tests {
             Err(SessionError::Expired)
         );
     }
+}
+
+/// Real platform admission uses the EXISTING browser cookie codec and normal
+/// SessionRecord states/epochs. No deterministic Telegram ID is a credential.
+pub(crate) struct TelegramSessionPlan {
+    record: SessionRecord,
+    cookie: String,
+    csrf: String,
+}
+impl TelegramSessionPlan {
+    pub(crate) fn record(&self) -> &SessionRecord {
+        &self.record
+    }
+}
+pub(crate) struct PendingTelegramSession {
+    plan: TelegramSessionPlan,
+    binding: UowBinding,
+}
+/// Credentials cannot leave the PG writer before its matching real UOW commit.
+impl PendingTelegramSession {
+    pub(crate) fn staged(plan: TelegramSessionPlan, uow: &IdentityUnitOfWork) -> Self {
+        Self {
+            plan,
+            binding: uow.binding(),
+        }
+    }
+    pub(crate) fn release(
+        self,
+        commit: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> Result<TelegramSessionDelivery> {
+        if !self.binding.matches_commit(commit) {
+            return Err(SessionError::BindingMismatch);
+        }
+        Ok(TelegramSessionDelivery {
+            session_id: self.plan.record.id.as_str().into(),
+            subject_id: self.plan.record.subject_id.as_str().into(),
+            cookie: self.plan.cookie,
+            csrf: self.plan.csrf,
+        })
+    }
+}
+pub(crate) struct TelegramSessionDelivery {
+    pub(crate) session_id: String,
+    pub(crate) subject_id: String,
+    pub(crate) cookie: String,
+    pub(crate) csrf: String,
+}
+fn platform_cookie(
+    mac_key: &[u8],
+    id: &str,
+    generation: i64,
+) -> Result<(String, String, [u8; 32])> {
+    let mut nonce = [0u8; 32];
+    let mut csrf = [0u8; 32];
+    getrandom::getrandom(&mut nonce).map_err(|_| SessionError::CryptoUnavailable)?;
+    getrandom::getrandom(&mut csrf).map_err(|_| SessionError::CryptoUnavailable)?;
+    let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let cookie = crate::core_ops::browser_session::sign_session_cookie(
+        mac_key,
+        id,
+        generation,
+        &hex(&nonce),
+    )
+    .map_err(|_| SessionError::CryptoUnavailable)?;
+    use sha2::Digest;
+    let hash = sha2::Sha256::digest(cookie.as_bytes()).into();
+    Ok((cookie, hex(&csrf), hash))
+}
+pub(crate) fn plan_telegram_establish(
+    uow: &IdentityUnitOfWork,
+    source: &super::audience::TelegramProviderAdmission,
+    identity: &super::store::TelegramIdentity,
+    clock: &DbUtc,
+    mac_key: &[u8],
+    key_version: PositiveInteger,
+) -> Result<TelegramSessionPlan> {
+    if !uow.matches_binding(identity.binding())
+        || !uow.matches_binding(clock.binding())
+        || source.ensure_current(clock.value()).is_err()
+        || identity.subject_id() != source.subject_id()
+    {
+        return Err(SessionError::SourceMismatch);
+    }
+    let mut random = [0u8; 32];
+    getrandom::getrandom(&mut random).map_err(|_| SessionError::CryptoUnavailable)?;
+    let id = opaque(&format!(
+        "tg-session-{}",
+        random
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    ))?;
+    let (cookie, csrf, hash) = platform_cookie(mac_key, id.as_str(), 1)?;
+    let now = clock.value();
+    let hard = add_seconds(now, AuthorityClass::Member.hard_seconds())?;
+    let epoch = positive(identity.epoch())?;
+    let row = SessionRecord {
+        id,
+        version: positive(1)?,
+        created_at: now,
+        updated_at: now,
+        tenant_id: None,
+        subject_id: opaque(identity.subject_id())?,
+        audience: source.subject().audience().as_str().into(),
+        session_epoch: positive(1)?,
+        expires_at: access_deadline(now, hard, now, 86400)?,
+        state: StoredSessionState::Active,
+        scope_kind: SessionScopeKind::GlobalOwner,
+        global_owner_id: Some(opaque(identity.subject_id())?),
+        purpose: SessionPurpose::Standard,
+        bootstrap_nomination_id: None,
+        last_activity_at: now,
+        hard_expires_at: hard,
+        inactivity_seconds: 86400,
+        authority_class: AuthorityClass::Member,
+        access_token_hash: hash,
+        refresh_token_hash: hash,
+        credential_hash_key_version: key_version,
+        refresh_generation: positive(1)?,
+        identity_epoch: epoch.clone(),
+        binding_epoch: Some(positive(1)?),
+        privacy_epoch: epoch,
+        audience_source_kind: AudienceSourceKind::BotBinding,
+        audience_binding_id: Some(opaque(super::audience::TELEGRAM_PLATFORM_BINDING_ID)?),
+    };
+    row.validate_shape()?;
+    Ok(TelegramSessionPlan {
+        record: row,
+        cookie,
+        csrf,
+    })
+}
+pub(crate) fn plan_telegram_owner_promotion(
+    uow: &IdentityUnitOfWork,
+    current: &super::store::CurrentTelegramSession,
+    clock: &DbUtc,
+    mac_key: &[u8],
+) -> Result<TelegramSessionPlan> {
+    current
+        .ensure_uow(uow, clock)
+        .map_err(|_| SessionError::SourceMismatch)?;
+    let mut row = current.record().clone();
+    row.check_deadlines(clock.value(), true)?;
+    row.version = increment(&row.version)?;
+    row.session_epoch = increment(&row.session_epoch)?;
+    row.refresh_generation = increment(&row.refresh_generation)?;
+    row.updated_at = clock.value();
+    row.last_activity_at = clock.value();
+    row.authority_class = AuthorityClass::Privileged;
+    row.inactivity_seconds = 900;
+    row.hard_expires_at = std::cmp::min(row.hard_expires_at, add_seconds(row.created_at, 28800)?);
+    row.expires_at = access_deadline(clock.value(), row.hard_expires_at, clock.value(), 900)?;
+    let generation = positive_to_pg_i64(&row.refresh_generation)
+        .map_err(|_| SessionError::PhysicalRepresentationUnavailable)?;
+    let (cookie, csrf, hash) = platform_cookie(mac_key, row.id.as_str(), generation)?;
+    row.access_token_hash = hash;
+    row.refresh_token_hash = hash;
+    row.validate_shape()?;
+    Ok(TelegramSessionPlan {
+        record: row,
+        cookie,
+        csrf,
+    })
 }

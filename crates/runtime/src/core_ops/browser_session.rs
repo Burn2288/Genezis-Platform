@@ -529,7 +529,7 @@ pub fn verify_browser_origin_and_csrf(
 // HMAC-SHA256 Session Cookie & Synthetic Launch Context Cryptography
 // ============================================================================
 
-fn sign_session_cookie(
+pub(crate) fn sign_session_cookie(
     mac_key: &[u8],
     session_id: &str,
     generation: i64,
@@ -1789,6 +1789,9 @@ struct AuthenticatedBrowserSession {
     hard_expires_at_secs: i64,
     inactivity_seconds: i64,
     access_token_hash: String,
+    telegram_user_id: Option<u64>,
+    telegram_owner: bool,
+    owner_bootstrap_required: bool,
 }
 
 // ============================================================================
@@ -1801,6 +1804,7 @@ pub struct BrowserSessionService {
     environment: String,
     database_ref: String,
     session_mac_ref: String,
+    credential_key_version: PositiveInteger,
 }
 
 impl fmt::Debug for BrowserSessionService {
@@ -1910,6 +1914,9 @@ impl BrowserSessionService {
             environment: "synthetic".into(),
             database_ref: "file:///database?version=1".into(),
             session_mac_ref: "file:///dev10_session_mac?version=1".into(),
+            credential_key_version: "1"
+                .parse()
+                .map_err(|_| BrowserSessionError::InvalidConfig("KEY_VERSION"))?,
         })
     }
 
@@ -1917,6 +1924,7 @@ impl BrowserSessionService {
     /// seed synthetic identities/authority through any browser contract.
     pub fn with_static_config(mut self, config: &crate::config::StaticConfig) -> Self {
         self.environment = config.environment().to_owned();
+        self.credential_key_version = config.session_credential_hash_key_version().clone();
         if self.environment != "synthetic" {
             self.config.allow_synthetic_host_secrets = false;
         }
@@ -1954,79 +1962,181 @@ impl BrowserSessionService {
         self.environment == "synthetic" && self.config.allow_synthetic_host_secrets
     }
 
-    /// Actual HMAC admission; Session issuance remains denied until the identity
-    /// owner provides a current Telegram ingress producer. No fixture or SQL bypass.
+    fn telegram_credentials(&self) -> Result<(String, String), BrowserSessionError> {
+        let token = super::telegram_auth::read_runtime_secret(
+            &self.config.secrets_dir,
+            "platform_bot_token/1",
+            self.allow_host_secret_fallback(),
+        )
+        .map_err(|_| BrowserSessionError::Unavailable("PLATFORM_BOT_SECRET_UNAVAILABLE"))?;
+        let owner = super::telegram_auth::read_runtime_secret(
+            &self.config.secrets_dir,
+            "owner_telegram_user_id/1",
+            self.allow_host_secret_fallback(),
+        )
+        .map_err(|_| BrowserSessionError::Unavailable("CONFIGURED_OWNER_REQUIRED"))?;
+        if owner.parse::<u64>().ok().filter(|v| *v > 0).is_none() {
+            return Err(BrowserSessionError::Unavailable(
+                "CONFIGURED_OWNER_REQUIRED",
+            ));
+        }
+        Ok((token, owner))
+    }
     pub async fn handle_telegram_webapp(
         &self,
         body: &[u8],
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
-        let checked = (|| -> Result<(), BrowserSessionError> {
-            verify_browser_origin_and_csrf(meta, false)?;
-            if meta.origin_header.is_none() {
-                return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
-            }
-            #[derive(Deserialize)]
-            #[serde(deny_unknown_fields)]
-            struct Input {
-                #[serde(rename = "initData")]
-                init_data: String,
-            }
-            if body.len() > MAX_LAUNCH_CONTEXT_LEN {
-                return Err(BrowserSessionError::InvalidRequest("INIT_DATA_TOO_LARGE"));
-            }
-            let input: Input = serde_json::from_slice(body).map_err(|_| {
-                BrowserSessionError::InvalidRequest("INVALID_TELEGRAM_AUTH_REQUEST")
-            })?;
-            let token = super::telegram_auth::read_runtime_secret(
-                &self.config.secrets_dir,
-                "platform_bot_token/1",
-                self.allow_host_secret_fallback(),
-            )
-            .map_err(|_| BrowserSessionError::Unavailable("PLATFORM_BOT_SECRET_UNAVAILABLE"))?;
-            let verified = super::telegram_auth::verify_telegram_webapp_init_data(
-                &input.init_data,
-                &token,
-                current_unix_secs(),
-                super::telegram_auth::DEFAULT_INIT_DATA_MAX_AGE_SECS,
-            )
-            .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_INIT_DATA_REJECTED"))?;
-            let _subject_id = super::telegram_auth::telegram_subject_id(verified.user_id);
-            crate::identity::audience::require_production_subject_source().map_err(|_| {
-                BrowserSessionError::Unavailable("TELEGRAM_SESSION_ISSUER_UNAVAILABLE")
-            })?;
-            Err(BrowserSessionError::Unavailable(
-                "TELEGRAM_SESSION_ISSUER_UNAVAILABLE",
-            ))
-        })();
-        checked
-            .err()
-            .unwrap_or(BrowserSessionError::Unavailable(
-                "TELEGRAM_SESSION_ISSUER_UNAVAILABLE",
-            ))
-            .to_outcome(&corr)
+        match self.telegram_webapp_checked(body, meta).await {
+            Ok(outcome) => self.transport_outcome(outcome),
+            Err(error) => error.to_outcome(&corr),
+        }
     }
-
+    async fn telegram_webapp_checked(
+        &self,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        verify_browser_origin_and_csrf(meta, false)?;
+        if meta.origin_header.is_none() {
+            return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Input {
+            #[serde(rename = "initData")]
+            init_data: String,
+        }
+        if body.len() > MAX_LAUNCH_CONTEXT_LEN {
+            return Err(BrowserSessionError::InvalidRequest("INIT_DATA_TOO_LARGE"));
+        }
+        let input: Input = serde_json::from_slice(body)
+            .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_TELEGRAM_AUTH_REQUEST"))?;
+        let (token, owner) = self.telegram_credentials()?;
+        let source = crate::identity::audience::verify_platform_telegram(
+            &input.init_data,
+            &token,
+            &owner,
+            &meta.expected_origin,
+            DateTime::<Utc>::from(SystemTime::now()),
+        )
+        .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_INIT_DATA_REJECTED"))?;
+        let user_id = source.user_id();
+        let subject = source.subject_id();
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        // Existing global lock serializes absent admission/replay/owner registration.
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let identity = uow
+            .admit_telegram_identity(&source)
+            .await
+            .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_PROVIDER_DENIED"))?;
+        let claimed = uow
+            .telegram_owner_claimed()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("OWNER_STATE_UNAVAILABLE"))?;
+        let role = if claimed.as_deref() == Some(subject.as_str()) {
+            "owner"
+        } else {
+            "member"
+        };
+        let required = claimed.is_none() && source.user_id() == source.configured_owner();
+        if let Some(prior) = uow
+            .telegram_replay_session(&source)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("REPLAY_LOOKUP_FAILED"))?
+        {
+            let Some(cookie) = meta.session_cookie.as_deref() else {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::IdempotencyConflict(
+                    "INIT_DATA_REPLAYED",
+                ));
+            };
+            let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await?;
+            if session.session_id != prior || session.subject_id != subject {
+                let _ = uow.rollback().await;
+                return Err(BrowserSessionError::Forbidden(
+                    "INIT_DATA_REPLAY_SESSION_MISMATCH",
+                ));
+            }
+            let current = uow
+                .current_telegram_session(&session.session_id, &session.access_token_hash)
+                .await
+                .map_err(|_| BrowserSessionError::Unauthenticated("SESSION_REVOKED"))?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            current
+                .ensure_uow(&uow, &clock)
+                .map_err(|_| BrowserSessionError::Unauthenticated("SESSION_REVOKED"))?;
+            let csrf = meta
+                .csrf_cookie
+                .as_deref()
+                .filter(|v| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit()))
+                .ok_or(BrowserSessionError::Forbidden("CSRF_COOKIE_MISSING"))?;
+            let session_id = session.session_id;
+            let _ = uow.rollback().await;
+            return Ok(BrowserHttpOutcome::ok(
+                json!({"authenticated":true,"subject_id":subject,"session_id":session_id,"telegram_user_id":user_id,"role":role,"owner_bootstrap_required":required,"csrf_token":csrf}),
+            ));
+        }
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        let plan = crate::identity::session::plan_telegram_establish(
+            &uow,
+            &source,
+            &identity,
+            &clock,
+            &mac_key,
+            self.credential_key_version.clone(),
+        )
+        .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_SESSION_DENIED"))?;
+        let pending = uow
+            .stage_telegram_session(&source, &identity, plan)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_WRITE_FAILED"))?;
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "telegram.webapp.establish.v1",
+            fresh_id("tg-admission")?,
+            &subject,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        let commit = uow
+            .commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_COMMIT_FAILED"))?;
+        let delivery = pending
+            .release(&commit)
+            .map_err(|_| BrowserSessionError::Unavailable("COMMIT_BINDING_MISMATCH"))?;
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({"authenticated":true,"subject_id":delivery.subject_id,"session_id":delivery.session_id,"telegram_user_id":user_id,"role":role,"owner_bootstrap_required":required,"csrf_token":delivery.csrf}),
+            build_session_set_cookies(&delivery.cookie, &delivery.csrf),
+        ))
+    }
     pub async fn handle_telegram_owner_bootstrap(
         &self,
         body: &[u8],
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
-        self.telegram_owner_bootstrap_checked(body, meta)
-            .await
-            .err()
-            .unwrap_or(BrowserSessionError::Unavailable(
-                "TELEGRAM_OWNER_ADMISSION_UNAVAILABLE",
-            ))
-            .to_outcome(&corr)
+        match self.telegram_owner_bootstrap_checked(body, meta).await {
+            Ok(outcome) => self.transport_outcome(outcome),
+            Err(error) => error.to_outcome(&corr),
+        }
     }
     async fn telegram_owner_bootstrap_checked(
         &self,
         body: &[u8],
         meta: &BrowserRequestMeta,
-    ) -> Result<(), BrowserSessionError> {
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         verify_browser_origin_and_csrf(meta, true)?;
         if meta.origin_header.is_none() {
             return Err(BrowserSessionError::Forbidden("ORIGIN_REQUIRED"));
@@ -2045,29 +2155,52 @@ impl BrowserSessionService {
             .ok_or(BrowserSessionError::Unauthenticated(
                 "SESSION_COOKIE_REQUIRED",
             ))?;
-        let owner = super::telegram_auth::read_runtime_secret(
-            &self.config.secrets_dir,
-            "owner_telegram_user_id/1",
-            self.allow_host_secret_fallback(),
-        )
-        .map_err(|_| BrowserSessionError::Forbidden("OWNER_NOT_CONFIGURED"))?;
-        let owner_id = owner
-            .parse::<u64>()
-            .ok()
-            .filter(|id| *id > 0)
-            .ok_or(BrowserSessionError::Forbidden("OWNER_NOT_CONFIGURED"))?;
-        let expected = super::telegram_auth::telegram_subject_id(owner_id);
+        let (token, owner) = self.telegram_credentials()?;
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let current = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await;
-        let _ = uow.rollback().await;
-        let (session, _) = current?;
-        if session.subject_id != expected {
-            return Err(BrowserSessionError::Forbidden("OWNER_IDENTITY_MISMATCH"));
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, cookie).await?;
+        let current = uow
+            .current_telegram_session(&session.session_id, &session.access_token_hash)
+            .await
+            .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_SESSION_REQUIRED"))?;
+        let bot_id = token
+            .split_once(':')
+            .and_then(|(id, _)| id.parse::<u64>().ok())
+            .filter(|v| *v > 0)
+            .ok_or(BrowserSessionError::Unavailable(
+                "PLATFORM_BOT_SECRET_INVALID",
+            ))?;
+        if session.audience_bot_id != bot_id.to_string() {
+            return Err(BrowserSessionError::Forbidden("PLATFORM_AUDIENCE_MISMATCH"));
         }
-        // Existing owner activation requires a real independent nomination and
-        // enrollment. Neither matching IDs nor a cookie can fabricate that proof.
-        Err(BrowserSessionError::Unavailable(
-            "TELEGRAM_OWNER_ADMISSION_UNAVAILABLE",
+        let pending = crate::project_team::authority_bridge::bootstrap_configured_owner(
+            &mut uow, &current, &owner, &mac_key,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Forbidden("OWNER_ADMISSION_DENIED"))?;
+        let subject = current.subject_id().to_owned();
+        let user_id = current.configured_owner();
+        let (completion, _) = mfa_store::write_op(
+            &mut uow,
+            locked,
+            "telegram.owner.bootstrap.v1",
+            fresh_id("tg-owner")?,
+            &subject,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+        let commit = uow
+            .commit_mfa(completion)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("OWNER_COMMIT_FAILED"))?;
+        let delivery = pending
+            .release(&commit)
+            .map_err(|_| BrowserSessionError::Unavailable("COMMIT_BINDING_MISMATCH"))?;
+        Ok(BrowserHttpOutcome::ok_with_cookies(
+            json!({"authenticated":true,"subject_id":delivery.subject_id,"session_id":delivery.session_id,"telegram_user_id":user_id,"role":"owner","owner_bootstrap_required":false,"csrf_token":delivery.csrf}),
+            build_session_set_cookies(&delivery.cookie, &delivery.csrf),
         ))
     }
 
@@ -2149,6 +2282,9 @@ impl BrowserSessionService {
         let parsed = verify_session_cookie(mac_key, raw_cookie)?;
         let expected_hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
         let sid = parsed.session_id.clone();
+        if sid.starts_with("tg-session-") {
+            uow.mfa_kernel().run(|conn|Box::pin(async move {sqlx::query("SELECT id FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE").execute(conn).await?;Ok(())})).await.map_err(|_|BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        }
 
         let now_secs = uow
             .mfa_kernel()
@@ -2179,6 +2315,7 @@ impl BrowserSessionService {
             i64,
             String,
             String,
+            Option<String>,
         )> = uow
             .mfa_kernel()
             .run(move |conn| {
@@ -2188,7 +2325,7 @@ impl BrowserSessionService {
                          s.purpose, s.version, s.refresh_generation, s.identity_epoch, \
                          EXTRACT(EPOCH FROM s.expires_at)::BIGINT, \
                          EXTRACT(EPOCH FROM s.hard_expires_at)::BIGINT, \
-                         s.inactivity_seconds, s.access_token_hash, i.state \
+                         s.inactivity_seconds, s.access_token_hash, i.state, s.audience_binding_id \
                          FROM dev10_identity.session s \
                          JOIN dev10_identity.internal_identity i ON i.id = s.subject_id \
                          WHERE s.id = $1 FOR UPDATE",
@@ -2217,6 +2354,7 @@ impl BrowserSessionService {
             inactivity_seconds,
             access_token_hash,
             identity_state,
+            audience_binding_id,
         )) = row
         else {
             return Err(BrowserSessionError::Unauthenticated("SESSION_NOT_FOUND"));
@@ -2241,6 +2379,25 @@ impl BrowserSessionService {
             ));
         }
 
+        let mut telegram_user_id = None;
+        let mut telegram_owner = false;
+        let mut owner_bootstrap_required = false;
+        if audience_binding_id.as_deref()
+            == Some(crate::identity::audience::TELEGRAM_PLATFORM_BINDING_ID)
+        {
+            let current = uow
+                .current_telegram_session(&session_id, &expected_hash)
+                .await
+                .map_err(|_| {
+                    BrowserSessionError::Unauthenticated("TELEGRAM_SESSION_NOT_CURRENT")
+                })?;
+            telegram_user_id = subject_id
+                .strip_prefix("subj-tg-")
+                .and_then(|v| v.parse::<u64>().ok());
+            telegram_owner = current.claimed_owner() == Some(subject_id.as_str());
+            owner_bootstrap_required = current.claimed_owner().is_none()
+                && telegram_user_id == Some(current.configured_owner());
+        }
         Ok((
             AuthenticatedBrowserSession {
                 session_id,
@@ -2256,6 +2413,9 @@ impl BrowserSessionService {
                 hard_expires_at_secs,
                 inactivity_seconds,
                 access_token_hash,
+                telegram_user_id,
+                telegram_owner,
+                owner_bootstrap_required,
             },
             now_secs,
         ))
@@ -2732,6 +2892,11 @@ impl BrowserSessionService {
             "request_id": req.request_id,
             "result": {
                 "subject_id": session.subject_id,
+                "session_id": session.session_id,
+                "telegram_user_id":session.telegram_user_id,
+                "role":if session.telegram_owner {"owner"} else {"member"},
+                "owner_bootstrap_required":session.owner_bootstrap_required,
+                "environment":self.environment,
                 "audience_bot_id": session.audience_bot_id,
                 "expires_at": format_utc_rfc3339(session.expires_at_secs),
                 "capability_version": cap_version,
@@ -4114,6 +4279,12 @@ impl BrowserSessionService {
                 }
             };
 
+        if self.environment == "pilot"
+            && child_id == "CR-01.project.create.v1"
+            && !session.telegram_owner
+        {
+            return Err(BrowserSessionError::Forbidden("CONFIGURED_OWNER_REQUIRED"));
+        }
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -6998,7 +7169,7 @@ mod live01_transport_tests {
         assert!(verify_browser_origin_and_csrf(&meta, true).is_err());
     }
     #[tokio::test]
-    async fn live01_init_data_rejected_or_explicitly_blocked_without_session_mint() {
+    async fn live01_init_data_verified_before_missing_persistence() {
         use std::fs;
         let root = std::env::temp_dir().join(format!("live01-s1-{}", random_hex(8).unwrap()));
         fs::create_dir(&root).unwrap();
@@ -7010,6 +7181,12 @@ mod live01_transport_tests {
         let file = dir.join("1");
         fs::write(&file, token).unwrap();
         fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        let owner_dir = root.join("owner_telegram_user_id");
+        fs::create_dir(&owner_dir).unwrap();
+        fs::set_permissions(&owner_dir, fs::Permissions::from_mode(0o700)).unwrap();
+        let owner_file = owner_dir.join("1");
+        fs::write(&owner_file, "42").unwrap();
+        fs::set_permissions(&owner_file, fs::Permissions::from_mode(0o600)).unwrap();
         let svc = BrowserSessionService::new(BrowserSessionRuntimeConfig {
             db_dsn_env: "UNUSED".into(),
             sslrootcert: None,

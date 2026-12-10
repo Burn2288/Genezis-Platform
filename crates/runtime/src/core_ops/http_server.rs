@@ -1614,7 +1614,7 @@ fn route_http_request(
             .unwrap_or("synthetic");
         return HttpResponse::json(
             200,
-            &json!({"environment":environment,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":false,"owner_bootstrap":false},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
+            &json!({"environment":environment,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
         );
     }
     if req.path.starts_with("/v2/") {

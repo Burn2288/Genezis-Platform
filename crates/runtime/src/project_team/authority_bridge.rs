@@ -719,3 +719,23 @@ mod tests {
         );
     }
 }
+
+/// Bounded configured platform-owner registration. Project grants still come
+/// ONLY from the existing project/authority lifecycle; this never inserts SQL
+/// authority, assigns a tenant role, seeds fixtures or fabricates MFA evidence.
+pub(crate) async fn bootstrap_configured_owner(
+    uow: &mut IdentityUnitOfWork,
+    current: &crate::identity::store::CurrentTelegramSession,
+    configured_owner: &str,
+    mac_key: &[u8],
+) -> Result<crate::identity::session::PendingTelegramSession, GrantError> {
+    let clock = uow.db_utc().await.map_err(|_| GrantError::Denied)?;
+    let permit = super::project::configured_owner_permit(uow, current, &clock, configured_owner)
+        .map_err(|_| GrantError::Denied)?;
+    let plan =
+        crate::identity::session::plan_telegram_owner_promotion(uow, current, &clock, mac_key)
+            .map_err(|_| GrantError::Denied)?;
+    uow.stage_telegram_owner(&permit, current, plan)
+        .await
+        .map_err(|_| GrantError::Denied)
+}
