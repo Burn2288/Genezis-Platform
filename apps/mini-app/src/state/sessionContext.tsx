@@ -12,10 +12,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { callContract, isApiError, newRequestId, syntheticEntry } from "../api/client";
+import { callContract, getCsrfToken, isApiError, newRequestId, syntheticEntry } from "../api/client";
 import type {
   ApiError,
   ScopeSelector,
@@ -103,7 +104,78 @@ function writeStoredScopeHint(tenantId: string | null, communityId: string | nul
   }
 }
 
+// These are HTTP auth projections, not client-created authority or Core grants.
+interface TelegramAuthResult {
+  authenticated: true;
+  subject_id: string;
+  telegram_user_id: number | string;
+  role: "owner" | "member";
+  owner_bootstrap_required: boolean;
+  csrf_token: string;
+  session_id?: string;
+}
+
+async function authRequest(
+  path: string,
+  body?: Record<string, unknown>,
+  csrf?: string | null,
+): Promise<Record<string, unknown>> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), 15_000);
+  try {
+    const headers: Record<string, string> = {};
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+    const response = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      // Do not surface arbitrary response bodies from the credential exchange.
+      throw {
+        code: response.status === 401 ? "UNAUTHENTICATED"
+          : response.status === 403 ? "FORBIDDEN" : "TEMPORARILY_UNAVAILABLE",
+        retryable: false,
+        httpStatus: response.status,
+      } satisfies ApiError;
+    }
+    const result: unknown = await response.json();
+    if (!result || typeof result !== "object" || Array.isArray(result)) {
+      throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
+    }
+    return result as Record<string, unknown>;
+  } catch (err) {
+    if (isApiError(err)) throw err;
+    // Indeterminate mutations are never retried automatically.
+    throw { code: "UNKNOWN", retryable: false, unknown: true } satisfies ApiError;
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
+function telegramAuthResult(value: Record<string, unknown>): TelegramAuthResult {
+  if (value.authenticated !== true || typeof value.subject_id !== "string"
+      || !value.subject_id || !["owner", "member"].includes(String(value.role))
+      || typeof value.owner_bootstrap_required !== "boolean"
+      || typeof value.csrf_token !== "string" || !value.csrf_token
+      || !((typeof value.telegram_user_id === "number"
+        && Number.isSafeInteger(value.telegram_user_id) && value.telegram_user_id > 0)
+        || (typeof value.telegram_user_id === "string" && /^[1-9][0-9]*$/.test(value.telegram_user_id)))) {
+    throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
+  }
+  return value as unknown as TelegramAuthResult;
+}
+
 export interface SessionContextValue {
+  readonly runtimeEnvironment: string | null;
+  readonly syntheticEntryAvailable: boolean;
+  readonly ownerBootstrapRequired: boolean;
+  readonly establishWithTelegram: () => Promise<boolean>;
+  readonly bootstrapOwner: () => Promise<boolean>;
   readonly authenticated: boolean;
   readonly loading: boolean;
   readonly subjectId: string | null;
@@ -147,7 +219,14 @@ function normalizeError(err: unknown): ApiError {
 }
 
 export function SessionProvider({ children }: { readonly children: ReactNode }) {
-  const [bridgeInfo] = useState<TelegramBridgeInfo>(() => initTelegramBridge());
+  const [bridgeInfo, setBridgeInfo] = useState<TelegramBridgeInfo>(() => initTelegramBridge());
+  const [runtimeEnvironment, setRuntimeEnvironment] = useState<string | null>(null);
+  const [syntheticEntryAvailable, setSyntheticEntryAvailable] = useState(false);
+  const [ownerBootstrapRequired, setOwnerBootstrapRequired] = useState(false);
+  const authCsrf = useRef<string | null>(null);
+  const entryInFlight = useRef(false);
+  const initialized = useRef(false);
+  const sessionReadStatus = useRef<"ready" | "missing" | "restricted" | "failed">("failed");
   const [authenticated, setAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [subjectId, setSubjectId] = useState<string | null>(null);
@@ -168,6 +247,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const clearLocalSession = useCallback((showExpiredNotice: boolean) => {
     setAuthenticated(false);
+    setOwnerBootstrapRequired(false);
+    authCsrf.current = null;
     setSubjectId(null);
     setSessionId(null);
     setAudienceBotId(null);
@@ -187,13 +268,37 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const readSession = useCallback(async (): Promise<boolean> => {
     setLoading(true);
+    sessionReadStatus.current = "failed";
     try {
-      const env = await callContract<SessionReadResult>("CR-02.session.read.v1", {
+      const env = await callContract<SessionReadResult & {
+        session_id?: string;
+        owner_bootstrap_required?: boolean;
+      }>("CR-02.session.read.v1", {
         request_id: newRequestId("sess-read"),
         scope: { kind: "GLOBAL_OWNER" },
         input: {},
       });
-      setAuthenticated(true);
+      if (bridgeInfo.isTelegram && (typeof env.result.session_id !== "string" || !env.result.session_id)) {
+        clearLocalSession(false);
+        setLastError({ code: "INVALID_RESPONSE", retryable: false });
+        return false;
+      }
+      const pendingOwner = bridgeInfo.isTelegram && env.result.owner_bootstrap_required === true;
+      if (bridgeInfo.isTelegram && env.result.purpose !== "STANDARD" && !pendingOwner) {
+        // A restricted purpose is not proof of eligibility for Telegram owner
+        // bootstrap. The server must explicitly identify that pending flow.
+        clearLocalSession(false);
+        sessionReadStatus.current = "restricted";
+        setLastError({ code: "FORBIDDEN", retryable: false });
+        return false;
+      }
+      setOwnerBootstrapRequired(pendingOwner);
+      setAuthenticated(!pendingOwner);
+      sessionReadStatus.current = pendingOwner ? "restricted" : "ready";
+      if (typeof env.result.session_id === "string" && env.result.session_id) {
+        setSessionId(env.result.session_id);
+        writeStoredSessionId(env.result.session_id);
+      }
       setSubjectId(env.result.subject_id);
       setAudienceBotId(env.result.audience_bot_id);
       setExpiresAt(env.result.expires_at);
@@ -204,10 +309,11 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setSessionExpiredNotice(false);
       setLastError(null);
       setLastCorrelationId(env.correlation_id);
-      return true;
+      return !pendingOwner;
     } catch (rawErr) {
       const err = normalizeError(rawErr);
-      if (err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
+      if (err.httpStatus === 401 || err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
+        sessionReadStatus.current = "missing";
         clearLocalSession(err.code === "SESSION_EXPIRED");
         setLastError(null);
       } else {
@@ -218,12 +324,102 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [clearLocalSession]);
+  }, [bridgeInfo.isTelegram, clearLocalSession]);
 
-  // Probe existing HttpOnly server session once on mount so browser reloads stay signed in.
+  const establishWithTelegram = useCallback(async (): Promise<boolean> => {
+    if (entryInFlight.current) return false;
+    const initData = initTelegramBridge().rawInitData;
+    if (!initData) return false;
+    entryInFlight.current = true;
+    setLoading(true);
+    clearLocalSession(false);
+    setLastError(null);
+    try {
+      const result = telegramAuthResult(await authRequest(
+        "/v2/auth/telegram/webapp", { initData },
+      ));
+      authCsrf.current = result.csrf_token;
+      setOwnerBootstrapRequired(result.owner_bootstrap_required);
+      setSubjectId(result.subject_id);
+      if (typeof result.session_id === "string" && result.session_id) {
+        setSessionId(result.session_id);
+        writeStoredSessionId(result.session_id);
+      }
+      // A server-authenticated bootstrap session must not open the normal app
+      // or trigger home readers before the explicit owner action completes.
+      if (result.owner_bootstrap_required) return false;
+      return await readSession();
+    } catch (rawErr) {
+      setLastError(normalizeError(rawErr));
+      return false;
+    } finally {
+      entryInFlight.current = false;
+      setLoading(false);
+    }
+  }, [clearLocalSession, readSession]);
+
+  const bootstrapOwner = useCallback(async (): Promise<boolean> => {
+    if (!ownerBootstrapRequired || entryInFlight.current) return false;
+    const csrf = getCsrfToken() ?? authCsrf.current;
+    if (!csrf) {
+      setLastError({ code: "FORBIDDEN", retryable: false });
+      return false;
+    }
+    entryInFlight.current = true;
+    setLoading(true);
+    setLastError(null);
+    try {
+      await authRequest("/v2/auth/telegram/owner-bootstrap", {}, csrf);
+      const ok = await readSession();
+      if (ok) setOwnerBootstrapRequired(false);
+      return ok;
+    } catch (rawErr) {
+      setLastError(normalizeError(rawErr));
+      return false;
+    } finally {
+      entryInFlight.current = false;
+      setLoading(false);
+    }
+  }, [ownerBootstrapRequired, readSession]);
+
   useEffect(() => {
-    void readSession();
-  }, [readSession]);
+    if (initialized.current) return;
+    initialized.current = true;
+    void (async () => {
+      let synthetic = false;
+      try {
+        const runtime = await authRequest("/v2/runtime");
+        const capabilities = runtime.capabilities;
+        if (typeof runtime.environment !== "string" || !runtime.environment
+            || !capabilities || typeof capabilities !== "object" || Array.isArray(capabilities)
+            || typeof (capabilities as Record<string, unknown>).synthetic_personas !== "boolean") {
+          throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
+        }
+        setRuntimeEnvironment(runtime.environment);
+        synthetic = runtime.environment === "synthetic"
+          && (capabilities as Record<string, unknown>).synthetic_personas === true;
+      } catch (rawErr) {
+        // Missing/unknown runtime capability NEVER falls back to test entry.
+        setLastError(normalizeError(rawErr));
+      }
+      const bridge = initTelegramBridge(synthetic);
+      setBridgeInfo(bridge);
+      setSyntheticEntryAvailable(bridge.isSyntheticLoopback);
+      if (bridge.isTelegram) {
+        // A valid cookie survives reload even when signed initData has already
+        // been consumed. Only a definite missing/expired session starts auth.
+        const existing = await readSession();
+        if (!existing && sessionReadStatus.current === "missing") {
+          await establishWithTelegram();
+        }
+      } else if (bridge.isSyntheticLoopback) {
+        await readSession();
+      } else {
+        clearLocalSession(false);
+        setLoading(false);
+      }
+    })();
+  }, [clearLocalSession, establishWithTelegram, readSession]);
 
   const establishWithLaunchContext = useCallback(
     async (
@@ -283,6 +479,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const establishWithPersona = useCallback(
     async (persona: SyntheticPersona): Promise<boolean> => {
+      if (!syntheticEntryAvailable || runtimeEnvironment !== "synthetic") {
+        setLastError({ code: "FORBIDDEN", retryable: false });
+        return false;
+      }
       setLoading(true);
       setLastError(null);
       try {
@@ -305,7 +505,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         return false;
       }
     },
-    [establishWithLaunchContext],
+    [establishWithLaunchContext, runtimeEnvironment, syntheticEntryAvailable],
   );
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
@@ -379,6 +579,11 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const value: SessionContextValue = useMemo(
     () => ({
+      runtimeEnvironment,
+      syntheticEntryAvailable,
+      ownerBootstrapRequired,
+      establishWithTelegram,
+      bootstrapOwner,
       authenticated,
       loading,
       subjectId,
@@ -403,6 +608,11 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       handleUnauthenticated,
     }),
     [
+      runtimeEnvironment,
+      syntheticEntryAvailable,
+      ownerBootstrapRequired,
+      establishWithTelegram,
+      bootstrapOwner,
       audienceBotId,
       authenticated,
       bridgeInfo,

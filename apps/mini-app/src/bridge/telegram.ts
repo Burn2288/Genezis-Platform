@@ -6,7 +6,8 @@
  * - Safely binds Telegram `themeParams`, viewport heights, safe-area insets,
  *   and `BackButton` subscriptions.
  * - Explicitly distinguishes `TELEGRAM_WEBAPP`, `SYNTHETIC_ADAPTER` (loopback test host),
- *   and `BROWSER_FALLBACK` modes.
+ *   and `BROWSER_FALLBACK` modes. Synthetic needs an explicit server capability;
+ *   hostname alone never enables test entry.
  * - NEVER treats `initDataUnsafe` as server authority or persists raw initData to storage.
  */
 
@@ -158,7 +159,7 @@ function applyThemeAndViewport(wa: TelegramWebAppLike | null): void {
 
 let bridgeListenersBound = false;
 
-export function initTelegramBridge(): TelegramBridgeInfo {
+export function initTelegramBridge(syntheticEntryAvailable = false): TelegramBridgeInfo {
   const wa = getWebApp();
   const hasRealTelegramInit =
     wa !== null && typeof wa.initData === "string" && wa.initData.trim().length > 0;
@@ -166,7 +167,7 @@ export function initTelegramBridge(): TelegramBridgeInfo {
 
   const source: TelegramBridgeSource = hasRealTelegramInit
     ? "TELEGRAM_WEBAPP"
-    : loopback
+    : loopback && syntheticEntryAvailable
       ? "SYNTHETIC_ADAPTER"
       : "BROWSER_FALLBACK";
 
@@ -199,8 +200,8 @@ export function initTelegramBridge(): TelegramBridgeInfo {
   return {
     source,
     isTelegram: hasRealTelegramInit,
-    isSyntheticLoopback: loopback && !hasRealTelegramInit,
-    rawInitData: hasRealTelegramInit ? wa.initData!.trim() : null,
+    isSyntheticLoopback: loopback && syntheticEntryAvailable && !hasRealTelegramInit,
+    rawInitData: hasRealTelegramInit ? wa.initData! : null,
     colorScheme: wa?.colorScheme === "dark" ? "dark" : "light",
     viewportHeight:
       wa && typeof wa.viewportHeight === "number" && wa.viewportHeight > 0
