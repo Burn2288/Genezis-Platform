@@ -1,5 +1,15 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — Wave3 integrated, ready for pinned Wave4 CI, 2026-12-10
+
+Supersedes earlier pending/assignment status below, preserving history. Wave0/1/2/3=100%; Wave4/Final=0%; engineering=80%. Five Wave3 implementation gates are complete: shared disposable setup, security target, functional target, bounded private browser controller, ROOT integrated source/contract check. This is implementation readiness, not executed functional PASS or independent acceptance. ROOT coordination4/7=57%. Exactly the five existing physical Codex chats completed their assignments and return IDLE; no new chats/subagents/automations.
+
+Combined source `ff86744a48db05b1f827b6b81f688e8faf72429d`, tree `d429d5f37baa0f9259d7ed9a3c3a2ef99c60220c`: Rust1.85 locked/offline check of both actual targets with the CI debug feature boundary exited0 in50.96s; Node22.14 browser syntax exited0 in0.09s. Stream3 evidence `f5c0e4ddde5dbdb4e9c737d23bd721300bab1118` preserves that tree. Stream2 `74d745f584ce9d194ff11a84192c823327035bf2` checked normal release runtime/security target, no harness, exit0 in26.64s; product source is unchanged in the combined delivery. An additional fresh release Core precheck was deliberately omitted; the selected CI builds the actual Core.
+
+C06 now uses closed postcommit BYOB polling, actual Inbox/consumers, provider-derived membership facts, existing RuleSpec/E1/compute/E2/outbox and the existing live executor. Terminal replay/UNKNOWN does not automatically resend. Reviewer provisioning is one disclosed R1 input after real login/current Session verification, once per fresh target; owner factor/proof/approval/Tenant and BYOB lifecycle must execute. Startup supports the canonical Base read-only; signed maintenance apply remains an actual operation under test. Latest setup fixes provide actual custody storage and requested member identity without product guard relaxation.
+
+ROOT selects exact CI HEAD/tree after this documentary integration, using the existing functional workflow and registered release workflow. No historical qualification or second audit. All dynamic criteria, signed apply, browser journey, namespace cleanup and release artifact remain NOT_RUN until the selected run succeeds. Chief9 independent acceptance=NOT_SUBMITTED. Preserve main `a08f7feccaec2b3c4488d136c32d33c7265d33d4`, frozen D2 and protected workflow/dependency inputs. Real Telegram GUI=NOT_RUN; external provider/reviewer provisioning=PENDING; native credential-comparison model only, no hardware/FIDO claim. production_ready=false; achieved_level=NONE; OBSERVED_ONLY; payments disabled; deferred F14/F17 unchanged. No deployment/VDS/Cloudflare/real secrets/DEV37 or production hardening.
+
 ## Current — Wave2 complete, Wave3 assigned, 2026-12-10
 
 This section supersedes earlier pending B07/B08/stream-discovery status below; retain that history. Exactly ROOT and the five existing durable Codex chats remain. Wave0/1/2=100%; Wave3/4/Final=0%; engineering=65%, delta+6 from59; ROOT coordination3/7=43%. Independent acceptance=NOT_SUBMITTED. No new chat, subagent, automation or extra engineering session.
