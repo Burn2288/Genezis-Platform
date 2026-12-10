@@ -1,4 +1,8 @@
 //! Audience and provider proof boundaries. Parsing data never creates provenance.
+// Child placement intentionally retains closed source constructors.
+#[path = "bootstrap_source.rs"]
+pub(crate) mod bootstrap_source;
+
 use chrono::{DateTime, Utc};
 use genezis_contracts::{OpaqueId, PositiveInteger};
 use std::{
