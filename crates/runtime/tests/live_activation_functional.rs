@@ -2,9 +2,11 @@
 //! S4 owns setup/lifecycle; S2 owns source-bound executed security evidence.
 //! Only successful assertions followed by explicit cleanup may publish markers.
 mod live_activation_fixture;
+#[path = "live_activation_fixture/reviewer.rs"]
+mod reviewer;
 
-use live_activation_fixture::{FixtureError, Result, TargetFixture};
-use serde::Deserialize;
+use live_activation_fixture::{FixtureError, PreparedPilot, Result, TargetFixture};
+use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs,
@@ -13,9 +15,12 @@ use std::{
 
 /// Private browser child output. Fields are observations asserted by the browser,
 /// not configuration flags, prefilled criteria, or copied expected outcomes.
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct BrowserEvidence {
+    project_id: String,
+    resource_id: String,
+    binding_id: String,
     source_commit: String,
     source_tree: String,
     separate_cookie_contexts: u8,
@@ -29,7 +34,7 @@ struct BrowserEvidence {
     screenshot_names: Vec<String>,
     safe_requests: Vec<SafeRequestCount>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct SafeRequestCount {
     method: String,
@@ -45,6 +50,16 @@ fn require(condition: bool, code: &'static str) -> Result<()> {
     }
 }
 fn validate_browser(evidence: &BrowserEvidence, fixture: &TargetFixture) -> Result<()> {
+    require(
+        [
+            &evidence.project_id,
+            &evidence.resource_id,
+            &evidence.binding_id,
+        ]
+        .iter()
+        .all(|id| !id.is_empty() && id.len() <= 128),
+        "LIVE_ACT_BROWSER_RETURNED_IDS_INVALID",
+    )?;
     require(
         evidence.source_commit == fixture.inputs.get("SOURCE_COMMIT")?
             && evidence.source_tree == fixture.inputs.get("SOURCE_TREE")?,
@@ -123,19 +138,14 @@ fn validate_browser(evidence: &BrowserEvidence, fixture: &TargetFixture) -> Resu
 
 /// Read the version from the actual candidate reservation. This neither writes
 /// rows nor infers an initial version from a counter or fabricated response.
-async fn current_admission_version(
-    fixture: &TargetFixture,
-    context: &str,
-    candidate: &str,
-) -> Result<u64> {
+async fn current_admission_version(fixture: &TargetFixture, candidate: &str) -> Result<u64> {
     use sqlx::Connection;
     let mut connection = fixture.connect().await?;
     let version = sqlx::query_scalar::<_, i64>(
         "SELECT a.version FROM identity_private.bootstrap_telegram_admission a \
          JOIN identity_private.bootstrap_telegram_context c ON c.admission_id=a.id \
-         WHERE c.id=$1 AND c.candidate_receipt_id=$2 AND a.context_id=c.id AND c.state='VERIFIED'",
+         WHERE c.candidate_receipt_id=$1 AND a.context_id=c.id AND c.state='VERIFIED'",
     )
-    .bind(context)
     .bind(candidate)
     .fetch_one(&mut connection)
     .await;
@@ -218,40 +228,197 @@ fn read_security(fixture: &TargetFixture) -> Result<SecurityEvidence> {
     Ok(receipt)
 }
 
-/// Child stderr/stdout are intentionally private and bounded by the parent.
-/// No invocation occurs until S4 supplies a legitimate initialized Core scenario.
-fn invoke_browser(fixture: &TargetFixture, private_input: &[u8]) -> Result<BrowserEvidence> {
-    use std::io::Write;
+/// Closed private child protocol. No JWT, cookie, CSRF, headers or body fields.
+#[derive(Deserialize)]
+#[serde(tag = "type", deny_unknown_fields)]
+enum BrowserMessage {
+    #[serde(rename = "admission_version")]
+    AdmissionVersion {
+        id: u8,
+        candidate_receipt_id: String,
+    },
+    #[serde(rename = "restart")]
+    Restart { id: u8 },
+    #[serde(rename = "evidence")]
+    Evidence { id: u8, evidence: BrowserEvidence },
+    #[serde(rename = "failed")]
+    Failed,
+}
+struct BrowserChild(std::process::Child);
+impl Drop for BrowserChild {
+    fn drop(&mut self) {
+        // stdin closes first on error; let Node unwind the Chromium finally
+        // block before bounded force-stop. Failed cleanup can never emit PASS.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while std::time::Instant::now() < deadline {
+            if self.0.try_wait().ok().flatten().is_some() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+fn send_browser(writer: &mut impl std::io::Write, value: &serde_json::Value) -> Result<()> {
+    let mut bytes =
+        serde_json::to_vec(value).map_err(|_| FixtureError("LIVE_ACT_IPC_ENCODE_FAILED"))?;
+    bytes.push(b'\n');
+    writer
+        .write_all(&bytes)
+        .and_then(|_| writer.flush())
+        .map_err(|_| FixtureError("LIVE_ACT_IPC_WRITE_FAILED"))
+}
+/// One private bounded line-JSON controller; child output is never forwarded.
+/// S4's actual restart owns stop/start; readiness is observed again here.
+async fn invoke_browser(
+    pilot: &mut PreparedPilot,
+    private_config: serde_json::Value,
+) -> Result<BrowserEvidence> {
+    use std::{
+        io::{BufRead, BufReader, Read},
+        sync::mpsc,
+        time::{Duration, Instant},
+    };
     require(
-        private_input.len() <= 262_144,
+        serde_json::to_vec(&private_config)
+            .map_err(|_| FixtureError("LIVE_ACT_BROWSER_INPUT_INVALID"))?
+            .len()
+            <= 262_144,
         "LIVE_ACT_BROWSER_INPUT_LIMIT",
     )?;
-    let mut child = Command::new(fixture.inputs.get("NODE_BIN")?)
-        .arg(fixture.inputs.path("E2E_SCRIPT")?)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|_| FixtureError("LIVE_ACT_BROWSER_START_FAILED"))?;
-    let sent = child
+    let mut child = BrowserChild(
+        Command::new(pilot.fixture.inputs.get("NODE_BIN")?)
+            .arg(pilot.fixture.inputs.path("E2E_SCRIPT")?)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| FixtureError("LIVE_ACT_BROWSER_START_FAILED"))?,
+    );
+    let mut writer = child
+        .0
         .stdin
         .take()
-        .ok_or(FixtureError("LIVE_ACT_BROWSER_STDIN_MISSING"))?
-        .write_all(private_input);
-    if sent.is_err() {
-        let _ = child.kill();
-        let _ = child.wait();
-        return Err(FixtureError("LIVE_ACT_BROWSER_INPUT_FAILED"));
-    }
-    let output = child
-        .wait_with_output()
-        .map_err(|_| FixtureError("LIVE_ACT_BROWSER_WAIT_FAILED"))?;
-    require(
-        output.status.success() && output.stdout.len() <= 65_536,
-        "LIVE_ACT_BROWSER_FAILED",
+        .ok_or(FixtureError("LIVE_ACT_BROWSER_STDIN_MISSING"))?;
+    let stdout = child
+        .0
+        .stdout
+        .take()
+        .ok_or(FixtureError("LIVE_ACT_BROWSER_STDOUT_MISSING"))?;
+    let (sender, receiver) = mpsc::sync_channel(1);
+    let reader = std::thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        loop {
+            let mut line = Vec::new();
+            let result = (&mut reader).take(65_537).read_until(b'\n', &mut line);
+            let message = match result {
+                Ok(0) => Ok(None),
+                Ok(_) if line.len() <= 65_536 && line.last() == Some(&b'\n') => Ok(Some(line)),
+                _ => Err(FixtureError("LIVE_ACT_IPC_LINE_INVALID")),
+            };
+            let terminal = !matches!(&message, Ok(Some(_)));
+            if sender.send(message).is_err() || terminal {
+                break;
+            }
+        }
+    });
+    send_browser(
+        &mut writer,
+        &serde_json::json!({"type":"init","config":private_config}),
     )?;
-    serde_json::from_slice(&output.stdout)
-        .map_err(|_| FixtureError("LIVE_ACT_BROWSER_EVIDENCE_INVALID"))
+    let deadline = Instant::now() + Duration::from_secs(420);
+    let mut expected = 1u8;
+    let evidence = loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        require(!remaining.is_zero(), "LIVE_ACT_BROWSER_TIMEOUT")?;
+        let line = receiver
+            .recv_timeout(remaining.min(Duration::from_secs(150)))
+            .map_err(|_| FixtureError("LIVE_ACT_IPC_TIMEOUT"))??
+            .ok_or(FixtureError("LIVE_ACT_IPC_EARLY_EOF"))?;
+        let message: BrowserMessage = serde_json::from_slice(&line)
+            .map_err(|_| FixtureError("LIVE_ACT_IPC_MESSAGE_INVALID"))?;
+        match message {
+            BrowserMessage::AdmissionVersion {
+                id,
+                candidate_receipt_id,
+            } => {
+                require(
+                    expected == 1
+                        && id == expected
+                        && !candidate_receipt_id.is_empty()
+                        && candidate_receipt_id.len() <= 128,
+                    "LIVE_ACT_IPC_SEQUENCE_INVALID",
+                )?;
+                let version =
+                    current_admission_version(&pilot.fixture, &candidate_receipt_id).await?;
+                send_browser(
+                    &mut writer,
+                    &serde_json::json!({"type":"reply","id":id,"admission_version":version}),
+                )?;
+                expected += 1;
+            }
+            BrowserMessage::Restart { id } => {
+                require(
+                    expected == 2 && id == expected,
+                    "LIVE_ACT_IPC_SEQUENCE_INVALID",
+                )?;
+                pilot.restart()?;
+                let ready_deadline = Instant::now() + Duration::from_secs(30);
+                loop {
+                    if pilot.fixture.request(&serde_json::json!({"url":format!("{}/health/ready",pilot.core_http_url)}))
+                        .ok().is_some_and(|v| v["status"] == 200) { break; }
+                    require(
+                        Instant::now() < ready_deadline,
+                        "LIVE_ACT_RESTART_NOT_READY",
+                    )?;
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                send_browser(
+                    &mut writer,
+                    &serde_json::json!({"type":"reply","id":id,"restarted":true}),
+                )?;
+                expected += 1;
+            }
+            BrowserMessage::Evidence { id, evidence } => {
+                require(
+                    expected == 3 && id == expected,
+                    "LIVE_ACT_IPC_SEQUENCE_INVALID",
+                )?;
+                validate_browser(&evidence, &pilot.fixture)?;
+                break evidence;
+            }
+            BrowserMessage::Failed => return Err(FixtureError("LIVE_ACT_BROWSER_FAILED")),
+        }
+    };
+    drop(writer);
+    require(
+        receiver
+            .recv_timeout(Duration::from_secs(10))
+            .map_err(|_| FixtureError("LIVE_ACT_IPC_FINAL_EOF_MISSING"))??
+            .is_none(),
+        "LIVE_ACT_IPC_EXTRA_OUTPUT",
+    )?;
+    reader
+        .join()
+        .map_err(|_| FixtureError("LIVE_ACT_IPC_READER_FAILED"))?;
+    let exit_deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        if let Some(status) = child
+            .0
+            .try_wait()
+            .map_err(|_| FixtureError("LIVE_ACT_BROWSER_WAIT_FAILED"))?
+        {
+            require(status.success(), "LIVE_ACT_BROWSER_FAILED")?;
+            break;
+        }
+        require(
+            Instant::now() < exit_deadline,
+            "LIVE_ACT_BROWSER_EXIT_TIMEOUT",
+        )?;
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    Ok(evidence)
 }
 
 /// This is the exact runner matrix, emitted only after all ten observed gates
@@ -275,6 +442,318 @@ fn publish_after_cleanup(observed: &BTreeMap<u8, bool>, cleanup_ok: bool) -> Res
     Ok(())
 }
 
-// No #[test] or pretend executed row while S4's actual signed install/R1 setup,
-// source-bound S2 receipt and packaging/restart APIs remain unpublished.
-// This checkpoint is deliberately NOT_RUN; runner rejects a zero-test target.
+fn mock_counts(pilot: &PreparedPilot) -> Result<serde_json::Value> {
+    let reply = pilot.fixture.request(
+        &serde_json::json!({"url":format!("{}/__fixture/counts",pilot.mock_ready.bot_api_url)}),
+    )?;
+    require(
+        reply["status"] == 200 && reply["body"].is_object(),
+        "LIVE_ACT_MOCK_COUNTS_MISSING",
+    )?;
+    Ok(reply["body"].clone())
+}
+/// A policy-created effect must have actual causal evaluation/plan/item rows,
+/// a committed live receipt and a real ACK attempt. SyntheticConfirmed is denied.
+async fn observed_policy_effect(pilot: &PreparedPilot, browser: &BrowserEvidence) -> Result<()> {
+    let state = pilot.read_aggregate_private().await?;
+    let outbox = &state["effect_outbox"];
+    let operations = outbox["operations"]
+        .as_object()
+        .ok_or(FixtureError("LIVE_ACT_OUTBOX_MISSING"))?;
+    for (operation_id, operation) in operations {
+        if operation["status"] != "CONFIRMED" {
+            continue;
+        }
+        let Some(effect_id) = operation["effect_id"].as_str() else {
+            continue;
+        };
+        let effect = &outbox["effects"][effect_id];
+        if effect["authority"]["coordinates"]["project_id"] != browser.project_id
+            || effect["authority"]["coordinates"]["resource_id"] != browser.resource_id
+        {
+            continue;
+        }
+        let automation = &effect["automation"];
+        let Some(root) = automation["root_id"].as_str() else {
+            continue;
+        };
+        let Some(evaluation) = automation["evaluation_id"].as_str() else {
+            continue;
+        };
+        let Some(plan) = automation["plan_id"].as_str() else {
+            continue;
+        };
+        let Some(item) = automation["item_id"].as_str() else {
+            continue;
+        };
+        let causal = &state["causal"];
+        if causal["roots"][root].is_null()
+            || causal["evaluations"][evaluation]["commit_id"]
+                .as_str()
+                .is_none()
+            || causal["plans"][plan].is_null()
+            || causal["items"][item]["outbox"]["operation_id"] != *operation_id
+        {
+            continue;
+        }
+        let Some(attempts) = effect["attempt_ids"].as_array() else {
+            continue;
+        };
+        for attempt in attempts {
+            let Some(attempt_id) = attempt.as_str() else {
+                continue;
+            };
+            let ack = &outbox["attempts"][attempt_id];
+            let live = &outbox["live_evidence"][attempt_id];
+            if ack["status"] == "ACK_SUCCESS"
+                && ack["result"].is_null()
+                && ack["send_started_at"].is_number()
+                && ack["completed_at"].is_number()
+                && live["kind"] == "LiveConfirmed"
+                && live["operation_id"] == *operation_id
+                && live["effect_id"] == effect_id
+                && live["receipt_id"].as_str().is_some_and(|s| !s.is_empty())
+            {
+                return Ok(());
+            }
+        }
+    }
+    Err(FixtureError(
+        "LIVE_ACT_POLICY_CREATED_LIVE_EFFECT_NOT_OBSERVED",
+    ))
+}
+
+/// Consume exact current S4 mounted input paths/pins, then run S2's actual
+/// independent login/current-session/registry checks and ONE initial factor.
+/// No fallback to prepare's older precomputed factor/credential is permitted.
+async fn install_initial_reviewer(pilot: &PreparedPilot) -> Result<reviewer::PreinstalledReviewer> {
+    let config_bytes = fs::read(pilot.fixture.work.join("pilot.json"))
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_UNREADABLE"))?;
+    genezis_runtime::config::from_bytes(&config_bytes)
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_INVALID"))?;
+    let config: serde_json::Value = serde_json::from_slice(&config_bytes)
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_INVALID"))?;
+    let text = |field: &str| {
+        config[field]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or(FixtureError("LIVE_ACT_REVIEWER_CONFIG_FIELD_MISSING"))
+    };
+    let root = std::path::PathBuf::from(text("secrets_root")?);
+    require(
+        root.is_absolute() && root.starts_with(&pilot.fixture.work),
+        "LIVE_ACT_REVIEWER_INPUT_OUTSIDE_FIXTURE",
+    )?;
+    let mounted = |field: &str| -> Result<std::path::PathBuf> {
+        let raw = text(field)?;
+        genezis_runtime::secret_resolver::SecretRef::parse(raw)
+            .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_SECRET_REF_INVALID"))?;
+        let (key, version) = raw
+            .strip_prefix("file:///")
+            .and_then(|v| v.split_once("?version="))
+            .ok_or(FixtureError("LIVE_ACT_REVIEWER_SECRET_REF_INVALID"))?;
+        Ok(root.join(key).join(version))
+    };
+    let policy_path = mounted("bootstrap_telegram_policy_ref")?;
+    let registry_path = mounted("trusted_reviewer_registry_ref")?;
+    let registry: serde_json::Value = serde_json::from_slice(
+        &fs::read(&registry_path)
+            .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_REGISTRY_UNREADABLE"))?,
+    )
+    .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    let entries = registry["reviewers"]
+        .as_array()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    require(entries.len() == 1, "LIVE_ACT_REVIEWER_INPUT_AMBIGUOUS")?;
+    let reviewer_id = entries[0]["reviewer_id"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    let mock: serde_json::Value = serde_json::from_slice(
+        &fs::read(&pilot.mock_config)
+            .map_err(|_| FixtureError("LIVE_ACT_MOCK_INPUT_UNREADABLE"))?,
+    )
+    .map_err(|_| FixtureError("LIVE_ACT_MOCK_INPUT_INVALID"))?;
+    let telegram_user_id = mock["reviewer_user_id"]
+        .as_u64()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_USER_INPUT_MISSING"))?;
+    reviewer::provision_initial_reviewer(
+        &pilot.fixture,
+        &reviewer::ReviewerInput {
+            gateway_url: &pilot.mock_ready.gateway_url,
+            origin: &pilot.origin,
+            ca_file: &pilot.ca_path,
+            telegram_user_id,
+            reviewer_id,
+            factor_id: &pilot.reviewer_factor_id,
+            policy_path: &policy_path,
+            policy_sha256: text("bootstrap_telegram_policy_sha256")?,
+            registry_path: &registry_path,
+            registry_sha256: text("trusted_reviewer_registry_sha256")?,
+        },
+    )
+    .await
+}
+
+async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bool>> {
+    use serde_json::json;
+    let security = read_security(&pilot.fixture)?;
+    let reviewer = install_initial_reviewer(pilot).await?;
+    let mut observed = BTreeMap::new();
+    let before = mock_counts(pilot)?;
+    let user: u64 = pilot
+        .fixture
+        .inputs
+        .get("OWNER_TELEGRAM_USER_ID")?
+        .parse()
+        .map_err(|_| FixtureError("LIVE_ACT_OWNER_INPUT_INVALID"))?;
+    let mut clock = pilot.fixture.connect().await?;
+    let now: i64 =
+        sqlx::query_scalar("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint")
+            .fetch_one(&mut clock)
+            .await
+            .map_err(|_| FixtureError("LIVE_ACT_DB_CLOCK_FAILED"))?;
+    sqlx::Connection::close(clock)
+        .await
+        .map_err(|_| FixtureError("LIVE_ACT_OBSERVER_CLOSE_FAILED"))?;
+    let start = pilot.webhook(json!({"update_id":1,"message":{"message_id":1,
+        "from":{"id":user,"is_bot":false,"first_name":"Synthetic"},"chat":{"id":user,"type":"private"},
+        "date":now,"text":"/start"}}))?;
+    require(
+        start["status"] == 200 && pilot.observed_start_url()? == format!("{}/app/", pilot.origin),
+        "LIVE_ACT_PLATFORM_START_NOT_OBSERVED",
+    )?;
+    let started = mock_counts(pilot)?;
+    require(
+        started["sendMessage"].as_u64() == Some(before["sendMessage"].as_u64().unwrap_or(0) + 1),
+        "LIVE_ACT_PLATFORM_START_SEND_COUNT",
+    )?;
+    observed.insert(1, true);
+    let config = json!({"origin":pilot.origin,"chromeBin":pilot.fixture.inputs.path("CHROME_BIN")?,
+        "screenshotDir":pilot.fixture.inputs.path("SCREENSHOT_DIR")?,"sourceCommit":pilot.fixture.inputs.get("SOURCE_COMMIT")?,
+        "sourceTree":pilot.fixture.inputs.get("SOURCE_TREE")?,"reviewerInitData":pilot.reviewer_init_data,
+        "mockConfigPath":pilot.mock_config,"caPath":pilot.ca_path,"ownerCredential":pilot.owner_credential,
+        "reviewerCredential":reviewer.credential(),"reviewerSubjectId":reviewer.subject_id(),"byobToken":pilot.byob_token,"chatId":pilot.byob_chat_id.to_string()});
+    let browser = invoke_browser(pilot, config).await?;
+    let webapp = browser
+        .safe_requests
+        .iter()
+        .filter(|r| r.path == "/v2/auth/telegram/webapp" && r.status == 200)
+        .map(|r| r.count)
+        .sum::<u32>();
+    require(webapp == 1, "LIVE_ACT_SIGNED_WEBAPP_NOT_VERIFIED")?;
+    observed.insert(2, true);
+    require(
+        browser.verified_provider_consumes == 1 && browser.tenant_session_reads >= 2,
+        "LIVE_ACT_OWNER_NATIVE_ADMISSION_MISSING",
+    )?;
+    observed.insert(3, true);
+    require(
+        browser.separate_cookie_contexts == 2 && browser.screenshot_names.len() >= 1,
+        "LIVE_ACT_BROWSER_NOT_OBSERVED",
+    )?;
+    observed.insert(4, true);
+    let after = mock_counts(pilot)?;
+    for method in ["getMe", "getChat", "getChatMember"] {
+        require(
+            after[method].as_u64().unwrap_or(0) > started[method].as_u64().unwrap_or(0),
+            "LIVE_ACT_ACTUAL_BYOB_PROBE_MISSING",
+        )?;
+    }
+    require(
+        browser.frozen_mutations == 5,
+        "LIVE_ACT_BYOB_MUTATION_MISSING",
+    )?;
+    observed.insert(5, true);
+    // Missing producer/worker outcome is a real failure, never an empty PASS.
+    observed_policy_effect(pilot, &browser).await?;
+    let effects = mock_counts(pilot)?;
+    let methods = [
+        "approveChatJoinRequest",
+        "declineChatJoinRequest",
+        "restrictChatMember",
+        "deleteMessage",
+    ];
+    let effect_calls = |counts: &serde_json::Value| {
+        methods
+            .iter()
+            .map(|method| counts[*method].as_u64().unwrap_or(0))
+            .sum::<u64>()
+    };
+    require(
+        effect_calls(&effects) > effect_calls(&started),
+        "LIVE_ACT_ACTUAL_POLICY_ADAPTER_CALL_MISSING",
+    )?;
+    observed.insert(6, true);
+    require(
+        browser.persisted_after_restart
+            && browser.acknowledged_mutations == 1
+            && browser.no_repeated_exchange,
+        "LIVE_ACT_PERSISTENCE_NOT_OBSERVED",
+    )?;
+    observed.insert(7, true);
+    require(
+        security.no_secret_leak && security.cleanup_ok,
+        "LIVE_ACT_SECURITY_RECEIPT_INCOMPLETE",
+    )?;
+    observed.insert(8, true);
+    let repo = pilot.fixture.inputs.path("REPO_ROOT")?;
+    let epoch = Command::new("git")
+        .arg("-C")
+        .arg(&repo)
+        .args([
+            "show",
+            "-s",
+            "--format=%ct",
+            pilot.fixture.inputs.get("SOURCE_COMMIT")?,
+        ])
+        .output()
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?;
+    require(epoch.status.success(), "LIVE_ACT_SOURCE_EPOCH_FAILED")?;
+    let epoch: u64 = std::str::from_utf8(&epoch.stdout)
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?
+        .trim()
+        .parse()
+        .map_err(|_| FixtureError("LIVE_ACT_SOURCE_EPOCH_FAILED"))?;
+    let digest = pilot.fixture.compare_packaging(
+        &repo.join("apps/mini-app/dist"),
+        &repo.join("migrations"),
+        &repo.join("deploy"),
+        epoch,
+    )?;
+    require(
+        digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()),
+        "LIVE_ACT_PACKAGING_PROOF_INVALID",
+    )?;
+    observed.insert(9, true);
+    let safe =
+        serde_json::to_vec(&browser).map_err(|_| FixtureError("LIVE_ACT_SAFE_EVIDENCE_INVALID"))?;
+    for canary in [
+        pilot.owner_credential.as_str(),
+        reviewer.credential(),
+        pilot.byob_token.as_str(),
+    ] {
+        require(
+            canary.len() >= 16
+                && !safe
+                    .windows(canary.len())
+                    .any(|part| part == canary.as_bytes()),
+            "LIVE_ACT_SAFE_EVIDENCE_SECRET",
+        )?;
+    }
+    observed.insert(10, true);
+    Ok(observed)
+}
+
+/// FUNCTIONAL_TEST native credential/challenge comparison only. No FIDO,
+/// hardware or phishing-resistance qualification is made by this journey.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires ROOT-pinned isolated live activation runner"]
+async fn release_pilot_connected_browser_journey() -> Result<()> {
+    let mut pilot = live_activation_fixture::prepare("functional").await?;
+    let result = connected_scenario(&mut pilot).await;
+    // Always clean actual Core/mock/owned DB/files, including assertion failure.
+    let cleanup = pilot.cleanup().await;
+    let observed = result?;
+    cleanup?;
+    publish_after_cleanup(&observed, true)
+}

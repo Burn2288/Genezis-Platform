@@ -3,11 +3,12 @@
 // This module mocks only the official SDK/provider boundary, never Core HTTP.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, X509Certificate } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { signProviderAssertion } from './live_activation_fixture.mjs';
+import { pathToFileURL } from 'node:url';
+import { signProviderAssertion, readPrivateJson } from './live_activation_fixture.mjs';
 
 const SDK = 'https://oauth.telegram.org/js/telegram-login.js?6';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -146,10 +147,11 @@ class Page {
   purge() { this.records.length = 0; this.inflight.clear(); }
 }
 
-export async function launchJourneyBrowser(chromeBin, origin) {
+export async function launchJourneyBrowser(chromeBin, origin, certificateSpki) {
   assert.match(origin, /^https?:\/\/127\.0\.0\.1:[0-9]+$/);
   const profile = await mkdtemp(path.join(tmpdir(), 'live-act-browser-'));
-  const child = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+  if (certificateSpki !== undefined) assert.match(certificateSpki, /^[A-Za-z0-9+/]{43}=$/);
+  const child = spawn(chromeBin, [...(certificateSpki ? [`--ignore-certificate-errors-spki-list=${certificateSpki}`] : []), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
     `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   let cdp;
@@ -353,14 +355,14 @@ export async function installSignedWebAppBoundary(page, initData) {
 // The two callbacks must be wired to published real nomination/restart operations
 // by the Rust/fixture entrypoint. No dynamic success is claimed before that wiring.
 export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, sourceCommit, sourceTree,
-  reviewerInitData, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId,
+  reviewerInitData, reviewerSubjectId, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId, certificateSpki,
   nominate, restartCore }) {
   assert.match(sourceCommit, /^[a-f0-9]{40}$/); assert.match(sourceTree, /^[a-f0-9]{40}$/);
   assert.equal(typeof nominate, 'function'); assert.equal(typeof restartCore, 'function');
   assert.match(chatId, /^-[1-9][0-9]*$/);
   const inputs = { ownerCredential, reviewerCredential, byobToken, chatId };
   const canaries = [ownerCredential, reviewerCredential, byobToken, reviewerInitData];
-  const browser = await launchJourneyBrowser(chromeBin, origin);
+  const browser = await launchJourneyBrowser(chromeBin, origin, certificateSpki);
   const { owner, reviewer } = browser;
   const screenshotNames = [];
   const screenshot = async (page, name) => { await page.screenshot(screenshotDir, name, canaries); screenshotNames.push(name); };
@@ -369,6 +371,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     await installSignedWebAppBoundary(reviewer, reviewerInitData);
     const login = await reviewer.result('/v2/auth/telegram/webapp', () => reviewer.call('Page.navigate', { url: `${origin}/app/entry` }));
     assert.equal(login.body.authenticated, true); assert.equal(login.body.owner_bootstrap_required, false);
+    assert.equal(login.body.subject_id, id(reviewerSubjectId)); assert.equal(login.body.role, 'member');
     await reviewer.visible('[data-testid=first-owner-reviewer]');
     assert.equal(await reviewer.evaluate('!!document.querySelector("[data-testid=persona-select]")'), false);
     await screenshot(reviewer, '01_reviewer_session.png');
@@ -382,7 +385,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     await owner.fill('[data-testid=native-project-name]', 'Wave3 connected project');
     const admitted = await firstOwnerAdmission(owner, reviewer, inputs);
     await screenshot(owner, '03_committed_tenant.png');
-    await nativeByob(owner, reviewer, inputs, admitted.factorId);
+    const byob = await nativeByob(owner, reviewer, inputs, admitted.factorId);
     await screenshot(owner, '04_active_byob.png');
     const persisted = await persistPreferenceAcrossRestart(owner, restartCore);
     assert(persisted.acknowledged && persisted.persisted && persisted.noRepeatedExchange);
@@ -401,7 +404,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     assert.equal(countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'), 1);
     assert.equal(countPath('/v2/contracts/CR-02.preferences.update.v1'), 1);
     assert(owner.tenantReads >= 2, 'two_actual_tenant_hydrations_required');
-    evidence = { source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
+    evidence = { project_id: admitted.projectId, resource_id: byob.resourceId, binding_id: byob.bindingId, source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
       sdk_boundary_calls: owner.sdkCalls, verified_provider_consumes: countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'),
       tenant_session_reads: owner.tenantReads, acknowledged_mutations: 1,
       persisted_after_restart: true, no_repeated_exchange: true, frozen_mutations: 5,
@@ -426,3 +429,86 @@ export async function issueCurrentNomination(owner, candidateReceiptId, csrf, cu
   })()`));
   return id(response.body.nomination_receipt_id);
 }
+
+// Private stdin/stdout are an IPC transport, never functional stdout/artifacts.
+// Exactly one initial config, two requests/replies, then one safe evidence line.
+class PrivateLines {
+  constructor() {
+    this.buffer = ''; this.lines = []; this.waiter = null; this.failed = false; this.received = 0;
+    this.onData = chunk => {
+      if (this.failed) return;
+      this.buffer += chunk.toString('utf8');
+      if (Buffer.byteLength(this.buffer) > 262144) { this.fail(); return; }
+      let split;
+      while ((split = this.buffer.indexOf('\n')) >= 0) {
+        const line = this.buffer.slice(0, split); this.buffer = this.buffer.slice(split + 1);
+        if (++this.received > 3 || !line || Buffer.byteLength(line) > 262144) { this.fail(); return; }
+        if (this.waiter) { const waiter = this.waiter; this.waiter = null; waiter.resolve(line); }
+        else if (this.lines.length < 1) this.lines.push(line); else { this.fail(); return; }
+      }
+    };
+    this.onEnd = () => this.fail();
+    process.stdin.on('data', this.onData); process.stdin.on('end', this.onEnd); process.stdin.on('error', this.onEnd);
+  }
+  fail() { this.failed = true; if (this.waiter) { const waiter = this.waiter; this.waiter = null; waiter.reject(new Error('private_ipc_closed')); } }
+  async read() {
+    if (this.failed) throw new Error('private_ipc_failed');
+    let line;
+    if (this.lines.length) line = this.lines.shift();
+    else line = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.waiter = null; reject(new Error('private_ipc_timeout')); }, 150000);
+      this.waiter = { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } };
+    });
+    const value = JSON.parse(line); assert(value && typeof value === 'object' && !Array.isArray(value)); return value;
+  }
+  async send(value) {
+    const line = JSON.stringify(value) + '\n'; assert(Buffer.byteLength(line) <= 65536);
+    await new Promise((resolve, reject) => process.stdout.write(line, error => error ? reject(new Error('private_ipc_write_failed')) : resolve()));
+  }
+  close() { process.stdin.off('data', this.onData); process.stdin.off('end', this.onEnd); process.stdin.off('error', this.onEnd); process.stdin.pause(); this.buffer = ''; this.lines.length = 0; }
+}
+function closedKeys(value, expected) { assert.deepEqual(Object.keys(value).sort(), [...expected].sort(), 'private_ipc_closed_shape'); }
+
+async function main() {
+  const channel = new PrivateLines();
+  let config;
+  try {
+    const initial = await channel.read(); closedKeys(initial, ['type', 'config']); assert.equal(initial.type, 'init');
+    config = initial.config;
+    closedKeys(config, ['origin', 'chromeBin', 'screenshotDir', 'sourceCommit', 'sourceTree', 'reviewerInitData',
+      'mockConfigPath', 'caPath', 'ownerCredential', 'reviewerCredential', 'reviewerSubjectId', 'byobToken', 'chatId']);
+    const oidcConfig = readPrivateJson(config.mockConfigPath);
+    // Trust only this disposable fixture leaf's verified key in this process.
+    // Core independently validates actual JWKS TLS against its mounted CA.
+    const certificate = new X509Certificate(await readFile(oidcConfig.tls.cert));
+    const ca = new X509Certificate(await readFile(config.caPath));
+    assert(certificate.checkIssued(ca) && certificate.verify(ca.publicKey), 'fixture_certificate_chain');
+    assert.equal(certificate.checkIP('127.0.0.1'), '127.0.0.1');
+    const certificateSpki = createHash('sha256').update(certificate.publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
+    let sequence = 0;
+    const evidence = await runConnectedBrowser({ ...config, oidcConfig, certificateSpki,
+      nominate: async ({ owner, candidateReceiptId, csrf }) => {
+        assert.equal(++sequence, 1);
+        await channel.send({ type: 'admission_version', id: sequence, candidate_receipt_id: id(candidateReceiptId) });
+        const reply = await channel.read(); closedKeys(reply, ['type', 'id', 'admission_version']);
+        assert.equal(reply.type, 'reply'); assert.equal(reply.id, sequence);
+        return issueCurrentNomination(owner, candidateReceiptId, csrf, reply.admission_version);
+      },
+      restartCore: async () => {
+        assert.equal(++sequence, 2);
+        await channel.send({ type: 'restart', id: sequence });
+        const reply = await channel.read(); closedKeys(reply, ['type', 'id', 'restarted']);
+        assert.equal(reply.type, 'reply'); assert.equal(reply.id, sequence); assert.equal(reply.restarted, true);
+      },
+    });
+    assert.equal(sequence, 2);
+    await channel.send({ type: 'evidence', id: 3, evidence });
+  } catch {
+    // No caught exception, provider payload or credential reaches the parent.
+    await channel.send({ type: 'failed' }).catch(() => {}); process.exitCode = 1;
+  } finally {
+    if (config) { config.reviewerInitData = ''; config.ownerCredential = ''; config.reviewerCredential = ''; config.byobToken = ''; }
+    channel.close();
+  }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
