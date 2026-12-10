@@ -1,5 +1,11 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — Wave4 first execution stopped at package verification, 2026-12-10
+
+Selected candidate `760d2eab3f8383351365fb26cadd0a744aa50e24`, tree `8ec071c4901f529ab4a18420cfce256072ae1ee7`. Actual [functional run48613830977](https://github.com/Burn2288/Genezis-Platform/actions/runs/48613830977) and [release run48613812991](https://github.com/Burn2288/Genezis-Platform/actions/runs/48613812991) both FAILED at `release-verification` with `secret_archive_content`; their published safe failure manifests confirm exact source/tree and cleanup_ok=true. Functional preflight passed. No dynamic criterion or browser journey executed; release archive was not published. No PASS is assigned.
+
+Engineering remains80%; Wave3=100%, Wave4/Final=0%. Stream4 owns the concrete scanner/package diagnosis and correction; do not retry unchanged inputs, skip credential checks, expose matched bytes/private traces, or repeat historical qualification. All other streams IDLE. Main/frozen D2/protected inputs unchanged. This supersedes the pending-execution wording below while retaining the actual failed attempt.
+
 ## Current — Wave3 integrated, ready for pinned Wave4 CI, 2026-12-10
 
 Supersedes earlier pending/assignment status below, preserving history. Wave0/1/2/3=100%; Wave4/Final=0%; engineering=80%. Five Wave3 implementation gates are complete: shared disposable setup, security target, functional target, bounded private browser controller, ROOT integrated source/contract check. This is implementation readiness, not executed functional PASS or independent acceptance. ROOT coordination4/7=57%. Exactly the five existing physical Codex chats completed their assignments and return IDLE; no new chats/subagents/automations.
