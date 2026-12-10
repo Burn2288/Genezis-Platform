@@ -337,10 +337,11 @@ pub(crate) fn issue_candidate(
     policy: &BootstrapPolicy,
     assertion: &VerifiedProviderAssertion,
     context: &Locked<ContextRow>,
-    admission: &Locked<AdmissionRow>,
+    pending: &crate::identity::bootstrap_storage::PendingCandidate,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<VerifiedTelegramCandidateReceipt, ReceiptError> {
+    let admission = pending.admission();
     authenticated
         .ensure_current(uow, clock, context, policy)
         .map_err(|_| ReceiptError::Trust)?;
