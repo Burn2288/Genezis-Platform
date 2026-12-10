@@ -169,10 +169,20 @@ mod isolated {
 
     pub(crate) struct LiveExecutor {
         client: crate::core_ops::telegram_bot_api::TelegramBotApiClient,
+        calls: Mutex<BTreeMap<String, u64>>,
     }
     impl LiveExecutor {
         pub(crate) fn new(client: crate::core_ops::telegram_bot_api::TelegramBotApiClient) -> Self {
-            Self { client }
+            Self {
+                client,
+                calls: Mutex::new(BTreeMap::new()),
+            }
+        }
+        pub(crate) fn calls(&self, effect_id: &str) -> u64 {
+            self.calls
+                .lock()
+                .map(|calls| calls.get(effect_id).copied().unwrap_or(0))
+                .unwrap_or(0)
         }
         /// Consume only matching committed work, outside SQL. Complete the
         /// returned receipt with runner::complete in the normal fresh UOW.
@@ -199,6 +209,14 @@ mod isolated {
                     .checked_sub(now_seconds())
                     .is_some_and(|remaining| remaining >= 30)
             {
+                {
+                    let mut calls = self
+                        .calls
+                        .lock()
+                        .map_err(|_| MfaError::StorageUnavailable)?;
+                    let count = calls.entry(work.identity.effect_id.clone()).or_default();
+                    *count = count.checked_add(1).ok_or(MfaError::Conflict)?;
+                }
                 crate::core_ops::telegram_live_adapter::execute_and_reconcile_live_effect(
                     &self.client,
                     byob_token,

@@ -1,18 +1,22 @@
 //! DEV-24 B23-04 Part 2: Real durable DEV-16/17 PostgreSQL Inbox/Outbox
 //! `WorkerAdmission` bridge for `genezis-core serve`.
 //! Authenticates real DEV-10 access cookies, executes durable PostgreSQL
-//! transactions on `dev11_mfa.state` / `dev11_mfa.audit`, invokes the synthetic
-//! executor strictly outside SQL after confirmed `CommitReceipt`, and preserves
-//! `UNKNOWN` outcomes with `external_effects_enabled = false`.
+//! transactions on `dev11_mfa.state` / `dev11_mfa.audit`. Pilot selects the live
+//! executor; synthetic execution requires an explicit isolated profile. All
+//! external work is commit-gated, outside SQL, with UNKNOWN preserved.
 #![allow(dead_code)]
 
 use crate::{
-    byob::{custody::PrivateCustody, rotation::ActiveCredentialExpectation},
+    byob::{
+        custody::PrivateCustody,
+        resources::PendingLiveCredential,
+        rotation::{self, ActiveCredentialExpectation},
+    },
     command_dispatch::identity_session::SessionGateway,
     effect_outbox::{
         authorization,
         creation::{self, CreateRequest},
-        executor::{AdapterOutcome, SyntheticExecutor, scenario_for_user},
+        executor::{AdapterOutcome, LiveExecutor, SyntheticExecutor, scenario_for_user},
         model::{Causation, EffectIntent, OperationStatus},
         runner::{self, RunnerError},
     },
@@ -38,7 +42,9 @@ use serde::{Deserialize, Serialize};
 use std::{
     error::Error,
     fmt,
+    future::Future,
     path::{Component, Path, PathBuf},
+    pin::Pin,
     sync::{
         Arc,
         atomic::{AtomicU64, Ordering},
@@ -194,9 +200,7 @@ fn validate_request_key(value: &str) -> Result<(), WorkerBridgeError> {
     Ok(())
 }
 
-fn validate_provider_chat_id<'a>(
-    value: Option<&'a str>,
-) -> Result<&'a str, WorkerBridgeError> {
+fn validate_provider_chat_id<'a>(value: Option<&'a str>) -> Result<&'a str, WorkerBridgeError> {
     let raw = value.ok_or(WorkerBridgeError::InvalidRequest(
         "INVALID_PROVIDER_CHAT_ID",
     ))?;
@@ -215,9 +219,7 @@ fn validate_provider_chat_id<'a>(
     Ok(raw)
 }
 
-fn validate_provider_user_id<'a>(
-    value: Option<&'a str>,
-) -> Result<&'a str, WorkerBridgeError> {
+fn validate_provider_user_id<'a>(value: Option<&'a str>) -> Result<&'a str, WorkerBridgeError> {
     let raw = value.ok_or(WorkerBridgeError::InvalidRequest(
         "INVALID_PROVIDER_USER_ID",
     ))?;
@@ -322,12 +324,9 @@ fn validate_worker_request(
                 .binding_epoch
                 .filter(|&e| e >= 1)
                 .ok_or(WorkerBridgeError::InvalidRequest("INVALID_BINDING_EPOCH"))?;
-            let credential_epoch = req
-                .credential_epoch
-                .filter(|&e| e >= 1)
-                .ok_or(WorkerBridgeError::InvalidRequest(
-                    "INVALID_CREDENTIAL_EPOCH",
-                ))?;
+            let credential_epoch = req.credential_epoch.filter(|&e| e >= 1).ok_or(
+                WorkerBridgeError::InvalidRequest("INVALID_CREDENTIAL_EPOCH"),
+            )?;
 
             let update = SyntheticUpdate::MembershipSnapshot {
                 update_id,
@@ -355,9 +354,7 @@ fn validate_worker_request(
                     .unwrap_or_else(|| format!("dev24-worker-{update_id}"));
                 validate_request_key(&request_key)?;
                 if scenario_for_user(user_id).is_none() {
-                    return Err(WorkerBridgeError::InvalidRequest(
-                        "UNSUPPORTED_EFFECT_USER",
-                    ));
+                    return Err(WorkerBridgeError::InvalidRequest("UNSUPPORTED_EFFECT_USER"));
                 }
                 Some(ValidatedEffectPlan {
                     grant_id,
@@ -396,11 +393,76 @@ fn validate_worker_request(
     }
 }
 
+/// Existing Identity/Session and custody owners implement these narrow ports;
+/// no fixture-derived principal or plaintext credential comes from HTTP. A pilot
+/// without installed ports fails closed before it can claim or send work.
+pub(crate) trait PilotWorkerPorts: Send + Sync {
+    fn authenticate<'a>(
+        &'a self,
+        config: &'a DurableWorkerRuntimeConfig,
+        session_cookie: &'a str,
+    ) -> Pin<
+        Box<
+            dyn Future<Output = Result<(IdentityUnitOfWork, VerifiedActor), WorkerBridgeError>>
+                + 'a,
+        >,
+    >;
+
+    fn prepare_credential(
+        &self,
+        custody: &PrivateCustody,
+        state: &crate::byob::model::ByobState,
+        authority: &crate::authority::model::AuthorityState,
+        actor: &VerifiedActor,
+        expected: &ActiveCredentialExpectation,
+        uow: &IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+    ) -> Result<PendingLiveCredential, WorkerBridgeError>;
+}
+
+enum WorkerExecutor {
+    Synthetic(SyntheticExecutor),
+    Pilot(LiveExecutor),
+}
+impl WorkerExecutor {
+    fn for_profile(
+        environment: &str,
+        external_effects_enabled: bool,
+        api_config: crate::core_ops::telegram_bot_api::TelegramApiConfig,
+    ) -> Result<(Self, Option<SyntheticBotAdapter>), WorkerBridgeError> {
+        let selected = match environment {
+            "synthetic" if !external_effects_enabled => (
+                WorkerExecutor::Synthetic(SyntheticExecutor::fixture()),
+                Some(SyntheticBotAdapter::fixture()),
+            ),
+            "pilot" => {
+                let client =
+                    crate::core_ops::telegram_bot_api::TelegramBotApiClient::new(api_config)
+                        .map_err(|_| WorkerBridgeError::Unavailable("LIVE_ADAPTER_UNAVAILABLE"))?;
+                (WorkerExecutor::Pilot(LiveExecutor::new(client)), None)
+            }
+            _ => return Err(WorkerBridgeError::InvalidRequest("INVALID_WORKER_PROFILE")),
+        };
+        Ok(selected)
+    }
+    fn is_pilot(&self) -> bool {
+        matches!(self, Self::Pilot(_))
+    }
+    fn calls(&self, effect_id: &str) -> u64 {
+        match self {
+            Self::Synthetic(executor) => executor.calls(effect_id),
+            Self::Pilot(executor) => executor.calls(effect_id),
+        }
+    }
+}
+
 pub struct DurableWorkerService {
     config: DurableWorkerRuntimeConfig,
     custody: PrivateCustody,
-    ingress_adapter: SyntheticBotAdapter,
-    executor: SyntheticExecutor,
+    ingress_adapter: Option<SyntheticBotAdapter>,
+    executor: WorkerExecutor,
+    pilot_ports: Option<Arc<dyn PilotWorkerPorts>>,
+    external_effects_enabled: bool,
     admitted_count: AtomicU64,
 }
 
@@ -411,18 +473,65 @@ impl fmt::Debug for DurableWorkerService {
 }
 
 impl DurableWorkerService {
+    /// Legacy startup must never silently select the synthetic executor.
+    /// S1 supplies validated config.environment()/external_effects_enabled()
+    /// through new_with_profile, then installs existing Session/Custody ports.
     pub fn new(config: DurableWorkerRuntimeConfig) -> Result<Self, WorkerBridgeError> {
+        Self::new_with_profile(
+            config,
+            "pilot",
+            false,
+            crate::core_ops::telegram_bot_api::TelegramApiConfig {
+                base_url: "https://api.telegram.org".into(),
+                ca_cert_path: None,
+                timeout_secs: 5,
+            },
+        )
+    }
+
+    pub fn new_with_profile(
+        config: DurableWorkerRuntimeConfig,
+        environment: &str,
+        external_effects_enabled: bool,
+        api_config: crate::core_ops::telegram_bot_api::TelegramApiConfig,
+    ) -> Result<Self, WorkerBridgeError> {
         validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
         validate_safe_dir_path(&config.byob_custody_root, "INVALID_CUSTODY_ROOT")?;
+        let (executor, ingress_adapter) =
+            WorkerExecutor::for_profile(environment, external_effects_enabled, api_config)?;
         let custody = PrivateCustody::open_core_ops_functional(&config.byob_custody_root)
             .map_err(|_| WorkerBridgeError::Unavailable("BYOB_CUSTODY_UNAVAILABLE"))?;
+
         Ok(Self {
             config,
             custody,
-            ingress_adapter: SyntheticBotAdapter::fixture(),
-            executor: SyntheticExecutor::fixture(),
+            ingress_adapter,
+            executor,
+            pilot_ports: None,
+            external_effects_enabled,
             admitted_count: AtomicU64::new(0),
         })
+    }
+
+    pub(crate) fn with_pilot_ports(
+        mut self,
+        ports: Arc<dyn PilotWorkerPorts>,
+    ) -> Result<Self, WorkerBridgeError> {
+        if !self.executor.is_pilot() {
+            return Err(WorkerBridgeError::InvalidRequest(
+                "PILOT_PORTS_PROFILE_MISMATCH",
+            ));
+        }
+        self.pilot_ports = Some(ports);
+        Ok(self)
+    }
+
+    fn pilot_ports(&self) -> Result<&dyn PilotWorkerPorts, WorkerBridgeError> {
+        self.pilot_ports
+            .as_deref()
+            .ok_or(WorkerBridgeError::Unavailable(
+                "PILOT_SESSION_CUSTODY_PORTS_UNAVAILABLE",
+            ))
     }
 
     pub fn admitted_count(&self) -> u64 {
@@ -492,6 +601,22 @@ impl DurableWorkerService {
             return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
         }
 
+        if self.executor.is_pilot() {
+            let (uow, actor) = self
+                .pilot_ports()?
+                .authenticate(&self.config, trimmed_cookie)
+                .await?;
+            if !actor.matches_uow(&uow)
+                || !actor.subject_id().starts_with("subj-tg-")
+                || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+            {
+                return Err(WorkerBridgeError::Unauthenticated(
+                    "PILOT_ACTOR_UOW_MISMATCH",
+                ));
+            }
+            return Ok((uow, actor));
+        }
+
         let authority = FixtureAuthority::dev13_participant(actor_slot)
             .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_ACTOR_SLOT"))?;
         let subject = authority
@@ -553,6 +678,9 @@ impl DurableWorkerService {
     /// Lightweight read-only probe verifying `dev11_mfa.state` accessibility
     /// over real TLS PostgreSQL without mutating any DB state.
     pub async fn probe_durable_worker_ready(&self) -> Result<(), WorkerBridgeError> {
+        if self.executor.is_pilot() {
+            self.pilot_ports()?;
+        }
         let (mut connection, _resolver) = self.open_connection().await?;
         let query_res = {
             let pg = connection
@@ -576,6 +704,18 @@ impl DurableWorkerService {
     ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
         if session_cookie.trim().is_empty() {
             return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
+        }
+        if self.executor.is_pilot() {
+            self.pilot_ports()?;
+            if !self.external_effects_enabled {
+                return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
+            }
+            // Client-created SyntheticUpdate is never Telegram ingress evidence.
+            if req.op.as_deref() != Some("run_effect") || req.actor_slot.is_some() {
+                return Err(WorkerBridgeError::InvalidRequest(
+                    "PILOT_REQUIRES_DURABLE_EFFECT",
+                ));
+            }
         }
         let command = validate_worker_request(req)?;
         match command {
@@ -621,6 +761,8 @@ impl DurableWorkerService {
                 .map_err(map_mfa_error)?;
             let resolved = self
                 .ingress_adapter
+                .as_ref()
+                .ok_or(WorkerBridgeError::Forbidden("SYNTHETIC_INGRESS_DISABLED"))?
                 .resolve(
                     &locked.state.byob,
                     &locked.state.authority,
@@ -732,6 +874,8 @@ impl DurableWorkerService {
             };
             let resolved = self
                 .ingress_adapter
+                .as_ref()
+                .ok_or(WorkerBridgeError::Forbidden("SYNTHETIC_INGRESS_DISABLED"))?
                 .resolve(
                     &locked.state.byob,
                     &locked.state.authority,
@@ -900,9 +1044,7 @@ impl DurableWorkerService {
                     existing_op.status,
                     OperationStatus::Confirmed | OperationStatus::Unknown
                 ) {
-                    return Err(WorkerBridgeError::Conflict(
-                        "OPERATION_TERMINAL_OR_UNKNOWN",
-                    ));
+                    return Err(WorkerBridgeError::Conflict("OPERATION_TERMINAL_OR_UNKNOWN"));
                 }
             }
             let prepared = runner::claim(
@@ -931,7 +1073,7 @@ impl DurableWorkerService {
         };
 
         // UOW #5: Reauthorize + kill switch + runner::start_send + CommitReceipt release
-        let committed_work = {
+        let (committed_work, live_credential) = {
             let (mut uow, actor) = self
                 .begin_authenticated_uow(session_cookie, actor_slot)
                 .await?;
@@ -972,6 +1114,48 @@ impl DurableWorkerService {
 
             match (permit, kill) {
                 (Ok(permit), Ok(())) => {
+                    let live_credential = if self.executor.is_pilot() {
+                        let coordinates = &effect.authority.coordinates;
+                        let expected = ActiveCredentialExpectation {
+                            binding_id: coordinates.binding_id.clone(),
+                            custody_receipt_id: coordinates.custody_receipt_id.clone(),
+                            binding_epoch: coordinates.binding_epoch,
+                            credential_epoch: coordinates.credential_epoch,
+                        };
+                        // Existing current owner/binding/receipt/epochs gate,
+                        // independently of the installed custody read port.
+                        rotation::resolve_active(
+                            &self.custody,
+                            &locked.state.byob,
+                            &locked.state.authority,
+                            &actor,
+                            &uow,
+                            &expected,
+                            &clock,
+                        )
+                        .map_err(|_| WorkerBridgeError::Forbidden("LIVE_CREDENTIAL_NOT_CURRENT"))?;
+                        let binding = locked
+                            .state
+                            .byob
+                            .bindings
+                            .get(&coordinates.binding_id)
+                            .ok_or(WorkerBridgeError::Forbidden("LIVE_BINDING_UNAVAILABLE"))?;
+                        let credential = self.pilot_ports()?.prepare_credential(
+                            &self.custody,
+                            &locked.state.byob,
+                            &locked.state.authority,
+                            &actor,
+                            &expected,
+                            &uow,
+                            &clock,
+                        )?;
+                        credential.ensure_for(binding, &uow).map_err(|_| {
+                            WorkerBridgeError::Forbidden("LIVE_CREDENTIAL_PIN_MISMATCH")
+                        })?;
+                        Some(credential)
+                    } else {
+                        None
+                    };
                     let pending = runner::start_send(
                         &mut locked.state.effect_outbox,
                         &prepared.attempt,
@@ -982,6 +1166,13 @@ impl DurableWorkerService {
                         &clock,
                     )
                     .map_err(map_runner_error)?;
+                    let pending = if self.executor.is_pilot() {
+                        pending
+                            .for_live_effect(&effect, &permit, &uow, &clock)
+                            .map_err(map_mfa_error)?
+                    } else {
+                        pending
+                    };
                     let receipt_id = fresh_worker_receipt_id("dev24-worker-start")?;
                     let (completion, saved_receipt) = mfa_store::write(
                         &mut uow,
@@ -997,9 +1188,17 @@ impl DurableWorkerService {
                         .await
                         .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
                     audit_receipts.push(saved_receipt);
-                    pending
+                    let credential = live_credential
+                        .map(|credential| {
+                            credential.release(&commit_receipt).map_err(|_| {
+                                WorkerBridgeError::Forbidden("CREDENTIAL_COMMIT_RELEASE_DENIED")
+                            })
+                        })
+                        .transpose()?;
+                    let work = pending
                         .release(&commit_receipt)
-                        .map_err(|_| WorkerBridgeError::Forbidden("COMMIT_RELEASE_DENIED"))?
+                        .map_err(|_| WorkerBridgeError::Forbidden("COMMIT_RELEASE_DENIED"))?;
+                    (work, credential)
                 }
                 _ => {
                     let cancelled = runner::cancel_unsent(
@@ -1046,11 +1245,30 @@ impl DurableWorkerService {
             }
         };
 
-        // OUTSIDE SQL: invoke bounded SyntheticExecutor only after confirmed CommitReceipt
-        let exec_receipt = self
-            .executor
-            .execute(committed_work)
-            .map_err(map_mfa_error)?;
+        // OUTSIDE SQL: both work and credential were released by the same
+        // confirmed SEND_STARTED commit. No fallback or automatic resend.
+        let exec_receipt = match (&self.executor, live_credential) {
+            (WorkerExecutor::Synthetic(executor), None) => {
+                executor.execute(committed_work).map_err(map_mfa_error)?
+            }
+            (WorkerExecutor::Pilot(executor), Some(credential)) => credential
+                .expose(|token| {
+                    executor.execute(committed_work, token, &|| {
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .ok()
+                            .and_then(|duration| i64::try_from(duration.as_secs()).ok())
+                            .unwrap_or(i64::MAX)
+                    })
+                })
+                .map_err(|_| WorkerBridgeError::Forbidden("LIVE_CREDENTIAL_INVALID"))?
+                .map_err(map_mfa_error)?,
+            _ => {
+                return Err(WorkerBridgeError::Forbidden(
+                    "EXECUTOR_CREDENTIAL_PROFILE_MISMATCH",
+                ));
+            }
+        };
         let outcome_label = match exec_receipt.outcome() {
             AdapterOutcome::Confirmed => "CONFIRMED",
             AdapterOutcome::TemporaryNonApplication => "TEMPORARY_NON_APPLICATION",
@@ -1119,7 +1337,7 @@ impl DurableWorkerService {
             attempt_fence: Some(prepared.attempt.fence),
             adapter_calls,
             audit_receipts,
-            external_effects_enabled: false,
+            external_effects_enabled: self.external_effects_enabled,
             unknown_effect_id,
         })
     }
@@ -1128,6 +1346,27 @@ impl DurableWorkerService {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn live_profile_never_falls_back_to_fixture_executor() {
+        let config = || crate::core_ops::telegram_bot_api::TelegramApiConfig {
+            base_url: "http://127.0.0.1:1".into(),
+            ca_cert_path: None,
+            timeout_secs: 1,
+        };
+        let (pilot, ingress) = WorkerExecutor::for_profile("pilot", true, config()).unwrap();
+        assert!(pilot.is_pilot());
+        assert!(ingress.is_none());
+        let (synthetic, ingress) =
+            WorkerExecutor::for_profile("synthetic", false, config()).unwrap();
+        assert!(!synthetic.is_pilot());
+        assert!(ingress.is_some());
+        assert!(WorkerExecutor::for_profile("synthetic", true, config()).is_err());
+        assert!(WorkerExecutor::for_profile("unknown", false, config()).is_err());
+        let mut invalid = config();
+        invalid.base_url = "http://remote.invalid".into();
+        assert!(WorkerExecutor::for_profile("pilot", true, invalid).is_err());
+    }
 
     fn valid_receive_request() -> DurableWorkerRequest {
         DurableWorkerRequest {

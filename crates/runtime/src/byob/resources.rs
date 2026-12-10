@@ -126,6 +126,90 @@ pub(crate) fn verify_control(
     Ok(verified)
 }
 
+/// Private BYOB credential staged by the existing custody reader, tied to the
+/// same current binding and UOW as the pending external work. No serde/Clone/Debug.
+/// Custody is the intended producer; this bridge does not read secrets itself.
+pub(crate) struct PendingLiveCredential {
+    bytes: Vec<u8>,
+    pin: super::model::BotBinding,
+    uow: UowBinding,
+}
+impl Drop for PendingLiveCredential {
+    fn drop(&mut self) {
+        self.bytes.fill(0);
+    }
+}
+impl PendingLiveCredential {
+    pub(crate) fn from_custody(
+        bytes: Vec<u8>,
+        binding: &super::model::BotBinding,
+        uow: &IdentityUnitOfWork,
+    ) -> Result<Self, ResourceError> {
+        let mut bytes = bytes;
+        let valid = !bytes.is_empty()
+            && bytes.len() <= 256
+            && !bytes.starts_with(b"DEV14_TEST:")
+            && std::str::from_utf8(&bytes).is_ok()
+            && bytes.iter().all(|b| b.is_ascii_graphic());
+        if !valid {
+            bytes.fill(0);
+            return Err(ResourceError::Denied);
+        }
+        Ok(Self {
+            bytes,
+            pin: binding.clone(),
+            uow: uow.binding(),
+        })
+    }
+    pub(crate) fn ensure_for(
+        &self,
+        binding: &super::model::BotBinding,
+        uow: &IdentityUnitOfWork,
+    ) -> Result<(), ResourceError> {
+        if !uow.matches_binding(&self.uow)
+            || self.pin.id != binding.id
+            || self.pin.project_id != binding.project_id
+            || self.pin.bot_id != binding.bot_id
+            || self.pin.version != binding.version
+            || self.pin.epoch != binding.epoch
+            || self.pin.credential_epoch != binding.credential_epoch
+            || self.pin.custody_receipt_id != binding.custody_receipt_id
+            || self.pin.ownership_epoch != binding.ownership_epoch
+            || self.pin.audience != binding.audience
+            || self.pin.staged_by != binding.staged_by
+            || self.pin.status != binding.status
+        {
+            return Err(ResourceError::Denied);
+        }
+        Ok(())
+    }
+    pub(crate) fn release(
+        mut self,
+        commit: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> Result<CommittedLiveCredential, ResourceError> {
+        if !self.uow.matches_commit(commit) {
+            return Err(ResourceError::Denied);
+        }
+        Ok(CommittedLiveCredential {
+            bytes: std::mem::take(&mut self.bytes),
+        })
+    }
+}
+pub(crate) struct CommittedLiveCredential {
+    bytes: Vec<u8>,
+}
+impl Drop for CommittedLiveCredential {
+    fn drop(&mut self) {
+        self.bytes.fill(0);
+    }
+}
+impl CommittedLiveCredential {
+    pub(crate) fn expose<T>(&self, f: impl FnOnce(&str) -> T) -> Result<T, ResourceError> {
+        let token = std::str::from_utf8(&self.bytes).map_err(|_| ResourceError::Denied)?;
+        Ok(f(token))
+    }
+}
+
 /// Server-owned live provider. Keep this instance/key for evidence verification;
 /// neither the key nor a signed observation is accepted from browser input.
 pub(crate) struct LiveResourceProvider {
