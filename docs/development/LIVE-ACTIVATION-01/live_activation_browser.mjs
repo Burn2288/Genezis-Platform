@@ -355,7 +355,7 @@ export async function installSignedWebAppBoundary(page, initData) {
 // The two callbacks must be wired to published real nomination/restart operations
 // by the Rust/fixture entrypoint. No dynamic success is claimed before that wiring.
 export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, sourceCommit, sourceTree,
-  reviewerInitData, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId, certificateSpki,
+  reviewerInitData, reviewerSubjectId, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId, certificateSpki,
   nominate, restartCore }) {
   assert.match(sourceCommit, /^[a-f0-9]{40}$/); assert.match(sourceTree, /^[a-f0-9]{40}$/);
   assert.equal(typeof nominate, 'function'); assert.equal(typeof restartCore, 'function');
@@ -371,6 +371,7 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     await installSignedWebAppBoundary(reviewer, reviewerInitData);
     const login = await reviewer.result('/v2/auth/telegram/webapp', () => reviewer.call('Page.navigate', { url: `${origin}/app/entry` }));
     assert.equal(login.body.authenticated, true); assert.equal(login.body.owner_bootstrap_required, false);
+    assert.equal(login.body.subject_id, id(reviewerSubjectId)); assert.equal(login.body.role, 'member');
     await reviewer.visible('[data-testid=first-owner-reviewer]');
     assert.equal(await reviewer.evaluate('!!document.querySelector("[data-testid=persona-select]")'), false);
     await screenshot(reviewer, '01_reviewer_session.png');
@@ -475,7 +476,7 @@ async function main() {
     const initial = await channel.read(); closedKeys(initial, ['type', 'config']); assert.equal(initial.type, 'init');
     config = initial.config;
     closedKeys(config, ['origin', 'chromeBin', 'screenshotDir', 'sourceCommit', 'sourceTree', 'reviewerInitData',
-      'mockConfigPath', 'caPath', 'ownerCredential', 'reviewerCredential', 'byobToken', 'chatId']);
+      'mockConfigPath', 'caPath', 'ownerCredential', 'reviewerCredential', 'reviewerSubjectId', 'byobToken', 'chatId']);
     const oidcConfig = readPrivateJson(config.mockConfigPath);
     // Trust only this disposable fixture leaf's verified key in this process.
     // Core independently validates actual JWKS TLS against its mounted CA.
