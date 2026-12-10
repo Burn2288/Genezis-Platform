@@ -3382,6 +3382,75 @@ impl IdentityUnitOfWork {
     }
     /// Authority lifecycle's closed configured-owner permit is mandatory. This
     /// storage routine never selects an owner from request/first visitor data.
+    /// Same-UOW CAS for the sealed native FIRST_OWNER session plan. The native
+    /// lifecycle MFA write must be committed with this update before delivery.
+    /// A production bootstrap source/callsite is not installed here.
+    pub(crate) async fn stage_native_first_owner_tenant_session(
+        &mut self,
+        authenticated: &super::session::AuthenticatedSession,
+        plan: TelegramSessionPlan,
+    ) -> Result<PendingTelegramSession> {
+        let clock = self.db_utc().await?;
+        let old = authenticated.record_for_transition();
+        let next = plan.record();
+        if !authenticated.matches_mfa_uow(self)
+            || authenticated.credential_purpose() != super::session::CookiePurpose::Access
+            || !plan.matches_uow(self)
+            || old.check_deadlines(clock.value(), true).is_err()
+            || next.check_deadlines(clock.value(), true).is_err()
+            || old.purpose != super::session::SessionPurpose::BootstrapRestricted
+            || old.state != StoredSessionState::Bootstrap
+            || old.scope_kind != SessionScopeKind::GlobalOwner
+            || next.purpose != super::session::SessionPurpose::Standard
+            || next.state != StoredSessionState::Active
+            || next.scope_kind != SessionScopeKind::Tenant
+            || next.bootstrap_nomination_id != old.bootstrap_nomination_id
+            || next.id != old.id
+            || next.subject_id != old.subject_id
+            || next.audience != old.audience
+            || next.identity_epoch != old.identity_epoch
+            || next.privacy_epoch != old.privacy_epoch
+            || next.audience_source_kind != old.audience_source_kind
+            || next.audience_binding_id != old.audience_binding_id
+            || next.binding_epoch != old.binding_epoch
+            || next.credential_hash_key_version != old.credential_hash_key_version
+            || next.hard_expires_at > old.expires_at
+            || physical_counter(&next.version)?
+                != physical_counter(&old.version)?
+                    .checked_add(1)
+                    .ok_or_else(|| TransactionError::new(TransactionErrorKind::InvalidState))?
+            || physical_counter(&next.session_epoch)?
+                != physical_counter(&old.session_epoch)?
+                    .checked_add(1)
+                    .ok_or_else(|| TransactionError::new(TransactionErrorKind::InvalidState))?
+            || physical_counter(&next.refresh_generation)?
+                != physical_counter(&old.refresh_generation)?
+                    .checked_add(1)
+                    .ok_or_else(|| TransactionError::new(TransactionErrorKind::InvalidState))?
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let version = physical_counter(&old.version)?;
+        let id = old.id.as_str().to_owned();
+        let access_hash = hex32(&old.access_token_hash);
+        let json = session_json(next)?.to_string();
+        let affected = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,last_activity_at=n.last_activity_at,hard_expires_at=n.hard_expires_at,inactivity_seconds=n.inactivity_seconds,authority_class=n.authority_class,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,refresh_generation=n.refresh_generation,state=n.state,purpose=n.purpose,scope_kind=n.scope_kind,tenant_id=n.tenant_id,global_owner_id=n.global_owner_id,bootstrap_nomination_id=n.bootstrap_nomination_id FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3 AND s.access_token_hash=$4 AND s.state='BOOTSTRAP' AND s.purpose='BOOTSTRAP_RESTRICTED' AND EXISTS(SELECT 1 FROM dev10_identity.internal_identity i WHERE i.id=s.subject_id AND i.state='ESTABLISHED' AND i.identity_epoch=s.identity_epoch AND s.privacy_epoch=i.identity_epoch)")
+                .bind(json).bind(id).bind(version).bind(access_hash).execute(conn).await.map(|r| r.rows_affected())
+        })).await?;
+        if affected != 1 {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let key = format!(
+            "{}:{}",
+            authenticated.session_id().as_str(),
+            physical_counter(&plan.record().version)?
+        );
+        self.append_telegram_receipt(plan.record(), "native.first-owner.session.v1", &key)
+            .await?;
+        Ok(PendingTelegramSession::staged(plan, self))
+    }
+
     pub(crate) async fn stage_telegram_owner(
         &mut self,
         permit: &crate::project_team::project::ConfiguredOwnerPermit,
