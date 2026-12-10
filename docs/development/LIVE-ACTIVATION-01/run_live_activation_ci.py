@@ -78,6 +78,15 @@ SENSITIVE = re.compile(
     rb'[0-9]{8,12}:AA[A-Za-z0-9_-]{30,}|'
     rb'(?i:authorization\s*:\s*bearer|set-cookie\s*:|cookie\s*:))'
 )
+# Compiled HTTP/SQL code legitimately contains header/protocol literals. For
+# archive members, detect credential VALUES/material rather than bare labels.
+ARTIFACT_SECRET = re.compile(
+    rb'(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|'
+    rb'[0-9]{8,12}:AA[A-Za-z0-9_-]{30,}|'
+    rb'TUNNEL_TOKEN=[A-Za-z0-9._=-]{20,}|'
+    rb'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]{64,}|'
+    rb"postgres(?:ql)?://[^\s\"'<>:]+:[^\s\"'<>@]+@)"
+)
 SECRET_NAME = re.compile(
     r'(?i)(?:\.env(?:\..*)?|.*\.(?:env|pem|key|p12|pfx)|id_rsa.*|id_ed25519.*|'
     r'platform_bot_token|platform_webhook_secret|owner_telegram_user_id|'
@@ -168,7 +177,7 @@ def verify_archive(archive, repo, source, tree):
             require(stream is not None, 'unreadable_archive_member')
             data = stream.read(member.size + 1)
             require(len(data) == member.size, 'archive_member_size_mismatch')
-            require(not sensitive(data), 'secret_archive_content')
+            require(not ARTIFACT_SECRET.search(data), 'secret_archive_content')
             contents[name] = data
     required = {'MANIFEST.json', 'SHA256SUMS', 'bin/genezis-core', 'web/index.html'}
     require(required <= contents.keys(), 'archive_component_missing')
