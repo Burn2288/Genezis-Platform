@@ -3496,3 +3496,91 @@ impl IdentityUnitOfWork {
         Ok(PendingTelegramSession::staged(plan, self))
     }
 }
+
+/// Fresh private cookie/access-hash authentication anchored in actual consumed
+/// independent bootstrap source plus current Identity/Provider/Session joins.
+pub(crate) struct CurrentNativeBootstrapSession {
+    binding: UowBinding,
+    record: SessionRecord,
+}
+impl CurrentNativeBootstrapSession {
+    pub(super) fn record(&self) -> &SessionRecord {
+        &self.record
+    }
+    pub(super) fn ensure_uow(&self, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<()> {
+        if !uow.matches_binding(&self.binding)
+            || !uow.matches_binding(clock.binding())
+            || self.record.check_deadlines(clock.value(), true).is_err()
+        {
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        Ok(())
+    }
+    pub(crate) fn into_verified_actor(
+        self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<crate::mfa::shared::VerifiedActor> {
+        let session = super::session::AuthenticatedSession::from_native_current(&self, uow, clock)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        crate::mfa::shared::VerifiedActor::from_session(&session, uow)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
+    }
+}
+impl IdentityUnitOfWork {
+    pub(crate) async fn current_native_bootstrap_session(
+        &mut self,
+        session_id: &str,
+        access_hash: &str,
+        authority: &super::bootstrap_service::BootstrapSessionAuthority,
+    ) -> Result<CurrentNativeBootstrapSession> {
+        let locked = self
+            .lock_session(session_id)
+            .await?
+            .ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        let clock = self.db_utc().await?;
+        let row = SessionRecord::from_locked(&locked)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        if locked.row.access_token_hash != access_hash
+            || row.audience_source_kind != AudienceSourceKind::IndependentBootstrap
+            || row.check_deadlines(clock.value(), true).is_err()
+            || authority.ensure_current(clock.value().timestamp()).is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let p = authority.policy();
+        let doc = p.document();
+        let sid = row.id.as_str().to_owned();
+        let subject = row.subject_id.as_str().to_owned();
+        let audience = row.audience.clone();
+        let nomination = row
+            .bootstrap_nomination_id
+            .as_ref()
+            .map(OpaqueId::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        let epoch = physical_counter(&row.identity_epoch)?;
+        let generation = authority.auth_generation();
+        let deployment = doc.deployment_id.clone();
+        let policy_version = i64::try_from(doc.version)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        let policy_digest = p.policy_sha256().to_owned();
+        let registry_version = i64::try_from(p.issuer_registry_version())
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        // No context/JWT/nomination expiry test here: those delimit admission.
+        // The current Session's own idle/access/hard deadlines remain mandatory.
+        let valid: bool = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM identity_private.bootstrap_session_consume sc JOIN identity_private.bootstrap_telegram_context c ON c.id=sc.context_id JOIN identity_private.bootstrap_telegram_admission a ON a.id=sc.admission_id AND a.context_id=c.id JOIN dev10_identity.internal_identity i ON i.id=sc.identity_id JOIN dev10_identity.provider_binding pb ON pb.id=sc.provider_binding_id AND pb.identity_id=i.id JOIN dev10_identity.session_receipt sr ON sr.id=sc.mutation_receipt_id AND sr.session_id=sc.session_id JOIN dev10_identity.session_audit sa ON sa.receipt_id=sr.id AND sa.session_id=sr.session_id AND sa.actor_id=sr.actor_id AND sa.operation=sr.operation WHERE sc.session_id=$1 AND sc.identity_id=$2 AND sr.actor_id=$2 AND sc.command_id='CR-02.bootstrap.session.establish.v1' AND sc.bootstrap_nomination_id=$3 AND sc.deployment_id=$4 AND c.deployment_id=$4 AND a.deployment_id=$4 AND c.state='CONSUMED' AND a.state='CONSUMED' AND c.auth_generation=$5 AND a.auth_generation=$5 AND c.policy_version=$6 AND a.policy_version=$6 AND c.policy_sha256=$7 AND a.policy_sha256=$7 AND c.trust_registry_version=$10 AND a.trust_registry_version=$10 AND i.state='ESTABLISHED' AND i.identity_epoch=$8 AND a.identity_epoch=$8 AND a.identity_id=i.id AND pb.provider='TELEGRAM' AND pb.state='VERIFIED' AND pb.audience=$9 AND a.audience=$9 AND pb.provider_subject=a.provider_subject AND c.final_receipt_id=sc.final_receipt_id AND a.final_receipt_id=sc.final_receipt_id AND c.consume_receipt_id=a.consume_receipt_id)")
+                .bind(sid).bind(subject).bind(nomination).bind(deployment).bind(generation).bind(policy_version).bind(policy_digest).bind(epoch).bind(audience).bind(registry_version).fetch_one(conn).await
+        })).await?;
+        if !valid {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(CurrentNativeBootstrapSession {
+            binding: self.binding(),
+            record: row,
+        })
+    }
+}

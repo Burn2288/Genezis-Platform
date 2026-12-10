@@ -844,3 +844,49 @@ impl BootstrapRuntime {
         })
     }
 }
+
+/// Current external/runtime policy fence for later Session authentication.
+/// Unlike admission, a consumed lineage does not inherit the short nomination TTL.
+pub(crate) struct BootstrapSessionAuthority {
+    policy: super::bootstrap_policy::BootstrapPolicy,
+    head: crate::core_ops::authority_port::BootstrapExternalHead,
+    runtime: std::sync::Arc<BootstrapRuntime>,
+    readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+}
+impl BootstrapSessionAuthority {
+    pub(crate) fn policy(&self) -> &super::bootstrap_policy::BootstrapPolicy {
+        &self.policy
+    }
+    pub(crate) fn auth_generation(&self) -> i64 {
+        self.head.auth_generation() as i64
+    }
+    pub(crate) fn ensure_current(&self, now: i64) -> Result<(), BootstrapServiceError> {
+        let current = self.runtime.current_policy(now)?;
+        self.policy
+            .ensure_current(&current, now)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        if self
+            .runtime
+            .current_runtime_head(&self.readiness)?
+            .fingerprint()
+            != self.head.fingerprint()
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        Ok(())
+    }
+}
+impl BootstrapRuntime {
+    pub(crate) fn current_session_authority(
+        self: &std::sync::Arc<Self>,
+        readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+        now: i64,
+    ) -> Result<BootstrapSessionAuthority, BootstrapServiceError> {
+        Ok(BootstrapSessionAuthority {
+            policy: self.current_policy(now)?,
+            head: self.current_runtime_head(&readiness)?,
+            runtime: self.clone(),
+            readiness,
+        })
+    }
+}

@@ -442,6 +442,23 @@ pub struct AuthenticatedSession {
     credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
+    pub(super) fn from_native_current(
+        current: &super::store::CurrentNativeBootstrapSession,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<Self> {
+        current
+            .ensure_uow(uow, clock)
+            .map_err(|_| SessionError::BindingMismatch)?;
+        let record = current.record();
+        record.check_deadlines(clock.value(), true)?;
+        Ok(Self {
+            record: record.clone(),
+            binding: uow.binding(),
+            credential_purpose: CookiePurpose::Access,
+        })
+    }
+
     pub(super) fn record_for_transition(&self) -> &SessionRecord {
         &self.record
     }
