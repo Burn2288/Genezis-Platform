@@ -2250,3 +2250,45 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 }
+
+/// Read-only current external control head for bootstrap fencing. No OP
+/// principal, session, factor, grant or mutation is created by this capability.
+pub(crate) struct BootstrapExternalHead {
+    deployment: String,
+    version: u64,
+    generation: u64,
+    fingerprint: String,
+}
+impl BootstrapExternalHead {
+    pub(crate) fn deployment_id(&self) -> &str { &self.deployment }
+    pub(crate) fn version(&self) -> u64 { self.version }
+    pub(crate) fn auth_generation(&self) -> u64 { self.generation }
+    pub(crate) fn fingerprint(&self) -> &str { &self.fingerprint }
+}
+
+/// Uses only the existing external authoritative store loader. Restored primary
+/// rows and caller/config generation numbers are never accepted as substitutes.
+pub(crate) fn read_current_bootstrap_head(
+    store_path: &Path,
+    deployment_id: &str,
+) -> Result<BootstrapExternalHead, AuthorityPortError> {
+    let (store, _) = load_op_store(store_path)?;
+    let head = store.op_case.trust_head.as_ref().ok_or(
+        AuthorityPortError::StoreUnavailable("OP_TRUST_HEAD_MISSING"),
+    )?;
+    if store.deployment_id != deployment_id || head.deployment_id != deployment_id
+        || head.version == 0 || head.auth_generation == 0 || head.issuer_epoch == 0
+        || head.auth_generation > 9_007_199_254_740_991
+        || head.version > 9_007_199_254_740_991
+    {
+        return Err(AuthorityPortError::StoreUnavailable("BOOTSTRAP_CURRENT_HEAD_INVALID"));
+    }
+    op_store::validate_id(&head.issuer_id).map_err(|e| map_mfa_err(e, "OP_HEAD_ISSUER_INVALID"))?;
+    op_store::validate_id(&head.provider_key_id).map_err(|e| map_mfa_err(e, "OP_HEAD_KEY_INVALID"))?;
+    use sha2::Digest;
+    let bytes = serde_json::to_vec(head).map_err(|_| AuthorityPortError::Internal("OP_HEAD_SERIALIZE_FAILED"))?;
+    Ok(BootstrapExternalHead {
+        deployment: head.deployment_id.clone(), version: head.version,
+        generation: head.auth_generation, fingerprint: format!("{:x}", sha2::Sha256::digest(bytes)),
+    })
+}

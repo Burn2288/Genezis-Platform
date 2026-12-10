@@ -1808,7 +1808,7 @@ pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
     live_management: Option<LiveBrowserManagement>,
-    bootstrap_runtime: Option<crate::identity::bootstrap_service::BootstrapRuntime>,
+    bootstrap_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
     environment: String,
     database_ref: String,
     session_mac_ref: String,
@@ -1938,7 +1938,8 @@ impl BrowserSessionService {
             config,
             &self.config.secrets_dir,
         )
-        .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_RUNTIME_UNAVAILABLE"))?;
+        .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_RUNTIME_UNAVAILABLE"))?
+        .map(std::sync::Arc::new);
         Ok(self)
     }
 

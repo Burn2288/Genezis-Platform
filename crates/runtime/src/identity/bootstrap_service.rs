@@ -16,6 +16,8 @@ pub(crate) enum BootstrapServiceError {
     PolicyUnavailable,
     ProviderUnavailable,
     ProviderDenied,
+    ContextDenied,
+    RuntimeUnavailable,
 }
 impl BootstrapServiceError {
     pub(crate) fn code(self) -> &'static str {
@@ -26,6 +28,8 @@ impl BootstrapServiceError {
             Self::PolicyUnavailable => "BOOTSTRAP_POLICY_UNAVAILABLE",
             Self::ProviderUnavailable => "BOOTSTRAP_PROVIDER_UNAVAILABLE",
             Self::ProviderDenied => "BOOTSTRAP_PROVIDER_DENIED",
+            Self::ContextDenied => "BOOTSTRAP_CONTEXT_DENIED",
+            Self::RuntimeUnavailable => "BOOTSTRAP_RUNTIME_UNAVAILABLE",
         }
     }
 }
@@ -449,5 +453,220 @@ mod integration_input_tests {
         assert!(BootstrapContextCredential::parse(material.cookie()).is_ok());
         assert_ne!(material.cookie_digest_hex(), material.csrf_digest_hex());
         assert_ne!(material.cookie_digest_hex(), material.nonce_digest_hex());
+    }
+}
+
+/// Authenticated context/current-runtime capability. Only the producer below
+/// constructs it after live server, cookie/CSRF/Origin and locked-primary checks.
+/// It is not serde/Clone/Debug and never carries an HTTP-selected ready flag.
+pub(crate) struct AuthenticatedBootstrapContext {
+    binding: super::store::UowBinding,
+    context: super::bootstrap_storage::ContextRow,
+    policy_fingerprint: String,
+    head: crate::core_ops::authority_port::BootstrapExternalHead,
+    runtime: std::sync::Arc<BootstrapRuntime>,
+    readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+}
+impl AuthenticatedBootstrapContext {
+    pub(crate) fn context_id(&self) -> &str {
+        &self.context.id
+    }
+    pub(crate) fn context_version(&self) -> i64 {
+        self.context.version
+    }
+    pub(crate) fn auth_generation(&self) -> i64 {
+        self.context.auth_generation
+    }
+    pub(crate) fn deployment_id(&self) -> &str {
+        &self.context.deployment_id
+    }
+    pub(crate) fn policy_fingerprint(&self) -> &str {
+        &self.policy_fingerprint
+    }
+    pub(crate) fn expires_at(&self) -> chrono::DateTime<chrono::Utc> {
+        self.context.expires_at
+    }
+
+    /// Repeat at each receipt/source boundary. A previously authenticated
+    /// selector cannot authorize a different context, transaction or generation.
+    pub(crate) fn ensure_current(
+        &self,
+        uow: &super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+    ) -> Result<(), BootstrapServiceError> {
+        if !uow.matches_binding(&self.binding)
+            || !context.matches(uow)
+            || !uow.matches_binding(clock.binding())
+            || context.row() != &self.context
+            || self.policy_fingerprint != policy.fingerprint()
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        self.runtime
+            .check_context_policy(context.row(), policy, clock.value().timestamp())?;
+        let current = self.runtime.current_policy(clock.value().timestamp())?;
+        policy
+            .ensure_current(&current, clock.value().timestamp())
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let head = self.runtime.current_runtime_head(&self.readiness)?;
+        if head.fingerprint() != self.head.fingerprint()
+            || head.version() != self.head.version()
+            || head.auth_generation() != self.head.auth_generation()
+            || head.auth_generation() != self.context.auth_generation as u64
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        Ok(())
+    }
+}
+impl BootstrapRuntime {
+    fn current_runtime_head(
+        &self,
+        readiness: &crate::core_ops::http_server::LiveReadinessState,
+    ) -> Result<crate::core_ops::authority_port::BootstrapExternalHead, BootstrapServiceError> {
+        use crate::core_ops::readiness::{AdmissionSurface, evaluate_readiness};
+        // Do not accept the raw default Genesis snapshot or a bool supplied by
+        // HTTP. Require the existing verified recovery reader AND live DB probe.
+        if readiness.expected_deployment_id.as_deref() != Some(self.deployment.as_str())
+            || readiness.recovery_state_path.is_none()
+            || readiness.recovery_trust_path.is_none()
+            || readiness.live_db_probe.is_none()
+        {
+            return Err(BootstrapServiceError::RuntimeUnavailable);
+        }
+        let inputs = readiness.current_inputs();
+        if !inputs.recovery.privacy_and_unknown_barriers_clear
+            || !evaluate_readiness(&inputs, AdmissionSurface::BootstrapAdmission).ready
+        {
+            return Err(BootstrapServiceError::RuntimeUnavailable);
+        }
+        let path = readiness
+            .op_authority_store_path
+            .as_deref()
+            .ok_or(BootstrapServiceError::RuntimeUnavailable)?;
+        let head =
+            crate::core_ops::authority_port::read_current_bootstrap_head(path, &self.deployment)
+                .map_err(|_| BootstrapServiceError::RuntimeUnavailable)?;
+        if head.deployment_id() != self.deployment {
+            return Err(BootstrapServiceError::RuntimeUnavailable);
+        }
+        Ok(head)
+    }
+
+    fn check_context_policy(
+        &self,
+        context: &super::bootstrap_storage::ContextRow,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        now: i64,
+    ) -> Result<(), BootstrapServiceError> {
+        use super::bootstrap_storage::ContextState;
+        let p = policy.document();
+        policy
+            .ensure_valid_at(now)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        if !context.valid()
+            || now < context.created_at.timestamp()
+            || now >= context.expires_at.timestamp()
+            || !matches!(
+                context.state,
+                ContextState::Issued | ContextState::Verified | ContextState::Bound
+            )
+            || context.consume_receipt_id.is_some()
+            || context.deployment_id != self.deployment
+            || p.deployment_id != self.deployment
+            || context.bootstrap_audience != p.bootstrap_audience
+            || context.client_id != p.client_id
+            || context.identity_bot_id != p.identity_bot_id
+            || context.policy_version as u64 != p.version
+            || context.policy_sha256 != policy.policy_sha256()
+            || context.trust_registry_version as u64 != policy.issuer_registry_version()
+            || context.mac_key_version as u64 != p.mac_key_version
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        Ok(())
+    }
+
+    /// Actual producer of S1's authenticated context capability. The context is
+    /// minted only by primary storage locks; raw selectors/rows are insufficient.
+    pub(crate) fn authenticate_context(
+        self: &std::sync::Arc<Self>,
+        uow: &mut super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+        raw_cookie: &str,
+        raw_csrf: &str,
+        origin: &str,
+    ) -> Result<AuthenticatedBootstrapContext, BootstrapServiceError> {
+        use hmac::{Hmac, Mac};
+        let result = (|| {
+            if !context.matches(uow) || !uow.matches_binding(clock.binding()) {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let row = context.row();
+            self.check_context_policy(row, policy, clock.value().timestamp())?;
+            let current = self.current_policy(clock.value().timestamp())?;
+            policy
+                .ensure_current(&current, clock.value().timestamp())
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+            let head = self.current_runtime_head(&readiness)?;
+            if head.auth_generation() != row.auth_generation as u64 {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let incoming =
+                url::Url::parse(origin).map_err(|_| BootstrapServiceError::ContextDenied)?;
+            let expected = url::Url::parse(&policy.document().origin)
+                .map_err(|_| BootstrapServiceError::ContextDenied)?;
+            if incoming.scheme() != "https"
+                || !incoming.username().is_empty()
+                || incoming.password().is_some()
+                || incoming.query().is_some()
+                || incoming.fragment().is_some()
+                || incoming.path() != "/"
+                || origin != incoming.origin().ascii_serialization()
+                || incoming.origin() != expected.origin()
+            {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let cookie = BootstrapContextCredential::parse(raw_cookie)?;
+            let csrf = BootstrapContextCredential::parse(raw_csrf)?;
+            // Constant-time authenticated comparison through the existing HMAC
+            // primitive; the policy MAC key never enters a public result.
+            let checked = policy
+                .with_mac_key(|key| {
+                    let mut actual = Hmac::<Sha256>::new_from_slice(key)
+                        .map_err(|_| BootstrapServiceError::ContextDenied)?;
+                    actual.update(b"BOOTSTRAP_CONTEXT_AUTH_V1\0");
+                    actual.update(cookie.digest_hex().as_bytes());
+                    actual.update(csrf.digest_hex().as_bytes());
+                    let tag = actual.finalize().into_bytes();
+                    let mut expected = Hmac::<Sha256>::new_from_slice(key)
+                        .map_err(|_| BootstrapServiceError::ContextDenied)?;
+                    expected.update(b"BOOTSTRAP_CONTEXT_AUTH_V1\0");
+                    expected.update(row.initiator_hash.as_bytes());
+                    expected.update(row.csrf_hash.as_bytes());
+                    expected
+                        .verify_slice(&tag)
+                        .map_err(|_| BootstrapServiceError::ContextDenied)
+                })
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+            checked?;
+            Ok(AuthenticatedBootstrapContext {
+                binding: uow.binding(),
+                context: row.clone(),
+                policy_fingerprint: policy.fingerprint().to_owned(),
+                head,
+                runtime: self.clone(),
+                readiness,
+            })
+        })();
+        if result.is_err() {
+            uow.fail(crate::postgres::unit_of_work::TransactionErrorKind::AuthorityUnavailable);
+        }
+        result
     }
 }
