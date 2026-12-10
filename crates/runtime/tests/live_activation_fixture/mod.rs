@@ -738,8 +738,8 @@ pub struct PreparedPilot {
     pub owner_init_data: String,
     pub reviewer_init_data: String,
     pub owner_credential: String,
-    pub reviewer_credential: String,
     pub reviewer_factor_id: String,
+    pub source_epoch: u64,
     pub byob_token: String,
     pub byob_chat_id: i64,
     core_args: Vec<String>,
@@ -841,7 +841,6 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         secret_resolver::{SecretRef, SecretResolver},
     };
     use serde_json::json;
-    use sha2::{Digest, Sha256};
     require_namespace()?;
     let mut f = TargetFixture::allocate(target).await?;
     fs::set_permissions(&f.work, fs::Permissions::from_mode(0o700)).map_err(err)?;
@@ -966,7 +965,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
             TrustedTime::KnownUtc(&now),
         )
         .await?;
-    // Only disclosed initial deployment config and legitimate R1 credential.
+    // Only disclosed initial deployment config; target provisions legitimate R1.
     // Owner/candidate/factor enrollment/proofs/approvals remain empty.
     let config = fs::read(f.work.join("pilot.json")).map_err(err)?;
     let _validated = genezis_runtime::config::from_bytes(&config).map_err(err)?;
@@ -977,16 +976,6 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     let factor = external["reviewer_factor_id"]
         .as_str()
         .ok_or(FixtureError("LIVE_ACT_R1_INPUT_MISSING"))?;
-    let proof = external["reviewer_credential"]
-        .as_str()
-        .ok_or(FixtureError("LIVE_ACT_R1_INPUT_MISSING"))?;
-    let mut h = Sha256::new();
-    h.update(b"DEV11_SYNTHETIC_FACTOR_V1\0");
-    h.update((factor.len() as u64).to_be_bytes());
-    h.update(factor.as_bytes());
-    h.update(proof.as_bytes());
-    let hash: [u8; 32] = h.finalize().into();
-    let state = json!({"counter":0,"demo":null,"factors":{"admissions":{},"enrollments":{},"challenges":{},"proofs":{},"factors":{factor:{"id":factor,"subject":pilot["reviewer_identity"],"audience":pilot["reviewer_audience"],"status":"ACTIVE","credential_digest":hash}}},"step_up":{"confirmations":{},"challenges":{},"proofs":{},"approvals":{}},"recovery":{"cases":{},"authorizations":{}}});
     let mut db = f.connect().await?;
     let mut tx = db.begin().await.map_err(err)?;
     sqlx::query("INSERT INTO public.config_revision(deployment_id,version,expected_parent,digest,normalized_config,installation_receipt_id,created_at,status) VALUES($1,1,0,$2,$3,'DECLARED_ALREADY_INSTALLED_BASE_INPUT',clock_timestamp(),'ACTIVE')").bind(&deployment).bind(digest).bind(&config_value).execute(&mut *tx).await.map_err(err)?;
@@ -994,13 +983,6 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         "INSERT INTO public.active_config(deployment_id,version,generation) VALUES($1,1,1)",
     )
     .bind(&deployment)
-    .execute(&mut *tx)
-    .await
-    .map_err(err)?;
-    sqlx::query(
-        "INSERT INTO dev11_mfa.state(id,version,payload) VALUES('isolated-functional',1,$1)",
-    )
-    .bind(state)
     .execute(&mut *tx)
     .await
     .map_err(err)?;
@@ -1148,6 +1130,8 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     }
+    // Each target invokes the S2 reviewer helper exactly once after prepare.
+    // Infrastructure does not create an aggregate, Session or R1 factor.
     let wire = |id: &serde_json::Value| {
         f.request(&json!({"url":format!("{}/__fixture/webapp",ready.oidc_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"user_id":id},"ca_file":ca_path}))
     };
@@ -1179,11 +1163,8 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
             .as_str()
             .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
             .into(),
-        reviewer_credential: external["reviewer_credential"]
-            .as_str()
-            .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
-            .into(),
         reviewer_factor_id: factor.into(),
+        source_epoch: epoch,
         byob_token: external["byob_token"]
             .as_str()
             .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
@@ -1247,5 +1228,69 @@ impl PreparedPilot {
     }
     pub async fn cleanup(&mut self) -> Result<()> {
         self.fixture.cleanup().await
+    }
+}
+impl PreparedPilot {
+    /// A real configured platform /start update followed by observation of the
+    /// actual sendMessage web_app button; no template start URL is supplied.
+    pub fn start(&self) -> Result<String> {
+        let owner: u64 = self
+            .fixture
+            .inputs
+            .get("OWNER_TELEGRAM_USER_ID")?
+            .parse()
+            .map_err(err)?;
+        let mut bytes = [0u8; 8];
+        getrandom::getrandom(&mut bytes).map_err(err)?;
+        let update = u64::from_be_bytes(bytes) % 9_007_199_254_740_991;
+        let value=self.webhook(serde_json::json!({"update_id":update,"message":{"message_id":1,"date":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(err)?.as_secs(),"chat":{"id":owner,"type":"private"},"from":{"id":owner,"is_bot":false,"first_name":"Synthetic"},"text":"/start"}}))?;
+        if value["status"] != 200 {
+            return Err(FixtureError("LIVE_ACT_REAL_START_FAILED"));
+        }
+        self.observed_start_url()
+    }
+    pub fn provider_mode(&self, mode: &str) -> Result<()> {
+        if !matches!(mode, "ok" | "definite_failure" | "ambiguous") {
+            return Err(FixtureError("LIVE_ACT_PROVIDER_MODE_INVALID"));
+        }
+        let bot = self
+            .byob_token
+            .split_once(':')
+            .ok_or(FixtureError("LIVE_ACT_BYOB_TOKEN_INVALID"))?
+            .0;
+        let v=self.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/mode",self.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"bot_id":bot,"mode":mode}}))?;
+        if v["status"] != 200 {
+            return Err(FixtureError("LIVE_ACT_PROVIDER_MODE_FAILED"));
+        }
+        Ok(())
+    }
+    /// Mandatory current-trust negative input, not a bypass/revocation flag sent
+    /// to Core. Edit only this owned mounted fixture registry; actual backend
+    /// policy/hash/current-source checks must reject the changed trusted input.
+    pub fn revoke_fixture_verifier(&self) -> Result<()> {
+        let path = self
+            .fixture
+            .work
+            .join("secrets/bootstrap_trusted_issuers/1");
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).map_err(err)?).map_err(err)?;
+        let issuer = value["issuers"]
+            .as_array_mut()
+            .and_then(|v| {
+                v.iter_mut()
+                    .find(|v| v["issuer_id"] == "liveact-installed-verifier")
+            })
+            .ok_or(FixtureError("LIVE_ACT_ISSUER_INPUT_MISSING"))?;
+        issuer["revoked"] = serde_json::json!(true);
+        fs::write(path, serde_json::to_vec(&value).map_err(err)?).map_err(err)
+    }
+    pub fn packaging_comparison(&self) -> Result<String> {
+        let repo = self.fixture.inputs.path("REPO_ROOT")?;
+        self.fixture.compare_packaging(
+            &repo.join("apps/mini-app/dist"),
+            &repo.join("migrations"),
+            &repo.join("deploy"),
+            self.source_epoch,
+        )
     }
 }
