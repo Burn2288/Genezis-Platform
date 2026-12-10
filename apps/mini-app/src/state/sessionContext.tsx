@@ -175,7 +175,28 @@ export interface NativeProjectSetup {
   readonly projectId: string;
   readonly communityId: string;
   readonly version: number;
-  readonly resourceId: null;
+  readonly resourceId: string | null;
+}
+
+export interface NativeRegistrationState {
+  readonly phase: "CONFIRMED" | "AWAITING_APPROVAL" | "REGISTERED" | "UNKNOWN";
+  readonly challengeId?: string;
+  readonly approvalId?: string;
+  readonly resourceId?: string;
+}
+interface PendingNativeRegistration {
+  readonly requestJson: string;
+  readonly sessionId: string;
+  readonly sessionVersion: number;
+  challengeId?: string;
+  proofId?: string;
+  approvalId?: string;
+  unknown: boolean;
+}
+export interface NativePrimaryResourceInput {
+  readonly name: string;
+  readonly resource_type: "GROUP" | "CHANNEL";
+  readonly provider_chat_id?: string;
 }
 
 export interface SessionContextValue {
@@ -186,6 +207,12 @@ export interface SessionContextValue {
   readonly nativeProjectSetup: NativeProjectSetup | null;
   readonly nativeTenantAdmitted: boolean;
   readonly createNativeProject: (name: string) => Promise<boolean>;
+  readonly nativeRegistration: NativeRegistrationState | null;
+  readonly nativeReviewerApprovalId: string | null;
+  readonly confirmNativeRegistration: (input: NativePrimaryResourceInput) => Promise<boolean>;
+  readonly proveNativeRegistration: (factorId: string, credential: string) => Promise<boolean>;
+  readonly consumeNativeRegistration: () => Promise<boolean>;
+  readonly approveNativeRegistration: (approvalId: string, credential: string) => Promise<boolean>;
   readonly establishWithTelegram: () => Promise<boolean>;
   readonly bootstrapOwner: () => Promise<boolean>;
   readonly authenticated: boolean;
@@ -238,6 +265,11 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const [nativeBootstrapSession, setNativeBootstrapSession] = useState(false);
   const [nativeProjectSetup, setNativeProjectSetup] = useState<NativeProjectSetup | null>(null);
   const [nativeTenantAdmitted, setNativeTenantAdmitted] = useState(false);
+  const [nativeRegistration, setNativeRegistration] = useState<NativeRegistrationState | null>(null);
+  const [nativeReviewerApprovalId, setNativeReviewerApprovalId] = useState<string | null>(null);
+  // Future mutation bytes and proof selectors stay in this tab only. Never put
+  // them in storage/URLs or send the owner's request to the reviewer.
+  const nativePending = useRef<PendingNativeRegistration | null>(null);
   const authCsrf = useRef<string | null>(null);
   const entryInFlight = useRef(false);
   const initialized = useRef(false);
@@ -266,6 +298,9 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     setNativeBootstrapSession(false);
     setNativeProjectSetup(null);
     setNativeTenantAdmitted(false);
+    nativePending.current = null;
+    setNativeRegistration(null);
+    setNativeReviewerApprovalId(null);
     authCsrf.current = null;
     setSubjectId(null);
     setSessionId(null);
@@ -363,7 +398,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   }, [bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
 
   const createNativeProject = useCallback(async (name: string): Promise<boolean> => {
-    if (!nativeBootstrapSession || !sessionId || entryInFlight.current) return false;
+    if (runtimeEnvironment !== "pilot" || !nativeBootstrapSession || !sessionId || entryInFlight.current) return false;
     const trimmed = name.trim();
     if (!trimmed || trimmed.length > 120) {
       setLastError({ code: "INVALID_REQUEST", retryable: false });
@@ -402,7 +437,141 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       entryInFlight.current = false;
       setLoading(false);
     }
-  }, [nativeBootstrapSession, sessionId]);
+  }, [nativeBootstrapSession, runtimeEnvironment, sessionId]);
+
+  useEffect(() => {
+    const pending = nativePending.current;
+    if (pending && (pending.sessionId !== sessionId || pending.sessionVersion !== sessionVersion)) {
+      nativePending.current = null;
+      setNativeRegistration(null);
+    }
+  }, [sessionId, sessionVersion]);
+
+  const nativeError = useCallback((rawErr: unknown, pending?: PendingNativeRegistration) => {
+    const err = normalizeError(rawErr);
+    setLastError(err);
+    setLastCorrelationId(err.correlation_id ?? null);
+    if (pending && nativePending.current === pending && err.unknown) {
+      pending.unknown = true;
+      setNativeRegistration({ phase: "UNKNOWN", approvalId: pending.approvalId });
+    }
+  }, []);
+
+  const confirmNativeRegistration = useCallback(async (input: NativePrimaryResourceInput): Promise<boolean> => {
+    if (runtimeEnvironment !== "pilot" || !authenticated || !nativeTenantAdmitted
+        || !nativeProjectSetup || nativeProjectSetup.resourceId || !sessionId
+        || nativePending.current || entryInFlight.current) return false;
+    const name = input.name.trim();
+    if (!name || name.length > 120 || !["GROUP", "CHANNEL"].includes(input.resource_type)) return false;
+    const mutationInput: Record<string, unknown> = {
+      community_id: nativeProjectSetup.communityId, name, resource_type: input.resource_type,
+    };
+    if (input.provider_chat_id !== undefined) mutationInput.provider_chat_id = input.provider_chat_id;
+    const request = {
+      request_id: newRequestId("native-resource"),
+      idempotency_key: newRequestId("native-resource-idem"), expected_version: 1,
+      scope: { kind: "TENANT", tenant_id: nativeProjectSetup.projectId }, input: mutationInput,
+    };
+    const pending: PendingNativeRegistration = {
+      requestJson: JSON.stringify(request), sessionId, sessionVersion, unknown: false,
+    };
+    nativePending.current = pending;
+    entryInFlight.current = true;
+    setLoading(true); setLastError(null);
+    try {
+      const env = await callContract<Record<string, unknown>>("CR-14.assurance.establish.v1", {
+        request_id: newRequestId("native-confirm"), scope: request.scope,
+        input: { op: "confirm", command_id: "CR-01.resource.register.v1", request: JSON.parse(pending.requestJson) },
+      }, { mutation: true });
+      if (typeof env.result.challenge_id !== "string" || !env.result.challenge_id
+          || typeof env.result.intent_id !== "string" || env.result.next_action !== "PROVE") {
+        throw { code: "UNKNOWN", retryable: false, unknown: true } satisfies ApiError;
+      }
+      if (nativePending.current !== pending) return false;
+      pending.challengeId = env.result.challenge_id;
+      setNativeRegistration({ phase: "CONFIRMED", challengeId: pending.challengeId });
+      return true;
+    } catch (rawErr) {
+      nativeError(rawErr, pending);
+      if (!pending.unknown && nativePending.current === pending) nativePending.current = null;
+      return false;
+    } finally { entryInFlight.current = false; setLoading(false); }
+  }, [authenticated, nativeError, nativeProjectSetup, nativeTenantAdmitted, runtimeEnvironment, sessionId, sessionVersion]);
+
+  const proveNativeRegistration = useCallback(async (factorId: string, credential: string): Promise<boolean> => {
+    const pending = nativePending.current;
+    if (runtimeEnvironment !== "pilot" || !authenticated || !nativeTenantAdmitted || !pending
+        || pending.unknown || !pending.challengeId || pending.proofId || entryInFlight.current
+        || pending.sessionId !== sessionId || pending.sessionVersion !== sessionVersion
+        || !factorId || factorId.length > 128 || !credential) return false;
+    entryInFlight.current = true;
+    setLoading(true); setLastError(null);
+    try {
+      const request = JSON.parse(pending.requestJson) as Record<string, unknown>;
+      const env = await callContract<Record<string, unknown>>("CR-14.assurance.establish.v1", {
+        request_id: newRequestId("native-prove"), scope: request.scope,
+        input: { op: "prove", command_id: "CR-01.resource.register.v1", request,
+          challenge_id: pending.challengeId, factor_id: factorId, credential },
+      }, { mutation: true });
+      if (typeof env.result.proof_id !== "string" || !env.result.proof_id
+          || env.result.reference_id !== env.result.proof_id
+          || typeof env.result.approval_id !== "string" || !env.result.approval_id
+          || env.result.approval_status !== "PENDING" || env.result.next_action !== "APPROVE") {
+        throw { code: "UNKNOWN", retryable: false, unknown: true } satisfies ApiError;
+      }
+      if (nativePending.current !== pending) return false;
+      pending.proofId = env.result.proof_id; pending.approvalId = env.result.approval_id;
+      setNativeRegistration({ phase: "AWAITING_APPROVAL", approvalId: pending.approvalId });
+      return true;
+    } catch (rawErr) { nativeError(rawErr, pending); return false; }
+    finally { credential = ""; entryInFlight.current = false; setLoading(false); }
+  }, [authenticated, nativeError, nativeTenantAdmitted, runtimeEnvironment, sessionId, sessionVersion]);
+
+  const consumeNativeRegistration = useCallback(async (): Promise<boolean> => {
+    const pending = nativePending.current;
+    if (runtimeEnvironment !== "pilot" || !authenticated || !nativeTenantAdmitted || !nativeProjectSetup
+        || !pending || pending.unknown || !pending.proofId || !pending.approvalId || entryInFlight.current
+        || pending.sessionId !== sessionId || pending.sessionVersion !== sessionVersion) return false;
+    entryInFlight.current = true;
+    setLoading(true); setLastError(null);
+    try {
+      // Preserve ALL future-mutation fields exactly; only add proof selectors.
+      const request = JSON.parse(pending.requestJson) as Record<string, unknown>;
+      request.security_references = { proof_id: pending.proofId, approval_ids: [pending.approvalId] };
+      const env = await callContract<Record<string, unknown>>("CR-01.resource.register.v1", request, { mutation: true });
+      if (typeof env.result.resource_id !== "string" || !env.result.resource_id
+          || env.result.community_id !== nativeProjectSetup.communityId
+          || env.result.role !== "PRIMARY" || env.result.version !== 1) {
+        throw { code: "UNKNOWN", retryable: false, unknown: true } satisfies ApiError;
+      }
+      if (nativePending.current !== pending) return false;
+      setNativeProjectSetup({ ...nativeProjectSetup, resourceId: env.result.resource_id });
+      setNativeRegistration({ phase: "REGISTERED", resourceId: env.result.resource_id });
+      nativePending.current = null;
+      return true;
+    } catch (rawErr) { nativeError(rawErr, pending); return false; }
+    finally { entryInFlight.current = false; setLoading(false); }
+  }, [authenticated, nativeError, nativeProjectSetup, nativeTenantAdmitted, runtimeEnvironment, sessionId, sessionVersion]);
+
+  const approveNativeRegistration = useCallback(async (approvalId: string, credential: string): Promise<boolean> => {
+    if (runtimeEnvironment !== "pilot" || !authenticated || !sessionId || entryInFlight.current
+        || !approvalId || approvalId.length > 128 || !credential) return false;
+    entryInFlight.current = true;
+    setLoading(true); setLastError(null); setNativeReviewerApprovalId(null);
+    try {
+      const env = await callContract<Record<string, unknown>>("CR-14.assurance.approve.v1", {
+        request_id: newRequestId("native-review"), scope: { kind: "GLOBAL_OWNER" },
+        input: { op: "approve", approval_id: approvalId, credential },
+      }, { mutation: true });
+      if (env.result.approval_id !== approvalId || env.result.state !== "APPROVED"
+          || env.result.next_action !== "PROCEED") {
+        throw { code: "UNKNOWN", retryable: false, unknown: true } satisfies ApiError;
+      }
+      setNativeReviewerApprovalId(approvalId);
+      return true;
+    } catch (rawErr) { nativeError(rawErr); return false; }
+    finally { credential = ""; entryInFlight.current = false; setLoading(false); }
+  }, [authenticated, nativeError, runtimeEnvironment, sessionId]);
 
   const establishWithTelegram = useCallback(async (): Promise<boolean> => {
     if (entryInFlight.current) return false;
@@ -664,6 +833,12 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       nativeProjectSetup,
       nativeTenantAdmitted,
       createNativeProject,
+      nativeRegistration,
+      nativeReviewerApprovalId,
+      confirmNativeRegistration,
+      proveNativeRegistration,
+      consumeNativeRegistration,
+      approveNativeRegistration,
       establishWithTelegram,
       bootstrapOwner,
       authenticated,
@@ -697,6 +872,12 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       nativeProjectSetup,
       nativeTenantAdmitted,
       createNativeProject,
+      nativeRegistration,
+      nativeReviewerApprovalId,
+      confirmNativeRegistration,
+      proveNativeRegistration,
+      consumeNativeRegistration,
+      approveNativeRegistration,
       establishWithTelegram,
       bootstrapOwner,
       audienceBotId,
