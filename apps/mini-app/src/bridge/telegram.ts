@@ -260,3 +260,83 @@ export function setTelegramBackButton(
     }
   };
 }
+
+/** Official API: https://core.telegram.org/bots/telegram-login.
+ * Only opaque id_token reaches the server verifier; callback.user is ignored.
+ * Load the fixed SDK only after a dedicated bootstrap begin, before login click.
+ */
+interface InstalledTelegramLogin {
+  auth: (options: { client_id: number; scope: ["profile"]; nonce: string }, callback: (result: unknown) => void) => void;
+  close?: () => void;
+}
+function installedProviderClient(): InstalledTelegramLogin | null {
+  if (typeof window === "undefined") return null;
+  const client = (window as Window & { Telegram?: { Login?: InstalledTelegramLogin } }).Telegram?.Login;
+  return client && typeof client.auth === "function" ? client : null;
+}
+export function hasInstalledTelegramProviderClient(): boolean {
+  return installedProviderClient() !== null;
+}
+const PROVIDER_SDK_URL = "https://oauth.telegram.org/js/telegram-login.js?6";
+let providerSdkLoad: Promise<void> | null = null;
+export function loadTelegramProviderClient(): Promise<void> {
+  if (providerSdkLoad) return providerSdkLoad;
+  providerSdkLoad = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    let completed = false;
+    const finish = (loaded: boolean) => {
+      if (completed) return;
+      completed = true;
+      globalThis.clearTimeout(timer);
+      script.onload = null;
+      script.onerror = null;
+      if (loaded && installedProviderClient()) resolve();
+      else reject({ code: "PROVIDER_CLIENT_UNAVAILABLE", retryable: false });
+    };
+    const timer = globalThis.setTimeout(() => finish(false), 15_000);
+    script.src = PROVIDER_SDK_URL;
+    script.async = true;
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    document.head.appendChild(script);
+  });
+  return providerSdkLoad;
+}
+let providerPopupPending = false;
+export function openInstalledTelegramProviderLogin(clientId: string, nonce: string): Promise<string> {
+  const client = installedProviderClient();
+  if (!client || providerPopupPending) {
+    return Promise.reject({ code: "PROVIDER_CLIENT_UNAVAILABLE", retryable: false });
+  }
+  const numericClientId = Number(clientId);
+  if (!Number.isSafeInteger(numericClientId) || numericClientId <= 0 || String(numericClientId) !== clientId
+      || !/^[1-9][0-9]{0,19}$/.test(clientId) || !/^[A-Za-z0-9_-]{43}$/.test(nonce)) {
+    return Promise.reject({ code: "INVALID_RESPONSE", retryable: false });
+  }
+  providerPopupPending = true;
+  return new Promise((resolve, reject) => {
+    let completed = false;
+    const finish = (token?: string) => {
+      if (completed) return;
+      completed = true;
+      globalThis.clearTimeout(timer);
+      providerPopupPending = false;
+      if (token) resolve(token);
+      else reject({ code: "PROVIDER_LOGIN_INCOMPLETE", retryable: false });
+    };
+    const timer = globalThis.setTimeout(() => {
+      try { client.close?.(); } catch { /* No provider payload logging. */ }
+      finish();
+    }, 180_000);
+    try {
+      // Omit request_access: profile only, never phone/write permissions.
+      client.auth({ client_id: numericClientId, scope: ["profile"], nonce }, (result) => {
+        if (!result || typeof result !== "object") { finish(); return; }
+        const token = (result as { id_token?: unknown }).id_token;
+        if (typeof token !== "string" || token.length < 32 || token.length > 16384
+            || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) { finish(); return; }
+        finish(token);
+      });
+    } catch { finish(); }
+  });
+}

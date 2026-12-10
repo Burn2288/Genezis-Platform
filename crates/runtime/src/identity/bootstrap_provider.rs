@@ -105,20 +105,17 @@ struct Claims {
     nonce: String,
     iat: u64,
     exp: u64,
-    profile: Profile,
-}
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Profile {
     id: u64,
-    #[serde(default)]
-    first_name: Option<String>,
-    #[serde(default)]
-    last_name: Option<String>,
-    #[serde(default)]
-    username: Option<String>,
-    #[serde(default)]
-    photo_url: Option<String>,
+    #[serde(default, rename = "name")]
+    _name: Option<String>,
+    #[serde(default, rename = "given_name")]
+    _given_name: Option<String>,
+    #[serde(default, rename = "family_name")]
+    _family_name: Option<String>,
+    #[serde(default, rename = "preferred_username")]
+    _preferred_username: Option<String>,
+    #[serde(default, rename = "picture")]
+    _picture: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -303,8 +300,8 @@ impl BootstrapProvider {
             || claims.sub.chars().count() > 128
             || claims.iat > MAX_SAFE_INTEGER
             || claims.exp > MAX_SAFE_INTEGER
-            || claims.profile.id == 0
-            || claims.profile.id > MAX_SAFE_INTEGER
+            || claims.id == 0
+            || claims.id > MAX_SAFE_INTEGER
             || claims.iat > now as u64
             || (now as u64).saturating_sub(claims.iat) > 300
             || claims.exp <= now as u64
@@ -324,7 +321,7 @@ impl BootstrapProvider {
             .as_ref()
             .ok_or(BootstrapInputError::Unavailable)?;
         Ok(VerifiedProviderAssertion {
-            provider_subject: claims.profile.id.to_string(),
+            provider_subject: claims.id.to_string(),
             oidc_subject: claims.sub,
             nonce_hash,
             proof_mac,
@@ -746,7 +743,7 @@ mod tests {
         )
     }
     fn claims(nonce: &str) -> serde_json::Value {
-        serde_json::json!({"iss":"https://oauth.telegram.org","aud":"123","sub":"not-the-telegram-id","nonce":nonce,"iat":NOW-1,"exp":NOW+299,"profile":{"id":123456}})
+        serde_json::json!({"iss":"https://oauth.telegram.org","aud":"123","sub":"not-the-telegram-id","nonce":nonce,"iat":NOW-1,"exp":NOW+299,"id":123456,"name":"Test User","given_name":"Test","family_name":"User","preferred_username":"test","picture":"https://example.invalid/avatar"})
     }
     fn provider() -> BootstrapProvider {
         // Construct the exact strict TLS configuration; preinstall bounded
@@ -804,6 +801,10 @@ mod tests {
                     .is_err()
             );
         }
+        let mut nested = claims(&nonce);
+        nested.as_object_mut().unwrap().remove("id");
+        nested["profile"] = serde_json::json!({"id":123456});
+        assert!(provider.verify(&policy, &nonce, &jwt(&nested, header.clone()), NOW).is_err());
         for id in [
             serde_json::json!(0),
             serde_json::json!(9_007_199_254_740_992u64),
@@ -811,7 +812,7 @@ mod tests {
             serde_json::json!("123"),
         ] {
             let mut c = claims(&nonce);
-            c["profile"]["id"] = id;
+            c["id"] = id;
             assert!(
                 provider
                     .verify(&policy, &nonce, &jwt(&c, header.clone()), NOW)
