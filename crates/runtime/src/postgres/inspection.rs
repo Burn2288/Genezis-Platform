@@ -468,6 +468,7 @@ struct CatalogFacts {
     relations: Vec<RelationFacts>,
     forbidden_extra: bool,
     public_declared: bool,
+    bootstrap_exact: bool,
 }
 impl CatalogFacts {
     fn is_blank(&self) -> bool {
@@ -521,13 +522,27 @@ async fn collect_catalog(
     let namespaces = sqlx::query_scalar::<_, String>("SELECT nspname::text FROM pg_catalog.pg_namespace WHERE nspname !~ '^pg_' AND nspname<>'information_schema' LIMIT 257")
         .fetch_all(&mut *conn).await.map_err(query_error)?;
     limited(namespaces.len(), 256)?;
-    let undeclared_namespace = namespaces
+    #[cfg(target_os = "linux")]
+    let bootstrap_exact = if objects
         .iter()
-        .any(|n| n != "public" && !r.schemas.contains(n));
+        .any(|o| o.get::<String, _>("schema") == "identity_private")
+        && objects.iter().any(|o| {
+            o.get::<String, _>("schema") == "public"
+                && o.get::<String, _>("name") == "schema_migrations"
+        }) {
+        observe_bootstrap_catalog(conn).await?
+    } else {
+        false
+    };
+    #[cfg(not(target_os = "linux"))]
+    let bootstrap_exact = false;
+    let undeclared_namespace = namespaces.iter().any(|n| {
+        n != "public" && !r.schemas.contains(n) && !(bootstrap_exact && n == "identity_private")
+    });
     let forbidden_extra = other_objects
         || undeclared_namespace
         || extras.get::<i64, _>("extensions") > 0
-        || extras.get::<i64, _>("routines") > 0
+        || extras.get::<i64, _>("routines") != i64::from(bootstrap_exact)
         || extras.get::<i64, _>("types") > 0;
     let mut relations = Vec::with_capacity(objects.len());
     let mut catalog_bytes = 0usize;
@@ -576,6 +591,7 @@ async fn collect_catalog(
         relations,
         forbidden_extra,
         public_declared: r.schemas.iter().any(|s| s == "public"),
+        bootstrap_exact,
     })
 }
 
@@ -818,10 +834,20 @@ pub(crate) fn validate_applied_catalog(
         reject_phase0(&mut out);
         return Ok(out);
     }
+    if prefix.has_bootstrap() != catalog.bootstrap_exact {
+        reject_catalog(&mut out);
+        return Ok(out);
+    }
     let effects = prefix.tables();
+    let private_count = if prefix.has_bootstrap() {
+        BOOTSTRAP_TABLES.len()
+    } else {
+        0
+    };
     let expected_count = TABLES
         .len()
         .checked_add(effects.len())
+        .and_then(|n| n.checked_add(private_count))
         .ok_or(InspectionError::ObservationLimit)?;
     limited(expected_count, 4096)?;
     if catalog.forbidden_extra || catalog.relations.len() != expected_count {
@@ -832,6 +858,24 @@ pub(crate) fn validate_applied_catalog(
     let mut expected = std::collections::BTreeSet::new();
     for spec in TABLES {
         expected.insert(("public", spec.name));
+    }
+    if prefix.has_bootstrap() {
+        // Every private object/column/constraint/index/function/trigger was
+        // checked in the SAME fenced snapshot. Preserve the old exact public
+        // bijection and include only these six canonical private relations.
+        for name in BOOTSTRAP_TABLES {
+            if !expected.insert(("identity_private", *name))
+                || catalog
+                    .relations
+                    .iter()
+                    .filter(|o| o.schema == "identity_private" && o.name == *name && o.ordinary)
+                    .count()
+                    != 1
+            {
+                reject_catalog(&mut out);
+                return Ok(out);
+            }
+        }
     }
     for effect in effects {
         if effect.schema() != "public" || !expected.insert((effect.schema(), effect.name())) {
@@ -910,6 +954,98 @@ fn applied_table_matches(
         }]
     };
     table_matches_parts(table, &columns, &constraints)
+}
+
+// Fixed private catalogue component derived from the exact EMPTY new DDL on
+// PG16.8 with search_path=pg_catalog. It is not an applied ledger, runtime
+// authority or extensible SQL parser. A payload change requires regenerating
+// this paired literal; unknown catalogues and object kinds continue to deny.
+#[cfg(target_os = "linux")]
+const BOOTSTRAP_TABLES: &[&str] = &[
+    "bootstrap_telegram_context",
+    "bootstrap_telegram_admission",
+    "bootstrap_receipt",
+    "bootstrap_assertion_use",
+    "bootstrap_session_consume",
+    "bootstrap_source_mutation",
+];
+#[cfg(target_os = "linux")]
+const BOOTSTRAP_CATALOG_SQL: &str = r#"WITH n AS (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname='identity_private'), facts AS (
+ SELECT jsonb_build_array('relation',c.relname,c.relkind,c.relpersistence,c.relrowsecurity,c.relforcerowsecurity,c.relispartition,c.relreplident,c.reloptions,c.reltablespace,am.amname)::text AS line
+ FROM pg_catalog.pg_class c JOIN n ON n.oid=c.relnamespace LEFT JOIN pg_catalog.pg_am am ON am.oid=c.relam WHERE c.relkind NOT IN ('i','I','t')
+ UNION ALL
+ SELECT jsonb_build_array('column',c.relname,a.attnum,a.attname,tn.nspname,t.typname,a.atttypmod,a.attnotnull,a.attisdropped,a.attgenerated,a.attidentity,a.attstorage,a.attcompression,a.attstattarget,a.atthasmissing,cn.nspname,coll.collname,pg_catalog.pg_get_expr(d.adbin,d.adrelid,false))::text
+ FROM pg_catalog.pg_class c JOIN n ON n.oid=c.relnamespace JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 JOIN pg_catalog.pg_type t ON t.oid=a.atttypid JOIN pg_catalog.pg_namespace tn ON tn.oid=t.typnamespace LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum LEFT JOIN pg_catalog.pg_collation coll ON coll.oid=a.attcollation LEFT JOIN pg_catalog.pg_namespace cn ON cn.oid=coll.collnamespace WHERE c.relkind='r'
+ UNION ALL
+ SELECT jsonb_build_array('constraint',c.relname,k.conname,k.contype,k.convalidated,k.condeferrable,k.condeferred,k.conislocal,k.connoinherit,pg_catalog.pg_get_constraintdef(k.oid,false))::text
+ FROM pg_catalog.pg_constraint k JOIN pg_catalog.pg_class c ON c.oid=k.conrelid JOIN n ON n.oid=c.relnamespace
+ UNION ALL
+ SELECT jsonb_build_array('index',c.relname,i.indisunique,i.indisprimary,i.indisexclusion,i.indisvalid,i.indisready,i.indislive,pg_catalog.pg_get_indexdef(c.oid,0,false))::text
+ FROM pg_catalog.pg_index i JOIN pg_catalog.pg_class c ON c.oid=i.indexrelid JOIN n ON n.oid=c.relnamespace
+ UNION ALL
+ SELECT jsonb_build_array('trigger',c.relname,t.tgisinternal,CASE WHEN t.tgisinternal THEN k.conname ELSE t.tgname END,t.tgtype,t.tgenabled,pn.nspname,p.proname,CASE WHEN t.tgisinternal THEN NULL ELSE pg_catalog.pg_get_triggerdef(t.oid,false) END)::text
+ FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid=t.tgrelid JOIN n ON n.oid=c.relnamespace LEFT JOIN pg_catalog.pg_constraint k ON k.oid=t.tgconstraint JOIN pg_catalog.pg_proc p ON p.oid=t.tgfoid JOIN pg_catalog.pg_namespace pn ON pn.oid=p.pronamespace
+ UNION ALL
+ SELECT jsonb_build_array('routine',p.proname,p.prokind,CASE WHEN p.prokind IN ('f','p') THEN pg_catalog.pg_get_functiondef(p.oid) ELSE 'UNSUPPORTED' END)::text FROM pg_catalog.pg_proc p JOIN n ON n.oid=p.pronamespace
+) SELECT left(line,16385) FROM facts ORDER BY line COLLATE "C" LIMIT 2049"#;
+#[cfg(target_os = "linux")]
+const BOOTSTRAP_SQL_HASH: &str = "6dcb14af8c8ce1d55e30011073ad0e39cea5bb0f3a5e6a35a5b76c3e25588a39";
+#[cfg(target_os = "linux")]
+const BOOTSTRAP_CATALOG_HASH: &str =
+    "a32a3d62e8b21fa15b2d16cda51af0e9c1d43bf2a550be971b87ef5df12e5858";
+
+#[cfg(target_os = "linux")]
+pub(crate) async fn observe_bootstrap_catalog(
+    conn: &mut PgConnection,
+) -> Result<bool, InspectionError> {
+    use crate::identity::bootstrap_storage::{MIGRATION_SQL, SCHEMA_CHECK};
+    if format!("{:x}", Sha256::digest(MIGRATION_SQL.as_bytes())) != BOOTSTRAP_SQL_HASH {
+        return Ok(false);
+    }
+    let gate = sqlx::query_scalar::<_, bool>(SCHEMA_CHECK)
+        .bind(BOOTSTRAP_SQL_HASH)
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(query_error)?;
+    if !gate {
+        return Ok(false);
+    }
+    // Deparser output is relative to search_path. Preserve the caller's setting
+    // (maintenance/public or fenced observation/pg_catalog) inside its same TX.
+    let previous: String = sqlx::query_scalar("SELECT pg_catalog.current_setting('search_path')")
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(query_error)?;
+    sqlx::query("SELECT pg_catalog.set_config('search_path','pg_catalog',true)")
+        .execute(&mut *conn)
+        .await
+        .map_err(query_error)?;
+    let result = sqlx::query_scalar::<_, String>(BOOTSTRAP_CATALOG_SQL)
+        .fetch_all(&mut *conn)
+        .await;
+    sqlx::query("SELECT pg_catalog.set_config('search_path',$1,true)")
+        .bind(previous)
+        .execute(&mut *conn)
+        .await
+        .map_err(query_error)?;
+    let facts = result.map_err(query_error)?;
+    limited(facts.len(), 2048)?;
+    let mut digest = Sha256::new();
+    let mut total = 0usize;
+    for fact in facts {
+        limited(fact.len(), 16384)?;
+        total = total
+            .checked_add(fact.len())
+            .ok_or(InspectionError::ObservationLimit)?;
+        limited(total, 1024 * 1024)?;
+        digest.update((fact.len() as u64).to_be_bytes());
+        digest.update(fact.as_bytes());
+    }
+    // Functions must also have private ownership/execution grants. Runtime role
+    // provisioning is external; PUBLIC access and foreign owners never pass.
+    let private_functions = sqlx::query_scalar::<_,bool>("SELECT NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl,pg_catalog.acldefault('f',p.proowner))) a WHERE n.nspname='identity_private' AND (a.grantee=0 OR p.proowner<>n.nspowner))")
+        .fetch_one(&mut *conn).await.map_err(query_error)?;
+    Ok(private_functions && format!("{:x}", digest.finalize()) == BOOTSTRAP_CATALOG_HASH)
 }
 
 // Generated mechanically from the frozen literal phase0 block; no DB authority.

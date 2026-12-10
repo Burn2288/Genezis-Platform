@@ -313,15 +313,13 @@ pub(crate) async fn require_schema(u: &mut IdentityUnitOfWork, c: &DbUtc) -> Res
     if !u.matches_binding(c.binding()) {
         return reject(u, TransactionErrorKind::BindingMismatch);
     }
-    let sha = format!("{:x}", Sha256::digest(MIGRATION_SQL.as_bytes()));
     let ok = u
         .mfa_kernel()
         .run(move |conn| {
             Box::pin(async move {
-                sqlx::query_scalar::<_, bool>(SCHEMA_CHECK)
-                    .bind(sha)
-                    .fetch_one(conn)
+                crate::postgres::inspection::observe_bootstrap_catalog(conn)
                     .await
+                    .map_err(|_| sqlx::Error::Protocol("BOOTSTRAP_SCHEMA_INVALID".into()))
             })
         })
         .await?;
@@ -1761,7 +1759,7 @@ pub(crate) async fn prepare_consume(
     {
         return reject(u, TransactionErrorKind::InvalidReceipt);
     }
-    let bootstrap_nomination_id = fresh_id()?;
+    let bootstrap_nomination_id = nomination.row.id.clone();
     let obligation = u.mfa_kernel().register_obligation()?;
     Ok(PendingConsume {
         binding: u.binding(),
