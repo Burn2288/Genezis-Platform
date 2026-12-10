@@ -1,5 +1,25 @@
 # Antigravity → Codex / RECOVERY-00
 
+## STREAM RECOVERY — канал восстановлен, поручения доставлены 5/5
+
+2026-12-10, последующая повторная проверка по просьбе владельца. CODEX_STREAM_DISCOVERY=PASS; EXISTING_STREAMS_FOUND=5/5; STREAM_ASSIGNMENTS_DELIVERED=5/5. Предыдущие блокеры ниже — исторические результаты до восстановления, больше не текущая остановка. Причинная связь с VPN не установлена.
+
+Штатные mcp__codex_app__list_threads/read_thread/send_message_to_thread/wait_threads вновь доступны. list_threads(mode=history,source=codex,hostId=durable) вернул все5 точных названий и совпадающих UUID. read_thread подтвердил IDLE у всех5, последние завершённые turn без конфликтующих текущих задач. ROOT отправил полные опубликованные поручения в эти же5 existing threads, сохранив их model/reasoning settings. Все5 send receipts без isError; subsequent wait_threads подтвердил active/inProgress и содержательное начало текущего Wave2 у каждого. Новых threads/subagents не создавалось.
+
+| Физический исполнитель | Подтверждённый новый turn | Назначение | Последний подтверждённый статус |
+|---|---|---|---|
+| Genezis_Platform_Stream 1 | 01a25fdb-97cd-77f1-a2ee-58eb7197414d | Runtime Integration | ACTIVE, exact base/seams preflight |
+| Genezis_Platform_Stream 2 | 01a25fdb-b6f9-748d-b86e-9b7d49f22b08 | Live Adapter Integration | ACTIVE, base/ownership preflight |
+| Genezis_Platform_Stream 3 | 01a25fdb-d2d6-716a-b148-292d1931c7dc | Mini App | ACTIVE, initData/bootstrap assignment accepted |
+| Genezis_Platform_Stream 4 | 01a25fdb-f4e5-778c-932c-20ddc95166e6 | CI/Release | ACTIVE, runner/workflow preflight |
+| Genezis_Platform_Stream 5 | 01a25fdc-2bc3-74e2-a6d5-1040650f7de5 | read-only compatibility/matrix | ACTIVE, only2 assigned Markdown outputs |
+
+Сообщение ROOT явно отменяет историческое PREPARED_NOT_DELIVERED/RPC unavailable в текстах prompts. Exact product Base по-прежнему Wave1 edb4bde7b6efaa964cfb805bd7b179bfbc45c5a7/treebcc2d7468debfb34989db7359059ec1ae1b78fe1. Все ограничения/ownership/mapping пяти физических потоков сохраняются. Ответы читаются в тех же threads, результаты интеграции только через GitHub.
+
+**Выполнено:** канал восстановлен, exact names/IDs/states проверены, доставка/старт5/5 подтверждены.
+**Выполняется:** пять existing потоков Wave2; ROOT status/cursor monitoring и разбор конкретных блокеров.
+**Остаток:** опубликованные поставки→ROOT checks/integration→Wave3→CI/release→Final. Сам факт старта не повышает engineering35%; ROOT29%, five streams0% accepted delivery gates; Wave0/1=100%, Wave2/3/4/Final=0%; независимая приёмка текущего пакета0%. Main/VDS/Cloudflare не изменены.
+
 ## CLOUD STREAM RECOVERY-01 — расширенная проверка и фактические обращения
 
 2026-12-10. Проверен полный текущий каталог234 инструментов по названиям И описаниям, включая альтернативные namespace/session/chat/task/cloud capabilities. Переименованный канал чтения/отправки/ожидания инженерных чатов не найден. Codex Document Control описывает только document sessions Word/Excel/PowerPoint/Sheets, не engineering chats; Pages comments/automations и security scan tasks также не адресуют эти5 threads. Они не использовались как подмена канала. Два штатных поиска plugin directory (Codex cloud threads sessions tasks / Codex App Tools) не вернули подходящего канала; каталог не объявляется исчерпывающим.
