@@ -233,6 +233,24 @@ export interface ProviderBootstrapState {
   readonly expiresAt: string;
 }
 
+export interface FirstOwnerState {
+  readonly phase: "CREATED" | "ENROLLING" | "FACTOR_READY" | "CONFIRMED" | "PROVED" | "ACTIVE" | "UNKNOWN";
+  readonly enrollmentId?: string;
+  readonly factorId?: string;
+  readonly challengeId?: string;
+  readonly proofId?: string;
+  readonly approvalId?: string;
+}
+type FirstOwnerOp = "begin_first" | "complete_factor" | "confirm" | "prove" | "activate" | "review_first" | "approve";
+export interface FirstOwnerInput {
+  admissionId?: string;
+  credential?: string;
+  contextRef?: string;
+  projectId?: string;
+  enrollmentId?: string;
+  approvalId?: string;
+}
+
 export interface SessionContextValue {
   readonly runtimeEnvironment: string | null;
   readonly providerBootstrap: ProviderBootstrapState | null;
@@ -248,6 +266,10 @@ export interface SessionContextValue {
   readonly ownerBootstrapRequired: boolean;
   readonly nativeBootstrapSession: boolean;
   readonly nativeProjectSetup: NativeProjectSetup | null;
+  readonly bootstrapContextRef: string | null;
+  readonly firstOwner: FirstOwnerState | null;
+  readonly firstOwnerReview: { admissionId?: string; approvalId?: string } | null;
+  readonly runFirstOwner: (op: FirstOwnerOp, input?: FirstOwnerInput) => Promise<boolean>;
   readonly nativeTenantAdmitted: boolean;
   readonly createNativeProject: (name: string) => Promise<boolean>;
   readonly nativeRegistration: NativeRegistrationState | null;
@@ -323,6 +345,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     );
     return () => { cancelled = true; };
   }, [providerBootstrap?.state]);
+  const [bootstrapContextRef, setBootstrapContextRef] = useState<string | null>(null);
+  const [firstOwner, setFirstOwner] = useState<FirstOwnerState | null>(null);
+  const [firstOwnerReview, setFirstOwnerReview] = useState<{ admissionId?: string; approvalId?: string } | null>(null);
+  const firstOwnerChallenge = useRef<string | null>(null);
   const providerContext = useRef<PrivateProviderContext | null>(null);
   const providerBusy = useRef(false);
   const [syntheticEntryAvailable, setSyntheticEntryAvailable] = useState(false);
@@ -362,6 +388,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     setAuthenticated(false);
     setOwnerBootstrapRequired(false);
     setNativeBootstrapSession(false);
+    setBootstrapContextRef(null);
+    setFirstOwner(null);
+    setFirstOwnerReview(null);
+    firstOwnerChallenge.current = null;
     setNativeProjectSetup(null);
     setNativeTenantAdmitted(false);
     nativePending.current = null;
@@ -397,6 +427,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         owner_bootstrap_required?: boolean;
         scope_kind?: string;
         tenant_id?: string | null;
+        bootstrap_context_ref?: string | null;
+        csrf_token?: string;
       }>("CR-02.session.read.v1", {
         request_id: newRequestId("sess-read"),
         scope: { kind: "GLOBAL_OWNER" },
@@ -407,7 +439,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         setLastError({ code: "INVALID_RESPONSE", retryable: false });
         return false;
       }
-      const nativeRestricted = bridgeInfo.isTelegram && env.result.purpose === "BOOTSTRAP_RESTRICTED";
+      const nativeRestricted = env.result.purpose === "BOOTSTRAP_RESTRICTED";
+      setBootstrapContextRef(typeof env.result.bootstrap_context_ref === "string" && env.result.bootstrap_context_ref
+        ? env.result.bootstrap_context_ref : null);
+      authCsrf.current = typeof env.result.csrf_token === "string" ? env.result.csrf_token : null;
       const pendingOwner = bridgeInfo.isTelegram && !nativeRestricted
         && env.result.owner_bootstrap_required === true;
       if (bridgeInfo.isTelegram && env.result.purpose !== "STANDARD" && !pendingOwner && !nativeRestricted) {
@@ -465,7 +500,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   }, [bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
 
   const createNativeProject = useCallback(async (name: string): Promise<boolean> => {
-    if (runtimeEnvironment !== "pilot" || !nativeBootstrapSession || !sessionId || entryInFlight.current) return false;
+    if (runtimeEnvironment !== "pilot" || !nativeBootstrapSession || !sessionId || entryInFlight.current || firstOwner?.phase === "UNKNOWN" || nativeProjectSetup) return false;
     const trimmed = name.trim();
     if (!trimmed || trimmed.length > 120) {
       setLastError({ code: "INVALID_REQUEST", retryable: false });
@@ -475,28 +510,28 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     setLoading(true);
     setLastError(null);
     try {
-      const env = await callContract<Record<string, unknown>>("CR-01.project.create.v1", {
-        request_id: newRequestId("native-project"),
-        idempotency_key: newRequestId("native-project-idem"),
-        expected_version: 1,
-        scope: { kind: "GLOBAL_OWNER" },
-        input: { name: trimmed },
-      }, { mutation: true });
-      const data = env.result;
-      if (typeof data.project_id !== "string" || !data.project_id || data.project_id.length > 128
+      if (!bootstrapContextRef || !authCsrf.current) return false;
+      const env = await authRequest("/v2/identity/bootstrap/first-owner", {
+        request_id: newRequestId("first-owner-create"), pre_session_context_ref: bootstrapContextRef,
+        command: { op: "create", name: trimmed },
+      }, authCsrf.current);
+      const data = env.result as Record<string, unknown>;
+      if (!data || typeof data.project_id !== "string" || !data.project_id || data.project_id.length > 128
           || typeof data.community_id !== "string" || !data.community_id || data.community_id.length > 128
           || typeof data.version !== "number" || !Number.isSafeInteger(data.version) || data.version < 1
           || data.state !== "STAGED" || data.resource_setup !== null
           || data.next_action !== "REGISTER_PRIMARY_RESOURCE" || data.tenant_authority !== false) {
-        throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
+        throw { code: "UNKNOWN", unknown: true, retryable: false } satisfies ApiError;
       }
       setNativeProjectSetup({ projectId: data.project_id, communityId: data.community_id,
         version: data.version, resourceId: null });
       setNativeTenantAdmitted(false);
-      setLastCorrelationId(env.correlation_id);
+      setFirstOwner({ phase: "CREATED" });
+      setLastCorrelationId(typeof env.correlation_id === "string" ? env.correlation_id : null);
       return true;
     } catch (rawErr) {
       const err = normalizeError(rawErr);
+      if (err.unknown) setFirstOwner({ phase: "UNKNOWN" });
       setLastError(err);
       setLastCorrelationId(err.correlation_id ?? null);
       return false;
@@ -504,7 +539,86 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       entryInFlight.current = false;
       setLoading(false);
     }
-  }, [nativeBootstrapSession, runtimeEnvironment, sessionId]);
+  }, [bootstrapContextRef, firstOwner?.phase, nativeBootstrapSession, nativeProjectSetup, runtimeEnvironment, sessionId]);
+
+  const runFirstOwner = useCallback(async (op: FirstOwnerOp, input: FirstOwnerInput = {}): Promise<boolean> => {
+    if (runtimeEnvironment !== "pilot" || !sessionId || !authCsrf.current || entryInFlight.current
+        || firstOwner?.phase === "UNKNOWN") return false;
+    const reviewer = op === "review_first" || op === "approve";
+    const contextRef = reviewer ? input.contextRef : bootstrapContextRef;
+    const validId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 256;
+    if (!validId(contextRef)) return false;
+    let command: Record<string, unknown>;
+    const projectId = nativeProjectSetup?.projectId;
+    if (op === "review_first") {
+      if (!input.credential) return false;
+      command = { op, credential: input.credential };
+    } else if (op === "approve") {
+      if (!validId(input.projectId) || !validId(input.enrollmentId) || !validId(input.approvalId) || !input.credential) return false;
+      command = { op, project_id: input.projectId, enrollment_id: input.enrollmentId,
+        approval_id: input.approvalId, credential: input.credential };
+    } else {
+      if (!nativeBootstrapSession || !projectId || !firstOwner) return false;
+      if (op === "begin_first" && firstOwner.phase === "CREATED" && validId(input.admissionId)) {
+        command = { op, admission_id: input.admissionId };
+      } else if (op === "complete_factor" && firstOwner.phase === "ENROLLING" && firstOwnerChallenge.current && input.credential) {
+        command = { op, enrollment_id: firstOwner.enrollmentId, challenge_response: firstOwnerChallenge.current, credential: input.credential };
+      } else if (op === "confirm" && firstOwner.phase === "FACTOR_READY") {
+        command = { op, project_id: projectId, enrollment_id: firstOwner.enrollmentId };
+      } else if (op === "prove" && firstOwner.phase === "CONFIRMED" && input.credential) {
+        command = { op, project_id: projectId, enrollment_id: firstOwner.enrollmentId,
+          challenge_id: firstOwner.challengeId, factor_id: firstOwner.factorId, credential: input.credential };
+      } else if (op === "activate" && firstOwner.phase === "PROVED") {
+        command = { op, project_id: projectId, enrollment_id: firstOwner.enrollmentId,
+          proof_id: firstOwner.proofId, approval_id: firstOwner.approvalId };
+      } else return false;
+    }
+    entryInFlight.current = true; setLoading(true); setLastError(null);
+    try {
+      const env = await authRequest("/v2/identity/bootstrap/first-owner", {
+        request_id: newRequestId(`first-owner-${op}`), pre_session_context_ref: contextRef, command,
+      }, authCsrf.current);
+      const data = env.result as Record<string, unknown> | undefined;
+      const invalid = () => { throw { code: "UNKNOWN", unknown: true, retryable: false } satisfies ApiError; };
+      if (!data) return invalid();
+      if (op === "review_first") {
+        if (!validId(data.admission_id) || data.state !== "ISSUED" || data.tenant_authority !== false) return invalid();
+        setFirstOwnerReview({ admissionId: data.admission_id });
+      } else if (op === "approve") {
+        if (data.approval_id !== input.approvalId || data.state !== "APPROVED" || data.tenant_authority !== false) return invalid();
+        setFirstOwnerReview({ approvalId: data.approval_id as string });
+      } else if (op === "begin_first") {
+        if (!validId(data.enrollment_id) || !validId(data.challenge_id) || typeof data.challenge !== "string" || !data.challenge || data.tenant_authority !== false) return invalid();
+        firstOwnerChallenge.current = data.challenge;
+        setFirstOwner({ phase: "ENROLLING", enrollmentId: data.enrollment_id });
+      } else if (op === "complete_factor") {
+        if (data.enrollment_id !== firstOwner?.enrollmentId || !validId(data.factor_id) || data.state !== "VERIFIED" || data.tenant_authority !== false) return invalid();
+        firstOwnerChallenge.current = null;
+        setFirstOwner({ ...firstOwner, phase: "FACTOR_READY", factorId: data.factor_id });
+      } else if (op === "confirm") {
+        if (!validId(data.challenge_id) || !validId(data.confirmation_id) || data.tenant_authority !== false) return invalid();
+        setFirstOwner({ ...firstOwner, phase: "CONFIRMED", challengeId: data.challenge_id });
+      } else if (op === "prove") {
+        if (!validId(data.proof_id) || !validId(data.approval_id) || data.approval_state !== "PENDING" || data.tenant_authority !== false) return invalid();
+        setFirstOwner({ ...firstOwner, phase: "PROVED", proofId: data.proof_id, approvalId: data.approval_id });
+      } else {
+        if (data.project_id !== projectId || data.scope_kind !== "TENANT" || data.tenant_id !== projectId
+            || data.tenant_authority !== true || data.state !== "ACTIVE") return invalid();
+        setFirstOwner({ ...firstOwner, phase: "ACTIVE" });
+        firstOwnerChallenge.current = null;
+        await readSession();
+      }
+      setLastCorrelationId(typeof env.correlation_id === "string" ? env.correlation_id : null);
+      return true;
+    } catch (rawErr) {
+      const err = normalizeError(rawErr);
+      if (err.unknown) { setFirstOwner({ ...firstOwner, phase: "UNKNOWN" }); firstOwnerChallenge.current = null; }
+      setLastError(err); setLastCorrelationId(err.correlation_id ?? null); return false;
+    } finally {
+      delete command.credential; delete command.challenge_response; input.credential = undefined;
+      entryInFlight.current = false; setLoading(false);
+    }
+  }, [bootstrapContextRef, firstOwner, nativeBootstrapSession, nativeProjectSetup, readSession, runtimeEnvironment, sessionId]);
 
   useEffect(() => {
     const pending = nativePending.current;
@@ -847,8 +961,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setProviderBootstrap({ state: "CONSUMED", expiresAt: context.expiresAt });
       // Actual current cookie read, not receipt refs or result flags, controls
       // restricted UI. Never restore/reissue a bearer from the returned ID.
-      await readSession();
       providerContext.current = null;
+      await readSession();
       return true;
     } catch (rawErr) { providerFailure(rawErr, context); return false; }
     finally { providerBusy.current = false; setLoading(false); }
@@ -1125,6 +1239,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       ownerBootstrapRequired,
       nativeBootstrapSession,
       nativeProjectSetup,
+      bootstrapContextRef,
+      firstOwner,
+      firstOwnerReview,
+      runFirstOwner,
       nativeTenantAdmitted,
       createNativeProject,
       nativeRegistration,
@@ -1177,6 +1295,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       ownerBootstrapRequired,
       nativeBootstrapSession,
       nativeProjectSetup,
+      bootstrapContextRef,
+      firstOwner,
+      firstOwnerReview,
+      runFirstOwner,
       nativeTenantAdmitted,
       createNativeProject,
       nativeRegistration,
