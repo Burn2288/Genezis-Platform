@@ -681,11 +681,29 @@ fn load_authoritative_recovery_snapshot(
     }
 }
 
+#[derive(Clone)]
+struct StartupReadBinding {
+    authorization: std::path::PathBuf,
+    trust: std::path::PathBuf,
+    deployment: String,
+    recovery_state: Option<std::path::PathBuf>,
+    recovery_trust: Option<std::path::PathBuf>,
+}
+
 async fn probe_live_db_readiness(
     pool: &PgPool,
     expected_schema: u64,
+    binding: &StartupReadBinding,
 ) -> Result<http_server::LiveDbReadinessObservation, ()> {
     let outcome = tokio::time::timeout(Duration::from_secs(2), async {
+        let canonical = migrate::verify_startup_history(
+            pool,
+            &binding.authorization,
+            &binding.trust,
+            &binding.deployment,
+        )
+        .await
+        .map_err(|_| ())?;
         let mig_status = migrate::migrate_status(pool, expected_schema)
             .await
             .map_err(|_| ())?;
@@ -696,21 +714,31 @@ async fn probe_live_db_readiness(
                 .map_err(|_| ())?;
         let local_now = current_unix_secs().map_err(|_| ())?;
         let clock_skew_secs = local_now.saturating_sub(db_now);
-        let db_cold_restore_ever_started: bool = sqlx::query_scalar::<_, bool>(
-            "SELECT cold_restore_ever_started FROM recovery_control WHERE singleton = TRUE",
-        )
-        .fetch_optional(pool)
-        .await
-        .map_err(|_| ())?
-        .unwrap_or(true);
-        Ok::<http_server::LiveDbReadinessObservation, ()>(
-            http_server::LiveDbReadinessObservation {
-                connected: true,
-                schema_compatible: mig_status.compatible,
-                clock_skew_secs,
-                db_cold_restore_ever_started,
-            },
-        )
+        let db_cold_restore_ever_started: bool = if canonical {
+            let path = binding.recovery_state.as_deref().ok_or(())?;
+            // Canonical Phase0 has no recovery_control table. Only the existing
+            // independently verified recovery store can supply this observation.
+            let recovery =
+                load_authoritative_recovery_snapshot(path, binding.recovery_trust.as_deref());
+            if recovery.state != readiness::RecoveryMode::Normal {
+                return Err(());
+            }
+            recovery.cold_restore_ever_started
+        } else {
+            sqlx::query_scalar::<_, bool>(
+                "SELECT cold_restore_ever_started FROM recovery_control WHERE singleton = TRUE",
+            )
+            .fetch_optional(pool)
+            .await
+            .map_err(|_| ())?
+            .unwrap_or(true)
+        };
+        Ok::<http_server::LiveDbReadinessObservation, ()>(http_server::LiveDbReadinessObservation {
+            connected: true,
+            schema_compatible: mig_status.compatible,
+            clock_skew_secs,
+            db_cold_restore_ever_started,
+        })
     })
     .await;
     match outcome {
@@ -734,6 +762,7 @@ impl DbProbeWorker {
         rt: tokio::runtime::Runtime,
         pool: PgPool,
         expected_schema: u64,
+        binding: StartupReadBinding,
     ) -> (Self, http_server::LiveDbProbe) {
         let (tx, rx) = mpsc::channel::<DbProbeCmd>();
         let tx_shared = Arc::new(Mutex::new(tx));
@@ -741,7 +770,8 @@ impl DbProbeWorker {
             while let Ok(cmd) = rx.recv() {
                 match cmd {
                     DbProbeCmd::Check(reply_tx) => {
-                        let obs = rt.block_on(probe_live_db_readiness(&pool, expected_schema));
+                        let obs =
+                            rt.block_on(probe_live_db_readiness(&pool, expected_schema, &binding));
                         let _ = reply_tx.send(obs);
                     }
                     DbProbeCmd::Shutdown => break,
@@ -933,9 +963,24 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         }
     };
 
+    let startup_binding = StartupReadBinding {
+        authorization: params.authorization_path.to_owned(),
+        trust: params.release_trust_path.to_owned(),
+        deployment: expected_deployment_id.clone(),
+        recovery_state: params.recovery_state_path.map(Path::to_owned),
+        recovery_trust: params.recovery_trust_path.map(Path::to_owned),
+    };
     let startup_res = init_rt.block_on(async {
         let pool = connect_pg_pool_from_env(db_env_name, params.sslrootcert, 2).await?;
 
+        let canonical = migrate::verify_startup_history(
+            &pool,
+            params.authorization_path,
+            params.release_trust_path,
+            &expected_deployment_id,
+        )
+        .await
+        .map_err(|e| (e.exit_code(), e.code()))?;
         let mig_status = migrate::migrate_status(&pool, verified_bundle.migration_target)
             .await
             .map_err(|e| (e.exit_code(), e.code()))?;
@@ -952,6 +997,21 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         let startup_cfg = config_native::load_active_config_for_startup(&pool)
             .await
             .map_err(|e| (e.exit_code() as u8, e.code()))?;
+        if canonical {
+            let raw: serde_json::Value = serde_json::from_slice(&cfg_bytes)
+                .map_err(|_| (readiness::EXIT_CONFIG as u8, "CONFIG_INVALID"))?;
+            let (_, digest) = config_native::canonicalize_config_json(&raw)
+                .map_err(|_| (readiness::EXIT_CONFIG as u8, "CONFIG_INVALID"))?;
+            if digest != startup_cfg.active_digest
+                || static_config.config_version().to_string()
+                    != startup_cfg.active_version.to_string()
+            {
+                return Err((
+                    readiness::EXIT_CONFIG as u8,
+                    "ACTIVE_CONFIG_STARTUP_BINDING_DRIFT",
+                ));
+            }
+        }
         if startup_cfg.pending_auto_activated {
             return Err((
                 readiness::EXIT_SOFTWARE as u8,
@@ -960,9 +1020,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         }
 
         let recovery = match params.recovery_state_path {
-            Some(path) => {
-                load_authoritative_recovery_snapshot(path, params.recovery_trust_path)
-            }
+            Some(path) => load_authoritative_recovery_snapshot(path, params.recovery_trust_path),
             None => load_recovery_snapshot_from_db(&pool).await,
         };
 
@@ -985,8 +1043,12 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
     // Spawn dedicated live DB probe worker owning `init_rt` + `probe_pool` so
     // dynamic readiness evaluations work safely from both HTTP/worker OS threads
     // and async `--config-socket` `OpEntry` gates without nested Tokio `block_on`.
-    let (mut db_probe_worker, live_db_probe) =
-        DbProbeWorker::spawn(init_rt, probe_pool, verified_bundle.migration_target);
+    let (mut db_probe_worker, live_db_probe) = DbProbeWorker::spawn(
+        init_rt,
+        probe_pool,
+        verified_bundle.migration_target,
+        startup_binding,
+    );
 
     // Step 10: Build unified LiveReadinessState with authoritative recovery trust,
     // OP authority store, deployment ID, and live DB probe; evaluate ProductStartup.
