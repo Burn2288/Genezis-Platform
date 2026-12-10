@@ -416,11 +416,7 @@ fn load_migrations_dir(migrations_dir: &Path) -> Result<Vec<ParsedMigrationFile>
         let transactional = !sql
             .lines()
             .find(|line| !line.trim().is_empty())
-            .is_some_and(|first| {
-                first
-                    .trim()
-                    .eq_ignore_ascii_case(NON_TRANSACTIONAL_MARKER)
-            });
+            .is_some_and(|first| first.trim().eq_ignore_ascii_case(NON_TRANSACTIONAL_MARKER));
 
         by_version.insert(
             version,
@@ -720,12 +716,13 @@ pub async fn migrate_apply(
                     .await
                     .map_err(|_| MigrateError::DatabaseUnavailable("MIGRATION_TX_BEGIN_FAILED"))?;
 
-                sqlx::raw_sql(&mig.sql).execute(&mut *tx).await.map_err(|_| {
-                    MigrateError::MigrationExecutionFailed {
+                sqlx::raw_sql(&mig.sql)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(|_| MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_SQL_EXECUTION_FAILED",
-                    }
-                })?;
+                    })?;
 
                 sqlx::query(
                     "INSERT INTO schema_migrations \
@@ -757,19 +754,20 @@ pub async fn migrate_apply(
                     code: "BOOTSTRAP_SCHEMA_UPDATE_FAILED",
                 })?;
 
-                tx.commit().await.map_err(|_| {
-                    MigrateError::MigrationExecutionFailed {
+                tx.commit()
+                    .await
+                    .map_err(|_| MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_TX_COMMIT_FAILED",
-                    }
-                })?;
+                    })?;
             } else {
-                sqlx::raw_sql(&mig.sql).execute(&mut *conn).await.map_err(|_| {
-                    MigrateError::MigrationExecutionFailed {
+                sqlx::raw_sql(&mig.sql)
+                    .execute(&mut *conn)
+                    .await
+                    .map_err(|_| MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_SQL_EXECUTION_FAILED",
-                    }
-                })?;
+                    })?;
 
                 let mut tx = Connection::begin(&mut *conn)
                     .await
@@ -805,12 +803,12 @@ pub async fn migrate_apply(
                     code: "BOOTSTRAP_SCHEMA_UPDATE_FAILED",
                 })?;
 
-                tx.commit().await.map_err(|_| {
-                    MigrateError::MigrationExecutionFailed {
+                tx.commit()
+                    .await
+                    .map_err(|_| MigrateError::MigrationExecutionFailed {
                         version: mig.version,
                         code: "MIGRATION_TX_COMMIT_FAILED",
-                    }
-                })?;
+                    })?;
             }
 
             current_version = mig.version;
@@ -851,6 +849,58 @@ pub async fn migrate_apply(
 }
 
 /// Strictly READ-ONLY migration status query returning safe redacted fields only.
+/// Read-only canonical history binding to the existing verified installed release.
+pub(crate) async fn verify_startup_history(
+    pool: &PgPool,
+    authorization: &Path,
+    trust: &Path,
+    deployment: &str,
+) -> Result<bool, MigrateError> {
+    let mut conn = pool
+        .acquire()
+        .await
+        .map_err(|_| MigrateError::DatabaseUnavailable("POSTGRES_ACQUIRE_FAILED"))?;
+    let profile = super::config_native::startup_profile(&mut conn)
+        .await
+        .map_err(|_| MigrateError::InvariantViolation("UNKNOWN_OR_MIXED_STARTUP_PROFILE"))?;
+    if profile == super::config_native::StartupProfile::Legacy {
+        return Ok(false);
+    }
+    let verified =
+        crate::installed_release_verifier::verify_installed_release_identity(authorization, trust)
+            .map_err(|_| MigrateError::InvariantViolation("INSTALLED_RELEASE_INVALID"))?;
+    if verified.deployment_id() != deployment {
+        return Err(MigrateError::InvariantViolation("DEPLOYMENT_ID_MISMATCH"));
+    }
+    let integrity = verified.release().integrity();
+    let meta: Vec<(String, String)> =
+        sqlx::query_as("SELECT deployment_id,phase0_checksum::text FROM public.bootstrap_metadata")
+            .fetch_all(&mut *conn)
+            .await
+            .map_err(|_| MigrateError::DatabaseUnavailable("BOOTSTRAP_METADATA_QUERY_FAILED"))?;
+    if meta.len() != 1 || meta[0].0 != deployment || meta[0].1 != integrity.phase0_checksum() {
+        return Err(MigrateError::InvariantViolation("PHASE0_BINDING_DRIFT"));
+    }
+    let rows: Vec<(i64, String)> = sqlx::query_as(
+        "SELECT version,checksum::text FROM public.schema_migrations ORDER BY version",
+    )
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(|_| MigrateError::DatabaseUnavailable("SCHEMA_MIGRATIONS_QUERY_FAILED"))?;
+    for (version, checksum) in rows {
+        if !integrity
+            .numbered_sql()
+            .iter()
+            .any(|m| m.sequence() == version as u64 && m.checksum() == checksum)
+        {
+            return Err(MigrateError::InvariantViolation(
+                "SIGNED_MIGRATION_HISTORY_DRIFT",
+            ));
+        }
+    }
+    Ok(true)
+}
+
 pub async fn migrate_status(
     pool: &PgPool,
     expected_schema: u64,
@@ -884,11 +934,46 @@ pub async fn migrate_status(
         });
     }
 
-    let max_ver_i64: i64 =
-        sqlx::query_scalar::<_, i64>("SELECT COALESCE(MAX(version), 0)::BIGINT FROM schema_migrations")
-            .fetch_one(&mut *conn)
-            .await
-            .map_err(|_| MigrateError::DatabaseUnavailable("SCHEMA_MIGRATIONS_QUERY_FAILED"))?;
+    let profile = super::config_native::startup_profile(&mut conn)
+        .await
+        .map_err(|_| MigrateError::InvariantViolation("UNKNOWN_OR_MIXED_STARTUP_PROFILE"))?;
+    if profile == super::config_native::StartupProfile::Canonical {
+        let rows: Vec<(String, i64)> =
+            sqlx::query_as("SELECT state,version FROM public.bootstrap_metadata")
+                .fetch_all(&mut *conn)
+                .await
+                .map_err(|_| {
+                    MigrateError::DatabaseUnavailable("BOOTSTRAP_METADATA_QUERY_FAILED")
+                })?;
+        if rows.len() != 1 || rows[0].1 < 1 {
+            return Err(MigrateError::InvariantViolation(
+                "BOOTSTRAP_METADATA_INVALID",
+            ));
+        }
+        let (current,count,bad):(i64,i64,bool)=sqlx::query_as("SELECT COALESCE(max(version),0),count(*),COALESCE(bool_or(version<1 OR status<>'APPLIED' OR finished_at IS NULL OR NOT isfinite(started_at) OR NOT isfinite(finished_at) OR finished_at<started_at OR checksum::text !~ '^[0-9a-f]{64}$'),false) FROM public.schema_migrations")
+            .fetch_one(&mut *conn).await.map_err(|_|MigrateError::DatabaseUnavailable("SCHEMA_MIGRATIONS_QUERY_FAILED"))?;
+        if current < 0 || count != current || bad {
+            return Err(MigrateError::InvariantViolation(
+                "CANONICAL_MIGRATION_HISTORY_INVALID",
+            ));
+        }
+        let lock_held:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND objsubid=1 AND granted AND classid::bigint=$1 AND objid::bigint=$2)")
+            .bind(LOCK_CLASS_ID).bind(LOCK_OBJ_ID).fetch_one(&mut *conn).await.map_err(|_|MigrateError::DatabaseUnavailable("ADVISORY_LOCK_STATUS_QUERY_FAILED"))?;
+        // CAS metadata.version is never interpreted as schema version.
+        return Ok(evaluate_status_report(
+            current as u64,
+            expected_schema,
+            Some((&rows[0].0, current as u64)),
+            lock_held,
+        ));
+    }
+
+    let max_ver_i64: i64 = sqlx::query_scalar::<_, i64>(
+        "SELECT COALESCE(MAX(version), 0)::BIGINT FROM schema_migrations",
+    )
+    .fetch_one(&mut *conn)
+    .await
+    .map_err(|_| MigrateError::DatabaseUnavailable("SCHEMA_MIGRATIONS_QUERY_FAILED"))?;
     let current_version = u64::try_from(max_ver_i64)
         .map_err(|_| MigrateError::InvariantViolation("NEGATIVE_MIGRATION_VERSION"))?;
 

@@ -934,16 +934,19 @@ async fn fetch_audit_summaries(
         String,
         String,
         i64,
-    )> = sqlx::query_as::<_, (
-        String,
-        String,
-        String,
-        Option<String>,
-        Option<i64>,
-        String,
-        String,
-        i64,
-    )>(
+    )> = sqlx::query_as::<
+        _,
+        (
+            String,
+            String,
+            String,
+            Option<String>,
+            Option<i64>,
+            String,
+            String,
+            i64,
+        ),
+    >(
         "SELECT audit_id, action, principal_id, op_case_id, target_version, outcome, receipt_id, \
                 EXTRACT(EPOCH FROM created_at)::BIGINT \
          FROM config_audit \
@@ -1010,6 +1013,65 @@ async fn config_revision_allows_superseded(
     Ok(!blocked_by_phase0_check)
 }
 
+/// Known read-only Phase0 profiles; mixed/unknown column sets never trigger fallback.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum StartupProfile {
+    Legacy,
+    Canonical,
+}
+pub(crate) async fn startup_profile(
+    conn: &mut sqlx::PgConnection,
+) -> Result<StartupProfile, ConfigNativeError> {
+    let rows: Vec<(String,String)> = sqlx::query_as("SELECT c.relname::text,a.attname::text FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid WHERE n.nspname='public' AND c.relkind='r' AND c.relname IN ('bootstrap_metadata','schema_migrations','active_config','config_revision') AND a.attnum>0 AND NOT a.attisdropped")
+        .fetch_all(conn).await.map_err(|_|ConfigNativeError::DependencyUnavailable("STARTUP_PROFILE_QUERY_FAILED"))?;
+    let actual: BTreeSet<_> = rows.into_iter().map(|(t, c)| format!("{t}.{c}")).collect();
+    let shape = |tables: &[(&str, &str)]| -> BTreeSet<String> {
+        tables
+            .iter()
+            .flat_map(|(t, cols)| cols.split(',').map(move |c| format!("{t}.{c}")))
+            .collect()
+    };
+    let canonical = shape(&[
+        (
+            "bootstrap_metadata",
+            "deployment_id,phase0_checksum,state,version,created_at",
+        ),
+        (
+            "schema_migrations",
+            "version,checksum,release_id,started_at,finished_at,status",
+        ),
+        ("active_config", "deployment_id,version,generation"),
+        (
+            "config_revision",
+            "deployment_id,version,expected_parent,digest,normalized_config,case_id,actor_ref,installation_receipt_id,created_at,status",
+        ),
+    ]);
+    let legacy = shape(&[
+        (
+            "bootstrap_metadata",
+            "singleton,state,deployment_id,release_id,schema_version,db_role,installed_at",
+        ),
+        (
+            "schema_migrations",
+            "version,name,applied_at,checksum,transactional,applied_by_release",
+        ),
+        ("active_config", "singleton,version,updated_at"),
+        (
+            "config_revision",
+            "version,state,canonical_sha256,body_json,parent_version,created_by_principal,op_case_id,receipt_id,created_at,activated_at",
+        ),
+    ]);
+    if actual == canonical {
+        Ok(StartupProfile::Canonical)
+    } else if actual == legacy {
+        Ok(StartupProfile::Legacy)
+    } else {
+        Err(ConfigNativeError::InvalidState(
+            "UNKNOWN_OR_MIXED_STARTUP_PROFILE",
+        ))
+    }
+}
+
 /// Startup readback helper: loads strictly the current `ACTIVE` configuration pointer
 /// and reports any `PENDING_RESTART` candidate WITHOUT ever auto-activating it.
 pub async fn load_active_config_for_startup(
@@ -1019,6 +1081,43 @@ pub async fn load_active_config_for_startup(
         .acquire()
         .await
         .map_err(|_| ConfigNativeError::DependencyUnavailable("POSTGRES_ACQUIRE_FAILED"))?;
+    if startup_profile(&mut conn).await? == StartupProfile::Canonical {
+        let rows: Vec<(String,i64,String,String,String,i64)> = sqlx::query_as(
+            "SELECT a.deployment_id,a.version,r.digest::text,r.normalized_config::text,r.status,a.generation FROM public.active_config a JOIN public.config_revision r ON r.deployment_id=a.deployment_id AND r.version=a.version")
+            .fetch_all(&mut *conn).await.map_err(|_|ConfigNativeError::DependencyUnavailable("ACTIVE_CONFIG_QUERY_FAILED"))?;
+        if rows.len() != 1 {
+            return Err(ConfigNativeError::InvalidState(
+                "ACTIVE_CONFIG_MISSING_OR_AMBIGUOUS",
+            ));
+        }
+        let (deployment, version, digest, body, status, generation) = &rows[0];
+        if status != "ACTIVE" || *version < 1 || *generation < 1 {
+            return Err(ConfigNativeError::InvalidState(
+                "ACTIVE_REVISION_STATE_DRIFT",
+            ));
+        }
+        let value: Value = serde_json::from_str(body)
+            .map_err(|_| ConfigNativeError::ConfigInvalid("ACTIVE_CONFIG_INVALID"))?;
+        let (canonical, actual) = canonicalize_config_json(&value)?;
+        let parsed = crate::config::from_bytes(canonical.as_bytes())
+            .map_err(|_| ConfigNativeError::ConfigInvalid("ACTIVE_CONFIG_INVALID"))?;
+        if &actual != digest
+            || parsed.deployment_id().as_str() != deployment
+            || parsed.config_version().to_string() != version.to_string()
+        {
+            return Err(ConfigNativeError::InvalidState(
+                "ACTIVE_CONFIG_BINDING_DRIFT",
+            ));
+        }
+        let pending:Option<i64>=sqlx::query_scalar("SELECT max(version) FROM public.config_revision WHERE deployment_id=$1 AND status='PENDING_RESTART'")
+            .bind(deployment).fetch_one(&mut *conn).await.map_err(|_|ConfigNativeError::DependencyUnavailable("PENDING_REVISION_QUERY_FAILED"))?;
+        return Ok(StartupActiveConfig {
+            active_version: *version as u64,
+            active_digest: digest.clone(),
+            pending_version: pending.map(|v| v as u64),
+            pending_auto_activated: false,
+        });
+    }
     let (active_version, active_digest, _) = fetch_active_revision(&mut *conn, false).await?;
     let pending = fetch_pending_revision(&mut *conn).await?;
     Ok(StartupActiveConfig {
@@ -2091,33 +2190,35 @@ pub async fn execute_native_config_client(
         }
 
         let sock_path_owned = sock_path.to_path_buf();
-        let raw_resp = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, ConfigNativeError> {
-            let mut stream = UnixStream::connect(&sock_path_owned)
-                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_CONNECT_FAILED"))?;
-            let _ = stream.set_read_timeout(Some(SOCKET_IO_TIMEOUT));
-            let _ = stream.set_write_timeout(Some(SOCKET_IO_TIMEOUT));
-            stream
-                .write_all(&encoded_req)
-                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_WRITE_FAILED"))?;
-            stream
-                .flush()
-                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_FLUSH_FAILED"))?;
-            stream
-                .shutdown(Shutdown::Write)
-                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_SHUTDOWN_FAILED"))?;
+        let raw_resp =
+            tokio::task::spawn_blocking(move || -> Result<Vec<u8>, ConfigNativeError> {
+                let mut stream = UnixStream::connect(&sock_path_owned).map_err(|_| {
+                    ConfigNativeError::DependencyUnavailable("SOCKET_CONNECT_FAILED")
+                })?;
+                let _ = stream.set_read_timeout(Some(SOCKET_IO_TIMEOUT));
+                let _ = stream.set_write_timeout(Some(SOCKET_IO_TIMEOUT));
+                stream
+                    .write_all(&encoded_req)
+                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_WRITE_FAILED"))?;
+                stream
+                    .flush()
+                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_FLUSH_FAILED"))?;
+                stream.shutdown(Shutdown::Write).map_err(|_| {
+                    ConfigNativeError::DependencyUnavailable("SOCKET_SHUTDOWN_FAILED")
+                })?;
 
-            let mut out = Vec::new();
-            stream
-                .take((MAX_NATIVE_RESPONSE_BYTES + 1) as u64)
-                .read_to_end(&mut out)
-                .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_READ_FAILED"))?;
-            if out.len() > MAX_NATIVE_RESPONSE_BYTES {
-                return Err(ConfigNativeError::Internal("WIRE_RESPONSE_TOO_LARGE"));
-            }
-            Ok(out)
-        })
-        .await
-        .map_err(|_| ConfigNativeError::Internal("SOCKET_CLIENT_JOIN_FAILED"))??;
+                let mut out = Vec::new();
+                stream
+                    .take((MAX_NATIVE_RESPONSE_BYTES + 1) as u64)
+                    .read_to_end(&mut out)
+                    .map_err(|_| ConfigNativeError::DependencyUnavailable("SOCKET_READ_FAILED"))?;
+                if out.len() > MAX_NATIVE_RESPONSE_BYTES {
+                    return Err(ConfigNativeError::Internal("WIRE_RESPONSE_TOO_LARGE"));
+                }
+                Ok(out)
+            })
+            .await
+            .map_err(|_| ConfigNativeError::Internal("SOCKET_CLIENT_JOIN_FAILED"))??;
 
         let wire_resp: ConfigNativeWireResponse = serde_json::from_slice(&raw_resp)
             .map_err(|_| ConfigNativeError::Internal("WIRE_RESPONSE_JSON_INVALID"))?;
@@ -2506,9 +2607,8 @@ mod tests {
             recovery: RecoverySnapshot::unverified_fail_closed(),
             external_effects_enabled: false,
         };
-        let closed_gate: OpEntryGate = Arc::new(move || {
-            evaluate_readiness(&closed_inputs, AdmissionSurface::OpEntry)
-        });
+        let closed_gate: OpEntryGate =
+            Arc::new(move || evaluate_readiness(&closed_inputs, AdmissionSurface::OpEntry));
         assert_eq!(
             check_op_entry_gate(Some(&closed_gate)),
             Err(ConfigNativeError::NotReady("OP_ENTRY_NOT_READY"))
@@ -2526,9 +2626,8 @@ mod tests {
             recovery: RecoverySnapshot::genesis(),
             external_effects_enabled: false,
         };
-        let open_gate: OpEntryGate = Arc::new(move || {
-            evaluate_readiness(&open_inputs, AdmissionSurface::OpEntry)
-        });
+        let open_gate: OpEntryGate =
+            Arc::new(move || evaluate_readiness(&open_inputs, AdmissionSurface::OpEntry));
         assert!(check_op_entry_gate(Some(&open_gate)).is_ok());
     }
 
