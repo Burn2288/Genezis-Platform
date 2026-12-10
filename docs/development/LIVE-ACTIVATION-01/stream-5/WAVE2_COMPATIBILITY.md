@@ -175,3 +175,27 @@ pub(crate) fn check_provider_lineage<'a>(chain: &'a VerifiedReceiptChain,
 VerifiedReceiptChain is explicitly cryptographic evidence, not current key trust or Session authority. ProviderReceiptLineage borrows the actual sealed policy/provider objects and checks policy version/hash/issuer metadata, provider identity/nonce/MAC/time and registry lineage. It is not BoundBootstrapSubject. Source issuance/final authority remains IN_PROGRESS pending published S4 locked proof APIs and S3 current key/reviewer/sign accessors; no dummy authority constructor is supplied. Independent verifier/nomination roles remain checked by their actual current scopes, not by requiring unrelated issuer IDs to differ; reviewer must be independently eligible/distinct from owner and nomination issuer as required by the actual registry/service identity.
 
 Targeted tests authored inside the new receipt module cover valid/tampered/wrong-key/wrong-purpose Ed25519, duplicate/unknown/missing-null/unsafe-integer inputs, reviewer-bound nomination digest, whole-chain success, expiry and signed context rebinding. They are NOT_RUN until the actual combined module graph is published by ROOT/S1. rustfmt edition2024 and git diff --check pass; no standalone/mount harness result or old normalCargo result is attributed to these new files.
+
+### R2 issuance/current-source dependency handoff
+
+Checkpoint68093cc8 implements same-UOW `check_locked_lineage(ProviderReceiptLineage, LockedReceiptInputs, &IdentityUnitOfWork, &DbUtc) -> Result<LockedReceiptLineage, ReceiptError>` against actual S4 e01ec7cb Locked<T>/row/matches APIs. It checks BOUND context/admission/three stored signed receipt bodies+digests, source/provider/policy/reviewer linkage and expiry. LockedReceiptLineage remains explicitly non-authoritative.
+
+Checkpoint1c64c159 implements receipt issuance against actual S3 a03bc32f current signing_issuer/with_signing_key/reviewer APIs:
+
+```rust
+issue_candidate(&BootstrapPolicy, &VerifiedProviderAssertion,
+    &Locked<ContextRow>, &Locked<AdmissionRow>, &IdentityUnitOfWork, &DbUtc)
+    -> Result<VerifiedTelegramCandidateReceipt, ReceiptError>;
+issue_nomination(&BootstrapPolicy, &VerifiedTelegramCandidateReceipt,
+    &Locked<ContextRow>, &Locked<AdmissionRow>, &Locked<ReceiptRecord>,
+    &IdentityUnitOfWork, &DbUtc) -> Result<BootstrapNominationSourceReceipt, ReceiptError>;
+issue_final(&BootstrapPolicy, &VerifiedTelegramCandidateReceipt, &BootstrapNominationSourceReceipt,
+    &Locked<ContextRow>, &Locked<AdmissionRow>, &Locked<ReceiptRecord>, &Locked<ReceiptRecord>,
+    &IdentityUnitOfWork, &DbUtc) -> Result<VerifiedTelegramBootstrapReceipt, ReceiptError>;
+```
+
+All live signing is private to this source component and takes sealed policy/current keys plus actual locked rows; no raw signing public API, caller-selected project/reviewer or claimed identity constructs authority. Candidate binds actual provider assertion; nomination selects the current scoped distinct reviewer and generates one addressed project; final verifies persisted immutable candidate/nomination. Service must persist each via exact current CAS and return only matching committed outcomes, never an uncommitted fresh receipt as delivered result. Existing stored nomination replay must return the old signed nomination, not call issuance again. Crypto/current key re-verification of all signatures is included in provider-lineage checking.
+
+**Single remaining consolidated coordination dependency for the final closed source factory:** published S1/S4 typed current-source capability/API that proves (a) actual private context-cookie+CSRF authentication, (b) locked current provider tuple reservation/current identity and epoch for CREATE_RESERVED or EXISTING_EXACT_BINDING, (c) current external normal readiness/auth_generation/privacy/schema gate, and (d) current CAS/consume lineage and the same primary UOW binding. S4 e01ec7cb exposes actual Context/Admission locks and SchemaGate, but explicitly not those missing authority checks; S1 aa1b8331 exposes selectors, not a validated current-source gate. S3 current policy/provider inputs and receipt crypto are now concrete. Required final factory input must be non-publicly constructible from booleans/IDs/row DTOs and must provide actual current check plus transaction binding, not merely Arc metadata. ROOT should relay the exact S1/S4 import/accessors after publication; S5 can then complete native BoundBootstrapSubject/TrustedSessionIngress production inside the audience child without widening parent visibility. This is a peer engineering dependency, not missing live provider/reviewer provisioning or a request for user approval/new ownership.
+
+No substitute factory is supplied while that prerequisite is absent. Thus source component remains **PARTIAL_WITH_EXPLICIT_BLOCKERS**, not helper-only whole READY. Targeted tests are authored but NOT_RUN; published combined source with actual module graph/current peers is required before normal integrated Cargo and focused crypto/source tests. Product-component code changes are limited to the two explicitly owned new Rust files; documentation to the two owned Markdown files. Frozen D2, manifests/dependencies/vendor, SecretResolver, historical tests/migrations and protected CI remain unchanged.
