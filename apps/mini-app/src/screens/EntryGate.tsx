@@ -8,7 +8,6 @@
  *   with empty `permitted_actions`.
  */
 import { useState, type FormEvent } from "react";
-import { hasInstalledTelegramProviderClient } from "../bridge/telegram";
 import type { PresentationRole, SyntheticPersona } from "../api/types";
 import { useI18n } from "../i18n";
 import { DEV26_SHELL_COPY_EN } from "../i18n/en";
@@ -61,6 +60,7 @@ export function EntryGate({
     runtimeEnvironment,
     providerBootstrap,
     providerBootstrapAvailable,
+    providerClientState,
     providerNominationReady,
     beginProviderBootstrap,
     launchProviderLogin,
@@ -299,13 +299,15 @@ export function EntryGate({
               <p role="status" data-testid="provider-bootstrap-state" style={{ margin: 0 }}>{providerBootstrap.state}</p>
               {providerBootstrap.state === "ISSUED" && (
                 <>
-                  {!hasInstalledTelegramProviderClient() && (
+                  {providerClientState !== "READY" && (
                     <p role="status" style={{ margin: 0 }}>
-                      {locale === "ru" ? "Клиент Telegram Login для этого окна недоступен." : "Telegram Login is unavailable for this window."}
+                      {providerClientState === "LOADING"
+                        ? (locale === "ru" ? "Загрузка Telegram Login…" : "Loading Telegram Login…")
+                        : (locale === "ru" ? "Клиент Telegram Login для этого окна недоступен." : "Telegram Login is unavailable for this window.")}
                     </p>
                   )}
                   <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-login"
-                    disabled={isBusy || !hasInstalledTelegramProviderClient()} onClick={() => void launchProviderLogin()}>
+                    disabled={isBusy || providerClientState !== "READY"} onClick={() => void launchProviderLogin()}>
                     {locale === "ru" ? "Войти через Telegram Login" : "Sign in with Telegram Login"}
                   </button>
                 </>
