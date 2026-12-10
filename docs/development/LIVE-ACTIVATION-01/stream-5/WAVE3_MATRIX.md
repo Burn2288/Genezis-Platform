@@ -1,5 +1,13 @@
 # Wave3 minimal FUNCTIONAL_TEST evidence matrix
 
+## Connected-source positive-route readback (NOT_RUN)
+
+Read-only source `edd5966201bba49b9081fde2e02c1a4cd4a1dc69` / tree `5c68348fea2dfc16307f37ef0168e99de8c718bb`, with ROOT `69ceeb63dec60fe29adaca20bcf75a6f96964a74` / tree `4d6a43896fb862f13b06b33e6f7dabd7703c4c65`. Selected positive callsite route now connects verify/reserve/sign -> nomination/bind -> actual pending/factory/native SessionCompletion/source consume/SessionCommitGuard -> FIRST_OWNER real factor/proof/independent approval/native Tenant transition -> live resource register/custody/stage/control/activation wrappers. **No concrete missing call or mismatched ID/version/envelope found in that selected route.** See [exact callsite readback](WAVE2_COMPATIBILITY.md). This is engineering compatibility only, not a second audit or dynamic proof.
+
+The finite fixture plan below remains the next execution work when ROOT assigns Wave3. It should use the connected published calls and returned real resource/binding/custody versions, not a replacement fixture shortcut. S1 SDK/CSP/COOP and bounded replay work, and S3 real FIRST_OWNER UI work, remain with their current owners and were not duplicated here. No adversarial/rare-error expansion, D2 re-audit, new test/build/runtime or historical qualification occurred. S1's reported normal check of this newer source is not S5's earlier3f9377b7 normal build evidence.
+
+Criteria01–10, real provider/native/full-flow execution remain NOT_RUN by S5; live provider/reviewer provisioning PENDING; production_ready=false, achieved_level=NONE, TELEGRAM_LIVE_GUI_NOT_RUN=true, OBSERVED_ONLY, payments disabled and F14/F17 deferred. No live provisioning is required to finish this documentary check. Concrete compatibility gap list for the inspected route is empty; actual functional evidence remains required.
+
 ## Current R2 finite fixture plan — NOT_RUN
 
 Read-only planning against ROOT `02fa6b2207782f71e6274d2429c7e30fcf37edec` / tree `94476f72f145db957351bbffe4129550fa57c2e6`, plus published S4 canonical nomination/observer737beb08. No code/build/test/runtime/audit or Wave3 execution in this update. Earlier matrix/checkpoint sections remain revision-specific history; this section supersedes obsolete missing-API/fresh-ID blockers.
