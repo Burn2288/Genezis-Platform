@@ -2,7 +2,7 @@
  * DEV-25 S2: EntryGate Screen (`/app/` and `/app/entry`).
  *
  * - Establishes real server sessions via `CR-02.session.establish.v1`.
- * - Renders `data-testid="persona-select"` ONLY in loopback `SYNTHETIC_ADAPTER`
+ * - Renders `data-testid="persona-select"` ONLY with server-confirmed loopback `SYNTHETIC_ADAPTER`
  *   mode and clearly badges it `SYNTHETIC TEST ADAPTER`.
  * - Never grants client privileges; allows public read-only visitor entry
  *   with empty `permitted_actions`.
@@ -57,19 +57,23 @@ export function EntryGate({
     subjectId,
     expiresAt,
     bridgeSource,
-    bridgeInfo,
+    runtimeEnvironment,
+    syntheticEntryAvailable,
+    ownerBootstrapRequired,
     sessionExpiredNotice,
     lastError,
     lastCorrelationId,
     establishWithPersona,
-    establishWithLaunchContext,
+    establishWithTelegram,
+    bootstrapOwner,
     revokeSession,
   } = useSession();
 
   const [selectedPersona, setSelectedPersona] = useState<SyntheticPersona>("owner");
   const [submitting, setSubmitting] = useState<boolean>(false);
 
-  const isSynthetic = bridgeSource === "SYNTHETIC_ADAPTER";
+  const isSynthetic = syntheticEntryAvailable && runtimeEnvironment === "synthetic"
+    && bridgeSource === "SYNTHETIC_ADAPTER";
   const isTelegram = bridgeSource === "TELEGRAM_WEBAPP";
   const isBusy = loading || submitting;
 
@@ -87,17 +91,20 @@ export function EntryGate({
         }
         return;
       }
-      if (isTelegram && bridgeInfo.rawInitData) {
-        const ok = await establishWithLaunchContext(
-          bridgeInfo.rawInitData,
-          "bot-telegram-live",
-          "res-telegram-live",
-          { kind: "GLOBAL_OWNER" },
-        );
-        if (ok) {
-          onAuthenticated?.();
-        }
+      if (isTelegram && !ownerBootstrapRequired) {
+        const ok = await establishWithTelegram();
+        if (ok) onAuthenticated?.();
       }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleOwnerBootstrap = async () => {
+    if (isBusy) return;
+    setSubmitting(true);
+    try {
+      if (await bootstrapOwner()) onAuthenticated?.();
     } finally {
       setSubmitting(false);
     }
@@ -203,6 +210,37 @@ export function EntryGate({
         </div>
       )}
 
+      {!isSynthetic && !isTelegram && !loading && (
+        <div className="card stack-sm" data-testid="telegram-open-notice" role="status">
+          <p style={{ margin: 0 }}>
+            {locale === "ru"
+              ? "Откройте @GenezisPlatformBot в Telegram и запустите Mini App."
+              : "Open @GenezisPlatformBot in Telegram and launch the Mini App."}
+          </p>
+          <a href="https://t.me/GenezisPlatformBot">@GenezisPlatformBot</a>
+          <a href="https://genezis.jcmir.ru/app/">https://genezis.jcmir.ru/app/</a>
+        </div>
+      )}
+
+      {ownerBootstrapRequired && isTelegram && (
+        <div className="card stack-sm" data-testid="owner-bootstrap-card">
+          <p style={{ margin: 0 }}>
+            {locale === "ru"
+              ? "Сервер подтвердил Telegram-сессию. Для первого владельца требуется явная инициализация."
+              : "The server verified your Telegram session. Initialize the first owner explicitly."}
+          </p>
+          <button
+            type="button"
+            data-testid="owner-bootstrap-btn"
+            className="btn btn-primary touch-target"
+            disabled={isBusy}
+            onClick={() => void handleOwnerBootstrap()}
+          >
+            {isBusy ? t.states.ui.loading : "Owner Bootstrap"}
+          </button>
+        </div>
+      )}
+
       {authenticated && subjectId ? (
         <div className="card stack-sm">
           <span className="status-badge status-badge--ok" role="status">
@@ -242,6 +280,7 @@ export function EntryGate({
         </div>
       ) : null}
 
+      {(isSynthetic || (isTelegram && !ownerBootstrapRequired && !authenticated)) && (
       <form className="card stack-sm" onSubmit={(ev) => void handleSubmit(ev)} noValidate>
         {isSynthetic && (
           <>
@@ -290,7 +329,7 @@ export function EntryGate({
               {isBusy ? t.states.ui.loading : t.entry.submitBtn}
             </button>
           )}
-          <button
+          {isSynthetic && <button
             type="button"
             data-testid="visitor-continue-btn"
             className="btn btn-secondary touch-target"
@@ -299,8 +338,8 @@ export function EntryGate({
             onClick={() => onContinueVisitor?.("proj-alpha", "comm-alpha")}
           >
             {t.entry.continueVisitorBtn}
-          </button>
-          {onOpenBootstrap && (
+          </button>}
+          {isSynthetic && onOpenBootstrap && (
             <button
               type="button"
               data-testid="entry-bootstrap-btn"
@@ -314,6 +353,7 @@ export function EntryGate({
           )}
         </div>
       </form>
+      )}
     </section>
   );
 }
