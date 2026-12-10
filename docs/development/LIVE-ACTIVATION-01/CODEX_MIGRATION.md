@@ -1,5 +1,13 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — Wave2 complete, Wave3 assigned, 2026-12-10
+
+This section supersedes earlier pending B07/B08/stream-discovery status below; retain that history. Exactly ROOT and the five existing durable Codex chats remain. Wave0/1/2=100%; Wave3/4/Final=0%; engineering=65%, delta+6 from59; ROOT coordination3/7=43%. Independent acceptance=NOT_SUBMITTED. No new chat, subagent, automation or extra engineering session.
+
+Final published Wave2 implementation: `ffbeeb7de7b18e39ea7decd702c0598c5f621b00`, tree `f8abcaca0593c36fc92af824f0cc74bb26a9c4e6`. Physical Stream4 ran Linux Rust1.85 `cargo check --locked --offline --release -p genezis-core`: exit0,51.96s; evidence commit `3d6756a5` retains the same tree. This closes implementation/build gates, not functional execution or signed maintenance apply. Protected inputs and main remain unchanged. Current source includes real OIDC root-id/SDK, native Session/FIRST_OWNER/Tenant, BYOB stage/control/activation, bounded stored source replay and scoped login headers.
+
+[Wave3 allocation and finite contract](WAVE3_EXECUTION.md): Stream1 runtime support/fixes; Stream2 security target; Stream3 functional target and browser journey; Stream4 shared disposable fixture/runner; Stream5 read-only compatibility/matrix. Register each exact path before edits; sole editor per file. Existing published stream branches continue; preserve all worktrees. Source/results go through GitHub. All functional criteria, signed apply, real Telegram GUI/live provisioning remain NOT_RUN/PENDING as applicable. Cache loss before completed admission requires new admission; no bearer recovery is claimed. No main/VDS/Cloudflare/secrets/deployment/DEV37 or STANDARD/HIGH_PRODUCTION.
+
 ## Current B08 prerequisite / no repeated runtime tests — 2026-12-10
 
 Runtime sources now integrated: Stream1 c62bf899 (genuine Telegram admission/current actor, browser wizard/worker wiring, explicit loopback Bot API fixture input, validated pilot effects startup), Stream2 767b8982, accepted UI068e73c7 and pipeline baa3cf6f. Stream5 ordinary Cargo1.85 release check of integrated source14cfa6e605b3f0e955cebcd50d240ab5e4f45104/tree5b93c92f8e7d5ea3ca59e3531e853c7d8504f0d6 completed exit0; report3b0f3698 integrated. This is compile checking, not linked artifact, runtime or functional PASS.
