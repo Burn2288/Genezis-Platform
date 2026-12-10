@@ -1,5 +1,17 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Active monitoring / first accepted Wave2 component — 2026-12-10
+
+ROOT is actively waiting on the same five threads with per-thread cursors; no background wake-up is assumed after a completed ROOT turn. User explicitly requested continued monitoring and per-stream bars. Initial post-compaction greeting-only endings in Stream2 and Stream5 were not accepted as deliveries; the same existing threads were resumed, without new agents.
+
+Physical Stream3 published d698400c→95640da5→068e73c7caf9cce25d27cebe0babe2b7093f61a9/tree29654688f50c37d983888fc7d803f39808d20bf8. ROOT inspected all3 owned files, exact Base ancestry/tree/path diff and diff-check. Runtime response was aligned to actual Stream1 GET/v2/runtime/capabilities.synthetic_personas. ROOT identified and returned one concrete reload/replay issue; final fix first reads existing cookie Session and performs initData exchange only for definite missing/expired session, not UNKNOWN/503/restricted. Current opaque session_id and pending-bootstrap flag remain server seams for Stream1. Reported pinned Node22.14 build and targeted mocks exit0; these are mock-only, not real Telegram GUI. Accepted component merged at21f19d3309bc0bfab68cf48958c7ac4d0c076faf, not acceptance of whole integration.
+
+Stream5 documentary delivery62f10beb527ea307e4b1ff66e82f89152d1f23e8/treed5766156bd7c900d39af9e41468b8fa50fecf258 was checked (only2 owned Markdown paths) and merged ata20ca8136f10f9d84d8431d5017d7a16adad8a4f. Its matrix rows remain NOT_RUN; initial docs complete, final integrated delta review pending. Their historical hypotheses do not override the later auditor dispositions or runtime seam decisions.
+
+Other current partial checkpoints: Stream1 transport0d5d76bd (3 component tests/check passed; live identity continuation active under B01 approval); Stream2ea814d18 (bridges, actual call sites continuation under B05; B06 six exact dependencies presented before edits); Stream4 4bdb704b (runner/workflow, meaningful failure-summary/parser/cleanup checks; packager continuation under B03; no E2E/release artifact yet). Do not count these partials as complete gates or fixture results as live PASS.
+
+Engineering_progress=41%, delta+6: base35 + accepted physical Stream3 gate30/5. Wave2=20% (1/5 gates:4 complete implementation deliveries+published integrated checks); Wave0/1=100%; Wave3/4/Final=0%; independent acceptance0%. ROOT29%; physical Stream1~50%, Stream2~80% partial bridges, Stream3=100% component delivery/IDLE pending integration issues, Stream4~80% partial pipeline, Stream5=100% initial docs/IDLE pending delta review. No overall percentage is inferred by averaging these stream bars. Main/VDS/Cloudflare unchanged.
+
 ## STREAM RECOVERY — канал восстановлен, поручения доставлены 5/5
 
 2026-12-10, последующая повторная проверка по просьбе владельца. CODEX_STREAM_DISCOVERY=PASS; EXISTING_STREAMS_FOUND=5/5; STREAM_ASSIGNMENTS_DELIVERED=5/5. Предыдущие блокеры ниже — исторические результаты до восстановления, больше не текущая остановка. Причинная связь с VPN не установлена.
