@@ -842,11 +842,12 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         Err(code) => return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, code),
     };
 
-    // Step 2: Check CLI --mode == config.process_mode and external_effects_enabled == false.
+    // Step 2: Match process mode; synthetic retains the DEV-23 effects ban.
+    // Pilot uses only the validated server configuration flag.
     if static_config.assert_process_mode(params.mode_str).is_err() {
         return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "PROCESS_MODE_MISMATCH");
     }
-    if static_config.external_effects_enabled() {
+    if static_config.environment() == "synthetic" && static_config.external_effects_enabled() {
         return CliCommandOutput::err(
             readiness::EXIT_CONFIG as u8,
             "EXTERNAL_EFFECTS_FORBIDDEN_IN_DEV23",
@@ -999,7 +1000,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         db_clock_skew_secs,
         draining: false,
         recovery,
-        external_effects_enabled: false,
+        external_effects_enabled: static_config.external_effects_enabled(),
     };
 
     let shutdown = Arc::new(readiness::ShutdownCoordinator::new());
