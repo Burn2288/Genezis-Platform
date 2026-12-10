@@ -42,8 +42,22 @@ export async function requestJson(input) {
  const bytes=input.body_text!==undefined?Buffer.from(input.body_text):input.body===undefined?null:Buffer.from(JSON.stringify(input.body));if(bytes&&bytes.length>65536)throw Error('FIXTURE_BODY_LIMIT');
  return new Promise((resolve,reject)=>{const q=(u.protocol==='https:'?https:http).request(u,{method:input.method??'GET',headers:input.headers??{},ca:u.protocol==='https:'?fs.readFileSync(input.ca_file):undefined,timeout:10000},r=>{let chunks=[],size=0;r.on('data',c=>{size+=c.length;if(size>2*1024*1024){r.destroy();reject(Error('FIXTURE_RESPONSE_LIMIT'));}else chunks.push(c);});r.on('error',()=>reject(Error('FIXTURE_RESPONSE_FAILED')));r.on('end',()=>{const text=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(text);}catch{body=text;}resolve({status:r.statusCode,headers:r.headers,body});});});q.on('timeout',()=>q.destroy());q.on('error',()=>reject(Error('FIXTURE_REQUEST_FAILED')));if(bytes)q.write(bytes);q.end();});
 }
+// Ordinary external Telegram envelope only; no Inbox/effect/authority objects.
+function membershipEnvelope(bot,scenario){
+ const positive=n=>Number.isSafeInteger(n)&&n>0;
+ if(!positive(bot.id)||!Number.isSafeInteger(bot.chat_id)||bot.chat_id>=0||!positive(scenario.update_id)||!positive(scenario.date)||!positive(scenario.user_id)||!['creator','administrator','member','left','kicked','restricted'].includes(scenario.status))throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ if(scenario.status==='restricted'&&typeof scenario.is_member!=='boolean')throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ const user={id:scenario.user_id,is_bot:false,first_name:'Synthetic'};
+ const member={user,status:scenario.status,...(scenario.status==='restricted'?{is_member:scenario.is_member}:{})};
+ const rows=[{update_id:scenario.update_id,chat_member:{chat:{id:bot.chat_id,type:'supergroup',title:'Synthetic fixture'},from:{id:bot.id,is_bot:true,first_name:'Synthetic'},date:scenario.date,old_chat_member:{user,status:'left'},new_chat_member:member}}];
+ if(Buffer.byteLength(JSON.stringify(rows))>4096)throw Error('FIXTURE_MEMBERSHIP_INPUT_INVALID');
+ return rows;
+}
 export async function serve(config,readyPath){
- const counts={},modes=new Map();let sequence=0,lastStart=null;
+ const counts={},modes=new Map(),rights=new Map(),membership=new Map();let sequence=0,lastStart=null;
+ // A declared private mock scenario may provide one retained update per BYOB.
+ // No implicit event and no ACK/offset advance: repeated polls exercise dedup.
+ for(const b of config.bots)if(b.membership!==undefined){if(b===config.bots[0])throw Error('FIXTURE_BYOB_REQUIRED');membership.set(String(b.id),membershipEnvelope(b,b.membership));}
  const key=crypto.createPublicKey(readPrivateBytes(config.oidc.private_key));
  if(key.asymmetricKeyType!=='rsa'||key.asymmetricKeyDetails.modulusLength<2048)throw Error('FIXTURE_RSA_INVALID');
  const jwk=key.export({format:'jwk'});const jwks={keys:[{...jwk,kid:config.oidc.key_id,alg:'RS256',use:'sig'}]};
@@ -64,14 +78,30 @@ export async function serve(config,readyPath){
   if(req.method==='GET'&&req.url==='/__fixture/start')return json(res,lastStart?200:404,lastStart?{url:lastStart}:{error:'START_NOT_OBSERVED'});
   if(req.method==='GET'&&req.url==='/__fixture/counts')return json(res,200,{...counts});
   if(req.method==='POST'&&req.url==='/__fixture/mode'){const b=await body(req);if(!['ok','definite_failure','ambiguous'].includes(b.mode))throw Error();modes.set(String(b.bot_id),b.mode);return json(res,200,{ok:true});}
+  // Private loopback scenario control. Bot/chat identity comes from the current
+  // declared BYOB config; callers supply only external provider observations.
+  if(req.method==='POST'&&(req.url==='/__fixture/membership'||req.url==='/__fixture/rights')){
+   const input=await body(req),b=config.bots.find(b=>String(b.id)===String(input.bot_id));
+   if(!b||b===config.bots[0])throw Error('FIXTURE_BYOB_REQUIRED');
+   if(req.url==='/__fixture/rights'){if(typeof input.rights!=='boolean')throw Error();rights.set(String(b.id),input.rights);}
+   else if(input.membership===null)membership.delete(String(b.id));
+   else membership.set(String(b.id),membershipEnvelope(b,input.membership));
+   return json(res,200,{ok:true});
+  }
   const match=/^\/bot([^/]+)\/([A-Za-z]+)$/.exec(req.url??'');if(!match)return json(res,404,{ok:false,error_code:404});
   const method=match[2];counts[method]=(counts[method]??0)+1;
   const b=config.bots.find(b=>b.token===match[1]);if(!b)return json(res,401,{ok:false,error_code:401});
   const input=await body(req);
+  if(method==='getUpdates'){
+   let allowed=input.allowed_updates;if(typeof allowed==='string')allowed=JSON.parse(allowed);
+   if(b===config.bots[0]||Number(input.limit)!==1||Number(input.timeout)!==0||!Array.isArray(allowed)||allowed.length!==1||allowed[0]!=='chat_member'||input.offset!==undefined)return json(res,400,{ok:false,error_code:400,description:'Unsupported fixture poll'});
+   return json(res,200,{ok:true,result:membership.get(String(b.id))??[]});
+  }
+  const hasRights=rights.get(String(b.id))??(b.rights!==false);
   if(method==='getMe')return json(res,200,{ok:true,result:{id:b.id,is_bot:true,first_name:'Synthetic',username:b.username}});
   if(['getChat','getChatMember','sendMessage','approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)&&!(b.allowed_chat_ids??[b.chat_id]).map(String).includes(String(input.chat_id??b.chat_id)))return json(res,400,{ok:false,error_code:400,description:'Synthetic chat not configured'});
   if(method==='getChat')return json(res,200,{ok:true,result:{id:Number(input.chat_id??b.chat_id),type:'supergroup',title:'Synthetic fixture'}});
-  if(method==='getChatMember')return json(res,200,{ok:true,result:{status:b.rights===false?'member':'administrator',user:{id:b.id,is_bot:true,first_name:'Synthetic'},can_delete_messages:b.rights!==false,can_restrict_members:b.rights!==false,can_invite_users:b.rights!==false,can_post_messages:b.rights!==false,can_manage_chat:b.rights!==false,can_change_info:b.rights!==false,can_pin_messages:b.rights!==false,can_manage_topics:b.rights!==false}});
+  if(method==='getChatMember')return json(res,200,{ok:true,result:{status:hasRights?'administrator':'member',user:{id:b.id,is_bot:true,first_name:'Synthetic'},can_delete_messages:hasRights,can_restrict_members:hasRights,can_invite_users:hasRights,can_post_messages:hasRights,can_manage_chat:hasRights,can_change_info:hasRights,can_pin_messages:hasRights,can_manage_topics:hasRights}});
   if(method==='sendMessage'){let markup=input.reply_markup;if(typeof markup==='string')markup=JSON.parse(markup);for(const row of markup?.inline_keyboard??[])for(const button of row)if(button.web_app?.url)lastStart=button.web_app.url;const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:{message_id:++sequence,date:Math.floor(Date.now()/1000),chat:{id:Number(input.chat_id),type:'supergroup'},text:'Synthetic fixture response'}});}
   if(['approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)){const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:true});}
   return json(res,400,{ok:false,error_code:400,description:'Unsupported fixture method'});
