@@ -438,8 +438,8 @@ async fn current_trust_check(p:&PreparedPilot) {
 
 struct ByobFlow {resource:String,resource_version:u64,binding:String,binding_version:u64,receipt:String,bot:String}
 fn mock_mode(p:&PreparedPilot,bot:&str,mode:&str,rights:Option<bool>) {
-    let mut body=serde_json::json!({"bot_id":bot,"mode":mode});if let Some(rights)=rights {body["rights"]=Value::Bool(rights);}
-    let response=p.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/mode",p.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":body})).expect("actual mock outcome control failed");ok(&response);
+    ok(&p.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/mode",p.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"bot_id":bot,"mode":mode}})).expect("actual mock outcome control failed"));
+    if let Some(rights)=rights {ok(&p.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/rights",p.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"bot_id":bot,"rights":rights}})).expect("actual mock rights control failed"));}
 }
 async fn native_byob_checks(p:&PreparedPilot,flow:&mut OwnerFlow,r:&reviewer::PreinstalledReviewer)->ByobFlow {
     let registered=actual_mutation(p,flow,r,"CR-01.resource.register.v1",mutation(&flow.project,flow.version,serde_json::json!({"community_id":flow.community,"name":"Actual security resource","resource_type":"GROUP"})));
@@ -454,12 +454,24 @@ async fn native_byob_checks(p:&PreparedPilot,flow:&mut OwnerFlow,r:&reviewer::Pr
     // External mock rights change is a fixture input, never a stored signed
     // rights edit. A missing mock capability must FAIL the positive control.
     mock_mode(p,&bot,"ok",Some(false));
-    let denied_control=actual_mutation(p,flow,r,"CR-01.resource.control.verify.v1",mutation(&flow.project,resource_version,serde_json::json!({"resource_id":resource,"provider_chat_id":p.byob_chat_id.to_string()})));
-    assert!(denied_control["bot_rights"]["can_invite_users"]==false,"mock missing-rights input was not observed by actual provider");
-    resource_version=number(&denied_control,"version");
-    let activation=mutation(&flow.project,binding_version,serde_json::json!({"intent":"BINDING","binding_id":binding,"verification_id":field(&denied_control,"evidence_id")}));
-    let activation=approved_mutation(p,flow,r,"CR-01.binding.activate.v1",activation);
-    denied_unchanged(p,&mut flow.browser,"/v2/contracts/CR-01.binding.activate.v1",activation,"missing-real-bot-rights").await;
+    let denied_request=approved_mutation(p,flow,r,"CR-01.resource.control.verify.v1",mutation(&flow.project,resource_version,serde_json::json!({"resource_id":resource,"provider_chat_id":p.byob_chat_id.to_string()})));
+    let denied_proof=field(&denied_request["security_references"],"proof_id");
+    let before=snapshot(p).await;let before_state=p.read_aggregate_private().await.expect("actual before-rights observation");
+    let denied_control=flow.browser.contract(p,"CR-01.resource.control.verify.v1",denied_request);
+    rejected(denied_control["status"].as_u64().expect("actual missing-rights HTTP status") as u16,"missing-real-bot-rights");
+    let after=snapshot(p).await;
+    // External probe follows a committed native proof consumption. That normal
+    // phase receipt/proof binding is expected; no authority/BYOB/effect may change.
+    let mut before_counts=before.clone();before_counts["state_digest"]=after["state_digest"].clone();
+    no_authority_or_effect_delta(&before_counts,&after);
+    let after_state=p.read_aggregate_private().await.expect("actual after-rights observation");
+    let mut expected=before_state;
+    let old=expected["step_up"]["proofs"][&denied_proof].clone();let bound=&after_state["step_up"]["proofs"][&denied_proof];
+    assert!(bound["state"]=="BOUND"&&bound["mutation_receipt_id"].as_str().is_some_and(|v|!v.is_empty())&&bound["bound_at"].as_str().is_some(),"actual preparing proof was not commit-bound");
+    let mut permitted=old;for key in ["state","mutation_receipt_id","bound_at"] {permitted[key]=bound[key].clone();}
+    assert!(permitted==*bound,"missing rights changed proof beyond expected consumption");
+    expected["step_up"]["proofs"][&denied_proof]=bound.clone();
+    assert!(expected==after_state,"missing rights changed state beyond actual committed proof consumption");
     mock_mode(p,&bot,"ok",Some(true));
     let control=actual_mutation(p,flow,r,"CR-01.resource.control.verify.v1",mutation(&flow.project,resource_version,serde_json::json!({"resource_id":resource,"provider_chat_id":p.byob_chat_id.to_string()})));
     assert!(control["bot_rights"]["can_invite_users"]==true,"real rights positive control failed");
@@ -480,44 +492,46 @@ async fn byob_credential_and_outcome_checks(p:&PreparedPilot,flow:&OwnerFlow,byo
     let state=p.read_aggregate_private().await.expect("read-only actual grant observation");
     let grants=state["authority"]["grants"].as_object().expect("actual native grant map missing");
     let grant=grants.values().find(|g|g["subject_id"]==flow.subject&&g["status"]=="ACTIVE"&&g["actions"].as_array().is_some_and(|a|a.iter().any(|v|v=="moderation.restrict"))).expect("actual owner native moderation grant missing");
-    let grant=field(grant,"id");
-    let queue=|resource:&str|serde_json::json!({"op":"queue_restrict_chat_member","grant_id":grant,"resource_id":resource,"provider_user_id":"10055","request_key":fresh_request()});
-    let before=snapshot(p).await;
-    let foreign=p.worker(flow.browser.session_cookie(),queue(&fresh_request())).expect("actual foreign resource worker response");
-    rejected(foreign["status"].as_u64().expect("worker HTTP status") as u16,"foreign-BYOB-resource");
-    no_authority_or_effect_delta(&before,&snapshot(p).await);
+    let binding=&state["byob"]["bindings"][&byob.binding];
+    let base=serde_json::json!({"binding_id":byob.binding,"custody_receipt_id":byob.receipt,"binding_epoch":number(binding,"epoch"),"credential_epoch":number(binding,"credential_epoch"),"resource_id":byob.resource,"grant_id":field(grant,"id")});
+    let rule=serde_json::json!({"ruleId":"live-membership-security","tenantId":flow.project,"resourceId":byob.resource,"version":1,"enabled":true,"trigger":"MODERATION_FACT","predicate":{"op":"eq","field":"fact.kind","value":"TELEGRAM_MEMBERSHIP_PRESENT"},"actions":[{"type":"restrict","durationSeconds":30,"dimension":"sendMessages"}],"limitsVersion":2});
+    let mut config=base.clone();config["op"]=serde_json::json!("configure_membership_rule");config["rule_json"]=serde_json::json!(serde_json::to_string(&rule).expect("declared RuleSpec configuration"));
+    let saved=ok(&p.worker(flow.browser.session_cookie(),config).expect("actual RuleSpec save"));
+    assert!(saved["status"]=="RULE_SAVED","actual rule configuration did not save");
+    let mut poll=base;poll["op"]=serde_json::json!("poll_membership_event");poll["rule_id"]=saved["rule_id"].clone();poll["rule_version"]=serde_json::from_str(&field(&saved,"rule_version")).expect("actual canonical saved rule version");
+    for (field_name,replacement,family) in [("resource_id",serde_json::json!(fresh_request()),"foreign-BYOB-resource"),("binding_id",serde_json::json!(fresh_request()),"foreign-BYOB-binding"),("credential_epoch",serde_json::json!(number(binding,"credential_epoch")+1),"wrong-BYOB-credential-epoch")] {
+        let mut denied=poll.clone();denied[field_name]=replacement;
+        let before=snapshot(p).await;let response=p.worker(flow.browser.session_cookie(),denied).expect("actual foreign/stale worker response");
+        rejected(response["status"].as_u64().expect("worker HTTP status") as u16,family);no_authority_or_effect_delta(&before,&snapshot(p).await);
+    }
     let path=token_file(&p.fixture.work,&byob.receipt);let original=std::fs::read(&path).expect("actual private credential read");
     let restore=RestorePrivate {path:path.clone(),bytes:original};
-    // Test missing and platform-token substitution against the actual protected
-    // credential store. No alternate token source may rescue either operation.
     std::fs::write(&path,[]).expect("disposable missing credential input");
-    let before=snapshot(p).await;
-    let missing=p.worker(flow.browser.session_cookie(),queue(&byob.resource)).expect("actual missing credential worker response");
-    rejected(missing["status"].as_u64().expect("worker status") as u16,"missing-BYOB-credential");
-    no_authority_or_effect_delta(&before,&snapshot(p).await);
+    let before=snapshot(p).await;let missing=p.worker(flow.browser.session_cookie(),poll.clone()).expect("actual missing credential response");
+    rejected(missing["status"].as_u64().expect("worker status") as u16,"missing-BYOB-credential");no_authority_or_effect_delta(&before,&snapshot(p).await);
     std::fs::write(&path,p.fixture.inputs.get("PLATFORM_BOT_TOKEN").expect("platform input").as_bytes()).expect("disposable platform substitution input");
-    let before=snapshot(p).await;
-    let substituted=p.worker(flow.browser.session_cookie(),queue(&byob.resource)).expect("actual platform substitution response");
-    rejected(substituted["status"].as_u64().expect("worker status") as u16,"platform-token-not-BYOB");
-    no_authority_or_effect_delta(&before,&snapshot(p).await);drop(restore);
-    // This security control uses actual policy-authorized local queue -> Outbox
-    // -> adapter. It does NOT claim automatic policy-event producer qualification.
-    mock_mode(p,&byob.bot,"definite_failure",None);
+    let before=snapshot(p).await;let substituted=p.worker(flow.browser.session_cookie(),poll.clone()).expect("actual platform substitution response");
+    rejected(substituted["status"].as_u64().expect("worker status") as u16,"platform-token-not-BYOB");no_authority_or_effect_delta(&before,&snapshot(p).await);drop(restore);
+    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("external provider clock").as_secs();
+    let event=|update:u64| {ok(&p.fixture.request(&serde_json::json!({"url":format!("{}/__fixture/membership",p.mock_ready.bot_api_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"bot_id":byob.bot,"membership":{"update_id":update,"date":now,"user_id":10055,"status":"member"}}})).expect("actual external provider event input"));};
+    mock_mode(p,&byob.bot,"definite_failure",None);event(73011);
     let definite_before=actual_send_count(&p.mock_ready.bot_api_url);
-    let queued=ok(&p.worker(flow.browser.session_cookie(),queue(&byob.resource)).expect("actual definite queue"));let definite=field(&queued,"operation_id");
-    ok(&p.worker(flow.browser.session_cookie(),serde_json::json!({"op":"run_effect","operation_id":definite})).expect("actual definite runner"));
-    let mut db=p.fixture.connect().await.expect("actual effect observer connection");
-    assert_eq!(actual_send_count(&p.mock_ready.bot_api_url),definite_before+1,"definite case did not make exactly one actual adapter request");
-    definite_rejection(&observe_effect(&mut db,&definite,actual_send_count(&p.mock_ready.bot_api_url)).await);
-    mock_mode(p,&byob.bot,"ambiguous",None);
+    let definite=ok(&p.worker(flow.browser.session_cookie(),poll.clone()).expect("actual definite provider policy pipeline"));
+    assert!(definite["status"]=="POLICY_EVALUATED"&&definite["disposition"]=="MATCH","actual definite causal evaluation did not match");
+    let definite_id=field(&definite,"operation_id");field(&definite,"inbox_event_id");field(&definite,"evaluation_id");field(&definite,"causal_commit_id");field(&definite,"plan_id");
+    assert_eq!(actual_send_count(&p.mock_ready.bot_api_url),definite_before+1,"definite policy did not make exactly one actual adapter request");
+    let mut db=p.fixture.connect().await.expect("actual effect observer connection");definite_rejection(&observe_effect(&mut db,&definite_id,actual_send_count(&p.mock_ready.bot_api_url)).await);
+    mock_mode(p,&byob.bot,"ambiguous",None);event(73012);
     let ambiguous_before=actual_send_count(&p.mock_ready.bot_api_url);
-    let queued=ok(&p.worker(flow.browser.session_cookie(),queue(&byob.resource)).expect("actual ambiguous queue"));let ambiguous=field(&queued,"operation_id");
-    ok(&p.worker(flow.browser.session_cookie(),serde_json::json!({"op":"run_effect","operation_id":ambiguous})).expect("actual ambiguous runner"));
-    assert_eq!(actual_send_count(&p.mock_ready.bot_api_url),ambiguous_before+1,"ambiguous case did not make exactly one actual adapter request");
-    let first=observe_effect(&mut db,&ambiguous,actual_send_count(&p.mock_ready.bot_api_url)).await;
-    let later=p.worker(flow.browser.session_cookie(),serde_json::json!({"op":"run_effect","operation_id":ambiguous})).expect("actual subsequent worker tick");
+    let ambiguous=ok(&p.worker(flow.browser.session_cookie(),poll.clone()).expect("actual ambiguous provider policy pipeline"));
+    assert!(ambiguous["status"]=="POLICY_EVALUATED"&&ambiguous["disposition"]=="MATCH","actual ambiguous causal evaluation did not match");let ambiguous_id=field(&ambiguous,"operation_id");
+    assert_eq!(actual_send_count(&p.mock_ready.bot_api_url),ambiguous_before+1,"ambiguous policy did not make exactly one actual adapter request");
+    let first=observe_effect(&mut db,&ambiguous_id,actual_send_count(&p.mock_ready.bot_api_url)).await;
+    let replay=ok(&p.worker(flow.browser.session_cookie(),poll).expect("actual repeated provider poll"));
+    assert!(replay["status"]=="EVALUATION_REPLAY"&&replay["evaluation_id"]==ambiguous["evaluation_id"]&&replay["consumer_applied_count"]==0,"provider replay created new compute/consumer work");
+    let later=p.worker(flow.browser.session_cookie(),serde_json::json!({"op":"run_effect","operation_id":ambiguous_id})).expect("actual subsequent worker tick");
     assert!(later["status"]==200||later["status"]==409,"unexpected UNKNOWN worker guard status");
-    let second=observe_effect(&mut db,&ambiguous,actual_send_count(&p.mock_ready.bot_api_url)).await;ambiguous_without_resend(&first,&second);
+    let second=observe_effect(&mut db,&ambiguous_id,actual_send_count(&p.mock_ready.bot_api_url)).await;ambiguous_without_resend(&first,&second);
 }
 
 fn reviewer_input_files(p:&PreparedPilot)->(Value,std::path::PathBuf,Value) {
@@ -550,14 +564,13 @@ fn safe_output_checks(p:&PreparedPilot,r:&reviewer::PreinstalledReviewer,flow:&O
 }
 struct ExecutedSecurity {work:std::path::PathBuf,source:String,tree:String,families:std::collections::BTreeSet<&'static str>}
 fn assert_source_pin(p:&PreparedPilot) {
-    let output=std::process::Command::new("git").arg("-C").arg(p.fixture.inputs.path("REPO_ROOT").expect("repo input")).args(["rev-parse","HEAD","HEAD^{tree}"]).output().expect("source pin read failed");
+    let output=std::process::Command::new("git").arg("-c").arg(format!("safe.directory={}",p.fixture.inputs.path("REPO_ROOT").expect("repo input").display())).arg("-C").arg(p.fixture.inputs.path("REPO_ROOT").expect("repo input")).args(["rev-parse","HEAD","HEAD^{tree}"]).output().expect("source pin read failed");
     assert!(output.status.success(),"source pin command failed");let pins=String::from_utf8(output.stdout).expect("source pin encoding");let mut lines=pins.lines();
     assert!(lines.next()==Some(p.fixture.inputs.get("SOURCE_COMMIT").expect("source input"))&&lines.next()==Some(p.fixture.inputs.get("SOURCE_TREE").expect("tree input")),"security executable source pin mismatch");
 }
 async fn execute_security()->ExecutedSecurity {
     let mut p=live_activation_fixture::prepare("security").await.expect("actual installed/admitted release pilot preparation failed");assert_source_pin(&p);
     let r=install_reviewer(&p).await;
-    p.reviewer_credential=r.credential().to_owned();
     let mut families=std::collections::BTreeSet::new();
     bounded_ingress_checks(&p.fixture,&p.core_http_url,&p.origin,&p.mock_ready.bot_api_url,"/v2/telegram/webhook/platform").await;
     families.insert("webhook");families.insert("webapp_replay");
