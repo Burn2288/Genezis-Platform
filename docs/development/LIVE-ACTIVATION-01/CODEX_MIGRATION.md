@@ -1,5 +1,15 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Active monitoring / runtime composition — 2026-12-10
+
+ROOT continues native wait_threads monitoring of all five existing cloud chats at the owner's request. No new chat, subagent, automation or extra engineering session was created. Completed components stay IDLE until a useful next assignment; percentages describe the current assignment, not a stream's lifetime completion.
+
+Published intermediate integration: `0b459176bbdca74b5bec2b5bfb1ce4f13f942e5c`, tree `15d2d551d96574dbcf9c574eaef412dbdcc28851`. It combines Stream1 `20759c90e4c09d3f977464a1c24f6ead192a7ad1` (current Telegram actor bridge, actual browser wizard and pilot worker ports), Stream2 `767b8982ee87b086c3199aa02213254a90e6b7cc` (B05/B06 current custody and commit-gated live intents), and previously integrated Stream3/4 components. Stream2 reports STAGE intake only, not live ROTATE. Component checks/harnesses are not a whole-product or live Telegram result. Protected paths have zero diff from accepted main; main is unchanged.
+
+Remaining Wave2 gates: Stream1 is supplying an explicit server-only literal-loopback Bot API override for the isolated release-Core fixture; without it the default constructor always selects the real HTTPS API. Stream5 checks ordinary integrated Linux Cargo source at the earlier intermediate `a2deaf3310daafbe00d4de898bb3235d0b39294e`, tree `b128cffa40574c6c0a8b405b5287bb83e3dc3de8`; this check does not cover the later wiring delta. Sparse checkout preserves the exact manifests/source while avoiding the reported cloud disk shortage; no old working copy is destroyed. No Wave3 tests or runtime scenario has started.
+
+Engineering_progress=47%, delta0; Wave2=40% (two accepted delivery gates; runtime completion and integrated check pending), Wave0/1=100%, Wave3/4/Final=0%, independent acceptance=NOT_SUBMITTED. ROOT29%; Stream1~95% ACTIVE, Stream2~95% integrated partial/IDLE, Stream3=100% component/IDLE, Stream4=100% pipeline component/IDLE, Stream5~90% current compile assignment/ACTIVE. Preserve all prior evidence and nonclaims. Source/tree and final check results will be published before Wave3 assignment.
+
 ## Second accepted Wave2 component / release registration — 2026-12-10
 
 Physical Stream4 baa3cf6f1be19ad978ad89d7ca0a428e337ff00d/tree5720756ae8d8a07fe45dcbd8edf1606eef1a4095 reviewed: exact Base ancestry/tree, only3 assigned paths (workflow,runner,approved packager), diff-check, full workflow/runner contract and packager delta. Reported same-input packaging comparison uses native ELF fixture and does not qualify compiler/Core reproducibility. ROOT independently fetched GitHub run48547510249 jobs: registration success, release skipped. Workflow448379534 is registered without main; actual release remains NOT_BUILT/NOT_PUBLISHED. New workflow ordinary feature push runs only registration unless ROOT deliberately selects the exact-tree LIVE01_RELEASE_CANDIDATE marker; do not emit that marker before the chosen tested candidate. Stream4 merged at1c35f2d54f47a33584b36054f428e5b01800018a. No duplicate product qualification was run by ROOT.
