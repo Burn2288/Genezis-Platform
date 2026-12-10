@@ -1010,7 +1010,7 @@ pub(crate) fn bind_bootstrap_source(
         v.to_string().parse().map_err(|_| ReceiptError::Shape)
     };
     let opaque = |v: &str| -> Result<genezis_contracts::OpaqueId, ReceiptError> {
-        v.parse().map_err(|_| ReceiptError::Shape)
+        genezis_contracts::OpaqueId::try_from(v.to_owned()).map_err(|_| ReceiptError::Shape)
     };
     let generation = positive(c.auth_generation)?;
     let revision = positive(c.trust_registry_version)?;
