@@ -226,3 +226,34 @@ Ordinarily merged ROOT graph `8f9353b11f4626a2945078646579756d9d74d0c9` (tree `5
 Owned source commit `871f1176591241dca45b49f750ff22632b00ccdc` / tree `cbedf41b9577c8e9217623867eb3c227bf1b3df8` narrows `issue_candidate` admission parameter to `&bootstrap_storage::PendingCandidate`; only pending.admission() actual inserted SQL reservation can feed signing. Normal actual module graph check `cargo +1.85.0 check --locked --offline -p genezis-core --release` exited0 in41.40s (warnings). This supersedes NOT_RUN only for compilation at this specific product source, not functional criteria or later deltas. Source5e620a48 additionally verifies predecessor signatures before final signing; necessary follow-up check pending at this checkpoint. Four targeted new receipt tests are compiling through ordinary Cargo library test filter; no historical tests/runtime/PG are requested or executed.
 
 New actual S4 pending-consume `662832cbd462592de4807b6ee3a14db6c0db06b6` publishes prepare_consume / PendingConsume getters / ensure_current / claim_source and completion obligation. The structural API requirement is now concrete. Exact correctness issue to resolve before a successful final factory: `PendingConsume::bootstrap_nomination_id` is freshly allocated, whereas Frozen `12_AUTH_PRIVACY.md:192` says “BootstrapNomination.id is the service-generated nomination_receipt_id”. Final source must retain that signed ID, not manufacture a different native nomination. S5 will require equality with verified nomination.receipt_id; ROOT/S4 should use that actual stored signed ID in the capability. This is a bounded implementation correction in existing S4 scope, not a normative exception or another auditor loop.
+
+### Actual pending-consume native factory and validation result
+
+Published actual S4 PendingConsume662832cb is integrated by ordinary merge (alongside its successor ffcf4fdd, including peer-owned signed migration runtime code; none of those peer files was edited by S5). The previous missing-capability requirement is resolved structurally. The remaining signed nomination ID mismatch below is a concrete implementation correction, not missing ownership/provisioning.
+
+Actual owned native source API (`identity::audience::bootstrap_source`):
+
+```rust
+bind_bootstrap_source(pending: bootstrap_storage::PendingConsume,
+    authenticated: &AuthenticatedBootstrapContext, policy: &BootstrapPolicy,
+    assertion: &VerifiedProviderAssertion, context: &Locked<ContextRow>,
+    admission: &Locked<AdmissionRow>, schema: &bootstrap_storage::SchemaGate,
+    uow: &mut IdentityUnitOfWork, clock: &DbUtc)
+    -> Result<BoundBootstrapSource, ReceiptError>;
+BoundBootstrapSource::native(&self, &IdentityUnitOfWork, &DbUtc,
+    &Locked<ContextRow>, &Locked<AdmissionRow>, &AuthenticatedBootstrapContext,
+    &BootstrapPolicy) -> Result<(&BoundBootstrapSubject, &TrustedSessionIngress), ReceiptError>;
+BoundBootstrapSource::into_pending(self) -> bootstrap_storage::PendingConsume;
+```
+
+Factory checks actual pending/current context, current cryptographic candidate/nomination/final chain, scoped issuer/reviewer keys, provider/reservation/identity epoch/version/schema/UOW lineage, then calls the real move-only pending.claim_source exactly once. Native Bound/ingress are private, nonserde/nonclone and borrowable only through repeated current checks. The independent-bootstrap audience lineage is built directly inside its permitted audience child, never via fixture authority, WebApp cookie, client role or membership. Existing TelegramPlatform provenance denotes the genuinely verified Telegram provider, while Lineage::IndependentBootstrap (not Application/telegram-platform-binding) binds the distinct source/policy. S1 must retain genuine source-specific native guards rather than opening historical fixture arms.
+
+The returned wrapper retains the outstanding native consume obligation. Native Session writer -> actual SessionCompletion -> wrapper.into_pending() -> S4 complete_consume -> matching native SessionCommitGuard/primary commit is the required service sequence; cookie/CSRF delivery only after that matching commit. No successful factory/crypto check alone permits commit or owner capability. S3 selected provider-key/JWKS revalidation must occur before SQL locks; factory does no network and does not replace that service step. Stored/restart key revalidation and the connected service route remain integration evidence to be supplied by owners, not claimed executed here.
+
+Actual verification:
+
+- Ordinary Cargo1.85.0 `check --locked --offline -p genezis-core --release` on committed source `3f9377b7ffaa6e1fa298d934c4a144240346da7b`, tree `b0b3fa36e4ac1b08d1361f23dc901465b494b23f`: **exit0, 43.70s**, warnings. All new modules are mounted in the real S1 graph; no replacement module/harness. Two intermediate factory check failures E0277 were owned OpaqueId constructor mistakes, corrected using the actual `OpaqueId::try_from(String)` API before this successful check. Local final log `/tmp/s5-final-factory-owned-check.log` is ephemeral, not a published CI artifact.
+- Normal Cargo1.85.0 `test --locked --offline -p genezis-runtime --lib --release identity::bootstrap_receipts::tests`, with CARGO_BUILD_JOBS=1, on the receipt code at5e620a48: **exit0; 4 passed, 0 failed, 682 filtered out**. Library test compilation10m44s, test execution0.00s. Only new duplicate/shape/numeric, domain/key/tamper signature, reviewer digest and chain/rebind/expiry tests ran. These tests do not execute the later native factory, PG, browser, provider or historical suites. Receipts code is unchanged by later factory fixes. Local log `/tmp/s5-receipt-tests.log` is ephemeral.
+- Same installed CARGO_HOME/RUSTUP_HOME/external target paths as earlier actual checks; rustfmt edition2024, diff/owned-path/protected-subtree checks recorded in delivery. No dependencies/manifests/locks/vendor/D2/SecretResolver/historical tests or migrations edited by S5.
+
+**PARTIAL_WITH_EXPLICIT_BLOCKERS** remains: actual S4 prepare_consume662832cb/ffcf4fdd still sets bootstrap_nomination_id=fresh_id() at bootstrap_storage.rs:1764. Factory deliberately rejects it unless equal to verified signed nomination.receipt_id (Frozen auth192). ROOT/S4 should preserve that signed ID, then S1 connect the actual Bound -> native Session -> same-TX consume+SessionCommitGuard path. Functional criteria, real provider/browser/native lifecycle and migration application are NOT_RUN by S5. This is implemented and compile-checked source code with focused crypto evidence, not helper-only whole READY or independent audit PASS.
