@@ -4745,7 +4745,11 @@ impl BrowserSessionService {
             }
             let receipt = fresh_id("live-wizard-prepare")
                 .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
-            let pending = management_ops::prepare_live_wizard(
+            let subject = uow
+                .current_telegram_provider_subject(&actor, &clock)
+                .await
+                .map_err(|_| ManagementError::forbidden("CURRENT_TELEGRAM_PROVIDER_REQUIRED"))?;
+            let pending = management_ops::prepare_live_wizard_current_provider(
                 &mut locked.state,
                 &actor,
                 &uow,
@@ -4755,6 +4759,7 @@ impl BrowserSessionService {
                 child_id,
                 req_val,
                 &receipt,
+                &subject,
             )?;
             let (completion, _) = mfa_store::write_op(
                 &mut uow,
