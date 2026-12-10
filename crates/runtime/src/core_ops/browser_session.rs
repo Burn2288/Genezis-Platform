@@ -1808,6 +1808,7 @@ pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
     live_management: Option<LiveBrowserManagement>,
+    bootstrap_runtime: Option<crate::identity::bootstrap_service::BootstrapRuntime>,
     environment: String,
     database_ref: String,
     session_mac_ref: String,
@@ -1919,6 +1920,7 @@ impl BrowserSessionService {
             config,
             assurance: Mutex::new(BrowserAssuranceStore::default()),
             live_management: None,
+            bootstrap_runtime: None,
             environment: "synthetic".into(),
             database_ref: "file:///database?version=1".into(),
             session_mac_ref: "file:///dev10_session_mac?version=1".into(),
@@ -1926,6 +1928,18 @@ impl BrowserSessionService {
                 .parse()
                 .map_err(|_| BrowserSessionError::InvalidConfig("KEY_VERSION"))?,
         })
+    }
+
+    pub(crate) fn with_bootstrap_runtime(
+        mut self,
+        config: &crate::config::StaticConfig,
+    ) -> Result<Self, BrowserSessionError> {
+        self.bootstrap_runtime = crate::identity::bootstrap_service::BootstrapRuntime::from_static(
+            config,
+            &self.config.secrets_dir,
+        )
+        .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_RUNTIME_UNAVAILABLE"))?;
+        Ok(self)
     }
 
     pub(crate) fn with_live_management(

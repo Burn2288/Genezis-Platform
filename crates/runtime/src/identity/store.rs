@@ -3414,7 +3414,7 @@ impl IdentityUnitOfWork {
             || next.audience_binding_id != old.audience_binding_id
             || next.binding_epoch != old.binding_epoch
             || next.credential_hash_key_version != old.credential_hash_key_version
-            || next.hard_expires_at > old.expires_at
+            || next.hard_expires_at != old.hard_expires_at
             || physical_counter(&next.version)?
                 != physical_counter(&old.version)?
                     .checked_add(1)

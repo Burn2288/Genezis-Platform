@@ -13,6 +13,9 @@ pub(crate) enum BootstrapServiceError {
     InvalidContextCredential,
     EntropyUnavailable,
     InvalidRequest,
+    PolicyUnavailable,
+    ProviderUnavailable,
+    ProviderDenied,
 }
 impl BootstrapServiceError {
     pub(crate) fn code(self) -> &'static str {
@@ -20,6 +23,9 @@ impl BootstrapServiceError {
             Self::InvalidContextCredential => "BOOTSTRAP_CONTEXT_DENIED",
             Self::EntropyUnavailable => "BOOTSTRAP_ENTROPY_UNAVAILABLE",
             Self::InvalidRequest => "BOOTSTRAP_INVALID_REQUEST",
+            Self::PolicyUnavailable => "BOOTSTRAP_POLICY_UNAVAILABLE",
+            Self::ProviderUnavailable => "BOOTSTRAP_PROVIDER_UNAVAILABLE",
+            Self::ProviderDenied => "BOOTSTRAP_PROVIDER_DENIED",
         }
     }
 }
@@ -226,4 +232,222 @@ pub(crate) fn parse_nomination_issue_request(
         return Err(BootstrapServiceError::InvalidRequest);
     }
     Ok(value)
+}
+
+/// The verified provider output is deliberately separate from a persistent
+/// context/receipt seal. Only the storage/receipt join may advance it further.
+pub(crate) struct BootstrapVerifiedAttempt {
+    policy: super::bootstrap_policy::BootstrapPolicy,
+    assertion: super::bootstrap_provider::VerifiedProviderAssertion,
+}
+impl BootstrapVerifiedAttempt {
+    pub(crate) fn policy(&self) -> &super::bootstrap_policy::BootstrapPolicy {
+        &self.policy
+    }
+    pub(crate) fn assertion(&self) -> &super::bootstrap_provider::VerifiedProviderAssertion {
+        &self.assertion
+    }
+}
+
+/// Fixed server configuration and a shared current JWKS cache. This object
+/// never accepts a caller-selected issuer, JWKS endpoint, key or trust registry.
+pub(crate) struct BootstrapRuntime {
+    secrets_dir: std::path::PathBuf,
+    policy_ref: String,
+    policy_digest: String,
+    issuer_ref: String,
+    reviewer_digest: String,
+    deployment: String,
+    origin: String,
+    provider: std::sync::Mutex<super::bootstrap_provider::BootstrapProvider>,
+}
+impl BootstrapRuntime {
+    pub(crate) fn from_static(
+        config: &crate::config::StaticConfig,
+        secrets_dir: &std::path::Path,
+    ) -> Result<Option<Self>, BootstrapServiceError> {
+        let text = |name| config.value(name).and_then(serde_json::Value::as_str);
+        let Some(policy_ref) = text("bootstrap_telegram_policy_ref") else {
+            return Ok(None);
+        };
+        let required = |name| {
+            text(name)
+                .map(str::to_owned)
+                .ok_or(BootstrapServiceError::PolicyUnavailable)
+        };
+        // Isolated provider configuration is process-owned, never HTTP/query.
+        let endpoint = std::env::var_os("GENEZIS_ISOLATED_BOOTSTRAP_JWKS_URL");
+        let ca = std::env::var_os("GENEZIS_ISOLATED_BOOTSTRAP_CA_CERT");
+        let provider = match (endpoint, ca) {
+            (None, None) => super::bootstrap_provider::BootstrapProvider::new(),
+            (Some(endpoint), Some(ca)) if matches!(config.environment(), "pilot" | "synthetic") => {
+                let endpoint = endpoint
+                    .to_str()
+                    .ok_or(BootstrapServiceError::PolicyUnavailable)?;
+                let metadata = std::fs::symlink_metadata(&ca)
+                    .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+                if !metadata.file_type().is_file() || metadata.len() > 65536 {
+                    return Err(BootstrapServiceError::PolicyUnavailable);
+                }
+                let ca = std::fs::read(ca).map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+                // The provider validates literal-loopback HTTPS and verifies TLS.
+                super::bootstrap_provider::BootstrapProvider::isolated_tls(endpoint, &ca)
+            }
+            _ => return Err(BootstrapServiceError::PolicyUnavailable),
+        }
+        .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        Ok(Some(Self {
+            secrets_dir: secrets_dir.to_owned(),
+            policy_ref: policy_ref.to_owned(),
+            policy_digest: required("bootstrap_telegram_policy_sha256")?,
+            issuer_ref: required("trusted_issuer_registry_ref")?,
+            reviewer_digest: required("trusted_reviewer_registry_sha256")?,
+            deployment: required("deployment_id")?,
+            origin: required("public_origin")?,
+            provider: std::sync::Mutex::new(provider),
+        }))
+    }
+
+    pub(crate) fn current_policy(
+        &self,
+        now: i64,
+    ) -> Result<super::bootstrap_policy::BootstrapPolicy, BootstrapServiceError> {
+        use super::bootstrap_policy::{
+            BootstrapPolicy, BootstrapPolicyRefs, canonical_digest, strict_json,
+        };
+        use crate::secret_resolver::{SecretRef, SecretResolver};
+        let epoch: genezis_contracts::PositiveInteger = "1"
+            .parse()
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let mut resolver = SecretResolver::open(&self.secrets_dir, epoch.clone())
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let reference = SecretRef::parse(&self.policy_ref)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let raw = resolver
+            .resolve(&reference, &epoch)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        // Audience is selected only from the config-pinned policy, not from an
+        // unverified request. The strict loader repeats all closed-policy checks.
+        let audience = raw.expose(|bytes| {
+            let document: serde_json::Value = strict_json(bytes.as_bytes(), 65536)
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+            if canonical_digest(&document).map_err(|_| BootstrapServiceError::PolicyUnavailable)?
+                != self.policy_digest
+            {
+                return Err(BootstrapServiceError::PolicyUnavailable);
+            }
+            if document
+                .get("trusted_issuer_registry_ref")
+                .and_then(serde_json::Value::as_str)
+                != Some(self.issuer_ref.as_str())
+            {
+                return Err(BootstrapServiceError::PolicyUnavailable);
+            }
+            document
+                .get("bootstrap_audience")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+                .ok_or(BootstrapServiceError::PolicyUnavailable)
+        })?;
+        // StaticConfig pins the immutable issuer registry by protected versioned
+        // ref (there is no issuer-digest config field in the closed schema).
+        let issuer_ref = SecretRef::parse(&self.issuer_ref)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let issuer = resolver
+            .resolve(&issuer_ref, &epoch)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let issuer_digest = issuer.expose(|bytes| {
+            let document: serde_json::Value = strict_json(bytes.as_bytes(), 1024 * 1024)
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+            canonical_digest(&document).map_err(|_| BootstrapServiceError::PolicyUnavailable)
+        })?;
+        BootstrapPolicy::load(
+            &mut resolver,
+            &epoch,
+            &BootstrapPolicyRefs {
+                policy_ref: self.policy_ref.clone(),
+                policy_sha256: self.policy_digest.clone(),
+                issuer_registry_sha256: issuer_digest,
+                reviewer_registry_sha256: self.reviewer_digest.clone(),
+                deployment_id: self.deployment.clone(),
+                bootstrap_audience: audience,
+                origin: self.origin.clone(),
+            },
+            now,
+        )
+        .map_err(|_| BootstrapServiceError::PolicyUnavailable)
+    }
+
+    /// Run before opening a SQL UOW. JWKS refresh and RSA verification may do
+    /// network I/O; no raw JWT is retained in this result or written to storage.
+    pub(crate) fn verify_outside_uow(
+        &self,
+        nonce: &str,
+        jwt: &str,
+        now: i64,
+    ) -> Result<BootstrapVerifiedAttempt, BootstrapServiceError> {
+        let policy = self.current_policy(now)?;
+        let assertion = self
+            .provider
+            .lock()
+            .map_err(|_| BootstrapServiceError::ProviderUnavailable)?
+            .verify(&policy, nonce, jwt, now)
+            .map_err(|_| BootstrapServiceError::ProviderDenied)?;
+        Ok(BootstrapVerifiedAttempt { policy, assertion })
+    }
+
+    /// Repeat current pinned policy and current provider-key checks outside SQL,
+    /// then join the result to fresh primary locked context/admission rows.
+    pub(crate) fn revalidate_outside_uow(
+        &self,
+        attempt: &BootstrapVerifiedAttempt,
+        now: i64,
+    ) -> Result<(), BootstrapServiceError> {
+        let current = self.current_policy(now)?;
+        attempt
+            .policy
+            .ensure_current(&current, now)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        self.provider
+            .lock()
+            .map_err(|_| BootstrapServiceError::ProviderUnavailable)?
+            .revalidate(&current, &attempt.assertion, now)
+            .map_err(|_| BootstrapServiceError::ProviderDenied)
+    }
+}
+
+#[cfg(test)]
+mod integration_input_tests {
+    use super::*;
+
+    #[test]
+    fn closed_requests_reject_authority_fields_and_ambiguous_contexts() {
+        assert!(
+            parse_begin_request(br#"{"request_id":"r","bootstrap_audience":"bootstrap"}"#).is_ok()
+        );
+        assert!(
+            parse_begin_request(
+                br#"{"request_id":"r","bootstrap_audience":"bootstrap","verified":true}"#
+            )
+            .is_err()
+        );
+        assert!(parse_status_request(br#"{"request_id":"r","pre_session_context_ref":"a","pre_session_context_ref":"b"}"#).is_err());
+        assert!(
+            parse_nomination_issue_request(
+                br#"{"candidate_receipt_id":"candidate","expected_admission_version":0}"#
+            )
+            .is_err()
+        );
+        assert!(
+            parse_verify_request(
+                br#"{"request_id":"r","pre_session_context_ref":"context","id_token":"not-a-jwt"}"#
+            )
+            .is_err()
+        );
+        assert!(BootstrapContextCredential::parse("caller-context-reference").is_err());
+        let material = BootstrapBeginSecrets::generate().unwrap();
+        assert!(BootstrapContextCredential::parse(material.cookie()).is_ok());
+        assert_ne!(material.cookie_digest_hex(), material.csrf_digest_hex());
+        assert_ne!(material.cookie_digest_hex(), material.nonce_digest_hex());
+    }
 }
