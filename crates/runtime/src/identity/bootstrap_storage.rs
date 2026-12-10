@@ -693,7 +693,7 @@ pub(crate) async fn read_receipt(
     same(u, &ctx.binding, c)?;
     let id = ctx.row.id.clone();
     let kind = state_text(&kind);
-    let raw=u.mfa_kernel().run(move|conn|Box::pin(async move{sqlx::query_scalar::<_,String>("SELECT row_to_json(r)::text FROM identity_private.bootstrap_receipt r WHERE context_id=$1 AND kind=$2").bind(id).bind(kind).fetch_optional(conn).await})).await?;
+    let raw=u.mfa_kernel().run(move|conn|Box::pin(async move{sqlx::query_scalar::<_,String>("SELECT row_to_json(r)::text FROM identity_private.bootstrap_receipt r WHERE context_id=$1 AND kind=$2 FOR SHARE").bind(id).bind(kind).fetch_optional(conn).await})).await?;
     let Some(raw) = raw else { return Ok(None) };
     let record: ReceiptRecord = match serde_json::from_str(&raw) {
         Ok(v) => v,
@@ -704,6 +704,19 @@ pub(crate) async fn read_receipt(
     }
     Ok(Some(record))
 }
+/// Nonconstructible same-UOW immutable receipt lock, for S5 lineage checks.
+pub(crate) async fn lock_receipt(
+    u: &mut IdentityUnitOfWork,
+    c: &DbUtc,
+    ctx: &Locked<ContextRow>,
+    kind: ReceiptKind,
+) -> Result<Option<Locked<ReceiptRecord>>> {
+    Ok(read_receipt(u, c, ctx, kind).await?.map(|row| Locked {
+        row,
+        binding: u.binding(),
+    }))
+}
+
 async fn insert_receipt(
     u: &mut IdentityUnitOfWork,
     ctx: &ContextRow,
@@ -1336,7 +1349,7 @@ pub(crate) async fn reserve_pending_candidate(
         consumed_at: now.value(),
         expires_at: a.expires_at,
     };
-    if !a.valid() || !assertion.valid() || expires <= now.value() {
+    if !a.valid() || !assertion.valid() || a.expires_at <= now.value() {
         return reject(u, TransactionErrorKind::InvalidReceipt);
     }
     let obligation = u.mfa_kernel().register_obligation()?;
@@ -1565,10 +1578,241 @@ pub(crate) async fn read_consume(
     }
     Ok(Some(row))
 }
+/// SQL-backed current reservation/receipt witness plus an outstanding native
+/// consume obligation. It is move-only, non-serializable and not a Session.
+/// S5 must claim it once at its final closed source factory, retaining the token
+/// for the native writer and complete_consume in this very transaction.
+pub(crate) struct PendingConsume {
+    binding: UowBinding,
+    context: ContextRow,
+    admission: AdmissionRow,
+    provider: ProviderIdentityLock,
+    candidate: Locked<ReceiptRecord>,
+    nomination: Locked<ReceiptRecord>,
+    final_receipt: Locked<ReceiptRecord>,
+    bootstrap_nomination_id: String,
+    obligation: CompletionObligation,
+    source_claimed: bool,
+}
+impl PendingConsume {
+    pub(crate) fn candidate(&self) -> &Locked<ReceiptRecord> {
+        &self.candidate
+    }
+    pub(crate) fn nomination(&self) -> &Locked<ReceiptRecord> {
+        &self.nomination
+    }
+    pub(crate) fn final_receipt(&self) -> &Locked<ReceiptRecord> {
+        &self.final_receipt
+    }
+    pub(crate) fn provider_identity(&self) -> &ProviderIdentityLock {
+        &self.provider
+    }
+    pub(crate) fn bootstrap_nomination_id(&self) -> &str {
+        &self.bootstrap_nomination_id
+    }
+    pub(crate) fn ensure_current(
+        &self,
+        u: &IdentityUnitOfWork,
+        c: &DbUtc,
+        ctx: &Locked<ContextRow>,
+        a: &Locked<AdmissionRow>,
+        authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+    ) -> Result<()> {
+        if !u.matches_binding(&self.binding)
+            || !u.matches_binding(c.binding())
+            || !ctx.matches(u)
+            || !a.matches(u)
+            || ctx.row != self.context
+            || a.row != self.admission
+            || self.context.state != ContextState::Bound
+            || self.admission.state != AdmissionState::Bound
+            || c.value() >= self.context.expires_at
+            || c.value() >= self.admission.expires_at
+            || authenticated.ensure_current(u, c, ctx, policy).is_err()
+        {
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        Ok(())
+    }
+    /// Call exactly once INSIDE the genuine S5 factory before constructing its
+    /// bound subject. This is a local linear-use guard, never a caller ready flag.
+    pub(crate) fn claim_source(
+        &mut self,
+        u: &mut IdentityUnitOfWork,
+        c: &DbUtc,
+        ctx: &Locked<ContextRow>,
+        a: &Locked<AdmissionRow>,
+        authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+    ) -> Result<()> {
+        if self.source_claimed
+            || self
+                .ensure_current(u, c, ctx, a, authenticated, policy)
+                .is_err()
+        {
+            return reject(u, TransactionErrorKind::ReplayDenied);
+        }
+        self.source_claimed = true;
+        Ok(())
+    }
+}
+
+/// Refuse stale alias snapshots in the same transaction, as well as a competing
+/// transaction's CAS. Lock order remains context then admission.
+async fn current_source_rows(
+    u: &mut IdentityUnitOfWork,
+    ctx: &Locked<ContextRow>,
+    a: &Locked<AdmissionRow>,
+) -> Result<()> {
+    let cid = ctx.row.id.clone();
+    let aid = a.row.id.clone();
+    let (cr, ar) = u.mfa_kernel().run(move|conn|Box::pin(async move {
+        let c = sqlx::query_scalar::<_,String>("SELECT row_to_json(c)::text FROM identity_private.bootstrap_telegram_context c WHERE id=$1 FOR UPDATE")
+            .bind(cid).fetch_one(&mut *conn).await?;
+        let a = sqlx::query_scalar::<_,String>("SELECT row_to_json(a)::text FROM identity_private.bootstrap_telegram_admission a WHERE id=$1 FOR UPDATE")
+            .bind(aid).fetch_one(conn).await?;
+        Ok((c,a))
+    })).await?;
+    if serde_json::from_str::<ContextRow>(&cr).ok().as_ref() != Some(&ctx.row)
+        || serde_json::from_str::<AdmissionRow>(&ar).ok().as_ref() != Some(&a.row)
+    {
+        return reject(u, TransactionErrorKind::VersionConflict);
+    }
+    Ok(())
+}
+
+/// Must precede the first native Session: real BOUND locks, live reservation,
+/// actual immutable receipt rows, current authenticated S1 runtime guard. S5
+/// still verifies all signatures/issuer/reviewer/key lineage before source claim.
+pub(crate) async fn prepare_consume(
+    u: &mut IdentityUnitOfWork,
+    c: &DbUtc,
+    ctx: &Locked<ContextRow>,
+    a: &Locked<AdmissionRow>,
+    authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+    policy: &super::bootstrap_policy::BootstrapPolicy,
+) -> Result<PendingConsume> {
+    same(u, &ctx.binding, c)?;
+    same(u, &a.binding, c)?;
+    current_source_rows(u, ctx, a).await?;
+    let now = u.db_utc().await?;
+    if authenticated.ensure_current(u, &now, ctx, policy).is_err()
+        || ctx.row.state != ContextState::Bound
+        || a.row.state != AdmissionState::Bound
+    {
+        return reject(u, TransactionErrorKind::AuthorityUnavailable);
+    }
+    let provider = lock_provider_identity(u, &now, ctx, Some(a), &a.row.provider_subject).await?;
+    lineage(u, &now, ctx, a, &provider)?;
+    let branch_ok = match (
+        &provider.provider,
+        &provider.identity,
+        a.row.identity_admission,
+    ) {
+        (None, None, IdentityAdmission::CreateReserved) => a.row.identity_epoch == 1,
+        (Some(b), Some(i), IdentityAdmission::ExistingExactBinding) => {
+            a.row.identity_id == i.id().as_str()
+                && i.epoch().to_pg_i64().ok() == Some(a.row.identity_epoch)
+                && a.row.existing_provider_binding_id.as_deref() == Some(b.id().as_str())
+                && super::principal::positive_to_pg_i64(b.version()).ok()
+                    == a.row.existing_provider_binding_version
+        }
+        _ => false,
+    };
+    if !branch_ok {
+        return reject(u, TransactionErrorKind::AuthorityUnavailable);
+    }
+    if a.row.identity_admission == IdentityAdmission::CreateReserved {
+        let id = a.row.identity_id.clone();
+        let vacant = u.mfa_kernel().run(move|conn|Box::pin(async move {
+            sqlx::query_scalar::<_,bool>("SELECT NOT EXISTS(SELECT 1 FROM dev10_identity.internal_identity WHERE id=$1)")
+                .bind(id).fetch_one(conn).await
+        })).await?;
+        if !vacant {
+            return reject(u, TransactionErrorKind::VersionConflict);
+        }
+    }
+    let candidate = match lock_receipt(u, &now, ctx, ReceiptKind::Candidate).await? {
+        Some(v) => v,
+        None => return reject(u, TransactionErrorKind::InvalidReceipt),
+    };
+    let nomination = match lock_receipt(u, &now, ctx, ReceiptKind::Nomination).await? {
+        Some(v) => v,
+        None => return reject(u, TransactionErrorKind::InvalidReceipt),
+    };
+    let final_receipt = match lock_receipt(u, &now, ctx, ReceiptKind::Final).await? {
+        Some(v) => v,
+        None => return reject(u, TransactionErrorKind::InvalidReceipt),
+    };
+    if ctx.row.candidate_receipt_id.as_deref() != Some(candidate.row.id.as_str())
+        || ctx.row.final_receipt_id.as_deref() != Some(final_receipt.row.id.as_str())
+        || a.row.final_receipt_id.as_deref() != Some(final_receipt.row.id.as_str())
+        || body_string(&nomination.row, "candidate_receipt_id") != Some(candidate.row.id.as_str())
+        || body_string(&final_receipt.row, "nomination_receipt_id")
+            != Some(nomination.row.id.as_str())
+        || !receipt_matches_admission(&candidate.row, &a.row, &ctx.row)
+        || !receipt_matches_admission(&final_receipt.row, &a.row, &ctx.row)
+        || [&candidate.row, &nomination.row, &final_receipt.row]
+            .iter()
+            .any(|r| receipt_expiry(r).is_none_or(|t| t <= now.value()))
+    {
+        return reject(u, TransactionErrorKind::InvalidReceipt);
+    }
+    let bootstrap_nomination_id = fresh_id()?;
+    let obligation = u.mfa_kernel().register_obligation()?;
+    Ok(PendingConsume {
+        binding: u.binding(),
+        context: ctx.row.clone(),
+        admission: a.row.clone(),
+        provider,
+        candidate,
+        nomination,
+        final_receipt,
+        bootstrap_nomination_id,
+        obligation,
+        source_claimed: false,
+    })
+}
+
+/// The move-only pre-Session permit can ONLY be resolved after the actual native
+/// writer completion, audited source consumption and BOUND->CONSUMED CAS succeed.
+pub(crate) async fn complete_consume(
+    u: &mut IdentityUnitOfWork,
+    c: &DbUtc,
+    ctx: &mut Locked<ContextRow>,
+    a: &mut Locked<AdmissionRow>,
+    pending: PendingConsume,
+    authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+    policy: &super::bootstrap_policy::BootstrapPolicy,
+    native: &super::store::SessionCompletion,
+    consume: SessionConsume,
+) -> Result<SourceCompletion> {
+    let now = u.db_utc().await?;
+    if !pending.source_claimed
+        || pending
+            .ensure_current(u, &now, ctx, a, authenticated, policy)
+            .is_err()
+        || !u.matches_binding(c.binding())
+        || consume.bootstrap_nomination_id != pending.bootstrap_nomination_id
+        || consume.final_receipt_id != pending.final_receipt.row.id
+        || consume.nomination_receipt_id != pending.nomination.row.id
+    {
+        return reject(u, TransactionErrorKind::InvalidReceipt);
+    }
+    current_source_rows(u, ctx, a).await?;
+    let completion =
+        complete_consume_rows(u, &now, ctx, a, &pending.provider, native, consume).await?;
+    u.mfa_kernel().resolve_obligation(pending.obligation)?;
+    Ok(completion)
+}
+
 /// Called ONLY after S1's actual native Session writer in this SAME UOW. The
 /// source factory/signatures/readiness/current generation are independently
 /// rechecked by S1/S5 before this fixed storage handoff and matching commit.
-pub(crate) async fn complete_consume(
+async fn complete_consume_rows(
     u: &mut IdentityUnitOfWork,
     c: &DbUtc,
     ctx: &mut Locked<ContextRow>,
@@ -1607,10 +1851,13 @@ pub(crate) async fn complete_consume(
     let epoch = a.row.identity_epoch;
     let audience = a.row.audience.clone();
     let subject = a.row.provider_subject.clone();
-    let expires = a.row.expires_at.to_rfc3339();
+    // Admission deadlines gate this write, not the native Session hard lifetime.
+    let created_binding = a.row.identity_admission == IdentityAdmission::CreateReserved;
+    let verified_at = a.row.verified_at.to_rfc3339();
+    let existing_version = a.row.existing_provider_binding_version;
     let joined=u.mfa_kernel().run(move|conn|Box::pin(async move {
-        sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session s JOIN dev10_identity.internal_identity i ON i.id=s.subject_id JOIN dev10_identity.provider_binding b ON b.identity_id=i.id JOIN dev10_identity.session_receipt r ON r.session_id=s.id AND r.actor_id=i.id AND r.session_version=s.version JOIN dev10_identity.session_audit audit ON audit.receipt_id=r.id AND audit.session_id=s.id AND audit.actor_id=i.id AND audit.operation=r.operation AND audit.session_version=s.version WHERE s.id=$1 AND i.id=$2 AND b.id=$3 AND s.bootstrap_nomination_id=$4 AND r.id=$5 AND i.identity_epoch=$6 AND s.identity_epoch=$6 AND s.privacy_epoch=$6 AND s.audience=$7 AND b.audience=$7 AND b.provider_subject=$8 AND b.provider='TELEGRAM' AND b.state='VERIFIED' AND i.state='ESTABLISHED' AND s.state='BOOTSTRAP' AND s.purpose='BOOTSTRAP_RESTRICTED' AND s.scope_kind='GLOBAL_OWNER' AND s.global_owner_id=i.id AND s.tenant_id IS NULL AND s.expires_at<=$9::text::timestamptz AND r.operation='CR-02.bootstrap.session.establish.v1')")
-        .bind(sid).bind(identity).bind(bid).bind(nid).bind(rid).bind(epoch).bind(audience).bind(subject).bind(expires).fetch_one(conn).await
+        sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session s JOIN dev10_identity.internal_identity i ON i.id=s.subject_id JOIN dev10_identity.provider_binding b ON b.identity_id=i.id JOIN dev10_identity.session_receipt r ON r.session_id=s.id AND r.actor_id=i.id AND r.session_version=s.version JOIN dev10_identity.session_audit audit ON audit.receipt_id=r.id AND audit.session_id=s.id AND audit.actor_id=i.id AND audit.operation=r.operation AND audit.session_version=s.version AND audit.generation=r.generation WHERE s.id=$1 AND i.id=$2 AND b.id=$3 AND s.bootstrap_nomination_id=$4 AND r.id=$5 AND i.identity_epoch=$6 AND s.identity_epoch=$6 AND s.privacy_epoch=$6 AND s.audience=$7 AND b.audience=$7 AND b.provider_subject=$8 AND b.provider='TELEGRAM' AND b.state='VERIFIED' AND i.state='ESTABLISHED' AND s.state='BOOTSTRAP' AND s.purpose='BOOTSTRAP_RESTRICTED' AND s.scope_kind='GLOBAL_OWNER' AND s.global_owner_id=i.id AND s.tenant_id IS NULL AND s.expires_at>pg_catalog.clock_timestamp() AND s.hard_expires_at>=s.expires_at AND r.identity_epoch=i.identity_epoch AND r.generation=s.refresh_generation AND (NOT $9::bool OR b.verified_at=$10::text::timestamptz) AND ($11::bigint IS NULL OR b.version=$11) AND r.operation='CR-02.bootstrap.session.establish.v1')")
+        .bind(sid).bind(identity).bind(bid).bind(nid).bind(rid).bind(epoch).bind(audience).bind(subject).bind(created_binding).bind(verified_at).bind(existing_version).fetch_one(conn).await
     })).await?;
     if !joined {
         return reject(u, TransactionErrorKind::RequiredAuditUnavailable);
