@@ -96,6 +96,7 @@ pub struct TargetFixture {
     cleaned: bool,
     core: Option<Child>,
     browser_started: bool,
+    mounts: Vec<PathBuf>,
 }
 impl TargetFixture {
     pub async fn allocate(target: &str) -> Result<Self> {
@@ -121,6 +122,7 @@ impl TargetFixture {
             cleaned: false,
             core: None,
             browser_started: false,
+            mounts: Vec::new(),
         };
         let mut admin =
             PgConnection::connect_with(&fixture.inputs.options(fixture.inputs.get("PG_DB")?)?)
@@ -208,10 +210,16 @@ impl TargetFixture {
         {
             return Err(FixtureError("LIVE_ACT_SESSION_ADAPTER_FORBIDDEN"));
         }
-        let child = Command::new(self.inputs.get("CORE_BIN")?)
+        let child = Command::new("setpriv")
+            .args([
+                "--reuid=10001",
+                "--regid=10001",
+                "--clear-groups",
+                "--inh-caps=+dac_read_search",
+                "--ambient-caps=+dac_read_search",
+            ])
+            .arg(self.inputs.get("CORE_BIN")?)
             .args(args)
-            .uid(10001)
-            .gid(10001)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -242,6 +250,18 @@ impl TargetFixture {
             .await
             .map_err(err)?;
         admin.close().await.map_err(err)?;
+        for path in self.mounts.drain(..).rev() {
+            if !Command::new("umount")
+                .arg(path)
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .map_err(err)?
+                .success()
+            {
+                return Err(FixtureError("LIVE_ACT_VERIFIER_UNMOUNT_FAILED"));
+            }
+        }
         fs::remove_dir_all(&self.work).map_err(err)?;
         self.cleaned = true;
         Ok(())
@@ -283,6 +303,13 @@ impl Drop for TargetFixture {
                 })
                 .join();
             }
+        }
+        for path in self.mounts.drain(..).rev() {
+            let _ = Command::new("umount")
+                .arg(path)
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
         }
         let _ = fs::remove_dir_all(&self.work);
     }
@@ -408,14 +435,20 @@ impl TargetFixture {
         {
             return Err(FixtureError("LIVE_ACT_CORE_LIFECYCLE_INVALID"));
         }
-        let child = Command::new(self.inputs.get("CORE_BIN")?)
+        let child = Command::new("setpriv")
+            .args([
+                "--reuid=10001",
+                "--regid=10001",
+                "--clear-groups",
+                "--inh-caps=+dac_read_search",
+                "--ambient-caps=+dac_read_search",
+            ])
+            .arg(self.inputs.get("CORE_BIN")?)
             .args(args)
             .env("GENEZIS_ISOLATED_BOOTSTRAP_JWKS_URL", &ready.jwks_url)
             .env("GENEZIS_ISOLATED_BOOTSTRAP_CA_CERT", ca)
             .env("GENEZIS_ISOLATED_TELEGRAM_API_URL", &ready.bot_api_url)
             .env("LIVE_ACT_DB_DSN", self.database_dsn()?)
-            .uid(10001)
-            .gid(10001)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -701,6 +734,7 @@ pub struct PreparedPilot {
     pub mock_config: PathBuf,
     pub mock_ready: MockReady,
     pub ca_path: PathBuf,
+    pub chromium_spki: String,
     pub owner_init_data: String,
     pub reviewer_init_data: String,
     pub owner_credential: String,
@@ -844,6 +878,11 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     let deployment = format!("liveact-{target}");
     let release_id = format!("liveact-{target}-signed");
     let epoch = Command::new("git")
+        .arg("-c")
+        .arg(format!(
+            "safe.directory={}",
+            f.inputs.path("REPO_ROOT")?.display()
+        ))
         .arg("-C")
         .arg(f.inputs.path("REPO_ROOT")?)
         .args(["show", "-s", "--format=%ct", f.inputs.get("SOURCE_COMMIT")?])
@@ -988,6 +1027,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     )
     .map_err(err)?;
     let protected_registry = Path::new("/etc/genezis/release-trust/registry.json");
+    f.mounts.push(protected_registry.to_path_buf());
     fixed_mount(&registry, protected_registry)?;
     let context_request = json!({"release_root":release,"registry_file":registry,"registry_path":protected_registry,"deployment_id":deployment,"release_id":release_id,"channel":"liveact-fixture","source_commit":f.inputs.get("SOURCE_COMMIT")?,"source_tree":f.inputs.get("SOURCE_TREE")?});
     // context CLI emits exact JSON, not the metadata wrapper parsed by node_operation.
@@ -1011,6 +1051,9 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     if !status.success() {
         return Err(FixtureError("LIVE_ACT_CONTEXT_PROVISION_FAILED"));
     }
+    f.mounts.push(PathBuf::from(
+        genezis_runtime::installed_release_verifier::CONTEXT_PATH,
+    ));
     fixed_mount(
         &co,
         Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH),
@@ -1046,10 +1089,10 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     genezis_runtime::core_ops::restore_budget::RecoveryControlStore::genesis()
         .save(&recovery)
         .map_err(err)?;
-    // Core10001 uses an identical public trust copy; maintenance custody remains
-    // root0600 at the real readonly verifier path, never weakened for child UID.
-    let core_trust = f.work.join("core-release-trust.json");
-    f.write_private(&core_trust, &fs::read(&registry).map_err(err)?)?;
+    // Child10001 retains namespace-scoped DAC read/search for the actual
+    // root0600 readonly registry. Use the context's exact trust path, not a
+    // readable substitute: S1 re-verifies installed custody on every probe.
+    let core_trust = protected_registry.to_path_buf();
     for p in [&recovery, &recovery_trust, &op_store] {
         std::os::unix::fs::chown(p, Some(10001), Some(10001)).map_err(err)?;
     }
@@ -1126,6 +1169,10 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         mock_config,
         mock_ready: ready,
         ca_path,
+        chromium_spki: external["chromium_spki"]
+            .as_str()
+            .ok_or(FixtureError("LIVE_ACT_SPKI_MISSING"))?
+            .into(),
         owner_init_data: owner,
         reviewer_init_data: reviewer,
         owner_credential: external["owner_credential"]

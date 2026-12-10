@@ -2,6 +2,8 @@
 //! S4 owns setup/lifecycle; S2 owns source-bound executed security evidence.
 //! Only successful assertions followed by explicit cleanup may publish markers.
 mod live_activation_fixture;
+#[path = "live_activation_fixture/reviewer.rs"]
+mod reviewer;
 
 use live_activation_fixture::{FixtureError, PreparedPilot, Result, TargetFixture};
 use serde::{Deserialize, Serialize};
@@ -521,9 +523,81 @@ async fn observed_policy_effect(pilot: &PreparedPilot, browser: &BrowserEvidence
     ))
 }
 
+/// Consume exact current S4 mounted input paths/pins, then run S2's actual
+/// independent login/current-session/registry checks and ONE initial factor.
+/// No fallback to prepare's older precomputed factor/credential is permitted.
+async fn install_initial_reviewer(pilot: &PreparedPilot) -> Result<reviewer::PreinstalledReviewer> {
+    let config_bytes = fs::read(pilot.fixture.work.join("pilot.json"))
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_UNREADABLE"))?;
+    genezis_runtime::config::from_bytes(&config_bytes)
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_INVALID"))?;
+    let config: serde_json::Value = serde_json::from_slice(&config_bytes)
+        .map_err(|_| FixtureError("LIVE_ACT_PILOT_CONFIG_INVALID"))?;
+    let text = |field: &str| {
+        config[field]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or(FixtureError("LIVE_ACT_REVIEWER_CONFIG_FIELD_MISSING"))
+    };
+    let root = std::path::PathBuf::from(text("secrets_root")?);
+    require(
+        root.is_absolute() && root.starts_with(&pilot.fixture.work),
+        "LIVE_ACT_REVIEWER_INPUT_OUTSIDE_FIXTURE",
+    )?;
+    let mounted = |field: &str| -> Result<std::path::PathBuf> {
+        let raw = text(field)?;
+        genezis_runtime::secret_resolver::SecretRef::parse(raw)
+            .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_SECRET_REF_INVALID"))?;
+        let (key, version) = raw
+            .strip_prefix("file:///")
+            .and_then(|v| v.split_once("?version="))
+            .ok_or(FixtureError("LIVE_ACT_REVIEWER_SECRET_REF_INVALID"))?;
+        Ok(root.join(key).join(version))
+    };
+    let policy_path = mounted("bootstrap_telegram_policy_ref")?;
+    let registry_path = mounted("trusted_reviewer_registry_ref")?;
+    let registry: serde_json::Value = serde_json::from_slice(
+        &fs::read(&registry_path)
+            .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_REGISTRY_UNREADABLE"))?,
+    )
+    .map_err(|_| FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    let entries = registry["reviewers"]
+        .as_array()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    require(entries.len() == 1, "LIVE_ACT_REVIEWER_INPUT_AMBIGUOUS")?;
+    let reviewer_id = entries[0]["reviewer_id"]
+        .as_str()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_REGISTRY_INVALID"))?;
+    let mock: serde_json::Value = serde_json::from_slice(
+        &fs::read(&pilot.mock_config)
+            .map_err(|_| FixtureError("LIVE_ACT_MOCK_INPUT_UNREADABLE"))?,
+    )
+    .map_err(|_| FixtureError("LIVE_ACT_MOCK_INPUT_INVALID"))?;
+    let telegram_user_id = mock["reviewer_user_id"]
+        .as_u64()
+        .ok_or(FixtureError("LIVE_ACT_REVIEWER_USER_INPUT_MISSING"))?;
+    reviewer::provision_initial_reviewer(
+        &pilot.fixture,
+        &reviewer::ReviewerInput {
+            gateway_url: &pilot.mock_ready.gateway_url,
+            origin: &pilot.origin,
+            ca_file: &pilot.ca_path,
+            telegram_user_id,
+            reviewer_id,
+            factor_id: &pilot.reviewer_factor_id,
+            policy_path: &policy_path,
+            policy_sha256: text("bootstrap_telegram_policy_sha256")?,
+            registry_path: &registry_path,
+            registry_sha256: text("trusted_reviewer_registry_sha256")?,
+        },
+    )
+    .await
+}
+
 async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bool>> {
     use serde_json::json;
     let security = read_security(&pilot.fixture)?;
+    let reviewer = install_initial_reviewer(pilot).await?;
     let mut observed = BTreeMap::new();
     let before = mock_counts(pilot)?;
     let user: u64 = pilot
@@ -558,7 +632,7 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
         "screenshotDir":pilot.fixture.inputs.path("SCREENSHOT_DIR")?,"sourceCommit":pilot.fixture.inputs.get("SOURCE_COMMIT")?,
         "sourceTree":pilot.fixture.inputs.get("SOURCE_TREE")?,"reviewerInitData":pilot.reviewer_init_data,
         "mockConfigPath":pilot.mock_config,"caPath":pilot.ca_path,"ownerCredential":pilot.owner_credential,
-        "reviewerCredential":pilot.reviewer_credential,"byobToken":pilot.byob_token,"chatId":pilot.byob_chat_id.to_string()});
+        "reviewerCredential":reviewer.credential(),"reviewerSubjectId":reviewer.subject_id(),"byobToken":pilot.byob_token,"chatId":pilot.byob_chat_id.to_string()});
     let browser = invoke_browser(pilot, config).await?;
     let webapp = browser
         .safe_requests
@@ -654,9 +728,9 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
     let safe =
         serde_json::to_vec(&browser).map_err(|_| FixtureError("LIVE_ACT_SAFE_EVIDENCE_INVALID"))?;
     for canary in [
-        &pilot.owner_credential,
-        &pilot.reviewer_credential,
-        &pilot.byob_token,
+        pilot.owner_credential.as_str(),
+        reviewer.credential(),
+        pilot.byob_token.as_str(),
     ] {
         require(
             canary.len() >= 16
