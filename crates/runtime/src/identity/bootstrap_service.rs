@@ -502,6 +502,16 @@ impl AuthenticatedBootstrapContext {
         context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
         policy: &super::bootstrap_policy::BootstrapPolicy,
     ) -> Result<(), BootstrapServiceError> {
+        self.ensure_snapshot_current(uow, clock, context, policy, false)
+    }
+    fn ensure_snapshot_current(
+        &self,
+        uow: &super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        read_only: bool,
+    ) -> Result<(), BootstrapServiceError> {
         if !uow.matches_binding(&self.binding)
             || !context.matches(uow)
             || !uow.matches_binding(clock.binding())
@@ -510,8 +520,12 @@ impl AuthenticatedBootstrapContext {
         {
             return Err(BootstrapServiceError::ContextDenied);
         }
-        self.runtime
-            .check_context_policy(context.row(), policy, clock.value().timestamp())?;
+        self.runtime.check_context_policy_for_status(
+            context.row(),
+            policy,
+            clock.value().timestamp(),
+            read_only,
+        )?;
         let current = self.runtime.current_policy(clock.value().timestamp())?;
         policy
             .ensure_current(&current, clock.value().timestamp())
@@ -525,6 +539,21 @@ impl AuthenticatedBootstrapContext {
             return Err(BootstrapServiceError::ContextDenied);
         }
         Ok(())
+    }
+}
+/// Read-only authentication capability. Deliberately no Deref or conversion to
+/// AuthenticatedBootstrapContext: consumed status cannot authorize a new source.
+pub(crate) struct AuthenticatedBootstrapStatus(AuthenticatedBootstrapContext);
+impl AuthenticatedBootstrapStatus {
+    pub(crate) fn ensure_current(
+        &self,
+        uow: &super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+    ) -> Result<(), BootstrapServiceError> {
+        self.0
+            .ensure_snapshot_current(uow, clock, context, policy, true)
     }
 }
 impl BootstrapRuntime {
@@ -567,6 +596,15 @@ impl BootstrapRuntime {
         policy: &super::bootstrap_policy::BootstrapPolicy,
         now: i64,
     ) -> Result<(), BootstrapServiceError> {
+        self.check_context_policy_for_status(context, policy, now, false)
+    }
+    fn check_context_policy_for_status(
+        &self,
+        context: &super::bootstrap_storage::ContextRow,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        now: i64,
+        read_only: bool,
+    ) -> Result<(), BootstrapServiceError> {
         use super::bootstrap_storage::ContextState;
         let p = policy.document();
         policy
@@ -578,8 +616,8 @@ impl BootstrapRuntime {
             || !matches!(
                 context.state,
                 ContextState::Issued | ContextState::Verified | ContextState::Bound
-            )
-            || context.consume_receipt_id.is_some()
+            ) && !(read_only && context.state == ContextState::Consumed)
+            || (context.consume_receipt_id.is_some() && !read_only)
             || context.deployment_id != self.deployment
             || p.deployment_id != self.deployment
             || context.bootstrap_audience != p.bootstrap_audience
@@ -608,13 +646,50 @@ impl BootstrapRuntime {
         raw_csrf: &str,
         origin: &str,
     ) -> Result<AuthenticatedBootstrapContext, BootstrapServiceError> {
+        self.authenticate_context_checked(
+            uow, clock, context, policy, readiness, raw_cookie, raw_csrf, origin, false,
+        )
+    }
+    pub(crate) fn authenticate_status_context(
+        self: &std::sync::Arc<Self>,
+        uow: &mut super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+        raw_cookie: &str,
+        raw_csrf: &str,
+        origin: &str,
+    ) -> Result<AuthenticatedBootstrapStatus, BootstrapServiceError> {
+        self.authenticate_context_checked(
+            uow, clock, context, policy, readiness, raw_cookie, raw_csrf, origin, true,
+        )
+        .map(AuthenticatedBootstrapStatus)
+    }
+    fn authenticate_context_checked(
+        self: &std::sync::Arc<Self>,
+        uow: &mut super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+        raw_cookie: &str,
+        raw_csrf: &str,
+        origin: &str,
+        read_only: bool,
+    ) -> Result<AuthenticatedBootstrapContext, BootstrapServiceError> {
         use hmac::{Hmac, Mac};
         let result = (|| {
             if !context.matches(uow) || !uow.matches_binding(clock.binding()) {
                 return Err(BootstrapServiceError::ContextDenied);
             }
             let row = context.row();
-            self.check_context_policy(row, policy, clock.value().timestamp())?;
+            self.check_context_policy_for_status(
+                row,
+                policy,
+                clock.value().timestamp(),
+                read_only,
+            )?;
             let current = self.current_policy(clock.value().timestamp())?;
             policy
                 .ensure_current(&current, clock.value().timestamp())
@@ -901,12 +976,18 @@ pub(crate) struct BootstrapVerificationPreflight {
     nonce_hash: String,
     policy_fingerprint: String,
 }
+enum BootstrapProtocolCompletion {
+    Mutation(
+        AuthenticatedBootstrapContext,
+        super::bootstrap_storage::SourceCompletion,
+    ),
+    Status(AuthenticatedBootstrapStatus),
+}
 pub(crate) struct PendingBootstrapProtocol {
     runtime: std::sync::Arc<BootstrapRuntime>,
     policy: super::bootstrap_policy::BootstrapPolicy,
-    authenticated: AuthenticatedBootstrapContext,
     context: super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
-    completion: super::bootstrap_storage::SourceCompletion,
+    completion: BootstrapProtocolCompletion,
     attempt: std::sync::Arc<BootstrapVerifiedAttempt>,
     body: serde_json::Value,
 }
@@ -919,15 +1000,25 @@ impl PendingBootstrapProtocol {
             .db_utc()
             .await
             .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
-        self.authenticated
-            .ensure_current(&uow, &clock, &self.context, &self.policy)?;
-        let receipt = uow
-            .commit_bootstrap_source(&self.completion)
-            .await
-            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
-        self.completion
-            .confirm(&receipt)
-            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        match self.completion {
+            BootstrapProtocolCompletion::Mutation(authenticated, completion) => {
+                authenticated.ensure_current(&uow, &clock, &self.context, &self.policy)?;
+                let receipt = uow
+                    .commit_bootstrap_source(&completion)
+                    .await
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+                completion
+                    .confirm(&receipt)
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+            }
+            BootstrapProtocolCompletion::Status(authenticated) => {
+                authenticated.ensure_current(&uow, &clock, &self.context, &self.policy)?;
+                uow.rollback()
+                    .await
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+                return Ok(self.body);
+            }
+        }
         let mut cache = self
             .runtime
             .attempts
@@ -967,6 +1058,44 @@ fn receipt_record<T: serde::Serialize>(
     })
 }
 impl BootstrapRuntime {
+    fn check_replay_admission(
+        &self,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        admission: &super::bootstrap_storage::Locked<super::bootstrap_storage::AdmissionRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        attempt: &BootstrapVerifiedAttempt,
+        now: i64,
+    ) -> Result<(), BootstrapServiceError> {
+        use super::bootstrap_storage::{AdmissionState, ContextState};
+        let a = admission.row();
+        let c = context.row();
+        let matching_state = matches!(
+            (c.state, a.state),
+            (ContextState::Verified, AdmissionState::Verified)
+                | (ContextState::Bound, AdmissionState::Bound)
+                | (ContextState::Consumed, AdmissionState::Consumed)
+        );
+        if !matching_state
+            || a.context_id != c.id
+            || c.admission_id.as_deref() != Some(&a.id)
+            || a.deployment_id != c.deployment_id
+            || a.auth_generation != c.auth_generation
+            || a.policy_version != c.policy_version
+            || a.policy_sha256 != policy.policy_sha256()
+            || a.trust_registry_version != c.trust_registry_version
+            || a.mac_key_version != c.mac_key_version
+            || a.nonce_hash != c.nonce_hash
+            || a.audience != c.bootstrap_audience
+            || a.client_id != c.client_id
+            || a.assertion_mac != attempt.assertion.proof_mac()
+            || a.provider_subject != attempt.assertion.provider_subject()
+            || now >= a.expires_at.timestamp()
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        Ok(())
+    }
+
     pub(crate) async fn verification_preflight(
         self: &std::sync::Arc<Self>,
         uow: &mut super::store::IdentityUnitOfWork,
@@ -987,7 +1116,7 @@ impl BootstrapRuntime {
         let context = super::bootstrap_storage::lock_context(uow, &gate, &clock, context_id)
             .await
             .map_err(|_| BootstrapServiceError::ContextDenied)?;
-        self.authenticate_context(
+        self.authenticate_status_context(
             uow, &clock, &context, &policy, readiness, cookie, csrf, origin,
         )?;
         Ok(BootstrapVerificationPreflight {
@@ -1076,7 +1205,7 @@ impl BootstrapRuntime {
             storage::lock_context(uow, &gate, &clock, &request.pre_session_context_ref)
                 .await
                 .map_err(|_| BootstrapServiceError::ContextDenied)?;
-        let authenticated = self.authenticate_context(
+        let status = self.authenticate_status_context(
             uow,
             &clock,
             &context,
@@ -1091,6 +1220,56 @@ impl BootstrapRuntime {
         {
             return Err(BootstrapServiceError::ContextDenied);
         }
+        if context.row().state != storage::ContextState::Issued {
+            let admission = storage::lock_admission(uow, &clock, &context)
+                .await
+                .map_err(|_| BootstrapServiceError::StorageUnavailable)?
+                .ok_or(BootstrapServiceError::ContextDenied)?;
+            let stored = storage::candidate_replay(
+                uow,
+                &clock,
+                &context,
+                &admission,
+                attempt.assertion.proof_mac(),
+                attempt.assertion.provider_subject(),
+            )
+            .await
+            .map_err(|_| BootstrapServiceError::ContextDenied)?;
+            self.check_replay_admission(
+                &context,
+                &admission,
+                &policy,
+                &attempt,
+                clock.value().timestamp(),
+            )?;
+            if context.row().candidate_receipt_id.as_deref() != Some(&stored.id) {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let candidate = super::bootstrap_receipts::parse_candidate(
+                &serde_json::to_vec(&stored.body)
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?,
+            )
+            .map_err(|_| BootstrapServiceError::ContextDenied)?;
+            let body = serde_json::json!({"request_id":request.request_id,"candidate_receipt_id":stored.id,"expires_at":candidate.expires_at});
+            return Ok(PendingBootstrapProtocol {
+                runtime: self.clone(),
+                policy,
+                context,
+                completion: BootstrapProtocolCompletion::Status(status),
+                attempt,
+                body,
+            });
+        }
+        let authenticated = self.authenticate_context(
+            uow,
+            &clock,
+            &context,
+            &policy,
+            readiness.clone(),
+            cookie,
+            csrf,
+            origin,
+        )?;
         let provider = storage::lock_provider_identity(
             uow,
             &clock,
@@ -1146,9 +1325,8 @@ impl BootstrapRuntime {
         Ok(PendingBootstrapProtocol {
             runtime: self.clone(),
             policy,
-            authenticated,
             context,
-            completion,
+            completion: BootstrapProtocolCompletion::Mutation(authenticated, completion),
             attempt,
             body,
         })
@@ -1183,7 +1361,7 @@ impl BootstrapRuntime {
         let context = storage::lock_context(uow, &gate, &clock, context_id)
             .await
             .map_err(|_| BootstrapServiceError::ContextDenied)?;
-        let authenticated = self.authenticate_context(
+        let status = self.authenticate_status_context(
             uow,
             &clock,
             &context,
@@ -1197,11 +1375,73 @@ impl BootstrapRuntime {
             .await
             .map_err(|_| BootstrapServiceError::StorageUnavailable)?
             .ok_or(BootstrapServiceError::ContextDenied)?;
-        if admission.row().version as u64 != request.expected_admission_version
-            || context.row().candidate_receipt_id.as_deref() != Some(&request.candidate_receipt_id)
-        {
+        self.check_replay_admission(
+            &context,
+            &admission,
+            &policy,
+            &attempt,
+            clock.value().timestamp(),
+        )?;
+        if context.row().candidate_receipt_id.as_deref() != Some(&request.candidate_receipt_id) {
             return Err(BootstrapServiceError::ContextDenied);
         }
+        if let Some(stored) =
+            storage::read_receipt(uow, &clock, &context, storage::ReceiptKind::Nomination)
+                .await
+                .map_err(|_| BootstrapServiceError::StorageUnavailable)?
+        {
+            let ctx_id = context.row().id.clone();
+            // Durable existing audit records the actual post-write CAS version;
+            // compare the original input version rather than today's newer row.
+            let issued_version: Option<i64> = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                sqlx::query_scalar("SELECT admission_version FROM identity_private.bootstrap_source_mutation WHERE context_id=$1 AND port='identity.bootstrap.nomination.issue.v1'")
+                    .bind(ctx_id).fetch_optional(conn).await
+            })).await.map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+            if issued_version
+                .and_then(|v| v.checked_sub(1))
+                .and_then(|v| u64::try_from(v).ok())
+                != Some(request.expected_admission_version)
+            {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let nomination = receipts::parse_nomination(
+                &serde_json::to_vec(&stored.body)
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?,
+            )
+            .map_err(|_| BootstrapServiceError::ContextDenied)?;
+            if nomination.candidate_receipt_id != request.candidate_receipt_id
+                || nomination.context_id != context.row().id
+                || nomination.subject_id != admission.row().identity_id
+                || admission.row().nomination_digest.as_deref()
+                    != Some(&nomination.nomination_digest)
+                || admission.row().prospective_project_id.as_deref()
+                    != Some(&nomination.prospective_project_id)
+            {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let body = serde_json::json!({"nomination_receipt_id":stored.id,"expires_at":nomination.expires_at});
+            return Ok(PendingBootstrapProtocol {
+                runtime: self.clone(),
+                policy,
+                context,
+                completion: BootstrapProtocolCompletion::Status(status),
+                attempt,
+                body,
+            });
+        }
+        if admission.row().version as u64 != request.expected_admission_version {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        let authenticated = self.authenticate_context(
+            uow,
+            &clock,
+            &context,
+            &policy,
+            readiness.clone(),
+            cookie,
+            csrf,
+            origin,
+        )?;
         let stored = storage::lock_receipt(uow, &clock, &context, storage::ReceiptKind::Candidate)
             .await
             .map_err(|_| BootstrapServiceError::StorageUnavailable)?
@@ -1215,14 +1455,20 @@ impl BootstrapRuntime {
         // the candidate is already provider-verified/signed and the independent
         // installed issuer must still pass current policy/key/scope checks.
         let (configured_owner, configured_reviewer) = self.configured_participants()?;
-        if candidate.provider_subject != configured_owner { return Err(BootstrapServiceError::ContextDenied); }
-        let selected = policy.eligible_reviewer(&candidate.identity_id, clock.value().timestamp()).map_err(|_|BootstrapServiceError::ContextDenied)?;
+        if candidate.provider_subject != configured_owner {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        let selected = policy
+            .eligible_reviewer(&candidate.identity_id, clock.value().timestamp())
+            .map_err(|_| BootstrapServiceError::ContextDenied)?;
         let reviewer_identity = selected.identity_ref.clone();
         let audience = candidate.audience.clone();
         let current: bool = uow.mfa_kernel().run(move|conn|Box::pin(async move {
             sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.provider_binding p JOIN dev10_identity.internal_identity i ON i.id=p.identity_id WHERE p.identity_id=$1 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND p.audience=$2 AND p.provider_subject=$3 AND i.state='ESTABLISHED')").bind(reviewer_identity).bind(audience).bind(configured_reviewer).fetch_one(conn).await
         })).await.map_err(|_|BootstrapServiceError::StorageUnavailable)?;
-        if !current { return Err(BootstrapServiceError::ContextDenied); }
+        if !current {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
         let provider = storage::lock_provider_identity(
             uow,
             &clock,
@@ -1261,9 +1507,8 @@ impl BootstrapRuntime {
         Ok(PendingBootstrapProtocol {
             runtime: self.clone(),
             policy,
-            authenticated,
             context,
-            completion,
+            completion: BootstrapProtocolCompletion::Mutation(authenticated, completion),
             attempt,
             body,
         })
@@ -1298,7 +1543,7 @@ impl BootstrapRuntime {
             storage::lock_context(uow, &gate, &clock, &request.pre_session_context_ref)
                 .await
                 .map_err(|_| BootstrapServiceError::ContextDenied)?;
-        let authenticated = self.authenticate_context(
+        let status = self.authenticate_status_context(
             uow,
             &clock,
             &context,
@@ -1335,6 +1580,51 @@ impl BootstrapRuntime {
                 .map_err(|_| BootstrapServiceError::StorageUnavailable)?,
         )
         .map_err(|_| BootstrapServiceError::ContextDenied)?;
+        self.check_replay_admission(
+            &context,
+            &admission,
+            &policy,
+            &attempt,
+            clock.value().timestamp(),
+        )?;
+        if let Some(stored) =
+            storage::read_receipt(uow, &clock, &context, storage::ReceiptKind::Final)
+                .await
+                .map_err(|_| BootstrapServiceError::StorageUnavailable)?
+        {
+            let final_receipt = receipts::parse_final(
+                &serde_json::to_vec(&stored.body)
+                    .map_err(|_| BootstrapServiceError::StorageUnavailable)?,
+            )
+            .map_err(|_| BootstrapServiceError::ContextDenied)?;
+            if context.row().final_receipt_id.as_deref() != Some(&stored.id)
+                || admission.row().final_receipt_id.as_deref() != Some(&stored.id)
+                || final_receipt.nomination_receipt_id != n.receipt_id
+                || final_receipt.nomination_digest != n.nomination_digest
+                || final_receipt.prospective_project_id != n.prospective_project_id
+            {
+                return Err(BootstrapServiceError::ContextDenied);
+            }
+            let body = serde_json::json!({"request_id":request.request_id,"provider_assertion_receipt_id":stored.id,"nomination_receipt_id":n.receipt_id,"bootstrap_audience":policy.document().bootstrap_audience,"expires_at":final_receipt.expires_at});
+            return Ok(PendingBootstrapProtocol {
+                runtime: self.clone(),
+                policy,
+                context,
+                completion: BootstrapProtocolCompletion::Status(status),
+                attempt,
+                body,
+            });
+        }
+        let authenticated = self.authenticate_context(
+            uow,
+            &clock,
+            &context,
+            &policy,
+            readiness.clone(),
+            cookie,
+            csrf,
+            origin,
+        )?;
         let provider = storage::lock_provider_identity(
             uow,
             &clock,
@@ -1375,9 +1665,8 @@ impl BootstrapRuntime {
         Ok(PendingBootstrapProtocol {
             runtime: self.clone(),
             policy,
-            authenticated,
             context,
-            completion,
+            completion: BootstrapProtocolCompletion::Mutation(authenticated, completion),
             attempt,
             body,
         })
@@ -1387,17 +1676,33 @@ impl BootstrapRuntime {
 impl BootstrapRuntime {
     fn configured_participants(&self) -> Result<(String, String), BootstrapServiceError> {
         use crate::secret_resolver::{SecretRef, SecretResolver};
-        let epoch: genezis_contracts::PositiveInteger = "1".parse().map_err(|_|BootstrapServiceError::PolicyUnavailable)?;
-        let mut resolver = SecretResolver::open(&self.secrets_dir, epoch.clone()).map_err(|_|BootstrapServiceError::PolicyUnavailable)?;
+        let epoch: genezis_contracts::PositiveInteger = "1"
+            .parse()
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let mut resolver = SecretResolver::open(&self.secrets_dir, epoch.clone())
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
         let mut read = |key| -> Result<String, BootstrapServiceError> {
-            let reference = SecretRef::parse(&format!("file:///{key}?version=1")).map_err(|_|BootstrapServiceError::PolicyUnavailable)?;
-            let value = resolver.resolve(&reference, &epoch).map_err(|_|BootstrapServiceError::PolicyUnavailable)?.expose(|raw| raw.trim().to_owned());
-            if value.parse::<u64>().ok().filter(|v| *v > 0).is_none_or(|v| v.to_string() != value) { return Err(BootstrapServiceError::PolicyUnavailable); }
+            let reference = SecretRef::parse(&format!("file:///{key}?version=1"))
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+            let value = resolver
+                .resolve(&reference, &epoch)
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?
+                .expose(|raw| raw.trim().to_owned());
+            if value
+                .parse::<u64>()
+                .ok()
+                .filter(|v| *v > 0)
+                .is_none_or(|v| v.to_string() != value)
+            {
+                return Err(BootstrapServiceError::PolicyUnavailable);
+            }
             Ok(value)
         };
         let owner = read("owner_telegram_user_id")?;
         let reviewer = read("bootstrap_reviewer_telegram_user_id")?;
-        if owner == reviewer { return Err(BootstrapServiceError::ContextDenied); }
+        if owner == reviewer {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
         Ok((owner, reviewer))
     }
 }

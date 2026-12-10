@@ -59,6 +59,8 @@ const SOCKET_IO_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_millis(50);
 const MINI_APP_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
+// The SDK loader uses the fixed ?6 URL; CSP host-source paths cannot pin queries.
+const BOOTSTRAP_ENTRY_CSP: &str = "default-src 'self'; script-src 'self' https://oauth.telegram.org/js/telegram-login.js; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
 const CACHE_CONTROL_NO_STORE: &str = "no-store";
 const CACHE_CONTROL_IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
@@ -566,6 +568,7 @@ struct HttpResponse {
     content_type: &'static str,
     cache_control: &'static str,
     csp: Option<&'static str>,
+    coop: Option<&'static str>,
     set_cookies: Vec<String>,
     body: Vec<u8>,
     suppress_body: bool,
@@ -580,6 +583,7 @@ impl HttpResponse {
             content_type: "application/json",
             cache_control: CACHE_CONTROL_NO_STORE,
             csp: None,
+            coop: None,
             set_cookies: Vec::new(),
             body,
             suppress_body: false,
@@ -594,6 +598,7 @@ impl HttpResponse {
             content_type: "application/json",
             cache_control: CACHE_CONTROL_NO_STORE,
             csp: None,
+            coop: None,
             set_cookies: outcome.set_cookies,
             body,
             suppress_body: false,
@@ -607,6 +612,7 @@ impl HttpResponse {
             content_type,
             cache_control: CACHE_CONTROL_NO_STORE,
             csp: None,
+            coop: None,
             set_cookies: Vec::new(),
             body,
             suppress_body,
@@ -623,6 +629,11 @@ impl HttpResponse {
         self
     }
 
+    fn with_coop(mut self, value: &'static str) -> Self {
+        self.coop = Some(value);
+        self
+    }
+
     fn write_to(&self, stream: &mut TcpStream) {
         let mut head = format!(
             "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: {}\r\nX-Content-Type-Options: nosniff\r\n",
@@ -635,6 +646,11 @@ impl HttpResponse {
         if let Some(csp) = self.csp {
             head.push_str("Content-Security-Policy: ");
             head.push_str(csp);
+            head.push_str("\r\n");
+        }
+        if let Some(coop) = self.coop {
+            head.push_str("Cross-Origin-Opener-Policy: ");
+            head.push_str(coop);
             head.push_str("\r\n");
         }
         for cookie in &self.set_cookies {
@@ -900,8 +916,13 @@ fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: boo
             let ct = content_type_for_path(&canon_target);
             let resp = HttpResponse::raw(200, ct, bytes, head_only);
             if ct.starts_with("text/html") {
-                resp.with_cache_control(CACHE_CONTROL_NO_STORE)
-                    .with_csp(MINI_APP_CSP)
+                let resp = resp.with_cache_control(CACHE_CONTROL_NO_STORE);
+                if matches!(request_path, "/app" | "/app/" | "/app/entry") {
+                    resp.with_csp(BOOTSTRAP_ENTRY_CSP)
+                        .with_coop("same-origin-allow-popups")
+                } else {
+                    resp.with_csp(MINI_APP_CSP)
+                }
             } else if effective_rel.starts_with("assets/") || effective_rel.starts_with("vendor/") {
                 resp.with_cache_control(CACHE_CONTROL_IMMUTABLE)
             } else {
