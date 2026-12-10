@@ -1,5 +1,11 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — Wave4 second execution: generated build directories, 2026-12-10
+
+Candidate `3cde7f3b0334646239e6c6c9e8e95d60aef81d64`, tree `7b8190d300ee42d52eaa4fe2fa0b09a7aae96e18`: [functional48616013935](https://github.com/Burn2288/Genezis-Platform/actions/runs/48616013935) and [release48616002824](https://github.com/Burn2288/Genezis-Platform/actions/runs/48616002824) both FAILED at post-package provenance, `dirty_checkout`, cleanup_ok=true. The archive credential check now passes; dynamic criteria remain NOT_RUN. The runner builds npm outputs inside checkout, but no repository ignore entry covered its generated node_modules/dist.
+
+ROOT registration `8885734e` limits the correction to `/apps/mini-app/node_modules/` and `/apps/mini-app/dist/` in `.gitignore`. Exact generated paths are now ignored; source, package-lock and an unexpected sibling path remain visible. All existing ignore entries and strict runner provenance remain unchanged; no tracked-source exception, reset/clean, product/test/dependency or protected workflow change. Stream4 provides a finite read-only build-path observation. Engineering80%, Wave3=100%; Wave4/Final=0%; no unchanged-input rerun or functional PASS.
+
 ## Current — Wave4 first execution stopped at package verification, 2026-12-10
 
 Selected candidate `760d2eab3f8383351365fb26cadd0a744aa50e24`, tree `8ec071c4901f529ab4a18420cfce256072ae1ee7`. Actual [functional run48613830977](https://github.com/Burn2288/Genezis-Platform/actions/runs/48613830977) and [release run48613812991](https://github.com/Burn2288/Genezis-Platform/actions/runs/48613812991) both FAILED at `release-verification` with `secret_archive_content`; their published safe failure manifests confirm exact source/tree and cleanup_ok=true. Functional preflight passed. No dynamic criterion or browser journey executed; release archive was not published. No PASS is assigned.
