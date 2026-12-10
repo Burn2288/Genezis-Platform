@@ -60,6 +60,11 @@ export function EntryGate({
     runtimeEnvironment,
     syntheticEntryAvailable,
     ownerBootstrapRequired,
+    nativeBootstrapSession,
+    nativeProjectSetup,
+    nativeTenantAdmitted,
+    createNativeProject,
+    readSession,
     sessionExpiredNotice,
     lastError,
     lastCorrelationId,
@@ -71,6 +76,7 @@ export function EntryGate({
 
   const [selectedPersona, setSelectedPersona] = useState<SyntheticPersona>("owner");
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [nativeProjectName, setNativeProjectName] = useState("");
 
   const isSynthetic = syntheticEntryAvailable && runtimeEnvironment === "synthetic"
     && bridgeSource === "SYNTHETIC_ADAPTER";
@@ -241,6 +247,58 @@ export function EntryGate({
         </div>
       )}
 
+      {(nativeBootstrapSession || nativeProjectSetup) && (
+        <div className="card stack-sm" data-testid="native-project-setup">
+          <h2 style={{ margin: 0, fontSize: "1rem" }}>
+            {locale === "ru" ? "Первый проект" : "First project"}
+          </h2>
+          {!nativeProjectSetup && nativeBootstrapSession && (
+            <form className="stack-sm" onSubmit={(event) => {
+              event.preventDefault();
+              if (!isBusy) void createNativeProject(nativeProjectName);
+            }}>
+              <label htmlFor="native-project-name">
+                {locale === "ru" ? "Название проекта" : "Project name"}
+              </label>
+              <input id="native-project-name" data-testid="native-project-name"
+                value={nativeProjectName} maxLength={120} required disabled={isBusy}
+                onChange={(event) => setNativeProjectName(event.target.value)} />
+              <button type="submit" className="btn btn-primary touch-target"
+                data-testid="native-project-create" disabled={isBusy || !nativeProjectName.trim()}>
+                {locale === "ru" ? "Создать проект" : "Create project"}
+              </button>
+            </form>
+          )}
+          {nativeProjectSetup && (
+            <>
+              <dl className="stack-xs" style={{ margin: 0, overflowWrap: "anywhere" }}>
+                <dt>{locale === "ru" ? "Проект" : "Project"}</dt>
+                <dd data-testid="native-project-id">{nativeProjectSetup.projectId}</dd>
+                <dt>{locale === "ru" ? "Сообщество" : "Community"}</dt>
+                <dd data-testid="native-community-id">{nativeProjectSetup.communityId}</dd>
+              </dl>
+              <p role="status" data-testid="native-primary-resource-pending" style={{ margin: 0 }}>
+                {locale === "ru"
+                  ? "Основной ресурс ещё не зарегистрирован. Назначение ресурса требует завершённого вступления владельца и отдельного подтверждения действия."
+                  : "The primary resource is not registered. Registration requires completed owner admission and separate action confirmation."}
+              </p>
+              {!nativeTenantAdmitted && (
+                <button type="button" className="btn btn-secondary touch-target" disabled={isBusy}
+                  data-testid="native-admission-refresh" onClick={() => void readSession()}>
+                  {locale === "ru" ? "Проверить текущую сессию после подтверждения" : "Check session after confirmation"}
+                </button>
+              )}
+              {nativeTenantAdmitted && (
+                <button type="button" className="btn btn-primary touch-target" disabled={isBusy}
+                  data-testid="native-project-continue" onClick={() => onAuthenticated?.()}>
+                  {t.app.nav.home}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
       {authenticated && subjectId ? (
         <div className="card stack-sm">
           <span className="status-badge status-badge--ok" role="status">
@@ -280,7 +338,7 @@ export function EntryGate({
         </div>
       ) : null}
 
-      {(isSynthetic || (isTelegram && !ownerBootstrapRequired && !authenticated)) && (
+      {(isSynthetic || (isTelegram && !ownerBootstrapRequired && !nativeBootstrapSession && !authenticated)) && (
       <form className="card stack-sm" onSubmit={(ev) => void handleSubmit(ev)} noValidate>
         {isSynthetic && (
           <>
