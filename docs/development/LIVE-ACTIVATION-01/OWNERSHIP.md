@@ -133,3 +133,7 @@ ROOT additionally owns CODEX_MIGRATION.md and codex-wave2 assignment documents. 
 - `.github/workflows/release-build-linux-x86_64.yml`
 - `docs/development/LIVE-ACTIVATION-01/run_live_activation_ci.py`
 - `docs/development/LIVE-ACTIVATION-01/ci/**` (post-CI archival only)
+
+## B08-R2 additional physical Codex ownership registration — 2026-12-10
+
+Physical Stream4 exclusively owns `crates/runtime/src/postgres/inspection.rs`, registered before edits under Chief9's consolidated B08-R2 authorization. Scope is exact signed empty `identity_private` bootstrap migration catalogue observation, preserving rejection of unrelated objects/schemas and historical behavior. Companion migration.rs is already assigned to Stream4. No other editor is authorized for this path; no protected inputs are opened. See B08_R2_IMPLEMENTATION.md for the concrete finding and bounds.
