@@ -85,7 +85,7 @@ class Page {
     await action();
     const record = await this.wait(() => this.records.slice(start).find(r => r.path === pathname && matches(r)), 'response');
     assert(record.status >= 200 && record.status < 300, 'core_http_rejected');
-    assert(record.body && typeof record.body.result === 'object', 'core_result_missing');
+    assert(record.body && typeof record.body === 'object' && !Array.isArray(record.body), 'core_response_missing');
     return record;
   }
   async event({ method, params }) {
@@ -186,7 +186,6 @@ export async function firstOwnerAdmission(owner, reviewer, inputs) {
   id(create.body.result.community_id); assert.equal(create.body.result.tenant_authority, false);
   const contextRef = id(create.request.pre_session_context_ref);
   const review = '[data-testid=first-owner-reviewer]';
-  await reviewer.fill(`${review} input:nth-of-type(1)`, contextRef);
   // label-owned inputs are deliberately indexed within this one scoped form.
   const field = index => `${review} label:nth-of-type(${index}) input`;
   await reviewer.fill(field(1), contextRef); await reviewer.fill(field(2), inputs.reviewerCredential);
@@ -235,7 +234,101 @@ export async function confirmedMutation(owner, reviewer, commandId, prepare, inp
   const approved = await reviewer.result('/v2/contracts/CR-14.assurance.approve.v1', () => reviewer.click('[data-testid=native-review-submit]'));
   assert.equal(approved.body.result.approval_id, approvalId);
   const consumed = await owner.result(`/v2/contracts/${commandId}`, () => owner.click('[data-testid=native-register-consume]'));
-  const request = { ...consumed.request }; delete request.security_refs;
+  const request = { ...consumed.request }; delete request.security_references;
   assert.equal(digest(canonical(request)), frozen, 'mutation_changed_before_consume');
   return consumed.body.result;
+}
+
+export async function independentProviderSource(owner, nominate) {
+  const prefix = '/v2/identity/bootstrap/telegram/';
+  const begun = await owner.result(`${prefix}begin`, () => owner.click('[data-testid=provider-bootstrap-begin]'));
+  const contextRef = id(begun.body.pre_session_context_ref);
+  assert.match(begun.body.nonce, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(typeof begun.body.csrf_token, 'string');
+  const verified = await owner.result(`${prefix}verify`, () => owner.click('[data-testid=provider-bootstrap-login]'));
+  assert.equal(verified.request.pre_session_context_ref, contextRef);
+  const candidateReceiptId = id(verified.body.candidate_receipt_id);
+  // Nomination is an actual issuer operation. The caller must use S4/S1's
+  // published interface/current version, never a made-up candidate or version1.
+  const nominationReceiptId = id(await nominate({ owner, candidateReceiptId, contextRef, csrf: begun.body.csrf_token }));
+  const status = await owner.result(`${prefix}status`, () => owner.click('[data-testid=provider-bootstrap-status]'));
+  assert.equal(status.body.candidate_receipt_id, candidateReceiptId);
+  assert.equal(status.body.nomination_receipt_id, nominationReceiptId);
+  const bound = await owner.result(`${prefix}bind`, () => owner.click('[data-testid=provider-bootstrap-bind]'));
+  assert.equal(bound.body.nomination_receipt_id, nominationReceiptId);
+  const finalReceiptId = id(bound.body.provider_assertion_receipt_id);
+  const consumed = await owner.result('/v2/contracts/CR-02.bootstrap.session.establish.v1',
+    () => owner.click('[data-testid=provider-bootstrap-consume]'));
+  assert.equal(consumed.request.input.provider_assertion_receipt_id, finalReceiptId);
+  assert.equal(consumed.request.input.nomination_receipt_id, nominationReceiptId);
+  assert.equal(consumed.body.result.purpose, 'BOOTSTRAP_RESTRICTED');
+  assert.equal(owner.sdkCalls, 1);
+  await owner.visible('[data-testid=native-project-name]');
+  owner.purge();
+  return { contextRef, candidateReceiptId, nominationReceiptId, finalReceiptId };
+}
+
+export async function nativeByob(owner, reviewer, inputs, factorId) {
+  await owner.fill('[data-testid=native-resource-name]', 'Wave3 connected resource');
+  await owner.fill('#native-resource-type', 'GROUP');
+  const resource = await confirmedMutation(owner, reviewer, 'CR-01.resource.register.v1',
+    () => owner.click('[data-testid=native-register-confirm]'), inputs, factorId);
+  const resourceId = id(resource.resource_id);
+  assert.equal(resource.role, 'PRIMARY'); assert(Number.isSafeInteger(resource.version) && resource.version > 0);
+  await owner.fill('[data-testid=native-custody-token]', inputs.byobToken);
+  const custody = await confirmedMutation(owner, reviewer, 'CR-01.custody.intake.v1',
+    () => owner.click('[data-testid=native-custody-confirm]'), inputs, factorId);
+  const receiptId = id(custody.custody_receipt_id);
+  assert.equal(custody.state, 'STORED'); assert.equal(custody.receipt_usable, true);
+  assert(Number.isSafeInteger(custody.receipt_version) && custody.receipt_version > 0);
+  const staged = await confirmedMutation(owner, reviewer, 'CR-01.binding.stage.v1',
+    () => owner.click('[data-testid=native-stage-confirm]'), inputs, factorId);
+  const bindingId = id(staged.binding_id);
+  assert.equal(staged.resource_id, resourceId); assert.equal(staged.custody_receipt_id, receiptId);
+  await owner.fill('[data-testid=native-control-chat]', inputs.chatId);
+  const control = await confirmedMutation(owner, reviewer, 'CR-01.resource.control.verify.v1',
+    () => owner.click('[data-testid=native-control-confirm]'), inputs, factorId);
+  const evidenceId = id(control.evidence_id); assert.equal(control.state, 'VERIFIED');
+  const active = await confirmedMutation(owner, reviewer, 'CR-01.binding.activate.v1',
+    () => owner.click('[data-testid=native-activate-confirm]'), inputs, factorId);
+  assert.equal(active.binding_id, bindingId); assert.equal(active.state, 'ACTIVE');
+  await owner.visible('[data-testid=native-byob-active]');
+  owner.purge(); reviewer.purge();
+  return { resourceId, bindingId, evidenceId };
+}
+
+// A real request from the page's actual cookie, for the single acknowledged
+// preference mutation and restart readback; no cookie/CSRF value leaves memory.
+export async function pageContract(page, commandId, input, scope, expectedVersion) {
+  assert.match(commandId, /^CR-[0-9]{2}\.[a-z.]+\.v1$/);
+  const result = await page.evaluate(`(async()=>{
+    const csrf=document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith('genezis_csrf='));
+    const request={request_id:crypto.randomUUID(),scope:${JSON.stringify(scope)},input:${JSON.stringify(input)}};
+    if(${JSON.stringify(expectedVersion !== undefined)}){request.expected_version=${JSON.stringify(expectedVersion ?? null)};request.idempotency_key=crypto.randomUUID();}
+    const response=await fetch(${JSON.stringify(`/v2/contracts/${commandId}`)},{method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Contract-Manifest':'2','X-Contract-Version':'1',...(csrf?{'X-CSRF-Token':decodeURIComponent(csrf.slice(13))}:{})},body:JSON.stringify(request)});
+    if(!response.ok)return {ok:false};const body=await response.json();return {ok:true,result:body.result};
+  })()`);
+  assert(result?.ok && result.result, 'real_cookie_contract_failed'); return result.result;
+}
+
+export async function persistPreferenceAcrossRestart(owner, restartCore) {
+  const scope = { kind: 'GLOBAL_OWNER' };
+  const before = await pageContract(owner, 'CR-02.preferences.read.v1', {}, scope);
+  assert(Number.isSafeInteger(before.version) && before.version > 0);
+  const desired = { locale: before.locale === 'en' ? 'ru' : 'en', reduced_motion: !before.reduced_motion };
+  const saved = await pageContract(owner, 'CR-02.preferences.update.v1', desired, scope, before.version);
+  assert.equal(saved.locale, desired.locale); assert.equal(saved.reduced_motion, desired.reduced_motion);
+  assert(Number.isSafeInteger(saved.version) && saved.version > before.version);
+  const exchangeCount = page => page.records.filter(r => r.path === '/v2/auth/telegram/webapp'
+    || r.path === '/v2/identity/bootstrap/telegram/verify' || r.path === '/v2/contracts/CR-02.bootstrap.session.establish.v1').length;
+  const beforeReload = exchangeCount(owner); const sdkBefore = owner.sdkCalls;
+  await restartCore();
+  const current = await owner.result('/v2/contracts/CR-02.session.read.v1', () => owner.call('Page.reload', { ignoreCache: true }));
+  assert.equal(current.body.result.scope_kind, 'TENANT'); assert.equal(current.body.result.purpose, 'STANDARD');
+  const hydrated = await pageContract(owner, 'CR-02.preferences.read.v1', {}, scope);
+  assert.equal(hydrated.locale, desired.locale); assert.equal(hydrated.reduced_motion, desired.reduced_motion);
+  assert.equal(hydrated.version, saved.version);
+  assert.equal(exchangeCount(owner), beforeReload, 'valid_session_exchanged_again'); assert.equal(owner.sdkCalls, sdkBefore);
+  return { acknowledged: true, persisted: true, noRepeatedExchange: true };
 }
