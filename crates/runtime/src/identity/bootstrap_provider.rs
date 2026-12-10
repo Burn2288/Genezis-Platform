@@ -219,8 +219,9 @@ impl BootstrapProvider {
             cache: None,
         })
     }
-    /// Call before opening/locking the primary UOW. Expected nonce is the actual
-    /// private context nonce; owning service rechecks its hash/current row later.
+    /// Convenience entry for callers that already hold the original context
+    /// nonce in memory. Persist ONLY its hash; production context reads use
+    /// verify_with_nonce_hash instead of recovering an unsigned JWT nonce.
     pub(crate) fn verify(
         &mut self,
         policy: &BootstrapPolicy,
@@ -228,12 +229,34 @@ impl BootstrapProvider {
         raw_jwt: &str,
         now: i64,
     ) -> Result<VerifiedProviderAssertion> {
-        policy.ensure_valid_at(now)?;
-        if now < 0 || raw_jwt.len() > MAX_JWT || raw_jwt.is_empty() {
-            return Err(BootstrapInputError::Invalid);
-        }
         let nonce = decode(expected_nonce, 32)?;
         if nonce.len() != 32 || expected_nonce.len() != 43 {
+            return Err(BootstrapInputError::Invalid);
+        }
+        self.verify_with_nonce_hash(policy, &sha256(expected_nonce.as_bytes()), raw_jwt, now)
+    }
+    /// Expected digest comes from the actual stored private context. Its exact
+    /// contract is lowercase hex SHA256(canonical base64url nonce ASCII bytes),
+    /// NOT SHA256(decoded random bytes). Verify the JWS before examining its
+    /// signed nonce; require canonical 32-byte nonce and matching digest before
+    /// sealing. Network happens before SQL locks. Owner then rechecks the SAME
+    /// current locked context hash/version/policy/generation before any write.
+    pub(crate) fn verify_with_nonce_hash(
+        &mut self,
+        policy: &BootstrapPolicy,
+        expected_nonce_hash: &str,
+        raw_jwt: &str,
+        now: i64,
+    ) -> Result<VerifiedProviderAssertion> {
+        policy.ensure_valid_at(now)?;
+        if now < 0
+            || raw_jwt.len() > MAX_JWT
+            || raw_jwt.is_empty()
+            || expected_nonce_hash.len() != 64
+            || !expected_nonce_hash
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
             return Err(BootstrapInputError::Invalid);
         }
         let mut parts = raw_jwt.split('.');
@@ -268,9 +291,14 @@ impl BootstrapProvider {
             return Err(BootstrapInputError::Denied);
         }
         let claims: Claims = strict_json(&decode(c, MAX_JWT)?, MAX_JWT)?;
+        let nonce = decode(&claims.nonce, 32)?;
+        if nonce.len() != 32 || claims.nonce.len() != 43 {
+            return Err(BootstrapInputError::Invalid);
+        }
+        let nonce_hash = sha256(claims.nonce.as_bytes());
         if claims.iss != policy.document().provider_issuer
             || claims.aud != policy.document().client_id
-            || claims.nonce != expected_nonce
+            || nonce_hash != expected_nonce_hash
             || claims.sub.is_empty()
             || claims.sub.chars().count() > 128
             || claims.iat > MAX_SAFE_INTEGER
@@ -298,7 +326,7 @@ impl BootstrapProvider {
         Ok(VerifiedProviderAssertion {
             provider_subject: claims.profile.id.to_string(),
             oidc_subject: claims.sub,
-            nonce_hash: sha256(expected_nonce.as_bytes()),
+            nonce_hash,
             proof_mac,
             policy_fingerprint: policy.fingerprint().into(),
             key_id: key.id,
@@ -810,6 +838,31 @@ mod tests {
             .install_jwks(&serde_json::to_vec(&replacement).unwrap(), NOW + 1)
             .unwrap();
         assert!(provider.revalidate(&policy, &verified, NOW + 1).is_err());
+    }
+    #[test]
+    fn stored_context_nonce_hash_matching_and_wrong() {
+        let policy = fixture_policy("valid").unwrap();
+        let mut provider = provider();
+        let nonce = URL_SAFE_NO_PAD.encode([7u8; 32]);
+        let raw = jwt(
+            &claims(&nonce),
+            serde_json::json!({"alg":"RS256","kid":"rsa-test"}),
+        );
+        let stored_hash = sha256(nonce.as_bytes());
+        let assertion = provider
+            .verify_with_nonce_hash(&policy, &stored_hash, &raw, NOW)
+            .unwrap();
+        assert_eq!(assertion.nonce_hash(), stored_hash);
+        assert!(
+            provider
+                .verify_with_nonce_hash(
+                    &policy,
+                    &sha256(URL_SAFE_NO_PAD.encode([8u8; 32]).as_bytes()),
+                    &raw,
+                    NOW
+                )
+                .is_err()
+        );
     }
     #[test]
     fn bounded_jwks_http_and_key_size_denials() {
