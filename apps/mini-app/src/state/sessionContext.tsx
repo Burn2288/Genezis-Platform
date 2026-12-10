@@ -28,6 +28,7 @@ import type {
 } from "../api/types";
 import {
   initTelegramBridge,
+  openInstalledTelegramProviderLogin,
   type TelegramBridgeInfo,
   type TelegramBridgeSource,
 } from "../bridge/telegram";
@@ -237,6 +238,7 @@ export interface SessionContextValue {
   readonly providerBootstrapAvailable: boolean;
   readonly providerNominationReady: boolean;
   readonly beginProviderBootstrap: () => Promise<boolean>;
+  readonly launchProviderLogin: () => Promise<boolean>;
   readonly readProviderBootstrapStatus: () => Promise<boolean>;
   readonly bindProviderBootstrap: () => Promise<boolean>;
   readonly consumeProviderBootstrap: () => Promise<boolean>;
@@ -723,9 +725,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     finally { providerBusy.current = false; setLoading(false); }
   }, [providerBootstrapAudience, providerFailure, runtimeEnvironment]);
 
-  // Deliberately private until the installed nonce-capable provider frontend
-  // contract is published. No token textbox, URL parsing, message protocol,
-  // SDK callback guess or WebApp.initData substitute feeds this function.
+  // Only the installed nonce-capable provider adapter feeds this private
+  // transport. No token textbox, URL parsing, user hints or WebApp substitute.
   const verifyProviderIdToken = useCallback(async (idToken: string): Promise<boolean> => {
     const context = providerContext.current;
     if (!context || providerBusy.current || providerBootstrap?.state !== "ISSUED") return false;
@@ -746,6 +747,20 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     } catch (rawErr) { providerFailure(rawErr, context); return false; }
     finally { idToken = ""; providerBusy.current = false; setLoading(false); }
   }, [providerBootstrap?.state, providerFailure]);
+
+  const launchProviderLogin = useCallback(async (): Promise<boolean> => {
+    const context = providerContext.current;
+    if (runtimeEnvironment !== "pilot" || !context || providerBusy.current || providerBootstrap?.state !== "ISSUED") return false;
+    providerBusy.current = true; setLoading(true); setLastError(null);
+    let idToken = "";
+    try {
+      idToken = await openInstalledTelegramProviderLogin(context.clientId, context.nonce);
+      if (providerContext.current !== context) return false;
+      providerBusy.current = false;
+      return await verifyProviderIdToken(idToken);
+    } catch (rawErr) { providerFailure(rawErr, context); return false; }
+    finally { idToken = ""; providerBusy.current = false; setLoading(false); }
+  }, [providerBootstrap?.state, providerFailure, runtimeEnvironment, verifyProviderIdToken]);
 
   const readProviderBootstrapStatus = useCallback(async (): Promise<boolean> => {
     const context = providerContext.current;
@@ -1088,6 +1103,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       providerNominationReady: providerBootstrap?.state === "VERIFIED"
         && Boolean(providerContext.current?.candidateReceiptId && providerContext.current?.nominationReceiptId),
       beginProviderBootstrap,
+      launchProviderLogin,
       readProviderBootstrapStatus,
       bindProviderBootstrap,
       consumeProviderBootstrap,
@@ -1138,6 +1154,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       providerBootstrap,
       providerBootstrapAudience,
       beginProviderBootstrap,
+      launchProviderLogin,
       readProviderBootstrapStatus,
       bindProviderBootstrap,
       consumeProviderBootstrap,

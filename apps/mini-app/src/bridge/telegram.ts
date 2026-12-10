@@ -260,3 +260,61 @@ export function setTelegramBackButton(
     }
   };
 }
+
+/**
+ * Installed Telegram Login OIDC client, separate from WebApp.initData.
+ * API source-reference: react-telegram-oidc-login src/types.ts blob4f8dedfe,
+ * useTelegramLogin.ts bloba7eac28f (references official Telegram Login SDK).
+ * We neither install that package/script nor implement a popup/message protocol.
+ * Only an already installed client receives actual server begin client_id/nonce.
+ * Its result is UNTRUSTED transport: only id_token is sent to the server verifier;
+ * decoded `user`, role hints and provider error strings are never consumed.
+ */
+interface InstalledTelegramLogin {
+  auth: (options: { client_id: string; nonce: string }, callback: (result: unknown) => void) => void;
+  close?: () => void;
+}
+function installedProviderClient(): InstalledTelegramLogin | null {
+  if (typeof window === "undefined") return null;
+  const client = (window as Window & { Telegram?: { Login?: InstalledTelegramLogin } }).Telegram?.Login;
+  return client && typeof client.auth === "function" ? client : null;
+}
+export function hasInstalledTelegramProviderClient(): boolean {
+  return installedProviderClient() !== null;
+}
+let providerPopupPending = false;
+export function openInstalledTelegramProviderLogin(clientId: string, nonce: string): Promise<string> {
+  const client = installedProviderClient();
+  if (!client || providerPopupPending) {
+    return Promise.reject({ code: "PROVIDER_CLIENT_UNAVAILABLE", retryable: false });
+  }
+  if (!/^[1-9][0-9]{0,19}$/.test(clientId) || !/^[A-Za-z0-9_-]{43}$/.test(nonce)) {
+    return Promise.reject({ code: "INVALID_RESPONSE", retryable: false });
+  }
+  providerPopupPending = true;
+  return new Promise((resolve, reject) => {
+    let completed = false;
+    const finish = (token?: string) => {
+      if (completed) return;
+      completed = true;
+      globalThis.clearTimeout(timer);
+      providerPopupPending = false;
+      if (token) resolve(token);
+      else reject({ code: "PROVIDER_LOGIN_INCOMPLETE", retryable: false });
+    };
+    const timer = globalThis.setTimeout(() => {
+      try { client.close?.(); } catch { /* No provider payload logging. */ }
+      finish();
+    }, 180_000);
+    try {
+      // Omit request_access: profile only, never phone/write permissions.
+      client.auth({ client_id: clientId, nonce }, (result) => {
+        if (!result || typeof result !== "object") { finish(); return; }
+        const token = (result as { id_token?: unknown }).id_token;
+        if (typeof token !== "string" || token.length < 32 || token.length > 16384
+            || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) { finish(); return; }
+        finish(token);
+      });
+    } catch { finish(); }
+  });
+}

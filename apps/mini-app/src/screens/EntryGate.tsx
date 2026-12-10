@@ -8,6 +8,7 @@
  *   with empty `permitted_actions`.
  */
 import { useState, type FormEvent } from "react";
+import { hasInstalledTelegramProviderClient } from "../bridge/telegram";
 import type { PresentationRole, SyntheticPersona } from "../api/types";
 import { useI18n } from "../i18n";
 import { DEV26_SHELL_COPY_EN } from "../i18n/en";
@@ -62,6 +63,7 @@ export function EntryGate({
     providerBootstrapAvailable,
     providerNominationReady,
     beginProviderBootstrap,
+    launchProviderLogin,
     readProviderBootstrapStatus,
     bindProviderBootstrap,
     consumeProviderBootstrap,
@@ -296,11 +298,17 @@ export function EntryGate({
             <>
               <p role="status" data-testid="provider-bootstrap-state" style={{ margin: 0 }}>{providerBootstrap.state}</p>
               {providerBootstrap.state === "ISSUED" && (
-                <p style={{ margin: 0 }}>
-                  {locale === "ru"
-                    ? "Запрос входа создан. Вход через Telegram Login для этого окна пока не подключён."
-                    : "A sign-in request was created. Telegram Login is not yet connected for this window."}
-                </p>
+                <>
+                  {!hasInstalledTelegramProviderClient() && (
+                    <p role="status" style={{ margin: 0 }}>
+                      {locale === "ru" ? "Клиент Telegram Login для этого окна недоступен." : "Telegram Login is unavailable for this window."}
+                    </p>
+                  )}
+                  <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-login"
+                    disabled={isBusy || !hasInstalledTelegramProviderClient()} onClick={() => void launchProviderLogin()}>
+                    {locale === "ru" ? "Войти через Telegram Login" : "Sign in with Telegram Login"}
+                  </button>
+                </>
               )}
               {!["EXPIRED", "REVOKED", "CONSUMED"].includes(providerBootstrap.state) && (
                 <button type="button" className="btn btn-secondary touch-target" data-testid="provider-bootstrap-status"
