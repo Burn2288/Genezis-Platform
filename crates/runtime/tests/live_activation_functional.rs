@@ -245,6 +245,15 @@ enum BrowserMessage {
 struct BrowserChild(std::process::Child);
 impl Drop for BrowserChild {
     fn drop(&mut self) {
+        // stdin closes first on error; let Node unwind the Chromium finally
+        // block before bounded force-stop. Failed cleanup can never emit PASS.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while std::time::Instant::now() < deadline {
+            if self.0.try_wait().ok().flatten().is_some() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
@@ -523,9 +532,18 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
         .get("OWNER_TELEGRAM_USER_ID")?
         .parse()
         .map_err(|_| FixtureError("LIVE_ACT_OWNER_INPUT_INVALID"))?;
+    let mut clock = pilot.fixture.connect().await?;
+    let now: i64 =
+        sqlx::query_scalar("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint")
+            .fetch_one(&mut clock)
+            .await
+            .map_err(|_| FixtureError("LIVE_ACT_DB_CLOCK_FAILED"))?;
+    sqlx::Connection::close(clock)
+        .await
+        .map_err(|_| FixtureError("LIVE_ACT_OBSERVER_CLOSE_FAILED"))?;
     let start = pilot.webhook(json!({"update_id":1,"message":{"message_id":1,
         "from":{"id":user,"is_bot":false,"first_name":"Synthetic"},"chat":{"id":user,"type":"private"},
-        "date":chrono::Utc::now().timestamp(),"text":"/start"}}))?;
+        "date":now,"text":"/start"}}))?;
     require(
         start["status"] == 200 && pilot.observed_start_url()? == format!("{}/app/", pilot.origin),
         "LIVE_ACT_PLATFORM_START_NOT_OBSERVED",
