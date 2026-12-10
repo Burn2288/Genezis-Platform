@@ -71,6 +71,10 @@ export function EntryGate({
     ownerBootstrapRequired,
     nativeBootstrapSession,
     nativeProjectSetup,
+    bootstrapContextRef,
+    firstOwner,
+    firstOwnerReview,
+    runFirstOwner,
     nativeTenantAdmitted,
     createNativeProject,
     nativeRegistration,
@@ -97,6 +101,13 @@ export function EntryGate({
   const [selectedPersona, setSelectedPersona] = useState<SyntheticPersona>("owner");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [nativeProjectName, setNativeProjectName] = useState("");
+  const [firstAdmission, setFirstAdmission] = useState("");
+  const [firstCredential, setFirstCredential] = useState("");
+  const [reviewContext, setReviewContext] = useState("");
+  const [reviewProject, setReviewProject] = useState("");
+  const [reviewEnrollment, setReviewEnrollment] = useState("");
+  const [firstReviewApproval, setFirstReviewApproval] = useState("");
+  const [firstReviewCredential, setFirstReviewCredential] = useState("");
   const [resourceName, setResourceName] = useState("");
   const [resourceType, setResourceType] = useState<"GROUP" | "CHANNEL">("GROUP");
   const [providerChatId, setProviderChatId] = useState("");
@@ -278,7 +289,7 @@ export function EntryGate({
         </div>
       )}
 
-      {runtimeEnvironment === "pilot" && isTelegram && !nativeBootstrapSession && !nativeProjectSetup && (
+      {runtimeEnvironment === "pilot" && !nativeBootstrapSession && !nativeProjectSetup && (
         <div className="card stack-sm" data-testid="provider-bootstrap-entry">
           <h2 style={{ margin: 0, fontSize: "1rem" }}>
             {locale === "ru" ? "Независимый вход первого владельца" : "Independent first-owner sign-in"}
@@ -335,6 +346,44 @@ export function EntryGate({
         </div>
       )}
 
+      {runtimeEnvironment === "pilot" && subjectId && (
+        <section className="card stack-sm" data-testid="first-owner-reviewer">
+          <h2>{locale === "ru" ? "Независимый проверяющий" : "Independent reviewer"}</h2>
+          <p>{locale === "ru" ? "Используйте отдельное окно с действительной сессией проверяющего. Сервер проверяет личность и право подтверждения." : "Use a separate window with the reviewer's current session. The server verifies identity and approval authority."}</p>
+          <form className="stack-sm" onSubmit={(event) => {
+            event.preventDefault();
+            if (isBusy || !firstReviewCredential) return;
+            const credential = firstReviewCredential; setFirstReviewCredential("");
+            void runFirstOwner("review_first", { contextRef: reviewContext, credential });
+          }}>
+            <label>{locale === "ru" ? "Контекст владельца из его окна" : "Owner context from their window"}
+              <input value={reviewContext} maxLength={256} required autoComplete="off" onChange={(e) => setReviewContext(e.target.value)} />
+            </label>
+            <label>{locale === "ru" ? "Секрет фактора проверяющего" : "Reviewer factor credential"}
+              <input type="password" autoComplete="off" value={firstReviewCredential} maxLength={4096}
+                onChange={(e) => setFirstReviewCredential(e.target.value)} />
+            </label>
+            <button type="submit" className="btn btn-secondary touch-target" disabled={isBusy || !reviewContext || !firstReviewCredential}>
+              {locale === "ru" ? "Разрешить регистрацию первого фактора" : "Admit first factor enrollment"}
+            </button>
+            <label>{locale === "ru" ? "Проект из окна владельца" : "Project from owner's window"}
+              <input value={reviewProject} maxLength={256} onChange={(e) => setReviewProject(e.target.value)} />
+            </label>
+            <label>Enrollment ID<input value={reviewEnrollment} maxLength={256} onChange={(e) => setReviewEnrollment(e.target.value)} /></label>
+            <label>Approval ID<input value={firstReviewApproval} maxLength={256} onChange={(e) => setFirstReviewApproval(e.target.value)} /></label>
+            <button type="button" className="btn btn-secondary touch-target"
+              disabled={isBusy || !reviewContext || !reviewProject || !reviewEnrollment || !firstReviewApproval || !firstReviewCredential}
+              onClick={() => {
+                const credential = firstReviewCredential; setFirstReviewCredential("");
+                void runFirstOwner("approve", { contextRef: reviewContext, projectId: reviewProject,
+                  enrollmentId: reviewEnrollment, approvalId: firstReviewApproval, credential });
+              }}>{locale === "ru" ? "Подтвердить активацию владельца" : "Approve owner activation"}</button>
+          </form>
+          {firstOwnerReview?.admissionId && <p style={{ overflowWrap: "anywhere" }}>Admission ID: {firstOwnerReview.admissionId}</p>}
+          {firstOwnerReview?.approvalId && <p style={{ overflowWrap: "anywhere" }}>APPROVED: {firstOwnerReview.approvalId}</p>}
+        </section>
+      )}
+
       {(nativeBootstrapSession || nativeProjectSetup) && (
         <div className="card stack-sm" data-testid="native-project-setup">
           <h2 style={{ margin: 0, fontSize: "1rem" }}>
@@ -352,7 +401,7 @@ export function EntryGate({
                 value={nativeProjectName} maxLength={120} required disabled={isBusy}
                 onChange={(event) => setNativeProjectName(event.target.value)} />
               <button type="submit" className="btn btn-primary touch-target"
-                data-testid="native-project-create" disabled={isBusy || !nativeProjectName.trim()}>
+                data-testid="native-project-create" disabled={isBusy || !nativeProjectName.trim() || firstOwner?.phase === "UNKNOWN"}>
                 {locale === "ru" ? "Создать проект" : "Create project"}
               </button>
             </form>
@@ -375,6 +424,43 @@ export function EntryGate({
                   ? "Основной ресурс ещё не зарегистрирован. Назначение ресурса требует завершённого вступления владельца и отдельного подтверждения действия."
                   : "The primary resource is not registered. Registration requires completed owner admission and separate action confirmation."}
               </p>}
+              {!nativeTenantAdmitted && firstOwner && (
+                <section className="stack-sm" data-testid="first-owner-enrollment">
+                  <p role="status">{firstOwner.phase}</p>
+                  {bootstrapContextRef && <p style={{ overflowWrap: "anywhere" }}>{locale === "ru" ? "Контекст для независимого проверяющего: " : "Context for independent reviewer: "}{bootstrapContextRef}</p>}
+                  {firstOwner.enrollmentId && <p style={{ overflowWrap: "anywhere" }}>Enrollment ID: {firstOwner.enrollmentId}</p>}
+                  {firstOwner.approvalId && <p style={{ overflowWrap: "anywhere" }}>Approval ID: {firstOwner.approvalId}</p>}
+                  {firstOwner.phase === "CREATED" && <form className="stack-sm" onSubmit={(event) => {
+                    event.preventDefault(); if (!isBusy) void runFirstOwner("begin_first", { admissionId: firstAdmission });
+                  }}>
+                    <label>{locale === "ru" ? "Admission ID, выданный проверяющему" : "Admission ID issued to reviewer"}
+                      <input value={firstAdmission} maxLength={256} required onChange={(e) => setFirstAdmission(e.target.value)} />
+                    </label>
+                    <button className="btn btn-primary touch-target" disabled={isBusy || !firstAdmission}>{locale === "ru" ? "Начать регистрацию фактора" : "Begin factor enrollment"}</button>
+                  </form>}
+                  {(firstOwner.phase === "ENROLLING" || firstOwner.phase === "CONFIRMED") && <form className="stack-sm" onSubmit={(event) => {
+                    event.preventDefault(); if (isBusy || !firstCredential) return;
+                    const credential = firstCredential; setFirstCredential("");
+                    void runFirstOwner(firstOwner.phase === "ENROLLING" ? "complete_factor" : "prove", { credential });
+                  }}>
+                    <label>{locale === "ru" ? "Секрет фактора владельца" : "Owner factor credential"}
+                      <input type="password" autoComplete="off" value={firstCredential} maxLength={4096} required onChange={(e) => setFirstCredential(e.target.value)} />
+                    </label>
+                    <button className="btn btn-primary touch-target" disabled={isBusy || !firstCredential}>
+                      {firstOwner.phase === "ENROLLING" ? (locale === "ru" ? "Зарегистрировать фактор" : "Complete factor enrollment") : (locale === "ru" ? "Доказать владение фактором" : "Prove factor possession")}
+                    </button>
+                  </form>}
+                  {firstOwner.phase === "FACTOR_READY" && <button className="btn btn-primary touch-target" disabled={isBusy}
+                    onClick={() => void runFirstOwner("confirm")}>{locale === "ru" ? "Подтвердить действие активации" : "Confirm activation action"}</button>}
+                  {firstOwner.phase === "PROVED" && <>
+                    <p>{locale === "ru" ? "Передайте проверяющему контекст, проект, Enrollment ID и Approval ID. Продолжите после его независимого подтверждения." : "Give the reviewer the context, project, Enrollment ID and Approval ID. Continue after their independent approval."}</p>
+                    <button className="btn btn-primary touch-target" disabled={isBusy} onClick={() => void runFirstOwner("activate")}>
+                      {locale === "ru" ? "Активировать после подтверждения проверяющего" : "Activate after reviewer approval"}
+                    </button>
+                  </>}
+                  {firstOwner.phase === "UNKNOWN" && <p role="alert">{locale === "ru" ? "Результат неизвестен. Не повторяйте действие; требуется проверка состояния на сервере." : "Outcome unknown. Do not repeat the action; server reconciliation is required."}</p>}
+                </section>
+              )}
               {!nativeTenantAdmitted && (
                 <button type="button" className="btn btn-secondary touch-target" disabled={isBusy}
                   data-testid="native-admission-refresh" onClick={() => void readSession()}>
