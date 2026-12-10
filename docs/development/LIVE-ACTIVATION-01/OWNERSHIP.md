@@ -1,5 +1,20 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Approved bounded ownership exception — 2026-12-10
+
+Chief Auditor #9 response to489d6e9c is preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md. These explicit later assignments supersede the corresponding historical S1/S7 boundaries below; all unrelated paths/protected inputs remain unchanged. Edit only necessary files, not all files just because listed.
+
+| Sole physical editor | Exact additional path | Bounded purpose |
+|---|---|---|
+| Genezis_Platform_Stream 1 | crates/runtime/src/identity/audience.rs | genuine verified Telegram provider/current audience/typed ingress producer without fixture authority |
+| Genezis_Platform_Stream 1 | crates/runtime/src/identity/session.rs | normal unpredictable revocable session issuance and signed-content replay handling |
+| Genezis_Platform_Stream 1 | crates/runtime/src/identity/store.rs | durable provider admission/replay and current Session/UOW persistence |
+| Genezis_Platform_Stream 1 | crates/runtime/src/project_team/authority_bridge.rs | configured-owner authority activation through existing lifecycle |
+| Genezis_Platform_Stream 1 | crates/runtime/src/project_team/project.rs | genuine owner admission into existing project/bootstrap lifecycle |
+| Genezis_Platform_Stream 4 (transfer from historical S7) | scripts/release/package_linux_x86_64.sh | stable source timestamp and deterministic archive/checksums only; no unrelated deploy edits |
+
+Stream1 also owns session_id response seam in existing browser_session.rs. Mandatory pilot initData TTL300s, replay key from verified signed-content identity (not raw URL encoding), explicit configured owner_telegram_user_id/1 match with no first-visitor fallback, no bearer cookie disclosure. Stream4 distinguishes deterministic packaging from binary reproducibility. No new auth engine, synthetic provider bypass, invented nomination or direct SQL authority bypass. This documents approval/ownership, not implemented PASS.
+
 ## Priority Codex executor mapping — 2026-12-10
 
 Owner/Chief Auditor #9 CODEX SWARM CORRECTION supersedes the former ten-Codex-task organization. Only ROOT and the FIVE EXISTING Genezis_Platform_Stream 1–5 are used. No new threads, subagents, nested AI sessions or swarms. S1–S10 headings below remain historical AntiGravity responsibility IDs; product file ownership is not widened.

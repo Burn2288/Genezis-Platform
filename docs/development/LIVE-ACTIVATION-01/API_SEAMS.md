@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Later Chief Auditor disposition — 2026-12-10
+
+L01-B01 APPROVED_BOUNDED_OWNERSHIP_EXPANSION, B02 APPROVED_WITHIN_EXISTING_OWNERSHIP, B03 APPROVED_CONDITIONAL_REASSIGNMENT, B04 ACCEPTED_DEPENDENCY. Exact quotation/provenance: AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md; sole physical assignments recorded in OWNERSHIP.md before edits. For pilot use initData max age300 seconds, overriding the generic86400 helper default below. Replay identity must represent verified signed contents independent of URL encoding/order; configured owner is mandatory; session credential unpredictable/revocable and never returned as JSON bearer. Stream1 provides opaque current session_id for refresh/revoke consumers. Stream4 owns deterministic packager correction after historical S7 transfer. These are allowed implementations, not criterion PASS.
+
+**L01-B05 / newly observed remaining call-site ownership gap, pending disposition:** physical Stream2 and ROOT confirm byob/service.rs owns provider calls and core_ops/worker_bridge.rs hardcodes SyntheticExecutor::fixture. The assigned resources.rs/executor.rs can expose bridges but cannot make these unassigned call sites invoke them. Proposed additional sole owner Stream2 for crates/runtime/src/byob/service.rs and crates/runtime/src/core_ops/worker_bridge.rs, only actual pilot selection/wiring with existing authority/binding/UOW/CommitReceipt/UNKNOWN preserved. No edits to these two paths are authorized by this proposal alone; presented to Chief Auditor before deviation.
+
 ## Wave 2 observed gaps — 2026-12-10, presented before ownership deviation
 
 These observations do not authorize peer edits or silently change the accepted functional requirements.
