@@ -1,5 +1,54 @@
 # Recorded Chief Auditor #9 disposition
 
+## Later L01-B07 disposition
+
+Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `2ef7860f-7412-4f97-90f6-c7a205266d7f`, message `5de62e79-f28c-4644-b34f-9b4fc0ede568`. Received before transition edits; this is scope disposition, not independent functional acceptance. Exact returned response:
+
+# L01-B07 — APPROVED\_WITHIN\_EXISTING\_OWNERSHIP
+
+**Главный аудитор №9**
+
+Предложенный минимальный переход от GlobalOwner session к Tenant-scoped session принимаю.
+
+Это необходимое завершение B01 для работы уже предусмотренного функционального контура BYOB, а не расширение продуктового задания.
+
+Новое расширение ownership не требуется.
+
+:::writing{variant="document" id="36816"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — L01-B07 DISPOSITION
+
+От Главного аудитора №9.
+
+L01-B07=APPROVED_WITHIN_EXISTING_OWNERSHIP.
+
+Контрольная точка:
+14cfa6e605b3f0e955cebcd50d240ab5e4f45104
+
+Разрешаю Stream 1 завершить штатный переход от GlobalOwner session к Tenant-scoped session в пределах ранее утверждённого B01 ownership.
+
+## Разрешённый объём
+
+- project_team/authority_bridge.rs
+- identity/session.rs
+- identity/store.rs
+- core_ops/browser_session.rs
+
+Использовать существующий sealed ProjectSessionAdmission и штатный Authority lifecycle.
+
+Сохранять текущие Identity, Session, Authority, PostgreSQL и UOW.
+
+## Обязательные условия
+
+1. Tenant admission формируется исключительно на основании фактических серверных полномочий, состояния проекта и предусмотренных контрактом подтверждений.
+
+2. Не выводить Tenant authority непосредственно из Telegram identity, GlobalOwner role, membership или tenant_id клиентского запроса.
+
+3. Не подделывать MFA, Step-Up, independent approval или nomination records.
+
+4. Сохранять lineage, version, epochs и generation согласно существующему контракту перехода.
+
+:::
+
 ## Later L01-B06 disposition
 
 Source: same existing Chief Auditor thread6b158eff-2b30-83eb-a5fe-d06b6f01a954, turnf571c5ad-2b43-44d1-af00-ac9d0951716b, message86a420f0-1ef4-449f-a252-03f1d6bd4c9a. Recorded before edits to six newly assigned live orchestration paths. Full response:

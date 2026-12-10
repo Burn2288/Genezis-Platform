@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Later L01-B07 approval — 2026-12-10
+
+L01-B07=APPROVED_WITHIN_EXISTING_OWNERSHIP. Chief Auditor #9 accepts the minimal genuine GlobalOwner-to-Tenant transition as completion of B01, using existing sealed ProjectSessionAdmission and Authority lifecycle. Sole Stream1 editor for its already approved authority_bridge.rs, identity/session.rs, identity/store.rs and browser_session.rs. Exact response/provenance is recorded in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md before edits. Actual server authority/project state/contractual confirmations are required; Telegram identity, GlobalOwner role, membership or request tenant alone are insufficient. No fabricated MFA/Step-Up/approval/nomination. Preserve lineage/version/epochs/generation and existing UOW/commit boundaries. Approval replaces pending status below, not the still-missing implementation or C05 evidence.
+
 ## L01-B07 — genuine tenant-session transition, pending disposition
 
 Observed on integrated source `14cfa6e605b3f0e955cebcd50d240ab5e4f45104`, tree `5b93c92f8e7d5ea3ca59e3531e853c7d8504f0d6`. Telegram establish and configured-owner promotion currently retain Standard/GlobalOwner scope with no tenant. Existing custody requires current Standard/Tenant actor for that exact project. The historical `plan_project_transition` is debug/isolated-only and requires IsolatedNonProduction ingress; legacy browser activation changes purpose/state/class without a Tenant transition. Stream1 confirmed there is no callable release-pilot path. Thus C05/C06 remain blocked; a compiled but unreachable provider is not completion.
