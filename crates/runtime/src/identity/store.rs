@@ -3130,6 +3130,29 @@ pub(crate) struct CurrentTelegramSession {
     claimed_owner: Option<String>,
 }
 impl CurrentTelegramSession {
+    /// Consume the store proof obtained after browser cookie verification.
+    /// Re-read current credentials and epochs in the very same transaction;
+    /// neither role flags nor caller-supplied identity metadata mint an actor.
+    pub(crate) async fn into_verified_actor(
+        self,
+        uow: &mut IdentityUnitOfWork,
+    ) -> Result<crate::mfa::shared::VerifiedActor> {
+        let clock = uow.db_utc().await?;
+        self.ensure_uow(uow, &clock)?;
+        let current = uow
+            .current_telegram_session(
+                self.record.id.as_str(),
+                &hex32(&self.record.access_token_hash),
+            )
+            .await?;
+        let clock = uow.db_utc().await?;
+        let session =
+            super::session::AuthenticatedSession::from_current_telegram(current, uow, &clock)
+                .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        crate::mfa::shared::VerifiedActor::from_session(&session, uow)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
+    }
+
     pub(crate) fn record(&self) -> &SessionRecord {
         &self.record
     }

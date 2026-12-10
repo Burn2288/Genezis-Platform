@@ -442,6 +442,29 @@ pub struct AuthenticatedSession {
     credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
+    /// Only the sealed, current Telegram store proof can enter this access path.
+    pub(super) fn from_current_telegram(
+        current: super::store::CurrentTelegramSession,
+        uow: &super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+    ) -> Result<Self> {
+        current
+            .ensure_uow(uow, clock)
+            .map_err(|_| SessionError::BindingMismatch)?;
+        let record = current.record();
+        record.validate_shape()?;
+        record.check_deadlines(clock.value(), true)?;
+        if record.purpose != SessionPurpose::Standard || record.state != StoredSessionState::Active
+        {
+            return Err(SessionError::InvalidCredential);
+        }
+        Ok(Self {
+            record: record.clone(),
+            binding: uow.binding(),
+            credential_purpose: CookiePurpose::Access,
+        })
+    }
+
     pub(crate) fn bootstrap_nomination_id(&self) -> Option<&OpaqueId> {
         self.record.bootstrap_nomination_id.as_ref()
     }
