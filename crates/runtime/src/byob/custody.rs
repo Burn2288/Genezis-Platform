@@ -1,4 +1,5 @@
-//! DEV14 S1: isolated synthetic-only custody. Private Linux0700/0600 store,
+//! BYOB custody: isolated fixtures and commit-gated live FUNCTIONAL_TEST input.
+//! Existing private Linux0700/0600 store,
 //! HMAC-authenticated scoped metadata; NOT industrial encryption/ledger/provider.
 //! Token is never part of common MfaState/read DTO/Debug/audit. No token getter.
 //!
@@ -12,7 +13,7 @@
 use crate::{
     identity::{
         session::{SessionPurpose, SessionScopeKind},
-        store::{DbUtc, IdentityUnitOfWork},
+        store::{DbUtc, IdentityUnitOfWork, UowBinding},
     },
     mfa::shared::VerifiedActor,
 };
@@ -56,6 +57,100 @@ impl SyntheticToken {
 impl Drop for SyntheticToken {
     fn drop(&mut self) {
         self.bytes.fill(0);
+    }
+}
+/// Private live input. No serde/Clone; never enters ordinary domain records.
+pub(crate) struct LiveToken {
+    bytes: Vec<u8>,
+}
+impl LiveToken {
+    pub(crate) fn parse(mut bytes: Vec<u8>) -> CustodyResult<Self> {
+        let valid = std::str::from_utf8(&bytes).ok().is_some_and(|s| {
+            s.split_once(':').is_some_and(|(id, key)| {
+                id.parse::<u64>().ok().is_some_and(|v| v > 0)
+                    && key.len() >= 20
+                    && key.len() <= 128
+                    && key
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+            })
+        });
+        if !valid {
+            bytes.fill(0);
+            return Err(CustodyError::InvalidInput);
+        }
+        Ok(Self { bytes })
+    }
+}
+impl Drop for LiveToken {
+    fn drop(&mut self) {
+        self.bytes.fill(0)
+    }
+}
+impl fmt::Debug for LiveToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("LiveToken([REDACTED])")
+    }
+}
+/// A token's getMe identity, obtained outside SQL from commit-released intake.
+/// Bot identity is NOT proof of owner authority or resource control.
+pub(crate) struct LiveIntakeObservation {
+    token: LiveToken,
+    bot_id: String,
+    pin: LiveIntakePin,
+}
+struct LiveIntakePin {
+    subject: String,
+    session: String,
+    tenant: String,
+    audience: String,
+    expires_at: i64,
+}
+pub(crate) struct PendingLiveIntake {
+    token: LiveToken,
+    binding: UowBinding,
+    pin: LiveIntakePin,
+}
+pub(crate) struct CommittedLiveIntake {
+    token: LiveToken,
+    pin: LiveIntakePin,
+}
+impl PendingLiveIntake {
+    pub(crate) fn release(
+        self,
+        commit: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> CustodyResult<CommittedLiveIntake> {
+        if !self.binding.matches_commit(commit) {
+            return Err(CustodyError::Denied);
+        }
+        Ok(CommittedLiveIntake {
+            token: self.token,
+            pin: self.pin,
+        })
+    }
+}
+impl CommittedLiveIntake {
+    pub(crate) fn observe(
+        self,
+        client: &crate::core_ops::telegram_bot_api::TelegramBotApiClient,
+    ) -> CustodyResult<LiveIntakeObservation> {
+        let text =
+            std::str::from_utf8(&self.token.bytes).map_err(|_| CustodyError::InvalidInput)?;
+        let me = client.get_me(text).map_err(|_| CustodyError::Unavailable)?;
+        let me = me.get("result").unwrap_or(&me);
+        let id = me
+            .get("id")
+            .and_then(serde_json::Value::as_u64)
+            .filter(|v| *v > 0)
+            .ok_or(CustodyError::Denied)?;
+        if me.get("is_bot").and_then(serde_json::Value::as_bool) != Some(true) {
+            return Err(CustodyError::Denied);
+        }
+        Ok(LiveIntakeObservation {
+            token: self.token,
+            bot_id: id.to_string(),
+            pin: self.pin,
+        })
     }
 }
 /// Ordinary persisted/result DATA, not a seal or authority. Client selects only ID.
@@ -319,9 +414,9 @@ impl PrivateCustody {
         Self::open_inner(path, false)
     }
     /// Crate-private functional runtime opener for `core_ops::worker_bridge`
-    /// inside `--release genezis-core serve`. Allows read-only verification of
-    /// existing sealed custody receipts via `use_current_active`, while keeping
-    /// public `open`, `intake`, and `SyntheticProvider` strictly isolated.
+    /// inside `--release genezis-core serve`. Reuses the same private store for
+    /// sealed live intake and current active use. Public `open`, synthetic
+    /// `intake`, and `SyntheticProvider` retain their isolated fixture boundary.
     #[cfg(target_os = "linux")]
     pub(crate) fn open_core_ops_functional(path: &Path) -> CustodyResult<Self> {
         Self::open_inner(path, true)
@@ -407,6 +502,112 @@ impl PrivateCustody {
         };
         self.store(input, view)
     }
+    pub(crate) fn prepare_live_intake(
+        &self,
+        input: LiveToken,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        tenant: &str,
+        clock: &DbUtc,
+    ) -> CustodyResult<PendingLiveIntake> {
+        if !self.functional_runtime {
+            return Err(CustodyError::Unavailable);
+        }
+        current_actor(actor, uow, tenant, clock)?;
+        Ok(PendingLiveIntake {
+            token: input,
+            binding: uow.binding(),
+            pin: LiveIntakePin {
+                subject: actor.subject_id().into(),
+                session: actor.session_id().into(),
+                tenant: tenant.into(),
+                audience: actor.audience().into(),
+                expires_at: (clock.value().timestamp() + 300).min(actor.not_after().timestamp()),
+            },
+        })
+    }
+    pub(crate) fn store_live_observation(
+        &self,
+        observation: LiveIntakeObservation,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        tenant: &str,
+        clock: &DbUtc,
+    ) -> CustodyResult<SealedCustodyReceipt> {
+        current_actor(actor, uow, tenant, clock)?;
+        if observation.pin.subject != actor.subject_id()
+            || observation.pin.session != actor.session_id()
+            || observation.pin.tenant != tenant
+            || observation.pin.audience != actor.audience()
+            || clock.value().timestamp() >= observation.pin.expires_at
+        {
+            return Err(CustodyError::Denied);
+        }
+        let epochs = actor.epochs();
+        let now = clock.value();
+        let view = ReceiptView {
+            receipt_id: format!("custody-{}", hex(&random::<16>()?)),
+            tenant_id: tenant.into(),
+            actor_subject_id: actor.subject_id().into(),
+            actor_session_id: actor.session_id().into(),
+            audience: actor.audience().into(),
+            bot_id: observation.bot_id,
+            identity_epoch: epochs.identity.to_string(),
+            session_epoch: epochs.session.to_string(),
+            version: 1,
+            issued_at: now.timestamp(),
+            expires_at: (now + chrono::Duration::seconds(300))
+                .min(actor.not_after())
+                .timestamp(),
+        };
+        self.store_bytes(&observation.token.bytes, view)
+    }
+    pub(crate) fn prepare_live_candidate(
+        &self,
+        binding: &super::model::BotBinding,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> CustodyResult<super::resources::PendingLiveCredential> {
+        let receipt = self.resolve(
+            &binding.custody_receipt_id,
+            actor,
+            uow,
+            &binding.project_id,
+            clock,
+        )?;
+        if receipt.bot_id() != binding.bot_id || receipt.view().audience != binding.audience {
+            return Err(CustodyError::Denied);
+        }
+        self.export_live(binding, uow)
+    }
+    fn export_live(
+        &self,
+        binding: &super::model::BotBinding,
+        uow: &IdentityUnitOfWork,
+    ) -> CustodyResult<super::resources::PendingLiveCredential> {
+        let bytes = read_private(
+            &self
+                .root
+                .join(format!("{}.token", binding.custody_receipt_id)),
+            256,
+        )?;
+        let token = LiveToken::parse(bytes)?;
+        super::resources::PendingLiveCredential::from_custody(token.bytes.clone(), binding, uow)
+            .map_err(|_| CustodyError::Denied)
+    }
+    pub(super) fn prepare_current_live(
+        &self,
+        permit: &super::rotation::ActiveCredentialPermit<'_>,
+        uow: &IdentityUnitOfWork,
+    ) -> CustodyResult<super::resources::PendingLiveCredential> {
+        let binding = permit.binding();
+        let receipt = self.load(&binding.custody_receipt_id)?;
+        if receipt.view() != permit.receipt_view() {
+            return Err(CustodyError::Denied);
+        }
+        self.export_live(binding, uow)
+    }
     fn authenticated_bytes(view: &ReceiptView, digest: &[u8; 32]) -> CustodyResult<Vec<u8>> {
         serde_json::to_vec(&("DEV14_PRIVATE_RECEIPT_V1", view, digest)).map_err(storage)
     }
@@ -415,10 +616,13 @@ impl PrivateCustody {
         input: SyntheticToken,
         view: ReceiptView,
     ) -> CustodyResult<SealedCustodyReceipt> {
+        self.store_bytes(&input.bytes, view)
+    }
+    fn store_bytes(&self, input: &[u8], view: ReceiptView) -> CustodyResult<SealedCustodyReceipt> {
         if !valid_receipt_id(&view.receipt_id) {
             return Err(CustodyError::InvalidInput);
         }
-        let secret_digest: [u8; 32] = Sha256::digest(&input.bytes).into();
+        let secret_digest: [u8; 32] = Sha256::digest(input).into();
         let mut mac = ReceiptMac::new_from_slice(&self.key).map_err(storage)?;
         mac.update(&Self::authenticated_bytes(&view, &secret_digest)?);
         let record = StoredReceipt {
@@ -430,7 +634,7 @@ impl PrivateCustody {
         let receipt_path = self.root.join(format!("{}.receipt", view.receipt_id));
         let mut token = new_file(&token_path)?;
         let write = (|| -> CustodyResult<()> {
-            token.write_all(&input.bytes).map_err(storage)?;
+            token.write_all(input).map_err(storage)?;
             token.sync_all().map_err(storage)?;
             let data = serde_json::to_vec(&record).map_err(storage)?;
             let mut file = new_file(&receipt_path)?;
@@ -464,12 +668,16 @@ impl PrivateCustody {
         )?);
         mac.verify_slice(&record.tag)
             .map_err(|_| CustodyError::Denied)?;
-        let input = SyntheticToken::parse(read_private(
-            &self.root.join(format!("{receipt_id}.token")),
-            256,
-        )?)
-        .map_err(|_| CustodyError::StorageUnavailable)?;
-        if <[u8; 32]>::from(Sha256::digest(&input.bytes)) != record.secret_digest {
+        let mut input = read_private(&self.root.join(format!("{receipt_id}.token")), 256)?;
+        let format_valid = if input.starts_with(b"DEV14_TEST:") {
+            SyntheticToken::parse(input.clone()).is_ok()
+        } else {
+            LiveToken::parse(input.clone()).is_ok()
+        };
+        let matches =
+            format_valid && <[u8; 32]>::from(Sha256::digest(&input)) == record.secret_digest;
+        input.fill(0);
+        if !matches {
             return Err(CustodyError::Denied);
         }
         Ok(SealedCustodyReceipt { view: record.view })
@@ -531,6 +739,30 @@ mod tests {
             expires_at: 400,
         }
     }
+    #[test]
+    fn live_private_store_accepts_only_live_format_and_authenticates_secret_bytes() {
+        let path = root();
+        let vault = PrivateCustody::open_core_ops_functional(&path).unwrap();
+        let token = LiveToken::parse(b"900001:isolated_mock_credential_123456".to_vec()).unwrap();
+        assert_eq!(format!("{token:?}"), "LiveToken([REDACTED])");
+        assert!(LiveToken::parse(b"DEV14_TEST:not_live".to_vec()).is_err());
+        assert!(LiveToken::parse(b"0:isolated_mock_credential_123456".to_vec()).is_err());
+        let receipt = vault.store_bytes(&token.bytes, view()).unwrap();
+        let loaded = vault.load(receipt.receipt_id()).unwrap();
+        assert_eq!(loaded.view(), receipt.view());
+        assert!(
+            !serde_json::to_string(loaded.view())
+                .unwrap()
+                .contains("isolated_mock")
+        );
+        fs::write(
+            path.join(format!("{}.token", receipt.receipt_id())),
+            b"900001:modified_mock_credential_123456",
+        )
+        .unwrap();
+        assert!(vault.load(receipt.receipt_id()).is_err());
+    }
+
     #[test]
     fn protected_secret_survives_reopen_without_entering_safe_result() {
         let path = root();

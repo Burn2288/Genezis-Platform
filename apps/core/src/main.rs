@@ -955,8 +955,32 @@ fn serve_legacy_dev07(args: &ServeArgs<'_>) -> ExitCode {
     }
 }
 
+fn uses_operational_server(args: &ServeArgs<'_>, environment: &str) -> bool {
+    environment == "pilot" || args.has_dev23_runtime_flags()
+}
+
 fn serve(args: ServeArgs<'_>) -> ExitCode {
-    if !args.has_dev23_runtime_flags() {
+    // Pilot is selected by validated server configuration, never by the
+    // presence of the isolated synthetic session adapter flag.
+    let config = match std::fs::File::open(args.config)
+        .ok()
+        .and_then(|file| genezis_runtime::config::from_reader(file).ok())
+    {
+        Some(config) => config,
+        None => {
+            let _ = io::stderr()
+                .lock()
+                .write_all(b"genezis-core: CONFIG_INVALID\n");
+            return ExitCode::from(EX_INVALID);
+        }
+    };
+    if args.functional_session_adapter.is_some() && config.environment() != "synthetic" {
+        let _ = io::stderr()
+            .lock()
+            .write_all(b"genezis-core: SYNTHETIC_SESSION_ADAPTER_FORBIDDEN\n");
+        return ExitCode::from(EX_INVALID);
+    }
+    if !uses_operational_server(&args, config.environment()) {
         return serve_legacy_dev07(&args);
     }
     #[cfg(target_os = "linux")]
@@ -1929,5 +1953,35 @@ mod dev23_cli_tests {
             "/private/byob-2",
         ]);
         assert!(parse_serve(&dup_custody).is_none());
+    }
+}
+
+#[cfg(test)]
+mod live_activation_cli_tests {
+    use super::*;
+
+    #[test]
+    fn pilot_uses_existing_server_without_synthetic_session_adapter() {
+        let args: Vec<OsString> = [
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/isolated/config.json",
+            "--release",
+            "/isolated/release",
+            "--release-authorization",
+            "/isolated/authorization",
+            "--release-trust",
+            "/isolated/trust",
+        ]
+        .into_iter()
+        .map(OsString::from)
+        .collect();
+        let parsed = parse_serve(&args).unwrap();
+        assert!(parsed.functional_session_adapter.is_none());
+        assert!(!parsed.has_dev23_runtime_flags());
+        assert!(uses_operational_server(&parsed, "pilot"));
+        assert!(!uses_operational_server(&parsed, "synthetic"));
     }
 }

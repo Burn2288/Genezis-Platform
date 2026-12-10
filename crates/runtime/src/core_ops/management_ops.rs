@@ -617,7 +617,9 @@ pub fn validate_not_bot_token(value: &str) -> Result<(), ManagementError> {
 /// Validates a synthetic bot token for `CR-01.custody.intake.v1`.
 /// Rejects real Telegram tokens (`400 INVALID_REQUEST`), accepts deterministic
 /// `DEV14_TEST:` / `DEV26_TEST:` fixtures, and rejects unknown synthetic tokens (`403 FORBIDDEN`).
-pub fn validate_synthetic_bot_token(token: &str) -> Result<(&'static str, &'static str), ManagementError> {
+pub fn validate_synthetic_bot_token(
+    token: &str,
+) -> Result<(&'static str, &'static str), ManagementError> {
     let trimmed = token.trim();
     if trimmed.is_empty() || trimmed.len() > 256 || trimmed.chars().any(char::is_control) {
         return Err(ManagementError::invalid_request("TOKEN_FORMAT_INVALID"));
@@ -693,7 +695,9 @@ fn seal_custody_receipt_file(
             let fmeta = std::fs::symlink_metadata(&target_file)
                 .map_err(|_| ManagementError::unavailable("CUSTODY_FILE_STAT_FAILED"))?;
             if fmeta.file_type().is_symlink() {
-                return Err(ManagementError::unavailable("CUSTODY_FILE_SYMLINK_REJECTED"));
+                return Err(ManagementError::unavailable(
+                    "CUSTODY_FILE_SYMLINK_REJECTED",
+                ));
             }
         }
         let sealed_payload = json!({
@@ -935,8 +939,15 @@ pub fn subject_has_capability(
             now_secs,
         );
     }
-    effective_subject_capabilities(authority, mgmt, subject_id, project_id, resource_id, now_secs)
-        .contains(cap)
+    effective_subject_capabilities(
+        authority,
+        mgmt,
+        subject_id,
+        project_id,
+        resource_id,
+        now_secs,
+    )
+    .contains(cap)
 }
 
 fn find_delegable_parent_grant_id(
@@ -963,10 +974,14 @@ fn resolve_recipient_subject_id(selector: &str) -> Result<String, ManagementErro
     let trimmed = selector.trim();
     validate_not_bot_token(trimmed)?;
     if trimmed.is_empty() || trimmed.chars().count() > MAX_OPAQUE_ID_LEN {
-        return Err(ManagementError::invalid_request("INVALID_RECIPIENT_SELECTOR"));
+        return Err(ManagementError::invalid_request(
+            "INVALID_RECIPIENT_SELECTOR",
+        ));
     }
     if trimmed.chars().any(char::is_control) {
-        return Err(ManagementError::invalid_request("INVALID_RECIPIENT_SELECTOR"));
+        return Err(ManagementError::invalid_request(
+            "INVALID_RECIPIENT_SELECTOR",
+        ));
     }
     let normalized = trimmed.trim_start_matches('@');
     let mapped = match normalized {
@@ -982,7 +997,9 @@ fn resolve_recipient_subject_id(selector: &str) -> Result<String, ManagementErro
         other => other,
     };
     if !is_valid_opaque_id(mapped) {
-        return Err(ManagementError::invalid_request("INVALID_RECIPIENT_SUBJECT"));
+        return Err(ManagementError::invalid_request(
+            "INVALID_RECIPIENT_SUBJECT",
+        ));
     }
     Ok(mapped.to_owned())
 }
@@ -1105,7 +1122,9 @@ fn consume_step_up_proof(
         return Err(ManagementError::forbidden("STEP_UP_PROOF_SUBJECT_MISMATCH"));
     }
     if record.state != "ACTIVE" {
-        return Err(ManagementError::invalid_state("STEP_UP_PROOF_ALREADY_CONSUMED"));
+        return Err(ManagementError::invalid_state(
+            "STEP_UP_PROOF_ALREADY_CONSUMED",
+        ));
     }
     if actor.now_secs >= record.expires_at_secs || actor.now_secs >= actor.session_expires_at_secs {
         record.state = "EXPIRED".to_owned();
@@ -1367,8 +1386,18 @@ pub fn ensure_synthetic_dev26_fixtures(mgmt: &mut ManagementOpsState) {
     }
 
     let seed_resources = [
-        ("res-alpha-1", "proj-alpha", "comm-alpha", "Alpha Primary Group"),
-        ("res-gamma-1", "proj-gamma", "comm-gamma", "Gamma Staging Group"),
+        (
+            "res-alpha-1",
+            "proj-alpha",
+            "comm-alpha",
+            "Alpha Primary Group",
+        ),
+        (
+            "res-gamma-1",
+            "proj-gamma",
+            "comm-gamma",
+            "Gamma Staging Group",
+        ),
         ("res-beta-1", "proj-beta", "comm-beta", "Beta Foreign Group"),
     ];
     for (rid, tid, cid, name) in seed_resources {
@@ -1401,9 +1430,24 @@ pub fn ensure_synthetic_dev26_fixtures(mgmt: &mut ManagementOpsState) {
 /// Seeds canonical DEV-25/DEV-26 projects into `ProjectTeamState` (idempotent).
 pub fn ensure_synthetic_dev26_project_team_fixtures(project_team: &mut ProjectTeamState) {
     let seeds = [
-        ("proj-alpha", "GENEZIS Alpha Community", "subj-dev25-root", PtProjectStatus::Active),
-        ("proj-gamma", "GENEZIS Staging Hub", "subj-dev25-root", PtProjectStatus::Active),
-        ("proj-beta", "Foreign Tenant Beta", "subj-dev25-foreign", PtProjectStatus::Active),
+        (
+            "proj-alpha",
+            "GENEZIS Alpha Community",
+            "subj-dev25-root",
+            PtProjectStatus::Active,
+        ),
+        (
+            "proj-gamma",
+            "GENEZIS Staging Hub",
+            "subj-dev25-root",
+            PtProjectStatus::Active,
+        ),
+        (
+            "proj-beta",
+            "Foreign Tenant Beta",
+            "subj-dev25-foreign",
+            PtProjectStatus::Active,
+        ),
     ];
     for (pid, name, owner_sid, status) in seeds {
         project_team
@@ -1910,9 +1954,7 @@ pub(crate) fn handle_assurance_establish(
             ));
         }
         if actor.now_secs >= handoff.expires_at_secs {
-            return Err(ManagementError::challenge_expired(
-                "FACTOR_RECEIPT_EXPIRED",
-            ));
+            return Err(ManagementError::challenge_expired("FACTOR_RECEIPT_EXPIRED"));
         }
         handoff.consumed = true;
         (
@@ -2110,7 +2152,11 @@ pub(crate) fn handle_assurance_approve(
     let next_state = match req.input.decision.as_str() {
         "APPROVE" => "APPROVED",
         "DECLINE" => "DECLINED",
-        _ => return Err(ManagementError::invalid_request("INVALID_APPROVAL_DECISION")),
+        _ => {
+            return Err(ManagementError::invalid_request(
+                "INVALID_APPROVAL_DECISION",
+            ));
+        }
     };
 
     let payload_sha = sha256_domain_hex(
@@ -2175,7 +2221,9 @@ pub(crate) fn handle_assurance_approve(
         return Err(ManagementError::challenge_expired("APPROVAL_EXPIRED"));
     }
     if req.expected_version != appr_snapshot.version {
-        return Err(ManagementError::version_conflict("APPROVAL_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "APPROVAL_VERSION_CONFLICT",
+        ));
     }
 
     let Some(appr) = mgmt.approvals.get_mut(&req.input.approval_id) else {
@@ -2744,7 +2792,9 @@ pub(crate) fn handle_capability_accept(
         &actions,
         actor.now_secs,
     )
-    .ok_or(ManagementError::forbidden("INVITER_DELEGATION_NO_LONGER_VALID"))?;
+    .ok_or(ManagementError::forbidden(
+        "INVITER_DELEGATION_NO_LONGER_VALID",
+    ))?;
 
     let issuer_epoch = authority
         .membership(&tenant_id, &inv_snapshot.inviter_subject_id)
@@ -3030,7 +3080,9 @@ pub(crate) fn handle_capability_revoke(
             Some(gid.clone())
         } else if let Some(ref sid) = req.input.member_subject_id {
             if !is_valid_opaque_id(sid) {
-                return Err(ManagementError::invalid_request("INVALID_MEMBER_SUBJECT_ID"));
+                return Err(ManagementError::invalid_request(
+                    "INVALID_MEMBER_SUBJECT_ID",
+                ));
             }
             authority
                 .grants
@@ -3193,6 +3245,11 @@ pub(crate) fn handle_custody_intake(
     mac_key: &[u8],
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    if actor.subject_id.starts_with("subj-tg-") {
+        return Err(ManagementError::unavailable(
+            "LIVE_WIZARD_STAGED_DISPATCH_REQUIRED",
+        ));
+    }
     ensure_not_bootstrap(actor)?;
     let mut req: CustodyIntakeRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
@@ -3800,6 +3857,11 @@ pub(crate) fn handle_resource_control_verify(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    if actor.subject_id.starts_with("subj-tg-") {
+        return Err(ManagementError::unavailable(
+            "LIVE_WIZARD_STAGED_DISPATCH_REQUIRED",
+        ));
+    }
     ensure_not_bootstrap(actor)?;
     let req: ResourceControlVerifyRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_RESOURCE_VERIFY_REQUEST"))?;
@@ -4153,7 +4215,9 @@ pub(crate) fn handle_resource_update(
         return Err(ManagementError::not_found("RESOURCE_TENANT_MISMATCH"));
     }
     if req.expected_version != existing.version {
-        return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "RESOURCE_VERSION_CONFLICT",
+        ));
     }
 
     let _proof = consume_step_up_proof(
@@ -4327,7 +4391,9 @@ pub fn handle_binding_read(
     let req: BindingReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_BINDING_READ_REQUEST"))?;
     if !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.input.binding_id) {
-        return Err(ManagementError::invalid_request("INVALID_BINDING_READ_FIELDS"));
+        return Err(ManagementError::invalid_request(
+            "INVALID_BINDING_READ_FIELDS",
+        ));
     }
     let (tenant_id, scope_res_id, _target_scope) = req.scope.require_tenant_scope()?;
     let _ = &req.security_references;
@@ -4361,7 +4427,11 @@ pub fn handle_binding_read(
     }
 
     Ok(ManagementOutcome {
-        envelope: wrap_ok(&req.request_id, binding_to_json(binding), actor.correlation_id),
+        envelope: wrap_ok(
+            &req.request_id,
+            binding_to_json(binding),
+            actor.correlation_id,
+        ),
         mutated: false,
         upgrade_bootstrap_session: false,
     })
@@ -4452,13 +4522,17 @@ pub(crate) fn handle_binding_stage(
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt.tenant_id != tenant_id {
-        return Err(ManagementError::not_found("CUSTODY_RECEIPT_TENANT_MISMATCH"));
+        return Err(ManagementError::not_found(
+            "CUSTODY_RECEIPT_TENANT_MISMATCH",
+        ));
     }
     if rcpt.receipt_state != "STORED" || !rcpt.receipt_usable {
         return Err(ManagementError::invalid_state("CUSTODY_RECEIPT_NOT_USABLE"));
     }
     if actor.now_secs >= rcpt.expires_at_secs {
-        return Err(ManagementError::challenge_expired("CUSTODY_RECEIPT_EXPIRED"));
+        return Err(ManagementError::challenge_expired(
+            "CUSTODY_RECEIPT_EXPIRED",
+        ));
     }
 
     let _proof = consume_step_up_proof(
@@ -4514,7 +4588,11 @@ pub(crate) fn handle_binding_stage(
             status: ByobBindingStatus::Staged,
             custody_receipt_id: req.input.custody_receipt_id.clone(),
             staged_by: actor.subject_id.to_owned(),
-            audience: "dev26-browser-session".to_owned(),
+            audience: byob
+                .custody_receipts
+                .get(&req.input.custody_receipt_id)
+                .map(|r| r.view.audience.clone())
+                .unwrap_or_else(|| "dev26-browser-session".into()),
             ownership_epoch,
             created_at: actor.now_secs,
             activated_at: None,
@@ -4618,6 +4696,11 @@ pub(crate) fn handle_binding_activate(
         ));
     }
 
+    if actor.subject_id.starts_with("subj-tg-") && req.input.intent == "BINDING" {
+        return Err(ManagementError::unavailable(
+            "LIVE_ACTIVATION_TYPED_DISPATCH_REQUIRED",
+        ));
+    }
     match req.input.intent.as_str() {
         "FIRST_OWNER" => handle_activate_first_owner(
             authority,
@@ -4711,7 +4794,9 @@ fn handle_activate_first_owner(
         return Err(ManagementError::invalid_state("PROJECT_NOT_STAGED"));
     }
     if req.expected_version != proj_snap.version {
-        return Err(ManagementError::version_conflict("PROJECT_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "PROJECT_VERSION_CONFLICT",
+        ));
     }
 
     let consumed_proof = consume_step_up_proof(
@@ -4962,14 +5047,18 @@ fn handle_activate_bot_binding(
         return Err(ManagementError::invalid_state("BINDING_NOT_STAGED"));
     }
     if req.expected_version != binding_snap.version {
-        return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "BINDING_VERSION_CONFLICT",
+        ));
     }
 
     let Some(res_snap) = mgmt.resources.get(&binding_snap.primary_resource_id).cloned() else {
         return Err(ManagementError::not_found("PRIMARY_RESOURCE_NOT_FOUND"));
     };
     if res_snap.state != "VERIFIED" && res_snap.state != "ACTIVE" {
-        return Err(ManagementError::invalid_state("PRIMARY_RESOURCE_UNVERIFIED"));
+        return Err(ManagementError::invalid_state(
+            "PRIMARY_RESOURCE_UNVERIFIED",
+        ));
     }
     if res_snap.can_invite_users != Some(true) {
         return Err(ManagementError::invalid_state("BOT_CANNOT_INVITE_USERS"));
@@ -5013,9 +5102,14 @@ fn handle_activate_bot_binding(
         b.binding_state = "ACTIVE".to_owned();
         b.version = b.version.saturating_add(1);
         b.guard_capable = true;
-        b.guard_assigned = true;
+        b.guard_assigned = !actor.subject_id.starts_with("subj-tg-");
         b.checked_at = Some(now_iso.clone());
-        b.external_state = "CONFIRMED".to_owned();
+        b.external_state = if actor.subject_id.starts_with("subj-tg-") {
+            "OBSERVED_ONLY"
+        } else {
+            "CONFIRMED"
+        }
+        .to_owned();
         b.updated_at_secs = actor.now_secs;
         b.version
     } else {
@@ -5076,7 +5170,11 @@ fn handle_activate_bot_binding(
         actor,
         "SUCCEEDED",
         "ACTIVE",
-        "CONFIRMED",
+        if actor.subject_id.starts_with("subj-tg-") {
+            "OBSERVED_ONLY"
+        } else {
+            "CONFIRMED"
+        },
         Some(&now_iso),
         "Bot binding activated after verified primary resource and global uniqueness check.",
         "BINDING_ACTIVATED",
@@ -5157,9 +5255,7 @@ pub(crate) fn handle_binding_rotate(
         ) {
             return Err(ManagementError::forbidden("BINDING_MANAGE_FORBIDDEN"));
         }
-        return Err(ManagementError::invalid_state(
-            "ROTATE_INPUT_REQUIRED",
-        ));
+        return Err(ManagementError::invalid_state("ROTATE_INPUT_REQUIRED"));
     }
 
     let req: BindingRotateRequest = serde_json::from_value(req_val.clone())
@@ -5218,14 +5314,18 @@ pub(crate) fn handle_binding_rotate(
         return Err(ManagementError::invalid_state("BINDING_NOT_ACTIVE"));
     }
     if req.expected_version != binding_snap.version {
-        return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "BINDING_VERSION_CONFLICT",
+        ));
     }
 
     let Some(rcpt_snap) = mgmt.custody_receipts.get(&req.input.custody_receipt_id).cloned() else {
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt_snap.tenant_id != tenant_id {
-        return Err(ManagementError::not_found("CUSTODY_RECEIPT_TENANT_MISMATCH"));
+        return Err(ManagementError::not_found(
+            "CUSTODY_RECEIPT_TENANT_MISMATCH",
+        ));
     }
     if rcpt_snap.purpose != "ROTATE" || !rcpt_snap.receipt_usable {
         return Err(ManagementError::invalid_state(
@@ -5233,7 +5333,9 @@ pub(crate) fn handle_binding_rotate(
         ));
     }
     if rcpt_snap.bot_id != binding_snap.bot_id {
-        return Err(ManagementError::invalid_state("ROTATE_BOT_IDENTITY_MISMATCH"));
+        return Err(ManagementError::invalid_state(
+            "ROTATE_BOT_IDENTITY_MISMATCH",
+        ));
     }
 
     let _proof = consume_step_up_proof(
@@ -5419,7 +5521,9 @@ pub(crate) fn handle_binding_transfer(
         return Err(ManagementError::invalid_state("BINDING_NOT_ACTIVE"));
     }
     if req.expected_version != source_snap.version {
-        return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "BINDING_VERSION_CONFLICT",
+        ));
     }
 
     let consumed_proof = consume_step_up_proof(
@@ -5672,7 +5776,9 @@ pub(crate) fn handle_binding_disconnect(
         return Err(ManagementError::invalid_state("BINDING_ALREADY_DISABLED"));
     }
     if req.expected_version != binding_snap.version {
-        return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
+        return Err(ManagementError::version_conflict(
+            "BINDING_VERSION_CONFLICT",
+        ));
     }
 
     let _proof = consume_step_up_proof(
@@ -6058,7 +6164,11 @@ mod tests {
         let mut project_team = ProjectTeamState::default();
         let mut step_up = StepUpState::default();
         let mut mgmt = ManagementOpsState::default();
-        let boot_actor = actor(SUBJECT_BOOTSTRAP_OWNER, "sess-boot-1", "BOOTSTRAP_RESTRICTED");
+        let boot_actor = actor(
+            SUBJECT_BOOTSTRAP_OWNER,
+            "sess-boot-1",
+            "BOOTSTRAP_RESTRICTED",
+        );
 
         let create_req = json!({
             "request_id": "req-pc-1",
@@ -7154,4 +7264,539 @@ mod tests {
             NOW + 45
         );
     }
+}
+
+// Live wizard stages are called by the existing authenticated browser dispatcher.
+// Prepare and finish run in separate ordinary UOWs; observe accepts committed work
+// only. No raw credential is persisted in MfaState or returned in an envelope.
+struct LiveWizardPin {
+    command: &'static str,
+    request_id: String,
+    key: String,
+    digest: String,
+    tenant: String,
+    resource: String,
+    resource_version: u64,
+    byob_version: u64,
+    authority_version: u64,
+    subject: String,
+    session: String,
+    expires_at: i64,
+}
+enum LiveWizardWork {
+    Intake(crate::byob::custody::PendingLiveIntake),
+    Control(crate::byob::service::PendingLiveControl),
+}
+pub(crate) struct PendingLiveWizard {
+    pin: LiveWizardPin,
+    work: LiveWizardWork,
+}
+enum CommittedWizardWork {
+    Intake(crate::byob::custody::CommittedLiveIntake),
+    Control(crate::byob::service::CommittedLiveControl),
+}
+pub(crate) struct CommittedLiveWizard {
+    pin: LiveWizardPin,
+    work: CommittedWizardWork,
+}
+enum ObservedWizardWork {
+    Intake(crate::byob::custody::LiveIntakeObservation),
+    Control(crate::byob::service::LiveControlResult),
+}
+pub(crate) struct ObservedLiveWizard {
+    pin: LiveWizardPin,
+    work: ObservedWizardWork,
+}
+fn live_error<T, E>(v: Result<T, E>) -> Result<T, ManagementError> {
+    v.map_err(|_| ManagementError::forbidden("LIVE_BYOB_DENIED"))
+}
+
+pub(crate) fn prepare_live_wizard(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    custody: &crate::byob::custody::PrivateCustody,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    command: &str,
+    request: &Value,
+    correlation: &str,
+) -> Result<PendingLiveWizard, ManagementError> {
+    if !actor.subject_id().starts_with("subj-tg-")
+        || !actor.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+    {
+        return Err(ManagementError::forbidden("TELEGRAM_ACTOR_REQUIRED"));
+    }
+    let context = ActorContext {
+        subject_id: actor.subject_id(),
+        session_id: actor.session_id(),
+        purpose: "STANDARD",
+        now_secs: clock.value().timestamp(),
+        session_expires_at_secs: actor.not_after().timestamp(),
+        correlation_id: correlation,
+    };
+    let (cmd, rid, key, tenant, resource, version, refs, digest, work) = match command {
+        "CR-01.custody.intake.v1" => {
+            let mut req: CustodyIntakeRequest = serde_json::from_value(request.clone())
+                .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
+            let token_hash = sha256_domain_hex(CUSTODY_MAC_DOMAIN, req.input.token.as_bytes());
+            let bytes = std::mem::take(&mut req.input.token).into_bytes();
+            let token = live_error(crate::byob::custody::LiveToken::parse(bytes))?;
+            let (tenant, _, _) = req.scope.require_tenant_scope()?;
+            live_error(crate::byob::binding::authorize_owner(
+                &state.authority,
+                actor,
+                uow,
+                &tenant,
+                clock.value(),
+            ))?;
+            if req.input.purpose != "STAGE" {
+                return Err(ManagementError::invalid_request(
+                    "LIVE_INTAKE_REQUIRES_STAGE",
+                ));
+            }
+            let digest = sha256_domain_hex(
+                IDEM_PAYLOAD_DOMAIN,
+                format!(
+                    "live-intake:{tenant}:{}:{}:{}:{token_hash}",
+                    req.input.resource_id, req.input.binding_id, req.input.purpose
+                )
+                .as_bytes(),
+            );
+            let pending =
+                live_error(custody.prepare_live_intake(token, actor, uow, &tenant, clock))?;
+            (
+                "CR-01.custody.intake.v1",
+                req.request_id,
+                req.idempotency_key,
+                tenant,
+                req.input.resource_id,
+                req.expected_version,
+                req.security_references,
+                digest,
+                LiveWizardWork::Intake(pending),
+            )
+        }
+        "CR-01.resource.control.verify.v1" => {
+            let req: ResourceControlVerifyRequest = serde_json::from_value(request.clone())
+                .map_err(|_| ManagementError::invalid_request("INVALID_RESOURCE_VERIFY_REQUEST"))?;
+            let (tenant, _, _) = req.scope.require_tenant_scope()?;
+            live_error(crate::byob::binding::authorize_owner(
+                &state.authority,
+                actor,
+                uow,
+                &tenant,
+                clock.value(),
+            ))?;
+            let binding = state
+                .byob
+                .bindings
+                .values()
+                .find(|b| {
+                    b.project_id == tenant
+                        && b.primary_resource_id == req.input.resource_id
+                        && matches!(
+                            b.status,
+                            ByobBindingStatus::Staged | ByobBindingStatus::Active
+                        )
+                })
+                .ok_or(ManagementError::invalid_state("LIVE_BINDING_REQUIRED"))?;
+            let credential = if binding.status==ByobBindingStatus::Active {
+                let expected=crate::byob::rotation::ActiveCredentialExpectation{binding_id:binding.id.clone(),custody_receipt_id:binding.custody_receipt_id.clone(),binding_epoch:binding.epoch,credential_epoch:binding.credential_epoch};
+                live_error(crate::byob::rotation::prepare_live_credential(custody,&state.byob,&state.authority,actor,uow,&expected,clock))?
+            } else {live_error(custody.prepare_live_candidate(binding, actor, uow, clock))?};
+            let chat = req
+                .input
+                .provider_chat_id
+                .parse::<i64>()
+                .ok()
+                .filter(|v| *v < 0)
+                .ok_or(ManagementError::invalid_request("INVALID_PROVIDER_CHAT_ID"))?;
+            let pending = live_error(crate::byob::service::prepare_live_control(
+                state,
+                actor,
+                uow,
+                clock,
+                provider,
+                &binding.id,
+                &req.input.resource_id,
+                chat,
+                credential,
+            ))?;
+            let digest = sha256_domain_hex(
+                IDEM_PAYLOAD_DOMAIN,
+                format!(
+                    "live-control:{tenant}:{}:{chat}:{}",
+                    req.input.resource_id, req.expected_version
+                )
+                .as_bytes(),
+            );
+            (
+                "CR-01.resource.control.verify.v1",
+                req.request_id,
+                req.idempotency_key,
+                tenant,
+                req.input.resource_id,
+                req.expected_version,
+                req.security_references,
+                digest,
+                LiveWizardWork::Control(pending),
+            )
+        }
+        _ => {
+            return Err(ManagementError::invalid_request(
+                "UNSUPPORTED_LIVE_WIZARD_COMMAND",
+            ));
+        }
+    };
+    if !is_valid_opaque_id(&rid) || !is_valid_opaque_id(&key) || !is_valid_opaque_id(&resource) {
+        return Err(ManagementError::invalid_request(
+            "INVALID_LIVE_WIZARD_FIELDS",
+        ));
+    }
+    let record = state
+        .management_ops
+        .resources
+        .get(&resource)
+        .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+    if record.tenant_id != tenant || record.version != version {
+        return Err(ManagementError::version_conflict(
+            "RESOURCE_VERSION_CONFLICT",
+        ));
+    }
+    if check_idempotency(
+        &state.management_ops,
+        cmd,
+        actor.subject_id(),
+        &key,
+        &digest,
+    )?
+    .is_some()
+    {
+        return Err(ManagementError::idempotency_conflict(
+            "LIVE_REQUEST_ALREADY_COMPLETED",
+        ));
+    }
+    consume_step_up_proof(
+        &mut state.management_ops,
+        &mut state.step_up,
+        refs.as_ref(),
+        &context,
+        "TENANT",
+        Some(&tenant),
+        cmd,
+        Some(&resource),
+        cmd == "CR-01.resource.control.verify.v1",
+    )?;
+    Ok(PendingLiveWizard {
+        pin: LiveWizardPin {
+            command: cmd,
+            request_id: rid,
+            key,
+            digest,
+            tenant,
+            resource,
+            resource_version: version,
+            byob_version: state.byob.version,
+            authority_version: state.authority.version,
+            subject: actor.subject_id().into(),
+            session: actor.session_id().into(),
+            expires_at: (clock.value().timestamp() + 300).min(actor.not_after().timestamp()),
+        },
+        work,
+    })
+}
+impl PendingLiveWizard {
+    pub(crate) fn release(
+        self,
+        commit: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> Result<CommittedLiveWizard, ManagementError> {
+        let work = match self.work {
+            LiveWizardWork::Intake(w) => {
+                CommittedWizardWork::Intake(live_error(w.release(commit))?)
+            }
+            LiveWizardWork::Control(w) => {
+                CommittedWizardWork::Control(live_error(w.release(commit))?)
+            }
+        };
+        Ok(CommittedLiveWizard {
+            pin: self.pin,
+            work,
+        })
+    }
+}
+impl CommittedLiveWizard {
+    pub(crate) fn observe(
+        self,
+        client: &crate::core_ops::telegram_bot_api::TelegramBotApiClient,
+        provider: &crate::byob::resources::LiveResourceProvider,
+    ) -> Result<ObservedLiveWizard, ManagementError> {
+        let work = match self.work {
+            CommittedWizardWork::Intake(w) => {
+                ObservedWizardWork::Intake(live_error(w.observe(client))?)
+            }
+            CommittedWizardWork::Control(w) => {
+                ObservedWizardWork::Control(live_error(w.observe(provider))?)
+            }
+        };
+        Ok(ObservedLiveWizard {
+            pin: self.pin,
+            work,
+        })
+    }
+}
+pub(crate) fn complete_live_wizard(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    custody: &crate::byob::custody::PrivateCustody,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    observed: ObservedLiveWizard,
+    correlation: &str,
+) -> Result<ManagementOutcome, ManagementError> {
+    let p = observed.pin;
+    live_error(crate::byob::binding::authorize_owner(
+        &state.authority,
+        actor,
+        uow,
+        &p.tenant,
+        clock.value(),
+    ))?;
+    if actor.subject_id() != p.subject
+        || actor.session_id() != p.session
+        || !uow.matches_binding(clock.binding())
+        || clock.value().timestamp() >= p.expires_at
+        || state.byob.version != p.byob_version
+        || state.authority.version != p.authority_version
+        || state
+            .management_ops
+            .resources
+            .get(&p.resource)
+            .is_none_or(|r| r.version != p.resource_version || r.tenant_id != p.tenant)
+    {
+        return Err(ManagementError::version_conflict(
+            "LIVE_WIZARD_CURRENT_PINS_CHANGED",
+        ));
+    }
+    let result = match observed.work {
+        ObservedWizardWork::Intake(observation) => {
+            let seal = live_error(custody.store_live_observation(
+                observation,
+                actor,
+                uow,
+                &p.tenant,
+                clock,
+            ))?;
+            let view = seal.view().clone();
+            let id = view.receipt_id.clone();
+            state.byob.custody_receipts.insert(
+                id.clone(),
+                ByobCustodyReceiptRecord {
+                    view: view.clone(),
+                    version: 1,
+                    binding_id: None,
+                },
+            );
+            state.byob.version += 1;
+            state.management_ops.custody_receipts.insert(
+                id.clone(),
+                CustodyReceiptRecord {
+                    custody_receipt_id: id.clone(),
+                    intake_request_id: p.request_id.clone(),
+                    tenant_id: p.tenant.clone(),
+                    resource_id: p.resource.clone(),
+                    binding_id: String::new(),
+                    intent_id: p.request_id.clone(),
+                    control_evidence_id: String::new(),
+                    purpose: "STAGE".into(),
+                    bot_id: view.bot_id.clone(),
+                    bot_identity: "TELEGRAM_GET_ME".into(),
+                    token_fingerprint_sha256: String::new(),
+                    sealed_file_name: String::new(),
+                    credential_version: 1,
+                    receipt_version: 1,
+                    intake_version: 1,
+                    receipt_state: "STORED".into(),
+                    state: "VERIFIED".into(),
+                    readiness: "READY".into(),
+                    receipt_usable: true,
+                    created_at_secs: view.issued_at,
+                    expires_at_secs: view.expires_at,
+                },
+            );
+            json!({"custody_receipt_id":id,"bot_id":view.bot_id,"receipt_version":1,"state":"STORED","receipt_usable":true,"expires_at":format_utc_rfc3339(view.expires_at)})
+        }
+        ObservedWizardWork::Control(observation) => {
+            let target = observation.target().clone();
+            let id = live_error(crate::byob::service::record_live_control(
+                state,
+                actor,
+                uow,
+                clock,
+                provider,
+                observation,
+            ))?;
+            let verified = live_error(crate::byob::resources::load_control(
+                &state.byob,
+                &state.authority,
+                actor,
+                uow,
+                &id,
+                1,
+                &target,
+                &provider.verifying_key(),
+                clock.value(),
+            ))?;
+            let rights = verified.rights().clone();
+            let chat = verified.provider_chat_id().to_owned();
+            // Registration uses the existing domain guard, only on ACTIVE bindings.
+            if state.byob.bindings[&target.binding_id].status == ByobBindingStatus::Active {
+                if target.resource_version == 0 {
+                    live_error(crate::byob::resources::register_resource(
+                        &mut state.byob,
+                        &state.authority,
+                        actor,
+                        uow,
+                        verified,
+                        clock.value(),
+                    ))?;
+                } else {
+                    live_error(crate::byob::resources::refresh_live_resource(
+                        &mut state.byob,
+                        &state.authority,
+                        actor,
+                        uow,
+                        verified,
+                        clock.value(),
+                    ))?;
+                }
+            }
+            let record = state
+                .management_ops
+                .resources
+                .get_mut(&p.resource)
+                .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+            record.provider_chat_id = Some(chat);
+            record.state = "VERIFIED".into();
+            record.reason_code = Some("LIVE_TELEGRAM_ADMIN_OBSERVED".into());
+            record.is_administrator = Some(rights.is_administrator);
+            record.can_invite_users = Some(rights.can_invite_users);
+            record.evidence_id = Some(id.clone());
+            record.observed_at = Some(format_utc_rfc3339(clock.value().timestamp()));
+            record.guard_capability = if rights.can_invite_users {
+                "CAPABLE"
+            } else {
+                "UNAVAILABLE"
+            }
+            .into();
+            record.guard_assignment = "UNASSIGNED".into();
+            record.version += 1;
+            record.updated_at_secs = clock.value().timestamp();
+            json!({"resource_id":p.resource,"evidence_id":id,"state":"VERIFIED","bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":"UNASSIGNED"})
+        }
+    };
+    store_idempotency(
+        &mut state.management_ops,
+        p.command,
+        actor.subject_id(),
+        &p.key,
+        p.digest,
+        result.clone(),
+    );
+    Ok(ManagementOutcome {
+        envelope: wrap_ok(&p.request_id, result, correlation),
+        mutated: true,
+        upgrade_bootstrap_session: false,
+    })
+}
+
+/// Activation uses the existing wizard proof/dual-approval and binding writer,
+/// then registers the actual signed live control under that same mutation/UOW.
+pub(crate) fn handle_live_binding_activate(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    request: &Value,
+    correlation: &str,
+) -> Result<ManagementOutcome, ManagementError> {
+    let req: BindingActivateRequest = serde_json::from_value(request.clone())
+        .map_err(|_| ManagementError::invalid_request("INVALID_BINDING_ACTIVATE_REQUEST"))?;
+    if req.input.intent != "BINDING"
+        || !actor.subject_id().starts_with("subj-tg-")
+        || !uow.matches_binding(clock.binding())
+    {
+        return Err(ManagementError::forbidden("LIVE_BINDING_ACTOR_REQUIRED"));
+    }
+    let binding_id = req
+        .input
+        .binding_id
+        .as_deref()
+        .ok_or(ManagementError::invalid_request("BINDING_ID_REQUIRED"))?;
+    let evidence = req
+        .input
+        .verification_id
+        .as_deref()
+        .ok_or(ManagementError::invalid_request("VERIFICATION_ID_REQUIRED"))?;
+    let target = live_error(crate::byob::resources::evidence_target(
+        &state.byob,
+        evidence,
+        1,
+    ))?;
+    if target.binding_id != binding_id || target.binding_version != req.expected_version {
+        return Err(ManagementError::version_conflict(
+            "LIVE_ACTIVATION_PIN_MISMATCH",
+        ));
+    }
+    let verified = live_error(crate::byob::resources::load_control(
+        &state.byob,
+        &state.authority,
+        actor,
+        uow,
+        evidence,
+        1,
+        &target,
+        &provider.verifying_key(),
+        clock.value(),
+    ))?;
+    let context = ActorContext {
+        subject_id: actor.subject_id(),
+        session_id: actor.session_id(),
+        purpose: "STANDARD",
+        now_secs: clock.value().timestamp(),
+        session_expires_at_secs: actor.not_after().timestamp(),
+        correlation_id: correlation,
+    };
+    let outcome = handle_activate_bot_binding(
+        &mut state.authority,
+        &mut state.byob,
+        &mut state.management_ops,
+        &mut state.step_up,
+        &context,
+        &req,
+    )?;
+    let verified = live_error(crate::byob::resources::after_live_activation(
+        verified,
+        &state.byob,
+        &state.authority,
+        actor,
+        uow,
+        clock.value(),
+    ))?;
+    live_error(crate::byob::resources::register_resource(
+        &mut state.byob,
+        &state.authority,
+        actor,
+        uow,
+        verified,
+        clock.value(),
+    ))?;
+    if let Some(binding) = state.management_ops.bindings.get_mut(binding_id) {
+        binding.guard_assigned = false;
+        binding.external_state = "OBSERVED_ONLY".into()
+    }
+    Ok(outcome)
 }

@@ -255,7 +255,7 @@ fn finish_attempt(
     state: &mut OutboxState,
     selected: &AttemptSelector,
     status: AttemptStatus,
-    result: AttemptResult,
+    result: impl Into<Option<AttemptResult>>,
     operation_status: OperationStatus,
     retry_at: Option<i64>,
     now: i64,
@@ -270,7 +270,7 @@ fn finish_attempt(
         .ok_or(RunnerError::Conflict)?;
     attempt.status = status;
     attempt.completed_at = Some(now);
-    attempt.result = Some(result);
+    attempt.result = result.into();
     let effect = candidate
         .effects
         .get_mut(&effect_id)
@@ -508,6 +508,28 @@ pub(crate) fn complete(
     }
     use super::executor::AdapterOutcome;
     match receipt.outcome() {
+        AdapterOutcome::Confirmed if receipt.is_live() => {
+            let op = finish_attempt(
+                state,
+                &selected,
+                AttemptStatus::AckSuccess,
+                None::<AttemptResult>,
+                OperationStatus::Confirmed,
+                None,
+                now,
+            )?;
+            state.live_evidence.insert(
+                identity.attempt_id.clone(),
+                super::model::LiveEvidence::LiveConfirmed {
+                    receipt_id: receipt.receipt_id().into(),
+                    operation_id: identity.operation_id.clone(),
+                    effect_id: identity.effect_id.clone(),
+                    intent_digest: identity.intent_digest.clone(),
+                    fence: identity.fence,
+                },
+            );
+            Ok(op)
+        }
         AdapterOutcome::Confirmed => finish_attempt(
             state,
             &selected,

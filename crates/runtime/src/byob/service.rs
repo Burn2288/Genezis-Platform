@@ -1,5 +1,165 @@
-//! Bounded orchestration; all authority and proof decisions use existing domains.
+//! BYOB orchestration over existing authority, custody, UOW and commit boundaries.
 use super::{
+    binding,
+    resources::{self, ControlTarget},
+};
+use crate::{
+    identity::store::{DbUtc, IdentityUnitOfWork},
+    mfa::{
+        MfaState,
+        shared::{MfaError, MfaResult, VerifiedActor},
+    },
+};
+fn d<T, E>(v: Result<T, E>) -> MfaResult<T> {
+    v.map_err(|_| MfaError::Denied)
+}
+fn target(s: &MfaState, binding_id: &str, resource_id: &str) -> MfaResult<ControlTarget> {
+    let b = s.byob.bindings.get(binding_id).ok_or(MfaError::Denied)?;
+    Ok(ControlTarget {
+        project_id: b.project_id.clone(),
+        binding_id: b.id.clone(),
+        binding_version: b.version,
+        binding_epoch: b.epoch,
+        bot_id: b.bot_id.clone(),
+        resource_id: resource_id.into(),
+        resource_version: s
+            .byob
+            .resources
+            .records
+            .get(resource_id)
+            .map_or(0, |r| r.version),
+    })
+}
+/// Live control orchestration deliberately split across normal UOW boundaries.
+/// Browser/Registry owners prepare under CURRENT state, commit the audit/receipt,
+/// release work, call observe outside SQL, then record in a fresh authenticated UOW.
+pub(crate) struct PendingLiveControl {
+    probe: resources::LiveControlProbe,
+    target: ControlTarget,
+    credential: resources::PendingLiveCredential,
+    uow: crate::identity::store::UowBinding,
+}
+pub(crate) struct CommittedLiveControl {
+    probe: resources::LiveControlProbe,
+    target: ControlTarget,
+    credential: resources::CommittedLiveCredential,
+}
+pub(crate) struct LiveControlResult {
+    target: ControlTarget,
+    observation: resources::SignedControlObservation,
+}
+pub(crate) fn prepare_live_control(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    provider: &resources::LiveResourceProvider,
+    binding_id: &str,
+    resource_id: &str,
+    chat_id: i64,
+    credential: resources::PendingLiveCredential,
+) -> MfaResult<PendingLiveControl> {
+    if !uow.matches_binding(clock.binding()) {
+        return Err(MfaError::Denied);
+    }
+    let target = target(state, binding_id, resource_id)?;
+    d(binding::authorize_owner(
+        &state.authority,
+        actor,
+        uow,
+        &target.project_id,
+        clock.value(),
+    ))?;
+    let binding = state
+        .byob
+        .bindings
+        .get(binding_id)
+        .ok_or(MfaError::Denied)?;
+    d(credential.ensure_for(binding, uow))?;
+    let probe = d(provider.prepare(
+        &state.byob,
+        &state.authority,
+        actor,
+        uow,
+        &target,
+        chat_id,
+        clock.value(),
+    ))?;
+    Ok(PendingLiveControl {
+        probe,
+        target,
+        credential,
+        uow: uow.binding(),
+    })
+}
+impl PendingLiveControl {
+    pub(crate) fn release(
+        self,
+        commit: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> MfaResult<CommittedLiveControl> {
+        if !self.uow.matches_commit(commit) {
+            return Err(MfaError::Denied);
+        }
+        let credential = d(self.credential.release(commit))?;
+        Ok(CommittedLiveControl {
+            probe: self.probe,
+            target: self.target,
+            credential,
+        })
+    }
+}
+impl CommittedLiveControl {
+    /// No SQL/UOW argument; only committed work can reach the network producer.
+    pub(crate) fn observe(
+        self,
+        provider: &resources::LiveResourceProvider,
+    ) -> MfaResult<LiveControlResult> {
+        let observation = d(self
+            .credential
+            .expose(|token| provider.observe(self.probe, token)))?;
+        Ok(LiveControlResult {
+            target: self.target,
+            observation: d(observation)?,
+        })
+    }
+}
+impl LiveControlResult {
+    pub(crate) fn target(&self) -> &ControlTarget {
+        &self.target
+    }
+}
+pub(crate) fn record_live_control(
+    state: &mut MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    provider: &resources::LiveResourceProvider,
+    result: LiveControlResult,
+) -> MfaResult<String> {
+    if !uow.matches_binding(clock.binding()) {
+        return Err(MfaError::Denied);
+    }
+    // Existing record_control rechecks the full current authority/binding pins
+    // and expiry, verifies the signature, and grants no authority by itself.
+    d(resources::record_control(
+        &mut state.byob,
+        &state.authority,
+        actor,
+        uow,
+        &result.target,
+        &provider.verifying_key(),
+        result.observation,
+        clock.value(),
+    ))
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod isolated {
+use crate::byob::{
     binding::{self, BindingMutation},
     custody::SyntheticToken,
     disconnect::{self, DisableRequest},
@@ -138,7 +298,7 @@ fn receipt(
     u: &IdentityUnitOfWork,
     ad: &Adapters,
     c: &DbUtc,
-) -> MfaResult<super::custody::SealedCustodyReceipt> {
+) -> MfaResult<crate::byob::custody::SealedCustodyReceipt> {
     let (id, project) = match m {
         BindingMutation::Stage {
             custody_receipt_id,
@@ -161,7 +321,12 @@ fn target(s: &MfaState, binding_id: &str, resource_id: &str) -> MfaResult<Contro
         binding_epoch: b.epoch,
         bot_id: b.bot_id.clone(),
         resource_id: resource_id.into(),
-        resource_version: 0,
+        resource_version: s
+            .byob
+            .resources
+            .records
+            .get(resource_id)
+            .map_or(0, |record| record.version),
     })
 }
 fn rotation_receipt(
@@ -171,7 +336,7 @@ fn rotation_receipt(
     u: &IdentityUnitOfWork,
     ad: &Adapters,
     c: &DbUtc,
-) -> MfaResult<super::custody::SealedCustodyReceipt> {
+) -> MfaResult<crate::byob::custody::SealedCustodyReceipt> {
     let b = s.byob.bindings.get(&m.binding_id).ok_or(MfaError::Denied)?;
     d(ad.custody
         .resolve(&m.new_custody_receipt_id, a, u, &b.project_id, c))
@@ -183,7 +348,7 @@ fn transfer_receipt(
     u: &IdentityUnitOfWork,
     ad: &Adapters,
     c: &DbUtc,
-) -> MfaResult<Option<super::custody::SealedCustodyReceipt>> {
+) -> MfaResult<Option<crate::byob::custody::SealedCustodyReceipt>> {
     match m {
         TransferMutation::Release { .. } => Ok(None),
         TransferMutation::Accept { transfer_id, .. } => {
@@ -727,12 +892,15 @@ pub(crate) async fn apply(
                         None => {
                             let version = s.authority.version.checked_add(1)
                                 .ok_or(MfaError::Conflict)?;
-                            s.authority.resources.insert(resource.id.clone(), Resource {
-                                id: resource.id.clone(),
-                                project_id: resource.project_id.clone(),
-                                version: 1,
-                                status: ResourceStatus::Active,
-                            });
+                            s.authority.resources.insert(
+                                resource.id.clone(),
+                                Resource {
+                                    id: resource.id.clone(),
+                                    project_id: resource.project_id.clone(),
+                                    version: 1,
+                                    status: ResourceStatus::Active,
+                                },
+                            );
                             s.authority.version = version;
                         }
                     }
@@ -754,6 +922,12 @@ pub(crate) async fn apply(
                 &t.project_id,
                 now,
             ))?;
+            // This branch is the explicitly isolated fixture gateway. A
+            // genuine Telegram identity must use the commit-gated live path;
+            // never substitute fixture provider evidence for a pilot actor.
+            if a.subject_id().starts_with("subj-tg-") {
+                return Err(MfaError::AuthorityUnavailable);
+            }
             let observation = d(ad.resources.observe(a, u, &t, now))?;
             let id = d(resources::record_control(
                 &mut s.byob,
@@ -816,3 +990,6 @@ pub(crate) async fn apply(
         _ => Err(MfaError::InvalidInput),
     }
 }
+}
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub(crate) use isolated::*;

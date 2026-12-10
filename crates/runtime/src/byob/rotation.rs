@@ -339,6 +339,21 @@ pub(crate) fn resolve_active(
     vault.use_current_active(&permit).map_err(custody_error)
 }
 
+pub(crate) fn prepare_live_credential(
+    vault: &PrivateCustody,
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    expected: &ActiveCredentialExpectation,
+    clock: &DbUtc,
+) -> ByobResult<super::resources::PendingLiveCredential> {
+    let permit = active_permit(state, authority, actor, uow, expected, clock)?;
+    vault
+        .prepare_current_live(&permit, uow)
+        .map_err(custody_error)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
