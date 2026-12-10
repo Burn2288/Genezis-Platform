@@ -2,6 +2,14 @@
 //! Record selectors and metadata never confer authenticated authority.
 //! Production prerequisites remain fail-closed; closed harnesses are separate.
 
+// B08-R2 source modules: peer-owned files arrive through published integration.
+// An absent peer module is a real compile dependency, never a fixture fallback.
+pub(crate) mod bootstrap_policy;
+pub(crate) mod bootstrap_provider;
+pub(crate) mod bootstrap_receipts;
+pub(crate) mod bootstrap_storage;
+pub(crate) mod bootstrap_service;
+
 pub mod principal;
 pub mod audience;
 pub mod session;

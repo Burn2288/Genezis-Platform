@@ -2,6 +2,10 @@
 
 ## Priority B08-R2 consolidated source ownership
 
+Registered minimal current-control reader: sole Stream1 additionally owns crates/runtime/src/core_ops/authority_port.rs only for a read-only current external head/auth-generation accessor needed by bootstrap source guards. No OP producer/authority/seed/mutation changes, no primary fallback or synthetic head. Exact retained guards and sealed service/storage capability split are in B08_R2_IMPLEMENTATION.md before edits.
+
+Registered necessary primary-kernel extension: sole Stream4 additionally owns crates/runtime/src/postgres/unit_of_work.rs (sealed source completion through existing commit_bound) and crates/runtime/src/postgres/migration.rs (new signed-empty bootstrap migration only). Exact purpose/dependencies/retained historical invariants are recorded in B08_R2_IMPLEMENTATION.md before edits. Stream1 retains IdentityUnitOfWork wrapper/store.rs. No other postgres/protected path is unlocked.
+
 Chief9 B08-R2 authorizes the full missing normative provider source and new minimal identity_private storage migrations, while protecting Frozen D2/dependencies/SecretResolver/historical inputs. The exact pre-edit path/editor/purpose/dependency register is [B08_R2_IMPLEMENTATION.md](B08_R2_IMPLEMENTATION.md); it is authoritative for the new listed files and preserves all previous sole editors. Stream1 integration/Session/browser; Stream2 native factor/StepUp/FIRST_OWNER; Stream3 policy/OIDC/provider and existing UI; Stream4 primary private storage/new migration and existing pipeline; Stream5 signed receipts/closed audience source factory and engineering matrix. No extra chats/agents. New protected-file changes are not authorized. Full exact final disposition is recorded before R2 new-file edits.
 
 ## Priority approved B09 one-file expansion — 2026-12-10

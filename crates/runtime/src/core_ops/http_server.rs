@@ -1541,6 +1541,28 @@ fn browser_boundary_allowed(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn handle_bootstrap_begin_endpoint(
+    req: &ParsedHttpRequest,
+    live_state: &LiveReadinessState,
+    browser_service: Option<&BrowserSessionService>,
+    rt_handle: &tokio::runtime::Handle,
+) -> HttpResponse {
+    if !live_state.mode.allows_ingress() { return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"})); }
+    if req.method != "POST" { return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"})); }
+    let Some(config) = live_state.browser_config.as_ref() else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
+    if !browser_boundary_allowed(req, config, true) { return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"})); }
+    let verdict = live_state.evaluate(AdmissionSurface::BootstrapAdmission);
+    if !verdict.ready { return HttpResponse::json(503, &json!({"error":"NOT_READY", "codes":verdict.codes})); }
+    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else { return HttpResponse::json(503, &json!({"error":"DRAINING"})); };
+    let Some(service) = browser_service else { return HttpResponse::json(503, &json!({"error":"BOOTSTRAP_RUNTIME_UNAVAILABLE"})); };
+    let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
+    let origin = req.headers.get("origin").map(String::as_str).unwrap_or("");
+    match rt_handle.block_on(service.handle_bootstrap_begin(&req.body, origin, cookies.get("__Host-genezis_bootstrap_context").map(String::as_str))) {
+        Ok(outcome) => HttpResponse::from_browser_outcome(outcome),
+        Err(error) => HttpResponse::json(error.http_status(), &json!({"error":error.code()})),
+    }
+}
+
 fn handle_telegram_endpoint(
     req: &ParsedHttpRequest,
     bound_addr: SocketAddr,
@@ -1647,6 +1669,9 @@ fn route_http_request(
                 .is_some_and(|c| c.environment != "synthetic"))
     {
         return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
+    if req.path == "/v2/identity/bootstrap/telegram/begin" {
+        return handle_bootstrap_begin_endpoint(req, live_state, browser_service, rt_handle);
     }
     if matches!(
         req.path.as_str(),

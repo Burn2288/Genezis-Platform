@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## R2 integration facts: source lineage and normal session identity
+
+The genuine OIDC bootstrap creates/resolves the normative reserved CSPRNG InternalIdentity and IndependentBootstrap Session lineage; it is not the earlier WebApp `subj-tg-*`/telegram-platform-binding arm. Stream1's normal browser/worker authentication must rehydrate current legitimate IndependentBootstrap-derived Tenant Sessions as well as current WebApp Sessions, using real current provider/identity/session/source checks in the same UOW. Stream2's current live wizard/activation dispatch must not require a `subj-tg-` string prefix or use subject spelling as authority; accept only the genuine typed current Session/actor supplied by the actual pilot dispatcher. Client-selected IDs/roles cannot substitute. This is completion of the R2 end-to-end route within existing editors, not new ownership.
+
+Keep Session authentication lifetime separate from short-lived nomination/admission authority as required by D2 auth: native transition preserves original hard deadline/lineage and rotates access credentials; source-current deadline checks govern admission/commit, not an invented extension or new arbitrary hard-session lifetime. Review the intermediate8ca47163 helper while connecting the actual producer; it is not a frozen qualified transition.
+
 ## Priority B08-R2 complete provider source implementation
 
 Chief9 approves the whole normative BOOTSTRAP-TELEGRAM-V2 source plus necessary minimal new private storage/migrations, not a WebApp-cookie substitute. Exact pre-edit file/editor/purpose/dependency/protection register: B08_R2_IMPLEMENTATION.md. Full final decision/provenance recorded. New provider/policy, primary storage, canonical receipts and closed audience-child source factory are split among the same five streams; Stream1 integrates Session/browser and Stream2 native factor/approval. Exact Rust signatures must come from published implementations and remain sealed/current-UOW bound. Use existing pinned crypto first; no home-made primitives or unapproved dependency change. Actual live policy/provider/reviewer provisioning stays external PENDING, not an engineering blocker. Prior source-blocker observations remain history; implementation/functional C05/C06 are still unproven.

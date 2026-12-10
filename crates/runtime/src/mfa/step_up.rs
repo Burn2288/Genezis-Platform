@@ -247,8 +247,14 @@ pub(crate) const FIRST_OWNER_ACTION:&str="CR-01.binding.activate.v1";
 impl ActorBinding {
     /// Metadata projection ONLY; ordinary from_actor and policy remain standard-only.
     pub(crate) fn project_restricted(actor:&VerifiedActor)->MfaResult<Self> {
-        if !cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))
-            ||actor.purpose()!=SessionPurpose::BootstrapRestricted
+        if !cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")){return Err(MfaError::Denied);}
+        Self::restricted_metadata(actor)
+    }
+    /// Metadata only, never actor provenance or authority. Genuine FIRST_OWNER
+    /// creation additionally requires the sealed current independent-bootstrap
+    /// source below. Its caller and native consumption retain current UOW checks.
+    fn restricted_metadata(actor:&VerifiedActor)->MfaResult<Self> {
+        if actor.purpose()!=SessionPurpose::BootstrapRestricted
             ||actor.scope_kind()!=SessionScopeKind::GlobalOwner
             ||actor.global_owner_id()!=Some(actor.subject_id())
             ||actor.bootstrap_nomination_id().is_none(){return Err(MfaError::Denied);}
@@ -352,16 +358,23 @@ impl IntentBinding {
         if let Some(nomination)=&self.restricted_nomination_id {
             if !matches!(self.action.as_str(),FIRST_OWNER_ACTION|"invitation.accept")
                 ||actor.bootstrap_nomination_id()!=Some(nomination.as_str())
-                ||self.actor!=ActorBinding::project_restricted(actor)? {return Err(MfaError::Denied);}
+                ||self.actor!=ActorBinding::restricted_metadata(actor)? {return Err(MfaError::Denied);}
             Ok(())
         }else{self.actor.matches_actor(actor,now)}
     }
     pub(crate) fn first_owner(actor:&VerifiedActor,bound:&crate::identity::audience::BoundBootstrapSubject,project:&str,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
         actor.ensure_current(now)?;
+        // WebApp application lineage is never an independent-bootstrap source.
+        // Current constructors remain closed in audience.rs; no role/config flag
+        // can mint this bound subject. Isolated provenance stays debug-only.
+        let isolated=bound.subject().provenance()==crate::identity::audience::SourceProvenance::IsolatedNonProduction;
+        if !bound.subject().audience().is_bootstrap()
+            || (isolated && !cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")))
+            || bound.identity_epoch()!=&actor.epochs().identity {return Err(MfaError::Denied);}
         if bound.ensure_current(now).is_err()||bound.reserved_identity_id()!=actor.subject_id()
             ||bound.subject().audience().as_str()!=actor.audience()||bound.prospective_project_id()!=project
             ||actor.bootstrap_nomination_id()!=Some(bound.nomination_id()){return Err(MfaError::Denied);}
-        let mut intent=Self::new(ActorBinding::project_restricted(actor)?,FIRST_OWNER_ACTION,project,version,payload)?;
+        let mut intent=Self::new(ActorBinding::restricted_metadata(actor)?,FIRST_OWNER_ACTION,project,version,payload)?;
         intent.restricted_nomination_id=Some(bound.nomination_id().into());Ok(intent)
     }
     pub(crate) fn invitation_accept(actor:&VerifiedActor,invitation:&crate::project_team::model::InvitationRecord,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
