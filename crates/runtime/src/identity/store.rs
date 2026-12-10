@@ -3710,3 +3710,60 @@ impl IdentityUnitOfWork {
         context.ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
     }
 }
+
+/// Locked current provider DATA associated with an already verified Standard
+/// Tenant actor. Not a Session/authority constructor; no serde/Clone/raw fields.
+pub(crate) struct CurrentTelegramProviderSubject {
+    binding: UowBinding,
+    subject: String,
+    session: String,
+    audience: String,
+    epochs: super::session::SessionEpochs,
+    user_id: u64,
+}
+impl CurrentTelegramProviderSubject {
+    pub(crate) fn telegram_user_id(
+        &self, actor: &crate::mfa::shared::VerifiedActor,
+        uow: &IdentityUnitOfWork, clock: &DbUtc,
+    ) -> Result<u64> {
+        if !uow.matches_binding(&self.binding) || !uow.matches_binding(clock.binding())
+            || !actor.matches_uow(uow) || actor.ensure_current(clock.value()).is_err()
+            || actor.subject_id()!=self.subject || actor.session_id()!=self.session
+            || actor.audience()!=self.audience || actor.epochs()!=self.epochs
+            || actor.purpose()!=super::session::SessionPurpose::Standard
+            || actor.scope_kind()!=super::session::SessionScopeKind::Tenant
+            || actor.tenant_id().is_none()
+        { return Err(TransactionError::new(TransactionErrorKind::AuthorityUnavailable)); }
+        Ok(self.user_id)
+    }
+}
+impl IdentityUnitOfWork {
+    /// Sole producer: parameters contain no caller UID, identity, audience or
+    /// epoch. All selectors derive from the real same-UOW verified actor.
+    pub(crate) async fn current_telegram_provider_subject(
+        &mut self, actor: &crate::mfa::shared::VerifiedActor, clock: &DbUtc,
+    ) -> Result<CurrentTelegramProviderSubject> {
+        if !actor.matches_uow(self) || !self.matches_binding(clock.binding())
+            || actor.ensure_current(clock.value()).is_err()
+            || actor.purpose()!=super::session::SessionPurpose::Standard
+            || actor.scope_kind()!=super::session::SessionScopeKind::Tenant
+            || actor.tenant_id().is_none()
+        { return self.reject(TransactionErrorKind::AuthorityUnavailable); }
+        let subject=actor.subject_id().to_owned(); let session=actor.session_id().to_owned();
+        let audience=actor.audience().to_owned(); let tenant=actor.tenant_id().map(str::to_owned);
+        let epochs=actor.epochs();
+        let identity_epoch=physical_counter(&epochs.identity)?;
+        let session_epoch=physical_counter(&epochs.session)?;
+        let privacy_epoch=physical_counter(&epochs.privacy)?;
+        let rows:Vec<String>=self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query_scalar("SELECT b.provider_subject FROM dev10_identity.provider_binding b JOIN dev10_identity.internal_identity i ON i.id=b.identity_id JOIN dev10_identity.session s ON s.subject_id=i.id WHERE i.id=$1 AND s.id=$2 AND b.audience=$3 AND s.audience=$3 AND s.tenant_id=$4 AND b.provider='TELEGRAM' AND b.state='VERIFIED' AND i.state='ESTABLISHED' AND i.identity_epoch=$5 AND s.identity_epoch=$5 AND s.session_epoch=$6 AND s.privacy_epoch=$7 AND s.state='ACTIVE' AND s.purpose='STANDARD' AND s.scope_kind='TENANT' AND s.expires_at>pg_catalog.clock_timestamp() AND s.hard_expires_at>pg_catalog.clock_timestamp() AND s.last_activity_at+make_interval(secs=>s.inactivity_seconds::double precision)>pg_catalog.clock_timestamp() FOR SHARE OF b,i,s")
+                .bind(subject).bind(session).bind(audience).bind(tenant).bind(identity_epoch).bind(session_epoch).bind(privacy_epoch).fetch_all(conn).await
+        })).await?;
+        if rows.len()!=1 { return self.reject(TransactionErrorKind::AuthorityUnavailable); }
+        let value=&rows[0];
+        let Some(user_id)=value.parse::<u64>().ok().filter(|v|*v>0 && v.to_string()==*value) else {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        };
+        Ok(CurrentTelegramProviderSubject{binding:self.binding(),subject:actor.subject_id().into(),session:actor.session_id().into(),audience:actor.audience().into(),epochs:actor.epochs(),user_id})
+    }
+}
