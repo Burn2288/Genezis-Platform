@@ -209,6 +209,9 @@ mod isolated {
         calls: Mutex<BTreeMap<String, u64>>,
     }
     impl LiveExecutor {
+        /// Fixed server client; only sealed committed provider work supplies
+        /// this caller's credential. No request URL/method/token selector.
+        pub(crate) fn provider_client(&self)->&crate::core_ops::telegram_bot_api::TelegramBotApiClient {&self.client}
         pub(crate) fn new(client: crate::core_ops::telegram_bot_api::TelegramBotApiClient) -> Self {
             Self {
                 client,

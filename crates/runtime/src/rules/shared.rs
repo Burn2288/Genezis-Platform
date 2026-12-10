@@ -213,6 +213,7 @@ pub(crate) fn save_live_input(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOf
 pub(crate) fn save_live_rule(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&LiveRulesContext<'_>,raw:&str,c:&DbUtc)->MfaResult<super::model::SavedRule> {
     let validated=d(super::syntax::parse_rule(raw.as_bytes()))?;let spec=validated.spec().clone();
     if a.tenant_id()!=Some(spec.tenant_id.as_str()) {return Err(MfaError::Denied)}
+    if spec.actions.iter().any(|a|!matches!(a,super::model::RuleAction::Restrict{..})) {return Err(MfaError::Denied)}
     resource(s,a,u,ad,&spec.resource_id,c)?;
     let mut budget=super::limits::Budget::new();d(super::evaluator::validate_compilation(&validated,&mut budget))?;d(budget.finish())?;
     let id=key(&spec.tenant_id,&spec.rule_id,&spec.version)?;

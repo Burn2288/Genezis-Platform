@@ -260,13 +260,23 @@ impl LiveResourceProvider {
         now: DateTime<Utc>,
     ) -> Result<LiveControlProbe, ResourceError> {
         current_target(state, authority, actor, uow, target, now)?;
-        // S1's authenticated Telegram subject, never initDataUnsafe/request UID.
-        let telegram_user_id = actor
-            .subject_id()
-            .strip_prefix("subj-tg-")
-            .and_then(|id| id.parse::<u64>().ok())
-            .filter(|id| *id > 0)
-            .ok_or(ResourceError::Denied)?;
+        let telegram_user_id=actor.subject_id().strip_prefix("subj-tg-").and_then(|v|v.parse::<u64>().ok()).filter(|v|*v>0).ok_or(ResourceError::Denied)?;
+        self.prepare_with_user_id(state,authority,actor,uow,target,chat_id,telegram_user_id,now)
+    }
+    /// Genuine actor's provider UID comes ONLY from S1's locked same-UOW reader.
+    pub(crate) fn prepare_current(
+        &self,state:&ByobState,authority:&AuthorityState,actor:&VerifiedActor,uow:&IdentityUnitOfWork,
+        target:&ControlTarget,chat_id:i64,provider:&crate::identity::store::CurrentTelegramProviderSubject,
+        clock:&crate::identity::store::DbUtc,
+    )->Result<LiveControlProbe,ResourceError> {
+        let user=provider.telegram_user_id(actor,uow,clock).map_err(|_|ResourceError::Denied)?;
+        self.prepare_with_user_id(state,authority,actor,uow,target,chat_id,user,clock.value())
+    }
+    fn prepare_with_user_id(
+        &self,state:&ByobState,authority:&AuthorityState,actor:&VerifiedActor,uow:&IdentityUnitOfWork,
+        target:&ControlTarget,chat_id:i64,telegram_user_id:u64,now:DateTime<Utc>,
+    )->Result<LiveControlProbe,ResourceError> {
+        current_target(state,authority,actor,uow,target,now)?;
         if actor.tenant_id() != Some(target.project_id.as_str())
             || actor.purpose() != crate::identity::session::SessionPurpose::Standard
             || chat_id >= 0

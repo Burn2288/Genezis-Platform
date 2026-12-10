@@ -71,41 +71,118 @@ impl fmt::Debug for DurableWorkerRuntimeConfig {
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Clone, Debug)]
 pub struct DurableWorkerRequest {
-    #[serde(default)]
     pub op: Option<String>,
-    #[serde(default)]
     pub actor_slot: Option<u8>,
-    #[serde(default)]
     pub update_id: Option<u64>,
-    #[serde(default)]
     pub provider_chat_id: Option<String>,
-    #[serde(default)]
     pub provider_user_id: Option<String>,
-    #[serde(default)]
     pub binding_id: Option<String>,
-    #[serde(default)]
     pub custody_receipt_id: Option<String>,
-    #[serde(default)]
     pub binding_epoch: Option<u64>,
-    #[serde(default)]
     pub credential_epoch: Option<u64>,
-    #[serde(default)]
     pub grant_id: Option<String>,
-    #[serde(default)]
     pub resource_id: Option<String>,
-    #[serde(default)]
     pub request_key: Option<String>,
-    #[serde(default)]
     pub operation_id: Option<String>,
-    #[serde(default)]
     pub create_effect: Option<bool>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyWorkerWire {
+    #[serde(default)]
+    op: Option<String>,
+    #[serde(default)]
+    actor_slot: Option<u8>,
+    #[serde(default)]
+    update_id: Option<u64>,
+    #[serde(default)]
+    provider_chat_id: Option<String>,
+    #[serde(default)]
+    provider_user_id: Option<String>,
+    #[serde(default)]
+    binding_id: Option<String>,
+    #[serde(default)]
+    custody_receipt_id: Option<String>,
+    #[serde(default)]
+    binding_epoch: Option<u64>,
+    #[serde(default)]
+    credential_epoch: Option<u64>,
+    #[serde(default)]
+    grant_id: Option<String>,
+    #[serde(default)]
+    resource_id: Option<String>,
+    #[serde(default)]
+    request_key: Option<String>,
+    #[serde(default)]
+    operation_id: Option<String>,
+    #[serde(default)]
+    create_effect: Option<bool>,
+}
+/// Closed live wire, no caller update/facts/plan/actor slot/confirmation input.
+#[derive(serde::Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LiveMembershipWire {
+    op:String, binding_id:String,custody_receipt_id:String,binding_epoch:u64,credential_epoch:u64,
+    resource_id:String,grant_id:String,
+    #[serde(default)] rule_json:Option<String>,
+    #[serde(default)] rule_id:Option<String>,
+    #[serde(default)] rule_version:Option<crate::rules::model::RuleVersion>,
+}
+impl LiveMembershipWire {
+    fn validate(&self)->Result<(),WorkerBridgeError> {
+        for id in [&self.binding_id,&self.custody_receipt_id,&self.resource_id,&self.grant_id] {validate_opaque_id(Some(id),"INVALID_LIVE_MEMBERSHIP_SELECTOR")?;}
+        if self.binding_epoch==0||self.credential_epoch==0 {return Err(WorkerBridgeError::InvalidRequest("INVALID_LIVE_MEMBERSHIP_EPOCH"));}
+        match self.op.as_str() {
+            "configure_membership_rule" if self.rule_json.as_ref().is_some_and(|v|!v.is_empty()&&v.len()<=16384)&&self.rule_id.is_none()&&self.rule_version.is_none()=>Ok(()),
+            "poll_membership_event" if self.rule_json.is_none()&&self.rule_id.is_some()&&self.rule_version.is_some()=>{validate_opaque_id(self.rule_id.as_deref(),"INVALID_RULE_SELECTOR")?;Ok(())},
+            _=>Err(WorkerBridgeError::InvalidRequest("INVALID_LIVE_MEMBERSHIP_COMMAND")),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for DurableWorkerRequest {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        let raw=Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+        #[derive(Deserialize)] struct Probe {#[serde(default)] op:Option<String>}
+        let probe:Probe=serde_json::from_str(raw.get()).map_err(serde::de::Error::custom)?;
+        if matches!(probe.op.as_deref(),Some("configure_membership_rule"|"poll_membership_event")) {
+            let wire:LiveMembershipWire=serde_json::from_str(raw.get()).map_err(serde::de::Error::custom)?;
+            wire.validate().map_err(serde::de::Error::custom)?;
+            // Preserve the existing public Rust DTO/literal API. This private
+            // carrier is decoded AGAIN before use; it is configuration/selectors,
+            // never a verified event, facts, authority, plan or effect result.
+            let carrier=serde_json::to_string(&wire).map_err(serde::de::Error::custom)?;
+            return Ok(Self{op:Some(wire.op),actor_slot:None,update_id:None,provider_chat_id:None,provider_user_id:None,
+                binding_id:Some(wire.binding_id),custody_receipt_id:Some(wire.custody_receipt_id),binding_epoch:Some(wire.binding_epoch),credential_epoch:Some(wire.credential_epoch),
+                grant_id:Some(wire.grant_id),resource_id:Some(wire.resource_id),request_key:Some(carrier),operation_id:None,create_effect:None});
+        }
+        let old:LegacyWorkerWire=serde_json::from_str(raw.get()).map_err(serde::de::Error::custom)?;
+        Ok(Self{op:old.op,actor_slot:old.actor_slot,update_id:old.update_id,provider_chat_id:old.provider_chat_id,provider_user_id:old.provider_user_id,binding_id:old.binding_id,custody_receipt_id:old.custody_receipt_id,binding_epoch:old.binding_epoch,credential_epoch:old.credential_epoch,grant_id:old.grant_id,resource_id:old.resource_id,request_key:old.request_key,operation_id:old.operation_id,create_effect:old.create_effect})
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct DurableWorkerOutcome {
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub provider_update_id: Option<u64>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub input_id: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub rule_id: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub rule_version: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub evaluation_id: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub causal_commit_id: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub plan_id: Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub root_id: Option<String>,
+    #[serde(skip_serializing_if="Vec::is_empty")]
+    pub operation_ids: Vec<String>,
+
     pub status: String,
     pub surface: &'static str,
     pub disposition: Option<String>,
@@ -716,6 +793,9 @@ impl DurableWorkerService {
             if !self.external_effects_enabled {
                 return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
             }
+            if matches!(req.op.as_deref(),Some("configure_membership_rule"|"poll_membership_event")) {
+                return self.execute_live_membership(session_cookie,req).await;
+            }
             // Client-created SyntheticUpdate is never Telegram ingress evidence.
             if req.actor_slot.is_some() {
                 return Err(WorkerBridgeError::InvalidRequest(
@@ -868,6 +948,15 @@ impl DurableWorkerService {
             .await
             .map_err(|_| WorkerBridgeError::Unavailable("UOW_COMMIT_FAILED"))?;
         Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
             status: "QUEUED".into(),
             surface: "WorkerAdmission",
             disposition: None,
@@ -954,6 +1043,15 @@ impl DurableWorkerService {
             ReceiveDisposition::Duplicate => {
                 self.admitted_count.fetch_add(1, Ordering::SeqCst);
                 return Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
                     status: "DUPLICATE".to_owned(),
                     surface: "WorkerAdmission",
                     disposition: Some("DUPLICATE".to_owned()),
@@ -972,6 +1070,15 @@ impl DurableWorkerService {
             ReceiveDisposition::Quarantined => {
                 self.admitted_count.fetch_add(1, Ordering::SeqCst);
                 return Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
                     status: "QUARANTINED".to_owned(),
                     surface: "WorkerAdmission",
                     disposition: Some("QUARANTINED".to_owned()),
@@ -1064,6 +1171,15 @@ impl DurableWorkerService {
         let Some(effect_plan) = plan.effect_plan else {
             self.admitted_count.fetch_add(1, Ordering::SeqCst);
             return Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
                 status: "PROCESSED".to_owned(),
                 surface: "WorkerAdmission",
                 disposition: Some("ACCEPTED".to_owned()),
@@ -1371,6 +1487,15 @@ impl DurableWorkerService {
                     self.admitted_count.fetch_add(1, Ordering::SeqCst);
                     let adapter_calls = self.executor.calls(&cancelled.effect_id);
                     return Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
                         status: "EFFECT_BLOCKED".to_owned(),
                         surface: "WorkerAdmission",
                         disposition,
@@ -1470,6 +1595,15 @@ impl DurableWorkerService {
         };
 
         Ok(DurableWorkerOutcome {
+            provider_update_id:None,
+            input_id:None,
+            rule_id:None,
+            rule_version:None,
+            evaluation_id:None,
+            causal_commit_id:None,
+            plan_id:None,
+            root_id:None,
+            operation_ids:Vec::new(),
             status,
             surface: "WorkerAdmission",
             disposition,
@@ -1632,4 +1766,117 @@ mod tests {
         assert_eq!(WorkerBridgeError::Conflict("D").http_status(), 409);
         assert_eq!(WorkerBridgeError::Unavailable("E").http_status(), 503);
     }
+}
+
+impl DurableWorkerService {
+    async fn persist_live_phase(&self,mut uow:IdentityUnitOfWork,actor:&VerifiedActor,locked:mfa_store::LockedMfa,operation:&str)->Result<(crate::postgres::unit_of_work::CommitReceipt,String),WorkerBridgeError> {
+        let receipt=fresh_worker_receipt_id("live-policy")?;
+        let (completion,saved)=mfa_store::write(&mut uow,actor,locked,operation,receipt).await.map_err(map_mfa_error)?;
+        let commit=uow.commit_mfa(completion).await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_COMMIT_FAILED"))?;
+        Ok((commit,saved))
+    }
+    /// Genuine bounded polling producer. Every network operation follows a real
+    /// commit; every later phase reauthenticates and resolves the sealed batch.
+    async fn execute_live_membership(&self,cookie:&str,request:&DurableWorkerRequest)->Result<DurableWorkerOutcome,WorkerBridgeError> {
+        use crate::{event_inbox::shared::PendingLiveMembershipPoll,rules::shared::{LiveRulesContext,save_live_rule,save_live_input},rule_automation::{bridge,ledger}};
+        let wire:LiveMembershipWire=serde_json::from_str(request.request_key.as_deref().ok_or(WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_REQUIRED"))?).map_err(|_|WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_INVALID"))?;
+        wire.validate()?;
+        if request.op.as_deref()!=Some(wire.op.as_str()) {return Err(WorkerBridgeError::InvalidRequest("LIVE_POLICY_OP_MISMATCH"))}
+        let expected=ActiveCredentialExpectation{binding_id:wire.binding_id.clone(),custody_receipt_id:wire.custody_receipt_id.clone(),binding_epoch:wire.binding_epoch,credential_epoch:wire.credential_epoch};
+        let mut receipts=Vec::new();
+        let (ticket,commit)={
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let ticket=PendingLiveMembershipPoll::prepare(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,expected,&wire.resource_id,&clock).map_err(map_mfa_error)?;
+            let(commit,saved)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_POLL_PREPARE").await?;receipts.push(saved);(ticket,commit)
+        };
+        let ticket=ticket.release(&commit).map_err(map_mfa_error)?;
+        // NO SQL UOW exists here. No caller method/URL/token/raw update/offset.
+        let batch=match &self.executor {WorkerExecutor::Pilot(executor)=>ticket.poll(executor.provider_client()).map_err(map_mfa_error)?,_=>return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"))};
+        let update_id=batch.update_id();
+        if wire.op=="configure_membership_rule" {
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let ad=LiveRulesContext::new(&batch,&self.custody);
+            let saved=save_live_rule(&mut locked.state,&actor,&uow,&ad,wire.rule_json.as_deref().ok_or(WorkerBridgeError::InvalidRequest("RULE_JSON_REQUIRED"))?,&clock).map_err(map_mfa_error)?;
+            let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_RULE_SAVE").await?;receipts.push(receipt);
+            let mut out=live_policy_outcome("RULE_SAVED",receipts,self.external_effects_enabled);out.rule_id=Some(saved.spec.rule_id);out.rule_version=Some(saved.spec.version.canonical());return Ok(out)
+        }
+        if batch.is_empty(){let mut out=live_policy_outcome("NO_PROVIDER_UPDATE",receipts,self.external_effects_enabled);out.provider_update_id=update_id;return Ok(out)}
+        // Receive and durably commit BEFORE consumer/policy work. Conflicting
+        // provider replay persists normal quarantine and cannot produce effects.
+        let received={
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
+            let received=batch.receive(&mut locked.state.event_inbox,&context,&uow,&clock).map_err(map_mfa_error)?;
+            let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INBOX_RECEIVE").await?;receipts.push(receipt);received
+        };
+        if received.quarantined {let mut out=live_policy_outcome("PROVIDER_EVENT_QUARANTINED",receipts,self.external_effects_enabled);out.inbox_event_id=Some(received.event_id);out.provider_update_id=update_id;return Ok(out)}
+        let (input,consumer_count)={
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
+            let processed=consumers::process(&mut locked.state.event_inbox,&context,&received.event_id,2,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_CONSUMER_DENIED"))?;
+            let count=processed.applied.len();
+            let ad=LiveRulesContext::new(&batch,&self.custody);
+            let input=save_live_input(&mut locked.state,&actor,&uow,&ad,&received.event_id,&clock).map_err(map_mfa_error)?;
+            let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INPUT_COMMIT").await?;receipts.push(receipt);(input,count)
+        };
+        // Actual E1 (original source root + exact immutable rule/input/grant).
+        let (reservation,terminal)={
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let ad=LiveRulesContext::new(&batch,&self.custody);
+            let source=bridge::resolve_source(&locked.state,&actor,&uow,&ad,wire.rule_id.as_deref().ok_or(WorkerBridgeError::InvalidRequest("RULE_ID_REQUIRED"))?,wire.rule_version.as_ref().ok_or(WorkerBridgeError::InvalidRequest("RULE_VERSION_REQUIRED"))?,&input.id,&wire.grant_id,&clock).map_err(map_mfa_error)?;
+            match ledger::reserve(&mut locked.state.causal,&source,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_RESERVATION_DENIED"))? {
+                ledger::ReserveOutcome::Admitted(pending)=>{
+                    let(commit,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E1_RESERVE").await?;receipts.push(receipt);
+                    (Some(pending.release(&commit).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_E1_COMMIT_MISMATCH"))?),None)
+                },
+                ledger::ReserveOutcome::Terminal(commit)=>{uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;(None,Some(commit))},
+                ledger::ReserveOutcome::Active(handle)=>{
+                    uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;
+                    let mut out=live_policy_outcome("EVALUATION_ACTIVE",receipts,self.external_effects_enabled);out.evaluation_id=Some(handle.evaluation_id);out.root_id=Some(handle.root_id);out.inbox_event_id=Some(received.event_id);out.provider_update_id=update_id;out.input_id=Some(input.id);return Ok(out)
+                },
+            }
+        };
+        let replay=terminal.is_some();
+        // Fresh actual current source + existing evaluator/Budget + atomic E2
+        // whole-plan/outbox. Active/terminal E1 cannot create compute admission.
+        let (causal,operations)={
+            let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
+            let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            let ad=LiveRulesContext::new(&batch,&self.custody);
+            let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;context.ensure_for(&input.coordinates,&uow,&clock).map_err(map_mfa_error)?;
+            let causal=if let Some(commit)=terminal {commit} else {
+                let measured=bridge::compute(reservation.ok_or(WorkerBridgeError::Forbidden("LIVE_POLICY_E1_TICKET_REQUIRED"))?,&locked.state,&actor,&uow,&ad,&clock);
+                bridge::settle_and_outbox(&mut locked.state,measured,&actor,&uow,&ad,&clock).map_err(map_mfa_error)?
+            };
+            let mut operations=Vec::new();
+            if let Some(plan)=causal.plan_id.as_ref().and_then(|id|locked.state.causal.plans.get(id)) {
+                for id in &plan.item_ids {let item=locked.state.causal.items.get(id).ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_PLAN_ITEM_MISSING"))?;let link=item.outbox.as_ref().ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_ATOMIC_LINK_MISSING"))?;operations.push(link.operation_id.clone());}
+            }
+            if replay {uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;} else {let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E2_ATOMIC_OUTBOX").await?;receipts.push(receipt);}
+            (causal,operations)
+        };
+        let mut out=live_policy_outcome(if replay{"EVALUATION_REPLAY"}else{"POLICY_EVALUATED"},receipts,self.external_effects_enabled);
+        if !replay {for operation in &operations {
+            let executed=self.run_effect_lifecycle(cookie,0,operation,Some("PROVIDER_MEMBERSHIP".into()),Some(received.event_id.clone()),consumer_count,Vec::new()).await?;
+            out.adapter_calls=out.adapter_calls.saturating_add(executed.adapter_calls);out.audit_receipts.extend(executed.audit_receipts);out.operation_id=executed.operation_id;out.effect_id=executed.effect_id;out.effect_status=executed.effect_status;out.unknown_effect_id=executed.unknown_effect_id;
+        }}
+        out.provider_update_id=update_id;out.inbox_event_id=Some(received.event_id);out.consumer_applied_count=consumer_count;out.input_id=Some(input.id);
+        out.rule_id=wire.rule_id;out.rule_version=wire.rule_version.map(|v|v.canonical());out.evaluation_id=Some(causal.evaluation_id);out.root_id=Some(causal.root_id);out.causal_commit_id=Some(causal.id);out.plan_id=causal.plan_id;out.operation_ids=operations;
+        out.disposition=Some(serde_json::to_value(causal.status).map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_STATUS_ENCODING"))?.as_str().ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_STATUS_ENCODING"))?.to_owned());Ok(out)
+    }
+}
+fn live_policy_outcome(status:&str,receipts:Vec<String>,enabled:bool)->DurableWorkerOutcome {
+    DurableWorkerOutcome {provider_update_id:None,input_id:None,rule_id:None,rule_version:None,evaluation_id:None,causal_commit_id:None,plan_id:None,root_id:None,operation_ids:Vec::new(),
+        status:status.into(),surface:"WorkerAdmission",disposition:None,inbox_event_id:None,consumer_applied_count:0,operation_id:None,effect_id:None,effect_status:None,attempt_fence:None,adapter_calls:0,audit_receipts:receipts,external_effects_enabled:enabled,unknown_effect_id:None}
 }

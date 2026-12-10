@@ -7362,6 +7362,24 @@ pub(crate) fn prepare_live_wizard(
     request: &Value,
     mutation_receipt: &str,
 ) -> Result<PendingLiveWizard, ManagementError> {
+    prepare_live_wizard_inner(state,actor,uow,clock,custody,provider,command,request,mutation_receipt,None)
+}
+/// S1 resolves uow.current_telegram_provider_subject(actor,clock).await BEFORE
+/// this call in the same actual locked UOW. No caller UID or subject spelling.
+pub(crate) fn prepare_live_wizard_current_provider(
+    state:&mut crate::mfa::MfaState,actor:&crate::mfa::shared::VerifiedActor,
+    uow:&crate::identity::store::IdentityUnitOfWork,clock:&crate::identity::store::DbUtc,
+    custody:&crate::byob::custody::PrivateCustody,provider:&crate::byob::resources::LiveResourceProvider,
+    command:&str,request:&Value,mutation_receipt:&str,
+    subject:&crate::identity::store::CurrentTelegramProviderSubject,
+)->Result<PendingLiveWizard,ManagementError>{prepare_live_wizard_inner(state,actor,uow,clock,custody,provider,command,request,mutation_receipt,Some(subject))}
+fn prepare_live_wizard_inner(
+    state:&mut crate::mfa::MfaState,actor:&crate::mfa::shared::VerifiedActor,
+    uow:&crate::identity::store::IdentityUnitOfWork,clock:&crate::identity::store::DbUtc,
+    custody:&crate::byob::custody::PrivateCustody,provider:&crate::byob::resources::LiveResourceProvider,
+    command:&str,request:&Value,mutation_receipt:&str,
+    subject:Option<&crate::identity::store::CurrentTelegramProviderSubject>,
+)->Result<PendingLiveWizard,ManagementError>{
     if actor.purpose() != crate::identity::session::SessionPurpose::Standard
         || !actor.matches_uow(uow)
         || !uow.matches_binding(clock.binding())
@@ -7461,17 +7479,9 @@ pub(crate) fn prepare_live_wizard(
                 .ok()
                 .filter(|v| *v < 0)
                 .ok_or(ManagementError::invalid_request("INVALID_PROVIDER_CHAT_ID"))?;
-            let pending = live_error(crate::byob::service::prepare_live_control(
-                state,
-                actor,
-                uow,
-                clock,
-                provider,
-                &binding.id,
-                &req.input.resource_id,
-                chat,
-                credential,
-            ))?;
+            let pending=if let Some(subject)=subject {
+                live_error(crate::byob::service::prepare_live_control_current(state,actor,uow,clock,provider,&binding.id,&req.input.resource_id,chat,credential,subject))?
+            }else{live_error(crate::byob::service::prepare_live_control(state,actor,uow,clock,provider,&binding.id,&req.input.resource_id,chat,credential))?};
             let digest = sha256_domain_hex(
                 IDEM_PAYLOAD_DOMAIN,
                 format!(

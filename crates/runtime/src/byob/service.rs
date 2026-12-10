@@ -59,6 +59,18 @@ pub(crate) fn prepare_live_control(
     chat_id: i64,
     credential: resources::PendingLiveCredential,
 ) -> MfaResult<PendingLiveControl> {
+    prepare_live_control_inner(state,actor,uow,clock,provider,binding_id,resource_id,chat_id,credential,None)
+}
+pub(crate) fn prepare_live_control_current(
+    state:&MfaState,actor:&VerifiedActor,uow:&IdentityUnitOfWork,clock:&DbUtc,
+    provider:&resources::LiveResourceProvider,binding_id:&str,resource_id:&str,chat_id:i64,
+    credential:resources::PendingLiveCredential,subject:&crate::identity::store::CurrentTelegramProviderSubject,
+)->MfaResult<PendingLiveControl>{prepare_live_control_inner(state,actor,uow,clock,provider,binding_id,resource_id,chat_id,credential,Some(subject))}
+fn prepare_live_control_inner(
+    state:&MfaState,actor:&VerifiedActor,uow:&IdentityUnitOfWork,clock:&DbUtc,
+    provider:&resources::LiveResourceProvider,binding_id:&str,resource_id:&str,chat_id:i64,
+    credential:resources::PendingLiveCredential,subject:Option<&crate::identity::store::CurrentTelegramProviderSubject>,
+)->MfaResult<PendingLiveControl>{
     if !uow.matches_binding(clock.binding()) {
         return Err(MfaError::Denied);
     }
@@ -76,15 +88,9 @@ pub(crate) fn prepare_live_control(
         .get(binding_id)
         .ok_or(MfaError::Denied)?;
     d(credential.ensure_for(binding, uow))?;
-    let probe = d(provider.prepare(
-        &state.byob,
-        &state.authority,
-        actor,
-        uow,
-        &target,
-        chat_id,
-        clock.value(),
-    ))?;
+    let probe=if let Some(subject)=subject {
+        d(provider.prepare_current(&state.byob,&state.authority,actor,uow,&target,chat_id,subject,clock))?
+    }else{d(provider.prepare(&state.byob,&state.authority,actor,uow,&target,chat_id,clock.value()))?};
     Ok(PendingLiveControl {
         probe,
         target,
