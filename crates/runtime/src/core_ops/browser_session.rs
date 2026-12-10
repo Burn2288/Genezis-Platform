@@ -1798,9 +1798,16 @@ struct AuthenticatedBrowserSession {
 // BrowserSessionService
 // ============================================================================
 
+struct LiveBrowserManagement {
+    custody: crate::byob::custody::PrivateCustody,
+    provider: crate::byob::resources::LiveResourceProvider,
+    client: super::telegram_bot_api::TelegramBotApiClient,
+}
+
 pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
+    live_management: Option<LiveBrowserManagement>,
     environment: String,
     database_ref: String,
     session_mac_ref: String,
@@ -1911,6 +1918,7 @@ impl BrowserSessionService {
         Ok(Self {
             config,
             assurance: Mutex::new(BrowserAssuranceStore::default()),
+            live_management: None,
             environment: "synthetic".into(),
             database_ref: "file:///database?version=1".into(),
             session_mac_ref: "file:///dev10_session_mac?version=1".into(),
@@ -1920,10 +1928,32 @@ impl BrowserSessionService {
         })
     }
 
+    pub(crate) fn with_live_management(
+        mut self,
+        custody_root: &Path,
+        api_config: super::telegram_bot_api::TelegramApiConfig,
+    ) -> Result<Self, BrowserSessionError> {
+        let custody = crate::byob::custody::PrivateCustody::open_core_ops_functional(custody_root)
+            .map_err(|_| BrowserSessionError::Unavailable("BYOB_CUSTODY_UNAVAILABLE"))?;
+        let client = super::telegram_bot_api::TelegramBotApiClient::new(api_config)
+            .map_err(|_| BrowserSessionError::InvalidConfig("TELEGRAM_API_CONFIG_INVALID"))?;
+        let provider = crate::byob::resources::LiveResourceProvider::new(client.clone())
+            .map_err(|_| BrowserSessionError::Unavailable("LIVE_PROVIDER_UNAVAILABLE"))?;
+        self.live_management = Some(LiveBrowserManagement {
+            custody,
+            provider,
+            client,
+        });
+        Ok(self)
+    }
+
     /// Existing closed StaticConfig only. Pilot cannot enable UID fallback or
     /// seed synthetic identities/authority through any browser contract.
     pub fn with_static_config(mut self, config: &crate::config::StaticConfig) -> Self {
         self.environment = config.environment().to_owned();
+        if self.environment == "pilot" {
+            self.database_ref = "file:///database_dsn?version=1".into();
+        }
         self.credential_key_version = config.session_credential_hash_key_version().clone();
         if self.environment != "synthetic" {
             self.config.allow_synthetic_host_secrets = false;
@@ -1938,6 +1968,36 @@ impl BrowserSessionService {
             self.session_mac_ref = value.into();
         }
         self
+    }
+
+    /// Worker authentication uses the same mounted key, database and transaction
+    /// as browser session reads. No role or subject supplied by HTTP is accepted.
+    pub(crate) async fn begin_telegram_actor(
+        &self,
+        raw_cookie: &str,
+    ) -> Result<(IdentityUnitOfWork, crate::mfa::shared::VerifiedActor), BrowserSessionError> {
+        if self.environment != "pilot" {
+            return Err(BrowserSessionError::Unauthenticated(
+                "PILOT_SESSION_REQUIRED",
+            ));
+        }
+        let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        let (session, _) = Self::authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await?;
+        let current = uow
+            .current_telegram_session(&session.session_id, &session.access_token_hash)
+            .await
+            .map_err(|_| {
+                BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED")
+            })?;
+        let actor = current
+            .into_verified_actor(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_ACTOR_REQUIRED"))?;
+        Ok((uow, actor))
+    }
+
+    pub(crate) fn database_ref(&self) -> &str {
+        &self.database_ref
     }
 
     fn seed_synthetic_fixtures(&self, state: &mut MfaState) -> bool {
@@ -4267,6 +4327,157 @@ impl BrowserSessionService {
         ))
     }
 
+    async fn handle_live_management_contract(
+        &self,
+        child_id: &str,
+        req_val: &Value,
+        meta: &BrowserRequestMeta,
+        corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use management_ops::ManagementError;
+        let ports = self
+            .live_management
+            .as_ref()
+            .ok_or(BrowserSessionError::Unavailable(
+                "LIVE_MANAGEMENT_PORTS_UNAVAILABLE",
+            ))?;
+        let cookie = meta
+            .session_cookie
+            .as_deref()
+            .ok_or(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ))?;
+        let result: Result<management_ops::ManagementOutcome, ManagementError> = async {
+            let (mut uow, actor) =
+                self.begin_telegram_actor(cookie)
+                    .await
+                    .map_err(|err| match err {
+                        BrowserSessionError::Unavailable(_) => {
+                            ManagementError::unavailable(err.code())
+                        }
+                        _ => ManagementError::unauthenticated(err.code()),
+                    })?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock_op(&mut uow)
+                .await
+                .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            if child_id == "CR-01.binding.activate.v1" {
+                let outcome = management_ops::handle_live_binding_activate(
+                    &mut locked.state,
+                    &actor,
+                    &uow,
+                    &clock,
+                    &ports.provider,
+                    req_val,
+                    corr,
+                )?;
+                if outcome.mutated {
+                    let receipt = fresh_id("live-binding-activate")
+                        .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
+                    let (completion, _) = mfa_store::write_op(
+                        &mut uow,
+                        locked,
+                        "live01.binding.activate.v1",
+                        receipt,
+                        actor.session_id(),
+                    )
+                    .await
+                    .map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;
+                    uow.commit_mfa(completion)
+                        .await
+                        .map_err(|_| ManagementError::unavailable("MGMT_COMMIT_FAILED"))?;
+                } else {
+                    uow.rollback()
+                        .await
+                        .map_err(|_| ManagementError::unavailable("ROLLBACK_FAILED"))?;
+                }
+                return Ok(outcome);
+            }
+            let pending = management_ops::prepare_live_wizard(
+                &mut locked.state,
+                &actor,
+                &uow,
+                &clock,
+                &ports.custody,
+                &ports.provider,
+                child_id,
+                req_val,
+                corr,
+            )?;
+            let receipt = fresh_id("live-wizard-prepare")
+                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
+            let (completion, _) = mfa_store::write_op(
+                &mut uow,
+                locked,
+                "live01.wizard.prepare.v1",
+                receipt,
+                actor.session_id(),
+            )
+            .await
+            .map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;
+            let commit = uow
+                .commit_mfa(completion)
+                .await
+                .map_err(|_| ManagementError::unavailable("MGMT_COMMIT_FAILED"))?;
+            let committed = pending.release(&commit)?;
+            // No SQL transaction is retained across the external observation.
+            let observed = committed.observe(&ports.client, &ports.provider)?;
+            let (mut uow, actor) =
+                self.begin_telegram_actor(cookie)
+                    .await
+                    .map_err(|err| match err {
+                        BrowserSessionError::Unavailable(_) => {
+                            ManagementError::unavailable(err.code())
+                        }
+                        _ => ManagementError::unauthenticated(err.code()),
+                    })?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            let mut locked = mfa_store::lock_op(&mut uow)
+                .await
+                .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            let outcome = management_ops::complete_live_wizard(
+                &mut locked.state,
+                &actor,
+                &uow,
+                &clock,
+                &ports.custody,
+                &ports.provider,
+                observed,
+                corr,
+            )?;
+            let receipt = fresh_id("live-wizard-complete")
+                .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
+            let (completion, _) = mfa_store::write_op(
+                &mut uow,
+                locked,
+                "live01.wizard.complete.v1",
+                receipt,
+                actor.session_id(),
+            )
+            .await
+            .map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;
+            uow.commit_mfa(completion)
+                .await
+                .map_err(|_| ManagementError::unavailable("MGMT_COMMIT_FAILED"))?;
+            Ok(outcome)
+        }
+        .await;
+        Ok(match result {
+            Ok(outcome) => BrowserHttpOutcome::ok(outcome.envelope),
+            Err(err) => BrowserHttpOutcome {
+                status: err.status,
+                body: err.to_error_envelope(corr),
+                set_cookies: Vec::new(),
+            },
+        })
+    }
+
     async fn handle_management_contract(
         &self,
         child_id: &str,
@@ -4274,6 +4485,18 @@ impl BrowserSessionService {
         meta: &BrowserRequestMeta,
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        if self.environment == "pilot"
+            && matches!(
+                child_id,
+                "CR-01.custody.intake.v1"
+                    | "CR-01.resource.control.verify.v1"
+                    | "CR-01.binding.activate.v1"
+            )
+        {
+            return self
+                .handle_live_management_contract(child_id, req_val, meta, corr)
+                .await;
+        }
         let Some(ref raw_cookie) = meta.session_cookie else {
             return Err(BrowserSessionError::Unauthenticated(
                 "SESSION_COOKIE_REQUIRED",

@@ -35,6 +35,37 @@ pub mod telegram_platform_bot;
 pub mod telegram_live_adapter;
 
 use chrono::{DateTime, SecondsFormat, Utc};
+impl worker_bridge::PilotWorkerPorts for browser_session::BrowserSessionService {
+    fn authenticate<'a>(
+        &'a self,
+        _config: &'a worker_bridge::DurableWorkerRuntimeConfig,
+        session_cookie: &'a str,
+    ) -> std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = Result<
+                        (
+                            crate::identity::store::IdentityUnitOfWork,
+                            crate::mfa::shared::VerifiedActor,
+                        ),
+                        worker_bridge::WorkerBridgeError,
+                    >,
+                > + 'a,
+        >,
+    > {
+        Box::pin(async move {
+            self.begin_telegram_actor(session_cookie)
+                .await
+                .map_err(|err| match err {
+                    browser_session::BrowserSessionError::Unavailable(_) => {
+                        worker_bridge::WorkerBridgeError::Unavailable(err.code())
+                    }
+                    _ => worker_bridge::WorkerBridgeError::Unauthenticated(err.code()),
+                })
+        })
+    }
+}
+
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 use std::{
@@ -1019,6 +1050,21 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             };
             match browser_session::BrowserSessionService::new(cfg)
                 .map(|svc| svc.with_static_config(&static_config))
+                .and_then(|svc| {
+                    if static_config.environment() == "pilot" {
+                        let root = params.byob_custody_root.ok_or(
+                            browser_session::BrowserSessionError::Unavailable(
+                                "BYOB_CUSTODY_ROOT_REQUIRED",
+                            ),
+                        )?;
+                        svc.with_live_management(
+                            root,
+                            http_server::BrowserHttpConfig::from_static(&static_config).telegram_api,
+                        )
+                    } else {
+                        Ok(svc)
+                    }
+                })
             {
                 Ok(svc) => Some(Arc::new(svc)),
                 Err(err) => {
@@ -1038,7 +1084,36 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                 secrets_dir: secrets_dir.to_path_buf(),
                 byob_custody_root: custody_root.to_path_buf(),
             };
-            match worker_bridge::DurableWorkerService::new(cfg) {
+            let environment = static_config.environment();
+            let database_ref = browser_service
+                .as_ref()
+                .map(|svc| svc.database_ref())
+                .or_else(|| static_config.value("database_ref").and_then(Value::as_str))
+                .unwrap_or(if environment == "pilot" {
+                    "file:///database_dsn?version=1"
+                } else {
+                    "file:///database?version=1"
+                });
+            let service = worker_bridge::DurableWorkerService::new_with_profile(
+                cfg,
+                environment,
+                static_config.external_effects_enabled(),
+                http_server::BrowserHttpConfig::from_static(&static_config).telegram_api,
+            )
+            .and_then(|svc| svc.with_database_ref(database_ref))
+            .and_then(|svc| {
+                if environment == "pilot" {
+                    let ports = browser_service.clone().ok_or(
+                        worker_bridge::WorkerBridgeError::Unavailable(
+                            "PILOT_AUTH_PORT_UNAVAILABLE",
+                        ),
+                    )?;
+                    svc.with_pilot_ports(ports)
+                } else {
+                    Ok(svc)
+                }
+            });
+            match service {
                 Ok(svc) => Some(Arc::new(svc)),
                 Err(err) => {
                     drop(live_state);
