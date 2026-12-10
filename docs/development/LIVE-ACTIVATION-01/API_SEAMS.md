@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## L01-B09 proposed exact ownership deviation — mfa/step_up.rs
+
+During actual B08-R1 implementation, Stream2 and ROOT confirmed crates/runtime/src/mfa/step_up.rs::ActorBinding::project_restricted (line249 at d0cc4860) unconditionally rejects outside dev07-isolated-harness/debug/Linux via cfg!. The same projection is called by IntentBinding::first_owner and IntentBinding::matches_actor. Thus existing factor-backed FIRST_OWNER operations cannot execute in a normal release pilot even with genuine current restricted Session/nomination. Its metadata/current checks already require BootstrapRestricted purpose, GlobalOwner scope bound to actor subject, actual nomination ID and matching identity/privacy epochs; keep them. Related project_team/project.rs::activation_intent cfg-denial is in already approved Stream1 ownership.
+
+Proposed sole additional editor Stream2 for exactly crates/runtime/src/mfa/step_up.rs: make the existing restricted intent projection/validation usable by the genuine B08-R1 current typed actor path without opening synthetic fixtures, inventing authority, weakening nomination/current/UOW/factor/proof/approval checks or changing serialized schemas/old tests. No manual intent construction to evade the native API. All other paths retain existing editors; B08-R1 work elsewhere continues. This is a concrete one-file pre-edit request to Chief9, not permission or criterion PASS. No edits to that path are authorized by this proposal alone.
+
 ## Priority B08-R1 — preprovisioned reviewer, normative blocker resolved
 
 Chief9 L01-B08-R1=APPROVED_WITH_PREPROVISIONED_REVIEWER supersedes only B08's rejected zero-factor enrollment. The reviewer must already have legitimate phishing-resistant credential provenance and a current versioned deployment reviewer registry/scopes, independently authenticate and actually verify the factor. bootstrap_reviewer_telegram_user_id/1 identifies that reviewer; it is not enrollment admission or arbitrary authority. Keep nomination issuer distinct from reviewer. Trusted deployment input is the normative source; manual PostgreSQL insertion is not legitimate provisioning. No supported real initial import/provisioning mechanism is claimed: LX_INITIAL_REVIEWER_PROVISIONING=PENDING remains an explicit external live-launch condition.
