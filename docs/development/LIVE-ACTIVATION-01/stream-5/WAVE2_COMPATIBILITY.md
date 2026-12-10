@@ -157,3 +157,21 @@ Wire structs have no authority constructor: strict duplicate/unknown fields, req
 Required peer contract before the final source API can be made concrete: S3 supplies sealed VerifiedProviderAssertion plus validated current policy/registries, including actual issuer key+role+deployment/audience scopes and deterministic eligible distinct reviewer; S4 supplies a non-publicly constructible locked current context/admission/reservation/receipt capability tied to the actual same IdentityUnitOfWork, provider replay/identity epochs/auth_generation/privacy/readiness and committed consume/CAS lineage. Please relay exact published import paths/accessors for these types; do not construct substitutes. S1 declares `bootstrap_receipts` as identity sibling and `bootstrap_source` as audience child using path attribute. Source factory will take these sealed peer objects by reference, not JSON/role booleans. Current policy/storage recheck at bind/consume remains mandatory; Arc lifetime is not a DB freshness proof.
 
 Implementation/CI/live provisioning/initial reviewer/GUI states remain separate PENDING/NOT_RUN. No new module is claimed compiled before S1 declares it in the actual graph. Next checkpoint supplies implemented receipt crypto; source factory follows exact peer APIs, with no visibility widening in audience.rs.
+
+### R2 receipt and provider-lineage implementation checkpoints
+
+`078eba28` publishes actual closed receipt code; `d34775be` adds the audience-child provider-lineage gate against S3 checkpoint75594167. Exact added source API:
+
+```rust
+pub(crate) fn verify_chain(candidate: VerifiedTelegramCandidateReceipt,
+    nomination: BootstrapNominationSourceReceipt, final_receipt: VerifiedTelegramBootstrapReceipt,
+    verifier_key: &ed25519_dalek::VerifyingKey, nomination_key: &ed25519_dalek::VerifyingKey,
+    now: chrono::DateTime<chrono::Utc>) -> Result<VerifiedReceiptChain, ReceiptError>;
+pub(crate) fn check_provider_lineage<'a>(chain: &'a VerifiedReceiptChain,
+    policy: &'a BootstrapPolicy, assertion: &'a VerifiedProviderAssertion,
+    now: chrono::DateTime<chrono::Utc>) -> Result<ProviderReceiptLineage<'a>, ReceiptError>;
+```
+
+VerifiedReceiptChain is explicitly cryptographic evidence, not current key trust or Session authority. ProviderReceiptLineage borrows the actual sealed policy/provider objects and checks policy version/hash/issuer metadata, provider identity/nonce/MAC/time and registry lineage. It is not BoundBootstrapSubject. Source issuance/final authority remains IN_PROGRESS pending published S4 locked proof APIs and S3 current key/reviewer/sign accessors; no dummy authority constructor is supplied. Independent verifier/nomination roles remain checked by their actual current scopes, not by requiring unrelated issuer IDs to differ; reviewer must be independently eligible/distinct from owner and nomination issuer as required by the actual registry/service identity.
+
+Targeted tests authored inside the new receipt module cover valid/tampered/wrong-key/wrong-purpose Ed25519, duplicate/unknown/missing-null/unsafe-integer inputs, reviewer-bound nomination digest, whole-chain success, expiry and signed context rebinding. They are NOT_RUN until the actual combined module graph is published by ROOT/S1. rustfmt edition2024 and git diff --check pass; no standalone/mount harness result or old normalCargo result is attributed to these new files.

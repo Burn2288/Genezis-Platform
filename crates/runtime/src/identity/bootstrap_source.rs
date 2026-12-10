@@ -63,7 +63,6 @@ pub(crate) fn check_provider_lineage<'a>(
         || n.signature.key_id != p.nomination_signing_key_id
         || n.signature.key_version != p.nomination_signing_key_version
         || n.reviewer_registry_version != policy.reviewer_registry_version()
-        || p.signing_issuer_id == p.nomination_signing_issuer_id
         || n.reviewer_identity_ref == n.signature.issuer_id
         || now < timestamp(&p.not_before)?
         || now >= timestamp(&p.expires_at)?
