@@ -39,6 +39,7 @@ pub(crate) fn receive(
     clock: &DbUtc,
 ) -> MfaResult<ReceiveOutcome> {
     context.ensure_current(uow, clock)?;
+    context.ensure_update(&update)?;
     store_received(
         state,
         context.coordinates(),
@@ -209,4 +210,70 @@ mod tests {
         assert_eq!(restored.records.len(), 1);
         assert!(read(&restored, &first.event_id, "new-project").is_none());
     }
+}
+
+/// Only the sibling closed post-commit provider boundary invokes this decoder.
+/// TelegramBotApiClient already checked HTTP success/ok and extracted result.
+pub(super) fn normalize_live_membership(
+    result: &serde_json::Value,
+) -> MfaResult<Option<SyntheticUpdate>> {
+    if serde_json::to_vec(result)
+        .map_err(|_| MfaError::InvalidInput)?
+        .len()
+        > MAX_UPDATE_BYTES
+    {
+        return Err(MfaError::InvalidInput);
+    }
+    let rows = result.as_array().ok_or(MfaError::InvalidInput)?;
+    if rows.len() > 1 {
+        return Err(MfaError::InvalidInput);
+    }
+    let Some(row) = rows.first() else {
+        return Ok(None);
+    };
+    const MAX_ID: i64 = 9_007_199_254_740_991;
+    let number = |value: Option<&serde_json::Value>, positive: bool| -> MfaResult<i64> {
+        let n = value
+            .and_then(serde_json::Value::as_i64)
+            .ok_or(MfaError::InvalidInput)?;
+        if n == 0 || n < -MAX_ID || n > MAX_ID || (positive && n < 1) {
+            return Err(MfaError::InvalidInput);
+        }
+        Ok(n)
+    };
+    let update_id = number(row.get("update_id"), true)? as u64;
+    let event = row
+        .get("chat_member")
+        .and_then(serde_json::Value::as_object)
+        .ok_or(MfaError::InvalidInput)?;
+    let date = event
+        .get("date")
+        .and_then(serde_json::Value::as_i64)
+        .ok_or(MfaError::InvalidInput)?;
+    if date < 1 {
+        return Err(MfaError::InvalidInput);
+    }
+    let chat = number(event.get("chat").and_then(|v| v.get("id")), false)?;
+    let member = event.get("new_chat_member").ok_or(MfaError::InvalidInput)?;
+    let user = number(member.get("user").and_then(|v| v.get("id")), true)?;
+    let membership = match member.get("status").and_then(serde_json::Value::as_str) {
+        Some("creator" | "administrator" | "member") => MembershipStatus::Present,
+        Some("left" | "kicked") => MembershipStatus::Absent,
+        Some("restricted") => match member.get("is_member").and_then(serde_json::Value::as_bool) {
+            Some(true) => MembershipStatus::Restricted,
+            Some(false) => MembershipStatus::Absent,
+            None => return Err(MfaError::InvalidInput),
+        },
+        _ => return Err(MfaError::InvalidInput),
+    };
+    let update = SyntheticUpdate::MembershipSnapshot {
+        update_id,
+        provider_chat_id: chat.to_string(),
+        provider_user_id: user.to_string(),
+        membership,
+    };
+    if !update.validate() {
+        return Err(MfaError::InvalidInput);
+    }
+    Ok(Some(update))
 }
