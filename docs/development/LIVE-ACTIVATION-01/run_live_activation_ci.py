@@ -133,6 +133,30 @@ ARTIFACT_SECRET = re.compile(
     rb'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]{64,}|'
     rb"postgres(?:ql)?://[^\s\"'<>:]+:[^\s\"'<>@]+@)"
 )
+def artifact_secret_present(data):
+    """Scan every member; distinguish a shell password reference from a value."""
+    for match in ARTIFACT_SECRET.finditer(data):
+        if match.group().startswith((b'postgres://', b'postgresql://')):
+            # Accept a reference only as the ENTIRE password in a complete,
+            # shell assignment. Literal/mixed passwords, bare DSNs
+            # and compiled strings spanning NUL remain credential findings.
+            start = data.rfind(b'\n', 0, match.start()) + 1
+            end = data.find(b'\n', match.end())
+            if end < 0:
+                end = len(data)
+            line = data[start:end]
+            assignment = re.fullmatch(
+                rb'[ \t]*(?:export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*=(?P<quote>"?)'
+                rb'postgres(?:ql)?://([^\x00-\x20\x7f"<>:@/?#]+):'
+                rb'(\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*)'
+                rb'@[^\x00-\x20\x7f"`]+(?P=quote)[ \t]*', line,
+            )
+            if assignment and line.find(b'postgres') == match.start() - start:
+                continue
+        return True
+    return False
+
+
 SECRET_NAME = re.compile(
     r'(?i)(?:\.env(?:\..*)?|.*\.(?:env|pem|key|p12|pfx)|id_rsa.*|id_ed25519.*|'
     r'platform_bot_token|platform_webhook_secret|owner_telegram_user_id|'
@@ -223,7 +247,7 @@ def verify_archive(archive, repo, source, tree):
             require(stream is not None, 'unreadable_archive_member')
             data = stream.read(member.size + 1)
             require(len(data) == member.size, 'archive_member_size_mismatch')
-            require(not ARTIFACT_SECRET.search(data), 'secret_archive_content')
+            require(not artifact_secret_present(data), 'secret_archive_content')
             contents[name] = data
     required = {'MANIFEST.json', 'SHA256SUMS', 'bin/genezis-core', 'web/index.html'}
     require(required <= contents.keys(), 'archive_component_missing')
