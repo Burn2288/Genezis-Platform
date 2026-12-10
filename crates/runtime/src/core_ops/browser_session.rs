@@ -8381,8 +8381,8 @@ impl BrowserSessionService {
                 storage::lock_context(&mut uow, &gate, &clock, &request.pre_session_context_ref)
                     .await
                     .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
-            runtime
-                .authenticate_context(
+            let authenticated = runtime
+                .authenticate_status_context(
                     &mut uow, &clock, &context, &policy, readiness, cookie, csrf, origin,
                 )
                 .map_err(Self::bootstrap_service_error)?;
@@ -8398,7 +8398,56 @@ impl BrowserSessionService {
                 None
             };
             let row = context.row();
-            let value = json!({"request_id":request.request_id,"pre_session_context_ref":row.id,"state":row.state,"candidate_receipt_id":row.candidate_receipt_id,"nomination_receipt_id":nomination,"provider_assertion_receipt_id":row.final_receipt_id,"session_id":Value::Null,"expires_at":row.expires_at.to_rfc3339_opts(SecondsFormat::Micros,true)});
+            if let Some(admission) = admission.as_ref() {
+                let a = admission.row();
+                let matching_state = matches!(
+                    (row.state, a.state),
+                    (
+                        storage::ContextState::Verified,
+                        storage::AdmissionState::Verified
+                    ) | (storage::ContextState::Bound, storage::AdmissionState::Bound)
+                        | (
+                            storage::ContextState::Consumed,
+                            storage::AdmissionState::Consumed
+                        )
+                );
+                if !matching_state
+                    || a.auth_generation != row.auth_generation
+                    || a.policy_version != row.policy_version
+                    || a.policy_sha256 != row.policy_sha256
+                    || a.trust_registry_version != row.trust_registry_version
+                    || a.nonce_hash != row.nonce_hash
+                    || a.audience != row.bootstrap_audience
+                    || a.client_id != row.client_id
+                    || clock.value() >= a.expires_at
+                {
+                    return Err(BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"));
+                }
+            } else if row.state != storage::ContextState::Issued {
+                return Err(BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"));
+            }
+            let session_id = if row.state == storage::ContextState::Consumed {
+                let consumed = storage::read_consume(&mut uow, &clock, &context)
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_STORAGE_UNAVAILABLE"))?
+                    .ok_or(BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
+                if admission.as_ref().is_none_or(|a| {
+                    a.row().id != consumed.admission_id
+                        || a.row().identity_id != consumed.identity_id
+                        || a.row().consume_receipt_id.as_deref()
+                            != Some(&consumed.mutation_receipt_id)
+                }) || nomination.as_deref() != Some(&consumed.nomination_receipt_id)
+                {
+                    return Err(BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"));
+                }
+                Some(consumed.session_id)
+            } else {
+                None
+            };
+            authenticated
+                .ensure_current(&uow, &clock, &context, &policy)
+                .map_err(Self::bootstrap_service_error)?;
+            let value = json!({"request_id":request.request_id,"pre_session_context_ref":row.id,"state":row.state,"candidate_receipt_id":row.candidate_receipt_id,"nomination_receipt_id":nomination,"provider_assertion_receipt_id":row.final_receipt_id,"session_id":session_id,"expires_at":row.expires_at.to_rfc3339_opts(SecondsFormat::Micros,true)});
             uow.rollback()
                 .await
                 .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
