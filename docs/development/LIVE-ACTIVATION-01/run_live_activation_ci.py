@@ -35,8 +35,9 @@ Wave3 executable seam (not implemented/qualified by this Wave2 file):
 --release-only uses the SAME fresh locked release/web build and S7 packager,
 then verifies the actual ELF, complete archive/checksums/source binding, secrets
 and deterministic source-epoch timestamp. It is not a functional-test result.
-S7's Wave1 packager currently ignores SOURCE_DATE_EPOCH: release qualification
-fails closed as packager_nondeterministic_timestamp until its owner fixes it.
+Packager ownership transferred to physical Stream4 by approved L01-B03. The
+source-epoch check remains mandatory; packaging determinism is not binary
+reproducibility and neither is evidence of live Telegram or a passed E2E run.
 """
 import argparse
 import datetime
@@ -72,6 +73,51 @@ INVARIANTS = {
     'observation_mode': 'OBSERVED_ONLY', 'FC-PLAN-PAYMENTS': 'PROPOSED',
     'billing_payments_enabled': False,
 }
+# Published machine-readable contract: --print-contract never inspects secrets,
+# starts a process, builds, or executes tests. Wave3 consumes this exact set.
+ENV_CONTRACT = {
+    'CORE_BIN': 'fresh real release genezis-core, built without isolated feature',
+    'NODE_BIN': 'checksum-pinned Node22.14.0 executable',
+    'CHROME_BIN': 'installed headless Chromium executable',
+    'REPO_ROOT': 'exact clean Source checkout',
+    'WORK_DIR': 'private empty fixture directory; Wave3 owns fixture lifecycle',
+    'SCREENSHOT_DIR': 'private raw PNG output,1..20 bounded safe-named images',
+    'E2E_SCRIPT': 'absolute live_activation_browser.mjs; functional target invokes Node once',
+    'DB_DSN': 'private disposable TLS verify-full PostgreSQL DSN; never print',
+    'PG_HOST': '127.0.0.1', 'PG_PORT': 'random loopback-only published test port',
+    'PG_DB': 'liveact_core', 'PG_USER': 'postgres',
+    'PG_PASSWORD': 'random private test credential; never print',
+    'PG_CA_PATH': 'private disposable CA certificate path',
+    'SCHEMA_10': 'verified supplied isolated Identity SQL path',
+    'SCHEMA_11': 'verified supplied isolated MFA SQL path',
+    'RELEASE_ARCHIVE': 'verified actual package path, kept private for criterion09',
+    'SOURCE_COMMIT': 'exact40hex reviewed commit', 'SOURCE_TREE': 'exact40hex reviewed tree',
+    'PLATFORM_BOT_TOKEN': 'generated disposable mock token; never print/use with Telegram',
+    'WEBHOOK_SECRET': 'generated disposable mock webhook secret; never print',
+    'OWNER_TELEGRAM_USER_ID': '10001, synthetic configured-owner fixture only',
+}
+
+
+def expected_matrix():
+    return dict(INVARIANTS, criteria={k: 'PASS' for k in CRITERIA}, GUI_NOT_RUN=False,
+                mock_bot_api=True, core_mode='pilot', release_core=True,
+                session_adapter=False, cleanup_ok=True)
+
+
+def public_contract():
+    return dict(schema='LIVE_ACT_RUNNER_CONTRACT_V1', env_prefix='LIVE_ACT_',
+                env=ENV_CONTRACT, expected_matrix=expected_matrix(),
+                cli=['--repo', '--output', '--schema', '--schema', '--run-once'],
+                pin_inputs=['--source/INPUT_SOURCE_COMMIT', '--tree/INPUT_SOURCE_TREE'],
+                marker_format='LIVE_ACT_CRITERION_01..10=PASS, one of each',
+                matrix_format='LIVE_ACT_MATRIX_JSON=<exact closed matrix object>',
+                execution='security target then functional target, each once; browser launched by functional target',
+                schema_application='Wave3 fixture applies supplied SQL paths through its genuine Core setup',
+                browser_fixture='Wave3 functional owner supplies dynamic loopback URL/private signed initData to its browser child; never stdout',
+                public_files=['RESULT_SUMMARY.json', 'functional.stdout.txt', 'screenshots/*.png'],
+                missing_inputs='FAILED, all criteria SKIPPED, exit1; never fixture PASS')
+
+
 SENSITIVE = re.compile(
     rb'(?:postgres(?:ql)?://|-----BEGIN [A-Z0-9 ]*PRIVATE KEY|'
     rb'gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|'
@@ -213,7 +259,7 @@ def verify_archive(archive, repo, source, tree):
     for name, sha in checksums.items():
         require(hashlib.sha256(contents[name]).hexdigest() == sha, 'member_checksum_mismatch')
     manifest = strict_json(contents['MANIFEST.json'])
-    require(manifest.get('git_commit') == source and
+    require(manifest.get('git_commit') == source and manifest.get('git_tree') == tree and
             git(repo, 'rev-parse', source + '^{tree}') == tree, 'manifest_source_mismatch')
     require(manifest.get('target') == 'x86_64-unknown-linux-gnu'
             and manifest.get('stage') == 'FUNCTIONAL_TEST'
@@ -231,6 +277,8 @@ def verify_archive(archive, repo, source, tree):
                 sorted(name for name in contents if name.startswith(component + '/')),
                 'manifest_inventory_mismatch')
     epoch = int(git(repo, 'show', '-s', '--format=%ct', source))
+    require(type(manifest.get('source_date_epoch')) is int and
+            manifest['source_date_epoch'] == epoch, 'manifest_epoch_mismatch')
     expected_time = datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime(
         '%Y-%m-%dT%H:%M:%SZ')
     require(manifest.get('built_at_utc') == expected_time, 'packager_nondeterministic_timestamp')
@@ -248,9 +296,7 @@ def validate_matrix(stdout):
     lines = re.findall(rb'^LIVE_ACT_MATRIX_JSON=(.+)\r?$', stdout, re.M)
     require(len(lines) == 1 and len(lines[0]) < 16384, 'missing_or_duplicate_matrix')
     matrix = strict_json(lines[0])
-    expected = dict(INVARIANTS, criteria={k: 'PASS' for k in CRITERIA}, GUI_NOT_RUN=False,
-                    mock_bot_api=True, core_mode='pilot', release_core=True,
-                    session_adapter=False, cleanup_ok=True)
+    expected = expected_matrix()
     require(type(matrix) is dict and matrix.keys() == expected.keys(), 'matrix_fields_mismatch')
     # Python equality treats False==0; demand exact JSON types as well.
     for key, value in expected.items():
@@ -500,6 +546,7 @@ def execute(repo, output, schemas, source, tree, release_only):
                 RELEASE_ARCHIVE=str(archive), SOURCE_COMMIT=source, SOURCE_TREE=tree,
                 PLATFORM_BOT_TOKEN='123456789:AA' + secrets.token_urlsafe(32),
                 WEBHOOK_SECRET=secrets.token_urlsafe(32), OWNER_TELEGRAM_USER_ID='10001')
+            require(values.keys() == ENV_CONTRACT.keys(), 'runner_env_contract_drift')
             test_env = dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()})
             for target in ('live_activation_security', 'live_activation_functional'):
                 binary = test_binary(built, target)
@@ -579,13 +626,19 @@ def execute(repo, output, schemas, source, tree, release_only):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[3])
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--schema', type=Path, action='append', default=[])
     parser.add_argument('--source', default=os.environ.get('INPUT_SOURCE_COMMIT'))
     parser.add_argument('--tree', default=os.environ.get('INPUT_SOURCE_TREE'))
-    parser.add_argument('--run-once', action='store_true', required=True)
+    parser.add_argument('--run-once', action='store_true')
     parser.add_argument('--release-only', action='store_true')
+    parser.add_argument('--print-contract', action='store_true')
     args = parser.parse_args()
+    if args.print_contract:
+        print(json.dumps(public_contract(), indent=2, sort_keys=True))
+        return 0
+    if args.output is None or not args.run_once:
+        parser.error('--output and --run-once are required for execution')
     try:
         return execute(args.repo.resolve(), args.output.absolute(), args.schema,
                        args.source, args.tree, args.release_only)

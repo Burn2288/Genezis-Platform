@@ -16,6 +16,7 @@ set -euo pipefail
 # Fails closed if any secret file pattern or plaintext secret material is found.
 
 umask 022
+export LC_ALL=C TZ=UTC
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -41,6 +42,10 @@ Options:
   --out-dir <path>        Output directory for tarball (default: dist/release)
   --allow-non-elf         Skip ELF x86-64 check (dry-run testing only)
   -h, --help              Show this help
+
+SOURCE_DATE_EPOCH supplies stable UTC seconds; otherwise the git commit time is
+used. GNU tar/date are required. Deterministic packaging for identical inputs
+is distinct from reproducibility of independently compiled Core binaries.
 EOF
 }
 
@@ -184,7 +189,22 @@ git_commit="unknown"
 if command -v git >/dev/null 2>&1 && git -C "${REPO_ROOT}" rev-parse HEAD >/dev/null 2>&1; then
   git_commit="$(git -C "${REPO_ROOT}" rev-parse HEAD)"
 fi
-built_at_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+git_tree="unknown"
+if [ "${git_commit}" != "unknown" ]; then
+  git_tree="$(git -C "${REPO_ROOT}" rev-parse 'HEAD^{tree}')"
+fi
+
+# Stable build metadata: explicit reproducible-build input, or source commit time.
+# Never use the wall clock. This proves packaging for given inputs, not that two
+# independent compiler executions produce the same genezis-core binary.
+source_epoch="${SOURCE_DATE_EPOCH:-}"
+if [ -z "${source_epoch}" ] && [ "${git_commit}" != "unknown" ]; then
+  source_epoch="$(git -C "${REPO_ROOT}" show -s --format=%ct HEAD)"
+fi
+[[ "${source_epoch}" =~ ^[0-9]{1,12}$ ]] || fail "Stable SOURCE_DATE_EPOCH or git source timestamp required."
+source_epoch="$((10#${source_epoch}))"
+[ "${source_epoch}" -le 253402300799 ] || fail "SOURCE_DATE_EPOCH outside supported UTC range."
+built_at_utc="$(date -u -d "@${source_epoch}" +%Y-%m-%dT%H:%M:%SZ)" || fail "GNU date with epoch support required."
 bin_sha256="$(sha256_file "${STAGING_DIR}/bin/genezis-core")"
 web_file_count="$(find "${STAGING_DIR}/web" -type f | wc -l | tr -d ' ')"
 
@@ -203,6 +223,8 @@ cat >"${STAGING_DIR}/MANIFEST.json" <<EOF
   "release_version": "${VERSION}",
   "target": "x86_64-unknown-linux-gnu",
   "git_commit": "${git_commit}",
+  "git_tree": "${git_tree}",
+  "source_date_epoch": ${source_epoch},
   "built_at_utc": "${built_at_utc}",
   "stage": "FUNCTIONAL_TEST",
   "production_ready": false,
@@ -236,19 +258,27 @@ OUT_DIR_ABS="$(cd "${OUT_DIR}" && pwd)"
 ARCHIVE_NAME="genezis-release-${VERSION}-linux-x86_64.tar.gz"
 ARCHIVE_PATH="${OUT_DIR_ABS}/${ARCHIVE_NAME}"
 
-# Create deterministic tar.gz archive.
-if tar --help 2>/dev/null | grep -q -- '--sort='; then
-  tar \
-    --sort=name \
-    --owner=0 \
-    --group=0 \
-    --numeric-owner \
-    --mtime='@1704067200' \
-    -C "${STAGING_DIR}" \
-    -cf - . | gzip -n >"${ARCHIVE_PATH}"
-else
-  tar -C "${STAGING_DIR}" -cf - . | gzip -n >"${ARCHIVE_PATH}"
-fi
+# Normalize staged permission bits independently of source umask/copied modes.
+# Deploy shell scripts and the actual Core remain executable; data files do not.
+find "${STAGING_DIR}" -type d -exec chmod 0755 {} +
+find "${STAGING_DIR}" -type f -exec chmod 0644 {} +
+find "${STAGING_DIR}" -type f -name '*.sh' -exec chmod 0755 {} +
+chmod 0755 "${STAGING_DIR}/bin/genezis-core"
+
+# Require the supported deterministic GNU tar path; no nondeterministic fallback.
+# GNU format avoids variable PAX atime/ctime headers. Locale/order, uid/gid,
+# modes and all member mtimes are fixed; gzip records neither name nor time.
+tar_version="$(env -u TAR_OPTIONS -u POSIXLY_CORRECT tar --version)"
+[[ "${tar_version}" == *"GNU tar"* ]] || fail "GNU tar required for deterministic packaging."
+env -u TAR_OPTIONS -u POSIXLY_CORRECT tar \
+  --format=gnu \
+  --sort=name \
+  --owner=0 \
+  --group=0 \
+  --numeric-owner \
+  --mtime="@${source_epoch}" \
+  -C "${STAGING_DIR}" \
+  -cf - . | env -u GZIP gzip -n -9 >"${ARCHIVE_PATH}"
 
 archive_sha256="$(sha256_file "${ARCHIVE_PATH}")"
 printf '%s  %s\n' "${archive_sha256}" "${ARCHIVE_NAME}" >"${ARCHIVE_PATH}.sha256"

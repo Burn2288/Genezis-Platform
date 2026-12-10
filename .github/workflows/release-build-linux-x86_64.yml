@@ -1,8 +1,16 @@
 name: GENEZIS Linux x86_64 Release Package
 
-# Registration on the default branch is a separate owner/auditor gate. A feature
-# branch copy or a functional-test-ci run does not prove this workflow dispatches.
+# Supported pre-main registration: an ordinary push runs ONLY the no-build job.
+# ROOT selects/agrees the real candidate; Stream4 never applies this marker.
+# Release push gate: feat/functional-live-activation-01 + exact first-line subject
+# LIVE01_RELEASE_CANDIDATE: <40-hex source tree>. A later manual dispatch also
+# requires exact reviewed source_commit/source_tree. Neither route touches main.
+# Official docs: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push
 on:
+  push:
+    branches:
+      - feat/functional-live-activation-01
+      - codex/live01/stream-4-wave2
   workflow_dispatch:
     inputs:
       source_commit:
@@ -18,12 +26,27 @@ permissions:
   contents: read
 
 concurrency:
-  group: genezis-release-${{ inputs.source_commit }}
+  group: genezis-release-${{ github.event_name == 'push' && github.sha || inputs.source_commit }}
   cancel-in-progress: false
 
 jobs:
+  registration:
+    if: >-
+      ${{ github.event_name == 'push' &&
+          !(github.ref == 'refs/heads/feat/functional-live-activation-01' &&
+            startsWith(github.event.head_commit.message, 'LIVE01_RELEASE_CANDIDATE: ')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Register workflow without selecting a release build
+        run: printf '%s\n' 'REGISTRATION_ONLY_RELEASE_NOT_SELECTED'
+
   release:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' &&
+           github.ref == 'refs/heads/feat/functional-live-activation-01' &&
+           startsWith(github.event.head_commit.message, 'LIVE01_RELEASE_CANDIDATE: ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -35,18 +58,27 @@ jobs:
       - name: Checkout exact source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.source_commit }}
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.source_commit }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Verify literal source pins before running source code
+        id: pins
         env:
-          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_SOURCE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.source_commit }}
           INPUT_SOURCE_TREE: ${{ inputs.source_tree }}
+          TRIGGER_NAME: ${{ github.event_name }}
+          CANDIDATE_SUBJECT: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
           python3 - <<'PYTHON'
           import os, re, subprocess
+          if os.environ["TRIGGER_NAME"] == "push":
+              subject = os.environ["CANDIDATE_SUBJECT"].splitlines()[0]
+              match = re.fullmatch("LIVE01_RELEASE_CANDIDATE: ([0-9a-f]{40})", subject)
+              if match is None:
+                  raise SystemExit("invalid_candidate_tree_pin")
+              os.environ["INPUT_SOURCE_TREE"] = match[1]
           for key, selector in (("INPUT_SOURCE_COMMIT", "HEAD"), ("INPUT_SOURCE_TREE", "HEAD^{tree}")):
               expected = os.environ[key]
               if re.fullmatch("[0-9a-f]{40}", expected) is None:
@@ -56,6 +88,9 @@ jobs:
                   raise SystemExit("source_pin_mismatch")
           if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
               raise SystemExit("dirty_source_checkout")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("source_commit=" + os.environ["INPUT_SOURCE_COMMIT"] + "\n")
+              output.write("source_tree=" + os.environ["INPUT_SOURCE_TREE"] + "\n")
           PYTHON
 
       - name: Setup Python 3.12
@@ -70,13 +105,13 @@ jobs:
 
       # Runner SHA256-verifies pinned Node22.14.0; npm ci --engine-strict keeps
       # package-lock intact. Fresh Cargo target, release ELF, no isolated feature.
-      # S7 packager is reused as-is; SOURCE_DATE_EPOCH must be honored by its
-      # owner before this workflow can pass deterministic manifest verification.
+      # Approved B03 packager honors SOURCE_DATE_EPOCH. This verifies packaging
+      # for the actual inputs; independent binary reproducibility is not claimed.
       - name: Fresh locked build and verify real release package
         id: package
         env:
-          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
-          INPUT_SOURCE_TREE: ${{ inputs.source_tree }}
+          INPUT_SOURCE_COMMIT: ${{ steps.pins.outputs.source_commit }}
+          INPUT_SOURCE_TREE: ${{ steps.pins.outputs.source_tree }}
         run: |
           set -euo pipefail
           unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
