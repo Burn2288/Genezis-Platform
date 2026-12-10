@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Later B09 approval — 2026-12-10
+
+Chief9 approves the exact mfa/step_up.rs ownership expansion to sole Stream2; full final decision/provenance recorded before edits and OWNERSHIP updated. Genuine current restricted actor provenance is mandatory, not merely removing cfg; keep nomination/purpose/scope/subject/epochs/Session/UOW/factor/proof/independent-approval checks, synthetic fixtures absent in pilot, no manual IntentBinding bypass or ordinary policy weakening. Stream1's project.rs remains its own. B01–B08-R1 and external initial reviewer provisioning PENDING remain. Pending proposal below is historical; implementation is not yet complete.
+
 ## Published B08-R1 interface checkpoints (implementation still in progress)
 
 Stream1 `59e89f666f4d3fe1d41db91195fc9ba21b98ba1d` publishes authority_bridge::activate_first_owner_and_admit(locked: &mut LockedMfa, owner: &VerifiedActor, reviewer: &VerifiedActor, owner_bound: &BoundBootstrapSubject, locked_session: &LockedSessionRows, uow: &mut IdentityUnitOfWork, project_id: &str, enrollment_id: &str, proof_id: &str, approval_id: &str, receipt_id: &str, clock: &DbUtc) -> MfaResult<ProjectSessionAdmission>. The current owner nomination carries the trusted reviewer identity; current separate reviewer actor/session/epochs must match the factor-backed approval. Native plan_activation/activate_first_owner/apply_activation and sealed from_candidate only; failed candidate mutation restores the working state. This is callable interface source, not a completed trusted producer/browser route or READY.

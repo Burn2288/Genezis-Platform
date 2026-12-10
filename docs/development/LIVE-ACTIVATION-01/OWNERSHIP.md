@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Priority approved B09 one-file expansion — 2026-12-10
+
+Chief9 L01-B09=APPROVED_BOUNDED_OWNERSHIP_EXPANSION. Sole physical editor Genezis_Platform_Stream 2 additionally owns exactly crates/runtime/src/mfa/step_up.rs, only genuine B08-R1 restricted actor projection/FIRST_OWNER intent availability in normal release. Retain BootstrapRestricted purpose, GlobalOwner/subject/owner identity, actual nomination, current epochs/Session/UOW, factor verification/proof/independent approval. Removing cfg alone without genuine restricted actor provenance is prohibited; no pilot fixtures, manual IntentBinding bypass or ordinary policy weakening. Stream1 retains project_team/project.rs. Exact final disposition recorded before edits; all other paths/protections unchanged. This approval is not delivery or functional PASS.
+
 ## Priority B08-R1 implementation allocation
 
 Chief9 resolves the specific D2 admission conflict using a preprovisioned reviewer, not zero-factor config enrollment. Existing Stream1 owns typed current trusted inputs/nomination/issuer/reviewer/session/admission and commit-bound browser routing in its B01 paths. Existing Stream2 owns actual FactorState/StepUpState/FIRST_OWNER orchestration in management_ops.rs and adapter fixes in its existing B05/B06 files. ROOT publishes their concrete interface agreement through GitHub before conflicting work; one physical file remains one editor. No service/shared/dependency/schema/SecretResolver/old-test ownership extension. Stream3/4 IDLE until published Wave2; Stream5 read-only engineering compatibility, not independent audit. Real reviewer provisioning remains external PENDING; isolated CI may use an explicitly preinstalled legitimate registry/credential fixture while verifying all actual operations.

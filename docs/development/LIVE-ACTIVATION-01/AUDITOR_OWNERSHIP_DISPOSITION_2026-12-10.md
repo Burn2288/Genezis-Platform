@@ -1,5 +1,95 @@
 # Recorded Chief Auditor #9 disposition
 
+## Priority L01-B09 exact one-file ownership disposition
+
+Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `33545758-9853-4aab-85be-15b656fb9318`, message `c9071648-0f1d-4ed9-b9ea-7957b42feffb`, returned with chat IDLE. Recorded before edits to mfa/step_up.rs. Exact response:
+
+# L01-B09 — APPROVED\_BOUNDED\_OWNERSHIP\_EXPANSION
+
+**Главный аудитор №9**
+
+Независимо проверены urlобоснование B09https://github.com/Burn2288/Genezis-Platform/blob/96668b43/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md и urlфактический код step\_up.rshttps://github.com/Burn2288/Genezis-Platform/blob/96668b43/crates/runtime/src/mfa/step_up.rs\.
+
+Подтверждено: `ActorBinding::project_restricted` содержит compile-time ограничение, препятствующее штатному FIRST\_OWNER lifecycle в обычной release-сборке.
+
+Запрос обоснован.
+
+## Диспозиция ROOT
+
+:::writing{variant="document" id="36818"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — L01-B09 DISPOSITION
+
+L01-B09=APPROVED_BOUNDED_OWNERSHIP_EXPANSION.
+
+Разрешаю назначить единственным физическим редактором Genezis_Platform_Stream 2 для одного дополнительного файла:
+
+crates/runtime/src/mfa/step_up.rs
+
+Зафиксировать ownership до начала изменений.
+
+Разрешённый объём — обеспечение доступности существующих штатных restricted actor projection и FIRST_OWNER intent validation в обычной release-сборке для genuine B08-R1 lifecycle.
+
+Сохранить обязательные проверки:
+
+- BootstrapRestricted purpose.
+- GlobalOwner scope.
+- Совпадение subject и owner identity.
+- Действительная bootstrap nomination.
+- Актуальные epochs.
+- Current Session и UOW binding.
+- Factor verification.
+- Step-Up proof.
+- Independent approval.
+
+Недопустимо просто удалить cfg-ограничение без обеспечения подлинного provenance restricted actor.
+
+Не открывать synthetic fixtures в pilot.
+
+Не создавать ручные IntentBinding для обхода штатного lifecycle.
+
+Не ослаблять обычную Step-Up policy.
+
+Связанное изменение project_team/project.rs остаётся в ранее утверждённом ownership Stream 1.
+
+Все диспозиции B01–B08-R1 сохраняются.
+
+LX_INITIAL_REVIEWER_PROVISIONING=PENDING сохраняется как внешнее условие реального запуска и не блокирует изолированную инженерную реализацию.
+
+Другие направления не останавливать.
+
+Frozen D2, схемы, зависимости, manifests, lockfiles, SecretResolver, исторические тесты, main, VDS и Cloudflare не изменять.
+
+ROOT + пять существующих облачных потоков.
+
+Новых агентов не создавать.
+
+Исключительно FUNCTIONAL_TEST.
+
+Опубликовать B09 и продолжить реализацию без дополнительного ожидания аудитора.
+
+Целевой статус:
+READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT.
+:::
+
+Последний заявленный инженерный прогресс
+
+**47%**
+
+B01–B09 — диспозиции рассмотрены
+
+9/9
+
+Ожидающие разрешения ownership
+
+**0**
+
+Независимая итоговая приёмка
+
+**0%**
+
+**B09 разрешён. Продолжайте реализацию.** Наличие препятствующего cfg-ограничения подтверждено непосредственно по исходному коду. Корректность будущего изменения подлежит функциональной проверке после реализации.
+
+
 ## Priority L01-B08-R1 final normative clarification
 
 Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `54692bab-2527-40b5-aa55-f530cb71eee6`, message `49959e63-37f0-4959-8144-b3fc3f2d1865`, returned with chat IDLE. Recorded before B08 product edits. Exact response:
