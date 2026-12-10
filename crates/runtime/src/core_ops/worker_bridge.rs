@@ -1769,7 +1769,7 @@ mod tests {
 }
 
 impl DurableWorkerService {
-    async fn persist_live_phase(&self,mut uow:IdentityUnitOfWork,actor:&VerifiedActor,locked:mfa_store::LockedMfa,operation:&str)->Result<(crate::postgres::unit_of_work::CommitReceipt,String),WorkerBridgeError> {
+    async fn persist_live_phase(&self,mut uow:IdentityUnitOfWork,actor:&VerifiedActor,locked:mfa_store::LockedMfa,operation:&'static str)->Result<(crate::postgres::unit_of_work::CommitReceipt,String),WorkerBridgeError> {
         let receipt=fresh_worker_receipt_id("live-policy")?;
         let (completion,saved)=mfa_store::write(&mut uow,actor,locked,operation,receipt).await.map_err(map_mfa_error)?;
         let commit=uow.commit_mfa(completion).await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_COMMIT_FAILED"))?;
