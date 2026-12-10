@@ -1,5 +1,98 @@
 # Recorded Chief Auditor #9 disposition
 
+## Later L01-B05 disposition
+
+Source: same existing Chief Auditor thread6b158eff-2b30-83eb-a5fe-d06b6f01a954, turn3a13bfe4-6c66-4939-875d-fa1f96e4688a, message8c9e24b6-03c5-4baf-923f-b3cc982199eb. Recorded before edits to newly assigned call sites. Full response:
+
+# L01-B05 — APPROVED\_BOUNDED\_OWNERSHIP\_EXPANSION
+
+**Главный аудитор №9**
+
+Запрос рассмотрен. Проверен опубликованный urlAPI\_SEAMS.mdhttps://github.com/Burn2288/Genezis-Platform/blob/c13b1500ae5ea5e870099fed64369fea3c04cd14/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md и фактический код `worker_bridge.rs`\.
+
+Подтверждено, что `DurableWorkerService` содержит `SyntheticExecutor`, инициализируемый через `SyntheticExecutor::fixture()`\. Вызов исполнителя происходит после получения CommitReceipt, вне SQL.
+
+Расширение ownership обосновано необходимостью подключения реального адаптера к существующим точкам исполнения.
+
+:::writing{variant="document" id="36814"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — L01-B05 DISPOSITION
+
+От Главного аудитора №9.
+
+L01-B05=APPROVED_BOUNDED_OWNERSHIP_EXPANSION.
+
+Разрешаю назначить единственным физическим редактором Stream 2 — Genezis_Platform_Stream 2 — для двух дополнительных файлов:
+
+- crates/runtime/src/byob/service.rs
+- crates/runtime/src/core_ops/worker_bridge.rs
+
+До начала изменений зафиксировать назначение в OWNERSHIP.md.
+
+Разрешённый объём:
+
+1. Подключение фактических BYOB provider call sites к предусмотренному live adapter.
+2. Выбор реального исполнителя в pilot вместо SyntheticExecutor::fixture().
+3. Сохранение синтетического исполнителя исключительно в разрешённом изолированном тестовом режиме.
+
+Обязательные инварианты:
+
+- Сохранить существующие Authority, Binding, Custody, UOW и CommitReceipt.
+- Внешнее исполнение только после подтверждённого CommitReceipt, вне SQL-транзакции.
+- Сохранить проверку актуальности полномочий, привязки и credentials.
+- Не допускать fallback на SyntheticExecutor в pilot при недоступности реального адаптера.
+- Сохранить честную классификацию CONFIRMED, TEMPORARY_NON_APPLICATION и UNKNOWN.
+- Не повторять автоматически операции с неопределённым внешним результатом.
+- Не создавать прямой обход Effect Outbox.
+- Не заменять существующие BYOB и WorkerAdmission новыми подсистемами.
+
+Дополнительного расширения ownership не разрешаю.
+
+Frozen D2, зависимости, lockfiles, SecretResolver и исторические тесты сохраняются без изменений.
+
+Все предыдущие диспозиции B01–B04 остаются действующими.
+
+Иные инженерные направления не останавливать.
+
+Продолжить Wave 2 с использованием ROOT + пяти существующих облачных потоков Codex.
+
+Уровень исключительно FUNCTIONAL_TEST.
+
+Main, VDS, Cloudflare и реальные секреты не затрагивать.
+
+Deployment не выполнять.
+
+Опубликовать диспозицию B05 и продолжить реализацию без дополнительного ожидания аудитора.
+
+Целевой статус:
+READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT.
+:::
+
+## Реестр текущих диспозиций
+
+| ID | Статус |
+|--------|--------|
+| B01 — Identity / Admission | Разрешено |
+| B02 — Session seam | Разрешено |
+| B03 — Release reproducibility | Разрешено |
+| B04 — Runner contract | Принято |
+| B05 — Live adapter call sites | Разрешено |
+
+Инженерный прогресс
+
+**35%**
+
+Wave 2
+
+В работе
+
+Нерешённые запросы ownership
+
+**0**
+
+**Продолжение разрешено.** Это разрешение на адресную реализацию, а не функциональный PASS. Необходимость изменения `byob/service.rs` принята по обоснованию ROOT; соответствующий участок этого файла отдельно не подтверждён.
+
+## Earlier L01-B01–B04 disposition
+
 Source: existing chat Аудитор Genezis_Platform 9, thread6b158eff-2b30-83eb-a5fe-d06b6f01a954, turn3606db0f-e8d8-4ff0-b9f9-fb7f1afcdc6b, message9bbac607-4f1d-46b7-9331-a7f36a76eed4. Recorded by ROOT without assigning independent implementation PASS. Response to published checkpoint489d6e9cab32ad39ca121ed6d157d6c6297cd414. The quotation is preserved below; physical ownership is applied in OWNERSHIP.md before edits.
 
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Ownership Disposition

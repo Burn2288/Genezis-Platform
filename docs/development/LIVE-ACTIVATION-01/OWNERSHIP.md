@@ -1,5 +1,13 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Later approved L01-B05 call-site exception — 2026-12-10
+
+Chief Auditor response to c13b1500 preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md authorizes exactly two further paths, sole physical editor Genezis_Platform_Stream 2:
+- crates/runtime/src/byob/service.rs — wire existing provider call sites to the actual live adapter.
+- crates/runtime/src/core_ops/worker_bridge.rs — choose real executor in pilot; retain SyntheticExecutor only in the explicitly isolated synthetic profile.
+
+Preserve current Authority/Binding/Custody/WorkerAdmission/UOW/CommitReceipt, execute outside SQL after commit, honest UNKNOWN/no automatic resend, no pilot synthetic fallback or parallel subsystem. No further ownership expansion is implied. ROOT records these paths before edits.
+
 ## Approved bounded ownership exception — 2026-12-10
 
 Chief Auditor #9 response to489d6e9c is preserved in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md. These explicit later assignments supersede the corresponding historical S1/S7 boundaries below; all unrelated paths/protected inputs remain unchanged. Edit only necessary files, not all files just because listed.

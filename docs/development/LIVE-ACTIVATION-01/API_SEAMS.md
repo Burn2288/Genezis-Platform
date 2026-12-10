@@ -1,5 +1,11 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Current Wave2 runtime capability and approved B05 seam
+
+Canonical read-only GET /v2/runtime (alias /v2/runtime/capabilities) returns {environment:string,capabilities:{synthetic_personas:boolean,...},...nonclaims}. This matches actual published Stream1 0d5d76bd7716385a4fe3dbb3a69130f2ae7b0517; Stream3 adapts its client to this exact path/nested capability, not /v2/auth/runtime or a client-inferred mode. Missing/unknown response remains fail closed. telegram_session_issuance/owner_bootstrap capabilities must reflect actual implementation readiness, not turn true solely because a route exists. Opaque current session_id is not a bearer cookie and must come from the server auth/read response.
+
+L01-B05 is now APPROVED_BOUNDED_OWNERSHIP_EXPANSION, replacing pending status in the historical observation below. Physical Stream2 owns exactly byob/service.rs and core_ops/worker_bridge.rs in addition to its original files; full disposition and pre-edit ownership are recorded. No further extension or synthetic pilot fallback is allowed.
+
 ## Later Chief Auditor disposition — 2026-12-10
 
 L01-B01 APPROVED_BOUNDED_OWNERSHIP_EXPANSION, B02 APPROVED_WITHIN_EXISTING_OWNERSHIP, B03 APPROVED_CONDITIONAL_REASSIGNMENT, B04 ACCEPTED_DEPENDENCY. Exact quotation/provenance: AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md; sole physical assignments recorded in OWNERSHIP.md before edits. For pilot use initData max age300 seconds, overriding the generic86400 helper default below. Replay identity must represent verified signed contents independent of URL encoding/order; configured owner is mandatory; session credential unpredictable/revocable and never returned as JSON bearer. Stream1 provides opaque current session_id for refresh/revoke consumers. Stream4 owns deterministic packager correction after historical S7 transfer. These are allowed implementations, not criterion PASS.
