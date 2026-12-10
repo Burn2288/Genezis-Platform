@@ -581,6 +581,158 @@ pub(crate) async fn apply_next(
     Err(MigrationError::AuthorityUnavailable)
 }
 
+/// Explicit maintenance operation, never called by startup. Installation
+/// signature AND live independent OP ConfigMigrate authority are required.
+/// The only executable payload here is the exact new empty private schema;
+/// arbitrary signed SQL continues through its own historical admission path.
+#[cfg(target_os = "linux")]
+pub async fn apply_signed_bootstrap(
+    connection: &mut PostgresConnection,
+    authorization_path: &std::path::Path,
+    release_trust_path: &std::path::Path,
+    op_authority_store_path: &std::path::Path,
+    auth: &crate::core_ops::migrate::MigrateAuth,
+) -> Result<SchemaInspection> {
+    use crate::{
+        core_ops::migrate::{MIGRATE_ADVISORY_LOCK_KEY, verify_migrate_authority},
+        identity::bootstrap_storage::{MIGRATION_SQL, SCHEMA_CHECK},
+        installed_release_verifier::verify_installed_release_identity,
+        release_authorization::TrustedTime,
+    };
+    let verified = verify_installed_release_identity(authorization_path, release_trust_path)
+        .map_err(|_| MigrationError::MissingTrustedHistory)?;
+    let integrity = verified.release().integrity();
+    let plan = integrity.migration_plan();
+    // One authorized step per call/proof, with the complete signed history still
+    // inspected by inspect_tx. No filename or runtime flag selects SQL bytes.
+    if plan.migrations.len() != 1
+        || plan.migration_target != integrity.migration_target()
+        || plan.from_schema.checked_add(1) != Some(plan.migration_target)
+    {
+        return Err(MigrationError::UnsupportedSql);
+    }
+    let selected = &plan.migrations[0];
+    let step = integrity
+        .numbered_sql()
+        .iter()
+        .find(|m| m.sequence() == selected.sequence && m.path() == selected.path)
+        .ok_or(MigrationError::MissingTrustedHistory)?;
+    if selected.sequence != plan.migration_target
+        || !selected.transactional
+        || !step.transactional()
+    {
+        return Err(MigrationError::NonTransactional);
+    }
+    let checksum = format!("{:x}", Sha256::digest(MIGRATION_SQL.as_bytes()));
+    if step.sql_bytes() != MIGRATION_SQL.as_bytes()
+        || step.checksum() != checksum
+        || selected.sha256 != checksum
+    {
+        return Err(MigrationError::ChecksumDrift);
+    }
+    let raw = connection
+        .connection_mut()
+        .map_err(|_| MigrationError::StorageUnavailable)?;
+    let mut tx = raw.begin().await.map_err(storage)?;
+    let work: Result<SchemaInspection> = async {
+        sqlx::query("SET LOCAL search_path=public").execute(&mut *tx).await.map_err(sql_error)?;
+        sqlx::query("SET LOCAL lock_timeout='30s'").execute(&mut *tx).await.map_err(sql_error)?;
+        sqlx::query("SET LOCAL statement_timeout='30s'").execute(&mut *tx).await.map_err(sql_error)?;
+        // Same OP maintenance fence as core_ops::migrate, then the existing
+        // deployment lane shared by startup observation and migration inspection.
+        sqlx::query("SELECT pg_catalog.pg_advisory_xact_lock($1)")
+            .bind(MIGRATE_ADVISORY_LOCK_KEY).execute(&mut *tx).await.map_err(sql_error)?;
+        acquire(&mut tx, lock_key(verified.deployment_id())).await?;
+        let before = inspect_tx(&mut tx, &verified, true).await?;
+        // This is maintenance of an installed lineage, never phase-0 install
+        // permission or a restore barrier bypass; no READY marker is written.
+        let state: String = sqlx::query_scalar("SELECT state FROM public.bootstrap_metadata WHERE deployment_id=$1")
+            .bind(verified.deployment_id()).fetch_one(&mut *tx).await.map_err(storage)?;
+        if !matches!(state.as_str(), "INSTALLED" | "MIGRATING" | "READY") {
+            return Err(MigrationError::AuthorityUnavailable);
+        }
+        match before.state() {
+            MigrationState::InProgress => return Err(MigrationError::InProgress),
+            MigrationState::StaleNeedsInspection => return Err(MigrationError::StaleNeedsInspection),
+            _ => {},
+        }
+        let now: i64 = sqlx::query_scalar("SELECT floor(extract(epoch FROM pg_catalog.clock_timestamp()))::bigint")
+            .fetch_one(&mut *tx).await.map_err(storage)?;
+        // Do not accept the freely serializable VerifiedOpAuthority DTO as a
+        // capability. Invoke the actual persisted OP verifier ourselves.
+        verify_migrate_authority(auth,op_authority_store_path,integrity.release_id(),
+            plan.migration_target,verified.deployment_id(),now,false)
+            .map_err(|_|MigrationError::AuthorityUnavailable)?;
+        let next = next_plan_sequence(before.current_version(),plan.from_schema,plan.migration_target)?;
+        if next.is_none() {
+            let shape = sqlx::query_scalar::<_,bool>(SCHEMA_CHECK).bind(&checksum)
+                .fetch_one(&mut *tx).await.map_err(storage)?;
+            if !shape { return Err(MigrationError::InvalidLedger); }
+            before.require_serve_compatible()?;
+            return Ok(before);
+        }
+        if before.current_version() > 0 { before.require_serve_compatible()?; }
+        if next != Some(step.sequence())
+            || integrity.schema_min().compare_u64(step.sequence()) == std::cmp::Ordering::Greater
+            || integrity.schema_max().compare_u64(step.sequence()) == std::cmp::Ordering::Less {
+            return Err(MigrationError::IncompatibleSchema);
+        }
+        let version = i64::try_from(step.sequence()).map_err(|_|MigrationError::InvalidLedger)?;
+        sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,pg_catalog.clock_timestamp(),NULL,'IN_PROGRESS')")
+            .bind(version).bind(&checksum).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
+        // Execute the retained signed artifact bytes, not a path reread or the
+        // compiled constant. Equality above is a closed admission, not a seed.
+        let sql = std::str::from_utf8(step.sql_bytes()).map_err(|_|MigrationError::UnsupportedSql)?;
+        sqlx::raw_sql(sql).execute(&mut *tx).await.map_err(sql_error)?;
+        let count: i64 = sqlx::query_scalar("SELECT (SELECT count(*) FROM identity_private.bootstrap_telegram_context)+(SELECT count(*) FROM identity_private.bootstrap_telegram_admission)+(SELECT count(*) FROM identity_private.bootstrap_receipt)+(SELECT count(*) FROM identity_private.bootstrap_assertion_use)+(SELECT count(*) FROM identity_private.bootstrap_session_consume)+(SELECT count(*) FROM identity_private.bootstrap_source_mutation)")
+            .fetch_one(&mut *tx).await.map_err(storage)?;
+        if count != 0 { return Err(MigrationError::InvalidLedger); }
+        let changed = sqlx::query("UPDATE public.schema_migrations SET finished_at=pg_catalog.clock_timestamp(),status='APPLIED' WHERE version=$1 AND checksum=$2 AND release_id=$3 AND status='IN_PROGRESS'")
+            .bind(version).bind(&checksum).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
+        if changed.rows_affected()!=1 { return Err(MigrationError::InvalidLedger); }
+        let shape = sqlx::query_scalar::<_,bool>(SCHEMA_CHECK).bind(&checksum)
+            .fetch_one(&mut *tx).await.map_err(storage)?;
+        if !shape { return Err(MigrationError::InvalidLedger); }
+        let result = inspect_tx(&mut tx,&verified,true).await?;
+        result.require_serve_compatible()?;
+        // Re-run the actual installed custody/signature/current registry verifier
+        // after SQL and lock waits; a previously valid in-memory release is not
+        // proof of today's trusted files. Refuse any selected-release change.
+        let fresh = verify_installed_release_identity(authorization_path,release_trust_path)
+            .map_err(|_|MigrationError::MissingTrustedHistory)?;
+        let fi = fresh.release().integrity();
+        if fresh.deployment_id()!=verified.deployment_id()
+            || fi.release_manifest_sha256()!=integrity.release_manifest_sha256()
+            || fi.migration_plan_sha256()!=integrity.migration_plan_sha256()
+            || fi.phase0_checksum()!=integrity.phase0_checksum()
+            || fi.release_id()!=integrity.release_id() {
+            return Err(MigrationError::ChecksumDrift);
+        }
+        let (now, stamp): (i64,String) = sqlx::query_as("SELECT floor(extract(epoch FROM pg_catalog.clock_timestamp()))::bigint,to_char(pg_catalog.clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
+            .fetch_one(&mut *tx).await.map_err(storage)?;
+        fresh.release().recheck_at(TrustedTime::KnownUtc(&stamp))
+            .map_err(|_|MigrationError::AuthorityUnavailable)?;
+        // Recheck all current OP epochs/roster/approval/proof expiry and consume
+        // this step's single-use proof only after its SQL has succeeded. OP's
+        // persisted proof may remain consumed if DB commit fails: fail closed,
+        // never claim rollback/retry as a successful maintenance operation.
+        verify_migrate_authority(auth,op_authority_store_path,integrity.release_id(),
+            plan.migration_target,verified.deployment_id(),now,true)
+            .map_err(|_|MigrationError::AuthorityUnavailable)?;
+        Ok(result)
+    }.await;
+    match work {
+        Ok(value) => {
+            tx.commit().await.map_err(sql_error)?;
+            Ok(value)
+        }
+        Err(error) => {
+            tx.rollback().await.map_err(storage)?;
+            Err(error)
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "migration_tests.rs"]
 mod tests;

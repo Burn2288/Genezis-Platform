@@ -333,13 +333,18 @@ fn stamp(t: DateTime<Utc>) -> String {
 /// Service must execute the current readiness/privacy/provider-key recheck and
 /// persist through S4 CAS; this early receipt itself grants no Session/role.
 pub(crate) fn issue_candidate(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     assertion: &VerifiedProviderAssertion,
     context: &Locked<ContextRow>,
-    admission: &Locked<AdmissionRow>,
+    pending: &crate::identity::bootstrap_storage::PendingCandidate,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<VerifiedTelegramCandidateReceipt, ReceiptError> {
+    let admission = pending.admission();
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     policy
         .ensure_valid_at(now.timestamp())
@@ -441,6 +446,7 @@ pub(crate) fn issue_candidate(
 /// scoped service key. No caller-supplied subject/project/reviewer is accepted.
 /// One immutable nomination is persisted by the caller's S4 CAS before delivery.
 pub(crate) fn issue_nomination(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     candidate: &VerifiedTelegramCandidateReceipt,
     context: &Locked<ContextRow>,
@@ -449,6 +455,9 @@ pub(crate) fn issue_nomination(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<BootstrapNominationSourceReceipt, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     let ctx = context.row();
     let a = admission.row();
@@ -590,6 +599,7 @@ fn candidate_matches_rows(
 /// Bind an already persisted candidate and nomination, preserving their immutable
 /// addressed project/reviewer/expiry. No client refs alone can sign this receipt.
 pub(crate) fn issue_final(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     candidate: &VerifiedTelegramCandidateReceipt,
     nomination: &BootstrapNominationSourceReceipt,
@@ -600,6 +610,9 @@ pub(crate) fn issue_final(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<crate::identity::bootstrap_receipts::VerifiedTelegramBootstrapReceipt, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     let ctx = context.row();
     let a = admission.row();
@@ -674,6 +687,14 @@ pub(crate) fn issue_final(
     let ni = policy
         .signing_issuer(true, now.timestamp())
         .map_err(|_| ReceiptError::Trust)?;
+    let decoded: [u8; 32] = URL_SAFE_NO_PAD
+        .decode(&ni.public_key)
+        .map_err(|_| ReceiptError::Trust)?
+        .try_into()
+        .map_err(|_| ReceiptError::Trust)?;
+    let nk = ed25519_dalek::VerifyingKey::from_bytes(&decoded).map_err(|_| ReceiptError::Trust)?;
+    verify_candidate_signature(c, &verifier_key(policy, now)?)?;
+    crate::identity::bootstrap_receipts::verify_nomination_signature(n, &nk)?;
     let expires = timestamp(&c.expires_at)?
         .min(timestamp(&n.expires_at)?)
         .min(ctx.expires_at)
@@ -707,12 +728,6 @@ pub(crate) fn issue_final(
         serde_json::from_value(body).map_err(|_| ReceiptError::Shape)?;
     f.signature = signature_metadata(policy, false);
     f.signature.value = sign(policy, false, now, &f, b"BOOT_TELEGRAM_V1")?;
-    let decoded: [u8; 32] = URL_SAFE_NO_PAD
-        .decode(&ni.public_key)
-        .map_err(|_| ReceiptError::Trust)?
-        .try_into()
-        .map_err(|_| ReceiptError::Trust)?;
-    let nk = ed25519_dalek::VerifyingKey::from_bytes(&decoded).map_err(|_| ReceiptError::Trust)?;
     crate::identity::bootstrap_receipts::verify_chain(
         c.clone(),
         n.clone(),
@@ -722,4 +737,379 @@ pub(crate) fn issue_final(
         now,
     )?;
     Ok(f)
+}
+
+use crate::identity::bootstrap_service::AuthenticatedBootstrapContext;
+
+/// Validated current source preparation. Native fields remain private here until
+/// S4 supplies its move-only pending-consume/completion-obligation capability.
+/// Preparing this object alone cannot give any caller a native subject/ingress.
+pub(crate) struct PreparedBootstrapSource<'a> {
+    authenticated: &'a AuthenticatedBootstrapContext,
+    locked: LockedReceiptLineage<'a>,
+    binding: crate::identity::store::UowBinding,
+}
+impl<'a> PreparedBootstrapSource<'a> {
+    pub(crate) fn context_id(&self) -> &str {
+        self.authenticated.context_id()
+    }
+    pub(crate) fn admission_id(&self) -> &str {
+        &self.locked.inputs.admission.row().id
+    }
+    pub(crate) fn final_receipt_digest(&self) -> [u8; 32] {
+        self.locked.lineage.chain.digest()
+    }
+    pub(crate) fn ensure_current(
+        &self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<(), ReceiptError> {
+        if !uow.matches_binding(&self.binding) {
+            return Err(ReceiptError::Binding);
+        }
+        self.authenticated
+            .ensure_current(
+                uow,
+                clock,
+                self.locked.inputs.context,
+                self.locked.lineage.policy,
+            )
+            .map_err(|_| ReceiptError::Trust)?;
+        if clock.value() >= timestamp(&self.locked.lineage.chain.final_receipt().expires_at)? {
+            return Err(ReceiptError::Expired);
+        }
+        Ok(())
+    }
+}
+
+/// Joins the genuine S1 current context capability, S3 provider/policy, and S4
+/// current primary SQL locks. It cannot consume Session or return native authority
+/// until the pending-consume obligation is installed in that same transaction.
+pub(crate) fn prepare_bound_source<'a>(
+    authenticated: &'a AuthenticatedBootstrapContext,
+    locked: LockedReceiptLineage<'a>,
+    provider: &crate::identity::bootstrap_storage::ProviderIdentityLock,
+    schema: &crate::identity::bootstrap_storage::SchemaGate,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<PreparedBootstrapSource<'a>, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, locked.inputs.context, locked.lineage.policy)
+        .map_err(|_| ReceiptError::Trust)?;
+    if !uow.matches_binding(provider.binding())
+        || !schema.matches(uow)
+        || !uow.matches_binding(clock.binding())
+    {
+        return Err(ReceiptError::Binding);
+    }
+    let c = locked.lineage.chain.candidate();
+    let a = locked.inputs.admission.row();
+    let tuple = provider.tuple();
+    if tuple.provider() != "TELEGRAM"
+        || tuple.provider_subject() != c.provider_subject
+        || tuple.audience() != c.audience
+    {
+        return Err(ReceiptError::Binding);
+    }
+    use crate::identity::principal::{IdentityState, ProviderBindingState};
+    match (
+        a.identity_admission,
+        provider.identity(),
+        provider.provider(),
+    ) {
+        (IdentityAdmission::CreateReserved, None, None) => {
+            if a.identity_epoch != 1
+                || a.existing_provider_binding_id.is_some()
+                || a.existing_provider_binding_version.is_some()
+            {
+                return Err(ReceiptError::Binding);
+            }
+        }
+        (IdentityAdmission::ExistingExactBinding, Some(identity), Some(binding)) => {
+            if identity.state() != IdentityState::Established
+                || binding.state() != ProviderBindingState::Verified
+                || identity.id().as_str() != a.identity_id
+                || identity.epoch().to_pg_i64().ok() != Some(a.identity_epoch)
+                || a.existing_provider_binding_id.as_deref() != Some(binding.id().as_str())
+                || super::super::principal::positive_to_pg_i64(binding.version()).ok()
+                    != a.existing_provider_binding_version
+            {
+                return Err(ReceiptError::Binding);
+            }
+        }
+        _ => return Err(ReceiptError::Binding),
+    }
+    let prepared = PreparedBootstrapSource {
+        authenticated,
+        locked,
+        binding: uow.binding(),
+    };
+    prepared.ensure_current(uow, clock)?;
+    Ok(prepared)
+}
+
+use super::{BoundBootstrapSubject, TrustedSessionIngress};
+use crate::identity::bootstrap_storage::PendingConsume;
+
+/// The only release of native bootstrap authority retains the outstanding native
+/// consume obligation. Native fields are private and nonclone/nonserde.
+pub(crate) struct BoundBootstrapSource {
+    bound: BoundBootstrapSubject,
+    ingress: TrustedSessionIngress,
+    pending: PendingConsume,
+    binding: crate::identity::store::UowBinding,
+}
+impl BoundBootstrapSource {
+    /// Repeat real current storage/runtime/policy guards before native use.
+    /// The cached CurrentBinding is not a replacement for these checks.
+    pub(crate) fn native<'a>(
+        &'a self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+        context: &Locked<ContextRow>,
+        admission: &Locked<AdmissionRow>,
+        authenticated: &AuthenticatedBootstrapContext,
+        policy: &BootstrapPolicy,
+    ) -> Result<(&'a BoundBootstrapSubject, &'a TrustedSessionIngress), ReceiptError> {
+        if !uow.matches_binding(&self.binding) {
+            return Err(ReceiptError::Binding);
+        }
+        self.pending
+            .ensure_current(uow, clock, context, admission, authenticated, policy)
+            .map_err(|_| ReceiptError::Trust)?;
+        let c = crate::identity::bootstrap_receipts::parse_candidate(
+            &serde_json::to_vec(&self.pending.candidate().row().body)
+                .map_err(|_| ReceiptError::Shape)?,
+        )?;
+        let n = crate::identity::bootstrap_receipts::parse_nomination(
+            &serde_json::to_vec(&self.pending.nomination().row().body)
+                .map_err(|_| ReceiptError::Shape)?,
+        )?;
+        let f = crate::identity::bootstrap_receipts::parse_final(
+            &serde_json::to_vec(&self.pending.final_receipt().row().body)
+                .map_err(|_| ReceiptError::Shape)?,
+        )?;
+        let (vk, nk) = current_keys(policy, clock.value())?;
+        let chain =
+            crate::identity::bootstrap_receipts::verify_chain(c, n, f, &vk, &nk, clock.value())?;
+        if chain.digest() != self.bound.final_receipt_digest() {
+            return Err(ReceiptError::Binding);
+        }
+        // S1's authenticated guard reloads immutable policy/current registry pins.
+        policy
+            .reviewer(
+                &chain.nomination().reviewer_id,
+                &chain.nomination().reviewer_identity_ref,
+                &chain.candidate().identity_id,
+                clock.value().timestamp(),
+            )
+            .map_err(|_| ReceiptError::Trust)?;
+        self.bound
+            .ensure_current(clock.value())
+            .map_err(|_| ReceiptError::Trust)?;
+        self.ingress
+            .ensure_current(clock.value())
+            .map_err(|_| ReceiptError::Trust)?;
+        Ok((&self.bound, &self.ingress))
+    }
+    /// Call S4 complete_consume with this token and actual native completion;
+    /// dropping it cannot commit, even via an unrelated completion.
+    pub(crate) fn into_pending(self) -> PendingConsume {
+        self.pending
+    }
+}
+fn current_keys(
+    policy: &BootstrapPolicy,
+    now: DateTime<Utc>,
+) -> Result<(ed25519_dalek::VerifyingKey, ed25519_dalek::VerifyingKey), ReceiptError> {
+    let key = |nomination| {
+        let i = policy
+            .signing_issuer(nomination, now.timestamp())
+            .map_err(|_| ReceiptError::Trust)?;
+        let b: [u8; 32] = URL_SAFE_NO_PAD
+            .decode(&i.public_key)
+            .map_err(|_| ReceiptError::Trust)?
+            .try_into()
+            .map_err(|_| ReceiptError::Trust)?;
+        ed25519_dalek::VerifyingKey::from_bytes(&b).map_err(|_| ReceiptError::Trust)
+    };
+    Ok((key(false)?, key(true)?))
+}
+
+/// Genuine closed factory: real pending SQL consume obligation + authenticated
+/// context + actual sealed provider/current policy, never IDs/flags/serde input.
+/// No network is performed under these SQL locks. S3 key revalidation belongs
+/// before prepare_consume; pending contains its actual locked stored snapshots.
+pub(crate) fn bind_bootstrap_source(
+    mut pending: PendingConsume,
+    authenticated: &AuthenticatedBootstrapContext,
+    policy: &BootstrapPolicy,
+    assertion: &VerifiedProviderAssertion,
+    context: &Locked<ContextRow>,
+    admission: &Locked<AdmissionRow>,
+    schema: &crate::identity::bootstrap_storage::SchemaGate,
+    uow: &mut IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<BoundBootstrapSource, ReceiptError> {
+    pending
+        .ensure_current(uow, clock, context, admission, authenticated, policy)
+        .map_err(|_| ReceiptError::Trust)?;
+    let candidate = crate::identity::bootstrap_receipts::parse_candidate(
+        &serde_json::to_vec(&pending.candidate().row().body).map_err(|_| ReceiptError::Shape)?,
+    )?;
+    let nomination = crate::identity::bootstrap_receipts::parse_nomination(
+        &serde_json::to_vec(&pending.nomination().row().body).map_err(|_| ReceiptError::Shape)?,
+    )?;
+    let final_receipt = crate::identity::bootstrap_receipts::parse_final(
+        &serde_json::to_vec(&pending.final_receipt().row().body)
+            .map_err(|_| ReceiptError::Shape)?,
+    )?;
+    let now = clock.value();
+    let (vk, nk) = current_keys(policy, now)?;
+    let chain = crate::identity::bootstrap_receipts::verify_chain(
+        candidate,
+        nomination,
+        final_receipt,
+        &vk,
+        &nk,
+        now,
+    )?;
+    {
+        let lineage = check_provider_lineage(&chain, policy, assertion, now)?;
+        let locked = check_locked_lineage(
+            lineage,
+            LockedReceiptInputs {
+                context,
+                admission,
+                candidate: pending.candidate(),
+                nomination: pending.nomination(),
+                final_receipt: pending.final_receipt(),
+            },
+            uow,
+            clock,
+        )?;
+        let prepared = prepare_bound_source(
+            authenticated,
+            locked,
+            pending.provider_identity(),
+            schema,
+            uow,
+            clock,
+        )?;
+        prepared.ensure_current(uow, clock)?;
+    }
+    let c = chain.candidate();
+    let n = chain.nomination();
+    let f = chain.final_receipt();
+    // Frozen auth192: native nomination identity IS its service-signed receipt ID.
+    // Until S4 preserves this instead of allocating a different ID, fail closed.
+    if pending.bootstrap_nomination_id() != n.receipt_id {
+        return Err(ReceiptError::Binding);
+    }
+    let positive = |v: u64| -> Result<genezis_contracts::PositiveInteger, ReceiptError> {
+        v.to_string().parse().map_err(|_| ReceiptError::Shape)
+    };
+    let opaque = |v: &str| -> Result<genezis_contracts::OpaqueId, ReceiptError> {
+        genezis_contracts::OpaqueId::try_from(v.to_owned()).map_err(|_| ReceiptError::Shape)
+    };
+    let generation = positive(c.auth_generation)?;
+    let revision = positive(c.trust_registry_version)?;
+    let digest = crate::identity::bootstrap_receipts::digest_bytes(&c.policy_sha256)?;
+    let issuer = policy
+        .signing_issuer(false, now.timestamp())
+        .map_err(|_| ReceiptError::Trust)?;
+    let nom_issuer = policy
+        .signing_issuer(true, now.timestamp())
+        .map_err(|_| ReceiptError::Trust)?;
+    let reviewer = policy
+        .reviewer(
+            &n.reviewer_id,
+            &n.reviewer_identity_ref,
+            &c.identity_id,
+            now.timestamp(),
+        )
+        .map_err(|_| ReceiptError::Trust)?;
+    let begins = timestamp(&policy.document().not_before)?
+        .max(timestamp(&issuer.not_before)?)
+        .max(timestamp(&nom_issuer.not_before)?)
+        .max(timestamp(&reviewer.not_before)?);
+    let expires = timestamp(&f.expires_at)?
+        .min(timestamp(&issuer.expires_at)?)
+        .min(timestamp(&nom_issuer.expires_at)?)
+        .min(timestamp(&reviewer.expires_at)?);
+    // Linear claim occurs only after all fallible current chain checks above.
+    pending
+        .claim_source(uow, clock, context, admission, authenticated, policy)
+        .map_err(|_| ReceiptError::Trust)?;
+    let current = std::sync::Arc::new(std::sync::Mutex::new(super::CurrentState {
+        generation: generation.clone(),
+        issuer_revision: revision.clone(),
+        revoked: false,
+        ready: true,
+        issuer_scoped: true,
+        reviewer_scoped: true,
+        issuer_not_before: begins,
+        issuer_expires_at: expires,
+        binding_epoch: None,
+        policy_digest: digest,
+        reservation: Some(super::ReservationIds {
+            identity_id: opaque(&c.identity_id)?,
+            admission_id: opaque(&c.admission_id)?,
+            nomination_id: opaque(&n.receipt_id)?,
+            project_id: opaque(&n.prospective_project_id)?,
+        }),
+    }));
+    let binding = || super::CurrentBinding {
+        source: current.clone(),
+        generation: generation.clone(),
+        issuer_revision: revision.clone(),
+        binding_epoch: None,
+        expected_policy_digest: digest,
+    };
+    let audience = super::ConfiguredAudience {
+        value: c.audience.clone(),
+        origin: policy.document().origin.clone(),
+        lineage: super::Lineage::IndependentBootstrap {
+            policy_version: positive(c.policy_version)?,
+            policy_sha256: digest,
+        },
+        // Genuine verified Telegram platform provider, with distinct independent
+        // bootstrap lineage; no WebApp application binding or fixture constructor.
+        provenance: super::SourceProvenance::TelegramPlatform,
+    };
+    let subject = super::ServerVerifiedSubject {
+        audience: audience.clone(),
+        provider_subject: c.provider_subject.clone(),
+        context_id: opaque(&c.context_id)?,
+        nonce_hash: crate::identity::bootstrap_receipts::digest_bytes(&c.nonce_hash)?,
+        verified_at: timestamp(&c.verified_at)?,
+        expires_at: expires,
+        binding: binding(),
+    };
+    let bound = BoundBootstrapSubject {
+        subject,
+        reserved_identity_id: opaque(&c.identity_id)?,
+        admission_id: opaque(&c.admission_id)?,
+        nomination_id: opaque(&n.receipt_id)?,
+        prospective_project_id: opaque(&n.prospective_project_id)?,
+        final_receipt_digest: chain.digest(),
+        identity_epoch: positive(c.identity_epoch)?,
+        reviewer_id: opaque(&n.reviewer_id)?,
+        reviewer_identity_ref: opaque(&n.reviewer_identity_ref)?,
+    };
+    let ingress = TrustedSessionIngress {
+        audience,
+        context_id: opaque(&c.context_id)?,
+        binding: binding(),
+        issued_at: timestamp(&c.verified_at)?,
+        expires_at: expires,
+    };
+    let source = BoundBootstrapSource {
+        bound,
+        ingress,
+        pending,
+        binding: uow.binding(),
+    };
+    source.native(uow, clock, context, admission, authenticated, policy)?;
+    Ok(source)
 }
