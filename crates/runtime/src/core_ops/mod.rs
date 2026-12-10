@@ -54,7 +54,7 @@ impl worker_bridge::PilotWorkerPorts for browser_session::BrowserSessionService 
         >,
     > {
         Box::pin(async move {
-            self.begin_telegram_actor(session_cookie)
+            self.begin_pilot_worker_actor(session_cookie)
                 .await
                 .map_err(|err| match err {
                     browser_session::BrowserSessionError::Unavailable(_) => {

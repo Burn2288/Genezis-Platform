@@ -2112,6 +2112,25 @@ impl BrowserSessionService {
         Ok((uow, actor))
     }
 
+    /// Pilot worker accepts both current WebApp and genuine IndependentBootstrap
+    /// Tenant sessions through the SAME cookie/source verifier, never subject text.
+    pub(crate) async fn begin_pilot_worker_actor(
+        &self, raw_cookie: &str,
+    ) -> Result<(IdentityUnitOfWork, crate::mfa::shared::VerifiedActor), BrowserSessionError> {
+        let (mut uow, actor) = self.begin_telegram_actor(raw_cookie).await?;
+        let clock = uow.db_utc().await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        if actor.purpose() != crate::identity::session::SessionPurpose::Standard
+            || actor.scope_kind() != crate::identity::session::SessionScopeKind::Tenant
+            || actor.tenant_id().is_none() || !actor.matches_uow(&uow)
+            || actor.ensure_current(clock.value()).is_err()
+        {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Unauthenticated("CURRENT_TENANT_WORKER_SESSION_REQUIRED"));
+        }
+        Ok((uow, actor))
+    }
+
     fn native_session_authority(
         &self,
         now: i64,
