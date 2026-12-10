@@ -2807,7 +2807,6 @@ pub(crate) fn plan_native_first_owner_tenant_transition(
     if row.audience_source_kind != AudienceSourceKind::IndependentBootstrap {
         return Err(SessionError::SourceMismatch);
     }
-    let source_expiry = row.expires_at;
     row.version = increment(&row.version)?;
     row.session_epoch = increment(&row.session_epoch)?;
     row.refresh_generation = increment(&row.refresh_generation)?;
@@ -2821,8 +2820,8 @@ pub(crate) fn plan_native_first_owner_tenant_transition(
     row.global_owner_id = None;
     // Retain nomination ID: it is the IndependentBootstrap lineage anchor.
     row.inactivity_seconds = row.authority_class.idle_seconds();
-    // Admission may not extend the authenticated source's validity.
-    row.hard_expires_at = row.hard_expires_at.min(source_expiry);
+    // Keep the original Session hard deadline. The short nomination/access
+    // deadline gates admission, not the lifetime of the resulting Tenant session.
     row.expires_at = access_deadline(
         clock.value(),
         row.hard_expires_at,

@@ -1056,6 +1056,8 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             };
             match browser_session::BrowserSessionService::new(cfg)
                 .map(|svc| svc.with_static_config(&static_config))
+                .and_then(|svc| svc.with_bootstrap_runtime(&static_config))
+                .map(|svc| svc.with_bootstrap_readiness(live_state.clone()))
                 .and_then(|svc| {
                     if static_config.environment() == "pilot" {
                         let root = params.byob_custody_root.ok_or(
