@@ -612,7 +612,7 @@ pub(super) mod tests {
             std::env::var("B08_S3_FIXTURES")
                 .expect("explicit isolated mounted policy fixture required"),
         )
-        .join(name);
+        .join(if name == "bad_pin" { "valid" } else { name });
         let dir = std::fs::File::open(&root).expect("owned fixture directory");
         let epoch: PositiveInteger = "1".parse().unwrap();
         let mut resolver = SecretResolver::new(dir.as_fd(), epoch.clone())
@@ -620,7 +620,11 @@ pub(super) mod tests {
         let hash = |key: &str| sha256(&std::fs::read(root.join(key).join("1")).unwrap());
         let refs = BootstrapPolicyRefs {
             policy_ref: "file:///policy?version=1".into(),
-            policy_sha256: hash("policy"),
+            policy_sha256: if name == "bad_pin" {
+                "0".repeat(64)
+            } else {
+                hash("policy")
+            },
             issuer_registry_sha256: hash("issuers"),
             reviewer_registry_sha256: hash("reviewers"),
             deployment_id: "isolated-b08".into(),
@@ -646,6 +650,7 @@ pub(super) mod tests {
             policy.ensure_current(&changed, NOW),
             Err(BootstrapInputError::Stale)
         );
+        assert!(fixture_policy("bad_pin").is_err());
         assert!(fixture_policy("revoked").is_err());
         assert!(fixture_policy("wrong_scope").is_err());
         assert!(fixture_policy("wrong_key").is_err());

@@ -320,10 +320,33 @@ impl BootstrapProvider {
         assertion: &VerifiedProviderAssertion,
         now: i64,
     ) -> Result<()> {
-        policy.ensure_valid_at(now)?;
         assertion.ensure_policy_current(policy, now)?;
-        let key = self.selected(assertion.key_id(), now)?;
-        if key.digest != assertion.key_sha256 {
+        self.require_current_key(policy, assertion.key_id(), assertion.key_sha256(), now)
+    }
+    /// A metadata check, NOT a provider identity/source constructor. Owning
+    /// bind/consume service first verifies the signed candidate and exact locked
+    /// admission carrying these fields. This enables restart-safe key checks
+    /// without persisting JWT or deserializing a VerifiedProviderAssertion.
+    /// Like verify/revalidate, refresh/network must finish BEFORE SQL locks.
+    pub(crate) fn require_current_key(
+        &mut self,
+        policy: &BootstrapPolicy,
+        key_id: &str,
+        key_sha256: &str,
+        now: i64,
+    ) -> Result<()> {
+        policy.ensure_valid_at(now)?;
+        if key_id.is_empty()
+            || key_id.chars().count() > 128
+            || key_sha256.len() != 64
+            || !key_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(BootstrapInputError::Invalid);
+        }
+        let key = self.selected(key_id, now)?;
+        if key.digest != key_sha256 {
             return Err(BootstrapInputError::Stale);
         }
         Ok(())
@@ -498,8 +521,11 @@ fn fetch_jwks(endpoint: &url::Url, tls: Arc<ClientConfig>) -> Result<Vec<u8>> {
             .map(|a| a.take(16).collect::<Vec<_>>());
         let _ = sender.send(result);
     });
+    let dns_budget = deadline
+        .checked_duration_since(Instant::now())
+        .ok_or(BootstrapInputError::Unavailable)?;
     let addresses = receiver
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(dns_budget)
         .map_err(|_| BootstrapInputError::Unavailable)?
         .map_err(|_| BootstrapInputError::Unavailable)?;
     let mut socket = None;

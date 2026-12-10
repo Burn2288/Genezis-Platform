@@ -130,3 +130,62 @@ ALTER TABLE identity_private.bootstrap_session_consume ADD UNIQUE(context_id), A
 CREATE INDEX bootstrap_context_quota ON identity_private.bootstrap_telegram_context(deployment_id,initiator_hash,created_at);
 CREATE INDEX bootstrap_context_expiry ON identity_private.bootstrap_telegram_context(expires_at) WHERE state IN ('ISSUED','VERIFIED','BOUND');
 REVOKE ALL ON ALL TABLES IN SCHEMA identity_private FROM PUBLIC;
+
+-- Fixed-port redacted mutation/audit witness. This is technical commit evidence,
+-- not a signer, provider grant, nomination or new authentication engine.
+CREATE TABLE identity_private.bootstrap_source_mutation (
+ id text NOT NULL PRIMARY KEY CHECK(length(id) BETWEEN 1 AND 128),
+ context_id text NOT NULL REFERENCES identity_private.bootstrap_telegram_context(id) DEFERRABLE INITIALLY DEFERRED,
+ context_version bigint NOT NULL CHECK(context_version BETWEEN 1 AND 9007199254740991),
+ admission_version bigint CHECK(admission_version BETWEEN 1 AND 9007199254740991),
+ port text NOT NULL CHECK(port IN ('identity.bootstrap.telegram.begin.v1','identity.bootstrap.telegram.verify.v1','identity.bootstrap.nomination.issue.v1','identity.bootstrap.telegram.bind.v1','identity.bootstrap.telegram.consume.v1','identity.bootstrap.telegram.revoke.v1')),
+ payload_sha256 text NOT NULL CHECK(payload_sha256 ~ '^[0-9a-f]{64}$'),
+ created_at timestamptz NOT NULL CHECK(isfinite(created_at))
+);
+ALTER TABLE identity_private.bootstrap_telegram_context ADD CHECK(
+ (state='ISSUED' AND admission_id IS NULL AND candidate_receipt_id IS NULL AND final_receipt_id IS NULL AND consume_receipt_id IS NULL) OR
+ (state='VERIFIED' AND admission_id IS NOT NULL AND candidate_receipt_id IS NOT NULL AND final_receipt_id IS NULL AND consume_receipt_id IS NULL) OR
+ (state='BOUND' AND admission_id IS NOT NULL AND candidate_receipt_id IS NOT NULL AND final_receipt_id IS NOT NULL AND consume_receipt_id IS NULL) OR
+ (state='CONSUMED' AND admission_id IS NOT NULL AND candidate_receipt_id IS NOT NULL AND final_receipt_id IS NOT NULL AND consume_receipt_id IS NOT NULL) OR
+ (state IN ('EXPIRED','REVOKED') AND consume_receipt_id IS NULL)),
+ ADD CHECK(created_at<=updated_at AND created_at<expires_at AND expires_at<=created_at+interval '300 seconds'),
+ ADD UNIQUE(deployment_id,client_id,nonce_hash);
+ALTER TABLE identity_private.bootstrap_telegram_admission ADD CHECK(
+ (identity_admission='CREATE_RESERVED' AND existing_provider_binding_id IS NULL AND existing_provider_binding_version IS NULL AND identity_epoch=1) OR
+ (identity_admission='EXISTING_EXACT_BINDING' AND existing_provider_binding_id IS NOT NULL AND existing_provider_binding_version IS NOT NULL)),
+ ADD CHECK((nomination_digest IS NULL)=(prospective_project_id IS NULL)),
+ ADD CHECK(created_at<=updated_at AND verified_at<=updated_at AND verified_at<expires_at AND extract(epoch FROM expires_at)<=provider_expires_at AND provider_issued_at<provider_expires_at),
+ ADD CHECK((state='VERIFIED' AND final_receipt_id IS NULL AND consume_receipt_id IS NULL) OR
+ (state='BOUND' AND nomination_digest IS NOT NULL AND final_receipt_id IS NOT NULL AND consume_receipt_id IS NULL) OR
+ (state='CONSUMED' AND nomination_digest IS NOT NULL AND final_receipt_id IS NOT NULL AND consume_receipt_id IS NOT NULL) OR
+ (state IN ('EXPIRED','REVOKED') AND consume_receipt_id IS NULL));
+ALTER TABLE identity_private.bootstrap_session_consume ADD UNIQUE(mutation_receipt_id,context_id);
+ALTER TABLE identity_private.bootstrap_telegram_context
+ ADD FOREIGN KEY(candidate_receipt_id,id) REFERENCES identity_private.bootstrap_receipt(id,context_id) DEFERRABLE INITIALLY DEFERRED,
+ ADD FOREIGN KEY(final_receipt_id,id) REFERENCES identity_private.bootstrap_receipt(id,context_id) DEFERRABLE INITIALLY DEFERRED,
+ ADD FOREIGN KEY(consume_receipt_id,id) REFERENCES identity_private.bootstrap_session_consume(mutation_receipt_id,context_id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE identity_private.bootstrap_telegram_admission
+ ADD FOREIGN KEY(final_receipt_id,context_id) REFERENCES identity_private.bootstrap_receipt(id,context_id) DEFERRABLE INITIALLY DEFERRED,
+ ADD FOREIGN KEY(consume_receipt_id,context_id) REFERENCES identity_private.bootstrap_session_consume(mutation_receipt_id,context_id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE identity_private.bootstrap_receipt ADD CHECK(
+ body->>'receipt_id'=id AND body->>'context_id'=context_id AND
+ ((kind='CANDIDATE' AND body->>'kind'='VERIFIED_TELEGRAM_CANDIDATE') OR
+ (kind='NOMINATION' AND body->>'kind'='BOOTSTRAP_NOMINATION') OR
+ (kind='FINAL' AND body->>'kind'='INDEPENDENT_TELEGRAM_BOOTSTRAP')));
+
+CREATE FUNCTION identity_private.reject_record_update() RETURNS trigger
+ LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ RAISE EXCEPTION 'immutable bootstrap record';
+END;
+$$;
+REVOKE ALL ON FUNCTION identity_private.reject_record_update() FROM PUBLIC;
+CREATE TRIGGER bootstrap_receipt_immutable BEFORE UPDATE ON identity_private.bootstrap_receipt
+ FOR EACH ROW EXECUTE FUNCTION identity_private.reject_record_update();
+CREATE TRIGGER bootstrap_assertion_immutable BEFORE UPDATE ON identity_private.bootstrap_assertion_use
+ FOR EACH ROW EXECUTE FUNCTION identity_private.reject_record_update();
+CREATE TRIGGER bootstrap_consume_immutable BEFORE UPDATE ON identity_private.bootstrap_session_consume
+ FOR EACH ROW EXECUTE FUNCTION identity_private.reject_record_update();
+REVOKE ALL ON ALL TABLES IN SCHEMA identity_private FROM PUBLIC;
+
+ALTER TABLE identity_private.bootstrap_receipt ADD CHECK ((kind='CANDIDATE' AND body ?& ARRAY['receipt_id','kind','deployment_id','context_id','admission_id','identity_id','identity_admission','identity_link_receipt_id','identity_epoch','provider','provider_subject','audience','identity_bot_id','client_id','nonce_hash','proof_mac','mac_key_version','policy_version','policy_sha256','trust_registry_version','verified_at','expires_at','signature','auth_generation']::text[] AND body - ARRAY['receipt_id','kind','deployment_id','context_id','admission_id','identity_id','identity_admission','identity_link_receipt_id','identity_epoch','provider','provider_subject','audience','identity_bot_id','client_id','nonce_hash','proof_mac','mac_key_version','policy_version','policy_sha256','trust_registry_version','verified_at','expires_at','signature','auth_generation']::text[] = '{}'::jsonb) OR (kind='NOMINATION' AND body ?& ARRAY['receipt_id','kind','candidate_receipt_id','context_id','subject_id','bootstrap_audience','prospective_project_id','nomination_digest','issued_at','expires_at','signature','reviewer_id','reviewer_identity_ref','reviewer_registry_version']::text[] AND body - ARRAY['receipt_id','kind','candidate_receipt_id','context_id','subject_id','bootstrap_audience','prospective_project_id','nomination_digest','issued_at','expires_at','signature','reviewer_id','reviewer_identity_ref','reviewer_registry_version']::text[] = '{}'::jsonb) OR (kind='FINAL' AND body ?& ARRAY['receipt_id','kind','nomination_receipt_id','nomination_digest','prospective_project_id','deployment_id','context_id','admission_id','identity_id','identity_admission','identity_link_receipt_id','identity_epoch','provider','provider_subject','audience','identity_bot_id','client_id','nonce_hash','proof_mac','mac_key_version','policy_version','policy_sha256','trust_registry_version','verified_at','expires_at','signature','auth_generation','reviewer_id','reviewer_identity_ref','reviewer_registry_version']::text[] AND body - ARRAY['receipt_id','kind','nomination_receipt_id','nomination_digest','prospective_project_id','deployment_id','context_id','admission_id','identity_id','identity_admission','identity_link_receipt_id','identity_epoch','provider','provider_subject','audience','identity_bot_id','client_id','nonce_hash','proof_mac','mac_key_version','policy_version','policy_sha256','trust_registry_version','verified_at','expires_at','signature','auth_generation','reviewer_id','reviewer_identity_ref','reviewer_registry_version']::text[] = '{}'::jsonb));

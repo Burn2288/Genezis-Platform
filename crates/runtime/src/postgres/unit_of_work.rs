@@ -347,6 +347,16 @@ impl UnitOfWork {
     pub(crate) async fn commit_mfa(self, completion: crate::mfa::store::MfaCompletion) -> Result<CommitReceipt, TransactionError> {
         self.commit_bound(completion.binding()).await
     }
+    /// Only the fixed private bootstrap writer can produce this audited token.
+    /// Borrowing retains its commit-confirmation witness for the identity owner;
+    /// the owned transaction still commits at most once through the same gate.
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn commit_bootstrap_source(
+        self,
+        completion: &crate::identity::bootstrap_storage::SourceCompletion,
+    ) -> Result<CommitReceipt, TransactionError> {
+        self.commit_bound(completion.transaction_binding()).await
+    }
     async fn commit_bound(
         mut self,
         binding: &TransactionBinding,
