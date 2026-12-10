@@ -329,6 +329,59 @@ def validate_matrix(stdout):
     return expected
 
 
+# Closed protocol: only these exact stderr lines can affect failure_class.
+# No captured text, regex group, FixtureError body or context is published.
+DIAGNOSTIC_PHASES = (
+    'namespace_mount',
+    'namespace_etc',
+    'namespace_inputs',
+    'namespace_target',
+    'namespace_collect',
+    'prepare_namespace',
+    'prepare_database',
+    'prepare_tools',
+    'prepare_external',
+    'prepare_mock',
+    'prepare_release',
+    'prepare_pilot',
+    'prepare_legacy_base',
+    'prepare_config',
+    'prepare_resolver',
+    'prepare_verifier_mounts',
+    'prepare_signed_apply',
+    'prepare_recovery',
+    'prepare_core_start',
+    'prepare_core_ready',
+    'prepare_webapp_wire',
+    'prepare_complete',
+    'sec_prepare',
+    'sec_reviewer',
+    'sec_webhook',
+    'sec_webapp_replay',
+    'sec_oidc_trust',
+    'sec_request_boundary',
+    'sec_factor_review',
+    'sec_byob_scope',
+    'sec_provider_outcome',
+    'sec_secret_outputs',
+    'sec_cleanup',
+    'functional_prepare',
+    'functional_scenario',
+    'functional_cleanup',
+)
+DIAGNOSTIC_FAILURES = {
+    ("LIVE_ACT_PHASE=" + phase).encode(): "live_act_" + phase
+    for phase in DIAGNOSTIC_PHASES
+}
+
+def target_failure_class(stderr):
+    failure = "live_act_namespace_entry"
+    for line in stderr.splitlines():
+        if line in DIAGNOSTIC_FAILURES:
+            failure = DIAGNOSTIC_FAILURES[line]
+    return failure
+
+
 class Commands:
     def __init__(self, repo, private, env):
         self.repo, self.private, self.env = repo, private, env
@@ -374,8 +427,10 @@ class Commands:
                 process.wait(timeout=5)
                 self.steps.append(dict(stage=stage, exit=process.returncode,
                                        elapsed_ms=int((time.monotonic() - started) * 1000)))
-        if check:
-            require(self.last_exit == 0, 'command_failed')
+        if check and self.last_exit != 0:
+            if stage in ('live_activation_security', 'live_activation_functional'):
+                raise Failure(target_failure_class(err.read_bytes()))
+            raise Failure('command_failed')
         return self.last_exit, out.read_bytes(), err.read_bytes()
 
 
@@ -522,12 +577,14 @@ def fixture_namespace(commands, private):
 set -eu
 binary="$1"; host_work="$2"; host_shots="$3"; root="$4"; target="$5"; collector_uid="$6"
 umask 077
+printf 'LIVE_ACT_PHASE=namespace_mount\n' >&2
 mount --make-rprivate /
 mkdir -m 0711 "$root"
 mount -t tmpfs -o mode=0711,nosuid,nodev tmpfs "$root"
 cp -L /etc/ssl/openssl.cnf "$root/openssl.cnf"
 if [ -d /etc/fonts ]; then cp -a /etc/fonts "$root/fonts"; fi
 # Mask only this owned mount namespace's /etc, never edit host /etc/VDS.
+printf 'LIVE_ACT_PHASE=namespace_etc\n' >&2
 mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /etc
 mkdir -m 0755 /etc/ssl
 cp "$root/openssl.cnf" /etc/ssl/openssl.cnf
@@ -536,6 +593,7 @@ printf '127.0.0.1 localhost\n::1 localhost\n' > /etc/hosts
 printf 'hosts: files dns\npasswd: files\ngroup: files\n' > /etc/nsswitch.conf
 printf 'root:x:0:0:fixture:/nonexistent:/bin/false\ngenezis:x:10001:10001:fixture:/nonexistent:/bin/false\n' > /etc/passwd
 printf 'root:x:0:\ngenezis:x:10001:\n' > /etc/group
+printf 'LIVE_ACT_PHASE=namespace_inputs\n' >&2
 mkdir -m 0755 "$root/work" "$root/screenshots"
 mkdir -m 0700 "$root/tmp"
 # Standard process temporary files (Chromium profile/Node) stay on owned tmpfs.
@@ -546,10 +604,13 @@ if [ "$target" = live_activation_functional ] && [ -f "$host_work/security-resul
     cp "$host_work/security-result.json" "$root/work/security-result.json"
     chmod 0600 "$root/work/security-result.json"
 fi
+printf 'LIVE_ACT_PHASE=namespace_target\n' >&2
 set +e
 "$binary" --include-ignored --nocapture --test-threads=1
 result=$?
 set -e
+# A failed target keeps its last inner phase; successful targets may then fail collection.
+if [ "$result" -eq 0 ]; then printf 'LIVE_ACT_PHASE=namespace_collect\n' >&2; fi
 # Only closed source-bound security receipt and bounded PNGs may cross back.
 if [ "$result" -eq 0 ] && [ "$target" = live_activation_security ] && [ -f "$root/work/security-result.json" ] && [ ! -L "$root/work/security-result.json" ]; then
     test "$(wc -c < "$root/work/security-result.json")" -le 65536
