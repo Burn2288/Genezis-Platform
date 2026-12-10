@@ -1,5 +1,15 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current B08 prerequisite / no repeated runtime tests — 2026-12-10
+
+Runtime sources now integrated: Stream1 c62bf899 (genuine Telegram admission/current actor, browser wizard/worker wiring, explicit loopback Bot API fixture input, validated pilot effects startup), Stream2 767b8982, accepted UI068e73c7 and pipeline baa3cf6f. Stream5 ordinary Cargo1.85 release check of integrated source14cfa6e605b3f0e955cebcd50d240ab5e4f45104/tree5b93c92f8e7d5ea3ca59e3531e853c7d8504f0d6 completed exit0; report3b0f3698 integrated. This is compile checking, not linked artifact, runtime or functional PASS.
+
+Actual remaining blocker: GlobalOwner Telegram Session cannot yet reach genuine Tenant admission required by custody. Chief9 B07 approves that transition; read-only investigation found the preceding genuine FIRST_OWNER producer absent, not merely an unwired function. Chief9 B08 approves the complete minimal trust/lifecycle chain within existing S1/B01 and S2/B06 files. Both decisions and the separately returned B08 tail are preserved verbatim in AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md before B08 product edits. No synthetic service cfg, direct ProofRecord or fo-permit fallback is accepted for genuine pilot admission.
+
+Chief explicitly required a narrow Frozen D2 compatibility check before B08 edits. Stream5 resultb0ad66f4 (integrated) finds deployment reviewer registry COMPATIBLE but zero-factor reviewer enrollment based solely on configured Telegram ID NORMATIVE_CONFLICT with the closed four-source enrollment admission. Exact citations and minimal alternatives are in stream-5/WAVE2_COMPATIBILITY.md. ROOT personally read the closed schema and returned this specific conflict to Chief9, recommending a legitimately preprovisioned factor/current registry reviewer as the explicit deployment prerequisite; any CI fixture must disclose that initial input and still execute the actual owner lifecycle. Await the bounded B08 clarification. No D2/product override, new tests, runtime/PG/Telegram/VDS calls or extra audit was performed for this normative check.
+
+Engineering_progress=47%,delta0; Wave0/1=100%, Wave2=40%, Wave3/4/Final=0%; C05/C06=BLOCKED, independent acceptance=NOT_SUBMITTED. ROOT29% coordinates/monitors; Stream1~95% and Stream2~95% pending genuine producer, Stream3/4 component100%, Stream5 current check100%; all five existing chats IDLE pending disposition. No new chats/subagents/automations. Main remains a08f7feccaec2b3c4488d136c32d33c7265d33d4. No release candidate marker, deployment, main modification or DEV37. All FUNCTIONAL_TEST nonclaims and deferred F14/F17 scope preserved.
+
 ## Active monitoring / runtime composition — 2026-12-10
 
 ROOT continues native wait_threads monitoring of all five existing cloud chats at the owner's request. No new chat, subagent, automation or extra engineering session was created. Completed components stay IDLE until a useful next assignment; percentages describe the current assignment, not a stream's lifetime completion.
