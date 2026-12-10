@@ -29,6 +29,10 @@ pub mod restore_budget;
 pub mod rule_editor;
 pub mod spaces;
 pub mod worker_bridge;
+pub mod telegram_auth;
+pub mod telegram_bot_api;
+pub mod telegram_platform_bot;
+pub mod telegram_live_adapter;
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Value, json};
@@ -971,6 +975,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             session_adapter,
             params.recovery_state_path.map(Path::to_path_buf),
         )
+        .with_browser_config(http_server::BrowserHttpConfig::from_static(&static_config))
         .with_authoritative_sources(
             params.recovery_trust_path.map(Path::to_path_buf),
             params.op_authority_store_path.map(Path::to_path_buf),
@@ -1012,7 +1017,9 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                     && static_config.value("environment").and_then(Value::as_str)
                         == Some("synthetic"),
             };
-            match browser_session::BrowserSessionService::new(cfg) {
+            match browser_session::BrowserSessionService::new(cfg)
+                .map(|svc| svc.with_static_config(&static_config))
+            {
                 Ok(svc) => Some(Arc::new(svc)),
                 Err(err) => {
                     drop(live_state);

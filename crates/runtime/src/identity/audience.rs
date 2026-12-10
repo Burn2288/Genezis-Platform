@@ -33,6 +33,7 @@ impl std::error::Error for AudienceError {}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SourceProvenance {
     IsolatedNonProduction,
+    TelegramPlatform,
 }
 #[derive(Clone, PartialEq, Eq)]
 enum Lineage {
@@ -112,6 +113,7 @@ struct CurrentBinding {
     generation: PositiveInteger,
     issuer_revision: PositiveInteger,
     binding_epoch: Option<PositiveInteger>,
+    expected_policy_digest: [u8; 32],
 }
 impl CurrentBinding {
     fn check(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
@@ -128,7 +130,7 @@ impl CurrentBinding {
         if now < state.issuer_not_before || now >= state.issuer_expires_at {
             return Err(AudienceError::Expired);
         }
-        if state.policy_digest != fixture_policy_digest() {
+        if state.policy_digest != self.expected_policy_digest {
             return Err(AudienceError::CurrentStateUnavailable);
         }
         if state.revoked {
@@ -527,10 +529,13 @@ pub(crate) mod functional_fixture {
         /// Four finite SYNTHETIC identities, signed by the existing isolated provider.
         /// This selects a fixture subject, never a production reviewer/capability.
         /// Distinct signed identities in the SAME independent bootstrap audience.
-        pub fn dev13_participant(slot:u8)->Result<Self,AudienceError> {
-            if slot>3{return Err(AudienceError::InvalidEvidence);}
-            let mut authority=Self::new(FixtureProfile::IndependentBootstrapA)?;
-            authority.participant=slot;Ok(authority)
+        pub fn dev13_participant(slot: u8) -> Result<Self, AudienceError> {
+            if slot > 3 {
+                return Err(AudienceError::InvalidEvidence);
+            }
+            let mut authority = Self::new(FixtureProfile::IndependentBootstrapA)?;
+            authority.participant = slot;
+            Ok(authority)
         }
         pub fn core_ops_bootstrap_participant(slot: u8) -> Result<Self, AudienceError> {
             if !(10..=29).contains(&slot) {
@@ -540,10 +545,12 @@ pub(crate) mod functional_fixture {
             authority.participant = slot;
             Ok(authority)
         }
-        pub fn dev11_participant(slot:u8) -> Result<Self, AudienceError> {
-            if slot > 3 { return Err(AudienceError::InvalidEvidence); }
-            let mut authority=Self::new(FixtureProfile::ApplicationTenantA)?;
-            authority.participant=slot;
+        pub fn dev11_participant(slot: u8) -> Result<Self, AudienceError> {
+            if slot > 3 {
+                return Err(AudienceError::InvalidEvidence);
+            }
+            let mut authority = Self::new(FixtureProfile::ApplicationTenantA)?;
+            authority.participant = slot;
             Ok(authority)
         }
         pub fn new(profile: FixtureProfile) -> Result<Self, AudienceError> {
@@ -603,6 +610,7 @@ pub(crate) mod functional_fixture {
         }
         fn binding(&self) -> CurrentBinding {
             CurrentBinding {
+                expected_policy_digest: fixture_policy_digest(),
                 source: Arc::clone(&self.state),
                 generation: one(),
                 issuer_revision: one(),
@@ -1340,4 +1348,297 @@ pub(crate) mod functional_fixture {
 ))]
 pub mod isolated {
     pub use super::functional_fixture::*;
+}
+
+/// Explicit configured Telegram provider admission. Only cryptographic
+/// verification below constructs this nonserde/noncloneable source; user JSON
+/// and the Wave1 public VerifiedTelegramWebAppUser DTO cannot construct it.
+pub(crate) struct TelegramProviderAdmission {
+    subject: ServerVerifiedSubject,
+    ingress: TrustedSessionIngress,
+    user_id: u64,
+    bot_id: u64,
+    configured_owner: u64,
+    replay_key: String,
+}
+impl TelegramProviderAdmission {
+    pub(crate) fn subject(&self) -> &ServerVerifiedSubject {
+        &self.subject
+    }
+    pub(crate) fn ingress(&self) -> &TrustedSessionIngress {
+        &self.ingress
+    }
+    pub(crate) fn user_id(&self) -> u64 {
+        self.user_id
+    }
+    pub(crate) fn bot_id(&self) -> u64 {
+        self.bot_id
+    }
+    pub(crate) fn configured_owner(&self) -> u64 {
+        self.configured_owner
+    }
+    pub(crate) fn replay_key(&self) -> &str {
+        &self.replay_key
+    }
+    pub(crate) fn subject_id(&self) -> String {
+        crate::core_ops::telegram_auth::telegram_subject_id(self.user_id)
+    }
+    pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+        self.subject.ensure_ingress(&self.ingress, now)
+    }
+}
+impl fmt::Debug for TelegramProviderAdmission {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("TelegramProviderAdmission([REDACTED])")
+    }
+}
+pub(crate) const TELEGRAM_PILOT_MAX_AGE_SECONDS: i64 = 300;
+pub(crate) const TELEGRAM_PLATFORM_BINDING_ID: &str = "telegram-platform-binding";
+/// Server supplies current mounted credentials/configuration, NOT request flags.
+/// The application binding is registered/rechecked durably by identity/store in
+/// the same primary UOW; this source alone confers no owner/project capability.
+pub(crate) fn verify_platform_telegram(
+    raw: &str,
+    bot_token: &str,
+    configured_owner: &str,
+    public_origin: &str,
+    now: DateTime<Utc>,
+) -> Result<TelegramProviderAdmission, AudienceError> {
+    use sha2::{Digest, Sha256};
+    let configured_owner = configured_owner
+        .parse::<u64>()
+        .ok()
+        .filter(|v| *v > 0)
+        .ok_or(AudienceError::SourceUnavailable)?;
+    let bot_id = bot_token
+        .split_once(':')
+        .and_then(|(id, _)| id.parse::<u64>().ok())
+        .filter(|v| *v > 0)
+        .ok_or(AudienceError::SourceUnavailable)?;
+    let origin = url::Url::parse(public_origin).map_err(|_| AudienceError::AudienceMismatch)?;
+    if !matches!(origin.scheme(), "https" | "http")
+        || origin.host_str().is_none()
+        || origin.path() != "/"
+        || origin.query().is_some()
+        || origin.fragment().is_some()
+        || !origin.username().is_empty()
+        || origin.password().is_some()
+    {
+        return Err(AudienceError::AudienceMismatch);
+    }
+    if raw.len() > 16384 {
+        return Err(AudienceError::InvalidEvidence);
+    }
+    let mut keys = std::collections::BTreeSet::new();
+    for (key, _) in url::form_urlencoded::parse(raw.as_bytes()) {
+        if !keys.insert(key.into_owned()) {
+            return Err(AudienceError::InvalidEvidence);
+        }
+    }
+    let verified = crate::core_ops::telegram_auth::verify_telegram_webapp_init_data(
+        raw,
+        bot_token,
+        now.timestamp(),
+        TELEGRAM_PILOT_MAX_AGE_SECONDS,
+    )
+    .map_err(|_| AudienceError::InvalidEvidence)?;
+    // The verified MAC identifies the signed sorted URL-DECODED content. Raw URL
+    // ordering, escape case, '+' vs '%20' and hash hex case cannot refresh replay.
+    let signature = url::form_urlencoded::parse(raw.as_bytes())
+        .find(|(k, _)| k == "hash")
+        .map(|(_, v)| v.to_ascii_lowercase())
+        .ok_or(AudienceError::InvalidEvidence)?;
+    let mut replay = Sha256::new();
+    replay.update(b"GENEZIS/TELEGRAM-SIGNED/v1\0");
+    for v in [
+        bot_id.to_string(),
+        origin.origin().ascii_serialization(),
+        signature,
+    ] {
+        replay.update((v.len() as u64).to_be_bytes());
+        replay.update(v.as_bytes());
+    }
+    let replay_bytes: [u8; 32] = replay.finalize().into();
+    let replay_key = replay_bytes
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    let policy_digest: [u8; 32] = Sha256::digest(
+        format!(
+            "platform:{bot_id}:{}:{configured_owner}",
+            origin.origin().ascii_serialization()
+        )
+        .as_bytes(),
+    )
+    .into();
+    let one: PositiveInteger = "1".parse().map_err(|_| AudienceError::InvalidEvidence)?;
+    let expires = DateTime::<Utc>::from_timestamp(
+        verified
+            .auth_date
+            .checked_add(TELEGRAM_PILOT_MAX_AGE_SECONDS + 1)
+            .ok_or(AudienceError::Expired)?,
+        0,
+    )
+    .ok_or(AudienceError::Expired)?;
+    let audience = ConfiguredAudience {
+        value: bot_id.to_string(),
+        origin: origin.origin().ascii_serialization(),
+        lineage: Lineage::Application {
+            binding_id: TELEGRAM_PLATFORM_BINDING_ID
+                .to_owned()
+                .try_into()
+                .map_err(|_| AudienceError::InvalidEvidence)?,
+            binding_epoch: one.clone(),
+        },
+        provenance: SourceProvenance::TelegramPlatform,
+    };
+    let source = Arc::new(Mutex::new(CurrentState {
+        generation: one.clone(),
+        issuer_revision: one.clone(),
+        revoked: false,
+        ready: true,
+        issuer_scoped: true,
+        reviewer_scoped: false,
+        issuer_not_before: now,
+        issuer_expires_at: expires,
+        binding_epoch: Some(one.clone()),
+        policy_digest,
+        reservation: None,
+    }));
+    let binding = || CurrentBinding {
+        source: source.clone(),
+        generation: one.clone(),
+        issuer_revision: one.clone(),
+        binding_epoch: Some(one.clone()),
+        expected_policy_digest: policy_digest,
+    };
+    let context_id: OpaqueId = format!("tg-proof-{replay_key}")
+        .try_into()
+        .map_err(|_| AudienceError::InvalidEvidence)?;
+    let subject = ServerVerifiedSubject {
+        audience: audience.clone(),
+        provider_subject: verified.user_id.to_string(),
+        context_id: context_id.clone(),
+        nonce_hash: replay_bytes,
+        verified_at: now,
+        expires_at: expires,
+        binding: binding(),
+    };
+    let ingress = TrustedSessionIngress {
+        audience,
+        context_id,
+        binding: binding(),
+        issued_at: now,
+        expires_at: expires,
+    };
+    Ok(TelegramProviderAdmission {
+        subject,
+        ingress,
+        user_id: verified.user_id,
+        bot_id,
+        configured_owner,
+        replay_key,
+    })
+}
+
+#[cfg(test)]
+mod live01_provider_tests {
+    use super::*;
+    fn signed(date: i64) -> String {
+        crate::core_ops::telegram_auth::sign_telegram_webapp_init_data_for_test(
+            &[
+                ("user", r#"{"id":42,"first_name":"A B"}"#),
+                ("auth_date", &date.to_string()),
+            ],
+            "123456:synthetic-wave2-only",
+        )
+    }
+    #[test]
+    fn live01_replay_is_signed_content_not_url_representation() {
+        let now = DateTime::<Utc>::from_timestamp(1800000000, 0).unwrap();
+        let raw = signed(now.timestamp());
+        let altered = raw
+            .split('&')
+            .rev()
+            .collect::<Vec<_>>()
+            .join("&")
+            .replace('+', "%20")
+            .replace("%7B", "%7b");
+        assert_ne!(raw, altered);
+        let a = verify_platform_telegram(
+            &raw,
+            "123456:synthetic-wave2-only",
+            "42",
+            "https://genezis.jcmir.ru",
+            now,
+        )
+        .unwrap();
+        let b = verify_platform_telegram(
+            &altered,
+            "123456:synthetic-wave2-only",
+            "42",
+            "https://genezis.jcmir.ru",
+            now,
+        )
+        .unwrap();
+        assert_eq!(a.replay_key(), b.replay_key());
+        assert_eq!(a.subject().provenance(), SourceProvenance::TelegramPlatform);
+        assert_eq!(a.subject_id(), "subj-tg-42");
+        assert!(a.subject().ensure_ingress(a.ingress(), now).is_ok());
+    }
+    #[test]
+    fn live01_pilot_300_seconds_and_mandatory_owner_config() {
+        let now = DateTime::<Utc>::from_timestamp(1800000000, 0).unwrap();
+        assert!(
+            verify_platform_telegram(
+                &signed(now.timestamp() - 300),
+                "123456:synthetic-wave2-only",
+                "42",
+                "https://genezis.jcmir.ru",
+                now
+            )
+            .is_ok()
+        );
+        assert!(
+            verify_platform_telegram(
+                &signed(now.timestamp() - 301),
+                "123456:synthetic-wave2-only",
+                "42",
+                "https://genezis.jcmir.ru",
+                now
+            )
+            .is_err()
+        );
+        assert!(
+            verify_platform_telegram(
+                &signed(now.timestamp()),
+                "123456:synthetic-wave2-only",
+                "",
+                "https://genezis.jcmir.ru",
+                now
+            )
+            .is_err()
+        );
+        assert!(
+            verify_platform_telegram(
+                &signed(now.timestamp()),
+                "123456:wrong-bot-key",
+                "42",
+                "https://genezis.jcmir.ru",
+                now
+            )
+            .is_err()
+        );
+        let duplicate = format!("{}&auth_date={}", signed(now.timestamp()), now.timestamp());
+        assert!(
+            verify_platform_telegram(
+                &duplicate,
+                "123456:synthetic-wave2-only",
+                "42",
+                "https://genezis.jcmir.ru",
+                now
+            )
+            .is_err()
+        );
+    }
 }

@@ -24,9 +24,7 @@ use super::{
         EXIT_UNAVAILABLE, EXIT_USAGE, ProcessMode, ReadinessInputs, ReadinessVerdict, RecoveryMode,
         RecoverySnapshot, ShutdownCoordinator, evaluate_readiness, install_shutdown_handlers,
     },
-    restore_budget::{
-        RecoveryProjection, RecoveryStateKind, verify_authoritative_recovery_state,
-    },
+    restore_budget::{RecoveryProjection, RecoveryStateKind, verify_authoritative_recovery_state},
     worker_bridge::{DurableWorkerRequest, DurableWorkerService},
 };
 use crate::command_dispatch::{
@@ -235,6 +233,46 @@ fn recovery_projection_to_snapshot(proj: &RecoveryProjection) -> RecoverySnapsho
 /// Shared live readiness and shutdown state evaluated dynamically on every
 /// `/health/ready`, `/v2/contracts/*`, `/v2/op/entry`, `/v2/bootstrap/admit`,
 /// `/internal/worker/admit`, and periodic worker tick.
+/// Server-selected browser/Telegram transport configuration. No query/body can
+/// select pilot capabilities. Test API overrides are explicit server parameters.
+#[derive(Clone, Debug)]
+pub struct BrowserHttpConfig {
+    pub environment: String,
+    pub public_origin: String,
+    pub allowed_browser_origins: Vec<String>,
+    pub webhook_route_id: String,
+    pub telegram_api: super::telegram_bot_api::TelegramApiConfig,
+}
+impl BrowserHttpConfig {
+    pub fn from_static(config: &crate::config::StaticConfig) -> Self {
+        Self {
+            environment: config.environment().into(),
+            public_origin: config
+                .value("public_origin")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .into(),
+            allowed_browser_origins: config
+                .value("allowed_browser_origins")
+                .and_then(Value::as_array)
+                .map(|items| {
+                    items
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default(),
+            webhook_route_id: "platform".into(),
+            telegram_api: super::telegram_bot_api::TelegramApiConfig {
+                base_url: "https://api.telegram.org".into(),
+                ca_cert_path: None,
+                timeout_secs: 10,
+            },
+        }
+    }
+}
+
 pub struct LiveReadinessState {
     pub mode: ProcessMode,
     pub inputs: Arc<RwLock<ReadinessInputs>>,
@@ -245,6 +283,7 @@ pub struct LiveReadinessState {
     pub op_authority_store_path: Option<PathBuf>,
     pub expected_deployment_id: Option<String>,
     pub live_db_probe: Option<LiveDbProbe>,
+    pub browser_config: Option<BrowserHttpConfig>,
 }
 
 impl LiveReadinessState {
@@ -265,7 +304,13 @@ impl LiveReadinessState {
             op_authority_store_path: None,
             expected_deployment_id: None,
             live_db_probe: None,
+            browser_config: None,
         }
+    }
+
+    pub fn with_browser_config(mut self, config: BrowserHttpConfig) -> Self {
+        self.browser_config = Some(config);
+        self
     }
 
     pub fn with_authoritative_sources(
@@ -349,6 +394,13 @@ impl LiveReadinessState {
     }
 
     fn verify_functional_token(&self, token_header: Option<&str>) -> bool {
+        if self
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment != "synthetic")
+        {
+            return false;
+        }
         match (&self.session_adapter, token_header) {
             (Some(adapter), Some(candidate)) => adapter.verify_token(candidate),
             _ => false,
@@ -712,11 +764,7 @@ fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: boo
     let raw_rel = if request_path == "/app" || request_path == "/app/" {
         "index.html"
     } else if let Some(rest) = request_path.strip_prefix("/app/") {
-        if rest.is_empty() {
-            "index.html"
-        } else {
-            rest
-        }
+        if rest.is_empty() { "index.html" } else { rest }
     } else {
         return HttpResponse::json(404, &json!({"error": "ASSET_NOT_FOUND"}));
     };
@@ -800,6 +848,7 @@ fn serve_static_app_asset(release_dir: &Path, request_path: &str, head_only: boo
 fn build_browser_request_meta(
     req: &ParsedHttpRequest,
     bound_addr: SocketAddr,
+    live_state: &LiveReadinessState,
 ) -> BrowserRequestMeta {
     let cookies = parse_cookie_header(req.headers.get("cookie").map(String::as_str));
     BrowserRequestMeta {
@@ -808,7 +857,11 @@ fn build_browser_request_meta(
         csrf_header: req.headers.get("x-csrf-token").cloned(),
         origin_header: req.headers.get("origin").cloned(),
         host_header: req.headers.get("host").cloned(),
-        expected_origin: format!("http://{bound_addr}"),
+        expected_origin: live_state
+            .browser_config
+            .as_ref()
+            .map(|c| c.public_origin.clone())
+            .unwrap_or_else(|| format!("http://{bound_addr}")),
     }
 }
 
@@ -882,7 +935,7 @@ fn handle_contract_dispatch(
                 }),
             );
         };
-        let meta = build_browser_request_meta(req, bound_addr);
+        let meta = build_browser_request_meta(req, bound_addr, live_state);
         let outcome = rt_handle.block_on(svc.dispatch_contract(child_id, &req.body, &meta));
         return HttpResponse::from_browser_outcome(outcome);
     }
@@ -949,7 +1002,12 @@ fn handle_testing_endpoint(
     if !live_state.mode.allows_ingress() {
         return HttpResponse::json(404, &json!({"error": "INGRESS_DISABLED_IN_WORKER_MODE"}));
     }
-    if live_state.session_adapter.is_none() {
+    if live_state.session_adapter.is_none()
+        || live_state
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment != "synthetic")
+    {
         return HttpResponse::json(404, &json!({"error": "ROUTE_NOT_FOUND"}));
     }
     if req.method != "POST" {
@@ -1122,8 +1180,13 @@ fn handle_op_entry(req: &ParsedHttpRequest, live_state: &LiveReadinessState) -> 
     };
 
     let os_now = current_os_unix_secs();
-    match verify_active_op_session(store_path, session_id, session_secret, expected_action, os_now)
-    {
+    match verify_active_op_session(
+        store_path,
+        session_id,
+        session_secret,
+        expected_action,
+        os_now,
+    ) {
         Ok(verified) => {
             if let Some(ref expected_dep) = live_state.expected_deployment_id {
                 if verified.deployment_id != *expected_dep {
@@ -1375,6 +1438,125 @@ fn handle_worker_admit(
     }
 }
 
+fn browser_boundary_allowed(
+    req: &ParsedHttpRequest,
+    config: &BrowserHttpConfig,
+    require_origin: bool,
+) -> bool {
+    let Ok(expected) = url::Url::parse(&config.public_origin) else {
+        return false;
+    };
+    let Some(host) = req.headers.get("host") else {
+        return false;
+    };
+    let Ok(host_url) = url::Url::parse(&format!("{}://{host}/", expected.scheme())) else {
+        return false;
+    };
+    if host_url.origin() != expected.origin()
+        || host_url.path() != "/"
+        || !host_url.username().is_empty()
+        || host_url.password().is_some()
+        || host_url.query().is_some()
+        || host_url.fragment().is_some()
+    {
+        return false;
+    }
+    match req.headers.get("origin") {
+        Some(origin) => {
+            let Ok(parsed) = url::Url::parse(origin) else {
+                return false;
+            };
+            if parsed.path() != "/"
+                || parsed.query().is_some()
+                || parsed.fragment().is_some()
+                || !parsed.username().is_empty()
+                || parsed.password().is_some()
+            {
+                return false;
+            }
+            parsed.origin() == expected.origin()
+                && config.allowed_browser_origins.iter().any(|allowed| {
+                    url::Url::parse(allowed).is_ok_and(|u| u.origin() == parsed.origin())
+                })
+        }
+        None => !require_origin,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_telegram_endpoint(
+    req: &ParsedHttpRequest,
+    bound_addr: SocketAddr,
+    live_state: &LiveReadinessState,
+    browser_service: Option<&BrowserSessionService>,
+    rt_handle: &tokio::runtime::Handle,
+) -> HttpResponse {
+    if !live_state.mode.allows_ingress() {
+        return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
+    let Some(config) = live_state.browser_config.as_ref() else {
+        return HttpResponse::json(503, &json!({"error":"TELEGRAM_TRANSPORT_NOT_CONFIGURED"}));
+    };
+    if req.method != "POST" {
+        return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"}));
+    }
+    let webhook = req.path.starts_with("/v2/telegram/webhook/");
+    if webhook {
+        if req.path.strip_prefix("/v2/telegram/webhook/") != Some(config.webhook_route_id.as_str())
+            || config.webhook_route_id.is_empty()
+            || config.webhook_route_id.contains('/')
+        {
+            return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+        }
+    }
+    if !browser_boundary_allowed(req, config, !webhook) {
+        return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+    }
+    let verdict = live_state.evaluate(AdmissionSurface::ProductIngress);
+    if !verdict.ready {
+        return HttpResponse::json(503, &json!({"error":"NOT_READY","codes":verdict.codes}));
+    }
+    let Some(_guard) = live_state.shutdown.try_admit_request_guard() else {
+        return HttpResponse::json(503, &json!({"error":"DRAINING"}));
+    };
+    let Some(svc) = browser_service else {
+        return HttpResponse::json(503, &json!({"error":"BROWSER_RUNTIME_UNAVAILABLE"}));
+    };
+    if webhook {
+        let bot = super::telegram_platform_bot::PlatformBotConfig {
+            public_origin: config.public_origin.clone(),
+            bot_username: "GenezisPlatformBot".into(),
+            mini_app_path: "/app/".into(),
+            api_config: config.telegram_api.clone(),
+            allow_non_owner_uid_fallback: config.environment == "synthetic"
+                && live_state.session_adapter.is_some()
+                && svc.allow_host_secret_fallback(),
+        };
+        return match super::telegram_platform_bot::handle_webhook_request(
+            svc.secrets_dir(),
+            &bot,
+            req.headers
+                .get("x-telegram-bot-api-secret-token")
+                .map(String::as_str),
+            &req.body,
+        ) {
+            Ok((status, body)) => HttpResponse::json(status, &body),
+            Err(error) => HttpResponse::json(error.status_code, &json!({"error":error.code})),
+        };
+    }
+    let meta = build_browser_request_meta(req, bound_addr, live_state);
+    let outcome = match req.path.as_str() {
+        "/v2/auth/telegram/webapp" => {
+            rt_handle.block_on(svc.handle_telegram_webapp(&req.body, &meta))
+        }
+        "/v2/auth/telegram/owner-bootstrap" => {
+            rt_handle.block_on(svc.handle_telegram_owner_bootstrap(&req.body, &meta))
+        }
+        _ => return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"})),
+    };
+    HttpResponse::from_browser_outcome(outcome)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn route_http_request(
     req: &ParsedHttpRequest,
@@ -1388,6 +1570,62 @@ fn route_http_request(
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
     let head_only = req.method == "HEAD";
+
+    // This older endpoint is a FixtureAuthority bootstrap adapter, not live
+    // Telegram owner admission; keep it absent outside the isolated profile.
+    if req.path == "/v2/bootstrap/admit"
+        && live_state
+            .browser_config
+            .as_ref()
+            .is_some_and(|c| c.environment != "synthetic")
+    {
+        return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
+    // Testing routes are absent in pilot, including unrecognized testing paths.
+    if req.path.starts_with("/v2/testing/")
+        && (live_state.session_adapter.is_none()
+            || live_state
+                .browser_config
+                .as_ref()
+                .is_some_and(|c| c.environment != "synthetic"))
+    {
+        return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+    }
+    if matches!(
+        req.path.as_str(),
+        "/v2/auth/telegram/webapp" | "/v2/auth/telegram/owner-bootstrap"
+    ) || req.path.starts_with("/v2/telegram/webhook/")
+    {
+        return handle_telegram_endpoint(req, bound_addr, live_state, browser_service, rt_handle);
+    }
+    if req.path == "/v2/runtime" || req.path == "/v2/runtime/capabilities" {
+        if req.method != "GET" || !live_state.mode.allows_ingress() {
+            return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
+        }
+        if let Some(config) = live_state.browser_config.as_ref() {
+            if config.environment == "pilot" && !browser_boundary_allowed(req, config, false) {
+                return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+            }
+        }
+        let environment = live_state
+            .browser_config
+            .as_ref()
+            .map(|c| c.environment.as_str())
+            .unwrap_or("synthetic");
+        return HttpResponse::json(
+            200,
+            &json!({"environment":environment,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
+        );
+    }
+    if req.path.starts_with("/v2/") {
+        if let Some(config) = live_state.browser_config.as_ref() {
+            if config.environment == "pilot"
+                && !browser_boundary_allowed(req, config, req.method == "POST")
+            {
+                return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+            }
+        }
+    }
 
     if req.path == "/health/live" {
         if req.method != "GET" && !head_only {
@@ -1596,7 +1834,9 @@ impl BoundHttpServer {
             let beats_clone = Arc::clone(&worker_heartbeats);
             let worker_service_for_loop = worker_service.clone();
             let handle_clone = rt_handle.clone();
-            let interval = config.worker_heartbeat_interval.max(Duration::from_millis(5));
+            let interval = config
+                .worker_heartbeat_interval
+                .max(Duration::from_millis(5));
             Some(thread::spawn(move || {
                 while !state_clone.shutdown.sync_from_signal() {
                     let verdict = state_clone.evaluate(AdmissionSurface::WorkerAdmission);
@@ -1853,7 +2093,8 @@ mod tests {
         assert_eq!(v["post_cold"], false);
 
         // 3. Static /app/ and /app/assets/app.js
-        let (st, ct, body) = raw_http_request(addr, "GET /app/ HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        let (st, ct, body) =
+            raw_http_request(addr, "GET /app/ HTTP/1.1\r\nHost: localhost\r\n\r\n");
         assert_eq!(st, 200);
         assert!(ct.starts_with("text/html"));
         assert!(String::from_utf8_lossy(&body).contains("GENEZIS_DEV23_APP"));
@@ -1887,8 +2128,7 @@ mod tests {
         assert_eq!(v["error"], "INVALID_ASSET_PATH");
 
         // 6. POST /v2/contracts/dev09.fixture.echo.v1 missing manifest -> 400 JSON
-        let echo_body =
-            r#"{"request_id":"req-1","scope_id":"fixture-tenant-a","input":{"text":"hello-dev23"}}"#;
+        let echo_body = r#"{"request_id":"req-1","scope_id":"fixture-tenant-a","input":{"text":"hello-dev23"}}"#;
         let req_bad_manifest = format!(
             "POST /v2/contracts/dev09.fixture.echo.v1 HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{}",
             echo_body.len(),
@@ -2158,7 +2398,12 @@ mod tests {
                 None,
                 Some(state_path.clone()),
             )
-            .with_authoritative_sources(Some(trust_path.clone()), None, None, Some(probe)),
+            .with_authoritative_sources(
+                Some(trust_path.clone()),
+                None,
+                None,
+                Some(probe),
+            ),
         );
 
         let mut cfg = ServeRuntimeConfig::new(
@@ -2316,8 +2561,7 @@ mod tests {
         assert_eq!(v["error"], "BOOTSTRAP_RUNTIME_UNAVAILABLE");
 
         // Revoking OP session immediately blocks /v2/op/entry with 401 even while READY!
-        revoke_op_session(&op_store_path, &op_sess.session_id, now + 1)
-            .expect("revoke op session");
+        revoke_op_session(&op_store_path, &op_sess.session_id, now + 1).expect("revoke op session");
         let (st, _, _) = raw_http_request(addr, &req_op_valid);
         assert_eq!(st, 401);
 
@@ -2384,16 +2628,22 @@ mod tests {
         let web_root = release_dir.join("web");
         fs::create_dir_all(web_root.join("assets")).expect("create web/assets");
         fs::create_dir_all(web_root.join("vendor")).expect("create web/vendor");
-        fs::write(web_root.join("index.html"), b"<!doctype html><div id='root'></div>")
-            .expect("write index");
-        fs::write(web_root.join("assets/app.js"), b"console.log('ok');")
-            .expect("write js");
-        fs::write(web_root.join("vendor/telegram-web-app.js"), b"window.Telegram={};")
-            .expect("write vendor");
+        fs::write(
+            web_root.join("index.html"),
+            b"<!doctype html><div id='root'></div>",
+        )
+        .expect("write index");
+        fs::write(web_root.join("assets/app.js"), b"console.log('ok');").expect("write js");
+        fs::write(
+            web_root.join("vendor/telegram-web-app.js"),
+            b"window.Telegram={};",
+        )
+        .expect("write vendor");
 
         let inputs = Arc::new(RwLock::new(healthy_inputs()));
         let shutdown = Arc::new(ShutdownCoordinator::new());
-        let adapter = FunctionalSessionAdapter::from_token("dev25-adapter-secret").expect("adapter");
+        let adapter =
+            FunctionalSessionAdapter::from_token("dev25-adapter-secret").expect("adapter");
         let live_state = Arc::new(LiveReadinessState::new(
             ProcessMode::Ingress,
             inputs,
@@ -2462,5 +2712,77 @@ mod tests {
         let outcome = handle.join().expect("join spa server");
         assert_eq!(outcome.exit_code, EXIT_OK);
         let _ = fs::remove_dir_all(&release_dir);
+    }
+}
+
+#[cfg(test)]
+mod live01_route_tests {
+    use super::*;
+    #[test]
+    fn live01_pilot_host_origin_and_server_capabilities() {
+        let config = BrowserHttpConfig {
+            environment: "pilot".into(),
+            public_origin: "https://genezis.jcmir.ru".into(),
+            allowed_browser_origins: vec!["https://genezis.jcmir.ru".into()],
+            webhook_route_id: "platform".into(),
+            telegram_api: super::super::telegram_bot_api::TelegramApiConfig {
+                base_url: "https://api.telegram.org".into(),
+                ca_cert_path: None,
+                timeout_secs: 10,
+            },
+        };
+        let mut req = ParsedHttpRequest {
+            method: "POST".into(),
+            path: "/v2/auth/telegram/webapp".into(),
+            headers: BTreeMap::from([
+                ("host".into(), "genezis.jcmir.ru".into()),
+                ("origin".into(), "https://genezis.jcmir.ru".into()),
+            ]),
+            body: Vec::new(),
+        };
+        assert!(browser_boundary_allowed(&req, &config, true));
+        req.headers.remove("origin");
+        assert!(!browser_boundary_allowed(&req, &config, true));
+        assert!(browser_boundary_allowed(&req, &config, false));
+        req.headers.insert("host".into(), "attacker.invalid".into());
+        req.headers
+            .insert("origin".into(), "https://attacker.invalid".into());
+        assert!(!browser_boundary_allowed(&req, &config, true));
+        let state = LiveReadinessState::new(
+            ProcessMode::All,
+            Arc::new(RwLock::new(ReadinessInputs::fail_closed())),
+            Arc::new(ShutdownCoordinator::new()),
+            Some(FunctionalSessionAdapter {
+                token: "synthetic-adapter-token".into(),
+            }),
+            None,
+        )
+        .with_browser_config(config);
+        assert!(!state.verify_functional_token(Some("synthetic-adapter-token")));
+        let dispatcher = build_core_ops_dispatcher().unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        for path in [
+            "/v2/testing/synthetic-entry",
+            "/v2/testing/unknown",
+            "/v2/bootstrap/admit",
+            "/v2/telegram/webhook/wrong-route",
+        ] {
+            req.path = path.into();
+            let response = route_http_request(
+                &req,
+                "127.0.0.1:8080".parse().unwrap(),
+                Path::new("/tmp/unused-live01"),
+                &state,
+                &dispatcher,
+                None,
+                None,
+                None,
+                runtime.handle(),
+            );
+            assert_eq!(response.status, 404);
+        }
     }
 }

@@ -18,7 +18,12 @@ pub(crate) struct UowBinding {
     inner: TransactionBinding,
 }
 impl UowBinding {
-    pub(crate) fn matches_commit(&self,receipt:&crate::postgres::unit_of_work::CommitReceipt)->bool{receipt.matches_binding(&self.inner)}
+    pub(crate) fn matches_commit(
+        &self,
+        receipt: &crate::postgres::unit_of_work::CommitReceipt,
+    ) -> bool {
+        receipt.matches_binding(&self.inner)
+    }
 
     pub(crate) fn matches(&self, other: &Self) -> bool {
         self.inner.matches(&other.inner)
@@ -108,14 +113,33 @@ pub(crate) struct IdentityUnitOfWork {
     bootstrap: Option<BootstrapWriteFence>,
 }
 impl IdentityUnitOfWork {
-    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
-    pub(crate) async fn commit_project(self,mfa:crate::mfa::store::MfaCompletion,session:SessionCompletion,subject:&ServerVerifiedSubject,ingress:&TrustedSessionIngress,service:&super::session::PreparedSessionMac<'_>)->Result<SessionCommitReceipt> {
-        if !self.kernel.matches_binding(mfa.binding()) {return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));}
-        self.commit_current(session,subject,ingress,None,service).await
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) async fn commit_project(
+        self,
+        mfa: crate::mfa::store::MfaCompletion,
+        session: SessionCompletion,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        service: &super::session::PreparedSessionMac<'_>,
+    ) -> Result<SessionCommitReceipt> {
+        if !self.kernel.matches_binding(mfa.binding()) {
+            return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));
+        }
+        self.commit_current(session, subject, ingress, None, service)
+            .await
     }
     // Crate-private trusted storage plumbing, never a handler/user connection.
-    pub(crate) fn mfa_kernel(&mut self) -> &mut UnitOfWork { &mut self.kernel }
-    pub(crate) async fn commit_mfa(self, completion: crate::mfa::store::MfaCompletion) -> Result<CommitReceipt> {
+    pub(crate) fn mfa_kernel(&mut self) -> &mut UnitOfWork {
+        &mut self.kernel
+    }
+    pub(crate) async fn commit_mfa(
+        self,
+        completion: crate::mfa::store::MfaCompletion,
+    ) -> Result<CommitReceipt> {
         self.kernel.commit_mfa(completion).await
     }
 
@@ -1023,7 +1047,9 @@ impl IdentityUnitOfWork {
         let operation = change.operation();
         if !matches!(
             operation,
-            SessionOperation::Refresh | SessionOperation::Revoke | SessionOperation::ProjectTransition
+            SessionOperation::Refresh
+                | SessionOperation::Revoke
+                | SessionOperation::ProjectTransition
         ) {
             return self.reject(TransactionErrorKind::InvalidRequest);
         }
@@ -3067,5 +3093,329 @@ impl IdentityUnitOfWork {
             Ok(v) => Ok(v),
             Err(_) => self.reject(TransactionErrorKind::InvalidState),
         }
+    }
+}
+
+// Explicit platform Telegram provider ports in the EXISTING Identity primary/UOW.
+// This small additive registry records real server-installed bot configuration;
+// it is NOT a synthetic BYOB binding or an owner/grant inserted through SQL.
+// Existing identity/session/provider/receipt/audit tables and constraints stay intact.
+use super::audience::{TELEGRAM_PLATFORM_BINDING_ID, TelegramProviderAdmission};
+use super::session::{PendingTelegramSession, TelegramSessionPlan};
+pub(crate) struct TelegramIdentity {
+    binding: UowBinding,
+    subject_id: String,
+    epoch: i64,
+    owner: bool,
+}
+impl TelegramIdentity {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn subject_id(&self) -> &str {
+        &self.subject_id
+    }
+    pub(crate) fn epoch(&self) -> i64 {
+        self.epoch
+    }
+    pub(crate) fn is_owner(&self) -> bool {
+        self.owner
+    }
+}
+/// Only a current access-hash/current identity/provider/application join mints it.
+pub(crate) struct CurrentTelegramSession {
+    binding: UowBinding,
+    record: SessionRecord,
+    configured_owner: u64,
+    claimed_owner: Option<String>,
+}
+impl CurrentTelegramSession {
+    /// Consume the store proof obtained after browser cookie verification.
+    /// Re-read current credentials and epochs in the very same transaction;
+    /// neither role flags nor caller-supplied identity metadata mint an actor.
+    pub(crate) async fn into_verified_actor(
+        self,
+        uow: &mut IdentityUnitOfWork,
+    ) -> Result<crate::mfa::shared::VerifiedActor> {
+        let clock = uow.db_utc().await?;
+        self.ensure_uow(uow, &clock)?;
+        let current = uow
+            .current_telegram_session(
+                self.record.id.as_str(),
+                &hex32(&self.record.access_token_hash),
+            )
+            .await?;
+        let clock = uow.db_utc().await?;
+        let session =
+            super::session::AuthenticatedSession::from_current_telegram(current, uow, &clock)
+                .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        crate::mfa::shared::VerifiedActor::from_session(&session, uow)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
+    }
+
+    pub(crate) fn record(&self) -> &SessionRecord {
+        &self.record
+    }
+    pub(crate) fn subject_id(&self) -> &str {
+        self.record.subject_id.as_str()
+    }
+    pub(crate) fn session_id(&self) -> &str {
+        self.record.id.as_str()
+    }
+    pub(crate) fn configured_owner(&self) -> u64 {
+        self.configured_owner
+    }
+    pub(crate) fn claimed_owner(&self) -> Option<&str> {
+        self.claimed_owner.as_deref()
+    }
+    pub(crate) fn ensure_uow(&self, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<()> {
+        if !uow.matches_binding(&self.binding)
+            || !uow.matches_binding(clock.binding())
+            || self.record.check_deadlines(clock.value(), true).is_err()
+        {
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        Ok(())
+    }
+}
+impl IdentityUnitOfWork {
+    /// Minimal FUNCTIONAL_TEST additive provider registry, installed atomically
+    /// under the existing GLOBAL lock. No ALTER of historical identity schemas,
+    /// new pool, migration reset, credential values or raw initData persistence.
+    async fn telegram_application(&mut self, proof: &TelegramProviderAdmission) -> Result<()> {
+        let clock = self.db_utc().await?;
+        if proof.ensure_current(clock.value()).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        self.kernel.run(|conn|Box::pin(async move {
+            sqlx::query("CREATE TABLE IF NOT EXISTS dev10_identity.telegram_application (id varchar(128) PRIMARY KEY, bot_id text NOT NULL, public_origin text NOT NULL, configured_owner_id text NOT NULL, version bigint NOT NULL CHECK(version>0), enabled boolean NOT NULL, claimed_owner_subject_id varchar(128), claimed_session_id varchar(128), owner_receipt_id varchar(128), CHECK ((claimed_owner_subject_id IS NULL AND claimed_session_id IS NULL AND owner_receipt_id IS NULL) OR (claimed_owner_subject_id IS NOT NULL AND claimed_session_id IS NOT NULL AND owner_receipt_id IS NOT NULL)))").execute(conn).await?; Ok(())
+        })).await?;
+        let bot = proof.bot_id().to_string();
+        let owner = proof.configured_owner().to_string();
+        let origin = proof.subject().audience().origin().to_owned();
+        let b = bot.clone();
+        let o = owner.clone();
+        let p = origin.clone();
+        self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query("INSERT INTO dev10_identity.telegram_application(id,bot_id,public_origin,configured_owner_id,version,enabled) VALUES($1,$2,$3,$4,1,true) ON CONFLICT(id) DO NOTHING").bind(TELEGRAM_PLATFORM_BINDING_ID).bind(b).bind(p).bind(o).execute(conn).await?;Ok(())
+        })).await?;
+        let row:Option<(String,String,String,i64,bool)>=self.kernel.run(|conn|Box::pin(async move {sqlx::query_as("SELECT bot_id,public_origin,configured_owner_id,version,enabled FROM dev10_identity.telegram_application WHERE id=$1 FOR UPDATE").bind(TELEGRAM_PLATFORM_BINDING_ID).fetch_optional(conn).await})).await?;
+        if row != Some((bot, origin, owner, 1, true)) {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(())
+    }
+    pub(crate) async fn admit_telegram_identity(
+        &mut self,
+        proof: &TelegramProviderAdmission,
+    ) -> Result<TelegramIdentity> {
+        self.telegram_application(proof).await?;
+        let subject = proof.subject_id();
+        let s = subject.clone();
+        let now = self.db_utc().await?.value().to_rfc3339();
+        let stamp = now.clone();
+        self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query("INSERT INTO dev10_identity.internal_identity(id,version,created_at,updated_at,state,identity_epoch) VALUES($1,1,$2::text::timestamptz,$2::text::timestamptz,'ESTABLISHED',1) ON CONFLICT(id) DO NOTHING").bind(s).bind(stamp).execute(conn).await?;Ok(())
+        })).await?;
+        let s = subject.clone();
+        let row:Option<(i64,String)>=self.kernel.run(move|conn|Box::pin(async move {sqlx::query_as("SELECT identity_epoch,state FROM dev10_identity.internal_identity WHERE id=$1 FOR UPDATE").bind(s).fetch_optional(conn).await})).await?;
+        let Some((epoch, state)) = row else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        if epoch < 1 || state != "ESTABLISHED" {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let audience = proof.subject().audience().as_str().to_owned();
+        let external = proof.user_id().to_string();
+        let a = audience.clone();
+        let e = external.clone();
+        let old:Option<(String,String)>=self.kernel.run(move|conn|Box::pin(async move {sqlx::query_as("SELECT identity_id,state FROM dev10_identity.provider_binding WHERE provider='TELEGRAM' AND audience=$1 AND provider_subject=$2 FOR UPDATE").bind(a).bind(e).fetch_optional(conn).await})).await?;
+        if let Some((id, state)) = old {
+            if id != subject || state != "VERIFIED" {
+                return self.reject(TransactionErrorKind::AuthorityUnavailable);
+            }
+        } else {
+            let id = super::principal::IdentityId::generate()
+                .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+                .as_str()
+                .to_owned();
+            let s = subject.clone();
+            self.kernel.run(move|conn|Box::pin(async move {sqlx::query("INSERT INTO dev10_identity.provider_binding(id,version,created_at,updated_at,identity_id,provider,audience,provider_subject,verified_at,state) VALUES($1,1,$2::text::timestamptz,$2::text::timestamptz,$3,'TELEGRAM',$4,$5,$2::text::timestamptz,'VERIFIED')").bind(id).bind(now).bind(s).bind(audience).bind(external).execute(conn).await?;Ok(())})).await?;
+        }
+        let owner = self.telegram_owner_claimed().await?.as_deref() == Some(subject.as_str());
+        Ok(TelegramIdentity {
+            binding: self.binding(),
+            subject_id: subject,
+            epoch,
+            owner,
+        })
+    }
+    pub(crate) async fn telegram_replay_session(
+        &mut self,
+        proof: &TelegramProviderAdmission,
+    ) -> Result<Option<String>> {
+        let subject = proof.subject_id();
+        let key = proof.replay_key().to_owned();
+        self.kernel.run(move|conn|Box::pin(async move {sqlx::query_scalar("SELECT session_id FROM dev10_identity.session_receipt WHERE operation='telegram.webapp.establish.v1' AND actor_id=$1 AND key_digest=$2 FOR UPDATE").bind(subject).bind(key).fetch_optional(conn).await})).await
+    }
+    pub(crate) async fn current_telegram_session(
+        &mut self,
+        id: &str,
+        access_hash: &str,
+    ) -> Result<CurrentTelegramSession> {
+        let locked = self
+            .lock_session(id)
+            .await?
+            .ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        let clock = self.db_utc().await?;
+        let row = SessionRecord::from_locked(&locked)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        if locked.row.access_token_hash != access_hash
+            || row.check_deadlines(clock.value(), true).is_err()
+            || locked.row.audience_binding_id.as_deref() != Some(TELEGRAM_PLATFORM_BINDING_ID)
+            || locked.row.audience_source_kind != "BOT_BINDING"
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let subject = locked.row.subject_id.clone();
+        let audience = locked.row.audience.clone();
+        let epoch = locked.row.identity_epoch;
+        let external = subject
+            .strip_prefix("subj-tg-")
+            .and_then(|v| v.parse::<u64>().ok())
+            .filter(|v| *v > 0)
+            .ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?
+            .to_string();
+        let a = audience.clone();
+        let s = subject.clone();
+        let identity_ok:bool=self.kernel.run(move|conn|Box::pin(async move {sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.internal_identity i JOIN dev10_identity.provider_binding p ON p.identity_id=i.id WHERE i.id=$1 AND i.state='ESTABLISHED' AND i.identity_epoch=$2 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND p.audience=$3 AND p.provider_subject=$4)").bind(s).bind(epoch).bind(a).bind(external).fetch_one(conn).await})).await?;
+        let app:Option<(String,i64,bool,String,Option<String>)>=self.kernel.run(|conn|Box::pin(async move {sqlx::query_as("SELECT bot_id,version,enabled,configured_owner_id,claimed_owner_subject_id FROM dev10_identity.telegram_application WHERE id=$1 FOR UPDATE").bind(TELEGRAM_PLATFORM_BINDING_ID).fetch_optional(conn).await})).await?;
+        let Some((bot, version, enabled, owner, claimed_owner)) = app else {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        };
+        if !identity_ok
+            || bot != audience
+            || version != 1
+            || !enabled
+            || locked.row.binding_epoch != Some(1)
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let owner = owner
+            .parse::<u64>()
+            .ok()
+            .filter(|v| *v > 0)
+            .ok_or_else(|| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        // Every live session must have the actual same-TX provider admission
+        // receipt and audit. A forged SQL Session or fixture cookie is not enough.
+        let s = subject.clone();
+        let sid = id.to_owned();
+        let admitted:bool=self.kernel.run(move|conn|Box::pin(async move {sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id WHERE r.operation='telegram.webapp.establish.v1' AND r.actor_id=$1 AND r.session_id=$2)").bind(s).bind(sid).fetch_one(conn).await})).await?;
+        if !admitted {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(CurrentTelegramSession {
+            binding: self.binding(),
+            record: row,
+            configured_owner: owner,
+            claimed_owner,
+        })
+    }
+    async fn append_telegram_receipt(
+        &mut self,
+        record: &SessionRecord,
+        operation: &'static str,
+        key: &str,
+    ) -> Result<String> {
+        let id = super::principal::IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let audit = super::principal::IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let receipt = id.clone();
+        let actor = record.subject_id.as_str().to_owned();
+        let session = record.id.as_str().to_owned();
+        let version = physical_counter(&record.version)?;
+        let generation = physical_counter(&record.refresh_generation)?;
+        let epoch = physical_counter(&record.identity_epoch)?;
+        let key = key.to_owned();
+        self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$8,jsonb_build_object('session_id',$4::text,'subject_id',$3::text),clock_timestamp())").bind(&receipt).bind(operation).bind(&actor).bind(&session).bind(version).bind(generation).bind(epoch).bind(key).execute(&mut *conn).await?;
+            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())").bind(audit).bind(receipt).bind(operation).bind(actor).bind(session).bind(version).bind(generation).execute(&mut *conn).await?;Ok(())
+        })).await?;
+        Ok(id)
+    }
+    pub(crate) async fn stage_telegram_session(
+        &mut self,
+        proof: &TelegramProviderAdmission,
+        identity: &TelegramIdentity,
+        plan: TelegramSessionPlan,
+    ) -> Result<PendingTelegramSession> {
+        let clock = self.db_utc().await?;
+        if !plan.matches_uow(self)
+            || !self.matches_binding(identity.binding())
+            || proof.ensure_current(clock.value()).is_err()
+            || identity.subject_id() != plan.record().subject_id.as_str()
+            || self.telegram_replay_session(proof).await?.is_some()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let row = plan.record();
+        if physical_counter(&row.identity_epoch)? != identity.epoch()
+            || row.validate_shape().is_err()
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let json = session_json(row)?.to_string();
+        self.kernel.run(move|conn|Box::pin(async move {sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n").bind(json).execute(conn).await?;Ok(())})).await?;
+        self.append_telegram_receipt(row, "telegram.webapp.establish.v1", proof.replay_key())
+            .await?;
+        Ok(PendingTelegramSession::staged(plan, self))
+    }
+    pub(crate) async fn telegram_owner_claimed(&mut self) -> Result<Option<String>> {
+        self.kernel.run(|conn|Box::pin(async move {sqlx::query_scalar::<_,Option<String>>("SELECT claimed_owner_subject_id FROM dev10_identity.telegram_application WHERE id=$1 FOR UPDATE").bind(TELEGRAM_PLATFORM_BINDING_ID).fetch_one(conn).await})).await
+    }
+    /// Authority lifecycle's closed configured-owner permit is mandatory. This
+    /// storage routine never selects an owner from request/first visitor data.
+    pub(crate) async fn stage_telegram_owner(
+        &mut self,
+        permit: &crate::project_team::project::ConfiguredOwnerPermit,
+        current: &CurrentTelegramSession,
+        plan: TelegramSessionPlan,
+    ) -> Result<PendingTelegramSession> {
+        let clock = self.db_utc().await?;
+        if !plan.matches_uow(self)
+            || permit.ensure_current(self, current, &clock).is_err()
+            || plan.record().id.as_str() != current.session_id()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let old = physical_counter(&current.record.version)?;
+        let id = current.session_id().to_owned();
+        let json = session_json(plan.record())?.to_string();
+        let affected=self.kernel.run(move|conn|Box::pin(async move {sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,last_activity_at=n.last_activity_at,hard_expires_at=n.hard_expires_at,inactivity_seconds=n.inactivity_seconds,authority_class=n.authority_class,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,refresh_generation=n.refresh_generation FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3 AND s.state='ACTIVE'").bind(json).bind(id).bind(old).execute(conn).await.map(|r|r.rows_affected())})).await?;
+        if affected != 1 {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let receipt = self
+            .append_telegram_receipt(
+                plan.record(),
+                "telegram.owner.bootstrap.v1",
+                permit.digest(),
+            )
+            .await?;
+        let subject = current.subject_id().to_owned();
+        let sid = current.session_id().to_owned();
+        let configured = current.configured_owner().to_string();
+        let affected=self.kernel.run(move|conn|Box::pin(async move {sqlx::query("UPDATE dev10_identity.telegram_application SET claimed_owner_subject_id=$1,claimed_session_id=$2,owner_receipt_id=$3 WHERE id=$4 AND configured_owner_id=$5 AND claimed_owner_subject_id IS NULL AND enabled AND version=1").bind(subject).bind(sid).bind(receipt).bind(TELEGRAM_PLATFORM_BINDING_ID).bind(configured).execute(conn).await.map(|r|r.rows_affected())})).await?;
+        if affected != 1 {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(PendingTelegramSession::staged(plan, self))
     }
 }

@@ -537,3 +537,71 @@ mod tests {
         );
     }
 }
+
+/// Configured platform-owner admission is distinct from FIRST_OWNER project MFA.
+/// It registers the one preinstalled owner, NOT a tenant grant, fake enrollment,
+/// synthetic nomination, or activation of an existing project's owner rights.
+pub(crate) struct ConfiguredOwnerPermit {
+    binding: UowBinding,
+    subject_id: String,
+    session_id: String,
+    owner_id: u64,
+    digest: String,
+}
+impl ConfiguredOwnerPermit {
+    pub(crate) fn digest(&self) -> &str {
+        &self.digest
+    }
+    pub(crate) fn ensure_current(
+        &self,
+        uow: &IdentityUnitOfWork,
+        current: &crate::identity::store::CurrentTelegramSession,
+        clock: &DbUtc,
+    ) -> ProjectTeamResult<()> {
+        current.ensure_uow(uow, clock).map_err(denied)?;
+        if !uow.matches_binding(&self.binding)
+            || current.subject_id() != self.subject_id
+            || current.session_id() != self.session_id
+            || current.configured_owner() != self.owner_id
+            || current.claimed_owner().is_some()
+        {
+            return Err(ProjectTeamError::Denied);
+        }
+        Ok(())
+    }
+}
+/// Only a real current typed Telegram Session (provider admission + matching
+/// access hash + live identity/application joins) and CURRENT mounted owner ID
+/// enter this existing owner lifecycle. There is NO first-visitor fallback.
+pub(crate) fn configured_owner_permit(
+    uow: &IdentityUnitOfWork,
+    current: &crate::identity::store::CurrentTelegramSession,
+    clock: &DbUtc,
+    configured_owner: &str,
+) -> ProjectTeamResult<ConfiguredOwnerPermit> {
+    use sha2::{Digest, Sha256};
+    current.ensure_uow(uow, clock).map_err(denied)?;
+    let owner = configured_owner
+        .parse::<u64>()
+        .ok()
+        .filter(|v| *v > 0)
+        .ok_or(ProjectTeamError::Denied)?;
+    if current.configured_owner() != owner
+        || current.subject_id() != crate::core_ops::telegram_auth::telegram_subject_id(owner)
+        || current.claimed_owner().is_some()
+    {
+        return Err(ProjectTeamError::Denied);
+    }
+    let digest =
+        Sha256::digest(format!("configured-owner:{owner}:{}", current.session_id()).as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+    Ok(ConfiguredOwnerPermit {
+        binding: uow.binding(),
+        subject_id: current.subject_id().into(),
+        session_id: current.session_id().into(),
+        owner_id: owner,
+        digest,
+    })
+}
