@@ -592,6 +592,23 @@ async fn connected_scenario(pilot: &mut PreparedPilot) -> Result<BTreeMap<u8, bo
     observed.insert(5, true);
     // Missing producer/worker outcome is a real failure, never an empty PASS.
     observed_policy_effect(pilot, &browser).await?;
+    let effects = mock_counts(pilot)?;
+    let methods = [
+        "approveChatJoinRequest",
+        "declineChatJoinRequest",
+        "restrictChatMember",
+        "deleteMessage",
+    ];
+    let effect_calls = |counts: &serde_json::Value| {
+        methods
+            .iter()
+            .map(|method| counts[*method].as_u64().unwrap_or(0))
+            .sum::<u64>()
+    };
+    require(
+        effect_calls(&effects) > effect_calls(&started),
+        "LIVE_ACT_ACTUAL_POLICY_ADAPTER_CALL_MISSING",
+    )?;
     observed.insert(6, true);
     require(
         browser.persisted_after_restart
