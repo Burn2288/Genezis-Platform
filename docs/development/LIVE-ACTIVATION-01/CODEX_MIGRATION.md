@@ -1,5 +1,21 @@
 # Antigravity → Codex / RECOVERY-00
 
+## CLOUD STREAM RECOVERY-01 — расширенная проверка и фактические обращения
+
+2026-12-10. Проверен полный текущий каталог234 инструментов по названиям И описаниям, включая альтернативные namespace/session/chat/task/cloud capabilities. Переименованный канал чтения/отправки/ожидания инженерных чатов не найден. Codex Document Control описывает только document sessions Word/Excel/PowerPoint/Sheets, не engineering chats; Pages comments/automations и security scan tasks также не адресуют эти5 threads. Они не использовались как подмена канала. Два штатных поиска plugin directory (Codex cloud threads sessions tasks / Codex App Tools) не вернули подходящего канала; каталог не объявляется исчерпывающим.
+
+Найден и фактически проверен штатный CLI codex-cli0.174.0-alpha.17. Его help предоставляет cloud list/status, resume --cloud и queue --thread (UUID либо точное имя). После read-only проверки с обычным профилем пользователя cloud list --json --limit20 вернул tasks=[],cursor=null,exit0. Это НЕ доказательство отсутствия5 owner-visible durable chats: данный Cloud task listing их не разрешил. cloud status для exact Stream1 UUID вернул404 Invalid task ID.
+
+**Выполнена реальная попытка отправки опубликованного полного назначения каждому из5 существующих UUID**, без создания threads, resume или агентов. Перед текстом указаны ожидаемые имя/ID/hostId и обязательная проверка конфликтующего поручения. Для ВСЕХ5 codex queue --thread UUID --message ... вернул exit1: `failed to queue session message: thread/queue/add failed: failed to read thread: invalid thread-store request: no rollout found for thread id <exact UUID> (code -32603)`. По точному имени Genezis_Platform_Stream 1: `No active session found matching 'Genezis_Platform_Stream 1'`, exit1. Сообщения не доставлены. Это фактический отрицательный результат обращения, не предположение по отсутствию4 прежних MCP имён.
+
+Штатные дополнительные проверки: codex mcp list --json (в отчёт выведены только names/enabled) показал codex_app enabled=false, cua_repl/node_repl enabled=true. codex mcp get подтвердил codex_app STDIO, enabled=false,disabled_reason=null; секретные env/URL/неизвестные аргументы не выводились, сервер не включался вслепую. codex doctor --summary подтвердил configured auth и provider connectivity; local thread inventory имеет отсутствующие rollout records, daemon not running/ephemeral mode. Не связывать эти предупреждения с конкретными5 cloud chats без доказательства и не изменять внутренние DB. CLI store не дал прочитать/адресовать эти durable IDs; доступность UI владельцу не оспаривается.
+
+Актуальный блокер: **ROOT_THREAD_TOOLS_NOT_EXPOSED + CLI_CANNOT_RESOLVE_EXISTING_DURABLE_THREADS**. Требуется штатная поверхность управления облачными чатами в ROOT (либо поддерживаемый подключённый канал, действительно разрешающий эти existing IDs). Одного знания UUID недостаточно, когда фактический read/queue отклоняет его. Нет private IPC/неофициальных API/DB изменений/UI automation/новых сессий/субагентов/однопоточной замены. Все5 assignments остаются готовыми в GitHub.
+
+Статусы: CODEX_STREAM_DISCOVERY=BLOCKED; EXISTING_STREAMS_FOUND=NOT_VERIFIED_BY_ROOT (владелец визуально подтвердил5/5); STREAM_ASSIGNMENTS_DELIVERED=0/5. Current execution states неизвестны. Engineering35%,delta0; ROOT29%; physical Streams1–5=0% подтверждённого исполнения; Wave0/1=100%,Wave2/3/4/Final=0%. После восстановления канала ROOT сам читает status, направляет задания, получает GitHub результаты, проверяет и интегрирует. Main/VDS/Cloudflare/product не изменены.
+
+Документация штатных CLI/MCP возможностей: https://learn.chatgpt.com/docs/cli/reference и https://learn.chatgpt.com/docs/extend/mcp?surface=cli . Публичные issue reports не использованы как доказательство причины в текущем аккаунте.
+
 ## Приоритетная CODEX SWARM CORRECTION — 2026-12-10
 
 CODEX_RECOVERY=ACCEPTED; engineering_progress=35%, delta0. Текущий принятый checkpoint033fa1817cf43fd5579c306998a32a797dd72efb/tree6f1cb18022b7f8cb79a9e90e803bf542180697c5. Main a08f7feccaec2b3c4488d136c32d33c7265d33d4 неизменяемый. Wave0/1 завершены, не повторять. Product Base для всех назначений — edb4bde7b6efaa964cfb805bd7b179bfbc45c5a7/treebcc2d7468debfb34989db7359059ec1ae1b78fe1.
