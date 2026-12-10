@@ -76,3 +76,19 @@ Delivery readiness is documentary only. Functional integration remains PARTIAL_W
 - [API_SEAMS.md](https://github.com/Burn2288/Genezis-Platform/blob/f0e2f70a4a6bef340c732b012a6eba34ffb79a98/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md)
 - [OWNERSHIP.md](https://github.com/Burn2288/Genezis-Platform/blob/f0e2f70a4a6bef340c732b012a6eba34ffb79a98/docs/development/LIVE-ACTIVATION-01/OWNERSHIP.md)
 - [AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md](https://github.com/Burn2288/Genezis-Platform/blob/f0e2f70a4a6bef340c732b012a6eba34ffb79a98/docs/development/LIVE-ACTIVATION-01/AUDITOR_OWNERSHIP_DISPOSITION_2026-12-10.md)
+
+## Intermediate integrated Cargo check (NOT_FUNCTIONAL_PASS)
+
+ROOT assigned a narrow ordinary Cargo check of published intermediate source `a2deaf3310daafbe00d4de898bb3235d0b39294e`, tree `b128cffa40574c6c0a8b405b5287bb83e3dc3de8`. This includes the ROOT-reported S1 login/current-actor bridge acc9a44c, S2 767b8982 and accepted S3/S4 components. Browser wizard/worker integration was still in progress: this is **not WAVE2_FINAL** or a full delta review.
+
+Actual Linux command, from the exact source's normal workspace root:
+
+```sh
+CARGO_HOME=/workspace/dev01-s5-tools/cargo RUSTUP_HOME=/workspace/dev01-s5-tools/rustup CARGO_TARGET_DIR=/workspace/s5-live01-check-target /workspace/dev01-s5-tools/cargo/bin/cargo +1.85.0 check --locked --offline -p genezis-core --release
+```
+
+Result: exit **0**, `Finished release profile [optimized] target(s) in 59.11s`; Cargo `1.85.0 (d73d2caf9 2024-12-31)`. Warnings were emitted; this is not a warning-free claim. No compiler error/file-owner remediation is required by this run. Local full diagnostic log: `/tmp/s5-a2deaf33-cargo-check.log` (ephemeral, not a published artifact).
+
+The initial complete temporary checkout exhausted disk space before the check. A separate detached sparse checkout at `/workspace/s5-live01-sparse-a2deaf33` materialized root manifests plus actual `apps`, `crates`, `vendor`, `migrations`; the ordinary Cargo graph was used without module-mount harness, replacement modules or manifest edits. Prior working copies were preserved. Initial setup attempts did not produce compiler results; the successful command above is the reported check. Source HEAD/tree matched the assigned revision and `git status --porcelain` was empty after the check. Target output is external to the checkout.
+
+Scope is compile checking only: no linked release artifact, tests, runtime, browser, PG, Telegram or VDS validation. Every functional criterion remains NOT_RUN by S5; status **INTERMEDIATE_CHECK_OK / NOT_FUNCTIONAL_PASS**. ROOT must still provide exact final integrated Wave2 SHA/tree before final compatibility review. Historical no-build statements above describe the earlier documentary deliveries, not this later explicitly authorized check.
