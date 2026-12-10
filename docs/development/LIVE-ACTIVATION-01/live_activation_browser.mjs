@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { signProviderAssertion } from './live_activation_fixture.mjs';
 
 const SDK = 'https://oauth.telegram.org/js/telegram-login.js?6';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -47,7 +48,7 @@ class Page {
   constructor(cdp, sessionId, origin) {
     this.cdp = cdp; this.sessionId = sessionId; this.origin = origin;
     this.records = []; this.inflight = new Map(); this.tasks = new Set(); this.failure = null;
-    this.counts = new Map(); this.sdkCalls = 0;
+    this.counts = new Map(); this.sdkCalls = 0; this.scriptErrors = 0;
     this.listener = message => {
       if (message.sessionId !== this.sessionId) return;
       const task = this.event(message).catch(() => { this.failure = new Error('browser_event_failed'); });
@@ -109,9 +110,14 @@ class Page {
       this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
       assert(this.records.length < 512, 'bounded_http_journal');
       this.records.push({ ...request, body });
+    } else if (method === 'Runtime.exceptionThrown') {
+      this.scriptErrors++;
     } else if (method === 'Fetch.requestPaused') {
-      assert.equal(params.request.url, SDK, 'unexpected_interception');
-      const source = `window.Telegram=window.Telegram||{};window.Telegram.Login={auth(options,callback){window.__liveActOidcCallback=callback;window.liveActOidc(JSON.stringify(options));}};`;
+      const webapp = params.request.url === `${this.origin}/app/vendor/telegram-web-app.js` && this.signedInitData;
+      assert(webapp || params.request.url === SDK, 'unexpected_interception');
+      const source = webapp
+        ? `window.Telegram=window.Telegram||{};window.Telegram.WebApp={initData:${JSON.stringify(this.signedInitData)},initDataUnsafe:{user:{id:999999999}},colorScheme:'light',viewportHeight:900,viewportStableHeight:900,ready(){},expand(){},onEvent(){},offEvent(){}};`
+        : `window.Telegram=window.Telegram||{};window.Telegram.Login={auth(options,callback){window.__liveActOidcCallback=callback;window.liveActOidc(JSON.stringify(options));}};`;
       await this.call('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: 200,
         responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }], body: Buffer.from(source).toString('base64') });
     } else if (method === 'Runtime.bindingCalled' && params.name === 'liveActOidc') {
@@ -139,7 +145,7 @@ class Page {
 }
 
 export async function launchJourneyBrowser(chromeBin, origin) {
-  assert.match(origin, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
+  assert.match(origin, /^https?:\/\/127\.0\.0\.1:[0-9]+$/);
   const profile = await mkdtemp(path.join(tmpdir(), 'live-act-browser-'));
   const child = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
@@ -150,7 +156,7 @@ export async function launchJourneyBrowser(chromeBin, origin) {
     if (cdp) { for (const browserContextId of contexts) await cdp.call('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); cdp.socket.close(); }
     child.kill('SIGTERM');
     await Promise.race([new Promise(resolve => child.once('exit', resolve)), pause(3000)]);
-    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await new Promise(resolve => child.once('exit', resolve)); }
     await rm(profile, { recursive: true, force: true });
   };
   try {
@@ -331,4 +337,77 @@ export async function persistPreferenceAcrossRestart(owner, restartCore) {
   assert.equal(hydrated.version, saved.version);
   assert.equal(exchangeCount(owner), beforeReload, 'valid_session_exchanged_again'); assert.equal(owner.sdkCalls, sdkBefore);
   return { acknowledged: true, persisted: true, noRepeatedExchange: true };
+}
+
+export async function installSignedWebAppBoundary(page, initData) {
+  assert.equal(typeof initData, 'string'); assert(initData.length > 32 && initData.length <= 16384);
+  page.signedInitData = initData;
+  // Explicit external WebApp SDK boundary, containing genuine HMAC-signed input.
+  // Core /v2/auth/telegram/webapp and every cookie read remain unintercepted.
+  await page.call('Fetch.enable', { patterns: [{ urlPattern: `${page.origin}/app/vendor/telegram-web-app.js`, requestStage: 'Request' }] });
+}
+
+// Composition is local to this owned browser module, not a guessed S4 API.
+// The two callbacks must be wired to published real nomination/restart operations
+// by the Rust/fixture entrypoint. No dynamic success is claimed before that wiring.
+export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, sourceCommit, sourceTree,
+  reviewerInitData, oidcConfig, ownerCredential, reviewerCredential, byobToken, chatId,
+  nominate, restartCore }) {
+  assert.match(sourceCommit, /^[a-f0-9]{40}$/); assert.match(sourceTree, /^[a-f0-9]{40}$/);
+  assert.equal(typeof nominate, 'function'); assert.equal(typeof restartCore, 'function');
+  assert.match(chatId, /^-[1-9][0-9]*$/);
+  const inputs = { ownerCredential, reviewerCredential, byobToken, chatId };
+  const canaries = [ownerCredential, reviewerCredential, byobToken, reviewerInitData];
+  const browser = await launchJourneyBrowser(chromeBin, origin);
+  const { owner, reviewer } = browser;
+  const screenshotNames = [];
+  const screenshot = async (page, name) => { await page.screenshot(screenshotDir, name, canaries); screenshotNames.push(name); };
+  let evidence;
+  try {
+    await installSignedWebAppBoundary(reviewer, reviewerInitData);
+    const login = await reviewer.result('/v2/auth/telegram/webapp', () => reviewer.call('Page.navigate', { url: `${origin}/app/entry` }));
+    assert.equal(login.body.authenticated, true); assert.equal(login.body.owner_bootstrap_required, false);
+    await reviewer.visible('[data-testid=first-owner-reviewer]');
+    assert.equal(await reviewer.evaluate('!!document.querySelector("[data-testid=persona-select]")'), false);
+    await screenshot(reviewer, '01_reviewer_session.png');
+    await installProviderBoundary(owner, options => {
+      assert.equal(String(options.client_id), String(oidcConfig.oidc.client_id));
+      return signProviderAssertion(oidcConfig, options.nonce);
+    });
+    await owner.call('Page.navigate', { url: `${origin}/app/entry` });
+    await independentProviderSource(owner, nominate);
+    await screenshot(owner, '02_restricted_session.png');
+    await owner.fill('[data-testid=native-project-name]', 'Wave3 connected project');
+    const admitted = await firstOwnerAdmission(owner, reviewer, inputs);
+    await screenshot(owner, '03_committed_tenant.png');
+    await nativeByob(owner, reviewer, inputs, admitted.factorId);
+    await screenshot(owner, '04_active_byob.png');
+    const persisted = await persistPreferenceAcrossRestart(owner, restartCore);
+    assert(persisted.acknowledged && persisted.persisted && persisted.noRepeatedExchange);
+    await screenshot(owner, '05_persisted_reload.png');
+    assert.equal(await owner.evaluate('!!document.querySelector("[data-testid=persona-select]")'), false);
+    assert.equal(owner.scriptErrors + reviewer.scriptErrors, 0, 'browser_script_exception');
+    const counts = new Map();
+    for (const page of [owner, reviewer]) for (const [key, count] of page.counts) counts.set(key, (counts.get(key) ?? 0) + count);
+    const requests = [...counts].map(([key, count]) => {
+      const [method, requestPath, status] = key.split(' ');
+      assert(!requestPath.includes('testing') && !requestPath.includes('synthetic'), 'pilot_testing_request');
+      return { method, path: requestPath, status: Number(status), count };
+    });
+    const countPath = pathname => requests.filter(r => r.path === pathname && r.status >= 200 && r.status < 300).reduce((n, r) => n + r.count, 0);
+    assert.equal(countPath('/v2/identity/bootstrap/telegram/verify'), 1);
+    assert.equal(countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'), 1);
+    assert.equal(countPath('/v2/contracts/CR-02.preferences.update.v1'), 1);
+    assert(countPath('/v2/contracts/CR-02.session.read.v1') >= 2);
+    evidence = { source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
+      sdk_boundary_calls: owner.sdkCalls, verified_provider_consumes: countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'),
+      tenant_session_reads: countPath('/v2/contracts/CR-02.session.read.v1'), acknowledged_mutations: 1,
+      persisted_after_restart: true, no_repeated_exchange: true, frozen_mutations: 5,
+      screenshot_names: screenshotNames, safe_requests: requests };
+  } finally {
+    owner.purge(); reviewer.purge(); owner.issueIdToken = null; reviewer.signedInitData = '';
+    inputs.ownerCredential = ''; inputs.reviewerCredential = ''; inputs.byobToken = '';
+    canaries.fill(''); await browser.close();
+  }
+  return evidence;
 }
