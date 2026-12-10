@@ -320,10 +320,33 @@ impl BootstrapProvider {
         assertion: &VerifiedProviderAssertion,
         now: i64,
     ) -> Result<()> {
-        policy.ensure_valid_at(now)?;
         assertion.ensure_policy_current(policy, now)?;
-        let key = self.selected(assertion.key_id(), now)?;
-        if key.digest != assertion.key_sha256 {
+        self.require_current_key(policy, assertion.key_id(), assertion.key_sha256(), now)
+    }
+    /// A metadata check, NOT a provider identity/source constructor. Owning
+    /// bind/consume service first verifies the signed candidate and exact locked
+    /// admission carrying these fields. This enables restart-safe key checks
+    /// without persisting JWT or deserializing a VerifiedProviderAssertion.
+    /// Like verify/revalidate, refresh/network must finish BEFORE SQL locks.
+    pub(crate) fn require_current_key(
+        &mut self,
+        policy: &BootstrapPolicy,
+        key_id: &str,
+        key_sha256: &str,
+        now: i64,
+    ) -> Result<()> {
+        policy.ensure_valid_at(now)?;
+        if key_id.is_empty()
+            || key_id.chars().count() > 128
+            || key_sha256.len() != 64
+            || !key_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(BootstrapInputError::Invalid);
+        }
+        let key = self.selected(key_id, now)?;
+        if key.digest != key_sha256 {
             return Err(BootstrapInputError::Stale);
         }
         Ok(())
