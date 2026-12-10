@@ -10,6 +10,8 @@ pub(crate) enum InputFixture {
     MessageBudget,
     ModerationFact,
     MissingFields,
+    ProviderMembershipPresent,
+    ProviderMembershipAbsent,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -119,8 +121,102 @@ impl TrustedInput {
                 v.is_newcomer = Some(false);
                 v.is_bot = Some(false);
             }
-            InputFixture::MissingFields => {}
+            InputFixture::MissingFields => {},
+            InputFixture::ProviderMembershipPresent | InputFixture::ProviderMembershipAbsent => {
+                v.event_type = "MODERATION_FACT".into();
+                v.fact_kind = Some(if saved.fixture == InputFixture::ProviderMembershipPresent {
+                    "TELEGRAM_MEMBERSHIP_PRESENT"
+                } else { "TELEGRAM_MEMBERSHIP_ABSENT" }.into());
+                v.fact_count = Some(1);
+                // No text/newcomer/bot/notification facts were observed.
+            }
         }
         v
     }
+}
+
+use crate::{
+    byob::custody::PrivateCustody,
+    event_inbox::{shared::{LiveMembershipBatch,ResolvedIngress},model::{SyntheticUpdate,MembershipStatus},consumers::ConsumerId},
+    identity::store::{IdentityUnitOfWork,DbUtc},
+    mfa::{MfaState,shared::{VerifiedActor,MfaError,MfaResult}},
+    authority::{model::{Action,Scope},policy},
+};
+/// Current private adapter contract, not HTTP facts or an authority boolean.
+/// Normal implementation can only borrow an actually postcommit live batch.
+pub(crate) trait CurrentRuleResolver {
+    fn vault(&self)->&PrivateCustody;
+    fn is_live(&self)->bool;
+    fn provider_update_id(&self)->Option<u64>;
+    fn resolve<'a>(&'a self,s:&'a MfaState,a:&'a VerifiedActor,u:&IdentityUnitOfWork,id:&str,c:&DbUtc)->MfaResult<ResolvedIngress<'a>>;
+}
+pub(crate) struct LiveRulesContext<'a> {batch:&'a LiveMembershipBatch,vault:&'a PrivateCustody}
+impl<'a> LiveRulesContext<'a> {
+    pub(crate) fn new(batch:&'a LiveMembershipBatch,vault:&'a PrivateCustody)->Self {Self{batch,vault}}
+}
+impl CurrentRuleResolver for LiveRulesContext<'_> {
+    fn vault(&self)->&PrivateCustody {self.vault}
+    fn is_live(&self)->bool {true}
+    fn provider_update_id(&self)->Option<u64> {self.batch.update_id()}
+    fn resolve<'a>(&'a self,s:&'a MfaState,a:&'a VerifiedActor,u:&IdentityUnitOfWork,id:&str,c:&DbUtc)->MfaResult<ResolvedIngress<'a>> {
+        let resolved=self.batch.resolve(&s.byob,&s.authority,self.vault,a,u,c)?;
+        if resolved.coordinates().resource_id!=id {return Err(MfaError::Denied)}
+        Ok(resolved)
+    }
+}
+fn d<T,E>(v:Result<T,E>)->MfaResult<T> {v.map_err(|_|MfaError::Denied)}
+pub(crate) fn key(project:&str,id:&str,version:&super::model::RuleVersion)->MfaResult<String> {d(serde_json::to_string(&(project,id,version.canonical())))}
+pub(crate) fn resource<'a>(s:&'a MfaState,a:&'a VerifiedActor,u:&IdentityUnitOfWork,ad:&'a impl CurrentRuleResolver,id:&str,c:&DbUtc)->MfaResult<ResolvedIngress<'a>> {
+    let project=a.tenant_id().ok_or(MfaError::Denied)?;
+    d(crate::byob::binding::authorize_owner(&s.authority,a,u,project,c.value()))?;
+    d(policy::authorize(&s.authority,a,u,Action::BindingManage,&Scope::Resource{project_id:project.into(),resource_id:id.into()},c.value()))?;
+    let resolved=ad.resolve(s,a,u,id,c)?;resolved.ensure_current(u,c)?;
+    if resolved.coordinates().resource_id!=id || resolved.coordinates().project_id!=project {return Err(MfaError::Denied)}
+    Ok(resolved)
+}
+pub(crate) fn input(s:&MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&impl CurrentRuleResolver,saved:&SavedInput,c:&DbUtc)->MfaResult<TrustedInput> {
+    let context=resource(s,a,u,ad,&saved.coordinates.resource_id,c)?;context.ensure_for(&saved.coordinates,u,c)?;
+    let source=s.event_inbox.records.get(&saved.source_event_id).ok_or(MfaError::Denied)?;
+    let SyntheticUpdate::MembershipSnapshot{provider_user_id,membership,..}=&source.update;
+    if source.quarantined || source.coordinates!=saved.coordinates || source.normalized_digest!=saved.source_digest
+        || source.normalized_digest!=crate::event_inbox::ingress::normalized_digest(&source.update)?
+        || provider_user_id!=&saved.subject_id {return Err(MfaError::Denied)}
+    let provider_variant=matches!(saved.fixture,InputFixture::ProviderMembershipPresent|InputFixture::ProviderMembershipAbsent);
+    if ad.is_live() {
+        if ad.provider_update_id()!=Some(source.update.update_id()) || !provider_variant
+            || !matches!((membership,saved.fixture),(MembershipStatus::Present,InputFixture::ProviderMembershipPresent)|(MembershipStatus::Absent,InputFixture::ProviderMembershipAbsent))
+        {return Err(MfaError::Denied)}
+    } else if provider_variant {return Err(MfaError::Denied)}
+    let trusted=TrustedInput::from_saved(saved);
+    if let Some(text)=trusted.text() {d(super::limits::check_text(text))?;}
+    Ok(trusted)
+}
+/// Save only actual immutable provider-derived membership DATA after committed
+/// Inbox receive and both actual consumer results. No caller fact/fixture arm.
+pub(crate) fn save_live_input(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&LiveRulesContext<'_>,event_id:&str,c:&DbUtc)->MfaResult<SavedInput> {
+    use sha2::{Digest,Sha256};
+    let source=s.event_inbox.records.get(event_id).ok_or(MfaError::Denied)?;
+    if source.quarantined || ad.provider_update_id()!=Some(source.update.update_id()) {return Err(MfaError::Denied)}
+    let context=resource(s,a,u,ad,&source.coordinates.resource_id,c)?;context.ensure_for(&source.coordinates,u,c)?;
+    let progress=s.event_inbox.consumers.progress.get(event_id).ok_or(MfaError::Denied)?;
+    for id in ConsumerId::ALL {if progress.get(&id).is_none_or(|p|p.digest!=source.normalized_digest) {return Err(MfaError::Denied)}}
+    let SyntheticUpdate::MembershipSnapshot{provider_user_id,membership,..}=&source.update;
+    let fixture=match membership {MembershipStatus::Present=>InputFixture::ProviderMembershipPresent,MembershipStatus::Absent=>InputFixture::ProviderMembershipAbsent,_=>return Err(MfaError::Denied)};
+    let digest=Sha256::digest(serde_json::to_vec(&(event_id,&source.normalized_digest,&source.coordinates)).map_err(|_|MfaError::Denied)?);
+    let saved=SavedInput{id:format!("provider-input-{:x}",digest),source_event_id:source.event_id.clone(),source_digest:source.normalized_digest.clone(),coordinates:source.coordinates.clone(),subject_id:provider_user_id.clone(),fixture,observed_at:source.received_at};
+    input(s,a,u,ad,&saved,c)?;
+    if let Some(prior)=s.rules_inputs.records.get(&saved.id) {if prior!=&saved {return Err(MfaError::Conflict)}return Ok(prior.clone())}
+    s.rules_inputs.records.insert(saved.id.clone(),saved.clone());Ok(saved)
+}
+/// Existing parser, compilation Budget and immutable save semantics, authorized
+/// from the actual current resource. This saves config, never matched/plan DATA.
+pub(crate) fn save_live_rule(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&LiveRulesContext<'_>,raw:&str,c:&DbUtc)->MfaResult<super::model::SavedRule> {
+    let validated=d(super::syntax::parse_rule(raw.as_bytes()))?;let spec=validated.spec().clone();
+    if a.tenant_id()!=Some(spec.tenant_id.as_str()) {return Err(MfaError::Denied)}
+    resource(s,a,u,ad,&spec.resource_id,c)?;
+    let mut budget=super::limits::Budget::new();d(super::evaluator::validate_compilation(&validated,&mut budget))?;d(budget.finish())?;
+    let id=key(&spec.tenant_id,&spec.rule_id,&spec.version)?;
+    if s.rules.records.values().any(|r|r.spec.tenant_id==spec.tenant_id&&r.spec.rule_id==spec.rule_id&&r.spec.resource_id!=spec.resource_id){return Err(MfaError::Conflict)}
+    if let Some(prior)=s.rules.records.get(&id){if prior.spec!=spec{return Err(MfaError::Conflict)}return Ok(prior.clone())}
+    let saved=super::model::SavedRule{spec,saved_at:c.value().timestamp()};s.rules.records.insert(id,saved.clone());Ok(saved)
 }

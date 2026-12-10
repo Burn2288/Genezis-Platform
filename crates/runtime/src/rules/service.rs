@@ -153,36 +153,11 @@ pub(crate) struct Outcome {
 fn d<T, E>(v: Result<T, E>) -> MfaResult<T> {
     v.map_err(|_| MfaError::Denied)
 }
-pub(crate) fn key(project: &str, id: &str, version: &RuleVersion) -> MfaResult<String> {
-    d(serde_json::to_string(&(project, id, version.canonical())))
-}
-pub(crate) fn resource<'a>(
-    s: &'a MfaState,
-    a: &'a VerifiedActor,
-    u: &IdentityUnitOfWork,
-    ad: &'a Adapters,
-    id: &str,
-    c: &DbUtc,
-) -> MfaResult<ResolvedIngress<'a>> {
-    let project = a.tenant_id().ok_or(MfaError::Denied)?;
-    d(binding::authorize_owner(
-        &s.authority,
-        a,
-        u,
-        project,
-        c.value(),
-    ))?;
-    d(policy::authorize(
-        &s.authority,
-        a,
-        u,
-        Action::BindingManage,
-        &Scope::Resource {
-            project_id: project.into(),
-            resource_id: id.into(),
-        },
-        c.value(),
-    ))?;
+impl super::shared::CurrentRuleResolver for Adapters {
+    fn vault(&self)->&crate::byob::custody::PrivateCustody {&self.custody}
+    fn is_live(&self)->bool {false}
+    fn provider_update_id(&self)->Option<u64> {None}
+    fn resolve<'a>(&'a self,s:&'a MfaState,a:&'a VerifiedActor,u:&IdentityUnitOfWork,id:&str,c:&DbUtc)->MfaResult<ResolvedIngress<'a>> {
     let r = s.byob.resources.records.get(id).ok_or(MfaError::Denied)?;
     let b = s
         .byob
@@ -195,48 +170,21 @@ pub(crate) fn resource<'a>(
         binding_epoch: b.epoch,
         credential_epoch: b.credential_epoch,
     };
-    ad.ingress.resolve(
+    self.ingress.resolve(
         &s.byob,
         &s.authority,
-        &ad.custody,
+        &self.custody,
         a,
         u,
         expected,
         &r.provider_chat_id,
         c,
     )
-}
-pub(crate) fn input<'a>(
-    s: &'a MfaState,
-    a: &'a VerifiedActor,
-    u: &IdentityUnitOfWork,
-    ad: &'a Adapters,
-    saved: &SavedInput,
-    c: &DbUtc,
-) -> MfaResult<TrustedInput> {
-    let context = resource(s, a, u, ad, &saved.coordinates.resource_id, c)?;
-    context.ensure_for(&saved.coordinates, u, c)?;
-    let source = s
-        .event_inbox
-        .records
-        .get(&saved.source_event_id)
-        .ok_or(MfaError::Denied)?;
-    let SyntheticUpdate::MembershipSnapshot {
-        provider_user_id, ..
-    } = &source.update;
-    if source.quarantined
-        || source.coordinates != saved.coordinates
-        || source.normalized_digest != saved.source_digest
-        || provider_user_id != &saved.subject_id
-    {
-        return Err(MfaError::Denied);
     }
-    let trusted = TrustedInput::from_saved(saved);
-    if let Some(text) = trusted.text() {
-        d(limits::check_text(text))?;
-    }
-    Ok(trusted)
 }
+pub(crate) fn key(project:&str,id:&str,version:&RuleVersion)->MfaResult<String>{super::shared::key(project,id,version)}
+pub(crate) fn resource<'a>(s:&'a MfaState,a:&'a VerifiedActor,u:&IdentityUnitOfWork,ad:&'a Adapters,id:&str,c:&DbUtc)->MfaResult<ResolvedIngress<'a>>{super::shared::resource(s,a,u,ad,id,c)}
+pub(crate) fn input(s:&MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&Adapters,saved:&SavedInput,c:&DbUtc)->MfaResult<TrustedInput>{super::shared::input(s,a,u,ad,saved,c)}
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn apply(
     u: &mut IdentityUnitOfWork,

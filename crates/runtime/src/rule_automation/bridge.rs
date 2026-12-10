@@ -111,7 +111,6 @@ impl MeasuredEvaluation {
 }
 
 use crate::{
-    command_dispatch::rules::Adapters,
     effect_outbox::{
         authorization, creation,
         model::{Causation, EffectIntent},
@@ -119,7 +118,7 @@ use crate::{
     event_inbox::model::SyntheticUpdate,
     identity::store::DbUtc as Clock,
     mfa::{MfaState, shared::VerifiedActor},
-    rules::{evaluator, limits::Budget, plan, service as rules_service, syntax},
+    rules::{evaluator, limits::Budget, plan, shared as rules_service, syntax},
 };
 use sha2::{Digest, Sha256};
 fn denied<T, E>(v: Result<T, E>) -> MfaResult<T> {
@@ -131,7 +130,7 @@ pub(crate) fn resolve_source(
     s: &MfaState,
     a: &VerifiedActor,
     u: &IdentityUnitOfWork,
-    ad: &Adapters,
+    ad: &impl crate::rules::shared::CurrentRuleResolver,
     rule_id: &str,
     version: &RuleVersion,
     input_id: &str,
@@ -175,9 +174,9 @@ pub(crate) fn resolve_source(
         trusted.resource_id(),
         kill.epoch,
     )?;
-    let intent = EffectIntent::SyntheticModeration {
-        provider_user_id: trusted.subject_id().into(),
-    };
+    let intent = if ad.is_live() {
+        EffectIntent::Live {provider_user_id:trusted.subject_id().into(),action:crate::effect_outbox::model::LiveAction::RestrictChatMember{duration_seconds:30}}
+    } else {EffectIntent::SyntheticModeration {provider_user_id:trusted.subject_id().into()}};
     let cause = Causation {
         event_id: source.event_id.clone(),
         normalized_digest: source.normalized_digest.clone(),
@@ -192,7 +191,7 @@ pub(crate) fn resolve_source(
         &s.authority,
         &s.byob,
         &s.event_inbox,
-        &ad.custody,
+        ad.vault(),
         a,
         u,
         grant_id,
@@ -243,7 +242,7 @@ pub(crate) fn compute(
     s: &MfaState,
     a: &VerifiedActor,
     u: &IdentityUnitOfWork,
-    ad: &Adapters,
+    ad: &impl crate::rules::shared::CurrentRuleResolver,
     c: &Clock,
 ) -> MeasuredEvaluation {
     use super::model::{ReservationState, RootState, StopReason};
@@ -351,7 +350,7 @@ pub(crate) fn settle_and_outbox(
     measured: MeasuredEvaluation,
     a: &VerifiedActor,
     u: &IdentityUnitOfWork,
-    ad: &Adapters,
+    ad: &impl crate::rules::shared::CurrentRuleResolver,
     c: &Clock,
 ) -> MfaResult<super::model::Commit> {
     use super::{
@@ -442,7 +441,7 @@ pub(crate) fn settle_and_outbox(
                 &candidate.authority,
                 &candidate.byob,
                 &candidate.event_inbox,
-                &ad.custody,
+                ad.vault(),
                 a,
                 u,
                 &evaluation.initiator.grant.id,
