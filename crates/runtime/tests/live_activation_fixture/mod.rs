@@ -1083,6 +1083,13 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
             .as_str()
             .ok_or(FixtureError("LIVE_ACT_CA_MISSING"))?,
     );
+    // Actual empty intake/custody storage, owned by the Core process. Core's
+    // existing PrivateCustody initializes its receipt key and receives tokens
+    // through the real wizard; no token or custody record is preseeded here.
+    let custody_root = f.work.join("byob-custody");
+    fs::create_dir(&custody_root).map_err(err)?;
+    fs::set_permissions(&custody_root, fs::Permissions::from_mode(0o700)).map_err(err)?;
+    std::os::unix::fs::chown(&custody_root, Some(10001), Some(10001)).map_err(err)?;
     let args = vec![
         "serve".into(),
         "--mode".into(),
@@ -1103,6 +1110,8 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         f.inputs.get("PG_CA_PATH")?.into(),
         "--bootstrap-secrets-dir".into(),
         secrets.to_string_lossy().into_owned(),
+        "--byob-custody-root".into(),
+        custody_root.to_string_lossy().into_owned(),
         "--recovery-state".into(),
         recovery.to_string_lossy().into_owned(),
         "--recovery-trust".into(),

@@ -101,7 +101,14 @@ export async function serve(config,readyPath){
   if(method==='getMe')return json(res,200,{ok:true,result:{id:b.id,is_bot:true,first_name:'Synthetic',username:b.username}});
   if(['getChat','getChatMember','sendMessage','approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)&&!(b.allowed_chat_ids??[b.chat_id]).map(String).includes(String(input.chat_id??b.chat_id)))return json(res,400,{ok:false,error_code:400,description:'Synthetic chat not configured'});
   if(method==='getChat')return json(res,200,{ok:true,result:{id:Number(input.chat_id??b.chat_id),type:'supergroup',title:'Synthetic fixture'}});
-  if(method==='getChatMember')return json(res,200,{ok:true,result:{status:hasRights?'administrator':'member',user:{id:b.id,is_bot:true,first_name:'Synthetic'},can_delete_messages:hasRights,can_restrict_members:hasRights,can_invite_users:hasRights,can_post_messages:hasRights,can_manage_chat:hasRights,can_change_info:hasRights,can_pin_messages:hasRights,can_manage_topics:hasRights}});
+  if(method==='getChatMember'){
+   const userId=Number(input.user_id);if(!Number.isSafeInteger(userId)||userId<=0)throw Error('FIXTURE_USER_ID_INVALID');
+   const self=userId===Number(b.id);
+   // Only the declared owner/reviewer humans have fixture chat control. Unknown
+   // humans are ordinary members; BYOB rights toggle controls the bot itself.
+   const admin=self?hasRights:[Number(config.oidc.user_id),Number(config.reviewer_user_id)].includes(userId);
+   return json(res,200,{ok:true,result:{status:admin?'administrator':'member',user:{id:userId,is_bot:self,first_name:'Synthetic'},can_delete_messages:admin,can_restrict_members:admin,can_invite_users:admin,can_post_messages:admin,can_manage_chat:admin,can_change_info:admin,can_pin_messages:admin,can_manage_topics:admin}});
+  }
   if(method==='sendMessage'){let markup=input.reply_markup;if(typeof markup==='string')markup=JSON.parse(markup);for(const row of markup?.inline_keyboard??[])for(const button of row)if(button.web_app?.url)lastStart=button.web_app.url;const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:{message_id:++sequence,date:Math.floor(Date.now()/1000),chat:{id:Number(input.chat_id),type:'supergroup'},text:'Synthetic fixture response'}});}
   if(['approveChatJoinRequest','declineChatJoinRequest','restrictChatMember','deleteMessage'].includes(method)){const mode=modes.get(String(b.id))??'ok';if(mode==='ambiguous'){req.socket.destroy();return;}if(mode==='definite_failure')return json(res,403,{ok:false,error_code:403,description:'Synthetic definite refusal'});return json(res,200,{ok:true,result:true});}
   return json(res,400,{ok:false,error_code:400,description:'Unsupported fixture method'});
