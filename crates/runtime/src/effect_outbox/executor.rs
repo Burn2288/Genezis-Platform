@@ -386,6 +386,7 @@ mod isolated {
             for (reply, outcome) in [
                 (json!({"ok":true,"result":true}), AdapterOutcome::Confirmed),
                 (json!({"ok":true,"result":false}), AdapterOutcome::AmbiguousPossibleExecution),
+                (json!({"ok":true}), AdapterOutcome::AmbiguousPossibleExecution),
                 (
                     json!({"ok":false,"error_code":403,"description":"mock refusal"}),
                     AdapterOutcome::TemporaryNonApplication,
