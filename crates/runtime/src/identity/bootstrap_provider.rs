@@ -530,12 +530,39 @@ fn fetch_jwks(endpoint: &url::Url, tls: Arc<ClientConfig>) -> Result<Vec<u8>> {
         .write_all(request.as_bytes())
         .map_err(|_| BootstrapInputError::Unavailable)?;
     let mut response = Vec::new();
-    stream
-        .take((MAX_HTTP + 1) as u64)
-        .read_to_end(&mut response)
-        .map_err(|_| BootstrapInputError::Unavailable)?;
-    if response.len() > MAX_HTTP {
-        return Err(BootstrapInputError::Invalid);
+    loop {
+        let mut buffer = [0u8; 8192];
+        let count = stream
+            .read(&mut buffer)
+            .map_err(|_| BootstrapInputError::Unavailable)?;
+        if count == 0 {
+            break;
+        }
+        if count > MAX_HTTP - response.len() {
+            return Err(BootstrapInputError::Invalid);
+        }
+        response.extend_from_slice(&buffer[..count]);
+        if let Some(split) = response.windows(4).position(|w| w == b"\r\n\r\n") {
+            if split > 8192 {
+                return Err(BootstrapInputError::Invalid);
+            }
+            let header = std::str::from_utf8(&response[..split])
+                .map_err(|_| BootstrapInputError::Invalid)?;
+            let body = &response[split + 4..];
+            let length = header.split("\r\n").skip(1).find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                if name.eq_ignore_ascii_case("content-length") {
+                    value.trim().parse::<usize>().ok()
+                } else {
+                    None
+                }
+            });
+            if length.is_some_and(|size| body.len() >= size)
+                || (body.ends_with(b"0\r\n\r\n") && http_body(&response).is_ok())
+            {
+                break;
+            }
+        }
     }
     http_body(&response)
 }
@@ -624,5 +651,190 @@ fn http_body(response: &[u8]) -> Result<Vec<u8>> {
             return Err(BootstrapInputError::Invalid);
         }
         Ok(body.to_vec())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::bootstrap_policy::tests::{NOW, fixture_policy};
+    use super::*;
+    use std::{path::PathBuf, process::Command};
+    fn root() -> PathBuf {
+        PathBuf::from(std::env::var("B08_S3_FIXTURES").expect("explicit isolated fixture root"))
+    }
+    fn jwt(claims: &serde_json::Value, header: serde_json::Value) -> String {
+        let signing = format!(
+            "{}.{}",
+            URL_SAFE_NO_PAD.encode(serde_json::to_vec(&header).unwrap()),
+            URL_SAFE_NO_PAD.encode(serde_json::to_vec(claims).unwrap())
+        );
+        let scratch = std::env::temp_dir().join(format!(
+            "b08-rs256-{}-{}",
+            std::process::id(),
+            std::thread::current().name().unwrap_or("unit")
+        ));
+        std::fs::create_dir_all(&scratch).unwrap();
+        let message = scratch.join("message");
+        let signature = scratch.join("signature");
+        std::fs::write(&message, signing.as_bytes()).unwrap();
+        let status = Command::new("openssl")
+            .args(["dgst", "-sha256", "-sign"])
+            .arg(root().join("rsa_private.pem"))
+            .arg("-out")
+            .arg(&signature)
+            .arg(&message)
+            .output()
+            .unwrap();
+        assert!(status.status.success(), "isolated OpenSSL signing failed");
+        format!(
+            "{signing}.{}",
+            URL_SAFE_NO_PAD.encode(std::fs::read(signature).unwrap())
+        )
+    }
+    fn claims(nonce: &str) -> serde_json::Value {
+        serde_json::json!({"iss":"https://oauth.telegram.org","aud":"123","sub":"not-the-telegram-id","nonce":nonce,"iat":NOW-1,"exp":NOW+299,"profile":{"id":123456}})
+    }
+    fn provider() -> BootstrapProvider {
+        // Construct the exact strict TLS configuration; preinstall bounded
+        // current JWKS locally for signature negatives, not a success verifier.
+        let ca = std::fs::read(root().join("ca.pem")).unwrap();
+        let mut provider =
+            BootstrapProvider::isolated_tls("https://127.0.0.1:9/.well-known/jwks.json", &ca)
+                .unwrap();
+        provider
+            .install_jwks(&std::fs::read(root().join("jwks.json")).unwrap(), NOW)
+            .unwrap();
+        provider
+    }
+    #[test]
+    fn actual_rs256_and_nonce_time_subject_header_negatives() {
+        let policy = fixture_policy("valid").unwrap();
+        let mut provider = provider();
+        let nonce = URL_SAFE_NO_PAD.encode([7u8; 32]);
+        let header = serde_json::json!({"alg":"RS256","kid":"rsa-test","typ":"JWT"});
+        let raw = jwt(&claims(&nonce), header.clone());
+        let verified = provider.verify(&policy, &nonce, &raw, NOW).unwrap();
+        assert_eq!(verified.provider_subject(), "123456");
+        assert_ne!(verified.provider_subject(), verified.oidc_subject());
+        provider.revalidate(&policy, &verified, NOW + 1).unwrap();
+        assert!(
+            provider
+                .verify(&policy, &URL_SAFE_NO_PAD.encode([8u8; 32]), &raw, NOW)
+                .is_err()
+        );
+        let mut tampered = raw.into_bytes();
+        let last = tampered.len() - 3;
+        tampered[last] = if tampered[last] == b'A' { b'B' } else { b'A' };
+        assert!(
+            provider
+                .verify(
+                    &policy,
+                    &nonce,
+                    std::str::from_utf8(&tampered).unwrap(),
+                    NOW
+                )
+                .is_err()
+        );
+        for (field, value) in [
+            ("iss", serde_json::json!("https://attacker.invalid")),
+            ("aud", serde_json::json!("999")),
+            ("iat", serde_json::json!(NOW + 1)),
+            ("iat", serde_json::json!(NOW - 301)),
+            ("exp", serde_json::json!(NOW)),
+        ] {
+            let mut c = claims(&nonce);
+            c[field] = value;
+            assert!(
+                provider
+                    .verify(&policy, &nonce, &jwt(&c, header.clone()), NOW)
+                    .is_err()
+            );
+        }
+        for id in [
+            serde_json::json!(0),
+            serde_json::json!(9_007_199_254_740_992u64),
+            serde_json::json!(123.5),
+            serde_json::json!("123"),
+        ] {
+            let mut c = claims(&nonce);
+            c["profile"]["id"] = id;
+            assert!(
+                provider
+                    .verify(&policy, &nonce, &jwt(&c, header.clone()), NOW)
+                    .is_err()
+            );
+        }
+        for h in [
+            serde_json::json!({"alg":"none","kid":"rsa-test"}),
+            serde_json::json!({"alg":"RS256","kid":"rsa-test","jku":"https://attacker.invalid"}),
+            serde_json::json!({"alg":"RS256","kid":"rsa-test","crit":["test"]}),
+        ] {
+            assert!(
+                provider
+                    .verify(&policy, &nonce, &jwt(&claims(&nonce), h), NOW)
+                    .is_err()
+            );
+        }
+        let changed = fixture_policy("version2").unwrap();
+        assert!(provider.revalidate(&changed, &verified, NOW + 1).is_err());
+        let mut replacement: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root().join("jwks2.json")).unwrap()).unwrap();
+        replacement["keys"][0]["kid"] = serde_json::json!("rsa-test");
+        provider
+            .install_jwks(&serde_json::to_vec(&replacement).unwrap(), NOW + 1)
+            .unwrap();
+        assert!(provider.revalidate(&policy, &verified, NOW + 1).is_err());
+    }
+    #[test]
+    fn bounded_jwks_http_and_key_size_denials() {
+        let mut provider = provider();
+        let mut small: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root().join("jwks.json")).unwrap()).unwrap();
+        small["keys"][0]["n"] = serde_json::json!(URL_SAFE_NO_PAD.encode([255u8; 128]));
+        assert!(
+            provider
+                .install_jwks(&serde_json::to_vec(&small).unwrap(), NOW)
+                .is_err()
+        );
+        assert!(
+            provider
+                .install_jwks(br#"{"keys":[],"keys":[]}"#, NOW)
+                .is_err()
+        );
+        assert!(http_body(b"HTTP/1.1 302 Found\r\nLocation: https://oauth.telegram.org/.well-known/jwks.json\r\n\r\n").is_err());
+        assert!(http_body(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n").is_err());
+        assert_eq!(
+            http_body(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n")
+                .unwrap(),
+            b"{}"
+        );
+    }
+    #[test]
+    fn actual_loopback_tls_fetch_unknown_kid_refresh_and_removed_key() {
+        let policy = fixture_policy("valid").unwrap();
+        let endpoint = std::env::var("B08_S3_TLS_ENDPOINT")
+            .expect("explicit isolated HTTPS JWKS test provider");
+        let ca = std::fs::read(root().join("ca.pem")).unwrap();
+        let mut provider = BootstrapProvider::isolated_tls(&endpoint, &ca).unwrap();
+        let nonce = URL_SAFE_NO_PAD.encode([7u8; 32]);
+        let raw = jwt(
+            &claims(&nonce),
+            serde_json::json!({"alg":"RS256","kid":"rsa-test"}),
+        );
+        let assertion = provider.verify(&policy, &nonce, &raw, NOW).unwrap();
+        // Fixture serves key1 initially, then key2 on the one unknown-kid refresh.
+        assert!(provider.selected("unknown-kid", NOW + 1).is_err());
+        assert!(provider.revalidate(&policy, &assertion, NOW + 2).is_err());
+        assert!(
+            BootstrapProvider::isolated_tls("http://127.0.0.1:443/.well-known/jwks.json", &ca)
+                .is_err()
+        );
+        assert!(
+            BootstrapProvider::isolated_tls(
+                "https://example.invalid:443/.well-known/jwks.json",
+                &ca
+            )
+            .is_err()
+        );
     }
 }
