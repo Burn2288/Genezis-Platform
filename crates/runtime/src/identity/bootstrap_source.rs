@@ -333,6 +333,7 @@ fn stamp(t: DateTime<Utc>) -> String {
 /// Service must execute the current readiness/privacy/provider-key recheck and
 /// persist through S4 CAS; this early receipt itself grants no Session/role.
 pub(crate) fn issue_candidate(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     assertion: &VerifiedProviderAssertion,
     context: &Locked<ContextRow>,
@@ -340,6 +341,9 @@ pub(crate) fn issue_candidate(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<VerifiedTelegramCandidateReceipt, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     policy
         .ensure_valid_at(now.timestamp())
@@ -441,6 +445,7 @@ pub(crate) fn issue_candidate(
 /// scoped service key. No caller-supplied subject/project/reviewer is accepted.
 /// One immutable nomination is persisted by the caller's S4 CAS before delivery.
 pub(crate) fn issue_nomination(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     candidate: &VerifiedTelegramCandidateReceipt,
     context: &Locked<ContextRow>,
@@ -449,6 +454,9 @@ pub(crate) fn issue_nomination(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<BootstrapNominationSourceReceipt, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     let ctx = context.row();
     let a = admission.row();
@@ -590,6 +598,7 @@ fn candidate_matches_rows(
 /// Bind an already persisted candidate and nomination, preserving their immutable
 /// addressed project/reviewer/expiry. No client refs alone can sign this receipt.
 pub(crate) fn issue_final(
+    authenticated: &AuthenticatedBootstrapContext,
     policy: &BootstrapPolicy,
     candidate: &VerifiedTelegramCandidateReceipt,
     nomination: &BootstrapNominationSourceReceipt,
@@ -600,6 +609,9 @@ pub(crate) fn issue_final(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<crate::identity::bootstrap_receipts::VerifiedTelegramBootstrapReceipt, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, context, policy)
+        .map_err(|_| ReceiptError::Trust)?;
     let now = clock.value();
     let ctx = context.row();
     let a = admission.row();
@@ -722,4 +734,113 @@ pub(crate) fn issue_final(
         now,
     )?;
     Ok(f)
+}
+
+use crate::identity::bootstrap_service::AuthenticatedBootstrapContext;
+
+/// Validated current source preparation. Native fields remain private here until
+/// S4 supplies its move-only pending-consume/completion-obligation capability.
+/// Preparing this object alone cannot give any caller a native subject/ingress.
+pub(crate) struct PreparedBootstrapSource<'a> {
+    authenticated: &'a AuthenticatedBootstrapContext,
+    locked: LockedReceiptLineage<'a>,
+    binding: crate::identity::store::UowBinding,
+}
+impl<'a> PreparedBootstrapSource<'a> {
+    pub(crate) fn context_id(&self) -> &str {
+        self.authenticated.context_id()
+    }
+    pub(crate) fn admission_id(&self) -> &str {
+        &self.locked.inputs.admission.row().id
+    }
+    pub(crate) fn final_receipt_digest(&self) -> [u8; 32] {
+        self.locked.lineage.chain.digest()
+    }
+    pub(crate) fn ensure_current(
+        &self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<(), ReceiptError> {
+        if !uow.matches_binding(&self.binding) {
+            return Err(ReceiptError::Binding);
+        }
+        self.authenticated
+            .ensure_current(
+                uow,
+                clock,
+                self.locked.inputs.context,
+                self.locked.lineage.policy,
+            )
+            .map_err(|_| ReceiptError::Trust)?;
+        if clock.value() >= timestamp(&self.locked.lineage.chain.final_receipt().expires_at)? {
+            return Err(ReceiptError::Expired);
+        }
+        Ok(())
+    }
+}
+
+/// Joins the genuine S1 current context capability, S3 provider/policy, and S4
+/// current primary SQL locks. It cannot consume Session or return native authority
+/// until the pending-consume obligation is installed in that same transaction.
+pub(crate) fn prepare_bound_source<'a>(
+    authenticated: &'a AuthenticatedBootstrapContext,
+    locked: LockedReceiptLineage<'a>,
+    provider: &crate::identity::bootstrap_storage::ProviderIdentityLock,
+    schema: &crate::identity::bootstrap_storage::SchemaGate,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<PreparedBootstrapSource<'a>, ReceiptError> {
+    authenticated
+        .ensure_current(uow, clock, locked.inputs.context, locked.lineage.policy)
+        .map_err(|_| ReceiptError::Trust)?;
+    if !uow.matches_binding(provider.binding())
+        || !schema.matches(uow)
+        || !uow.matches_binding(clock.binding())
+    {
+        return Err(ReceiptError::Binding);
+    }
+    let c = locked.lineage.chain.candidate();
+    let a = locked.inputs.admission.row();
+    let tuple = provider.tuple();
+    if tuple.provider() != "TELEGRAM"
+        || tuple.provider_subject() != c.provider_subject
+        || tuple.audience() != c.audience
+    {
+        return Err(ReceiptError::Binding);
+    }
+    use crate::identity::principal::{IdentityState, ProviderBindingState};
+    match (
+        a.identity_admission,
+        provider.identity(),
+        provider.provider(),
+    ) {
+        (IdentityAdmission::CreateReserved, None, None) => {
+            if a.identity_epoch != 1
+                || a.existing_provider_binding_id.is_some()
+                || a.existing_provider_binding_version.is_some()
+            {
+                return Err(ReceiptError::Binding);
+            }
+        }
+        (IdentityAdmission::ExistingExactBinding, Some(identity), Some(binding)) => {
+            if identity.state() != IdentityState::Established
+                || binding.state() != ProviderBindingState::Verified
+                || identity.id().as_str() != a.identity_id
+                || identity.epoch().to_pg_i64().ok() != Some(a.identity_epoch)
+                || a.existing_provider_binding_id.as_deref() != Some(binding.id().as_str())
+                || super::super::principal::positive_to_pg_i64(binding.version()).ok()
+                    != a.existing_provider_binding_version
+            {
+                return Err(ReceiptError::Binding);
+            }
+        }
+        _ => return Err(ReceiptError::Binding),
+    }
+    let prepared = PreparedBootstrapSource {
+        authenticated,
+        locked,
+        binding: uow.binding(),
+    };
+    prepared.ensure_current(uow, clock)?;
+    Ok(prepared)
 }
