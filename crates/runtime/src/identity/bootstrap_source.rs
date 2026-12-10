@@ -687,6 +687,14 @@ pub(crate) fn issue_final(
     let ni = policy
         .signing_issuer(true, now.timestamp())
         .map_err(|_| ReceiptError::Trust)?;
+    let decoded: [u8; 32] = URL_SAFE_NO_PAD
+        .decode(&ni.public_key)
+        .map_err(|_| ReceiptError::Trust)?
+        .try_into()
+        .map_err(|_| ReceiptError::Trust)?;
+    let nk = ed25519_dalek::VerifyingKey::from_bytes(&decoded).map_err(|_| ReceiptError::Trust)?;
+    verify_candidate_signature(c, &verifier_key(policy, now)?)?;
+    crate::identity::bootstrap_receipts::verify_nomination_signature(n, &nk)?;
     let expires = timestamp(&c.expires_at)?
         .min(timestamp(&n.expires_at)?)
         .min(ctx.expires_at)
@@ -720,12 +728,6 @@ pub(crate) fn issue_final(
         serde_json::from_value(body).map_err(|_| ReceiptError::Shape)?;
     f.signature = signature_metadata(policy, false);
     f.signature.value = sign(policy, false, now, &f, b"BOOT_TELEGRAM_V1")?;
-    let decoded: [u8; 32] = URL_SAFE_NO_PAD
-        .decode(&ni.public_key)
-        .map_err(|_| ReceiptError::Trust)?
-        .try_into()
-        .map_err(|_| ReceiptError::Trust)?;
-    let nk = ed25519_dalek::VerifyingKey::from_bytes(&decoded).map_err(|_| ReceiptError::Trust)?;
     crate::identity::bootstrap_receipts::verify_chain(
         c.clone(),
         n.clone(),
