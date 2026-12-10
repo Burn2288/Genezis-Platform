@@ -121,6 +121,36 @@ fn validate_browser(evidence: &BrowserEvidence, fixture: &TargetFixture) -> Resu
     Ok(())
 }
 
+/// Read the version from the actual candidate reservation. This neither writes
+/// rows nor infers an initial version from a counter or fabricated response.
+async fn current_admission_version(
+    fixture: &TargetFixture,
+    context: &str,
+    candidate: &str,
+) -> Result<u64> {
+    use sqlx::Connection;
+    let mut connection = fixture.connect().await?;
+    let version = sqlx::query_scalar::<_, i64>(
+        "SELECT a.version FROM identity_private.bootstrap_telegram_admission a \
+         JOIN identity_private.bootstrap_telegram_context c ON c.admission_id=a.id \
+         WHERE c.id=$1 AND c.candidate_receipt_id=$2 AND a.context_id=c.id AND c.state='VERIFIED'",
+    )
+    .bind(context)
+    .bind(candidate)
+    .fetch_one(&mut connection)
+    .await;
+    connection
+        .close()
+        .await
+        .map_err(|_| FixtureError("LIVE_ACT_OBSERVER_CLOSE_FAILED"))?;
+    let version = version.map_err(|_| FixtureError("LIVE_ACT_CURRENT_ADMISSION_MISSING"))?;
+    require(
+        (1..=9_007_199_254_740_991).contains(&version),
+        "LIVE_ACT_ADMISSION_VERSION_INVALID",
+    )?;
+    Ok(version as u64)
+}
+
 /// S2's source-bound private receipt. Agreement recorded in this commit body;
 /// absent/stale/incomplete receipts fail closed and never supply template PASS.
 #[derive(Deserialize)]

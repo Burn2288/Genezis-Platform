@@ -48,7 +48,7 @@ class Page {
   constructor(cdp, sessionId, origin) {
     this.cdp = cdp; this.sessionId = sessionId; this.origin = origin;
     this.records = []; this.inflight = new Map(); this.tasks = new Set(); this.failure = null;
-    this.counts = new Map(); this.sdkCalls = 0; this.scriptErrors = 0;
+    this.counts = new Map(); this.sdkCalls = 0; this.scriptErrors = 0; this.tenantReads = 0;
     this.listener = message => {
       if (message.sessionId !== this.sessionId) return;
       const task = this.event(message).catch(() => { this.failure = new Error('browser_event_failed'); });
@@ -106,6 +106,8 @@ class Page {
       const reply = await this.call('Network.getResponseBody', { requestId: params.requestId });
       const bytes = reply.base64Encoded ? Buffer.from(reply.body, 'base64').toString() : reply.body;
       const body = JSON.parse(bytes);
+      if (request.path === '/v2/contracts/CR-02.session.read.v1' && request.status === 200
+          && body.result?.scope_kind === 'TENANT' && body.result?.purpose === 'STANDARD') this.tenantReads++;
       const key = `${request.method} ${request.path} ${request.status}`;
       this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
       assert(this.records.length < 512, 'bounded_http_journal');
@@ -398,10 +400,10 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     assert.equal(countPath('/v2/identity/bootstrap/telegram/verify'), 1);
     assert.equal(countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'), 1);
     assert.equal(countPath('/v2/contracts/CR-02.preferences.update.v1'), 1);
-    assert(countPath('/v2/contracts/CR-02.session.read.v1') >= 2);
+    assert(owner.tenantReads >= 2, 'two_actual_tenant_hydrations_required');
     evidence = { source_commit: sourceCommit, source_tree: sourceTree, separate_cookie_contexts: 2,
       sdk_boundary_calls: owner.sdkCalls, verified_provider_consumes: countPath('/v2/contracts/CR-02.bootstrap.session.establish.v1'),
-      tenant_session_reads: countPath('/v2/contracts/CR-02.session.read.v1'), acknowledged_mutations: 1,
+      tenant_session_reads: owner.tenantReads, acknowledged_mutations: 1,
       persisted_after_restart: true, no_repeated_exchange: true, frozen_mutations: 5,
       screenshot_names: screenshotNames, safe_requests: requests };
   } finally {
@@ -410,4 +412,17 @@ export async function runConnectedBrowser({ origin, chromeBin, screenshotDir, so
     canaries.fill(''); await browser.close();
   }
   return evidence;
+}
+
+export async function issueCurrentNomination(owner, candidateReceiptId, csrf, currentAdmissionVersion) {
+  id(candidateReceiptId);
+  assert(Number.isSafeInteger(currentAdmissionVersion) && currentAdmissionVersion > 0);
+  assert.equal(typeof csrf, 'string');
+  const response = await owner.result('/v2/identity/bootstrap/telegram/nomination', () => owner.evaluate(`(async()=>{
+    const response=await fetch('/v2/identity/bootstrap/telegram/nomination',{method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':${JSON.stringify(csrf)}},
+      body:JSON.stringify({candidate_receipt_id:${JSON.stringify(candidateReceiptId)},expected_admission_version:${currentAdmissionVersion}})});
+    return response.status;
+  })()`));
+  return id(response.body.nomination_receipt_id);
 }
