@@ -11,6 +11,46 @@ use std::{
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
 };
+/// Closed diagnostic protocol shared with the runner, never input data.
+/// S2/S3 call before a phase; no value, URL or error body may be appended.
+pub fn diagnostic_phase(code: &'static str) {
+    match code {
+        "prepare_namespace"
+        | "prepare_database"
+        | "prepare_tools"
+        | "prepare_external"
+        | "prepare_mock"
+        | "prepare_release"
+        | "prepare_pilot"
+        | "prepare_legacy_base"
+        | "prepare_config"
+        | "prepare_resolver"
+        | "prepare_verifier_mounts"
+        | "prepare_signed_apply"
+        | "prepare_recovery"
+        | "prepare_core_start"
+        | "prepare_core_ready"
+        | "prepare_webapp_wire"
+        | "prepare_complete"
+        | "sec_prepare"
+        | "sec_reviewer"
+        | "sec_webhook"
+        | "sec_webapp_replay"
+        | "sec_oidc_trust"
+        | "sec_request_boundary"
+        | "sec_factor_review"
+        | "sec_byob_scope"
+        | "sec_provider_outcome"
+        | "sec_secret_outputs"
+        | "sec_cleanup"
+        | "functional_prepare"
+        | "functional_scenario"
+        | "functional_cleanup" => {
+            eprintln!("LIVE_ACT_PHASE={code}");
+        }
+        _ => {} // Unknown labels never enter even private diagnostic output.
+    }
+}
 pub type Result<T> = std::result::Result<T, FixtureError>;
 #[derive(Debug)]
 pub struct FixtureError(pub &'static str);
@@ -841,12 +881,15 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         secret_resolver::{SecretRef, SecretResolver},
     };
     use serde_json::json;
+    diagnostic_phase("prepare_namespace");
     require_namespace()?;
+    diagnostic_phase("prepare_database");
     let mut f = TargetFixture::allocate(target).await?;
     fs::set_permissions(&f.work, fs::Permissions::from_mode(0o700)).map_err(err)?;
     std::os::unix::fs::chown(&f.work, Some(10001), Some(10001)).map_err(err)?;
     // Child10001 cannot traverse the parent runner's private /tmp tree. Copy
     // only identical public executables/CA into this owned trusted namespace.
+    diagnostic_phase("prepare_tools");
     let tools = f.work.join("tools");
     fs::create_dir(&tools).map_err(err)?;
     fs::set_permissions(&tools, fs::Permissions::from_mode(0o755)).map_err(err)?;
@@ -869,9 +912,11 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     drop(socket);
     let mut credential = url::Url::parse(&f.database_dsn()?).map_err(err)?;
     credential.set_query(None);
+    diagnostic_phase("prepare_external");
     let external=f.node_operation("external",&json!({"work":f.work,"core_port":port,"owner_id":f.inputs.get("OWNER_TELEGRAM_USER_ID")?,"platform_token":f.inputs.get("PLATFORM_BOT_TOKEN")?,"webhook_secret":f.inputs.get("WEBHOOK_SECRET")?,"database_dsn":credential.as_str()}),"external")?;
     let mock_config = f.work.join("mock.json");
     let ready_path = f.work.join("mock-ready.json");
+    diagnostic_phase("prepare_mock");
     f.start_mock(&mock_config, &ready_path)?;
     let ready = f.wait_mock_ready(&ready_path)?;
     let deployment = format!("liveact-{target}");
@@ -899,7 +944,9 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     let core_release = f.work.join("core-release");
     let authorization = f.work.join("release-authorization.json");
     let registry = f.work.join("release-registry.json");
+    diagnostic_phase("prepare_release");
     let _signed=f.node_operation("release",&json!({"root":release,"core_root":core_release,"repo":f.inputs.path("REPO_ROOT")?,"core":f.inputs.path("CORE_BIN")?,"web":f.inputs.path("REPO_ROOT")?.join("apps/mini-app/dist"),"schema10":f.inputs.path("SCHEMA_10")?,"schema11":f.inputs.path("SCHEMA_11")?,"source_commit":f.inputs.get("SOURCE_COMMIT")?,"source_tree":f.inputs.get("SOURCE_TREE")?,"deployment_id":deployment,"release_id":release_id,"channel":"liveact-fixture","built_epoch":epoch,"authorization":authorization,"registry":registry}),"signed-release-inputs")?;
+    diagnostic_phase("prepare_pilot");
     let pilot=f.node_operation("pilot",&json!({"work":f.work,"repo":f.inputs.path("REPO_ROOT")?,"release_root":core_release,"deployment_id":deployment,"core_port":port}),"pilot-inputs")?;
     // Read retained signed snapshot into one immutable set for actual crypto and
     // truthful initial DDL execution. No ready migration/Session result inserts.
@@ -956,6 +1003,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         source_tree: f.inputs.get("SOURCE_TREE")?,
         from_schema: 2,
     };
+    diagnostic_phase("prepare_legacy_base");
     let _base = f
         .initialize_legacy_base(
             &entries,
@@ -967,6 +1015,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         .await?;
     // Only disclosed initial deployment config; target provisions legitimate R1.
     // Owner/candidate/factor enrollment/proofs/approvals remain empty.
+    diagnostic_phase("prepare_config");
     let config = fs::read(f.work.join("pilot.json")).map_err(err)?;
     let _validated = genezis_runtime::config::from_bytes(&config).map_err(err)?;
     let config_value: serde_json::Value = serde_json::from_slice(&config).map_err(err)?;
@@ -989,6 +1038,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     tx.commit().await.map_err(err)?;
     db.close().await.map_err(err)?;
     let secrets = f.work.join("secrets");
+    diagnostic_phase("prepare_resolver");
     let mut resolver = SecretResolver::open(&secrets, "1".parse().map_err(err)?).map_err(err)?;
     let value = resolver
         .resolve(
@@ -1008,6 +1058,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
             .map_err(err)?,
     )
     .map_err(err)?;
+    diagnostic_phase("prepare_verifier_mounts");
     let protected_registry = Path::new("/etc/genezis/release-trust/registry.json");
     f.mounts.push(protected_registry.to_path_buf());
     fixed_mount(&registry, protected_registry)?;
@@ -1042,6 +1093,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     )?;
     let mut primary = PostgresConnection::connect(parameters).await.map_err(err)?;
     let op_store = f.work.join("op-authority.json");
+    diagnostic_phase("prepare_signed_apply");
     let result = f
         .apply_signed_bootstrap(
             &mut primary,
@@ -1055,6 +1107,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         .await?;
     result.require_serve_compatible().map_err(err)?;
     primary.close().await.map_err(err)?;
+    diagnostic_phase("prepare_recovery");
     let recovery = f.work.join("recovery.json");
     let recovery_trust = f.work.join("recovery-trust.json");
     let mut seed = [0u8; 32];
@@ -1121,11 +1174,13 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         "--deployment-id".into(),
         deployment,
     ];
+    diagnostic_phase("prepare_core_start");
     f.start_core_with_mock(&args, &ready, &ca_path)?;
     let core_http_url = pilot["core_http_url"]
         .as_str()
         .ok_or(FixtureError("LIVE_ACT_CORE_URL_MISSING"))?
         .to_owned();
+    diagnostic_phase("prepare_core_ready");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
         if f.request(&json!({"url":format!("{core_http_url}/health/ready")}))
@@ -1141,6 +1196,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     }
     // Each target invokes the S2 reviewer helper exactly once after prepare.
     // Infrastructure does not create an aggregate, Session or R1 factor.
+    diagnostic_phase("prepare_webapp_wire");
     let wire = |id: &serde_json::Value| {
         f.request(&json!({"url":format!("{}/__fixture/webapp",ready.oidc_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"user_id":id},"ca_file":ca_path}))
     };
@@ -1152,6 +1208,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         .as_str()
         .ok_or(FixtureError("LIVE_ACT_WEBAPP_WIRE_MISSING"))?
         .to_owned();
+    diagnostic_phase("prepare_complete");
     Ok(PreparedPilot {
         core_http_url,
         origin: ready.gateway_url.clone(),
