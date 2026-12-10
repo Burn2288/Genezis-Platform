@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — API Seams & Contracts
 
+## Priority B08-R2 complete provider source implementation
+
+Chief9 approves the whole normative BOOTSTRAP-TELEGRAM-V2 source plus necessary minimal new private storage/migrations, not a WebApp-cookie substitute. Exact pre-edit file/editor/purpose/dependency/protection register: B08_R2_IMPLEMENTATION.md. Full final decision/provenance recorded. New provider/policy, primary storage, canonical receipts and closed audience-child source factory are split among the same five streams; Stream1 integrates Session/browser and Stream2 native factor/approval. Exact Rust signatures must come from published implementations and remain sealed/current-UOW bound. Use existing pinned crypto first; no home-made primitives or unapproved dependency change. Actual live policy/provider/reviewer provisioning stays external PENDING, not an engineering blocker. Prior source-blocker observations remain history; implementation/functional C05/C06 are still unproven.
+
 ## B08-R1 provider-source prerequisite — complete chain, not reviewer provisioning
 
 Stream1 checkpoint59e89f66 exposes native activation/admission and compiles, but cannot create a genuine BoundBootstrapSubject from a platform WebApp cookie. ROOT read Frozen D2 12_AUTH_PRIVACY.md:146–180: accepted BOOTSTRAP-TELEGRAM-V2 requires independently configured nonce-bound Telegram OIDC/RS256/JWKS candidate verification; private context begin/verify, current signed candidate/reservation, distinct scoped nomination issuer, signed nomination/final bind, then the existing CR-02 restricted-session root with same-primary-UOW current context/admission/receipt/identity joins. BYOB WebApp initData is explicitly a separate source arm. It cannot be relabeled as this bootstrap proof.

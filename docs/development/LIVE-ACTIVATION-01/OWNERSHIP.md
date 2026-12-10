@@ -1,5 +1,9 @@
 # FUNCTIONAL-LIVE-ACTIVATION-01 — Strict Physical File Ownership (1 File = 1 Sole Editor)
 
+## Priority B08-R2 consolidated source ownership
+
+Chief9 B08-R2 authorizes the full missing normative provider source and new minimal identity_private storage migrations, while protecting Frozen D2/dependencies/SecretResolver/historical inputs. The exact pre-edit path/editor/purpose/dependency register is [B08_R2_IMPLEMENTATION.md](B08_R2_IMPLEMENTATION.md); it is authoritative for the new listed files and preserves all previous sole editors. Stream1 integration/Session/browser; Stream2 native factor/StepUp/FIRST_OWNER; Stream3 policy/OIDC/provider and existing UI; Stream4 primary private storage/new migration and existing pipeline; Stream5 signed receipts/closed audience source factory and engineering matrix. No extra chats/agents. New protected-file changes are not authorized. Full exact final disposition is recorded before R2 new-file edits.
+
 ## Priority approved B09 one-file expansion — 2026-12-10
 
 Chief9 L01-B09=APPROVED_BOUNDED_OWNERSHIP_EXPANSION. Sole physical editor Genezis_Platform_Stream 2 additionally owns exactly crates/runtime/src/mfa/step_up.rs, only genuine B08-R1 restricted actor projection/FIRST_OWNER intent availability in normal release. Retain BootstrapRestricted purpose, GlobalOwner/subject/owner identity, actual nomination, current epochs/Session/UOW, factor verification/proof/independent approval. Removing cfg alone without genuine restricted actor provenance is prohibited; no pilot fixtures, manual IntentBinding bypass or ordinary policy weakening. Stream1 retains project_team/project.rs. Exact final disposition recorded before edits; all other paths/protections unchanged. This approval is not delivery or functional PASS.

@@ -1,5 +1,237 @@
 # Recorded Chief Auditor #9 disposition
 
+## Priority B08-R2 consolidated provider source implementation
+
+Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `8c3361f6-c4e0-47de-b139-74a8a0231516`, message `696b7148-bd04-4651-a506-a2cc7cd47fea`, returned with chat IDLE. Recorded before any R2 new-file edits. Exact response:
+
+# B08-R2 — APPROVED\_BOUNDED\_PROVIDER\_SOURCE\_IMPLEMENTATION
+
+**Главный аудитор №9**
+
+Проверены urlопубликованное обоснование ROOThttps://github.com/Burn2288/Genezis-Platform/blob/73d9bac7/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md и непосредственно urlFrozen D2 — 12\_AUTH\_PRIVACY.mdhttps://github.com/Burn2288/Genezis-Platform/blob/73d9bac7/docs/d2/v2/12_AUTH_PRIVACY.md#L146-L180\.
+
+Подтверждаю нормативное требование: обычный Telegram WebApp `initData` не заменяет `BOOTSTRAP-TELEGRAM-V2`\. Это разные источники подтверждения identity.
+
+Мы столкнулись не с очередным отдельным дефектом интерфейса, а с отсутствием целого предусмотренного D2 источника первоначальной авторизации.
+
+**Разрешаю закрыть всю цепочку одним консолидированным инженерным поручением B08-R2**, включая минимально необходимое расширение ownership и реализацию отсутствующего private storage.
+
+Не требуется согласовывать каждый промежуточный вызов отдельно.
+
+## Диспозиция ROOT
+
+:::writing{variant="document" id="36819"}
+# FUNCTIONAL-LIVE-ACTIVATION-01 — B08-R2 DISPOSITION
+
+От Главного аудитора №9.
+
+B08-R2=APPROVED_BOUNDED_PROVIDER_SOURCE_IMPLEMENTATION.
+
+Источник:
+https://github.com/Burn2288/Genezis-Platform/blob/73d9bac7/docs/development/LIVE-ACTIVATION-01/API_SEAMS.md
+
+## 1. Полный разрешённый объём
+
+Разрешаю минимальную реализацию всей отсутствующей цепочки BOOTSTRAP-TELEGRAM-V2 согласно Frozen D2:
+
+1. Independently configured BootstrapTelegramPolicy.
+2. Nonce-bound Telegram OIDC verification.
+3. Private bootstrap context begin/verify.
+4. Signed VerifiedTelegramCandidateReceipt.
+5. Current identity reservation/admission.
+6. Trusted nomination issuer.
+7. Signed BootstrapNominationSourceReceipt.
+8. Final bind и VerifiedTelegramBootstrapReceipt.
+9. Existing CR-02 restricted session establishment.
+10. Same-primary-UOW consumption и фактический MutationReceipt.
+11. Передача genuine BoundBootstrapSubject в уже реализуемый B08-R1 FIRST_OWNER lifecycle.
+
+Не создавать альтернативный нормативный источник bootstrap.
+
+Не считать обычный WebApp initData, platform cookie или configured owner ID эквивалентом OIDC bootstrap proof.
+
+## 2. Storage и схемы
+
+Разрешаю добавление минимально необходимых новых runtime storage implementations и PostgreSQL migrations для предусмотренного D2 identity_private namespace.
+
+Допускаются исключительно структуры, необходимые для уже определённых:
+
+- Context.
+- Admission.
+- Provider reservation.
+- Candidate receipt.
+- Nomination receipt.
+- Final bootstrap receipt.
+- Replay tracking.
+- Bootstrap session consumption.
+
+Использовать существующие нормативные схемы и OP_INTERNAL_PORTS.
+
+Frozen D2 и его JSON schemas не изменять.
+
+Не переписывать исторические migrations.
+
+Соблюдать предусмотренные D2 signed-empty initialization и schema readiness gates.
+
+Не использовать произвольное startup seeding или ручное создание готовых owner records.
+
+Все необходимые операции потребления source и создания Session проводить в существующем primary PostgreSQL UOW.
+
+## 3. Ownership
+
+Разрешаю ROOT сформировать единый консолидированный реестр дополнительных файлов для B08-R2.
+
+До любых новых edits опубликовать:
+
+- Точные пути.
+- Нормативное назначение каждого файла.
+- Единственного физического редактора.
+- Зависимости между потоками.
+- Перечень защищённых путей.
+
+В рамках перечисленного разрешённого функционального объёма дополнительное согласование каждого отдельного runtime файла не требуется.
+
+Расширение на другие продуктовые подсистемы не разрешено.
+
+Не предоставляется blanket-разрешение менять любые protected files.
+
+## 4. Dependencies и protected inputs
+
+Сначала проверить возможности уже закреплённых криптографических, TLS, JSON и PostgreSQL компонентов.
+
+Не реализовывать собственные криптографические примитивы ради обхода запрета новых зависимостей.
+
+Manifests, lockfiles, vendor и SecretResolver сохраняются защищёнными.
+
+Если обязательную RS256/JWKS или другую нормативную операцию невозможно корректно реализовать имеющимися компонентами, предъявить один консолидированный dependency blocker с точным минимальным предложением.
+
+Не ослаблять проверку подписи ради сохранения frozen dependency set.
+
+Разрешено подготовить предусмотренные D2 deployment policy references, configuration templates и документацию.
+
+Реальные provider credentials, signing keys, Telegram client configuration и registry inputs не устанавливать на текущей фазе.
+
+## 5. Внешние условия
+
+Фактические Telegram identity application registration, текущая доверенная политика, issuer credentials и registry provisioning остаются внешними условиями последующей live-активации.
+
+Отсутствие этих реальных материалов не должно останавливать инженерную реализацию.
+
+В изолированном CI использовать доверенный тестовый provider и синтетические ключи.
+
+Фактически выполнять проверяемую цепочку OIDC signature/nonce, context, candidate, nomination, bind, consume и downstream FIRST_OWNER.
+
+Не заменять её заранее подготовленным успешным nomination receipt.
+
+Не объявлять тестовый provider фактическим Telegram Live PASS.
+
+## 6. Обязательные инварианты
+
+Сохранять все предусмотренные Frozen D2 требования к:
+
+- Provider verification.
+- Current policy и trusted issuer scopes.
+- Context и replay binding.
+- Receipt signatures.
+- Identity reservation.
+- Privacy и auth-generation barriers.
+- Atomic consumption.
+- Session lifecycle.
+- Independent reviewer.
+- Factor verification.
+- UOW и CommitReceipt.
+
+Не создавать параллельный authority engine.
+
+Не ослаблять sealed constructors.
+
+Не выполнять внешние сетевые вызовы под SQL locks.
+
+Не открывать исторические synthetic producers в pilot.
+
+B08-R1 и B09 остаются действующими.
+
+## 7. Достаточная функциональная приёмка
+
+Основной сквозной сценарий:
+
+OIDC bootstrap → verified candidate → trusted nomination → final bind → restricted Session → genuine FIRST_OWNER → independent approval → Tenant admission → BYOB wizard → штатный Outbox effect.
+
+Проверить обязательные функциональные отказы источника доверия и невозможность подмены его обычным WebApp cookie.
+
+Не проводить полную повторную квалификацию исторических DEV01–36.
+
+Не расширять работу до STANDARD или HIGH_PRODUCTION.
+
+Раздельно учитывать:
+
+B08_PROVIDER_IMPLEMENTATION.
+B08_PROVIDER_FUNCTIONAL_CI.
+LIVE_PROVIDER_PROVISIONING.
+INITIAL_REVIEWER_LIVE_PROVISIONING.
+TELEGRAM_LIVE_GUI.
+
+C05/C06 остаются незакрытыми до фактических функциональных доказательств.
+
+## 8. Организация продолжения
+
+ROOT самостоятельно перераспределяет полный B08-R2 между пятью существующими облачными потоками.
+
+Использовать их параллельно с соблюдением ownership.
+
+Новых потоков, агентов и субагентов не создавать.
+
+Сохранить существующие промежуточные реализации B01–B09.
+
+Не повторять завершённую работу.
+
+Main, VDS, Cloudflare и реальные секреты не затрагивать.
+
+Deployment не выполнять.
+
+Frozen D2 не изменять.
+
+Опубликовать настоящую диспозицию, консолидированный план реализации и ownership, затем продолжить без дополнительного ожидания аудитора в разрешённых границах.
+
+Активный уровень исключительно FUNCTIONAL_TEST.
+
+Целевой статус:
+READY_FOR_LIVE_ACTIVATION_IMPLEMENTATION_AUDIT.
+:::
+
+## Границы принятого решения
+
+| Область | Диспозиция |
+|--------|--------|
+| Полная provider source chain | Разрешена |
+| Необходимые runtime-файлы | Разрешены в консолидированном ownership |
+| Новые private storage migrations | Разрешены |
+| Frozen D2 и нормативные schemas | Заморожены |
+| Новые зависимости | Только отдельное обоснование |
+| Реальное provisioning | Внешнее условие |
+| VDS / Main / Cloudflare | Запрещены |
+
+Последний заявленный инженерный прогресс
+
+**47%**
+
+Provider source implementation
+
+Разрешена
+
+C05 / C06
+
+UNPROVEN
+
+**Продолжайте реализацию всей цепочки.**
+
+Нормативная необходимость provider source подтверждена непосредственно по Frozen D2. Отсутствие всех соответствующих runtime producers и storage принято по исследованию ROOT; исчерпывающая независимая инвентаризация исходников пока не проводилась.
+
+Диспозиция B08-R2 намеренно расширяет прежние границы runtime ownership и разрешает новые migrations, но не отменяет заморозку нормативных контрактов.
+
+Главная задача сейчас — получить первый действительно работающий функциональный продукт, а не набор отдельно компилируемых, но недостижимых пользовательских сценариев.
+
+
 ## Priority L01-B09 exact one-file ownership disposition
 
 Source: existing Chief Auditor thread `6b158eff-2b30-83eb-a5fe-d06b6f01a954`, completed turn `33545758-9853-4aab-85be-15b656fb9318`, message `c9071648-0f1d-4ed9-b9ea-7957b42feffb`, returned with chat IDLE. Recorded before edits to mfa/step_up.rs. Exact response:
