@@ -1,4 +1,4 @@
-//! Independent synthetic resource control, NOT getMe or token possession.
+//! Signed resource control observations, never token possession as owner authority.
 //! S2 embeds ResourceState in ByobState. S4 loads current binding/authority and
 //! uses the same existing UOW; token custody never enters these types.
 use crate::{
@@ -124,6 +124,133 @@ pub(crate) fn verify_control(
     };
     verified.ensure_for(actor, uow, target, now)?;
     Ok(verified)
+}
+
+/// Server-owned live provider. Keep this instance/key for evidence verification;
+/// neither the key nor a signed observation is accepted from browser input.
+pub(crate) struct LiveResourceProvider {
+    signing: ed25519_dalek::SigningKey,
+    client: crate::core_ops::telegram_bot_api::TelegramBotApiClient,
+}
+
+/// Prepared under current authority, consumed outside SQL, then recorded in a
+/// fresh ordinary UOW with record_control (which rechecks all current pins).
+/// No Clone/Deserialize, credential, or browser-supplied provider actor ID.
+pub(crate) struct LiveControlProbe {
+    target: ControlTarget,
+    subject: String,
+    audience: String,
+    telegram_user_id: u64,
+    chat_id: i64,
+    observed_at: DateTime<Utc>,
+}
+impl LiveResourceProvider {
+    pub(crate) fn new(
+        client: crate::core_ops::telegram_bot_api::TelegramBotApiClient,
+    ) -> Result<Self, ResourceError> {
+        let mut seed = [0u8; 32];
+        getrandom::getrandom(&mut seed).map_err(|_| ResourceError::InvalidInput)?;
+        let signing = ed25519_dalek::SigningKey::from_bytes(&seed);
+        seed.fill(0);
+        Ok(Self { signing, client })
+    }
+
+    pub(crate) fn verifying_key(&self) -> VerifyingKey {
+        self.signing.verifying_key()
+    }
+
+    pub(crate) fn prepare(
+        &self,
+        state: &ByobState,
+        authority: &AuthorityState,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        target: &ControlTarget,
+        chat_id: i64,
+        now: DateTime<Utc>,
+    ) -> Result<LiveControlProbe, ResourceError> {
+        current_target(state, authority, actor, uow, target, now)?;
+        // S1's authenticated Telegram subject, never initDataUnsafe/request UID.
+        let telegram_user_id = actor
+            .subject_id()
+            .strip_prefix("subj-tg-")
+            .and_then(|id| id.parse::<u64>().ok())
+            .filter(|id| *id > 0)
+            .ok_or(ResourceError::Denied)?;
+        if actor.tenant_id() != Some(target.project_id.as_str())
+            || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+            || chat_id >= 0
+        {
+            return Err(ResourceError::Denied);
+        }
+        Ok(LiveControlProbe {
+            target: target.clone(),
+            subject: actor.subject_id().into(),
+            audience: actor.audience().into(),
+            telegram_user_id,
+            chat_id,
+            observed_at: now,
+        })
+    }
+
+    /// Run ONLY after the preparing UOW has closed. The credential must come
+    /// from this target's BYOB custody, never platform_bot_token/1. getMe pins
+    /// the credential to the bot; a separate human membership check proves
+    /// control independently of knowing that credential.
+    pub(crate) fn observe(
+        &self,
+        probe: LiveControlProbe,
+        byob_token: &str,
+    ) -> Result<SignedControlObservation, ResourceError> {
+        use ed25519_dalek::Signer;
+        let observation = crate::core_ops::telegram_live_adapter::probe_byob_resource_control(
+            &self.client,
+            byob_token,
+            probe.chat_id,
+            &probe.observed_at.to_rfc3339(),
+        )
+        .map_err(|_| ResourceError::Denied)?;
+        if observation.bot_id.to_string() != probe.target.bot_id
+            || observation.chat_id != probe.chat_id
+            || !observation.rights.is_administrator
+        {
+            return Err(ResourceError::Denied);
+        }
+        let member = self
+            .client
+            .get_chat_member(byob_token, probe.chat_id, probe.telegram_user_id)
+            .map_err(|_| ResourceError::Denied)?;
+        let member = member.get("result").unwrap_or(&member);
+        if member
+            .get("user")
+            .and_then(|user| user.get("id"))
+            .and_then(serde_json::Value::as_u64)
+            != Some(probe.telegram_user_id)
+            || !matches!(
+                member.get("status").and_then(serde_json::Value::as_str),
+                Some("administrator" | "creator")
+            )
+        {
+            return Err(ResourceError::Denied);
+        }
+        let claims = ControlClaims {
+            target: probe.target,
+            actor_subject: probe.subject,
+            actor_audience: probe.audience,
+            provider_actor_id: probe.telegram_user_id.to_string(),
+            provider_chat_id: observation.chat_id.to_string(),
+            rights: observation.rights.to_byob_rights(),
+            observed_at: probe.observed_at.timestamp(),
+            expires_at: probe
+                .observed_at
+                .timestamp()
+                .checked_add(300)
+                .ok_or(ResourceError::InvalidInput)?,
+        };
+        let payload = serde_json::to_vec(&claims).map_err(|_| ResourceError::InvalidInput)?;
+        let signature = self.signing.sign(&payload).to_bytes();
+        Ok(SignedControlObservation { payload, signature })
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -656,3 +783,135 @@ impl std::fmt::Display for ResourceError {
     }
 }
 impl std::error::Error for ResourceError {}
+
+#[cfg(test)]
+pub(crate) mod live_tests {
+    use super::*;
+    use crate::core_ops::telegram_bot_api::{TelegramApiConfig, TelegramBotApiClient};
+    use serde_json::{Value, json};
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+        thread,
+    };
+
+    /// Loopback only. Domain adapter checks; no Session/UOW or live evidence.
+    pub(crate) fn mock_api(
+        replies: Vec<(&'static str, Value)>,
+    ) -> (TelegramBotApiClient, thread::JoinHandle<Vec<Value>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let base_url = format!("http://{}", listener.local_addr().unwrap());
+        let worker = thread::spawn(move || {
+            let mut requests = Vec::new();
+            for (method, reply) in replies {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                    .unwrap();
+                let mut header = Vec::new();
+                while !header.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    stream.read_exact(&mut byte).unwrap();
+                    header.push(byte[0]);
+                    assert!(header.len() < 8192);
+                }
+                let header = String::from_utf8(header).unwrap();
+                assert!(
+                    header
+                        .lines()
+                        .next()
+                        .unwrap()
+                        .ends_with(&format!("/{method} HTTP/1.1"))
+                );
+                let length = header
+                    .lines()
+                    .find_map(|line| {
+                        let (key, value) = line.split_once(':')?;
+                        key.eq_ignore_ascii_case("content-length")
+                            .then(|| value.trim().parse::<usize>().unwrap())
+                    })
+                    .unwrap();
+                let mut body = vec![0; length];
+                stream.read_exact(&mut body).unwrap();
+                requests.push(serde_json::from_slice(&body).unwrap());
+                let body = reply.to_string();
+                write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", body.len(), body).unwrap();
+            }
+            requests
+        });
+        let client = TelegramBotApiClient::new(TelegramApiConfig {
+            base_url,
+            ca_cert_path: None,
+            timeout_secs: 2,
+        })
+        .unwrap();
+        (client, worker)
+    }
+
+    fn probe() -> LiveControlProbe {
+        LiveControlProbe {
+            target: ControlTarget {
+                project_id: "p".into(),
+                binding_id: "b".into(),
+                binding_version: 1,
+                binding_epoch: 1,
+                bot_id: "900001".into(),
+                resource_id: "r".into(),
+                resource_version: 0,
+            },
+            subject: "subj-tg-42".into(),
+            audience: "aud".into(),
+            telegram_user_id: 42,
+            chat_id: -1001,
+            observed_at: DateTime::from_timestamp(1_800_000_000, 0).unwrap(),
+        }
+    }
+
+    #[test]
+    fn live_control_signs_observed_rights_and_independent_human_control() {
+        for human_status in ["administrator", "member"] {
+            let (client, server) = mock_api(vec![
+                (
+                    "getMe",
+                    json!({"ok":true,"result":{"id":900001,"is_bot":true,"username":"mock_bot"}}),
+                ),
+                (
+                    "getChat",
+                    json!({"ok":true,"result":{"id":-1001,"type":"supergroup"}}),
+                ),
+                (
+                    "getChatMember",
+                    json!({"ok":true,"result":{"status":"administrator","can_restrict_members":true}}),
+                ),
+                (
+                    "getChatMember",
+                    json!({"ok":true,"result":{"status":human_status,"user":{"id":42}}}),
+                ),
+            ]);
+            let provider = LiveResourceProvider::new(client).unwrap();
+            let result = provider.observe(probe(), "isolated-mock-credential");
+            let requests = server.join().unwrap();
+            assert_eq!(requests[2]["user_id"], 900001);
+            assert_eq!(requests[3]["user_id"], 42);
+            if human_status == "member" {
+                assert!(matches!(result, Err(ResourceError::Denied)));
+                continue;
+            }
+            let observation = result.unwrap();
+            provider
+                .verifying_key()
+                .verify_strict(
+                    &observation.payload,
+                    &Signature::from_bytes(&observation.signature),
+                )
+                .unwrap();
+            let claims: ControlClaims = serde_json::from_slice(&observation.payload).unwrap();
+            assert_eq!(claims.target, probe().target);
+            assert_eq!(claims.provider_actor_id, "42");
+            assert!(claims.rights.can_restrict_members);
+            assert!(!claims.rights.can_invite_users);
+            assert!(!claims.rights.can_delete_messages);
+            assert_eq!(claims.expires_at - claims.observed_at, 300);
+        }
+    }
+}
