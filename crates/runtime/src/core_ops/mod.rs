@@ -1050,6 +1050,21 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             };
             match browser_session::BrowserSessionService::new(cfg)
                 .map(|svc| svc.with_static_config(&static_config))
+                .and_then(|svc| {
+                    if static_config.environment() == "pilot" {
+                        let root = params.byob_custody_root.ok_or(
+                            browser_session::BrowserSessionError::Unavailable(
+                                "BYOB_CUSTODY_ROOT_REQUIRED",
+                            ),
+                        )?;
+                        svc.with_live_management(
+                            root,
+                            http_server::BrowserHttpConfig::from_static(&static_config).telegram_api,
+                        )
+                    } else {
+                        Ok(svc)
+                    }
+                })
             {
                 Ok(svc) => Some(Arc::new(svc)),
                 Err(err) => {
