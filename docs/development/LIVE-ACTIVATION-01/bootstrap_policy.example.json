@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "deployment_id": "REPLACE_WITH_APPROVED_DEPLOYMENT",
+  "bootstrap_audience": "REPLACE_WITH_APPROVED_BOOTSTRAP_AUDIENCE",
+  "origin": "https://example.invalid",
+  "client_id": "1",
+  "identity_bot_id": "1",
+  "provider_issuer": "https://oauth.telegram.org",
+  "jwks_uri": "https://oauth.telegram.org/.well-known/jwks.json",
+  "jwt_algorithm": "RS256",
+  "provider_scopes": [
+    "profile"
+  ],
+  "context_seconds": 300,
+  "jwt_max_age_seconds": 300,
+  "jwks_cache_seconds": 60,
+  "signing_issuer_id": "REPLACE_WITH_INSTALLED_VERIFIER",
+  "signing_key_id": "REPLACE_WITH_VERIFIER_KEY_ID",
+  "signing_key_version": 1,
+  "signing_key_ref": "file:///bootstrap_verifier_ed25519?version=1",
+  "mac_key_ref": "file:///bootstrap_mac?version=1",
+  "mac_key_version": 1,
+  "trusted_issuer_registry_ref": "file:///bootstrap_trusted_issuers?version=1",
+  "not_before": "2099-01-01T00:00:00Z",
+  "expires_at": "2099-01-02T00:00:00Z",
+  "nomination_signing_issuer_id": "REPLACE_WITH_INSTALLED_NOMINATION_ISSUER",
+  "nomination_signing_key_id": "REPLACE_WITH_NOMINATION_KEY_ID",
+  "nomination_signing_key_version": 1,
+  "nomination_signing_key_ref": "file:///bootstrap_nomination_ed25519?version=1",
+  "trusted_reviewer_registry_ref": "file:///bootstrap_trusted_reviewers?version=1",
+  "nomination_authorization": "CURRENT_SCOPED_INSTALLED_NOMINATION_ISSUER"
+}
