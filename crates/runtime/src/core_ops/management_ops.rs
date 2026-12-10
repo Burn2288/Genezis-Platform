@@ -1005,7 +1005,12 @@ fn resolve_recipient_subject_id(selector: &str) -> Result<String, ManagementErro
 }
 
 fn parse_role_label(label: Option<&str>) -> (&'static str, Role) {
-    match label.map(str::trim).unwrap_or("MEMBER").to_ascii_uppercase().as_str() {
+    match label
+        .map(str::trim)
+        .unwrap_or("MEMBER")
+        .to_ascii_uppercase()
+        .as_str()
+    {
         "OWNER" => ("OWNER", Role::Owner),
         "ADMIN" => ("ADMIN", Role::Admin),
         "MODERATOR" => ("MODERATOR", Role::Moderator),
@@ -1541,6 +1546,12 @@ pub(crate) fn handle_project_create(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    if actor.subject_id.starts_with("subj-tg-") {
+        return Err(ManagementError::unavailable(
+            "NATIVE_FIRST_OWNER_DISPATCH_REQUIRED",
+        ));
+    }
+
     let req: ProjectCreateRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_PROJECT_CREATE_REQUEST"))?;
     if !is_valid_opaque_id(&req.request_id)
@@ -1815,8 +1826,7 @@ pub fn handle_assurance_read(
         if !can_view {
             return Err(ManagementError::forbidden("ASSURANCE_APPROVAL_FORBIDDEN"));
         }
-        let effective_state = if appr.state == "PENDING" && actor.now_secs >= appr.expires_at_secs
-        {
+        let effective_state = if appr.state == "PENDING" && actor.now_secs >= appr.expires_at_secs {
             "EXPIRED"
         } else {
             appr.state.as_str()
@@ -1876,6 +1886,8 @@ pub(crate) fn handle_assurance_establish(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    if actor.subject_id.starts_with("subj-tg-") {return Err(ManagementError::unavailable("NATIVE_FACTOR_ASSURANCE_REQUIRED"));}
+
     let req: AssuranceEstablishRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_ASSURANCE_ESTABLISH_REQUEST"))?;
     if !is_valid_opaque_id(&req.request_id)
@@ -1985,9 +1997,7 @@ pub(crate) fn handle_assurance_establish(
     let needs_approval =
         server_requires_dual_approval(&bound_cmd) || req.input.require_approval.unwrap_or(false);
 
-    let step_up_target = bound_target
-        .clone()
-        .unwrap_or_else(|| intent_id.clone());
+    let step_up_target = bound_target.clone().unwrap_or_else(|| intent_id.clone());
     let intent_binding = build_step_up_intent_binding(
         actor,
         &req.scope.kind,
@@ -3972,7 +3982,11 @@ pub(crate) fn handle_resource_control_verify(
         Some(&req.input.resource_id),
         "CR-01.resource.control.verify.v1",
         actor,
-        if state == "VERIFIED" { "SUCCEEDED" } else { "FAILED" },
+        if state == "VERIFIED" {
+            "SUCCEEDED"
+        } else {
+            "FAILED"
+        },
         state,
         ext_state,
         if state == "VERIFIED" {
@@ -4518,7 +4532,11 @@ pub(crate) fn handle_binding_stage(
         return Err(ManagementError::not_found("RESOURCE_TENANT_MISMATCH"));
     }
 
-    let Some(rcpt) = mgmt.custody_receipts.get(&req.input.custody_receipt_id).cloned() else {
+    let Some(rcpt) = mgmt
+        .custody_receipts
+        .get(&req.input.custody_receipt_id)
+        .cloned()
+    else {
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt.tenant_id != tenant_id {
@@ -4728,6 +4746,12 @@ fn handle_activate_first_owner(
     actor: &ActorContext<'_>,
     req: &BindingActivateRequest,
 ) -> Result<ManagementOutcome, ManagementError> {
+    if actor.subject_id.starts_with("subj-tg-") {
+        return Err(ManagementError::unavailable(
+            "NATIVE_FIRST_OWNER_DISPATCH_REQUIRED",
+        ));
+    }
+
     req.scope.require_global_owner()?;
     let project_id = req
         .input
@@ -5052,7 +5076,11 @@ fn handle_activate_bot_binding(
         ));
     }
 
-    let Some(res_snap) = mgmt.resources.get(&binding_snap.primary_resource_id).cloned() else {
+    let Some(res_snap) = mgmt
+        .resources
+        .get(&binding_snap.primary_resource_id)
+        .cloned()
+    else {
         return Err(ManagementError::not_found("PRIMARY_RESOURCE_NOT_FOUND"));
     };
     if res_snap.state != "VERIFIED" && res_snap.state != "ACTIVE" {
@@ -5156,7 +5184,10 @@ fn handle_activate_bot_binding(
         res.state = "ACTIVE".to_owned();
         res.updated_at_secs = actor.now_secs;
     }
-    if let Some(auth_res) = authority.resources.get_mut(&binding_snap.primary_resource_id) {
+    if let Some(auth_res) = authority
+        .resources
+        .get_mut(&binding_snap.primary_resource_id)
+    {
         auth_res.status = ResourceStatus::Active;
         auth_res.version = auth_res.version.saturating_add(1);
     }
@@ -5319,7 +5350,11 @@ pub(crate) fn handle_binding_rotate(
         ));
     }
 
-    let Some(rcpt_snap) = mgmt.custody_receipts.get(&req.input.custody_receipt_id).cloned() else {
+    let Some(rcpt_snap) = mgmt
+        .custody_receipts
+        .get(&req.input.custody_receipt_id)
+        .cloned()
+    else {
         return Err(ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND"));
     };
     if rcpt_snap.tenant_id != tenant_id {
@@ -6073,7 +6108,10 @@ mod tests {
         let cid = format!("ch-unit-{seq}");
         let frid = format!("frec-unit-{seq}");
         let intent_id = format!("intent-srv-{seq}");
-        let scope_kind = scope_json["kind"].as_str().unwrap_or("GLOBAL_OWNER").to_owned();
+        let scope_kind = scope_json["kind"]
+            .as_str()
+            .unwrap_or("GLOBAL_OWNER")
+            .to_owned();
         let tenant_id = scope_json["tenant_id"].as_str().map(str::to_owned);
         let resource_id = scope_json["resource_id"].as_str().map(str::to_owned);
         record_completed_browser_handoff(
@@ -6186,7 +6224,10 @@ mod tests {
             &create_req,
         )
         .expect("project create");
-        let pid = created.envelope["result"]["id"].as_str().unwrap().to_owned();
+        let pid = created.envelope["result"]["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
         let permit = created.envelope["result"]["bootstrap_permit_id"]
             .as_str()
             .unwrap()
@@ -6196,7 +6237,10 @@ mod tests {
             .unwrap()
             .to_owned();
         assert_eq!(created.envelope["result"]["state"], "STAGED");
-        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Staged);
+        assert_eq!(
+            project_team.projects.get(&pid).unwrap().status,
+            PtProjectStatus::Staged
+        );
 
         // Bootstrap session cannot call team.list before upgrade.
         let team_req = json!({
@@ -6220,7 +6264,10 @@ mod tests {
             Some(&pid),
             false,
         );
-        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Active);
+        assert_eq!(
+            step_up.proofs.get(&proof_id).unwrap().state,
+            StepUpProofStatus::Active
+        );
 
         let act_req = json!({
             "request_id": "req-fo-1",
@@ -6248,10 +6295,16 @@ mod tests {
         .expect("first owner activate");
         assert!(activated.upgrade_bootstrap_session);
         assert_eq!(activated.envelope["result"]["state"], "ACTIVE");
-        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Active);
+        assert_eq!(
+            project_team.projects.get(&pid).unwrap().status,
+            PtProjectStatus::Active
+        );
         assert!(project_team.activations.contains_key(&pid));
         assert!(project_team.member(&pid, SUBJECT_BOOTSTRAP_OWNER).is_some());
-        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Bound);
+        assert_eq!(
+            step_up.proofs.get(&proof_id).unwrap().state,
+            StepUpProofStatus::Bound
+        );
 
         // Upgraded owner has binding.manage & operation.read, NEVER diagnostics.read!
         assert!(subject_has_capability(
@@ -6713,8 +6766,18 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Staged);
-        assert_eq!(byob.custody_receipts.get(&rcpt1).unwrap().binding_id.as_deref(), Some(b1.as_str()));
+        assert_eq!(
+            byob.bindings.get(&b1).unwrap().status,
+            ByobBindingStatus::Staged
+        );
+        assert_eq!(
+            byob.custody_receipts
+                .get(&rcpt1)
+                .unwrap()
+                .binding_id
+                .as_deref(),
+            Some(b1.as_str())
+        );
 
         let (pa1, _, _) = mint_proof(
             &mut mgmt,
@@ -6743,7 +6806,10 @@ mod tests {
             }),
         )
         .unwrap();
-        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Active);
+        assert_eq!(
+            byob.bindings.get(&b1).unwrap().status,
+            ByobBindingStatus::Active
+        );
         assert!(byob.validate_bindings().is_ok());
 
         // Attempting to activate the SAME bot_id in P2 MUST fail 409 (global uniqueness)!
@@ -7021,9 +7087,18 @@ mod tests {
             .to_owned();
         assert_eq!(tr.envelope["result"]["external_state"], "UNKNOWN");
         assert_eq!(mgmt.bindings.get(&b1).unwrap().binding_state, "DISABLED");
-        assert_eq!(mgmt.bindings.get(&target_b).unwrap().binding_state, "ACTIVE");
-        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Disabled);
-        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Active);
+        assert_eq!(
+            mgmt.bindings.get(&target_b).unwrap().binding_state,
+            "ACTIVE"
+        );
+        assert_eq!(
+            byob.bindings.get(&b1).unwrap().status,
+            ByobBindingStatus::Disabled
+        );
+        assert_eq!(
+            byob.bindings.get(&target_b).unwrap().status,
+            ByobBindingStatus::Active
+        );
         assert!(byob.validate_bindings().is_ok());
 
         // Disconnect target binding -> DISABLED, external_state=UNKNOWN.
@@ -7054,7 +7129,10 @@ mod tests {
         .unwrap();
         assert_eq!(disc.envelope["result"]["state"], "DISABLED");
         assert_eq!(disc.envelope["result"]["external_state"], "UNKNOWN");
-        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Disabled);
+        assert_eq!(
+            byob.bindings.get(&target_b).unwrap().status,
+            ByobBindingStatus::Disabled
+        );
         assert!(byob.validate_bindings().is_ok());
     }
 
@@ -7259,10 +7337,7 @@ mod tests {
             None,
             false,
         );
-        assert_eq!(
-            mgmt.proofs.get(&p_short).unwrap().expires_at_secs,
-            NOW + 45
-        );
+        assert_eq!(mgmt.proofs.get(&p_short).unwrap().expires_at_secs, NOW + 45);
     }
 }
 
@@ -7402,10 +7477,25 @@ pub(crate) fn prepare_live_wizard(
                         )
                 })
                 .ok_or(ManagementError::invalid_state("LIVE_BINDING_REQUIRED"))?;
-            let credential = if binding.status==ByobBindingStatus::Active {
-                let expected=crate::byob::rotation::ActiveCredentialExpectation{binding_id:binding.id.clone(),custody_receipt_id:binding.custody_receipt_id.clone(),binding_epoch:binding.epoch,credential_epoch:binding.credential_epoch};
-                live_error(crate::byob::rotation::prepare_live_credential(custody,&state.byob,&state.authority,actor,uow,&expected,clock))?
-            } else {live_error(custody.prepare_live_candidate(binding, actor, uow, clock))?};
+            let credential = if binding.status == ByobBindingStatus::Active {
+                let expected = crate::byob::rotation::ActiveCredentialExpectation {
+                    binding_id: binding.id.clone(),
+                    custody_receipt_id: binding.custody_receipt_id.clone(),
+                    binding_epoch: binding.epoch,
+                    credential_epoch: binding.credential_epoch,
+                };
+                live_error(crate::byob::rotation::prepare_live_credential(
+                    custody,
+                    &state.byob,
+                    &state.authority,
+                    actor,
+                    uow,
+                    &expected,
+                    clock,
+                ))?
+            } else {
+                live_error(custody.prepare_live_candidate(binding, actor, uow, clock))?
+            };
             let chat = req
                 .input
                 .provider_chat_id
@@ -7799,4 +7889,466 @@ pub(crate) fn handle_live_binding_activate(
         binding.external_state = "OBSERVED_ONLY".into()
     }
     Ok(outcome)
+}
+
+/// Private factor input; never Serialize/Debug/Clone or ordinary domain state.
+#[derive(Deserialize)]
+#[serde(transparent)]
+pub(crate) struct FirstOwnerCredential(String);
+impl Drop for FirstOwnerCredential {
+    fn drop(&mut self) {
+        zeroize_string(&mut self.0);
+    }
+}
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum NativeFirstOwnerCommand {
+    Create {
+        name: String,
+    },
+    ReviewFirst {
+        credential: FirstOwnerCredential,
+    },
+    BeginFirst {
+        admission_id: String,
+    },
+    CompleteFactor {
+        enrollment_id: String,
+        challenge_response: FirstOwnerCredential,
+        credential: FirstOwnerCredential,
+    },
+    Confirm {
+        project_id: String,
+        enrollment_id: String,
+    },
+    Prove {
+        project_id: String,
+        enrollment_id: String,
+        challenge_id: String,
+        factor_id: String,
+        credential: FirstOwnerCredential,
+    },
+    Approve {
+        project_id: String,
+        enrollment_id: String,
+        approval_id: String,
+        credential: FirstOwnerCredential,
+    },
+    Activate {
+        project_id: String,
+        enrollment_id: String,
+        proof_id: String,
+        approval_id: String,
+    },
+}
+/// S1 implements this using its CLOSED typed deployment registry/issuer/reviewer
+/// and nomination inputs, never HTTP role flags. Every command rechecks trust.
+/// The trusted factor ID is selected by the current registry, not the request.
+/// The final method must run native plan/apply and mint the existing sealed
+/// ProjectSessionAdmission; no management record can substitute for it.
+pub(crate) trait NativeFirstOwnerTrust {
+    fn ensure_current(
+        &self,
+        owner: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor,
+        uow: &crate::identity::store::IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+    ) -> crate::mfa::shared::MfaResult<()>;
+    fn nomination(&self) -> &crate::identity::audience::BoundBootstrapSubject;
+    fn reviewer_factor_id(&self) -> &str;
+    fn owner_session(&self)->&crate::identity::store::LockedSessionRows;
+    fn activate(
+        &self,
+        locked: &mut crate::mfa::store::LockedMfa,
+        owner: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor,
+        uow: &mut crate::identity::store::IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+        project: &str,
+        enrollment: &str,
+        proof: &str,
+        approval: &str,
+        receipt: &str,
+    ) -> crate::mfa::shared::MfaResult<crate::project_team::shared::ProjectSessionAdmission>;
+}
+pub(crate) struct NativeFirstOwnerOutcome {
+    pub(crate) detail: Value,
+    pub(crate) admission: Option<crate::project_team::shared::ProjectSessionAdmission>,
+}
+fn native_factor_actor(
+    actor: &crate::mfa::shared::VerifiedActor,
+) -> crate::mfa::shared::MfaResult<crate::mfa::factors::ActorBinding> {
+    use crate::{
+        identity::session::SessionPurpose,
+        mfa::{
+            factors::{ActorBinding, EnrollmentPurpose},
+            shared::MfaError,
+        },
+    };
+    let epoch = crate::identity::principal::positive_to_pg_i64(&actor.epochs().identity)
+        .map_err(|_| MfaError::Denied)?;
+    let epoch = u64::try_from(epoch).map_err(|_| MfaError::Denied)?;
+    let purpose = match actor.purpose() {
+        SessionPurpose::BootstrapRestricted => EnrollmentPurpose::BootstrapRestricted,
+        SessionPurpose::Standard => EnrollmentPurpose::Standard,
+    };
+    ActorBinding::new(
+        actor.subject_id(),
+        actor.session_id(),
+        actor.audience(),
+        epoch,
+        purpose,
+    )
+    .map_err(|_| MfaError::Denied)
+}
+fn native_first_owner_intent(state:&crate::mfa::MfaState,owner:&crate::mfa::shared::VerifiedActor,source:&crate::identity::audience::BoundBootstrapSubject,project:&str,enrollment:&str,clock:&crate::identity::store::DbUtc)->crate::mfa::shared::MfaResult<crate::mfa::step_up::IntentBinding>{
+    crate::project_team::project::activation_intent(&state.project_team,owner,source,&state.factors,project,enrollment,clock.value()).map_err(|_|crate::mfa::shared::MfaError::Denied)
+}
+/// One genuine FIRST_OWNER release command path. The browser owner supplies two
+/// independently current actors and S1's sealed trust context in THIS locked UOW.
+/// It persists outcome/state/audit together; on Activate it consumes admission
+/// through the native Tenant transition and releases cookies only after commit.
+/// CI may start with a declared preinstalled reviewer credential, but all below
+/// factor verification/proof/approval calls execute normally. No reviewer enroll.
+pub(crate) fn apply_native_first_owner(
+    locked: &mut crate::mfa::store::LockedMfa,
+    owner: &crate::mfa::shared::VerifiedActor,
+    reviewer: &crate::mfa::shared::VerifiedActor,
+    executing: &crate::mfa::shared::VerifiedActor,
+    uow: &mut crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    trust: &dyn NativeFirstOwnerTrust,
+    command: NativeFirstOwnerCommand,
+    mutation_receipt: &str,
+) -> crate::mfa::shared::MfaResult<NativeFirstOwnerOutcome> {
+    use crate::mfa::{
+        shared::{MfaError, MfaResult},
+        step_up::{ActorBinding, ApprovalStatus},
+    };
+    fn checked<T, E>(v: Result<T, E>) -> MfaResult<T> {
+        v.map_err(|_| MfaError::Denied)
+    }
+    if !locked.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || !owner.matches_uow(uow)
+        || !reviewer.matches_uow(uow)
+        || !executing.matches_uow(uow)
+        || owner.subject_id() == reviewer.subject_id()
+        || owner.audience() != reviewer.audience()
+    {
+        return Err(MfaError::Denied);
+    }
+    let now = clock.value();
+    owner.ensure_current(now)?;
+    reviewer.ensure_current(now)?;
+    executing.ensure_current(now)?;
+    trust.ensure_current(owner, reviewer, uow, clock)?;
+    let source = trust.nomination();
+    checked(source.ensure_current(now))?;
+    if source.reserved_identity_id() != owner.subject_id()
+        || owner.bootstrap_nomination_id() != Some(source.nomination_id())
+        || source.subject().audience().as_str() != owner.audience()
+    {
+        return Err(MfaError::Denied);
+    }
+    let reviewer_command = matches!(
+        &command,
+        NativeFirstOwnerCommand::ReviewFirst { .. } | NativeFirstOwnerCommand::Approve { .. }
+    );
+    let required = if reviewer_command { reviewer } else { owner };
+    if executing.subject_id() != required.subject_id()
+        || executing.session_id() != required.session_id()
+    {
+        return Err(MfaError::Denied);
+    }
+    let owner_factor = native_factor_actor(owner)?;
+    let reviewer_factor = native_factor_actor(reviewer)?;
+    let upstream = source
+        .subject()
+        .expires_at()
+        .min(owner.not_after())
+        .min(reviewer.not_after());
+    let state = &mut locked.state;
+    let detail = match command {
+        NativeFirstOwnerCommand::Create { name } => {
+            let project = checked(crate::project_team::project::create_staged(&mut state.project_team,uow,trust.owner_session(),owner,source,&name,clock))?;
+            json!({"project_id":project.id,"version":project.version,"state":"STAGED","tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::ReviewFirst { credential } => {
+            checked(state.factors.verify_credential(
+                &reviewer_factor,
+                trust.reviewer_factor_id(),
+                &credential.0,
+            ))?;
+            let id = checked(state.factors.issue_first(
+                &owner_factor,
+                &reviewer_factor,
+                source.nomination_id(),
+                upstream.timestamp(),
+                now.timestamp(),
+            ))?;
+            json!({"admission_id":id,"state":"ISSUED","tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::BeginFirst { admission_id } => {
+            let a = state
+                .factors
+                .admission(&admission_id)
+                .ok_or(MfaError::Denied)?;
+            if a.source_id != source.nomination_id()
+                || a.reviewer_ids.as_slice() != [reviewer.subject_id().to_owned()]
+            {
+                return Err(MfaError::Denied);
+            }
+            let start = checked(state.factors.begin(
+                &owner_factor,
+                &admission_id,
+                None,
+                now.timestamp(),
+            ))?;
+            json!({"enrollment_id":start.enrollment_id,"challenge_id":start.challenge_id,"challenge":start.challenge,"expires_at":start.expires_at,"tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::CompleteFactor {
+            enrollment_id,
+            challenge_response,
+            credential,
+        } => {
+            let e = state
+                .factors
+                .enrollment(&enrollment_id)
+                .ok_or(MfaError::Denied)?;
+            let a = state
+                .factors
+                .admission(&e.admission_id)
+                .ok_or(MfaError::Denied)?;
+            if a.source_id != source.nomination_id() {
+                return Err(MfaError::Denied);
+            }
+            let factor = checked(state.factors.complete(
+                &owner_factor,
+                &enrollment_id,
+                &challenge_response.0,
+                &credential.0,
+                None,
+                now.timestamp(),
+            ))?;
+            json!({"enrollment_id":enrollment_id,"factor_id":factor,"state":"VERIFIED","tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::Confirm {
+            project_id,
+            enrollment_id,
+        } => {
+            let intent =
+                native_first_owner_intent(state, owner, source, &project_id, &enrollment_id, clock)?;
+            let confirmation =
+                state
+                    .step_up
+                    .confirm_action(owner, intent.clone(), upstream, now)?;
+            let challenge = state
+                .step_up
+                .begin(owner, &confirmation.id, &intent, upstream, now)?;
+            json!({"confirmation_id":confirmation.id,"challenge_id":challenge.id,"expires_at":challenge.expires_at,"tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::Prove {
+            project_id,
+            enrollment_id,
+            challenge_id,
+            factor_id,
+            credential,
+        } => {
+            let intent =
+                native_first_owner_intent(state, owner, source, &project_id, &enrollment_id, clock)?;
+            if state
+                .factors
+                .enrollment(&enrollment_id)
+                .and_then(|e| e.factor_id.as_deref())
+                != Some(factor_id.as_str())
+            {
+                return Err(MfaError::Denied);
+            }
+            let proof = state.step_up.issue_proof(
+                owner,
+                &intent,
+                &state.factors,
+                &challenge_id,
+                &factor_id,
+                &credential.0,
+                upstream,
+                now,
+            )?;
+            let approval = state
+                .step_up
+                .request_approval(owner, reviewer, &intent, upstream, now)?;
+            json!({"proof_id":proof.id,"approval_id":approval.id,"approval_state":"PENDING","tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::Approve {
+            project_id,
+            enrollment_id,
+            approval_id,
+            credential,
+        } => {
+            let intent =
+                native_first_owner_intent(state, owner, source, &project_id, &enrollment_id, clock)?;
+            if state
+                .step_up
+                .approvals
+                .get(&approval_id)
+                .is_none_or(|a| a.intent != intent)
+            {
+                return Err(MfaError::Denied);
+            }
+            let reviewer_binding = ActorBinding::from_actor(reviewer)?;
+            let approval = state.step_up.decide_approval(
+                reviewer,
+                &reviewer_binding,
+                &state.factors,
+                &approval_id,
+                trust.reviewer_factor_id(),
+                &credential.0,
+                true,
+                upstream,
+                now,
+            )?;
+            if approval.state != ApprovalStatus::Approved {
+                return Err(MfaError::Denied);
+            }
+            json!({"approval_id":approval.id,"state":"APPROVED","tenant_authority":false})
+        }
+        NativeFirstOwnerCommand::Activate {
+            project_id,
+            enrollment_id,
+            proof_id,
+            approval_id,
+        } => {
+            if mutation_receipt.is_empty() {
+                return Err(MfaError::InvalidInput);
+            }
+            let approval=state.step_up.approvals.get(&approval_id).ok_or(MfaError::Denied)?;
+            if approval.state!=ApprovalStatus::Approved
+                || approval.approver_factor_id.as_deref()!=Some(trust.reviewer_factor_id())
+                || approval.approved_by.as_ref()!=Some(&ActorBinding::from_actor(reviewer)?)
+            {return Err(MfaError::Denied)}
+            let admission = trust.activate(
+                locked,
+                owner,
+                reviewer,
+                uow,
+                clock,
+                &project_id,
+                &enrollment_id,
+                &proof_id,
+                &approval_id,
+                mutation_receipt,
+            )?;
+            return Ok(NativeFirstOwnerOutcome {
+                detail: json!({"project_id":project_id,"state":"ACTIVATED_PENDING_SESSION_COMMIT"}),
+                admission: Some(admission),
+            });
+        }
+    };
+    Ok(NativeFirstOwnerOutcome {
+        detail,
+        admission: None,
+    })
+}
+
+#[cfg(test)]
+mod native_first_owner_tests {
+    use super::*;
+    use crate::mfa::factors::{ActorBinding, EnrollmentPurpose, EnrollmentStatus, FactorState};
+    #[test]
+    fn command_union_rejects_reviewer_enrollment_and_client_selected_reviewer() {
+        assert!(
+            serde_json::from_value::<NativeFirstOwnerCommand>(
+                json!({"op":"enroll_reviewer","credential":"private-fixture-only"})
+            )
+            .is_err()
+        );
+        assert!(serde_json::from_value::<NativeFirstOwnerCommand>(json!({"op":"review_first","credential":"private-fixture-only","reviewer_id":"client-chosen"})).is_err());
+        assert!(serde_json::from_value::<NativeFirstOwnerCommand>(json!({"op":"activate","project_id":"p","enrollment_id":"e","proof_id":"proof","approval_id":"approval","role":"owner"})).is_err());
+        assert!(serde_json::from_value::<NativeFirstOwnerCommand>(json!({"op":"activate","project_id":"p","enrollment_id":"e","proof_id":"proof","approval_id":"approval"})).is_ok());
+    }
+    #[test]
+    fn declared_preinstalled_factor_fixture_still_verifies_reviewer_and_enrolls_owner() {
+        use sha2::{Digest, Sha256};
+        // Explicit permitted CI INITIAL STATE; not deployment provisioning and not
+        // a shortcut for the operations below. Registry/nomination/UOW are NOT proved
+        // by this domain-only test and require S1/integrated functional CI.
+        let id = "preinstalled-reviewer-factor";
+        let credential = "b08-isolated-preinstalled-credential";
+        let mut h = Sha256::new();
+        h.update(b"DEV11_SYNTHETIC_FACTOR_V1\0");
+        h.update((id.len() as u64).to_be_bytes());
+        h.update(id.as_bytes());
+        h.update(credential.as_bytes());
+        let digest: [u8; 32] = h.finalize().into();
+        let fixture = json!({"admissions":{},"enrollments":{},"challenges":{},"proofs":{},"factors":{id:{"id":id,"subject":"reviewer","audience":"b08-fixture","status":"ACTIVE","credential_digest":digest}}});
+        let mut factors: FactorState = serde_json::from_value(fixture).unwrap();
+        let owner = ActorBinding::new(
+            "owner",
+            "owner-session",
+            "b08-fixture",
+            1,
+            EnrollmentPurpose::BootstrapRestricted,
+        )
+        .unwrap();
+        let reviewer = ActorBinding::new(
+            "reviewer",
+            "reviewer-session",
+            "b08-fixture",
+            1,
+            EnrollmentPurpose::Standard,
+        )
+        .unwrap();
+        assert!(
+            factors
+                .verify_credential(&reviewer, id, "wrong-credential")
+                .is_err()
+        );
+        factors
+            .verify_credential(&reviewer, id, credential)
+            .unwrap();
+        assert!(
+            factors
+                .issue_first(&owner, &owner, "fixture-final-nomination", 1000, 100)
+                .is_err()
+        );
+        let admission = factors
+            .issue_first(&owner, &reviewer, "fixture-final-nomination", 1000, 100)
+            .unwrap();
+        let start = factors.begin(&owner, &admission, None, 100).unwrap();
+        assert!(
+            factors
+                .complete(
+                    &owner,
+                    &start.enrollment_id,
+                    "wrong-challenge",
+                    "owner-private-fixture-credential",
+                    None,
+                    100
+                )
+                .is_err()
+        );
+        let factor = factors
+            .complete(
+                &owner,
+                &start.enrollment_id,
+                &start.challenge,
+                "owner-private-fixture-credential",
+                None,
+                100,
+            )
+            .unwrap();
+        assert_eq!(
+            factors.enrollment(&start.enrollment_id).unwrap().status,
+            EnrollmentStatus::Verified
+        );
+        factors
+            .verify_credential(&owner, &factor, "owner-private-fixture-credential")
+            .unwrap();
+        assert!(
+            factors
+                .verify_credential(&owner, &factor, "wrong-owner-credential")
+                .is_err()
+        );
+    }
 }
