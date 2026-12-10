@@ -89,11 +89,15 @@ pub(crate) struct VerifiedAppliedPrefix<'release> {
     _release: &'release VerifiedInstalledRelease,
     schema: SchemaInspection,
     tables: Vec<AppliedTableEffect>,
+    bootstrap: bool,
 }
 #[cfg(target_os = "linux")]
 impl VerifiedAppliedPrefix<'_> {
     pub(crate) fn schema(&self) -> &SchemaInspection {
         &self.schema
+    }
+    pub(crate) fn has_bootstrap(&self) -> bool {
+        self.bootstrap
     }
     pub(crate) fn tables(&self) -> &[AppliedTableEffect] {
         &self.tables
@@ -193,10 +197,27 @@ impl<'release> SchemaObservation<'release> {
             let schema = inspect_connection(self.connection_mut()?, release, false).await?;
             schema.require_serve_compatible()?;
             let mut tables = Vec::new();
+            let mut bootstrap = false;
             let mut names = std::collections::BTreeSet::new();
             // Complete verified inventory, not just this release's permission suffix.
             for step in release.release().integrity().numbered_sql() {
                 if step.sequence() <= schema.current_version() {
+                    // This separately represented private schema is admitted
+                    // ONLY by exact signed bytes and actual same-snapshot gate.
+                    // No generic grammar extension or arbitrary schema allowance.
+                    if step.sql_bytes()
+                        == crate::identity::bootstrap_storage::MIGRATION_SQL.as_bytes()
+                    {
+                        if bootstrap
+                            || !super::inspection::observe_bootstrap_catalog(self.connection_mut()?)
+                                .await
+                                .map_err(|_| MigrationError::InvalidLedger)?
+                        {
+                            return Err(MigrationError::InvalidLedger);
+                        }
+                        bootstrap = true;
+                        continue;
+                    }
                     for table in supported_effects(step.sql_bytes())? {
                         if !names.insert(table.name.clone()) {
                             return Err(MigrationError::UnsupportedSql);
@@ -209,6 +230,7 @@ impl<'release> SchemaObservation<'release> {
                 _release: release,
                 schema,
                 tables,
+                bootstrap,
             });
             Ok(())
         })
@@ -595,7 +617,7 @@ pub async fn apply_signed_bootstrap(
 ) -> Result<SchemaInspection> {
     use crate::{
         core_ops::migrate::{MIGRATE_ADVISORY_LOCK_KEY, verify_migrate_authority},
-        identity::bootstrap_storage::{MIGRATION_SQL, SCHEMA_CHECK},
+        identity::bootstrap_storage::MIGRATION_SQL,
         installed_release_verifier::verify_installed_release_identity,
         release_authorization::TrustedTime,
     };
@@ -665,8 +687,8 @@ pub async fn apply_signed_bootstrap(
             .map_err(|_|MigrationError::AuthorityUnavailable)?;
         let next = next_plan_sequence(before.current_version(),plan.from_schema,plan.migration_target)?;
         if next.is_none() {
-            let shape = sqlx::query_scalar::<_,bool>(SCHEMA_CHECK).bind(&checksum)
-                .fetch_one(&mut *tx).await.map_err(storage)?;
+            let shape = super::inspection::observe_bootstrap_catalog(&mut *tx).await
+                .map_err(|_|MigrationError::InvalidLedger)?;
             if !shape { return Err(MigrationError::InvalidLedger); }
             before.require_serve_compatible()?;
             return Ok(before);
@@ -690,8 +712,8 @@ pub async fn apply_signed_bootstrap(
         let changed = sqlx::query("UPDATE public.schema_migrations SET finished_at=pg_catalog.clock_timestamp(),status='APPLIED' WHERE version=$1 AND checksum=$2 AND release_id=$3 AND status='IN_PROGRESS'")
             .bind(version).bind(&checksum).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
         if changed.rows_affected()!=1 { return Err(MigrationError::InvalidLedger); }
-        let shape = sqlx::query_scalar::<_,bool>(SCHEMA_CHECK).bind(&checksum)
-            .fetch_one(&mut *tx).await.map_err(storage)?;
+        let shape = super::inspection::observe_bootstrap_catalog(&mut *tx).await
+            .map_err(|_|MigrationError::InvalidLedger)?;
         if !shape { return Err(MigrationError::InvalidLedger); }
         let result = inspect_tx(&mut tx,&verified,true).await?;
         result.require_serve_compatible()?;
