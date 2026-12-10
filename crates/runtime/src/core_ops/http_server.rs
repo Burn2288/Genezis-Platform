@@ -244,6 +244,25 @@ pub struct BrowserHttpConfig {
     pub telegram_api: super::telegram_bot_api::TelegramApiConfig,
 }
 impl BrowserHttpConfig {
+    /// Process-owned isolated fixture input, never a browser request field.
+    pub(crate) fn from_server_environment(
+        config: &crate::config::StaticConfig,
+    ) -> Result<Self, &'static str> {
+        let value = match std::env::var("GENEZIS_ISOLATED_TELEGRAM_API_URL") {
+            Ok(value) => Some(value),
+            Err(std::env::VarError::NotPresent) => None,
+            Err(_) => return Err("INVALID_ISOLATED_TELEGRAM_API_URL"),
+        };
+        let mut browser = Self::from_static(config);
+        if let Some(value) = value {
+            if !matches!(browser.environment.as_str(), "pilot" | "synthetic") {
+                return Err("ISOLATED_TELEGRAM_API_PROFILE_DENIED");
+            }
+            browser.telegram_api.base_url = isolated_telegram_api_url(&value)?;
+        }
+        Ok(browser)
+    }
+
     pub fn from_static(config: &crate::config::StaticConfig) -> Self {
         Self {
             environment: config.environment().into(),
@@ -269,6 +288,44 @@ impl BrowserHttpConfig {
                 ca_cert_path: None,
                 timeout_secs: 10,
             },
+        }
+    }
+}
+
+fn isolated_telegram_api_url(value: &str) -> Result<String, &'static str> {
+    const INVALID: &str = "INVALID_ISOLATED_TELEGRAM_API_URL";
+    if value.trim() != value || value.chars().any(char::is_control) {
+        return Err(INVALID);
+    }
+    let authority = value.strip_prefix("http://").ok_or(INVALID)?;
+    let authority = authority.strip_suffix('/').unwrap_or(authority);
+    // SocketAddr parsing requires a literal IP and explicit port. It rejects
+    // DNS names, userinfo, paths, query and fragment without any DNS lookup.
+    let address: std::net::SocketAddr = authority.parse().map_err(|_| INVALID)?;
+    if !address.ip().is_loopback() || address.port() == 0 {
+        return Err(INVALID);
+    }
+    Ok(format!("http://{address}"))
+}
+
+#[cfg(test)]
+mod live01_isolated_api_tests {
+    use super::isolated_telegram_api_url;
+
+    #[test]
+    fn live01_isolated_api_allows_only_loopback_fixture_origins() {
+        for value in ["http://127.0.0.1:18080", "http://[::1]:18080/", "http://127.0.0.1:80"] {
+            assert!(isolated_telegram_api_url(value).is_ok());
+        }
+        for value in [
+            "http://localhost:18080", "http://example.com:18080",
+            "http://192.168.1.1:18080", "https://api.telegram.org",
+            "http://127.0.0.1", "http://127.0.0.1:0",
+            "http://user@127.0.0.1:18080", "http://127.0.0.1:18080/bot",
+            "http://127.0.0.1:18080/?x=1", "http://127.0.0.1:18080/#x",
+            " http://127.0.0.1:18080", "http://127.0.0.1:18080\n",
+        ] {
+            assert!(isolated_telegram_api_url(value).is_err(), "{value}");
         }
     }
 }

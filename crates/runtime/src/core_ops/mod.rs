@@ -837,6 +837,11 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
         Err(_) => return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "CONFIG_INVALID"),
     };
 
+    let browser_http_config = match http_server::BrowserHttpConfig::from_server_environment(&static_config) {
+        Ok(config) => config,
+        Err(code) => return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, code),
+    };
+
     // Step 2: Check CLI --mode == config.process_mode and external_effects_enabled == false.
     if static_config.assert_process_mode(params.mode_str).is_err() {
         return CliCommandOutput::err(readiness::EXIT_CONFIG as u8, "PROCESS_MODE_MISMATCH");
@@ -1006,7 +1011,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             session_adapter,
             params.recovery_state_path.map(Path::to_path_buf),
         )
-        .with_browser_config(http_server::BrowserHttpConfig::from_static(&static_config))
+        .with_browser_config(browser_http_config.clone())
         .with_authoritative_sources(
             params.recovery_trust_path.map(Path::to_path_buf),
             params.op_authority_store_path.map(Path::to_path_buf),
@@ -1059,7 +1064,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                         )?;
                         svc.with_live_management(
                             root,
-                            http_server::BrowserHttpConfig::from_static(&static_config).telegram_api,
+                            browser_http_config.telegram_api.clone(),
                         )
                     } else {
                         Ok(svc)
@@ -1098,7 +1103,7 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
                 cfg,
                 environment,
                 static_config.external_effects_enabled(),
-                http_server::BrowserHttpConfig::from_static(&static_config).telegram_api,
+                browser_http_config.telegram_api.clone(),
             )
             .and_then(|svc| svc.with_database_ref(database_ref))
             .and_then(|svc| {
