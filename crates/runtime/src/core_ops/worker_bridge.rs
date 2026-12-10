@@ -614,7 +614,6 @@ impl DurableWorkerService {
                 .authenticate(&self.config, trimmed_cookie)
                 .await?;
             if !actor.matches_uow(&uow)
-                || !actor.subject_id().starts_with("subj-tg-")
                 || actor.purpose() != crate::identity::session::SessionPurpose::Standard
             {
                 return Err(WorkerBridgeError::Unauthenticated(
