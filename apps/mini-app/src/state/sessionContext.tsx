@@ -1060,8 +1060,9 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       } else if (bridge.isSyntheticLoopback) {
         await readSession();
       } else {
-        clearLocalSession(false);
-        setLoading(false);
+        // Dedicated OIDC login also establishes a real HttpOnly cookie outside
+        // WebApp. Hydrate that cookie on reload; never repeat provider exchange.
+        await readSession();
       }
     })();
   }, [clearLocalSession, establishWithTelegram, readSession]);
