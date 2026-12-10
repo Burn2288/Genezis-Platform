@@ -414,7 +414,10 @@ pub(crate) fn nomination_digest(
         "issued_at":r.issued_at,"expires_at":r.expires_at});
     Ok(Sha256::digest(canonical(&v)?).into())
 }
-fn signing_message<T: Serialize>(receipt: &T, domain: &[u8]) -> Result<Vec<u8>, ReceiptError> {
+pub(super) fn signing_message<T: Serialize>(
+    receipt: &T,
+    domain: &[u8],
+) -> Result<Vec<u8>, ReceiptError> {
     let mut body = serde_json::to_value(receipt).map_err(|_| ReceiptError::Shape)?;
     let sig = body
         .as_object_mut()
