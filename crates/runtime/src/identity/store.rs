@@ -136,6 +136,14 @@ impl IdentityUnitOfWork {
     pub(crate) fn mfa_kernel(&mut self) -> &mut UnitOfWork {
         &mut self.kernel
     }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn commit_bootstrap_source(
+        self,
+        completion: &super::bootstrap_storage::SourceCompletion,
+    ) -> Result<CommitReceipt> {
+        self.kernel.commit_bootstrap_source(completion).await
+    }
+
     pub(crate) async fn commit_mfa(
         self,
         completion: crate::mfa::store::MfaCompletion,

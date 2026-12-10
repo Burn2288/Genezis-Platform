@@ -2292,3 +2292,38 @@ pub(crate) fn read_current_bootstrap_head(
         generation: head.auth_generation, fingerprint: format!("{:x}", sha2::Sha256::digest(bytes)),
     })
 }
+
+#[cfg(test)]
+mod bootstrap_head_reader_tests {
+    use super::*;
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::io::Write;
+
+    #[test]
+    fn bootstrap_head_reader_fences_deployment_and_current_generation() {
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let directory = std::env::temp_dir().join(format!("live01-head-reader-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        let path = directory.join("synthetic-external-head.json");
+        assert!(read_current_bootstrap_head(&path, "test-deployment").is_err());
+        let mut state = OpCaseState::default();
+        state.trust_head = Some(OpTrustHead { version: 3, auth_generation: 8, issuer_id: "test-issuer".into(), issuer_epoch: 2, provider_key_id: "test-key".into(), deployment_id: "test-deployment".into() });
+        let mut fixture = OpAuthorityStoreFile { schema: OP_STORE_SCHEMA.into(), deployment_id: "test-deployment".into(), server_mac_key_hex: "00".repeat(32), op_case: state };
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path).unwrap();
+        file.write_all(&serde_json::to_vec(&fixture).unwrap()).unwrap();
+        drop(file);
+        let first = read_current_bootstrap_head(&path, "test-deployment").unwrap();
+        assert_eq!(first.auth_generation(), 8);
+        assert!(read_current_bootstrap_head(&path, "wrong-deployment").is_err());
+        fixture.op_case.trust_head.as_mut().unwrap().auth_generation = 9;
+        std::fs::write(&path, serde_json::to_vec(&fixture).unwrap()).unwrap();
+        let current = read_current_bootstrap_head(&path, "test-deployment").unwrap();
+        assert_eq!(current.auth_generation(), 9);
+        assert_ne!(first.fingerprint(), current.fingerprint());
+        fixture.op_case.trust_head.as_mut().unwrap().auth_generation = 0;
+        std::fs::write(&path, serde_json::to_vec(&fixture).unwrap()).unwrap();
+        assert!(read_current_bootstrap_head(&path, "test-deployment").is_err());
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(directory).unwrap();
+    }
+}

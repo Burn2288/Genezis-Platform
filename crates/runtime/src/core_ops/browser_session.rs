@@ -1809,6 +1809,7 @@ pub struct BrowserSessionService {
     assurance: Mutex<BrowserAssuranceStore>,
     live_management: Option<LiveBrowserManagement>,
     bootstrap_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
+    bootstrap_readiness: Option<std::sync::Arc<super::http_server::LiveReadinessState>>,
     environment: String,
     database_ref: String,
     session_mac_ref: String,
@@ -1921,12 +1922,76 @@ impl BrowserSessionService {
             assurance: Mutex::new(BrowserAssuranceStore::default()),
             live_management: None,
             bootstrap_runtime: None,
+            bootstrap_readiness: None,
             environment: "synthetic".into(),
             database_ref: "file:///database?version=1".into(),
             session_mac_ref: "file:///dev10_session_mac?version=1".into(),
             credential_key_version: "1"
                 .parse()
                 .map_err(|_| BrowserSessionError::InvalidConfig("KEY_VERSION"))?,
+        })
+    }
+
+    pub(crate) fn with_bootstrap_readiness(
+        mut self,
+        state: std::sync::Arc<super::http_server::LiveReadinessState>,
+    ) -> Self {
+        self.bootstrap_readiness = Some(state);
+        self
+    }
+
+    fn bootstrap_service_error(
+        error: crate::identity::bootstrap_service::BootstrapServiceError,
+    ) -> BrowserSessionError {
+        use crate::identity::bootstrap_service::BootstrapServiceError;
+        match error {
+            BootstrapServiceError::InvalidRequest => {
+                BrowserSessionError::InvalidRequest(error.code())
+            }
+            BootstrapServiceError::InvalidContextCredential => {
+                BrowserSessionError::Unauthenticated(error.code())
+            }
+            BootstrapServiceError::ContextDenied | BootstrapServiceError::ProviderDenied => {
+                BrowserSessionError::Forbidden(error.code())
+            }
+            _ => BrowserSessionError::Unavailable(error.code()),
+        }
+    }
+
+    pub(crate) async fn handle_bootstrap_begin(
+        &self,
+        body: &[u8],
+        origin: &str,
+        cookie: Option<&str>,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use crate::identity::bootstrap_service::parse_begin_request;
+        let request = parse_begin_request(body)
+            .map_err(|err| BrowserSessionError::InvalidRequest(err.code()))?;
+        let runtime = self
+            .bootstrap_runtime
+            .as_ref()
+            .ok_or(BrowserSessionError::Unavailable(
+                "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            ))?;
+        let readiness =
+            self.bootstrap_readiness
+                .clone()
+                .ok_or(BrowserSessionError::Unavailable(
+                    "BOOTSTRAP_READINESS_UNAVAILABLE",
+                ))?;
+        let (mut uow, _) = self.open_uow_and_mac_key().await?;
+        let pending = runtime
+            .begin(&mut uow, readiness, request, origin, cookie)
+            .await
+            .map_err(Self::bootstrap_service_error)?;
+        let delivered = pending
+            .commit(uow)
+            .await
+            .map_err(Self::bootstrap_service_error)?;
+        Ok(BrowserHttpOutcome {
+            status: 200,
+            body: delivered.body,
+            set_cookies: vec![delivered.cookie],
         })
     }
 

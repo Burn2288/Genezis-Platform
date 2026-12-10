@@ -18,6 +18,7 @@ pub(crate) enum BootstrapServiceError {
     ProviderDenied,
     ContextDenied,
     RuntimeUnavailable,
+    StorageUnavailable,
 }
 impl BootstrapServiceError {
     pub(crate) fn code(self) -> &'static str {
@@ -30,6 +31,7 @@ impl BootstrapServiceError {
             Self::ProviderDenied => "BOOTSTRAP_PROVIDER_DENIED",
             Self::ContextDenied => "BOOTSTRAP_CONTEXT_DENIED",
             Self::RuntimeUnavailable => "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            Self::StorageUnavailable => "BOOTSTRAP_STORAGE_UNAVAILABLE",
         }
     }
 }
@@ -668,5 +670,177 @@ impl BootstrapRuntime {
             uow.fail(crate::postgres::unit_of_work::TransactionErrorKind::AuthorityUnavailable);
         }
         result
+    }
+}
+
+/// Private pending begin delivery; no cookie/nonce/CSRF output exists until the
+/// actual audited primary-UOW source completion commits and confirms its binding.
+pub(crate) struct PendingBootstrapBegin {
+    runtime: std::sync::Arc<BootstrapRuntime>,
+    readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+    policy: super::bootstrap_policy::BootstrapPolicy,
+    context: super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+    completion: super::bootstrap_storage::SourceCompletion,
+    secrets: BootstrapBeginSecrets,
+    request_id: String,
+    head_fingerprint: String,
+}
+pub(crate) struct BootstrapBeginDelivery {
+    pub(crate) body: serde_json::Value,
+    pub(crate) cookie: String,
+}
+impl PendingBootstrapBegin {
+    pub(crate) async fn commit(
+        self,
+        mut uow: super::store::IdentityUnitOfWork,
+    ) -> Result<BootstrapBeginDelivery, BootstrapServiceError> {
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        if !self.context.matches(&uow) {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        self.runtime.check_context_policy(
+            self.context.row(),
+            &self.policy,
+            clock.value().timestamp(),
+        )?;
+        let current = self.runtime.current_policy(clock.value().timestamp())?;
+        self.policy
+            .ensure_current(&current, clock.value().timestamp())
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let head = self.runtime.current_runtime_head(&self.readiness)?;
+        if head.fingerprint() != self.head_fingerprint
+            || head.auth_generation() != self.context.row().auth_generation as u64
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        let commit = uow
+            .commit_bootstrap_source(&self.completion)
+            .await
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        let confirmed = self
+            .completion
+            .confirm(&commit)
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        if confirmed.context_id != self.context.row().id
+            || confirmed.context_version != self.context.row().version
+        {
+            return Err(BootstrapServiceError::StorageUnavailable);
+        }
+        Ok(BootstrapBeginDelivery {
+            body: serde_json::json!({"request_id": self.request_id,
+                "pre_session_context_ref": self.context.row().id,
+                "client_id": self.policy.document().client_id,
+                "nonce": self.secrets.nonce(), "csrf_token": self.secrets.csrf(),
+                "expires_at": self.context.row().expires_at.to_rfc3339_opts(chrono::SecondsFormat::Micros, true)}),
+            cookie: format!(
+                "__Host-genezis_bootstrap_context={}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=300",
+                self.secrets.cookie()
+            ),
+        })
+    }
+}
+impl BootstrapRuntime {
+    pub(crate) async fn begin(
+        self: &std::sync::Arc<Self>,
+        uow: &mut super::store::IdentityUnitOfWork,
+        readiness: std::sync::Arc<crate::core_ops::http_server::LiveReadinessState>,
+        request: BootstrapBeginRequest,
+        origin: &str,
+        existing_cookie: Option<&str>,
+    ) -> Result<PendingBootstrapBegin, BootstrapServiceError> {
+        use super::bootstrap_storage::{self as storage, ContextRow, ContextState};
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        let policy = self.current_policy(clock.value().timestamp())?;
+        let p = policy.document();
+        let incoming = url::Url::parse(origin).map_err(|_| BootstrapServiceError::ContextDenied)?;
+        let expected =
+            url::Url::parse(&p.origin).map_err(|_| BootstrapServiceError::ContextDenied)?;
+        if request.bootstrap_audience != p.bootstrap_audience
+            || incoming.scheme() != "https"
+            || origin != incoming.origin().ascii_serialization()
+            || incoming.origin() != expected.origin()
+        {
+            return Err(BootstrapServiceError::ContextDenied);
+        }
+        let head = self.current_runtime_head(&readiness)?;
+        let gate = storage::require_schema(uow, &clock)
+            .await
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        let mut secrets = BootstrapBeginSecrets::generate()?;
+        if let Some(raw) = existing_cookie {
+            secrets.cookie = BootstrapContextCredential::parse(raw)?;
+        }
+        let id = crate::identity::principal::IdentityId::generate()
+            .map_err(|_| BootstrapServiceError::EntropyUnavailable)?;
+        let policy_end = super::bootstrap_policy::utc(&p.expires_at)
+            .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let issuer_end = super::bootstrap_policy::utc(
+            &policy
+                .signing_issuer(false, clock.value().timestamp())
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?
+                .expires_at,
+        )
+        .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let nomination_end = super::bootstrap_policy::utc(
+            &policy
+                .signing_issuer(true, clock.value().timestamp())
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?
+                .expires_at,
+        )
+        .map_err(|_| BootstrapServiceError::PolicyUnavailable)?;
+        let expires_at = chrono::DateTime::from_timestamp(
+            (clock.value().timestamp() + 300)
+                .min(policy_end)
+                .min(issuer_end)
+                .min(nomination_end),
+            0,
+        )
+        .ok_or(BootstrapServiceError::PolicyUnavailable)?;
+        let row = ContextRow {
+            id: id.as_str().to_owned(),
+            version: 1,
+            created_at: clock.value(),
+            updated_at: clock.value(),
+            deployment_id: self.deployment.clone(),
+            state: ContextState::Issued,
+            bootstrap_audience: p.bootstrap_audience.clone(),
+            client_id: p.client_id.clone(),
+            identity_bot_id: p.identity_bot_id.clone(),
+            policy_version: i64::try_from(p.version)
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?,
+            policy_sha256: policy.policy_sha256().to_owned(),
+            trust_registry_version: i64::try_from(policy.issuer_registry_version())
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?,
+            nonce_hash: secrets.nonce_digest_hex(),
+            initiator_hash: secrets.cookie_digest_hex(),
+            csrf_hash: secrets.csrf_digest_hex(),
+            mac_key_version: i64::try_from(p.mac_key_version)
+                .map_err(|_| BootstrapServiceError::PolicyUnavailable)?,
+            expires_at,
+            admission_id: None,
+            candidate_receipt_id: None,
+            final_receipt_id: None,
+            consume_receipt_id: None,
+            auth_generation: head.auth_generation() as i64,
+        };
+        let (context, completion) = storage::begin_context(uow, &gate, &clock, row)
+            .await
+            .map_err(|_| BootstrapServiceError::StorageUnavailable)?;
+        Ok(PendingBootstrapBegin {
+            runtime: self.clone(),
+            readiness,
+            policy,
+            context,
+            completion,
+            secrets,
+            request_id: request.request_id,
+            head_fingerprint: head.fingerprint().to_owned(),
+        })
     }
 }
