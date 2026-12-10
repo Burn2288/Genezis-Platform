@@ -75,6 +75,13 @@ pub(crate) struct SessionCompletion {
     guard: super::session::SessionCommitGuard,
 }
 impl SessionCompletion {
+    pub(crate) fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub(crate) fn receipt_id(&self) -> &str {
+        &self.receipt_id
+    }
+
     pub(crate) fn transaction_binding(&self) -> &TransactionBinding {
         &self.binding.inner
     }
@@ -282,7 +289,7 @@ impl IdentityUnitOfWork {
             return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));
         }
         let sources = self.lock_identity_sources(subject).await?;
-        let config = self.cookie_configuration(&sources, ingress)?;
+        let config = self.cookie_configuration_for(&sources, ingress, service.preflight())?;
         let locked = match self.lock_session(&completion.session_id).await? {
             Some(row) => row,
             None => {
@@ -374,6 +381,25 @@ impl IdentityUnitOfWork {
         }
         self.commit_closed(completion).await
     }
+    pub(crate) async fn commit_current_bootstrap_source(
+        self,
+        native: SessionCompletion,
+        source: super::bootstrap_storage::SourceCompletion,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        bound: &BoundBootstrapSubject,
+        service: &super::session::PreparedSessionMac<'_>,
+    ) -> Result<SessionCommitReceipt> {
+        if !self.kernel.matches_binding(source.transaction_binding()) {
+            return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));
+        }
+        let receipt = self
+            .commit_current(native, subject, ingress, Some(bound), service)
+            .await?;
+        source.confirm(&receipt.kernel)?;
+        Ok(receipt)
+    }
+
     async fn commit_closed(self, completion: SessionCompletion) -> Result<SessionCommitReceipt> {
         // Retain only safe output and actual kernel identity before consumption.
         let binding = self.binding();
@@ -757,7 +783,13 @@ impl CookieConfiguration {
         &self.authority_epoch
     }
     pub(crate) fn profile_id(&self) -> &'static str {
-        "DEV10_ISOLATED_CODEC_V1"
+        if self.audience.provenance() == SourceProvenance::TelegramPlatform
+            && self.audience.is_bootstrap()
+        {
+            "BOOTSTRAP_TELEGRAM_V2_CODEC_V1"
+        } else {
+            "DEV10_ISOLATED_CODEC_V1"
+        }
     }
 }
 /// Pre-lock trusted finite configuration. It carries no SQL witness or key bytes.
@@ -767,6 +799,21 @@ pub(crate) struct CookiePreflight {
     key_ref: SecretRef,
 }
 impl CookiePreflight {
+    pub(crate) fn for_bootstrap_policy(
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+        key_ref: &str,
+        version: &PositiveInteger,
+    ) -> Result<Self> {
+        let audience = super::audience::bootstrap_cookie_audience(policy)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))?;
+        let key_ref = SecretRef::parse(key_ref)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))?;
+        if key_ref.version() != version {
+            return Err(TransactionError::new(TransactionErrorKind::InvalidRequest));
+        }
+        Ok(Self { audience, key_ref })
+    }
+
     pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
         if ingress.provenance() != SourceProvenance::IsolatedNonProduction
             || ingress
@@ -786,11 +833,23 @@ impl CookiePreflight {
     pub(crate) fn audience(&self) -> &ConfiguredAudience {
         &self.audience
     }
-    pub(crate) fn access_name(&self) -> &str {
-        "__Host-dev10-access"
+    pub(crate) fn access_name(&self) -> &'static str {
+        if self.audience.provenance() == SourceProvenance::TelegramPlatform
+            && self.audience.is_bootstrap()
+        {
+            "genezis_session"
+        } else {
+            "__Host-dev10-access"
+        }
     }
-    pub(crate) fn refresh_name(&self) -> &str {
-        "__Host-dev10-refresh"
+    pub(crate) fn refresh_name(&self) -> &'static str {
+        if self.audience.provenance() == SourceProvenance::TelegramPlatform
+            && self.audience.is_bootstrap()
+        {
+            "genezis_refresh"
+        } else {
+            "__Host-dev10-refresh"
+        }
     }
     pub(crate) fn key_ref(&self) -> &SecretRef {
         &self.key_ref
@@ -802,7 +861,13 @@ impl CookiePreflight {
         "1".parse().expect("constant")
     }
     pub(crate) fn profile_id(&self) -> &'static str {
-        "DEV10_ISOLATED_CODEC_V1"
+        if self.audience.provenance() == SourceProvenance::TelegramPlatform
+            && self.audience.is_bootstrap()
+        {
+            "BOOTSTRAP_TELEGRAM_V2_CODEC_V1"
+        } else {
+            "DEV10_ISOLATED_CODEC_V1"
+        }
     }
     pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
         self.audience == config.audience
@@ -816,6 +881,31 @@ impl CookiePreflight {
 redacted!(CookiePreflight);
 
 impl IdentityUnitOfWork {
+    pub(crate) fn cookie_configuration_for(
+        &mut self,
+        source: &CurrentSources,
+        ingress: &TrustedSessionIngress,
+        profile: &CookiePreflight,
+    ) -> Result<CookieConfiguration> {
+        if !self.matches_binding(source.binding())
+            || ingress.ensure_current(source.now()).is_err()
+            || ingress.audience() != source.audience()
+            || &profile.audience != ingress.audience()
+            || !(ingress.provenance() == SourceProvenance::IsolatedNonProduction
+                || ingress.is_verified_bootstrap_source())
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(CookieConfiguration {
+            binding: self.binding(),
+            audience: source.audience.clone(),
+            access_name: profile.access_name(),
+            refresh_name: profile.refresh_name(),
+            key_ref: profile.key_ref.clone(),
+            authority_epoch: profile.authority_epoch(),
+        })
+    }
+
     pub(crate) fn cookie_configuration(
         &mut self,
         source: &CurrentSources,
@@ -3502,8 +3592,22 @@ impl IdentityUnitOfWork {
 pub(crate) struct CurrentNativeBootstrapSession {
     binding: UowBinding,
     record: SessionRecord,
+    context_ref: String,
 }
 impl CurrentNativeBootstrapSession {
+    pub(crate) fn bootstrap_context_ref(&self) -> &str {
+        &self.context_ref
+    }
+
+    pub(crate) fn authenticated_session(
+        &self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<super::session::AuthenticatedSession> {
+        super::session::AuthenticatedSession::from_native_current(self, uow, clock)
+            .map_err(|_| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
+    }
+
     pub(super) fn record(&self) -> &SessionRecord {
         &self.record
     }
@@ -3571,16 +3675,38 @@ impl IdentityUnitOfWork {
             .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
         // No context/JWT/nomination expiry test here: those delimit admission.
         // The current Session's own idle/access/hard deadlines remain mandatory.
-        let valid: bool = self.kernel.run(move |conn| Box::pin(async move {
-            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM identity_private.bootstrap_session_consume sc JOIN identity_private.bootstrap_telegram_context c ON c.id=sc.context_id JOIN identity_private.bootstrap_telegram_admission a ON a.id=sc.admission_id AND a.context_id=c.id JOIN dev10_identity.internal_identity i ON i.id=sc.identity_id JOIN dev10_identity.provider_binding pb ON pb.id=sc.provider_binding_id AND pb.identity_id=i.id JOIN dev10_identity.session_receipt sr ON sr.id=sc.mutation_receipt_id AND sr.session_id=sc.session_id JOIN dev10_identity.session_audit sa ON sa.receipt_id=sr.id AND sa.session_id=sr.session_id AND sa.actor_id=sr.actor_id AND sa.operation=sr.operation WHERE sc.session_id=$1 AND sc.identity_id=$2 AND sr.actor_id=$2 AND sc.command_id='CR-02.bootstrap.session.establish.v1' AND sc.bootstrap_nomination_id=$3 AND sc.deployment_id=$4 AND c.deployment_id=$4 AND a.deployment_id=$4 AND c.state='CONSUMED' AND a.state='CONSUMED' AND c.auth_generation=$5 AND a.auth_generation=$5 AND c.policy_version=$6 AND a.policy_version=$6 AND c.policy_sha256=$7 AND a.policy_sha256=$7 AND c.trust_registry_version=$10 AND a.trust_registry_version=$10 AND i.state='ESTABLISHED' AND i.identity_epoch=$8 AND a.identity_epoch=$8 AND a.identity_id=i.id AND pb.provider='TELEGRAM' AND pb.state='VERIFIED' AND pb.audience=$9 AND a.audience=$9 AND pb.provider_subject=a.provider_subject AND c.final_receipt_id=sc.final_receipt_id AND a.final_receipt_id=sc.final_receipt_id AND c.consume_receipt_id=a.consume_receipt_id)")
-                .bind(sid).bind(subject).bind(nomination).bind(deployment).bind(generation).bind(policy_version).bind(policy_digest).bind(epoch).bind(audience).bind(registry_version).fetch_one(conn).await
+        let context_ref: Option<String> = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT sc.context_id FROM identity_private.bootstrap_session_consume sc JOIN identity_private.bootstrap_telegram_context c ON c.id=sc.context_id JOIN identity_private.bootstrap_telegram_admission a ON a.id=sc.admission_id AND a.context_id=c.id JOIN dev10_identity.internal_identity i ON i.id=sc.identity_id JOIN dev10_identity.provider_binding pb ON pb.id=sc.provider_binding_id AND pb.identity_id=i.id JOIN dev10_identity.session_receipt sr ON sr.id=sc.mutation_receipt_id AND sr.session_id=sc.session_id JOIN dev10_identity.session_audit sa ON sa.receipt_id=sr.id AND sa.session_id=sr.session_id AND sa.actor_id=sr.actor_id AND sa.operation=sr.operation WHERE sc.session_id=$1 AND sc.identity_id=$2 AND sr.actor_id=$2 AND sc.command_id='CR-02.bootstrap.session.establish.v1' AND sc.bootstrap_nomination_id=$3 AND sc.deployment_id=$4 AND c.deployment_id=$4 AND a.deployment_id=$4 AND c.state='CONSUMED' AND a.state='CONSUMED' AND c.auth_generation=$5 AND a.auth_generation=$5 AND c.policy_version=$6 AND a.policy_version=$6 AND c.policy_sha256=$7 AND a.policy_sha256=$7 AND c.trust_registry_version=$10 AND a.trust_registry_version=$10 AND i.state='ESTABLISHED' AND i.identity_epoch=$8 AND a.identity_epoch=$8 AND a.identity_id=i.id AND pb.provider='TELEGRAM' AND pb.state='VERIFIED' AND pb.audience=$9 AND a.audience=$9 AND pb.provider_subject=a.provider_subject AND c.final_receipt_id=sc.final_receipt_id AND a.final_receipt_id=sc.final_receipt_id AND c.consume_receipt_id=a.consume_receipt_id")
+                .bind(sid).bind(subject).bind(nomination).bind(deployment).bind(generation).bind(policy_version).bind(policy_digest).bind(epoch).bind(audience).bind(registry_version).fetch_optional(conn).await
         })).await?;
-        if !valid {
+        let Some(context_ref) = context_ref else {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
-        }
+        };
         Ok(CurrentNativeBootstrapSession {
             binding: self.binding(),
             record: row,
+            context_ref,
         })
+    }
+}
+
+impl IdentityUnitOfWork {
+    /// A private selector lookup, not a locked source/authority capability.
+    pub(crate) async fn bootstrap_context_for_receipt(&mut self, receipt: &str) -> Result<String> {
+        let id = receipt.to_owned();
+        let context: Option<String> = self
+            .kernel
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar(
+                        "SELECT context_id FROM identity_private.bootstrap_receipt WHERE id=$1",
+                    )
+                    .bind(id)
+                    .fetch_optional(conn)
+                    .await
+                })
+            })
+            .await?;
+        context.ok_or_else(|| TransactionError::new(TransactionErrorKind::AuthorityUnavailable))
     }
 }

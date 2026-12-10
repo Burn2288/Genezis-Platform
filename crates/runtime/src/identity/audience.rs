@@ -1646,3 +1646,102 @@ mod live01_provider_tests {
         );
     }
 }
+
+/// Finite credential-profile metadata from the already verified deployment policy.
+/// This is NOT a provider/identity/bootstrap admission constructor.
+pub(crate) fn bootstrap_cookie_audience(
+    policy: &super::bootstrap_policy::BootstrapPolicy,
+) -> Result<ConfiguredAudience, AudienceError> {
+    let p = policy.document();
+    Ok(ConfiguredAudience {
+        value: p.bootstrap_audience.clone(),
+        origin: p.origin.clone(),
+        lineage: Lineage::IndependentBootstrap {
+            policy_version: p
+                .version
+                .to_string()
+                .parse()
+                .map_err(|_| AudienceError::InvalidEvidence)?,
+            policy_sha256: super::bootstrap_receipts::digest_bytes(policy.policy_sha256())
+                .map_err(|_| AudienceError::InvalidEvidence)?,
+        },
+        provenance: SourceProvenance::TelegramPlatform,
+    })
+}
+impl TrustedSessionIngress {
+    pub(crate) fn is_verified_bootstrap_source(&self) -> bool {
+        self.provenance() == SourceProvenance::TelegramPlatform && self.audience.is_bootstrap()
+    }
+}
+impl BoundBootstrapSubject {
+    /// Retain the SAME sealed, current nomination for the subsequent native MFA
+    /// workflow, not another consumption permit. Reservation/consume remains
+    /// single-use in the primary UOW; this exposes no raw-data constructor.
+    pub(crate) fn retain_native_nomination(
+        &self,
+        authenticated: &super::bootstrap_service::AuthenticatedBootstrapContext,
+        uow: &super::store::IdentityUnitOfWork,
+        clock: &super::store::DbUtc,
+        context: &super::bootstrap_storage::Locked<super::bootstrap_storage::ContextRow>,
+        policy: &super::bootstrap_policy::BootstrapPolicy,
+    ) -> Result<Arc<Self>, AudienceError> {
+        authenticated
+            .ensure_current(uow, clock, context, policy)
+            .map_err(|_| AudienceError::ContextMismatch)?;
+        self.ensure_current(clock.value())?;
+        if self.subject.context_id() != context.row().id
+            || self.subject.provenance() != SourceProvenance::TelegramPlatform
+        {
+            return Err(AudienceError::ContextMismatch);
+        }
+        Ok(Arc::new(Self {
+            subject: ServerVerifiedSubject {
+                audience: self.subject.audience.clone(),
+                provider_subject: self.subject.provider_subject.clone(),
+                context_id: self.subject.context_id.clone(),
+                nonce_hash: self.subject.nonce_hash,
+                verified_at: self.subject.verified_at,
+                expires_at: self.subject.expires_at,
+                binding: CurrentBinding {
+                    source: self.subject.binding.source.clone(),
+                    generation: self.subject.binding.generation.clone(),
+                    issuer_revision: self.subject.binding.issuer_revision.clone(),
+                    binding_epoch: self.subject.binding.binding_epoch.clone(),
+                    expected_policy_digest: self.subject.binding.expected_policy_digest,
+                },
+            },
+            reserved_identity_id: self.reserved_identity_id.clone(),
+            admission_id: self.admission_id.clone(),
+            nomination_id: self.nomination_id.clone(),
+            prospective_project_id: self.prospective_project_id.clone(),
+            final_receipt_digest: self.final_receipt_digest,
+            identity_epoch: self.identity_epoch.clone(),
+            reviewer_id: self.reviewer_id.clone(),
+            reviewer_identity_ref: self.reviewer_identity_ref.clone(),
+        }))
+    }
+}
+
+impl BoundBootstrapSubject {
+    pub(crate) fn retain_verified_ingress(
+        &self,
+        ingress: &TrustedSessionIngress,
+        now: DateTime<Utc>,
+    ) -> Result<TrustedSessionIngress, AudienceError> {
+        self.ensure_current(now)?;
+        self.subject.ensure_ingress(ingress, now)?;
+        Ok(TrustedSessionIngress {
+            audience: ingress.audience.clone(),
+            context_id: ingress.context_id.clone(),
+            issued_at: ingress.issued_at,
+            expires_at: ingress.expires_at,
+            binding: CurrentBinding {
+                source: ingress.binding.source.clone(),
+                generation: ingress.binding.generation.clone(),
+                issuer_revision: ingress.binding.issuer_revision.clone(),
+                binding_epoch: ingress.binding.binding_epoch.clone(),
+                expected_policy_digest: ingress.binding.expected_policy_digest,
+            },
+        })
+    }
+}

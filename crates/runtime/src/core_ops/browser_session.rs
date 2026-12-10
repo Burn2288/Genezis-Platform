@@ -1781,6 +1781,7 @@ struct AuthenticatedBrowserSession {
     audience_bot_id: String,
     scope_kind: String,
     tenant_id: Option<String>,
+    bootstrap_context_ref: Option<String>,
     purpose: String,
     version: i64,
     refresh_generation: i64,
@@ -1831,6 +1832,7 @@ pub struct BrowserSessionService {
     config: BrowserSessionRuntimeConfig,
     assurance: Mutex<BrowserAssuranceStore>,
     assurance_cookies: Mutex<BTreeMap<String, CachedAssuranceCookie>>,
+    native_owner_contexts: Mutex<BTreeMap<String, NativeOwnerContext>>,
     live_management: Option<LiveBrowserManagement>,
     bootstrap_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
     bootstrap_readiness: Option<std::sync::Arc<super::http_server::LiveReadinessState>>,
@@ -1945,6 +1947,7 @@ impl BrowserSessionService {
             config,
             assurance: Mutex::new(BrowserAssuranceStore::default()),
             assurance_cookies: Mutex::new(BTreeMap::new()),
+            native_owner_contexts: Mutex::new(BTreeMap::new()),
             live_management: None,
             bootstrap_runtime: None,
             bootstrap_readiness: None,
@@ -1981,6 +1984,22 @@ impl BrowserSessionService {
             }
             _ => BrowserSessionError::Unavailable(error.code()),
         }
+    }
+
+    /// Public selector from the same strict current policy used by begin.
+    /// No client input, key material, role, or admission grant is exposed.
+    pub(crate) fn bootstrap_audience_metadata(
+        &self,
+    ) -> Result<Option<String>, BrowserSessionError> {
+        self.bootstrap_runtime
+            .as_ref()
+            .map(|runtime| {
+                runtime
+                    .current_policy(current_unix_secs())
+                    .map(|policy| policy.document().bootstrap_audience.clone())
+                    .map_err(Self::bootstrap_service_error)
+            })
+            .transpose()
     }
 
     pub(crate) async fn handle_bootstrap_begin(
@@ -2575,9 +2594,20 @@ impl BrowserSessionService {
         mac_key: &[u8],
         raw_cookie: &str,
     ) -> Result<(AuthenticatedBrowserSession, i64), BrowserSessionError> {
-        let parsed = verify_session_cookie(mac_key, raw_cookie)?;
-        let expected_hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
-        let sid = parsed.session_id.clone();
+        let (credential_sid, credential_generation, expected_hash) =
+            if raw_cookie.starts_with("v1.") {
+                let parsed = verify_session_cookie(mac_key, raw_cookie)?;
+                let hash = sha256_raw_hex(parsed.raw_cookie.as_bytes());
+                (parsed.session_id, parsed.generation, hash)
+            } else {
+                let (session_id, generation, hash) =
+                    crate::identity::session::native_browser_access_digest(raw_cookie, mac_key)
+                        .map_err(|_| {
+                            BrowserSessionError::Unauthenticated("NATIVE_ACCESS_CREDENTIAL_INVALID")
+                        })?;
+                (session_id, generation, hash)
+            };
+        let sid = credential_sid;
         if self.environment == "pilot" || sid.starts_with("tg-session-") {
             uow.mfa_kernel().run(|conn|Box::pin(async move {sqlx::query("SELECT id FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE").execute(conn).await?;Ok(())})).await.map_err(|_|BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         }
@@ -2667,7 +2697,7 @@ impl BrowserSessionService {
         if now_secs >= expires_at_secs || now_secs >= hard_expires_at_secs {
             return Err(BrowserSessionError::SessionExpired("SESSION_EXPIRED"));
         }
-        if parsed.generation != refresh_generation
+        if credential_generation != refresh_generation
             || !constant_time_eq(expected_hash.as_bytes(), access_token_hash.as_bytes())
         {
             return Err(BrowserSessionError::Unauthenticated(
@@ -2694,12 +2724,13 @@ impl BrowserSessionService {
             owner_bootstrap_required = current.claimed_owner().is_none()
                 && telegram_user_id == Some(current.configured_owner());
         }
-        let authenticated = AuthenticatedBrowserSession {
+        let mut authenticated = AuthenticatedBrowserSession {
             session_id,
             subject_id,
             audience_bot_id,
             scope_kind,
             tenant_id,
+            bootstrap_context_ref: None,
             purpose,
             version,
             refresh_generation,
@@ -2714,15 +2745,17 @@ impl BrowserSessionService {
         };
         if self.environment == "pilot" && audience_binding_id.is_none() {
             let authority = self.native_session_authority(now_secs)?;
-            uow.current_native_bootstrap_session(
-                &authenticated.session_id,
-                &authenticated.access_token_hash,
-                &authority,
-            )
-            .await
-            .map_err(|_| {
-                BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
-            })?;
+            let native = uow
+                .current_native_bootstrap_session(
+                    &authenticated.session_id,
+                    &authenticated.access_token_hash,
+                    &authority,
+                )
+                .await
+                .map_err(|_| {
+                    BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
+                })?;
+            authenticated.bootstrap_context_ref = Some(native.bootstrap_context_ref().to_owned());
         }
         self.remember_assurance_cookie(raw_cookie, &authenticated, now_secs)?;
         Ok((authenticated, now_secs))
@@ -3202,6 +3235,10 @@ impl BrowserSessionService {
             "result": {
                 "subject_id": session.subject_id,
                 "session_id": session.session_id,
+                "scope_kind": session.scope_kind,
+                "tenant_id": session.tenant_id,
+                "bootstrap_context_ref": session.bootstrap_context_ref,
+                "csrf_token": meta.csrf_cookie,
                 "telegram_user_id":session.telegram_user_id,
                 "role":if session.telegram_owner {"owner"} else {"member"},
                 "owner_bootstrap_required":session.owner_bootstrap_required,
@@ -4624,7 +4661,9 @@ impl BrowserSessionService {
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
             if matches!(
                 child_id,
-                "CR-01.binding.activate.v1" | "CR-01.resource.register.v1"
+                "CR-01.binding.activate.v1"
+                    | "CR-01.binding.stage.v1"
+                    | "CR-01.resource.register.v1"
             ) {
                 let receipt = fresh_id("live-management-mutation")
                     .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
@@ -4634,6 +4673,17 @@ impl BrowserSessionService {
                         &actor,
                         &uow,
                         &clock,
+                        req_val,
+                        &receipt,
+                    )?
+                } else if child_id == "CR-01.binding.stage.v1" {
+                    management_ops::handle_live_binding_stage(
+                        &mut locked.state,
+                        &actor,
+                        &uow,
+                        &clock,
+                        &ports.custody,
+                        &ports.provider,
                         req_val,
                         &receipt,
                     )?
@@ -4654,6 +4704,8 @@ impl BrowserSessionService {
                         locked,
                         if child_id == "CR-01.resource.register.v1" {
                             "live01.resource.register.v1"
+                        } else if child_id == "CR-01.binding.stage.v1" {
+                            "live01.binding.stage.v1"
                         } else {
                             "live01.binding.activate.v1"
                         },
@@ -4777,6 +4829,7 @@ impl BrowserSessionService {
                 "CR-01.custody.intake.v1"
                     | "CR-01.resource.register.v1"
                     | "CR-01.resource.control.verify.v1"
+                    | "CR-01.binding.stage.v1"
                     | "CR-01.binding.activate.v1"
             )
         {
@@ -8104,6 +8157,8 @@ impl BrowserSessionService {
             ))?;
         let result: Result<Value, ManagementError> = async {
             let (mut uow, mac_key) = self.open_uow_and_mac_key().await.map_err(|e| ManagementError::unavailable(e.code()))?;
+            let initial_clock = uow.db_utc().await.map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            let authority = self.native_session_authority(initial_clock.value().timestamp()).map_err(|e| ManagementError::unavailable(e.code()))?;
             let executing = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
             let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
             let command: NativeStandardAssuranceCommand = serde_json::from_value(request.get("input").cloned().ok_or(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_REQUIRED"))?)
@@ -8122,7 +8177,6 @@ impl BrowserSessionService {
             } else {
                 self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
             };
-            let authority = self.native_session_authority(clock.value().timestamp()).map_err(|e| ManagementError::unavailable(e.code()))?;
             let selected = authority.policy().eligible_reviewer(owner.subject_id(), clock.value().timestamp()).map_err(|_| ManagementError::forbidden("CURRENT_SCOPED_REVIEWER_REQUIRED"))?;
             let reviewer_identity = selected.identity_ref.clone();
             let reviewer_registry_id = selected.reviewer_id.clone();
@@ -8159,5 +8213,711 @@ impl BrowserSessionService {
                 set_cookies: Vec::new(),
             },
         })
+    }
+}
+
+impl BrowserSessionService {
+    pub(crate) async fn handle_bootstrap_protocol(
+        &self,
+        action: &str,
+        body: &[u8],
+        origin: &str,
+        cookie: Option<&str>,
+        csrf: Option<&str>,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use crate::identity::{bootstrap_service as service, bootstrap_storage as storage};
+        let cookie = cookie.ok_or(BrowserSessionError::Unauthenticated(
+            "BOOTSTRAP_CONTEXT_COOKIE_REQUIRED",
+        ))?;
+        let csrf = csrf.ok_or(BrowserSessionError::Forbidden(
+            "BOOTSTRAP_CONTEXT_CSRF_REQUIRED",
+        ))?;
+        let runtime = self
+            .bootstrap_runtime
+            .as_ref()
+            .ok_or(BrowserSessionError::Unavailable(
+                "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            ))?;
+        let readiness =
+            self.bootstrap_readiness
+                .clone()
+                .ok_or(BrowserSessionError::Unavailable(
+                    "BOOTSTRAP_READINESS_UNAVAILABLE",
+                ))?;
+        if action == "verify" {
+            let request =
+                service::parse_verify_request(body).map_err(Self::bootstrap_service_error)?;
+            let (mut probe, _) = self.open_uow_and_mac_key().await?;
+            let preflight = runtime
+                .verification_preflight(
+                    &mut probe,
+                    readiness.clone(),
+                    &request.pre_session_context_ref,
+                    cookie,
+                    csrf,
+                    origin,
+                )
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            probe
+                .rollback()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
+            // No PostgreSQL UOW exists while provider/JWKS network verification runs.
+            let attempt = runtime
+                .verify_preflight_outside_uow(&preflight, &request.id_token, current_unix_secs())
+                .map_err(Self::bootstrap_service_error)?;
+            let (mut uow, _) = self.open_uow_and_mac_key().await?;
+            let pending = runtime
+                .finish_verify(
+                    &mut uow, readiness, &request, &preflight, attempt, cookie, csrf, origin,
+                )
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            return Ok(BrowserHttpOutcome::ok(
+                pending
+                    .commit(uow)
+                    .await
+                    .map_err(Self::bootstrap_service_error)?,
+            ));
+        }
+        if action == "nomination" {
+            let request = service::parse_nomination_issue_request(body)
+                .map_err(Self::bootstrap_service_error)?;
+            let (mut probe, _) = self.open_uow_and_mac_key().await?;
+            let clock = probe
+                .db_utc()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            storage::require_schema(&mut probe, &clock)
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SCHEMA_UNAVAILABLE"))?;
+            let context = probe
+                .bootstrap_context_for_receipt(&request.candidate_receipt_id)
+                .await
+                .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
+            // Authenticate BEFORE allowing any provider-cache/JWKS activity.
+            runtime
+                .verification_preflight(
+                    &mut probe,
+                    readiness.clone(),
+                    &context,
+                    cookie,
+                    csrf,
+                    origin,
+                )
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            probe
+                .rollback()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
+            let attempt = runtime
+                .cached_attempt_outside_uow(&context, current_unix_secs())
+                .map_err(Self::bootstrap_service_error)?;
+            let (mut uow, _) = self.open_uow_and_mac_key().await?;
+            let pending = runtime
+                .issue_nomination(
+                    &mut uow, readiness, &context, &request, attempt, cookie, csrf, origin,
+                )
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            return Ok(BrowserHttpOutcome::ok(
+                pending
+                    .commit(uow)
+                    .await
+                    .map_err(Self::bootstrap_service_error)?,
+            ));
+        }
+        if action == "bind" {
+            let request =
+                service::parse_bind_request(body).map_err(Self::bootstrap_service_error)?;
+            let (mut probe, _) = self.open_uow_and_mac_key().await?;
+            runtime
+                .verification_preflight(
+                    &mut probe,
+                    readiness.clone(),
+                    &request.pre_session_context_ref,
+                    cookie,
+                    csrf,
+                    origin,
+                )
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            probe
+                .rollback()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
+            let attempt = runtime
+                .cached_attempt_outside_uow(&request.pre_session_context_ref, current_unix_secs())
+                .map_err(Self::bootstrap_service_error)?;
+            let (mut uow, _) = self.open_uow_and_mac_key().await?;
+            let pending = runtime
+                .bind(&mut uow, readiness, &request, attempt, cookie, csrf, origin)
+                .await
+                .map_err(Self::bootstrap_service_error)?;
+            return Ok(BrowserHttpOutcome::ok(
+                pending
+                    .commit(uow)
+                    .await
+                    .map_err(Self::bootstrap_service_error)?,
+            ));
+        }
+        if action == "status" {
+            let request =
+                service::parse_status_request(body).map_err(Self::bootstrap_service_error)?;
+            let (mut uow, _) = self.open_uow_and_mac_key().await?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            let policy = runtime
+                .current_policy(clock.value().timestamp())
+                .map_err(Self::bootstrap_service_error)?;
+            let gate = storage::require_schema(&mut uow, &clock)
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SCHEMA_UNAVAILABLE"))?;
+            let context =
+                storage::lock_context(&mut uow, &gate, &clock, &request.pre_session_context_ref)
+                    .await
+                    .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
+            runtime
+                .authenticate_context(
+                    &mut uow, &clock, &context, &policy, readiness, cookie, csrf, origin,
+                )
+                .map_err(Self::bootstrap_service_error)?;
+            let admission = storage::lock_admission(&mut uow, &clock, &context)
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_STORAGE_UNAVAILABLE"))?;
+            let nomination = if admission.is_some() {
+                storage::read_receipt(&mut uow, &clock, &context, storage::ReceiptKind::Nomination)
+                    .await
+                    .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_STORAGE_UNAVAILABLE"))?
+                    .map(|r| r.id)
+            } else {
+                None
+            };
+            let row = context.row();
+            let value = json!({"request_id":request.request_id,"pre_session_context_ref":row.id,"state":row.state,"candidate_receipt_id":row.candidate_receipt_id,"nomination_receipt_id":nomination,"provider_assertion_receipt_id":row.final_receipt_id,"session_id":Value::Null,"expires_at":row.expires_at.to_rfc3339_opts(SecondsFormat::Micros,true)});
+            uow.rollback()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
+            return Ok(BrowserHttpOutcome::ok(value));
+        }
+        Err(BrowserSessionError::NotFound("BOOTSTRAP_ROUTE_NOT_FOUND"))
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeBootstrapConsumeInput {
+    provider_assertion_receipt_id: String,
+    bootstrap_audience: String,
+    nomination_receipt_id: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeBootstrapConsumeScope {
+    kind: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeBootstrapConsumeRequest {
+    request_id: String,
+    scope: NativeBootstrapConsumeScope,
+    input: NativeBootstrapConsumeInput,
+    idempotency_key: String,
+    expected_version: u64,
+    #[serde(default)]
+    security_references: Option<Value>,
+}
+struct NativeOwnerContext {
+    session_id: String,
+    nomination: std::sync::Arc<crate::identity::audience::BoundBootstrapSubject>,
+}
+impl BrowserSessionService {
+    pub(crate) async fn handle_native_bootstrap_consume(
+        &self,
+        body: &[u8],
+        origin: &str,
+        cookie: Option<&str>,
+        csrf: Option<&str>,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use crate::identity::{
+            audience::bootstrap_source as source,
+            bootstrap_storage as storage,
+            session::{PreparedSessionMac, plan_bootstrap_establish},
+            store::CookiePreflight,
+        };
+        let request: NativeBootstrapConsumeRequest =
+            crate::identity::bootstrap_policy::strict_json(body, 20 * 1024).map_err(|_| {
+                BrowserSessionError::InvalidRequest("INVALID_BOOTSTRAP_ESTABLISH_REQUEST")
+            })?;
+        if request.scope.kind != "GLOBAL_OWNER"
+            || request.expected_version != 1
+            || request.idempotency_key.is_empty()
+            || request.request_id.is_empty()
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_BOOTSTRAP_ESTABLISH_REQUEST",
+            ));
+        }
+        let _ = &request.security_references;
+        let cookie = cookie.ok_or(BrowserSessionError::Unauthenticated(
+            "BOOTSTRAP_CONTEXT_COOKIE_REQUIRED",
+        ))?;
+        let csrf = csrf.ok_or(BrowserSessionError::Forbidden(
+            "BOOTSTRAP_CONTEXT_CSRF_REQUIRED",
+        ))?;
+        let runtime = self
+            .bootstrap_runtime
+            .as_ref()
+            .ok_or(BrowserSessionError::Unavailable(
+                "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            ))?;
+        let readiness =
+            self.bootstrap_readiness
+                .clone()
+                .ok_or(BrowserSessionError::Unavailable(
+                    "BOOTSTRAP_READINESS_UNAVAILABLE",
+                ))?;
+        let (mut probe, _) = self.open_uow_and_mac_key().await?;
+        let clock = probe
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        storage::require_schema(&mut probe, &clock)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SCHEMA_UNAVAILABLE"))?;
+        let context_id = probe
+            .bootstrap_context_for_receipt(&request.input.provider_assertion_receipt_id)
+            .await
+            .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
+        runtime
+            .verification_preflight(
+                &mut probe,
+                readiness.clone(),
+                &context_id,
+                cookie,
+                csrf,
+                origin,
+            )
+            .await
+            .map_err(Self::bootstrap_service_error)?;
+        probe
+            .rollback()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_PROBE_ROLLBACK_FAILED"))?;
+        let attempt = runtime
+            .cached_attempt_outside_uow(&context_id, current_unix_secs())
+            .map_err(Self::bootstrap_service_error)?;
+        // Resolve current credential key before any source SQL locks.
+        let preflight = CookiePreflight::for_bootstrap_policy(
+            attempt.policy(),
+            &self.session_mac_ref,
+            &self.credential_key_version,
+        )
+        .map_err(|_| BrowserSessionError::Unavailable("SESSION_PROFILE_UNAVAILABLE"))?;
+        let epoch: PositiveInteger = "1"
+            .parse()
+            .map_err(|_| BrowserSessionError::Unavailable("SECRET_EPOCH_INVALID"))?;
+        let mut resolver = SecretResolver::open(&self.config.secrets_dir, epoch)
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_KEY_UNAVAILABLE"))?;
+        let service = PreparedSessionMac::prepare(preflight, &mut resolver)
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_KEY_UNAVAILABLE"))?;
+        let (mut uow, _) = self.open_uow_and_mac_key().await?;
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        let policy = runtime
+            .current_policy(clock.value().timestamp())
+            .map_err(Self::bootstrap_service_error)?;
+        attempt
+            .policy()
+            .ensure_current(&policy, clock.value().timestamp())
+            .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_POLICY_CHANGED"))?;
+        if request.input.bootstrap_audience != policy.document().bootstrap_audience {
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_AUDIENCE_MISMATCH",
+            ));
+        }
+        let gate = storage::require_schema(&mut uow, &clock)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SCHEMA_UNAVAILABLE"))?;
+        let mut context = storage::lock_context(&mut uow, &gate, &clock, &context_id)
+            .await
+            .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONTEXT_DENIED"))?;
+        let authenticated = runtime
+            .authenticate_context(
+                &mut uow, &clock, &context, &policy, readiness, cookie, csrf, origin,
+            )
+            .map_err(Self::bootstrap_service_error)?;
+        let mut admission = storage::lock_admission(&mut uow, &clock, &context)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_STORAGE_UNAVAILABLE"))?
+            .ok_or(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_ADMISSION_REQUIRED",
+            ))?;
+        if context.row().final_receipt_id.as_deref()
+            != Some(&request.input.provider_assertion_receipt_id)
+        {
+            return Err(BrowserSessionError::Forbidden("BOOTSTRAP_RECEIPT_MISMATCH"));
+        }
+        let pending = storage::prepare_consume(
+            &mut uow,
+            &clock,
+            &context,
+            &admission,
+            &authenticated,
+            &policy,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_CONSUME_DENIED"))?;
+        if pending.nomination().row().id != request.input.nomination_receipt_id {
+            return Err(BrowserSessionError::Forbidden(
+                "BOOTSTRAP_NOMINATION_MISMATCH",
+            ));
+        }
+        let source = source::bind_bootstrap_source(
+            pending,
+            &authenticated,
+            &policy,
+            attempt.assertion(),
+            &context,
+            &admission,
+            &gate,
+            &mut uow,
+            &clock,
+        )
+        .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_SOURCE_DENIED"))?;
+        let (bound, ingress) = {
+            let (bound, ingress) = source
+                .native(&uow, &clock, &context, &admission, &authenticated, &policy)
+                .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_SOURCE_DENIED"))?;
+            (
+                bound
+                    .retain_native_nomination(&authenticated, &uow, &clock, &context, &policy)
+                    .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_NOMINATION_DENIED"))?,
+                bound
+                    .retain_verified_ingress(ingress, clock.value())
+                    .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_INGRESS_DENIED"))?,
+            )
+        };
+        let (resolved, sources) = uow
+            .resolve_bootstrap(&bound)
+            .await
+            .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_IDENTITY_DENIED"))?;
+        let config = uow
+            .cookie_configuration_for(&sources, &ingress, service.preflight())
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_PROFILE_UNAVAILABLE"))?;
+        let clock = uow
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        let (change, pending_cookie) = plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .map_err(|_| BrowserSessionError::Forbidden("BOOTSTRAP_SESSION_DENIED"))?;
+        let native = uow
+            .write_bootstrap_session(
+                change,
+                &bound,
+                &sources,
+                &ingress,
+                Sha256::digest(request.idempotency_key.as_bytes()).into(),
+                Sha256::digest(body).into(),
+                &service,
+                &config,
+            )
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SESSION_WRITE_FAILED"))?;
+        let session_id = native.session_id().to_owned();
+        let subject_id = resolved.identity_id().as_str().to_owned();
+        let consume = storage::SessionConsume {
+            deployment_id: policy.document().deployment_id.clone(),
+            context_id: context_id.clone(),
+            admission_id: admission.row().id.clone(),
+            final_receipt_id: request.input.provider_assertion_receipt_id.clone(),
+            nomination_receipt_id: request.input.nomination_receipt_id.clone(),
+            identity_id: subject_id.clone(),
+            provider_binding_id: resolved.provider_binding().id().as_str().to_owned(),
+            session_id: session_id.clone(),
+            bootstrap_nomination_id: bound.nomination_id().to_owned(),
+            mutation_receipt_id: native.receipt_id().to_owned(),
+            command_id: "CR-02.bootstrap.session.establish.v1".into(),
+            committed_at: clock.value(),
+        };
+        let source_completion = storage::complete_consume(
+            &mut uow,
+            &clock,
+            &mut context,
+            &mut admission,
+            source.into_pending(),
+            &authenticated,
+            &policy,
+            &native,
+            consume,
+        )
+        .await
+        .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SOURCE_CONSUME_FAILED"))?;
+        let receipt = uow
+            .commit_current_bootstrap_source(
+                native,
+                source_completion,
+                bound.subject(),
+                &ingress,
+                &bound,
+                &service,
+            )
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("BOOTSTRAP_SESSION_COMMIT_FAILED"))?;
+        let (mut output, _) = self.open_uow_and_mac_key().await?;
+        let current = output
+            .lock_identity_sources(bound.subject())
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_OUTPUT_SOURCE_UNAVAILABLE"))?;
+        let config = output
+            .cookie_configuration_for(&current, &ingress, service.preflight())
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_OUTPUT_PROFILE_UNAVAILABLE"))?;
+        let locked = output
+            .lock_session(&session_id)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_OUTPUT_UNAVAILABLE"))?
+            .ok_or(BrowserSessionError::Unavailable(
+                "SESSION_OUTPUT_UNAVAILABLE",
+            ))?;
+        let clock = output
+            .db_utc()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+        let headers = pending_cookie
+            .release(
+                &receipt, &output, &current, &locked, &clock, &ingress, &service, &config,
+            )
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_OUTPUT_CREDENTIAL_DENIED"))?;
+        let expires_at = locked.row().expires_at.clone();
+        output
+            .rollback()
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("SESSION_OUTPUT_ROLLBACK_FAILED"))?;
+        let mut set_cookies = Vec::new();
+        headers.deliver(|access, refresh| {
+            set_cookies.push(access.to_owned());
+            set_cookies.push(refresh.to_owned());
+        });
+        let mut raw = [0u8; 32];
+        getrandom::getrandom(&mut raw)
+            .map_err(|_| BrowserSessionError::Unavailable("CSRF_ENTROPY_FAILED"))?;
+        let csrf = URL_SAFE_NO_PAD.encode(raw);
+        raw.fill(0);
+        set_cookies.push(format!(
+            "genezis_csrf={csrf}; Path=/; Secure; SameSite=Strict; Max-Age=900"
+        ));
+        let mut cache = self
+            .native_owner_contexts
+            .lock()
+            .map_err(|_| BrowserSessionError::Unavailable("NATIVE_OWNER_CONTEXT_UNAVAILABLE"))?;
+        cache.retain(|_, entry| entry.nomination.ensure_current(clock.value()).is_ok());
+        if cache.len() >= 128 {
+            if let Some(first) = cache.keys().next().cloned() {
+                cache.remove(&first);
+            }
+        }
+        cache.insert(
+            context_id,
+            NativeOwnerContext {
+                session_id: session_id.clone(),
+                nomination: bound.clone(),
+            },
+        );
+        Ok(BrowserHttpOutcome {
+            status: 200,
+            body: json!({"request_id":request.request_id,"result":{"session_id":session_id,"subject_id":subject_id,"scope_kind":"GLOBAL_OWNER","version":1,"state":"ACTIVE","purpose":"BOOTSTRAP_RESTRICTED","bootstrap_nomination_id":bound.nomination_id(),"expires_at":expires_at,"telegram_identity_verified":true},"correlation_id":fresh_correlation_id()}),
+            set_cookies,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeFirstOwnerHttpRequest {
+    request_id: String,
+    pre_session_context_ref: String,
+    command: management_ops::NativeFirstOwnerCommand,
+}
+struct CurrentNativeFirstOwnerTrust {
+    nomination: std::sync::Arc<crate::identity::audience::BoundBootstrapSubject>,
+    owner_session: crate::identity::store::LockedSessionRows,
+    review: CurrentNativeStandardReviewTrust,
+}
+impl management_ops::NativeFirstOwnerTrust for CurrentNativeFirstOwnerTrust {
+    fn ensure_current(
+        &self,
+        owner: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+    ) -> crate::mfa::shared::MfaResult<()> {
+        use crate::mfa::shared::MfaError;
+        if !owner.matches_uow(uow)
+            || !reviewer.matches_uow(uow)
+            || !uow.matches_binding(clock.binding())
+            || !uow.matches_binding(self.owner_session.binding())
+            || owner.session_id() != self.review.owner_session
+            || owner.subject_id() != self.nomination.reserved_identity_id()
+            || owner.bootstrap_nomination_id() != Some(self.nomination.nomination_id())
+            || owner.audience() != self.nomination.subject().audience().as_str()
+            || owner.purpose() != crate::identity::session::SessionPurpose::BootstrapRestricted
+            || reviewer.purpose() != crate::identity::session::SessionPurpose::Standard
+            || reviewer.session_id() != self.review.reviewer_session
+            || reviewer.subject_id() != self.nomination.reviewer_identity_ref()
+            || reviewer.subject_id() == owner.subject_id()
+            || reviewer.audience() != owner.audience()
+        {
+            return Err(MfaError::Denied);
+        }
+        owner.ensure_current(clock.value())?;
+        reviewer.ensure_current(clock.value())?;
+        self.nomination
+            .ensure_current(clock.value())
+            .map_err(|_| MfaError::Denied)?;
+        self.review
+            .authority
+            .ensure_current(clock.value().timestamp())
+            .map_err(|_| MfaError::Denied)?;
+        self.review
+            .authority
+            .policy()
+            .reviewer(
+                self.nomination.reviewer_id(),
+                reviewer.subject_id(),
+                owner.subject_id(),
+                clock.value().timestamp(),
+            )
+            .map_err(|_| MfaError::Denied)?;
+        Ok(())
+    }
+    fn nomination(&self) -> &crate::identity::audience::BoundBootstrapSubject {
+        &self.nomination
+    }
+    fn reviewer_factor_id(&self) -> &str {
+        &self.review.factor_id
+    }
+    fn owner_session(&self) -> &crate::identity::store::LockedSessionRows {
+        &self.owner_session
+    }
+    fn activate(
+        &self,
+        locked: &mut crate::mfa::store::LockedMfa,
+        owner: &crate::mfa::shared::VerifiedActor,
+        reviewer: &crate::mfa::shared::VerifiedActor,
+        uow: &mut IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+        project: &str,
+        enrollment: &str,
+        proof: &str,
+        approval: &str,
+        receipt: &str,
+    ) -> crate::mfa::shared::MfaResult<crate::project_team::shared::ProjectSessionAdmission> {
+        crate::project_team::authority_bridge::activate_first_owner_and_admit(
+            locked,
+            owner,
+            reviewer,
+            &self.nomination,
+            &self.owner_session,
+            uow,
+            project,
+            enrollment,
+            proof,
+            approval,
+            receipt,
+            clock,
+        )
+    }
+}
+impl BrowserSessionService {
+    pub(crate) async fn handle_native_first_owner_http(
+        &self,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use management_ops::{ManagementError, NativeFirstOwnerTrust};
+        verify_browser_origin_and_csrf(meta, true)?;
+        let request: NativeFirstOwnerHttpRequest =
+            crate::identity::bootstrap_policy::strict_json(body, 20 * 1024).map_err(|_| {
+                BrowserSessionError::InvalidRequest("INVALID_NATIVE_FIRST_OWNER_REQUEST")
+            })?;
+        if !is_valid_opaque_id(&request.request_id)
+            || !is_valid_opaque_id(&request.pre_session_context_ref)
+        {
+            return Err(BrowserSessionError::InvalidRequest(
+                "INVALID_NATIVE_FIRST_OWNER_REQUEST",
+            ));
+        }
+        let cookie = meta
+            .session_cookie
+            .as_deref()
+            .ok_or(BrowserSessionError::Unauthenticated(
+                "SESSION_COOKIE_REQUIRED",
+            ))?;
+        let corr = fresh_correlation_id();
+        let result: Result<BrowserHttpOutcome, ManagementError> = async {
+            let (mut uow, mac_key) = self.open_uow_and_mac_key().await.map_err(|e|ManagementError::unavailable(e.code()))?;
+            let initial_clock = uow.db_utc().await.map_err(|_|ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            let authority = self.native_session_authority(initial_clock.value().timestamp()).map_err(|e|ManagementError::unavailable(e.code()))?;
+            let executing = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e|ManagementError::unauthenticated(e.code()))?;
+            let (owner_session_id, nomination) = {
+                let cache = self.native_owner_contexts.lock().map_err(|_|ManagementError::unavailable("NATIVE_OWNER_CONTEXT_UNAVAILABLE"))?;
+                let context = cache.get(&request.pre_session_context_ref).ok_or(ManagementError::forbidden("CURRENT_CONSUMED_NOMINATION_REQUIRED"))?;
+                (context.session_id.clone(), context.nomination.clone())
+            };
+            let owner_cookie = self.private_assurance_cookie(nomination.reserved_identity_id(), nomination.subject().audience().as_str(), Some(&owner_session_id), initial_clock.value().timestamp()).map_err(|e|ManagementError::unauthenticated(e.code()))?;
+            let owner = self.actor_from_cookie_in_uow(&mut uow, &mac_key, &owner_cookie.0).await.map_err(|e|ManagementError::unauthenticated(e.code()))?;
+            let reviewer_cookie = self.private_assurance_cookie(nomination.reviewer_identity_ref(), owner.audience(), None, initial_clock.value().timestamp()).map_err(|e|ManagementError::unauthenticated(e.code()))?;
+            let reviewer = self.actor_from_cookie_in_uow(&mut uow, &mac_key, &reviewer_cookie.0).await.map_err(|e|ManagementError::unauthenticated(e.code()))?;
+            let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_|ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            let (_, configured_reviewer, factor_id) = self.review_deployment_selectors().map_err(|e|ManagementError::unavailable(e.code()))?;
+            let factor = locked.state.factors.factor(&factor_id).ok_or(ManagementError::forbidden("PREPROVISIONED_REVIEWER_FACTOR_REQUIRED"))?;
+            if factor.subject != reviewer.subject_id() || factor.audience != reviewer.audience() || factor.status != crate::mfa::factors::FactorStatus::Active { return Err(ManagementError::forbidden("CURRENT_REVIEWER_FACTOR_REQUIRED")); }
+            let rid = reviewer.subject_id().to_owned(); let aud = reviewer.audience().to_owned();
+            let current: bool = uow.mfa_kernel().run(move|conn|Box::pin(async move { sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.provider_binding WHERE identity_id=$1 AND provider='TELEGRAM' AND state='VERIFIED' AND audience=$2 AND provider_subject=$3)").bind(rid).bind(aud).bind(configured_reviewer).fetch_one(conn).await })).await.map_err(|_|ManagementError::unavailable("CURRENT_REVIEWER_IDENTITY_UNAVAILABLE"))?;
+            if !current { return Err(ManagementError::forbidden("CONFIGURED_REVIEWER_IDENTITY_MISMATCH")); }
+            let owner_session = uow.lock_session(owner.session_id()).await.map_err(|_|ManagementError::unavailable("CURRENT_SESSION_UNAVAILABLE"))?.ok_or(ManagementError::forbidden("CURRENT_OWNER_SESSION_REQUIRED"))?;
+            let trust = CurrentNativeFirstOwnerTrust { review: CurrentNativeStandardReviewTrust { authority, owner_session: owner.session_id().into(), reviewer_session: reviewer.session_id().into(), reviewer_identity: reviewer.subject_id().into(), reviewer_registry_id: nomination.reviewer_id().into(), factor_id }, nomination, owner_session };
+            let clock = uow.db_utc().await.map_err(|_|ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            trust.ensure_current(&owner, &reviewer, &uow, &clock).map_err(|_|ManagementError::forbidden("CURRENT_FIRST_OWNER_TRUST_REQUIRED"))?;
+            let receipt = fresh_id("native-first-owner").map_err(|_|ManagementError::unavailable("RECEIPT_FAILED"))?;
+            let outcome = management_ops::apply_native_first_owner(&mut locked, &owner, &reviewer, &executing, &mut uow, &clock, &trust, request.command, &receipt).map_err(|_|ManagementError::forbidden("NATIVE_FIRST_OWNER_DENIED"))?;
+            let mut detail = outcome.detail;
+            let mut pending_cookie = None;
+            if let Some(admission) = outcome.admission {
+                let (browser, _) = self.authenticate_cookie_in_uow(&mut uow, &mac_key, &owner_cookie.0).await.map_err(|e|ManagementError::unauthenticated(e.code()))?;
+                let current = uow.current_native_bootstrap_session(&browser.session_id, &browser.access_token_hash, &trust.review.authority).await.map_err(|_|ManagementError::forbidden("CURRENT_OWNER_SESSION_REQUIRED"))?;
+                let authenticated = current.authenticated_session(&uow, &clock).map_err(|_|ManagementError::forbidden("CURRENT_OWNER_SESSION_REQUIRED"))?;
+                let plan = crate::identity::session::plan_native_first_owner_tenant_transition(&uow, &authenticated, admission, &clock, &mac_key).map_err(|_|ManagementError::forbidden("TENANT_SESSION_TRANSITION_DENIED"))?;
+                pending_cookie = Some(uow.stage_native_first_owner_tenant_session(&authenticated, plan).await.map_err(|_|ManagementError::unavailable("TENANT_SESSION_WRITE_FAILED"))?);
+            }
+            let terminal = uow.db_utc().await.map_err(|_|ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            trust.review.authority.ensure_current(terminal.value().timestamp()).map_err(|_|ManagementError::forbidden("CURRENT_TRUST_CHANGED"))?;
+            trust.nomination.ensure_current(terminal.value()).map_err(|_|ManagementError::forbidden("NOMINATION_EXPIRED"))?;
+            let (completion, _) = mfa_store::write_op(&mut uow, locked, "live01.native.first-owner.v1", receipt, executing.session_id()).await.map_err(|_|ManagementError::unavailable("MFA_WRITE_FAILED"))?;
+            let commit = uow.commit_mfa(completion).await.map_err(|_|ManagementError::unavailable("NATIVE_FIRST_OWNER_COMMIT_FAILED"))?;
+            let mut cookies = Vec::new();
+            if let Some(pending) = pending_cookie {
+                let delivered = pending.release(&commit).map_err(|_|ManagementError::unavailable("TENANT_COOKIE_DELIVERY_DENIED"))?;
+                cookies = build_session_set_cookies(&delivered.cookie, &delivered.csrf);
+                if let Some(data) = detail.as_object_mut() { data.insert("state".into(), json!("ACTIVE")); data.insert("tenant_authority".into(), json!(true)); data.insert("scope_kind".into(), json!("TENANT")); data.insert("tenant_id".into(), data.get("project_id").cloned().unwrap_or(Value::Null)); data.insert("csrf_token".into(), json!(delivered.csrf)); data.insert("session_id".into(), json!(delivered.session_id)); }
+            }
+            Ok(BrowserHttpOutcome { status: 200, body: json!({"request_id":request.request_id,"result":detail,"correlation_id":corr}), set_cookies: cookies })
+        }.await;
+        Ok(self.transport_outcome(match result {
+            Ok(outcome) => outcome,
+            Err(err) => BrowserHttpOutcome {
+                status: err.status,
+                body: err.to_error_envelope(&corr),
+                set_cookies: Vec::new(),
+            },
+        }))
     }
 }
