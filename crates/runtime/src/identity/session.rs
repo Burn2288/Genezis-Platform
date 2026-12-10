@@ -442,6 +442,10 @@ pub struct AuthenticatedSession {
     credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
+    pub(super) fn record_for_transition(&self) -> &SessionRecord {
+        &self.record
+    }
+
     /// Only the sealed, current Telegram store proof can enter this access path.
     pub(super) fn from_current_telegram(
         current: super::store::CurrentTelegramSession,
@@ -2761,6 +2765,70 @@ pub(crate) fn plan_telegram_owner_promotion(
     row.inactivity_seconds = 900;
     row.hard_expires_at = std::cmp::min(row.hard_expires_at, add_seconds(row.created_at, 28800)?);
     row.expires_at = access_deadline(clock.value(), row.hard_expires_at, clock.value(), 900)?;
+    let generation = positive_to_pg_i64(&row.refresh_generation)
+        .map_err(|_| SessionError::PhysicalRepresentationUnavailable)?;
+    let (cookie, csrf, hash) = platform_cookie(mac_key, row.id.as_str(), generation)?;
+    row.access_token_hash = hash;
+    row.refresh_token_hash = hash;
+    row.validate_shape()?;
+    Ok(TelegramSessionPlan {
+        binding: uow.binding(),
+        record: row,
+        cookie,
+        csrf,
+    })
+}
+
+/// Pending native FIRST_OWNER transition. This does not create bootstrap
+/// admission: the source must already have legitimately issued an authenticated
+/// restricted Access session and the native lifecycle must supply sealed admission.
+/// No production source/callsite is installed by this helper.
+pub(crate) fn plan_native_first_owner_tenant_transition(
+    uow: &IdentityUnitOfWork,
+    authenticated: &AuthenticatedSession,
+    admission: crate::project_team::shared::ProjectSessionAdmission,
+    clock: &DbUtc,
+    mac_key: &[u8],
+) -> Result<TelegramSessionPlan> {
+    if !authenticated.matches_mfa_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || authenticated.credential_purpose() != CookiePurpose::Access
+        || authenticated.purpose() != SessionPurpose::BootstrapRestricted
+        || authenticated.scope_kind() != SessionScopeKind::GlobalOwner
+        || !admission.owner()
+    {
+        return Err(SessionError::AuthorityUnavailable);
+    }
+    admission
+        .check(uow, authenticated)
+        .map_err(|_| SessionError::AuthorityUnavailable)?;
+    let mut row = authenticated.record.clone();
+    row.check_deadlines(clock.value(), true)?;
+    if row.audience_source_kind != AudienceSourceKind::IndependentBootstrap {
+        return Err(SessionError::SourceMismatch);
+    }
+    let source_expiry = row.expires_at;
+    row.version = increment(&row.version)?;
+    row.session_epoch = increment(&row.session_epoch)?;
+    row.refresh_generation = increment(&row.refresh_generation)?;
+    row.updated_at = clock.value();
+    row.last_activity_at = clock.value();
+    row.state = StoredSessionState::Active;
+    row.purpose = SessionPurpose::Standard;
+    row.authority_class = AuthorityClass::Privileged;
+    row.scope_kind = SessionScopeKind::Tenant;
+    row.tenant_id = Some(opaque(admission.project_id())?);
+    row.global_owner_id = None;
+    // Retain nomination ID: it is the IndependentBootstrap lineage anchor.
+    row.inactivity_seconds = row.authority_class.idle_seconds();
+    // Admission may not extend the authenticated source's validity.
+    row.hard_expires_at = row.hard_expires_at.min(source_expiry);
+    row.expires_at = access_deadline(
+        clock.value(),
+        row.hard_expires_at,
+        row.last_activity_at,
+        row.inactivity_seconds,
+    )?;
     let generation = positive_to_pg_i64(&row.refresh_generation)
         .map_err(|_| SessionError::PhysicalRepresentationUnavailable)?;
     let (cookie, csrf, hash) = platform_cookie(mac_key, row.id.as_str(), generation)?;
