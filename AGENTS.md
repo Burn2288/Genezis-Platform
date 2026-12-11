@@ -1,5 +1,15 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Priority reset — FAST FUNCTIONAL CLOSURE, 2026-12-11
+
+Owner/Chief9 [directive](docs/auditor/OWNER_DIRECTIVES/2026-12-11_FUNCTIONAL_TEST_PRIORITY_RESET.md) resumes only the remaining FUNCTIONAL-LIVE-ACTIVATION-01 work from preserved checkpoint64a6464c. It supersedes earlier additional implementation/qualification depth and the owner pause for this finite closure. Preserve completed Wave0–3 and historical80%; do not inflate progress because scope is simplified.
+
+Run the existing functional CI after prepared mock startup fix: ONE primary run and at most TWO targeted corrective full runs, maximum THREE new full functional runs under this directive. Count failed/diagnostic full runs too; after three without PASS stop automatic work and submit actual state/options. Fix only FT-BLOCKER affecting launch, authorized access, main function/data persistence/owner testing or immediate limited-deployment safety. Record FT-NONBLOCKING and DEFERRED_TO_STANDARD_OR_HIGH_PRODUCTION without implementing them. A substantial new development requirement needs one consolidated auditor disposition, not a chain of ownership deviations. Do not weaken existing tests or invent PASS.
+
+Only ROOT plus five EXISTING physical Codex chats, personally executing their tasks; no new chats/subagents/AI sessions/automations. Idle streams stay IDLE. One file one editor, GitHub results. No repeated recovery/Wave0–3, architecture programs, historical DEV01–36 requalification or expanded matrix. Existing B01–B09/R1/R2 and Frozen D2 preserved; no fake authority/SQL bypass/public synthetic privileged endpoints.
+
+Final minimal delivery: HANDOFF.md, RESULT.json, FUNCTIONAL_TEST_DEFERRED_REGISTER.md; exact Tested Source/Delivery SHA/tree, actual CI/release links/checksum, available/unavailable/unverified functions, external provisioning conditions, minimal controlled-launch plan and owner FT01–15 checklist. One Chief9 audit; stop before merge/deployment. main/VDS/Cloudflare/real secrets unchanged; no STANDARD/HIGH_PRODUCTION/DEV37. production_ready=false; achieved_level=NONE; audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST; real Telegram GUI remains NOT_RUN until actual owner testing.
+
 Источник: прямое распоряжение владельца от 2026-11-28 UTC. Действует для всего проекта до явного изменения владельцем.
 
 ## Пять самостоятельных потоков, без субагентов

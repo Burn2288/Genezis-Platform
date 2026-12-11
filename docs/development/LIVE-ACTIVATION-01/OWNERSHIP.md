@@ -163,3 +163,7 @@ Concrete release-gate dependencies confirmed by Stream5 `5a6cbfb1`: Stream2 also
 ## Wave4 concrete build-output correction — ROOT ownership
 
 ROOT exclusively owns `.gitignore` for two exact generated Mini App directories, `/apps/mini-app/node_modules/` and `/apps/mini-app/dist/`. Registered before edits after actual CI02 `dirty_checkout` at post-build provenance. Preserve all existing entries; do not ignore tracked source, additional paths or unexpected untracked files. Runner provenance checks remain unchanged. No product/dependency/schema/protected workflow changes. Stream4 independently supplies only a finite read-only generated-path observation from its existing build context.
+
+## FAST FUNCTIONAL CLOSURE — 2026-12-11
+
+Owner priority reset applies. ROOT owns directive/AGENTS integration, CI run-count ledger and final HANDOFF.md/RESULT.json. Physical Stream5 exclusively owns `docs/development/LIVE-ACTIVATION-01/FUNCTIONAL_TEST_DEFERRED_REGISTER.md` and its existing `stream-5/WAVE3_MATRIX.md` for a finite read-only FT01–15 availability/limitation mapping; no product edits, new tests/audit or work on deferred items. Existing physical product owners are used only for actual classified FT-BLOCKER. No per-call ownership deviation chain; report a substantial new development requirement as one consolidated disposition. Maximum three new full functional CI runs, including failed/diagnostic attempts, under the new directive.
