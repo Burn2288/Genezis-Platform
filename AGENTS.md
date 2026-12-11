@@ -8,6 +8,8 @@ ROOT uses only existing physical Stream1 and Stream4 concurrently. One isolated 
 
 Preserve ownership: Stream1 existing runtime/startup paths; Stream4 existing shared fixture/runner/release setup. Stream4 additionally owns only `docs/development/LIVE-ACTIVATION-01/run_startup_rescue.py` if a small standalone release-only diagnostic entry is necessary; no general new CI framework. ROOT owns FT_STARTUP_RESCUE_REPORT.md. Other streams IDLE. No disabled readiness/auth gates, fake authority/SQL authority seeds or exposed privileged synthetic endpoints. Substantial implementation/contract changes require one consolidated disposition and stop.
 
+Single consolidated optional startup-smoke ownership: Stream4 may use `crates/runtime/tests/live_activation_startup_rescue.rs` to reuse the existing fixture with the already-built Core, and `.github/workflows/ft-startup-rescue.yml` only if a minimal isolated job is necessary because the existing Cloud environment cannot run it. One small entry/target, no Core/Mini App rebuild, security/browser suite or full functional workflow invocation. Existing protected CI remains unchanged. These files serve only the one diagnostic and one confirmation allowed above, not a new qualification system.
+
 Final report distinguishes READY_FOR_CONTROLLED_FUNCTIONAL_DEPLOYMENT_REVIEW, READY_FOR_ISOLATED_OWNER_PREVIEW, BLOCKED_WITH_IDENTIFIED_ROOT_CAUSE or BLOCKED_ROOT_CAUSE_UNDETERMINED. Main/VDS/Cloudflare/real secrets/Frozen D2 unchanged; no deployment/merge/STANDARD/HIGH_PRODUCTION/DEV37. Preserve80% until actual new results; transfer report to Chief9 and stop.
 
 ## Priority reset — FAST FUNCTIONAL CLOSURE, 2026-12-11
