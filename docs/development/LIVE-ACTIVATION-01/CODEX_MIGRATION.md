@@ -1,5 +1,13 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — FAST FUNCTIONAL CLOSURE priority reset, 2026-12-11
+
+Owner [priority reset](../../auditor/OWNER_DIRECTIVES/2026-12-11_FUNCTIONAL_TEST_PRIORITY_RESET.md) resumes only finite closure, superseding the historical pause/depth. Main/feature/checkpoint and existing release artifact/checksum were confirmed; five existing chats were IDLE before assignments. Historical engineering80%, delta0; Wave0–3 preserved. No new architecture/tests/matrix, no additional swarm, no merge/deployment.
+
+New full functional run budget: **1/3 consumed; at most two corrective runs remain**. [Primary48825249788](https://github.com/Burn2288/Genezis-Platform/actions/runs/48825249788) on `64a6464c1aa6a331862e8add17e528fb92b2ad7e` / tree `14c80738bf31a807d8eee276ccdb59d85d17b4d2` FAILED `live_act_prepare_mock`, cleanup_ok=true, exact pins/preflight passed. Prepared mock-copy fix was included. Class: FT-BLOCKER of the confirmation fixture/startup; not evidence of a Core defect. Security/browser results remain unverified. No blind rerun.
+
+Stream4 alone diagnoses the exact existing external-input → dropped-UID mock startup component and may minimally fix a confirmed blocker. A substantial development requirement stops that direction for consolidated auditor disposition. Stream5 supplies only the deferred register and read-only FT01–15 physical checklist. Stream1–3 IDLE. Final delivery is only HANDOFF.md/RESULT.json/deferred register; partial/blocked results and external provisioning must remain explicit. At three new full runs without PASS, stop automatic work.
+
 ## Current — mock startup boundary identified and corrected, 2026-12-10
 
 Diagnostic source `1b9fc43ae51af6ff4259d9e355cb9a25b3f11e37`, tree `ae26df68bac73c7b1d0df982cc3e7c7ce6deb035`, [functional48621264728](https://github.com/Burn2288/Genezis-Platform/actions/runs/48621264728): FAILED with closed code `live_act_prepare_mock`, cleanup_ok=true, exact pins/preflight passed. No duplicated release build was started for that diagnostic-only source. Namespace/database/tools/external input phases completed; actual security families/browser remain NOT_RUN.
