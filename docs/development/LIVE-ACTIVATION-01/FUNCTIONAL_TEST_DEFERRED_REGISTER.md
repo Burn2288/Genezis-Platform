@@ -1,0 +1,50 @@
+# FUNCTIONAL_TEST — реестр ограничений и отложенных доработок
+
+Документарный checkpoint FAST FUNCTIONAL CLOSURE от 11.12.2026; не независимый аудит, не roadmap и не разрешение на доработки/deployment. Основание: приоритетные AGENTS.md и [распоряжение владельца/Chief9](https://github.com/Burn2288/Genezis-Platform/blob/eddfcc9bb636604cff7c2c63c596e3a4e379aaf8/docs/auditor/OWNER_DIRECTIVES/2026-12-11_FUNCTIONAL_TEST_PRIORITY_RESET.md). Reference Base `eddfcc9bb636604cff7c2c63c596e3a4e379aaf8`, tree `4630604556ebd7f22234d6586b6a48a3f2bb05bb`. S5 лично подготовил только этот реестр и [FT01–15 чеклист](stream-5/WAVE3_MATRIX.md); новые code checks/builds/tests/CI/runtime и историческая переквалификация не выполнялись.
+
+Классификация: FT-BLOCKER — реально мешает запуску, разрешённому входу, основной функции/сохранению, физической проверке либо непосредственной безопасности ограниченного размещения. FT-NONBLOCKING фиксируется без исправлений; DEFERRED_TO_STANDARD_OR_HIGH_PRODUCTION не реализуется сейчас. Принятое mock-ограничение не делает отсутствующую основную FT-функцию приемлемой. Неизвестное — UNVERIFIED, не PASS и не автоматически blocker.
+
+## Принятые ограничения макета, не новая программа разработки
+
+Целевые уровни ниже обозначают будущую категорию, не старт/обязательство разработки и не изменение Frozen D2. Все позиции OPEN / NOT_QUALIFIED, не PASS.
+
+| ID | Описание / функционал | Ограничение текущего макета | Почему не FT-blocker в текущем ограниченном объёме | Целевой уровень |
+|---|---|---|---|---|
+| FT-D01 | Аппаратная аутентификация; owner/reviewer, factor/StepUp | Native FactorState — challenge + credential_digest comparison; это не реализованная/квалифицированная hardware WebAuthn/FIDO/phishing-resistant verification. | Явно принятая FUNCTIONAL_TEST модель. Реальные поддерживаемые enrollment/credential/proof/independent-approval операции всё равно обязательны; готовые proof/approval не разрешены. Нет hardware/security PASS. | STANDARD; аппаратная/промышленная квалификация — HIGH_PRODUCTION |
+| FT-D02 | Реальный Telegram provider/Bot API и GUI | Mock OIDC использует настоящую RS256/JWKS/nonce проверку на тестовых ключах; Bot API/браузерная fixture не подтверждает реальный Telegram, зарегистрированное приложение или реальный GUI. | Текущий engineering FT допускает явно названный mock. Физическая owner/live проверка остаётся отдельным NOT_RUN и условием контролируемого запуска, не выдаётся за выполненную. | STANDARD — последующая эксплуатационная интеграция; live-условия отдельно ниже |
+| FT-D03 | Установка/миграции/исходная БД | Canonical Base fixture не является квалификацией полного исторического installer и всех upgrade/rollback путей. Результат fixture не переносится на исторические пакеты. | Для текущего mock используется объявленный контролируемый baseline. Не требуется повторять всю историю; невозможность установить минимальный разрешённый baseline была бы отдельным фактическим FT-BLOCKER. | STANDARD |
+| FT-D04 | Первоначальное provisioning / публичная регистрация | Ограниченное число заранее разрешённых пользователей; legitimate preinstalled reviewer credential — раскрытый initial input R1, не авто-enrollment по config ID и не предварительное approval владельца. | Контролируемая первоначальная настройка прямо разрешена reset. Массовая публичная регистрация не требуется; обычный auth/owner flow нельзя заменять фиктивными полномочиями/SQL. Внешние условия не закрыты этим допуском. | STANDARD — автоматизация/эксплуатационный lifecycle |
+| FT-D05 | Нагрузка, масштабирование, промышленная устойчивость | Массовая нагрузка, chaos, комплексное restore/hardware поведение не квалифицированы; из mock прогона такие гарантии не следуют. | Не требуются для оценки основных функций ограниченным числом пользователей. Фактическая потеря основных данных/непосредственная опасность не откладывается под этим ID. | HIGH_PRODUCTION |
+| FT-D06 | Редкие исключения и полнота архитектуры | Все редкие перестановки протокола, ошибки инфраструктуры и архитектурные гарантии не доказаны. Это граница проверки, не утверждение о конкретном найденном дефекте. | Reset требует только минимального исправления реального FT-BLOCKER, а не новых исследований/полных security suites. Существующие guards/tests не ослабляются. | STANDARD; расширенная промышленная квалификация — HIGH_PRODUCTION |
+| FT-D07 | UX/визуальное доведение за пределами базовой проходимости | Коммерческое качество/полная визуальная квалификация не приняты. Текущие экраны и доступность конкретному пользователю должны оцениваться физически. | Некритическая полировка не должна задерживать оценку макета. Невозможность открыть/использовать основной экран не относится к этому отложенному пункту. | STANDARD |
+| FT-D08 | Платежи | FC-PLAN-PAYMENTS=PROPOSED, billing_payments_enabled=false; работающих платежей не заявлено. | Платежи не входят в FT01–15 основной путь; отключённость раскрывается владельцу. PROPOSED не превращается в обещание текущей функции. | STANDARD — только при последующем подтверждении продуктового scope |
+
+## Внешние условия — PENDING, не фиктивно завершённые задачи
+
+| Условие | Фактическая граница | Условие физического запуска |
+|---|---|---|
+| LIVE_PROVIDER_PROVISIONING | PENDING; реальная регистрация provider/client/origin/ключей и настоящие bot credentials здесь не проверены/не установлены. | До разрешённого owner live-прохода должны быть легитимно подготовлены текущие deployment inputs. Mock success этого не заменяет. |
+| INITIAL_REVIEWER_LIVE_PROVISIONING | PENDING; настоящая reviewer identity/credential/current own Session и scoped registry не заявлены provisioned. | Ручной контролируемый законный initial input допустим; действительная verification/owner enrollment/approval выполняется, не seeded result. |
+| TELEGRAM_LIVE_GUI / физическая проверка владельцем | NOT_RUN; в этом поручении вообще не было GUI-исполнения. | FT01–15 ниже — ручной чеклист после отдельного разрешения/подготовки, не15 новых тестов. |
+| Доступный артефакт/ограниченное размещение | Текущие release URL/checksum/пригодность контролируемого запуска — UNVERIFIED этим checkpoint. | ROOT сообщает фактический артефакт и минимальный план; main/VDS/Cloudflare/secrets/deployment требуют отдельного решения. Это не откладывается молча до STANDARD, если без него owner не может открыть макет. |
+
+Эти live-условия не являются blocker запуска изолированного mock CI. Их отсутствие препятствует соответствующему настоящему live-сценарию; не утверждается готовность к нему и не разрешён provisioning/deployment в этом поручении.
+
+## Исторические F14/F17 — исходная disposition сохранена
+
+Источник — [GATE_CORRECTION_2026-12-04, строки17–29](https://github.com/Burn2288/Genezis-Platform/blob/eddfcc9bb636604cff7c2c63c596e3a4e379aaf8/docs/auditor/DEV-13-18_FINAL_MERGE/GATE_CORRECTION_2026-12-04.md#L17). Ни один ID не закрывается, не переназначается на другой уровень и не получает PASS по новым mock assertions автоматически.
+
+| ID | Исходное требование / функционал | Исходная disposition / цель | Ограничение и почему исторический остаток сам по себе не новый FT-blocker |
+|---|---|---|---|
+| F14-01 | Различные group и channel подключены, типизированы, сохранены и видимы. | DEFERRED_TO_LATER_FUNCTIONAL_TEST — последующая Telegram resources/channel демонстрация, **не STANDARD/HIGH**. | Историческое доказательство обоих типов не закрыто. FT-08 проверяет разрешённую группу или канал; из наличия basic/mock пути не следует исторический/live PASS. |
+| F14-02 | Отказ при недоступном ресурсе / недостаточных правах бота. | DEFERRED_TO_LATER_FUNCTIONAL_TEST — последующий resource admission/UX flow, **не STANDARD/HIGH**. | Не подтверждено закрытие исходного ID. Старая нехватка доказательства не доказывает текущий bypass; фактически обнаруженный небезопасный допуск классифицируется отдельно как FT-BLOCKER, не оправдывается отсрочкой. |
+| F17-01 | Stale lease/fence отклоняется без дополнительного вызова адаптера. | DEFERRED_TO_STANDARD. | Операционное hardening из прежней принятой disposition. Не требуется новая историческая переквалификация; статус не PASS. |
+| F17-02 | UNKNOWN остаётся UNKNOWN без actual confirmed synthetic observation, поддерживающего durable reconciliation. | DEFERRED_TO_LATER_FUNCTIONAL_TEST — последующий external observation/reconciliation flow, **не STANDARD/HIGH**. | Историческая демонстрация не присваивается новому mock исходу. UNKNOWN нельзя превратить в успех; фактический сбой основного текущего C06 пути остаётся возможным FT-BLOCKER по фактам. |
+
+## Текущий результат, CI и короткий список FT-BLOCKER
+
+Подтверждённое отсутствие основной FT01–15 функции этим узким документарным поручением **не установлено**; список новых доказанных FT-BLOCKER для ROOT — пуст. Это не заключение об отсутствии всех дефектов. Доступность конкретному live-пользователю, outcome CI, аналитика/роли на реальном Tenant и physical flow остаются UNVERIFIED/NOT_RUN согласно чеклисту. UNVERIFIED не переименовывается в unavailable или PASS.
+
+ROOT сообщил: основной FAST CLOSURE CI **1 из максимум3** запущен на source64a/tree14c, [run48825249788](https://github.com/Burn2288/Genezis-Platform/actions/runs/48825249788). S5 не запрашивал/не запускал CI и не проверял его outcome; текущий фактический финал этого run — UNVERIFIED данным документом. Даже release build/component success не означает functional PASS. ROOT ведёт run-count и решает только фактические FT-BLOCKER; после3 новых полных запусков без PASS автоматическое продолжение запрещено reset.
+
+Историческая контрольная точка80% сохранена; документарное сокращение scope не повышает процент. production_ready=false; achieved_level=NONE; audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST; TELEGRAM_LIVE_GUI_NOT_RUN=true; OBSERVED_ONLY; payments PROPOSED/disabled; F14/F17 deferred, не PASS. STANDARD/HIGH_PRODUCTION/DEV37 не начаты. Следующая сдача ROOT должна отдельно назвать Tested Source и Delivery SHA/tree, CI/release URL/checksum, available/unavailable/unverified и условия разрешённого запуска.
