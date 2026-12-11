@@ -1,5 +1,15 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Current — FT-STARTUP-RESCUE-01, 2026-12-11
+
+Owner explicitly resumes this NEW bounded task under [Chief9 directive](docs/auditor/OWNER_DIRECTIVES/2026-12-11_FT_STARTUP_RESCUE_01.md). FAST FUNCTIONAL CLOSURE remains closed with3/3 full runs consumed; no fourth full functional CI is permitted. Reuse verified release48617983071/archive SHA256ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a; no rebuild without an actual product-code need.
+
+ROOT uses only existing physical Stream1 and Stream4 concurrently. One isolated startup diagnostic iteration and one confirmation after a demonstrated minimal correction. Inspect actual process exit/state, safe startup cause, DB/config/migration/trust/file access and the actual readiness endpoint contract; do not infer cause from timeout or blindly extend it. Short smoke only: Core readiness, Mini App served/openable, DB availability and supported login/interface path or its specific external prerequisite. No full security/browser suite, new architecture, historical qualification, new agents/sessions or permanent infrastructure. Existing Codex Cloud or a minimal diagnostic CI job is allowed only if needed, using existing release.
+
+Preserve ownership: Stream1 existing runtime/startup paths; Stream4 existing shared fixture/runner/release setup. Stream4 additionally owns only `docs/development/LIVE-ACTIVATION-01/run_startup_rescue.py` if a small standalone release-only diagnostic entry is necessary; no general new CI framework. ROOT owns FT_STARTUP_RESCUE_REPORT.md. Other streams IDLE. No disabled readiness/auth gates, fake authority/SQL authority seeds or exposed privileged synthetic endpoints. Substantial implementation/contract changes require one consolidated disposition and stop.
+
+Final report distinguishes READY_FOR_CONTROLLED_FUNCTIONAL_DEPLOYMENT_REVIEW, READY_FOR_ISOLATED_OWNER_PREVIEW, BLOCKED_WITH_IDENTIFIED_ROOT_CAUSE or BLOCKED_ROOT_CAUSE_UNDETERMINED. Main/VDS/Cloudflare/real secrets/Frozen D2 unchanged; no deployment/merge/STANDARD/HIGH_PRODUCTION/DEV37. Preserve80% until actual new results; transfer report to Chief9 and stop.
+
 ## Priority reset — FAST FUNCTIONAL CLOSURE, 2026-12-11
 
 Owner/Chief9 [directive](docs/auditor/OWNER_DIRECTIVES/2026-12-11_FUNCTIONAL_TEST_PRIORITY_RESET.md) resumes only the remaining FUNCTIONAL-LIVE-ACTIVATION-01 work from preserved checkpoint64a6464c. It supersedes earlier additional implementation/qualification depth and the owner pause for this finite closure. Preserve completed Wave0–3 and historical80%; do not inflate progress because scope is simplified.
