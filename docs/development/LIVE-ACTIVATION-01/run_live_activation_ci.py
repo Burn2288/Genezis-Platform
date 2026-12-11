@@ -588,6 +588,9 @@ printf 'LIVE_ACT_PHASE=namespace_etc\n' >&2
 mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /etc
 mkdir -m 0755 /etc/ssl
 cp "$root/openssl.cnf" /etc/ssl/openssl.cnf
+# Public OpenSSL configuration must remain readable by dropped UID10001.
+# cp under umask077 otherwise creates root0600 and Node exits before mock CLI.
+chmod 0644 /etc/ssl/openssl.cnf
 if [ -d "$root/fonts" ]; then cp -a "$root/fonts" /etc/fonts; fi
 printf '127.0.0.1 localhost\n::1 localhost\n' > /etc/hosts
 printf 'hosts: files dns\npasswd: files\ngroup: files\n' > /etc/nsswitch.conf
