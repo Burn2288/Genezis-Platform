@@ -1,5 +1,11 @@
 # Antigravity → Codex / RECOVERY-00
 
+## Current — bounded FAST CLOSURE delivered for disposition, 2026-12-11
+
+**BLOCKED_BY_EXPLICIT_FUNCTIONAL_DEPENDENCY; 80%, delta0.** All3/3 new full functional runs consumed. First mock failure corrected by actual public OpenSSL config mode0644; second incomplete pilot config corrected using current parser and real TLS inputs. Last [run48831069625](https://github.com/Burn2288/Genezis-Platform/actions/runs/48831069625), source `7b5b5ca7ed5d9c3e6a9965f50896a414c1d72f79`, tree `039c0f6d8cbd55b458a7f30fc53e5bde70c781d3`, FAILED `live_act_prepare_core_ready`, cleanup_ok=true. Internal readiness cause unknown; main user/security/browser flow is not confirmed. No fourth run, further automatic diagnosis/correction or false PASS.
+
+Final minimal [HANDOFF](HANDOFF.md), [RESULT](RESULT.json), [deferred register](FUNCTIONAL_TEST_DEFERRED_REGISTER.md) and existing FT01–15 physical checklist preserve available/unavailable/unverified distinctions, exact tested pins, release source/archive/hash, external provisioning conditions and a controlled-launch plan. Delivery identity is supplied from the containing Git commit/tree in ROOT's transfer. Product/test inputs remain unchanged after Tested Source. ROOT transfers to Chief9 and stops before merge/deployment; all five existing streams IDLE. Main/Frozen D2/VDS/Cloudflare/real secrets unchanged; production_ready=false, achieved_level=NONE, real Telegram GUI NOT_RUN. Earlier sections below are retained historical checkpoints, not current instructions to resume work.
+
 ## Current — FAST FUNCTIONAL CLOSURE priority reset, 2026-12-11
 
 Owner [priority reset](../../auditor/OWNER_DIRECTIVES/2026-12-11_FUNCTIONAL_TEST_PRIORITY_RESET.md) resumes only finite closure, superseding the historical pause/depth. Main/feature/checkpoint and existing release artifact/checksum were confirmed; five existing chats were IDLE before assignments. Historical engineering80%, delta0; Wave0–3 preserved. No new architecture/tests/matrix, no additional swarm, no merge/deployment.

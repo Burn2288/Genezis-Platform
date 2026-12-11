@@ -1,0 +1,143 @@
+{
+  "schema": "GENEZIS_FUNCTIONAL_TEST_CLOSURE_V1",
+  "task": "FUNCTIONAL-LIVE-ACTIVATION-01",
+  "date": "2026-12-11",
+  "status": "BLOCKED_BY_EXPLICIT_FUNCTIONAL_DEPENDENCY",
+  "engineering_progress_percent": 80,
+  "progress_delta": 0,
+  "tested_source": {
+    "sha": "7b5b5ca7ed5d9c3e6a9965f50896a414c1d72f79",
+    "tree": "039c0f6d8cbd55b458a7f30fc53e5bde70c781d3"
+  },
+  "delivery_identity": "Git commit/tree containing this RESULT.json; exact values in ROOT transfer",
+  "full_functional_pass": false,
+  "run_budget": {
+    "maximum": 3,
+    "used": 3,
+    "remaining": 0,
+    "further_automatic_work": false
+  },
+  "ci_runs": [
+    {
+      "ordinal": 1,
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48825249788",
+      "source_sha": "64a6464c1aa6a331862e8add17e528fb92b2ad7e",
+      "source_tree": "14c80738bf31a807d8eee276ccdb59d85d17b4d2",
+      "status": "FAILED",
+      "failure_class": "live_act_prepare_mock",
+      "cleanup_ok": true
+    },
+    {
+      "ordinal": 2,
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48828767273",
+      "source_sha": "fe9331ac0dbe66a920a78a1b08dd3371b7a161a1",
+      "source_tree": "a74bd3b01a960a5f8986aa002f3608382d4c207c",
+      "status": "FAILED",
+      "failure_class": "live_act_prepare_config",
+      "cleanup_ok": true
+    },
+    {
+      "ordinal": 3,
+      "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48831069625",
+      "source_sha": "7b5b5ca7ed5d9c3e6a9965f50896a414c1d72f79",
+      "source_tree": "039c0f6d8cbd55b458a7f30fc53e5bde70c781d3",
+      "status": "FAILED",
+      "failure_class": "live_act_prepare_core_ready",
+      "cleanup_ok": true
+    }
+  ],
+  "fixed_blockers": [
+    {
+      "id": "FT-B01",
+      "classification": "FT-BLOCKER",
+      "description": "Public OpenSSL config root0600 prevented UID10001 mock startup",
+      "fix": "aa5eaf11515a47c2163f7e7faecac6e0c06271fe",
+      "component": "PASS",
+      "following_ci_advanced": true
+    },
+    {
+      "id": "FT-B02",
+      "classification": "FT-BLOCKER",
+      "description": "Generated pilot config lacked required provider/operator/TLS fields",
+      "fix": "fcc667c1edfd92c43b12e10a23279b1fb3474a98",
+      "component": "CONFIG_PASS",
+      "following_ci_advanced": true
+    }
+  ],
+  "remaining_blockers": [
+    {
+      "id": "FT-B03",
+      "classification": "FT-BLOCKER",
+      "boundary": "Core readiness not confirmed",
+      "safe_code": "live_act_prepare_core_ready",
+      "internal_root_cause": "UNDETERMINED",
+      "impact": "Main user/security/browser scenario cannot be confirmed in the tested setup",
+      "next_action": "Single consolidated Chief9/owner disposition; no fourth run or automatic correction"
+    }
+  ],
+  "actual_checks": {
+    "core_and_mini_app_build": "PASS existing release",
+    "release_archive": "PASS ROOT byte/checksum verification",
+    "database_and_config_preparation": "Advanced through setup phases; not historical installer qualification",
+    "application_readiness": "NOT_CONFIRMED",
+    "security_families": "NOT_RUN",
+    "browser_journey": "NOT_RUN",
+    "owner_FT01_15_physical_testing": "NOT_RUN",
+    "user_flow_persistence": "NOT_RUN",
+    "public_synthetic_endpoint_runtime_negative_checks": "NOT_RUN"
+  },
+  "release": {
+    "run_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/48617983071",
+    "artifact_name": "genezis-release-linux-x86_64-48617983071-1",
+    "source_sha": "638aba1dc20242ed5c0fbea901820aac131bf445",
+    "source_tree": "be73ffcbc23e1158fb72f42ae055f332d454b488",
+    "archive_sha256": "ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a",
+    "root_bytes_verified": true,
+    "product_sources_match_tested_source": true,
+    "binary_reproducibility_claim": false
+  },
+  "availability": {
+    "available": "Verified build/archive; existing screens/APIs AVAILABLE_BY_SOURCE in stream-5/WAVE3_MATRIX.md",
+    "not_available_for_confirmed_acceptance": "Healthy Core and complete authorized main flow in tested fixture",
+    "unsupported_or_disabled": [
+      "Hardware FIDO/phishing resistance",
+      "Billing/payments",
+      "Unrestricted public registration"
+    ],
+    "unverified": [
+      "Real Telegram GUI",
+      "New release live on domain/VDS",
+      "FT01–15 physical experience",
+      "Complete auth/owner/BYOB/rules/moderation/analytics/roles/persistence"
+    ]
+  },
+  "external_conditions": [
+    "INITIAL_REVIEWER_LIVE_PROVISIONING",
+    "LIVE_PROVIDER_PROVISIONING",
+    "Authorized owner/bot/chat permissions",
+    "Compatible installed Base and signed migration/trust inputs",
+    "Actual policy/registry/config digests and process permissions",
+    "Separate owner authorization before deployment/real secrets/Cloudflare/main"
+  ],
+  "documents": {
+    "handoff": "HANDOFF.md",
+    "deferred_register": "FUNCTIONAL_TEST_DEFERRED_REGISTER.md",
+    "owner_checklist": "stream-5/WAVE3_MATRIX.md"
+  },
+  "main": {
+    "sha": "a08f7feccaec2b3c4488d136c32d33c7265d33d4",
+    "changed": false
+  },
+  "stage": "FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "TELEGRAM_LIVE_GUI_NOT_RUN": true,
+  "observation_mode": "OBSERVED_ONLY",
+  "billing_payments_enabled": false,
+  "deployment_performed": false,
+  "merge_performed": false,
+  "frozen_D2_changed": false,
+  "independent_audit": "Chief9 disposition pending",
+  "streams": "S1–S5 IDLE; ROOT stops after transfer"
+}
