@@ -156,3 +156,32 @@ jobs:
           path: ${{ runner.temp }}/ft-provisioning-result/web/
           if-no-files-found: warn
           retention-days: 7
+  refresh-component:
+    if: startsWith(github.event.head_commit.message, 'FT_REFRESH_COMPONENT:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-provisioning-binaries-49017230113
+          run-id: 49017230113
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/bins
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-provisioning-isolated-test-kit-49017230113
+          run-id: 49017230113
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/kit
+      - name: Verify refresh only in private mounts
+        run: |
+          sudo -n unshare --mount --pid --fork --kill-child=SIGKILL --mount-proc /usr/bin/python3 -I -B docs/development/LIVE-ACTIVATION-01/ft_refresh_component.py "$RUNNER_TEMP" "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" | tee "$RUNNER_TEMP/refresh.json"
+        shell: bash
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-refresh-${{ github.run_id }}
+          path: ${{ runner.temp }}/refresh.json
