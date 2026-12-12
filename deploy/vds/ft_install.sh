@@ -143,7 +143,11 @@ try:
  for p in [registry,context]:
   subprocess.run(['mount','--bind',str(p),str(p)],check=True,capture_output=True);subprocess.run(['mount','-o','remount,bind,ro',str(p)],check=True,capture_output=True)
  # Verify real bundle; never copy a binary under an old manifest.
- assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest',str(root/'runtime/release.json'),'--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],capture_output=True).returncode==0
+ core_verify_env={k:v for k,v in os.environ.items() if k in ['PATH','LANG','LC_ALL']}
+ core_verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+ if continuous:core_verify_env['GENEZIS_FT_CONTINUOUS']='1'
+ # Initial single-owner mode is preparation/helper-only, never passed to Core.
+ assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],env=core_verify_env,capture_output=True,timeout=30).returncode==0
  for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (state/'config'/name).read_bytes()==(installed_initial/name).read_bytes()
  assert subprocess.run([str(root/'operator/genezis-ft-initial-trust'),'verify','--dir',str(installed_initial),'--config',str(operator/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
  # Persist the independently verified public pin; never embed a private signing key.
