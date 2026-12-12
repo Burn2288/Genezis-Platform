@@ -108,6 +108,19 @@ def main(a):
                           core_build_toolchain='1.85.0',patched_product_paths=sorted(PATCHED_CORE_PATHS))
         m.require(m.elf_x86_64(chosen_core.read_bytes()[:64]),'selected_core_not_x86_64_elf')
         result['core_sha256']=hashlib.sha256(chosen_core.read_bytes()).hexdigest()
+        if a.build_patched_core:
+            # Retain only the selected public executable before private cleanup,
+            # even when later startup fails. This is not a new release package.
+            retained=output/'core';retained.mkdir(mode=0o700)
+            shutil.copyfile(chosen_core,retained/'genezis-core')
+            (retained/'genezis-core').chmod(0o755)
+            m.require(hashlib.sha256((retained/'genezis-core').read_bytes()).hexdigest()==result['core_sha256'],'retained_core_checksum_mismatch')
+            (retained/'genezis-core.sha256').write_text(result['core_sha256']+'  genezis-core\n')
+            metadata={k:result[k] for k in ('core_origin','core_source','core_tree','core_sha256','core_build_toolchain','patched_product_paths','original_core_sha256','release_source','archive_sha256')}
+            metadata.update(original_archive_tree=TREE,original_archive_run=48617983071,
+                            startup_status='NOT_ATTESTED_BY_THIS_FILE')
+            (retained/'PROVENANCE.json').write_text(json.dumps(metadata,indent=2)+'\n')
+            result['core_retained']=True
         ns=m.fixture_namespace(commands,private)
         pg=m.tls_pg(commands,private,containers)
         work=private/'work';shots=private/'shots';work.mkdir();shots.mkdir()
