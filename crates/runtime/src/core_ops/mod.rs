@@ -1003,8 +1003,9 @@ pub fn cli_serve(params: CliServeParams<'_>) -> CliCommandOutput {
             let (_, digest) = config_native::canonicalize_config_json(&raw)
                 .map_err(|_| (readiness::EXIT_CONFIG as u8, "CONFIG_INVALID"))?;
             if digest != startup_cfg.active_digest
-                || static_config.config_version().to_string()
-                    != startup_cfg.active_version.to_string()
+                || !config_native::active_config_version_matches(
+                    static_config.config_version(), startup_cfg.active_version,
+                ).map_err(|e| (e.exit_code() as u8, e.code()))?
             {
                 return Err((
                     readiness::EXIT_CONFIG as u8,
