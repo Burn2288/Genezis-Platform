@@ -51,6 +51,125 @@ pub fn diagnostic_phase(code: &'static str) {
         _ => {} // Unknown labels never enter even private diagnostic output.
     }
 }
+// STARTUP_DIAGNOSTIC_FILTER_BEGIN
+// Closed startup/HTTP/readiness enum inventory from S1 evidence1032ea30.
+// Legacy NOT_READY nesting uses the same fixed atoms. Python consumes exactly
+// this table and preflights it against that immutable reviewed inventory.
+pub const STARTUP_SAFE_LABELS: &str = r#"
+BOOTSTRAP_POLICY_UNAVAILABLE ORIGIN_OR_HOST_MISMATCH
+ACTIVE_CONFIG_BINDING_DRIFT ACTIVE_CONFIG_INVALID ACTIVE_CONFIG_MISSING ACTIVE_CONFIG_MISSING_OR_AMBIGUOUS ACTIVE_CONFIG_QUERY_FAILED
+ACTIVE_CONFIG_STARTUP_BINDING_DRIFT ACTIVE_REVISION_JSON_CORRUPT ACTIVE_REVISION_MISSING ACTIVE_REVISION_QUERY_FAILED ACTIVE_REVISION_STATE_DRIFT
+ACTIVE_VERSION_INVALID ADVISORY_LOCK_STATUS_QUERY_FAILED ARTIFACT_AUTHORIZATION_INVALID ARTIFACT_DIGEST_MISMATCH ARTIFACT_INCOMPATIBLE_SCHEMA
+ARTIFACT_INTERNAL_INVARIANT ARTIFACT_INVALID_INPUT ARTIFACT_INVALID_MANIFEST ARTIFACT_INVALID_TRUST_REGISTRY ARTIFACT_IO_UNAVAILABLE
+ARTIFACT_MISSING_FILE ARTIFACT_ROLLBACK_NOT_ALLOWED ARTIFACT_SIGNATURE_INVALID BOOTSTRAP_DEPLOYMENT_ID_INVALID BOOTSTRAP_GENERATION_INVALID
+BOOTSTRAP_METADATA_INVALID BOOTSTRAP_METADATA_MISSING BOOTSTRAP_METADATA_QUERY_FAILED BOOTSTRAP_REGISTRATION_FAILED BOOTSTRAP_REGISTRY_BUILD_FAILED
+BOOTSTRAP_RUNTIME_UNAVAILABLE BOOTSTRAP_STATE_NOT_READY BYOB_CUSTODY_ROOT_REQUIRED BYOB_CUSTODY_UNAVAILABLE CANONICAL_MIGRATION_HISTORY_INVALID
+CLOCK_UNSAFE CONFIG_CANONICALIZATION_FAILED CONFIG_CANONICAL_UTF8_INVALID CONFIG_INVALID CONFIG_NOT_JSON_OBJECT
+CONFIG_RELOAD_REJECTED CONFIG_TOO_LARGE DATABASE_AUTHORITY_UNAVAILABLE DB_CLOCK_QUERY_FAILED DB_CONNECTED
+DB_INVALID DB_NOT_CONNECTED DB_PREREQUISITES_VERIFIED DB_REF_ENV_EMPTY DB_REF_ENV_MISSING
+DB_REF_ENV_NAME_INVALID DB_REF_ENV_REQUIRED DB_UNAVAILABLE DEPENDENCY_UNAVAILABLE DEPLOYMENT_ID_MISMATCH
+DSN_CONTROL_CHAR_REJECTED DSN_PERCENT_ENCODING_INVALID DSN_UTF8_INVALID EMPTY_PATH EXPECTED_SCHEMA_ZERO
+EXTERNAL_EFFECTS_FORBIDDEN_IN_DEV23 FILE_NOT_FOUND FILE_READ_FAILED FILE_SYMLINK_OR_NOT_REGULAR FILE_TOO_LARGE
+FURTHER_AUTHORITY_UNAVAILABLE HTTP_BIND_FAILED HTTP_DRAIN_TIMEOUT HTTP_INVALID_ADAPTER_FILE HTTP_INVALID_LISTEN_ADDR
+HTTP_INVALID_RELEASE_DIR HTTP_REGISTRY_INIT_FAILED HTTP_RUNTIME_INIT_FAILED HTTP_SIGNAL_HANDLER_FAILED INSTALLED_RELEASE_INVALID
+INVALID_CUSTODY_ROOT INVALID_DEPLOYMENT_ID INVALID_ISOLATED_TELEGRAM_API_URL INVALID_LISTEN_ADDR INVALID_PROCESS_MODE
+INVALID_SECRETS_DIR INVALID_WORKER_DATABASE_REF INVALID_WORKER_PROFILE ISOLATED_TELEGRAM_API_PROFILE_DENIED KEY_VERSION
+LIVE_ADAPTER_UNAVAILABLE LIVE_PROVIDER_UNAVAILABLE MIGRATION_INVALID MIGRATION_IN_PROGRESS NEGATIVE_BOOTSTRAP_VERSION
+NEGATIVE_MIGRATION_VERSION NOT_READY PARENT_VERSION_INVALID PATH_EMPTY PATH_TRAVERSAL_REJECTED
+PENDING_CONFIG_AUTO_ACTIVATED PENDING_REVISION_QUERY_FAILED PENDING_VERSION_INVALID PHASE0_BINDING_DRIFT PHASE0_TABLES_MISSING
+PILOT_AUTH_PORT_UNAVAILABLE PILOT_PORTS_PROFILE_MISMATCH POSTGRES_ACQUIRE_FAILED POSTGRES_CONNECT_FAILED POSTGRES_DSN_DB_MISSING
+POSTGRES_DSN_FIELDS_INCOMPLETE POSTGRES_DSN_HOST_MISSING POSTGRES_DSN_INVALID POSTGRES_DSN_PARSE_FAILED POSTGRES_SSLMODE_INVALID
+PROCESS_MODE_MISMATCH RECOVERY_CASE_INCOMPLETE RECOVERY_CONTROL_UNVERIFIED RECOVERY_FENCE_INVALID RECOVERY_GENERATION_INVALID
+RECOVERY_HISTORY_CONTRADICTION RECOVERY_READY_ACK_REQUIRED RECOVERY_RECEIPT_FENCE_MISMATCH RECOVERY_TARGETS_UNVERIFIED RELEASE_INVALID
+RESTORE_BARRIER_CLOSED RESTORE_WATERMARK_UNAVAILABLE RUNTIME_INIT_FAILED RUNTIME_UNAVAILABLE SCHEMA_AHEAD_OF_TARGET
+SCHEMA_BEHIND_TARGET SCHEMA_INCOMPATIBLE SCHEMA_INSPECT_FAILED SCHEMA_MIGRATIONS_QUERY_FAILED SCHEMA_VERSION_DRIFT
+SECRET_UNAVAILABLE SHUTTING_DOWN_DRAIN SIGNED_MIGRATION_HISTORY_DRIFT SOCKET_BIND_FAILED SOCKET_CHMOD_0600_FAILED
+SOCKET_MODE_NOT_0600 SOCKET_NONBLOCK_FAILED SOCKET_PARENT_MISSING SOCKET_PARENT_NOT_REAL_DIR SOCKET_PARENT_UNAVAILABLE
+SOCKET_PATH_SYMLINK_OR_DIR SOCKET_STAT_FAILED SSL_ROOT_CERT_EMPTY SSL_ROOT_CERT_INVALID STALE_SOCKET_REMOVE_FAILED
+STARTUP_PROFILE_QUERY_FAILED STORAGE_UNAVAILABLE SYNTHETIC_SESSION_ADAPTER_FORBIDDEN SYSTEM_CLOCK_INVALID SYSTEM_CLOCK_OVERFLOW
+TELEGRAM_API_CONFIG_INVALID TRUSTED_CONTEXT_INVALID TRUSTED_CONTEXT_UNAVAILABLE UNKNOWN_OR_MIXED_STARTUP_PROFILE
+"#;
+#[derive(Default)]
+pub struct StartupOutputCodes {
+    pub codes: std::collections::BTreeSet<String>,
+    pub evidence_gap: bool,
+}
+pub fn startup_safe_label(value: &str) -> bool {
+    STARTUP_SAFE_LABELS
+        .split_ascii_whitespace()
+        .any(|label| label == value)
+}
+pub fn startup_output_codes(raw: &[u8]) -> StartupOutputCodes {
+    fn add(value: &str, result: &mut StartupOutputCodes) {
+        if startup_safe_label(value) {
+            result.codes.insert(value.to_owned());
+        } else {
+            result.evidence_gap = true;
+        }
+    }
+    fn json_codes(value: &serde_json::Value, result: &mut StartupOutputCodes, depth: usize) {
+        if depth > 16 {
+            result.evidence_gap = true;
+            return;
+        }
+        if let Some(object) = value.as_object() {
+            for (key, value) in object {
+                match key.as_str() {
+                    "code" | "error" => {
+                        if let Some(code) = value.as_str() {
+                            add(code, result);
+                        } else {
+                            json_codes(value, result, depth + 1);
+                        }
+                    }
+                    "codes" => {
+                        if let Some(codes) = value.as_array() {
+                            for code in codes {
+                                if let Some(code) = code.as_str() {
+                                    add(code, result);
+                                } else {
+                                    result.evidence_gap = true;
+                                }
+                            }
+                        } else {
+                            result.evidence_gap = true;
+                        }
+                    }
+                    _ => json_codes(value, result, depth + 1),
+                }
+            }
+        } else if let Some(values) = value.as_array() {
+            for value in values {
+                json_codes(value, result, depth + 1);
+            }
+        }
+    }
+    let mut result = StartupOutputCodes::default();
+    if raw.iter().all(u8::is_ascii_whitespace) {
+        return result;
+    }
+    if let Ok(value) = serde_json::from_slice::<serde_json::Value>(raw) {
+        json_codes(&value, &mut result, 0);
+        return result;
+    }
+    for line in raw.split(|b| *b == b'\n').filter(|line| !line.is_empty()) {
+        let Ok(line) = std::str::from_utf8(line) else {
+            result.evidence_gap = true;
+            continue;
+        };
+        if let Some(code) = line.strip_prefix("genezis-core: ") {
+            for part in code.trim_end_matches('\r').split(':') {
+                add(part, &mut result);
+            }
+        } else if let Ok(value) = serde_json::from_str::<serde_json::Value>(line) {
+            json_codes(&value, &mut result, 0);
+        } else {
+            result.evidence_gap = true;
+        }
+    }
+    result
+}
+// STARTUP_DIAGNOSTIC_FILTER_END
 pub type Result<T> = std::result::Result<T, FixtureError>;
 #[derive(Debug)]
 pub struct FixtureError(pub &'static str);
@@ -136,6 +255,8 @@ pub struct TargetFixture {
     cleaned: bool,
     core: Option<Child>,
     core_stderr: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
+    core_stdout: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
+    core_capture_done: std::sync::Arc<std::sync::atomic::AtomicUsize>,
     browser_started: bool,
     mounts: Vec<PathBuf>,
 }
@@ -163,6 +284,8 @@ impl TargetFixture {
             cleaned: false,
             core: None,
             core_stderr: Default::default(),
+            core_stdout: Default::default(),
+            core_capture_done: Default::default(),
             browser_started: false,
             mounts: Vec::new(),
         };
@@ -498,88 +621,69 @@ impl TargetFixture {
             .env("GENEZIS_ISOLATED_TELEGRAM_API_URL", &ready.bot_api_url)
             .env("LIVE_ACT_DB_DSN", self.database_dsn()?)
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
+            .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
             .map_err(err)?;
+        fn capture<R: std::io::Read + Send + 'static>(
+            mut pipe: R,
+            bytes: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
+            done: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+        ) {
+            std::thread::spawn(move || {
+                let mut chunk = [0u8; 4096];
+                while let Ok(n) = pipe.read(&mut chunk) {
+                    if n == 0 {
+                        break;
+                    }
+                    if let Ok(mut bytes) = bytes.lock() {
+                        let keep = n.min(65536usize.saturating_sub(bytes.len()));
+                        bytes.extend_from_slice(&chunk[..keep]);
+                    }
+                }
+                done.fetch_add(1, std::sync::atomic::Ordering::Release);
+            });
+        }
         self.core_stderr = Default::default();
-        let capture = self.core_stderr.clone();
-        let mut pipe = child
-            .stderr
-            .take()
-            .ok_or(FixtureError("LIVE_ACT_CORE_CAPTURE_FAILED"))?;
-        // Private bounded memory; drain excess so the process cannot block.
-        std::thread::spawn(move || {
-            use std::io::Read;
-            let mut chunk = [0u8; 4096];
-            while let Ok(n) = pipe.read(&mut chunk) {
-                if n == 0 {
-                    break;
-                }
-                if let Ok(mut bytes) = capture.lock() {
-                    let keep = n.min(65536usize.saturating_sub(bytes.len()));
-                    bytes.extend_from_slice(&chunk[..keep]);
-                }
-            }
-        });
+        self.core_stdout = Default::default();
+        self.core_capture_done = Default::default();
+        capture(
+            child
+                .stderr
+                .take()
+                .ok_or(FixtureError("LIVE_ACT_CORE_CAPTURE_FAILED"))?,
+            self.core_stderr.clone(),
+            self.core_capture_done.clone(),
+        );
+        capture(
+            child
+                .stdout
+                .take()
+                .ok_or(FixtureError("LIVE_ACT_CORE_CAPTURE_FAILED"))?,
+            self.core_stdout.clone(),
+            self.core_capture_done.clone(),
+        );
         self.core = Some(child);
         Ok(())
     }
     /// Safe actual snapshot BEFORE Drop/cleanup; raw stderr never serialized.
     pub async fn startup_snapshot(&mut self, base: &str) -> serde_json::Value {
         use std::os::unix::process::ExitStatusExt;
-        const CODES: &[&str] = &[
-            "HTTP_BIND_FAILED",
-            "UNKNOWN_OR_MIXED_STARTUP_PROFILE",
-            "INSTALLED_RELEASE_INVALID",
-            "PHASE0_BINDING_DRIFT",
-            "SIGNED_MIGRATION_HISTORY_DRIFT",
-            "CANONICAL_MIGRATION_HISTORY_INVALID",
-            "BOOTSTRAP_RUNTIME_UNAVAILABLE",
-            "BYOB_CUSTODY_UNAVAILABLE",
-            "TELEGRAM_API_CONFIG_INVALID",
-            "LIVE_PROVIDER_UNAVAILABLE",
-            "DB_REF_ENV_REQUIRED",
-            "CONFIG_INVALID",
-            "RELEASE_INVALID",
-            "SECRET_UNAVAILABLE",
-            "STORAGE_UNAVAILABLE",
-            "SCHEMA_INCOMPATIBLE",
-            "CLOCK_UNSAFE",
-            "RESTORE_BARRIER_CLOSED",
-            "RECOVERY_CONTROL_UNVERIFIED",
-            "RECOVERY_HISTORY_CONTRADICTION",
-            "RECOVERY_FENCE_INVALID",
-            "RECOVERY_GENERATION_INVALID",
-            "RECOVERY_CASE_INCOMPLETE",
-            "RECOVERY_TARGETS_UNVERIFIED",
-            "RECOVERY_RECEIPT_FENCE_MISMATCH",
-            "RESTORE_WATERMARK_UNAVAILABLE",
-            "RECOVERY_READY_ACK_REQUIRED",
-            "PROCESS_MODE_MISMATCH",
-            "SHUTTING_DOWN_DRAIN",
-            "POSTGRES_CONNECT_FAILED",
-            "DB_CLOCK_QUERY_FAILED",
-            "ACTIVE_CONFIG_STARTUP_BINDING_DRIFT",
-            "PENDING_CONFIG_AUTO_ACTIVATED",
-            "RECOVERY_STATE_INVALID",
-            "RECOVERY_STATE_UNVERIFIED",
-            "RECOVERY_TRUST_REQUIRED",
-            "PILOT_AUTH_PORT_UNAVAILABLE",
-            "BYOB_CUSTODY_ROOT_REQUIRED",
-            "OP_AUTHORITY_STORE_REQUIRED",
-            "DEPLOYMENT_ID_MISMATCH",
-            "INVALID_LISTEN_ADDR",
-            "RUNTIME_INIT_FAILED",
-            "DB_REF_ENV_MISSING",
-            "DB_REF_ENV_EMPTY",
-            "AUTH_FILE_PERMISSIONS_TOO_OPEN",
-            "AUTH_FILE_UNAVAILABLE",
-            "AUTH_FILE_READ_FAILED",
-            "RELEASE_MANIFEST_INVALID",
-            "STORAGE_ROOT_UNRESOLVED",
-            "TARGET_SCHEMA_UNRESOLVED",
-        ];
+        let pid = self.core.as_ref().map(Child::id);
+        let exit = self.core.as_mut().and_then(|p| p.try_wait().ok().flatten());
+        if exit.is_some() {
+            // Bounded pipe-drain synchronization, not another startup attempt.
+            for _ in 0..20 {
+                if self
+                    .core_capture_done
+                    .load(std::sync::atomic::Ordering::Acquire)
+                    == 2
+                {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+        }
         let live = self
             .request(&serde_json::json!({"url":format!("{base}/health/live")}))
             .ok();
@@ -587,29 +691,48 @@ impl TargetFixture {
             .request(&serde_json::json!({"url":format!("{base}/health/ready")}))
             .ok();
         let http_status = response.as_ref().and_then(|v| v["status"].as_u64());
-        let readiness_codes: Vec<&str> = CODES
-            .iter()
-            .copied()
-            .filter(|code| {
-                response
-                    .as_ref()
-                    .and_then(|v| v["body"]["codes"].as_array())
-                    .is_some_and(|v| v.iter().any(|v| v.as_str() == Some(*code)))
-            })
-            .collect();
-        let mut stderr_codes = Vec::new();
-        if let Ok(bytes) = self.core_stderr.lock() {
-            for code in CODES {
-                let exact = format!("genezis-core: {code}");
-                if bytes.split(|b| *b == b'\n').any(|line| {
-                    line == exact.as_bytes() || line.starts_with(format!("{exact}:").as_bytes())
-                }) {
-                    stderr_codes.push(*code);
+        let mut readiness_codes = Vec::new();
+        let mut readiness_code_gap = false;
+        if let Some(codes) = response
+            .as_ref()
+            .and_then(|v| v["body"]["codes"].as_array())
+        {
+            for value in codes {
+                if let Some(code) = value.as_str().filter(|v| startup_safe_label(v)) {
+                    readiness_codes.push(code.to_owned());
+                } else {
+                    readiness_code_gap = true;
                 }
             }
         }
-        let pid = self.core.as_ref().map(Child::id);
-        let exit = self.core.as_mut().and_then(|p| p.try_wait().ok().flatten());
+        let stderr = self.core_stderr.lock().ok();
+        let stdout = self.core_stdout.lock().ok();
+        let stderr_codes = stderr
+            .as_ref()
+            .map(|bytes| startup_output_codes(bytes))
+            .unwrap_or_default();
+        let stdout_codes = stdout
+            .as_ref()
+            .map(|bytes| startup_output_codes(bytes))
+            .unwrap_or_default();
+        let output_truncated = stderr.as_ref().is_some_and(|b| b.len() >= 65536)
+            || stdout.as_ref().is_some_and(|b| b.len() >= 65536);
+        let stderr_bytes = stderr.as_ref().map(|b| b.len());
+        let stdout_bytes = stdout.as_ref().map(|b| b.len());
+        let capture_complete = self
+            .core_capture_done
+            .load(std::sync::atomic::Ordering::Acquire)
+            == 2;
+        let evidence_gap = readiness_code_gap
+            || stderr_codes.evidence_gap
+            || stdout_codes.evidence_gap
+            || output_truncated
+            || (exit.is_some() && !capture_complete)
+            || (exit.as_ref().is_some_and(|e| !e.success())
+                && stderr_codes.codes.is_empty()
+                && stdout_codes.codes.is_empty());
+        drop(stderr);
+        drop(stdout);
         let db_available = match self.connect().await {
             Ok(mut c) => {
                 let ok = sqlx::query_scalar::<_, i32>("SELECT 1")
@@ -645,7 +768,7 @@ impl TargetFixture {
         serde_json::json!({"pid":pid,"running":pid.is_some()&&exit.is_none(),"exit_code":exit.as_ref().and_then(|e|e.code()),
             "signal":exit.as_ref().and_then(|e|e.signal()),"http_status":http_status,"live_http_status":live.as_ref().and_then(|v|v["status"].as_u64()),
             "ready_request_failed":response.is_none(),"live_request_failed":live.is_none(),"readiness_codes":readiness_codes,
-            "stderr_codes":stderr_codes,"db_available":db_available,"files":files})
+            "stderr_codes":stderr_codes.codes,"stdout_codes":stdout_codes.codes,"diagnostic_evidence_gap":evidence_gap,"output_truncated":output_truncated,"capture_complete":capture_complete,"stderr_bytes":stderr_bytes,"stdout_bytes":stdout_bytes,"db_available":db_available,"files":files})
     }
     pub fn stop_core(&mut self) -> Result<()> {
         let mut core = self

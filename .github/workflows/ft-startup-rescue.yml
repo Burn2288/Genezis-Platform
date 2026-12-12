@@ -14,6 +14,16 @@ on:
         required: true
         type: choice
         options: [diagnostic, confirmation]
+      build_patched_core:
+        description: Build only the proven two-file Core fix; reuse original web/migrations
+        required: false
+        type: boolean
+        default: false
+      reuse_patched_core:
+        description: Reuse pinned Core from startup run 48958723593 without rebuilding
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -46,6 +56,8 @@ jobs:
           TRIGGER: ${{ github.event_name }}
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
           DISPATCH_ITERATION: ${{ inputs.iteration }}
+          DISPATCH_PATCHED_CORE: ${{ inputs.build_patched_core }}
+          DISPATCH_REUSE_CORE: ${{ inputs.reuse_patched_core }}
         run: |
           python3 - <<'PY'
           import os,re,subprocess
@@ -57,9 +69,15 @@ jobs:
                   iteration='confirmation'
               else:
                   raise SystemExit('invalid_startup_marker')
+              marker_words=subject.split(':',1)[1].strip().split()
+              patched_core=bool(marker_words) and marker_words[0]=='patched-core'
+              reuse_core=bool(marker_words) and marker_words[0]=='reuse-core'
               os.environ['TREE']=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()
           else:
               iteration=os.environ['DISPATCH_ITERATION']
+              patched_core=os.environ['DISPATCH_PATCHED_CORE']=='true'
+              reuse_core=os.environ['DISPATCH_REUSE_CORE']=='true'
+          assert not (patched_core and reuse_core)
           assert iteration in ('diagnostic','confirmation')
           for key,ref in [('SOURCE','HEAD'),('TREE','HEAD^{tree}')]:
               assert re.fullmatch('[0-9a-f]{40}',os.environ[key])
@@ -69,6 +87,8 @@ jobs:
               output.write('source='+os.environ['SOURCE']+'\n')
               output.write('tree='+os.environ['TREE']+'\n')
               output.write('iteration='+iteration+'\n')
+              output.write('build_patched_core='+str(patched_core).lower()+'\n')
+              output.write('reuse_patched_core='+str(reuse_core).lower()+'\n')
           PY
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -76,6 +96,13 @@ jobs:
           run-id: 48617983071
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/rescue-release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: ${{ steps.pins.outputs.reuse_patched_core == 'true' }}
+        with:
+          name: ft-startup-rescue-core-48958723593
+          run-id: 48958723593
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/rescue-patched-core
       - name: Diagnostic helper toolchain only
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - name: One existing release startup
@@ -83,12 +110,24 @@ jobs:
           SOURCE: ${{ steps.pins.outputs.source }}
           TREE: ${{ steps.pins.outputs.tree }}
           ITERATION: ${{ steps.pins.outputs.iteration }}
+          PATCHED_CORE: ${{ steps.pins.outputs.build_patched_core }}
+          REUSE_CORE: ${{ steps.pins.outputs.reuse_patched_core }}
         run: |
-          python3 docs/development/LIVE-ACTIVATION-01/run_startup_rescue.py --repo "$GITHUB_WORKSPACE" --archive "$RUNNER_TEMP/rescue-release/genezis-release-live01-638aba1dc202-linux-x86_64.tar.gz" --output "$RUNNER_TEMP/startup-rescue-result" --source "$SOURCE" --tree "$TREE" --iteration "$ITERATION"
+          extra=()
+          if [ "$PATCHED_CORE" = true ]; then extra+=(--build-patched-core); fi
+          if [ "$REUSE_CORE" = true ]; then extra+=(--reuse-patched-core "$RUNNER_TEMP/rescue-patched-core"); fi
+          python3 docs/development/LIVE-ACTIVATION-01/run_startup_rescue.py --repo "$GITHUB_WORKSPACE" --archive "$RUNNER_TEMP/rescue-release/genezis-release-live01-638aba1dc202-linux-x86_64.tar.gz" --output "$RUNNER_TEMP/startup-rescue-result" --source "$SOURCE" --tree "$TREE" --iteration "$ITERATION" "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ft-startup-rescue-${{ steps.pins.outputs.iteration }}-${{ github.run_id }}
           path: ${{ runner.temp }}/startup-rescue-result/STARTUP_RESCUE.json
           if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && steps.pins.outputs.build_patched_core == 'true' }}
+        with:
+          name: ft-startup-rescue-core-${{ github.run_id }}
+          path: ${{ runner.temp }}/startup-rescue-result/core/
+          if-no-files-found: warn
           retention-days: 7
