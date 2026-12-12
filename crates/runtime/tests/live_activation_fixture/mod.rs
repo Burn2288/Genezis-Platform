@@ -1178,6 +1178,32 @@ impl TargetFixture {
         serde_json::from_slice(&fs::read(out).map_err(err)?).map_err(err)
     }
 }
+/// Shared APIs return fixed FT codes. Keep only the bounded code token and a
+/// closed local stage; never print arbitrary errors, credential bytes or Debug.
+#[cfg(feature = "ft-provisioning")]
+fn ft_shared_failure(stage: &'static str, code: &str, fallback: &'static str) -> FixtureError {
+    let known_stage = matches!(
+        stage,
+        "CREDENTIAL_SIGNING"
+            | "OP_PREPARE"
+            | "RECOVERY_PREPARE"
+            | "OP_VERIFY"
+            | "RECOVERY_VERIFY"
+            | "FIRST_ACTIVE"
+            | "ACTIVE_REPLAY"
+    );
+    if known_stage
+        && (4..=128).contains(&code.len())
+        && code.starts_with("FT_")
+        && code
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    {
+        eprintln!("FT_INITIAL_TRUST_DIAGNOSTIC stage={stage} code={code}");
+    }
+    FixtureError(fallback)
+}
+
 /// Independent disposable Ed25519 signer inputs for the one isolated scenario.
 /// Real cryptography is exercised; this does not qualify human/offline custody.
 /// No signing seed/private cold key is written into the installed directory.
@@ -1265,7 +1291,13 @@ fn prepare_ft_trust_inputs(
         let bytes = genezis_runtime::core_ops::authority_port::ft_op::signing_bytes(
             &permit, &pins, digest, role,
         )
-        .map_err(|_| FixtureError("FT_INITIAL_TRUST_SIGNING_BYTES_FAILED"))?;
+        .map_err(|code| {
+            ft_shared_failure(
+                "CREDENTIAL_SIGNING",
+                &code,
+                "FT_INITIAL_TRUST_SIGNING_BYTES_FAILED",
+            )
+        })?;
         write(
             &format!("{role}.sig"),
             STANDARD
@@ -1571,17 +1603,19 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
                 &digest,
                 operator_now,
             )
-            .map_err(|_| FixtureError("FT_OP_PREPARE_FAILED"))?;
-            genezis_runtime::core_ops::ft_recovery::prepare(&trust_dir, &deployment)
-                .map_err(|_| FixtureError("FT_RECOVERY_PREPARE_FAILED"))?;
+            .map_err(|code| ft_shared_failure("OP_PREPARE", &code, "FT_OP_PREPARE_FAILED"))?;
+            genezis_runtime::core_ops::ft_recovery::prepare(&trust_dir, &deployment).map_err(
+                |code| ft_shared_failure("RECOVERY_PREPARE", &code, "FT_RECOVERY_PREPARE_FAILED"),
+            )?;
             genezis_runtime::core_ops::authority_port::ft_op::verify(
                 &trust_dir,
                 &digest,
                 operator_now,
             )
-            .map_err(|_| FixtureError("FT_OP_VERIFY_FAILED"))?;
-            genezis_runtime::core_ops::ft_recovery::verify(&trust_dir, &deployment)
-                .map_err(|_| FixtureError("FT_RECOVERY_VERIFY_FAILED"))?;
+            .map_err(|code| ft_shared_failure("OP_VERIFY", &code, "FT_OP_VERIFY_FAILED"))?;
+            genezis_runtime::core_ops::ft_recovery::verify(&trust_dir, &deployment).map_err(
+                |code| ft_shared_failure("RECOVERY_VERIFY", &code, "FT_RECOVERY_VERIFY_FAILED"),
+            )?;
             diagnostic_phase("prepare_ft_first_active");
             let active = genezis_runtime::core_ops::ft_active::activate(
                 &mut primary,
@@ -1592,7 +1626,7 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
                 &trust_dir,
             )
             .await
-            .map_err(|_| FixtureError("FT_FIRST_ACTIVE_FAILED"))?;
+            .map_err(|code| ft_shared_failure("FIRST_ACTIVE", &code, "FT_FIRST_ACTIVE_FAILED"))?;
             if active.is_empty() {
                 return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
             }
@@ -1607,7 +1641,14 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             .await
             {
                 Err(code) if code == "FT_ALREADY_ACTIVE" => {}
-                _ => return Err(FixtureError("FT_ACTIVE_REPLAY_NOT_REFUSED")),
+                Err(code) => {
+                    return Err(ft_shared_failure(
+                        "ACTIVE_REPLAY",
+                        &code,
+                        "FT_ACTIVE_REPLAY_NOT_REFUSED",
+                    ));
+                }
+                Ok(_) => return Err(FixtureError("FT_ACTIVE_REPLAY_NOT_REFUSED")),
             }
             ft_activation_receipt = Some(active);
         }
