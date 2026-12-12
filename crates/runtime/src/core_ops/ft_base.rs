@@ -15,6 +15,20 @@ const IDENTITY: &[u8] = include_bytes!(
 const MFA: &[u8] =
     include_bytes!("../../../../docs/development/DEV-11/migrations/001_isolated_mfa.sql");
 const BOOTSTRAP: &[u8] = include_bytes!("../../../../migrations/20261210_identity_bootstrap.sql");
+
+pub(super) fn canonical_release(integrity: &crate::release_integrity::VerifiedIntegrity) -> bool {
+    let numbered = integrity.numbered_sql();
+    integrity.phase0_bytes() == PHASE0
+        && integrity.migration_target() == 3
+        && numbered.len() == 3
+        && numbered
+            .iter()
+            .zip([IDENTITY, MFA, BOOTSTRAP])
+            .enumerate()
+            .all(|(i, (sql, bytes))| {
+                sql.sequence() == i as u64 + 1 && sql.transactional() && sql.sql_bytes() == bytes
+            })
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FtBaseError {
     Profile,
@@ -94,17 +108,7 @@ pub async fn initialize_operator_base(
     }
     let integrity = verified.release().integrity();
     let numbered = integrity.numbered_sql();
-    if integrity.phase0_bytes() != PHASE0
-        || integrity.migration_target() != 3
-        || numbered.len() != 3
-        || numbered
-            .iter()
-            .zip([IDENTITY, MFA, BOOTSTRAP])
-            .enumerate()
-            .any(|(i, (sql, bytes))| {
-                sql.sequence() != i as u64 + 1 || !sql.transactional() || sql.sql_bytes() != bytes
-            })
-    {
+    if !canonical_release(integrity) {
         return Err(FtBaseError::CanonicalBytes);
     }
     let manifest = integrity.release_manifest_sha256().to_owned();
