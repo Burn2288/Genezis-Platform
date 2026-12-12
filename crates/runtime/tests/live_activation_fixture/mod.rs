@@ -258,6 +258,7 @@ pub struct TargetFixture {
     core_stdout: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
     core_capture_done: std::sync::Arc<std::sync::atomic::AtomicUsize>,
     browser_started: bool,
+    ft_operator_profile: bool,
     mounts: Vec<PathBuf>,
 }
 impl TargetFixture {
@@ -287,6 +288,7 @@ impl TargetFixture {
             core_stdout: Default::default(),
             core_capture_done: Default::default(),
             browser_started: false,
+            ft_operator_profile: false,
             mounts: Vec::new(),
         };
         let mut admin =
@@ -606,7 +608,13 @@ impl TargetFixture {
         {
             return Err(FixtureError("LIVE_ACT_CORE_LIFECYCLE_INVALID"));
         }
-        let mut child = Command::new("setpriv")
+        let mut command = Command::new("setpriv");
+        if self.ft_operator_profile {
+            command.env("GENEZIS_FT_PROFILE", "operator-v1");
+        } else {
+            command.env_remove("GENEZIS_FT_PROFILE");
+        }
+        let mut child = command
             .args([
                 "--reuid=10001",
                 "--regid=10001",
@@ -1146,6 +1154,15 @@ impl TargetFixture {
 /// Shared real setup entry for both existing targets. It fails on actual missing
 /// permissions/readiness rather than returning a fabricated admitted fixture.
 pub async fn prepare(target: &str) -> Result<PreparedPilot> {
+    prepare_profile(target, false).await
+}
+/// Separate explicitly selected nondefault FT build; no mutation of process env
+/// or ordinary pilot startup. Only disposable operator inputs are provisioned.
+#[cfg(feature = "ft-provisioning")]
+pub async fn prepare_ft_provisioning() -> Result<PreparedPilot> {
+    prepare_profile("security", true).await
+}
+async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilot> {
     use genezis_runtime::{
         postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
         release_authorization::{TrustedIssuerRegistry, TrustedTime},
@@ -1158,6 +1175,7 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
     require_namespace()?;
     diagnostic_phase("prepare_database");
     let mut f = TargetFixture::allocate(target).await?;
+    f.ft_operator_profile = ft_operator;
     fs::set_permissions(&f.work, fs::Permissions::from_mode(0o700)).map_err(err)?;
     std::os::unix::fs::chown(&f.work, Some(10001), Some(10001)).map_err(err)?;
     // Child10001 cannot traverse the parent runner's private /tmp tree. Copy
@@ -1447,6 +1465,11 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         "--deployment-id".into(),
         deployment,
     ];
+    if ft_operator {
+        let owner = f.inputs.get("OWNER_TELEGRAM_USER_ID")?.to_owned();
+        let path = f.work.join("secrets/ft_allowlist");
+        f.write_private(&path, format!("{owner}\n").as_bytes())?;
+    }
     diagnostic_phase("prepare_core_start");
     f.start_core_with_mock(&args, &ready, &ca_path)?;
     let core_http_url = pilot["core_http_url"]
@@ -1741,5 +1764,27 @@ impl PreparedPilot {
             .map_err(err)?;
         file.write_all(&bytes).map_err(err)?;
         Ok(true)
+    }
+}
+
+impl PreparedPilot {
+    /// Atomic disposable protected-file replacement, no SQL/authority write.
+    #[cfg(feature = "ft-provisioning")]
+    pub fn ft_replace_allowlist(&self, ids: &[u64]) -> Result<()> {
+        if !self.fixture.ft_operator_profile || ids.iter().any(|id| *id == 0) {
+            return Err(FixtureError("FT_FIXTURE_PROFILE_REQUIRED"));
+        }
+        let mut unique = std::collections::BTreeSet::new();
+        if !ids.iter().all(|id| unique.insert(*id)) {
+            return Err(FixtureError("FT_FIXTURE_DUPLICATE_ID"));
+        }
+        let parent = self.fixture.work.join("secrets");
+        let temporary = parent.join("ft_allowlist.next");
+        let bytes = ids.iter().map(|id| format!("{id}\n")).collect::<String>();
+        self.fixture.write_private(&temporary, bytes.as_bytes())?;
+        fs::rename(&temporary, parent.join("ft_allowlist")).map_err(err)?;
+        fs::File::open(parent)
+            .and_then(|file| file.sync_all())
+            .map_err(err)
     }
 }
