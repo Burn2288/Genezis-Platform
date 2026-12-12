@@ -73,6 +73,41 @@ def product_delta_allowed(changed, patched):
     return product==PATCHED_CORE_PATHS if patched else not product
 
 
+def persist_result(output, result):
+    temporary=output/'STARTUP_RESCUE.json.tmp'
+    temporary.write_text(json.dumps(result,indent=2)+'\n')
+    temporary.replace(output/'STARTUP_RESCUE.json')
+
+def finalize_cleanup(output, result, containers, namespace, owns_web, web, private):
+    # Preserve ONLY the existing safe result before any external cleanup call.
+    execution_status=result['status']
+    result.update(execution_status=execution_status,status='CLEANUP_PENDING',cleanup_ok=False)
+    persist_result(output,result)
+    errors=[]
+    def attempt(label, action):
+        try:
+            if not action():errors.append(label+'_failed')
+        except subprocess.TimeoutExpired:
+            errors.append(label+'_timeout')
+        except Exception:
+            errors.append(label+'_failed')
+    def remove_tree(path):
+        if path.exists():shutil.rmtree(path)
+        return not path.exists()
+    for name in containers:
+        attempt('container_cleanup',lambda:subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=30).returncode==0)
+    if namespace is not None:
+        def remove_namespace():
+            p=subprocess.run(namespace['prefix']+['rmdir',str(namespace['root'])],capture_output=True,timeout=15)
+            return p.returncode==0 or not namespace['root'].exists()
+        attempt('namespace_cleanup',remove_namespace)
+    if owns_web:attempt('web_cleanup',lambda:remove_tree(web))
+    attempt('private_cleanup',lambda:remove_tree(private))
+    result.update(cleanup_ok=not errors,cleanup_errors=errors,
+                  status=execution_status if not errors else 'CLEANUP_FAILED')
+    persist_result(output,result)
+
+
 def main(a):
     repo=Path(a.repo).resolve(); output=Path(a.output).resolve()
     spec=importlib.util.spec_from_file_location('existing_liveact',repo/'docs/development/LIVE-ACTIVATION-01/run_live_activation_ci.py')
@@ -160,15 +195,8 @@ def main(a):
     except Exception as e:
         result['failure_class']=str(e) if isinstance(e,m.Failure) else 'rescue_failed'
     finally:
-        ok=True
-        for name in containers:
-            p=subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=30);ok=ok and p.returncode==0
-        if ns is not None:
-            p=subprocess.run(ns['prefix']+['rmdir',str(ns['root'])],capture_output=True,timeout=15);ok=ok and (p.returncode==0 or not ns['root'].exists())
-        if owns_web:shutil.rmtree(web)
-        shutil.rmtree(private);result['cleanup_ok']=ok and not private.exists()
-        if not result['cleanup_ok']:result['status']='CLEANUP_FAILED'
-    (output/'STARTUP_RESCUE.json').write_text(json.dumps(result,indent=2)+'\n')
+        result['last_command_stage']=commands.stage
+        finalize_cleanup(output,result,containers,ns,owns_web,web,private)
     print(json.dumps({'status':result['status'],'cleanup_ok':result['cleanup_ok']}))
     return 0 if result['status']=='SMOKE_PASSED' else 1
 
