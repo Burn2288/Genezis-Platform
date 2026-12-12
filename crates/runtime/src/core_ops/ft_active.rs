@@ -70,7 +70,9 @@ pub async fn activate(
     if config.environment() != "pilot"
         || expected_database.is_empty()
         || ["postgres", "template0", "template1"].contains(&expected_database)
-        || config.config_version().to_string() != "1"
+        || config.config_version()
+            != &serde_json::from_str::<genezis_contracts::PositiveInteger>("1")
+                .map_err(|_| error("FT_ACTIVE_CONFIG_INVALID"))?
     {
         return Err(error("FT_ACTIVE_CONFIG_INVALID"));
     }
