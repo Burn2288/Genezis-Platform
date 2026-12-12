@@ -28,10 +28,10 @@ def safe_record(value):
     labels={'config','pg_ca','secrets_root','recovery','recovery_trust','op_store','release_registry','verifier_context'}
     codes=startup_safe_labels()
     result={}
-    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes','assets_count'):
+    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes','assets_count','miniapp_html_status','protected_status','synthetic_status'):
         v=value.get(k)
-        if v is None or type(v) is int and 0 <= v <= 2**31: result[k]=v
-    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete','runtime_audience_matches'):
+        if k in value and (v is None or type(v) is int and 0 <= v <= 2**31): result[k]=v
+    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete','runtime_audience_matches','core_started','core_ready','protected_authority_denied','synthetic_privileged_denied','browser_screenshot','application_smoke_ok'):
         if type(value.get(k)) is bool: result[k]=value[k]
     for k in ('readiness_codes','stderr_codes','stdout_codes','runtime_codes'):
         if isinstance(value.get(k),list):
@@ -73,6 +73,26 @@ def product_delta_allowed(changed, patched):
     return product==PATCHED_CORE_PATHS if patched else not product
 
 
+def ingest_safe_output(result, raw):
+    for line in raw.splitlines():
+        if len(line)>65536:continue
+        for prefix,key in ((b'LIVE_ACT_STARTUP_JSON=','snapshots'),(b'LIVE_ACT_STARTUP_SMOKE_JSON=','smoke')):
+            if not line.startswith(prefix):continue
+            try:value=safe_record(json.loads(line[len(prefix):]))
+            except (ValueError,TypeError):continue
+            if key=='snapshots':
+                if value not in result[key] and len(result[key])<8:result[key].append(value)
+            else:
+                if result[key] is None:result[key]={}
+                result[key].update(value)
+
+def application_outcome(smoke):
+    if not isinstance(smoke,dict):return 'UNVERIFIED'
+    if smoke.get('application_smoke_ok') is True:return 'PASS'
+    if smoke.get('application_smoke_ok') is False:return 'FAILED'
+    return 'UNVERIFIED'
+
+
 def persist_result(output, result):
     temporary=output/'STARTUP_RESCUE.json.tmp'
     temporary.write_text(json.dumps(result,indent=2)+'\n')
@@ -81,7 +101,8 @@ def persist_result(output, result):
 def finalize_cleanup(output, result, containers, namespace, owns_web, web, private):
     # Preserve ONLY the existing safe result before any external cleanup call.
     execution_status=result['status']
-    result.update(execution_status=execution_status,status='CLEANUP_PENDING',cleanup_ok=False)
+    result.update(execution_status=execution_status,status='CLEANUP_PENDING',cleanup_ok=False,
+                  APPLICATION_SMOKE_RESULT=application_outcome(result.get('smoke')),CLEANUP_RESULT='PENDING')
     persist_result(output,result)
     errors=[]
     def attempt(label, action):
@@ -103,8 +124,12 @@ def finalize_cleanup(output, result, containers, namespace, owns_web, web, priva
         attempt('namespace_cleanup',remove_namespace)
     if owns_web:attempt('web_cleanup',lambda:remove_tree(web))
     attempt('private_cleanup',lambda:remove_tree(private))
-    result.update(cleanup_ok=not errors,cleanup_errors=errors,
-                  status=execution_status if not errors else 'CLEANUP_FAILED')
+    target=(result.get('smoke') or {}).get('cleanup_ok')
+    target_result='PASS' if target is True else 'FAILED' if target is False else 'UNVERIFIED'
+    cleanup_result='FAILED' if errors or target is False else 'PASS' if target is True else 'UNVERIFIED'
+    result.update(cleanup_ok=cleanup_result=='PASS',cleanup_errors=errors,CLEANUP_RESULT=cleanup_result,
+                  RUNNER_CLEANUP_RESULT='PASS' if not errors else 'FAILED',TARGET_CLEANUP_RESULT=target_result,
+                  status=execution_status if cleanup_result=='PASS' else 'CLEANUP_FAILED' if cleanup_result=='FAILED' else 'CLEANUP_UNVERIFIED')
     persist_result(output,result)
 
 
@@ -119,7 +144,7 @@ def main(a):
     env=dict(os.environ,CARGO_TARGET_DIR=str(private/'target'),CARGO_INCREMENTAL='0',PYTHONDONTWRITEBYTECODE='1',RUSTUP_TOOLCHAIN='1.85.0')
     for key in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','PYTHONPATH'):env.pop(key,None)
     commands=m.Commands(repo,private,env)
-    result={'task':'FT-STARTUP-RESCUE-02','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'patched_core_requested':a.build_patched_core,'cleanup_ok':False,'snapshots':[],'smoke':None}
+    result={'task':'FT-STARTUP-FINAL-CONFIRMATION','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'patched_core_requested':a.build_patched_core,'cleanup_ok':False,'snapshots':[],'smoke':None}
     try:
         m.provenance(repo,a.source,a.tree)
         changed=m.git(repo,'diff','--name-only',RELEASE,'HEAD','--','crates','apps','Cargo.toml','Cargo.lock').splitlines()
@@ -149,7 +174,7 @@ def main(a):
             m.require(product_delta_allowed(since_build,False),'reused_core_product_source_changed')
             chosen_core.chmod(0o755) # GitHub artifact transport does not preserve executable mode.
             result.update(core_origin='reused_patched_artifact',core_source=REUSED_CORE_SOURCE,core_tree=REUSED_CORE_TREE,
-                          core_build_toolchain='1.85.0',core_artifact_run=48958723593)
+                          core_build_toolchain='1.85.0',core_artifact_run=48958723593,patched_product_paths=sorted(PATCHED_CORE_PATHS))
         if a.build_patched_core:
             # Proven numeric version-binding defect only. Exactly one release
             # Core build; no frontend build, packaging, or archive replacement.
@@ -159,7 +184,7 @@ def main(a):
                           core_build_toolchain='1.85.0',patched_product_paths=sorted(PATCHED_CORE_PATHS))
         m.require(m.elf_x86_64(chosen_core.read_bytes()[:64]),'selected_core_not_x86_64_elf')
         result['core_sha256']=hashlib.sha256(chosen_core.read_bytes()).hexdigest()
-        if a.build_patched_core:
+        if a.build_patched_core or a.reuse_patched_core:
             # Retain only the selected public executable before private cleanup,
             # even when later startup fails. This is not a new release package.
             retained=output/'core';retained.mkdir(mode=0o700)
@@ -168,34 +193,53 @@ def main(a):
             m.require(hashlib.sha256((retained/'genezis-core').read_bytes()).hexdigest()==result['core_sha256'],'retained_core_checksum_mismatch')
             (retained/'genezis-core.sha256').write_text(result['core_sha256']+'  genezis-core\n')
             metadata={k:result[k] for k in ('core_origin','core_source','core_tree','core_sha256','core_build_toolchain','patched_product_paths','original_core_sha256','release_source','archive_sha256')}
+            if 'core_artifact_run' in result:metadata['reused_artifact_run']=result['core_artifact_run']
             metadata.update(original_archive_tree=TREE,original_archive_run=48617983071,
                             startup_status='NOT_ATTESTED_BY_THIS_FILE')
             (retained/'PROVENANCE.json').write_text(json.dumps(metadata,indent=2)+'\n')
             result['core_retained']=True
         ns=m.fixture_namespace(commands,private)
+        # Reuse the existing namespace collector for this target's bounded PNGs.
+        text=ns['script'].read_text()
+        condition='if [ "$result" -eq 0 ] && [ "$target" = live_activation_functional ]; then'
+        m.require(text.count(condition)==1,'screenshot_collector_contract_changed')
+        ns['script'].write_text(text.replace(condition,'if [ "$target" = live_activation_startup_rescue ]; then'))
         pg=m.tls_pg(commands,private,containers)
         work=private/'work';shots=private/'shots';work.mkdir();shots.mkdir()
         schemas=m.schema_inputs(repo,[repo/'docs/development/DEV-10/migrations/001_isolated_identity_session.sql',repo/'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        values=dict(pg,CORE_BIN=str(chosen_core),NODE_BIN=str(node),CHROME_BIN='/usr/bin/false',REPO_ROOT=str(repo),WORK_DIR=str(work),SCREENSHOT_DIR=str(shots),E2E_SCRIPT=str(repo/'docs/development/LIVE-ACTIVATION-01/live_activation_browser.mjs'),SCHEMA_10=str(schemas[0]),SCHEMA_11=str(schemas[1]),RELEASE_ARCHIVE=str(archive),SOURCE_COMMIT=a.source,SOURCE_TREE=a.tree,PLATFORM_BOT_TOKEN='123456789:AA'+secrets.token_urlsafe(32),WEBHOOK_SECRET=secrets.token_urlsafe(32),OWNER_TELEGRAM_USER_ID='10001')
+        chrome=next((shutil.which(c) for c in ('google-chrome','google-chrome-stable','chromium','chromium-browser') if shutil.which(c)), '/usr/bin/false')
+        values=dict(pg,CORE_BIN=str(chosen_core),NODE_BIN=str(node),CHROME_BIN=chrome,REPO_ROOT=str(repo),WORK_DIR=str(work),SCREENSHOT_DIR=str(shots),E2E_SCRIPT=str(repo/'docs/development/LIVE-ACTIVATION-01/live_activation_browser.mjs'),SCHEMA_10=str(schemas[0]),SCHEMA_11=str(schemas[1]),RELEASE_ARCHIVE=str(archive),SOURCE_COMMIT=a.source,SOURCE_TREE=a.tree,PLATFORM_BOT_TOKEN='123456789:AA'+secrets.token_urlsafe(32),WEBHOOK_SECRET=secrets.token_urlsafe(32),OWNER_TELEGRAM_USER_ID='10001')
         m.require(values.keys()==m.ENV_CONTRACT.keys(),'rescue_env_drift')
         # Build ONLY this small integration helper and its library dependencies.
         _,built,_=commands.call('startup-helper-build',['cargo','+1.85.0','test','--locked','-p','genezis-runtime','--test',TARGET,'--no-run','--message-format=json'],timeout=1200)
         binary=m.test_binary(built,TARGET)
         code,out,err=commands.call(TARGET,m.namespace_target(ns,binary,TARGET,work,shots),env=dict(env,**{'LIVE_ACT_'+k:v for k,v in values.items()}),timeout=180,check=False)
         result['target_exit']=code
-        for line in err.splitlines():
-            for prefix,key in ((b'LIVE_ACT_STARTUP_JSON=','snapshots'),(b'LIVE_ACT_STARTUP_SMOKE_JSON=','smoke')):
-                if line.startswith(prefix):
-                    try:value=safe_record(json.loads(line[len(prefix):]))
-                    except (ValueError,TypeError):continue
-                    if key=='snapshots':result[key].append(value)
-                    else:result[key]=value
-        result['status']='SMOKE_PASSED' if code==0 and result['smoke'] and result['smoke'].get('ready') else 'STARTUP_BLOCKED'
+        ingest_safe_output(result,err)
+        ingest_safe_output(result,out)
+        result['status']='SMOKE_PASSED' if code==0 and application_outcome(result['smoke'])=='PASS' else 'STARTUP_BLOCKED'
         if code:result['failure_class']=m.target_failure_class(err)
     except Exception as e:
         result['failure_class']=str(e) if isinstance(e,m.Failure) else 'rescue_failed'
+        # A bounded target timeout must not erase already emitted safe markers.
+        if commands.stage==TARGET and commands.steps:
+            index=len(commands.steps)-1
+            for suffix in ('err','out'):
+                path=private/f'{index}.{suffix}'
+                if path.is_file():
+                    with path.open('rb') as capture:ingest_safe_output(result,capture.read(32*1024*1024))
     finally:
         result['last_command_stage']=commands.stage
+        if 'shots' in locals():
+            raw=shots/'first-interface.png'
+            if raw.is_file() and not raw.is_symlink():
+                try:
+                    m.require(raw.stat().st_size<=2*1024*1024,'first_screenshot_limit')
+                    clean,meta=helpers.validate_and_strip_png_bytes(raw.read_bytes(),'first-interface.png',100,100)
+                    dest=output/'screenshots';dest.mkdir(mode=0o700)
+                    (dest/'first-interface.png').write_bytes(clean)
+                    result.update(browser_opening='ANONYMOUS_CAPTURE_REVIEW_REQUIRED',screenshot_sha256=hashlib.sha256(clean).hexdigest())
+                except Exception:result['browser_opening']='CAPTURE_VALIDATION_FAILED'
         finalize_cleanup(output,result,containers,ns,owns_web,web,private)
     print(json.dumps({'status':result['status'],'cleanup_ok':result['cleanup_ok']}))
     return 0 if result['status']=='SMOKE_PASSED' else 1
