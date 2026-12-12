@@ -807,3 +807,37 @@ fn success_debug_preserves_legacy_compact_and_pretty_formats() {
     );
     assert_eq!(proof.recheck_at(TrustedTime::KnownUtc(NOW)), Ok(()));
 }
+
+#[cfg(feature = "ft-continuous")]
+#[test]
+fn continuous_signed_window_boundaries() {
+    let mut e = expected();
+    e.channel = "ft-operator-v1";
+    let mut r = registry_value();
+    let mut v = document();
+    v["channel"] = json!(e.channel);
+    v["authorization_id"] = json!("ft-operator-continuous-v1");
+    v["issuer_id"] = json!("ft-operator-release");
+    v["expires_at"] = json!("2026-12-29T11:00:00Z");
+    r["issuers"][0]["issuer_id"] = v["issuer_id"].clone();
+    r["issuers"][0]["scopes"][2] = json!(format!("release-channel-sha256:{:x}", Sha256::digest(e.channel.as_bytes())));
+    r["issuers"][0]["not_before"] = v["issued_at"].clone();
+    r["issuers"][0]["expires_at"] = v["expires_at"].clone();
+    let valid = |doc: &Value, reg: &Value, now: &str| {
+        verify(&signed(doc), Some(&registry(reg)), Some(&e), TrustedTime::KnownUtc(now)).is_ok()
+    };
+    let enabled = std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1");
+    assert_eq!(valid(&v, &r, NOW), enabled);
+    assert!(!valid(&v, &r, "2026-12-29T11:00:00Z"));
+    let mut bad = v.clone();
+    bad["expires_at"] = json!("2026-12-29T11:00:01Z");
+    assert!(!valid(&bad, &r, NOW));
+    bad = v.clone();
+    bad["authorization_id"] = json!("ft-operator-install");
+    assert!(!valid(&bad, &r, NOW));
+    r["issuers"][0]["revoked"] = json!(true);
+    assert!(!valid(&v, &r, NOW));
+    r["issuers"][0]["revoked"] = json!(false);
+    r["issuers"][0]["expires_at"] = json!("2026-12-29T11:00:01Z");
+    assert!(!valid(&v, &r, NOW));
+}

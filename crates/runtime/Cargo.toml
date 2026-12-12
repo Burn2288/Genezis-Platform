@@ -6,6 +6,7 @@ rust-version = "1.85"
 publish = false
 
 [features]
+ft-continuous = []
 default = []
 ft-provisioning = []
 dev07-isolated-harness = []

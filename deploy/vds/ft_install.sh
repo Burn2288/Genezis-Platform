@@ -11,6 +11,9 @@ export FT_KIT="$1" FT_OPERATOR_PUBLIC="$2" FT_INPUTS="$3"
 python3 -I - <<'PY'
 import os,pathlib,subprocess,hashlib,json,shutil,stat,datetime,pwd,grp,base64
 try:
+ continuous_value=os.environ.get('GENEZIS_FT_CONTINUOUS');assert continuous_value in [None,'0','1']
+ continuous=continuous_value=='1'
+ if continuous:assert os.environ.get('GENEZIS_FT_PROFILE')=='operator-v1'
  initial_mode=os.environ.get('GENEZIS_FT_INITIAL_MODE');assert initial_mode in [None,'single-owner-v1']
  kit=pathlib.Path(os.environ['FT_KIT']);pub=pathlib.Path(os.environ['FT_OPERATOR_PUBLIC']);inputs=pathlib.Path(os.environ['FT_INPUTS'])
  assert all(p.is_absolute() and p.resolve()==p for p in [kit,pub,inputs])
@@ -18,6 +21,11 @@ try:
  for p in [pub,*pub.parents]:
   assert p.lstat().st_uid==0 and p.lstat().st_mode&0o022==0 and not p.is_symlink()
  assert subprocess.run(['openssl','pkeyutl','-verify','-rawin','-pubin','-inkey',str(pub),'-in',str(kit/'KIT_SHA256SUMS'),'-sigfile',str(kit/'KIT_SIGNATURE')],capture_output=True).returncode==0
+ pinned_public=pathlib.Path('/etc/genezis/ft-release-public.pem')
+ continuous_marker=pathlib.Path('/etc/genezis/ft-continuous.enabled')
+ if pinned_public.exists() or pinned_public.is_symlink():
+  m=pinned_public.lstat();assert stat.S_ISREG(m.st_mode) and m.st_uid==0 and m.st_mode&0o7777==0o600 and m.st_nlink==1
+  assert pinned_public.read_bytes()==pub.read_bytes()
  listed=set()
  for line in (kit/'KIT_SHA256SUMS').read_text().splitlines():
   digest,name=line.split('  ',1);p=pathlib.PurePosixPath(name);assert not p.is_absolute() and '..' not in p.parts
@@ -28,6 +36,7 @@ try:
  assert len(listed)==len((kit/'KIT_SHA256SUMS').read_text().splitlines())
  prov=json.loads((kit/'operator/provenance.json').read_text());auth=json.loads((kit/'operator/release-authorization.json').read_text());assert prov['profile']=='operator-v1' and prov['feature']=='ft-provisioning'
  assert __import__('re').fullmatch('[A-Za-z0-9_-]{1,128}',auth['release_id'])
+ assert (auth.get('authorization_id')=='ft-operator-continuous-v1')==continuous, 'continuous_authorization_mode_mismatch'
  if os.environ['FT_INSTALL_MODE']=='refresh':
   root=pathlib.Path('/opt/genezis-platform/releases')/auth['release_id'];selected=root/'signed'
   for line in (kit/'KIT_SHA256SUMS').read_text().splitlines():
@@ -76,12 +85,24 @@ try:
  root=pathlib.Path('/opt/genezis-platform/releases')/auth['release_id'];assert config['assets_dir']==str(root/'runtime/web') and config['migration_dir']==str(root/'signed/migrations');assert not root.exists()
  # Refuse an existing installation before changing any service or protected input.
  state=pathlib.Path('/var/lib/genezis-platform')
+ assert not continuous_marker.exists() and not continuous_marker.is_symlink(), 'preserve_existing_continuous_selection'
  for p in [state/'secrets',state/'operator',pathlib.Path('/opt/genezis-platform/current'),pathlib.Path('/etc/genezis/release-trust/registry.json'),pathlib.Path('/etc/genezis/release-verifier/context.json')]:assert not p.exists() and not p.is_symlink()
  for name in ['ft.pilot.json','pg-ca.crt','recovery.json','recovery-trust.json','op-authority.json','ft-release-authorization.json']:assert not (state/'config'/name).exists() and not (state/'config'/name).is_symlink()
  assert not (state/'env/ft.env').exists() and not (state/'env/ft.env').is_symlink()
  for directory in [root.parent.parent,root.parent]:
   if not directory.exists():directory.mkdir(mode=0o755)
   assert directory.is_dir() and not directory.is_symlink() and directory.stat().st_uid==0 and directory.stat().st_mode&0o022==0 and directory.stat().st_mode&0o005==0o005
+ unit_names=['genezis-ft.service','genezis-ft-restore.service','genezis-ft-context.service','genezis-ft-context.timer']
+ for name in unit_names:assert 'deploy/vds/'+name in listed
+ # Root must be able to traverse and execute the signed deployment entrypoints.
+ for directory in [kit,kit/'deploy',kit/'deploy/vds']:
+  m=directory.lstat();assert stat.S_ISDIR(m.st_mode) and not directory.is_symlink() and m.st_mode&0o100 and os.access(directory,os.X_OK)
+ for name in ['deploy/vds/ft_install.sh','deploy/vds/ft_base.sh','deploy/vds/ft_restart.sh']:
+  assert name in listed
+  m=(kit/name).lstat();assert stat.S_ISREG(m.st_mode) and m.st_mode&0o100 and os.access(kit/name,os.X_OK)
+ if continuous:
+  assert 'deploy/vds/ft_context.py' in listed
+  m=(kit/'deploy/vds/ft_context.py').lstat();assert stat.S_ISREG(m.st_mode) and os.access(kit/'deploy/vds/ft_context.py',os.R_OK)
  shutil.copytree(kit,root);root.chmod(0o755)
  # Fixed service identity; refuse collisions instead of changing existing users.
  try:assert pwd.getpwnam('genezis').pw_uid==10001 and pwd.getpwnam('genezis').pw_gid==10001
@@ -122,14 +143,36 @@ try:
  for p in [registry,context]:
   subprocess.run(['mount','--bind',str(p),str(p)],check=True,capture_output=True);subprocess.run(['mount','-o','remount,bind,ro',str(p)],check=True,capture_output=True)
  # Verify real bundle; never copy a binary under an old manifest.
- assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest',str(root/'runtime/release.json'),'--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],capture_output=True).returncode==0
+ core_verify_env={k:v for k,v in os.environ.items() if k in ['PATH','LANG','LC_ALL']}
+ core_verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+ if continuous:core_verify_env['GENEZIS_FT_CONTINUOUS']='1'
+ # Initial single-owner mode is preparation/helper-only, never passed to Core.
+ assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],env=core_verify_env,capture_output=True,timeout=30).returncode==0
  for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (state/'config'/name).read_bytes()==(installed_initial/name).read_bytes()
  assert subprocess.run([str(root/'operator/genezis-ft-initial-trust'),'verify','--dir',str(installed_initial),'--config',str(operator/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
- shutil.copyfile(root/'deploy/vds/genezis-ft.service','/etc/systemd/system/genezis-ft.service')
+ # Persist the independently verified public pin; never embed a private signing key.
+ pinned_public.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
+ for parent in [pinned_public.parent,*pinned_public.parent.parents]:
+  m=parent.lstat();assert stat.S_ISDIR(m.st_mode) and m.st_uid==0 and m.st_mode&0o022==0
+ if not pinned_public.exists():
+  with pinned_public.open('xb') as out:
+   os.fchmod(out.fileno(),0o600);os.fchown(out.fileno(),0,0);out.write(pub.read_bytes());out.flush();os.fsync(out.fileno())
+ assert pinned_public.read_bytes()==pub.read_bytes()
+ # Signed units are copied only; never daemon-reload/enable/start here.
+ units=unit_names
+ for name in units:
+  assert 'deploy/vds/'+name in listed
+  dest_unit=pathlib.Path('/etc/systemd/system')/name
+  assert not dest_unit.exists() and not dest_unit.is_symlink(), 'preserve_existing_systemd_unit'
+  shutil.copyfile(root/'deploy/vds'/name,dest_unit);dest_unit.chmod(0o644);os.chown(dest_unit,0,0)
+ if continuous:
+  with continuous_marker.open('xb') as out:
+   os.fchmod(out.fileno(),0o600);out.write((auth['release_id']+'\n').encode());out.flush();os.fsync(out.fileno())
+
  current=pathlib.Path('/opt/genezis-platform/current');assert not current.exists() and not current.is_symlink(), 'preserve_existing_current';current.symlink_to(root)
  print('FT_FILES_INSTALLED_NOT_STARTED')
  print('FT_BASE_HELPER_RETAINED_OPERATOR_PROCEDURE_REQUIRED')
- print('FT_CONTEXT_VALID_LESS_THAN_300_SECONDS_OPERATOR_REPROVISION_REQUIRED')
+ print('FT_CONTINUOUS_UNITS_INSTALLED_NOT_STARTED' if continuous else 'FT_CONTEXT_VALID_LESS_THAN_300_SECONDS_OPERATOR_REPROVISION_REQUIRED')
 except Exception:
  print('FT_OPERATOR_INSTALL_FAILED_CLOSED',file=__import__('sys').stderr);raise SystemExit(1)
 PY
