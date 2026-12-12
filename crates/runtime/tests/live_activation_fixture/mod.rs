@@ -2395,7 +2395,7 @@ impl PreparedPilot {
         fs::set_permissions(&backing, fs::Permissions::from_mode(0o700)).map_err(err)?;
         // Only public signed authorization, registry and context enter Python.
         // It verifies the real Ed25519 signature before calling S2's pure renew
-        // and mount replacement. One retained context file bounds backing use.
+        // and mount replacement. Backing retains one context and its shared lock.
         const REFRESH: &str = r#"
 import base64,datetime,hashlib,importlib.util,json,os,pathlib,stat,subprocess,sys,time
 module,target,auth,backing=map(pathlib.Path,sys.argv[1:])
@@ -2435,7 +2435,13 @@ need(datetime.timedelta(0)<stamp(new['authoritative_until_utc'])-stamp(new['auth
 source=backing/'context.json';write(source,json.dumps(new,separators=(',',':')).encode())
 m.replace_context(source,target)
 need(target.read_bytes()==source.read_bytes())
-need(list(backing.iterdir())==[source])
+need({p.name for p in backing.iterdir()}=={'context.json','.replace-context.lock'})
+need(backing.is_absolute() and backing.resolve()==backing)
+for path in backing.iterdir():
+ meta=path.lstat()
+ need(path.resolve()==path and stat.S_ISREG(meta.st_mode) and meta.st_uid==0 and meta.st_mode&0o7777==0o600 and meta.st_nlink==1)
+ need(0<meta.st_size<=1048576 if path.name=='context.json' else meta.st_size==0)
+need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.stat().st_ino))
 "#;
         let mut child = Command::new("python3")
             .args(["-I", "-c", REFRESH])
@@ -2453,7 +2459,12 @@ need(list(backing.iterdir())==[source])
         while start.elapsed() < std::time::Duration::from_secs(310) {
             if !refreshed {
                 match child.try_wait() {
-                    Ok(Some(status)) if status.success() => refreshed = true,
+                    Ok(Some(status)) if status.success() => {
+                        refreshed = true;
+                        // Recheck immediately after the completed mount swap,
+                        // then again past the original 300-second window.
+                        self.ft_wait_ready().await?;
+                    }
                     Ok(Some(_)) => return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED")),
                     Ok(None) => {}
                     Err(_) => {
@@ -2502,15 +2513,68 @@ need(list(backing.iterdir())==[source])
             || new_end <= old_end
             || now >= new_end
             || new_end.signed_duration_since(new_start).num_seconds() > 300
-            || fs::read_dir(&backing).map_err(err)?.count() != 1
         {
             return Err(FixtureError("FT_CONTEXT_CONTINUITY_NOT_OBSERVED"));
         }
+        self.ft_assert_context_backing(&backing, target)?;
         self.ft_wait_ready().await
+    }
+
+    fn ft_assert_context_backing(&self, backing: &Path, target: &Path) -> Result<()> {
+        let directory = fs::symlink_metadata(backing).map_err(err)?;
+        if !backing.is_absolute()
+            || fs::canonicalize(backing).map_err(err)? != backing
+            || !directory.is_dir()
+            || directory.uid() != 0
+            || directory.mode() & 0o7777 != 0o700
+        {
+            return Err(FixtureError("FT_CONTEXT_BACKING_PATH_INVALID"));
+        }
+        let entries = fs::read_dir(backing)
+            .map_err(err)?
+            .map(|entry| entry.map(|entry| entry.file_name()))
+            .collect::<std::io::Result<std::collections::BTreeSet<_>>>()
+            .map_err(err)?;
+        let expected = [
+            std::ffi::OsString::from("context.json"),
+            std::ffi::OsString::from(".replace-context.lock"),
+        ]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<_>>();
+        if entries != expected {
+            return Err(FixtureError("FT_CONTEXT_BACKING_FILES_INVALID"));
+        }
+        for name in ["context.json", ".replace-context.lock"] {
+            let path = backing.join(name);
+            let meta = fs::symlink_metadata(&path).map_err(err)?;
+            let size_valid = if name == "context.json" {
+                (1..=1_048_576).contains(&meta.len())
+            } else {
+                meta.len() == 0
+            };
+            if !meta.is_file()
+                || meta.uid() != 0
+                || meta.mode() & 0o7777 != 0o600
+                || meta.nlink() != 1
+                || !size_valid
+                || fs::canonicalize(&path).map_err(err)? != path
+            {
+                return Err(FixtureError("FT_CONTEXT_BACKING_FILE_INVALID"));
+            }
+        }
+        let mounted = fs::symlink_metadata(target).map_err(err)?;
+        let source = fs::symlink_metadata(backing.join("context.json")).map_err(err)?;
+        if !mounted.is_file() || (mounted.dev(), mounted.ino()) != (source.dev(), source.ino()) {
+            return Err(FixtureError("FT_CONTEXT_BACKING_MOUNT_MISMATCH"));
+        }
+        Ok(())
     }
 
     pub async fn ft_wait_ready(&self) -> Result<()> {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        // A single success can race the unmount/bind/remount transition or a
+        // cached probe. Require repeated success across a full second.
+        let mut ready_since = None;
         loop {
             if self
                 .fixture
@@ -2518,7 +2582,12 @@ need(list(backing.iterdir())==[source])
                 .ok()
                 .is_some_and(|r| r["status"] == 200)
             {
-                return Ok(());
+                let since = ready_since.get_or_insert_with(std::time::Instant::now);
+                if since.elapsed() >= std::time::Duration::from_secs(1) {
+                    return Ok(());
+                }
+            } else {
+                ready_since = None;
             }
             if std::time::Instant::now() >= deadline {
                 return Err(FixtureError("FT_CONTINUOUS_CORE_NOT_READY"));
