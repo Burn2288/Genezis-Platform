@@ -1,10 +1,21 @@
 # FUNCTIONAL_TEST continuous operation v1
 
-[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), исправленная база `17f85cc2`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
+[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), база обновления provenance `e70b756b`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
 
 ## Комплект и первоначальная установка
 
-Пересобирается только Core (Rust 1.85.0, release, ft-continuous). Перед подписью сверить по compiler-artifact наличие ft-continuous и ft-provisioning у genezis-runtime. Helper берётся отдельно из артефакта 16633808045 запуска 49013375182, исходник 5a1d398c, SHA256 999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219. Старые Core и подписанный архив этого запуска исключены. CLI и web сохраняются из 49008195735, SQL из 48617983071. Сверить core_sha256, base_helper_sha256 и initial_trust_cli_sha256 для inputs.json с независимым provenance. Подписать свежий комплект вне VDS. Комплект CI пригоден только для изолированной проверки. [Порядок подготовки ключей в Windows](FT_WINDOWS_KEYS.md).
+Для FT-CONTEXT-REFRESH-FINAL-CONFIRMATION использовать закреплённые компоненты; ничего не пересобирать по этому S4 follow-up:
+
+| Компонент | Истинный build source/tree | Артефакт и проверка |
+|---|---|---|
+| Continuous Core | `9b1d4dc224087c324c4377fca06f1ec039e1d688` / `6c4c07663e9d38dde5d90efd2c58c7cb80c22523` | run `49017230113`, artifact `16635925201`, SHA256 `1a6a1927908d200dacf58c1498e3a44c0ed7feaa49f8a1788fe2be87955041e1` |
+| Helper Base/activation | `5a1d398cd74e0309a7ea8aa1e112d6917af4909b` / `aae9c7a4ad52b09aebb9416cddad912f85f924ee` | Сохранён в том же artifact `16635925201`; исходная сборка run `49013375182`, SHA256 `999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219` |
+| Offline CLI | `2463de698165e48017431c24db96fafc2ea12eb8` / `fe813f809633a7a7edcfc1ef7d924572efa05b4c` | Сохранён в том же artifact `16635925201`; исходная сборка run `49008195735`; SHA256 сверить с независимым provenance CLI |
+| Web | сохранённый source `6f46b42c2f999e360b8327efe90f902ee7df8d6e` | artifact `16635840389`, run `49017230113`, сверить per-file inventory/hash |
+
+Тот факт, что Core/helper/CLI переданы одним артефактом, не делает их build source одинаковым. В provenance kit раздельно фиксируются фактический build origin и доставка сохранённых helper/CLI. `source_commit`/`source_tree` в inputs.json, release manifest и `kit_source`/`kit_tree` остаются **текущими исходниками самого kit**; не подставлять туда Core source `9b1d4dc2` для маскировки происхождения scripts. Интерфейс inputs.json не меняется: передать `core_sha256` указанного Core, `base_helper_sha256` указанного helper, `initial_trust_cli_sha256` из независимого provenance CLI и прежние пути/поля. Packager сверяет ELF hashes, подписывает inventory и выпускает новую authorization; прежний kit не использовать и ELF под старой подписью не заменять.
+
+SQL сохраняются из `48617983071`. Сохранить проверку compiler-artifact, что Core содержит `ft-continuous` и `ft-provisioning`; комплект CI остаётся только изолированным. Проверка подписей, inventory и запуск общего context-модуля **из нового kit** выполняются ROOT в разрешённой единственной проверке, не этим S4 follow-up. Новый runtime PASS здесь не заявлен. [Порядок подготовки ключей в Windows](FT_WINDOWS_KEYS.md).
 
 Только для нового continuous комплекта на стороне подписи и при установке явно задать:
 

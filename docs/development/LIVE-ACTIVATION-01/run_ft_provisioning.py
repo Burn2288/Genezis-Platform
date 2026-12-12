@@ -91,7 +91,7 @@ sec_provider_outcome sec_request_boundary sec_reviewer sec_secret_outputs sec_we
 sec_webhook
 """.split())
 SAFE_STAGES = frozenset("""
-release-core-build base-helper-build signed-window-check continuous-input-check fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
+kit-signature continuous-input-check fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
 isolated-test-public operator-kit-package pg-copy pg-create pg-init
 pg-port pg-ready pg-start preflight scenario-compile-only
 tls-ca tls-leaf tls-sign
@@ -119,13 +119,31 @@ def ingest_diagnostics(result, raw):
     for line in raw[:32 * 1024 * 1024].splitlines():
         if len(line)>65536:
             continue
+        if line.startswith(b'FT_REFRESH_METRICS='):
+            try:
+                data = json.loads(line.split(b'=',1)[1])
+            except (ValueError, UnicodeError):
+                continue
+            fields = ('before_status during_status after_status ready_status request_start_ns request_end_ns '
+                      'replace_start_ns replace_end_ns overlap_ns first_failure_ns recovered_ns recovery_ms '
+                      'probe_count ready_probe_count read_method_post replace_failed').split()
+            if isinstance(data, dict) and all(type(data.get(k)) is int and 0 <= data[k] < 2**64 for k in fields):
+                observed = {k:data[k] for k in fields}
+                for k in ('session_statuses','ready_statuses'):
+                    statuses = data.get(k)
+                    if isinstance(statuses,list) and len(statuses)<=8 and all(type(v) is int and 0<=v<=599 for v in statuses):
+                        observed[k] = statuses
+                if 'session_statuses' in observed:
+                    observed['ok_count'] = observed['session_statuses'].count(200)
+                    observed['failure_count'] = len(observed['session_statuses']) - observed['ok_count']
+                result['refresh_metrics'] = observed
         failure = re.fullmatch(rb'FT_REFRESH_EXIT=(-1|[0-9]{1,3})', line)
         if failure:
             code = int(failure[1])
             names = ('MODULE','CONTEXT_TIME','REGISTRY_HASH','ISSUER','BINDINGS','PROOF_FILES',
                      'SIGNATURE','RENEW','WRITE','MOUNT_SWAP','READBACK','BACKING_FILES','MOUNT_IDENTITY')
             result['refresh_exit'] = code
-            result['refresh_stage'] = names[code-40] if 40 <= code <= 52 else 'UNCLASSIFIED'
+            result['refresh_stage'] = names[code-40] if 40 <= code <= 52 else ('COMPLETE' if code==0 else 'UNCLASSIFIED')
         check = re.search(rb'(?:^|\s)FT_CHECK=([A-Z_]+)\s*$',line)
         if check:
             name = check[1].decode('ascii')
@@ -172,7 +190,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-CONTINUOUS-OPERATION-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
+    result = dict(task='FT-CONTEXT-REFRESH-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -234,28 +252,24 @@ def main(a):
         owns_web = True
         shutil.copytree(retained, web)
         helpers.verify_mini_app_dist(web)
-        result.update(retained_web_artifact=16631062926, web_source='6f46b42c2f999e360b8327efe90f902ee7df8d6e', web_sha256=actual)
+        result.update(retained_web_artifact=16635840389, web_source='6f46b42c2f999e360b8327efe90f902ee7df8d6e', web_sha256=actual)
         shutil.copytree(web, output / 'web')
-        # Only the release verifier changed. Retain the exact offline CLI.
-        cli = m.regular(retained.parent / 'ft-accepted-bins/ft-initial-trust')
-        data = cli.read_bytes()
-        m.require(m.elf_x86_64(data[:64]) and hashlib.sha256(data).hexdigest()=='399532077639bdbcb316a407cb0898a1caa191d4f9622c92c6b846ed26f96aed', 'retained_hash_invalid')
-        cli.chmod(0o755)
-        core_src, core_tree = a.source, a.tree
-        cargo = ['cargo', '+1.85.0']
-        _, built, _ = commands.call('release-core-build', cargo + ['build','--locked','--release','-p','genezis-core','--features','ft-continuous','--bin','genezis-core','--message-format=json'], timeout=1200)
-        records = [json.loads(line) for line in built.splitlines() if line.startswith(b'{')]
-        artifacts = [r for r in records if r.get('reason') == 'compiler-artifact']
-        runtime = [r for r in artifacts if r['target']['name']=='genezis_runtime']
-        m.require(len(runtime)==1 and {'ft-continuous','ft-provisioning'} <= set(runtime[0]['features']), 'runtime_features_invalid')
-        core = m.regular(private / 'target/release/genezis-core')
-        m.require(any(r.get('executable')==str(core) and 'ft-continuous' in r['features'] for r in artifacts), 'core_build_invalid')
-        result.update(runtime_features=sorted(runtime[0]['features']), feature_evidence='cargo compiler-artifact', build_profile='release')
-        base = m.regular(retained.parent / 'ft-helper-only/genezis-ft-base')
-        m.require(hashlib.sha256(base.read_bytes()).hexdigest()=='999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219','retained_hash_invalid')
-        base.chmod(0o755)
-        for tool in (core, base):
-            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool,os.X_OK), 'trust_tool_invalid')
+        bins = retained.parent / 'ft-accepted-bins'
+        core_src = '9b1d4dc224087c324c4377fca06f1ec039e1d688'
+        core_tree = '6c4c07663e9d38dde5d90efd2c58c7cb80c22523'
+        sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+        provenance = m.regular(bins / 'PROVENANCE.json')
+        m.require(sha(provenance)=='7138fd417bf85ef6b9f8bb6147ff6ed0d21cfd1539d16af840a5c8b5096be7a0', 'provenance_invalid')
+        prior = json.loads(provenance.read_bytes())
+        m.require(prior['core_source']==core_src and prior['core_tree']==core_tree and
+                  {'ft-continuous','ft-provisioning'} <= set(prior['runtime_features']), 'runtime_features_invalid')
+        result.update(retained_binaries_artifact=16635925201, retained_binaries_run=49017230113,
+                      retained_provenance_sha256=sha(provenance), runtime_features=prior['runtime_features'],
+                      feature_evidence='retained compiler-artifact 49017230113', build_profile='release')
+        core, base, cli = (m.regular(bins / name) for name in ('genezis-core','genezis-ft-base','ft-initial-trust'))
+        for tool, key in ((core,'core_sha256'),(base,'base_helper_sha256'),(cli,'trust_cli_sha256')):
+            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and sha(tool)==prior[key], 'retained_hash_invalid')
+            tool.chmod(0o755)
         result.update(helper_source='5a1d398cd74e0309a7ea8aa1e112d6917af4909b', helper_tree='aae9c7a4ad52b09aebb9416cddad912f85f924ee',
                       retained_helper_artifact=16633808045, signed_window_checks='RETAINED_49013375182',
                       retained_cli_artifact=16630619346, cli_source='2463de698165e48017431c24db96fafc2ea12eb8',
@@ -289,7 +303,27 @@ def main(a):
         commands.call('operator-kit-package', ['bash', str(repo / 'scripts/release/ft_package.sh'), str(input_file), str(output / 'kit')], env=package_env, timeout=120)
         result.update(kit_retained=True, kit_archive_sha256=hashlib.sha256((output / 'kit.tar.gz').read_bytes()).hexdigest())
         commands.call('continuous-input-check', ['python3', str(Path(__file__).with_name('FT_CONTINUOUS_CHECKS.py').resolve()), str(repo), str(output / 'kit')], env=package_env)
-        result.update(continuous_inputs='PASS')
+        signed = private / 'verified-kit'
+        signed.mkdir()
+        with tarfile.open(output / 'kit.tar.gz','r:gz') as archive_kit:
+            archive_kit.extractall(signed,filter='data')
+        inventory, signature = signed / 'KIT_SHA256SUMS', signed / 'KIT_SIGNATURE'
+        commands.call('kit-signature',['openssl','pkeyutl','-verify','-rawin','-pubin','-inkey',str(public),
+                                      '-in',str(inventory),'-sigfile',str(signature)])
+        entries = {}
+        for line in inventory.read_text().splitlines():
+            digest, rel = line.split('  ',1)
+            f = signed / rel
+            m.require(rel not in entries and f.resolve().is_relative_to(signed) and sha(m.regular(f))==digest,'kit_digest')
+            entries[rel] = digest
+        module = signed / 'deploy/vds/ft_context.py'
+        m.require(entries['deploy/vds/ft_context.py']=='dec3d9f1337f4b6531f1f7e1c857abfc1a787c3dfaa28656758bd027acd18dcb'
+                  and entries['signed/bin/genezis-core']==sha(core)
+                  and entries['operator/genezis-ft-base']==sha(base)
+                  and entries['operator/genezis-ft-initial-trust']==sha(cli), 'kit_binding')
+        result.update(continuous_inputs='PASS', module_origin='verified kit.tar.gz/deploy/vds/ft_context.py',
+                      module_sha256=sha(module),inventory_sha256=sha(inventory),signature_sha256=sha(signature),
+                      kit_provenance_sha256=sha(signed/'operator/provenance.json'),kit_signature='PASS')
         namespace = m.fixture_namespace(commands, private)
         pg = m.tls_pg(commands, private, containers)
         work, shots = private / 'work', private / 'shots'
@@ -316,13 +350,18 @@ def main(a):
         _, built, _ = commands.call('scenario-compile-only', ['cargo', '+1.85.0', 'test', '--locked', '-p', 'genezis-runtime', '--features', 'ft-provisioning', '--test', 'ft_provisioning', '--no-run', '--message-format=json'], cwd=harness, timeout=1200)
         scenario_binary = m.test_binary(built, 'ft_provisioning').resolve()
         wrapper = private / 'scenario-binary.sh'
-        wrapper.write_text(scenario_wrapper(scenario_binary, base, cli, repo / 'deploy/vds/ft_context.py'))
+        wrapper.write_text(scenario_wrapper(scenario_binary, base, cli, module))
         wrapper.chmod(0o700)
         code, out, err = commands.call('ft-provisioning-single-scenario', m.namespace_target(namespace, wrapper, 'ft_provisioning', work, shots), env=dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()}), timeout=600, check=False)
+        result['module_unchanged'] = sha(module)==result['module_sha256']
         result['continuous_scenario_marker'] = b'FT_CONTINUOUS_SCENARIO=PASS' in out
         ingest_diagnostics(result, out)
         ingest_diagnostics(result, err)
-        passed = code == 0 and b'FT_CONTINUOUS_SCENARIO=PASS' in out and b'FT_PROVISIONING_SCENARIO=PASS' in out and re.search(rb'test result: ok\. 1 passed; 0 failed;', out) is not None
+        metrics = result.get('refresh_metrics',{})
+        evidence = (result.get('refresh_exit')==0 and metrics.get('overlap_ns',0)>0 and
+                    len(metrics.get('session_statuses',[]))==metrics.get('probe_count') and
+                    len(metrics.get('ready_statuses',[]))==metrics.get('ready_probe_count'))
+        passed = evidence and result['module_unchanged'] and code == 0 and b'FT_CONTINUOUS_SCENARIO=PASS' in out and b'FT_PROVISIONING_SCENARIO=PASS' in out and re.search(rb'test result: ok\. 1 passed; 0 failed;', out) is not None
         result.update(scenario='PASS' if passed else 'FAILED', scenario_exit=code, status='SCENARIO_PASSED' if passed else 'SCENARIO_FAILED')
     except Exception:
         # Never publish captured compiler/runtime output or exception values.

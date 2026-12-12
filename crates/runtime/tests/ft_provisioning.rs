@@ -223,7 +223,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
         .as_str()
         .ok_or(FixtureError("FT_CURRENT_CSRF_MISSING"))?;
     if pilot.ft_continuous_enabled()? {
-        pilot.ft_continuous_window().await?;
+        pilot.ft_continuous_window(&cookie, csrf, subject).await?;
         eprintln!("FT_CHECK=REFRESH_PASS");
         pilot.ft_assert_same_base().await?;
     }
