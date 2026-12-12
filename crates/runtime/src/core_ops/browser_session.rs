@@ -2043,6 +2043,12 @@ impl BrowserSessionService {
         mut self,
         config: &crate::config::StaticConfig,
     ) -> Result<Self, BrowserSessionError> {
+        if self.ft_access_policy()?.is_some() {
+            // This explicit FT profile uses verified WebApp + one-time operator
+            // owner assignment, not the independent public nomination workflow.
+            self.bootstrap_runtime = None;
+            return Ok(self);
+        }
         self.bootstrap_runtime = crate::identity::bootstrap_service::BootstrapRuntime::from_static(
             config,
             &self.config.secrets_dir,
@@ -2092,6 +2098,25 @@ impl BrowserSessionService {
             self.session_mac_ref = value.into();
         }
         self
+    }
+
+    pub(crate) fn ft_operator_profile(&self) -> Result<bool, BrowserSessionError> {
+        Ok(self.ft_access_policy()?.is_some())
+    }
+    fn ft_access_policy(&self) -> Result<Option<super::ft_access::FtAccessPolicy>, BrowserSessionError> {
+        super::ft_access::load(&self.config.secrets_dir, &self.environment)
+            .map_err(|error| match error {
+                super::ft_access::FtAccessError::Denied => BrowserSessionError::Forbidden(error.code()),
+                _ => BrowserSessionError::Unavailable(error.code()),
+            })
+    }
+    fn ft_admit(&self, user_id: u64, configured_owner: u64) -> Result<bool, BrowserSessionError> {
+        let Some(policy) = self.ft_access_policy()? else { return Ok(false); };
+        if policy.owner_id() != configured_owner {
+            return Err(BrowserSessionError::Forbidden("FT_OWNER_PIN_MISMATCH"));
+        }
+        policy.authorize(user_id).map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
+        Ok(user_id == policy.owner_id())
     }
 
     /// Worker authentication uses the same mounted key, database and transaction
@@ -2348,6 +2373,7 @@ impl BrowserSessionService {
         .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_INIT_DATA_REJECTED"))?;
         let user_id = source.user_id();
         let subject = source.subject_id();
+        let ft_owner = self.ft_admit(user_id, source.configured_owner())?;
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         // Existing global lock serializes absent admission/replay/owner registration.
         let locked = mfa_store::lock_op(&mut uow)
@@ -2357,6 +2383,15 @@ impl BrowserSessionService {
             .admit_telegram_identity(&source)
             .await
             .map_err(|_| BrowserSessionError::Forbidden("TELEGRAM_PROVIDER_DENIED"))?;
+        #[cfg(feature = "ft-provisioning")]
+        if ft_owner {
+            // Only a closed, actually verified source whose UID matched the
+            // protected owner pin reaches S2's same-UOW one-time assignment.
+            uow.ft_assign_initial_owner(&source).await
+                .map_err(|_| BrowserSessionError::Forbidden("FT_INITIAL_OWNER_DENIED"))?;
+            // S2 stages a Session completion obligation only; it does not
+            // mutate the locked MFA candidate or permanently claim yet.
+        }
         let claimed = uow
             .telegram_owner_claimed()
             .await
@@ -2404,6 +2439,7 @@ impl BrowserSessionService {
                 .filter(|v| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit()))
                 .ok_or(BrowserSessionError::Forbidden("CSRF_COOKIE_MISSING"))?;
             let session_id = session.session_id;
+            self.ft_admit(user_id, source.configured_owner())?;
             let _ = uow.rollback().await;
             return Ok(BrowserHttpOutcome::ok(
                 json!({"authenticated":true,"subject_id":subject,"session_id":session_id,"telegram_user_id":user_id,"role":role,"owner_bootstrap_required":required,"csrf_token":csrf}),
@@ -2426,6 +2462,10 @@ impl BrowserSessionService {
             .stage_telegram_session(&source, &identity, plan)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("SESSION_WRITE_FAILED"))?;
+        // The first claim becomes real only at S2's successful native Session
+        // staging. This metadata is delivered only after matching commit/release.
+        let (role, required) = if ft_owner { ("owner", false) } else { (role, required) };
+        self.ft_admit(user_id, source.configured_owner())?;
         let (completion, _) = mfa_store::write_op(
             &mut uow,
             locked,
@@ -2775,6 +2815,18 @@ impl BrowserSessionService {
                     BrowserSessionError::Unauthenticated("NATIVE_SOURCE_SESSION_NOT_CURRENT")
                 })?;
             authenticated.bootstrap_context_ref = Some(native.bootstrap_context_ref().to_owned());
+        }
+        if let Some(policy) = self.ft_access_policy()? {
+            let subject = authenticated.subject_id.clone();
+            let audience = authenticated.audience_bot_id.clone();
+            let epoch = authenticated.identity_epoch;
+            let ids: Vec<String> = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                sqlx::query_scalar("SELECT p.provider_subject FROM dev10_identity.provider_binding p JOIN dev10_identity.internal_identity i ON i.id=p.identity_id WHERE p.identity_id=$1 AND p.audience=$2 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND i.state='ESTABLISHED' AND i.identity_epoch=$3 FOR SHARE OF p,i")
+                    .bind(subject).bind(audience).bind(epoch).fetch_all(conn).await
+            })).await.map_err(|_| BrowserSessionError::Unavailable("FT_PROVIDER_LOOKUP_FAILED"))?;
+            let uid = if ids.len()==1 { ids[0].parse::<u64>().ok().filter(|v| *v>0 && v.to_string()==ids[0]) } else { None }
+                .ok_or(BrowserSessionError::Forbidden("FT_PROVIDER_DENIED"))?;
+            policy.authorize(uid).map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
         }
         self.remember_assurance_cookie(raw_cookie, &authenticated, now_secs)?;
         Ok((authenticated, now_secs))
