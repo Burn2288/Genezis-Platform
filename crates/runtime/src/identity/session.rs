@@ -2724,7 +2724,10 @@ pub(crate) fn plan_telegram_establish(
     ))?;
     let (cookie, csrf, hash) = platform_cookie(mac_key, id.as_str(), 1)?;
     let now = clock.value();
-    let class = if identity.is_owner() {
+    let owner = identity.is_owner();
+    #[cfg(feature = "ft-provisioning")]
+    let owner = owner || uow.ft_initial_owner_matches(source);
+    let class = if owner {
         AuthorityClass::Privileged
     } else {
         AuthorityClass::Member

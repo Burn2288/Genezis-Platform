@@ -118,7 +118,12 @@ pub(crate) struct IdentityUnitOfWork {
     kernel: UnitOfWork,
     identity_obligations: Vec<CompletionObligation>,
     bootstrap: Option<BootstrapWriteFence>,
+    #[cfg(feature = "ft-provisioning")]
+    ft_owner: Option<ft_owner::PendingOwner>,
 }
+#[cfg(feature = "ft-provisioning")]
+#[path = "ft_owner.rs"]
+mod ft_owner;
 impl IdentityUnitOfWork {
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -186,6 +191,8 @@ impl IdentityUnitOfWork {
             kernel,
             identity_obligations: Vec::new(),
             bootstrap: None,
+            #[cfg(feature = "ft-provisioning")]
+            ft_owner: None,
         })
     }
     #[cfg(target_os = "linux")]
@@ -212,6 +219,8 @@ impl IdentityUnitOfWork {
             kernel,
             identity_obligations: Vec::new(),
             bootstrap: None,
+            #[cfg(feature = "ft-provisioning")]
+            ft_owner: None,
         })
     }
     pub(crate) fn binding(&self) -> UowBinding {
@@ -3471,8 +3480,12 @@ impl IdentityUnitOfWork {
         }
         let json = session_json(row)?.to_string();
         self.kernel.run(move|conn|Box::pin(async move {sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n").bind(json).execute(conn).await?;Ok(())})).await?;
-        self.append_telegram_receipt(row, "telegram.webapp.establish.v1", proof.replay_key())
+        let receipt = self.append_telegram_receipt(row, "telegram.webapp.establish.v1", proof.replay_key())
             .await?;
+        #[cfg(feature = "ft-provisioning")]
+        self.ft_complete_initial_owner(proof, row, &receipt).await?;
+        #[cfg(not(feature = "ft-provisioning"))]
+        let _ = receipt;
         Ok(PendingTelegramSession::staged(plan, self))
     }
     pub(crate) async fn telegram_owner_claimed(&mut self) -> Result<Option<String>> {
