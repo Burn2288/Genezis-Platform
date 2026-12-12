@@ -28,16 +28,25 @@ def safe_record(value):
     labels={'config','pg_ca','secrets_root','recovery','recovery_trust','op_store','release_registry','verifier_context'}
     codes=startup_safe_labels()
     result={}
-    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes','assets_count','miniapp_html_status','protected_status','synthetic_status'):
+    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes','assets_count','miniapp_html_status','protected_status','synthetic_status','health_live_status','health_ready_status','unauthenticated_action_status'):
         v=value.get(k)
         if k in value and (v is None or type(v) is int and 0 <= v <= 2**31): result[k]=v
-    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete','runtime_audience_matches','core_started','core_ready','protected_authority_denied','synthetic_privileged_denied','browser_screenshot','application_smoke_ok'):
-        if type(value.get(k)) is bool: result[k]=value[k]
+    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete','runtime_audience_matches','core_started','core_ready','protected_authority_denied','synthetic_privileged_denied','browser_screenshot','application_smoke_ok','synthetic_personas','synthetic_entry','unauthenticated_action_denied'):
+        if k in value and (value[k] is None or type(value[k]) is bool): result[k]=value[k]
     for k in ('readiness_codes','stderr_codes','stdout_codes','runtime_codes'):
         if isinstance(value.get(k),list):
             result[k]=sorted({c for c in value[k] if isinstance(c,str) and c in codes})
             if any(not isinstance(c,str) or c not in codes for c in value[k]):result['diagnostic_evidence_gap']=True
         elif k in value:result['diagnostic_evidence_gap']=True
+    for k in ('APPLICATION_SMOKE_RESULT','CLEANUP_RESULT'):
+        if value.get(k) in ('PASS','FAILED','UNVERIFIED','NOT_RUN'):result[k]=value[k]
+    for k in ('required_asset_statuses','synthetic_privileged_statuses'):
+        if k in value:
+            statuses=value[k]
+            if isinstance(statuses,list) and len(statuses)<=32 and all(v is None or type(v) is int and 100<=v<=599 for v in statuses):result[k]=statuses
+            else:result['diagnostic_evidence_gap']=True
+    if value.get('login_prerequisite')=='REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED':
+        result['login_prerequisite']=value['login_prerequisite']
     if isinstance(value.get('files'),list):
         result['files']=[]
         for f in value['files'][:8]:
@@ -76,20 +85,20 @@ def product_delta_allowed(changed, patched):
 def ingest_safe_output(result, raw):
     for line in raw.splitlines():
         if len(line)>65536:continue
-        for prefix,key in ((b'LIVE_ACT_STARTUP_JSON=','snapshots'),(b'LIVE_ACT_STARTUP_SMOKE_JSON=','smoke')):
+        for prefix,key in ((b'LIVE_ACT_STARTUP_JSON=','snapshots'),(b'LIVE_ACT_STARTUP_SMOKE_JSON=','smoke'),(b'LIVE_ACT_STARTUP_CLEANUP_JSON=','target_cleanup')):
             if not line.startswith(prefix):continue
             try:value=safe_record(json.loads(line[len(prefix):]))
             except (ValueError,TypeError):continue
             if key=='snapshots':
                 if value not in result[key] and len(result[key])<8:result[key].append(value)
             else:
-                if result[key] is None:result[key]={}
+                if result.get(key) is None:result[key]={}
                 result[key].update(value)
 
 def application_outcome(smoke):
     if not isinstance(smoke,dict):return 'UNVERIFIED'
-    if smoke.get('application_smoke_ok') is True:return 'PASS'
-    if smoke.get('application_smoke_ok') is False:return 'FAILED'
+    if smoke.get('application_smoke_ok') is False or smoke.get('APPLICATION_SMOKE_RESULT')=='FAILED':return 'FAILED'
+    if smoke.get('application_smoke_ok') is True or smoke.get('APPLICATION_SMOKE_RESULT')=='PASS':return 'PASS'
     return 'UNVERIFIED'
 
 
@@ -124,7 +133,7 @@ def finalize_cleanup(output, result, containers, namespace, owns_web, web, priva
         attempt('namespace_cleanup',remove_namespace)
     if owns_web:attempt('web_cleanup',lambda:remove_tree(web))
     attempt('private_cleanup',lambda:remove_tree(private))
-    target=(result.get('smoke') or {}).get('cleanup_ok')
+    target=(result.get('target_cleanup') or {}).get('cleanup_ok',(result.get('smoke') or {}).get('cleanup_ok'))
     target_result='PASS' if target is True else 'FAILED' if target is False else 'UNVERIFIED'
     cleanup_result='FAILED' if errors or target is False else 'PASS' if target is True else 'UNVERIFIED'
     result.update(cleanup_ok=cleanup_result=='PASS',cleanup_errors=errors,CLEANUP_RESULT=cleanup_result,
