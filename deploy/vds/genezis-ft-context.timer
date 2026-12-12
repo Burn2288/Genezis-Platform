@@ -1,0 +1,15 @@
+[Unit]
+Description=Refresh GENEZIS FT verified context every 120 seconds
+ConditionPathExists=/etc/genezis/ft-continuous.enabled
+PartOf=genezis-ft.service
+
+[Timer]
+OnActiveSec=120s
+OnUnitActiveSec=120s
+AccuracySec=1s
+RandomizedDelaySec=0
+Unit=genezis-ft-context.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target

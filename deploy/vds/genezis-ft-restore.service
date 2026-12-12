@@ -1,0 +1,24 @@
+[Unit]
+Description=Restore verified GENEZIS FT mounts before Core (host namespace)
+ConditionPathExists=/etc/genezis/ft-continuous.enabled
+After=local-fs.target time-sync.target
+Before=genezis-ft.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=GENEZIS_FT_PROFILE=operator-v1
+Environment=GENEZIS_FT_CONTINUOUS=1
+ExecStart=/opt/genezis-platform/current/deploy/vds/ft_restart.sh --restore /etc/genezis/ft-release-public.pem
+# No filesystem sandbox directives: mounts must reach the host before Core isolation.
+PrivateMounts=no
+NoNewPrivileges=yes
+UMask=0077
+Restart=no
+TimeoutStartSec=120s
+MemoryMax=256M
+TasksMax=32
+CPUQuota=25%
+StandardOutput=journal
+StandardError=journal

@@ -1,6 +1,8 @@
 [Unit]
 Description=GENEZIS FUNCTIONAL_TEST operator-v1 (not production)
-After=network-online.target docker.service
+After=network-online.target docker.service genezis-ft-restore.service
+Requires=genezis-ft-restore.service
+Wants=genezis-ft-context.timer
 Conflicts=genezis-core.service
 
 [Service]
