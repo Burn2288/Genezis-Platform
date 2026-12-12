@@ -6,7 +6,7 @@ rust-version = "1.85"
 publish = false
 
 [features]
-ft-continuous = ["genezis-runtime/ft-continuous"]
+ft-continuous = ["genezis-runtime/ft-continuous", "genezis-runtime/ft-provisioning"]
 default = []
 dev07-isolated-harness = ["genezis-runtime/dev07-isolated-harness"]
 

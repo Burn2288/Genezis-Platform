@@ -115,6 +115,20 @@ def safe_diagnostics(raw):
 
 
 def ingest_diagnostics(result, raw):
+    # Preserve only bounded public startup state, never the raw snapshot.
+    for line in raw[:32 * 1024 * 1024].splitlines():
+        if len(line)>65536 or not line.startswith(b'LIVE_ACT_STARTUP_JSON='):
+            continue
+        try:
+            snapshot = json.loads(line.split(b'=',1)[1])
+        except (UnicodeError, ValueError):
+            continue
+        if isinstance(snapshot,dict):
+            result['startup_state'] = {key: snapshot[key] for key in
+                ('running','exit_code','signal','http_status','live_http_status',
+                 'ready_request_failed','live_request_failed','diagnostic_evidence_gap','output_truncated')
+                if key in snapshot and (type(snapshot[key]) is bool or
+                (type(snapshot[key]) is int and 0 <= snapshot[key] <= 599))}
     projected = safe_diagnostics(raw)
     result['failure_codes'] = sorted(set(result.get('failure_codes', [])) | set(projected['failure_codes']))
     phases = result.setdefault('phases', [])
