@@ -4,7 +4,7 @@ set -euo pipefail
 # Atomic isolated release deployer for GENEZIS-Platform (`linux-x86_64`).
 # Verifies SHA256SUMS, rejects path traversal / secret patterns in archive,
 # unpacks into /opt/genezis-platform/releases/<id>, installs ONLY isolated
-# genezis-core.service & genezis-cloudflared.service units, and atomically
+# genezis-core.service unit, and atomically
 # switches /opt/genezis-platform/current.
 # NEVER runs `cloudflared service install` and NEVER touches cloudflared.service
 # or ai-shop-bot-platega.
@@ -87,7 +87,6 @@ for req in \
   "MANIFEST.json" \
   "SHA256SUMS" \
   "deploy/vds/genezis-core.service" \
-  "deploy/vds/genezis-cloudflared.service" \
   "deploy/vds/config.pilot.json"; do
   if [ ! -f "${staging_dir}/${req}" ]; then
     fail "Missing required release file: ${req}"
@@ -124,7 +123,6 @@ fi
 
 # 6. Install ONLY isolated GENEZIS systemd units (NEVER cloudflared.service!).
 install -m 0644 -o root -g root "${target_dir}/deploy/vds/genezis-core.service" "${SYSTEMD_DIR}/genezis-core.service"
-install -m 0644 -o root -g root "${target_dir}/deploy/vds/genezis-cloudflared.service" "${SYSTEMD_DIR}/genezis-cloudflared.service"
 
 prev_target=""
 if [ -L "${CURRENT_LINK}" ]; then
@@ -149,13 +147,6 @@ if systemctl is-enabled --quiet genezis-core.service 2>/dev/null || systemctl is
   fi
 else
   printf 'NOTE: genezis-core.service installed; enable/start with: systemctl enable --now genezis-core.service\n'
-fi
-
-if systemctl is-enabled --quiet genezis-cloudflared.service 2>/dev/null || systemctl is-active --quiet genezis-cloudflared.service 2>/dev/null; then
-  systemctl restart genezis-cloudflared.service
-  printf 'OK: Restarted genezis-cloudflared.service.\n'
-else
-  printf 'NOTE: genezis-cloudflared.service installed; enable/start with: systemctl enable --now genezis-cloudflared.service\n'
 fi
 
 printf 'DEPLOY_OK: release=%s\n' "${release_id}"

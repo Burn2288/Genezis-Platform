@@ -10,7 +10,11 @@ set -euo pipefail
 readonly SERVICE_UID="10001"
 readonly SERVICE_GID="10001"
 readonly SECRETS_DIR="/var/lib/genezis-platform/secrets"
-readonly PUBLIC_ORIGIN="${GENEZIS_PUBLIC_ORIGIN:-https://genezis.jcmir.ru}"
+readonly PUBLIC_ORIGIN="${GENEZIS_PUBLIC_ORIGIN:-https://genezis-platform.jcmir.ru}"
+if [ "${PUBLIC_ORIGIN}" != "https://genezis-platform.jcmir.ru" ]; then
+  printf 'ERROR: GENEZIS_PUBLIC_ORIGIN must be https://genezis-platform.jcmir.ru.\n' >&2
+  exit 1
+fi
 readonly LOCAL_ORIGIN="http://127.0.0.1:18080"
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -56,8 +60,7 @@ fi
 for f in \
   "${SECRETS_DIR}/platform_bot_token/1" \
   "${SECRETS_DIR}/platform_webhook_secret/1" \
-  "${SECRETS_DIR}/owner_telegram_user_id/1" \
-  "${SECRETS_DIR}/cloudflared.env"; do
+  "${SECRETS_DIR}/owner_telegram_user_id/1"; do
   if [ -f "${f}" ] && [ ! -L "${f}" ]; then
     f_meta="$(stat -c '%a %u:%g' "${f}")"
     if [ "${f_meta}" = "600 ${SERVICE_UID}:${SERVICE_GID}" ]; then
@@ -72,7 +75,7 @@ done
 
 # 3. Systemd service checks.
 if command -v systemctl >/dev/null 2>&1; then
-  for unit in genezis-core.service genezis-cloudflared.service; do
+  for unit in genezis-core.service; do
     state="$(systemctl is-active "${unit}" 2>/dev/null || true)"
     if [ "${state}" = "active" ]; then
       pass "${unit} is active."
@@ -92,37 +95,30 @@ if command -v docker >/dev/null 2>&1; then
   fi
 fi
 
-# 5. Loopback HTTP probes (core + dedicated cloudflared metrics).
+# 5. Loopback HTTP probes (core).
 if command -v curl >/dev/null 2>&1; then
-  live_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "${LOCAL_ORIGIN}/health/live" || echo "000")"
+  live_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: genezis-platform.jcmir.ru' "${LOCAL_ORIGIN}/health/live" || echo "000")"
   if [ "${live_code}" = "200" ]; then
     pass "Local /health/live returned 200."
   else
     fail_check "Local /health/live returned ${live_code} (expected 200)."
   fi
 
-  ready_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "${LOCAL_ORIGIN}/health/ready" || echo "000")"
+  ready_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: genezis-platform.jcmir.ru' "${LOCAL_ORIGIN}/health/ready" || echo "000")"
   if [ "${ready_code}" = "200" ]; then
     pass "Local /health/ready returned 200."
   else
     fail_check "Local /health/ready returned ${ready_code} (expected 200)."
   fi
 
-  testing_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "${LOCAL_ORIGIN}/v2/testing/session" || echo "000")"
+  testing_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: genezis-platform.jcmir.ru' "${LOCAL_ORIGIN}/v2/testing/session" || echo "000")"
   if [ "${testing_code}" = "404" ]; then
     pass "Local /v2/testing/session fail-closed 404 in pilot mode."
   else
     fail_check "Local /v2/testing/session returned ${testing_code} (MUST be 404 in pilot)."
   fi
 
-  cf_ready_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:20242/ready" || echo "000")"
-  if [ "${cf_ready_code}" = "200" ]; then
-    pass "Dedicated genezis-cloudflared metrics /ready returned 200 on 127.0.0.1:20242."
-  else
-    fail_check "Dedicated genezis-cloudflared metrics /ready returned ${cf_ready_code} (expected 200)."
-  fi
-
-  # 6. Public HTTPS probes through Cloudflare Tunnel.
+  # 6. Public HTTPS probes through the configured HTTPS ingress.
   pub_headers="$(curl -sS -D - -o /dev/null --max-time 10 "${PUBLIC_ORIGIN}/app/" || true)"
   pub_code="$(printf '%s\n' "${pub_headers}" | awk 'NR==1{print $2}')"
   if [ "${pub_code}" = "200" ]; then

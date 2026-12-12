@@ -6,7 +6,7 @@
   "process_mode": "all",
   "database_ref": "file:///database_dsn?version=1",
   "secrets_root": "/var/lib/genezis-platform/secrets",
-  "public_origin": "https://genezis.jcmir.ru",
+  "public_origin": "https://genezis-platform.jcmir.ru",
   "assets_dir": "/opt/genezis-platform/current/web",
   "migration_dir": "/opt/genezis-platform/current/migrations",
   "ingress_bind": "127.0.0.1:18080",
@@ -24,9 +24,9 @@
   "tls_certificate_ref": "file:///ingress_tls_cert?version=1",
   "tls_key_ref": "file:///ingress_tls_key?version=1",
   "allowed_browser_origins": [
-    "https://genezis.jcmir.ru"
+    "https://genezis-platform.jcmir.ru"
   ],
-  "webauthn_rp_id": "genezis.jcmir.ru",
+  "webauthn_rp_id": "genezis-platform.jcmir.ru",
   "trusted_issuer_registry_ref": "file:///trusted_issuer_registry?version=1",
   "trusted_reviewer_registry_ref": "file:///trusted_reviewer_registry?version=1",
   "retry_profile": "RETRY-INDEXED-1",
@@ -38,7 +38,7 @@
     600
   ],
   "custody_connection_descriptor_ref": "file:///custody_connection_descriptor?version=1",
-  "op_public_origin": "https://op-pilot.genezis.jcmir.ru",
+  "op_public_origin": "https://op-pilot.genezis-platform.jcmir.ru",
   "op_bind": "127.0.0.1:18443",
   "op_tls_certificate_ref": "file:///op_tls_certificate?version=1",
   "op_tls_key_ref": "file:///op_tls_key?version=1",

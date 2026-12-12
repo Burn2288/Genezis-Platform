@@ -1,5 +1,9 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Current — FT-INITIAL-TRUST-CLOSURE-01
+
+[Директива v1 и исключительное владение файлами](docs/auditor/OWNER_DIRECTIVES/FT_INITIAL_TRUST_CLOSURE_v1.md). Приоритет только для FT-P01–03, без изменений обычного pilot.
+
 ## Current — FT-SIMPLIFIED-PROVISIONING-01
 
 [Директива v1 и назначение файлов](docs/auditor/OWNER_DIRECTIVES/FT_SIMPLIFIED_PROVISIONING_v1.md) действуют до предыдущих распоряжений в части нового задания. Только существующие S1–S5 и ROOT.
