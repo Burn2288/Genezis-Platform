@@ -157,7 +157,7 @@ fi
 if [ ! -f "${RUNTIME_ENV_FILE}" ]; then
   write_atomic_file "${RUNTIME_ENV_FILE}" 0600 "${SERVICE_UID}:${SERVICE_GID}" <<EOF
 GENEZIS_DB_DSN=postgres://genezis:${pg_password}@127.0.0.1:55433/genezis
-GENEZIS_PUBLIC_ORIGIN=https://genezis.jcmir.ru
+GENEZIS_PUBLIC_ORIGIN=https://genezis-platform.jcmir.ru
 GENEZIS_SECRETS_DIR=${SECRETS_DIR}
 RUST_LOG=info
 EOF
@@ -165,6 +165,9 @@ EOF
 else
   chmod 0600 "${RUNTIME_ENV_FILE}"
   chown "${SERVICE_UID}:${SERVICE_GID}" "${RUNTIME_ENV_FILE}"
+  if ! grep -qx 'GENEZIS_PUBLIC_ORIGIN=https://genezis-platform.jcmir.ru' "${RUNTIME_ENV_FILE}"; then
+    fail "Existing runtime.env must set GENEZIS_PUBLIC_ORIGIN=https://genezis-platform.jcmir.ru; update it before starting Core."
+  fi
   printf 'OK: Preserved existing %s ([REDACTED_SECRET]).\n' "${RUNTIME_ENV_FILE}"
 fi
 

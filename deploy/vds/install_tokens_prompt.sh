@@ -109,26 +109,16 @@ if ! printf '%s' "${owner_tg_id}" | grep -Eq '^[1-9][0-9]{4,19}$'; then
   fail "Owner Telegram user ID must be a positive decimal integer."
 fi
 
-printf 'Enter dedicated Cloudflare Tunnel token for genezis-platform (hidden): '
-IFS= read -r -s cf_tunnel_token
-printf '\n'
-if [ -z "${cf_tunnel_token}" ] || printf '%s' "${cf_tunnel_token}" | grep -Eq '[[:space:]]'; then
-  unset bot_token webhook_secret owner_tg_id cf_tunnel_token
-  fail "Cloudflare Tunnel token must be non-empty without whitespace."
-fi
-
 write_secret_file "${SECRETS_DIR}/platform_bot_token/1" "${bot_token}"
 write_secret_file "${SECRETS_DIR}/platform_webhook_secret/1" "${webhook_secret}"
 write_secret_file "${SECRETS_DIR}/owner_telegram_user_id/1" "${owner_tg_id}"
-write_secret_file "${SECRETS_DIR}/cloudflared.env" "TUNNEL_TOKEN=${cf_tunnel_token}"
 
-unset bot_token webhook_secret owner_tg_id cf_tunnel_token
+unset bot_token webhook_secret owner_tg_id
 
 for f in \
   "${SECRETS_DIR}/platform_bot_token/1" \
   "${SECRETS_DIR}/platform_webhook_secret/1" \
-  "${SECRETS_DIR}/owner_telegram_user_id/1" \
-  "${SECRETS_DIR}/cloudflared.env"; do
+  "${SECRETS_DIR}/owner_telegram_user_id/1"; do
   f_meta="$(stat -c '%a %u:%g' "${f}")"
   if [ "${f_meta}" != "600 ${SERVICE_UID}:${SERVICE_GID}" ]; then
     fail "Custody verification failed for ${f}: got ${f_meta}."
