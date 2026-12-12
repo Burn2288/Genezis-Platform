@@ -54,6 +54,11 @@ fn id() -> Result<String, String> {
     ))
 }
 
+/// PositiveInteger is strictly positive, so values below two are exactly one.
+pub fn initial_version(v: &genezis_contracts::PositiveInteger) -> bool {
+    !v.is_at_least_u64(2)
+}
+
 pub async fn activate(
     db: &mut PostgresConnection,
     config_bytes: &[u8],
@@ -70,9 +75,7 @@ pub async fn activate(
     if config.environment() != "pilot"
         || expected_database.is_empty()
         || ["postgres", "template0", "template1"].contains(&expected_database)
-        || config.config_version()
-            != &serde_json::from_str::<genezis_contracts::PositiveInteger>("1")
-                .map_err(|_| error("FT_ACTIVE_CONFIG_INVALID"))?
+        || !initial_version(config.config_version())
     {
         return Err(error("FT_ACTIVE_CONFIG_INVALID"));
     }
