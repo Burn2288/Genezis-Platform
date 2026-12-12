@@ -228,7 +228,7 @@ def main(a):
         public = output / 'ISOLATED_TEST_OPERATOR_PUBLIC.pem'
         commands.call('isolated-test-public', ['openssl', 'pkey', '-in', str(key), '-pubout', '-out', str(public)])
         schemas = m.schema_inputs(repo, [repo / 'docs/development/DEV-10/migrations/001_isolated_identity_session.sql', repo / 'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), web=str(web),
+        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), initial_trust_cli=str(cli), web=str(web),
                       phase0=str(unpack / 'migrations/phase0.sql'), schema10=str(schemas[0]), schema11=str(schemas[1]),
                       schema3=str(unpack / 'migrations/20261210_identity_bootstrap.sql'), operator_key=str(key),
                       deployment_id='ft-isolated-' + a.source[:12], release_id='ft-operator-' + a.source[:12],
