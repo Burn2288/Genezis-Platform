@@ -2359,3 +2359,276 @@ impl PreparedPilot {
         Ok(())
     }
 }
+
+#[cfg(feature = "ft-provisioning")]
+impl PreparedPilot {
+    pub fn ft_continuous_enabled(&self) -> Result<bool> {
+        match env::var("FT_CONTINUOUS_SCENARIO") {
+            Err(env::VarError::NotPresent) => Ok(false),
+            Ok(value) if value == "1" && self.fixture.ft_operator_profile => Ok(true),
+            _ => Err(FixtureError("FT_CONTINUOUS_MODE_INVALID")),
+        }
+    }
+
+    /// Real wall time and the shared operator implementation, inside the same
+    /// disposable mount namespace. No systemd, clock changes or signing keys.
+    pub async fn ft_continuous_window(&self) -> Result<()> {
+        require_namespace()?;
+        let target = Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH);
+        let before: serde_json::Value =
+            serde_json::from_slice(&fs::read(target).map_err(err)?).map_err(err)?;
+        let module = PathBuf::from(
+            env::var("FT_CONTEXT_MODULE")
+                .map_err(|_| FixtureError("FT_CONTEXT_MODULE_REQUIRED"))?,
+        );
+        let meta = fs::symlink_metadata(&module).map_err(err)?;
+        if !module.is_absolute() || !meta.is_file() || meta.file_type().is_symlink() {
+            return Err(FixtureError("FT_CONTEXT_MODULE_INVALID"));
+        }
+        let backing = self
+            .fixture
+            .initial_trust_dir
+            .as_ref()
+            .ok_or(FixtureError("FT_SINGLE_OWNER_TRUST_MISSING"))?
+            .join("context-refresh");
+        fs::create_dir(&backing).map_err(err)?;
+        fs::set_permissions(&backing, fs::Permissions::from_mode(0o700)).map_err(err)?;
+        // Only public signed authorization, registry and context enter Python.
+        // It verifies the real Ed25519 signature before calling S2's pure renew
+        // and mount replacement. One retained context file bounds backing use.
+        const REFRESH: &str = r#"
+import base64,datetime,hashlib,importlib.util,json,os,pathlib,stat,subprocess,sys,time
+module,target,auth,backing=map(pathlib.Path,sys.argv[1:])
+def need(ok):
+ if not ok: raise ValueError()
+def stamp(v):
+ t=datetime.datetime.fromisoformat(v.replace('Z','+00:00'));need(t.utcoffset()==datetime.timedelta(0));return t
+spec=importlib.util.spec_from_file_location('ft_context',module)
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+time.sleep(120)
+now=datetime.datetime.now(datetime.timezone.utc)
+c=json.loads(target.read_bytes());a=json.loads(auth.read_bytes())
+need(stamp(c['authoritative_utc'])<=now<stamp(c['authoritative_until_utc']))
+reg=pathlib.Path(c['registry_path']);rb=reg.read_bytes();r=json.loads(rb)
+need(hashlib.sha256(rb).hexdigest()==c['registry_sha256'])
+issuers=[i for i in r['issuers'] if i['issuer_id']==a['issuer_id'] and i['key_id']==a['key_id']]
+need(len(issuers)==1);i=issuers[0]
+need(i['revoked'] is False and i['algorithm']=='Ed25519')
+need(stamp(a['issued_at'])<=now<stamp(a['expires_at']) and stamp(i['not_before'])<=now<stamp(i['expires_at']))
+need(all(a[k]==c[k] for k in ('deployment_id','release_id','source_commit','source_tree','channel')))
+expiry=min(stamp(a['expires_at']),stamp(i['expires_at']))
+def decode(v): return base64.urlsafe_b64decode(v+'='*((-len(v))%4))
+key=decode(i['public_key']);sig=decode(a['signature']);need(len(key)==32 and len(sig)==64)
+def write(p,b):
+ with p.open('xb') as f:
+  os.fchmod(f.fileno(),0o600);f.write(b);f.flush();os.fsync(f.fileno())
+msg=backing/'message';signature=backing/'signature';public=backing/'public.der'
+write(msg,json.dumps({k:v for k,v in a.items() if k!='signature'},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())
+write(signature,sig);write(public,bytes.fromhex('302a300506032b6570032100')+key)
+p=subprocess.run(['openssl','pkeyutl','-verify','-rawin','-pubin','-keyform','DER','-inkey',str(public),'-in',str(msg),'-sigfile',str(signature)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+need(p.returncode==0)
+for path in (msg,signature,public): path.unlink()
+old=dict(c);new=m.renew(c,now,expiry);need(c==old)
+need({k:v for k,v in new.items() if k not in ('authoritative_utc','authoritative_until_utc')}=={k:v for k,v in old.items() if k not in ('authoritative_utc','authoritative_until_utc')})
+need(stamp(new['authoritative_utc'])<=now<stamp(new['authoritative_until_utc'])<=expiry)
+need(datetime.timedelta(0)<stamp(new['authoritative_until_utc'])-stamp(new['authoritative_utc'])<=datetime.timedelta(seconds=300))
+source=backing/'context.json';write(source,json.dumps(new,separators=(',',':')).encode())
+m.replace_context(source,target)
+need(target.read_bytes()==source.read_bytes())
+need(list(backing.iterdir())==[source])
+"#;
+        let mut child = Command::new("python3")
+            .args(["-I", "-c", REFRESH])
+            .arg(module)
+            .arg(target)
+            .arg(self.fixture.work.join("release-authorization.json"))
+            .arg(&backing)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| FixtureError("FT_CONTEXT_REFRESH_START_FAILED"))?;
+        let start = std::time::Instant::now();
+        let mut refreshed = false;
+        while start.elapsed() < std::time::Duration::from_secs(310) {
+            if !refreshed {
+                match child.try_wait() {
+                    Ok(Some(status)) if status.success() => refreshed = true,
+                    Ok(Some(_)) => return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED")),
+                    Ok(None) => {}
+                    Err(_) => {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        return Err(FixtureError("FT_CONTEXT_REFRESH_WAIT_FAILED"));
+                    }
+                }
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+        if !refreshed {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(FixtureError("FT_CONTEXT_REFRESH_TIMEOUT"));
+        }
+        let after: serde_json::Value =
+            serde_json::from_slice(&fs::read(target).map_err(err)?).map_err(err)?;
+        let parse =
+            |v: &serde_json::Value, key: &str| -> Result<chrono::DateTime<chrono::FixedOffset>> {
+                chrono::DateTime::parse_from_rfc3339(
+                    v[key]
+                        .as_str()
+                        .ok_or(FixtureError("FT_CONTEXT_WINDOW_INVALID"))?,
+                )
+                .map_err(err)
+            };
+        let old_start = parse(&before, "authoritative_utc")?;
+        let old_end = parse(&before, "authoritative_until_utc")?;
+        let new_start = parse(&after, "authoritative_utc")?;
+        let new_end = parse(&after, "authoritative_until_utc")?;
+        let now = chrono::DateTime::<chrono::Utc>::from_timestamp(
+            i64::try_from(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_err(err)?
+                    .as_secs(),
+            )
+            .map_err(err)?,
+            0,
+        )
+        .ok_or(FixtureError("FT_CONTEXT_CLOCK_INVALID"))?;
+        if now.signed_duration_since(old_start).num_seconds() <= 300
+            || now <= old_end
+            || new_start <= old_start
+            || new_end <= old_end
+            || now >= new_end
+            || new_end.signed_duration_since(new_start).num_seconds() > 300
+            || fs::read_dir(&backing).map_err(err)?.count() != 1
+        {
+            return Err(FixtureError("FT_CONTEXT_CONTINUITY_NOT_OBSERVED"));
+        }
+        self.ft_wait_ready().await
+    }
+
+    pub async fn ft_wait_ready(&self) -> Result<()> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        loop {
+            if self
+                .fixture
+                .request(&serde_json::json!({"url":format!("{}/health/ready",self.core_http_url)}))
+                .ok()
+                .is_some_and(|r| r["status"] == 200)
+            {
+                return Ok(());
+            }
+            if std::time::Instant::now() >= deadline {
+                return Err(FixtureError("FT_CONTINUOUS_CORE_NOT_READY"));
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        }
+    }
+
+    /// Observe the original installed Base/ACTIVE receipt, never activate again.
+    pub async fn ft_assert_same_base(&self) -> Result<()> {
+        let mut db = self.fixture.connect().await?;
+        let result = sqlx::query_scalar::<_, String>(
+            "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version"
+        ).fetch_all(&mut db).await;
+        db.close().await.map_err(err)?;
+        if result.map_err(err)?
+            != vec![
+                self.ft_activation_receipt
+                    .clone()
+                    .ok_or(FixtureError("FT_ACTIVE_RECEIPT_MISSING"))?,
+            ]
+        {
+            return Err(FixtureError("FT_RESTART_BASE_OR_RECEIPT_CHANGED"));
+        }
+        Ok(())
+    }
+
+    /// Change only signature bytes on the genuine authorization, restart the
+    /// retained Core and require fail-closed, then restore and prove readiness.
+    pub async fn ft_reject_tampered_authorization(&mut self) -> Result<()> {
+        let path = self.fixture.work.join("release-authorization.json");
+        let original = fs::read(&path).map_err(err)?;
+        let mut value: serde_json::Value = serde_json::from_slice(&original).map_err(err)?;
+        let signature = value["signature"]
+            .as_str()
+            .ok_or(FixtureError("FT_SIGNATURE_INPUT_MISSING"))?;
+        let mut altered = signature.to_owned();
+        altered.replace_range(..1, if signature.starts_with('A') { "B" } else { "A" });
+        value["signature"] = altered.into();
+        self.fixture.stop_core()?;
+        fs::write(&path, serde_json::to_vec(&value).map_err(err)?).map_err(err)?;
+        let attempted =
+            self.fixture
+                .start_core_with_mock(&self.core_args, &self.mock_ready, &self.ca_path);
+        let mut rejected = false;
+        if attempted.is_ok() {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+            loop {
+                if self
+                    .fixture
+                    .request(
+                        &serde_json::json!({"url":format!("{}/health/ready",self.core_http_url)}),
+                    )
+                    .ok()
+                    .is_some_and(|r| r["status"] == 200)
+                {
+                    break;
+                }
+                if self
+                    .fixture
+                    .core
+                    .as_mut()
+                    .and_then(|p| p.try_wait().ok().flatten())
+                    .is_some()
+                {
+                    rejected = true;
+                    break;
+                }
+                if std::time::Instant::now() >= deadline {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            }
+            if rejected {
+                for _ in 0..20 {
+                    if self
+                        .fixture
+                        .core_capture_done
+                        .load(std::sync::atomic::Ordering::Acquire)
+                        == 2
+                    {
+                        break;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+                }
+                // Require the actual signature failure, not an unrelated exit.
+                rejected = [&self.fixture.core_stderr, &self.fixture.core_stdout]
+                    .iter()
+                    .any(|capture| {
+                        capture.lock().ok().is_some_and(|bytes| {
+                            startup_output_codes(&bytes)
+                                .codes
+                                .iter()
+                                .any(|code| code == "ARTIFACT_SIGNATURE_INVALID")
+                        })
+                    });
+            }
+            // Reap an exited negative child; stop_core expects a live child.
+            if let Some(mut child) = self.fixture.core.take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+        fs::write(&path, original).map_err(err)?;
+        self.fixture
+            .start_core_with_mock(&self.core_args, &self.mock_ready, &self.ca_path)?;
+        self.ft_wait_ready().await?;
+        if !rejected {
+            return Err(FixtureError("FT_TAMPERED_AUTHORIZATION_NOT_REJECTED"));
+        }
+        self.ft_assert_same_base().await
+    }
+}
