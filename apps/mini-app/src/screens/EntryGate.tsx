@@ -266,7 +266,7 @@ export function EntryGate({
               : "Open @GenezisPlatformBot in Telegram and launch the Mini App."}
           </p>
           <a href="https://t.me/GenezisPlatformBot">@GenezisPlatformBot</a>
-          <a href="https://genezis.jcmir.ru/app/">https://genezis.jcmir.ru/app/</a>
+          <a href="https://genezis-platform.jcmir.ru/app/">https://genezis-platform.jcmir.ru/app/</a>
         </div>
       )}
 

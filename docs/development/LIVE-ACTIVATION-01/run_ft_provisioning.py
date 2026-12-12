@@ -28,6 +28,7 @@ ARCHIVE_SHA = 'ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a'
 # Closed source-reviewed enums: S3 fixture + scenario at 2e2d5902
 # (132fdcbe plus 55658a44); no runtime strings extend this inventory.
 SAFE_FAILURE_CODES = frozenset("""
+FT_OWNER_CATALOG_OBSERVER_FAILED FT_IDENTITY_SCHEMA_MISSING FT_OWNER_RELATION_MISSING_AFTER_ADMISSION FT_OWNER_MARKER_MISSING_AFTER_ADMISSION
 ACTIVE_CONFIG_BINDING_DRIFT ACTIVE_CONFIG_INVALID ACTIVE_CONFIG_MISSING ACTIVE_CONFIG_MISSING_OR_AMBIGUOUS ACTIVE_CONFIG_QUERY_FAILED
 ACTIVE_CONFIG_STARTUP_BINDING_DRIFT ACTIVE_REVISION_JSON_CORRUPT ACTIVE_REVISION_MISSING ACTIVE_REVISION_QUERY_FAILED ACTIVE_REVISION_STATE_DRIFT
 ACTIVE_VERSION_INVALID ADVISORY_LOCK_STATUS_QUERY_FAILED ARTIFACT_AUTHORIZATION_INVALID ARTIFACT_DIGEST_MISMATCH ARTIFACT_INCOMPATIBLE_SCHEMA
@@ -82,7 +83,7 @@ SYSTEM_CLOCK_OVERFLOW TELEGRAM_API_CONFIG_INVALID TRUSTED_CONTEXT_INVALID TRUSTE
 SAFE_PHASES = frozenset("""
 functional_cleanup functional_prepare functional_scenario namespace_collect namespace_etc
 namespace_inputs namespace_mount namespace_target prepare_complete prepare_config
-prepare_core_ready prepare_core_start prepare_database prepare_external prepare_legacy_base
+prepare_ft_operator_base prepare_core_ready prepare_core_start prepare_database prepare_external prepare_legacy_base
 prepare_mock prepare_namespace prepare_pilot prepare_recovery prepare_release
 prepare_resolver prepare_signed_apply prepare_tools prepare_verifier_mounts prepare_webapp_wire
 sec_byob_scope sec_cleanup sec_factor_review sec_oidc_trust sec_prepare
@@ -90,7 +91,7 @@ sec_provider_outcome sec_request_boundary sec_reviewer sec_secret_outputs sec_we
 sec_webhook
 """.split())
 SAFE_STAGES = frozenset("""
-base-helper-build feature-core-build fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
+mini-app-lock mini-app-build fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
 isolated-test-public operator-kit-package pg-copy pg-create pg-init
 pg-port pg-ready pg-start preflight scenario-compile-only
 tls-ca tls-leaf tls-sign
@@ -142,7 +143,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-SIMPLIFIED-PROVISIONING-01', source=a.source, tree=a.tree,
+    result = dict(task='FT-PROVISIONING-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -169,24 +170,42 @@ def main(a):
         for rel in ('docs/development/DEV-10/migrations/001_isolated_identity_session.sql', 'docs/development/DEV-11/migrations/001_isolated_mfa.sql'):
             m.require((repo / rel).read_bytes() == subprocess.check_output(['git', '-C', str(repo), 'show', ORIGINAL_SOURCE + ':' + rel]), 'prior_sql_changed')
         m.require(not web.exists(), 'preserve_existing_web')
-        shutil.copytree(unpack / 'web', web)
-        owns_web = True
+        template = (repo / 'deploy/vds/config.pilot.json').read_bytes()
+        cfg = json.loads(template)
+        origin = 'https://genezis-platform.jcmir.ru'
+        m.require(cfg['public_origin'] == origin and cfg['allowed_browser_origins'] == [origin]
+                  and cfg['webauthn_rp_id'] == 'genezis-platform.jcmir.ru'
+                  and cfg['op_public_origin'] != origin, 'deployment_template_origin')
+        result.update(template_sha256=hashlib.sha256(template).hexdigest(), deployment_origin=origin)
+        retained = Path(a.retained).resolve()
+        core = m.regular(retained / 'genezis-core')
+        base = m.regular(retained / 'genezis-ft-base')
+        for path, digest in (
+            (core, '9bbc2a3cbe29fd4ca932bcdfd41858786e4effe32d709380984651b344462dd0'),
+            (base, '67e0242159f106a8667447fab4e5037b5014366fd768156bcc08e218d136f590'),
+        ):
+            data = path.read_bytes()
+            m.require(hashlib.sha256(data).hexdigest() == digest and m.elf_x86_64(data[:64]), 'retained_binary_invalid')
+            path.chmod(0o755)
         helpers = m.historical_utilities(repo)
-        _, node, _, _ = helpers.ensure_pinned_node(private)
-        # The non-default feature changes product code. Exactly one Core build.
-        commands.call('feature-core-build', ['cargo', '+1.85.0', 'build', '--locked', '--release', '-p', 'genezis-core', '--features', 'genezis-runtime/ft-provisioning'], timeout=1200)
-        core = m.regular(private / 'target/release/genezis-core')
-        m.require(m.elf_x86_64(core.read_bytes()[:64]), 'feature_core_not_elf')
-        # Build only S5 operator entry, never execute its ignored initializer here.
-        _, built, _ = commands.call('base-helper-build', ['cargo', '+1.85.0', 'test', '--locked', '--release', '-p', 'genezis-runtime', '--features', 'ft-provisioning', '--test', 'ft_base', '--no-run', '--message-format=json'], timeout=1200)
-        base = m.test_binary(built, 'ft_base')
-        m.require(m.elf_x86_64(Path(base).read_bytes()[:64]), 'base_helper_not_elf')
+        node_dir, node, npm, _ = helpers.ensure_pinned_node(private)
+        web_env = dict(env, PATH=str(node_dir) + os.pathsep + env.get('PATH', ''))
+        owns_web = True
+        commands.call('mini-app-lock', [str(npm), 'ci', '--engine-strict'], cwd=web.parent, env=web_env, timeout=300)
+        commands.call('mini-app-build', [str(npm), 'run', 'build'], cwd=web.parent, env=web_env, timeout=300)
+        helpers.verify_mini_app_dist(web)
+        files = {str(f.relative_to(web)): f.read_bytes() for f in web.rglob('*') if f.is_file()}
+        m.require(all(b'genezis.jcmir.ru' not in data for data in files.values()) and
+                  any(b'https://genezis-platform.jcmir.ru/app/' in data for data in files.values()), 'web_origin_invalid')
+        result.update(retained_artifact=16615690313, web_source=a.source,
+                      web_sha256={k: hashlib.sha256(v).hexdigest() for k,v in files.items()})
+        shutil.copytree(web, output / 'web')
         binaries = output / 'binaries'
         binaries.mkdir()
         for name, source in [('genezis-core', core), ('genezis-ft-base', Path(base))]:
             shutil.copyfile(source, binaries / name)
             (binaries / name).chmod(0o755)
-        result.update(core_source=a.source, core_tree=a.tree,
+        result.update(core_source='447d91ab40a982438a605f409487f581081aaa2b', core_tree='5afd90bed2e219f7ddaf346a66df1cb980410c16',
                       core_sha256=hashlib.sha256(core.read_bytes()).hexdigest(),
                       base_helper_sha256=hashlib.sha256(Path(base).read_bytes()).hexdigest(), toolchain='1.85.0')
         (binaries / 'PROVENANCE.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -197,7 +216,7 @@ def main(a):
         public = output / 'ISOLATED_TEST_OPERATOR_PUBLIC.pem'
         commands.call('isolated-test-public', ['openssl', 'pkey', '-in', str(key), '-pubout', '-out', str(public)])
         schemas = m.schema_inputs(repo, [repo / 'docs/development/DEV-10/migrations/001_isolated_identity_session.sql', repo / 'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), web=str(unpack / 'web'),
+        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), web=str(web),
                       phase0=str(unpack / 'migrations/phase0.sql'), schema10=str(schemas[0]), schema11=str(schemas[1]),
                       schema3=str(unpack / 'migrations/20261210_identity_bootstrap.sql'), operator_key=str(key),
                       deployment_id='ft-isolated-' + a.source[:12], release_id='ft-operator-' + a.source[:12],
@@ -271,6 +290,6 @@ def main(a):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('repo', 'archive', 'output', 'source', 'tree'):
+    for name in ('repo', 'retained', 'archive', 'output', 'source', 'tree'):
         parser.add_argument('--' + name, required=True)
     raise SystemExit(main(parser.parse_args()))
