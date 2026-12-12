@@ -135,6 +135,7 @@ pub struct TargetFixture {
     children: Vec<Child>,
     cleaned: bool,
     core: Option<Child>,
+    core_stderr: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
     browser_started: bool,
     mounts: Vec<PathBuf>,
 }
@@ -161,6 +162,7 @@ impl TargetFixture {
             children: Vec::new(),
             cleaned: false,
             core: None,
+            core_stderr: Default::default(),
             browser_started: false,
             mounts: Vec::new(),
         };
@@ -481,7 +483,7 @@ impl TargetFixture {
         {
             return Err(FixtureError("LIVE_ACT_CORE_LIFECYCLE_INVALID"));
         }
-        let child = Command::new("setpriv")
+        let mut child = Command::new("setpriv")
             .args([
                 "--reuid=10001",
                 "--regid=10001",
@@ -497,11 +499,153 @@ impl TargetFixture {
             .env("LIVE_ACT_DB_DSN", self.database_dsn()?)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .spawn()
             .map_err(err)?;
+        self.core_stderr = Default::default();
+        let capture = self.core_stderr.clone();
+        let mut pipe = child
+            .stderr
+            .take()
+            .ok_or(FixtureError("LIVE_ACT_CORE_CAPTURE_FAILED"))?;
+        // Private bounded memory; drain excess so the process cannot block.
+        std::thread::spawn(move || {
+            use std::io::Read;
+            let mut chunk = [0u8; 4096];
+            while let Ok(n) = pipe.read(&mut chunk) {
+                if n == 0 {
+                    break;
+                }
+                if let Ok(mut bytes) = capture.lock() {
+                    let keep = n.min(65536usize.saturating_sub(bytes.len()));
+                    bytes.extend_from_slice(&chunk[..keep]);
+                }
+            }
+        });
         self.core = Some(child);
         Ok(())
+    }
+    /// Safe actual snapshot BEFORE Drop/cleanup; raw stderr never serialized.
+    pub async fn startup_snapshot(&mut self, base: &str) -> serde_json::Value {
+        use std::os::unix::process::ExitStatusExt;
+        const CODES: &[&str] = &[
+            "HTTP_BIND_FAILED",
+            "UNKNOWN_OR_MIXED_STARTUP_PROFILE",
+            "INSTALLED_RELEASE_INVALID",
+            "PHASE0_BINDING_DRIFT",
+            "SIGNED_MIGRATION_HISTORY_DRIFT",
+            "CANONICAL_MIGRATION_HISTORY_INVALID",
+            "BOOTSTRAP_RUNTIME_UNAVAILABLE",
+            "BYOB_CUSTODY_UNAVAILABLE",
+            "TELEGRAM_API_CONFIG_INVALID",
+            "LIVE_PROVIDER_UNAVAILABLE",
+            "DB_REF_ENV_REQUIRED",
+            "CONFIG_INVALID",
+            "RELEASE_INVALID",
+            "SECRET_UNAVAILABLE",
+            "STORAGE_UNAVAILABLE",
+            "SCHEMA_INCOMPATIBLE",
+            "CLOCK_UNSAFE",
+            "RESTORE_BARRIER_CLOSED",
+            "RECOVERY_CONTROL_UNVERIFIED",
+            "RECOVERY_HISTORY_CONTRADICTION",
+            "RECOVERY_FENCE_INVALID",
+            "RECOVERY_GENERATION_INVALID",
+            "RECOVERY_CASE_INCOMPLETE",
+            "RECOVERY_TARGETS_UNVERIFIED",
+            "RECOVERY_RECEIPT_FENCE_MISMATCH",
+            "RESTORE_WATERMARK_UNAVAILABLE",
+            "RECOVERY_READY_ACK_REQUIRED",
+            "PROCESS_MODE_MISMATCH",
+            "SHUTTING_DOWN_DRAIN",
+            "POSTGRES_CONNECT_FAILED",
+            "DB_CLOCK_QUERY_FAILED",
+            "ACTIVE_CONFIG_STARTUP_BINDING_DRIFT",
+            "PENDING_CONFIG_AUTO_ACTIVATED",
+            "RECOVERY_STATE_INVALID",
+            "RECOVERY_STATE_UNVERIFIED",
+            "RECOVERY_TRUST_REQUIRED",
+            "PILOT_AUTH_PORT_UNAVAILABLE",
+            "BYOB_CUSTODY_ROOT_REQUIRED",
+            "OP_AUTHORITY_STORE_REQUIRED",
+            "DEPLOYMENT_ID_MISMATCH",
+            "INVALID_LISTEN_ADDR",
+            "RUNTIME_INIT_FAILED",
+            "DB_REF_ENV_MISSING",
+            "DB_REF_ENV_EMPTY",
+            "AUTH_FILE_PERMISSIONS_TOO_OPEN",
+            "AUTH_FILE_UNAVAILABLE",
+            "AUTH_FILE_READ_FAILED",
+            "RELEASE_MANIFEST_INVALID",
+            "STORAGE_ROOT_UNRESOLVED",
+            "TARGET_SCHEMA_UNRESOLVED",
+        ];
+        let live = self
+            .request(&serde_json::json!({"url":format!("{base}/health/live")}))
+            .ok();
+        let response = self
+            .request(&serde_json::json!({"url":format!("{base}/health/ready")}))
+            .ok();
+        let http_status = response.as_ref().and_then(|v| v["status"].as_u64());
+        let readiness_codes: Vec<&str> = CODES
+            .iter()
+            .copied()
+            .filter(|code| {
+                response
+                    .as_ref()
+                    .and_then(|v| v["body"]["codes"].as_array())
+                    .is_some_and(|v| v.iter().any(|v| v.as_str() == Some(*code)))
+            })
+            .collect();
+        let mut stderr_codes = Vec::new();
+        if let Ok(bytes) = self.core_stderr.lock() {
+            for code in CODES {
+                let exact = format!("genezis-core: {code}");
+                if bytes.split(|b| *b == b'\n').any(|line| {
+                    line == exact.as_bytes() || line.starts_with(format!("{exact}:").as_bytes())
+                }) {
+                    stderr_codes.push(*code);
+                }
+            }
+        }
+        let pid = self.core.as_ref().map(Child::id);
+        let exit = self.core.as_mut().and_then(|p| p.try_wait().ok().flatten());
+        let db_available = match self.connect().await {
+            Ok(mut c) => {
+                let ok = sqlx::query_scalar::<_, i32>("SELECT 1")
+                    .fetch_one(&mut c)
+                    .await
+                    .ok()
+                    == Some(1);
+                let _ = c.close().await;
+                ok
+            }
+            Err(_) => false,
+        };
+        let mut files = Vec::new();
+        for (label, path) in [
+            ("config", self.work.join("pilot.json")),
+            ("pg_ca", self.work.join("postgres-ca.crt")),
+            ("secrets_root", self.work.join("secrets")),
+            ("recovery", self.work.join("recovery.json")),
+            ("recovery_trust", self.work.join("recovery-trust.json")),
+            ("op_store", self.work.join("op-authority.json")),
+            (
+                "release_registry",
+                PathBuf::from("/etc/genezis/release-trust/registry.json"),
+            ),
+            (
+                "verifier_context",
+                PathBuf::from(genezis_runtime::installed_release_verifier::CONTEXT_PATH),
+            ),
+        ] {
+            let meta = fs::symlink_metadata(path).ok();
+            files.push(serde_json::json!({"label":label,"exists":meta.is_some(),"uid":meta.as_ref().map(|m|m.uid()),"mode":meta.as_ref().map(|m|m.mode()&0o7777)}));
+        }
+        serde_json::json!({"pid":pid,"running":pid.is_some()&&exit.is_none(),"exit_code":exit.as_ref().and_then(|e|e.code()),
+            "signal":exit.as_ref().and_then(|e|e.signal()),"http_status":http_status,"live_http_status":live.as_ref().and_then(|v|v["status"].as_u64()),
+            "ready_request_failed":response.is_none(),"live_request_failed":live.is_none(),"readiness_codes":readiness_codes,
+            "stderr_codes":stderr_codes,"db_available":db_available,"files":files})
     }
     pub fn stop_core(&mut self) -> Result<()> {
         let mut core = self
@@ -1195,7 +1339,14 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
         {
             break;
         }
-        if std::time::Instant::now() >= deadline {
+        if f.core
+            .as_mut()
+            .and_then(|p| p.try_wait().ok().flatten())
+            .is_some()
+            || std::time::Instant::now() >= deadline
+        {
+            let diagnostic = f.startup_snapshot(&core_http_url).await;
+            eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
             return Err(FixtureError("LIVE_ACT_REAL_CORE_NOT_READY"));
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;

@@ -1,5 +1,15 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Current — FT-STARTUP-RESCUE-02, 2026-12-12
+
+Owner transmitted Chief9's new directive, superseding RESCUE-01's stop and 1+1 limit for this task only. Base `1c54373f14a5c09b4c26701173547d76aafdec18`. Goal: start the existing product, FUNCTIONAL_TEST only. Existing Stream1, Stream4 and Stream5 personally execute; no new chats/subagents. S2/S3 IDLE. One file, one editor; results via GitHub.
+
+S1 owns runtime/startup paths and read-only inventory of all fixed startup branch codes. S4 exclusively edits both Rust/Python diagnostic filters, shared fixture, startup target/workflow/runner and environment setup. S5 read-only evaluates the existing accepted DEV01–36 synthetic preview for owner-local or closed access; owns only its narrow preview assessment. ROOT integrates and reports. Verify diagnostic completeness against actual startup branches BEFORE executing startup; retain all genuine fixed codes including ARTIFACT_* and TRUSTED_CONTEXT_INVALID, never raw private trace/credentials. Reuse existing verified release; rebuild Core/web only for demonstrated necessity.
+
+At most THREE targeted startup iterations TOTAL under RESCUE-02, including failed attempts. Continuous bounded diagnosis → specific cause → minimal fix → startup confirmation is authorized without repeated auditor dispositions. Address confirmed config/start order/diagnostic/environment/deployment input compatibility or minimal product startup defects within ownership. Do not weaken trust/readiness/auth gates, invent authority, alter Frozen D2 or create subsystems. Short component checks, never full functional CI4 or historical qualification. Stop the affected direction for substantial new architecture. ROOT records each exact source/tree/run and remaining iteration budget.
+
+Targets CORE_STARTED=true, CORE_READY=true, MINI_APP_HTTP_AVAILABLE=true with actual HTML/assets; short user smoke if inputs available. S5 may assess existing closed synthetic preview, never real bots/synthetic authority/public privileged endpoints or real Telegram PASS, no permanent server. Main/VDS/Cloudflare/real secrets unchanged; no deployment/merge without separate owner decision. Final truthful READY_FOR_CONTROLLED_FUNCTIONAL_DEPLOYMENT_REVIEW, READY_FOR_ISOLATED_OWNER_PREVIEW, BLOCKED_WITH_IDENTIFIED_ROOT_CAUSE or BLOCKED_ROOT_CAUSE_UNDETERMINED; avoid documentation instead of execution. Preserve prior evidence and progress until actual new result. Full scope: [directive](docs/auditor/OWNER_DIRECTIVES/2026-12-12_FT_STARTUP_RESCUE_02.md).
+
 ## Current — FT-STARTUP-RESCUE-01, 2026-12-11
 
 Owner explicitly resumes this NEW bounded task under [Chief9 directive](docs/auditor/OWNER_DIRECTIVES/2026-12-11_FT_STARTUP_RESCUE_01.md). FAST FUNCTIONAL CLOSURE remains closed with3/3 full runs consumed; no fourth full functional CI is permitted. Reuse verified release48617983071/archive SHA256ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a; no rebuild without an actual product-code need.
