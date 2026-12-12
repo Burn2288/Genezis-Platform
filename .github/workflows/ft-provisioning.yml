@@ -65,7 +65,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'push' &&
           github.ref == 'refs/heads/feat/functional-live-activation-01' &&
-          startsWith(github.event.head_commit.message, 'FT_TRUST_FINAL:') }}
+          startsWith(github.event.head_commit.message, 'FT_SINGLE_OWNER:') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -110,13 +110,7 @@ jobs:
           run-id: 48996686007
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/ft-accepted-bins
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: ft-corrected-helper-48997681701
-          run-id: 48997681701
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/ft-accepted-helper
-      - name: Install pinned toolchain for test harness only
+      - name: Install pinned toolchain for trust tools and harness
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - name: Prepare retained kit and run S3 once
         env:
