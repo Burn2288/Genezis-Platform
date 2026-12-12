@@ -91,7 +91,7 @@ sec_provider_outcome sec_request_boundary sec_reviewer sec_secret_outputs sec_we
 sec_webhook
 """.split())
 SAFE_STAGES = frozenset("""
-mini-app-lock mini-app-build fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
+trust-tools-build base-helper-build fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
 isolated-test-public operator-kit-package pg-copy pg-create pg-init
 pg-port pg-ready pg-start preflight scenario-compile-only
 tls-ca tls-leaf tls-sign
@@ -143,7 +143,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-PROVISIONING-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
+    result = dict(task='FT-INITIAL-TRUST-CLOSURE-01', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -156,6 +156,13 @@ def main(a):
 
     try:
         m.provenance(repo, a.source, a.tree)
+        # Only fixed FT codes and phases present in these exact tracked sources.
+        global SAFE_FAILURE_CODES, SAFE_PHASES
+        for name in ('tests/live_activation_fixture/mod.rs', 'tests/ft_provisioning.rs',
+                     'src/core_ops/ft_op.rs', 'src/core_ops/ft_active.rs', 'src/core_ops/ft_recovery.rs'):
+            src = (repo / 'crates/runtime' / name).read_text()
+            SAFE_FAILURE_CODES |= frozenset(re.findall(r'"(FT_[A-Z0-9_]{2,91})"', src))
+            SAFE_PHASES |= frozenset(re.findall(r'diagnostic_phase[(]"([a-z][a-z0-9_]{1,63})"', src))
         archive = m.regular(Path(a.archive).resolve())
         m.require(hashlib.sha256(archive.read_bytes()).hexdigest() == ARCHIVE_SHA, 'original_archive_checksum')
         m.verify_archive(archive, repo, ORIGINAL_SOURCE, ORIGINAL_TREE)
@@ -178,38 +185,43 @@ def main(a):
                   and cfg['op_public_origin'] != origin, 'deployment_template_origin')
         result.update(template_sha256=hashlib.sha256(template).hexdigest(), deployment_origin=origin)
         retained = Path(a.retained).resolve()
-        core = m.regular(retained / 'genezis-core')
-        base = m.regular(retained / 'genezis-ft-base')
-        for path, digest in (
-            (core, '9bbc2a3cbe29fd4ca932bcdfd41858786e4effe32d709380984651b344462dd0'),
-            (base, '67e0242159f106a8667447fab4e5037b5014366fd768156bcc08e218d136f590'),
-        ):
-            data = path.read_bytes()
-            m.require(hashlib.sha256(data).hexdigest() == digest and m.elf_x86_64(data[:64]), 'retained_binary_invalid')
-            path.chmod(0o755)
         helpers = m.historical_utilities(repo)
-        node_dir, node, npm, _ = helpers.ensure_pinned_node(private)
-        web_env = dict(env, PATH=str(node_dir) + os.pathsep + env.get('PATH', ''))
+        _, node, _, _ = helpers.ensure_pinned_node(private)
+        # Never rebuild Web. Compare the complete set with accepted run 48989644065.
+        expected = {
+            'index.html': '0145f4408bc1d8d6aa7f7e31aa3b523b71948dc6d15ed0b57137175265694ee4',
+            'assets/index-B9bLfAsM.css': 'c5f64f60e51f56d13cdbeeccac04e729838fdb13187c86990f67a0cf0a8d3748',
+            'assets/index-N15Y-Qco.js': 'ceb9e2b773dd51d97cac7c82d3e9b337f8f0460d570faf88718c73d0dab8f49a',
+            'vendor/telegram-web-app.js': 'baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267',
+        }
+        actual = {str(f.relative_to(retained)): hashlib.sha256(m.regular(f).read_bytes()).hexdigest()
+                  for f in retained.rglob('*') if f.is_file()}
+        m.require(actual == expected, 'retained_web_invalid')
         owns_web = True
-        commands.call('mini-app-lock', [str(npm), 'ci', '--engine-strict'], cwd=web.parent, env=web_env, timeout=300)
-        commands.call('mini-app-build', [str(npm), 'run', 'build'], cwd=web.parent, env=web_env, timeout=300)
+        shutil.copytree(retained, web)
         helpers.verify_mini_app_dist(web)
-        files = {str(f.relative_to(web)): f.read_bytes() for f in web.rglob('*') if f.is_file()}
-        m.require(all(b'genezis.jcmir.ru' not in data for data in files.values()) and
-                  any(b'https://genezis-platform.jcmir.ru/app/' in data for data in files.values()), 'web_origin_invalid')
-        result.update(retained_artifact=16615690313, web_source=a.source,
-                      web_sha256={k: hashlib.sha256(v).hexdigest() for k,v in files.items()})
+        result.update(retained_web_artifact=16623785288, web_source='6f46b42c2f999e360b8327efe90f902ee7df8d6e', web_sha256=actual)
         shutil.copytree(web, output / 'web')
+        # The FT authority module changes the runtime, the original helper cannot activate.
+        commands.call('trust-tools-build', ['cargo', '+1.85.0', 'build', '--locked', '--release',
+                      '-p', 'genezis-core', '-p', 'genezis-runtime', '--features', 'genezis-runtime/ft-provisioning',
+                      '--bin', 'genezis-core', '--bin', 'ft-initial-trust'], timeout=1200)
+        core = m.regular(private / 'target/release/genezis-core')
+        cli = m.regular(private / 'target/release/ft-initial-trust')
+        _, built, _ = commands.call('base-helper-build', ['cargo', '+1.85.0', 'test', '--locked', '--release', '-p', 'genezis-runtime', '--features', 'ft-provisioning', '--test', 'ft_base', '--no-run', '--message-format=json'], timeout=1200)
+        base = m.test_binary(built, 'ft_base')
+        for binary in (core, cli, base):
+            m.require(m.elf_x86_64(binary.read_bytes()[:64]), 'invalid_operator_binary')
         binaries = output / 'binaries'
         binaries.mkdir()
-        for name, source in [('genezis-core', core), ('genezis-ft-base', Path(base))]:
+        for name, source in [('genezis-core', core), ('genezis-ft-base', Path(base)), ('ft-initial-trust', cli)]:
             shutil.copyfile(source, binaries / name)
             (binaries / name).chmod(0o755)
-        result.update(core_source='447d91ab40a982438a605f409487f581081aaa2b', core_tree='5afd90bed2e219f7ddaf346a66df1cb980410c16',
+        result.update(core_source=a.source, core_tree=a.tree, trust_cli_sha256=hashlib.sha256(cli.read_bytes()).hexdigest(),
                       core_sha256=hashlib.sha256(core.read_bytes()).hexdigest(),
                       base_helper_sha256=hashlib.sha256(Path(base).read_bytes()).hexdigest(), toolchain='1.85.0')
         (binaries / 'PROVENANCE.json').write_text(json.dumps(result, indent=2) + '\n')
-        (binaries / 'SHA256SUMS').write_text(''.join(hashlib.sha256((binaries / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in ('genezis-core', 'genezis-ft-base')))
+        (binaries / 'SHA256SUMS').write_text(''.join(hashlib.sha256((binaries / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in ('genezis-core', 'genezis-ft-base', 'ft-initial-trust')))
         key = private / 'operator-test-key.pem'
         commands.call('isolated-test-key', ['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', str(key)])
         key.chmod(0o600)

@@ -28,3 +28,8 @@ tokio = { workspace = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { workspace = true, features = ["fs"] }
+
+[[bin]]
+name = "ft-initial-trust"
+path = "src/bin/ft-initial-trust.rs"
+required-features = ["ft-provisioning"]
