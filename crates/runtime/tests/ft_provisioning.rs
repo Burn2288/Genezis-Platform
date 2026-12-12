@@ -81,7 +81,7 @@ enum ClaimPhase {
 }
 async fn claimed(pilot: &PreparedPilot, phase: ClaimPhase) -> Result<Vec<String>> {
     let mut db = pilot.fixture.connect().await?;
-    let result = async {
+    let result: Result<Vec<String>> = async {
         let (schema_exists, relation_exists): (bool, bool) = sqlx::query_as(
             "SELECT to_regnamespace('dev10_identity') IS NOT NULL, to_regclass('dev10_identity.telegram_application') IS NOT NULL",
         ).fetch_one(&mut db).await.map_err(|_| FixtureError("FT_OWNER_CATALOG_OBSERVER_FAILED"))?;
