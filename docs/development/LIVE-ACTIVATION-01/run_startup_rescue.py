@@ -7,6 +7,9 @@ RELEASE = '638aba1dc20242ed5c0fbea901820aac131bf445'
 TREE = 'be73ffcbc23e1158fb72f42ae055f332d454b488'
 SHA = 'ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a'
 TARGET = 'live_activation_startup_rescue'
+REUSED_CORE_SOURCE='a99afdf659a18ec1ad86c64d45ed0db7dbc11111'
+REUSED_CORE_TREE='b06a8be52b26b1061ea088b29d66e1f62f8b659a'
+REUSED_CORE_SHA='523b1f465636e235a89dc064af2c902bdf1bea43b0b3c5fafc085f591cdb7124'
 
 @functools.lru_cache(maxsize=2)
 def startup_safe_labels(repo=None):
@@ -25,12 +28,12 @@ def safe_record(value):
     labels={'config','pg_ca','secrets_root','recovery','recovery_trust','op_store','release_registry','verifier_context'}
     codes=startup_safe_labels()
     result={}
-    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes'):
+    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes','assets_count'):
         v=value.get(k)
         if v is None or type(v) is int and 0 <= v <= 2**31: result[k]=v
-    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete'):
+    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete','runtime_audience_matches'):
         if type(value.get(k)) is bool: result[k]=value[k]
-    for k in ('readiness_codes','stderr_codes','stdout_codes'):
+    for k in ('readiness_codes','stderr_codes','stdout_codes','runtime_codes'):
         if isinstance(value.get(k),list):
             result[k]=sorted({c for c in value[k] if isinstance(c,str) and c in codes})
             if any(not isinstance(c,str) or c not in codes for c in value[k]):result['diagnostic_evidence_gap']=True
@@ -85,7 +88,7 @@ def main(a):
     try:
         m.provenance(repo,a.source,a.tree)
         changed=m.git(repo,'diff','--name-only',RELEASE,'HEAD','--','crates','apps','Cargo.toml','Cargo.lock').splitlines()
-        m.require(product_delta_allowed(changed,a.build_patched_core),'release_product_source_changed')
+        m.require(product_delta_allowed(changed,a.build_patched_core or bool(a.reuse_patched_core)),'release_product_source_changed')
         archive=m.regular(Path(a.archive).resolve())
         m.require(hashlib.sha256(archive.read_bytes()).hexdigest()==SHA,'existing_release_checksum_mismatch')
         m.verify_archive(archive,repo,RELEASE,TREE)
@@ -99,6 +102,19 @@ def main(a):
         chosen_core=original_core
         result.update(original_core_sha256=hashlib.sha256(original_core.read_bytes()).hexdigest(),
                       core_origin='verified_archive',core_source=RELEASE,core_tree=TREE)
+        if a.reuse_patched_core:
+            directory=Path(a.reuse_patched_core).resolve()
+            chosen_core=m.regular(directory/'genezis-core')
+            metadata=json.loads(m.regular(directory/'PROVENANCE.json').read_text())
+            m.require(metadata.get('core_sha256')==REUSED_CORE_SHA and metadata.get('core_source')==REUSED_CORE_SOURCE and metadata.get('core_tree')==REUSED_CORE_TREE,'reused_core_provenance_mismatch')
+            m.require(metadata.get('archive_sha256')==SHA and metadata.get('release_source')==RELEASE,'reused_core_archive_mismatch')
+            m.require(m.regular(directory/'genezis-core.sha256').read_text()==REUSED_CORE_SHA+'  genezis-core\n','reused_core_checksum_file_mismatch')
+            m.require(hashlib.sha256(chosen_core.read_bytes()).hexdigest()==REUSED_CORE_SHA,'reused_core_checksum_mismatch')
+            since_build=m.git(repo,'diff','--name-only',REUSED_CORE_SOURCE,'HEAD','--','crates','apps','Cargo.toml','Cargo.lock').splitlines()
+            m.require(product_delta_allowed(since_build,False),'reused_core_product_source_changed')
+            chosen_core.chmod(0o755) # GitHub artifact transport does not preserve executable mode.
+            result.update(core_origin='reused_patched_artifact',core_source=REUSED_CORE_SOURCE,core_tree=REUSED_CORE_TREE,
+                          core_build_toolchain='1.85.0',core_artifact_run=48958723593)
         if a.build_patched_core:
             # Proven numeric version-binding defect only. Exactly one release
             # Core build; no frontend build, packaging, or archive replacement.
@@ -157,7 +173,7 @@ def main(a):
     return 0 if result['status']=='SMOKE_PASSED' else 1
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--preflight',action='store_true');p.add_argument('--build-patched-core',action='store_true');p.add_argument('--archive');p.add_argument('--output');p.add_argument('--source');p.add_argument('--tree');p.add_argument('--iteration',choices=['diagnostic','confirmation'])
+    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--preflight',action='store_true');core=p.add_mutually_exclusive_group();core.add_argument('--build-patched-core',action='store_true');core.add_argument('--reuse-patched-core');p.add_argument('--archive');p.add_argument('--output');p.add_argument('--source');p.add_argument('--tree');p.add_argument('--iteration',choices=['diagnostic','confirmation'])
     a=p.parse_args()
     if a.preflight:raise SystemExit(preflight_labels(a.repo))
     if not all((a.archive,a.output,a.source,a.tree,a.iteration)):p.error('missing startup execution inputs')
