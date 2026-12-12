@@ -2,7 +2,7 @@
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 use genezis_runtime::{
     config,
-    core_ops::ft_base,
+    core_ops::{ft_active, ft_base},
     postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
     secret_resolver::{SecretRef, SecretResolver},
 };
@@ -19,6 +19,38 @@ async fn operator_run() -> Result<(), &'static str> {
     let bytes =
         std::fs::read(required("GENEZIS_FT_BASE_CONFIG")?).map_err(|_| "FT_BASE_CONFIG_INVALID")?;
     let cfg = config::from_bytes(&bytes).map_err(|_| "FT_BASE_CONFIG_INVALID")?;
+    let action = std::env::var("GENEZIS_FT_BASE_ACTION").unwrap_or_else(|_| "initialize".into());
+    let trust_dir = if action == "activate" {
+        let dir = std::path::PathBuf::from(required("GENEZIS_FT_BASE_INITIAL_TRUST")?);
+        let runtime = std::path::PathBuf::from(required("GENEZIS_FT_BASE_RUNTIME_DIR")?);
+        // The exact genuine inputs verified by S1/S5 must be the service inputs.
+        use std::os::unix::fs::MetadataExt;
+        for name in ["op-authority.json", "recovery.json", "recovery-trust.json"] {
+            let installed = runtime.join(name);
+            let metadata = std::fs::symlink_metadata(&installed)
+                .map_err(|_| "FT_INITIAL_RUNTIME_INPUT_MISMATCH")?;
+            if !metadata.is_file()
+                || metadata.uid() != 10001
+                || metadata.mode() & 0o7777 != 0o600
+                || std::fs::read(&installed).map_err(|_| "FT_INITIAL_RUNTIME_INPUT_MISMATCH")?
+                    != std::fs::read(dir.join(name))
+                        .map_err(|_| "FT_INITIAL_RUNTIME_INPUT_MISMATCH")?
+            {
+                return Err("FT_INITIAL_RUNTIME_INPUT_MISMATCH");
+            }
+        }
+        if std::fs::read(runtime.join("ft.pilot.json"))
+            .map_err(|_| "FT_INITIAL_RUNTIME_INPUT_MISMATCH")?
+            != bytes
+        {
+            return Err("FT_INITIAL_RUNTIME_INPUT_MISMATCH");
+        }
+        Some(dir)
+    } else if action == "initialize" {
+        None
+    } else {
+        return Err("FT_BASE_ACTION_INVALID");
+    };
     let root = cfg
         .value("secrets_root")
         .and_then(|v| v.as_str())
@@ -46,19 +78,45 @@ async fn operator_run() -> Result<(), &'static str> {
         .map_err(|_| "FT_BASE_DATABASE_UNAVAILABLE")?;
     let auth = required("GENEZIS_FT_BASE_AUTHORIZATION")?;
     let trust = required("GENEZIS_FT_BASE_RELEASE_TRUST")?;
-    let outcome = ft_base::initialize_operator_base(
-        &mut db,
-        &cfg,
-        std::path::Path::new(&auth),
-        std::path::Path::new(&trust),
-        &database,
-    )
-    .await;
+    let outcome = if let Some(dir) = trust_dir {
+        ft_active::activate(
+            &mut db,
+            &bytes,
+            std::path::Path::new(&auth),
+            std::path::Path::new(&trust),
+            &database,
+            &dir,
+        )
+        .await
+        .map(|_| ())
+        .map_err(|code| {
+            if code == "FT_ALREADY_ACTIVE" {
+                "FT_ALREADY_ACTIVE"
+            } else {
+                "FT_INITIAL_ACTIVATION_FAILED"
+            }
+        })
+    } else {
+        ft_base::initialize_operator_base(
+            &mut db,
+            &cfg,
+            std::path::Path::new(&auth),
+            std::path::Path::new(&trust),
+            &database,
+        )
+        .await
+        .map(|_| ())
+        .map_err(|e| e.code())
+    };
     db.close()
         .await
         .map_err(|_| "FT_BASE_DATABASE_UNAVAILABLE")?;
-    outcome.map_err(|e| e.code())?;
-    println!("FT_BASE_INITIALIZED=true");
+    outcome?;
+    if action == "activate" {
+        println!("FT_INITIAL_ACTIVE=true");
+    } else {
+        println!("FT_BASE_INITIALIZED=true");
+    }
     Ok(())
 }
 #[tokio::test]
