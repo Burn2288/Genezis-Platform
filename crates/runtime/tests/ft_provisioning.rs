@@ -137,6 +137,13 @@ fn closed(pilot: &PreparedPilot, cookie: &str, csrf: &str) -> Result<()> {
     Ok(())
 }
 async fn scenario(pilot: &PreparedPilot) -> Result<()> {
+    require(
+        pilot
+            .ft_activation_receipt
+            .as_ref()
+            .is_some_and(|receipt| !receipt.is_empty()),
+        "FT_GENUINE_INITIAL_ACTIVE_RECEIPT_REQUIRED",
+    )?;
     let owner: u64 = pilot
         .fixture
         .inputs
