@@ -1069,6 +1069,17 @@ pub(crate) async fn startup_profile(
     }
 }
 
+/// Compare mathematical versions, never PositiveInteger's compact Display form
+/// against decimal SQL formatting. SQL zero is not a valid config revision.
+pub(crate) fn active_config_version_matches(
+    configured: &PositiveInteger,
+    sql_version: u64,
+) -> Result<bool, ConfigNativeError> {
+    let expected: PositiveInteger = sql_version.to_string().parse()
+        .map_err(|_| ConfigNativeError::InvalidState("ACTIVE_VERSION_INVALID"))?;
+    Ok(configured == &expected)
+}
+
 /// Startup readback helper: loads strictly the current `ACTIVE` configuration pointer
 /// and reports any `PENDING_RESTART` candidate WITHOUT ever auto-activating it.
 pub async fn load_active_config_for_startup(
@@ -1100,7 +1111,11 @@ pub async fn load_active_config_for_startup(
             .map_err(|_| ConfigNativeError::ConfigInvalid("ACTIVE_CONFIG_INVALID"))?;
         if &actual != digest
             || parsed.deployment_id().as_str() != deployment
-            || parsed.config_version().to_string() != version.to_string()
+            || !active_config_version_matches(
+                parsed.config_version(),
+                u64::try_from(*version)
+                    .map_err(|_| ConfigNativeError::InvalidState("ACTIVE_VERSION_INVALID"))?,
+            )?
         {
             return Err(ConfigNativeError::InvalidState(
                 "ACTIVE_CONFIG_BINDING_DRIFT",
@@ -2732,5 +2747,26 @@ mod tests {
             assert_response_redacted(b"{\"leak\":\"dev21.op_proof.01\"}", &auth),
             Err(ConfigNativeError::Internal("AUTH_MATERIAL_LEAK_BLOCKED"))
         );
+    }
+}
+
+#[cfg(test)]
+mod startup_version_regression {
+    use super::active_config_version_matches;
+
+    #[test]
+    fn matching_sql_revision_uses_mathematical_equality() {
+        // All three spellings must agree with the actual BIGINT revision 1.
+        for input in ["1", "1.0", "1e0"] {
+            let version = input.parse().unwrap();
+            assert!(active_config_version_matches(&version, 1).unwrap());
+            assert!(!active_config_version_matches(&version, 2).unwrap());
+        }
+    }
+
+    #[test]
+    fn zero_sql_revision_is_rejected() {
+        let version = "1".parse().unwrap();
+        assert!(active_config_version_matches(&version, 0).is_err());
     }
 }
