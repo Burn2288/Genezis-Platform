@@ -95,9 +95,31 @@ mod cli {
         }
         Ok(key)
     }
-    fn pins_check(pins: &Value) -> Result<()> {
+    fn initial_mode() -> Result<bool> {
+        match std::env::var("GENEZIS_FT_INITIAL_MODE") {
+            Err(std::env::VarError::NotPresent) => Ok(false),
+            Ok(value) if value == "single-owner-v1" => Ok(true),
+            _ => Err("FT_TRUST_INITIAL_MODE_INVALID"),
+        }
+    }
+    fn pins_check(pins: &Value, single: bool) -> Result<()> {
+        let fields = pins.as_object().ok_or("FT_TRUST_PINS_INVALID")?;
+        if single {
+            if fields.len() != 3
+                || pins.get("mode").and_then(Value::as_str) != Some("single-owner-v1")
+            {
+                return Err("FT_TRUST_PINS_INVALID");
+            }
+        } else if fields.len() != 6 {
+            return Err("FT_TRUST_PINS_INVALID");
+        }
+        let roles: &[&str] = if single {
+            &["issuer", "cold"]
+        } else {
+            &["issuer", "requester", "authorizer", "cold"]
+        };
         let mut keys = Vec::new();
-        for role in ["issuer", "requester", "authorizer", "cold"] {
+        for &role in roles {
             let raw = pins
                 .get(role)
                 .and_then(Value::as_str)
@@ -107,6 +129,9 @@ mod cli {
                 return Err("FT_TRUST_PINS_INVALID");
             }
             keys.push(decoded);
+        }
+        if single {
+            return Ok(());
         }
         let requester = pins
             .get("requester_id")
@@ -133,6 +158,7 @@ mod cli {
         {
             return Err("FT_TRUST_OPERATOR_REQUIRED");
         }
+        let single = initial_mode()?;
         let mut iter = std::env::args().skip(1);
         let command = iter.next().ok_or("FT_TRUST_ARGUMENT_INVALID")?;
         let mut args = BTreeMap::new();
@@ -169,7 +195,16 @@ mod cli {
             return Err("FT_TRUST_CONFIG_INVALID");
         }
         let pins = json(&dir.join("pins.json"))?;
-        pins_check(&pins)?;
+        pins_check(&pins, single)?;
+        if single
+            && (fs::symlink_metadata(dir.join("requester.sig")).is_ok()
+                || fs::symlink_metadata(dir.join("authorizer.sig")).is_ok())
+        {
+            return Err("FT_TRUST_PINS_INVALID");
+        }
+        if single && command == "sign" {
+            return Err("FT_TRUST_SIGN_NOT_ALLOWED_SINGLE");
+        }
         let elapsed = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_err(|_| "FT_TRUST_CLOCK_INVALID")?;

@@ -9,8 +9,9 @@ export FT_INSTALL_MODE="$mode"
 [ "$#" -eq 3 ] || { echo 'usage: ft_install.sh [--refresh-context] KIT_DIR EXTERNAL_OPERATOR_PUBLIC.pem PRIVATE_INPUTS_DIR' >&2; exit 64; }
 export FT_KIT="$1" FT_OPERATOR_PUBLIC="$2" FT_INPUTS="$3"
 python3 -I - <<'PY'
-import os,pathlib,subprocess,hashlib,json,shutil,stat,datetime,pwd,grp
+import os,pathlib,subprocess,hashlib,json,shutil,stat,datetime,pwd,grp,base64
 try:
+ initial_mode=os.environ.get('GENEZIS_FT_INITIAL_MODE');assert initial_mode in [None,'single-owner-v1']
  kit=pathlib.Path(os.environ['FT_KIT']);pub=pathlib.Path(os.environ['FT_OPERATOR_PUBLIC']);inputs=pathlib.Path(os.environ['FT_INPUTS'])
  assert all(p.is_absolute() and p.resolve()==p for p in [kit,pub,inputs])
  assert not pub.is_relative_to(kit) and pub.is_file() and not pub.is_symlink()
@@ -47,8 +48,16 @@ try:
  for name in ['ft.pilot.json','pg-ca.crt','recovery.json','recovery-trust.json','op-authority.json','ft.env']:
   p=inputs/name;assert p.is_file() and not p.is_symlink() and p.stat().st_uid==0 and p.stat().st_mode&0o077==0
  # Genuine offline signatures/OP/recovery must exist BEFORE install, not placeholders.
+ assert 'GENEZIS_FT_INITIAL_MODE' not in (inputs/'ft.env').read_text() # Preparation/helper only, NEVER Core.
  initial=inputs/'initial-trust';assert initial.is_dir() and not initial.is_symlink() and initial.stat().st_uid==0 and initial.stat().st_mode&0o077==0
- trust_names=['permit.json','pins.json','issuer.sig','requester.sig','authorizer.sig','op-authority.json','recovery.json','recovery-trust.json']
+ trust_names=['permit.json','pins.json','issuer.sig','op-authority.json','recovery.json','recovery-trust.json']
+ if initial_mode=='single-owner-v1':
+  pins=json.loads((initial/'pins.json').read_bytes());assert set(pins)=={'mode','issuer','cold'} and pins['mode']==initial_mode
+  der=subprocess.run(['openssl','pkey','-pubin','-in',str(pub),'-outform','DER'],check=True,capture_output=True).stdout
+  assert len(der)==44 and der[:12].hex()=='302a300506032b6570032100'
+  release_pin=base64.b64encode(der[12:]).decode();assert release_pin not in [pins['issuer'],pins['cold']]
+  assert all(not (initial/n).exists() and not (initial/n).is_symlink() for n in ['requester.sig','authorizer.sig'])
+ else:trust_names+=['requester.sig','authorizer.sig']
  for name in trust_names:
   p=initial/name;assert p.is_file() and not p.is_symlink() and p.stat().st_uid==0 and p.stat().st_mode&0o7777==0o600
  for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (inputs/name).read_bytes()==(initial/name).read_bytes()
@@ -56,6 +65,7 @@ try:
  assert hashlib.sha256(offline.read_bytes()).hexdigest()==prov['initial_trust_cli_sha256']
  # Do not weaken profile or print potentially private verification diagnostics.
  verify_env={k:v for k,v in os.environ.items() if k in ['PATH','LANG','LC_ALL']};verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+ if initial_mode=='single-owner-v1':verify_env['GENEZIS_FT_INITIAL_MODE']=initial_mode
  assert subprocess.run([str(offline),'verify','--dir',str(initial),'--config',str(inputs/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
  secrets=inputs/'secrets';assert secrets.is_dir() and not secrets.is_symlink()
  for p in secrets.rglob('*'):
@@ -91,7 +101,7 @@ try:
  installed_initial=operator/'initial-trust';installed_initial.mkdir(mode=0o700)
  for name in trust_names:
   shutil.copyfile(initial/name,installed_initial/name);(installed_initial/name).chmod(0o600)
- # Only the eight protected trust/state inputs are copied; NEVER signer private keys.
+ # Only the selected protected trust/state inputs are copied; NEVER signer private keys.
  shutil.copyfile(root/'operator/release-authorization.json',operator/'release-authorization.json');(operator/'release-authorization.json').chmod(0o600)
  assert not (state/'secrets').exists(), 'preserve_existing_secrets'
  shutil.copytree(secrets,state/'secrets')
