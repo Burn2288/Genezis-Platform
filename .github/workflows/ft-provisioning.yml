@@ -9,11 +9,63 @@ concurrency:
   group: ft-provisioning-single-scenario
   cancel-in-progress: false
 jobs:
+  activation-helper:
+    if: startsWith(github.event.head_commit.message, 'FT_HELPER_ONLY:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Rebuild only activation helper and exercise version predicate
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          cargo +1.85.0 test --locked --release -p genezis-runtime --features ft-provisioning --test ft_base --no-run --message-format=json > "$RUNNER_TEMP/compiled.json"
+          python3 - <<'PY'
+          import json, os, pathlib, shutil, subprocess, hashlib
+          tmp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          out = tmp / 'corrected-helper'
+          out.mkdir()
+          records = [json.loads(line) for line in (tmp/'compiled.json').read_text().splitlines()]
+          exe, libs = [], {}
+          for r in records:
+              if r.get('reason') != 'compiler-artifact': continue
+              n = r['target']['name']
+              if n == 'ft_base' and r.get('executable'): exe.append(r['executable'])
+              if n in ['genezis_runtime','genezis_contracts']:
+                  libs[n] = next(f for f in r['filenames'] if f.endswith('.rlib'))
+          assert len(exe)==1 and len(libs)==2
+          src = """
+          use genezis_runtime::core_ops::ft_active::initial_version;
+          fn main() {
+              for (v, expected) in [("1", true), ("1e0", true), ("2", false), ("10", false)] {
+                  assert_eq!(initial_version(&v.parse().unwrap()), expected);
+              }
+          }
+          """
+          args = ['rustc','+1.85.0','--edition=2024','-L','dependency=target/release/deps']
+          for n,f in libs.items(): args.extend(['--extern',n+'='+f])
+          subprocess.run(args+['-o',str(tmp/'version-check'),'-'],input=src,text=True,check=True)
+          subprocess.run([str(tmp/'version-check')],check=True)
+          helper = out/'genezis-ft-base'
+          shutil.copyfile(exe[0],helper)
+          digest = hashlib.sha256(helper.read_bytes()).hexdigest()
+          info = dict(source=os.environ['GITHUB_SHA'],tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),base_helper_sha256=digest,version_predicate='PASS',scenario='NOT_RUN',toolchain='1.85.0')
+          (out/'PROVENANCE.json').write_text(json.dumps(info,indent=2))
+          (out/'SHA256SUMS').write_text(digest+'  genezis-ft-base\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ft-corrected-helper-${{ github.run_id }}
+          path: ${{ runner.temp }}/corrected-helper/
+          if-no-files-found: error
+          retention-days: 7
   provisioning:
     if: >-
       ${{ github.event_name == 'push' &&
           github.ref == 'refs/heads/feat/functional-live-activation-01' &&
-          startsWith(github.event.head_commit.message, 'FT_FINAL_CONFIRM:') }}
+          startsWith(github.event.head_commit.message, 'FT_TRUST_CONFIRM:') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -48,11 +100,11 @@ jobs:
           path: ${{ runner.temp }}/ft-original-release
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: ft-provisioning-binaries-48970473178
-          run-id: 48970473178
+          name: ft-final-web-48989644065
+          run-id: 48989644065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/ft-retained
-      - name: Install toolchain for scenario only
+      - name: Install pinned toolchain for FT operator components
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - name: Prepare retained kit and run S3 once
         env:

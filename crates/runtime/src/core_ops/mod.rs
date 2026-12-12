@@ -13,6 +13,10 @@ pub mod browser_session;
 pub mod ft_access;
 #[cfg(feature = "ft-provisioning")]
 pub mod ft_base;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub mod ft_active;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub mod ft_recovery;
 pub mod config_native;
 pub mod detectors;
 pub mod entry;

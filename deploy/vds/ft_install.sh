@@ -46,6 +46,17 @@ try:
  # Required REAL operator inputs. No fake defaults, genesis DTO or OP grant seed.
  for name in ['ft.pilot.json','pg-ca.crt','recovery.json','recovery-trust.json','op-authority.json','ft.env']:
   p=inputs/name;assert p.is_file() and not p.is_symlink() and p.stat().st_uid==0 and p.stat().st_mode&0o077==0
+ # Genuine offline signatures/OP/recovery must exist BEFORE install, not placeholders.
+ initial=inputs/'initial-trust';assert initial.is_dir() and not initial.is_symlink() and initial.stat().st_uid==0 and initial.stat().st_mode&0o077==0
+ trust_names=['permit.json','pins.json','issuer.sig','requester.sig','authorizer.sig','op-authority.json','recovery.json','recovery-trust.json']
+ for name in trust_names:
+  p=initial/name;assert p.is_file() and not p.is_symlink() and p.stat().st_uid==0 and p.stat().st_mode&0o7777==0o600
+ for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (inputs/name).read_bytes()==(initial/name).read_bytes()
+ offline=kit/'operator/genezis-ft-initial-trust';assert offline.is_file() and not offline.is_symlink()
+ assert hashlib.sha256(offline.read_bytes()).hexdigest()==prov['initial_trust_cli_sha256']
+ # Do not weaken profile or print potentially private verification diagnostics.
+ verify_env={k:v for k,v in os.environ.items() if k in ['PATH','LANG','LC_ALL']};verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+ assert subprocess.run([str(offline),'verify','--dir',str(initial),'--config',str(inputs/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
  secrets=inputs/'secrets';assert secrets.is_dir() and not secrets.is_symlink()
  for p in secrets.rglob('*'):
   assert not p.is_symlink();assert p.stat().st_mode&0o077==0 and p.stat().st_uid==0
@@ -77,6 +88,10 @@ try:
  state.chmod(0o755);(state/'config').chmod(0o755);(state/'env').chmod(0o700)
  operator=state/'operator';assert not operator.exists();operator.mkdir(mode=0o700)
  for name in ['ft.pilot.json','pg-ca.crt']:shutil.copyfile(inputs/name,operator/name);(operator/name).chmod(0o600)
+ installed_initial=operator/'initial-trust';installed_initial.mkdir(mode=0o700)
+ for name in trust_names:
+  shutil.copyfile(initial/name,installed_initial/name);(installed_initial/name).chmod(0o600)
+ # Only the eight protected trust/state inputs are copied; NEVER signer private keys.
  shutil.copyfile(root/'operator/release-authorization.json',operator/'release-authorization.json');(operator/'release-authorization.json').chmod(0o600)
  assert not (state/'secrets').exists(), 'preserve_existing_secrets'
  shutil.copytree(secrets,state/'secrets')
@@ -98,6 +113,8 @@ try:
   subprocess.run(['mount','--bind',str(p),str(p)],check=True,capture_output=True);subprocess.run(['mount','-o','remount,bind,ro',str(p)],check=True,capture_output=True)
  # Verify real bundle; never copy a binary under an old manifest.
  assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest',str(root/'runtime/release.json'),'--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],capture_output=True).returncode==0
+ for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (state/'config'/name).read_bytes()==(installed_initial/name).read_bytes()
+ assert subprocess.run([str(root/'operator/genezis-ft-initial-trust'),'verify','--dir',str(installed_initial),'--config',str(operator/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
  shutil.copyfile(root/'deploy/vds/genezis-ft.service','/etc/systemd/system/genezis-ft.service')
  current=pathlib.Path('/opt/genezis-platform/current');assert not current.exists() and not current.is_symlink(), 'preserve_existing_current';current.symlink_to(root)
  print('FT_FILES_INSTALLED_NOT_STARTED')
