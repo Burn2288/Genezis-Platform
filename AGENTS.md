@@ -1,5 +1,9 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Current — FT-SIMPLIFIED-PROVISIONING-01
+
+[Директива v1 и назначение файлов](docs/auditor/OWNER_DIRECTIVES/FT_SIMPLIFIED_PROVISIONING_v1.md) действуют до предыдущих распоряжений в части нового задания. Только существующие S1–S5 и ROOT.
+
 ## FT-STARTUP-FINAL-CONFIRMATION — 2026-12-12
 
 [Поручение](docs/auditor/OWNER_DIRECTIVES/2026-12-12_FT_STARTUP_FINAL_CONFIRMATION.md) имеет отдельный лимит в один запуск ROOT. S1 ведёт проверку HTTP в startup target, S4 ведёт fixture, runner, workflow и комплект для VDS. Только существующие Core 16610359313, web и migrations. Продукт не пересобирать. После запуска остановиться. Main, VDS, Cloudflare, реальные секреты и Frozen D2 не менять.
