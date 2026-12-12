@@ -1640,3 +1640,106 @@ impl PreparedPilot {
         )
     }
 }
+
+impl PreparedPilot {
+    /// One anonymous first-view capture only; no login/session injection or suite.
+    /// S1 calls before cleanup and records the returned boolean separately.
+    pub fn first_browser_screenshot(&mut self) -> Result<bool> {
+        if self.fixture.browser_started {
+            return Err(FixtureError("LIVE_ACT_BROWSER_ALREADY_STARTED"));
+        }
+        self.fixture.browser_started = true;
+        let chrome = self.fixture.inputs.path("CHROME_BIN")?;
+        if chrome == Path::new("/usr/bin/false") || !chrome.is_file() {
+            return Ok(false);
+        }
+        let work = self.fixture.work.join("first-browser");
+        fs::create_dir(&work).map_err(err)?;
+        fs::set_permissions(&work, fs::Permissions::from_mode(0o700)).map_err(err)?;
+        std::os::unix::fs::chown(&work, Some(10001), Some(10001)).map_err(err)?;
+        let png = work.join("first-interface.png");
+        let mut child = Command::new("setsid")
+            .arg(chrome)
+            .args([
+                "--headless=new",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-dev-shm-usage",
+                "--disable-background-networking",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--hide-scrollbars",
+                "--window-size=1280,900",
+                "--timeout=15000",
+                "--virtual-time-budget=3000",
+            ])
+            .arg(format!(
+                "--user-data-dir={}",
+                work.join("profile").display()
+            ))
+            .arg(format!(
+                "--ignore-certificate-errors-spki-list={}",
+                self.chromium_spki
+            ))
+            .arg(format!("--screenshot={}", png.display()))
+            .arg(format!("{}/app/", self.origin))
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", &work)
+            .env("TMPDIR", &work)
+            .env("LANG", "C.UTF-8")
+            .uid(10001)
+            .gid(10001)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(err)?;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let status = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break Some(status),
+                Ok(None) if std::time::Instant::now() < deadline => {
+                    std::thread::sleep(std::time::Duration::from_millis(50))
+                }
+                _ => break None,
+            }
+        };
+        // Own isolated process group only; reap Chrome and any remaining helpers.
+        let _ = Command::new("kill")
+            .args(["-KILL", "--", &format!("-{}", child.id())])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        let _ = child.wait();
+        if !status.is_some_and(|s| s.success()) {
+            return Ok(false);
+        }
+        let meta = fs::symlink_metadata(&png).map_err(err)?;
+        if !meta.is_file()
+            || meta.file_type().is_symlink()
+            || meta.uid() != 10001
+            || meta.len() > 2 * 1024 * 1024
+        {
+            return Ok(false);
+        }
+        let bytes = fs::read(png).map_err(err)?;
+        if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return Ok(false);
+        }
+        let path = self
+            .fixture
+            .inputs
+            .path("SCREENSHOT_DIR")?
+            .join("first-interface.png");
+        use std::io::Write;
+        let mut file = fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o600)
+            .open(path)
+            .map_err(err)?;
+        file.write_all(&bytes).map_err(err)?;
+        Ok(true)
+    }
+}
