@@ -1160,6 +1160,11 @@ pub async fn prepare(target: &str) -> Result<PreparedPilot> {
 /// or ordinary pilot startup. Only disposable operator inputs are provisioned.
 #[cfg(feature = "ft-provisioning")]
 pub async fn prepare_ft_provisioning() -> Result<PreparedPilot> {
+    // S5's real operator API requires explicit selection in this process too.
+    // Never set process-global env from a multithreaded async test.
+    if env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1") {
+        return Err(FixtureError("FT_FIXTURE_PARENT_PROFILE_REQUIRED"));
+    }
     prepare_profile("security", true).await
 }
 async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilot> {
@@ -1294,16 +1299,18 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         source_tree: f.inputs.get("SOURCE_TREE")?,
         from_schema: 2,
     };
-    diagnostic_phase("prepare_legacy_base");
-    let _base = f
-        .initialize_legacy_base(
-            &entries,
-            &fs::read(&authorization).map_err(err)?,
-            &trust,
-            expected,
-            TrustedTime::KnownUtc(&now),
-        )
-        .await?;
+    if !ft_operator {
+        diagnostic_phase("prepare_legacy_base");
+        let _base = f
+            .initialize_legacy_base(
+                &entries,
+                &fs::read(&authorization).map_err(err)?,
+                &trust,
+                expected,
+                TrustedTime::KnownUtc(&now),
+            )
+            .await?;
+    }
     // Only disclosed initial deployment config; target provisions legitimate R1.
     // Owner/candidate/factor enrollment/proofs/approvals remain empty.
     diagnostic_phase("prepare_config");
@@ -1316,18 +1323,29 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
     let factor = external["reviewer_factor_id"]
         .as_str()
         .ok_or(FixtureError("LIVE_ACT_R1_INPUT_MISSING"))?;
-    let mut db = f.connect().await?;
-    let mut tx = db.begin().await.map_err(err)?;
-    sqlx::query("INSERT INTO public.config_revision(deployment_id,version,expected_parent,digest,normalized_config,installation_receipt_id,created_at,status) VALUES($1,1,0,$2,$3,'DECLARED_ALREADY_INSTALLED_BASE_INPUT',clock_timestamp(),'ACTIVE')").bind(&deployment).bind(digest).bind(&config_value).execute(&mut *tx).await.map_err(err)?;
-    sqlx::query(
-        "INSERT INTO public.active_config(deployment_id,version,generation) VALUES($1,1,1)",
-    )
-    .bind(&deployment)
-    .execute(&mut *tx)
-    .await
-    .map_err(err)?;
-    tx.commit().await.map_err(err)?;
-    db.close().await.map_err(err)?;
+    async fn publish_declared_config(
+        fixture: &TargetFixture,
+        deployment: &str,
+        digest: &str,
+        config_value: &serde_json::Value,
+    ) -> Result<()> {
+        let mut db = fixture.connect().await?;
+        let mut tx = db.begin().await.map_err(err)?;
+        sqlx::query("INSERT INTO public.config_revision(deployment_id,version,expected_parent,digest,normalized_config,installation_receipt_id,created_at,status) VALUES($1,1,0,$2,$3,'DECLARED_ALREADY_INSTALLED_BASE_INPUT',clock_timestamp(),'ACTIVE')").bind(deployment).bind(digest).bind(config_value).execute(&mut *tx).await.map_err(err)?;
+        sqlx::query(
+            "INSERT INTO public.active_config(deployment_id,version,generation) VALUES($1,1,1)",
+        )
+        .bind(deployment)
+        .execute(&mut *tx)
+        .await
+        .map_err(err)?;
+        tx.commit().await.map_err(err)?;
+        db.close().await.map_err(err)?;
+        Ok(())
+    }
+    if !ft_operator {
+        publish_declared_config(&f, &deployment, &digest, &config_value).await?;
+    }
     let secrets = f.work.join("secrets");
     diagnostic_phase("prepare_resolver");
     let mut resolver = SecretResolver::open(&secrets, "1".parse().map_err(err)?).map_err(err)?;
@@ -1384,19 +1402,54 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
     )?;
     let mut primary = PostgresConnection::connect(parameters).await.map_err(err)?;
     let op_store = f.work.join("op-authority.json");
-    diagnostic_phase("prepare_signed_apply");
-    let result = f
-        .apply_signed_bootstrap(
-            &mut primary,
-            &authorization,
-            protected_registry,
-            &op_store,
-            &deployment,
-            &release_id,
-            3,
-        )
-        .await?;
-    result.require_serve_compatible().map_err(err)?;
+    if ft_operator {
+        #[cfg(feature = "ft-provisioning")]
+        {
+            diagnostic_phase("prepare_ft_operator_base");
+            let receipt = genezis_runtime::core_ops::ft_base::initialize_operator_base(
+                &mut primary,
+                &_validated,
+                &authorization,
+                protected_registry,
+                f.database_name(),
+            )
+            .await
+            .map_err(|error| FixtureError(error.code()))?;
+            if receipt.schema_version != 3 {
+                return Err(FixtureError("FT_FIXTURE_BASE_VERSION_MISMATCH"));
+            }
+            // S5 deliberately creates no OP store. Retain the existing declared
+            // initial OP trust input needed by normal Core startup, without
+            // fabricating operational sessions/proofs/approvals or user grants.
+            let operator_now = chrono::DateTime::parse_from_rfc3339(&now)
+                .map_err(err)?
+                .timestamp();
+            genezis_runtime::core_ops::authority_port::seed_synthetic_deployment_op_trust(
+                &op_store,
+                &deployment,
+                operator_now,
+            )
+            .map_err(err)?;
+            // No early fixture DDL/config INSERT may precede S5's blank-DB gate.
+            publish_declared_config(&f, &deployment, &digest, &config_value).await?;
+        }
+        #[cfg(not(feature = "ft-provisioning"))]
+        return Err(FixtureError("FT_FIXTURE_FEATURE_REQUIRED"));
+    } else {
+        diagnostic_phase("prepare_signed_apply");
+        let result = f
+            .apply_signed_bootstrap(
+                &mut primary,
+                &authorization,
+                protected_registry,
+                &op_store,
+                &deployment,
+                &release_id,
+                3,
+            )
+            .await?;
+        result.require_serve_compatible().map_err(err)?;
+    }
     primary.close().await.map_err(err)?;
     diagnostic_phase("prepare_recovery");
     let recovery = f.work.join("recovery.json");
