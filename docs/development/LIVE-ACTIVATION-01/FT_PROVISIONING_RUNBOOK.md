@@ -57,3 +57,13 @@ sh deploy/vds/ft_base.sh --helper "$BASE_HELPER" --helper-sha256 "$BASE_SHA256" 
 
 production_ready=false · achieved_level=NONE. Реальный Telegram, постоянная работа после истечения доверенных входов и сосуществование на VDS требуют проверки на этапе разрешённого запуска.
 
+## Результат первой изолированной проверки
+
+[Запуск 48970473178](https://github.com/Burn2288/Genezis-Platform/actions/runs/48970473178) · [JSON](https://github.com/Burn2288/Genezis-Platform/actions/runs/48970473178/artifacts/16614374892) · [бинарники](https://github.com/Burn2288/Genezis-Platform/actions/runs/48970473178/artifacts/16615690313) · [тестовый комплект](https://github.com/Burn2288/Genezis-Platform/actions/runs/48970473178/artifacts/16615530705)
+
+Сценарий 1/1, SCENARIO_FAILED, exit 101, cleanup_ok=true. Source 447d91ab40a982438a605f409487f581081aaa2b, tree 5afd90bed2e219f7ddaf346a66df1cb980410c16. SHA256 архива 89ded9c2004f3686ee7bfbf4be2b1e772489d35e481b587bef8e790f9f4a78e1. Скачать артефакты в пределах семи дней.
+
+Создание Base через операторский API и подготовка Core дошли до prepare_complete. Применялись изолированные OP-входы fixture. Установка unit на хост, операторские входы VDS и настоящий Telegram не проверялись.
+
+Единый блокер — FT_OWNER_OBSERVER_FAILED. Первый SELECT сценария требовал dev10_identity.telegram_application до первого допуска. Таблица создаётся только при подтверждённом admission (identity/store.rs, telegram_application) и отсутствует в исходных миграциях. SQLSTATE в отчёте отсутствует. Исправление наблюдателя после запуска учитывает отсутствие таблицы только до входа. Проверка сессии, отказ постороннему, интерфейс владельца, закрытие и отзыв остаются неподтверждёнными. Повторного запуска не было. Допуск к размещению не заявлен.
+
