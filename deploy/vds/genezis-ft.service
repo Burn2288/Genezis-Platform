@@ -1,0 +1,27 @@
+[Unit]
+Description=GENEZIS FUNCTIONAL_TEST operator-v1 (not production)
+After=network-online.target docker.service
+Conflicts=genezis-core.service
+
+[Service]
+Type=simple
+User=genezis
+Group=genezis
+Environment=GENEZIS_FT_PROFILE=operator-v1
+EnvironmentFile=/var/lib/genezis-platform/env/ft.env
+WorkingDirectory=/opt/genezis-platform/current/runtime
+ExecStart=/opt/genezis-platform/current/runtime/bin/genezis-core serve --mode all --config /var/lib/genezis-platform/config/ft.pilot.json --release /opt/genezis-platform/current/runtime --release-authorization /var/lib/genezis-platform/config/ft-release-authorization.json --release-trust /etc/genezis/release-trust/registry.json --listen 127.0.0.1:18080 --db-ref-env GENEZIS_DB_DSN --sslrootcert /var/lib/genezis-platform/config/pg-ca.crt --bootstrap-secrets-dir /var/lib/genezis-platform/secrets --byob-custody-root /var/lib/genezis-platform/byob --recovery-state /var/lib/genezis-platform/config/recovery.json --recovery-trust /var/lib/genezis-platform/config/recovery-trust.json --op-authority-store /var/lib/genezis-platform/config/op-authority.json
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/genezis-platform
+UMask=0077
+Restart=no
+TimeoutStopSec=30
+MemoryMax=768M
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target
