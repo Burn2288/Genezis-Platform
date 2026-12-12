@@ -123,8 +123,8 @@ def ingest_diagnostics(result, raw):
             phases.append(phase)
 
 
-def scenario_wrapper(binary, helper):
-    return ('#!/bin/sh\nset -eu\nexport GENEZIS_FT_PROFILE=operator-v1\nexport FT_RETAINED_HELPER=' + shlex.quote(str(helper)) + '\nexec '
+def scenario_wrapper(binary, helper, cli):
+    return ('#!/bin/sh\nset -eu\nexport GENEZIS_FT_PROFILE=operator-v1\nexport GENEZIS_FT_INITIAL_MODE=single-owner-v1\nexport FT_RETAINED_CLI=' + shlex.quote(str(cli)) + '\nexport FT_RETAINED_HELPER=' + shlex.quote(str(helper)) + '\nexec '
             + shlex.quote(str(binary)) + ' --nocapture --test-threads=1\n')
 
 
@@ -143,7 +143,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-INITIAL-TRUST-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
+    result = dict(task='FT-SINGLE-OWNER-ACTIVATION-01', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -159,7 +159,7 @@ def main(a):
         # Only fixed FT codes and phases present in these exact tracked sources.
         global SAFE_FAILURE_CODES, SAFE_PHASES
         for name in ('tests/ft_base.rs', 'tests/live_activation_fixture/mod.rs', 'tests/ft_provisioning.rs',
-                     'src/core_ops/ft_op.rs', 'src/core_ops/ft_active.rs', 'src/core_ops/ft_recovery.rs'):
+                     'src/bin/ft-initial-trust.rs', 'src/core_ops/ft_op.rs', 'src/core_ops/ft_active.rs', 'src/core_ops/ft_recovery.rs'):
             src = (repo / 'crates/runtime' / name).read_text()
             SAFE_FAILURE_CODES |= frozenset(re.findall(r'"(FT_[A-Z0-9_]{2,91})"', src))
             SAFE_PHASES |= frozenset(re.findall(r'diagnostic_phase[(]"([a-z][a-z0-9_]{1,63})"', src))
@@ -204,22 +204,21 @@ def main(a):
         shutil.copytree(web, output / 'web')
         # Separate directories: the older helper from the Core archive is never selected.
         core = m.regular(retained.parent / 'ft-accepted-bins/genezis-core')
-        cli = m.regular(retained.parent / 'ft-accepted-bins/ft-initial-trust')
-        base = m.regular(retained.parent / 'ft-accepted-helper/genezis-ft-base')
         core_src = '17b3397a72093e8a2a436031cc706f02106f0745'
         core_tree = '3aa7db63d2b6b9ba9d76d3f3340e0555ef08e023'
-        helper_src = '3f0d1e17926098f83dd68d8979483fd178c68df3'
-        helper_tree = '0e97856b6ab3f7d661aee4071f244e834fa0886c'
-        for path, digest in (
-            (core,'d0b653a22adabd85e186987a421ded0e1749c24f74528933836ee81647a00d53'),
-            (cli,'30e590f4a373153fefd44133961512e876e6b800a59b27c7e9a1c1a90ce0ff8a'),
-            (base,'f136e054747486283d8def02a3a184ebce86d569d6688266913549b3b40fdd7a'),
-        ):
-            data = path.read_bytes()
-            m.require(m.elf_x86_64(data[:64]) and hashlib.sha256(data).hexdigest()==digest, 'retained_hash_invalid')
-            path.chmod(0o755)
-        result.update(helper_source=helper_src, helper_tree=helper_tree, helper_artifact=16626458870,
-                      core_cli_artifact=16627090150, cli_source=core_src, cli_tree=core_tree)
+        helper_src, helper_tree = a.source, a.tree
+        data = core.read_bytes()
+        m.require(m.elf_x86_64(data[:64]) and hashlib.sha256(data).hexdigest()=='d0b653a22adabd85e186987a421ded0e1749c24f74528933836ee81647a00d53', 'retained_hash_invalid')
+        core.chmod(0o755)
+        flags = ['--locked','--release','-p','genezis-runtime','--features','ft-provisioning']
+        commands.call('trust-tools-build', ['cargo','+1.85.0','build', *flags,'--bin','ft-initial-trust'], timeout=1200)
+        cli = m.regular(private / 'target/release/ft-initial-trust')
+        _, built, _ = commands.call('base-helper-build', ['cargo','+1.85.0','test', *flags,'--test','ft_base','--no-run','--message-format=json'], timeout=1200)
+        base = m.test_binary(built,'ft_base').resolve()
+        for tool in (cli, base):
+            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool,os.X_OK), 'trust_tool_invalid')
+        result.update(helper_source=helper_src, helper_tree=helper_tree, core_artifact=16627090150,
+                      cli_source=a.source, cli_tree=a.tree, initial_mode='single-owner-v1')
         binaries = output / 'binaries'
         binaries.mkdir()
         for name, source in [('genezis-core', core), ('genezis-ft-base', Path(base)), ('ft-initial-trust', cli)]:
@@ -236,7 +235,7 @@ def main(a):
         public = output / 'ISOLATED_TEST_OPERATOR_PUBLIC.pem'
         commands.call('isolated-test-public', ['openssl', 'pkey', '-in', str(key), '-pubout', '-out', str(public)])
         schemas = m.schema_inputs(repo, [repo / 'docs/development/DEV-10/migrations/001_isolated_identity_session.sql', repo / 'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), initial_trust_cli=str(cli), web=str(web),
+        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), initial_trust_cli=str(cli), initial_trust_cli_sha256=result["trust_cli_sha256"], base_helper_sha256=result["base_helper_sha256"], web=str(web),
                       phase0=str(unpack / 'migrations/phase0.sql'), schema10=str(schemas[0]), schema11=str(schemas[1]),
                       schema3=str(unpack / 'migrations/20261210_identity_bootstrap.sql'), operator_key=str(key),
                       deployment_id='ft-isolated-' + a.source[:12], release_id='ft-operator-' + a.source[:12],
@@ -245,7 +244,7 @@ def main(a):
         input_file.write_text(json.dumps(inputs))
         input_file.chmod(0o600)
         commands.call('operator-kit-package', [str(node), '--version'])
-        package_env = dict(env, PATH=str(Path(node).parent) + os.pathsep + env.get('PATH', ''))
+        package_env = dict(env, GENEZIS_FT_INITIAL_MODE='single-owner-v1', GENEZIS_FT_PROFILE='operator-v1', PATH=str(Path(node).parent) + os.pathsep + env.get('PATH', ''))
         commands.call('operator-kit-package', ['bash', str(repo / 'scripts/release/ft_package.sh'), str(input_file), str(output / 'kit')], env=package_env, timeout=120)
         result.update(kit_retained=True, kit_archive_sha256=hashlib.sha256((output / 'kit.tar.gz').read_bytes()).hexdigest())
         namespace = m.fixture_namespace(commands, private)
@@ -274,7 +273,7 @@ def main(a):
         _, built, _ = commands.call('scenario-compile-only', ['cargo', '+1.85.0', 'test', '--locked', '-p', 'genezis-runtime', '--features', 'ft-provisioning', '--test', 'ft_provisioning', '--no-run', '--message-format=json'], cwd=harness, timeout=1200)
         scenario_binary = m.test_binary(built, 'ft_provisioning').resolve()
         wrapper = private / 'scenario-binary.sh'
-        wrapper.write_text(scenario_wrapper(scenario_binary, base))
+        wrapper.write_text(scenario_wrapper(scenario_binary, base, cli))
         wrapper.chmod(0o700)
         code, out, err = commands.call('ft-provisioning-single-scenario', m.namespace_target(namespace, wrapper, 'ft_provisioning', work, shots), env=dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()}), timeout=240, check=False)
         ingest_diagnostics(result, out)

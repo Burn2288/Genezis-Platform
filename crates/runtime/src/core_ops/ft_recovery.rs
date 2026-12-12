@@ -66,9 +66,31 @@ fn read_private(path: &Path) -> Result<Vec<u8>> {
 fn cold_pin(dir: &Path) -> Result<String> {
     let pins: Value = serde_json::from_slice(&read_private(&dir.join("pins.json"))?)
         .map_err(|_| err("FT_RECOVERY_PINS_INVALID"))?;
+    // The exception applies only with both explicit process opt-ins and the
+    // exact single-owner public pins format. Missing mode keeps the dual path.
+    let roles: &[&str] = match std::env::var("GENEZIS_FT_INITIAL_MODE") {
+        Ok(mode) if mode == "single-owner-v1" => {
+            let object = pins
+                .as_object()
+                .ok_or_else(|| err("FT_RECOVERY_PINS_INVALID"))?;
+            if object.len() != 3
+                || object.get("mode").and_then(Value::as_str) != Some("single-owner-v1")
+            {
+                return Err(err("FT_RECOVERY_MODE_MISMATCH"));
+            }
+            &["issuer", "cold"]
+        }
+        Err(std::env::VarError::NotPresent) => {
+            if pins.get("mode").is_some() {
+                return Err(err("FT_RECOVERY_MODE_MISMATCH"));
+            }
+            &["issuer", "requester", "authorizer", "cold"]
+        }
+        _ => return Err(err("FT_RECOVERY_MODE_INVALID")),
+    };
     let mut keys = Vec::new();
     let mut cold = None;
-    for role in ["issuer", "requester", "authorizer", "cold"] {
+    for &role in roles {
         let pin = pins
             .get(role)
             .and_then(Value::as_str)

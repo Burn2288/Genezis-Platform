@@ -1,6 +1,10 @@
 # GENEZIS — обязательный порядок работы агентов
 
-## Current — FT-SINGLE-OWNER-ACTIVATION-01
+## Current — FT-CONTINUOUS-OPERATION-01
+
+[Директива v1](docs/auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md) действует только для выделенного режима operator-v1.
+
+## FT-SINGLE-OWNER-ACTIVATION-01
 
 [Узкое исключение первой установки v1](docs/auditor/OWNER_DIRECTIVES/FT_SINGLE_OWNER_ACTIVATION_v1.md) действует только в явно выбранном профиле.
 

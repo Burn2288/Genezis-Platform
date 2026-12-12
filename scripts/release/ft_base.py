@@ -2,6 +2,7 @@
 """Explicit fresh canonical Base operator driver. No DDL/authority in Python."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import stat
@@ -33,6 +34,9 @@ def main():
     a = parser.parse_args()
     if os.geteuid() != 0 or os.environ.get('GENEZIS_FT_PROFILE') != 'operator-v1':
         raise ValueError()
+    mode = os.environ.get('GENEZIS_FT_INITIAL_MODE')
+    if mode not in (None, 'single-owner-v1'):
+        raise ValueError()
     helper = protected(a.helper, True)
     expected = a.helper_sha256
     if len(expected) != 64 or any(c not in '0123456789abcdef' for c in expected) or hashlib.sha256(helper.read_bytes()).hexdigest() != expected:
@@ -44,7 +48,16 @@ def main():
         initial = Path(a.initial_trust)
         if not initial.is_dir() or initial.resolve() != initial:
             raise ValueError()
-        for name in ('permit.json', 'pins.json', 'issuer.sig', 'requester.sig', 'authorizer.sig', 'op-authority.json', 'recovery.json', 'recovery-trust.json'):
+        names = ['permit.json', 'pins.json', 'issuer.sig', 'op-authority.json', 'recovery.json', 'recovery-trust.json']
+        if mode == 'single-owner-v1':
+            pins = json.loads(protected(initial / 'pins.json').read_bytes())
+            if set(pins) != {'mode', 'issuer', 'cold'} or pins['mode'] != mode:
+                raise ValueError()
+            if any((initial / name).exists() or (initial / name).is_symlink() for name in ('requester.sig', 'authorizer.sig')):
+                raise ValueError()
+        else:
+            names += ['requester.sig', 'authorizer.sig']
+        for name in names:
             protected(initial / name)
         runtime = Path(a.runtime_dir)
         if not runtime.is_absolute() or runtime.resolve() != runtime or not runtime.is_dir():
@@ -54,6 +67,8 @@ def main():
         raise ValueError()
     env = {k: v for k, v in os.environ.items() if k in ('PATH', 'LANG', 'LC_ALL')}
     env['GENEZIS_FT_PROFILE'] = 'operator-v1'
+    if mode == 'single-owner-v1':
+        env['GENEZIS_FT_INITIAL_MODE'] = mode
     env['GENEZIS_FT_BASE_ACTION'] = a.action
     if a.action == 'activate':
         env['GENEZIS_FT_BASE_INITIAL_TRUST'] = str(initial)
