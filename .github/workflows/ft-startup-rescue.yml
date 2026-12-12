@@ -125,9 +125,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ always() && steps.pins.outputs.build_patched_core == 'true' }}
+        if: ${{ always() && (steps.pins.outputs.build_patched_core == 'true' || steps.pins.outputs.reuse_patched_core == 'true') }}
         with:
           name: ft-startup-rescue-core-${{ github.run_id }}
           path: ${{ runner.temp }}/startup-rescue-result/core/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-first-interface-${{ github.run_id }}
+          path: ${{ runner.temp }}/startup-rescue-result/screenshots/first-interface.png
           if-no-files-found: warn
           retention-days: 7
