@@ -833,6 +833,11 @@ pub fn establish_op_session(
     now_secs: i64,
 ) -> Result<EstablishedOpSession, AuthorityPortError> {
     let (mut store, mac_key) = load_op_store(store_path)?;
+    // Offline FT initial trust does not authorize synthetic provider login.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if store.op_case.trust_head.as_ref().is_some_and(|h| h.issuer_id == "ft-initial-issuer") {
+        return Err(AuthorityPortError::InvalidInput("FT_OP_REAL_PROVIDER_REQUIRED"));
+    }
     let (init_handle, nonce) = session::begin_login(&mut store.op_case, &mac_key, roster_id, now_secs)
         .map_err(|e| map_mfa_err(e, "OP_LOGIN_BEGIN_FAILED"))?;
 
@@ -2327,3 +2332,7 @@ mod bootstrap_head_reader_tests {
         std::fs::remove_dir(directory).unwrap();
     }
 }
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+#[path = "ft_op.rs"]
+pub mod ft_op;
