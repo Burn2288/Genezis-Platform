@@ -170,7 +170,12 @@ mod cli {
         }
         let pins = json(&dir.join("pins.json"))?;
         pins_check(&pins)?;
-        let now = chrono::Utc::now();
+        let elapsed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| "FT_TRUST_CLOCK_INVALID")?;
+        let seconds = i64::try_from(elapsed.as_secs()).map_err(|_| "FT_TRUST_CLOCK_INVALID")?;
+        let now = chrono::DateTime::<chrono::Utc>::from_timestamp(seconds, elapsed.subsec_nanos())
+            .ok_or("FT_TRUST_CLOCK_INVALID")?;
         if command == "issue" {
             let auth = json(Path::new(required(&args, "--authorization")?))?;
             if auth.get("deployment_id").and_then(Value::as_str)
