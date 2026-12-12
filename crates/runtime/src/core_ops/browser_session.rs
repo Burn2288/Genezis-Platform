@@ -2376,7 +2376,7 @@ impl BrowserSessionService {
         let ft_owner = self.ft_admit(user_id, source.configured_owner())?;
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
         // Existing global lock serializes absent admission/replay/owner registration.
-        let mut locked = mfa_store::lock_op(&mut uow)
+        let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         let identity = uow
@@ -2389,13 +2389,9 @@ impl BrowserSessionService {
             // protected owner pin reaches S2's same-UOW one-time assignment.
             uow.ft_assign_initial_owner(&source).await
                 .map_err(|_| BrowserSessionError::Forbidden("FT_INITIAL_OWNER_DENIED"))?;
-            // S2 may update the actual aggregate: never overwrite it with the
-            // pre-assignment candidate loaded while acquiring the global lock.
-            locked = mfa_store::lock_op(&mut uow).await
-                .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+            // S2 stages a Session completion obligation only; it does not
+            // mutate the locked MFA candidate or permanently claim yet.
         }
-        #[cfg(not(feature = "ft-provisioning"))]
-        let _ = ft_owner;
         let claimed = uow
             .telegram_owner_claimed()
             .await
@@ -2466,6 +2462,9 @@ impl BrowserSessionService {
             .stage_telegram_session(&source, &identity, plan)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("SESSION_WRITE_FAILED"))?;
+        // The first claim becomes real only at S2's successful native Session
+        // staging. This metadata is delivered only after matching commit/release.
+        let (role, required) = if ft_owner { ("owner", false) } else { (role, required) };
         self.ft_admit(user_id, source.configured_owner())?;
         let (completion, _) = mfa_store::write_op(
             &mut uow,
