@@ -1856,11 +1856,16 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
                 &runtime_dir,
                 false,
             )?;
-            let mut observed = f.connect().await?;
+            let mut observed = f.connect().await.map_err(|e| {
+                eprintln!("FT_CHECK=POSTGRES_FAIL");
+                e
+            })?;
+            eprintln!("FT_CHECK=POSTGRES_PASS");
             let active = sqlx::query_scalar::<_, String>(
                 "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version WHERE p.deployment_id=$1 AND p.config_digest=$2",
             ).bind(&deployment).bind(&digest).fetch_one(&mut observed).await;
             observed.close().await.map_err(err)?;
+            eprintln!("FT_CHECK={}", if active.as_ref().is_ok_and(|v| !v.is_empty()) {"ACTIVE_PASS"} else {"ACTIVE_FAIL"});
             let active = active.map_err(|_| FixtureError("FT_ACTIVE_RECEIPT_READ_FAILED"))?;
             if active.is_empty() {
                 return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
@@ -1971,6 +1976,29 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         let path = f.work.join("secrets/ft_allowlist");
         f.write_private(&path, format!("{owner}\n").as_bytes())?;
     }
+    if ft_operator && env::var("FT_CONTINUOUS_SCENARIO").as_deref() == Ok("1") {
+        for installed in [false,true] {
+            let mut verify = Command::new(f.inputs.path("CORE_BIN")?);
+            verify.env_remove("GENEZIS_FT_INITIAL_MODE")
+                .args(["artifact","verify","--manifest","release.json","--authorization"])
+                .arg(&authorization).arg("--release-trust").arg(&core_trust);
+            if !installed {
+                verify.arg("--release-root").arg(&core_release);
+            }
+            let output = verify.output().map_err(err)?;
+            eprintln!("FT_CHECK={}", match (installed, output.status.success()) {
+                (false,true) => "RELEASE_PASS", (false,false) => "RELEASE_FAIL",
+                (true,true) => "CONTEXT_PASS", (true,false) => "CONTEXT_FAIL",
+            });
+            if !output.status.success() {
+                for bytes in [&output.stdout, &output.stderr] {
+                    for code in startup_output_codes(bytes).codes {
+                        eprintln!("FT_VERIFY_CODE={code}");
+                    }
+                }
+            }
+        }
+    }
     diagnostic_phase("prepare_core_start");
     f.start_core_with_mock(&args, &ready, &ca_path)?;
     let core_http_url = pilot["core_http_url"]
@@ -2000,6 +2028,7 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
     }
     // Each target invokes the S2 reviewer helper exactly once after prepare.
     // Infrastructure does not create an aggregate, Session or R1 factor.
+    eprintln!("FT_CHECK=CORE_READY");
     diagnostic_phase("prepare_webapp_wire");
     let wire = |id: &serde_json::Value| {
         f.request(&json!({"url":format!("{}/__fixture/webapp",ready.oidc_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"user_id":id},"ca_file":ca_path}))

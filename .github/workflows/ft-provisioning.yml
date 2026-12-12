@@ -65,7 +65,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'push' &&
           github.ref == 'refs/heads/feat/functional-live-activation-01' &&
-          startsWith(github.event.head_commit.message, 'FT_CONTINUOUS:') }}
+          startsWith(github.event.head_commit.message, 'FT_CONTINUOUS_FINAL:') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -110,7 +110,13 @@ jobs:
           run-id: 49008195735
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/ft-accepted-bins
-      - name: Install pinned toolchain for test harness only
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-provisioning-binaries-49013375182
+          run-id: 49013375182
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ft-helper-only
+      - name: Install pinned toolchain for Core and test harness
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - name: Prepare retained kit and run S3 once
         env:

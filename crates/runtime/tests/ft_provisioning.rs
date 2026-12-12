@@ -224,6 +224,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
         .ok_or(FixtureError("FT_CURRENT_CSRF_MISSING"))?;
     if pilot.ft_continuous_enabled()? {
         pilot.ft_continuous_window().await?;
+        eprintln!("FT_CHECK=REFRESH_PASS");
         pilot.ft_assert_same_base().await?;
     }
     let current = session(pilot, &cookie, csrf)?;
@@ -235,6 +236,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
         "FT_ACTUAL_SESSION_REQUIRED",
     )?;
     if pilot.ft_continuous_enabled()? {
+        eprintln!("FT_CHECK=SESSION_PASS");
         pilot.restart()?;
         pilot.ft_wait_ready().await?;
         pilot.ft_assert_same_base().await?;
@@ -245,6 +247,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
                 && resumed["body"]["result"]["role"] == "owner",
             "FT_RESTART_SAME_SESSION_REQUIRED",
         )?;
+        eprintln!("FT_CHECK=RESTART_PASS");
     }
     let marker = claimed(pilot, ClaimPhase::AfterAdmission).await?;
     require(
@@ -335,6 +338,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
     )?;
     if pilot.ft_continuous_enabled()? {
         pilot.ft_reject_tampered_authorization().await?;
+        eprintln!("FT_CHECK=BAD_SIGNATURE_REJECTED");
         require(
             claimed(pilot, ClaimPhase::AfterAdmission).await? == marker,
             "FT_RESTART_OWNER_CHANGED",
@@ -352,6 +356,10 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
 async fn operator_verified_owner_outsider_revoke_ui() -> Result<()> {
     let mut pilot = live_activation_fixture::prepare_ft_provisioning().await?;
     let result = scenario(&mut pilot).await;
+    if result.is_err() {
+        let diagnostic = pilot.fixture.startup_snapshot(&pilot.core_http_url).await;
+        eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
+    }
     let cleanup = pilot.cleanup().await;
     result?;
     cleanup?;

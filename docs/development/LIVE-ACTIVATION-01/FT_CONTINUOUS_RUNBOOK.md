@@ -1,10 +1,10 @@
 # FUNCTIONAL_TEST continuous operation v1
 
-[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), точная база `92f4686b`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
+[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), исправленная база `17f85cc2`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
 
 ## Комплект и первоначальная установка
 
-Из `49008195735` сохраняются **только CLI и web**. Core и helper — **новые**, собранные с feature `ft-continuous`: прежний runtime ограничивал срок семью сутками и не подходит для 30-дневного разрешения. В `inputs.json` передать `core_sha256` нового Core из независимо проверенного provenance, актуальный `base_helper_sha256` нового helper и `initial_trust_cli_sha256` сохранённого CLI. Для каждого компонента сохранить его действительные source/tree/SHA отдельно от kit source; не приписывать старому Core/helper новые условия и не считать CLI заново собранным. Canonical SQL сохраняются из принятой поставки; S4 сборку не выполняет. Не заменять файлы внутри старого signed kit. Проверить независимый внешний public key и фактические сроки каждого подписанного входа.
+Пересобирается только Core (Rust 1.85.0, release, ft-continuous). Перед подписью сверить по compiler-artifact наличие ft-continuous и ft-provisioning у genezis-runtime. Helper берётся отдельно из артефакта 16633808045 запуска 49013375182, исходник 5a1d398c, SHA256 999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219. Старые Core и подписанный архив этого запуска исключены. CLI и web сохраняются из 49008195735, SQL из 48617983071. Сверить core_sha256, base_helper_sha256 и initial_trust_cli_sha256 для inputs.json с независимым provenance. Подписать свежий комплект вне VDS. Комплект CI пригоден только для изолированной проверки. [Порядок подготовки ключей в Windows](FT_WINDOWS_KEYS.md).
 
 Только для нового continuous комплекта на стороне подписи и при установке явно задать:
 
@@ -38,7 +38,7 @@ Root units работают в **host mount namespace** (`PrivateMounts=no`, б�
 
 Фактический порядок после отдельного разрешения владельца:
 
-1. Сверить новые Core/helper и сохранённые CLI/web по независимому provenance; подготовить свежий подписанный kit вне VDS с continuous ID и сроками до 30 суток. Проверить полный inventory, исполнимые shell и читаемый `ft_context.py`.
+1. Сверить новый Core и сохранённые helper, CLI и web по независимому provenance; подготовить свежий подписанный kit вне VDS с continuous ID и сроками до 30 суток. Проверить полный inventory, исполнимые shell и читаемый `ft_context.py`.
 2. Подготовить на отдельном узле реальные config/digests, pins/permit, OP/recovery, owner/allowlist, TLS и отдельную verify-full БД. До публичного маршрута подтвердить адрес/DNS/сертификат и безопасный SNI/выделенный IPv4 по deployment runbook; соседние службы не менять.
 3. Защищённо разместить kit и приватные inputs, выполнить installer с явными profile/continuous переменными и независимым public key. Require `FT_FILES_INSTALLED_NOT_STARTED`; проверить PUBLIC root0600, выбранный marker и signed units. Installer ничего не запускает.
 4. На **новой** Base один раз выполнить initialize, затем подписанную initial activation по действующему single-owner/dual порядку. Сверить receipt/ACTIVE, OP/recovery и конечный config. Убрать runtime-доступ к maintenance credential; initial mode не передавать Core.
