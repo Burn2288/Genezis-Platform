@@ -1830,6 +1830,10 @@ fn route_http_request(
                 return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
             }
         }
+        let ft_operator_profile = match browser_service.map(|svc| svc.ft_operator_profile()).transpose() {
+            Ok(value) => value.unwrap_or(false),
+            Err(error) => return HttpResponse::json(503, &json!({"error":error.code()})),
+        };
         let bootstrap_audience = match browser_service
             .map(|svc| svc.bootstrap_audience_metadata())
             .transpose()
@@ -1846,7 +1850,7 @@ fn route_http_request(
             .unwrap_or("synthetic");
         return HttpResponse::json(
             200,
-            &json!({"environment":environment,"bootstrap_audience":bootstrap_audience,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
+            &json!({"environment":environment,"ft_operator_profile":ft_operator_profile,"bootstrap_audience":bootstrap_audience,"capabilities":{"synthetic_personas":environment=="synthetic" && live_state.session_adapter.is_some(),"telegram_init_data_verification":true,"telegram_session_issuance":true,"telegram_webapp":true,"owner_bootstrap":true,"synthetic_entry":environment=="synthetic" && live_state.session_adapter.is_some()},"production_ready":false,"achieved_level":"NONE","TELEGRAM_LIVE_GUI_NOT_RUN":true,"billing_payments_enabled":false}),
         );
     }
     if req.path.starts_with("/v2/") {

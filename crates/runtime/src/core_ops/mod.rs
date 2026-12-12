@@ -10,6 +10,9 @@ pub mod artifacts;
 pub mod authority_port;
 pub mod bootstrap_bridge;
 pub mod browser_session;
+pub mod ft_access;
+#[cfg(feature = "ft-provisioning")]
+pub mod ft_base;
 pub mod config_native;
 pub mod detectors;
 pub mod entry;
