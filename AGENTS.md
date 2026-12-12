@@ -1,5 +1,9 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## Current — FT-SINGLE-OWNER-ACTIVATION-01
+
+[Узкое исключение первой установки v1](docs/auditor/OWNER_DIRECTIVES/FT_SINGLE_OWNER_ACTIVATION_v1.md) действует только в явно выбранном профиле.
+
 ## Current — FT-INITIAL-TRUST-CLOSURE-01
 
 [Директива v1 и исключительное владение файлами](docs/auditor/OWNER_DIRECTIVES/FT_INITIAL_TRUST_CLOSURE_v1.md). Приоритет только для FT-P01–03, без изменений обычного pilot.
