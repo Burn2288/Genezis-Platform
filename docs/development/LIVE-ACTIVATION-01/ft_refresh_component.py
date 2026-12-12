@@ -96,19 +96,42 @@ def main():
         report['original']='PASS'
         code=fixture.read_text().split('const REFRESH: &str = r#"')[1].split('"#;')[0]
         check(code.count('time.sleep(120)')==1)
-        code=code.replace(' os._exit(stage)',""" frames=[]
+        code=code.replace('time.sleep(120)','time.sleep(0.1)').replace(' os._exit(stage)',""" frames=[]
  while trace:
   frames.append(trace.tb_lineno)
   trace=trace.tb_next
  print(json.dumps(frames[:8]),flush=True)
  os._exit(stage)""")
+        code=code.replace('m.replace_context(source,target)',"""original_run=subprocess.run
+def observe(args,**kw):
+ result=original_run(args,**kw)
+ if args[0]=='umount' and result.returncode and b'busy' in result.stderr:
+  print('FT_UMOUNT_BUSY',file=sys.stderr,flush=True)
+ return result
+subprocess.run=observe
+m.replace_context(source,target)""")
         backing=work/(f.name+'-initial-trust')/'context-refresh'
         backing.mkdir(parents=True,mode=0o700)
         report['stage']='fixture_refresh'
+        # Real Core readers in the same namespace hold the context while hashing.
+        import threading
+        stop=threading.Event()
+        reads=[]
+        def reader():
+            while not stop.is_set():
+                reads.append(subprocess.run(cmd,capture_output=True,timeout=15).returncode)
+        worker=threading.Thread(target=reader)
+        worker.start()
         start=time.monotonic()
-        child=subprocess.run(['python3','-I','-c',code,module,context,auth,backing],timeout=180,capture_output=True)
+        try:
+            child=subprocess.run(['python3','-I','-c',code,module,context,auth,backing],timeout=45,capture_output=True)
+        finally:
+            stop.set()
+            worker.join()
+            report['reader_exits']=reads[:12]
         report['refresh_seconds']=round(time.monotonic()-start,2)
         report['refresh_exit']=child.returncode
+        report['umount_busy']=b'FT_UMOUNT_BUSY' in child.stderr
         if re.fullmatch(rb'\[[0-9, ]+\]\s*',child.stdout):
             report['frames']=json.loads(child.stdout)
         check(child.returncode==0)
