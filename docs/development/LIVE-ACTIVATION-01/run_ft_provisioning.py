@@ -91,7 +91,7 @@ sec_provider_outcome sec_request_boundary sec_reviewer sec_secret_outputs sec_we
 sec_webhook
 """.split())
 SAFE_STAGES = frozenset("""
-trust-tools-build base-helper-build fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
+release-core-build base-helper-build signed-window-check continuous-input-check fixture-namespace-preflight ft-provisioning-single-scenario isolated-test-key
 isolated-test-public operator-kit-package pg-copy pg-create pg-init
 pg-port pg-ready pg-start preflight scenario-compile-only
 tls-ca tls-leaf tls-sign
@@ -123,8 +123,8 @@ def ingest_diagnostics(result, raw):
             phases.append(phase)
 
 
-def scenario_wrapper(binary, helper, cli):
-    return ('#!/bin/sh\nset -eu\nexport GENEZIS_FT_PROFILE=operator-v1\nexport GENEZIS_FT_INITIAL_MODE=single-owner-v1\nexport FT_RETAINED_CLI=' + shlex.quote(str(cli)) + '\nexport FT_RETAINED_HELPER=' + shlex.quote(str(helper)) + '\nexec '
+def scenario_wrapper(binary, helper, cli, module):
+    return ('#!/bin/sh\nset -eu\nexport GENEZIS_FT_PROFILE=operator-v1\nexport GENEZIS_FT_INITIAL_MODE=single-owner-v1\nexport FT_CONTINUOUS_SCENARIO=1\nexport FT_CONTEXT_MODULE=' + shlex.quote(str(module)) + '\nexport FT_RETAINED_CLI=' + shlex.quote(str(cli)) + '\nexport FT_RETAINED_HELPER=' + shlex.quote(str(helper)) + '\nexec '
             + shlex.quote(str(binary)) + ' --nocapture --test-threads=1\n')
 
 
@@ -143,7 +143,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-SINGLE-OWNER-ACTIVATION-01', source=a.source, tree=a.tree,
+    result = dict(task='FT-CONTINUOUS-OPERATION-01', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -200,25 +200,28 @@ def main(a):
         owns_web = True
         shutil.copytree(retained, web)
         helpers.verify_mini_app_dist(web)
-        result.update(retained_web_artifact=16626182564, web_source='6f46b42c2f999e360b8327efe90f902ee7df8d6e', web_sha256=actual)
+        result.update(retained_web_artifact=16631062926, web_source='6f46b42c2f999e360b8327efe90f902ee7df8d6e', web_sha256=actual)
         shutil.copytree(web, output / 'web')
-        # Separate directories: the older helper from the Core archive is never selected.
-        core = m.regular(retained.parent / 'ft-accepted-bins/genezis-core')
-        core_src = '17b3397a72093e8a2a436031cc706f02106f0745'
-        core_tree = '3aa7db63d2b6b9ba9d76d3f3340e0555ef08e023'
-        helper_src, helper_tree = a.source, a.tree
-        data = core.read_bytes()
-        m.require(m.elf_x86_64(data[:64]) and hashlib.sha256(data).hexdigest()=='d0b653a22adabd85e186987a421ded0e1749c24f74528933836ee81647a00d53', 'retained_hash_invalid')
-        core.chmod(0o755)
-        flags = ['--locked','--release','-p','genezis-runtime','--features','ft-provisioning']
-        commands.call('trust-tools-build', ['cargo','+1.85.0','build', *flags,'--bin','ft-initial-trust'], timeout=1200)
-        cli = m.regular(private / 'target/release/ft-initial-trust')
-        _, built, _ = commands.call('base-helper-build', ['cargo','+1.85.0','test', *flags,'--test','ft_base','--no-run','--message-format=json'], timeout=1200)
+        # Only the release verifier changed. Retain the exact offline CLI.
+        cli = m.regular(retained.parent / 'ft-accepted-bins/ft-initial-trust')
+        data = cli.read_bytes()
+        m.require(m.elf_x86_64(data[:64]) and hashlib.sha256(data).hexdigest()=='399532077639bdbcb316a407cb0898a1caa191d4f9622c92c6b846ed26f96aed', 'retained_hash_invalid')
+        cli.chmod(0o755)
+        core_src, core_tree = a.source, a.tree
+        cargo = ['cargo', '+1.85.0']
+        commands.call('release-core-build', cargo + ['build','--locked','--release','-p','genezis-core','--features','ft-continuous','--bin','genezis-core'], timeout=1200)
+        core = m.regular(private / 'target/release/genezis-core')
+        test = cargo + ['test','--locked','--release','-p','genezis-runtime','--features','ft-provisioning,ft-continuous']
+        _, built, _ = commands.call('base-helper-build', test + ['--test','ft_base','--no-run','--message-format=json'], timeout=1200)
         base = m.test_binary(built,'ft_base').resolve()
-        for tool in (cli, base):
-            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool,os.X_OK), 'trust_tool_invalid')
-        result.update(helper_source=helper_src, helper_tree=helper_tree, core_artifact=16627090150,
-                      cli_source=a.source, cli_tree=a.tree, initial_mode='single-owner-v1')
+        for tool in (core, base):
+            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool, os.X_OK), 'trust_tool_invalid')
+        for profile in ('operator-v1','pilot'):
+            _, out, _ = commands.call('signed-window-check', test + ['--lib','continuous_signed_window_boundaries'], env=dict(env, GENEZIS_FT_PROFILE=profile), timeout=600)
+            m.require(b'1 passed; 0 failed' in out, 'window_check_missing')
+        result.update(helper_source=a.source, helper_tree=a.tree, signed_window_checks='PASS',
+                      retained_cli_artifact=16630619346, cli_source='2463de698165e48017431c24db96fafc2ea12eb8',
+                      cli_tree='fe813f809633a7a7edcfc1ef7d924572efa05b4c', initial_mode='single-owner-v1', continuous=True)
         binaries = output / 'binaries'
         binaries.mkdir()
         for name, source in [('genezis-core', core), ('genezis-ft-base', Path(base)), ('ft-initial-trust', cli)]:
@@ -235,18 +238,20 @@ def main(a):
         public = output / 'ISOLATED_TEST_OPERATOR_PUBLIC.pem'
         commands.call('isolated-test-public', ['openssl', 'pkey', '-in', str(key), '-pubout', '-out', str(public)])
         schemas = m.schema_inputs(repo, [repo / 'docs/development/DEV-10/migrations/001_isolated_identity_session.sql', repo / 'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        inputs = dict(repo=str(repo), core=str(core), base_helper=str(base), initial_trust_cli=str(cli), initial_trust_cli_sha256=result["trust_cli_sha256"], base_helper_sha256=result["base_helper_sha256"], web=str(web),
+        inputs = dict(repo=str(repo), core=str(core), core_sha256=result['core_sha256'], base_helper=str(base), initial_trust_cli=str(cli), initial_trust_cli_sha256=result["trust_cli_sha256"], base_helper_sha256=result["base_helper_sha256"], web=str(web),
                       phase0=str(unpack / 'migrations/phase0.sql'), schema10=str(schemas[0]), schema11=str(schemas[1]),
                       schema3=str(unpack / 'migrations/20261210_identity_bootstrap.sql'), operator_key=str(key),
                       deployment_id='ft-isolated-' + a.source[:12], release_id='ft-operator-' + a.source[:12],
-                      source_commit=helper_src, source_tree=helper_tree, source_epoch=int(m.git(repo, 'show', '-s', '--format=%ct', helper_src)))
+                      source_commit=a.source, source_tree=a.tree, source_epoch=int(m.git(repo, 'show', '-s', '--format=%ct', a.source)))
         input_file = private / 'package-inputs.json'
         input_file.write_text(json.dumps(inputs))
         input_file.chmod(0o600)
         commands.call('operator-kit-package', [str(node), '--version'])
-        package_env = dict(env, GENEZIS_FT_INITIAL_MODE='single-owner-v1', GENEZIS_FT_PROFILE='operator-v1', PATH=str(Path(node).parent) + os.pathsep + env.get('PATH', ''))
+        package_env = dict(env, GENEZIS_FT_CONTINUOUS="1", GENEZIS_FT_INITIAL_MODE='single-owner-v1', GENEZIS_FT_PROFILE='operator-v1', PATH=str(Path(node).parent) + os.pathsep + env.get('PATH', ''))
         commands.call('operator-kit-package', ['bash', str(repo / 'scripts/release/ft_package.sh'), str(input_file), str(output / 'kit')], env=package_env, timeout=120)
         result.update(kit_retained=True, kit_archive_sha256=hashlib.sha256((output / 'kit.tar.gz').read_bytes()).hexdigest())
+        commands.call('continuous-input-check', ['python3', str(Path(__file__).with_name('FT_CONTINUOUS_CHECKS.py').resolve()), str(repo), str(output / 'kit')], env=package_env)
+        result.update(continuous_inputs='PASS')
         namespace = m.fixture_namespace(commands, private)
         pg = m.tls_pg(commands, private, containers)
         work, shots = private / 'work', private / 'shots'
@@ -273,9 +278,9 @@ def main(a):
         _, built, _ = commands.call('scenario-compile-only', ['cargo', '+1.85.0', 'test', '--locked', '-p', 'genezis-runtime', '--features', 'ft-provisioning', '--test', 'ft_provisioning', '--no-run', '--message-format=json'], cwd=harness, timeout=1200)
         scenario_binary = m.test_binary(built, 'ft_provisioning').resolve()
         wrapper = private / 'scenario-binary.sh'
-        wrapper.write_text(scenario_wrapper(scenario_binary, base, cli))
+        wrapper.write_text(scenario_wrapper(scenario_binary, base, cli, repo / 'deploy/vds/ft_context.py'))
         wrapper.chmod(0o700)
-        code, out, err = commands.call('ft-provisioning-single-scenario', m.namespace_target(namespace, wrapper, 'ft_provisioning', work, shots), env=dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()}), timeout=240, check=False)
+        code, out, err = commands.call('ft-provisioning-single-scenario', m.namespace_target(namespace, wrapper, 'ft_provisioning', work, shots), env=dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()}), timeout=600, check=False)
         ingest_diagnostics(result, out)
         ingest_diagnostics(result, err)
         passed = code == 0 and b'FT_PROVISIONING_SCENARIO=PASS' in out and re.search(rb'test result: ok\. 1 passed; 0 failed;', out) is not None

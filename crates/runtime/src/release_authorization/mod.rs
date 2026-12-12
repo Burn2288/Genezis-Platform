@@ -312,7 +312,21 @@ pub fn verify(
     let target = signed_integer(&parsed.migration_target, 1).ok_or(InvalidDocument)?;
     let issued = UtcTime::parse(&parsed.issued_at).ok_or(InvalidDocument)?;
     let expires = UtcTime::parse(&parsed.expires_at).ok_or(InvalidDocument)?;
-    if expires <= issued || expires > issued.plus_seconds(7 * 86400).ok_or(InvalidDocument)? {
+    // A dedicated signed id never falls back to the ordinary short-window path.
+    let continuous = parsed.authorization_id == "ft-operator-continuous-v1";
+    let days = if continuous {
+        if !cfg!(feature = "ft-continuous")
+            || parsed.channel != "ft-operator-v1"
+            || parsed.issuer_id != "ft-operator-release"
+            || std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+        {
+            return Err(InvalidDocument);
+        }
+        30
+    } else {
+        7
+    };
+    if expires <= issued || expires > issued.plus_seconds(days * 86400).ok_or(InvalidDocument)? {
         return Err(InvalidDocument);
     }
     if issued > now || now >= expires {
@@ -338,6 +352,11 @@ pub fn verify(
         .entries
         .get(&(parsed.issuer_id, parsed.key_id))
         .ok_or(UnknownIssuer)?;
+    if continuous
+        && issuer.expires_at > issuer.not_before.plus_seconds(30 * 86400).ok_or(InvalidRegistry)?
+    {
+        return Err(InvalidRegistry);
+    }
     if issuer.revoked || now < issuer.not_before || now >= issuer.expires_at {
         return Err(KeyNotCurrent);
     }
