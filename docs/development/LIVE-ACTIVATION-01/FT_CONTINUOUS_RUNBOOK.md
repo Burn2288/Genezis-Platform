@@ -4,7 +4,7 @@
 
 ## Комплект и первоначальная установка
 
-ROOT/S1 предоставляют новый подписанный kit с принятыми сохранёнными Core/helper/CLI из `49008195735`, раздельным provenance и контрольными суммами; helper/CLI source `2463de698165e48017431c24db96fafc2ea12eb8`, tree `fe813f809633a7a7edcfc1ef7d924572efa05b4c`, источник упаковки учитывать отдельно. Web и canonical SQL — по принятой поставке; ничего заново не собирать в этом S4 проходе. Не заменять файлы внутри старого signed kit. Проверить независимый внешний public key и фактические сроки каждого подписанного входа.
+Из `49008195735` сохраняются **только CLI и web**. Core и helper — **новые**, собранные с feature `ft-continuous`: прежний runtime ограничивал срок семью сутками и не подходит для 30-дневного разрешения. В `inputs.json` передать `core_sha256` нового Core из независимо проверенного provenance, актуальный `base_helper_sha256` нового helper и `initial_trust_cli_sha256` сохранённого CLI. Для каждого компонента сохранить его действительные source/tree/SHA отдельно от kit source; не приписывать старому Core/helper новые условия и не считать CLI заново собранным. Canonical SQL сохраняются из принятой поставки; S4 сборку не выполняет. Не заменять файлы внутри старого signed kit. Проверить независимый внешний public key и фактические сроки каждого подписанного входа.
 
 Только для нового continuous комплекта на стороне подписи и при установке явно задать:
 
@@ -13,9 +13,9 @@ export GENEZIS_FT_PROFILE=operator-v1
 export GENEZIS_FT_CONTINUOUS=1
 ```
 
-Без continuous выбора сохраняется прежний default; нельзя получить 30-дневное окно одной серверной переменной при отсутствии соответствующих подписанных документов. Initial single-owner mode, если нужен, действует только в подготовке/helper по [его runbook](FT_SINGLE_OWNER_RUNBOOK.md); не записывать его в Core ft.env. Реальные подписанные initial inputs, OP/recovery и совпадение runtime файлов до активации сохраняются.
+Continuous authorization обязана иметь `authorization_id=ft-operator-continuous-v1`; installer допускает этот ID только при явном continuous выборе и запрещает его без него. В continuous режиме иной ID также отклоняется. Без continuous выбора сохраняется прежний default; нельзя получить 30-дневное окно одной серверной переменной при отсутствии соответствующих подписанных документов. Initial single-owner mode, если нужен, действует только в подготовке/helper по [его runbook](FT_SINGLE_OWNER_RUNBOOK.md); не записывать его в Core ft.env. Реальные подписанные initial inputs, OP/recovery и совпадение runtime файлов до активации сохраняются.
 
-В подписанном inventory обязательны `deploy/vds/ft_restart.sh`, `deploy/vds/ft_context.py`, `deploy/vds/genezis-ft.service`, `deploy/vds/genezis-ft-restore.service`, `deploy/vds/genezis-ft-context.service`, `deploy/vds/genezis-ft-context.timer`. **S1 должен включить дополнительный restore unit в kit** вместе с модулем и timer/service. Installer проверяет полный inventory; неприсутствующий или изменённый файл закрывает установку. S4 не редактирует packager или S2 scripts.
+В подписанном inventory обязательны `deploy/vds/ft_restart.sh`, `deploy/vds/ft_context.py`, `deploy/vds/genezis-ft.service`, `deploy/vds/genezis-ft-restore.service`, `deploy/vds/genezis-ft-context.service`, `deploy/vds/genezis-ft-context.timer`. Installer проверяет полный inventory; неприсутствующий или изменённый файл закрывает установку. Каталоги `KIT/deploy/vds` должны быть доступны root для обхода, shell scripts — исполнимы, `ft_context.py` — читаем. Installer проверяет это до копирования.
 
 Installer принимает внешний независимо сверенный public key как прежде и после проверки KIT signature закрепляет точные PEM bytes в `/etc/genezis/ft-release-public.pem`, root0600, защищённые root-owned ancestors. При существующем pin разрешает только те же bytes/владельца/права, не подменяет ключ. Приватный ключ подписи не копируется. Выпуск и unit paths должны соответствовать проверенному `current` и signed kit; S2 повторно проверяет их при каждой операции.
 
@@ -36,8 +36,16 @@ Root units работают в **host mount namespace** (`PrivateMounts=no`, б�
 
 ## Первый старт, перезагрузка и контроль
 
-После отдельного разрешения на установку и завершённой начальной ACTIVE/OP/recovery оператор проверяет часы/NTP, права, подписи/сроки, независимый PUBLIC и совпадение signed units. Только затем выполняет будущие действия (в этом проходе не выполнялись):
+Фактический порядок после отдельного разрешения владельца:
 
+1. Сверить новые Core/helper и сохранённые CLI/web по независимому provenance; подготовить свежий подписанный kit вне VDS с continuous ID и сроками до 30 суток. Проверить полный inventory, исполнимые shell и читаемый `ft_context.py`.
+2. Подготовить на отдельном узле реальные config/digests, pins/permit, OP/recovery, owner/allowlist, TLS и отдельную verify-full БД. До публичного маршрута подтвердить адрес/DNS/сертификат и безопасный SNI/выделенный IPv4 по deployment runbook; соседние службы не менять.
+3. Защищённо разместить kit и приватные inputs, выполнить installer с явными profile/continuous переменными и независимым public key. Require `FT_FILES_INSTALLED_NOT_STARTED`; проверить PUBLIC root0600, выбранный marker и signed units. Installer ничего не запускает.
+4. На **новой** Base один раз выполнить initialize, затем подписанную initial activation по действующему single-owner/dual порядку. Сверить receipt/ACTIVE, OP/recovery и конечный config. Убрать runtime-доступ к maintenance credential; initial mode не передавать Core.
+5. Проверить часы/NTP, действительные подписи/сроки и независимый PUBLIC. Запустить только GENEZIS; restore должен восстановить mounts до Core, timer — обновлять context каждые 120 секунд. На последующих стартах/reboot пункты initialize/activation **не повторяются**.
+6. Проверить локальные live/ready, HTML/все assets/runtime и работу timer; затем разрешённый внешний HTTPS, hostname/цепочку сертификата, отсутствие public DB/synthetic endpoints и состояние соседних служб. Только после этого задать URL Mini App в `@GenezisPlatformBot` и открыть реальный Telegram GUI владельцем, подтвердить owner session/основное действие/отказ постороннему и отзыв.
+
+Операторские команды запуска после пункта 4 (в этом проходе не выполнялись):
 ```sh
 systemctl daemon-reload
 systemctl enable genezis-ft.service
