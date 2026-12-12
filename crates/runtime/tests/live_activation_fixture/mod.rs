@@ -617,6 +617,8 @@ impl TargetFixture {
             return Err(FixtureError("LIVE_ACT_CORE_LIFECYCLE_INVALID"));
         }
         let mut command = Command::new("setpriv");
+        // Initial-installation exception must never enter the running Core.
+        command.env_remove("GENEZIS_FT_INITIAL_MODE");
         if self.ft_operator_profile {
             command.env("GENEZIS_FT_PROFILE", "operator-v1");
         } else {
@@ -1202,6 +1204,8 @@ fn ft_shared_failure(stage: &'static str, code: &str, fallback: &'static str) ->
             | "RECOVERY_VERIFY"
             | "FIRST_ACTIVE"
             | "ACTIVE_REPLAY"
+            | "CLI_VERIFY"
+            | "CLI_DEFAULT_VERIFY"
     );
     if known_stage
         && (4..=128).contains(&code.len())
@@ -1244,6 +1248,7 @@ fn retained_ft_operator(
     let output = Command::new(path)
         .args(["--exact", "operator_initialize", "--ignored", "--nocapture"])
         .env("GENEZIS_FT_PROFILE", "operator-v1")
+        .env("GENEZIS_FT_INITIAL_MODE", "single-owner-v1")
         .env("GENEZIS_FT_BASE_ACTION", action)
         .env("GENEZIS_FT_BASE_CONFIG", config)
         .env("GENEZIS_FT_BASE_AUTHORIZATION", authorization)
@@ -1306,6 +1311,95 @@ fn retained_ft_operator(
     Err(FixtureError("FT_RETAINED_HELPER_FAILED"))
 }
 
+/// Same CLI/input with only the child mode removed proves that the ordinary
+/// default still demands independent confirmation. No global env mutation.
+#[cfg(feature = "ft-provisioning")]
+fn retained_single_owner_cli_verify(dir: &Path, single: bool) -> Result<()> {
+    let cli = PathBuf::from(
+        env::var("FT_RETAINED_CLI").map_err(|_| FixtureError("FT_RETAINED_CLI_REQUIRED"))?,
+    );
+    let meta =
+        fs::symlink_metadata(&cli).map_err(|_| FixtureError("FT_RETAINED_CLI_UNREADABLE"))?;
+    if !cli.is_absolute()
+        || !meta.is_file()
+        || meta.file_type().is_symlink()
+        || meta.mode() & 0o111 == 0
+    {
+        return Err(FixtureError("FT_RETAINED_CLI_INVALID"));
+    }
+    let config = dir.join("ft.pilot.json");
+    let protected = fs::symlink_metadata(&config).map_err(err)?;
+    if !protected.is_file()
+        || protected.uid() != 0
+        || protected.mode() & 0o7777 != 0o600
+        || protected.nlink() != 1
+    {
+        return Err(FixtureError("FT_CLI_PROTECTED_CONFIG_REQUIRED"));
+    }
+    let mut command = Command::new(cli);
+    command
+        .args(["verify", "--dir"])
+        .arg(dir)
+        .arg("--config")
+        .arg(config)
+        .env("GENEZIS_FT_PROFILE", "operator-v1")
+        .env("RUST_BACKTRACE", "0");
+    if single {
+        command.env("GENEZIS_FT_INITIAL_MODE", "single-owner-v1");
+    } else {
+        command.env_remove("GENEZIS_FT_INITIAL_MODE");
+    }
+    let output = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output()
+        .map_err(|_| FixtureError("FT_RETAINED_CLI_START_FAILED"))?;
+    if output.stdout.len() + output.stderr.len() > 65_536 {
+        return Err(FixtureError("FT_RETAINED_CLI_OUTPUT_LIMIT"));
+    }
+    let raw: Vec<u8> = output
+        .stdout
+        .iter()
+        .chain(output.stderr.iter())
+        .copied()
+        .collect();
+    let text =
+        std::str::from_utf8(&raw).map_err(|_| FixtureError("FT_RETAINED_CLI_OUTPUT_INVALID"))?;
+    let codes: Vec<&str> = text
+        .split(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+        .filter(|code| code.starts_with("FT_") && (4..=128).contains(&code.len()))
+        .collect();
+    if single
+        && output.status.success()
+        && text
+            .split_whitespace()
+            .any(|word| word == "FT_INITIAL_TRUST_VERIFIED")
+    {
+        return Ok(());
+    }
+    if !single
+        && !output.status.success()
+        && codes
+            .iter()
+            .any(|code| matches!(*code, "FT_TRUST_PINS_INVALID" | "FT_TRUST_OP_VERIFY_FAILED"))
+    {
+        return Ok(());
+    }
+    for code in codes {
+        let _ = ft_shared_failure(
+            if single {
+                "CLI_VERIFY"
+            } else {
+                "CLI_DEFAULT_VERIFY"
+            },
+            code,
+            "FT_SINGLE_OWNER_CLI_BOUNDARY_FAILED",
+        );
+    }
+    Err(FixtureError("FT_SINGLE_OWNER_CLI_BOUNDARY_FAILED"))
+}
+
 /// Independent disposable Ed25519 signer inputs for the one isolated scenario.
 /// Real cryptography is exercised; this does not qualify human/offline custody.
 /// No signing seed/private cold key is written into the installed directory.
@@ -1317,6 +1411,7 @@ fn prepare_ft_trust_inputs(
     release: &str,
     digest: &str,
     now: &str,
+    config: &[u8],
 ) -> Result<()> {
     use base64::{Engine, engine::general_purpose::STANDARD};
     use ed25519_dalek::{Signer, SigningKey};
@@ -1331,11 +1426,11 @@ fn prepare_ft_trust_inputs(
     {
         return Err(FixtureError("FT_PERMIT_DATABASE_ID_INVALID"));
     }
-    let mut seeds = [[0u8; 32]; 4];
+    let mut seeds = [[0u8; 32]; 2];
     for seed in &mut seeds {
         getrandom::getrandom(seed).map_err(err)?;
     }
-    let keys: [SigningKey; 4] = std::array::from_fn(|i| SigningKey::from_bytes(&seeds[i]));
+    let keys: [SigningKey; 2] = std::array::from_fn(|i| SigningKey::from_bytes(&seeds[i]));
     let public: Vec<String> = keys
         .iter()
         .map(|key| STANDARD.encode(key.verifying_key().to_bytes()))
@@ -1344,7 +1439,7 @@ fn prepare_ft_trust_inputs(
         .iter()
         .collect::<std::collections::BTreeSet<_>>()
         .len()
-        != 4
+        != 2
     {
         return Err(FixtureError("FT_DISTINCT_SIGNER_KEYS_REQUIRED"));
     }
@@ -1370,8 +1465,7 @@ fn prepare_ft_trust_inputs(
     }
     genezis_runtime::core_ops::install::verify_installation_permit(&permit, current.timestamp())
         .map_err(err)?;
-    let pins = serde_json::json!({"issuer":public[0],"requester":public[1],"authorizer":public[2],"cold":public[3],
-        "requester_id":format!("ft-requester-{challenge}"),"authorizer_id":format!("ft-authorizer-{challenge}")});
+    let pins = serde_json::json!({"mode":"single-owner-v1","issuer":public[0],"cold":public[1]});
     let write = |name: &str, bytes: &[u8]| -> Result<()> {
         let mut file = fs::OpenOptions::new()
             .write(true)
@@ -1387,9 +1481,11 @@ fn prepare_ft_trust_inputs(
         }
         Ok(())
     };
+    // CLI verifies a protected root-owned copy, not the service UID copy.
+    write("ft.pilot.json", config)?;
     write("permit.json", &serde_json::to_vec(&permit).map_err(err)?)?;
     write("pins.json", &serde_json::to_vec(&pins).map_err(err)?)?;
-    for (index, role) in ["issuer", "requester", "authorizer"].iter().enumerate() {
+    for (index, role) in ["issuer"].iter().enumerate() {
         let bytes = genezis_runtime::core_ops::authority_port::ft_op::signing_bytes(
             &permit, &pins, digest, role,
         )
@@ -1425,6 +1521,9 @@ pub async fn prepare_ft_provisioning() -> Result<PreparedPilot> {
     // Never set process-global env from a multithreaded async test.
     if env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1") {
         return Err(FixtureError("FT_FIXTURE_PARENT_PROFILE_REQUIRED"));
+    }
+    if env::var("GENEZIS_FT_INITIAL_MODE").as_deref() != Ok("single-owner-v1") {
+        return Err(FixtureError("FT_FIXTURE_INITIAL_MODE_REQUIRED"));
     }
     prepare_profile("security", true).await
 }
@@ -1704,7 +1803,15 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             )?;
             diagnostic_phase("prepare_ft_initial_trust");
             // The actual signed permit/pins are the ONLY initial trust source.
-            prepare_ft_trust_inputs(&f, &trust_dir, &deployment, &release_id, &digest, &now)?;
+            prepare_ft_trust_inputs(
+                &f,
+                &trust_dir,
+                &deployment,
+                &release_id,
+                &digest,
+                &now,
+                &config,
+            )?;
             let operator_now = chrono::DateTime::parse_from_rfc3339(&now)
                 .map_err(err)?
                 .timestamp();
@@ -1726,6 +1833,8 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             genezis_runtime::core_ops::ft_recovery::verify(&trust_dir, &deployment).map_err(
                 |code| ft_shared_failure("RECOVERY_VERIFY", &code, "FT_RECOVERY_VERIFY_FAILED"),
             )?;
+            retained_single_owner_cli_verify(&trust_dir, true)?;
+            retained_single_owner_cli_verify(&trust_dir, false)?;
             // The helper validates exact genuine originals against isolated
             // service copies, including UID10001/0600 and identical config bytes.
             fs::create_dir(&runtime_dir).map_err(err)?;
@@ -2179,5 +2288,74 @@ impl PreparedPilot {
         fs::File::open(parent)
             .and_then(|file| file.sync_all())
             .map_err(err)
+    }
+}
+
+impl PreparedPilot {
+    /// DATA inspection of actual initialized outputs, never a constructed role.
+    #[cfg(feature = "ft-provisioning")]
+    pub fn ft_assert_single_owner_inputs(&self) -> Result<()> {
+        if !self.fixture.ft_operator_profile {
+            return Err(FixtureError("FT_SINGLE_OWNER_FIXTURE_REQUIRED"));
+        }
+        let dir = self
+            .fixture
+            .initial_trust_dir
+            .as_ref()
+            .ok_or(FixtureError("FT_SINGLE_OWNER_TRUST_MISSING"))?;
+        let pins: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir.join("pins.json")).map_err(err)?).map_err(err)?;
+        if pins.as_object().is_none_or(|fields| fields.len() != 3)
+            || pins["mode"] != "single-owner-v1"
+            || !pins["issuer"].is_string()
+            || !pins["cold"].is_string()
+            || pins["issuer"] == pins["cold"]
+        {
+            return Err(FixtureError("FT_SINGLE_OWNER_PINS_INVALID"));
+        }
+        for name in ["requester.sig", "authorizer.sig"] {
+            match fs::symlink_metadata(dir.join(name)) {
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                _ => return Err(FixtureError("FT_SINGLE_OWNER_FAKE_SIGNATURE_FORBIDDEN")),
+            }
+        }
+        let store: serde_json::Value = serde_json::from_slice(
+            &fs::read(self.fixture.work.join("ft-runtime/op-authority.json")).map_err(err)?,
+        )
+        .map_err(err)?;
+        let state = &store["op_case"];
+        if state["trust_head"]["issuer_id"] != "ft-initial-issuer" {
+            return Err(FixtureError("FT_SINGLE_OWNER_TRUST_HEAD_INVALID"));
+        }
+        for field in [
+            "roster",
+            "principals",
+            "factors",
+            "used_assertions",
+            "challenges",
+            "sessions",
+            "proofs",
+            "cases",
+            "grants",
+            "approvals",
+            "receipts",
+            "receipt_keys",
+        ] {
+            if state[field]
+                .as_object()
+                .is_none_or(|records| !records.is_empty())
+            {
+                return Err(FixtureError("FT_SINGLE_OWNER_FAKE_OP_AUTHORITY_FORBIDDEN"));
+            }
+        }
+        for field in ["history", "audit"] {
+            if state[field]
+                .as_array()
+                .is_none_or(|records| !records.is_empty())
+            {
+                return Err(FixtureError("FT_SINGLE_OWNER_FAKE_OP_HISTORY_FORBIDDEN"));
+            }
+        }
+        Ok(())
     }
 }

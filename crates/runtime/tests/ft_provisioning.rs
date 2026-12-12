@@ -137,6 +137,7 @@ fn closed(pilot: &PreparedPilot, cookie: &str, csrf: &str) -> Result<()> {
     Ok(())
 }
 async fn scenario(pilot: &PreparedPilot) -> Result<()> {
+    pilot.ft_assert_single_owner_inputs()?;
     require(
         pilot
             .ft_activation_receipt
