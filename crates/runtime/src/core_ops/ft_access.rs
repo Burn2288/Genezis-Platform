@@ -1,6 +1,6 @@
 //! Explicit non-default FUNCTIONAL_TEST admission. Never a role/authority source.
-use std::{collections::BTreeSet, io::Read, os::unix::fs::MetadataExt, path::Path};
-use rustix::{fd::AsFd, fs::{self, Mode, OFlags, ResolveFlags}};
+use std::{collections::BTreeSet, io::Read, os::{fd::FromRawFd, unix::{ffi::OsStrExt, fs::MetadataExt}}, path::Path};
+use rustix::{fd::{AsFd, IntoRawFd}, fs::{self, Mode, OFlags, ResolveFlags}};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FtAccessError { Profile, Policy, Denied }
@@ -35,7 +35,7 @@ pub fn load(root: &Path, environment: &str) -> Result<Option<FtAccessPolicy>, Ft
         .map_err(|_| FtAccessError::Policy)?;
     let owner = decimal(&owner)?;
     if !root.is_absolute() { return Err(FtAccessError::Policy); }
-    let dir = fs::openat2(fs::CWD, root, OFlags::PATH|OFlags::DIRECTORY|OFlags::CLOEXEC,
+    let dir = fs::openat2(fs::CWD, root.as_os_str().as_bytes(), OFlags::PATH|OFlags::DIRECTORY|OFlags::CLOEXEC,
         Mode::empty(), ResolveFlags::NO_SYMLINKS|ResolveFlags::NO_MAGICLINKS)
         .map_err(|_| FtAccessError::Policy)?;
     let dm=fs::fstat(dir.as_fd()).map_err(|_|FtAccessError::Policy)?;
@@ -43,7 +43,9 @@ pub fn load(root: &Path, environment: &str) -> Result<Option<FtAccessPolicy>, Ft
     let fd=fs::openat2(dir.as_fd(), "ft_allowlist", OFlags::RDONLY|OFlags::CLOEXEC|OFlags::NONBLOCK,
         Mode::empty(), ResolveFlags::BENEATH|ResolveFlags::NO_SYMLINKS|ResolveFlags::NO_MAGICLINKS)
         .map_err(|_|FtAccessError::Policy)?;
-    let mut file=std::fs::File::from(fd);
+    // Transfer the sole owned descriptor across rustix no_std/std FD types.
+    // SAFETY: into_raw_fd relinquishes ownership; File closes this FD exactly once.
+    let mut file=unsafe { std::fs::File::from_raw_fd(fd.into_raw_fd()) };
     let before=file.metadata().map_err(|_|FtAccessError::Policy)?;
     if !before.is_file() || before.uid()!=10001 || before.mode()&0o7777!=0o600
         || before.nlink()!=1 || before.len()>65536 { return Err(FtAccessError::Policy); }

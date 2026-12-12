@@ -1,0 +1,80 @@
+name: FT Operator Provisioning Single Scenario
+on:
+  push:
+    branches: [feat/functional-live-activation-01]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ft-provisioning-single-scenario
+  cancel-in-progress: false
+jobs:
+  provisioning:
+    if: >-
+      ${{ github.event_name == 'push' &&
+          github.ref == 'refs/heads/feat/functional-live-activation-01' &&
+          startsWith(github.event.head_commit.message, 'FT_PROVISIONING_CONFIRM:') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin actual integrated source
+        id: pins
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os,re,subprocess
+          source=os.environ['SOURCE']
+          assert re.fullmatch('[0-9a-f]{40}',source)
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==source
+          assert not subprocess.check_output(['git','status','--porcelain'],text=True).strip()
+          tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()
+          assert re.fullmatch('[0-9a-f]{40}',tree)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write('source='+source+'\n'+'tree='+tree+'\n')
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: genezis-release-linux-x86_64-48617983071-1
+          run-id: 48617983071
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ft-original-release
+      - name: Required Core and helper toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - name: Prepare retained kit and run S3 once
+        env:
+          SOURCE: ${{ steps.pins.outputs.source }}
+          TREE: ${{ steps.pins.outputs.tree }}
+        run: |
+          python3 docs/development/LIVE-ACTIVATION-01/run_ft_provisioning.py --repo "$GITHUB_WORKSPACE" --archive "$RUNNER_TEMP/ft-original-release/genezis-release-live01-638aba1dc202-linux-x86_64.tar.gz" --output "$RUNNER_TEMP/ft-provisioning-result" --source "$SOURCE" --tree "$TREE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-provisioning-result-${{ github.run_id }}
+          path: ${{ runner.temp }}/ft-provisioning-result/FT_PROVISIONING.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-provisioning-binaries-${{ github.run_id }}
+          path: ${{ runner.temp }}/ft-provisioning-result/binaries/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-provisioning-isolated-test-kit-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/ft-provisioning-result/kit.tar.gz
+            ${{ runner.temp }}/ft-provisioning-result/kit.tar.gz.sha256
+            ${{ runner.temp }}/ft-provisioning-result/ISOLATED_TEST_OPERATOR_PUBLIC.pem
+          if-no-files-found: warn
+          retention-days: 7

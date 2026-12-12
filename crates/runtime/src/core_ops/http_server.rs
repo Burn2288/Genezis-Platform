@@ -1795,6 +1795,20 @@ fn route_http_request(
     {
         return HttpResponse::json(404, &json!({"error":"ROUTE_NOT_FOUND"}));
     }
+    // The non-default operator profile has its own one-time server assignment.
+    // Public provisioning stays closed even if its protected access file is lost;
+    // this DENIAL gate does not mint authority or replace admission checks.
+    if cfg!(feature = "ft-provisioning")
+        && live_state.browser_config.as_ref().is_some_and(|c| c.environment == "pilot")
+        && std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+        && (matches!(req.path.as_str(),
+                "/v2/auth/telegram/owner-bootstrap"
+                | "/v2/identity/bootstrap/first-owner"
+                | "/v2/contracts/CR-02.bootstrap.session.establish.v1")
+            || req.path.starts_with("/v2/identity/bootstrap/telegram/"))
+    {
+        return HttpResponse::json(403, &json!({"error":"FT_PUBLIC_PROVISIONING_CLOSED"}));
+    }
     if req.path == "/v2/identity/bootstrap/first-owner" {
         return handle_native_first_owner_endpoint(
             req,
