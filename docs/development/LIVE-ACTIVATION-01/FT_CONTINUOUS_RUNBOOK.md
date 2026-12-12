@@ -1,10 +1,21 @@
 # FUNCTIONAL_TEST continuous operation v1
 
-[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), точная база `92f4686b`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
+[Директива](../../auditor/OWNER_DIRECTIVES/FT_CONTINUOUS_OPERATION_v1.md), база обновления provenance `e70b756b`. Только явно выбранный operator-v1, не обычный pilot/production и не промышленная готовность. Подписи создаются **вне VDS**. Действительные ReleaseAuthorization и registry ограничены 30 сутками каждый, context остаётся максимум 300 секунд. Автоматика обновляет только context каждые 120 секунд в пределах проверенных неизменных подписанных полномочий. Она не генерирует подписи, не изменяет часы, Genesis, ACTIVE, Base, owner или роли.
 
 ## Комплект и первоначальная установка
 
-Из `49008195735` сохраняются **только CLI и web**. Core и helper — **новые**, собранные с feature `ft-continuous`: прежний runtime ограничивал срок семью сутками и не подходит для 30-дневного разрешения. В `inputs.json` передать `core_sha256` нового Core из независимо проверенного provenance, актуальный `base_helper_sha256` нового helper и `initial_trust_cli_sha256` сохранённого CLI. Для каждого компонента сохранить его действительные source/tree/SHA отдельно от kit source; не приписывать старому Core/helper новые условия и не считать CLI заново собранным. Canonical SQL сохраняются из принятой поставки; S4 сборку не выполняет. Не заменять файлы внутри старого signed kit. Проверить независимый внешний public key и фактические сроки каждого подписанного входа.
+Для FT-CONTEXT-REFRESH-FINAL-CONFIRMATION использовать закреплённые компоненты; ничего не пересобирать по этому S4 follow-up:
+
+| Компонент | Истинный build source/tree | Артефакт и проверка |
+|---|---|---|
+| Continuous Core | `9b1d4dc224087c324c4377fca06f1ec039e1d688` / `6c4c07663e9d38dde5d90efd2c58c7cb80c22523` | run `49017230113`, artifact `16635925201`, SHA256 `1a6a1927908d200dacf58c1498e3a44c0ed7feaa49f8a1788fe2be87955041e1` |
+| Helper Base/activation | `5a1d398cd74e0309a7ea8aa1e112d6917af4909b` / `aae9c7a4ad52b09aebb9416cddad912f85f924ee` | Сохранён в том же artifact `16635925201`; исходная сборка run `49013375182`, SHA256 `999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219` |
+| Offline CLI | `2463de698165e48017431c24db96fafc2ea12eb8` / `fe813f809633a7a7edcfc1ef7d924572efa05b4c` | Сохранён в том же artifact `16635925201`; исходная сборка run `49008195735`; SHA256 сверить с независимым provenance CLI |
+| Web | сохранённый source `6f46b42c2f999e360b8327efe90f902ee7df8d6e` | artifact `16635840389`, run `49017230113`, сверить per-file inventory/hash |
+
+Тот факт, что Core/helper/CLI переданы одним артефактом, не делает их build source одинаковым. В provenance kit раздельно фиксируются фактический build origin и доставка сохранённых helper/CLI. `source_commit`/`source_tree` в inputs.json, release manifest и `kit_source`/`kit_tree` остаются **текущими исходниками самого kit**; не подставлять туда Core source `9b1d4dc2` для маскировки происхождения scripts. Интерфейс inputs.json не меняется: передать `core_sha256` указанного Core, `base_helper_sha256` указанного helper, `initial_trust_cli_sha256` из независимого provenance CLI и прежние пути/поля. Packager сверяет ELF hashes, подписывает inventory и выпускает новую authorization; прежний kit не использовать и ELF под старой подписью не заменять.
+
+SQL сохраняются из `48617983071`. Сохранить проверку compiler-artifact, что Core содержит `ft-continuous` и `ft-provisioning`; комплект CI остаётся только изолированным. Проверка подписей, inventory и запуск общего context-модуля **из нового kit** выполняются ROOT в разрешённой единственной проверке, не этим S4 follow-up. Новый runtime PASS здесь не заявлен. [Порядок подготовки ключей в Windows](FT_WINDOWS_KEYS.md).
 
 Только для нового continuous комплекта на стороне подписи и при установке явно задать:
 
@@ -38,7 +49,7 @@ Root units работают в **host mount namespace** (`PrivateMounts=no`, б�
 
 Фактический порядок после отдельного разрешения владельца:
 
-1. Сверить новые Core/helper и сохранённые CLI/web по независимому provenance; подготовить свежий подписанный kit вне VDS с continuous ID и сроками до 30 суток. Проверить полный inventory, исполнимые shell и читаемый `ft_context.py`.
+1. Сверить новый Core и сохранённые helper, CLI и web по независимому provenance; подготовить свежий подписанный kit вне VDS с continuous ID и сроками до 30 суток. Проверить полный inventory, исполнимые shell и читаемый `ft_context.py`.
 2. Подготовить на отдельном узле реальные config/digests, pins/permit, OP/recovery, owner/allowlist, TLS и отдельную verify-full БД. До публичного маршрута подтвердить адрес/DNS/сертификат и безопасный SNI/выделенный IPv4 по deployment runbook; соседние службы не менять.
 3. Защищённо разместить kit и приватные inputs, выполнить installer с явными profile/continuous переменными и независимым public key. Require `FT_FILES_INSTALLED_NOT_STARTED`; проверить PUBLIC root0600, выбранный marker и signed units. Installer ничего не запускает.
 4. На **новой** Base один раз выполнить initialize, затем подписанную initial activation по действующему single-owner/dual порядку. Сверить receipt/ACTIVE, OP/recovery и конечный config. Убрать runtime-доступ к maintenance credential; initial mode не передавать Core.
