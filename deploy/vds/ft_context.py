@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """FT operator-v1 context maintenance; importing this module performs no I/O."""
-import base64,copy,datetime,fcntl,hashlib,json,os,pathlib,re,stat,subprocess,tempfile,sys
+import base64,copy,datetime,fcntl,hashlib,json,os,pathlib,re,stat,subprocess,tempfile,sys,time
 
 def require(ok):
  if not ok: raise ValueError()
@@ -37,11 +37,25 @@ def window(v,start,end,now,old):
  require(a<=now<b and datetime.timedelta(0)<b-a<=ob-oa<=datetime.timedelta(days=30))
 def ro(p,prefix=()):
  require(call([*prefix,'findmnt','-rn','--mountpoint',str(p),'-o','OPTIONS']).strip().split(b',').count(b'ro')==1)
+def unmount(target,prefix=()):
+ # A concurrent verifier can briefly hold the file mount busy. Retry only
+ # util-linux's explicit EBUSY diagnostic; never force or detach the mount.
+ env=os.environ.copy();env['LC_ALL']='C'
+ deadline=time.monotonic()+3
+ for attempt in range(16):
+  remaining=deadline-time.monotonic();require(remaining>0)
+  result=subprocess.run([*prefix,'umount',str(target)],capture_output=True,
+      timeout=remaining,env=env,pass_fds=(() if namespace_fd is None else (namespace_fd,)))
+  if result.returncode==0: return
+  require(result.returncode==32 and any(line.endswith(b': target is busy.') for line in result.stderr.splitlines()))
+  require(attempt<15)
+  remaining=deadline-time.monotonic();require(remaining>0)
+  time.sleep(min(0.2,remaining))
 def mounted_replace(source,target,prefix=()):
  if not prefix:
   replace_context(source,target);return
  # No lazy/recursive unmount and no operation on a parent mount or other service.
- call([*prefix,'umount',str(target)])
+ unmount(target,prefix)
  call([*prefix,'mount','--bind',str(source),str(target)])
  call([*prefix,'mount','-o','remount,bind,ro',str(target)])
  ro(target,prefix)
@@ -80,7 +94,7 @@ def replace_context(source: pathlib.Path,target: pathlib.Path):
   meta=os.fstat(handle.fileno());require(stat.S_ISREG(meta.st_mode) and meta.st_uid in (0,os.geteuid()) and meta.st_mode&0o7777==0o600)
   fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
   require(is_mount(target))
-  call(['umount',str(target)])
+  unmount(target)
   call(['mount','--bind',str(source),str(target)])
   call(['mount','-o','remount,bind,ro',str(target)])
   ro(target)
