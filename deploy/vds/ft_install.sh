@@ -36,6 +36,7 @@ try:
  assert len(listed)==len((kit/'KIT_SHA256SUMS').read_text().splitlines())
  prov=json.loads((kit/'operator/provenance.json').read_text());auth=json.loads((kit/'operator/release-authorization.json').read_text());assert prov['profile']=='operator-v1' and prov['feature']=='ft-provisioning'
  assert __import__('re').fullmatch('[A-Za-z0-9_-]{1,128}',auth['release_id'])
+ assert (auth.get('authorization_id')=='ft-operator-continuous-v1')==continuous, 'continuous_authorization_mode_mismatch'
  if os.environ['FT_INSTALL_MODE']=='refresh':
   root=pathlib.Path('/opt/genezis-platform/releases')/auth['release_id'];selected=root/'signed'
   for line in (kit/'KIT_SHA256SUMS').read_text().splitlines():
@@ -93,8 +94,15 @@ try:
   assert directory.is_dir() and not directory.is_symlink() and directory.stat().st_uid==0 and directory.stat().st_mode&0o022==0 and directory.stat().st_mode&0o005==0o005
  unit_names=['genezis-ft.service','genezis-ft-restore.service','genezis-ft-context.service','genezis-ft-context.timer']
  for name in unit_names:assert 'deploy/vds/'+name in listed
+ # Root must be able to traverse and execute the signed deployment entrypoints.
+ for directory in [kit,kit/'deploy',kit/'deploy/vds']:
+  m=directory.lstat();assert stat.S_ISDIR(m.st_mode) and not directory.is_symlink() and m.st_mode&0o100 and os.access(directory,os.X_OK)
+ for name in ['deploy/vds/ft_install.sh','deploy/vds/ft_base.sh','deploy/vds/ft_restart.sh']:
+  assert name in listed
+  m=(kit/name).lstat();assert stat.S_ISREG(m.st_mode) and m.st_mode&0o100 and os.access(kit/name,os.X_OK)
  if continuous:
-  for name in ['deploy/vds/ft_restart.sh','deploy/vds/ft_context.py']:assert name in listed
+  assert 'deploy/vds/ft_context.py' in listed
+  m=(kit/'deploy/vds/ft_context.py').lstat();assert stat.S_ISREG(m.st_mode) and os.access(kit/'deploy/vds/ft_context.py',os.R_OK)
  shutil.copytree(kit,root);root.chmod(0o755)
  # Fixed service identity; refuse collisions instead of changing existing users.
  try:assert pwd.getpwnam('genezis').pw_uid==10001 and pwd.getpwnam('genezis').pw_gid==10001
@@ -135,7 +143,11 @@ try:
  for p in [registry,context]:
   subprocess.run(['mount','--bind',str(p),str(p)],check=True,capture_output=True);subprocess.run(['mount','-o','remount,bind,ro',str(p)],check=True,capture_output=True)
  # Verify real bundle; never copy a binary under an old manifest.
- assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest',str(root/'runtime/release.json'),'--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],capture_output=True).returncode==0
+ core_verify_env={k:v for k,v in os.environ.items() if k in ['PATH','LANG','LC_ALL']}
+ core_verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+ if continuous:core_verify_env['GENEZIS_FT_CONTINUOUS']='1'
+ # Initial single-owner mode is preparation/helper-only, never passed to Core.
+ assert subprocess.run([str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(dest),'--release-trust',str(registry),'--release-root',str(root/'runtime')],env=core_verify_env,capture_output=True,timeout=30).returncode==0
  for name in ['op-authority.json','recovery.json','recovery-trust.json']:assert (state/'config'/name).read_bytes()==(installed_initial/name).read_bytes()
  assert subprocess.run([str(root/'operator/genezis-ft-initial-trust'),'verify','--dir',str(installed_initial),'--config',str(operator/'ft.pilot.json')],env=verify_env,capture_output=True,timeout=30).returncode==0
  # Persist the independently verified public pin; never embed a private signing key.

@@ -5,8 +5,8 @@ import base64,copy,datetime,fcntl,hashlib,json,os,pathlib,re,stat,subprocess,tem
 def require(ok):
  if not ok: raise ValueError()
 namespace_fd=None
-def call(args):
- p=subprocess.run(args,capture_output=True,timeout=30,pass_fds=(() if namespace_fd is None else (namespace_fd,)))
+def call(args,env=None):
+ p=subprocess.run(args,capture_output=True,timeout=30,env=env,pass_fds=(() if namespace_fd is None else (namespace_fd,)))
  require(p.returncode==0)
  return p.stdout
 def protected(p,directory=False):
@@ -160,6 +160,10 @@ def run(mode,renewal,public):
    require(call([*ns,'cat',str(auth_target)])==new_bytes and call([*ns,'cat',str(registry)])==reg_bytes and call([*ns,'cat',str(context)])==read(context))
    ro(context,ns);ro(registry,ns)
   new=json.loads(new_bytes);newreg=json.loads(reg_bytes)
+  if context_only:
+   require(new.get('authorization_id')=='ft-operator-continuous-v1'
+           and new.get('channel')=='ft-operator-v1'
+           and new.get('issuer_id')=='ft-operator-release')
   now=datetime.datetime.now(datetime.timezone.utc)
   require(set(new)==set(old) and {k:v for k,v in new.items() if k not in ('issued_at','expires_at','signature')}=={k:v for k,v in old.items() if k not in ('issued_at','expires_at','signature')})
   require(new['release_id']==root.name and new['release_manifest_sha256']==sha(read(root/'signed/release.json')))
@@ -225,7 +229,13 @@ def run(mode,renewal,public):
     require(call(['systemctl','show','genezis-ft.service','--property=MainPID','--value']).strip()==pid and (proc/'exe').resolve(strict=True)==root/'runtime/bin/genezis-core')
    # Fixed retained Core command: verifies trusted context + signed payload.
    # Actual CLI accepts the literal manifest selector release.json only.
-   call([*ns,str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(auth_target),'--release-trust',str(registry),'--release-root',str(root/'runtime')])
+   verify_env={k:v for k,v in os.environ.items() if k in ('PATH','LANG','LC_ALL')}
+   verify_env['GENEZIS_FT_PROFILE']='operator-v1'
+   verify_command=[*ns,str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(auth_target),'--release-trust',str(registry)]
+   # With --release-root Core verifies the runtime bundle; without it the
+   # installed verifier actually consumes the protected context/mounts.
+   call([*verify_command,'--release-root',str(root/'runtime')],env=verify_env)
+   call(verify_command,env=verify_env)
    require(root==current.resolve(strict=True) and sha(read(root/'runtime/release.json'))==new['release_manifest_sha256'])
    for p in [registry,context]: ro(p)
   print('FT_CONTEXT_RESTORED_CORE_NOT_STARTED' if restore else ('FT_CONTEXT_REFRESHED_NO_RESTART' if context_only else 'FT_REFRESH_VERIFIED_SERVICE_REMAINS_STOPPED'))
