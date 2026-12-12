@@ -763,29 +763,39 @@ impl TargetFixture {
         };
         let mut files = Vec::new();
         for (label, path) in [
-            ("config", self.work.join("pilot.json")),
+            (
+                "config",
+                if self.ft_operator_profile {
+                    self.work.join("ft-runtime/ft.pilot.json")
+                } else {
+                    self.work.join("pilot.json")
+                },
+            ),
             ("pg_ca", self.work.join("postgres-ca.crt")),
             ("secrets_root", self.work.join("secrets")),
             (
                 "recovery",
-                self.initial_trust_dir
-                    .as_ref()
-                    .unwrap_or(&self.work)
-                    .join("recovery.json"),
+                if self.ft_operator_profile {
+                    self.work.join("ft-runtime/recovery.json")
+                } else {
+                    self.work.join("recovery.json")
+                },
             ),
             (
                 "recovery_trust",
-                self.initial_trust_dir
-                    .as_ref()
-                    .unwrap_or(&self.work)
-                    .join("recovery-trust.json"),
+                if self.ft_operator_profile {
+                    self.work.join("ft-runtime/recovery-trust.json")
+                } else {
+                    self.work.join("recovery-trust.json")
+                },
             ),
             (
                 "op_store",
-                self.initial_trust_dir
-                    .as_ref()
-                    .unwrap_or(&self.work)
-                    .join("op-authority.json"),
+                if self.ft_operator_profile {
+                    self.work.join("ft-runtime/op-authority.json")
+                } else {
+                    self.work.join("op-authority.json")
+                },
             ),
             (
                 "release_registry",
@@ -1185,6 +1195,7 @@ fn ft_shared_failure(stage: &'static str, code: &str, fallback: &'static str) ->
     let known_stage = matches!(
         stage,
         "CREDENTIAL_SIGNING"
+            | "BASE_INITIALIZE"
             | "OP_PREPARE"
             | "RECOVERY_PREPARE"
             | "OP_VERIFY"
@@ -1202,6 +1213,97 @@ fn ft_shared_failure(stage: &'static str, code: &str, fallback: &'static str) ->
         eprintln!("FT_INITIAL_TRUST_DIAGNOSTIC stage={stage} code={code}");
     }
     FixtureError(fallback)
+}
+
+/// Invoke the retained operator executable selected by ROOT. Only fixed FT
+/// tokens are relayed; test output, env values and credential data stay private.
+#[cfg(feature = "ft-provisioning")]
+fn retained_ft_operator(
+    fixture: &TargetFixture,
+    action: &'static str,
+    config: &Path,
+    authorization: &Path,
+    release_trust: &Path,
+    trust_dir: &Path,
+    runtime_dir: &Path,
+    expect_already_active: bool,
+) -> Result<()> {
+    let path = PathBuf::from(
+        env::var("FT_RETAINED_HELPER").map_err(|_| FixtureError("FT_RETAINED_HELPER_REQUIRED"))?,
+    );
+    let meta =
+        fs::symlink_metadata(&path).map_err(|_| FixtureError("FT_RETAINED_HELPER_UNREADABLE"))?;
+    if !path.is_absolute()
+        || !meta.is_file()
+        || meta.file_type().is_symlink()
+        || meta.mode() & 0o111 == 0
+        || !matches!(action, "initialize" | "activate")
+    {
+        return Err(FixtureError("FT_RETAINED_HELPER_INVALID"));
+    }
+    let output = Command::new(path)
+        .args(["--exact", "operator_initialize", "--ignored", "--nocapture"])
+        .env("GENEZIS_FT_PROFILE", "operator-v1")
+        .env("GENEZIS_FT_BASE_ACTION", action)
+        .env("GENEZIS_FT_BASE_CONFIG", config)
+        .env("GENEZIS_FT_BASE_AUTHORIZATION", authorization)
+        .env("GENEZIS_FT_BASE_RELEASE_TRUST", release_trust)
+        .env("GENEZIS_FT_BASE_DB_REF", "file:///database?version=1")
+        .env("GENEZIS_FT_BASE_HOST", fixture.inputs.get("PG_HOST")?)
+        .env("GENEZIS_FT_BASE_PORT", fixture.inputs.get("PG_PORT")?)
+        .env("GENEZIS_FT_BASE_DATABASE", fixture.database_name())
+        .env("GENEZIS_FT_BASE_CA", fixture.inputs.path("PG_CA_PATH")?)
+        .env("GENEZIS_FT_BASE_INITIAL_TRUST", trust_dir)
+        .env("GENEZIS_FT_BASE_RUNTIME_DIR", runtime_dir)
+        .env("RUST_BACKTRACE", "0")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output()
+        .map_err(|_| FixtureError("FT_RETAINED_HELPER_START_FAILED"))?;
+    if output.stdout.len() + output.stderr.len() > 65_536 {
+        return Err(FixtureError("FT_RETAINED_HELPER_OUTPUT_LIMIT"));
+    }
+    let raw: Vec<u8> = output
+        .stdout
+        .iter()
+        .chain(output.stderr.iter())
+        .copied()
+        .collect();
+    let text =
+        std::str::from_utf8(&raw).map_err(|_| FixtureError("FT_RETAINED_HELPER_OUTPUT_INVALID"))?;
+    let codes: Vec<&str> = text
+        .split(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+        .filter(|code| code.starts_with("FT_") && (4..=128).contains(&code.len()))
+        .collect();
+    if expect_already_active {
+        if !output.status.success() && codes.contains(&"FT_ALREADY_ACTIVE") {
+            return Ok(());
+        }
+    } else {
+        let marker = if action == "initialize" {
+            "FT_BASE_INITIALIZED=true"
+        } else {
+            "FT_INITIAL_ACTIVE=true"
+        };
+        if output.status.success()
+            && text.split_whitespace().any(|word| word == marker)
+            && text.contains("1 passed; 0 failed;")
+        {
+            return Ok(());
+        }
+    }
+    let stage = if action == "initialize" {
+        "BASE_INITIALIZE"
+    } else if expect_already_active {
+        "ACTIVE_REPLAY"
+    } else {
+        "FIRST_ACTIVE"
+    };
+    for code in codes {
+        let _ = ft_shared_failure(stage, code, "FT_RETAINED_HELPER_FAILED");
+    }
+    Err(FixtureError("FT_RETAINED_HELPER_FAILED"))
 }
 
 /// Independent disposable Ed25519 signer inputs for the one isolated scenario.
@@ -1574,24 +1676,32 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
     } else {
         f.work.clone()
     };
-    let op_store = trust_dir.join("op-authority.json");
+    let runtime_dir = if ft_operator {
+        f.work.join("ft-runtime")
+    } else {
+        trust_dir.clone()
+    };
+    let runtime_config = if ft_operator {
+        runtime_dir.join("ft.pilot.json")
+    } else {
+        f.work.join("pilot.json")
+    };
+    let op_store = runtime_dir.join("op-authority.json");
     let mut ft_activation_receipt = None;
     if ft_operator {
         #[cfg(feature = "ft-provisioning")]
         {
             diagnostic_phase("prepare_ft_operator_base");
-            let receipt = genezis_runtime::core_ops::ft_base::initialize_operator_base(
-                &mut primary,
-                &_validated,
+            retained_ft_operator(
+                &f,
+                "initialize",
+                &f.work.join("pilot.json"),
                 &authorization,
                 protected_registry,
-                f.database_name(),
-            )
-            .await
-            .map_err(|error| FixtureError(error.code()))?;
-            if receipt.schema_version != 3 {
-                return Err(FixtureError("FT_FIXTURE_BASE_VERSION_MISMATCH"));
-            }
+                &trust_dir,
+                &runtime_dir,
+                false,
+            )?;
             diagnostic_phase("prepare_ft_initial_trust");
             // The actual signed permit/pins are the ONLY initial trust source.
             prepare_ft_trust_inputs(&f, &trust_dir, &deployment, &release_id, &digest, &now)?;
@@ -1616,40 +1726,46 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             genezis_runtime::core_ops::ft_recovery::verify(&trust_dir, &deployment).map_err(
                 |code| ft_shared_failure("RECOVERY_VERIFY", &code, "FT_RECOVERY_VERIFY_FAILED"),
             )?;
+            // The helper validates exact genuine originals against isolated
+            // service copies, including UID10001/0600 and identical config bytes.
+            fs::create_dir(&runtime_dir).map_err(err)?;
+            fs::set_permissions(&runtime_dir, fs::Permissions::from_mode(0o700)).map_err(err)?;
+            std::os::unix::fs::chown(&runtime_dir, Some(10001), Some(10001)).map_err(err)?;
+            for name in ["op-authority.json", "recovery.json", "recovery-trust.json"] {
+                let bytes = fs::read(trust_dir.join(name)).map_err(err)?;
+                f.write_private(&runtime_dir.join(name), &bytes)?;
+            }
+            f.write_private(&runtime_config, &config)?;
             diagnostic_phase("prepare_ft_first_active");
-            let active = genezis_runtime::core_ops::ft_active::activate(
-                &mut primary,
-                &config,
+            retained_ft_operator(
+                &f,
+                "activate",
+                &runtime_config,
                 &authorization,
                 protected_registry,
-                f.database_name(),
                 &trust_dir,
-            )
-            .await
-            .map_err(|code| ft_shared_failure("FIRST_ACTIVE", &code, "FT_FIRST_ACTIVE_FAILED"))?;
+                &runtime_dir,
+                false,
+            )?;
+            let mut observed = f.connect().await?;
+            let active = sqlx::query_scalar::<_, String>(
+                "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version WHERE p.deployment_id=$1 AND p.config_digest=$2",
+            ).bind(&deployment).bind(&digest).fetch_one(&mut observed).await;
+            observed.close().await.map_err(err)?;
+            let active = active.map_err(|_| FixtureError("FT_ACTIVE_RECEIPT_READ_FAILED"))?;
             if active.is_empty() {
                 return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
             }
-            match genezis_runtime::core_ops::ft_active::activate(
-                &mut primary,
-                &config,
+            retained_ft_operator(
+                &f,
+                "activate",
+                &runtime_config,
                 &authorization,
                 protected_registry,
-                f.database_name(),
                 &trust_dir,
-            )
-            .await
-            {
-                Err(code) if code == "FT_ALREADY_ACTIVE" => {}
-                Err(code) => {
-                    return Err(ft_shared_failure(
-                        "ACTIVE_REPLAY",
-                        &code,
-                        "FT_ACTIVE_REPLAY_NOT_REFUSED",
-                    ));
-                }
-                Ok(_) => return Err(FixtureError("FT_ACTIVE_REPLAY_NOT_REFUSED")),
-            }
+                &runtime_dir,
+                true,
+            )?;
             ft_activation_receipt = Some(active);
         }
         #[cfg(not(feature = "ft-provisioning"))]
@@ -1670,8 +1786,8 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         result.require_serve_compatible().map_err(err)?;
     }
     primary.close().await.map_err(err)?;
-    let recovery = trust_dir.join("recovery.json");
-    let recovery_trust = trust_dir.join("recovery-trust.json");
+    let recovery = runtime_dir.join("recovery.json");
+    let recovery_trust = runtime_dir.join("recovery-trust.json");
     if !ft_operator {
         diagnostic_phase("prepare_recovery");
         let mut seed = [0u8; 32];
@@ -1715,7 +1831,7 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         "--mode".into(),
         "all".into(),
         "--config".into(),
-        f.work.join("pilot.json").to_string_lossy().into_owned(),
+        runtime_config.to_string_lossy().into_owned(),
         "--release".into(),
         core_release.to_string_lossy().into_owned(),
         "--release-authorization".into(),
