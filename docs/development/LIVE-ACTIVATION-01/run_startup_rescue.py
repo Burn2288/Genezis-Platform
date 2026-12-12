@@ -62,6 +62,14 @@ def preflight_labels(repo):
     print(json.dumps({'preflight':'PASS','source_fixed_labels':len(actual),'closed_labels':len(labels),'python_all_labels_preserved':True,'unknown_is_evidence_gap':True}))
     return 0
 
+PATCHED_CORE_PATHS=frozenset({'crates/runtime/src/core_ops/config_native.rs','crates/runtime/src/core_ops/mod.rs'})
+
+def product_delta_allowed(changed, patched):
+    product={p for p in changed if '/src/' in p or p.endswith(('Cargo.toml','Cargo.lock'))
+             or p in ('apps/mini-app/package.json','apps/mini-app/package-lock.json','apps/mini-app/vendor-lock.json')}
+    return product==PATCHED_CORE_PATHS if patched else not product
+
+
 def main(a):
     repo=Path(a.repo).resolve(); output=Path(a.output).resolve()
     spec=importlib.util.spec_from_file_location('existing_liveact',repo/'docs/development/LIVE-ACTIVATION-01/run_live_activation_ci.py')
@@ -73,11 +81,11 @@ def main(a):
     env=dict(os.environ,CARGO_TARGET_DIR=str(private/'target'),CARGO_INCREMENTAL='0',PYTHONDONTWRITEBYTECODE='1',RUSTUP_TOOLCHAIN='1.85.0')
     for key in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','PYTHONPATH'):env.pop(key,None)
     commands=m.Commands(repo,private,env)
-    result={'task':'FT-STARTUP-RESCUE-02','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'cleanup_ok':False,'snapshots':[],'smoke':None}
+    result={'task':'FT-STARTUP-RESCUE-02','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'patched_core_requested':a.build_patched_core,'cleanup_ok':False,'snapshots':[],'smoke':None}
     try:
         m.provenance(repo,a.source,a.tree)
         changed=m.git(repo,'diff','--name-only',RELEASE,'HEAD','--','crates','apps','Cargo.toml','Cargo.lock').splitlines()
-        m.require(not any('/src/' in p or p.endswith(('Cargo.toml','Cargo.lock')) for p in changed),'release_product_source_changed')
+        m.require(product_delta_allowed(changed,a.build_patched_core),'release_product_source_changed')
         archive=m.regular(Path(a.archive).resolve())
         m.require(hashlib.sha256(archive.read_bytes()).hexdigest()==SHA,'existing_release_checksum_mismatch')
         m.verify_archive(archive,repo,RELEASE,TREE)
@@ -87,11 +95,24 @@ def main(a):
             if path.is_file():m.require(path.read_bytes()==(repo/'migrations'/path.relative_to(unpack/'migrations')).read_bytes(),'release_migrations_changed')
         m.require(not web.exists(),'preserve_existing_web_output');shutil.copytree(unpack/'web',web);owns_web=True
         helpers=m.historical_utilities(repo);_,node,_,_=helpers.ensure_pinned_node(private)
+        original_core=m.regular(unpack/'bin/genezis-core')
+        chosen_core=original_core
+        result.update(original_core_sha256=hashlib.sha256(original_core.read_bytes()).hexdigest(),
+                      core_origin='verified_archive',core_source=RELEASE,core_tree=TREE)
+        if a.build_patched_core:
+            # Proven numeric version-binding defect only. Exactly one release
+            # Core build; no frontend build, packaging, or archive replacement.
+            commands.call('patched-core-build',['cargo','+1.85.0','build','--locked','--release','-p','genezis-core'],timeout=1200)
+            chosen_core=m.regular(private/'target/release/genezis-core')
+            result.update(core_origin='patched_source_build',core_source=a.source,core_tree=a.tree,
+                          core_build_toolchain='1.85.0',patched_product_paths=sorted(PATCHED_CORE_PATHS))
+        m.require(m.elf_x86_64(chosen_core.read_bytes()[:64]),'selected_core_not_x86_64_elf')
+        result['core_sha256']=hashlib.sha256(chosen_core.read_bytes()).hexdigest()
         ns=m.fixture_namespace(commands,private)
         pg=m.tls_pg(commands,private,containers)
         work=private/'work';shots=private/'shots';work.mkdir();shots.mkdir()
         schemas=m.schema_inputs(repo,[repo/'docs/development/DEV-10/migrations/001_isolated_identity_session.sql',repo/'docs/development/DEV-11/migrations/001_isolated_mfa.sql'])
-        values=dict(pg,CORE_BIN=str(unpack/'bin/genezis-core'),NODE_BIN=str(node),CHROME_BIN='/usr/bin/false',REPO_ROOT=str(repo),WORK_DIR=str(work),SCREENSHOT_DIR=str(shots),E2E_SCRIPT=str(repo/'docs/development/LIVE-ACTIVATION-01/live_activation_browser.mjs'),SCHEMA_10=str(schemas[0]),SCHEMA_11=str(schemas[1]),RELEASE_ARCHIVE=str(archive),SOURCE_COMMIT=a.source,SOURCE_TREE=a.tree,PLATFORM_BOT_TOKEN='123456789:AA'+secrets.token_urlsafe(32),WEBHOOK_SECRET=secrets.token_urlsafe(32),OWNER_TELEGRAM_USER_ID='10001')
+        values=dict(pg,CORE_BIN=str(chosen_core),NODE_BIN=str(node),CHROME_BIN='/usr/bin/false',REPO_ROOT=str(repo),WORK_DIR=str(work),SCREENSHOT_DIR=str(shots),E2E_SCRIPT=str(repo/'docs/development/LIVE-ACTIVATION-01/live_activation_browser.mjs'),SCHEMA_10=str(schemas[0]),SCHEMA_11=str(schemas[1]),RELEASE_ARCHIVE=str(archive),SOURCE_COMMIT=a.source,SOURCE_TREE=a.tree,PLATFORM_BOT_TOKEN='123456789:AA'+secrets.token_urlsafe(32),WEBHOOK_SECRET=secrets.token_urlsafe(32),OWNER_TELEGRAM_USER_ID='10001')
         m.require(values.keys()==m.ENV_CONTRACT.keys(),'rescue_env_drift')
         # Build ONLY this small integration helper and its library dependencies.
         _,built,_=commands.call('startup-helper-build',['cargo','+1.85.0','test','--locked','-p','genezis-runtime','--test',TARGET,'--no-run','--message-format=json'],timeout=1200)
@@ -123,7 +144,7 @@ def main(a):
     return 0 if result['status']=='SMOKE_PASSED' else 1
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--preflight',action='store_true');p.add_argument('--archive');p.add_argument('--output');p.add_argument('--source');p.add_argument('--tree');p.add_argument('--iteration',choices=['diagnostic','confirmation'])
+    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--preflight',action='store_true');p.add_argument('--build-patched-core',action='store_true');p.add_argument('--archive');p.add_argument('--output');p.add_argument('--source');p.add_argument('--tree');p.add_argument('--iteration',choices=['diagnostic','confirmation'])
     a=p.parse_args()
     if a.preflight:raise SystemExit(preflight_labels(a.repo))
     if not all((a.archive,a.output,a.source,a.tree,a.iteration)):p.error('missing startup execution inputs')
