@@ -105,6 +105,8 @@ async fn existing_release_startup_rescue() {
         "synthetic_privileged_denied":synthetic_privileged_denied,
         "login_prerequisite":"REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED",
     }));
+    let browser_screenshot = pilot.first_browser_screenshot().unwrap_or(false);
+    eprintln!("LIVE_ACT_STARTUP_SMOKE_JSON={}", json!({"browser_screenshot":browser_screenshot}));
     let cleanup_ok = pilot.cleanup().await.is_ok();
     eprintln!("LIVE_ACT_STARTUP_CLEANUP_JSON={}", json!({
         "CLEANUP_RESULT":if cleanup_ok {"PASS"} else {"FAILED"},"cleanup_ok":cleanup_ok,
