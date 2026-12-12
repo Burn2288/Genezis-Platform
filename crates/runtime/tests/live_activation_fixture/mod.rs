@@ -2427,6 +2427,11 @@ impl PreparedPilot {
         // and mount replacement. Backing retains one context and its shared lock.
         const REFRESH: &str = r#"
 import base64,datetime,hashlib,importlib.util,json,os,pathlib,stat,subprocess,sys,time
+# No trace or exception text crosses the child boundary.
+stage=40
+def failed(kind,value,trace):
+ os._exit(stage)
+sys.excepthook=failed
 module,target,auth,backing=map(pathlib.Path,sys.argv[1:])
 def need(ok):
  if not ok: raise ValueError()
@@ -2435,41 +2440,53 @@ def stamp(v):
 spec=importlib.util.spec_from_file_location('ft_context',module)
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 time.sleep(120)
+stage=41
 now=datetime.datetime.now(datetime.timezone.utc)
 c=json.loads(target.read_bytes());a=json.loads(auth.read_bytes())
 need(stamp(c['authoritative_utc'])<=now<stamp(c['authoritative_until_utc']))
+stage=42
 reg=pathlib.Path(c['registry_path']);rb=reg.read_bytes();r=json.loads(rb)
 need(hashlib.sha256(rb).hexdigest()==c['registry_sha256'])
+stage=43
 issuers=[i for i in r['issuers'] if i['issuer_id']==a['issuer_id'] and i['key_id']==a['key_id']]
 need(len(issuers)==1);i=issuers[0]
 need(i['revoked'] is False and i['algorithm']=='Ed25519')
 need(stamp(a['issued_at'])<=now<stamp(a['expires_at']) and stamp(i['not_before'])<=now<stamp(i['expires_at']))
 need(all(a[k]==c[k] for k in ('deployment_id','release_id','source_commit','source_tree','channel')))
+stage=44
 expiry=min(stamp(a['expires_at']),stamp(i['expires_at']))
 def decode(v): return base64.urlsafe_b64decode(v+'='*((-len(v))%4))
 key=decode(i['public_key']);sig=decode(a['signature']);need(len(key)==32 and len(sig)==64)
 def write(p,b):
  with p.open('xb') as f:
   os.fchmod(f.fileno(),0o600);f.write(b);f.flush();os.fsync(f.fileno())
+stage=45
 msg=backing/'message';signature=backing/'signature';public=backing/'public.der'
 write(msg,json.dumps({k:v for k,v in a.items() if k!='signature'},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())
 write(signature,sig);write(public,bytes.fromhex('302a300506032b6570032100')+key)
+stage=46
 p=subprocess.run(['openssl','pkeyutl','-verify','-rawin','-pubin','-keyform','DER','-inkey',str(public),'-in',str(msg),'-sigfile',str(signature)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
 need(p.returncode==0)
 for path in (msg,signature,public): path.unlink()
+stage=47
 old=dict(c);new=m.renew(c,now,expiry);need(c==old)
 need({k:v for k,v in new.items() if k not in ('authoritative_utc','authoritative_until_utc')}=={k:v for k,v in old.items() if k not in ('authoritative_utc','authoritative_until_utc')})
 need(stamp(new['authoritative_utc'])<=now<stamp(new['authoritative_until_utc'])<=expiry)
 need(datetime.timedelta(0)<stamp(new['authoritative_until_utc'])-stamp(new['authoritative_utc'])<=datetime.timedelta(seconds=300))
+stage=48
 source=backing/'context.json';write(source,json.dumps(new,separators=(',',':')).encode())
+stage=49
 m.replace_context(source,target)
+stage=50
 need(target.read_bytes()==source.read_bytes())
 need({p.name for p in backing.iterdir()}=={'context.json','.replace-context.lock'})
 need(backing.is_absolute() and backing.resolve()==backing)
+stage=51
 for path in backing.iterdir():
  meta=path.lstat()
  need(path.resolve()==path and stat.S_ISREG(meta.st_mode) and meta.st_uid==0 and meta.st_mode&0o7777==0o600 and meta.st_nlink==1)
  need(0<meta.st_size<=1048576 if path.name=='context.json' else meta.st_size==0)
+stage=52
 need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.stat().st_ino))
 "#;
         let mut child = Command::new("python3")
@@ -2494,7 +2511,10 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
                         // then again past the original 300-second window.
                         self.ft_wait_ready().await?;
                     }
-                    Ok(Some(_)) => return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED")),
+                    Ok(Some(status)) => {
+                        eprintln!("FT_REFRESH_EXIT={}", status.code().unwrap_or(-1));
+                        return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED"));
+                    }
                     Ok(None) => {}
                     Err(_) => {
                         let _ = child.kill();

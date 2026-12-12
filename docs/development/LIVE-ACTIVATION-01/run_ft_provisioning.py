@@ -119,6 +119,13 @@ def ingest_diagnostics(result, raw):
     for line in raw[:32 * 1024 * 1024].splitlines():
         if len(line)>65536:
             continue
+        failure = re.fullmatch(rb'FT_REFRESH_EXIT=(-1|[0-9]{1,3})', line)
+        if failure:
+            code = int(failure[1])
+            names = ('MODULE','CONTEXT_TIME','REGISTRY_HASH','ISSUER','BINDINGS','PROOF_FILES',
+                     'SIGNATURE','RENEW','WRITE','MOUNT_SWAP','READBACK','BACKING_FILES','MOUNT_IDENTITY')
+            result['refresh_exit'] = code
+            result['refresh_stage'] = names[code-40] if 40 <= code <= 52 else 'UNCLASSIFIED'
         check = re.search(rb'(?:^|\s)FT_CHECK=([A-Z_]+)\s*$',line)
         if check:
             name = check[1].decode('ascii')
