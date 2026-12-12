@@ -61,42 +61,53 @@ def main():
         Path('/etc/group').write_text('root:x:0:\ngenezis:x:10001:\n')
         registry=Path('/etc/genezis/release-trust/registry.json')
         context=Path('/etc/genezis/release-verifier/context.json')
-        auth=root/'operator/release-authorization.json'
+        report['stage']='fixture_signing'
+        work=Path(mount)/'work'
+        f=work/'liveact_functional_1234567890abcdef12345678'
+        f.mkdir(parents=True)
+        auth=f/'release-authorization.json'
+        reg=f/'release-registry.json'
+        selected=f/'signed-release'
+        runtime=f/'core-release'
+        inputs=dict(root=selected,core_root=runtime,core=root/'signed/bin/genezis-core',
+                    web=root/'signed/web',repo=Path.cwd(),schema10=root/'signed/migrations/1_identity_session.sql',
+                    schema11=root/'signed/migrations/2_mfa.sql',source_commit='9b1d4dc224087c324c4377fca06f1ec039e1d688',
+                    source_tree='6c4c07663e9d38dde5d90efd2c58c7cb80c22523',deployment_id='liveact-functional',
+                    release_id='liveact-functional-signed',channel='liveact-fixture',built_epoch=1797104200,
+                    authorization=auth,registry=reg,registry_path=registry,registry_file=reg,release_root=selected)
+        raw=run(sys.argv[4],'--input-type=module','-e',
+                "import {buildSignedRelease,installedContext} from './docs/development/LIVE-ACTIVATION-01/live_activation_fixture.mjs';const i=JSON.parse(process.argv[1]);buildSignedRelease(i);process.stdout.write(installedContext(i))",
+                json.dumps(inputs,default=str)).stdout
         a=json.loads(auth.read_bytes())
-        selected=root/'signed'
-        st=selected.stat()
-        for p in (registry,context):
-            p.parent.mkdir(parents=True)
+        c=json.loads(raw)
+        co=f/'context.json'
+        co.write_bytes(raw)
+        for p,source in [(registry,reg),(context,co)]:
+            p.parent.mkdir(parents=True,exist_ok=True)
             p.parent.chmod(0o755)
             p.parent.parent.chmod(0o755)
-        registry.write_bytes((root/'operator/release-trust.json').read_bytes())
-        c={k:a[k] for k in ('deployment_id','release_id','channel','source_commit','source_tree')}
-        c.update(release_root=str(selected),release_root_dev=st.st_dev,release_root_ino=st.st_ino,registry_path=str(registry),registry_sha256=digest(registry),registry_version=1,from_schema=0,migrations=[dict(path='migrations/'+n,transactional=True) for n in ['1_identity_session.sql','2_mfa.sql','3_identity_bootstrap.sql']])
-        now=dt.datetime.now(dt.timezone.utc)
-        stamp=lambda t:t.isoformat(timespec='milliseconds').replace('+00:00','Z')
-        c.update(authoritative_utc=stamp(now-dt.timedelta(seconds=1)),authoritative_until_utc=stamp(now+dt.timedelta(seconds=299)))
-        context.write_text(json.dumps(c))
-        for p in (registry,context):
-            p.chmod(0o600)
-            run('mount','--bind',p,p)
+            p.touch(mode=0o600)
+            run('mount','--bind',source,p)
             run('mount','-o','remount,bind,ro',p)
         cmd=[root/'runtime/bin/genezis-core','artifact','verify','--manifest','release.json','--authorization',auth,'--release-trust',registry]
         report['stage']='verify_original'
-        run(*cmd,'--release-root',root/'runtime')
+        run(*cmd,'--release-root',runtime)
         run(*cmd)
         report['original']='PASS'
         code=fixture.read_text().split('const REFRESH: &str = r#"')[1].split('"#;')[0]
         check(code.count('time.sleep(120)')==1)
-        code=code.replace('time.sleep(120)','time.sleep(0.1)').replace(' os._exit(stage)',""" frames=[]
+        code=code.replace(' os._exit(stage)',""" frames=[]
  while trace:
   frames.append(trace.tb_lineno)
   trace=trace.tb_next
  print(json.dumps(frames[:8]),flush=True)
  os._exit(stage)""")
-        backing=Path(mount)/'context-refresh'
-        backing.mkdir(mode=0o700)
+        backing=work/(f.name+'-initial-trust')/'context-refresh'
+        backing.mkdir(parents=True,mode=0o700)
         report['stage']='fixture_refresh'
-        child=subprocess.run(['python3','-I','-c',code,module,context,auth,backing],timeout=45,capture_output=True)
+        start=time.monotonic()
+        child=subprocess.run(['python3','-I','-c',code,module,context,auth,backing],timeout=180,capture_output=True)
+        report['refresh_seconds']=round(time.monotonic()-start,2)
         report['refresh_exit']=child.returncode
         if re.fullmatch(rb'\[[0-9, ]+\]\s*',child.stdout):
             report['frames']=json.loads(child.stdout)

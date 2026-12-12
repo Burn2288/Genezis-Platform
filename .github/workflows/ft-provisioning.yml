@@ -178,7 +178,7 @@ jobs:
           path: ${{ runner.temp }}/kit
       - name: Verify refresh only in private mounts
         run: |
-          sudo -n unshare --mount --pid --fork --kill-child=SIGKILL --mount-proc /usr/bin/python3 -I -B docs/development/LIVE-ACTIVATION-01/ft_refresh_component.py "$RUNNER_TEMP" "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" | tee "$RUNNER_TEMP/refresh.json"
+          sudo -n unshare --mount --pid --fork --kill-child=SIGKILL --mount-proc /usr/bin/python3 -I -B docs/development/LIVE-ACTIVATION-01/ft_refresh_component.py "$RUNNER_TEMP" "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$(command -v node)" | tee "$RUNNER_TEMP/refresh.json"
         shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
