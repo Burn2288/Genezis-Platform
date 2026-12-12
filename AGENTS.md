@@ -1,5 +1,9 @@
 # GENEZIS — обязательный порядок работы агентов
 
+## FT-STARTUP-FINAL-CONFIRMATION — 2026-12-12
+
+[Поручение](docs/auditor/OWNER_DIRECTIVES/2026-12-12_FT_STARTUP_FINAL_CONFIRMATION.md) имеет отдельный лимит в один запуск ROOT. S1 ведёт проверку HTTP в startup target, S4 ведёт fixture, runner, workflow и комплект для VDS. Только существующие Core 16610359313, web и migrations. Продукт не пересобирать. После запуска остановиться. Main, VDS, Cloudflare, реальные секреты и Frozen D2 не менять.
+
 ## Current — FT-STARTUP-RESCUE-02, 2026-12-12
 
 Owner transmitted Chief9's new directive, superseding RESCUE-01's stop and 1+1 limit for this task only. Base `1c54373f14a5c09b4c26701173547d76aafdec18`. Goal: start the existing product, FUNCTIONAL_TEST only. Existing Stream1, Stream4 and Stream5 personally execute; no new chats/subagents. S2/S3 IDLE. One file, one editor; results via GitHub.
