@@ -1865,7 +1865,14 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
                 "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version WHERE p.deployment_id=$1 AND p.config_digest=$2",
             ).bind(&deployment).bind(&digest).fetch_one(&mut observed).await;
             observed.close().await.map_err(err)?;
-            eprintln!("FT_CHECK={}", if active.as_ref().is_ok_and(|v| !v.is_empty()) {"ACTIVE_PASS"} else {"ACTIVE_FAIL"});
+            eprintln!(
+                "FT_CHECK={}",
+                if active.as_ref().is_ok_and(|v| !v.is_empty()) {
+                    "ACTIVE_PASS"
+                } else {
+                    "ACTIVE_FAIL"
+                }
+            );
             let active = active.map_err(|_| FixtureError("FT_ACTIVE_RECEIPT_READ_FAILED"))?;
             if active.is_empty() {
                 return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
@@ -1977,19 +1984,33 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         f.write_private(&path, format!("{owner}\n").as_bytes())?;
     }
     if ft_operator && env::var("FT_CONTINUOUS_SCENARIO").as_deref() == Ok("1") {
-        for installed in [false,true] {
+        for installed in [false, true] {
             let mut verify = Command::new(f.inputs.path("CORE_BIN")?);
-            verify.env_remove("GENEZIS_FT_INITIAL_MODE")
-                .args(["artifact","verify","--manifest","release.json","--authorization"])
-                .arg(&authorization).arg("--release-trust").arg(&core_trust);
+            verify
+                .env_remove("GENEZIS_FT_INITIAL_MODE")
+                .args([
+                    "artifact",
+                    "verify",
+                    "--manifest",
+                    "release.json",
+                    "--authorization",
+                ])
+                .arg(&authorization)
+                .arg("--release-trust")
+                .arg(&core_trust);
             if !installed {
                 verify.arg("--release-root").arg(&core_release);
             }
             let output = verify.output().map_err(err)?;
-            eprintln!("FT_CHECK={}", match (installed, output.status.success()) {
-                (false,true) => "RELEASE_PASS", (false,false) => "RELEASE_FAIL",
-                (true,true) => "CONTEXT_PASS", (true,false) => "CONTEXT_FAIL",
-            });
+            eprintln!(
+                "FT_CHECK={}",
+                match (installed, output.status.success()) {
+                    (false, true) => "RELEASE_PASS",
+                    (false, false) => "RELEASE_FAIL",
+                    (true, true) => "CONTEXT_PASS",
+                    (true, false) => "CONTEXT_FAIL",
+                }
+            );
             if !output.status.success() {
                 for bytes in [&output.stdout, &output.stderr] {
                     for code in startup_output_codes(bytes).codes {
@@ -2389,6 +2410,29 @@ impl PreparedPilot {
     }
 }
 
+/// Numeric-only observation protocol. Credentials and response bodies stay private.
+#[cfg(feature = "ft-provisioning")]
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct FtRefreshMetrics {
+    before_status: u64,
+    during_status: u64,
+    after_status: u64,
+    ready_status: u64,
+    request_start_ns: u64,
+    request_end_ns: u64,
+    replace_start_ns: u64,
+    replace_end_ns: u64,
+    overlap_ns: u64,
+    first_failure_ns: u64,
+    recovered_ns: u64,
+    recovery_ms: u64,
+    probe_count: u64,
+    ready_probe_count: u64,
+    read_method_post: u64,
+    replace_failed: u64,
+}
+
 #[cfg(feature = "ft-provisioning")]
 impl PreparedPilot {
     pub fn ft_continuous_enabled(&self) -> Result<bool> {
@@ -2401,7 +2445,12 @@ impl PreparedPilot {
 
     /// Real wall time and the shared operator implementation, inside the same
     /// disposable mount namespace. No systemd, clock changes or signing keys.
-    pub async fn ft_continuous_window(&self) -> Result<()> {
+    pub async fn ft_continuous_window(
+        &self,
+        cookie: &str,
+        csrf: &str,
+        subject: &str,
+    ) -> Result<()> {
         require_namespace()?;
         let target = Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH);
         let before: serde_json::Value =
@@ -2426,17 +2475,54 @@ impl PreparedPilot {
         // It verifies the real Ed25519 signature before calling S2's pure renew
         // and mount replacement. Backing retains one context and its shared lock.
         const REFRESH: &str = r#"
-import base64,datetime,hashlib,importlib.util,json,os,pathlib,stat,subprocess,sys,time
+import base64,datetime,hashlib,http.client,importlib.util,json,os,pathlib,ssl,stat,subprocess,sys,threading,time,urllib.parse
 # No trace or exception text crosses the child boundary.
 stage=40
 def failed(kind,value,trace):
  os._exit(stage)
 sys.excepthook=failed
 module,target,auth,backing=map(pathlib.Path,sys.argv[1:])
+private=json.loads(sys.stdin.buffer.read(16385))
 def need(ok):
  if not ok: raise ValueError()
 def stamp(v):
  t=datetime.datetime.fromisoformat(v.replace('Z','+00:00'));need(t.utcoffset()==datetime.timedelta(0));return t
+need(sys.dont_write_bytecode and len(json.dumps(private))<=16384)
+origin=urllib.parse.urlsplit(private['origin']);core=urllib.parse.urlsplit(private['core'])
+need(origin.scheme=='https' and origin.hostname=='127.0.0.1' and origin.port and not origin.username and not origin.password)
+need(core.scheme=='http' and core.hostname=='127.0.0.1' and core.port and not core.username and not core.password)
+tls=ssl.create_default_context(cafile=private['ca'])
+headers={'origin':private['origin'],'cookie':private['cookie'],'x-csrf-token':private['csrf'],
+ 'content-type':'application/json','X-Contract-Manifest':'2','X-Contract-Version':'1'}
+body=json.dumps({'request_id':'ft-refresh-session-read','scope':{'kind':'GLOBAL_OWNER'},'input':{}})
+probes=0
+ready_probes=0
+def connection(): return http.client.HTTPSConnection(origin.hostname,origin.port,context=tls,timeout=2)
+def probe(conn=None):
+ global probes
+ probes+=1;need(probes<=8)
+ conn=connection() if conn is None else conn
+ start=time.monotonic_ns()
+ try:
+  # Retained Core exposes this read-only session contract via POST, not GET.
+  conn.request('POST','/v2/contracts/CR-02.session.read.v1',body,headers)
+  reply=conn.getresponse();status=reply.status;raw=reply.read(65537)
+  need(len(raw)<=65536);value=json.loads(raw)
+ except Exception:
+  status=0;value={}
+ finally: conn.close()
+ return status,value,time.monotonic_ns(),start
+def same(value,session):
+ result=value.get('result',{})
+ return result.get('session_id')==session and result.get('subject_id')==private['subject'] and result.get('role')=='owner' and result.get('purpose')=='STANDARD'
+def ready():
+ global ready_probes
+ ready_probes+=1;need(ready_probes<=6)
+ conn=http.client.HTTPConnection(core.hostname,core.port,timeout=2)
+ try:
+  conn.request('GET','/health/ready');reply=conn.getresponse();reply.read(65537);return reply.status
+ except Exception: return 0
+ finally: conn.close()
 spec=importlib.util.spec_from_file_location('ft_context',module)
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 time.sleep(120)
@@ -2475,8 +2561,48 @@ need(stamp(new['authoritative_utc'])<=now<stamp(new['authoritative_until_utc'])<
 need(datetime.timedelta(0)<stamp(new['authoritative_until_utc'])-stamp(new['authoritative_utc'])<=datetime.timedelta(seconds=300))
 stage=48
 source=backing/'context.json';write(source,json.dumps(new,separators=(',',':')).encode())
+# Preconnect the reading client before triggering the real mount call. The
+# replacing thread signals entry, immediately calls the shared function once,
+# and never sleeps or waits for the HTTP request during the mount operation.
+before_status,before_body,_,_=probe()
+session=before_body.get('result',{}).get('session_id')
+need(before_status==200 and isinstance(session,str) and session and same(before_body,session))
+reading=connection();reading.connect()
+entered=threading.Event();timing={'start':0,'end':0,'failed':0}
+def replace():
+ entered.set()
+ timing['start']=time.monotonic_ns()
+ try: m.replace_context(source,target)
+ except BaseException: timing['failed']=1
+ finally: timing['end']=time.monotonic_ns()
 stage=49
-m.replace_context(source,target)
+worker=threading.Thread(target=replace)
+worker.start();need(entered.wait(5))
+during_status,during_body,request_end,request_start=probe(reading)
+worker.join(95);need(not worker.is_alive())
+replace_start,replace_end=timing['start'],timing['end']
+overlap=max(0,min(request_end,replace_end)-max(request_start,replace_start))
+first_failure=request_start if during_status!=200 else 0
+after_status=0;ready_status=0;recovered=0
+for attempt in range(6):
+ after_status,after_body,end,start=probe()
+ if after_status!=200 and not first_failure: first_failure=start
+ ready_status=ready()
+ if after_status not in (200,503) or ready_status not in (200,503): break
+ if after_status==200 and same(after_body,session) and ready_status==200:
+  recovered=time.monotonic_ns();break
+ time.sleep(0.2)
+metrics=dict(before_status=before_status,during_status=during_status,after_status=after_status,ready_status=ready_status,
+ request_start_ns=request_start,request_end_ns=request_end,replace_start_ns=replace_start,replace_end_ns=replace_end,overlap_ns=overlap,
+ first_failure_ns=first_failure,recovered_ns=recovered,recovery_ms=((recovered-first_failure+999999)//1000000 if first_failure and recovered else 0),
+ probe_count=probes,ready_probe_count=ready_probes,read_method_post=1,replace_failed=timing['failed'])
+# Emit numbers only, including failed overlap/recovery observations.
+print(json.dumps(metrics,separators=(',',':')),flush=True)
+need(timing['failed']==0)
+need(overlap>0 and during_status in (200,503))
+need(during_status!=200 or same(during_body,session))
+need(after_status==200 and same(after_body,session) and ready_status==200 and recovered>0)
+need(metrics['recovery_ms']<=30000)
 stage=50
 need(target.read_bytes()==source.read_bytes())
 need({p.name for p in backing.iterdir()}=={'context.json','.replace-context.lock'})
@@ -2490,22 +2616,40 @@ stage=52
 need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.stat().st_ino))
 "#;
         let mut child = Command::new("python3")
-            .args(["-I", "-c", REFRESH])
+            .args(["-I", "-B", "-c", REFRESH])
             .arg(module)
             .arg(target)
             .arg(self.fixture.work.join("release-authorization.json"))
             .arg(&backing)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
             .map_err(|_| FixtureError("FT_CONTEXT_REFRESH_START_FAILED"))?;
+        // Same genuine cookie/CSRF only over a private pipe, never argv or files.
+        let private = serde_json::to_vec(
+            &serde_json::json!({"origin":self.origin,"core":self.core_http_url,
+            "ca":self.ca_path,"cookie":cookie,"csrf":csrf,"subject":subject}),
+        )
+        .map_err(err)?;
+        let sent = child
+            .stdin
+            .take()
+            .ok_or(FixtureError("FT_REFRESH_PIPE_MISSING"))
+            .and_then(|mut pipe| std::io::Write::write_all(&mut pipe, &private).map_err(err));
+        if let Err(error) = sent {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error);
+        }
         let start = std::time::Instant::now();
         let mut refreshed = false;
         while start.elapsed() < std::time::Duration::from_secs(310) {
             if !refreshed {
                 match child.try_wait() {
                     Ok(Some(status)) if status.success() => {
+                        eprintln!("FT_REFRESH_EXIT=0");
+                        Self::ft_refresh_metrics(&mut child, true)?;
                         refreshed = true;
                         // Recheck immediately after the completed mount swap,
                         // then again past the original 300-second window.
@@ -2513,6 +2657,7 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
                     }
                     Ok(Some(status)) => {
                         eprintln!("FT_REFRESH_EXIT={}", status.code().unwrap_or(-1));
+                        let _ = Self::ft_refresh_metrics(&mut child, false);
                         return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED"));
                     }
                     Ok(None) => {}
@@ -2567,6 +2712,50 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
         }
         self.ft_assert_context_backing(&backing, target)?;
         self.ft_wait_ready().await
+    }
+
+    fn ft_refresh_metrics(child: &mut Child, success: bool) -> Result<()> {
+        use std::io::Read;
+        let mut raw = Vec::new();
+        child
+            .stdout
+            .take()
+            .ok_or(FixtureError("FT_REFRESH_METRICS_MISSING"))?
+            .take(8193)
+            .read_to_end(&mut raw)
+            .map_err(err)?;
+        if raw.len() > 8192 {
+            return Err(FixtureError("FT_REFRESH_METRICS_INVALID"));
+        }
+        let metrics: FtRefreshMetrics =
+            serde_json::from_slice(&raw).map_err(|_| FixtureError("FT_REFRESH_METRICS_INVALID"))?;
+        // Deserialize a closed numeric schema; never forward arbitrary stdout.
+        eprintln!(
+            "FT_REFRESH_METRICS={}",
+            serde_json::to_value(&metrics).map_err(err)?
+        );
+        if success
+            && (metrics.before_status != 200
+                || ![200, 503].contains(&metrics.during_status)
+                || metrics.after_status != 200
+                || metrics.ready_status != 200
+                || metrics.overlap_ns == 0
+                || metrics.probe_count > 8
+                || metrics.ready_probe_count > 6
+                || metrics.recovery_ms > 30000
+                || metrics.read_method_post != 1
+                || metrics.replace_failed != 0
+                || metrics.request_start_ns >= metrics.request_end_ns
+                || metrics.replace_start_ns >= metrics.replace_end_ns
+                || metrics.overlap_ns
+                    != metrics
+                        .request_end_ns
+                        .min(metrics.replace_end_ns)
+                        .saturating_sub(metrics.request_start_ns.max(metrics.replace_start_ns)))
+        {
+            return Err(FixtureError("FT_REFRESH_OBSERVATION_FAILED"));
+        }
+        Ok(())
     }
 
     fn ft_assert_context_backing(&self, backing: &Path, target: &Path) -> Result<()> {
