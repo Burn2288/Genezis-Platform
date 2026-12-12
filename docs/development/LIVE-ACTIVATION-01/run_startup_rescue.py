@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One startup diagnostic/confirmation with existing release; never full FT CI."""
-import argparse, hashlib, importlib.util, json, os, re, secrets, shutil, subprocess, sys, tarfile, tempfile
+import argparse, functools, hashlib, importlib.util, json, os, re, secrets, shutil, subprocess, sys, tarfile, tempfile
 from pathlib import Path
 sys.dont_write_bytecode = True
 RELEASE = '638aba1dc20242ed5c0fbea901820aac131bf445'
@@ -8,18 +8,33 @@ TREE = 'be73ffcbc23e1158fb72f42ae055f332d454b488'
 SHA = 'ed83511fb6ad7224f185d3ed6f46a6525843549c21ae5a89e28a3efc557fcd3a'
 TARGET = 'live_activation_startup_rescue'
 
+@functools.lru_cache(maxsize=2)
+def startup_safe_labels(repo=None):
+    root=Path(repo) if repo is not None else Path(__file__).resolve().parents[3]
+    text=(root/'crates/runtime/tests/live_activation_fixture/mod.rs').read_text()
+    body=text.split('pub const STARTUP_SAFE_LABELS: &str = r#"',1)[1].split('"#;',1)[0]
+    if not re.fullmatch(r'\s*(?:[A-Z][A-Z0-9_]{2,95}\s+)+',body):
+        raise ValueError('invalid_closed_startup_labels')
+    labels=frozenset(body.split())
+    if not 1<=len(labels)<=4096:raise ValueError('invalid_closed_startup_label_count')
+    return labels
+
+
 def safe_record(value):
     # Only closed booleans, bounded numeric metadata and code/label enums escape.
     labels={'config','pg_ca','secrets_root','recovery','recovery_trust','op_store','release_registry','verifier_context'}
-    codes={'HTTP_BIND_FAILED','UNKNOWN_OR_MIXED_STARTUP_PROFILE','INSTALLED_RELEASE_INVALID','PHASE0_BINDING_DRIFT','SIGNED_MIGRATION_HISTORY_DRIFT','CANONICAL_MIGRATION_HISTORY_INVALID','BOOTSTRAP_RUNTIME_UNAVAILABLE','BYOB_CUSTODY_UNAVAILABLE','TELEGRAM_API_CONFIG_INVALID','LIVE_PROVIDER_UNAVAILABLE','DB_REF_ENV_REQUIRED','CONFIG_INVALID','RELEASE_INVALID','SECRET_UNAVAILABLE','STORAGE_UNAVAILABLE','SCHEMA_INCOMPATIBLE','CLOCK_UNSAFE','RESTORE_BARRIER_CLOSED','RECOVERY_CONTROL_UNVERIFIED','RECOVERY_HISTORY_CONTRADICTION','RECOVERY_FENCE_INVALID','RECOVERY_GENERATION_INVALID','RECOVERY_CASE_INCOMPLETE','RECOVERY_TARGETS_UNVERIFIED','RECOVERY_RECEIPT_FENCE_MISMATCH','RESTORE_WATERMARK_UNAVAILABLE','RECOVERY_READY_ACK_REQUIRED','PROCESS_MODE_MISMATCH','SHUTTING_DOWN_DRAIN','POSTGRES_CONNECT_FAILED','DB_CLOCK_QUERY_FAILED','ACTIVE_CONFIG_STARTUP_BINDING_DRIFT','PENDING_CONFIG_AUTO_ACTIVATED','RECOVERY_STATE_INVALID','RECOVERY_STATE_UNVERIFIED','RECOVERY_TRUST_REQUIRED','PILOT_AUTH_PORT_UNAVAILABLE','BYOB_CUSTODY_ROOT_REQUIRED','OP_AUTHORITY_STORE_REQUIRED','DEPLOYMENT_ID_MISMATCH','INVALID_LISTEN_ADDR','RUNTIME_INIT_FAILED','DB_REF_ENV_MISSING','DB_REF_ENV_EMPTY','AUTH_FILE_PERMISSIONS_TOO_OPEN','AUTH_FILE_UNAVAILABLE','AUTH_FILE_READ_FAILED','RELEASE_MANIFEST_INVALID','STORAGE_ROOT_UNRESOLVED','TARGET_SCHEMA_UNRESOLVED'}
+    codes=startup_safe_labels()
     result={}
-    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status'):
+    for k in ('pid','exit_code','signal','http_status','live_http_status','runtime_status','unauthenticated_session_status','stderr_bytes','stdout_bytes'):
         v=value.get(k)
         if v is None or type(v) is int and 0 <= v <= 2**31: result[k]=v
-    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok'):
+    for k in ('running','db_available','ready_request_failed','live_request_failed','ready','miniapp_html','asset','cleanup_ok','diagnostic_evidence_gap','output_truncated','capture_complete'):
         if type(value.get(k)) is bool: result[k]=value[k]
-    for k in ('readiness_codes','stderr_codes'):
-        if isinstance(value.get(k),list): result[k]=[c for c in value[k] if isinstance(c,str) and c in codes][:40]
+    for k in ('readiness_codes','stderr_codes','stdout_codes'):
+        if isinstance(value.get(k),list):
+            result[k]=sorted({c for c in value[k] if isinstance(c,str) and c in codes})
+            if any(not isinstance(c,str) or c not in codes for c in value[k]):result['diagnostic_evidence_gap']=True
+        elif k in value:result['diagnostic_evidence_gap']=True
     if isinstance(value.get('files'),list):
         result['files']=[]
         for f in value['files'][:8]:
@@ -27,6 +42,25 @@ def safe_record(value):
             result['files'].append({'label':f['label'],'exists':f.get('exists') is True,
                 **{k:f[k] for k in ('uid','mode') if type(f.get(k)) is int and 0<=f[k]<=2**31}})
     return result
+
+def preflight_labels(repo):
+    root=Path(repo);labels=startup_safe_labels(root)
+    inventory=subprocess.check_output(['git','-C',str(root),'show','-s','--format=%B','1032ea308eb13f74a8f987c2152701cbd053a73a'],text=True,timeout=30)
+    actual=set()
+    for line in inventory.splitlines():
+        if re.fullmatch(r'[A-Z][A-Z0-9_]*(?::[A-Z][A-Z0-9_]*)*(?:, [A-Z][A-Z0-9_]*(?::[A-Z][A-Z0-9_]*)*)*',line):
+            for code in line.split(', '):actual.update(code.split(':'))
+    if not actual:raise ValueError('startup_inventory_missing')
+    if not actual<=labels:raise ValueError('startup_safe_label_coverage_gap')
+    for code in labels:
+        projected=safe_record({'stderr_codes':[code],'stdout_codes':[code],'readiness_codes':[code]})
+        if any(projected[k]!=[code] for k in ('stderr_codes','stdout_codes','readiness_codes')):raise ValueError('startup_projection_gap')
+    unknown='UNRECOGNIZED_STARTUP_TEST_CANARY_73819'
+    assert unknown not in labels
+    projection=safe_record({'stderr_codes':[unknown]})
+    assert projection['stderr_codes']==[] and projection['diagnostic_evidence_gap'] is True
+    print(json.dumps({'preflight':'PASS','source_fixed_labels':len(actual),'closed_labels':len(labels),'python_all_labels_preserved':True,'unknown_is_evidence_gap':True}))
+    return 0
 
 def main(a):
     repo=Path(a.repo).resolve(); output=Path(a.output).resolve()
@@ -39,7 +73,7 @@ def main(a):
     env=dict(os.environ,CARGO_TARGET_DIR=str(private/'target'),CARGO_INCREMENTAL='0',PYTHONDONTWRITEBYTECODE='1',RUSTUP_TOOLCHAIN='1.85.0')
     for key in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','PYTHONPATH'):env.pop(key,None)
     commands=m.Commands(repo,private,env)
-    result={'task':'FT-STARTUP-RESCUE-01','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'cleanup_ok':False,'snapshots':[],'smoke':None}
+    result={'task':'FT-STARTUP-RESCUE-02','iteration':a.iteration,'status':'FAILED','source':a.source,'tree':a.tree,'release_source':RELEASE,'login_prerequisite':'REAL_TELEGRAM_PROVIDER_AND_CONFIGURED_OWNER_REQUIRED','browser_opening':'NOT_RUN','archive_sha256':SHA,'cleanup_ok':False,'snapshots':[],'smoke':None}
     try:
         m.provenance(repo,a.source,a.tree)
         changed=m.git(repo,'diff','--name-only',RELEASE,'HEAD','--','crates','apps','Cargo.toml','Cargo.lock').splitlines()
@@ -89,5 +123,9 @@ def main(a):
     return 0 if result['status']=='SMOKE_PASSED' else 1
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--archive',required=True);p.add_argument('--output',required=True);p.add_argument('--source',required=True);p.add_argument('--tree',required=True);p.add_argument('--iteration',choices=['diagnostic','confirmation'],required=True)
-    raise SystemExit(main(p.parse_args()))
+    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--preflight',action='store_true');p.add_argument('--archive');p.add_argument('--output');p.add_argument('--source');p.add_argument('--tree');p.add_argument('--iteration',choices=['diagnostic','confirmation'])
+    a=p.parse_args()
+    if a.preflight:raise SystemExit(preflight_labels(a.repo))
+    if not all((a.archive,a.output,a.source,a.tree,a.iteration)):p.error('missing startup execution inputs')
+    preflight_labels(a.repo)
+    raise SystemExit(main(a))
