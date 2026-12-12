@@ -235,8 +235,8 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
         "FT_ACTUAL_SESSION_REQUIRED",
     )?;
     if pilot.ft_continuous_enabled()? {
-        pilot.restart()?;
-        pilot.ft_wait_ready().await?;
+        eprintln!("FT_CHECK=SESSION_PASS");
+        pilot.ft_restart_checked().await?;
         pilot.ft_assert_same_base().await?;
         let resumed = session(pilot, &cookie, csrf)?;
         require(
@@ -245,6 +245,7 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
                 && resumed["body"]["result"]["role"] == "owner",
             "FT_RESTART_SAME_SESSION_REQUIRED",
         )?;
+        eprintln!("FT_CHECK=RESTART_PASS");
     }
     let marker = claimed(pilot, ClaimPhase::AfterAdmission).await?;
     require(
