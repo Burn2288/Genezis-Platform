@@ -38,7 +38,7 @@
     600
   ],
   "custody_connection_descriptor_ref": "file:///custody_connection_descriptor?version=1",
-  "op_public_origin": "https://genezis-platform.jcmir.ru",
+  "op_public_origin": "https://op-pilot.genezis-platform.jcmir.ru",
   "op_bind": "127.0.0.1:18443",
   "op_tls_certificate_ref": "file:///op_tls_certificate?version=1",
   "op_tls_key_ref": "file:///op_tls_key?version=1",
