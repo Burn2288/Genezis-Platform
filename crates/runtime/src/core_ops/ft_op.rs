@@ -5,6 +5,14 @@ use serde_json::{Value, json};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::io::Read;
 
+const SINGLE_AUDIENCE: &str = "genezis.ft.initial-op.single-owner-v1";
+fn single_owner() -> Result<bool, String> {
+    match std::env::var("GENEZIS_FT_INITIAL_MODE") {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Ok(mode) if mode == "single-owner-v1" => { profile()?; Ok(true) },
+        _ => Err(denied()),
+    }
+}
 const AUDIENCE: &str = "genezis.ft.initial-op.operator-v1";
 fn denied() -> String { "FT_OP_TRUST_INVALID".into() }
 fn profile() -> Result<(), String> {
@@ -24,6 +32,13 @@ fn public(pins: &Value, key: &str) -> Result<VerifyingKey, String> {
 fn validate(pins: &Value, digest: &str) -> Result<(), String> {
     if digest.len()!=64 || !digest.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) { return Err(denied()); }
     let obj=pins.as_object().ok_or_else(denied)?;
+    if single_owner()? {
+        if obj.len()!=3 || field(pins,"mode")? != "single-owner-v1"
+            || public(pins,"issuer")?.to_bytes() == public(pins,"cold")?.to_bytes() {
+            return Err(denied());
+        }
+        return Ok(());
+    }
     if obj.len()!=6 { return Err(denied()); }
     let mut keys=BTreeSet::new();
     for role in ["issuer","requester","authorizer","cold"] {
@@ -39,11 +54,13 @@ fn validate(pins: &Value, digest: &str) -> Result<(), String> {
 /// Shared offline payload: role, audience, permit challenge and all public pins.
 pub fn signing_bytes(permit: &SignedInstallationPermit, pins: &Value, digest: &str, role: &str) -> Result<Vec<u8>,String> {
     validate(pins,digest)?;
-    if !["issuer","requester","authorizer"].contains(&role) { return Err(denied()); }
+    let single=single_owner()?;
+    if (single && role != "issuer") || !["issuer","requester","authorizer"].contains(&role) { return Err(denied()); }
     let permit_bytes=permit_signing_bytes(permit).map_err(|_| denied())?;
-    let body=json!({"audience":AUDIENCE,"role":role,"challenge":permit.permit_id,
+    let mut body=json!({"audience":if single { SINGLE_AUDIENCE } else { AUDIENCE },"role":role,"challenge":permit.permit_id,
         "permit":STANDARD.encode(permit_bytes),"pins":pins,"config_sha256":digest});
-    let mut out=b"GENEZIS_FT_INITIAL_OP_V1\0".to_vec();
+    if single { body["mode"]=json!("single-owner-v1"); }
+    let mut out=if single { b"GENEZIS_FT_SINGLE_OWNER_V1\0".to_vec() } else { b"GENEZIS_FT_INITIAL_OP_V1\0".to_vec() };
     out.extend(serde_json_canonicalizer::to_vec(&body).map_err(|_| denied())?);
     Ok(out)
 }
@@ -79,7 +96,17 @@ fn inputs(dir: &Path,digest: &str,now: i64) -> Result<(SignedInstallationPermit,
     verify_installation_permit(&permit,now).map_err(|_| denied())?;
     let pk=STANDARD.decode(&permit.public_key_b64).map_err(|_| denied())?;
     if pk.as_slice()!=public(&pins,"issuer")?.as_bytes() { return Err(denied()); }
-    for role in ["issuer","requester","authorizer"] {
+    let roles: &[&str] = if single_owner()? {
+        // A single-owner bundle must not claim independent approval evidence.
+        for name in ["requester.sig", "authorizer.sig"] {
+            match fs::symlink_metadata(dir.join(name)) {
+                Err(e) if e.kind()==std::io::ErrorKind::NotFound => {},
+                _ => return Err(denied()),
+            }
+        }
+        &["issuer"]
+    } else { &["issuer","requester","authorizer"] };
+    for &role in roles {
         let raw=read(dir,&format!("{role}.sig"))?;
         let text=std::str::from_utf8(&raw).map_err(|_| denied())?;
         let sig=STANDARD.decode(text.trim_end_matches('\n')).map_err(|_| denied())?;
@@ -93,6 +120,8 @@ fn initial_state(permit: &SignedInstallationPermit,pins: &Value) -> Result<OpCas
     let head=OpTrustHead { version:1,auth_generation:1,issuer_id:"ft-initial-issuer".into(),issuer_epoch:1,
         provider_key_id:format!("ft-{}",hex_key(public(pins,"issuer")?.as_bytes())),deployment_id:permit.deployment_id.clone() };
     state.trust_head=Some(head.clone());
+    // Initial installation only: no fabricated roles, principals, sessions or grants.
+    if single_owner()? { return Ok(state); }
     for (role,kind) in [("requester",OpRole::Requester),("authorizer",OpRole::Authorizer)] {
         let id=field(pins,&format!("{role}_id"))?.to_owned();
         let entry=OpRosterEntry { roster_id:id.clone(),issuer_id:head.issuer_id.clone(),provider_subject:id.clone(),
