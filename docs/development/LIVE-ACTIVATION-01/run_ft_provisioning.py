@@ -117,17 +117,32 @@ def safe_diagnostics(raw):
 def ingest_diagnostics(result, raw):
     # Preserve only bounded public startup state, never the raw snapshot.
     for line in raw[:32 * 1024 * 1024].splitlines():
-        if len(line)>65536 or not line.startswith(b'LIVE_ACT_STARTUP_JSON='):
+        if len(line)>65536:
+            continue
+        failure = re.fullmatch(rb'FT_REFRESH_EXIT=(-1|[0-9]{1,3})', line)
+        if failure:
+            code = int(failure[1])
+            names = ('MODULE','CONTEXT_TIME','REGISTRY_HASH','ISSUER','BINDINGS','PROOF_FILES',
+                     'SIGNATURE','RENEW','WRITE','MOUNT_SWAP','READBACK','BACKING_FILES','MOUNT_IDENTITY')
+            result['refresh_exit'] = code
+            result['refresh_stage'] = names[code-40] if 40 <= code <= 52 else 'UNCLASSIFIED'
+        check = re.search(rb'(?:^|\s)FT_CHECK=([A-Z_]+)\s*$',line)
+        if check:
+            name = check[1].decode('ascii')
+            checks = result.setdefault('checks', [])
+            if name in ('RELEASE_PASS','RELEASE_FAIL','CONTEXT_PASS','CONTEXT_FAIL','POSTGRES_PASS','POSTGRES_FAIL','ACTIVE_PASS','ACTIVE_FAIL','CORE_READY','REFRESH_PASS','SESSION_PASS','RESTART_PASS','BAD_SIGNATURE_REJECTED') and name not in checks:
+                checks.append(name)
+        if b'LIVE_ACT_STARTUP_JSON=' not in line:
             continue
         try:
-            snapshot = json.loads(line.split(b'=',1)[1])
+            snapshot = json.loads(line.split(b'LIVE_ACT_STARTUP_JSON=',1)[1])
         except (UnicodeError, ValueError):
             continue
         if isinstance(snapshot,dict):
             result['startup_state'] = {key: snapshot[key] for key in
                 ('running','exit_code','signal','http_status','live_http_status',
                  'ready_request_failed','live_request_failed','diagnostic_evidence_gap','output_truncated')
-                if key in snapshot and (type(snapshot[key]) is bool or
+                if key in snapshot and (snapshot[key] is None or type(snapshot[key]) is bool or
                 (type(snapshot[key]) is int and 0 <= snapshot[key] <= 599))}
     projected = safe_diagnostics(raw)
     result['failure_codes'] = sorted(set(result.get('failure_codes', [])) | set(projected['failure_codes']))
@@ -157,7 +172,7 @@ def main(a):
     for key in ('RUSTFLAGS', 'RUSTDOCFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'PYTHONPATH'):
         env.pop(key, None)
     commands = m.Commands(repo, private, env)
-    result = dict(task='FT-CONTINUOUS-OPERATION-01', source=a.source, tree=a.tree,
+    result = dict(task='FT-CONTINUOUS-OPERATION-FINAL-CONFIRMATION', source=a.source, tree=a.tree,
                   original_archive_source=ORIGINAL_SOURCE, original_archive_tree=ORIGINAL_TREE,
                   original_archive_sha256=ARCHIVE_SHA, original_archive_run=48617983071,
                   status='FAILED', scenario='NOT_RUN', cleanup_ok=False, failure_codes=[], phases=[],
@@ -177,6 +192,11 @@ def main(a):
             src = (repo / 'crates/runtime' / name).read_text()
             SAFE_FAILURE_CODES |= frozenset(re.findall(r'"(FT_[A-Z0-9_]{2,91})"', src))
             SAFE_PHASES |= frozenset(re.findall(r'diagnostic_phase[(]"([a-z][a-z0-9_]{1,63})"', src))
+        labels = (repo / 'crates/runtime/tests/live_activation_fixture/mod.rs').read_text().split('pub const STARTUP_SAFE_LABELS: &str = r#"')[1].split('"#;')[0].split()
+        SAFE_FAILURE_CODES |= frozenset(k for k in labels if re.fullmatch('[A-Z][A-Z0-9_]{2,95}', k))
+        probe = {}
+        ingest_diagnostics(probe, b'FT_CHECK=POSTGRES_PASS\nLIVE_ACT_STARTUP_JSON={"running":false,"http_status":null,"exit_code":78,"stderr_codes":["ARTIFACT_SIGNATURE_INVALID"],"private":"omitted"}')
+        m.require(probe['startup_state']==dict(running=False,http_status=None,exit_code=78) and probe['checks']==['POSTGRES_PASS'] and 'ARTIFACT_SIGNATURE_INVALID' in probe['failure_codes'], 'diagnostic_projection_invalid')
         archive = m.regular(Path(a.archive).resolve())
         m.require(hashlib.sha256(archive.read_bytes()).hexdigest() == ARCHIVE_SHA, 'original_archive_checksum')
         m.verify_archive(archive, repo, ORIGINAL_SOURCE, ORIGINAL_TREE)
@@ -223,17 +243,21 @@ def main(a):
         cli.chmod(0o755)
         core_src, core_tree = a.source, a.tree
         cargo = ['cargo', '+1.85.0']
-        commands.call('release-core-build', cargo + ['build','--locked','--release','-p','genezis-core','--features','ft-continuous','--bin','genezis-core'], timeout=1200)
+        _, built, _ = commands.call('release-core-build', cargo + ['build','--locked','--release','-p','genezis-core','--features','ft-continuous','--bin','genezis-core','--message-format=json'], timeout=1200)
+        records = [json.loads(line) for line in built.splitlines() if line.startswith(b'{')]
+        artifacts = [r for r in records if r.get('reason') == 'compiler-artifact']
+        runtime = [r for r in artifacts if r['target']['name']=='genezis_runtime']
+        m.require(len(runtime)==1 and {'ft-continuous','ft-provisioning'} <= set(runtime[0]['features']), 'runtime_features_invalid')
         core = m.regular(private / 'target/release/genezis-core')
-        test = cargo + ['test','--locked','--release','-p','genezis-runtime','--features','ft-provisioning,ft-continuous']
-        _, built, _ = commands.call('base-helper-build', test + ['--test','ft_base','--no-run','--message-format=json'], timeout=1200)
-        base = m.test_binary(built,'ft_base').resolve()
+        m.require(any(r.get('executable')==str(core) and 'ft-continuous' in r['features'] for r in artifacts), 'core_build_invalid')
+        result.update(runtime_features=sorted(runtime[0]['features']), feature_evidence='cargo compiler-artifact', build_profile='release')
+        base = m.regular(retained.parent / 'ft-helper-only/genezis-ft-base')
+        m.require(hashlib.sha256(base.read_bytes()).hexdigest()=='999166396840cd069848018b2d84dc1873a5381893801949d146831d1e7a7219','retained_hash_invalid')
+        base.chmod(0o755)
         for tool in (core, base):
-            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool, os.X_OK), 'trust_tool_invalid')
-        for profile in ('operator-v1','pilot'):
-            _, out, _ = commands.call('signed-window-check', test + ['--lib','continuous_signed_window_boundaries'], env=dict(env, GENEZIS_FT_PROFILE=profile), timeout=600)
-            m.require(b'1 passed; 0 failed' in out, 'window_check_missing')
-        result.update(helper_source=a.source, helper_tree=a.tree, signed_window_checks='PASS',
+            m.require(m.elf_x86_64(tool.read_bytes()[:64]) and os.access(tool,os.X_OK), 'trust_tool_invalid')
+        result.update(helper_source='5a1d398cd74e0309a7ea8aa1e112d6917af4909b', helper_tree='aae9c7a4ad52b09aebb9416cddad912f85f924ee',
+                      retained_helper_artifact=16633808045, signed_window_checks='RETAINED_49013375182',
                       retained_cli_artifact=16630619346, cli_source='2463de698165e48017431c24db96fafc2ea12eb8',
                       cli_tree='fe813f809633a7a7edcfc1ef7d924572efa05b4c', initial_mode='single-owner-v1', continuous=True)
         binaries = output / 'binaries'

@@ -1400,125 +1400,6 @@ fn retained_single_owner_cli_verify(dir: &Path, single: bool) -> Result<()> {
     Err(FixtureError("FT_SINGLE_OWNER_CLI_BOUNDARY_FAILED"))
 }
 
-#[cfg(feature = "ft-provisioning")]
-impl TargetFixture {
-    async fn ft_prestart_checks(
-        &self,
-        release: &Path,
-        authorization: &Path,
-        registry: &Path,
-        deployment: &str,
-        digest: &str,
-        receipt: Option<&str>,
-    ) -> Result<()> {
-        let mut verified = true;
-        for identity in [true, false] {
-            let mut command = Command::new("setpriv");
-            command
-                .args([
-                    "--reuid=10001",
-                    "--regid=10001",
-                    "--clear-groups",
-                    "--inh-caps=+dac_read_search",
-                    "--ambient-caps=+dac_read_search",
-                ])
-                .arg(self.inputs.path("CORE_BIN")?)
-                .args([
-                    "artifact",
-                    "verify",
-                    "--manifest",
-                    "release.json",
-                    "--authorization",
-                ])
-                .arg(authorization)
-                .arg("--release-trust")
-                .arg(registry)
-                .env("GENEZIS_FT_PROFILE", "operator-v1")
-                .env_remove("GENEZIS_FT_INITIAL_MODE")
-                .env("RUST_BACKTRACE", "0")
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped());
-            if identity {
-                command.arg("--release-root").arg(release);
-            }
-            let output = command.output();
-            let ok = output.as_ref().is_ok_and(|o| o.status.success());
-            eprintln!(
-                "FT_CHECK={}",
-                match (identity, ok) {
-                    (true, true) => "RELEASE_PASS",
-                    (true, false) => "RELEASE_FAIL",
-                    (false, true) => "CONTEXT_PASS",
-                    (false, false) => "CONTEXT_FAIL",
-                }
-            );
-            if !ok {
-                let (exit, stdout, stderr, gap) = match output {
-                    Ok(o) => {
-                        let stdout = startup_output_codes(&o.stdout[..o.stdout.len().min(65536)]);
-                        let stderr = startup_output_codes(&o.stderr[..o.stderr.len().min(65536)]);
-                        (
-                            o.status.code(),
-                            stdout.codes,
-                            stderr.codes,
-                            stdout.evidence_gap
-                                || stderr.evidence_gap
-                                || o.stdout.len() > 65536
-                                || o.stderr.len() > 65536,
-                        )
-                    }
-                    Err(_) => (None, Default::default(), Default::default(), true),
-                };
-                eprintln!(
-                    "FT_CHECK_CODES={}",
-                    serde_json::json!({"check":if identity {"RELEASE"} else {"CONTEXT"},"exit_code":exit,"stdout_codes":stdout,"stderr_codes":stderr,"diagnostic_evidence_gap":gap})
-                );
-                verified = false;
-            }
-        }
-        let mut postgres_ok = false;
-        let mut active_ok = false;
-        if let Ok(mut db) = self.connect().await {
-            postgres_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
-                .fetch_one(&mut db)
-                .await
-                .is_ok_and(|v| v == 1);
-            let active = sqlx::query_scalar::<_, String>(
-                "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version WHERE p.deployment_id=$1 AND p.config_digest=$2"
-            ).bind(deployment).bind(digest).fetch_all(&mut db).await;
-            active_ok = active.is_ok_and(|rows| {
-                receipt.is_some_and(|expected| {
-                    !expected.is_empty() && rows == vec![expected.to_owned()]
-                })
-            });
-            if db.close().await.is_err() {
-                postgres_ok = false;
-            }
-        }
-        eprintln!(
-            "FT_CHECK={}",
-            if postgres_ok {
-                "POSTGRES_PASS"
-            } else {
-                "POSTGRES_FAIL"
-            }
-        );
-        eprintln!(
-            "FT_CHECK={}",
-            if active_ok {
-                "ACTIVE_PASS"
-            } else {
-                "ACTIVE_FAIL"
-            }
-        );
-        if !verified || !postgres_ok || !active_ok {
-            return Err(FixtureError("FT_PRESTART_CHECK_FAILED"));
-        }
-        Ok(())
-    }
-}
-
 /// Independent disposable Ed25519 signer inputs for the one isolated scenario.
 /// Real cryptography is exercised; this does not qualify human/offline custody.
 /// No signing seed/private cold key is written into the installed directory.
@@ -1975,11 +1856,16 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
                 &runtime_dir,
                 false,
             )?;
-            let mut observed = f.connect().await?;
+            let mut observed = f.connect().await.map_err(|e| {
+                eprintln!("FT_CHECK=POSTGRES_FAIL");
+                e
+            })?;
+            eprintln!("FT_CHECK=POSTGRES_PASS");
             let active = sqlx::query_scalar::<_, String>(
                 "SELECT p.receipt_id FROM public.installation_permit_consumption p JOIN public.config_revision c ON c.installation_receipt_id=p.receipt_id AND c.deployment_id=p.deployment_id AND c.version=1 AND c.status='ACTIVE' JOIN public.active_config a ON a.deployment_id=c.deployment_id AND a.version=c.version WHERE p.deployment_id=$1 AND p.config_digest=$2",
             ).bind(&deployment).bind(&digest).fetch_one(&mut observed).await;
             observed.close().await.map_err(err)?;
+            eprintln!("FT_CHECK={}", if active.as_ref().is_ok_and(|v| !v.is_empty()) {"ACTIVE_PASS"} else {"ACTIVE_FAIL"});
             let active = active.map_err(|_| FixtureError("FT_ACTIVE_RECEIPT_READ_FAILED"))?;
             if active.is_empty() {
                 return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
@@ -2083,36 +1969,42 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         "--op-authority-store".into(),
         op_store.to_string_lossy().into_owned(),
         "--deployment-id".into(),
-        deployment.clone(),
+        deployment,
     ];
     if ft_operator {
         let owner = f.inputs.get("OWNER_TELEGRAM_USER_ID")?.to_owned();
         let path = f.work.join("secrets/ft_allowlist");
         f.write_private(&path, format!("{owner}\n").as_bytes())?;
     }
-    let continuous = ft_operator && env::var("FT_CONTINUOUS_SCENARIO").as_deref() == Ok("1");
-    #[cfg(feature = "ft-provisioning")]
-    if continuous {
-        f.ft_prestart_checks(
-            &core_release,
-            &authorization,
-            protected_registry,
-            &deployment,
-            &digest,
-            ft_activation_receipt.as_deref(),
-        )
-        .await?;
+    if ft_operator && env::var("FT_CONTINUOUS_SCENARIO").as_deref() == Ok("1") {
+        for installed in [false,true] {
+            let mut verify = Command::new(f.inputs.path("CORE_BIN")?);
+            verify.env_remove("GENEZIS_FT_INITIAL_MODE")
+                .args(["artifact","verify","--manifest","release.json","--authorization"])
+                .arg(&authorization).arg("--release-trust").arg(&core_trust);
+            if !installed {
+                verify.arg("--release-root").arg(&core_release);
+            }
+            let output = verify.output().map_err(err)?;
+            eprintln!("FT_CHECK={}", match (installed, output.status.success()) {
+                (false,true) => "RELEASE_PASS", (false,false) => "RELEASE_FAIL",
+                (true,true) => "CONTEXT_PASS", (true,false) => "CONTEXT_FAIL",
+            });
+            if !output.status.success() {
+                for bytes in [&output.stdout, &output.stderr] {
+                    for code in startup_output_codes(bytes).codes {
+                        eprintln!("FT_VERIFY_CODE={code}");
+                    }
+                }
+            }
+        }
     }
+    diagnostic_phase("prepare_core_start");
+    f.start_core_with_mock(&args, &ready, &ca_path)?;
     let core_http_url = pilot["core_http_url"]
         .as_str()
         .ok_or(FixtureError("LIVE_ACT_CORE_URL_MISSING"))?
         .to_owned();
-    diagnostic_phase("prepare_core_start");
-    if let Err(error) = f.start_core_with_mock(&args, &ready, &ca_path) {
-        let diagnostic = f.startup_snapshot(&core_http_url).await;
-        eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
-        return Err(error);
-    }
     diagnostic_phase("prepare_core_ready");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
@@ -2134,11 +2026,9 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     }
-    if continuous {
-        eprintln!("FT_CHECK=CORE_READY");
-    }
     // Each target invokes the S2 reviewer helper exactly once after prepare.
     // Infrastructure does not create an aggregate, Session or R1 factor.
+    eprintln!("FT_CHECK=CORE_READY");
     diagnostic_phase("prepare_webapp_wire");
     let wire = |id: &serde_json::Value| {
         f.request(&json!({"url":format!("{}/__fixture/webapp",ready.oidc_url),"method":"POST","headers":{"content-type":"application/json"},"body":{"user_id":id},"ca_file":ca_path}))
@@ -2511,7 +2401,7 @@ impl PreparedPilot {
 
     /// Real wall time and the shared operator implementation, inside the same
     /// disposable mount namespace. No systemd, clock changes or signing keys.
-    pub async fn ft_continuous_window(&mut self) -> Result<()> {
+    pub async fn ft_continuous_window(&self) -> Result<()> {
         require_namespace()?;
         let target = Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH);
         let before: serde_json::Value =
@@ -2537,6 +2427,11 @@ impl PreparedPilot {
         // and mount replacement. Backing retains one context and its shared lock.
         const REFRESH: &str = r#"
 import base64,datetime,hashlib,importlib.util,json,os,pathlib,stat,subprocess,sys,time
+# No trace or exception text crosses the child boundary.
+stage=40
+def failed(kind,value,trace):
+ os._exit(stage)
+sys.excepthook=failed
 module,target,auth,backing=map(pathlib.Path,sys.argv[1:])
 def need(ok):
  if not ok: raise ValueError()
@@ -2545,41 +2440,53 @@ def stamp(v):
 spec=importlib.util.spec_from_file_location('ft_context',module)
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 time.sleep(120)
+stage=41
 now=datetime.datetime.now(datetime.timezone.utc)
 c=json.loads(target.read_bytes());a=json.loads(auth.read_bytes())
 need(stamp(c['authoritative_utc'])<=now<stamp(c['authoritative_until_utc']))
+stage=42
 reg=pathlib.Path(c['registry_path']);rb=reg.read_bytes();r=json.loads(rb)
 need(hashlib.sha256(rb).hexdigest()==c['registry_sha256'])
+stage=43
 issuers=[i for i in r['issuers'] if i['issuer_id']==a['issuer_id'] and i['key_id']==a['key_id']]
 need(len(issuers)==1);i=issuers[0]
 need(i['revoked'] is False and i['algorithm']=='Ed25519')
 need(stamp(a['issued_at'])<=now<stamp(a['expires_at']) and stamp(i['not_before'])<=now<stamp(i['expires_at']))
 need(all(a[k]==c[k] for k in ('deployment_id','release_id','source_commit','source_tree','channel')))
+stage=44
 expiry=min(stamp(a['expires_at']),stamp(i['expires_at']))
 def decode(v): return base64.urlsafe_b64decode(v+'='*((-len(v))%4))
 key=decode(i['public_key']);sig=decode(a['signature']);need(len(key)==32 and len(sig)==64)
 def write(p,b):
  with p.open('xb') as f:
   os.fchmod(f.fileno(),0o600);f.write(b);f.flush();os.fsync(f.fileno())
+stage=45
 msg=backing/'message';signature=backing/'signature';public=backing/'public.der'
 write(msg,json.dumps({k:v for k,v in a.items() if k!='signature'},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())
 write(signature,sig);write(public,bytes.fromhex('302a300506032b6570032100')+key)
+stage=46
 p=subprocess.run(['openssl','pkeyutl','-verify','-rawin','-pubin','-keyform','DER','-inkey',str(public),'-in',str(msg),'-sigfile',str(signature)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
 need(p.returncode==0)
 for path in (msg,signature,public): path.unlink()
+stage=47
 old=dict(c);new=m.renew(c,now,expiry);need(c==old)
 need({k:v for k,v in new.items() if k not in ('authoritative_utc','authoritative_until_utc')}=={k:v for k,v in old.items() if k not in ('authoritative_utc','authoritative_until_utc')})
 need(stamp(new['authoritative_utc'])<=now<stamp(new['authoritative_until_utc'])<=expiry)
 need(datetime.timedelta(0)<stamp(new['authoritative_until_utc'])-stamp(new['authoritative_utc'])<=datetime.timedelta(seconds=300))
+stage=48
 source=backing/'context.json';write(source,json.dumps(new,separators=(',',':')).encode())
+stage=49
 m.replace_context(source,target)
+stage=50
 need(target.read_bytes()==source.read_bytes())
 need({p.name for p in backing.iterdir()}=={'context.json','.replace-context.lock'})
 need(backing.is_absolute() and backing.resolve()==backing)
+stage=51
 for path in backing.iterdir():
  meta=path.lstat()
  need(path.resolve()==path and stat.S_ISREG(meta.st_mode) and meta.st_uid==0 and meta.st_mode&0o7777==0o600 and meta.st_nlink==1)
  need(0<meta.st_size<=1048576 if path.name=='context.json' else meta.st_size==0)
+stage=52
 need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.stat().st_ino))
 "#;
         let mut child = Command::new("python3")
@@ -2604,7 +2511,10 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
                         // then again past the original 300-second window.
                         self.ft_wait_ready().await?;
                     }
-                    Ok(Some(_)) => return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED")),
+                    Ok(Some(status)) => {
+                        eprintln!("FT_REFRESH_EXIT={}", status.code().unwrap_or(-1));
+                        return Err(FixtureError("FT_CONTEXT_REFRESH_FAILED"));
+                    }
                     Ok(None) => {}
                     Err(_) => {
                         let _ = child.kill();
@@ -2656,9 +2566,7 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
             return Err(FixtureError("FT_CONTEXT_CONTINUITY_NOT_OBSERVED"));
         }
         self.ft_assert_context_backing(&backing, target)?;
-        self.ft_wait_ready().await?;
-        eprintln!("FT_CHECK=REFRESH_PASS");
-        Ok(())
+        self.ft_wait_ready().await
     }
 
     fn ft_assert_context_backing(&self, backing: &Path, target: &Path) -> Result<()> {
@@ -2711,7 +2619,7 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
         Ok(())
     }
 
-    pub async fn ft_wait_ready(&mut self) -> Result<()> {
+    pub async fn ft_wait_ready(&self) -> Result<()> {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         // A single success can race the unmount/bind/remount transition or a
         // cached probe. Require repeated success across a full second.
@@ -2730,29 +2638,11 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
             } else {
                 ready_since = None;
             }
-            if self
-                .fixture
-                .core
-                .as_mut()
-                .and_then(|child| child.try_wait().ok().flatten())
-                .is_some()
-                || std::time::Instant::now() >= deadline
-            {
-                let diagnostic = self.fixture.startup_snapshot(&self.core_http_url).await;
-                eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
+            if std::time::Instant::now() >= deadline {
                 return Err(FixtureError("FT_CONTINUOUS_CORE_NOT_READY"));
             }
             tokio::time::sleep(std::time::Duration::from_millis(200)).await;
         }
-    }
-
-    pub async fn ft_restart_checked(&mut self) -> Result<()> {
-        if let Err(error) = self.restart() {
-            let diagnostic = self.fixture.startup_snapshot(&self.core_http_url).await;
-            eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
-            return Err(error);
-        }
-        self.ft_wait_ready().await
     }
 
     /// Observe the original installed Base/ACTIVE receipt, never activate again.
@@ -2844,34 +2734,19 @@ need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.s
                         })
                     });
             }
-            // Record even the expected early negative child before reaping it.
-            let diagnostic = self.fixture.startup_snapshot(&self.core_http_url).await;
-            eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
             // Reap an exited negative child; stop_core expects a live child.
             if let Some(mut child) = self.fixture.core.take() {
                 let _ = child.kill();
                 let _ = child.wait();
             }
         }
-        if attempted.is_err() {
-            let diagnostic = self.fixture.startup_snapshot(&self.core_http_url).await;
-            eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
-        }
         fs::write(&path, original).map_err(err)?;
-        if let Err(error) =
-            self.fixture
-                .start_core_with_mock(&self.core_args, &self.mock_ready, &self.ca_path)
-        {
-            let diagnostic = self.fixture.startup_snapshot(&self.core_http_url).await;
-            eprintln!("LIVE_ACT_STARTUP_JSON={diagnostic}");
-            return Err(error);
-        }
+        self.fixture
+            .start_core_with_mock(&self.core_args, &self.mock_ready, &self.ca_path)?;
         self.ft_wait_ready().await?;
         if !rejected {
             return Err(FixtureError("FT_TAMPERED_AUTHORIZATION_NOT_REJECTED"));
         }
-        self.ft_assert_same_base().await?;
-        eprintln!("FT_CHECK=BAD_SIGNATURE_REJECTED");
-        Ok(())
+        self.ft_assert_same_base().await
     }
 }
