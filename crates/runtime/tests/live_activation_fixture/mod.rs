@@ -259,6 +259,7 @@ pub struct TargetFixture {
     core_capture_done: std::sync::Arc<std::sync::atomic::AtomicUsize>,
     browser_started: bool,
     ft_operator_profile: bool,
+    initial_trust_dir: Option<PathBuf>,
     mounts: Vec<PathBuf>,
 }
 impl TargetFixture {
@@ -289,6 +290,7 @@ impl TargetFixture {
             core_capture_done: Default::default(),
             browser_started: false,
             ft_operator_profile: false,
+            initial_trust_dir: None,
             mounts: Vec::new(),
         };
         let mut admin =
@@ -435,6 +437,9 @@ impl TargetFixture {
                 return Err(FixtureError("LIVE_ACT_VERIFIER_UNMOUNT_FAILED"));
             }
         }
+        if let Some(dir) = self.initial_trust_dir.take() {
+            fs::remove_dir_all(dir).map_err(err)?;
+        }
         fs::remove_dir_all(&self.work).map_err(err)?;
         self.cleaned = true;
         Ok(())
@@ -483,6 +488,9 @@ impl Drop for TargetFixture {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status();
+        }
+        if let Some(dir) = self.initial_trust_dir.take() {
+            let _ = fs::remove_dir_all(dir);
         }
         let _ = fs::remove_dir_all(&self.work);
     }
@@ -758,9 +766,27 @@ impl TargetFixture {
             ("config", self.work.join("pilot.json")),
             ("pg_ca", self.work.join("postgres-ca.crt")),
             ("secrets_root", self.work.join("secrets")),
-            ("recovery", self.work.join("recovery.json")),
-            ("recovery_trust", self.work.join("recovery-trust.json")),
-            ("op_store", self.work.join("op-authority.json")),
+            (
+                "recovery",
+                self.initial_trust_dir
+                    .as_ref()
+                    .unwrap_or(&self.work)
+                    .join("recovery.json"),
+            ),
+            (
+                "recovery_trust",
+                self.initial_trust_dir
+                    .as_ref()
+                    .unwrap_or(&self.work)
+                    .join("recovery-trust.json"),
+            ),
+            (
+                "op_store",
+                self.initial_trust_dir
+                    .as_ref()
+                    .unwrap_or(&self.work)
+                    .join("op-authority.json"),
+            ),
             (
                 "release_registry",
                 PathBuf::from("/etc/genezis/release-trust/registry.json"),
@@ -1061,6 +1087,7 @@ pub struct PreparedPilot {
     pub owner_credential: String,
     pub reviewer_factor_id: String,
     pub source_epoch: u64,
+    pub ft_activation_receipt: Option<String>,
     pub byob_token: String,
     pub byob_chat_id: i64,
     core_args: Vec<String>,
@@ -1151,6 +1178,106 @@ impl TargetFixture {
         serde_json::from_slice(&fs::read(out).map_err(err)?).map_err(err)
     }
 }
+/// Independent disposable Ed25519 signer inputs for the one isolated scenario.
+/// Real cryptography is exercised; this does not qualify human/offline custody.
+/// No signing seed/private cold key is written into the installed directory.
+#[cfg(feature = "ft-provisioning")]
+fn prepare_ft_trust_inputs(
+    fixture: &TargetFixture,
+    dir: &Path,
+    deployment: &str,
+    release: &str,
+    digest: &str,
+    now: &str,
+) -> Result<()> {
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    use ed25519_dalek::{Signer, SigningKey};
+    use std::io::Write;
+    let database = fixture.database_name();
+    if database.is_empty()
+        || database.len() > 63
+        || !database
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        || !database.as_bytes()[0].is_ascii_lowercase()
+    {
+        return Err(FixtureError("FT_PERMIT_DATABASE_ID_INVALID"));
+    }
+    let mut seeds = [[0u8; 32]; 4];
+    for seed in &mut seeds {
+        getrandom::getrandom(seed).map_err(err)?;
+    }
+    let keys: [SigningKey; 4] = std::array::from_fn(|i| SigningKey::from_bytes(&seeds[i]));
+    let public: Vec<String> = keys
+        .iter()
+        .map(|key| STANDARD.encode(key.verifying_key().to_bytes()))
+        .collect();
+    if public
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        != 4
+    {
+        return Err(FixtureError("FT_DISTINCT_SIGNER_KEYS_REQUIRED"));
+    }
+    let mut challenge = [0u8; 32];
+    getrandom::getrandom(&mut challenge).map_err(err)?;
+    let challenge: String = challenge.iter().map(|b| format!("{b:02x}")).collect();
+    let current = chrono::DateTime::parse_from_rfc3339(now).map_err(err)?;
+    let expires = (current + chrono::Duration::seconds(900)).to_rfc3339();
+    let permit = genezis_runtime::core_ops::install::sign_installation_permit(
+        &format!("ft-permit-{challenge}"),
+        deployment,
+        database,
+        1,
+        release,
+        3,
+        now,
+        &expires,
+        seeds[0],
+    )
+    .map_err(err)?;
+    for seed in &mut seeds {
+        seed.fill(0);
+    }
+    genezis_runtime::core_ops::install::verify_installation_permit(&permit, current.timestamp())
+        .map_err(err)?;
+    let pins = serde_json::json!({"issuer":public[0],"requester":public[1],"authorizer":public[2],"cold":public[3],
+        "requester_id":format!("ft-requester-{challenge}"),"authorizer_id":format!("ft-authorizer-{challenge}")});
+    let write = |name: &str, bytes: &[u8]| -> Result<()> {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(dir.join(name))
+            .map_err(err)?;
+        file.write_all(bytes).map_err(err)?;
+        file.sync_all().map_err(err)?;
+        let meta = file.metadata().map_err(err)?;
+        if meta.uid() != 0 || meta.mode() & 0o7777 != 0o600 || meta.nlink() != 1 {
+            return Err(FixtureError("FT_INITIAL_TRUST_INPUT_CUSTODY_INVALID"));
+        }
+        Ok(())
+    };
+    write("permit.json", &serde_json::to_vec(&permit).map_err(err)?)?;
+    write("pins.json", &serde_json::to_vec(&pins).map_err(err)?)?;
+    for (index, role) in ["issuer", "requester", "authorizer"].iter().enumerate() {
+        let bytes = genezis_runtime::core_ops::authority_port::ft_op::signing_bytes(
+            &permit, &pins, digest, role,
+        )
+        .map_err(|_| FixtureError("FT_INITIAL_TRUST_SIGNING_BYTES_FAILED"))?;
+        write(
+            &format!("{role}.sig"),
+            STANDARD
+                .encode(keys[index].sign(&bytes).to_bytes())
+                .as_bytes(),
+        )?;
+    }
+    fs::File::open(dir)
+        .and_then(|file| file.sync_all())
+        .map_err(err)
+}
+
 /// Shared real setup entry for both existing targets. It fails on actual missing
 /// permissions/readiness rather than returning a fabricated admitted fixture.
 pub async fn prepare(target: &str) -> Result<PreparedPilot> {
@@ -1401,7 +1528,22 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         Path::new(genezis_runtime::installed_release_verifier::CONTEXT_PATH),
     )?;
     let mut primary = PostgresConnection::connect(parameters).await.map_err(err)?;
-    let op_store = f.work.join("op-authority.json");
+    let trust_dir = if ft_operator {
+        let parent = f.inputs.path("WORK_DIR")?;
+        let metadata = fs::symlink_metadata(&parent).map_err(err)?;
+        if !metadata.is_dir() || metadata.uid() != 0 || metadata.mode() & 0o022 != 0 {
+            return Err(FixtureError("FT_INITIAL_TRUST_PARENT_UNPROTECTED"));
+        }
+        let dir = parent.join(format!("{}-initial-trust", f.database_name()));
+        fs::create_dir(&dir).map_err(err)?;
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).map_err(err)?;
+        f.initial_trust_dir = Some(dir.clone());
+        dir
+    } else {
+        f.work.clone()
+    };
+    let op_store = trust_dir.join("op-authority.json");
+    let mut ft_activation_receipt = None;
     if ft_operator {
         #[cfg(feature = "ft-provisioning")]
         {
@@ -1418,20 +1560,56 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             if receipt.schema_version != 3 {
                 return Err(FixtureError("FT_FIXTURE_BASE_VERSION_MISMATCH"));
             }
-            // S5 deliberately creates no OP store. Retain the existing declared
-            // initial OP trust input needed by normal Core startup, without
-            // fabricating operational sessions/proofs/approvals or user grants.
+            diagnostic_phase("prepare_ft_initial_trust");
+            // The actual signed permit/pins are the ONLY initial trust source.
+            prepare_ft_trust_inputs(&f, &trust_dir, &deployment, &release_id, &digest, &now)?;
             let operator_now = chrono::DateTime::parse_from_rfc3339(&now)
                 .map_err(err)?
                 .timestamp();
-            genezis_runtime::core_ops::authority_port::seed_synthetic_deployment_op_trust(
-                &op_store,
-                &deployment,
+            genezis_runtime::core_ops::authority_port::ft_op::prepare(
+                &trust_dir,
+                &digest,
                 operator_now,
             )
-            .map_err(err)?;
-            // No early fixture DDL/config INSERT may precede S5's blank-DB gate.
-            publish_declared_config(&f, &deployment, &digest, &config_value).await?;
+            .map_err(|_| FixtureError("FT_OP_PREPARE_FAILED"))?;
+            genezis_runtime::core_ops::ft_recovery::prepare(&trust_dir, &deployment)
+                .map_err(|_| FixtureError("FT_RECOVERY_PREPARE_FAILED"))?;
+            genezis_runtime::core_ops::authority_port::ft_op::verify(
+                &trust_dir,
+                &digest,
+                operator_now,
+            )
+            .map_err(|_| FixtureError("FT_OP_VERIFY_FAILED"))?;
+            genezis_runtime::core_ops::ft_recovery::verify(&trust_dir, &deployment)
+                .map_err(|_| FixtureError("FT_RECOVERY_VERIFY_FAILED"))?;
+            diagnostic_phase("prepare_ft_first_active");
+            let active = genezis_runtime::core_ops::ft_active::activate(
+                &mut primary,
+                &config,
+                &authorization,
+                protected_registry,
+                f.database_name(),
+                &trust_dir,
+            )
+            .await
+            .map_err(|_| FixtureError("FT_FIRST_ACTIVE_FAILED"))?;
+            if active.is_empty() {
+                return Err(FixtureError("FT_ACTIVE_RECEIPT_MISSING"));
+            }
+            match genezis_runtime::core_ops::ft_active::activate(
+                &mut primary,
+                &config,
+                &authorization,
+                protected_registry,
+                f.database_name(),
+                &trust_dir,
+            )
+            .await
+            {
+                Err(code) if code == "FT_ALREADY_ACTIVE" => {}
+                _ => return Err(FixtureError("FT_ACTIVE_REPLAY_NOT_REFUSED")),
+            }
+            ft_activation_receipt = Some(active);
         }
         #[cfg(not(feature = "ft-provisioning"))]
         return Err(FixtureError("FT_FIXTURE_FEATURE_REQUIRED"));
@@ -1451,29 +1629,33 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
         result.require_serve_compatible().map_err(err)?;
     }
     primary.close().await.map_err(err)?;
-    diagnostic_phase("prepare_recovery");
-    let recovery = f.work.join("recovery.json");
-    let recovery_trust = f.work.join("recovery-trust.json");
-    let mut seed = [0u8; 32];
-    getrandom::getrandom(&mut seed).map_err(err)?;
-    let public = ed25519_dalek::SigningKey::from_bytes(&seed).verifying_key();
-    use base64::Engine;
-    let key = base64::engine::general_purpose::STANDARD.encode(public.as_bytes());
-    genezis_runtime::core_ops::authority_port::write_cold_recovery_trust(
-        &recovery_trust,
-        &deployment,
-        &key,
-    )
-    .map_err(err)?;
-    genezis_runtime::core_ops::restore_budget::RecoveryControlStore::genesis()
-        .save(&recovery)
+    let recovery = trust_dir.join("recovery.json");
+    let recovery_trust = trust_dir.join("recovery-trust.json");
+    if !ft_operator {
+        diagnostic_phase("prepare_recovery");
+        let mut seed = [0u8; 32];
+        getrandom::getrandom(&mut seed).map_err(err)?;
+        let public = ed25519_dalek::SigningKey::from_bytes(&seed).verifying_key();
+        use base64::Engine;
+        let key = base64::engine::general_purpose::STANDARD.encode(public.as_bytes());
+        genezis_runtime::core_ops::authority_port::write_cold_recovery_trust(
+            &recovery_trust,
+            &deployment,
+            &key,
+        )
         .map_err(err)?;
+        genezis_runtime::core_ops::restore_budget::RecoveryControlStore::genesis()
+            .save(&recovery)
+            .map_err(err)?;
+    }
     // Child10001 retains namespace-scoped DAC read/search for the actual
     // root0600 readonly registry. Use the context's exact trust path, not a
     // readable substitute: S1 re-verifies installed custody on every probe.
     let core_trust = protected_registry.to_path_buf();
-    for p in [&recovery, &recovery_trust, &op_store] {
-        std::os::unix::fs::chown(p, Some(10001), Some(10001)).map_err(err)?;
+    if !ft_operator {
+        for p in [&recovery, &recovery_trust, &op_store] {
+            std::os::unix::fs::chown(p, Some(10001), Some(10001)).map_err(err)?;
+        }
     }
     let ca_path = PathBuf::from(
         external["ca_file"]
@@ -1587,6 +1769,7 @@ async fn prepare_profile(target: &str, ft_operator: bool) -> Result<PreparedPilo
             .into(),
         reviewer_factor_id: factor.into(),
         source_epoch: epoch,
+        ft_activation_receipt,
         byob_token: external["byob_token"]
             .as_str()
             .ok_or(FixtureError("LIVE_ACT_CREDENTIAL_MISSING"))?
