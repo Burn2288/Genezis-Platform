@@ -196,7 +196,7 @@ export function preparePilotInputs(i){
  const reviewers={version:1,reviewers:[{reviewer_id:'liveact-R1',identity_ref:'subj-tg-'+external.reviewer_id,scopes:['BootstrapControlReviewer',...scope],roles:['Approver'],not_before:before,expires_at:until,revoked:false}]};
  const policy=JSON.parse(fs.readFileSync(i.repo+'/docs/development/LIVE-ACTIVATION-01/bootstrap_policy.example.json','utf8'));
  Object.assign(policy,{deployment_id:dep,bootstrap_audience:audience,origin:ready.gateway_url,client_id:String(external.platform_id),identity_bot_id:String(external.platform_id),signing_issuer_id:'liveact-installed-verifier',signing_key_id:'liveact-verifier-k1',nomination_signing_issuer_id:'liveact-installed-nomination',nomination_signing_key_id:'liveact-nomination-k1',not_before:before,expires_at:until});
- const issuerBytes=JSON.stringify(issuers),reviewerBytes=JSON.stringify(reviewers),policyBytes=JSON.stringify(policy);put('bootstrap_trusted_issuers',issuerBytes);put('bootstrap_trusted_reviewers',reviewerBytes);put('bootstrap_policy',policyBytes);
+ const issuerBytes=canonical(issuers),reviewerBytes=canonical(reviewers),policyBytes=canonical(policy);put('bootstrap_trusted_issuers',issuerBytes);put('bootstrap_trusted_reviewers',reviewerBytes);put('bootstrap_policy',policyBytes);
  // Pilot requires actual provider/operator selectors and resolvable TLS refs.
  // Reuse the already generated leaf/key; mount private copies with existing put.
  put('tls_certificate',fs.readFileSync(i.work+'/tls/server.crt'));
