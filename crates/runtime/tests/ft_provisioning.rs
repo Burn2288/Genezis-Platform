@@ -75,15 +75,41 @@ fn session(pilot: &PreparedPilot, cookie: &str, csrf: &str) -> Result<Value> {
         Some(csrf),
     )
 }
-async fn claimed(pilot: &PreparedPilot) -> Result<Vec<String>> {
-    let mut db = pilot.fixture.connect().await?;
-    let result = sqlx::query_scalar::<_, String>("SELECT claimed_owner_subject_id FROM dev10_identity.telegram_application WHERE claimed_owner_subject_id IS NOT NULL ORDER BY id")
-        .fetch_all(&mut db).await;
-    db.close()
-        .await
-        .map_err(|_| FixtureError("FT_OBSERVER_CLOSE_FAILED"))?;
-    result.map_err(|_| FixtureError("FT_OWNER_OBSERVER_FAILED"))
+enum ClaimPhase {
+    BeforeAdmission,
+    AfterAdmission,
 }
+async fn claimed(pilot: &PreparedPilot, phase: ClaimPhase) -> Result<Vec<String>> {
+    let mut db = pilot.fixture.connect().await?;
+    let result = async {
+        let (schema_exists, relation_exists): (bool, bool) = sqlx::query_as(
+            "SELECT to_regnamespace('dev10_identity') IS NOT NULL, to_regclass('dev10_identity.telegram_application') IS NOT NULL",
+        ).fetch_one(&mut db).await.map_err(|_| FixtureError("FT_OWNER_CATALOG_OBSERVER_FAILED"))?;
+        require(schema_exists, "FT_IDENTITY_SCHEMA_MISSING")?;
+        if !relation_exists {
+            require(matches!(phase, ClaimPhase::BeforeAdmission), "FT_OWNER_RELATION_MISSING_AFTER_ADMISSION")?;
+            // Actual store creates this relation lazily on verified admission.
+            // Only a successful catalogue NULL before admission means empty.
+            return Ok(Vec::new());
+        }
+        let owners = sqlx::query_scalar::<_, String>(
+            "SELECT claimed_owner_subject_id FROM dev10_identity.telegram_application WHERE claimed_owner_subject_id IS NOT NULL ORDER BY id",
+        ).fetch_all(&mut db).await.map_err(|_| FixtureError("FT_OWNER_OBSERVER_FAILED"))?;
+        if matches!(phase, ClaimPhase::AfterAdmission) {
+            require(!owners.is_empty(), "FT_OWNER_MARKER_MISSING_AFTER_ADMISSION")?;
+        }
+        Ok(owners)
+    }.await;
+    let closed = db
+        .close()
+        .await
+        .map_err(|_| FixtureError("FT_OBSERVER_CLOSE_FAILED"));
+    // Preserve a SQL/catalogue failure even if closing the connection also fails.
+    let owners = result?;
+    closed?;
+    Ok(owners)
+}
+
 fn closed(pilot: &PreparedPilot, cookie: &str, csrf: &str) -> Result<()> {
     for (path, body) in [
         ("/v2/auth/telegram/owner-bootstrap", json!({})),
@@ -126,7 +152,9 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
         .ok_or(FixtureError("FT_OUTSIDER_INPUT_MISSING"))?;
     require(owner != outsider, "FT_DISTINCT_INPUTS_REQUIRED")?;
     require(
-        claimed(pilot).await?.is_empty(),
+        claimed(pilot, ClaimPhase::BeforeAdmission)
+            .await?
+            .is_empty(),
         "FT_READY_OWNER_SEED_FORBIDDEN",
     )?;
     // First visitor has an ACTUAL valid signature, but is not operator-allowed.
@@ -142,7 +170,9 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
         "FT_OUTSIDER_ADMITTED",
     )?;
     require(
-        claimed(pilot).await?.is_empty(),
+        claimed(pilot, ClaimPhase::BeforeAdmission)
+            .await?
+            .is_empty(),
         "FT_OUTSIDER_CHANGED_OWNER",
     )?;
     let mut tampered = wire(pilot, owner)?;
@@ -192,7 +222,7 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
             && current["body"]["result"]["purpose"] == "STANDARD",
         "FT_ACTUAL_SESSION_REQUIRED",
     )?;
-    let marker = claimed(pilot).await?;
+    let marker = claimed(pilot, ClaimPhase::AfterAdmission).await?;
     require(
         marker == vec![subject.to_owned()],
         "FT_COMMITTED_OWNER_MARKER_MISSING",
@@ -276,7 +306,7 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
         .ok_or(FixtureError("FT_MEMBER_CSRF_MISSING"))?;
     closed(pilot, &member_cookie, member_csrf)?;
     require(
-        claimed(pilot).await? == marker,
+        claimed(pilot, ClaimPhase::AfterAdmission).await? == marker,
         "FT_PERMANENT_OWNER_MARKER_CHANGED",
     )?;
     Ok(())
