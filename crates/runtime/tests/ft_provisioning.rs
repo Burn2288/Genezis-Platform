@@ -136,7 +136,7 @@ fn closed(pilot: &PreparedPilot, cookie: &str, csrf: &str) -> Result<()> {
     }
     Ok(())
 }
-async fn scenario(pilot: &PreparedPilot) -> Result<()> {
+async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
     pilot.ft_assert_single_owner_inputs()?;
     require(
         pilot
@@ -222,6 +222,10 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
     let csrf = login["body"]["csrf_token"]
         .as_str()
         .ok_or(FixtureError("FT_CURRENT_CSRF_MISSING"))?;
+    if pilot.ft_continuous_enabled()? {
+        pilot.ft_continuous_window().await?;
+        pilot.ft_assert_same_base().await?;
+    }
     let current = session(pilot, &cookie, csrf)?;
     require(
         current["status"] == 200
@@ -230,6 +234,18 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
             && current["body"]["result"]["purpose"] == "STANDARD",
         "FT_ACTUAL_SESSION_REQUIRED",
     )?;
+    if pilot.ft_continuous_enabled()? {
+        pilot.restart()?;
+        pilot.ft_wait_ready().await?;
+        pilot.ft_assert_same_base().await?;
+        let resumed = session(pilot, &cookie, csrf)?;
+        require(
+            resumed["status"] == 200
+                && resumed["body"]["result"]["subject_id"] == subject
+                && resumed["body"]["result"]["role"] == "owner",
+            "FT_RESTART_SAME_SESSION_REQUIRED",
+        )?;
+    }
     let marker = claimed(pilot, ClaimPhase::AfterAdmission).await?;
     require(
         marker == vec![subject.to_owned()],
@@ -317,12 +333,25 @@ async fn scenario(pilot: &PreparedPilot) -> Result<()> {
         claimed(pilot, ClaimPhase::AfterAdmission).await? == marker,
         "FT_PERMANENT_OWNER_MARKER_CHANGED",
     )?;
+    if pilot.ft_continuous_enabled()? {
+        pilot.ft_reject_tampered_authorization().await?;
+        require(
+            claimed(pilot, ClaimPhase::AfterAdmission).await? == marker,
+            "FT_RESTART_OWNER_CHANGED",
+        )?;
+        let resumed = session(pilot, &member_cookie, member_csrf)?;
+        require(
+            resumed["status"] == 200 && resumed["body"]["result"]["role"] == "member",
+            "FT_RESTORED_SESSION_REQUIRED",
+        )?;
+        println!("FT_CONTINUOUS_SCENARIO=PASS");
+    }
     Ok(())
 }
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn operator_verified_owner_outsider_revoke_ui() -> Result<()> {
     let mut pilot = live_activation_fixture::prepare_ft_provisioning().await?;
-    let result = scenario(&pilot).await;
+    let result = scenario(&mut pilot).await;
     let cleanup = pilot.cleanup().await;
     result?;
     cleanup?;

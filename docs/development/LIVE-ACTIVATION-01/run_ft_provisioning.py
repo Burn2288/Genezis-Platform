@@ -281,9 +281,10 @@ def main(a):
         wrapper.write_text(scenario_wrapper(scenario_binary, base, cli, repo / 'deploy/vds/ft_context.py'))
         wrapper.chmod(0o700)
         code, out, err = commands.call('ft-provisioning-single-scenario', m.namespace_target(namespace, wrapper, 'ft_provisioning', work, shots), env=dict(env, **{'LIVE_ACT_' + k: v for k, v in values.items()}), timeout=600, check=False)
+        result['continuous_scenario_marker'] = b'FT_CONTINUOUS_SCENARIO=PASS' in out
         ingest_diagnostics(result, out)
         ingest_diagnostics(result, err)
-        passed = code == 0 and b'FT_PROVISIONING_SCENARIO=PASS' in out and re.search(rb'test result: ok\. 1 passed; 0 failed;', out) is not None
+        passed = code == 0 and b'FT_CONTINUOUS_SCENARIO=PASS' in out and b'FT_PROVISIONING_SCENARIO=PASS' in out and re.search(rb'test result: ok\. 1 passed; 0 failed;', out) is not None
         result.update(scenario='PASS' if passed else 'FAILED', scenario_exit=code, status='SCENARIO_PASSED' if passed else 'SCENARIO_FAILED')
     except Exception:
         # Never publish captured compiler/runtime output or exception values.
