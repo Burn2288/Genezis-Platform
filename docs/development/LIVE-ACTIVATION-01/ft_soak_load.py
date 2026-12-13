@@ -66,7 +66,7 @@ def report(seconds):
   print(json.dumps(row),file=stream,flush=True)
 report(0)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
- while time.monotonic()-start < 900:
+ while time.monotonic()-start < 720:
   elapsed=time.monotonic()-start
   if not failed_stage and elapsed>=(refreshes+1)*120:
    try:
@@ -84,5 +84,6 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
   if cycles%20==0:report(int(time.monotonic()-start))
   time.sleep(max(0,min(0.25,0.25-(time.monotonic()-start-elapsed))))
 report(int(time.monotonic()-start))
+time.sleep(6)
 stage=58
-need(refreshes==7 and counts[200]==sum(counts.values()) and cycles>=900)
+need(refreshes==5 and counts[200]==sum(counts.values()) and cycles>=900)

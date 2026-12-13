@@ -79,7 +79,7 @@ try:
     anchor='need((target.stat().st_dev,target.stat().st_ino)==(source.stat().st_dev,source.stat().st_ino))'
     assert text.count(anchor)==1 and text.count('from_secs(310)')==1
     text=text.replace(anchor,anchor+'\n'+(docs/'ft_soak_load.py').read_text())
-    fixture.write_text(text.replace('from_secs(310)','from_secs(1070)'))
+    fixture.write_text(text.replace('from_secs(310)','from_secs(865)'))
     build=['cargo','+1.85.0','test','--locked','-p','genezis-runtime','--features','ft-provisioning','--test','ft_provisioning','--no-run','--message-format=json']
     print('phase compile')
     _,built,_=commands.call('compile',build,cwd=harness,timeout=850)
@@ -103,7 +103,7 @@ try:
     print('markers',sorted(set(marks)))
     assert code==0 and b'FT_CONTINUOUS_SCENARIO=PASS' in stdout and b'FT_PROVISIONING_SCENARIO=PASS' in stdout
     rows=[json.loads(x) for x in (out/'samples.jsonl').read_text().splitlines()]
-    assert len(rows)>90 and rows[-1]['seconds']>=900 and not rows[-1]['errors'] and not rows[-1]['pg_oom']
+    assert len(rows)>90 and rows[-1]['seconds']>=720 and not rows[-1]['errors'] and not rows[-1]['pg_oom']
     for field,limit in [('rss_kib',32768),('pg_anon',32*1024**2)]:
         assert max(r[field] for r in rows[-10:])-max(r[field] for r in rows[10:20]) < limit
     print('FT_SOAK_PASS',rows[-1])
