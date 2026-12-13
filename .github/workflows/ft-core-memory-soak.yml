@@ -1,0 +1,33 @@
+name: FT isolated Core memory soak
+on:
+  push:
+    branches: [test/ft-core-memory-soak]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'FT_SOAK_BUILD:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a780e49297e478bc6e00c17e57ea34b38db262ac
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" = a41d608c320720262a347c7398e893900db2f87f
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          /usr/bin/time -v cargo +1.85.0 build --locked --release -p genezis-core --features ft-continuous
+          mkdir "$RUNNER_TEMP/ft-core"
+          cp target/release/genezis-core "$RUNNER_TEMP/ft-core/"
+          git log -1 --format='%H %T' > "$RUNNER_TEMP/ft-core/SOURCE"
+          cd "$RUNNER_TEMP/ft-core"
+          sha256sum genezis-core | tee SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ft-core-${{ github.run_id }}
+          path: ${{ runner.temp }}/ft-core/
+          retention-days: 14
+          if-no-files-found: error
