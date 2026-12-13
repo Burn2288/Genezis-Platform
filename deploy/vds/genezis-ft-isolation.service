@@ -1,0 +1,14 @@
+[Unit]
+Description=Isolate GENEZIS FT verifier mount propagation before restore
+Before=genezis-ft-restore.service
+After=local-fs.target
+RequiresMountsFor=/etc/genezis/release-verifier
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+PrivateMounts=no
+ExecStart=/bin/sh -ec 'd=/etc/genezis/release-verifier; test -d "$$d"; test ! -L "$$d"; if ! mountpoint -q "$$d"; then mount --bind "$$d" "$$d"; fi; mount --make-private "$$d"; test "$$(findmnt -rn -M "$$d" -o PROPAGATION)" = private'
+
+[Install]
+RequiredBy=genezis-ft-restore.service

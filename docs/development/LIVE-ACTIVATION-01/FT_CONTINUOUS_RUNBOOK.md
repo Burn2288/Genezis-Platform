@@ -56,7 +56,36 @@ Root units работают в **host mount namespace** (`PrivateMounts=no`, б�
 5. Проверить часы/NTP, действительные подписи/сроки и независимый PUBLIC. Запустить только GENEZIS; restore должен восстановить mounts до Core, timer — обновлять context каждые 120 секунд. На последующих стартах/reboot пункты initialize/activation **не повторяются**.
 6. Проверить локальные live/ready, HTML/все assets/runtime и работу timer; затем разрешённый внешний HTTPS, hostname/цепочку сертификата, отсутствие public DB/synthetic endpoints и состояние соседних служб. Только после этого задать URL Mini App в `@GenezisPlatformBot` и открыть реальный Telegram GUI владельцем, подтвердить owner session/основное действие/отказ постороннему и отзыв.
 
-Операторские команды запуска после пункта 4 (в этом проходе не выполнялись):
+## Изоляция контекста на Linux с shared mounts
+
+Для operator-v1 на хосте с shared propagation до первого старта Core подключить отдельный [unit изоляции](../../../deploy/vds/genezis-ft-isolation.service) из проверенной поставки. Он относится к конфигурации хоста и не меняет подписанное дерево. При замене bind mount ядро может передать новый файл в пространство Core до remount,ro. Байты совпадут, а режим останется rw. Приватный родитель позволяет штатному обновителю заменить файл отдельно в каждом пространстве и проверить ro в обоих.
+
+После установки, пока Core и его таймер остановлены, проверить, что каталог выделен исключительно под context.json и нет чужих вложенных монтирований. Команды выполняются от root из проверенного checkout, один раз для нового узла. Если есть конфликт, остановиться. При перезагрузке зависимость сработает сама.
+
+~~~sh
+set -eu
+d=/etc/genezis/release-verifier
+u=genezis-ft-isolation.service
+test "$(systemctl show genezis-ft.service -p ActiveState --value)" = inactive
+test "$(systemctl show genezis-ft-context.timer -p ActiveState --value)" = inactive
+test ! -e "/etc/systemd/system/$u"
+test ! -L "/etc/systemd/system/$u"
+test ! -L "$d"
+test "$(stat -c %u:%a "$d")" = 0:755
+test -f "$d/context.json"
+test ! -L "$d/context.json"
+install -m644 "deploy/vds/$u" "/etc/systemd/system/$u"
+systemctl daemon-reload
+systemctl enable "$u"
+if mountpoint -q "$d/context.json"; then umount "$d/context.json"; fi
+systemctl start "$u"
+findmnt -rn -M "$d" -o PROPAGATION | grep -x private
+~~~
+
+Запускать Core только через штатный restore, который закрепляет исходные файлы заново. Не добавлять drop-in к genezis-ft.service. При ошибке оставить Core остановленным. После запуска сверить PID, inode и флаг ro через findmnt на хосте и в mount namespace именно этого Core. Дождаться двух автоматических обновлений и проверить readiness после первого 300-секундного окна. Не повторять первичную активацию.
+
+## Запуск после подготовки узла
+
 ```sh
 systemctl daemon-reload
 systemctl enable genezis-ft.service
