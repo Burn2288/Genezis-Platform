@@ -98,7 +98,7 @@ impl ConnectionParameters {
             .host(&target.host).port(target.port).username(&username).password(&password)
             .database(&target.database).ssl_mode(PgSslMode::VerifyFull)
             .ssl_root_cert_from_pem(tls.ca_pem.clone()).application_name("genezis-core")
-            .statement_cache_capacity(0).disable_statement_logging();
+            .statement_cache_capacity(super::STATEMENT_CACHE_CAPACITY).disable_statement_logging();
         Ok(Self { options })
     }
 }

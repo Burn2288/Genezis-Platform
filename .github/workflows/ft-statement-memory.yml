@@ -1,0 +1,41 @@
+name: FT PostgreSQL statement memory
+on:
+  push:
+    branches: [fix/ft-postgres-statement-memory]
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile the isolated regression test
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --locked -p genezis-runtime --lib --features ft-provisioning,ft-continuous --no-run
+      - name: Measure prepared plans and backend memory on PostgreSQL 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          tmp=$(mktemp -d)
+          export PGDATA="$tmp/db" PGHOST="$tmp" PGPORT=55439 PGUSER=postgres
+          export FT_TEST_CA="$tmp/ca.crt"
+          echo disposable > "$tmp/pw"
+          initdb --auth-host=scram-sha-256 --auth-local=trust --pwfile="$tmp/pw" -U postgres
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/ca.key" -out "$FT_TEST_CA" -days 1 -subj /CN=FT-Test-CA 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -keyout "$PGDATA/server.key" -out "$tmp/db.csr" -subj /CN=localhost 2>/dev/null
+          printf '%s\n' 'subjectAltName=IP:127.0.0.1' 'extendedKeyUsage=serverAuth' 'basicConstraints=CA:FALSE' > "$tmp/ext"
+          openssl x509 -req -in "$tmp/db.csr" -CA "$FT_TEST_CA" -CAkey "$tmp/ca.key" -CAcreateserial -out "$PGDATA/server.crt" -days 1 -extfile "$tmp/ext"
+          pg_ctl -l "$tmp/db.log" -o "-h 127.0.0.1 -p $PGPORT -k $tmp -c ssl=on -c jit=off" -w start
+          trap 'pg_ctl -m fast -w stop' EXIT
+          createdb ft_memory
+          cargo +1.85.0 test --locked -p genezis-runtime --lib --features ft-provisioning,ft-continuous ft_statement_memory_bounded -- --ignored --nocapture | tee "$tmp/result"
+          grep -q '1 passed; 0 failed' "$tmp/result"

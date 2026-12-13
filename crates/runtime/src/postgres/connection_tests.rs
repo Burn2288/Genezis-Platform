@@ -141,3 +141,66 @@ async fn real_postgres_tls_resolved_credential_and_identity_negatives() {
     assert!(matches!(PostgresConnection::connect(invalid).await,Err(DbError::ConnectionFailed)));
     println!("S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED");
 }
+
+// Run only against the disposable loopback PostgreSQL created by the FT memory job.
+#[cfg(target_os = "linux")]
+#[tokio::test]
+#[ignore = "requires a disposable PostgreSQL 16 cluster with a test CA"]
+async fn ft_statement_memory_bounded() {
+    use crate::postgres::STATEMENT_CACHE_CAPACITY;
+    use sqlx::Executor;
+
+    async fn snapshot(db: &mut PgConnection) -> (i64, i64, i32) {
+        sqlx::query_as(
+            "SELECT (SELECT count(*) FROM pg_prepared_statements), \
+             sum(total_bytes)::bigint, pg_backend_pid() FROM pg_backend_memory_contexts",
+        )
+        .fetch_one(db)
+        .await
+        .unwrap()
+    }
+
+    let ca = std::path::PathBuf::from(std::env::var_os("FT_TEST_CA").unwrap());
+    let dsn = "postgresql://postgres:disposable@127.0.0.1:55439/ft_memory";
+    let target = PrimaryTarget::new("127.0.0.1", 55439, "ft_memory").unwrap();
+    let tls = TlsPolicy::verify_full(&std::fs::read(&ca).unwrap()).unwrap();
+    let core = crate::core_ops::install::build_pg_connect_options(dsn, Some(&ca)).unwrap();
+    let worker = ConnectionParameters::parse(dsn, &target, &tls).unwrap().options;
+
+    // Small control on the same driver. Close it before the long-lived test.
+    let mut old = PgConnection::connect_with(&core.clone().statement_cache_capacity(0)).await.unwrap();
+    let before = snapshot(&mut old).await;
+    for _ in 0..256 {
+        sqlx::query("SELECT 1").execute(&mut old).await.unwrap();
+    }
+    let after = snapshot(&mut old).await;
+    println!("control: {before:?} -> {after:?}");
+    old.close().await.unwrap();
+
+    for (name, options) in [("core", core), ("worker", worker)] {
+        let mut db = PgConnection::connect_with(&options).await.unwrap();
+        db.execute("CREATE TEMP TABLE schema_migrations (version bigint)").await.unwrap();
+        let sql = "SELECT count(*) FROM schema_migrations WHERE version > $1";
+        for i in 0..256_i64 {
+            sqlx::query(sql).bind(i).execute(&mut db).await.unwrap();
+        }
+        let warm = snapshot(&mut db).await;
+        assert!(warm.0 <= 4, "repeated query accumulated plans: {warm:?}");
+        for i in 0..20_000_i64 {
+            sqlx::query(sql).bind(i).execute(&mut db).await.unwrap();
+        }
+        let repeated = snapshot(&mut db).await;
+        assert_eq!((warm.0, warm.2), (repeated.0, repeated.2));
+        assert!(repeated.1 <= warm.1 + 1024 * 1024);
+        for i in 0..1024 {
+            let distinct = format!("SELECT {i}::bigint");
+            sqlx::query(&distinct).execute(&mut db).await.unwrap();
+        }
+        let churn = snapshot(&mut db).await;
+        println!("{name}: warm={warm:?} repeated={repeated:?} churn={churn:?}");
+        assert_eq!(warm.2, churn.2);
+        assert!(churn.0 <= STATEMENT_CACHE_CAPACITY as i64);
+        assert!(churn.1 <= warm.1 + 4 * 1024 * 1024);
+        db.close().await.unwrap();
+    }
+}

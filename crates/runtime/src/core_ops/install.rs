@@ -651,7 +651,7 @@ pub(crate) fn build_pg_connect_options(
         .username(&username)
         .database(&database)
         .application_name("genezis-core-install")
-        .statement_cache_capacity(0)
+        .statement_cache_capacity(crate::postgres::STATEMENT_CACHE_CAPACITY)
         .disable_statement_logging();
 
     if let Some(pwd) = password {

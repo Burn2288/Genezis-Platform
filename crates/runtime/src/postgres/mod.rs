@@ -1,5 +1,8 @@
 //! PostgreSQL connection observations, never installation/maintenance authority.
 mod connection;
+// Vendored SQLx 0.8.3 creates named statements even at capacity zero.
+// A bounded cache reuses hot queries and closes evicted plans on the server.
+pub(crate) const STATEMENT_CACHE_CAPACITY: usize = 64;
 pub use connection::{ConnectionParameters, DbError, PostgresConnection, PrimaryTarget, TlsPolicy};
 
 pub mod inspection;
