@@ -31,3 +31,125 @@ jobs:
           path: ${{ runner.temp }}/ft-core/
           retention-days: 14
           if-no-files-found: error
+  soak:
+    if: startsWith(github.event.head_commit.message, 'FT_SOAK_RUN:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 39
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CORE_SHA: 1aee7fd4abd81ebad577fb416f3956484039a2ab3d3989274eb67b0f03f1c216
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-core-49106218738
+          run-id: 49106218738
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/core
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: genezis-release-linux-x86_64-48617983071-1
+          run-id: 48617983071
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/archive
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-provisioning-binaries-49017230113
+          run-id: 49017230113
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/bins
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ft-final-web-49017230113
+          run-id: 49017230113
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/web
+      - name: Prepare test host
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          git diff --exit-code a780e49297e478bc6e00c17e57ea34b38db262ac HEAD -- crates apps vendor Cargo.toml Cargo.lock deploy
+          PYTHONPYCACHEPREFIX="$RUNNER_TEMP/compile" python3 -m py_compile docs/development/LIVE-ACTIVATION-01/ft_soak_load.py docs/development/LIVE-ACTIVATION-01/ft_soak.py
+          git status --porcelain
+      - name: Launch isolated owner scenario
+        run: |
+          set -uo pipefail
+          ( python3 -B docs/development/LIVE-ACTIVATION-01/ft_soak.py; echo $? > "$RUNNER_TEMP/status" ) </dev/null > "$RUNNER_TEMP/runner.log" 2>&1 &
+          cat > "$RUNNER_TEMP/wait.sh" <<'EOF'
+          set -eu
+          cd "$RUNNER_TEMP"
+          while ! test -s status; do
+            if test -s metrics/samples.jsonl && python3 -c 'import sys,json;sys.exit(json.loads(open("metrics/samples.jsonl").readlines()[-1])["seconds"]<int(sys.argv[1]))' "$1"; then break; fi
+            sleep 5
+          done
+          if test -s status; then
+            grep -E '^stage |^markers |^FT_SOAK_PASS |^  File |^[a-zA-Z]+Error:' runner.log | tail -15 || true
+            test "$(cat status)" = 0
+          fi
+          tail -1 metrics/samples.jsonl
+          EOF
+          bash "$RUNNER_TEMP/wait.sh" 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-0
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 120 s
+        run: bash "$RUNNER_TEMP/wait.sh" 120
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-120
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 240 s
+        run: bash "$RUNNER_TEMP/wait.sh" 240
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-240
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 360 s
+        run: bash "$RUNNER_TEMP/wait.sh" 360
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-360
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 480 s
+        run: bash "$RUNNER_TEMP/wait.sh" 480
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-480
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 600 s
+        run: bash "$RUNNER_TEMP/wait.sh" 600
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-600
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 720 s
+        run: bash "$RUNNER_TEMP/wait.sh" 720
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-720
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Load through 840 s
+        run: bash "$RUNNER_TEMP/wait.sh" 840
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sample-840
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 1
+      - name: Verify continuity, restart, access and memory
+        run: bash "$RUNNER_TEMP/wait.sh" 9999
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ft-memory-result
+          path: ${{ runner.temp }}/metrics/samples.jsonl
+          retention-days: 14
