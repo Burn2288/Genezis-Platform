@@ -9,7 +9,7 @@ def memory():
  fields={a.split(':')[0]:int(a.split()[1]) for a in (proc/'status').read_text().splitlines() if a.startswith(('VmRSS:', 'VmHWM:'))}
  return fields['VmRSS'],fields['VmHWM']
 def request(path):
- h=http.client.HTTPConnection(core.hostname,core.port,timeout=5)
+ h=connection() if path in ('/v2/runtime','/app/') else http.client.HTTPConnection(core.hostname,core.port,timeout=5)
  try:
   h.request('GET',path,headers={'Origin':private['origin']})
   response=h.getresponse()
@@ -40,11 +40,13 @@ def rotate():
 def ready_soak():return request('/health/ready')
 start=time.monotonic()
 counts=collections.Counter()
+failures=[0]*5
 cycles=0
 refreshes=0
 def report(seconds):
  rss,hwm=memory()
  row=dict(seconds=seconds,rss_kib=rss,hwm_kib=hwm,requests=sum(counts.values()),ok=counts[200],errors=sum(counts.values())-counts[200],sessions=(cycles+3)//4,refreshes=refreshes)
+ row.update(dict(zip(['ready_errors','html_errors','runtime_errors','live_errors','session_errors'],failures)))
  with (module.parent/'load.jsonl').open('a') as stream:
   os.fchmod(stream.fileno(),0o644)
   print(json.dumps(row),file=stream,flush=True)
@@ -56,8 +58,11 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
    rotate()
    refreshes+=1
   batch=[pool.submit(request,path) for path in ['/health/ready','/app/','/v2/runtime','/health/live']]
-  counts.update(f.result() for f in batch)
-  if cycles%4==0:counts[session_read()]+=1
+  results=[f.result() for f in batch]
+  if cycles%4==0:results.append(session_read())
+  for index,status in enumerate(results):
+   counts[status]+=1
+   if status!=200:failures[index]+=1
   cycles+=1
   if cycles%20==0:report(int(time.monotonic()-start))
   time.sleep(max(0,min(0.25,0.25-(time.monotonic()-start-elapsed))))
