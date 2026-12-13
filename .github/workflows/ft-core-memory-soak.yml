@@ -76,16 +76,17 @@ jobs:
       - name: Launch isolated owner scenario
         run: |
           set -uo pipefail
-          ( python3 -B docs/development/LIVE-ACTIVATION-01/ft_soak.py; echo $? > "$RUNNER_TEMP/status" ) </dev/null > "$RUNNER_TEMP/runner.log" 2>&1 &
+          ( set +e; python3 -u -B docs/development/LIVE-ACTIVATION-01/ft_soak.py; echo $? > "$RUNNER_TEMP/status" ) </dev/null > "$RUNNER_TEMP/runner.log" 2>&1 &
           cat > "$RUNNER_TEMP/wait.sh" <<'EOF'
           set -eu
           cd "$RUNNER_TEMP"
           while ! test -s status; do
+            if ! test -s metrics/samples.jsonl && ((SECONDS>520)); then echo "No initial measurement"; tail -10 runner.log | grep -E "^phase |^stage |^markers " || true; exit 1; fi
             if test -s metrics/samples.jsonl && python3 -c 'import sys,json;sys.exit(json.loads(open("metrics/samples.jsonl").readlines()[-1])["seconds"]<int(sys.argv[1]))' "$1"; then break; fi
             sleep 5
           done
           if test -s status; then
-            grep -E '^stage |^markers |^FT_SOAK_PASS |^  File |^[a-zA-Z]+Error:' runner.log | tail -15 || true
+            grep -E '^phase |^stage |^markers |^FT_SOAK_PASS |^  File |^[a-zA-Z]+Error:' runner.log | tail -15 || true
             test "$(cat status)" = 0
           fi
           tail -1 metrics/samples.jsonl

@@ -81,12 +81,14 @@ try:
     text=text.replace(anchor,anchor+'\n'+(docs/'ft_soak_load.py').read_text())
     fixture.write_text(text.replace('from_secs(310)','from_secs(1070)'))
     build=['cargo','+1.85.0','test','--locked','-p','genezis-runtime','--features','ft-provisioning','--test','ft_provisioning','--no-run','--message-format=json']
+    print('phase compile')
     _,built,_=commands.call('compile',build,cwd=harness,timeout=850)
     binary=m.test_binary(built,'ft_provisioning').resolve()
     wrapper=private/'test.sh'
     wrapper.write_text(ft.scenario_wrapper(binary,tmp/'bins/genezis-ft-base',tmp/'bins/ft-initial-trust',module))
     wrapper.chmod(0o700)
     namespace=m.fixture_namespace(commands,private)
+    print('phase postgres')
     pg=m.tls_pg(commands,private,containers)
     subprocess.run(['docker','update','--memory=512m','--memory-swap=512m',containers[0]],check=True)
     work,shots=private/'work',private/'shots'
@@ -95,6 +97,7 @@ try:
     assert values.keys()==m.ENV_CONTRACT.keys()
     monitor_thread=threading.Thread(target=monitor,args=(containers[0],),daemon=True)
     monitor_thread.start()
+    print('phase scenario')
     code,stdout,stderr=commands.call('soak',m.namespace_target(namespace,wrapper,'ft_provisioning',work,shots),env=dict(env,**{'LIVE_ACT_'+k:v for k,v in values.items()}),timeout=1200,check=False)
     marks=re.findall(rb'FT_CHECK=[A-Z_]+|FT_REFRESH_EXIT=[0-9]+|FT_[A-Z_]+_FAILED|FT_[A-Z_]+_SCENARIO=PASS',stdout+stderr)
     print('markers',sorted(set(marks)))
