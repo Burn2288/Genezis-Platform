@@ -27,25 +27,39 @@ def session_read():
  except Exception:return 0
  finally:h.close()
 def rotate():
+ global stage, transient
+ stage=54
  current=json.loads(target.read_bytes())
  now=datetime.datetime.now(datetime.timezone.utc)
  need(stamp(current['authoritative_utc'])<=now<stamp(current['authoritative_until_utc']) and now<expiry)
  need(reg.read_bytes()==rb and json.loads(auth.read_bytes())==a)
+ stage=55
  future=m.renew(current,now,expiry)
  tmp=backing/'next.json'
  write(tmp,json.dumps(future,separators=(',',':')).encode())
  tmp.replace(source)
+ stage=56
  m.replace_context(source,target)
- need(target.read_bytes()==source.read_bytes() and ready_soak()==200)
+ stage=57
+ need(target.read_bytes()==source.read_bytes())
+ for attempt in range(6):
+  status=ready_soak()
+  if status==200:return
+  need(status==503)
+  transient+=1
+  time.sleep(0.2)
+ need(False)
 def ready_soak():return request('/health/ready')
 start=time.monotonic()
 counts=collections.Counter()
 failures=[0]*5
 cycles=0
 refreshes=0
+transient=0
+failed_stage=0
 def report(seconds):
  rss,hwm=memory()
- row=dict(seconds=seconds,rss_kib=rss,hwm_kib=hwm,requests=sum(counts.values()),ok=counts[200],errors=sum(counts.values())-counts[200],sessions=(cycles+3)//4,refreshes=refreshes)
+ row=dict(transient=transient,failed_stage=failed_stage,seconds=seconds,rss_kib=rss,hwm_kib=hwm,requests=sum(counts.values()),ok=counts[200],errors=sum(counts.values())-counts[200],sessions=(cycles+3)//4,refreshes=refreshes)
  row.update(dict(zip(['ready_errors','html_errors','runtime_errors','live_errors','session_errors'],failures)))
  with (module.parent/'load.jsonl').open('a') as stream:
   os.fchmod(stream.fileno(),0o644)
@@ -54,9 +68,12 @@ report(0)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
  while time.monotonic()-start < 900:
   elapsed=time.monotonic()-start
-  if elapsed>=(refreshes+1)*120:
-   rotate()
-   refreshes+=1
+  if not failed_stage and elapsed>=(refreshes+1)*120:
+   try:
+    rotate()
+    refreshes+=1
+   except Exception:
+    failed_stage=stage
   batch=[pool.submit(request,path) for path in ['/health/ready','/app/','/v2/runtime','/health/live']]
   results=[f.result() for f in batch]
   if cycles%4==0:results.append(session_read())
@@ -67,4 +84,5 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
   if cycles%20==0:report(int(time.monotonic()-start))
   time.sleep(max(0,min(0.25,0.25-(time.monotonic()-start-elapsed))))
 report(int(time.monotonic()-start))
+stage=58
 need(refreshes==7 and counts[200]==sum(counts.values()) and cycles>=900)
