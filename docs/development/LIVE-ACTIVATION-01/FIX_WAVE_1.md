@@ -23,3 +23,10 @@
 После FT-AUTH-01 реальный вход упирается в SELECT session_id FROM dev10_identity.session_receipt ... FOR UPDATE в identity/store.rs (telegram_replay_session). SELECT и INSERT недостаточны для блокировки. Диагностический GRANT UPDATE(created_at) в откатанной транзакции подтвердил причину. Не выдавать UPDATE всей таблицы.
 
 Проверить все блокировки квитанций и аудита под ограниченной ролью. Перенести сериализацию на соответствующую изменяемую запись или доказать достаточность текущей транзакционной блокировки. Сохранить неизменность квитанций, защиту от повторной авторизации и конкурентного назначения владельца. Убрать временные права при переходе, проверить запрет изменения квитанций и вход владельца с повторным открытием Mini App.
+
+13.12.2026, 15:04 UTC. По разрешению владельца в genezis_ft временно выдан UPDATE(created_at) на dev10_identity.session_receipt роли genezis_runtime. Проверено после COMMIT — доступен только created_at, табличного UPDATE нет. Проверка SELECT FOR UPDATE на пустой выборке прошла. Право позволяет менять время создания квитанции и не истекает автоматически. После исправления FT-AUTH-02 выполнить:
+
+```sql
+REVOKE UPDATE (created_at) ON dev10_identity.session_receipt FROM genezis_runtime;
+SELECT has_any_column_privilege('genezis_runtime','dev10_identity.session_receipt','UPDATE'); -- ожидается false
+```
