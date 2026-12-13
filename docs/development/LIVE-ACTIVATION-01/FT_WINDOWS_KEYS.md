@@ -1,57 +1,106 @@
 # Ключи единственного владельца на Windows · FUNCTIONAL_TEST
 
-Только после отдельного решения владельца. Инструкция не создаёт ключей сама. Работать локально на доверенной Windows, вне записи экрана, синхронизации, Git и Remote Play. Закрыть удалённый доступ к рабочему столу. Нужны два локальных защищённых расположения, одно из них съёмное зашифрованное NTFS для cold. Букву диска E заменить фактической. Не использовать сетевой диск. Если носителя нет, отложить создание cold до подготовки защищённого хранения. Новая машина не требуется.
+Один владелец, три независимые пары Ed25519. BitLocker необязателен. Работать локально с отключёнными Remote Play, удалённым управлением и записью экрана. Не использовать синхронизируемые каталоги. Не передавать пароли и приватные материалы в чат, GitHub, CI, облачные сессии, проектные архивы или на VDS.
 
-## 1. Подготовить каталоги в PowerShell от своего пользователя
+## Подготовка один раз
 
-```powershell
-$ErrorActionPreference = 'Stop'
-$node = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
-if (!$node) { $node = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe" }
-& $node --version
-if ($LASTEXITCODE -ne 0) { throw 'Node unavailable' }
-$local = Join-Path $env:LOCALAPPDATA 'Genezis-owner-v1'
-$cold = 'E:\Genezis-cold-v1'
+Вне репозитория создать %LOCALAPPDATA%\Genezis-owner-v1 и D:\Genezis-backup-v1 на NTFS. Для каждого нового пустого каталога в PowerShell от владельца выполнить следующие команды с его путём в $dir.
+
+~~~powershell
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-foreach ($dir in @($local,$cold)) {
-    if (Test-Path -LiteralPath $dir) { throw 'Use a new private directory' }
-    New-Item -ItemType Directory -Path $dir | Out-Null
-    icacls.exe $dir /inheritance:r /grant:r "*${sid}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F'
-    if ($LASTEXITCODE -ne 0) { throw 'ACL error' }
-    (Get-Acl -LiteralPath $dir).Access | Select-Object IdentityReference,FileSystemRights
+icacls.exe $dir /inheritance:r /grant:r "*${sid}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F'
+if ($LASTEXITCODE) { throw 'ACL error' }
+icacls.exe $dir
+~~~
+
+Проверить доступ только владельца и SYSTEM. В текущей установке D — отдельный носитель. Если второго диска нет, при первом запуске указать другой защищённый локальный каталог вместо D в команде запуска. Тогда отказ одного диска может уничтожить обе копии. OFFSITE_BACKUP=PENDING_NONBLOCKING до подтверждения хранения вне площадки.
+
+## Создание и проверка
+
+Сохранить блок ниже как keys.cjs в первом каталоге. Запускать локально через Node 24 командой node keys.cjs D:\Genezis-backup-v1 из этого каталога. Заранее сохранить длинную уникальную парольную фразу отдельно от обеих копий, например в менеджере паролей. Одна фраза открывает оба архива и резерв. При утрате фразы обе копии недоступны. Ввод дважды без эха, минимум 16 символов. Не передавать фразу аргументом.
+
+~~~js
+const fs=require('node:fs'), p=require('node:path'), c=require('node:crypto'), z=require('node:zlib');
+const A=__dirname, B=p.resolve(process.argv[2]), roles=['issuer','release','cold'];
+function check(ok){if(!ok) throw Error('stop')}
+function ask(prompt){
+ return new Promise((resolve,reject)=>{
+  const s=process.stdin; check(s.isTTY && process.stdout.isTTY);
+  process.stdout.write(prompt); s.setEncoding('utf8'); s.setRawMode(true);
+  let value='';
+  function input(chunk){
+   for(const ch of chunk){
+    if(['\r','\n','\x03','\x1b'].includes(ch)){
+     s.off('data',input); s.setRawMode(false); s.pause(); process.stdout.write('\n');
+     if(ch==='\x03'||ch==='\x1b') reject(Error('cancel')); else resolve(value);
+     return;
+    }
+    if(ch==='\b'||ch==='\x7f') value=Array.from(value).slice(0,-1).join('');
+    else if(ch>=' ') value+=ch;
+   }
+  }
+  s.on('data',input); s.resume();
+ });
 }
-```
+const derive=(pass,salt)=>c.scryptSync(pass,salt,32,{N:131072,r:8,p:1,maxmem:268435456});
+function seal(pass,name,data){
+ const salt=c.randomBytes(16), iv=c.randomBytes(12);
+ const e=c.createCipheriv('aes-256-gcm',derive(pass,salt),iv);
+ e.setAAD(Buffer.from(name));
+ const body=Buffer.concat([e.update(z.gzipSync(JSON.stringify(data))),e.final()]);
+ return Buffer.concat([salt,iv,e.getAuthTag(),body]);
+}
+function open(pass,name,b){
+ const d=c.createDecipheriv('aes-256-gcm',derive(pass,b.subarray(0,16)),b.subarray(16,28));
+ d.setAAD(Buffer.from(name)); d.setAuthTag(b.subarray(28,44));
+ return JSON.parse(z.gunzipSync(Buffer.concat([d.update(b.subarray(44)),d.final()])).toString());
+}
+module.exports={open};
+async function run(){
+ for(const dir of [A,B]) check(fs.lstatSync(dir).isDirectory());
+ check(fs.realpathSync(A).toLowerCase()!==fs.realpathSync(B).toLowerCase());
+ const names=['active-v1.gz.enc','cold-v1.gz.enc'];
+ const write=(dir,n,b)=>fs.writeFileSync(p.join(dir,n),b,{flag:'wx',flush:true});
+ const read=(dir,n)=>fs.readFileSync(p.join(dir,n));
+ const fresh=![A,B].some(dir=>names.some(n=>fs.existsSync(p.join(dir,n))));
+ const pass=await ask(fresh?'New passphrase (16+): ':'Verify passphrase: ');
+ check(Array.from(pass.trim()).length>=16);
+ let expected;
+ if(fresh){
+  check(pass===await ask('Repeat passphrase: '));
+  const k=roles.map(()=>c.generateKeyPairSync('ed25519'));
+  const pub=k.map(x=>Buffer.from(x.publicKey.export({format:'jwk'}).x,'base64url'));
+  check(new Set(pub.map(x=>x.toString('hex'))).size===3 && pub.every(x=>x.length===32));
+  const pem=i=>k[i].privateKey.export({format:'pem',type:'pkcs8'});
+  const seed=Buffer.from(k[0].privateKey.export({format:'jwk'}).d,'base64url'); check(seed.length===32);
+  const publicFiles={
+   'pins.json':JSON.stringify({mode:'single-owner-v1',issuer:pub[0].toString('base64'),cold:pub[2].toString('base64')}),
+   'release-public.pem':k[1].publicKey.export({format:'pem',type:'spki'}),
+   'public-fingerprints.txt':pub.map((b,i)=>roles[i]+' '+c.createHash('sha256').update(b).digest('hex')).join('\n')
+  };
+  expected=[{'issuer.seed':seed.toString('base64'),'release-private.pem':pem(1),...publicFiles},{'recovery-private.pem':pem(2)}];
+  seed.fill(0);
+  for(const dir of [A,B]) names.forEach((n,i)=>write(dir,n,seal(pass,n,expected[i])));
+  for(const [n,b] of Object.entries(publicFiles)) write(A,n,b);
+ }
+ names.forEach((n,i)=>{
+  const a=open(pass,n,read(A,n)), b=open(pass,n,read(B,n));
+  check(JSON.stringify(a)===JSON.stringify(b));
+  if(expected) check(JSON.stringify(a)===JSON.stringify(expected[i]));
+  if(!i) for(const f of ['pins.json','release-public.pem','public-fingerprints.txt']) check(read(A,f).toString()===a[f]);
+ });
+ console.log('KEYS_AND_BACKUP_VERIFIED');
+}
+if(require.main===module) run().catch(()=>{console.error('STOP - no verified result. Keep all files.');process.exitCode=1});
+~~~
 
-Остановиться, если доступ есть у посторонних или каталоги синхронизируются. В текущем окружении обнаружен Node 24.24.0. Дополнительные npm-пакеты не нужны.
+Успех подтверждает чтение, расшифровку и совпадение содержимого обеих пар архивов. Повторный запуск проверяет существующие архивы без замены. При STOP сохранить всё, не смешивать наборы и не создавать новые ключи поверх имеющихся. После успеха безопасно извлечь D и хранить отдельно. Сохранить публичные отпечатки отдельно для сверки.
 
-## 2. Выполнить один раз в том же окне
+## Восстановление и применение
 
-```powershell
-@'
-const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-const [local,cold] = process.argv.slice(2);
-const write = (dir,file,data) => fs.writeFileSync(path.join(dir,file),data,{flag:'wx',mode:0o600});
-const keys = ['issuer','release','cold'].map(() => crypto.generateKeyPairSync('ed25519'));
-const pub = keys.map(k => Buffer.from(k.publicKey.export({format:'jwk'}).x,'base64url'));
-if (new Set(pub.map(b=>b.toString('hex'))).size !== 3 || pub.some(b=>b.length!==32)) throw Error('pins');
-const pem = k => k.privateKey.export({format:'pem',type:'pkcs8'});
-const seed = Buffer.from(keys[0].privateKey.export({format:'jwk'}).d,'base64url');
-if (seed.length!==32) throw Error('seed');
-write(cold,'recovery-private.pem',pem(keys[2]));
-write(local,'issuer.seed',seed.toString('base64'));
-seed.fill(0);
-write(local,'release-private.pem',pem(keys[1]));
-write(local,'release-public.pem',keys[1].publicKey.export({format:'pem',type:'spki'}));
-write(local,'pins.json',JSON.stringify({mode:'single-owner-v1',issuer:pub[0].toString('base64'),cold:pub[2].toString('base64')}));
-write(cold,'public-fingerprints.txt',pub.map((b,i)=>['issuer','release','cold'][i]+' '+crypto.createHash('sha256').update(b).digest('hex')).join('\n'));
-'@ | & $node - $local $cold
-if ($LASTEXITCODE -ne 0) { throw 'Key generation failed' }
-```
+Для восстановления на доверенном компьютере использовать проверенный блок выше из GitHub. Функция open принимает локально введённую фразу, исходное имя файла и байты любой копии. Формат — соль 16 байт, IV 12, тег 16, затем AES-256-GCM шифротекст gzip JSON. AAD — имя файла. Параметры scrypt указаны в derive. Разные соли и IV дают разные хеши архивов. Никогда не выводить возвращённый объект в консоль.
 
-При отказе не перезаписывать файлы и не смешивать частичные комплекты. Сверить SHA256 сырых 32-байтных публичных ключей с отдельной записью при переносе. Извлечь носитель cold и убрать офлайн. Приватные файлы сами по себе не зашифрованы, защищать их на уровне накопителя.
+В локальной изолированной Linux x86_64 VM без общих папок, снимков и записи проверить SHA256 offline CLI и комплекта до работы с ключами. Раскрывать только active в закрытой временной файловой системе в памяти с каталогом 0700 и файлами 0600. issuer.seed используется для offline CLI issue, release-private.pem для ft_package.sh. Cold остаётся отдельным зашифрованным архивом вне доступа приложения. Не подключать его к VM установки. Завершив работу, убрать временные материалы.
 
-## 3. Последующее использование
+Передавать только pins.json, сверенный release-public.pem, подписанный комплект и разрешения по [runbook](FT_CONTINUOUS_RUNBOOK.md). Сверять SHA256 сырых публичных ключей с отдельной записью.
 
-- На том же компьютере в локальном изолированном Linux x86_64 (например, локальная VM) перенести только нужные файлы в закрытую файловую систему Linux без общих папок. Не использовать облачную машину. Установить root 0700 на рабочий каталог, 0600 на файлы. Проверить SHA256 CLI и комплект по отчёту до доступа к ключам.
-- Только локально использовать issuer.seed с offline CLI issue и release-private.pem с ft_package.sh. Не копировать эти файлы на VDS или в резервный архив CI. Cold не подключать к Linux и VDS.
-- Для последующей установки передаются публичные pins.json, отдельно сверенный release-public.pem, подписанный комплект и подготовленные разрешения по [runbook](FT_CONTINUOUS_RUNBOOK.md). Не передавать приватные файлы, их содержимое или снимки экрана в чат. После подготовки убрать временные закрытые копии из локальной VM и исключить их из снимков VM.
