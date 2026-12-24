@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { ExternalEffectsDisabled } from "../api/ftRequest";
 import { commands, pollGroup, type Target } from "../api/ftCommands";
 import { onMiniAppDeactivated } from "../bridge/telegram";
 
@@ -123,6 +124,12 @@ export function useCommandWatch(
           try {
             status = await pollGroup(target);
           } catch (e) {
+            if (e instanceof ExternalEffectsDisabled) {
+              interrupted.delete(key);
+              if (mounted.current)
+                report("На стенде отправка в Telegram выключена. Журнал доступен.");
+              return;
+            }
             // Earlier FT contracts reject the operation before dispatch.
             // Keep the journal usable without resending the worker request.
             if (

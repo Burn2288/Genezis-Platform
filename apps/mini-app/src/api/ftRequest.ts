@@ -1,6 +1,8 @@
 import { sessionFetch, missingSession } from "../api/sessionBoundary";
 import { getCsrfToken } from "./client";
 
+export class ExternalEffectsDisabled extends Error {}
+
 export async function ftRequest<T>(
   endpoint: "projects" | "commands",
   command: object,
@@ -30,6 +32,16 @@ export async function ftRequest<T>(
       },
       body: JSON.stringify(command),
     });
+    if (
+      response.status === 403 &&
+      endpoint === "commands" &&
+      "op" in command &&
+      command.op === "poll_membership_event"
+    ) {
+      const body = await response.json().catch(() => null);
+      if (body?.code === "EXTERNAL_EFFECTS_DISABLED")
+        throw new ExternalEffectsDisabled("403");
+    }
     if (!response.ok) throw new Error(String(response.status));
     const body = await response.json();
     if (

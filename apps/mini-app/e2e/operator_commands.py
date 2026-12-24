@@ -61,6 +61,8 @@ with sync_playwright() as p:
             if outcome=='wait':
                 held.append(r)
                 return
+            if outcome in ('EXTERNAL_EFFECTS_DISABLED', 'EXTERNAL_EFFECTS_DISABLED_OTHER'):
+                return r.fulfill(status=403, json=dict(code=outcome, message='private-server-detail'))
             if outcome=='unsupported':
                 return r.fulfill(status=400,json=dict(error='FT_COMMAND_INVALID'))
             if outcome=='expired':
@@ -245,6 +247,23 @@ with sync_playwright() as p:
         page.clock.fast_forward(15100)
     assert calls[before:]==['list'] and len(polls)==11
     click(stop)
+    disabled = 'На стенде отправка в Telegram выключена. Журнал доступен.'
+    denied = 'Доступ не подтверждён. Откройте проект заново.'
+    for outcome, expected, excluded in [
+        ('EXTERNAL_EFFECTS_DISABLED', disabled, denied),
+        ('EXTERNAL_EFFECTS_DISABLED_OTHER', denied, disabled),
+    ]:
+        click(refresh)
+        begin()
+        shown(expected)
+        before = len(calls)
+        page.clock.fast_forward(30000)
+        assert len(calls) == before and polls[-1] == outcome
+        assert not page.get_by_text(stop, exact=True).count()
+        body = page.locator('body').inner_text()
+        assert excluded not in body and 'private-server-detail' not in body and outcome not in body
+        assert page.get_by_role('button', name=refresh, exact=True).is_enabled()
+        assert page.locator('[data-phase=UNKNOWN]').count() == 2
     assert set(calls[len(baseline):])=={'list','poll_membership_event'}
     after_watch=len(calls)
     click(refresh)
