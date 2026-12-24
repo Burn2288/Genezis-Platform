@@ -328,3 +328,40 @@
   width: 100%;
   accent-color: var(--accent-primary);
 }
+
+.ft-command,
+.ft-command article {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ft-command article {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--border-strong);
+  padding-top: 16px;
+}
+.ft-command :is(select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  font: inherit;
+}
+.ft-command [data-phase] {
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff1c9;
+  color: #754400;
+}
+.ft-command [data-phase="SUCCESS"] {
+  background: #d8f8ea;
+  color: #12543b;
+}
+.ft-command [data-phase="UNKNOWN"] {
+  background: #ffe4e2;
+  color: #892e2a;
+}
+.ft-reply {
+  white-space: pre-wrap;
+}
