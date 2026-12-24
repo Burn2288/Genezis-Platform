@@ -252,6 +252,8 @@ export interface FirstOwnerInput {
 }
 
 export interface SessionContextValue {
+  readonly operatorUI: boolean;
+  readonly sessionOwner: boolean;
   readonly runtimeEnvironment: string | null;
   readonly providerBootstrap: ProviderBootstrapState | null;
   readonly providerBootstrapAvailable: boolean;
@@ -329,6 +331,8 @@ function normalizeError(err: unknown): ApiError {
 
 export function SessionProvider({ children }: { readonly children: ReactNode }) {
   const [bridgeInfo, setBridgeInfo] = useState<TelegramBridgeInfo>(() => initTelegramBridge());
+  const [operatorUI, setOperatorUI] = useState(false);
+  const [sessionOwner, setSessionOwner] = useState(false);
   const [runtimeEnvironment, setRuntimeEnvironment] = useState<string | null>(null);
   // Public selector must be supplied by current server config, never query,
   // WebApp user data, a synthetic constant, or an entered assertion/reference.
@@ -385,6 +389,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const [lastCorrelationId, setLastCorrelationId] = useState<string | null>(null);
 
   const clearLocalSession = useCallback((showExpiredNotice: boolean) => {
+    setSessionOwner(false);
     setAuthenticated(false);
     setOwnerBootstrapRequired(false);
     setNativeBootstrapSession(false);
@@ -423,6 +428,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     setNativeTenantAdmitted(false);
     try {
       const env = await callContract<SessionReadResult & {
+        role?: string;
         session_id?: string;
         owner_bootstrap_required?: boolean;
         scope_kind?: string;
@@ -455,6 +461,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       }
       setOwnerBootstrapRequired(pendingOwner);
       setNativeBootstrapSession(nativeRestricted);
+      setSessionOwner(env.result.purpose === "STANDARD" && env.result.role === "owner");
       setAuthenticated(!pendingOwner && !nativeRestricted);
       sessionReadStatus.current = pendingOwner || nativeRestricted ? "restricted" : "ready";
       // Neither Create DATA nor ACTIVATED_PENDING_SESSION_COMMIT proves Tenant
@@ -1037,6 +1044,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
             || typeof (capabilities as Record<string, unknown>).synthetic_personas !== "boolean") {
           throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
         }
+        setOperatorUI(runtime.ft_operator_profile === true && runtime.environment === "pilot");
         setRuntimeEnvironment(runtime.environment);
         setProviderBootstrapAudience(typeof runtime.bootstrap_audience === "string"
           && runtime.bootstrap_audience.length > 0 && runtime.bootstrap_audience.length <= 128
@@ -1225,6 +1233,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const value: SessionContextValue = useMemo(
     () => ({
+      operatorUI, sessionOwner,
       runtimeEnvironment,
       providerBootstrap,
       providerClientState,
@@ -1283,6 +1292,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       handleUnauthenticated,
     }),
     [
+      operatorUI, sessionOwner,
       runtimeEnvironment,
       providerBootstrap,
       providerClientState,

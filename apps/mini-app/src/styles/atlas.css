@@ -1,0 +1,227 @@
+.atlas {
+  --bg-canvas: #f3f5fb;
+  --bg-surface: white;
+  --ink-primary: #172549;
+  --ink-secondary: #52607b;
+  --accent-primary: #4738c9;
+  --accent-primary-hover: #3628b9;
+  --accent-soft: #eeecff;
+  --focus-ring: #786df5;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  padding: calc(14px + var(--safe-top, 0px)) 16px
+    calc(104px + var(--safe-bottom, 0px));
+  overflow-wrap: anywhere;
+}
+.atlas > main,
+.atlas > header,
+.at-entry > .at-brand {
+  max-width: 680px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.atlas > header,
+.at-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.at-brand {
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+.at-brand span {
+  color: var(--accent-primary);
+  font-size: 30px;
+}
+.atlas h1 {
+  font-size: clamp(28px, 7vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 18px 0 6px;
+}
+.atlas h2 {
+  font-size: 20px;
+  margin: 12px 0 0;
+  line-height: 1.25;
+}
+.atlas p {
+  line-height: 1.5;
+  margin: 0;
+}
+.at-box,
+.at-hero {
+  display: grid;
+  gap: 16px;
+  background: var(--bg-surface);
+  padding: 22px;
+  border-radius: 22px;
+}
+.at-hero {
+  background:
+    radial-gradient(ellipse at 95% 0%, #7777ee, transparent 58%),
+    linear-gradient(130deg, #5142d5, #29209c);
+  color: white;
+  box-shadow: 0 10px 25px #3425b626;
+}
+.at-hero svg {
+  width: 86px;
+  filter: drop-shadow(0 8px 10px #231e8c66);
+}
+.at-hero h2 {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  color: white;
+  margin: 0;
+}
+.at-hero p {
+  max-width: 36ch;
+  color: white;
+}
+.atlas :is(main, header) > button,
+.at-box button,
+.at-hero button,
+.atlas nav button {
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent-primary);
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 12px;
+  cursor: pointer;
+}
+.at-hero button {
+  background: white;
+  color: #3729b1;
+}
+.atlas main > .at-link,
+.atlas header > .at-back {
+  background: var(--bg-surface);
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  min-height: 56px;
+}
+.atlas header > .at-back {
+  min-height: 44px;
+  font-size: 20px;
+}
+.at-link span {
+  font-size: 24px;
+  color: var(--accent-primary);
+}
+.atlas input,
+.atlas select,
+.atlas textarea {
+  background: var(--bg-surface);
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.at-box input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 10px;
+  border: 1px solid var(--border-strong);
+}
+.atlas nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 720px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg-surface);
+  padding: 6px 2px
+    calc(6px + max(env(safe-area-inset-bottom), var(--safe-bottom, 0px)));
+  box-shadow: 0 -4px 24px #1624510d;
+  z-index: 10;
+  border-radius: 20px 20px 0 0;
+}
+.atlas nav button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: clamp(11px, 3vw, 14px);
+  color: var(--ink-secondary);
+  background: none;
+  padding: 8px 0;
+}
+.atlas nav svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.atlas nav [aria-current] {
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+.atlas button:active {
+  transform: translateY(1px);
+}
+.atlas button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.at-entry > main {
+  margin-top: 12vh;
+}
+.at-entry > .at-brand {
+  display: flex;
+}
+@media (min-width: 620px) {
+  .at-hero {
+    padding: 32px;
+  }
+  .at-hero button {
+    max-width: 300px;
+  }
+  .at-hero svg {
+    width: 112px;
+  }
+}
+[data-telegram-scheme="dark"] .atlas {
+  color-scheme: dark;
+  --bg-canvas: #101425;
+  --bg-surface: #1d2439;
+  --bg-subtle: #262f48;
+  --ink-primary: #f3f5ff;
+  --ink-secondary: #c2cbe0;
+  --accent-primary: #bebaff;
+  --accent-ink: #201967;
+  --accent-soft: #34335c;
+  --border-hairline: #384461;
+  --border-strong: #697899;
+  --border-subtle: #384461;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-telegram-scheme]) .atlas {
+    color-scheme: dark;
+    --bg-canvas: #101425;
+    --bg-surface: #1d2439;
+    --bg-subtle: #262f48;
+    --ink-primary: #f3f5ff;
+    --ink-secondary: #c2cbe0;
+    --accent-primary: #bebaff;
+    --accent-ink: #201967;
+    --accent-soft: #34335c;
+    --border-hairline: #384461;
+    --border-strong: #697899;
+    --border-subtle: #384461;
+  }
+}
