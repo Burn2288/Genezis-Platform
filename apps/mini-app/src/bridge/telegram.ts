@@ -134,6 +134,7 @@ function applyThemeAndViewport(wa: TelegramWebAppLike | null): void {
   root.style.setProperty("--safe-top", sanitizePx(safeTop));
   root.style.setProperty("--safe-bottom", sanitizePx(safeBottom));
 
+  if (wa?.colorScheme) root.dataset.telegramScheme = wa.colorScheme;
   if (!wa?.themeParams) {
     return;
   }

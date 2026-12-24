@@ -1,3 +1,4 @@
+import { Atlas } from "./components/Atlas";
 import {
   useCallback,
   useEffect,
@@ -404,13 +405,13 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.activeProjectId ??
     home.homeContext?.active_project_id ??
     session.defaultTenantId ??
-    "proj-alpha";
+    (session.operatorUI ? "" : "proj-alpha");
   const resolvedCommunityId =
     home.activeCommunityId ??
     home.activeProject?.community_id ??
     home.homeContext?.active_community_id ??
     session.defaultCommunityId ??
-    "comm-alpha";
+    (session.operatorUI ? "" : "comm-alpha");
 
   const canViewAnalytics =
     home.hasPermittedAction("source.aggregate.read") ||
@@ -512,6 +513,20 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
 
   let screen: ReactNode;
   switch (route.kind) {
+    case "workspace":
+      if (session.operatorUI) {
+        switch (home.activeProject?.presentation_role) {
+          case "OWNER": screen = <OwnerHome {...sharedRoleProps} />; break;
+          case "ADMIN": screen = <AdminHome {...sharedRoleProps} />; break;
+          case "MODERATOR": screen = <ModeratorHome {...sharedRoleProps} />; break;
+          case "MEMBER": screen = <MemberApplicantHome {...sharedRoleProps} mode="member" />; break;
+          case "APPLICANT": screen = <MemberApplicantHome {...sharedRoleProps} mode="applicant" />; break;
+        }
+        break;
+      }
+      screen = <EntryGate onAuthenticated={handleAuthenticated} />;
+      break;
+    case "projects": case "create":
     case "entry":
       screen = (
         <EntryGate
@@ -751,6 +766,16 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       break;
   }
 
+  if (session.operatorUI || session.runtimeEnvironment === null) {
+    return <Atlas route={route} go={goTo} back={handleBack} logout={handleLogout}
+      support={supportPermitted} profile={profilePermitted} plans={plansPermitted}
+      tools={[
+        ["analytics", "Аналитика", canViewAnalytics], ["entryControl", "Контроль доступа", canViewEntryControl],
+        ["queue", "Заявки", canViewQueue], ["migration", "Перенос участников", migrationPermitted],
+        ["moderation", "Модерация", moderationPermitted], ["rules", "Правила", rulesPermitted],
+        ["protection", "Защита", protectionPermitted],
+      ]}>{screen}</Atlas>;
+  }
   return (
     <AppShell
       currentRoute={route}
