@@ -1045,7 +1045,7 @@ fn handle_contract_dispatch(
     }
 
     #[cfg(feature = "ft-provisioning")]
-    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1") {
+    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1") {
         if manifest_hdr != "2" || req.headers.get("x-contract-version").map(String::as_str) != Some("1") {
             return HttpResponse::json(400, &json!({"error":"INVALID_CONTRACT_VERSION"}));
         }

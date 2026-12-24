@@ -259,7 +259,7 @@ mod platform_admin;
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     #[cfg(feature = "ft-provisioning")]
-    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1") { return true; }
+    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
@@ -2839,15 +2839,20 @@ impl BrowserSessionService {
     }
 
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-    async fn personal_projects(
-        &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
+    async fn personal_workspace(
+        &self, child_id: &str, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         use BrowserSessionError as E;
         verify_browser_origin_and_csrf(meta, true)?;
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
-        let value = if session.telegram_user_id.is_some() {
+        let value = if child_id == "FT.commands.v1" {
+            super::ft_commands::execute(
+                uow, &session.session_id, &session.access_token_hash,
+                &self.config.secrets_dir, &self.environment, body,
+            ).await
+        } else if session.telegram_user_id.is_some() {
             super::ft_projects::execute(
                 uow, &session.session_id, &session.access_token_hash,
                 &self.config.secrets_dir, &self.environment, body,
@@ -2861,6 +2866,10 @@ impl BrowserSessionService {
             "FT_PROJECT_INVALID" => E::InvalidRequest(code),
             "FT_PROJECT_DENIED" => E::Forbidden(code),
             "FT_PROJECT_CONFLICT" => E::VersionConflict(code),
+            "FT_COMMAND_INVALID" => E::InvalidRequest(code),
+            "FT_COMMAND_DENIED" => E::Forbidden(code),
+            "FT_COMMAND_CONFLICT" => E::VersionConflict(code),
+            _ if child_id == "FT.commands.v1" => E::Unavailable("FT_COMMAND_STORAGE_UNAVAILABLE"),
             _ => E::Unavailable("FT_PROJECT_STORAGE_UNAVAILABLE"),
         })?;
         Ok(BrowserHttpOutcome::ok(json!({"result":value,"correlation_id":corr})))
@@ -2880,8 +2889,8 @@ impl BrowserSessionService {
             return self.platform_admin(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-        if child_id == "FT.projects.v1" {
-            return self.personal_projects(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
+        if matches!(child_id, "FT.projects.v1" | "FT.commands.v1") {
+            return self.personal_workspace(child_id, body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         if self.environment != "synthetic"
             && matches!(

@@ -15,6 +15,9 @@ pub(crate) struct MfaState {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     #[serde(default)]
     pub(crate) ft_projects: crate::core_ops::ft_projects::Navigation,
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[serde(default)]
+    pub(crate) ft_commands: crate::core_ops::ft_commands::CommandState,
     pub(crate) factors: factors::FactorState,
     pub(crate) step_up: step_up::StepUpState,
     pub(crate) recovery: recovery::RecoveryState,
