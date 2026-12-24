@@ -22,6 +22,8 @@ export type Workspace = {
   version: number;
   selected_project_id: string | null;
   created_project_id?: string;
+  project_id?: string;
+  activation_operation_id?: string;
 };
 export type Command =
   | { op: "list" }
@@ -31,7 +33,7 @@ export type Command =
       expected_version: number;
       idempotency_key: string;
     }
-  | { op: "switch"; project_id: string; expected_version: number }
+  | { op: "switch" | "activate"; project_id: string; expected_version: number }
   | {
       op: "save";
       project_id: string;
@@ -78,6 +80,13 @@ export async function personalProjects(
     (command.op === "create" &&
       (!id(w.created_project_id) ||
         !w.projects.some((p) => p.project_id === w.created_project_id))) ||
+    (command.op === "activate" &&
+      (current?.project_id !== command.project_id ||
+        current.state !== "ACTIVE" ||
+        (w.project_id !== undefined && w.project_id !== command.project_id) ||
+        (w.activation_operation_id !== undefined &&
+          !id(w.activation_operation_id)) ||
+        w.version < command.expected_version)) ||
     ((command.op === "switch" || command.op === "save") &&
       current?.project_id !== command.project_id) ||
     (command.op === "save" && current?.step !== command.step)

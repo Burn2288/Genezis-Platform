@@ -85,6 +85,7 @@ with sync_playwright() as p:
     page.goto('https://local.invalid/app/')
     page.get_by_role('button', name='Проекты', exact=True).click()
     page.locator('.ft-project-name').click()
+    page.get_by_role('button', name='Открыть проект', exact=True).click()
     select = page.get_by_label('Привязанная группа')
     select.select_option('b1')
     assert select.locator('option').count()==3

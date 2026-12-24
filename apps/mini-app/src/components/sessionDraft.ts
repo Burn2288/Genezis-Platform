@@ -11,6 +11,8 @@ export function discardDrafts() {
 
 export function useDraft(
   field:
+    | `group:${string}`
+    | `chat:${string}`
     | `command:${string}`
     | "projectName"
     | "adminTarget"
