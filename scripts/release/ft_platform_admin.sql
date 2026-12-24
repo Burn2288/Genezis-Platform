@@ -35,6 +35,29 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog AS $$
 $$;
 REVOKE ALL ON FUNCTION ft_platform.verified_users(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ft_platform.verified_users(text) TO genezis_runtime;
+-- Shared projection for list and counters. Native IDs take precedence.
+-- An attached draft remains in storage but is no longer a distinct project.
+CREATE OR REPLACE FUNCTION ft_platform.project_rows(doc jsonb)
+RETURNS TABLE(project_id text, p jsonb)
+LANGUAGE sql IMMUTABLE SECURITY INVOKER SET search_path=pg_catalog AS $$
+ SELECT n.key,jsonb_build_object('name',n.value->>'name','status',n.value->>'status',
+   'version',n.value->'version','created_at',n.value->'created_at','activated_at',n.value->'activated_at')
+ FROM jsonb_each(doc#>'{project_team,projects}') n WHERE n.key=n.value->>'id'
+ UNION ALL
+ SELECT a.key,jsonb_build_object('name',h.home->>'name','status','STAGED','version',a.value->'version')
+ FROM jsonb_each(doc#>'{authority,projects}') a
+ CROSS JOIN LATERAL (SELECT doc#>ARRAY['ux_home','projects',a.key] AS home) h
+ WHERE a.key LIKE 'ft-project-%' AND a.key=a.value->>'id' AND a.value->>'status'='STAGED'
+   AND h.home->>'project_id'=a.key AND h.home->>'state'='STAGED'
+   AND doc#>>ARRAY['ux_home','communities',h.home->>'community_id','tenant_id']=a.key
+   AND doc#>>ARRAY['ft_projects','owners',a.value->>'owner_subject_id','progress',a.key,'ownership_epoch']
+       =a.value->>'ownership_epoch'
+   AND NOT (coalesce(doc#>'{project_team,projects}','{}') ? a.key)
+   AND NOT (coalesce(doc#>'{ft_projects,activated}','{}') ? a.key)
+$$;
+REVOKE ALL ON FUNCTION ft_platform.project_rows(jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ft_platform.project_rows(jsonb) TO genezis_runtime;
+
 CREATE OR REPLACE FUNCTION ft_platform.dispatch(sid text, owner_pin text, req jsonb)
 RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
 DECLARE
@@ -82,8 +105,8 @@ BEGIN
     'active_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='active'),
     'suspended_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='suspended'),
     'revoked_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='revoked'),
-    'active_projects',(SELECT count(*) FROM jsonb_each(payload#>'{project_team,projects}') WHERE value->>'status'='ACTIVE'),
-    'staged_projects',(SELECT count(*) FROM jsonb_each(payload#>'{project_team,projects}') WHERE value->>'status'='STAGED'),
+    'active_projects',(SELECT count(*) FROM ft_platform.project_rows(payload) WHERE p->>'status'='ACTIVE'),
+    'staged_projects',(SELECT count(*) FROM ft_platform.project_rows(payload) WHERE p->>'status'='STAGED'),
     'resources',(SELECT count(*) FROM jsonb_each(payload#>'{management_ops,resources}')),
     'operations',(SELECT count(*) FROM jsonb_each(payload#>'{management_ops,operations}'))
    ) INTO STRICT answer FROM dev11_mfa.state WHERE id='isolated-functional';
@@ -163,9 +186,11 @@ BEGIN
  WHERE id='isolated-functional' FOR SHARE;
 
  WITH projects AS (
-   SELECT key AS project_id,value AS p
-   FROM jsonb_each(snapshot#>'{project_team,projects}')
-   WHERE (pid IS NULL OR key=pid) AND key=value->>'id'
+   SELECT project_id,p FROM ft_platform.project_rows(snapshot)
+   WHERE op='projects' AND (pid IS NULL OR project_id=pid)
+   UNION ALL
+   SELECT key,value FROM jsonb_each(snapshot#>'{project_team,projects}')
+   WHERE op IN ('resources','timeline') AND key=pid AND key=value->>'id'
  ), visible AS (
    SELECT project_id AS item_id, (p->>'created_at')::bigint AS ts,
      jsonb_build_object('project_id',project_id,'name',p->>'name','status',p->>'status',
@@ -197,9 +222,9 @@ BEGIN
      SELECT FROM jsonb_each_text(item) f WHERE strpos(lower(f.value),needle)>0
    )
  ), page AS (
-   SELECT * FROM filtered ORDER BY ts DESC,item_id COLLATE "C" LIMIT page_size OFFSET skip_rows
+   SELECT * FROM filtered ORDER BY ts DESC NULLS LAST,item_id COLLATE "C" LIMIT page_size OFFSET skip_rows
  ), totals AS (SELECT count(*) AS n FROM filtered)
- SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY ts DESC,item_id COLLATE "C") FROM page),'[]'),
+ SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY ts DESC NULLS LAST,item_id COLLATE "C") FROM page),'[]'),
    'total',n,'offset',skip_rows,'limit',page_size,
    'next_offset',CASE WHEN skip_rows+page_size<n THEN skip_rows+page_size END)::text
  INTO result FROM totals;
