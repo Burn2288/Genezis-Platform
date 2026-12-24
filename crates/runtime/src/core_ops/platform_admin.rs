@@ -31,6 +31,9 @@
 //! activated_at. Resources expose project_id,resource_id,name,resource_type,
 //! state,version,created_at,updated_at. Timeline exposes project_id,event_id,
 //! resource_id (nullable),command_id,state,created_at from management operations.
+//! FT drafts share the projects page and overview counts. Their created_at and
+//! activated_at are null because draft storage has no timestamps. Undated rows
+//! sort last by ID. After attachment only the native project is listed.
 //! Times are Unix seconds. Newest first, then ID ascending. Pages are live,
 //! refresh from offset zero after concurrent changes. Search covers displayed
 //! IDs, names, states and command/type. Unknown project returns an empty page.
@@ -39,7 +42,7 @@
 //! Use subject_id as target_id. No Telegram ID parameter. permissions returns
 //! effective, assignable and owner_only rights. Only owners see assignable rights.
 //! overview (registry.read) returns aggregate counts, no per-user activity.
-//! Existing S1 installations replace dispatch and browse in the migration.
+//! Existing S1 installations install project_rows and replace dispatch and browse in the migration.
 //!
 //! Proposed offline first grant (not an endpoint): require a separately approved
 //! verifier and a dedicated pinned owner signing key. Bind a one-use signed
