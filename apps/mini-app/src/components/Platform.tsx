@@ -1,5 +1,5 @@
 import { useDraft } from "./sessionDraft";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { useSession } from "../state/sessionContext";
 
@@ -139,11 +139,15 @@ export function Platform({
 }) {
   const session = useSession();
   const owner =
+    context.rights.includes("registry.read") &&
     context.global_owner &&
     session.sessionOwner &&
     context.rights.includes("registry.manage");
   const registry = context.rights.includes("registry.read");
   const audit = context.rights.includes("audit.read");
+  const [overview, showOverview] = useState(false);
+  const [directory, showDirectory] = useState(false);
+  const writing = useRef(false);
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
@@ -152,13 +156,23 @@ export function Platform({
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
   const [more, setMore] = useState(false);
-  const [edit, select] = useState<{ op: Operation; row?: Admin } | null>(null);
+  const [edit, select] = useState<{
+    op: Operation;
+    row?: Admin;
+    candidate?: VerifiedUser;
+  } | null>(null);
   const [target, identify] = useDraft("adminTarget");
   const [saved, store] = useDraft("adminRights");
   const [rights, setRights] = useState<string[]>([]);
   function choose(next: string[]) {
     setRights(next);
-    store(JSON.stringify([edit?.row?.subject_id, edit?.row?.version, next]));
+    store(
+      JSON.stringify([
+        edit?.row?.subject_id ?? edit?.candidate?.subject_id,
+        edit?.row?.version ?? edit?.candidate?.version,
+        next,
+      ]),
+    );
   }
   async function load(log: boolean, before?: number) {
     loading(true);
@@ -204,24 +218,46 @@ export function Platform({
   useEffect(() => {
     void load(!registry);
   }, []);
-  function start(op: Operation, row?: Admin) {
-    select({ op, row });
+  function start(op: Operation, row?: Admin, candidate?: VerifiedUser) {
+    if (
+      !owner ||
+      busy ||
+      writing.current ||
+      (candidate && (op !== "grant" || !eligible(candidate)))
+    )
+      return;
+    showDirectory(false);
+    select({ op, row, candidate });
     const [subject, version, draft] = saved ? JSON.parse(saved) : [];
     setRights(
       draft &&
-        subject === (row?.subject_id ?? null) &&
-        version === (row?.version ?? null)
+        subject === (row?.subject_id ?? candidate?.subject_id ?? null) &&
+        version === (row?.version ?? candidate?.version ?? null)
         ? draft
         : (row?.rights ?? []),
     );
     notify("");
   }
   const permissions = edit?.op === "grant" || edit?.op === "change";
-  const id = edit?.row?.subject_id ?? target.trim();
-  const duplicate = !edit?.row && admins.some((a) => a.subject_id === id);
+  function eligible(user: VerifiedUser) {
+    if (user.global_owner || user.subject_id === context.subject_id)
+      return false;
+    const prior = admins.find((a) => a.subject_id === user.subject_id);
+    return user.admin_status === null
+      ? !prior
+      : user.admin_status === "revoked" &&
+          prior?.status === "revoked" &&
+          prior.version === user.version;
+  }
+  const id =
+    edit?.row?.subject_id ?? edit?.candidate?.subject_id ?? target.trim();
+  const duplicate = edit?.candidate
+    ? !eligible(edit.candidate)
+    : !edit?.row && admins.some((a) => a.subject_id === id);
   async function save() {
     if (
       !owner ||
+      writing.current ||
       !edit ||
       busy ||
       !id ||
@@ -230,9 +266,10 @@ export function Platform({
       (permissions && !rights.length)
     )
       return;
+    writing.current = true;
     loading(true);
     try {
-      const version = edit.row?.version ?? 0;
+      const version = edit.row?.version ?? edit.candidate?.version ?? 0;
       const updated = await request<Admin>(edit.op, {
         target_id: id,
         expected_version: version,
@@ -241,21 +278,42 @@ export function Platform({
       if (
         !validAdmin(updated) ||
         updated.subject_id !== id ||
-        updated.version !== version + 1
+        updated.version !== version + 1 ||
+        updated.status !==
+          (edit.op === "revoke"
+            ? "revoked"
+            : edit.op === "suspend"
+              ? "suspended"
+              : "active") ||
+        (permissions &&
+          (updated.rights.length !== rights.length ||
+            !rights.every((r) => updated.rights.includes(r))))
       )
         throw Error();
       setAdmins((old) => [updated, ...old.filter((a) => a.subject_id !== id)]);
       select(null);
       store("");
-      if (!edit.row) identify("");
+      if (!edit.row && !edit.candidate) identify("");
       notify("Изменения сохранены.");
     } catch (e) {
       select(null);
       fail(message(e));
     } finally {
+      writing.current = false;
       loading(false);
     }
   }
+  if (registry && directory)
+    return (
+      <Directory
+        back={() => {
+          showDirectory(false);
+          void load(false);
+        }}
+        canGrant={(u) => owner && eligible(u)}
+        grant={(u) => start("grant", undefined, u)}
+      />
+    );
   if (registry && browse)
     return (
       <Browse
@@ -272,14 +330,36 @@ export function Platform({
       <button className="at-link" onClick={leave}>
         ← В личное пространство
       </button>
+
       {registry && !edit && (
-        <button
-          className="at-link"
-          disabled={busy}
-          onClick={() => showBrowse(true)}
-        >
-          Проекты платформы
-        </button>
+        <>
+          <button
+            className="at-link"
+            aria-expanded={overview}
+            onClick={() => showOverview((v) => !v)}
+          >
+            Обзор платформы{" "}
+            <span aria-hidden="true">{overview ? "−" : "+"}</span>
+          </button>
+          {overview && <Overview />}
+          <button
+            className="at-link"
+            disabled={busy || !!error}
+            onClick={() => {
+              notify("");
+              showDirectory(true);
+            }}
+          >
+            Пользователи платформы
+          </button>
+          <button
+            className="at-link"
+            disabled={busy}
+            onClick={() => showBrowse(true)}
+          >
+            Проекты платформы
+          </button>
+        </>
       )}
       <div className="at-tabs">
         {registry && (
@@ -343,25 +423,45 @@ export function Platform({
           }}
         >
           <h2>{actions[edit.op]}</h2>
-          <label>
-            Идентификатор пользователя
-            <input
-              autoFocus
-              maxLength={128}
-              required
-              readOnly={!!edit.row}
-              value={edit.row?.subject_id ?? target}
-              onChange={(e) => identify(e.target.value)}
-              aria-describedby="subject-help"
-            />
-          </label>
-          <p id="subject-help">
-            {duplicate
-              ? "Пользователь уже в реестре. Выберите его запись."
-              : id === context.subject_id
-                ? "Владелец не может назначить себя."
-                : "Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку."}
-          </p>
+          {edit.candidate ? (
+            <p>
+              Назначить администратором подтверждённого пользователя{" "}
+              <strong>{edit.candidate.subject_id}</strong>?
+            </p>
+          ) : (
+            <>
+              {!edit.row && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    select(null);
+                    showDirectory(true);
+                  }}
+                >
+                  Выбрать из подтверждённых пользователей
+                </button>
+              )}
+              <label>
+                Идентификатор пользователя
+                <input
+                  autoFocus={!!edit.row}
+                  maxLength={128}
+                  required
+                  readOnly={!!edit.row}
+                  value={edit.row?.subject_id ?? target}
+                  onChange={(e) => identify(e.target.value)}
+                  aria-describedby="subject-help"
+                />
+              </label>
+              <p id="subject-help">
+                {duplicate
+                  ? "Пользователь уже в реестре. Выберите его запись."
+                  : id === context.subject_id
+                    ? "Владелец не может назначить себя."
+                    : "Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку."}
+              </p>
+            </>
+          )}
           {permissions && (
             <fieldset>
               <legend>Выберите хотя бы одно право</legend>
@@ -406,7 +506,7 @@ export function Platform({
             type="button"
             onClick={() => {
               store("");
-              if (!edit.row) identify("");
+              if (!edit.row && !edit.candidate) identify("");
               select(null);
             }}
           >
@@ -432,6 +532,7 @@ export function Platform({
                   .join(", ")}
               </p>
               {owner &&
+                a.subject_id !== context.subject_id &&
                 (a.status === "active"
                   ? ["change", "suspend", "revoke"]
                   : a.status === "suspended"
@@ -461,8 +562,8 @@ type Item = {
   event_id?: string;
   created_at: number;
 };
-type Page = {
-  items: Item[];
+type Page<T = Item> = {
+  items: T[];
   total: number;
   offset: number;
   limit: number;
@@ -642,6 +743,293 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
             >
               Следующая страница
             </button>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+const metrics = {
+  verified_users: "Подтверждённые пользователи",
+  active_admins: "Активные администраторы",
+  suspended_admins: "Приостановленные назначения",
+  revoked_admins: "Отозванные назначения",
+  active_projects: "Активные проекты",
+  staged_projects: "Черновики проектов",
+  resources: "Ресурсы",
+  operations: "Операции",
+};
+type Counts = Record<keyof typeof metrics, number>;
+const countKeys = Object.keys(metrics) as (keyof Counts)[];
+function Overview() {
+  const [revision, bump] = useState(0);
+  const [snapshot, set] = useState<{ counts: Counts; received: Date }>();
+  const [error, fail] = useState("");
+  useEffect(() => {
+    let current = true;
+    request<Counts>("overview")
+      .then((counts) => {
+        if (
+          !countKeys.every(
+            (k) => Number.isSafeInteger(counts[k]) && counts[k] >= 0,
+          )
+        )
+          throw Error();
+        if (current) set({ counts, received: new Date() });
+      })
+      .catch(() => {
+        if (current) fail("Не удалось загрузить обзор.");
+      });
+    return () => {
+      current = false;
+    };
+  }, [revision]);
+  return (
+    <section className="at-box" aria-label="Обзор платформы">
+      {snapshot ? (
+        <>
+          <small>
+            Данные получены{" "}
+            <time dateTime={snapshot.received.toISOString()}>
+              {snapshot.received.toLocaleString("ru-RU")}
+            </time>
+          </small>
+          <dl
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0,1fr) auto",
+              gap: "8px 12px",
+              margin: 0,
+            }}
+          >
+            {countKeys.map((k) => (
+              <div style={{ display: "contents" }} key={k}>
+                <dt>{metrics[k]}</dt>
+                <dd
+                  style={{
+                    margin: 0,
+                    textAlign: "right",
+                    fontWeight: 700,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {snapshot.counts[k].toLocaleString("ru-RU")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <p role="status">Загружаем обзор…</p>
+      )}
+      <button
+        disabled={!snapshot && !error}
+        onClick={() => {
+          set(undefined);
+          fail("");
+          bump((n) => n + 1);
+        }}
+      >
+        Обновить обзор
+      </button>
+    </section>
+  );
+}
+
+type VerifiedUser = {
+  subject_id: string;
+  global_owner: boolean;
+  admin_status: Admin["status"] | null;
+  version: number;
+};
+function validUser(u: VerifiedUser) {
+  return (
+    u &&
+    typeof u.subject_id === "string" &&
+    u.subject_id.trim() !== "" &&
+    typeof u.global_owner === "boolean" &&
+    Number.isSafeInteger(u.version) &&
+    (u.admin_status === null
+      ? u.version === 0
+      : typeof u.admin_status === "string" &&
+        Object.hasOwn(states, u.admin_status) &&
+        u.version > 0)
+  );
+}
+const pageSize = 10;
+function Directory({
+  back,
+  canGrant,
+  grant,
+}: {
+  back: () => void;
+  canGrant: (user: VerifiedUser) => boolean;
+  grant: (user: VerifiedUser) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [query, load] = useState({ q: "", offset: 0 });
+  const [page, set] = useState<Page<VerifiedUser>>();
+  const [error, fail] = useState("");
+  const [selected, open] = useState<VerifiedUser>();
+  const { q, offset } = query;
+  function go(q: string, offset = 0) {
+    set(undefined);
+    fail("");
+    open(undefined);
+    setSearch(q);
+    load({ q, offset });
+  }
+  useEffect(() => {
+    let current = true;
+    request<Page<VerifiedUser>>("users", {
+      ...(q ? { q } : {}),
+      offset,
+      limit: pageSize,
+    })
+      .then((data) => {
+        if (
+          !Array.isArray(data.items) ||
+          data.offset !== offset ||
+          data.limit !== pageSize ||
+          !Number.isSafeInteger(data.total) ||
+          data.total < 0 ||
+          data.items.length !==
+            Math.min(pageSize, Math.max(0, data.total - offset)) ||
+          data.next_offset !==
+            (offset + pageSize < data.total ? offset + pageSize : null) ||
+          !data.items.every(validUser) ||
+          new Set(data.items.map((u) => u.subject_id)).size !==
+            data.items.length
+        )
+          throw Error();
+        if (current) set(data);
+      })
+      .catch((e) => {
+        if (current) fail(message(e));
+      });
+    return () => {
+      current = false;
+    };
+  }, [query]);
+  const busy = !page && !error;
+  function role(u: VerifiedUser) {
+    return u.global_owner
+      ? "Владелец платформы"
+      : u.admin_status === "active" || u.admin_status === "suspended"
+        ? "Администратор"
+        : "Пользователь";
+  }
+  return (
+    <>
+      <button
+        className="at-link"
+        onClick={selected ? () => open(undefined) : back}
+      >
+        ← {selected ? "К списку пользователей" : "Управление платформой"}
+      </button>
+      {selected ? (
+        <section className="at-box">
+          <h1>Карточка пользователя</h1>
+          <strong>{selected.subject_id}</strong>
+          <p>Вход через Telegram подтверждён</p>
+          <p>Роль — {role(selected)}</p>
+          {!selected.global_owner && (
+            <p>
+              Доступ администратора —{" "}
+              {selected.admin_status
+                ? states[selected.admin_status]
+                : "не назначен"}
+            </p>
+          )}
+          {canGrant(selected) && (
+            <button onClick={() => grant(selected)}>
+              Назначить администратором
+            </button>
+          )}
+        </section>
+      ) : (
+        <>
+          <h1>Подтверждённые пользователи</h1>
+          <form
+            className="at-box"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy) go(search.trim());
+            }}
+          >
+            <label>
+              Поиск по идентификатору или статусу
+              <input
+                placeholder="active, suspended, revoked"
+                type="search"
+                maxLength={128}
+                disabled={busy}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+            <button disabled={busy}>Найти</button>
+            {q && (
+              <button type="button" disabled={busy} onClick={() => go("")}>
+                Сбросить поиск
+              </button>
+            )}
+          </form>
+          {busy && <p role="status">Загружаем пользователей…</p>}
+          {error && (
+            <section className="at-box" role="alert">
+              <p>{error}</p>
+              <button onClick={() => go(q)}>Повторить</button>
+            </section>
+          )}
+          {page && (
+            <>
+              <p role="status">
+                {page.items.length
+                  ? `Показаны ${offset + 1}–${offset + page.items.length} из ${page.total}`
+                  : offset
+                    ? "Список изменился. Вернитесь на первую страницу."
+                    : q
+                      ? "По запросу ничего не найдено."
+                      : "Подтверждённых пользователей пока нет."}
+              </p>
+              {page.items.map((u) => (
+                <button
+                  className="at-link"
+                  key={u.subject_id}
+                  onClick={() => open(u)}
+                >
+                  <span className="ft-project-name">
+                    {u.subject_id}
+                    <small>
+                      {role(u)}
+                      {u.admin_status && ` · ${states[u.admin_status]}`}
+                    </small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+              {offset > 0 && (
+                <button
+                  onClick={() =>
+                    go(q, page.items.length ? offset - pageSize : 0)
+                  }
+                >
+                  {page.items.length
+                    ? "Предыдущая страница"
+                    : "Первая страница"}
+                </button>
+              )}
+              {page.next_offset !== null && (
+                <button onClick={() => go(q, page.next_offset!)}>
+                  Следующая страница
+                </button>
+              )}
+              <button onClick={() => go(q)}>Обновить список</button>
+            </>
           )}
         </>
       )}
