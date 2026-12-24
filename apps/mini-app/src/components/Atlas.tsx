@@ -2,7 +2,7 @@ import { Platform, usePlatform } from "./Platform";
 import { useState, type ReactNode } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
-import { createProject } from "../api/management";
+import { PersonalProjects } from "./PersonalProjects";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -38,60 +38,6 @@ type Props = {
   children: ReactNode;
 };
 
-function ProjectForm({ done }: { done: () => void }) {
-  const home = useHome();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [created, setCreated] = useState(false);
-  if (created)
-    return (
-      <section className="at-box">
-        <h2>Проект создан</h2>
-        <p>Теперь можно настроить сообщество.</p>
-        <button onClick={done}>К проектам</button>
-      </section>
-    );
-  return (
-    <form
-      className="at-box"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const name = String(
-          new FormData(e.currentTarget).get("name") ?? "",
-        ).trim();
-        if (!name || busy) return setError("Введите название проекта.");
-        setBusy(true);
-        setError("");
-        try {
-          await createProject({ name });
-          setCreated(true);
-          void home.refreshHome();
-        } catch {
-          setError(
-            "Не удалось подтвердить создание. Проверьте список проектов перед повторной попыткой.",
-          );
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <label>
-        Название проекта
-        <input
-          autoComplete="off"
-          required
-          maxLength={120}
-          name="name"
-          placeholder="Например, Книжный клуб"
-        />
-      </label>
-      <p>Выберите название, которое узнает ваша команда.</p>
-      <button disabled={busy}>{busy ? "Создаём…" : "Создать проект"}</button>
-      {error && <p role="alert">{error}</p>}
-    </form>
-  );
-}
-
 export function Atlas({
   route,
   go,
@@ -109,8 +55,6 @@ export function Atlas({
   const [personal, enter] = useState(false);
   const kind = route.kind;
   const active = home.activeProject;
-  const canCreate =
-    session.sessionOwner || home.hasPermittedAction("CR-01.project.create.v1");
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
   const retry = (fn: () => void) => (
@@ -268,16 +212,12 @@ export function Atlas({
       <>
         <h1>Главная</h1>
         <section className="at-hero">
-          <h2>{canCreate ? "Ваше сообщество" : "Ваши проекты"}</h2>
+          <h2>Ваше сообщество</h2>
           <p>
-            {canCreate
-              ? "Сначала дайте проекту название. Чаты и команду можно добавить позже."
-              : "Откройте список доступных вам сообществ."}
+            Сначала дайте проекту название. Чаты и команду можно добавить позже.
           </p>
-          <button
-            onClick={() => go({ kind: canCreate ? "create" : "projects" })}
-          >
-            {canCreate ? "＋ Создать проект" : "Открыть проекты"}
+          <button onClick={() => go({ kind: "create" })}>
+            ＋ Создать проект
           </button>
         </section>
         {platform.allowed && link("platform", "Управление платформой")}
@@ -291,27 +231,24 @@ export function Atlas({
           retry(() => void home.refreshHome())}
       </>
     );
-  else if (kind === "projects")
+  else if (kind === "projects" || kind === "create")
     content = (
       <>
-        <h1>Проекты</h1>
-        {canCreate && (
-          <button onClick={() => go({ kind: "create" })}>
-            ＋ Создать проект
-          </button>
-        )}
-        {projectList}
-      </>
-    );
-  else if (kind === "create")
-    content = (
-      <>
-        <h1>Новый проект</h1>
-        {canCreate ? (
-          <ProjectForm done={() => go({ kind: "projects" })} />
-        ) : (
-          unavailable
-        )}
+        <h1>{kind === "create" ? "Новый проект" : "Проекты"}</h1>
+        <PersonalProjects
+          key={kind}
+          create={kind === "create"}
+          open={() => go({ kind: "create" })}
+          list={() => go({ kind: "projects" })}
+          shared={
+            home.homeContext?.projects.length ? (
+              <>
+                <h2>Доступные сообщества</h2>
+                {projectList}
+              </>
+            ) : null
+          }
+        />
       </>
     );
   else if (kind === "workspace")
