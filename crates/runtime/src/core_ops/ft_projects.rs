@@ -5,7 +5,9 @@
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 
 mod activation;
+mod personal;
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
+pub(crate) use personal::activate_personal;
 
 use super::home_projection::{
     CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
@@ -33,6 +35,8 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
     owners: BTreeMap<String, Workspace>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    personal: BTreeMap<String, personal::Origin>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     activated: BTreeMap<String, Activation>,
 }
@@ -434,6 +438,16 @@ pub(crate) async fn execute(
     )?;
     if let Some(operation) = op {
         authorize(&current, secrets_root, environment)?;
+        if operation == "ft.projects.create.v1" {
+            personal::remember_creation(
+                &mut locked.state,
+                result["created_project_id"].as_str().ok_or(STORAGE)?,
+                current.subject_id(),
+                current.session_id(),
+                &current.record().audience,
+                clock.value().timestamp(),
+            )?;
+        }
         let (completion, _) = store::write_op(
             &mut uow,
             locked,
