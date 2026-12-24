@@ -37,6 +37,64 @@ def window(v,start,end,now,old):
  require(a<=now<b and datetime.timedelta(0)<b-a<=ob-oa<=datetime.timedelta(days=30))
 def ro(p,prefix=()):
  require(call([*prefix,'findmnt','-rn','--mountpoint',str(p),'-o','OPTIONS']).strip().split(b',').count(b'ro')==1)
+def context_mount(target,prefix=()):
+ # findmnt may select only the visible mount. Count hidden mounts too.
+ rows=[line.split() for line in call([*prefix,'cat','/proc/self/mountinfo']).splitlines()]
+ require(rows and all(len(row)>=10 for row in rows))
+ matches=[row for row in rows if row[4]==os.fsencode(target)]
+ require(len(matches)<=1)
+ return bool(matches)
+
+def same_slot(source,target,prefix):
+ st=source.stat()
+ require(st.st_uid==0 and st.st_mode&0o7777==0o600 and st.st_nlink==1)
+ require(call([*prefix,'stat','-c','%d:%i:%u:%a',str(target)]).strip()
+         ==f'{st.st_dev}:{st.st_ino}:0:600'.encode())
+
+def attach_slot(source,target,prefix):
+ # MS_BIND events can propagate to a slave, MS_REMOUNT is per mount.
+ # Never bind over an already propagated copy or trust its inherited flags.
+ if not context_mount(target,prefix):
+  same_slot(source,source,prefix)
+  call([*prefix,'mount','--bind',str(source),str(target)])
+ same_slot(source,target,prefix)
+ call([*prefix,'mount','-o','remount,bind,ro,nosuid,nodev,noexec',str(target)])
+ require(context_mount(target,prefix))
+ ro(target,prefix)
+ same_slot(source,target,prefix)
+
+def rotate_views(previous,source,target,ns,stage=lambda code: None):
+ # Called under ft-context.lock with the verified Core namespace pinned.
+ # Remove the downstream file first: an EBUSY reader leaves both views
+ # unchanged. A shared parent may also remove the upstream mount.
+ require(context_mount(target) and context_mount(target,ns))
+ same_slot(previous,target,())
+ same_slot(previous,target,ns)
+ same_slot(source,source,ns)
+ stage("CORE_UNMOUNT")
+ unmount(target,ns)
+ stage("HOST_UNMOUNT")
+ try:
+  if context_mount(target):
+   unmount(target)
+ except Exception:
+  # Host still busy: put back only the exact previous read-only slot.
+  require(context_mount(target))
+  same_slot(previous,target,())
+  ro(target)
+  stage("CORE_REATTACH")
+  attach_slot(previous,target,ns)
+  stage("HOST_UNMOUNT")
+  raise
+ stage("HOST_ATTACH")
+ attach_slot(source,target,())
+ stage("CORE_ATTACH")
+ attach_slot(source,target,ns)
+ stage("HOST_RECHECK")
+ require(context_mount(target))
+ same_slot(source,target,())
+ ro(target)
+
 def unmount(target,prefix=()):
  # A concurrent verifier can briefly hold the file mount busy. Retry only
  # util-linux's explicit EBUSY diagnostic; never force or detach the mount.
@@ -260,6 +318,7 @@ def run(mode,renewal,public):
    refreshed=renew(expected,now,min(timestamp(new['expires_at']),timestamp(n['expires_at'])))
    if ns:
     stage="RECONCILE_CHECK"
+    require(context_mount(context) and context_mount(context,ns))
     pending=reconcile_source(backing,context,peer,ns,expected,now,
                              min(timestamp(new['expires_at']),timestamp(n['expires_at'])))
     if pending is not None:
@@ -267,7 +326,9 @@ def run(mode,renewal,public):
      # An expired context remains fail-closed until the fresh rotation below.
      stage="RECONCILE_MOUNT"
      changed=True
-     mounted_replace(pending,context,ns)
+     same_slot(pending,pending,ns)
+     unmount(context,ns)
+     attach_slot(pending,context,ns)
      require(call([*ns,'cat',str(context)])==read(context))
    stage="PREPARE"
    source=backing/'context-0.json'
@@ -282,15 +343,19 @@ def run(mode,renewal,public):
       call(['mount','--bind',str(target),str(target)])
       call(['mount','-o','remount,bind,ro',str(target)])
    if not context_only or restore: mounted_replace(backing/'registry.json',registry)
-   stage="HOST_MOUNT"
-   mounted_replace(source,context)
+   if ns:
+    stage="ROTATE_VIEWS"
+    previous=backing/('context-1.json' if source.name=='context-0.json' else 'context-0.json')
+    def set_stage(code):
+     nonlocal stage
+     stage=code
+    rotate_views(previous,source,context,ns,set_stage)
+   else:
+    stage="HOST_MOUNT"
+    mounted_replace(source,context)
    if not context_only: save(auth_target,new_bytes,10001)
    if ns:
     stage="CORE_MOUNT"
-    # Propagation is not assumed. Verify the service view and replace precisely
-    # its context mount only when the host refresh did not propagate.
-    if call([*ns,'cat',str(context)])!=read(source):
-     mounted_replace(source,context,ns)
     require(call([*ns,'cat',str(context)])==read(source))
     ro(context,ns);ro(registry,ns)
     require(call(['systemctl','show','genezis-ft.service','--property=MainPID','--value']).strip()==pid and (proc/'exe').resolve(strict=True)==root/'runtime/bin/genezis-core')
