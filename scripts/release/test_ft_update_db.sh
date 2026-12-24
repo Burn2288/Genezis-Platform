@@ -108,8 +108,22 @@ BEGIN
  OR ft_platform.dispatch('s2','1','{"operation":"list"}') IS DISTINCT FROM 'denied'
  OR ft_platform.dispatch('s1','2','{"operation":"context"}') IS DISTINCT FROM 'denied'
  THEN RAISE EXCEPTION 'dispatch gate'; END IF;
+ IF ft_platform.dispatch('s2','1','{"operation":"overview"}') IS DISTINCT FROM 'denied'
+ OR ft_platform.browse('s2','1','{"operation":"users"}') IS DISTINCT FROM 'denied'
+ THEN RAISE EXCEPTION 'member sees platform data'; END IF;
+ IF (ft_platform.dispatch('s1','1','{"operation":"overview"}')::jsonb
+         @> '{"verified_users":2,"active_admins":0,"active_projects":0,"resources":0}') IS NOT TRUE
+ OR (ft_platform.browse('s1','1','{"operation":"users","limit":1}')::jsonb
+         @> '{"total":2,"next_offset":1,"items":[{"subject_id":"subj-tg-1","global_owner":true}]}') IS NOT TRUE
+ THEN RAISE EXCEPTION 'owner overview or first user page'; END IF;
  IF ft_platform.dispatch('s1','1','{"operation":"grant","request_id":"g","target_id":"subj-tg-2","expected_version":0,"rights":["registry.read"]}')::jsonb->>'status' IS DISTINCT FROM 'active'
  THEN RAISE EXCEPTION 'grant'; END IF;
+ IF (ft_platform.dispatch('s2','1','{"operation":"overview"}')::jsonb
+         @> '{"verified_users":2,"active_admins":1}') IS NOT TRUE
+ OR (ft_platform.browse('s2','1','{"operation":"users","q":"subj-tg-2"}')::jsonb
+         @> '{"total":1,"next_offset":null,"items":[{"subject_id":"subj-tg-2","global_owner":false,"admin_status":"active","version":1}]}') IS NOT TRUE
+ OR ft_platform.browse('s2','1','{"operation":"timeline","project_id":"test"}') IS DISTINCT FROM 'denied'
+ THEN RAISE EXCEPTION 'registry.read projection or audit gate'; END IF;
  BEGIN
    UPDATE dev10_identity.session_receipt SET created_at=now();
    RAISE EXCEPTION 'receipt writable';
