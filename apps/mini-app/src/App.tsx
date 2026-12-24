@@ -526,7 +526,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       screen = <EntryGate onAuthenticated={handleAuthenticated} />;
       break;
-    case "projects": case "create":
+    case "platform": case "projects": case "create":
     case "entry":
       screen = (
         <EntryGate
@@ -767,7 +767,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
   }
 
   if (session.operatorUI || session.runtimeEnvironment === null) {
-    return <Atlas route={route} go={goTo} back={handleBack} logout={handleLogout}
+    return <Atlas key={session.sessionId ?? "signed-out"} route={route} go={goTo} back={handleBack} logout={handleLogout}
       support={supportPermitted} profile={profilePermitted} plans={plansPermitted}
       tools={[
         ["analytics", "Аналитика", canViewAnalytics], ["entryControl", "Контроль доступа", canViewEntryControl],

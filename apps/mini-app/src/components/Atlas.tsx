@@ -1,3 +1,4 @@
+import { Platform, usePlatform } from "./Platform";
 import { useState, type ReactNode } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
@@ -104,6 +105,8 @@ export function Atlas({
 }: Props) {
   const session = useSession(),
     home = useHome();
+  const platform = usePlatform();
+  const [personal, enter] = useState(false);
   const kind = route.kind;
   const active = home.activeProject;
   const canCreate =
@@ -160,13 +163,14 @@ export function Atlas({
     </button>
   );
   const main = isHomeRoute(route) || kind === "entry";
-  const tab = main
-    ? "entry"
-    : kind === "support"
-      ? "support"
-      : ["profile", "settings", "plans"].includes(kind)
-        ? "profile"
-        : "projects";
+  const tab =
+    main || kind === "platform"
+      ? "entry"
+      : kind === "support"
+        ? "support"
+        : ["profile", "settings", "plans"].includes(kind)
+          ? "profile"
+          : "projects";
   const unavailable = (
     <p className="at-box">Раздел пока недоступен для вашего аккаунта.</p>
   );
@@ -204,27 +208,70 @@ export function Atlas({
     </>
   );
   let content = children;
-  if (main)
+  if (kind === "platform") {
+    content =
+      platform.allowed && platform.context ? (
+        <Platform
+          context={platform.context}
+          refresh={platform.reload}
+          leave={() => {
+            enter(true);
+            go({ kind: "entry" });
+          }}
+        />
+      ) : platform.error ? (
+        retry(platform.reload)
+      ) : platform.context ? (
+        unavailable
+      ) : (
+        <p role="status">Проверяем доступ…</p>
+      );
+  } else if (main && platform.allowed && !personal) {
+    content = (
+      <>
+        <h1>Выберите пространство</h1>
+        <p>Переключиться можно с главной страницы.</p>
+        <button className="at-link" onClick={() => enter(true)}>
+          Личное пространство <span aria-hidden="true">›</span>
+        </button>
+        {link(
+          "platform",
+          platform.context?.global_owner
+            ? "Платформа владельца"
+            : "Платформа администратора",
+        )}
+        {home.homeContext?.projects
+          .filter((p) =>
+            platform.context?.spaces.some(
+              (s) => s.kind === "project" && s.project_id === p.project_id,
+            ),
+          )
+          .map((p) => (
+            <button
+              className="at-link"
+              key={p.project_id}
+              onClick={async () => {
+                await home.selectProject(p.project_id, p.community_id);
+                go({ kind: "workspace" });
+              }}
+            >
+              {p.name}
+              <span aria-hidden="true">›</span>
+            </button>
+          ))}
+      </>
+    );
+  } else if (main && !platform.context && !platform.error)
+    content = <p role="status">Загружаем пространства…</p>;
+  else if (main)
     content = (
       <>
         <h1>Главная</h1>
         <section className="at-hero">
-          <svg viewBox="0 0 128 94" aria-hidden="true">
-            {[34, 17, 0].map((y, i) => (
-              <path
-                key={y}
-                transform={`translate(0 ${y})`}
-                d="M9 29 63 3 119 29 63 56Z"
-                fill={["#8984fc", "#bcbaff", "#eef5ff"][i]}
-                stroke="white"
-                strokeWidth="2"
-              />
-            ))}
-          </svg>
           <h2>{canCreate ? "Ваше сообщество" : "Ваши проекты"}</h2>
           <p>
             {canCreate
-              ? "Объедините чаты, настройте доступ и пригласите команду."
+              ? "Сначала дайте проекту название. Чаты и команду можно добавить позже."
               : "Откройте список доступных вам сообществ."}
           </p>
           <button
@@ -233,9 +280,13 @@ export function Atlas({
             {canCreate ? "＋ Создать проект" : "Открыть проекты"}
           </button>
         </section>
-        <h2>Личное</h2>
-        {link("profile", "Мой профиль")}
-        {link("support", "Помощь и обращения")}
+        {platform.allowed && link("platform", "Управление платформой")}
+        {platform.error && (
+          <section className="at-box" role="alert">
+            <p>Не удалось загрузить доступные пространства.</p>
+            <button onClick={platform.reload}>Обновить доступ</button>
+          </section>
+        )}
         {home.lastError?.httpStatus === 503 &&
           retry(() => void home.refreshHome())}
       </>
@@ -343,7 +394,10 @@ export function Atlas({
           <button
             key={id}
             aria-current={tab === id ? "page" : undefined}
-            onClick={() => go({ kind: id })}
+            onClick={() => {
+              if (id === "entry") enter(true);
+              go({ kind: id });
+            }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={d} />
