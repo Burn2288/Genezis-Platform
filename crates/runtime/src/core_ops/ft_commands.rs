@@ -8,8 +8,8 @@ use crate::{
     },
     byob::model::BindingStatus,
     identity::{
-        session::{AuthorityClass, SessionPurpose, SessionScopeKind, StoredSessionState},
-        store::{CurrentTelegramSession, IdentityUnitOfWork},
+        session::{SessionPurpose, SessionScopeKind},
+        store::IdentityUnitOfWork,
     },
     mfa::{MfaState, store},
 };
@@ -97,7 +97,7 @@ fn target(
     binding: &str,
     resource: &str,
     now: i64,
-) -> Result<Target> {
+) -> Result<(Target, u64)> {
     let p = state.authority.projects.get(project).ok_or(DENIED)?;
     let a = state.authority.resources.get(resource).ok_or(DENIED)?;
     let b = state.byob.bindings.get(binding).ok_or(DENIED)?;
@@ -156,7 +156,7 @@ fn target(
     {
         return Err(DENIED);
     }
-    Ok(Target {
+    let target = Target {
         project_id: project.into(),
         resource_id: resource.into(),
         binding_id: binding.into(),
@@ -166,7 +166,40 @@ fn target(
         binding_epoch: b.epoch,
         binding_version: b.version,
         credential_epoch: b.credential_epoch,
-    })
+    };
+    let owner = &p.owner_subject_id;
+    check_owner(state, &target, owner, now)?;
+    let team = state.project_team.projects.get(project).ok_or(DENIED)?;
+    let uid = if team.nomination_id.is_empty() {
+        if state.project_team.activations.contains_key(project) {
+            return Err(DENIED);
+        }
+        super::ft_projects::verify_personal(state, owner, project, &b.audience, now)
+            .map_err(|_| DENIED)?;
+        personal_uid(owner)?
+    } else {
+        native_owner(state, &target, owner)?
+    };
+    Ok((target, uid))
+}
+
+fn personal_uid(owner: &str) -> Result<u64> {
+    owner
+        .strip_prefix("subj-tg-")
+        .and_then(|s| s.parse::<u64>().ok())
+        .filter(|&uid| uid > 0 && super::telegram_auth::telegram_subject_id(uid) == owner)
+        .ok_or(DENIED)
+}
+
+fn tenant_session(
+    scope: SessionScopeKind,
+    purpose: SessionPurpose,
+    nomination: Option<&str>,
+    expected: &str,
+) -> bool {
+    scope == SessionScopeKind::Tenant
+        && purpose == SessionPurpose::Standard
+        && nomination == (!expected.is_empty()).then_some(expected)
 }
 
 fn valid_name(name: &str) -> bool {
@@ -248,37 +281,6 @@ fn fresh(prefix: &str) -> Result<String> {
     Ok(format!("{prefix}-{:032x}", u128::from_be_bytes(bytes)))
 }
 
-fn authorize(current: &CurrentTelegramSession, root: &Path, environment: &str) -> Result<()> {
-    let policy = super::ft_access::load(root, environment)
-        .map_err(|e| e.code())?
-        .ok_or(DENIED)?;
-    let uid = current
-        .subject_id()
-        .strip_prefix("subj-tg-")
-        .and_then(|id| id.parse::<u64>().ok())
-        .ok_or(DENIED)?;
-    policy.authorize(uid).map_err(|e| e.code())?;
-    let row = current.record();
-    if current.configured_owner() != policy.owner_id()
-        || current.subject_id() != super::telegram_auth::telegram_subject_id(uid)
-        || row.state != StoredSessionState::Active
-        || row.purpose != SessionPurpose::Standard
-        || !matches!(
-            row.authority_class,
-            AuthorityClass::Member | AuthorityClass::Privileged
-        )
-        || row.scope_kind != SessionScopeKind::GlobalOwner
-        || row.global_owner_id.as_ref().map(|id| id.as_str()) != Some(current.subject_id())
-        || row.tenant_id.is_some()
-    {
-        return Err(DENIED);
-    }
-    Ok(())
-}
-
-// As in ft_projects the authenticated FT session is global. A project
-// selector never confers access. Require both ownership and a current
-// project-wide grant on every mutation, read and worker reservation.
 fn check_owner(state: &MfaState, t: &Target, owner: &str, now: i64) -> Result<()> {
     if state
         .authority
@@ -410,37 +412,36 @@ fn tenant_target(
     uid: u64,
 ) -> Result<Target> {
     let id = actor.tenant_id().ok_or(DENIED)?;
-    if !actor.matches_uow(uow)
-        || !uow.matches_binding(clock.binding())
-        || actor.scope_kind() != SessionScopeKind::Tenant
-        || actor.purpose() != SessionPurpose::Standard
-        || id != q.project_id
-    {
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding()) || id != q.project_id {
         return Err(DENIED);
     }
     let project = state.project_team.projects.get(id).ok_or(DENIED)?;
-    if actor.bootstrap_nomination_id() != Some(project.nomination_id.as_str())
-        || actor.audience() != project.audience
+    if !tenant_session(
+        actor.scope_kind(),
+        actor.purpose(),
+        actor.bootstrap_nomination_id(),
+        &project.nomination_id,
+    ) || actor.audience() != project.audience
     {
         return Err(DENIED);
     }
     actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
     crate::byob::binding::authorize_owner(&state.authority, actor, uow, id, clock.value())
         .map_err(|_| DENIED)?;
-    let t = target(
+    let (t, owner_uid) = target(
         state,
         id,
         &q.binding_id,
         &q.resource_id,
         clock.value().timestamp(),
     )?;
-    if native_owner(state, &t, actor.subject_id())? != uid {
+    if owner_uid != uid {
         return Err(DENIED);
     }
     Ok(t)
 }
 
-/// Native FIRST_OWNER cookie. The caller verifies CSRF and obtains the actor
+/// Personal or FIRST_OWNER tenant cookie. The caller verifies CSRF and obtains the actor
 /// in this exact UOW. Never fall back to the global path on a tenant denial.
 pub(crate) async fn execute_tenant(
     mut uow: IdentityUnitOfWork,
@@ -487,64 +488,29 @@ pub(crate) async fn execute_tenant(
     )?;
     let result = locked.state.ft_commands.view(&t);
     let terminal = uow.db_utc().await.map_err(|_| STORAGE)?;
-    if tenant_target(&locked.state, actor, &uow, &terminal, &q, uid)? != t {
+    let current_uid = uow
+        .current_telegram_provider_subject(actor, &terminal)
+        .await
+        .map_err(|_| DENIED)?
+        .telegram_user_id(actor, &uow, &terminal)
+        .map_err(|_| DENIED)?;
+    if current_uid != uid || tenant_target(&locked.state, actor, &uow, &terminal, &q, uid)? != t {
         return Err(DENIED);
     }
     check_access()?;
     persist(uow, locked, "FT.commands.v1", actor.session_id()).await?;
     Ok(result)
 }
+/// Legacy global browser dispatch cannot carry a verified tenant actor.
 pub(crate) async fn execute(
-    mut uow: IdentityUnitOfWork,
-    session_id: &str,
-    access_hash: &str,
-    secrets_root: &Path,
-    environment: &str,
-    body: &[u8],
+    _uow: IdentityUnitOfWork,
+    _session_id: &str,
+    _access_hash: &str,
+    _secrets_root: &Path,
+    _environment: &str,
+    _body: &[u8],
 ) -> Result<Value> {
-    if body.len() > 8192 {
-        return Err(INVALID);
-    }
-    let q: Request = serde_json::from_slice(body).map_err(|_| INVALID)?;
-    let current = uow
-        .current_telegram_session(session_id, access_hash)
-        .await
-        .map_err(|_| DENIED)?;
-    authorize(&current, secrets_root, environment)?;
-    let actor = current.subject_id().to_owned();
-    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
-    let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
-    current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
-    let now = clock.value().timestamp();
-    let t = target(
-        &locked.state,
-        &q.project_id,
-        &q.binding_id,
-        &q.resource_id,
-        now,
-    )?;
-    check_owner(&locked.state, &t, &actor, now)?;
-    let data = &mut locked.state.ft_commands;
-    if q.op == Op::List {
-        if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
-            return Err(INVALID);
-        }
-        let result = data.view(&t);
-        uow.rollback().await.map_err(|_| STORAGE)?;
-        return Ok(result);
-    }
-    data.change(t.clone(), &actor, q, now)?;
-    let result = data.view(&t);
-    let current = uow
-        .current_telegram_session(session_id, access_hash)
-        .await
-        .map_err(|_| DENIED)?;
-    authorize(&current, secrets_root, environment)?;
-    if current.subject_id() != actor {
-        return Err(DENIED);
-    }
-    persist(uow, locked, "FT.commands.v1", session_id).await?;
-    Ok(result)
+    Err(DENIED)
 }
 
 /// One committed attempt. No Clone, Debug or wire deserialization. Resolve the
@@ -571,6 +537,7 @@ impl CommandState {
     fn claim(
         &mut self,
         t: &Target,
+        owner: &str,
         username: &str,
         update: &Value,
         now: i64,
@@ -603,6 +570,9 @@ impl CommandState {
         let Some(v) = self.latest(t, name).filter(|v| v.enabled) else {
             return Ok(None);
         };
+        if v.actor != owner {
+            return Err(DENIED);
+        }
         let operation_id = fresh("ft-send")?;
         let ticket = Pending {
             bot_id: t.bot_id.clone(),
@@ -672,34 +642,25 @@ pub(crate) async fn reserve(
     if b.bot_id != bot_id {
         return Err(DENIED);
     }
-    let t = target(
+    let (t, owner_uid) = target(
         state,
         &b.project_id,
         binding_id,
         &b.primary_resource_id,
         now,
     )?;
+    super::ft_access::load(root, environment)
+        .map_err(|e| e.code())?
+        .ok_or(DENIED)?
+        .authorize(owner_uid)
+        .map_err(|_| DENIED)?;
     let owner = &state
         .authority
         .projects
         .get(&t.project_id)
         .ok_or(DENIED)?
         .owner_subject_id;
-    let uid = if state.project_team.activations.contains_key(&t.project_id) {
-        native_owner(state, &t, owner)?
-    } else {
-        owner
-            .strip_prefix("subj-tg-")
-            .and_then(|s| s.parse().ok())
-            .ok_or(DENIED)?
-    };
-    super::ft_access::load(root, environment)
-        .map_err(|e| e.code())?
-        .ok_or(DENIED)?
-        .authorize(uid)
-        .map_err(|_| DENIED)?;
-    check_owner(state, &t, owner, now)?;
-    let ticket = state.ft_commands.claim(&t, username, update, now)?;
+    let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
     if ticket.is_some() {
         persist(uow, locked, "FT.commands.pending.v1", "ft-command-worker").await?
     } else {
@@ -717,6 +678,25 @@ pub(crate) async fn finish(
 ) -> Result<()> {
     let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
     let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
+    let (current, _) = target(
+        &locked.state,
+        &ticket.project_id,
+        &ticket.binding_id,
+        &ticket.resource_id,
+        now,
+    )?;
+    let commands = &locked.state.ft_commands;
+    let delivery = commands.deliveries.get(&ticket.key).ok_or(DENIED)?;
+    let revision = commands
+        .revisions
+        .iter()
+        .find(|r| r.operation_id == delivery.revision_id)
+        .ok_or(DENIED)?;
+    if revision.target != current
+        || revision.actor != locked.state.authority.projects[&current.project_id].owner_subject_id
+    {
+        return Err(DENIED);
+    }
     locked.state.ft_commands.settle(ticket, outcome, now)?;
     persist(uow, locked, "FT.commands.result.v1", "ft-command-worker").await
 }
@@ -724,6 +704,30 @@ pub(crate) async fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_standard_tenant_with_matching_origin() {
+        let valid = |scope, nomination, expected| {
+            tenant_session(scope, SessionPurpose::Standard, nomination, expected)
+        };
+        use SessionScopeKind::{GlobalOwner, Tenant};
+        assert!(valid(Tenant, None, ""));
+        assert!(valid(Tenant, Some("n"), "n"));
+        assert!(!valid(GlobalOwner, None, ""));
+        assert!(!valid(GlobalOwner, Some("n"), "n"));
+        assert!(!valid(Tenant, Some(""), ""));
+        assert!(!valid(Tenant, Some("n"), ""));
+        assert!(!valid(Tenant, None, "n"));
+        assert!(!valid(Tenant, Some("x"), "n"));
+    }
+
+    #[test]
+    fn personal_subject_must_be_canonical() {
+        assert_eq!(personal_uid("subj-tg-42"), Ok(42));
+        for bad in ["42", "subj-tg-0", "subj-tg-042", "subj-tg-+42", "subj-tg-"] {
+            assert_eq!(personal_uid(bad), Err(DENIED));
+        }
+    }
+
     fn target_fixture() -> Target {
         Target {
             project_id: "p".into(),
@@ -757,7 +761,7 @@ mod tests {
         let mut s = CommandState::default();
         edit(&mut s, Op::Save, 0, Some("one")).unwrap();
         assert!(
-            s.claim(&target_fixture(), "DemoBot", &msg(1), 11)
+            s.claim(&target_fixture(), "owner", "DemoBot", &msg(1), 11)
                 .unwrap()
                 .is_none()
         );
@@ -765,21 +769,46 @@ mod tests {
         s
     }
     #[test]
+    fn foreign_revision_cannot_reserve_delivery() {
+        let mut s = enabled();
+        assert!(matches!(
+            s.claim(&target_fixture(), "foreign", "DemoBot", &msg(8), 11),
+            Err(DENIED)
+        ));
+        assert!(s.deliveries.is_empty());
+    }
+
+    #[test]
     fn version_change_disable_and_isolation() {
         let mut s = enabled();
         let mut t = target_fixture();
         assert_eq!(edit(&mut s, Op::Save, 1, Some("stale")), Err(CONFLICT));
         edit(&mut s, Op::Save, 2, Some("two")).unwrap();
-        assert!(s.claim(&t, "other", &msg(2), 12).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "other", &msg(2), 12)
+                .unwrap()
+                .is_none()
+        );
         let mut wrong = msg(2);
         wrong["message"]["chat"]["id"] = json!(-101);
-        assert!(s.claim(&t, "demobot", &wrong, 12).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "demobot", &wrong, 12)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(
-            s.claim(&t, "demobot", &msg(2), 12).unwrap().unwrap().reply,
+            s.claim(&t, "owner", "demobot", &msg(2), 12)
+                .unwrap()
+                .unwrap()
+                .reply,
             "two"
         );
         edit(&mut s, Op::Disable, 3, None).unwrap();
-        assert!(s.claim(&t, "DemoBot", &msg(3), 14).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "DemoBot", &msg(3), 14)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(s.view(&t)["history"].as_array().unwrap().len(), 4);
         t.ownership_epoch += 1;
         assert_eq!(s.view(&t)["operations"], json!([]));
@@ -788,19 +817,37 @@ mod tests {
     fn replay_never_sends_twice_after_restart() {
         let mut s = enabled();
         let t = target_fixture();
-        let ticket = s.claim(&t, "DemoBot", &msg(9), 11).unwrap().unwrap();
+        let ticket = s
+            .claim(&t, "owner", "DemoBot", &msg(9), 11)
+            .unwrap()
+            .unwrap();
         let mut s: CommandState = serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
-        assert!(s.claim(&t, "DemoBot", &msg(9), 12).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "DemoBot", &msg(9), 12)
+                .unwrap()
+                .is_none()
+        );
         s.settle(&ticket, Outcome::Unknown, 13).unwrap();
-        assert!(s.claim(&t, "DemoBot", &msg(9), 14).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "DemoBot", &msg(9), 14)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(
             s.settle(&ticket, Outcome::Success { message_id: 42 }, 15),
             Err(CONFLICT)
         );
-        let next = s.claim(&t, "DemoBot", &msg(10), 16).unwrap().unwrap();
+        let next = s
+            .claim(&t, "owner", "DemoBot", &msg(10), 16)
+            .unwrap()
+            .unwrap();
         s.settle(&next, Outcome::Success { message_id: 43 }, 17)
             .unwrap();
-        assert!(s.claim(&t, "DemoBot", &msg(10), 18).unwrap().is_none());
+        assert!(
+            s.claim(&t, "owner", "DemoBot", &msg(10), 18)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(s.view(&t)["operations"][0]["status"], "SUCCESS");
     }
     #[test]
