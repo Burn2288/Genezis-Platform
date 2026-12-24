@@ -37,7 +37,7 @@ with sync_playwright() as p:
         calls.append(op)
         if op == 'context':
             rights = ['registry.read', 'registry.manage', 'audit.read'] if owner else (
-                ['audit.read'] if role == 'audit' else ['registry.read'])
+                ['audit.read'] if role == 'audit' else ['registry.read','audit.read'] if role=='both' else ['registry.read'])
             result = dict(subject_id=subject, global_owner=owner, rights=rights,
                           spaces=[dict(kind='personal'), dict(kind='platform')])
         elif op == 'list':
@@ -78,7 +78,9 @@ with sync_playwright() as p:
                           rights=body['rights'], status='active')
             admins[target] = result
         elif op == 'audit':
-            result = []
+            assert role in ('owner', 'both', 'audit')
+            assert body in ({}, {'before':3})
+            result = [event for event in events if event['seq'] < body.get('before', 103)][:100]
         elif op == 'projects':
             assert set(body) <= {'q','limit','offset','owner_subject_id'}
             subject_filter = body.get('owner_subject_id')
@@ -121,7 +123,22 @@ with sync_playwright() as p:
     invalid = conflict = False
     legacy = True
     mismatch = missing = False
-    calls, writes = [], []
+    calls, writes, events = [], [], []
+
+    def event(seq, op, target, version):
+        def row(v, status, right):
+            return dict(subject_id=target, version=v, status=status, rights=[right])
+        previous = None if op=='grant' else row(version-1, 'suspended' if op=='resume' else 'active', 'registry.read')
+        result = row(version, {'suspend':'suspended','revoke':'revoked'}.get(op,'active'),
+                     'audit.read' if op=='change' else 'registry.read')
+        return dict(seq=seq, actor='owner-long-id-'+'x'*90, target=target, operation=op,
+                    occurred_at='2026-01-03T17:04:05Z', previous=previous, result=result)
+
+    def hints():
+        shown('Открывает обзор, пользователей')
+        shown('Для журнала проекта нужен также просмотр реестра')
+        fits()
+
 
     def button(label):
         return page.get_by_role('button', name=label, exact=True)
@@ -237,6 +254,7 @@ with sync_playwright() as p:
     shown('Показаны 1–1 из 1')
     card('user-09')
     click(assign)
+    hints()
     assert button('Подтвердить').is_disabled() and not writes
     assert not page.locator('.at-admin input:not([type=checkbox])').count()
     page.get_by_label('Просмотр реестра').check()
@@ -269,8 +287,62 @@ with sync_playwright() as p:
     click('← К списку пользователей')
     click('← Управление платформой')
     shown('Администраторы')
+    button('Изменить права').first.click()
+    hints()
+    click('Отмена')
     click('История')
     shown('Действий пока нет')
+    events = [
+        event(102,'change','reader',6), event(101,'revoke','old-admin',4),
+        event(100,'resume','old-admin',3), event(99,'suspend','old-admin',2),
+        *[event(i,'grant','subject-'+str(i),1) for i in range(98,2,-1)],
+        event(2,'change','reader',2), event(1,'grant','reader',1)]
+    click('История')
+    shown('100 из 100')
+    for text in ('Администратор назначен','Права изменены','Доступ отозван',
+                 'Доступ приостановлен','Доступ возобновлён'):
+        assert page.locator('article strong').filter(has_text=text).count()
+    shown('Автор — owner-long-id')
+    shown('Получатель — reader')
+    shown('До изменения — Действует · Просмотр реестра')
+    shown('После изменения — Действует · Просмотр истории')
+    assert page.locator('article time').first.get_attribute('datetime')=='2026-01-03T17:04:05Z'
+    fits()
+    field = page.get_by_role('searchbox',name='Автор или получатель')
+    kind = page.get_by_role('combobox',name='Тип действия')
+    field.fill('OWNER-LONG')
+    shown('100 из 100')
+    field.fill('READER')
+    kind.select_option('change')
+    shown('1 из 100')
+    click('Показать более ранние')
+    shown('2 из 102')
+    assert field.input_value()=='READER' and kind.input_value()=='change'
+    assert page.locator('article').count()==2
+    assert not button('Показать более ранние').count()
+    current = 'Текущая карточка администратора'
+    reads = calls.count('list')
+    button(current).last.click()
+    shown('Текущий доступ — Действует · Просмотр реестра')
+    assert calls.count('list')==reads+1
+    assert 'Просмотр истории' not in page.locator('body').inner_text()
+    admins['reader'].update(version=8,status='revoked')
+    click('Обновить карточку')
+    shown('Текущий доступ — Отозван')
+    assert 'Просмотр реестра' not in page.locator('body').inner_text()
+    click('← К истории действий')
+    admins['reader'].update(version=7,status='active')
+    button(current).first.click()
+    shown('Не удалось подтвердить текущие права')
+    assert 'Текущий доступ' not in page.locator('body').inner_text()
+    admins['reader'].update(version=9,status='active')
+    click('← К истории действий')
+    shown('2 из 102')
+    assert field.input_value()=='READER' and kind.input_value()=='change'
+    field.fill('absent')
+    shown('0 из 102')
+    click('Сбросить фильтры')
+    shown('102 из 102')
     click('Проекты платформы')
     shown('Записей нет')
     role = 'admin'
@@ -299,11 +371,24 @@ with sync_playwright() as p:
     ids.clear()
     click('Обновить список')
     shown('Подтверждённых пользователей пока нет')
+    role = 'both'
+    enter()
+    click('История')
+    button(current).first.click()
+    shown('Текущий доступ — Действует')
+    assert not button('Изменить права').count() and not button('Отозвать').count()
     role = 'audit'
     calls.clear()
     enter()
     assert not button('Пользователи платформы').count() and not button('Обзор платформы').count()
+    shown('100 из 100')
+    assert not button(current).count()
+    assert not button('Реестр').count() and not button('Назначить администратора').count()
+    kind.select_option('revoke')
+    shown('1 из 100')
+    fits()
     assert set(calls)=={'context','audit'}, calls
+    print('PASS audit: 102 events, earlier cursor, filters, permission hints, current vs revoked vs stale, four roles')
     assert not errors and writes==['user-09','revoked','revoked'], (errors,writes)
     print('PASS owner isolation, legacy contract, null dates, role filter, sort, back navigation')
     print('PASS 320px: 8 counts, 14 users, search, pagination, empty/error, owner, reader, audit, grant, 409')
