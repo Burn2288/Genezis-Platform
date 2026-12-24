@@ -1044,6 +1044,15 @@ fn handle_contract_dispatch(
         };
     }
 
+    #[cfg(feature = "ft-provisioning")]
+    if child_id == "FT.platform.admin.v1" {
+        if manifest_hdr != "2" || req.headers.get("x-contract-version").map(String::as_str) != Some("1") {
+            return HttpResponse::json(400, &json!({"error":"INVALID_CONTRACT_VERSION"}));
+        }
+        if !live_state.browser_config.as_ref().is_some_and(|c| browser_boundary_allowed(req,c,true)) {
+            return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+        }
+    }
     if is_dev25_contract(child_id) {
         let Some(svc) = browser_service else {
             return HttpResponse::json(

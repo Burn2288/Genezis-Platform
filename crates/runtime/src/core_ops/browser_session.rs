@@ -252,8 +252,14 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
+#[cfg(feature = "ft-provisioning")]
+#[path = "platform_admin.rs"]
+mod platform_admin;
+
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
+    #[cfg(feature = "ft-provisioning")]
+    if child_id == "FT.platform.admin.v1" { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
@@ -2841,6 +2847,10 @@ impl BrowserSessionService {
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
+        #[cfg(feature = "ft-provisioning")]
+        if child_id == "FT.platform.admin.v1" {
+            return self.platform_admin(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
+        }
         if self.environment != "synthetic"
             && matches!(
                 child_id,
