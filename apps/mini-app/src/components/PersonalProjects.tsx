@@ -1,6 +1,6 @@
 import { CommandGroups } from "./CommandGroups";
 import { useDraft } from "./sessionDraft";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { newIdempotencyKey } from "../api/client";
 import {
   personalProjects,
@@ -41,22 +41,32 @@ function explain(e: unknown, write: boolean) {
         : "Не удалось загрузить проекты. Попробуйте ещё раз.";
   }
 }
+export type ProjectEntry = {
+  kind: "projects" | "create";
+  workspace: Workspace;
+  details: boolean;
+};
+
 export function PersonalProjects({
+  home,
+  initial,
   create,
   open,
   list,
   shared,
 }: {
+  home?: (next: ProjectEntry) => void;
+  initial?: ProjectEntry | null;
   create: boolean;
   open: () => void;
   list: () => void;
   shared: ReactNode;
 }) {
-  const [data, set] = useState<Workspace | null>(null);
-  const [busy, wait] = useState(true),
+  const [data, set] = useState<Workspace | null>(initial?.workspace ?? null);
+  const [busy, wait] = useState(!initial),
     [error, fail] = useState(""),
     [name, rename] = useDraft("projectName");
-  const [details, show] = useState(false);
+  const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
@@ -71,6 +81,24 @@ export function PersonalProjects({
     try {
       const next = await personalProjects(cmd, controller.signal);
       if (controller.signal.aborted) return;
+      if (cmd.op === "switch" && home) {
+        const before = data?.projects.find(
+          (p) => p.project_id === cmd.project_id,
+        );
+        const after = next.projects.find(
+          (p) => p.project_id === cmd.project_id,
+        );
+        if (
+          !before ||
+          !after ||
+          after.state === "DISABLED" ||
+          after.community_id !== before.community_id ||
+          next.version !== cmd.expected_version + 1
+        )
+          throw Error();
+        home({ kind: "projects", workspace: next, details: true });
+        return;
+      }
       if (cmd.op === "activate") {
         const active = next.projects.find(
           (p) => p.project_id === cmd.project_id,
@@ -94,7 +122,11 @@ export function PersonalProjects({
       if (cmd.op === "switch") show(true);
       if (cmd.op === "list") show(false);
     } catch (e) {
-      if (!controller.signal.aborted) fail(explain(e, cmd.op !== "list"));
+      if (!controller.signal.aborted) {
+        set(null);
+        show(false);
+        fail(explain(e, cmd.op !== "list"));
+      }
     } finally {
       if (inFlight.current === controller) {
         inFlight.current = null;
@@ -103,9 +135,15 @@ export function PersonalProjects({
       }
     }
   }
-  useEffect(() => {
-    void run({ op: "list" });
+  useLayoutEffect(() => {
+    // StrictMode may mount and dispose a subtree before its first read.
+    let live = true;
+    if (!initial)
+      queueMicrotask(() => {
+        if (live) void run({ op: "list" });
+      });
     return () => {
+      live = false;
       inFlight.current?.abort();
       inFlight.current = null;
     };
@@ -114,15 +152,87 @@ export function PersonalProjects({
     (p) => p.project_id === data.selected_project_id,
   );
   const ready = selected?.state === "ACTIVE" && selected.project_id === opened;
-  if (error)
-    return (
-      <section className="at-box" role="alert">
-        <p>{error}</p>
-        <button onClick={() => (create ? list() : void run({ op: "list" }))}>
-          Проверить список
-        </button>
-      </section>
+  const projectRow = (p: Workspace["projects"][number]) =>
+    data && (
+      <button
+        className="at-link"
+        key={p.project_id}
+        disabled={busy || p.state === "DISABLED"}
+        onClick={() =>
+          void run({
+            op: "switch",
+            project_id: p.project_id,
+            expected_version: data.version,
+          })
+        }
+      >
+        <span className="ft-project-name">
+          {p.name}
+          <small>
+            {status[p.state]} ·{" "}
+            {p.links_stale ? "Проверьте подключения" : steps[p.step]}
+          </small>
+        </span>
+        {p.state === "DISABLED"
+          ? "Недоступен"
+          : home
+            ? "Продолжить"
+            : selected === p
+              ? "Выбран"
+              : "Открыть"}
+      </button>
     );
+  const problem = error && (
+    <section className="at-box" role="alert">
+      <p>{error}</p>
+      <button onClick={() => (create ? list() : void run({ op: "list" }))}>
+        Проверить список
+      </button>
+    </section>
+  );
+  if (home) {
+    const projects = data?.projects ?? [];
+    const preview = selected
+      ? [selected, ...projects.filter((p) => p !== selected)]
+      : projects;
+    return (
+      <>
+        <section className="at-hero">
+          <h2>{projects.length ? "Ваши проекты" : "Ваше сообщество"}</h2>
+          <p>
+            {projects.length
+              ? "Продолжите настройку проекта или создайте новый."
+              : "В GENEZIS можно подключить группу Telegram, настроить ответы бота и управлять доступом участников."}
+          </p>
+          <button
+            disabled={busy}
+            onClick={() =>
+              data
+                ? home({ kind: "create", workspace: data, details: false })
+                : open()
+            }
+          >
+            ＋ Создать проект
+          </button>
+        </section>
+        {problem}
+        {!error && !data && <p role="status">Загружаем проекты…</p>}
+        {preview.slice(0, 3).map(projectRow)}
+        {data && projects.length > 0 && (
+          <button
+            className="at-link"
+            disabled={busy}
+            onClick={() =>
+              home({ kind: "projects", workspace: data, details: false })
+            }
+          >
+            Все проекты
+          </button>
+        )}
+      </>
+    );
+  }
+  if (problem) return problem;
   if (!data) return <p role="status">Загружаем проекты…</p>;
   if (create)
     return (
@@ -251,29 +361,7 @@ export function PersonalProjects({
       <button onClick={open}>＋ Создать проект</button>
       <h2>Личные проекты</h2>
       {data.projects.length === 0 && <p>Личных проектов пока нет.</p>}
-      {data.projects.map((p) => (
-        <button
-          className="at-link"
-          key={p.project_id}
-          disabled={busy || p.state === "DISABLED"}
-          onClick={() =>
-            void run({
-              op: "switch",
-              project_id: p.project_id,
-              expected_version: data.version,
-            })
-          }
-        >
-          <span className="ft-project-name">
-            {p.name}
-            <small>
-              {status[p.state]} ·{" "}
-              {p.links_stale ? "Проверьте подключения" : steps[p.step]}
-            </small>
-          </span>
-          {selected === p ? "Выбран" : "Открыть"}
-        </button>
-      ))}
+      {data.projects.map(projectRow)}
       <button
         className="at-link"
         disabled={busy}

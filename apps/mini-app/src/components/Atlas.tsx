@@ -4,7 +4,7 @@ import { Platform, usePlatform } from "./Platform";
 import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
-import { PersonalProjects } from "./PersonalProjects";
+import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -141,6 +141,12 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  // Atlas is keyed by subject and session. Consume a snapshot only on the
+  // immediate navigation, never when returning via browser history.
+  const [entry, setEntry] = useState<ProjectEntry | null>(null);
+  useLayoutEffect(() => {
+    if (entry) setEntry(null);
+  }, [entry]);
   const active = home.activeProject;
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
@@ -313,15 +319,16 @@ function AtlasContent({
     content = (
       <>
         <h1>Главная</h1>
-        <section className="at-hero">
-          <h2>Ваше сообщество</h2>
-          <p>
-            Сначала дайте проекту название. Чаты и команду можно добавить позже.
-          </p>
-          <button onClick={() => go({ kind: "create" })}>
-            ＋ Создать проект
-          </button>
-        </section>
+        <PersonalProjects
+          create={false}
+          open={() => go({ kind: "create" })}
+          list={() => go({ kind: "projects" })}
+          shared={null}
+          home={(next) => {
+            setEntry(next);
+            go({ kind: next.kind });
+          }}
+        />
         {platform.allowed && link("platform", "Управление платформой")}
         {platform.error && (
           <section className="at-box" role="alert">
@@ -339,6 +346,7 @@ function AtlasContent({
         <h1>{kind === "create" ? "Новый проект" : "Проекты"}</h1>
         <PersonalProjects
           key={kind}
+          initial={entry?.kind === kind ? entry : null}
           create={kind === "create"}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
