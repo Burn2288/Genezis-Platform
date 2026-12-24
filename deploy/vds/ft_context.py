@@ -104,10 +104,38 @@ def save(path,data,uid=0):
  write_new(temp,data,uid)
  os.replace(temp,path)
 
+def reconcile_source(backing,context,peer,ns,expected,now,expires):
+ # Only a previous host-first rotation can leave two different, protected
+ # slots. Never import data from the service or repair an unknown mount.
+ host=read(context)
+ if host==peer: return None
+ identity=call([*ns,'stat','-c','%d:%i:%u:%a',str(context)]).strip()
+ slots=[backing/('context-%d.json'%i) for i in range(2)]
+ for slot in slots:
+  protected(slot)
+  st=slot.stat()
+  require(st.st_nlink==1 and st.st_mode&0o7777==0o600)
+ if slots[1].samefile(context): slots.reverse()
+ current,previous=slots
+ require(current.samefile(context) and not previous.samefile(context))
+ st=previous.stat()
+ require(identity==f'{st.st_dev}:{st.st_ino}:0:600'.encode() and read(previous)==peer)
+ starts=[]
+ for data in (peer,host):
+  value=json.loads(data)
+  start=timestamp(value.pop('authoritative_utc'))
+  end=timestamp(value.pop('authoritative_until_utc'))
+  require(value==expected and start<=now and start<end<=expires
+          and end-start<=datetime.timedelta(seconds=300))
+  starts.append(start)
+ require(starts[0]<=starts[1])
+ return current
+
 def run(mode,renewal,public):
  global namespace_fd
  context_only=mode in ('context','restore')
  changed=False
+ stage="INPUT"
  try:
   context_only=mode in ('context','restore')
   restore=mode=='restore'
@@ -123,12 +151,14 @@ def run(mode,renewal,public):
   root=current.resolve(strict=True);protected(root,True)
   require(root.parent==pathlib.Path('/opt/genezis-platform/releases') and re.fullmatch('[A-Za-z0-9_-]{1,128}',root.name))
   require(not pub.is_relative_to(root))
+  stage="UNIT"
   unit=pathlib.Path('/etc/systemd/system/genezis-ft.service');protected(unit)
   require(read(unit)==read(root/'deploy/vds/genezis-ft.service'))
   require(call(['systemctl','show','genezis-ft.service','--property=FragmentPath','--value']).strip()==str(unit).encode())
   require(call(['systemctl','show','genezis-ft.service','--property=DropInPaths','--value']).strip()==b'')
   active=call(['systemctl','show','genezis-ft.service','--property=ActiveState','--value']).strip()
   pid=call(['systemctl','show','genezis-ft.service','--property=MainPID','--value']).strip()
+  stage="NAMESPACE"
   ns=[]
   if context_only and not restore and active==b'active':
    require(pid.isdigit() and int(pid)>1)
@@ -142,6 +172,7 @@ def run(mode,renewal,public):
    require(active in ((b'inactive',b'failed',b'activating') if restore else (b'inactive',b'failed')) and pid==b'0')
   # Original externally signed inventory pins the entire retained kit, including
   # Core/web/helper/CLI/manifest. Neither immutable tree is modified by refresh.
+  stage="INVENTORY"
   original=signed_inventory(root,'KIT_SHA256SUMS','KIT_SIGNATURE',pub)
   names={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
   require(names==set(original)|{'KIT_SHA256SUMS','KIT_SIGNATURE'})
@@ -152,6 +183,7 @@ def run(mode,renewal,public):
    require({p.name for p in renewal.iterdir()}=={'release-authorization.json','release-trust.json','SHA256SUMS','SIGNATURE'})
    for p in renewal.iterdir(): protected(p);require(p.stat().st_mode&0o077==0)
    require(set(signed_inventory(renewal,'SHA256SUMS','SIGNATURE',pub))=={'release-authorization.json','release-trust.json'})
+  stage="STATE"
   state=pathlib.Path('/var/lib/genezis-platform/config');protected(state,True)
   backing=state/'ft-context-state'
   if not backing.exists(): backing.mkdir(mode=0o700)
@@ -162,6 +194,7 @@ def run(mode,renewal,public):
   context=pathlib.Path('/etc/genezis/release-verifier/context.json')
   # Runtime authorization is uid10001; its protected parent is root owned.
   require(auth_target.is_file() and not auth_target.is_symlink() and auth_target.stat().st_uid==10001 and auth_target.stat().st_mode&0o7777==0o600)
+  stage="HOST_RO"
   for p in [registry,context]:
    protected(p);require(p.stat().st_mode&0o7777==0o600)
    if not restore: ro(p)
@@ -170,9 +203,12 @@ def run(mode,renewal,public):
   new_bytes=read(auth_target if context_only else renewal/'release-authorization.json')
   registry_input=(backing/'registry.json') if restore and (backing/'registry.json').exists() else registry
   reg_bytes=read(registry_input if context_only else renewal/'release-trust.json')
+  stage="CORE_VIEW"
   if ns:
-   require(call([*ns,'cat',str(auth_target)])==new_bytes and call([*ns,'cat',str(registry)])==reg_bytes and call([*ns,'cat',str(context)])==read(context))
+   require(call([*ns,'cat',str(auth_target)])==new_bytes and call([*ns,'cat',str(registry)])==reg_bytes)
+   peer=call([*ns,'cat',str(context)])
    ro(context,ns);ro(registry,ns)
+  stage="AUTHORITY"
   new=json.loads(new_bytes);newreg=json.loads(reg_bytes)
   if context_only:
    require(new.get('authorization_id')=='ft-operator-continuous-v1'
@@ -195,6 +231,7 @@ def run(mode,renewal,public):
   underlying=json.loads(read(registry))
   require(set(underlying)==set(oldreg) and underlying['version']==oldreg['version'] and len(underlying['issuers'])==1)
   require({k:v for k,v in underlying['issuers'][0].items() if k not in ('not_before','expires_at')}=={k:v for k,v in o.items() if k not in ('not_before','expires_at')})
+  stage="KEY"
   der=call(['openssl','pkey','-pubin','-in',str(pub),'-outform','DER'])
   require(len(der)==44 and der[:12]==bytes.fromhex('302a300506032b6570032100'))
   require(base64.urlsafe_b64encode(der[-32:]).rstrip(b'=').decode()==n['public_key'])
@@ -203,6 +240,7 @@ def run(mode,renewal,public):
   canonical=json.dumps(unsigned,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
   signature=base64.urlsafe_b64decode(new['signature']+'='*((-len(new['signature']))%4))
   require(len(signature)==64)
+  stage="BINDING"
   oldcontext=json.loads(read(context));selected=root/'signed';st=selected.stat()
   expected=dict(release_root=str(selected),release_root_dev=st.st_dev,release_root_ino=st.st_ino,registry_path=str(registry),registry_sha256=sha(read(registry)),registry_version=oldreg['version'],deployment_id=new['deployment_id'],release_id=new['release_id'],channel=new['channel'],source_commit=new['source_commit'],source_tree=new['source_tree'],from_schema=0,migrations=[dict(path='migrations/'+x,transactional=True) for x in ['1_identity_session.sql','2_mfa.sql','3_identity_bootstrap.sql']])
   if restore:
@@ -211,6 +249,7 @@ def run(mode,renewal,public):
    require({k:v for k,v in oldcontext.items() if k not in ('authoritative_utc','authoritative_until_utc')}==expected)
   # Verify actual unit inputs use fixed installed targets; never reload unit/env.
   unittext=read(unit).decode();require('--release-authorization '+str(auth_target) in unittext and '--release-trust '+str(registry) in unittext and 'Restart=no' in unittext and 'Environment=GENEZIS_FT_PROFILE=operator-v1' in unittext)
+  stage="SIGNATURE"
   with tempfile.TemporaryDirectory(prefix='ft-refresh-',dir=state) as work:
    work=pathlib.Path(work);message=work/'message';sig=work/'signature';write_new(message,canonical);write_new(sig,signature)
    call(['openssl','pkeyutl','-verify','-rawin','-pubin','-inkey',str(pub),'-in',str(message),'-sigfile',str(sig)])
@@ -219,6 +258,18 @@ def run(mode,renewal,public):
    now=datetime.datetime.now(datetime.timezone.utc)
    expected['registry_sha256']=sha(reg_bytes)
    refreshed=renew(expected,now,min(timestamp(new['expires_at']),timestamp(n['expires_at'])))
+   if ns:
+    stage="RECONCILE_CHECK"
+    pending=reconcile_source(backing,context,peer,ns,expected,now,
+                             min(timestamp(new['expires_at']),timestamp(n['expires_at'])))
+    if pending is not None:
+     # Finish the interrupted rotation before reusing the previous slot.
+     # An expired context remains fail-closed until the fresh rotation below.
+     stage="RECONCILE_MOUNT"
+     changed=True
+     mounted_replace(pending,context,ns)
+     require(call([*ns,'cat',str(context)])==read(context))
+   stage="PREPARE"
    source=backing/'context-0.json'
    if source.exists() and (source.stat().st_dev,source.stat().st_ino)==(context.stat().st_dev,context.stat().st_ino):
     source=backing/'context-1.json'
@@ -231,9 +282,11 @@ def run(mode,renewal,public):
       call(['mount','--bind',str(target),str(target)])
       call(['mount','-o','remount,bind,ro',str(target)])
    if not context_only or restore: mounted_replace(backing/'registry.json',registry)
+   stage="HOST_MOUNT"
    mounted_replace(source,context)
    if not context_only: save(auth_target,new_bytes,10001)
    if ns:
+    stage="CORE_MOUNT"
     # Propagation is not assumed. Verify the service view and replace precisely
     # its context mount only when the host refresh did not propagate.
     if call([*ns,'cat',str(context)])!=read(source):
@@ -248,14 +301,17 @@ def run(mode,renewal,public):
    verify_command=[*ns,str(root/'runtime/bin/genezis-core'),'artifact','verify','--manifest','release.json','--authorization',str(auth_target),'--release-trust',str(registry)]
    # With --release-root Core verifies the runtime bundle; without it the
    # installed verifier actually consumes the protected context/mounts.
+   stage="RUNTIME_VERIFY"
    call([*verify_command,'--release-root',str(root/'runtime')],env=verify_env)
+   stage="CONTEXT_VERIFY"
    call(verify_command,env=verify_env)
+   stage="FINAL"
    require(root==current.resolve(strict=True) and sha(read(root/'runtime/release.json'))==new['release_manifest_sha256'])
    for p in [registry,context]: ro(p)
   print('FT_CONTEXT_RESTORED_CORE_NOT_STARTED' if restore else ('FT_CONTEXT_REFRESHED_NO_RESTART' if context_only else 'FT_REFRESH_VERIFIED_SERVICE_REMAINS_STOPPED'))
  except Exception:
-  # No automatic rollback/restart. A running context-refresh failure requires
-  # the operator to stop only this service and repair its exact input mounts.
+  # No raw exception, subprocess output, paths or operator data in journal.
+  print('FT_CONTEXT_STAGE_'+stage,file=sys.stderr)
   print(('FT_CONTEXT_REFRESH_FAILED_MANUAL_SERVICE_STOP_REQUIRED' if context_only else 'FT_REFRESH_FAILED_KEEP_STOPPED') if changed else 'FT_REFRESH_REJECTED_UNCHANGED',file=__import__('sys').stderr)
   raise SystemExit(1)
 
