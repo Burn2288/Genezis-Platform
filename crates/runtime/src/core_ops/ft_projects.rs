@@ -1,0 +1,515 @@
+//! Operator-v1 personal project navigation. ROOT registers this module and
+//! MfaState.ft_projects (serde default) under the same Linux FT feature gate.
+//! Call after browser boundary, CSRF and cookie authentication in this UOW.
+//! A selected project is a preference, never a tenant admission or grant.
+#![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+
+use super::home_projection::{
+    CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
+};
+use crate::{
+    authority::model::{Project, ProjectStatus},
+    identity::{
+        session::{AuthorityClass, SessionPurpose, SessionScopeKind, StoredSessionState},
+        store::{CurrentTelegramSession, IdentityUnitOfWork},
+    },
+    mfa::{MfaState, store},
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{collections::BTreeMap, path::Path};
+
+type Result<T> = std::result::Result<T, &'static str>;
+const DENIED: &str = "FT_PROJECT_DENIED";
+const INVALID: &str = "FT_PROJECT_INVALID";
+const CONFLICT: &str = "FT_PROJECT_CONFLICT";
+const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Navigation {
+    owners: BTreeMap<String, Workspace>,
+}
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Workspace {
+    version: u64,
+    selected: Option<String>,
+    progress: BTreeMap<String, Progress>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Progress {
+    ownership_epoch: u64,
+    step: Step,
+    resource_id: Option<String>,
+    binding_id: Option<String>,
+}
+
+// Navigation only. No client-supplied completion, verification or rights.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Step {
+    Project,
+    Resource,
+    Bot,
+    Commands,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+enum Command {
+    List {},
+    Create {
+        name: String,
+        expected_version: u64,
+        idempotency_key: String,
+    },
+    Switch {
+        project_id: String,
+        expected_version: u64,
+    },
+    Save {
+        project_id: String,
+        expected_version: u64,
+        step: Step,
+        resource_id: Option<String>,
+        binding_id: Option<String>,
+    },
+}
+
+fn fresh(prefix: &str) -> Result<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| STORAGE)?;
+    Ok(format!("{prefix}-{:032x}", u128::from_be_bytes(bytes)))
+}
+
+fn authorize(current: &CurrentTelegramSession, root: &Path, environment: &str) -> Result<()> {
+    let policy = super::ft_access::load(root, environment)
+        .map_err(|e| e.code())?
+        .ok_or(DENIED)?;
+    let uid = current
+        .subject_id()
+        .strip_prefix("subj-tg-")
+        .and_then(|id| id.parse::<u64>().ok())
+        .ok_or(DENIED)?;
+    policy.authorize(uid).map_err(|e| e.code())?;
+    let row = current.record();
+    if current.configured_owner() != policy.owner_id()
+        || current.subject_id() != super::telegram_auth::telegram_subject_id(uid)
+        || row.state != StoredSessionState::Active
+        || row.purpose != SessionPurpose::Standard
+        || !matches!(
+            row.authority_class,
+            AuthorityClass::Member | AuthorityClass::Privileged
+        )
+        || row.scope_kind != SessionScopeKind::GlobalOwner
+        || row.global_owner_id.as_ref().map(|id| id.as_str()) != Some(current.subject_id())
+        || row.tenant_id.is_some()
+    {
+        return Err(DENIED);
+    }
+    Ok(())
+}
+
+fn owned<'a>(
+    state: &'a MfaState,
+    owner: &str,
+    id: &str,
+    now: i64,
+) -> Result<&'a HomeProjectRecord> {
+    let project = state.authority.projects.get(id).ok_or(DENIED)?;
+    let home = state.ux_home.projects.get(id).ok_or(DENIED)?;
+    let community = state
+        .ux_home
+        .communities
+        .get(&home.community_id)
+        .ok_or(DENIED)?;
+    if project.id != id
+        || project.owner_subject_id != owner
+        || project.ownership_epoch == 0
+        || home.project_id != id
+        || community.tenant_id != id
+        || community.community_id != home.community_id
+        || !matches!(
+            (project.status, home.state),
+            (ProjectStatus::Staged, HomeProjectState::Staged)
+                | (ProjectStatus::Active, HomeProjectState::Active)
+        )
+    {
+        return Err(DENIED);
+    }
+    // Same active access condition as home_projection, additionally requiring ownership.
+    if project.status == ProjectStatus::Active
+        && !state
+            .authority
+            .membership(id, owner)
+            .is_some_and(|m| m.status == crate::authority::model::Status::Active)
+        && !state.authority.grants.values().any(|g| {
+            g.subject_id == owner
+                && g.scope.project_id() == id
+                && crate::authority::policy::current_grant(&state.authority, g, now).is_ok()
+        })
+    {
+        return Err(DENIED);
+    }
+    Ok(home)
+}
+
+fn validate_links(state: &MfaState, home: &HomeProjectRecord, p: &Progress) -> Result<()> {
+    let tenant = &home.project_id;
+    if state
+        .authority
+        .projects
+        .get(tenant)
+        .ok_or(DENIED)?
+        .ownership_epoch
+        != p.ownership_epoch
+    {
+        return Err(DENIED);
+    }
+    if let Some(id) = &p.resource_id {
+        let resource = state.authority.resources.get(id).ok_or(DENIED)?;
+        let managed = state.management_ops.resources.get(id).ok_or(DENIED)?;
+        if resource.id != *id
+            || resource.project_id != *tenant
+            || managed.resource_id != *id
+            || managed.tenant_id != *tenant
+            || managed.community_id != home.community_id
+            || resource.status == crate::authority::model::ResourceStatus::Disabled
+        {
+            return Err(DENIED);
+        }
+    }
+    if let Some(id) = &p.binding_id {
+        let binding = state.byob.bindings.get(id).ok_or(DENIED)?;
+        if binding.id != *id
+            || binding.project_id != *tenant
+            || binding.ownership_epoch != p.ownership_epoch
+            || Some(&binding.primary_resource_id) != p.resource_id.as_ref()
+            || binding.status == crate::byob::model::BindingStatus::Disabled
+        {
+            return Err(DENIED);
+        }
+    }
+    Ok(())
+}
+
+fn view(state: &MfaState, owner: &str, now: i64) -> Value {
+    let workspace = state.ft_projects.owners.get(owner);
+    let mut selected = None;
+    let mut projects = Vec::new();
+    for id in state.authority.projects.keys() {
+        let Ok(home) = owned(state, owner, id, now) else {
+            continue;
+        };
+        let saved = workspace.and_then(|w| w.progress.get(id));
+        let progress = saved.filter(|p| validate_links(state, home, p).is_ok());
+        if workspace.and_then(|w| w.selected.as_ref()) == Some(id) && progress.is_some() {
+            selected = Some(id);
+        }
+        projects.push(json!({
+            "project_id": id, "name": home.name, "state": home.state,
+            "version": home.version, "community_id": home.community_id,
+            "step": progress.map_or(Step::Project, |p| p.step),
+            "resource_id": progress.and_then(|p| p.resource_id.as_ref()),
+            "binding_id": progress.and_then(|p| p.binding_id.as_ref()),
+            "links_stale": saved.is_some() && progress.is_none()
+        }));
+    }
+    json!({"projects":projects, "selected_project_id":selected,
+           "version":workspace.map_or(0, |w| w.version)})
+}
+
+fn stage(state: &mut MfaState, owner: &str, name: &str) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 120 || name.chars().any(char::is_control) {
+        return Err(INVALID);
+    }
+    let id = fresh("ft-project")?;
+    let community = fresh("ft-community")?;
+    if state.authority.projects.contains_key(&id)
+        || state.ux_home.projects.contains_key(&id)
+        || state.project_team.projects.contains_key(&id)
+        || state.ux_home.communities.contains_key(&community)
+    {
+        return Err(CONFLICT);
+    }
+    state.authority.version = state.authority.version.checked_add(1).ok_or(CONFLICT)?;
+    state.authority.projects.insert(
+        id.clone(),
+        Project {
+            id: id.clone(),
+            owner_subject_id: owner.into(),
+            ownership_epoch: 1,
+            version: 1,
+            status: ProjectStatus::Staged,
+        },
+    );
+    state.ux_home.projects.insert(
+        id.clone(),
+        HomeProjectRecord {
+            project_id: id.clone(),
+            name: name.into(),
+            version: 1,
+            state: HomeProjectState::Staged,
+            community_id: community.clone(),
+            default_locale: "ru".into(),
+            resource_setup: None,
+        },
+    );
+    state.ux_home.communities.insert(
+        community.clone(),
+        CommunityHomeConfig {
+            community_id: community,
+            tenant_id: id.clone(),
+            name: name.into(),
+            description: String::new(),
+            publication_state: PublicationState::Unconfigured,
+            default_locale: "ru".into(),
+            rules: None,
+            primary_resource_id: None,
+        },
+    );
+    Ok(id)
+}
+
+fn apply(
+    state: &mut MfaState,
+    owner: &str,
+    cmd: Command,
+    now: i64,
+) -> Result<(Value, Option<&'static str>)> {
+    let ws = state.ft_projects.owners.get(owner);
+    let version = ws.map_or(0, |w| w.version);
+    let (id, operation, progress) = match cmd {
+        Command::List {} => return Ok((view(state, owner, now), None)),
+        Command::Create {
+            name,
+            expected_version,
+            idempotency_key,
+        } => {
+            if !(1..=128).contains(&idempotency_key.len())
+                || !idempotency_key
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"-_.".contains(&c))
+            {
+                return Err(INVALID);
+            }
+            let key = format!("ft.projects.create:{owner}:{idempotency_key}");
+            let digest = format!(
+                "{:x}",
+                Sha256::digest(format!("{expected_version}:{}", name.trim()))
+            );
+            if let Some(old) = state.management_ops.idempotency.get(&key) {
+                if old.payload_sha256 != digest {
+                    return Err(CONFLICT);
+                }
+                let id = old.result["project_id"].as_str().ok_or(STORAGE)?;
+                owned(state, owner, id, now)?;
+                let mut result = view(state, owner, now);
+                result["created_project_id"] = json!(id);
+                return Ok((result, None));
+            }
+            if version != expected_version {
+                return Err(CONFLICT);
+            }
+            let id = stage(state, owner, &name)?;
+            state.management_ops.idempotency.insert(
+                key,
+                super::management_ops::StoredIdempotencyRecord {
+                    payload_sha256: digest,
+                    result: json!({"project_id":id}),
+                },
+            );
+            (id, "ft.projects.create.v1", None)
+        }
+        Command::Switch {
+            project_id,
+            expected_version,
+        } => {
+            let home = owned(state, owner, &project_id, now)?;
+            if version != expected_version {
+                return Err(CONFLICT);
+            }
+            let saved = ws
+                .and_then(|w| w.progress.get(&project_id))
+                .filter(|p| validate_links(state, home, p).is_ok())
+                .cloned();
+            (project_id, "ft.projects.switch.v1", saved)
+        }
+        Command::Save {
+            project_id,
+            expected_version,
+            step,
+            resource_id,
+            binding_id,
+        } => {
+            let home = owned(state, owner, &project_id, now)?;
+            if version != expected_version
+                || ws.and_then(|w| w.selected.as_ref()) != Some(&project_id)
+            {
+                return Err(CONFLICT);
+            }
+            let p = Progress {
+                ownership_epoch: state.authority.projects[&project_id].ownership_epoch,
+                step,
+                resource_id,
+                binding_id,
+            };
+            validate_links(state, home, &p)?;
+            (project_id, "ft.projects.save.v1", Some(p))
+        }
+    };
+    let epoch = state.authority.projects[&id].ownership_epoch;
+    let workspace = state.ft_projects.owners.entry(owner.into()).or_default();
+    workspace.version = version.checked_add(1).ok_or(CONFLICT)?;
+    workspace.selected = Some(id.clone());
+    workspace.progress.insert(
+        id.clone(),
+        progress.unwrap_or(Progress {
+            ownership_epoch: epoch,
+            step: Step::Project,
+            resource_id: None,
+            binding_id: None,
+        }),
+    );
+    let mut result = view(state, owner, now);
+    if operation == "ft.projects.create.v1" {
+        result["created_project_id"] = json!(id);
+    }
+    Ok((result, Some(operation)))
+}
+
+/// Consumes the browser's authenticated UOW. No response before confirmed commit.
+pub(crate) async fn execute(
+    mut uow: IdentityUnitOfWork,
+    session_id: &str,
+    access_hash: &str,
+    secrets_root: &Path,
+    environment: &str,
+    body: &[u8],
+) -> Result<Value> {
+    if body.len() > 8192 {
+        return Err(INVALID);
+    }
+    let cmd: Command = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    let current = uow
+        .current_telegram_session(session_id, access_hash)
+        .await
+        .map_err(|_| DENIED)?;
+    authorize(&current, secrets_root, environment)?;
+    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
+    let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+    current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+    let (result, op) = apply(
+        &mut locked.state,
+        current.subject_id(),
+        cmd,
+        clock.value().timestamp(),
+    )?;
+    if let Some(operation) = op {
+        authorize(&current, secrets_root, environment)?;
+        let (completion, _) = store::write_op(
+            &mut uow,
+            locked,
+            operation,
+            fresh("ft-receipt")?,
+            current.session_id(),
+        )
+        .await
+        .map_err(|_| STORAGE)?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| "FT_PROJECT_COMMIT_UNCERTAIN")?;
+    } else {
+        uow.rollback().await.map_err(|_| STORAGE)?;
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn create() -> Command {
+        Command::Create {
+            name: " Личный ".into(),
+            expected_version: 0,
+            idempotency_key: "k".into(),
+        }
+    }
+
+    #[test]
+    fn replay_and_cross_subject_isolation() {
+        let mut state = MfaState::default();
+        let (first, _) = apply(&mut state, "alice", create(), 1).unwrap();
+        let id = first["created_project_id"].as_str().unwrap();
+        assert_eq!(first["projects"][0]["name"], "Личный");
+        assert_eq!(
+            apply(&mut state, "alice", create(), 2).unwrap(),
+            (first.clone(), None)
+        );
+        assert_eq!(view(&state, "bob", 2)["projects"], json!([]));
+        assert_eq!(
+            apply(
+                &mut state,
+                "bob",
+                Command::Switch {
+                    project_id: id.into(),
+                    expected_version: 0
+                },
+                2
+            ),
+            Err(DENIED)
+        );
+        let (second, _) = apply(&mut state, "bob", create(), 2).unwrap();
+        assert_ne!(first["created_project_id"], second["created_project_id"]);
+        assert!(state.authority.grants.is_empty());
+        assert!(state.project_team.projects.is_empty());
+    }
+
+    #[test]
+    fn progress_roundtrip_and_revocation() {
+        let mut state = MfaState::default();
+        let (first, _) = apply(&mut state, "alice", create(), 1).unwrap();
+        let id = first["created_project_id"].as_str().unwrap();
+        let save = |expected_version, resource_id| Command::Save {
+            project_id: id.into(),
+            expected_version,
+            step: Step::Bot,
+            resource_id,
+            binding_id: None,
+        };
+        assert_eq!(apply(&mut state, "alice", save(0, None), 2), Err(CONFLICT));
+        assert_eq!(
+            apply(&mut state, "alice", save(1, Some("foreign".into())), 2),
+            Err(DENIED)
+        );
+        apply(&mut state, "alice", save(1, None), 2).unwrap();
+        let mut state: MfaState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(view(&state, "alice", 3)["projects"][0]["step"], "bot");
+        state
+            .authority
+            .projects
+            .get_mut(id)
+            .unwrap()
+            .owner_subject_id = "bob".into();
+        assert_eq!(view(&state, "alice", 3)["projects"], json!([]));
+        assert_eq!(apply(&mut state, "alice", save(2, None), 3), Err(DENIED));
+    }
+
+    #[test]
+    fn no_client_identity_or_scope() {
+        for body in [
+            r#"{"op":"list","subject_id":"alice"}"#,
+            r#"{"op":"create","name":"a","expected_version":0,"idempotency_key":"x","tenant_id":"t"}"#,
+        ] {
+            assert!(serde_json::from_str::<Command>(body).is_err());
+        }
+    }
+}
