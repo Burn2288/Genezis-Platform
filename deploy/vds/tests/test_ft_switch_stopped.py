@@ -55,13 +55,17 @@ class Checks(unittest.TestCase):
                     issued_at=start, expires_at=end)
         registry = dict(issuers=[dict(not_before=start, expires_at=end)])
         web = {'index.html': 'digest'}
-        build = dict(run=7, key_pin='pin', commit='a', tree='b', core_artifact=12,
+        build = dict(run=7, isolated=False, key_pin='pin', commit='a', tree='b', core_artifact=12,
                      web_artifact=13, core_digest='hash', core_zip='a'*64, web_zip='b'*64,
                      web_digest=p.sha(b'digest  index.html\n'))
         prov = dict(debug_build=build, core_source='a', core_tree='b', web_source='a', web_tree='b',
                     core_origin_run=7, web_origin_run=7, core_origin_artifact=12, web_origin_artifact=13)
         kit = ({'signed/bin/genezis-core': 'hash'}, auth, registry, prov, web)
         s.debug_build(kit, '7', 'pin')
+        build['isolated'] = True
+        with self.assertRaises(ValueError):
+            s.debug_build(kit, '7', 'pin')
+        build['isolated'] = False
         for run, pin in (('8', 'pin'), ('7', 'other')):
             with self.assertRaises(ValueError):
                 s.debug_build(kit, run, pin)

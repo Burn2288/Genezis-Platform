@@ -46,6 +46,7 @@ ctx = sibling('ft_context')
 require = p.require
 RELEASES = p.BASE / 'releases'
 ORIGINAL = RELEASES / 'ft-49106218738'
+CONFIG_ROOT = RELEASES / 'ft-49021620701'
 CURRENT = p.BASE / 'current'
 PUBLIC = p.ETC / 'ft-release-public.pem'
 MARKER = p.ETC / 'ft-continuous.enabled'
@@ -95,9 +96,10 @@ def current():
 
 def config():
     data = p.read(CONFIG / 'ft.pilot.json', 10001, 0o600)
-    p.protected(ORIGINAL / 'runtime/web')
-    p.protected(ORIGINAL / 'signed/migrations')
-    p.config_binding(ORIGINAL, dict(deployment_id='genezis-ft-01'), data,
+    # ACTIVE predates the memory-fix release. Its absolute paths stay pinned.
+    p.protected(CONFIG_ROOT / 'runtime/web')
+    p.protected(CONFIG_ROOT / 'signed/migrations')
+    p.config_binding(CONFIG_ROOT, dict(deployment_id='genezis-ft-01'), data,
                      p.read(OP / 'ft.pilot.json', 0, 0o600))
     return p.sha(data)
 
@@ -124,6 +126,7 @@ def check_kit(root, pem, inventory_pin, live_auth, live_reg):
 def debug_build(kit, run, pin):
     files, auth, registry, prov, web = kit
     build = prov['debug_build']
+    require(build.get('isolated') is False)
     require(auth['release_id'] == 'ft-debug-' + run and build['key_pin'] == pin
             and build['run'] == int(run) == prov['core_origin_run'] == prov['web_origin_run']
             and build['commit'] == prov['core_source'] == prov['web_source'] == auth['source_commit']
@@ -321,10 +324,16 @@ def switch(journal, run, external, pin):
     public = p.read(external)
     key(public, pin)
     old = snapshot(root, p.read(PUBLIC, 0, 0o600), p.read(AUTH, 10001, 0o600), p.read(p.REG, 0, 0o600))
-    require(old['public'].encode() != public)
+    if root == ORIGINAL:
+        require(old['public'].encode() != public)
+    else:
+        # Repeated FT releases must retain the enrolled development key.
+        require(old['public'].encode() == public)
     new = snapshot(candidate, public, p.read(candidate / 'operator/release-authorization.json'),
                    p.read(candidate / 'operator/release-trust.json'))
     previous, target = verify(old), verify(new)
+    if root != ORIGINAL:
+        debug_build(previous, root.name.removeprefix('ft-debug-'), pin)
     debug_build(target, run, pin)
     for prefix in ('signed/migrations/', 'runtime/migrations/'):
         require(p.subset(previous[0], prefix) == p.subset(target[0], prefix))
