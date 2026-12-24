@@ -2894,11 +2894,12 @@ impl IdentityUnitOfWork {
         source_context: &str,
         guard: super::session::SessionCommitGuard,
     ) -> Result<SessionCompletion> {
+        // Receipts are immutable. UNIQUE(operation, actor_id, key_digest) arbitrates concurrent inserts.
         let claim_actor = row.subject_id.as_str().to_owned();
         let claim_operation = operation.command_id();
         let claim_key = hex32(&request_key_digest);
         let claimed=self.kernel.run(move|conn|Box::pin(async move {
-            sqlx::query_scalar::<_,String>("SELECT id FROM dev10_identity.session_receipt WHERE operation=$1 AND actor_id=$2 AND key_digest=$3 FOR UPDATE")
+            sqlx::query_scalar::<_,String>("SELECT id FROM dev10_identity.session_receipt WHERE operation=$1 AND actor_id=$2 AND key_digest=$3")
                 .bind(claim_operation).bind(claim_actor).bind(claim_key).fetch_optional(conn).await
         })).await?;
         if claimed.is_some() {
@@ -3182,7 +3183,7 @@ impl IdentityUnitOfWork {
             .to_pg_i64()
             .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))?;
         let row=self.kernel.run(move|conn|Box::pin(async move{
-            sqlx::query("SELECT r.id,r.session_id,r.session_version,r.generation FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation WHERE r.operation='dev10.fixture.session.refresh.v1' AND r.actor_id=$1 AND r.session_id=$2 AND r.generation=$3 AND r.key_digest=$4 AND r.payload_digest=$5 AND r.identity_epoch=$6 FOR UPDATE OF r")
+            sqlx::query("SELECT r.id,r.session_id,r.session_version,r.generation FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation WHERE r.operation='dev10.fixture.session.refresh.v1' AND r.actor_id=$1 AND r.session_id=$2 AND r.generation=$3 AND r.key_digest=$4 AND r.payload_digest=$5 AND r.identity_epoch=$6")
                 .bind(actor).bind(session).bind(generation).bind(key).bind(payload).bind(epoch).fetch_optional(conn).await
         })).await?;
         let Some(row) = row else {
@@ -3296,9 +3297,7 @@ impl IdentityUnitOfWork {
         if proof.ensure_current(clock.value()).is_err() {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
         }
-        self.kernel.run(|conn|Box::pin(async move {
-            sqlx::query("CREATE TABLE IF NOT EXISTS dev10_identity.telegram_application (id varchar(128) PRIMARY KEY, bot_id text NOT NULL, public_origin text NOT NULL, configured_owner_id text NOT NULL, version bigint NOT NULL CHECK(version>0), enabled boolean NOT NULL, claimed_owner_subject_id varchar(128), claimed_session_id varchar(128), owner_receipt_id varchar(128), CHECK ((claimed_owner_subject_id IS NULL AND claimed_session_id IS NULL AND owner_receipt_id IS NULL) OR (claimed_owner_subject_id IS NOT NULL AND claimed_session_id IS NOT NULL AND owner_receipt_id IS NOT NULL)))").execute(conn).await?; Ok(())
-        })).await?;
+        // Schema is installed by the operator. This transaction only binds the verified identity.
         let bot = proof.bot_id().to_string();
         let owner = proof.configured_owner().to_string();
         let origin = proof.subject().audience().origin().to_owned();
@@ -3365,7 +3364,7 @@ impl IdentityUnitOfWork {
     ) -> Result<Option<String>> {
         let subject = proof.subject_id();
         let key = proof.replay_key().to_owned();
-        self.kernel.run(move|conn|Box::pin(async move {sqlx::query_scalar("SELECT session_id FROM dev10_identity.session_receipt WHERE operation='telegram.webapp.establish.v1' AND actor_id=$1 AND key_digest=$2 FOR UPDATE").bind(subject).bind(key).fetch_optional(conn).await})).await
+        self.kernel.run(move|conn|Box::pin(async move {sqlx::query_scalar("SELECT session_id FROM dev10_identity.session_receipt WHERE operation='telegram.webapp.establish.v1' AND actor_id=$1 AND key_digest=$2").bind(subject).bind(key).fetch_optional(conn).await})).await
     }
     pub(crate) async fn current_telegram_session(
         &mut self,

@@ -20,9 +20,9 @@ use std::{fmt, hint::black_box, path::Path};
 
 pub const PLATFORM_BOT_TOKEN_REF: &str = "platform_bot_token/1";
 pub const PLATFORM_WEBHOOK_SECRET_REF: &str = "platform_webhook_secret/1";
-pub const DEFAULT_MINI_APP_BUTTON_TEXT: &str = "Open Genezis Platform";
+pub const DEFAULT_MINI_APP_BUTTON_TEXT: &str = "Открыть GENEZIS";
 pub const DEFAULT_START_GREETING: &str =
-    "Welcome to Genezis Platform. Open the Mini App below to continue.";
+    "Добро пожаловать в GENEZIS!\n\nПодключите бота, управляйте группами и настраивайте автоматические ответы в одном приложении.";
 
 const MAX_WEBHOOK_BODY_BYTES: usize = 262_144;
 const REDACTED_MARKER: &str = "[REDACTED_SECRET]";

@@ -355,6 +355,10 @@ async fn scenario(pilot: &mut PreparedPilot) -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn operator_verified_owner_outsider_revoke_ui() -> Result<()> {
     let mut pilot = live_activation_fixture::prepare_ft_provisioning().await?;
+    let mut installer = pilot.fixture.connect().await?;
+    sqlx::raw_sql(include_str!("../../../scripts/release/ft_telegram_application_v1.sql"))
+        .execute(&mut installer).await.map_err(|_| FixtureError("FT_TELEGRAM_SCHEMA_FAILED"))?;
+    installer.close().await.map_err(|_| FixtureError("FT_INSTALLER_CLOSE_FAILED"))?;
     let result = scenario(&mut pilot).await;
     if result.is_err() {
         let diagnostic = pilot.fixture.startup_snapshot(&pilot.core_http_url).await;
