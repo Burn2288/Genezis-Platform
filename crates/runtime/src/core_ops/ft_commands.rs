@@ -63,6 +63,7 @@ enum Op {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+#[derive(Clone)]
 struct Request {
     op: Op,
     project_id: String,
@@ -329,6 +330,170 @@ async fn persist(
     Ok(())
 }
 
+// Navigation's private activation map has no read accessor at this revision.
+// Read only its persisted projection, never JSON from a request. This link
+// establishes allowlist continuity, not a grant or a replacement for the actor.
+#[derive(Deserialize)]
+struct Links {
+    #[serde(default)]
+    activated: BTreeMap<String, Link>,
+}
+#[derive(Deserialize)]
+struct Link {
+    project_id: String,
+    native_subject: String,
+    draft_subject: String,
+    ownership_epoch: u64,
+}
+fn linked_uid(nav: &super::ft_projects::Navigation, t: &Target, owner: &str) -> Result<u64> {
+    let links: Links = serde_json::from_value(serde_json::to_value(nav).map_err(|_| STORAGE)?)
+        .map_err(|_| DENIED)?;
+    let mut rows = links
+        .activated
+        .values()
+        .filter(|a| a.project_id == t.project_id);
+    let a = rows.next().ok_or(DENIED)?;
+    if rows.next().is_some() || a.native_subject != owner || a.ownership_epoch != t.ownership_epoch
+    {
+        return Err(DENIED);
+    }
+    let uid = a
+        .draft_subject
+        .strip_prefix("subj-tg-")
+        .and_then(|s| s.parse::<u64>().ok())
+        .ok_or(DENIED)?;
+    if uid == 0 || super::telegram_auth::telegram_subject_id(uid) != a.draft_subject {
+        return Err(DENIED);
+    }
+    Ok(uid)
+}
+
+fn native_owner(state: &MfaState, t: &Target, owner: &str) -> Result<u64> {
+    use crate::project_team::model::{MemberStatus, ProjectStatus as NativeStatus};
+    let id = &t.project_id;
+    let project = state.project_team.projects.get(id).ok_or(DENIED)?;
+    let member = state.project_team.member(id, owner).ok_or(DENIED)?;
+    let admission = state.project_team.activations.get(id).ok_or(DENIED)?;
+    let home = state.ux_home.projects.get(id).ok_or(DENIED)?;
+    let community = state
+        .ux_home
+        .communities
+        .get(&home.community_id)
+        .ok_or(DENIED)?;
+    let binding = state.byob.bindings.get(&t.binding_id).ok_or(DENIED)?;
+    if project.id != *id
+        || project.status != NativeStatus::Active
+        || project.ownership_epoch != t.ownership_epoch
+        || project.owner_subject_id.as_deref() != Some(owner)
+        || project.audience != binding.audience
+        || admission.project_id != *id
+        || admission.owner_subject_id != owner
+        || admission.bootstrap_session_id != project.bootstrap_session_id
+        || member.role != Role::Owner
+        || member.status != MemberStatus::Active
+        || home.project_id != *id
+        || home.state != super::home_projection::HomeProjectState::Active
+        || community.tenant_id != *id
+        || community.community_id != home.community_id
+    {
+        return Err(DENIED);
+    }
+    linked_uid(&state.ft_projects, t, owner)
+}
+
+fn tenant_target(
+    state: &MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    q: &Request,
+    uid: u64,
+) -> Result<Target> {
+    let id = actor.tenant_id().ok_or(DENIED)?;
+    if !actor.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.purpose() != SessionPurpose::Standard
+        || id != q.project_id
+    {
+        return Err(DENIED);
+    }
+    let project = state.project_team.projects.get(id).ok_or(DENIED)?;
+    if actor.bootstrap_nomination_id() != Some(project.nomination_id.as_str())
+        || actor.audience() != project.audience
+    {
+        return Err(DENIED);
+    }
+    actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
+    crate::byob::binding::authorize_owner(&state.authority, actor, uow, id, clock.value())
+        .map_err(|_| DENIED)?;
+    let t = target(
+        state,
+        id,
+        &q.binding_id,
+        &q.resource_id,
+        clock.value().timestamp(),
+    )?;
+    if native_owner(state, &t, actor.subject_id())? != uid {
+        return Err(DENIED);
+    }
+    Ok(t)
+}
+
+/// Native FIRST_OWNER cookie. The caller verifies CSRF and obtains the actor
+/// in this exact UOW. Never fall back to the global path on a tenant denial.
+pub(crate) async fn execute_tenant(
+    mut uow: IdentityUnitOfWork,
+    actor: &crate::mfa::shared::VerifiedActor,
+    root: &Path,
+    environment: &str,
+    body: &[u8],
+) -> Result<Value> {
+    if body.len() > 8192 {
+        return Err(INVALID);
+    }
+    let q: Request = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
+    let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+    let source = uow
+        .current_telegram_provider_subject(actor, &clock)
+        .await
+        .map_err(|_| DENIED)?;
+    let uid = source
+        .telegram_user_id(actor, &uow, &clock)
+        .map_err(|_| DENIED)?;
+    let check_access = || {
+        super::ft_access::load(root, environment)
+            .map_err(|e| e.code())?
+            .ok_or(DENIED)?
+            .authorize(uid)
+            .map_err(|_| DENIED)
+    };
+    check_access()?;
+    let t = tenant_target(&locked.state, actor, &uow, &clock, &q, uid)?;
+    if q.op == Op::List {
+        if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
+            return Err(INVALID);
+        }
+        let result = locked.state.ft_commands.view(&t);
+        uow.rollback().await.map_err(|_| STORAGE)?;
+        return Ok(result);
+    }
+    locked.state.ft_commands.change(
+        t.clone(),
+        actor.subject_id(),
+        q.clone(),
+        clock.value().timestamp(),
+    )?;
+    let result = locked.state.ft_commands.view(&t);
+    let terminal = uow.db_utc().await.map_err(|_| STORAGE)?;
+    if tenant_target(&locked.state, actor, &uow, &terminal, &q, uid)? != t {
+        return Err(DENIED);
+    }
+    check_access()?;
+    persist(uow, locked, "FT.commands.v1", actor.session_id()).await?;
+    Ok(result)
+}
 pub(crate) async fn execute(
     mut uow: IdentityUnitOfWork,
     session_id: &str,
@@ -520,10 +685,14 @@ pub(crate) async fn reserve(
         .get(&t.project_id)
         .ok_or(DENIED)?
         .owner_subject_id;
-    let uid = owner
-        .strip_prefix("subj-tg-")
-        .and_then(|s| s.parse().ok())
-        .ok_or(DENIED)?;
+    let uid = if state.project_team.activations.contains_key(&t.project_id) {
+        native_owner(state, &t, owner)?
+    } else {
+        owner
+            .strip_prefix("subj-tg-")
+            .and_then(|s| s.parse().ok())
+            .ok_or(DENIED)?
+    };
     super::ft_access::load(root, environment)
         .map_err(|e| e.code())?
         .ok_or(DENIED)?
@@ -698,5 +867,47 @@ mod tests {
         assert!(check_owner(&s, &t, "other", 19).is_err());
         s.authority.projects.get_mut("p").unwrap().ownership_epoch += 1;
         assert!(check_owner(&s, &t, "owner", 19).is_err());
+    }
+
+    #[test]
+    fn native_link_requires_unique_current_project_owner() {
+        let t = target_fixture();
+        let row = json!({"project_id":"p","draft_subject":"subj-tg-123","native_subject":"native","ownership_epoch":1});
+        let nav = |rows: Value| {
+            serde_json::from_value::<super::super::ft_projects::Navigation>(
+                json!({"owners":{},"activated":rows}),
+            )
+            .unwrap()
+        };
+        let one = nav(json!({"ft-project-a":row}));
+        assert_eq!(linked_uid(&one, &t, "native"), Ok(123));
+        assert_eq!(linked_uid(&one, &t, "other"), Err(DENIED));
+        assert_eq!(
+            linked_uid(
+                &one,
+                &Target {
+                    ownership_epoch: 2,
+                    ..t.clone()
+                },
+                "native"
+            ),
+            Err(DENIED)
+        );
+        assert_eq!(
+            linked_uid(
+                &one,
+                &Target {
+                    project_id: "other".into(),
+                    ..t.clone()
+                },
+                "native"
+            ),
+            Err(DENIED)
+        );
+        assert_eq!(
+            linked_uid(&nav(json!({"a":row,"b":row})), &t, "native"),
+            Err(DENIED)
+        );
+        assert_eq!(linked_uid(&nav(json!({})), &t, "native"), Err(DENIED));
     }
 }
