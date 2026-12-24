@@ -9,21 +9,20 @@ import {
   type Step,
   type Workspace,
 } from "../api/ftProjects";
-import { useHome } from "../state/homeContext";
-import { SetupView } from "../screens/SetupView";
+import { ProjectConnection } from "./ProjectConnection";
 
 const instructions = {
   project:
-    "Проверьте название. Дальше выберите группу или канал, которым хотите управлять.",
+    "Проверьте название проекта. Дальше подключите свою группу Telegram.",
   resource:
-    "Откройте ресурсы, зарегистрируйте группу или канал и подтвердите право управления. Сохранение шага не подтверждает права.",
+    "Зарегистрируйте группу, затем подключите бота и подтвердите его права администратора. Сохранение шага не подтверждает права.",
   bot: "Добавьте бота в выбранный чат с нужными правами. Передайте токен только в защищённой форме подключения. Проверьте привязку к ресурсу.",
   commands:
     "Для команд нужен активный проект и привязанный бот с правами администратора группы. Проверяйте ответы в самом чате.",
 };
 const status = {
   ACTIVE: "Активен",
-  STAGED: "Подготовка",
+  STAGED: "Черновик",
   DISABLED: "Отключён",
 };
 function explain(e: unknown, write: boolean) {
@@ -53,13 +52,13 @@ export function PersonalProjects({
   list: () => void;
   shared: ReactNode;
 }) {
-  const home = useHome();
   const [data, set] = useState<Workspace | null>(null);
   const [busy, wait] = useState(true),
     [error, fail] = useState(""),
     [name, rename] = useDraft("projectName");
   const [details, show] = useState(false);
-  const [panel, display] = useState(false);
+  const [opened, setOpened] = useState<string | null>(null);
+  const [activating, setActivating] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command) {
     if (inFlight.current) return;
@@ -67,10 +66,26 @@ export function PersonalProjects({
     inFlight.current = controller;
     wait(true);
     fail("");
-    display(false);
+    setActivating(cmd.op === "activate");
+    if (cmd.op !== "save") setOpened(null);
     try {
       const next = await personalProjects(cmd, controller.signal);
       if (controller.signal.aborted) return;
+      if (cmd.op === "activate") {
+        const active = next.projects.find(
+          (p) => p.project_id === cmd.project_id,
+        );
+        // A first activation advances the workspace once. Reopening only creates a project session.
+        if (
+          !active ||
+          !selected ||
+          active.community_id !== selected.community_id ||
+          next.version !==
+            cmd.expected_version + (selected.state === "STAGED" ? 1 : 0)
+        )
+          throw Error();
+        setOpened(active.project_id);
+      }
       set(next);
       if (cmd.op === "create") {
         rename("");
@@ -83,6 +98,7 @@ export function PersonalProjects({
     } finally {
       if (inFlight.current === controller) {
         inFlight.current = null;
+        setActivating(false);
         wait(false);
       }
     }
@@ -97,20 +113,7 @@ export function PersonalProjects({
   const selected = data?.projects.find(
     (p) => p.project_id === data.selected_project_id,
   );
-  const linked =
-    selected &&
-    home.homeContext?.projects.find(
-      (p) =>
-        p.project_id === selected.project_id &&
-        p.community_id === selected.community_id &&
-        p.presentation_role === "OWNER",
-    );
-  const ready =
-    linked &&
-    home.activeProjectId === linked.project_id &&
-    home.activeCommunityId === linked.community_id &&
-    !home.lastError &&
-    !home.isOffline;
+  const ready = selected?.state === "ACTIVE" && selected.project_id === opened;
   if (error)
     return (
       <section className="at-box" role="alert">
@@ -149,7 +152,8 @@ export function PersonalProjects({
           />
         </label>
         <p id="name-hint">
-          До 120 символов. После создания подключите ресурс и бота.
+          До 120 символов. Откройте созданный черновик и активируйте проект,
+          чтобы подключить группу и бота.
         </p>
         <button disabled={busy || !name.trim()}>
           {busy ? "Создаём…" : "Создать проект"}
@@ -170,7 +174,14 @@ export function PersonalProjects({
       });
     return (
       <>
-        <button className="at-link" onClick={() => show(false)}>
+        <button
+          className="at-link"
+          disabled={busy}
+          onClick={() => {
+            setOpened(null);
+            show(false);
+          }}
+        >
           ← Все проекты
         </button>
         <section className="at-box">
@@ -185,40 +196,36 @@ export function PersonalProjects({
             value={index + 1}
           />
           <p>{instructions[selected.step]}</p>
-          {selected.state !== "ACTIVE" && (
+          {selected.state === "STAGED" && (
             <p>
-              Активация не подтверждена. Переход между шагами сохраняет только
-              место в инструкции.
+              Активация не подтверждена. Активируйте проект, чтобы подключить
+              группу и бота.
             </p>
           )}
-          {selected.step !== "project" &&
-            (ready ? (
-              <button disabled={busy} onClick={() => display(!panel)}>
-                {panel ? "Скрыть настройки" : "Открыть настройки"}
-              </button>
-            ) : linked ? (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  void home.selectProject(
-                    linked.project_id,
-                    linked.community_id,
-                  )
-                }
-              >
-                Загрузить права проекта
-              </button>
-            ) : (
-              <>
-                <p>
-                  Для подключения нужен доступ к настройкам сообщества. Он пока
-                  не подтверждён.
-                </p>
-                <button onClick={() => void home.refreshHome()}>
-                  Обновить права
-                </button>
-              </>
-            ))}
+          {selected.state !== "DISABLED" && !ready && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                void run({
+                  op: "activate",
+                  project_id: selected.project_id,
+                  expected_version: data.version,
+                })
+              }
+            >
+              {activating
+                ? "Открываем проект…"
+                : selected.state === "STAGED"
+                  ? "Активировать проект"
+                  : "Открыть проект"}
+            </button>
+          )}
+          {ready && (
+            <p role="status">
+              Проект открыт. Активация завершена. Подключение группы и бота
+              проверяется отдельно.
+            </p>
+          )}
           {index < 3 && (
             <button disabled={busy} onClick={() => jump(order[index + 1])}>
               Далее · {steps[order[index + 1]]}
@@ -230,23 +237,11 @@ export function PersonalProjects({
             </button>
           )}
         </section>
-        {selected.step === "commands" &&
-          selected.state === "ACTIVE" &&
-          !selected.links_stale && (
-            <CommandGroups key={selected.project_id} project={selected} />
-          )}
-        {panel && ready && (
-          <SetupView
-            key={selected.project_id + selected.step}
-            initialTab={
-              selected.step === "resource"
-                ? "resources"
-                : selected.step === "bot"
-                  ? "custody"
-                  : "binding"
-            }
-            onBackHome={() => display(false)}
-          />
+        {ready && selected.step !== "commands" && (
+          <ProjectConnection key={selected.project_id} project={selected} />
+        )}
+        {ready && selected.step === "commands" && (
+          <CommandGroups key={selected.project_id} project={selected} />
         )}
       </>
     );
