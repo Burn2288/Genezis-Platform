@@ -306,6 +306,7 @@ export function Platform({
   if (registry && directory)
     return (
       <Directory
+        audit={audit}
         back={() => {
           showDirectory(false);
           void load(false);
@@ -560,7 +561,9 @@ type Item = {
   resource_type?: string;
   command_id?: string;
   event_id?: string;
-  created_at: number;
+  created_at: number | null;
+  activated_at?: number | null;
+  owner_subject_id?: string | null;
 };
 type Page<T = Item> = {
   items: T[];
@@ -570,12 +573,54 @@ type Page<T = Item> = {
   next_offset: number | null;
 };
 type BrowseMode = "projects" | "resources" | "timeline";
-function Browse({ audit, back }: { audit: boolean; back: () => void }) {
+function timestamp(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= 8640000000000
+  );
+}
+function DateLabel({ seconds }: { seconds: number }) {
+  const date = new Date(seconds * 1000);
+  return (
+    <time dateTime={date.toISOString()}>{date.toLocaleString("ru-RU")}</time>
+  );
+}
+function Browse({
+  audit,
+  back,
+  owner,
+}: {
+  audit: boolean;
+  back: () => void;
+  owner?: string;
+}) {
   const [project, setProject] = useState<Item | null>(null);
   const [mode, setMode] = useState<BrowseMode>("projects");
   const [page, setPage] = useState<Page | null>(null);
   const [query, setQuery] = useState("");
-  const [search, setSearch] = useDraft("search");
+  const [draft, saveDraft] = useDraft("search");
+  const [search, setSearch] = useState(owner ? "" : draft);
+  const positions = useRef(
+    new Map<BrowseMode, { q: string; offset: number; search: string }>(),
+  );
+  const latest = useRef(0);
+  function navigate(next: BrowseMode, row: Item | null) {
+    if (next === mode) return;
+    positions.current.set(mode, {
+      q: query,
+      offset: page?.offset ?? 0,
+      search,
+    });
+    if (mode === "projects") {
+      positions.current.delete("resources");
+      positions.current.delete("timeline");
+    }
+    const prior = positions.current.get(next);
+    setSearch(prior?.search ?? "");
+    void load(next, row, prior?.q, prior?.offset);
+  }
   const [error, fail] = useState("");
   const [busy, wait] = useState(true);
   async function load(
@@ -585,6 +630,8 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
     offset = 0,
   ) {
     if (operation === "timeline" && !audit) return;
+    if (owner && row && row.owner_subject_id !== owner) return;
+    const requestNumber = ++latest.current;
     setMode(operation);
     setProject(row);
     setQuery(q);
@@ -594,6 +641,9 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
     try {
       const data = await request<Page>(operation, {
         ...(row ? { project_id: row.project_id } : {}),
+        ...(operation === "projects" && owner
+          ? { owner_subject_id: owner }
+          : {}),
         ...(q ? { q } : {}),
         offset,
         limit: 25,
@@ -603,6 +653,9 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
         data.offset !== offset ||
         data.limit !== 25 ||
         data.items.length > 25 ||
+        (operation === "projects" &&
+          owner &&
+          data.items.some((i) => i.owner_subject_id !== owner)) ||
         !Number.isSafeInteger(data.total) ||
         data.total < 0 ||
         (data.next_offset !== null && data.next_offset !== offset + 25) ||
@@ -610,7 +663,14 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
           (i) =>
             typeof i.project_id === "string" &&
             (!row || row.project_id === i.project_id) &&
-            Number.isSafeInteger(i.created_at) &&
+            i.project_id.trim() !== "" &&
+            (timestamp(i.created_at) ||
+              (operation === "projects" &&
+                i.status === "STAGED" &&
+                i.created_at === null)) &&
+            (operation !== "projects" ||
+              i.activated_at == null ||
+              timestamp(i.activated_at)) &&
             (operation === "timeline"
               ? typeof i.command_id === "string" &&
                 typeof i.event_id === "string"
@@ -623,11 +683,18 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
         )
       )
         throw Error();
-      setPage(data);
+      if (latest.current === requestNumber) setPage(data);
     } catch (e) {
-      fail(message(e));
+      if (latest.current === requestNumber)
+        fail(
+          owner &&
+            operation === "projects" &&
+            !(e as { httpStatus?: number })?.httpStatus
+            ? "Не удалось проверить принадлежность проектов."
+            : message(e),
+        );
     } finally {
-      wait(false);
+      if (latest.current === requestNumber) wait(false);
     }
   }
   useEffect(() => {
@@ -646,18 +713,29 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
     <>
       <button
         className="at-link"
-        onClick={() => (project ? void load("projects", null) : back())}
+        onClick={() => (project ? navigate("projects", null) : back())}
         disabled={busy}
       >
-        ← {project ? "Все проекты" : "Управление платформой"}
+        ←{" "}
+        {project
+          ? owner
+            ? "Проекты пользователя"
+            : "Все проекты"
+          : owner
+            ? "К карточке пользователя"
+            : "Управление платформой"}
       </button>
-      <h1>{project?.name ?? "Проекты платформы"}</h1>
+      <h1>
+        {project?.name ??
+          (owner ? "Проекты пользователя" : "Проекты платформы")}
+      </h1>
+      {owner && <p>Владелец — {owner}</p>}
       {project && (
         <div className="at-tabs">
           <button
             disabled={busy}
             aria-pressed={mode === "resources"}
-            onClick={() => void load("resources", project)}
+            onClick={() => navigate("resources", project)}
           >
             Ресурсы
           </button>
@@ -665,7 +743,7 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
             <button
               disabled={busy}
               aria-pressed={mode === "timeline"}
-              onClick={() => void load("timeline", project)}
+              onClick={() => navigate("timeline", project)}
             >
               Журнал
             </button>
@@ -689,7 +767,10 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
           Поиск по названию, коду или статусу
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              if (!owner && mode === "projects") saveDraft(e.target.value);
+            }}
             name="q"
             type="search"
             maxLength={128}
@@ -718,11 +799,21 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
             >
               <strong>{i.name ?? i.command_id}</strong>
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
-              <time>
-                {new Date(i.created_at * 1000).toLocaleString("ru-RU")}
-              </time>
+              {i.created_at !== null ? (
+                <p>
+                  {mode === "projects" ? "Создан — " : ""}
+                  <DateLabel seconds={i.created_at} />
+                </p>
+              ) : (
+                <p>Дата создания не указана</p>
+              )}
+              {mode === "projects" && i.activated_at != null && (
+                <p>
+                  Активирован — <DateLabel seconds={i.activated_at} />
+                </p>
+              )}
               {mode === "projects" && (
-                <button onClick={() => void load("resources", i)}>
+                <button onClick={() => navigate("resources", i)}>
                   Открыть проект
                 </button>
               )}
@@ -840,11 +931,23 @@ function Overview() {
 }
 
 type VerifiedUser = {
+  registered_at?: number;
+  owned_projects?: number;
   subject_id: string;
   global_owner: boolean;
   admin_status: Admin["status"] | null;
   version: number;
 };
+function hasProfile(
+  u: VerifiedUser,
+): u is VerifiedUser & { registered_at: number; owned_projects: number } {
+  return (
+    timestamp(u.registered_at) &&
+    typeof u.owned_projects === "number" &&
+    Number.isSafeInteger(u.owned_projects) &&
+    u.owned_projects >= 0
+  );
+}
 function validUser(u: VerifiedUser) {
   return (
     u &&
@@ -861,11 +964,13 @@ function validUser(u: VerifiedUser) {
 }
 const pageSize = 10;
 function Directory({
+  audit,
   back,
   canGrant,
   grant,
 }: {
   back: () => void;
+  audit: boolean;
   canGrant: (user: VerifiedUser) => boolean;
   grant: (user: VerifiedUser) => void;
 }) {
@@ -874,6 +979,9 @@ function Directory({
   const [page, set] = useState<Page<VerifiedUser>>();
   const [error, fail] = useState("");
   const [selected, open] = useState<VerifiedUser>();
+  const [projects, showProjects] = useState(false);
+  const [roleFilter, filterRole] = useState("");
+  const [sort, sortBy] = useState("server");
   const { q, offset } = query;
   function go(q: string, offset = 0) {
     set(undefined);
@@ -922,6 +1030,26 @@ function Directory({
         ? "Администратор"
         : "Пользователь";
   }
+  if (selected && projects && hasProfile(selected))
+    return (
+      <Browse
+        owner={selected.subject_id}
+        audit={audit}
+        back={() => showProjects(false)}
+      />
+    );
+  const extended = !!page?.items.length && page.items.every(hasProfile);
+  const visible = (page?.items ?? []).filter(
+    (u) => !roleFilter || role(u) === roleFilter,
+  );
+  if (sort === "id")
+    visible.sort((a, b) =>
+      a.subject_id.localeCompare(b.subject_id, "ru", { numeric: true }),
+    );
+  if (extended && (sort === "new" || sort === "projects")) {
+    const key = sort === "new" ? "registered_at" : "owned_projects";
+    visible.sort((a, b) => b[key]! - a[key]!);
+  }
   return (
     <>
       <button
@@ -943,6 +1071,17 @@ function Directory({
                 ? states[selected.admin_status]
                 : "не назначен"}
             </p>
+          )}
+          {hasProfile(selected) && (
+            <>
+              <p>
+                Регистрация — <DateLabel seconds={selected.registered_at} />
+              </p>
+              <p>Проектов во владении — {selected.owned_projects}</p>
+              <button onClick={() => showProjects(true)}>
+                Проекты пользователя
+              </button>
+            </>
           )}
           {canGrant(selected) && (
             <button onClick={() => grant(selected)}>
@@ -996,7 +1135,50 @@ function Directory({
                       ? "По запросу ничего не найдено."
                       : "Подтверждённых пользователей пока нет."}
               </p>
-              {page.items.map((u) => (
+              {page.items.length > 0 && (
+                <section className="at-box ft-command">
+                  <p>
+                    Фильтр и сортировка действуют только на текущей странице.
+                    Видно {visible.length} из {page.items.length}.
+                  </p>
+                  <label>
+                    Роль
+                    <select
+                      value={roleFilter}
+                      onChange={(e) => filterRole(e.target.value)}
+                    >
+                      <option value="">Все роли</option>
+                      {[
+                        "Владелец платформы",
+                        "Администратор",
+                        "Пользователь",
+                      ].map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Сортировка
+                    <select
+                      value={extended || sort === "id" ? sort : "server"}
+                      onChange={(e) => sortBy(e.target.value)}
+                    >
+                      <option value="server">Порядок сервера</option>
+                      <option value="id">По идентификатору</option>
+                      {extended && (
+                        <>
+                          <option value="new">Сначала новые</option>
+                          <option value="projects">Больше проектов</option>
+                        </>
+                      )}
+                    </select>
+                  </label>
+                  {!visible.length && (
+                    <p>На этой странице нет пользователей выбранной роли.</p>
+                  )}
+                </section>
+              )}
+              {visible.map((u) => (
                 <button
                   className="at-link"
                   key={u.subject_id}
@@ -1007,6 +1189,7 @@ function Directory({
                     <small>
                       {role(u)}
                       {u.admin_status && ` · ${states[u.admin_status]}`}
+                      {hasProfile(u) && ` · Проектов: ${u.owned_projects}`}
                     </small>
                   </span>
                   <span aria-hidden="true">›</span>

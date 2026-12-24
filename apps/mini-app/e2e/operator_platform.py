@@ -57,6 +57,10 @@ with sync_playwright() as p:
                           admin_status=admins.get(i, {}).get('status'),
                           version=admins.get(i, {}).get('version', 0))
                      for i in ids if body.get('q', '').lower() in i.lower()]
+            if not legacy:
+                for n, user in enumerate(users):
+                    user.update(registered_at=1700000000+n*86400,
+                                owned_projects=26 if user['subject_id'] in ('user-09','user-01') else 0)
             end = offset + limit
             result = dict(items=users[offset:end], offset=offset, limit=limit,
                           total=len(users), next_offset=end if end < len(users) else None)
@@ -76,7 +80,34 @@ with sync_playwright() as p:
         elif op == 'audit':
             result = []
         elif op == 'projects':
-            result = dict(items=[], total=0, offset=0, limit=25, next_offset=None)
+            assert set(body) <= {'q','limit','offset','owner_subject_id'}
+            subject_filter = body.get('owner_subject_id')
+            assert body['limit']==25
+            rows = []
+            if subject_filter in ('user-09','user-01'):
+                rows = [dict(project_id='p'+str(i), owner_subject_id=subject_filter,
+                             name='Клуб '+str(i), status='ACTIVE', created_at=1700000000,
+                             activated_at=1700000100) for i in range(26)]
+                rows[0].update(status='STAGED', created_at=None, activated_at=None)
+                if mismatch:
+                    rows[1].update(name='Чужой проект', owner_subject_id='other')
+                if missing:
+                    del rows[1]['owner_subject_id']
+            elif subject_filter is not None:
+                assert subject_filter=='user-02'
+            filtered = [i for i in rows if body.get('q','') in i['name']]
+            offset=body['offset']
+            result=dict(items=filtered[offset:offset+25], offset=offset, limit=25,
+                        total=len(filtered), next_offset=offset+25 if offset+25<len(filtered) else None)
+        elif op in ('resources','timeline'):
+            assert body['project_id']=='p25' and 'owner_subject_id' not in body
+            row=dict(project_id='p25',state='ACTIVE',created_at=1700000000)
+            if op=='resources':
+                row.update(resource_id='r',name='Группа клуба',resource_type='GROUP')
+            else:
+                assert owner
+                row.update(event_id='event',command_id='Проверка группы')
+            result=dict(items=[row], total=1, offset=0, limit=25, next_offset=None)
         else:
             raise AssertionError(op)
         return r.fulfill(json=dict(request_id=request_id, result=result))
@@ -88,6 +119,8 @@ with sync_playwright() as p:
     admins = {i:dict(subject_id=i, status=state, rights=['registry.read'], version=7)
               for i,state in [('reader','active'),('revoked','revoked')]}
     invalid = conflict = False
+    legacy = True
+    mismatch = missing = False
     calls, writes = [], []
 
     def button(label):
@@ -129,6 +162,7 @@ with sync_playwright() as p:
     assign = 'Назначить администратором'
     for subject in ['owner','reader','u'*120]:
         card(subject)
+        assert not button('Проекты пользователя').count()
         if subject!='u'*120:
             assert not button(assign).count()
         click('← К списку пользователей')
@@ -142,6 +176,62 @@ with sync_playwright() as p:
     shown('По запросу ничего не найдено')
     click('Сбросить поиск')
     shown('Показаны 1–10 из 14')
+    legacy = False
+    search.fill('e')
+    click('Найти')
+    shown('Показаны 1–10 из 13')
+    shown('только на текущей странице')
+    role_filter = page.get_by_role('combobox', name='Роль')
+    sorting = page.get_by_role('combobox', name='Сортировка')
+    role_filter.select_option(label='Администратор')
+    shown('Видно 1 из 10')
+    click('Следующая страница')
+    shown('На этой странице нет пользователей выбранной роли')
+    role_filter.select_option(label='Пользователь')
+    sorting.select_option(label='Сначала новые')
+    assert 'user-09' in page.locator('.ft-project-name').first.inner_text()
+    sorting.select_option(label='Больше проектов')
+    fits()
+    card('user-09')
+    shown('Регистрация —')
+    shown('Проектов во владении — 26')
+    for mismatch, missing in [(True,False),(False,True)]:
+        click('Проекты пользователя')
+        shown('Не удалось проверить принадлежность проектов')
+        assert 'Чужой проект' not in page.locator('body').inner_text()
+        assert not button('Открыть проект').count()
+        click('← К карточке пользователя')
+    mismatch = missing = False
+    click('Проекты пользователя')
+    shown('Дата создания не указана')
+    assert '1970' not in page.locator('body').inner_text()
+    search.fill('Клуб')
+    click('Найти')
+    shown('Найдено записей — 26')
+    click('Следующая страница')
+    shown('Клуб 25')
+    click('Открыть проект')
+    shown('Группа клуба')
+    assert search.input_value()==''
+    search.fill('Группа')
+    click('Найти')
+    shown('Группа клуба')
+    click('Журнал')
+    shown('Проверка группы')
+    fits()
+    click('Ресурсы')
+    shown('Группа клуба')
+    assert search.input_value()=='Группа'
+    click('← Проекты пользователя')
+    shown('Клуб 25')
+    assert search.input_value()=='Клуб' and button('Предыдущая страница').count()==1
+    click('← К карточке пользователя')
+    shown('Карточка пользователя')
+    click('← К списку пользователей')
+    shown('Показаны 11–13 из 13')
+    assert search.input_value()=='e' and role_filter.input_value()=='Пользователь'
+    assert sorting.input_value()=='projects'
+    role_filter.select_option(label='Все роли')
     search.fill('USER-09')
     click('Найти')
     shown('Показаны 1–1 из 1')
@@ -193,6 +283,18 @@ with sync_playwright() as p:
     click('Повторить')
     card('user-01')
     assert not button(assign).count()
+    click('Проекты пользователя')
+    click('Следующая страница')
+    click('Открыть проект')
+    shown('Группа клуба')
+    assert not button('Журнал').count()
+    click('← Проекты пользователя')
+    click('← К карточке пользователя')
+    click('← К списку пользователей')
+    card('user-02')
+    click('Проекты пользователя')
+    shown('Записей нет')
+    click('← К карточке пользователя')
     click('← К списку пользователей')
     ids.clear()
     click('Обновить список')
@@ -203,4 +305,5 @@ with sync_playwright() as p:
     assert not button('Пользователи платформы').count() and not button('Обзор платформы').count()
     assert set(calls)=={'context','audit'}, calls
     assert not errors and writes==['user-09','revoked','revoked'], (errors,writes)
+    print('PASS owner isolation, legacy contract, null dates, role filter, sort, back navigation')
     print('PASS 320px: 8 counts, 14 users, search, pagination, empty/error, owner, reader, audit, grant, 409')
