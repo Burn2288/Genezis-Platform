@@ -147,9 +147,34 @@ function AtlasContent({
   useLayoutEffect(() => {
     if (entry) setEntry(null);
   }, [entry]);
-  const active = home.activeProject;
+  const context = home.homeContext;
+  const project = home.activeProject;
+  const active =
+    home.viewState === "READY" &&
+    !home.isOffline &&
+    !home.lastError &&
+    context?.subject_id === session.subjectId &&
+    project?.project_id &&
+    project.project_id === context?.active_project_id &&
+    project.community_id &&
+    project.community_id === context.active_community_id &&
+    project.community_id === home.activeCommunityId &&
+    project.community_id === home.homeRead?.community_id
+      ? project
+      : null;
+  const participant =
+    active && ["MEMBER", "APPLICANT"].includes(active.presentation_role);
+  const serviceTools =
+    active &&
+    ["OWNER", "ADMIN", "MODERATOR"].includes(active.presentation_role);
+
+  const canReadForm =
+    home.hasPermittedAction("CR-04.form.versions.list.v1") ||
+    home.hasPermittedAction("CR-04.form.draft.save.v1") ||
+    home.hasPermittedAction("CR-04.form.publish.v1");
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
+  const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
       <h2>Сервис временно недоступен</h2>
@@ -226,12 +251,14 @@ function AtlasContent({
   const unavailable = (
     <p className="at-box">Раздел пока недоступен для вашего аккаунта.</p>
   );
+  const projects =
+    context?.subject_id === session.subjectId ? context?.projects : null;
   const projectList = (
     <>
       {home.lastError ? (
         retry(() => void home.refreshHome())
-      ) : home.homeContext?.projects.length ? (
-        home.homeContext.projects.map((project) => (
+      ) : projects?.length ? (
+        projects.map((project) => (
           <button
             key={project.project_id}
             className="at-link"
@@ -292,8 +319,8 @@ function AtlasContent({
             ? "Платформа владельца"
             : "Платформа администратора",
         )}
-        {home.homeContext?.projects
-          .filter((p) =>
+        {projects
+          ?.filter((p) =>
             platform.context?.spaces.some(
               (s) => s.kind === "project" && s.project_id === p.project_id,
             ),
@@ -319,6 +346,7 @@ function AtlasContent({
     content = (
       <>
         <h1>Главная</h1>
+        {community && participant && link("workspace", active.name)}
         <PersonalProjects
           create={false}
           open={() => go({ kind: "create" })}
@@ -351,7 +379,7 @@ function AtlasContent({
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
           shared={
-            home.homeContext?.projects.length ? (
+            projects?.length ? (
               <>
                 <h2>Доступные сообщества</h2>
                 {projectList}
@@ -362,32 +390,49 @@ function AtlasContent({
       </>
     );
   else if (kind === "workspace")
-    content = home.lastError ? (
-      retry(() => void home.refreshHome())
-    ) : active ? (
-      <>
-        <h1>{active.name}</h1>
-        {link("spaces", "Пространства")}
-        {manage && (
-          <>
-            <h2>Управление</h2>
-            {link("setup", "Настройки проекта")}
-            {link("team", "Команда")}
-            {link("community", "Сообщество")}
-            {link("forms", "Формы")}
-            {link("onboarding", "Анкета")}
-            {link("diagnostics", "Проверка проекта")}
-          </>
-        )}
-        {tools.map(([to, label, allowed]) => allowed && link(to, label))}
-        <details className="at-box">
-          <summary>Подробнее о проекте</summary>
-          {children}
-        </details>
-      </>
-    ) : (
-      projectList
-    );
+    content =
+      home.viewState === "LOADING" ? (
+        <p role="status">Загружаем сообщество…</p>
+      ) : home.lastError ? (
+        retry(() => void home.refreshHome())
+      ) : active ? (
+        <>
+          <h1>{active.name}</h1>
+          {community && link("community", "Сообщество")}
+          {community && link("onboarding", "Анкета")}
+          {link("spaces", "Пространства")}
+          {manage && (
+            <>
+              <h2>Управление</h2>
+              {link("setup", "Настройки проекта")}
+              {link("team", "Команда")}
+              {canReadForm && link("forms", "Формы")}
+              {link("diagnostics", "Проверка проекта")}
+            </>
+          )}
+          {serviceTools &&
+            tools.map(([to, label, allowed]) => allowed && link(to, label))}
+          {serviceTools && (
+            <details className="at-box">
+              <summary>Подробнее о проекте</summary>
+              {children}
+            </details>
+          )}
+        </>
+      ) : (
+        projectList
+      );
+  else if ((kind === "community" || kind === "onboarding") && !community)
+    content =
+      home.viewState === "LOADING" ? (
+        <p role="status">Загружаем сообщество…</p>
+      ) : (
+        <>
+          <h1>Выберите сообщество</h1>
+          <p>Откройте доступный проект, чтобы перейти к анкете.</p>
+          {link("projects", "К проектам")}
+        </>
+      );
   else if (kind === "profile")
     content = (
       <>
@@ -416,16 +461,11 @@ function AtlasContent({
   else if (
     kind === "bootstrap" ||
     (kind === "spaces" && !active) ||
-    ([
-      "setup",
-      "team",
-      "community",
-      "forms",
-      "onboarding",
-      "diagnostics",
-    ].includes(kind) &&
-      !manage) ||
-    tools.some(([to, , allowed]) => to === kind && !allowed) ||
+    (["setup", "team", "forms", "diagnostics"].includes(kind) && !manage) ||
+    (kind === "forms" && !canReadForm) ||
+    tools.some(
+      ([to, , allowed]) => to === kind && (!serviceTools || !allowed),
+    ) ||
     (kind === "plans" && !plans)
   )
     content = unavailable;

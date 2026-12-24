@@ -1,0 +1,159 @@
+"""Run from apps/mini-app after npm run build. Local Chromium, intercepted API only."""
+from shutil import which
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = 'https://local.invalid/app/'
+TENANT = 'personal-78'
+COMMUNITY = 'book-club-23'
+RULES = 'Клуб\n\nДобро пожаловать\n\nКак вы нас нашли?\n\nУважайте друг друга.'
+SCOPE = dict(kind='TENANT', tenant_id=TENANT)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(locale='ru-RU', viewport=dict(width=360, height=740))
+    page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
+    page.set_default_timeout(5000)
+    errors, calls = [], []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def serve(route):
+        path = urlparse(route.request.url).path
+        if path.startswith('/app/assets/'):
+            return route.fulfill(path='dist/' + path[5:])
+        if path.startswith('/app/vendor'):
+            return route.fulfill(body='', content_type='application/javascript')
+        if path.startswith('/app/'):
+            return route.fulfill(path='dist/index.html')
+        if path == '/v2/runtime':
+            return route.fulfill(json=dict(environment='pilot', ft_operator_profile=True,
+                                           capabilities=dict(synthetic_personas=False)))
+
+        def ok(result):
+            route.fulfill(json=dict(request_id='test', result=result, correlation_id='fixture'))
+
+        if 'session.read' in path:
+            return ok(dict(subject_id=actor, session_id='session-' + actor, role='member',
+                           purpose='STANDARD', version=1, capability_version=1))
+        if 'FT.platform.admin' in path:
+            return ok(dict(subject_id=actor, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
+        if 'preferences.read' in path:
+            return route.fulfill(status=403, json={})
+        if 'FT.projects' in path:
+            return ok(dict(version=0, selected_project_id=None, projects=[]))
+        q = route.request.post_data_json
+        if 'home.context' in path:
+            projects = [] if mode == 'empty' else [dict(
+                project_id=TENANT, name='Книжный клуб', version=2, state='ACTIVE',
+                community_id=COMMUNITY, presentation_role=role, default_locale='ru')]
+            return ok(dict(subject_id='other' if mode == 'foreign' else actor, projects=projects,
+                           active_project_id=TENANT if projects else None,
+                           active_community_id=COMMUNITY if projects else None))
+        assert q['scope'] == SCOPE, q
+        data = q['input']
+        if 'home.read' in path:
+            assert data == dict(community_id=COMMUNITY)
+            # Even a projected administrative command must not expose staff UI to applicants.
+            rights = ['CR-04.form.versions.list.v1', 'CR-01.settings.update.v1', 'access.read']
+            return ok(dict(community_id='unrelated' if mode == 'mismatch' else COMMUNITY,
+                           name='Читатели', description='Читаем вместе', publication_state='PUBLISHED',
+                           rules=dict(rules_text=RULES, rules_version=2), rules_version=2,
+                           actions=[] if mode == 'denied' else ['RESUME' if attempt['submission_id'] else 'START'],
+                           onboarding=attempt, grant=dict(state='NONE'), observation='UNKNOWN',
+                           permitted_actions=[dict(command_id=c, resource_id=None) for c in rights]))
+        calls.append(path.split('/')[-1])
+        if 'onboarding.projection' in path:
+            assert data == dict(view='SELF', community_id=COMMUNITY)
+            if mode == 'forbidden':
+                return route.fulfill(status=403, json={})
+            return ok(dict(view='SELF', self=attempt))
+        if 'onboarding.start' in path or 'onboarding.resume' in path:
+            assert data == dict(community_id=COMMUNITY)
+            assert q['expected_version'] == (attempt['version'] or 1)
+            attempt.update(state='IN_PROGRESS', submission_id='submission', form_version=3,
+                           version=attempt['version'] or 1, form_id='form', rules_version=2)
+            return ok(attempt)
+        if 'form.read' in path:
+            assert data == dict(submission_id='submission')
+            return ok(dict(form_id='form', version=3, rules_text=RULES,
+                           choices=[dict(choice_id='friend', label='От друзей', kind='KNOWN')]))
+        if 'draft.save' in path or 'source.submit' in path:
+            assert data['submission_id'] == 'submission' and data['form_version'] == 3
+            assert data['answer']['choice_id'] == 'friend' and q['expected_version'] == attempt['version']
+            if 'source.submit' in path:
+                assert data['accepted_rules'] and data['rules_version'] == 2
+                attempt['state'] = 'SUBMITTED'
+            attempt.update(version=attempt['version'] + 1, answer=data['answer'])
+            return ok(attempt)
+        errors.append(path)
+        route.fulfill(status=403, json={})
+
+    page.route('**/*', serve)
+
+    def button(label):
+        return page.get_by_role('button', name=label, exact=True)
+
+    def private_only():
+        for label in ('Формы', 'Настройки проекта', 'Команда', 'Проверка проекта', 'Заявки'):
+            expect(button(label)).to_have_count(0)
+        expect(page.locator('select')).to_have_count(0)
+        assert 'comm-' not in page.locator('main').inner_text()
+
+    for role in ('MEMBER', 'APPLICANT'):
+        actor, mode = role.lower(), 'normal'
+        attempt = dict(submission_id=None, version=None, state='NOT_STARTED', accepted_rules=False)
+        if role == 'MEMBER':
+            attempt.update(submission_id='submission', version=4, state='IN_PROGRESS',
+                           form_id='form', form_version=3, rules_version=2)
+        page.goto(BASE)
+        button('Книжный клуб').click()
+        expect(button('Анкета')).to_be_visible()
+        private_only()
+        button('Сообщество').click()
+        page.get_by_text('Уважайте друг друга.').wait_for()
+        private_only()
+        button('Моя анкета').click()
+        button('Начать анкету' if role == 'APPLICANT' else 'Продолжить анкету').click()
+        page.get_by_label('От друзей').check()
+        button('Сохранить черновик').click()
+        page.get_by_text('Черновик сохранён.').wait_for()
+        page.get_by_label('Принимаю правила сообщества').check()
+        button('Отправить анкету').click()
+        page.get_by_text('Анкета отправлена.').wait_for()
+        private_only()
+        for path in ('forms', 'setup', 'team', 'diagnostics'):
+            page.goto(BASE + path)
+            page.get_by_text('Раздел пока недоступен', exact=False).wait_for()
+            private_only()
+
+    previous = calls[:]
+    for mode in ('empty', 'foreign', 'mismatch'):
+        for path in ('community', 'onboarding'):
+            page.goto(BASE + path)
+            button('К проектам').wait_for()
+            expect(page.get_by_text('Читаем вместе')).to_have_count(0)
+    assert calls == previous
+    attempt = dict(submission_id=None, version=None, state='NOT_STARTED')
+    mode = 'denied'
+    page.goto(BASE + 'onboarding')
+    page.get_by_text('Сейчас заполнение анкеты недоступно.').wait_for()
+    mode = 'forbidden'
+    page.reload()
+    page.get_by_role('alert').wait_for()
+    expect(button('Начать анкету')).to_have_count(0)
+    actor, role, mode = 'owner', 'OWNER', 'normal'
+    page.goto(BASE + 'workspace')
+    expect(button('Настройки проекта')).to_be_visible()
+    expect(button('Формы')).to_be_visible()
+    button('Сообщество').click()
+    page.get_by_text('Читаем вместе').wait_for()
+    expect(button('Формы')).to_be_visible()
+    actor, role, mode = 'new-member', 'MEMBER', 'empty'
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    button('К проектам').wait_for()
+    expect(page.get_by_text('Читаем вместе')).to_have_count(0)
+    private_only()
+    assert not errors, errors
+    print('PASS MEMBER, APPLICANT, OWNER, missing/foreign context, access denied, save and submit')
+    browser.close()

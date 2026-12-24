@@ -1,7 +1,25 @@
-import { useCallback, useEffect, useState } from "react";
-import { readFrozenForm, readOnboardingProjection } from "../api/onboarding";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  readFrozenForm,
+  readOnboardingProjection,
+  startOnboarding,
+  resumeOnboarding,
+  parseFormText,
+  saveOnboardingDraft,
+  submitOnboardingSource,
+  containsHtmlOrForbiddenControl,
+  normalizeNfcTrim,
+} from "../api/onboarding";
 import type {
   FormChoiceView,
+  FormReadResult,
+  HomeReadResult,
   OnboardingSelfProjection,
   SourceSubmitResult,
 } from "../api/types";
@@ -20,6 +38,7 @@ export type OnboardingWorkspaceStep = "home" | "landing" | "form" | "status";
 export interface OnboardingWorkspaceViewProps {
   readonly initialStep?: OnboardingWorkspaceStep;
   readonly initialCommunityId?: string;
+  readonly onNavigateOnboarding?: () => void;
   readonly onNavigateForms?: () => void;
   readonly onNavigateSettings?: () => void;
   readonly onBackHome?: () => void;
@@ -109,7 +128,61 @@ function resolveInitialCommunity(initialCommunityId?: string): string {
  * backed by PostgreSQL server contracts — NEVER persists onboarding answers,
  * choice IDs, `other_text`, or `accepted_rules` to `localStorage`/`sessionStorage`.
  */
-export function OnboardingWorkspaceView({
+export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
+  const session = useSession();
+  const home = useHome();
+  if (!session.operatorUI) return <LegacyWorkspace {...props} />;
+  const project = home.activeProject;
+  const community = home.homeRead;
+  if (
+    !project ||
+    !community ||
+    !session.authenticated ||
+    !session.subjectId ||
+    home.homeContext?.subject_id !== session.subjectId ||
+    home.viewState !== "READY" ||
+    home.isOffline ||
+    home.lastError ||
+    project.state !== "ACTIVE" ||
+    !project.project_id ||
+    project.project_id !== home.homeContext.active_project_id ||
+    !project.community_id ||
+    project.community_id !== home.homeContext.active_community_id ||
+    project.community_id !== community.community_id ||
+    project.community_id !== props.initialCommunityId
+  )
+    return <p>Сначала выберите доступное сообщество.</p>;
+
+  if (props.initialStep === "home") {
+    const rules = community.rules?.rules_text;
+    return (
+      <section className="at-box">
+        <h1>{community.name}</h1>
+        <p>{community.description}</p>
+        {community.publication_state === "PUBLISHED" && rules ? (
+          <>
+            <h2>Правила сообщества</h2>
+            <p style={{ whiteSpace: "pre-wrap" }}>
+              {parseFormText(rules)?.rules_body ?? rules}
+            </p>
+          </>
+        ) : (
+          <p>Правила пока не опубликованы.</p>
+        )}
+        <button onClick={props.onNavigateOnboarding}>Моя анкета</button>
+        {props.onNavigateForms &&
+          home.hasPermittedAction("CR-04.form.versions.list.v1") && (
+            <button onClick={props.onNavigateForms}>Формы</button>
+          )}
+      </section>
+    );
+  }
+  return (
+    <PersonalApplication tenant={project.project_id} community={community} />
+  );
+}
+
+function LegacyWorkspace({
   initialStep = "home",
   initialCommunityId,
   onNavigateForms,
@@ -132,8 +205,12 @@ export function OnboardingWorkspaceView({
     resolveInitialCommunity(initialCommunityId),
   );
   const [submissionId, setSubmissionId] = useState<string | null>(null);
-  const [selfProj, setSelfProj] = useState<OnboardingSelfProjection | null>(null);
-  const [frozenChoices, setFrozenChoices] = useState<readonly FormChoiceView[]>([]);
+  const [selfProj, setSelfProj] = useState<OnboardingSelfProjection | null>(
+    null,
+  );
+  const [frozenChoices, setFrozenChoices] = useState<readonly FormChoiceView[]>(
+    [],
+  );
 
   useEffect(() => {
     setStep(initialStep);
@@ -417,3 +494,249 @@ export function OnboardingWorkspaceView({
 }
 
 export default OnboardingWorkspaceView;
+
+function PersonalApplication({
+  tenant,
+  community,
+}: {
+  tenant: string;
+  community: HomeReadResult;
+}) {
+  const home = useHome();
+  const scope = { kind: "TENANT" as const, tenant_id: tenant };
+  const community_id = community.community_id;
+  const [self, setSelf] = useState<OnboardingSelfProjection | null>(null);
+  const [form, setForm] = useState<FormReadResult | null>(null);
+  const [choice, choose] = useState("");
+  const [other, describe] = useState("");
+  const [accepted, accept] = useState(false);
+  const [notice, notify] = useState("");
+  const [error, fail] = useState(false);
+  const [busy, wait] = useState(true);
+  const live = useRef(false);
+  const pending = useRef(false);
+
+  async function run(action: () => Promise<void>) {
+    if (pending.current || !live.current) return;
+    pending.current = true;
+    wait(true);
+    notify("");
+    fail(false);
+    try {
+      await action();
+    } catch {
+      setSelf(null);
+      setForm(null);
+      fail(true);
+    } finally {
+      pending.current = false;
+      wait(false);
+    }
+  }
+
+  async function read() {
+    const { result } = await readOnboardingProjection({
+      scope,
+      community_id,
+      view: "SELF",
+    });
+    if (result.view !== "SELF" || !result.self || result.editor) throw Error();
+    return result.self;
+  }
+  useLayoutEffect(() => {
+    live.current = true;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void run(async () => setSelf(await read()));
+    });
+    return () => {
+      cancelled = true;
+      live.current = false;
+    };
+  }, [tenant, community_id]);
+
+  const actions = community.actions ?? [];
+  const resume =
+    self?.state === "IN_PROGRESS" &&
+    actions.includes("RESUME") &&
+    community.onboarding?.submission_id === self.submission_id;
+  const start =
+    (self?.state === "NOT_STARTED" && actions.includes("START")) ||
+    (self?.state === "EXPIRED" && actions.includes("REENTER"));
+  async function open() {
+    if (!self || (!resume && !start)) return;
+    if (resume && (!self.version || !self.submission_id)) throw Error();
+    const { result } = resume
+      ? await resumeOnboarding({
+          scope,
+          community_id,
+          expected_version: self.version!,
+        })
+      : await startOnboarding({ scope, community_id });
+    if (!live.current) return;
+    if (
+      result.state !== "IN_PROGRESS" ||
+      !result.submission_id ||
+      (resume && result.submission_id !== self.submission_id)
+    )
+      throw Error();
+    const current = await read();
+    if (!live.current) return;
+    if (
+      current.state !== "IN_PROGRESS" ||
+      current.submission_id !== result.submission_id ||
+      !current.version ||
+      current.version !== result.version ||
+      !current.rules_version ||
+      current.form_version !== result.form_version
+    )
+      throw Error();
+    const frozen = (
+      await readFrozenForm({ scope, submission_id: result.submission_id })
+    ).result;
+    if (
+      frozen.form_id !== current.form_id ||
+      frozen.version !== current.form_version ||
+      !parseFormText(frozen.rules_text) ||
+      !Array.isArray(frozen.choices)
+    )
+      throw Error();
+    setSelf(current);
+    setForm(frozen);
+    choose(current.answer?.choice_id ?? "");
+    describe(current.answer?.other_text ?? "");
+    accept(current.accepted_rules === true);
+  }
+
+  const selected = form?.choices.find((c) => c.choice_id === choice);
+  const text = selected?.kind === "OTHER" ? normalizeNfcTrim(other) : "";
+  const invalid =
+    Array.from(text).length > 120 || containsHtmlOrForbiddenControl(text);
+  async function save(submit: boolean) {
+    if (
+      !form ||
+      !self?.submission_id ||
+      !self.version ||
+      !self.rules_version ||
+      !selected ||
+      invalid
+    )
+      return;
+    const input = {
+      scope,
+      submission_id: self.submission_id,
+      expected_version: self.version,
+      form_version: form.version,
+      answer: { choice_id: selected.choice_id, other_text: text || null },
+    };
+    if (submit && !accepted) return;
+    const { result } = submit
+      ? await submitOnboardingSource({
+          ...input,
+          rules_version: self.rules_version,
+          accepted_rules: true,
+        })
+      : await saveOnboardingDraft({ ...input, accepted_rules: accepted });
+    if (!live.current) return;
+    if (
+      result.submission_id !== self.submission_id ||
+      !(result.version > self.version) ||
+      result.state !== (submit ? "SUBMITTED" : "IN_PROGRESS")
+    )
+      throw Error();
+    setSelf({ ...self, version: result.version, state: result.state });
+    if (submit) setForm(null);
+    else notify("Черновик сохранён.");
+  }
+
+  const content = form && parseFormText(form.rules_text);
+  return (
+    <section className="at-box">
+      <h1>Моя анкета</h1>
+      <p>{community.name}</p>
+      {error ? (
+        <div role="alert">
+          <p>Не удалось проверить анкету. Обновите данные сообщества.</p>
+          <button onClick={() => void home.refreshHome()}>Обновить</button>
+        </div>
+      ) : content && form ? (
+        <>
+          <h2>{content.heading}</h2>
+          <p>{content.intro}</p>
+          <fieldset disabled={busy} style={{ minWidth: 0 }}>
+            <legend>{content.question}</legend>
+            {form.choices.map((c) => (
+              <label key={c.choice_id}>
+                <input
+                  type="radio"
+                  name="source"
+                  checked={choice === c.choice_id}
+                  onChange={() => {
+                    choose(c.choice_id);
+                    notify("");
+                  }}
+                />
+                {c.label}
+              </label>
+            ))}
+            {selected?.kind === "OTHER" && (
+              <label>
+                Уточните ответ
+                <input
+                  value={other}
+                  onChange={(e) => {
+                    describe(e.target.value);
+                    notify("");
+                  }}
+                />
+              </label>
+            )}
+            {invalid && (
+              <p role="alert">Введите обычный текст до 120 символов.</p>
+            )}
+            <p style={{ whiteSpace: "pre-wrap" }}>{content.rules_body}</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={accepted}
+                onChange={(e) => {
+                  accept(e.target.checked);
+                  notify("");
+                }}
+              />
+              Принимаю правила сообщества
+            </label>
+          </fieldset>
+          <button
+            disabled={busy || invalid || !selected}
+            onClick={() => void run(() => save(false))}
+          >
+            Сохранить черновик
+          </button>
+          <button
+            disabled={busy || invalid || !selected || !accepted}
+            onClick={() => void run(() => save(true))}
+          >
+            Отправить анкету
+          </button>
+          {notice && <p role="status">{notice}</p>}
+        </>
+      ) : !self ? (
+        <p role="status">Проверяем анкету…</p>
+      ) : self.state === "SUBMITTED" ? (
+        <p role="status">Анкета отправлена.</p>
+      ) : community.publication_state === "PUBLISHED" &&
+        community.rules &&
+        (start || resume) ? (
+        <button disabled={busy} onClick={() => void run(open)}>
+          {resume ? "Продолжить анкету" : "Начать анкету"}
+        </button>
+      ) : (
+        <>
+          <p>Сейчас заполнение анкеты недоступно.</p>
+          <button onClick={() => void home.refreshHome()}>Обновить</button>
+        </>
+      )}
+    </section>
+  );
+}
