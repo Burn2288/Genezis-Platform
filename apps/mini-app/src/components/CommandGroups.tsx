@@ -9,10 +9,18 @@ import {
 } from "../api/ftCommands";
 import { readResources, listBindings } from "../api/management";
 import type { PersonalProject } from "../api/ftProjects";
+import { useCommandWatch } from "./useCommandWatch";
+import { useSession } from "../state/sessionContext";
 import { useDraft } from "./sessionDraft";
 
-type Group = { label: string; target: Target };
+type Group = {
+  label: string;
+  target: Target;
+  bot: string;
+  observable: boolean;
+};
 export function CommandGroups({ project }: { project: PersonalProject }) {
+  const { sessionKey, operatorUI, authenticated, loading } = useSession();
   const [groups, set] = useState<Group[]>([]);
   const [selected, pick] = useState("");
   const [revision, refresh] = useState(0);
@@ -43,6 +51,16 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
           );
           if (!group?.resource_id?.trim()) continue;
           options.push({
+            bot: b.bot_id,
+            observable:
+              !!b.bot_id?.trim() &&
+              !!b.custody_receipt_id?.trim() &&
+              Number.isSafeInteger(b.binding_epoch) &&
+              b.binding_epoch > 0 &&
+              Number.isSafeInteger(b.credential_epoch) &&
+              b.credential_epoch > 0 &&
+              group.is_administrator === true &&
+              /^-[1-9][0-9]*$/.test(group.provider_chat_id ?? ""),
             label: `${group.name || group.resource_id} · ${b.bot_id}`,
             target: {
               project_id,
@@ -87,8 +105,19 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
         )}
         <button onClick={() => refresh((x) => x + 1)}>Обновить группы</button>
       </section>
-      {group && (
-        <Editor key={JSON.stringify(group.target)} target={group.target} />
+      {group && sessionKey && authenticated && operatorUI && (
+        <Editor
+          key={JSON.stringify([sessionKey, group.target])}
+          target={group.target}
+          bot={group.bot}
+          scope={sessionKey}
+          observable={
+            group.observable &&
+            !loading &&
+            project.state === "ACTIVE" &&
+            !project.links_stale
+          }
+        />
       )}
     </>
   );
@@ -101,7 +130,17 @@ const actions = {
   disable: "Отключение",
 };
 const date = (n: number) => new Date(n * 1000).toLocaleString("ru-RU");
-function Editor({ target }: { target: Target }) {
+function Editor({
+  target,
+  bot,
+  scope,
+  observable,
+}: {
+  target: Target;
+  bot: string;
+  scope: string;
+  observable: boolean;
+}) {
   const [data, set] = useState<View>();
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
@@ -116,9 +155,15 @@ function Editor({ target }: { target: Target }) {
     : { name: "", reply: "", version: 0 };
   const current = data?.commands.find((r) => r.name === name);
   const changed = (current?.version ?? 0) !== version;
+  const watch = useCommandWatch(target, bot, scope, set);
+  const locked = busy || watch.running;
+  const enabled = data?.commands.some((r) => r.enabled);
+  useEffect(() => {
+    if (!observable) watch.stop();
+  }, [observable]);
   const flight = useRef<AbortController | null>(null);
-  async function run(q: Change, prior?: Revision) {
-    if (flight.current) return;
+  async function run(q: Change, prior?: Revision, initial = false) {
+    if (flight.current || watch.active.current) return;
     const controller = new AbortController();
     flight.current = controller;
     wait(true);
@@ -128,6 +173,7 @@ function Editor({ target }: { target: Target }) {
       const view = await commands(target, q, prior, controller.signal);
       if (controller.signal.aborted) return;
       set(view);
+      if (q.op === "list" && !initial) watch.refreshed();
       if (q.op !== "list") {
         if (q.op === "save") write("");
         notify(
@@ -159,7 +205,7 @@ function Editor({ target }: { target: Target }) {
     }
   }
   useEffect(() => {
-    void run({ op: "list" });
+    void run({ op: "list" }, undefined, true);
     return () => {
       flight.current?.abort();
       flight.current = null;
@@ -170,10 +216,41 @@ function Editor({ target }: { target: Target }) {
     <>
       <section className="at-box ft-command">
         <h2>Команды и ответы</h2>
+        {enabled && observable && (
+          <>
+            <p>
+              Бот может ответить на включённые команды в выбранной группе.
+              Проверка каждые 5 секунд, пока экран открыт.
+            </p>
+            {watch.running ? (
+              <button disabled={watch.stopping} onClick={watch.stop}>
+                {watch.stopping
+                  ? "Завершаем текущую проверку…"
+                  : "Остановить наблюдение"}
+              </button>
+            ) : (
+              <button
+                disabled={busy || watch.needsRefresh}
+                onClick={() => {
+                  if (!flight.current) void watch.start();
+                }}
+              >
+                Начать наблюдение
+              </button>
+            )}
+          </>
+        )}
+        {enabled && !observable && (
+          <p>
+            Для наблюдения нужны подтверждённая группа Telegram и активный бот с
+            правами администратора.
+          </p>
+        )}
+        {watch.message && <p role="alert">{watch.message}</p>}
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        <button disabled={busy} onClick={() => void run({ op: "list" })}>
+        <button disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
         {data && !data.commands.length && (
@@ -199,7 +276,7 @@ function Editor({ target }: { target: Target }) {
               Изменить ответ
             </button>
             <button
-              disabled={busy || name === r.name}
+              disabled={locked || name === r.name}
               onClick={() =>
                 void run(
                   {
@@ -222,7 +299,7 @@ function Editor({ target }: { target: Target }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (
-              !busy &&
+              !locked &&
               !changed &&
               current?.reply !== reply &&
               validName(name) &&
@@ -288,7 +365,7 @@ function Editor({ target }: { target: Target }) {
             ))}
           <button
             disabled={
-              busy ||
+              locked ||
               changed ||
               !validName(name) ||
               !validReply(reply) ||
@@ -309,8 +386,7 @@ function Editor({ target }: { target: Target }) {
           <h2>Доставка ответов</h2>
           {!deliveries.length && (
             <p>
-              Данных о доставке пока нет. Вызовите включённую команду в группе и
-              обновите историю.
+              Данных о доставке пока нет. После вызова команды проверьте журнал.
             </p>
           )}
           {deliveries.map((e) => (

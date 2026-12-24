@@ -164,3 +164,23 @@ export async function commands(
   }
   return v;
 }
+
+// Only the server can resolve the project session, live credentials and rule
+// selectors. Never send a worker cookie or call the internal worker endpoint.
+export async function pollGroup(target: Target) {
+  const result = await ftRequest<{ status: string }>("commands", {
+    op: "poll_membership_event",
+    ...target,
+  });
+  switch (result.status) {
+    case "NO_PROVIDER_UPDATE":
+    case "FT_COMMAND_IGNORED":
+    case "FT_COMMAND_SENT":
+    case "FT_COMMAND_UNKNOWN":
+    case "POLICY_EVALUATED":
+    case "EVALUATION_REPLAY":
+      return result.status;
+    default:
+      throw Error();
+  }
+}
