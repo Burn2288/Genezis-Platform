@@ -17,7 +17,25 @@ CREATE TABLE ft_platform.audit (
  UNIQUE(actor,request_id)
 );
 -- Parameters sid and owner_pin come exclusively from the authenticated server.
-CREATE FUNCTION ft_platform.dispatch(sid text, owner_pin text, req jsonb)
+-- Existing S1 registry: replace both functions, retaining grants and tables.
+-- Mirror native current_telegram_session's subject consistency check only
+-- after verified provider lookup. A subject string alone grants nothing.
+CREATE OR REPLACE FUNCTION ft_platform.verified_users(bot text)
+RETURNS TABLE(subject_id text, external_id text)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog AS $$
+ SELECT identity_id::text,provider_subject FROM (
+   SELECT b.identity_id,b.provider_subject,
+          count(*) OVER (PARTITION BY b.identity_id) AS bindings,
+          count(*) OVER (PARTITION BY b.provider_subject) AS identities
+   FROM dev10_identity.provider_binding b
+   JOIN dev10_identity.internal_identity i ON i.id=b.identity_id AND i.state='ESTABLISHED'
+   WHERE b.audience=bot AND b.provider='TELEGRAM' AND b.state='VERIFIED'
+ ) verified WHERE bindings=1 AND identities=1 AND provider_subject ~ '^[1-9][0-9]{0,19}$'
+ AND identity_id='subj-tg-'||provider_subject
+$$;
+REVOKE ALL ON FUNCTION ft_platform.verified_users(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ft_platform.verified_users(text) TO genezis_runtime;
+CREATE OR REPLACE FUNCTION ft_platform.dispatch(sid text, owner_pin text, req jsonb)
 RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
 DECLARE
  actor_id text;
@@ -44,6 +62,9 @@ BEGIN
  AND i.state='ESTABLISHED' AND b.provider='TELEGRAM' AND b.state='VERIFIED'
  AND ((s.subject_id=a.claimed_owner_subject_id)=(b.provider_subject=owner_pin))
  FOR UPDATE OF a;
+ IF NOT EXISTS(SELECT FROM ft_platform.verified_users(bot) WHERE subject_id=actor_id)
+    OR NOT EXISTS(SELECT FROM ft_platform.verified_users(bot) WHERE subject_id=owner_id AND external_id=owner_pin)
+ THEN RETURN 'denied'; END IF;
  IF actor_id=owner_id THEN
    caps:=ARRAY['registry.read','audit.read','registry.manage'];
  ELSE
@@ -52,6 +73,20 @@ BEGIN
  IF op='context' THEN
    RETURN jsonb_build_object('subject_id',actor_id,'global_owner',actor_id=owner_id,
      'rights',coalesce(caps,ARRAY[]::text[]))::text;
+ ELSIF op='permissions' AND cardinality(caps)>0 THEN
+   answer:=jsonb_build_object('effective',caps,'owner_only',ARRAY['registry.manage'],
+     'assignable',CASE WHEN actor_id=owner_id THEN ARRAY['registry.read','audit.read'] ELSE ARRAY[]::text[] END);
+ ELSIF op='overview' AND 'registry.read'=ANY(caps) THEN
+   SELECT jsonb_build_object(
+    'verified_users',(SELECT count(*) FROM ft_platform.verified_users(bot)),
+    'active_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='active'),
+    'suspended_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='suspended'),
+    'revoked_admins',(SELECT count(*) FROM ft_platform.admin WHERE status='revoked'),
+    'active_projects',(SELECT count(*) FROM jsonb_each(payload#>'{project_team,projects}') WHERE value->>'status'='ACTIVE'),
+    'staged_projects',(SELECT count(*) FROM jsonb_each(payload#>'{project_team,projects}') WHERE value->>'status'='STAGED'),
+    'resources',(SELECT count(*) FROM jsonb_each(payload#>'{management_ops,resources}')),
+    'operations',(SELECT count(*) FROM jsonb_each(payload#>'{management_ops,operations}'))
+   ) INTO STRICT answer FROM dev11_mfa.state WHERE id='isolated-functional';
  ELSIF op='list' AND 'registry.read'=ANY(caps) THEN
    SELECT jsonb_build_object('owner_id',owner_id,'admins',coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.subject_id),'[]'))
    INTO answer FROM ft_platform.admin d;
@@ -63,6 +98,12 @@ BEGIN
    IF EXISTS(SELECT FROM ft_platform.audit WHERE actor=actor_id AND request_id=rid) THEN RETURN 'conflict'; END IF;
    SELECT * INTO prior FROM ft_platform.admin WHERE subject_id=target_id FOR UPDATE;
    IF coalesce(prior.version,0) IS DISTINCT FROM (req->>'expected_version')::bigint THEN RETURN 'conflict'; END IF;
+   IF target_id=actor_id OR EXISTS(SELECT FROM dev10_identity.provider_binding
+      WHERE identity_id=target_id AND audience=bot AND provider='TELEGRAM' AND provider_subject=owner_pin)
+   THEN RETURN 'denied'; END IF;
+   IF op IN ('grant','change','resume') AND NOT EXISTS(
+     SELECT FROM ft_platform.verified_users(bot) WHERE subject_id=target_id AND external_id<>owner_pin
+   ) THEN RETURN 'denied'; END IF;
    IF op IN ('grant','change','resume') AND NOT EXISTS(
      SELECT FROM dev10_identity.internal_identity i JOIN dev10_identity.provider_binding b ON i.id=b.identity_id
      WHERE i.id=target_id AND i.state='ESTABLISHED' AND b.audience=bot AND b.provider='TELEGRAM'
@@ -114,8 +155,8 @@ BEGIN
  caps:=ctx::jsonb->'rights';
  IF (caps ? 'registry.read') IS NOT TRUE OR
     (op='timeline' AND (caps ? 'audit.read') IS NOT TRUE) OR
-    op IS NULL OR op NOT IN ('projects','resources','timeline') OR
-    (op<>'projects' AND coalesce(pid,'')='') OR length(needle)>128 OR
+    op IS NULL OR op NOT IN ('projects','resources','timeline','users') OR
+    (op IN ('resources','timeline') AND coalesce(pid,'')='') OR (op='users' AND pid IS NOT NULL) OR length(needle)>128 OR
     page_size NOT BETWEEN 1 AND 100 OR skip_rows NOT BETWEEN 0 AND 4294967295
  THEN RETURN 'denied'; END IF;
  SELECT payload INTO STRICT snapshot FROM dev11_mfa.state
@@ -145,6 +186,12 @@ BEGIN
    FROM projects JOIN jsonb_each(snapshot#>'{management_ops,operations}') e
      ON e.value->>'tenant_id'=project_id
    WHERE op='timeline' AND e.key=e.value->>'operation_id'
+   UNION ALL
+   SELECT u.subject_id,0::bigint,jsonb_build_object('subject_id',u.subject_id,
+     'global_owner',u.external_id=owner_pin,'admin_status',d.status,'version',coalesce(d.version,0))
+   FROM ft_platform.verified_users((SELECT audience FROM dev10_identity.session WHERE id=sid)) u
+   LEFT JOIN ft_platform.admin d ON d.subject_id=u.subject_id
+   WHERE op='users'
  ), filtered AS (
    SELECT * FROM visible WHERE needle='' OR EXISTS (
      SELECT FROM jsonb_each_text(item) f WHERE strpos(lower(f.value),needle)>0

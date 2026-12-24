@@ -34,7 +34,20 @@
 //! Times are Unix seconds. Newest first, then ID ascending. Pages are live,
 //! refresh from offset zero after concurrent changes. Search covers displayed
 //! IDs, names, states and command/type. Unknown project returns an empty page.
-//! Apply the second SQL transaction alone to upgrade an existing S1 registry.
+//! S3: users (registry.read) accepts q/limit/offset, returns the same page
+//! with subject_id, global_owner, admin_status and version (0 if never granted).
+//! Use subject_id as target_id. No Telegram ID parameter. permissions returns
+//! effective, assignable and owner_only rights. Only owners see assignable rights.
+//! overview (registry.read) returns aggregate counts, no per-user activity.
+//! Existing S1 installations replace dispatch and browse in the migration.
+//!
+//! Proposed offline first grant (not an endpoint): require a separately approved
+//! verifier and a dedicated pinned owner signing key. Bind a one-use signed
+//! mandate to deployment, existing verified subject and binding, exact rights,
+//! expiry, nonce, operation and named authenticated operator. Require an existing
+//! owner claim, current allowlist and an empty registry/history. Check revocation,
+//! reject operator as target, consume nonce and audit both parties atomically.
+//! Installation permits, owner UID and operator access alone never confer rights.
 use super::*;
 
 #[derive(serde::Deserialize)]
@@ -54,20 +67,21 @@ struct Request {
 
 impl Request {
     fn browse(&self) -> bool {
-        matches!(self.operation.as_str(), "projects" | "resources" | "timeline")
+        matches!(self.operation.as_str(), "projects" | "resources" | "timeline" | "users")
     }
 
     fn validate(&self) -> Result<bool, BrowserSessionError> {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
         let mutation = match op {
-            "projects" | "resources" | "timeline" => false,
-            "context" | "list" | "audit" => false,
+            "projects" | "resources" | "timeline" | "users" => false,
+            "context" | "list" | "audit" | "permissions" | "overview" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" => true,
             _ => return Err(invalid),
         };
         if self.browse() {
-            if (op != "projects" && self.project_id.is_none())
+            if (matches!(op, "resources" | "timeline") && self.project_id.is_none())
+                || (op == "users" && self.project_id.is_some())
                 || self.project_id.as_deref().is_some_and(|v| !is_valid_opaque_id(v))
                 || self.q.as_ref().is_some_and(|v| v.chars().count() > 128 || v.chars().any(char::is_control))
                 || self.limit.is_some_and(|v| !(1..=100).contains(&v))
