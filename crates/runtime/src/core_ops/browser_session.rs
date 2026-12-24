@@ -413,7 +413,7 @@ fn fresh_id(prefix: &str) -> Result<String, BrowserSessionError> {
     Ok(format!("{prefix}-{}", random_hex(12)?))
 }
 
-fn fresh_correlation_id() -> String {
+pub(super) fn fresh_correlation_id() -> String {
     match random_hex(10) {
         Ok(hex) => format!("corr-{hex}"),
         Err(_) => format!("corr-dev25-{}", current_unix_secs()),

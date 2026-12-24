@@ -961,6 +961,8 @@ fn handle_contract_dispatch(
     live_state: &LiveReadinessState,
     dispatcher: &Dispatcher,
     browser_service: Option<&BrowserSessionService>,
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    worker_service: Option<&DurableWorkerService>,
     rt_handle: &tokio::runtime::Handle,
 ) -> HttpResponse {
     if !live_state.mode.allows_ingress() {
@@ -1065,6 +1067,39 @@ fn handle_contract_dispatch(
             );
         };
         let meta = build_browser_request_meta(req, bound_addr, live_state);
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if child_id == "FT.commands.v1" && req.body.len() <= 8192 {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct PollGroup {
+                op: String,
+                project_id: String,
+                binding_id: String,
+                resource_id: String,
+            }
+            if let Ok(group) = serde_json::from_slice::<PollGroup>(&req.body) {
+                if group.op == "poll_membership_event" {
+                    if super::browser_session::verify_browser_origin_and_csrf(&meta, true).is_err() {
+                        return HttpResponse::json(403, &json!({"code":"FT_REQUEST_DENIED"}));
+                    }
+                    let Some(cookie) = meta.session_cookie.as_deref() else {
+                        return HttpResponse::json(401, &json!({"code":"SESSION_COOKIE_REQUIRED"}));
+                    };
+                    let Some(worker) = worker_service else {
+                        return HttpResponse::json(503, &json!({"code":"FT_WORKER_UNAVAILABLE"}));
+                    };
+                    return match rt_handle.block_on(worker.poll_ft_group(
+                        cookie, &group.project_id, &group.binding_id, &group.resource_id,
+                    )) {
+                        Ok(status) => HttpResponse::json(200, &json!({
+                            "result":{"status":status},
+                            "correlation_id":super::browser_session::fresh_correlation_id()
+                        })),
+                        Err(e) => HttpResponse::json(e.http_status(), &json!({"code":e.code()})),
+                    };
+                }
+            }
+        }
         let outcome = rt_handle.block_on(svc.dispatch_contract(child_id, &req.body, &meta));
         return HttpResponse::from_browser_outcome(outcome);
     }
@@ -1969,6 +2004,8 @@ fn route_http_request(
             live_state,
             dispatcher,
             browser_service,
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            worker_service,
             rt_handle,
         );
     }
