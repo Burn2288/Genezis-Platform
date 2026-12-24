@@ -95,20 +95,70 @@ def rotate_views(previous,source,target,ns,stage=lambda code: None):
  same_slot(source,target,())
  ro(target)
 
+class BusyExhausted(ValueError): pass
+class UnmountTimeout(ValueError): pass
+
 def unmount(target,prefix=()):
- # A concurrent verifier can briefly hold the file mount busy. Retry only
- # util-linux's explicit EBUSY diagnostic; never force or detach the mount.
+ # Only downstream unmounts before host mutation get the longer budget.
+ # Keep the short host deadline while the downstream target is uncovered.
  env=os.environ.copy();env['LC_ALL']='C'
- deadline=time.monotonic()+3
- for attempt in range(16):
-  remaining=deadline-time.monotonic();require(remaining>0)
-  result=subprocess.run([*prefix,'umount',str(target)],capture_output=True,
-      timeout=remaining,env=env,pass_fds=(() if namespace_fd is None else (namespace_fd,)))
+ delays=(.20,.27,.37,.49,.61,.73,.83,.83,.83,.83,.83) if prefix else (.2,)*15
+ reserve=.5 if prefix else 0
+ deadline=time.monotonic()+(8 if prefix else 3)
+ for attempt in range(len(delays)+1):
+  remaining=deadline-time.monotonic()
+  if remaining<=0 or remaining<reserve: raise BusyExhausted()
+  try:
+   result=subprocess.run([*prefix,'umount',str(target)],capture_output=True,
+       timeout=remaining,env=env,pass_fds=(() if namespace_fd is None else (namespace_fd,)))
+  except subprocess.TimeoutExpired:
+   # Outcome uncertain. Never retry a potentially completed unmount.
+   raise UnmountTimeout() from None
   if result.returncode==0: return
   require(result.returncode==32 and any(line.endswith(b': target is busy.') for line in result.stderr.splitlines()))
-  require(attempt<15)
-  remaining=deadline-time.monotonic();require(remaining>0)
-  time.sleep(min(0.2,remaining))
+  if attempt==len(delays): raise BusyExhausted()
+  remaining=deadline-time.monotonic()-reserve
+  if remaining<=0: raise BusyExhausted()
+  time.sleep(min(delays[attempt],remaining))
+
+# A non-recursive detached clone sees the installer file underneath the bind.
+# Never attach the clone or change propagation. Process exit closes both fds.
+_UNDERLAY = """
+import ctypes,os,stat,sys
+libc=ctypes.CDLL(None)
+parent=os.fsencode(sys.argv[1])
+flags=os.O_CLOEXEC|1  # OPEN_TREE_CLONE, without AT_RECURSIVE
+if hasattr(libc,'open_tree'):
+ root=libc.open_tree(-100,parent,flags)
+elif os.uname().machine=='x86_64':
+ root=libc.syscall(428,-100,parent,flags)  # Linux x86_64 SYS_open_tree
+else:
+ sys.exit(1)
+if root<0: sys.exit(1)
+fd=os.open('context.json',os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=root)
+st=os.fstat(fd)
+if not (stat.S_ISREG(st.st_mode) and st.st_uid==0 and st.st_nlink==1
+        and st.st_mode&0o7777==0o600 and st.st_size<=1048576): sys.exit(1)
+with os.fdopen(fd,'rb') as f: sys.stdout.buffer.write(f.read(1048577))
+"""
+
+def check_underlay(target,ns,expected,now,issued,expires,original_digest):
+ def unique(pairs):
+  result=dict(pairs);require(len(result)==len(pairs));return result
+ command=[sys.executable,'-I','-B','-S','-c',_UNDERLAY,str(target.parent)]
+ data=call(command)
+ require(len(data)<=1048576 and call([*ns,*command])==data)
+ value=json.loads(data,object_pairs_hook=unique)
+ start=timestamp(value.pop('authoritative_utc'))
+ end=timestamp(value.pop('authoritative_until_utc'))
+ require(start<=now and start<end<=start+datetime.timedelta(seconds=300))
+ # After stopped renewal the expired installer file can still pin the
+ # original signed registry. Never accept that exception for a live window.
+ if end<=now and value.get('registry_sha256')==original_digest:
+  value['registry_sha256']=expected['registry_sha256']
+ if end>now: require(issued<=now and end<=expires)
+ require(json.dumps(value,sort_keys=True)==json.dumps(expected,sort_keys=True))
+
 def mounted_replace(source,target,prefix=()):
  if not prefix:
   replace_context(source,target);return
@@ -317,6 +367,9 @@ def run(mode,renewal,public):
    expected['registry_sha256']=sha(reg_bytes)
    refreshed=renew(expected,now,min(timestamp(new['expires_at']),timestamp(n['expires_at'])))
    if ns:
+    stage="UNDERLAY"
+    check_underlay(context,ns,expected,now,max(timestamp(new['issued_at']),timestamp(n['not_before'])),
+                   min(timestamp(new['expires_at']),timestamp(n['expires_at'])),sha(read(root/'operator/release-trust.json')))
     stage="RECONCILE_CHECK"
     require(context_mount(context) and context_mount(context,ns))
     pending=reconcile_source(backing,context,peer,ns,expected,now,
@@ -374,7 +427,9 @@ def run(mode,renewal,public):
    require(root==current.resolve(strict=True) and sha(read(root/'runtime/release.json'))==new['release_manifest_sha256'])
    for p in [registry,context]: ro(p)
   print('FT_CONTEXT_RESTORED_CORE_NOT_STARTED' if restore else ('FT_CONTEXT_REFRESHED_NO_RESTART' if context_only else 'FT_REFRESH_VERIFIED_SERVICE_REMAINS_STOPPED'))
- except Exception:
+ except Exception as error:
+  if isinstance(error,BusyExhausted): print('FT_CONTEXT_EBUSY_EXHAUSTED',file=sys.stderr)
+  if isinstance(error,UnmountTimeout): print('FT_CONTEXT_UMOUNT_TIMEOUT',file=sys.stderr)
   # No raw exception, subprocess output, paths or operator data in journal.
   print('FT_CONTEXT_STAGE_'+stage,file=sys.stderr)
   print(('FT_CONTEXT_REFRESH_FAILED_MANUAL_SERVICE_STOP_REQUIRED' if context_only else 'FT_REFRESH_FAILED_KEEP_STOPPED') if changed else 'FT_REFRESH_REJECTED_UNCHANGED',file=__import__('sys').stderr)
