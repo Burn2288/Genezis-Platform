@@ -108,7 +108,7 @@ export function ProjectConnection({ project }: Props) {
             project={project}
             group={group}
             snapshot={snapshot}
-            key={group?.resource_id ?? "new"}
+            key={JSON.stringify([group?.resource_id, project.connection_assurance_unavailable])}
             refresh={refresh}
           />
         </>
@@ -218,6 +218,13 @@ function ConnectionStep({
       </p>
     ) : (
       <p role="alert">Привязка активна, но права бота не подтверждены.</p>
+    );
+  if (project.connection_assurance_unavailable)
+    return (
+      <p role="status">
+        Чтобы подключить группу и бота, попросите администратора платформы
+        настроить подтверждение действий.
+      </p>
     );
   if (binding && binding.binding_state !== "STAGED")
     return <p role="alert">Проверьте состояние привязки.</p>;

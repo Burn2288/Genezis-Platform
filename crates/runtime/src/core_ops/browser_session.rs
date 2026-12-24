@@ -2868,7 +2868,7 @@ impl BrowserSessionService {
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
-        let value = if child_id == "FT.commands.v1" {
+        let mut value = if child_id == "FT.commands.v1" {
             let actor = if session.telegram_user_id.is_some() {
                 self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?
             } else {
@@ -2898,6 +2898,16 @@ impl BrowserSessionService {
             _ if child_id == "FT.commands.v1" => E::Unavailable("FT_COMMAND_STORAGE_UNAVAILABLE"),
             _ => E::Unavailable("FT_PROJECT_STORAGE_UNAVAILABLE"),
         })?;
+        // Response-only hint, after the workspace operation and all access checks.
+        if child_id == "FT.projects.v1" && self.environment == "pilot" && self.bootstrap_runtime.is_none() {
+            if let Some(projects) = value.get_mut("projects").and_then(Value::as_array_mut) {
+                for project in projects {
+                    if let Some(fields) = project.as_object_mut() {
+                        fields.insert("connection_assurance_unavailable".into(), Value::Bool(true));
+                    }
+                }
+            }
+        }
         Ok(BrowserHttpOutcome::ok(json!({"result":value,"correlation_id":corr})))
     }
 

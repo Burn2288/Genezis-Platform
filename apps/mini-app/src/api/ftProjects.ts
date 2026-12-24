@@ -16,6 +16,7 @@ export type PersonalProject = {
   resource_id: string | null;
   binding_id: string | null;
   links_stale: boolean;
+  connection_assurance_unavailable?: boolean;
 };
 export type Workspace = {
   projects: PersonalProject[];
@@ -54,6 +55,8 @@ function project(p: PersonalProject) {
     ["STAGED", "ACTIVE", "DISABLED"].includes(p.state) &&
     Object.hasOwn(steps, p.step) &&
     typeof p.links_stale === "boolean" &&
+    (p.connection_assurance_unavailable === undefined ||
+      typeof p.connection_assurance_unavailable === "boolean") &&
     (p.resource_id === null || id(p.resource_id)) &&
     (p.binding_id === null || (id(p.binding_id) && id(p.resource_id)))
   );
