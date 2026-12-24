@@ -1621,9 +1621,33 @@ impl DurableWorkerService {
     }
 }
 
+// Only a terminal policy decision may advance the provider offset.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn terminal_membership(out: DurableWorkerOutcome) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+    match out.status.as_str() {
+        "POLICY_EVALUATED" | "EVALUATION_REPLAY" => Ok(out),
+        _ => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft_command_ack_requires_terminal_membership() {
+        for status in ["EVALUATION_ACTIVE", "PROVIDER_EVENT_QUARANTINED", "NO_PROVIDER_UPDATE", "OTHER"] {
+            assert!(matches!(
+                terminal_membership(live_policy_outcome(status, vec![], true)),
+                Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD"))
+            ));
+        }
+        for status in ["POLICY_EVALUATED", "EVALUATION_REPLAY"] {
+            let out = terminal_membership(live_policy_outcome(status, vec![], true)).unwrap();
+            assert_eq!(out.status, status);
+        }
+    }
 
     #[test]
     fn live_profile_never_falls_back_to_fixture_executor() {
@@ -1778,11 +1802,53 @@ impl DurableWorkerService {
     /// Genuine bounded polling producer. Every network operation follows a real
     /// commit; every later phase reauthenticates and resolves the sealed batch.
     async fn execute_live_membership(&self,cookie:&str,request:&DurableWorkerRequest)->Result<DurableWorkerOutcome,WorkerBridgeError> {
-        use crate::{event_inbox::shared::PendingLiveMembershipPoll,rules::shared::{LiveRulesContext,save_live_rule,save_live_input},rule_automation::{bridge,ledger}};
+        use crate::event_inbox::shared::PendingLiveMembershipPoll;
         let wire:LiveMembershipWire=serde_json::from_str(request.request_key.as_deref().ok_or(WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_REQUIRED"))?).map_err(|_|WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_INVALID"))?;
         wire.validate()?;
         if request.op.as_deref()!=Some(wire.op.as_str()) {return Err(WorkerBridgeError::InvalidRequest("LIVE_POLICY_OP_MISMATCH"))}
         let expected=ActiveCredentialExpectation{binding_id:wire.binding_id.clone(),custody_receipt_id:wire.custody_receipt_id.clone(),binding_epoch:wire.binding_epoch,credential_epoch:wire.credential_epoch};
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let operator = super::ft_access::load(&self.config.secrets_dir, "pilot")
+            .map_err(|_| WorkerBridgeError::Forbidden("FT_WORKER_DENIED"))?
+            .is_some();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if operator && wire.op == "poll_membership_event" {
+            use crate::event_inbox::shared::ft_command_worker::{tick, Context, Tick};
+            let WorkerExecutor::Pilot(executor) = &self.executor else {
+                return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
+            };
+            let resource = wire.resource_id.clone();
+            let context = Context {
+                root: &self.config.secrets_dir,
+                environment: "pilot",
+                external_effects_enabled: self.external_effects_enabled,
+                vault: &self.custody,
+                client: executor.provider_client(),
+                expected,
+                resource_id: &resource,
+            };
+            let result = tick(
+                context,
+                self.open_connection().await?.0,
+                || self.begin_authenticated_uow(cookie, 0),
+                |batch| async move {
+                    let out = self.consume_live_membership(cookie, wire, batch, Vec::new()).await?;
+                    terminal_membership(out)
+                },
+            ).await.map_err(|code| match code {
+                "FT_WORKER_BUSY" | "FT_UPDATE_HELD" => WorkerBridgeError::Conflict(code),
+                "FT_WORKER_DENIED" => WorkerBridgeError::Forbidden(code),
+                _ => WorkerBridgeError::Unavailable(code),
+            })?;
+            let status = match result {
+                Tick::Membership(out) => return Ok(out),
+                Tick::Empty => "NO_PROVIDER_UPDATE",
+                Tick::Ignored => "FT_COMMAND_IGNORED",
+                Tick::Sent => "FT_COMMAND_SENT",
+                Tick::Unknown => "FT_COMMAND_UNKNOWN",
+            };
+            return Ok(live_policy_outcome(status, Vec::new(), self.external_effects_enabled));
+        }
         let mut receipts=Vec::new();
         let (ticket,commit)={
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
@@ -1793,7 +1859,28 @@ impl DurableWorkerService {
         };
         let ticket=ticket.release(&commit).map_err(map_mfa_error)?;
         // NO SQL UOW exists here. No caller method/URL/token/raw update/offset.
-        let batch=match &self.executor {WorkerExecutor::Pilot(executor)=>ticket.poll(executor.provider_client()).map_err(map_mfa_error)?,_=>return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"))};
+        let batch = match &self.executor {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            WorkerExecutor::Pilot(_) if operator => {
+                crate::event_inbox::shared::ft_command_worker::empty(ticket)
+            }
+            WorkerExecutor::Pilot(executor) => ticket.poll(executor.provider_client()).map_err(map_mfa_error)?,
+            _ => return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED")),
+        };
+        self.consume_live_membership(cookie, wire, batch, receipts).await
+    }
+
+    async fn consume_live_membership(
+        &self,
+        cookie: &str,
+        wire: LiveMembershipWire,
+        batch: crate::event_inbox::shared::LiveMembershipBatch,
+        mut receipts: Vec<String>,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        use crate::{
+            rules::shared::{LiveRulesContext, save_live_rule, save_live_input},
+            rule_automation::{bridge, ledger},
+        };
         let update_id=batch.update_id();
         if wire.op=="configure_membership_rule" {
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;

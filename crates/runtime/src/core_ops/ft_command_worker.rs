@@ -1,15 +1,5 @@
-// ROOT: include as a private child of event_inbox/shared.rs so only the sealed
-// ingress boundary can construct a LiveMembershipBatch. No raw JSON HTTP port.
-// #[cfg(all(feature="ft-provisioning",target_os="linux"))]
-// pub(crate) mod ft_command_worker {
-//     include!(concat!(env!("CARGO_MANIFEST_DIR"),"/src/core_ops/ft_command_worker.rs"));
-// }
-// In DurableWorkerService::execute_live_membership replace the pilot poll for
-// operator-v1 with tick. Do not also call ticket.poll. Configure via empty()
-// on a freshly committed ticket. Supply a dedicated open_connection().0,
-// begin = || self.begin_authenticated_uow(cookie,0), and consume = |batch|
-// the existing membership path from batch.resolve/receive through its commits.
-// Return Ok only after durable processing. Call from a blocking worker runtime.
+// Child of event_inbox::shared so only sealed ingress constructs live batches.
+// Run tick from a blocking worker runtime with a dedicated lease connection.
 // Never expose provider, update, offset, receipt or credential inputs on HTTP.
 
 use super::{
