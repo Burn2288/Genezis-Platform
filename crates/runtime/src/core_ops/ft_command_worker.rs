@@ -27,14 +27,18 @@ const REMOTE: &str = "FT_WORKER_PROVIDER";
 const BUSY: &str = "FT_WORKER_BUSY";
 const HELD: &str = "FT_UPDATE_HELD";
 
+pub(crate) enum PollSource<'a> {
+    Policy(ActiveCredentialExpectation, &'a str),
+    Commands(ft_commands::GroupSelector<'a>),
+}
+
 pub(crate) struct Context<'a> {
     pub(crate) root: &'a Path,
     pub(crate) environment: &'a str,
     pub(crate) external_effects_enabled: bool,
     pub(crate) vault: &'a PrivateCustody,
     pub(crate) client: &'a TelegramBotApiClient,
-    pub(crate) expected: ActiveCredentialExpectation,
-    pub(crate) resource_id: &'a str,
+    pub(crate) source: PollSource<'a>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -76,14 +80,23 @@ async fn prepare(
     let locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
     let clock = uow.db_utc().await.map_err(|_| DB)?;
     let state = &locked.state;
+    let (expected, resource) = match &ctx.source {
+        PollSource::Policy(expected, resource) => (expected.clone(), *resource),
+        PollSource::Commands(group) => (
+            ft_commands::group_expectation(state, &actor, &mut uow, &clock, *group)
+                .await
+                .map_err(|_| DENIED)?,
+            group.resource,
+        ),
+    };
     let ticket = PendingLiveMembershipPoll::prepare(
         &state.byob,
         &state.authority,
         ctx.vault,
         &actor,
         &uow,
-        ctx.expected.clone(),
-        ctx.resource_id,
+        expected,
+        resource,
         &clock,
     )
     .map_err(|_| DENIED)?;
@@ -184,6 +197,14 @@ enum Route {
     Member,
     Ignore,
 }
+fn poll_route(source: &PollSource<'_>, update: &Value, chat: i64) -> Result<Route> {
+    // Even a membership update for another chat must remain at the queue head.
+    if matches!(source, PollSource::Commands(_)) && update.get("chat_member").is_some() {
+        return Err(HELD);
+    }
+    route(update, chat)
+}
+
 fn route(update: &Value, chat: i64) -> Result<Route> {
     if update.as_object().is_none_or(|o| o.len() != 2) {
         return Err(HELD);
@@ -317,7 +338,7 @@ where
         _ => return Err(HELD),
     };
     let offset = next_offset(row)?;
-    let result = match route(row, chat)? {
+    let result = match poll_route(&ctx.source, row, chat)? {
         Route::Ignore => Tick::Ignored,
         Route::Member => {
             let update = crate::event_inbox::ingress::normalize_live_membership(&rows)
@@ -400,6 +421,19 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_poll_holds_membership_before_ack() {
+        let source = PollSource::Commands(ft_commands::GroupSelector {
+            project: "p",
+            binding: "b",
+            resource: "r",
+        });
+        let member = json!({"update_id":42,"chat_member":{"chat":{"id":-11,"type":"group"}}});
+        assert_eq!(poll_route(&source, &member, -11), Err(HELD));
+        assert_eq!(poll_route(&source, &member, -22), Err(HELD));
+        let message = json!({"update_id":43,"message":{"chat":{"id":-11,"type":"group"},"from":{"is_bot":false}}});
+        assert_eq!(poll_route(&source, &message, -11), Ok(Route::Message));
+    }
     #[test]
     fn one_queue_two_types_and_exact_ack() {
         let first = params(None);
