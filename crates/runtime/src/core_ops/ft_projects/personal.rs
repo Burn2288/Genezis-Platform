@@ -116,6 +116,14 @@ fn root(member: &Membership, id: String) -> CapabilityGrant {
     }
 }
 
+pub(super) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
+    let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
+    if origin.owner != owner || origin.audience != audience || !telegram(owner) {
+        return Err(DENIED);
+    }
+    verify_active(state, id, now)
+}
+
 fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     let owner = &origin.owner;

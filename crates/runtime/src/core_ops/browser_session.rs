@@ -2137,6 +2137,14 @@ impl BrowserSessionService {
             ));
         }
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if self.ft_access_policy()?.is_some() {
+            let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie).await?;
+            if session.telegram_user_id.is_some() {
+                let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                return Ok((uow,actor));
+            }
+        }
         let actor = self
             .actor_from_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
             .await?;
@@ -2839,6 +2847,19 @@ impl BrowserSessionService {
     }
 
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    async fn ft_scoped_actor(
+        &self, uow: &mut IdentityUnitOfWork, session_id: &str, access: &str,
+    ) -> Result<crate::mfa::shared::VerifiedActor, BrowserSessionError> {
+        let current = uow.current_telegram_session(session_id, access).await
+            .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED"))?;
+        super::ft_projects::project_actor(uow, &current, &self.config.secrets_dir, &self.environment)
+            .await.map_err(|code| match code {
+                "FT_PROJECT_STORAGE_UNAVAILABLE" => BrowserSessionError::Unavailable(code),
+                _ => BrowserSessionError::Forbidden("FT_PROJECT_SESSION_REQUIRED"),
+            })
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     async fn personal_workspace(
         &self, child_id: &str, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
@@ -2848,8 +2869,13 @@ impl BrowserSessionService {
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
         let value = if child_id == "FT.commands.v1" {
-            super::ft_commands::execute(
-                uow, &session.session_id, &session.access_token_hash,
+            let actor = if session.telegram_user_id.is_some() {
+                self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?
+            } else {
+                self.actor_from_cookie_in_uow(&mut uow, &key, raw).await?
+            };
+            super::ft_commands::execute_tenant(
+                uow, &actor,
                 &self.config.secrets_dir, &self.environment, body,
             ).await
         } else if session.telegram_user_id.is_some() {

@@ -3208,6 +3208,77 @@ impl IdentityUnitOfWork {
 // This small additive registry records real server-installed bot configuration;
 // it is NOT a synthetic BYOB binding or an owner/grant inserted through SQL.
 // Existing identity/session/provider/receipt/audit tables and constraints stay intact.
+// This session has no independent bearer credential. Only the verified parent
+// WebApp session can resolve its current child via the locked FT aggregate.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+impl IdentityUnitOfWork {
+    pub(crate) async fn issue_ft_project(
+        &mut self, parent: &CurrentTelegramSession, tenant: &str,
+    ) -> Result<String> {
+        use super::session::{SessionScopeKind, SessionPurpose, StoredSessionState};
+        let now = self.db_utc().await?;
+        parent.ensure_uow(self, &now)?;
+        let mut record = parent.record().clone();
+        if record.scope_kind != SessionScopeKind::GlobalOwner
+            || record.purpose != SessionPurpose::Standard || record.state != StoredSessionState::Active
+            || !tenant.starts_with("ft-project-") || record.bootstrap_nomination_id.is_some() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let storage = |_| TransactionError::new(TransactionErrorKind::InvalidState);
+        record.id = super::principal::IdentityId::generate().map_err(storage)?.as_str().to_owned().try_into().map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        record.scope_kind = SessionScopeKind::Tenant;
+        record.tenant_id = Some(tenant.to_owned().try_into().map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?);
+        record.global_owner_id = None;
+        record.created_at = now.value();
+        record.updated_at = now.value();
+        record.last_activity_at = now.value();
+        getrandom::getrandom(&mut record.access_token_hash).map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?;
+        record.refresh_token_hash = record.access_token_hash;
+        record.validate_shape().map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?;
+        let json = session_json(&record)?.to_string();
+        self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n")
+                .bind(json).execute(conn).await?;
+            Ok(())
+        })).await?;
+        let digest = hex32(&record.access_token_hash);
+        self.append_telegram_receipt(&record, "ft.project.session.v1", &digest).await?;
+        Ok(record.id.as_str().to_owned())
+    }
+
+    pub(crate) async fn ft_project_actor(
+        &mut self, parent: &CurrentTelegramSession, tenant: &str, id: &str,
+    ) -> Result<crate::mfa::shared::VerifiedActor> {
+        use super::session::{AuthenticatedSession,SessionScopeKind};
+        let denied = || TransactionError::new(TransactionErrorKind::AuthorityUnavailable);
+        let locked = self.lock_session(id).await?.ok_or_else(denied)?;
+        let record = SessionRecord::from_locked(&locked).map_err(|_| denied())?;
+        let p = parent.record();
+        if p.scope_kind != SessionScopeKind::GlobalOwner || record.scope_kind != SessionScopeKind::Tenant
+            || record.tenant_id.as_ref().map(|v| v.as_str()) != Some(tenant)
+            || record.subject_id != p.subject_id || record.audience != p.audience
+            || record.audience_binding_id != p.audience_binding_id || record.binding_epoch != p.binding_epoch
+            || record.identity_epoch != p.identity_epoch || record.privacy_epoch != p.privacy_epoch
+            || record.session_epoch != p.session_epoch || record.expires_at > p.expires_at
+            || record.hard_expires_at > p.hard_expires_at || record.bootstrap_nomination_id.is_some() {
+            return Err(denied());
+        }
+        let sid = id.to_owned();
+        let subject = parent.subject_id().to_owned();
+        let admitted: bool = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id WHERE r.operation='ft.project.session.v1' AND r.actor_id=$1 AND r.session_id=$2)")
+                .bind(subject).bind(sid).fetch_one(conn).await
+        })).await?;
+        if !admitted { return Err(denied()); }
+        let clock = self.db_utc().await?;
+        parent.ensure_uow(self,&clock)?;
+        let child = CurrentTelegramSession { binding:self.binding(),record,
+            configured_owner:parent.configured_owner,claimed_owner:parent.claimed_owner.clone() };
+        let session = AuthenticatedSession::from_current_telegram(child,self,&clock).map_err(|_| denied())?;
+        crate::mfa::shared::VerifiedActor::from_session(&session,self).map_err(|_| denied())
+    }
+}
+
 use super::audience::{TELEGRAM_PLATFORM_BINDING_ID, TelegramProviderAdmission};
 use super::session::{PendingTelegramSession, TelegramSessionPlan};
 pub(crate) struct TelegramIdentity {

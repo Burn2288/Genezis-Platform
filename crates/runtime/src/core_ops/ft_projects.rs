@@ -8,6 +8,9 @@ mod activation;
 mod personal;
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
 pub(crate) use personal::activate_personal;
+pub(crate) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
+    personal::verify_personal(state, owner, id, audience, now)
+}
 
 use super::home_projection::{
     CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
@@ -34,11 +37,37 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    sessions: BTreeMap<String, ProjectSession>,
     owners: BTreeMap<String, Workspace>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     personal: BTreeMap<String, personal::Origin>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     activated: BTreeMap<String, Activation>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProjectSession {
+    id: String,
+    project: String,
+    expires: i64,
+}
+
+pub(crate) async fn project_actor(
+    uow: &mut IdentityUnitOfWork, parent: &CurrentTelegramSession,
+    root: &Path, environment: &str,
+) -> Result<crate::mfa::shared::VerifiedActor> {
+    authorize(parent, root, environment)?;
+    let locked = store::lock_op(uow).await.map_err(|_| STORAGE)?;
+    let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
+    let nav = &locked.state.ft_projects;
+    let link = nav.sessions.get(parent.session_id()).ok_or(DENIED)?;
+    if link.expires <= now || nav.owners.get(parent.subject_id()).and_then(|w|w.selected.as_ref()) != Some(&link.project) {
+        return Err(DENIED);
+    }
+    verify_personal(&locked.state, parent.subject_id(), &link.project, &parent.record().audience, now)?;
+    uow.ft_project_actor(parent, &link.project, &link.id).await.map_err(|_| DENIED)
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -80,6 +109,7 @@ enum Step {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    Activate { project_id: String, expected_version: u64 },
     List {},
     Create {
         name: String,
@@ -308,6 +338,7 @@ fn apply(
     let ws = state.ft_projects.owners.get(owner);
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
+        Command::Activate { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
             name,
@@ -430,12 +461,32 @@ pub(crate) async fn execute(
     let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
     let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
     current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
-    let (result, op) = apply(
-        &mut locked.state,
-        current.subject_id(),
-        cmd,
-        clock.value().timestamp(),
-    )?;
+    let now = clock.value().timestamp();
+    let (result, op) = if let Command::Activate { project_id, expected_version } = cmd {
+        let owner = current.subject_id();
+        let result = activate_personal(&mut locked.state, owner, &project_id, expected_version, now)?;
+        verify_personal(&locked.state, owner, &project_id, &current.record().audience, now)?;
+        let sessions = &mut locked.state.ft_projects.sessions;
+        sessions.retain(|_, s| s.expires > now);
+        if !sessions.get(current.session_id()).is_some_and(|s| s.project == project_id) {
+            let id = uow.issue_ft_project(&current, &project_id).await.map_err(|_| STORAGE)?;
+            sessions.insert(current.session_id().into(), ProjectSession {
+                id, project: project_id, expires: current.record().expires_at.timestamp(),
+            });
+        }
+        let link = sessions.get(current.session_id()).ok_or(DENIED)?;
+        let actor = uow.ft_project_actor(&current, &link.project, &link.id).await.map_err(|_| DENIED)?;
+        crate::byob::binding::authorize_owner(&locked.state.authority, &actor, &uow,
+            actor.tenant_id().ok_or(DENIED)?, clock.value()).map_err(|_| DENIED)?;
+        (result, Some("ft.projects.activate.v1"))
+    } else {
+        let switch = matches!(&cmd, Command::Switch { .. } | Command::Create { .. });
+        let applied = apply(&mut locked.state, current.subject_id(), cmd, now)?;
+        if switch && applied.1.is_some() {
+            locked.state.ft_projects.sessions.remove(current.session_id());
+        }
+        applied
+    };
     if let Some(operation) = op {
         authorize(&current, secrets_root, environment)?;
         if operation == "ft.projects.create.v1" {
