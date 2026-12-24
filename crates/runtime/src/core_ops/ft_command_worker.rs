@@ -1,0 +1,459 @@
+// ROOT: include as a private child of event_inbox/shared.rs so only the sealed
+// ingress boundary can construct a LiveMembershipBatch. No raw JSON HTTP port.
+// #[cfg(all(feature="ft-provisioning",target_os="linux"))]
+// pub(crate) mod ft_command_worker {
+//     include!(concat!(env!("CARGO_MANIFEST_DIR"),"/src/core_ops/ft_command_worker.rs"));
+// }
+// In DurableWorkerService::execute_live_membership replace the pilot poll for
+// operator-v1 with tick. Do not also call ticket.poll. Configure via empty()
+// on a freshly committed ticket. Supply a dedicated open_connection().0,
+// begin = || self.begin_authenticated_uow(cookie,0), and consume = |batch|
+// the existing membership path from batch.resolve/receive through its commits.
+// Return Ok only after durable processing. Call from a blocking worker runtime.
+// Never expose provider, update, offset, receipt or credential inputs on HTTP.
+
+use super::{
+    CommittedLiveMembershipPoll, IngressCoordinates, LiveMembershipBatch, PendingLiveMembershipPoll,
+};
+use crate::{
+    byob::{custody::PrivateCustody, rotation::ActiveCredentialExpectation},
+    core_ops::{
+        ft_access,
+        ft_commands::{self, Outcome, Pending},
+        telegram_bot_api::TelegramBotApiClient,
+    },
+    identity::store::IdentityUnitOfWork,
+    mfa::{shared::VerifiedActor, store},
+    postgres::PostgresConnection,
+};
+use serde_json::{Value, json};
+use std::{future::Future, path::Path};
+
+type Result<T> = std::result::Result<T, &'static str>;
+type Auth = (IdentityUnitOfWork, VerifiedActor);
+const DENIED: &str = "FT_WORKER_DENIED";
+const DB: &str = "FT_WORKER_STORAGE";
+const REMOTE: &str = "FT_WORKER_PROVIDER";
+const BUSY: &str = "FT_WORKER_BUSY";
+const HELD: &str = "FT_UPDATE_HELD";
+
+pub(crate) struct Context<'a> {
+    pub(crate) root: &'a Path,
+    pub(crate) environment: &'a str,
+    pub(crate) external_effects_enabled: bool,
+    pub(crate) vault: &'a PrivateCustody,
+    pub(crate) client: &'a TelegramBotApiClient,
+    pub(crate) expected: ActiveCredentialExpectation,
+    pub(crate) resource_id: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Tick<T> {
+    Empty,
+    Ignored,
+    Membership(T),
+    Sent,
+    Unknown,
+}
+
+pub(crate) fn empty(ticket: CommittedLiveMembershipPoll) -> LiveMembershipBatch {
+    LiveMembershipBatch {
+        coordinates: ticket.coordinates,
+        subject: ticket.subject,
+        session: ticket.session,
+        update: None,
+    }
+}
+
+fn decimal(s: &str) -> Result<u64> {
+    s.parse::<u64>()
+        .ok()
+        .filter(|v| *v > 0 && *v < 1u64 << 52 && v.to_string() == s)
+        .ok_or(DENIED)
+}
+
+async fn prepare(
+    ctx: &Context<'_>,
+    (mut uow, actor): Auth,
+    previous: Option<&IngressCoordinates>,
+) -> Result<CommittedLiveMembershipPoll> {
+    if !ctx.external_effects_enabled || ctx.environment != "pilot" {
+        return Err(DENIED);
+    }
+    let policy = ft_access::load(ctx.root, ctx.environment)
+        .map_err(|e| e.code())?
+        .ok_or(DENIED)?;
+    let locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
+    let clock = uow.db_utc().await.map_err(|_| DB)?;
+    let state = &locked.state;
+    let ticket = PendingLiveMembershipPoll::prepare(
+        &state.byob,
+        &state.authority,
+        ctx.vault,
+        &actor,
+        &uow,
+        ctx.expected.clone(),
+        ctx.resource_id,
+        &clock,
+    )
+    .map_err(|_| DENIED)?;
+    let pin = &ticket.coordinates;
+    let bot = decimal(&pin.bot_id)?;
+    let chat = pin.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
+    let resource = state
+        .management_ops
+        .resources
+        .get(&pin.resource_id)
+        .ok_or(DENIED)?;
+    let binding = state.byob.bindings.get(&pin.binding_id).ok_or(DENIED)?;
+    if previous.is_some_and(|old| old != pin)
+        || binding.primary_resource_id != pin.resource_id
+        || chat >= 0
+        || chat.to_string() != pin.provider_chat_id
+        || resource.resource_type != "GROUP"
+        || resource.tenant_id != pin.project_id
+        || resource.resource_id != pin.resource_id
+        || resource.provider_chat_id.as_ref() != Some(&pin.provider_chat_id)
+        || !matches!(resource.state.as_str(), "VERIFIED" | "ACTIVE")
+        || state
+            .byob
+            .resources
+            .records
+            .values()
+            .any(|r| r.target.bot_id == pin.bot_id && r.target.resource_id != pin.resource_id)
+    {
+        return Err(DENIED);
+    }
+    // Verify the current tenant owner's Telegram binding and exclude the
+    // platform bot even if somebody presented its credential during intake.
+    let subject = actor.subject_id().to_owned();
+    let audience = actor.audience().to_owned();
+    let ids: Vec<String> = uow
+        .mfa_kernel()
+        .run(move |conn| {
+            Box::pin(async move {
+                sqlx::query_scalar(
+                "SELECT p.provider_subject FROM dev10_identity.provider_binding p
+                 WHERE p.identity_id=$1 AND p.audience=$2 AND p.provider='TELEGRAM'
+                 AND p.state='VERIFIED'
+                 AND EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE enabled)
+                 AND NOT EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE bot_id=$3)"
+            )
+            .bind(subject)
+            .bind(audience)
+            .bind(bot.to_string())
+            .fetch_all(conn)
+            .await
+            })
+        })
+        .await
+        .map_err(|_| DB)?;
+    let [uid] = ids.as_slice() else {
+        return Err(DENIED);
+    };
+    policy.authorize(decimal(uid)?).map_err(|_| DENIED)?;
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| DB)?;
+    let receipt = format!("ft-poll-{:032x}", u128::from_be_bytes(bytes));
+    let (completion, _) = store::write(&mut uow, &actor, locked, "FT.commands.prepare.v1", receipt)
+        .await
+        .map_err(|_| DB)?;
+    let commit = uow.commit_mfa(completion).await.map_err(|_| DB)?;
+    ticket.release(&commit).map_err(|_| DENIED)
+}
+
+fn verified_bot(me: &Value, expected: u64) -> Result<&str> {
+    if me["id"].as_u64() != Some(expected) || me["is_bot"] != true {
+        return Err(DENIED);
+    }
+    me["username"]
+        .as_str()
+        .filter(|s| {
+            (1..=32).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        })
+        .ok_or(DENIED)
+}
+
+fn params(offset: Option<i64>) -> Value {
+    let mut p = json!({"limit":1,"timeout":0,"allowed_updates":["message","chat_member"]});
+    if let Some(n) = offset {
+        p["offset"] = json!(n);
+    }
+    p
+}
+fn next_offset(update: &Value) -> Result<i64> {
+    update["update_id"]
+        .as_i64()
+        .filter(|v| *v > 0 && *v <= i32::MAX as i64)
+        .map(|v| v + 1)
+        .ok_or(HELD)
+}
+#[derive(Debug, PartialEq, Eq)]
+enum Route {
+    Message,
+    Member,
+    Ignore,
+}
+fn route(update: &Value, chat: i64) -> Result<Route> {
+    if update.as_object().is_none_or(|o| o.len() != 2) {
+        return Err(HELD);
+    }
+    let (item, kind) = match (update.get("message"), update.get("chat_member")) {
+        (Some(m), None) => (m, Route::Message),
+        (None, Some(m)) => (m, Route::Member),
+        _ => return Err(HELD),
+    };
+    let id = item["chat"]["id"]
+        .as_i64()
+        .filter(|n| *n != 0)
+        .ok_or(HELD)?;
+    if id != chat {
+        return Ok(Route::Ignore);
+    }
+    if !matches!(item["chat"]["type"].as_str(), Some("group" | "supergroup")) {
+        return Err(HELD);
+    }
+    if kind == Route::Message
+        && (item.get("sender_chat").is_some()
+            || item.get("via_bot").is_some()
+            || item["from"]["is_bot"] != false)
+    {
+        return Ok(Route::Ignore);
+    }
+    Ok(kind)
+}
+fn confirmed(message: &Value, bot: u64, chat: i64) -> Option<i64> {
+    if message["chat"]["id"].as_i64() != Some(chat)
+        || !matches!(
+            message["chat"]["type"].as_str(),
+            Some("group" | "supergroup")
+        )
+        || message["from"]["id"].as_u64() != Some(bot)
+        || message["from"]["is_bot"] != true
+        || !message["date"].as_i64().is_some_and(|d| d > 0)
+        || !message["text"].is_string()
+    {
+        return None;
+    }
+    message["message_id"].as_i64().filter(|v| *v > 0)
+}
+fn matches_ticket(t: &Pending, p: &IngressCoordinates) -> bool {
+    t.bot_id == p.bot_id
+        && t.chat_id.to_string() == p.provider_chat_id
+        && t.project_id == p.project_id
+        && t.resource_id == p.resource_id
+        && t.binding_id == p.binding_id
+        && t.binding_version == p.binding_version
+        && t.binding_epoch == p.binding_epoch
+        && t.credential_epoch == p.credential_epoch
+}
+fn send(
+    ctx: &Context<'_>,
+    fresh: &CommittedLiveMembershipPoll,
+    t: &Pending,
+    username: &str,
+) -> Option<i64> {
+    if !matches_ticket(t, &fresh.coordinates) {
+        return None;
+    }
+    let bot = decimal(&t.bot_id).ok()?;
+    fresh
+        .credential
+        .expose(|token| {
+            let me = ctx.client.get_me(token).ok()?;
+            if verified_bot(&me, bot).ok()? != username {
+                return None;
+            }
+            let member = ctx.client.get_chat_member(token, t.chat_id, bot).ok()?;
+            if member["status"] != "administrator"
+                || member["user"]["id"].as_u64() != Some(bot)
+                || member["user"]["is_bot"] != true
+            {
+                return None;
+            }
+            let result = ctx
+                .client
+                .send_message(token, t.chat_id, &t.reply, None)
+                .ok()?;
+            confirmed(&result, bot, t.chat_id)
+        })
+        .ok()
+        .flatten()
+}
+
+// This connection is dedicated, unpooled, and dropped on every exit including
+// cancellation. No SQL transaction or MFA lock spans a Telegram call.
+async fn lease(db: &mut PostgresConnection, bot: u64) -> Result<()> {
+    let ok: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1::bigint)")
+        .bind(-(bot as i64))
+        .fetch_one(db.connection_mut().map_err(|_| DB)?)
+        .await
+        .map_err(|_| DB)?;
+    if ok { Ok(()) } else { Err(BUSY) }
+}
+
+pub(crate) async fn tick<F, A, E, C, B, T>(
+    ctx: Context<'_>,
+    mut db: PostgresConnection,
+    mut begin: F,
+    consume: C,
+) -> Result<Tick<T>>
+where
+    F: FnMut() -> A,
+    A: Future<Output = std::result::Result<Auth, E>>,
+    C: FnOnce(LiveMembershipBatch) -> B,
+    B: Future<Output = std::result::Result<T, E>>,
+{
+    let ticket = prepare(&ctx, begin().await.map_err(|_| DENIED)?, None).await?;
+    let pin = ticket.coordinates.clone();
+    let bot = decimal(&pin.bot_id)?;
+    let chat = pin.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
+    lease(&mut db, bot).await?;
+    let (username, rows) = ticket
+        .credential
+        .expose(|token| -> Result<_> {
+            let me = ctx.client.get_me(token).map_err(|_| REMOTE)?;
+            let username = verified_bot(&me, bot)?.to_owned();
+            let rows = ctx
+                .client
+                .call_method(token, "getUpdates", &params(None))
+                .map_err(|_| REMOTE)?;
+            Ok((username, rows))
+        })
+        .map_err(|_| DENIED)??;
+    let row = match rows.as_array().ok_or(HELD)?.as_slice() {
+        [] => return Ok(Tick::Empty),
+        [one] => one,
+        _ => return Err(HELD),
+    };
+    let offset = next_offset(row)?;
+    let result = match route(row, chat)? {
+        Route::Ignore => Tick::Ignored,
+        Route::Member => {
+            let update = crate::event_inbox::ingress::normalize_live_membership(&rows)
+                .map_err(|_| HELD)?
+                .ok_or(HELD)?;
+            let batch = LiveMembershipBatch {
+                coordinates: pin.clone(),
+                subject: ticket.subject,
+                session: ticket.session,
+                update: Some(update.clone()),
+            };
+            let outcome = consume(batch).await.map_err(|_| HELD)?;
+            let (mut uow, actor) = begin().await.map_err(|_| DENIED)?;
+            let locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
+            let inbox = &locked.state.event_inbox;
+            let saved = inbox
+                .dedup
+                .get(&pin.bot_id)
+                .and_then(|m| m.get(&update.update_id()))
+                .and_then(|key| inbox.records.get(key))
+                .ok_or(HELD)?;
+            if saved.coordinates != pin || saved.update != update || saved.quarantined {
+                return Err(HELD);
+            }
+            uow.rollback().await.map_err(|_| DB)?;
+            Tick::Membership(outcome)
+        }
+        Route::Message => {
+            let (uow, _) = begin().await.map_err(|_| DENIED)?;
+            let pending = ft_commands::reserve(
+                uow,
+                ctx.root,
+                ctx.environment,
+                &pin.binding_id,
+                &pin.bot_id,
+                &username,
+                row,
+            )
+            .await?;
+            if let Some(t) = pending {
+                // Even a credential change after reservation consumes the
+                // attempt. Never retry an ambiguous sendMessage.
+                let delivery = match begin().await {
+                    Ok(auth) => match prepare(&ctx, auth, Some(&pin)).await {
+                        Ok(current) => send(&ctx, &current, &t, &username),
+                        Err(_) => None,
+                    },
+                    Err(_) => None,
+                };
+                let (uow, _) = begin().await.map_err(|_| DENIED)?;
+                let outcome = delivery.map_or(Outcome::Unknown, |message_id| Outcome::Success {
+                    message_id,
+                });
+                ft_commands::finish(uow, &t, outcome).await?;
+                if delivery.is_some() {
+                    Tick::Sent
+                } else {
+                    Tick::Unknown
+                }
+            } else {
+                Tick::Ignored
+            }
+        }
+    };
+    // ACK exactly the observed head. Telegram confirms only IDs below offset.
+    // Any next item returned here remains unconfirmed for the next tick.
+    let current = prepare(&ctx, begin().await.map_err(|_| DENIED)?, Some(&pin)).await?;
+    lease(&mut db, bot).await?;
+    current
+        .credential
+        .expose(|token| {
+            ctx.client
+                .call_method(token, "getUpdates", &params(Some(offset)))
+        })
+        .map_err(|_| DENIED)?
+        .map_err(|_| REMOTE)?;
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn one_queue_two_types_and_exact_ack() {
+        let first = params(None);
+        assert!(first.get("offset").is_none());
+        assert_eq!(first["allowed_updates"], json!(["message", "chat_member"]));
+        assert_eq!(first["limit"], 1);
+        let row = json!({"update_id":42,"chat_member":{"chat":{"id":-11,"type":"group"}}});
+        assert_eq!(route(&row, -11), Ok(Route::Member));
+        assert_eq!(params(Some(next_offset(&row).unwrap()))["offset"], 43);
+        assert_eq!(next_offset(&json!({"update_id":-1})), Err(HELD));
+        assert_eq!(next_offset(&json!({"update_id":u64::MAX})), Err(HELD));
+    }
+    #[test]
+    fn never_route_foreign_or_automated_messages() {
+        let mut row = json!({"update_id":9,"message":{"chat":{"id":-11,"type":"supergroup"},"from":{"is_bot":false},"text":"/test"}});
+        assert_eq!(route(&row, -11), Ok(Route::Message));
+        assert_eq!(route(&row, -22), Ok(Route::Ignore));
+        row["message"]["from"]["is_bot"] = json!(true);
+        assert_eq!(route(&row, -11), Ok(Route::Ignore));
+        row["message"]["from"]["is_bot"] = json!(false);
+        row["message"]["sender_chat"] = json!({"id":-11});
+        assert_eq!(route(&row, -11), Ok(Route::Ignore));
+        row["chat_member"] = json!({});
+        assert_eq!(route(&row, -11), Err(HELD));
+        assert_eq!(
+            route(&json!({"update_id":1,"callback_query":{}}), -11),
+            Err(HELD)
+        );
+    }
+    #[test]
+    fn require_bot_identity_and_real_message() {
+        let me = json!({"id":19,"is_bot":true,"username":"DemoBot"});
+        assert_eq!(verified_bot(&me, 19), Ok("DemoBot"));
+        assert_eq!(verified_bot(&me, 20), Err(DENIED));
+        assert_eq!(
+            verified_bot(&json!({"id":19,"is_bot":false,"username":"DemoBot"}), 19),
+            Err(DENIED)
+        );
+        let mut m = json!({"chat":{"id":-11,"type":"group"},"message_id":9,"from":me,"date":7,"text":"reply"});
+        assert_eq!(confirmed(&m, 19, -11), Some(9));
+        assert_eq!(confirmed(&m, 19, -22), None);
+        assert_eq!(confirmed(&m, 20, -11), None);
+        assert_eq!(confirmed(&json!(true), 19, -11), None);
+        m["message_id"] = json!(0);
+        assert_eq!(confirmed(&m, 19, -11), None);
+    }
+}
