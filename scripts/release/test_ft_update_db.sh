@@ -118,6 +118,10 @@ BEGIN
  THEN RAISE EXCEPTION 'owner overview or first user page'; END IF;
  IF ft_platform.dispatch('s1','1','{"operation":"grant","request_id":"g","target_id":"subj-tg-2","expected_version":0,"rights":["registry.read"]}')::jsonb->>'status' IS DISTINCT FROM 'active'
  THEN RAISE EXCEPTION 'grant'; END IF;
+ IF (ft_platform.dispatch('s1','1','{"operation":"audit"}')::jsonb
+     @> '[{"operation":"grant","actor":"subj-tg-1","target":"subj-tg-2","previous":null,
+           "result":{"subject_id":"subj-tg-2","status":"active","version":1}}]') IS NOT TRUE
+ THEN RAISE EXCEPTION 'first grant must have a null previous record'; END IF;
  IF (ft_platform.dispatch('s2','1','{"operation":"overview"}')::jsonb
          @> '{"verified_users":2,"active_admins":1}') IS NOT TRUE
  OR (ft_platform.browse('s2','1','{"operation":"users","q":"subj-tg-2"}')::jsonb
@@ -159,4 +163,22 @@ SQL
 update_db cutover 'genezis_ft|f|f|t'
 update_db check 'genezis_ft|f|f|t'
 [[ $(db -c "SET ROLE genezis_runtime; SELECT jsonb_array_length(ft_platform.dispatch('s2','1','{\"operation\":\"list\"}')::jsonb->'admins'),count(*) FROM ft_platform.audit") == '1|1' ]]
+db <<'SQL'
+BEGIN;
+-- Model a pre-upgrade event in the disposable cluster only.
+INSERT INTO ft_platform.audit(actor,request_id,operation,target,previous,result)
+ SELECT actor,'legacy','grant',target,'{"subject_id":null,"rights":null,"status":null,"version":null}',result
+ FROM ft_platform.audit WHERE request_id='g' AND previous IS NULL;
+SET LOCAL ROLE genezis_runtime;
+DO $$
+BEGIN
+ IF ft_platform.dispatch('s1','1','{"operation":"suspend","request_id":"s","target_id":"subj-tg-2","expected_version":1}')::jsonb->>'status'
+    IS DISTINCT FROM 'suspended' THEN RAISE EXCEPTION 'suspension'; END IF;
+ IF (ft_platform.dispatch('s1','1','{"operation":"audit"}')::jsonb @>
+     '[{"request_id":"legacy","previous":null},{"request_id":"s","previous":{"status":"active","version":1},"result":{"version":2}}]') IS NOT TRUE
+ OR NOT EXISTS (SELECT FROM ft_platform.audit WHERE request_id='legacy' AND jsonb_typeof(previous)='object')
+ THEN RAISE EXCEPTION 'legacy projection or nonempty history'; END IF;
+END $$;
+ROLLBACK;
+SQL
 echo FT_UPDATE_DB_PG16_OK

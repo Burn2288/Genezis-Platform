@@ -116,7 +116,13 @@ BEGIN
    INTO answer FROM ft_platform.admin d;
  ELSIF op='audit' AND 'audit.read'=ANY(caps) THEN
    SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY seq DESC),'[]') INTO answer
-   FROM (SELECT * FROM ft_platform.audit WHERE seq<coalesce((req->>'before')::bigint,9223372036854775807)
+   FROM (SELECT seq,actor,request_id,operation,target,
+           -- Old first grants stored a row of nulls after SELECT INTO found no admin.
+           CASE WHEN operation='grant' AND result->>'version'='1'
+                     AND previous='{"subject_id":null,"rights":null,"status":null,"version":null}'::jsonb
+                THEN NULL ELSE previous END AS previous,
+           result,occurred_at
+         FROM ft_platform.audit WHERE seq<coalesce((req->>'before')::bigint,9223372036854775807)
          ORDER BY seq DESC LIMIT 100) e;
  ELSIF actor_id=owner_id AND op IN ('grant','change','suspend','resume','revoke') AND target_id<>owner_id THEN
    IF EXISTS(SELECT FROM ft_platform.audit WHERE actor=actor_id AND request_id=rid) THEN RETURN 'conflict'; END IF;
@@ -145,7 +151,7 @@ BEGIN
    RETURNING * INTO updated;
    answer:=to_jsonb(updated);
    INSERT INTO ft_platform.audit(actor,request_id,operation,target,previous,result)
-   VALUES(actor_id,rid,op,target_id,to_jsonb(prior),answer);
+   VALUES(actor_id,rid,op,target_id,CASE WHEN prior.subject_id IS NOT NULL THEN to_jsonb(prior) END,answer);
  ELSE RETURN 'denied';
  END IF;
  RETURN answer::text;
