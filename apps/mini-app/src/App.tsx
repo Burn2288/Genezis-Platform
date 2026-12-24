@@ -581,31 +581,30 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       );
       break;
     case "community":
+    case "onboarding": {
+      const project = home.activeProject;
+      const operator = session.operatorUI;
+      const manager = project && ["OWNER", "ADMIN"].includes(project.presentation_role);
       screen = (
         <OnboardingWorkspaceView
-          initialStep="home"
-          initialCommunityId={workspaceCommunityId}
-          onNavigateForms={handleGoForms}
-          onNavigateSettings={handleGoSettings}
+          key={operator ? JSON.stringify([
+            session.sessionKey, project?.project_id, project?.community_id,
+            project?.presentation_role, route.kind,
+          ]) : undefined}
+          initialStep={route.kind === "community" ? "home" : "landing"}
+          initialCommunityId={operator ? project?.community_id : workspaceCommunityId}
+          onNavigateForms={!operator || manager ? handleGoForms : undefined}
+          onNavigateSettings={!operator || manager ? handleGoSettings : undefined}
+          onNavigateOnboarding={handleGoOnboarding}
           onBackHome={handleGoHome}
         />
       );
       break;
-    case "onboarding":
-      screen = (
-        <OnboardingWorkspaceView
-          initialStep="landing"
-          initialCommunityId={workspaceCommunityId}
-          onNavigateForms={handleGoForms}
-          onNavigateSettings={handleGoSettings}
-          onBackHome={handleGoHome}
-        />
-      );
-      break;
+    }
     case "forms":
       screen = (
         <FormConfigView
-          initialCommunityId={workspaceCommunityId}
+          initialCommunityId={session.operatorUI ? home.activeProject?.community_id : workspaceCommunityId}
           onNavigateCommunity={(cid) => {
             setWorkspaceCommunityId(cid);
             goTo({ kind: "community" });
@@ -636,7 +635,11 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
           subjectId={session.subjectId ?? ""}
           permittedActions={permittedActionIds}
           onGoOnboarding={handleGoOnboarding}
-          onGoQueue={handleGoQueue}
+          onGoQueue={
+            !session.operatorUI || (canViewQueue &&
+              ["OWNER", "ADMIN", "MODERATOR"].includes(home.activeProject?.presentation_role ?? ""))
+              ? handleGoQueue : undefined
+          }
         />
       );
       break;
@@ -923,11 +926,12 @@ function AppWithSession() {
 
   return (
     <HomeProvider
+      key={session.operatorUI ? session.sessionKey : undefined}
       authenticated={session.authenticated}
       sessionSubjectId={session.subjectId}
       sessionKey={homeSessionIdentityKey}
-      defaultTenantId={session.defaultTenantId}
-      defaultCommunityId={session.defaultCommunityId}
+      defaultTenantId={session.operatorUI ? null : session.defaultTenantId}
+      defaultCommunityId={session.operatorUI ? null : session.defaultCommunityId}
       onUnauthenticated={handleSessionUnauthenticated}
     >
       <AppWithHomeAndPrefs
