@@ -374,3 +374,8 @@ impl LiveMembershipBatch {
         super::ingress::receive(state, context, update, uow, clock)
     }
 }
+
+// Keep construction of live batches inside the sealed ingress boundary.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+#[path = "../core_ops/ft_command_worker.rs"]
+pub(crate) mod ft_command_worker;
