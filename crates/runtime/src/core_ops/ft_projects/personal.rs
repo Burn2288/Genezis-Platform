@@ -1,0 +1,476 @@
+//! Only for operator-v1. Caller verifies the current Telegram session, policy
+//! and DB clock in the locked UOW and commits tenant issuance with this state.
+use super::*;
+use crate::{
+    authority::{
+        model::{Action, CapabilityGrant, Membership, Role, Scope, Status},
+        policy,
+    },
+    core_ops::management_ops::OperationLogRecord,
+    project_team::model::{MemberRecord, MemberStatus, ProjectRecord, ProjectStatus as TeamStatus},
+};
+use chrono::{DateTime, SecondsFormat, Utc};
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Origin {
+    owner: String,
+    session: String,
+    audience: String,
+    created_at: i64,
+    activation: Option<PersonalActivation>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PersonalActivation {
+    member_id: String,
+    grant_id: String,
+    operation_id: String,
+    activated_at: i64,
+}
+
+fn telegram(owner: &str) -> bool {
+    owner
+        .strip_prefix("subj-tg-")
+        .and_then(|s| s.parse::<u64>().ok())
+        .is_some_and(|uid| {
+            uid > 0 && super::super::telegram_auth::telegram_subject_id(uid) == owner
+        })
+}
+
+// Only called when create actually inserted a new draft, never on replay.
+pub(super) fn remember_creation(
+    state: &mut MfaState,
+    id: &str,
+    owner: &str,
+    session: &str,
+    audience: &str,
+    now: i64,
+) -> Result<()> {
+    if !telegram(owner)
+        || session.is_empty()
+        || audience.is_empty()
+        || now <= 0
+        || !id.starts_with("ft-project-")
+        || state.ft_projects.personal.contains_key(id)
+        || owned(state, owner, id, now)?.state != HomeProjectState::Staged
+    {
+        return Err(DENIED);
+    }
+    state.ft_projects.personal.insert(
+        id.into(),
+        Origin {
+            owner: owner.into(),
+            session: session.into(),
+            audience: audience.into(),
+            created_at: now,
+            activation: None,
+        },
+    );
+    Ok(())
+}
+
+// Finite project capabilities matching project_team::authority_bridge. No
+// future catalog additions or diagnostic privileges are inherited.
+fn root(member: &Membership, id: String) -> CapabilityGrant {
+    use Action::*;
+    CapabilityGrant {
+        id,
+        subject_id: member.subject_id.clone(),
+        scope: Scope::Project {
+            project_id: member.project_id.clone(),
+        },
+        actions: [
+            BindingManage,
+            ProjectRead,
+            TeamRead,
+            CapabilityDelegate,
+            FormPublish,
+            AccessManage,
+            ModerationRestrict,
+            TicketSelf,
+            TicketRead,
+            TicketAssign,
+            TicketReview,
+            TicketReply,
+            TicketEscalate,
+            TicketResolve,
+            TicketClose,
+            TicketReopen,
+            AppealReview,
+            SupportAvailability,
+            DataExport,
+            SubmissionPrivacy,
+        ]
+        .into_iter()
+        .collect(),
+        delegable: true,
+        issuer_subject_id: member.subject_id.clone(),
+        parent_grant_id: None,
+        issuer_epoch: member.epoch,
+        subject_epoch: member.epoch,
+        ownership_epoch: 1,
+        version: 1,
+        status: Status::Active,
+        expires_at: None,
+    }
+}
+
+fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
+    let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
+    let owner = &origin.owner;
+    let act = origin.activation.as_ref().ok_or(DENIED)?;
+    let home = owned(state, owner, id, now)?;
+    let team = state.project_team.projects.get(id).ok_or(DENIED)?;
+    let member = state.authority.membership(id, owner).ok_or(DENIED)?;
+    let local = state
+        .project_team
+        .members
+        .get(&act.member_id)
+        .ok_or(DENIED)?;
+    let grant = state.authority.grants.get(&act.grant_id).ok_or(DENIED)?;
+    let audit = state
+        .management_ops
+        .operations
+        .get(&act.operation_id)
+        .ok_or(DENIED)?;
+    if home.state != HomeProjectState::Active
+        || state.authority.projects[id].ownership_epoch != 1
+        || team.id != id
+        || team.status != TeamStatus::Active
+        || team.ownership_epoch != 1
+        || team.owner_subject_id.as_deref() != Some(owner.as_str())
+        || team.candidate_owner_subject_id != *owner
+        || team.audience != origin.audience
+        || team.bootstrap_session_id != origin.session
+        || !team.nomination_id.is_empty()
+        || team.activated_at != Some(act.activated_at)
+        || act.activated_at > now
+        || act.activated_at < origin.created_at
+        || member.id != act.member_id
+        || member.role != Role::Owner
+        || member.status != Status::Active
+        || local.id != member.id
+        || local.project_id != id
+        || local.subject_id != *owner
+        || local.role != Role::Owner
+        || local.status != MemberStatus::Active
+        || local.epoch != member.epoch
+        || grant.id != act.grant_id
+        || grant.subject_id != *owner
+        || grant.issuer_subject_id != *owner
+        || grant.parent_grant_id.is_some()
+        || !matches!(&grant.scope,Scope::Project{project_id} if project_id==id)
+        || !grant.actions.contains(&Action::ProjectRead)
+        || audit.operation_id != act.operation_id
+        || audit.tenant_id != id
+        || audit.actor_subject_id != *owner
+        || audit.command_id != "FT.projects.activate.v1"
+        || audit.state != "SUCCEEDED"
+    {
+        return Err(DENIED);
+    }
+    state.authority.validate().map_err(|_| DENIED)?;
+    policy::current_grant(&state.authority, grant, now).map_err(|_| DENIED)
+}
+
+fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<()> {
+    let owner = &origin.owner;
+    let home = owned(state, owner, id, now)?;
+    let p = &state.authority.projects[id];
+    let pt = &state.project_team;
+    let progress = state.ft_projects.owners[owner]
+        .progress
+        .get(id)
+        .ok_or(DENIED)?;
+    let prefix = format!("{id}:");
+    if origin.activation.is_some()
+        || p.version != 1
+        || p.ownership_epoch != 1
+        || home.state != HomeProjectState::Staged
+        || home.version != 1
+        || home.resource_setup.is_some()
+        || progress.ownership_epoch != 1
+        || progress.resource_id.is_some()
+        || progress.binding_id.is_some()
+        || state.ux_home.communities[&home.community_id]
+            .primary_resource_id
+            .is_some()
+        || pt.projects.contains_key(id)
+        || pt.members.values().any(|m| m.project_id == id)
+        || pt.invitations.values().any(|m| m.project_id == id)
+        || state
+            .authority
+            .memberships
+            .values()
+            .any(|m| m.project_id == id)
+        || state
+            .authority
+            .grants
+            .values()
+            .any(|g| g.scope.project_id() == id)
+        || state
+            .authority
+            .resources
+            .values()
+            .any(|r| r.project_id == id)
+        || state.byob.bindings.values().any(|b| b.project_id == id)
+        || state
+            .management_ops
+            .resources
+            .values()
+            .any(|r| r.tenant_id == id)
+        || state
+            .management_ops
+            .member_capabilities
+            .keys()
+            .any(|k| k.starts_with(&prefix))
+    {
+        return Err(DENIED);
+    }
+    let name = home.name.clone();
+    let member = Membership {
+        id: fresh("ft-member")?,
+        subject_id: owner.clone(),
+        project_id: id.into(),
+        role: Role::Owner,
+        epoch: 1,
+        version: 1,
+        status: Status::Active,
+    };
+    let grant = root(&member, fresh("ft-root")?);
+    let op = fresh("ft-activation")?;
+    if state.authority.memberships.contains_key(&member.id)
+        || pt.members.contains_key(&member.id)
+        || state.authority.grants.contains_key(&grant.id)
+        || state.management_ops.operations.contains_key(&op)
+    {
+        return Err(CONFLICT);
+    }
+    let observed_at = DateTime::<Utc>::from_timestamp(now, 0)
+        .ok_or(INVALID)?
+        .to_rfc3339_opts(SecondsFormat::Secs, true);
+    let a = &mut state.authority;
+    a.version = a.version.checked_add(1).ok_or(CONFLICT)?;
+    let project = a.projects.get_mut(id).ok_or(DENIED)?;
+    project.status = ProjectStatus::Active;
+    project.version = 2;
+    a.memberships.insert(member.id.clone(), member.clone());
+    a.grants.insert(grant.id.clone(), grant.clone());
+    let team = &mut state.project_team;
+    team.version = team.version.checked_add(1).ok_or(CONFLICT)?;
+    team.projects.insert(
+        id.into(),
+        ProjectRecord {
+            id: id.into(),
+            name,
+            version: 2,
+            status: TeamStatus::Active,
+            candidate_owner_subject_id: owner.clone(),
+            bootstrap_session_id: origin.session.clone(),
+            audience: origin.audience.clone(),
+            // No nomination or FIRST_OWNER evidence exists on the personal path.
+            nomination_id: String::new(),
+            nomination_expires_at: 0,
+            owner_subject_id: Some(owner.clone()),
+            ownership_epoch: 1,
+            created_at: origin.created_at,
+            activated_at: Some(now),
+        },
+    );
+    team.members.insert(
+        member.id.clone(),
+        MemberRecord {
+            id: member.id.clone(),
+            project_id: id.into(),
+            subject_id: owner.clone(),
+            role: Role::Owner,
+            epoch: 1,
+            version: 1,
+            status: MemberStatus::Active,
+            source_invitation_id: None,
+            joined_at: now,
+        },
+    );
+    let home = state.ux_home.projects.get_mut(id).ok_or(DENIED)?;
+    home.state = HomeProjectState::Active;
+    home.version = 2;
+    state.management_ops.operations.insert(
+        op.clone(),
+        OperationLogRecord {
+            operation_id: op.clone(),
+            tenant_id: id.into(),
+            resource_id: None,
+            command_id: "FT.projects.activate.v1".into(),
+            actor_subject_id: owner.clone(),
+            state: "SUCCEEDED".into(),
+            local_state: "ACTIVE".into(),
+            external_state: "NOT_REQUIRED".into(),
+            last_confirmed_observation: None,
+            scoped_reason: "Personal project activated by its authenticated creator.".into(),
+            correlation_id: op.clone(),
+            reason_code: "FT_PERSONAL_PROJECT_ACTIVATED".into(),
+            observed_at,
+            created_at_secs: now,
+        },
+    );
+    state
+        .ft_projects
+        .personal
+        .get_mut(id)
+        .ok_or(DENIED)?
+        .activation = Some(PersonalActivation {
+        member_id: member.id,
+        grant_id: grant.id,
+        operation_id: op,
+        activated_at: now,
+    });
+    let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
+    ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
+    ws.progress.get_mut(id).ok_or(DENIED)?.step = Step::Resource;
+    Ok(())
+}
+
+/// Use the workspace version from create, list or switch. On reopen the
+/// browser owns the per-session audit. No grant is added or renewed.
+pub(crate) fn activate_personal(
+    state: &mut MfaState,
+    owner: &str,
+    project_id: &str,
+    expected_version: u64,
+    now: i64,
+) -> Result<Value> {
+    let id = project_id;
+    let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
+    if !telegram(owner)
+        || origin.owner != owner
+        || origin.created_at > now
+        || origin.created_at <= 0
+        || origin.session.is_empty()
+        || origin.audience.is_empty()
+        || !id.starts_with("ft-project-")
+        || state.ft_projects.activated.contains_key(id)
+        || state
+            .ft_projects
+            .activated
+            .values()
+            .any(|a| a.project_id == id)
+        || state.project_team.first_owner_admissions.contains_key(id)
+        || state.project_team.activations.contains_key(id)
+    {
+        return Err(DENIED);
+    }
+    let ws = state.ft_projects.owners.get(owner).ok_or(DENIED)?;
+    let home = owned(state, owner, id, now)?;
+    if ws.version != expected_version || ws.selected.as_deref() != Some(id) {
+        return Err(CONFLICT);
+    }
+    if home.state == HomeProjectState::Staged {
+        let mut candidate = state.clone();
+        promote(&mut candidate, id, origin, now)?;
+        verify_active(&candidate, id, now)?;
+        *state = candidate;
+    } else {
+        verify_active(state, id, now)?;
+    }
+    let mut result = view(state, owner, now);
+    result["project_id"] = json!(id);
+    result["activation_operation_id"] = json!(
+        state.ft_projects.personal[id]
+            .activation
+            .as_ref()
+            .ok_or(DENIED)?
+            .operation_id
+    );
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const OWNER: &str = "subj-tg-42";
+    fn draft() -> (MfaState, String) {
+        let mut s = MfaState::default();
+        let (v, _) = apply(
+            &mut s,
+            OWNER,
+            Command::Create {
+                name: "Test".into(),
+                expected_version: 0,
+                idempotency_key: "first".into(),
+            },
+            10,
+        )
+        .unwrap();
+        let id = v["created_project_id"].as_str().unwrap().to_owned();
+        remember_creation(&mut s, &id, OWNER, "session-42", "bot-1", 10).unwrap();
+        (s, id)
+    }
+    fn reject(s: &mut MfaState, owner: &str, id: &str, v: u64, code: &str) {
+        let before = serde_json::to_vec(s).unwrap();
+        assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
+        assert_eq!(serde_json::to_vec(s).unwrap(), before);
+    }
+    #[test]
+    fn project_only_and_reopen_without_regrant() {
+        let (mut s, id) = draft();
+        let first = activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        assert_eq!(first["version"], 2);
+        assert_eq!(first["projects"][0]["state"], "ACTIVE");
+        assert_eq!(first["projects"][0]["step"], "resource");
+        let g = s.authority.grants.values().next().unwrap();
+        assert_eq!(g.scope.project_id(), id);
+        assert!(!g.actions.contains(&Action::DiagnosticsRead));
+        assert!(g.actions.contains(&Action::BindingManage));
+        assert!(s.project_team.first_owner_admissions.is_empty());
+        assert!(s.project_team.activations.is_empty());
+        assert_eq!(s.project_team.member(&id, OWNER).unwrap().role, Role::Owner);
+        assert_eq!(s.management_ops.operations.len(), 1);
+        reject(&mut s, OWNER, &id, 1, CONFLICT);
+        let before = serde_json::to_vec(&s).unwrap();
+        let mut restored: MfaState = serde_json::from_slice(&before).unwrap();
+        assert_eq!(
+            activate_personal(&mut restored, OWNER, &id, 2, 15).unwrap(),
+            first
+        );
+        assert_eq!(serde_json::to_vec(&restored).unwrap(), before);
+    }
+    #[test]
+    fn foreign_stale_legacy_and_partial_write_denied() {
+        let (mut s, id) = draft();
+        reject(&mut s, "subj-tg-43", &id, 1, DENIED);
+        reject(&mut s, OWNER, &id, 0, CONFLICT);
+        s.project_team.version = u64::MAX;
+        reject(&mut s, OWNER, &id, 1, CONFLICT);
+        s.ft_projects.personal.clear();
+        reject(&mut s, OWNER, &id, 1, DENIED);
+    }
+    #[test]
+    fn expired_revoked_removed_or_changed_owner_cannot_reopen() {
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let mut changed = s.clone();
+        changed
+            .authority
+            .grants
+            .values_mut()
+            .next()
+            .unwrap()
+            .expires_at = Some(15);
+        reject(&mut changed, OWNER, &id, 2, DENIED);
+        let mut changed = s.clone();
+        changed.authority.grants.values_mut().next().unwrap().status = Status::Revoked;
+        reject(&mut changed, OWNER, &id, 2, DENIED);
+        let mut changed = s.clone();
+        changed
+            .project_team
+            .members
+            .values_mut()
+            .next()
+            .unwrap()
+            .status = MemberStatus::Removed;
+        reject(&mut changed, OWNER, &id, 2, DENIED);
+        s.authority.projects.get_mut(&id).unwrap().ownership_epoch += 1;
+        reject(&mut s, OWNER, &id, 2, DENIED);
+    }
+}
