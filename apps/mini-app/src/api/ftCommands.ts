@@ -1,0 +1,166 @@
+import { ftRequest } from "./ftRequest";
+
+export type Target = {
+  project_id: string;
+  binding_id: string;
+  resource_id: string;
+};
+type Action = "save" | "enable" | "disable";
+type Event = {
+  name: string;
+  version: number;
+  at: number;
+  operation_id: string;
+};
+export type Revision = Event & {
+  op: Action;
+  reply: string;
+  enabled: boolean;
+  actor: string;
+};
+type Delivery = Event & {
+  op: "reply";
+  revision_id: string;
+  status: "SUCCESS" | "PENDING" | "UNKNOWN";
+  message_id: number | null;
+  finished_at: number | null;
+};
+type RecordChange = Event & { op: Action; actor: string; status: "SUCCESS" };
+type View = Target & {
+  commands: Revision[];
+  history: Revision[];
+  operations: (RecordChange | Delivery)[];
+};
+export type Change =
+  | { op: "list" }
+  | { op: "save"; name: string; reply: string; expected_version: number }
+  | { op: "enable" | "disable"; name: string; expected_version: number };
+const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
+export const validName = (v: string) =>
+  text(v) && /^\/[a-z0-9_]{1,32}$/.test(v);
+export const validReply = (v: string) =>
+  text(v) && !v.includes("\0") && Array.from(v).length <= 1024;
+const positive = (n: unknown): n is number =>
+  Number.isSafeInteger(n) && Number(n) > 0;
+const time = (n: unknown) => positive(n) && n < 8640000000000;
+function validEvent(e: Event) {
+  return (
+    e &&
+    validName(e.name) &&
+    positive(e.version) &&
+    time(e.at) &&
+    text(e.operation_id)
+  );
+}
+function validRevision(r: Revision) {
+  return (
+    validEvent(r) &&
+    text(r.actor) &&
+    validReply(r.reply) &&
+    typeof r.enabled === "boolean" &&
+    ["save", "enable", "disable"].includes(r.op)
+  );
+}
+
+export async function commands(
+  target: Target,
+  change: Change,
+  before: Revision | undefined,
+  signal: AbortSignal,
+) {
+  const v = await ftRequest<View>("commands", { ...target, ...change }, signal);
+  if (
+    v.project_id !== target.project_id ||
+    v.resource_id !== target.resource_id ||
+    v.binding_id !== target.binding_id ||
+    !Array.isArray(v.commands) ||
+    !Array.isArray(v.history) ||
+    !Array.isArray(v.operations)
+  )
+    throw Error();
+  const versions = new Map<string, Revision>();
+  const latest = new Map<string, Revision>();
+  for (const r of v.history) {
+    if (!validRevision(r) || versions.has(r.operation_id)) throw Error();
+    const prior = latest.get(r.name);
+    if (
+      r.version !== (prior?.version ?? 0) + 1 ||
+      (r.op === "save"
+        ? r.enabled !== (prior?.enabled ?? false)
+        : !prior ||
+          r.reply !== prior.reply ||
+          r.enabled === prior.enabled ||
+          r.enabled !== (r.op === "enable"))
+    )
+      throw Error();
+    versions.set(r.operation_id, r);
+    latest.set(r.name, r);
+  }
+  if (
+    v.commands.length !== latest.size ||
+    new Set(v.commands.map((r) => r.name)).size !== latest.size
+  )
+    throw Error();
+  for (const r of v.commands) {
+    const last = latest.get(r.name);
+    if (
+      !validRevision(r) ||
+      !last ||
+      (
+        [
+          "name",
+          "reply",
+          "enabled",
+          "version",
+          "actor",
+          "at",
+          "op",
+          "operation_id",
+        ] as const
+      ).some((k) => last[k] !== r[k])
+    )
+      throw Error();
+  }
+  const seen = new Set<string>();
+  for (const e of v.operations) {
+    if (!validEvent(e) || seen.has(e.operation_id)) throw Error();
+    seen.add(e.operation_id);
+    const r = versions.get(e.op === "reply" ? e.revision_id : e.operation_id);
+    if (!r || e.name !== r.name || e.version !== r.version) throw Error();
+    if (e.op === "reply") {
+      if (
+        versions.has(e.operation_id) ||
+        !r.enabled ||
+        !["SUCCESS", "PENDING", "UNKNOWN"].includes(e.status) ||
+        (e.status === "SUCCESS"
+          ? !positive(e.message_id)
+          : e.message_id !== null) ||
+        (e.status === "PENDING" ? e.finished_at !== null : !time(e.finished_at))
+      )
+        throw Error();
+    } else if (
+      e.status !== "SUCCESS" ||
+      e.op !== r.op ||
+      e.at !== r.at ||
+      e.actor !== r.actor
+    )
+      throw Error();
+  }
+  if (v.history.some((r) => !seen.has(r.operation_id))) throw Error();
+  if (change.op !== "list") {
+    const saved = latest.get(change.name);
+    if (
+      !saved ||
+      saved.op !== change.op ||
+      saved.version !== change.expected_version + 1 ||
+      saved.reply !== (change.op === "save" ? change.reply : before?.reply) ||
+      saved.enabled !==
+        (change.op === "save"
+          ? (before?.enabled ?? false)
+          : change.op === "enable") ||
+      (before && versions.get(before.operation_id)?.name !== before.name)
+    )
+      throw Error();
+  }
+  return v;
+}

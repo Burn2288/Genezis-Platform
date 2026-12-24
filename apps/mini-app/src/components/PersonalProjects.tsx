@@ -1,3 +1,4 @@
+import { CommandGroups } from "./CommandGroups";
 import { useDraft } from "./sessionDraft";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { newIdempotencyKey } from "../api/client";
@@ -18,7 +19,7 @@ const instructions = {
     "Откройте ресурсы, зарегистрируйте группу или канал и подтвердите право управления. Сохранение шага не подтверждает права.",
   bot: "Добавьте бота в выбранный чат с нужными правами. Передайте токен только в защищённой форме подключения. Проверьте привязку к ресурсу.",
   commands:
-    "Проверьте состояние привязки и права бота. После активации откройте чат и проверьте команды. Здесь команды не отправляются.",
+    "Для команд нужен активный проект и привязанный бот с правами администратора группы. Проверяйте ответы в самом чате.",
 };
 const status = {
   ACTIVE: "Активен",
@@ -229,6 +230,11 @@ export function PersonalProjects({
             </button>
           )}
         </section>
+        {selected.step === "commands" &&
+          selected.state === "ACTIVE" &&
+          !selected.links_stale && (
+            <CommandGroups key={selected.project_id} project={selected} />
+          )}
         {panel && ready && (
           <SetupView
             key={selected.project_id + selected.step}

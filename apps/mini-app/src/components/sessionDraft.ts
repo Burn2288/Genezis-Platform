@@ -10,7 +10,12 @@ export function discardDrafts() {
 }
 
 export function useDraft(
-  field: "projectName" | "adminTarget" | "adminRights" | "search",
+  field:
+    | `command:${string}`
+    | "projectName"
+    | "adminTarget"
+    | "adminRights"
+    | "search",
 ) {
   const { subjectId } = useSession();
   const [value, set] = useState(() =>
