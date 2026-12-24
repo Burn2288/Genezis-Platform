@@ -2847,10 +2847,17 @@ impl BrowserSessionService {
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
-        let value = super::ft_projects::execute(
-            uow, &session.session_id, &session.access_token_hash,
-            &self.config.secrets_dir, &self.environment, body,
-        ).await.map_err(|code| match code {
+        let value = if session.telegram_user_id.is_some() {
+            super::ft_projects::execute(
+                uow, &session.session_id, &session.access_token_hash,
+                &self.config.secrets_dir, &self.environment, body,
+            ).await
+        } else {
+            let actor = self.actor_from_cookie_in_uow(&mut uow, &key, raw).await?;
+            super::ft_projects::execute_tenant(
+                uow, &actor, &self.config.secrets_dir, &self.environment, body,
+            ).await
+        }.map_err(|code| match code {
             "FT_PROJECT_INVALID" => E::InvalidRequest(code),
             "FT_PROJECT_DENIED" => E::Forbidden(code),
             "FT_PROJECT_CONFLICT" => E::VersionConflict(code),
@@ -8902,6 +8909,8 @@ impl BrowserSessionService {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct NativeFirstOwnerHttpRequest {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    ft_draft: Option<super::ft_projects::Draft>,
     request_id: String,
     pre_session_context_ref: String,
     command: management_ops::NativeFirstOwnerCommand,
@@ -9049,6 +9058,13 @@ impl BrowserSessionService {
             trust.ensure_current(&owner, &reviewer, &uow, &clock).map_err(|_|ManagementError::forbidden("CURRENT_FIRST_OWNER_TRUST_REQUIRED"))?;
             let receipt = fresh_id("native-first-owner").map_err(|_|ManagementError::unavailable("RECEIPT_FAILED"))?;
             let outcome = management_ops::apply_native_first_owner(&mut locked, &owner, &reviewer, &executing, &mut uow, &clock, &trust, request.command, &receipt).map_err(|_|ManagementError::forbidden("NATIVE_FIRST_OWNER_DENIED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if let Some(draft) = request.ft_draft.as_ref() {
+                super::ft_projects::attach_admission(
+                    &mut locked, &mut uow, &clock, &owner, trust.nomination(),
+                    outcome.admission.as_ref(), draft, &self.config.secrets_dir, &self.environment,
+                ).map_err(ManagementError::forbidden)?;
+            }
             let mut detail = outcome.detail;
             let mut pending_cookie = None;
             if let Some(admission) = outcome.admission {
