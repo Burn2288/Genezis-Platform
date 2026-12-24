@@ -143,6 +143,7 @@ export function Platform({
     context.rights.includes("registry.manage");
   const registry = context.rights.includes("registry.read");
   const audit = context.rights.includes("audit.read");
+  const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -241,12 +242,31 @@ export function Platform({
       loading(false);
     }
   }
+  if (registry && browse)
+    return (
+      <Browse
+        audit={audit}
+        back={() => {
+          showBrowse(false);
+          void load(false);
+        }}
+      />
+    );
   return (
     <>
       <h1>Управление платформой</h1>
       <button className="at-link" onClick={leave}>
         ← В личное пространство
       </button>
+      {registry && !edit && (
+        <button
+          className="at-link"
+          disabled={busy}
+          onClick={() => showBrowse(true)}
+        >
+          Проекты платформы
+        </button>
+      )}
       <div className="at-tabs">
         {registry && (
           <button
@@ -312,7 +332,8 @@ export function Platform({
           <label>
             Идентификатор пользователя
             <input
-              autoFocus maxLength={128}
+              autoFocus
+              maxLength={128}
               required
               readOnly={!!edit.row}
               value={target}
@@ -402,6 +423,198 @@ export function Platform({
                 ))}
             </section>
           ))}
+        </>
+      )}
+    </>
+  );
+}
+
+type Item = {
+  project_id: string;
+  name?: string;
+  status?: string;
+  state?: string;
+  resource_id?: string;
+  resource_type?: string;
+  command_id?: string;
+  event_id?: string;
+  created_at: number;
+};
+type Page = {
+  items: Item[];
+  total: number;
+  offset: number;
+  limit: number;
+  next_offset: number | null;
+};
+type BrowseMode = "projects" | "resources" | "timeline";
+function Browse({ audit, back }: { audit: boolean; back: () => void }) {
+  const [project, setProject] = useState<Item | null>(null);
+  const [mode, setMode] = useState<BrowseMode>("projects");
+  const [page, setPage] = useState<Page | null>(null);
+  const [query, setQuery] = useState("");
+  const [error, fail] = useState("");
+  const [busy, wait] = useState(true);
+  async function load(
+    operation: BrowseMode,
+    row: Item | null,
+    q = "",
+    offset = 0,
+  ) {
+    if (operation === "timeline" && !audit) return;
+    setMode(operation);
+    setProject(row);
+    setQuery(q);
+    wait(true);
+    fail("");
+    setPage(null);
+    try {
+      const data = await request<Page>(operation, {
+        ...(row ? { project_id: row.project_id } : {}),
+        ...(q ? { q } : {}),
+        offset,
+        limit: 25,
+      });
+      if (
+        !Array.isArray(data.items) ||
+        data.offset !== offset ||
+        data.limit !== 25 ||
+        data.items.length > 25 ||
+        !Number.isSafeInteger(data.total) ||
+        data.total < 0 ||
+        (data.next_offset !== null && data.next_offset !== offset + 25) ||
+        !data.items.every(
+          (i) =>
+            typeof i.project_id === "string" &&
+            (!row || row.project_id === i.project_id) &&
+            Number.isSafeInteger(i.created_at) &&
+            (operation === "timeline"
+              ? typeof i.command_id === "string" &&
+                typeof i.event_id === "string"
+              : typeof i.name === "string") &&
+            (operation === "resources"
+              ? typeof i.resource_id === "string" &&
+                typeof i.resource_type === "string"
+              : true) &&
+            typeof (i.status ?? i.state) === "string",
+        )
+      )
+        throw Error();
+      setPage(data);
+    } catch (e) {
+      fail(message(e));
+    } finally {
+      wait(false);
+    }
+  }
+  useEffect(() => {
+    void load("projects", null);
+  }, []);
+  const captions: Record<string, string> = {
+    ACTIVE: "Активен",
+    STAGED: "Подготовка",
+    VERIFIED: "Подтверждено",
+    DISABLED: "Отключён",
+    FAILED: "Ошибка",
+    PENDING: "В ожидании",
+    COMPLETED: "Завершено",
+  };
+  return (
+    <>
+      <button
+        className="at-link"
+        onClick={() => (project ? void load("projects", null) : back())}
+        disabled={busy}
+      >
+        ← {project ? "Все проекты" : "Управление платформой"}
+      </button>
+      <h1>{project?.name ?? "Проекты платформы"}</h1>
+      {project && (
+        <div className="at-tabs">
+          <button
+            disabled={busy}
+            aria-pressed={mode === "resources"}
+            onClick={() => void load("resources", project)}
+          >
+            Ресурсы
+          </button>
+          {audit && (
+            <button
+              disabled={busy}
+              aria-pressed={mode === "timeline"}
+              onClick={() => void load("timeline", project)}
+            >
+              Журнал
+            </button>
+          )}
+        </div>
+      )}
+      <form
+        className="at-box"
+        key={mode}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!busy)
+            void load(
+              mode,
+              project,
+              String(new FormData(e.currentTarget).get("q") ?? "").trim(),
+            );
+        }}
+      >
+        <label>
+          Поиск по названию, коду или статусу
+          <input name="q" type="search" maxLength={128} />
+        </label>
+        <button disabled={busy}>Найти</button>
+      </form>
+      {busy && <p role="status">Загружаем…</p>}
+      {error && (
+        <section className="at-box" role="alert">
+          <p>{error}</p>
+          <button onClick={() => void load(mode, project, query)}>
+            Обновить
+          </button>
+        </section>
+      )}
+      {page && (
+        <>
+          <p role="status">
+            {page.total ? "Найдено записей — " + page.total : "Записей нет"}
+          </p>
+          {page.items.map((i) => (
+            <article
+              className="at-box"
+              key={i.event_id ?? i.resource_id ?? i.project_id}
+            >
+              <strong>{i.name ?? i.command_id}</strong>
+              <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
+              <time>
+                {new Date(i.created_at * 1000).toLocaleString("ru-RU")}
+              </time>
+              {mode === "projects" && (
+                <button onClick={() => void load("resources", i)}>
+                  Открыть проект
+                </button>
+              )}
+            </article>
+          ))}
+          {page.offset > 0 && (
+            <button
+              onClick={() =>
+                void load(mode, project, query, Math.max(0, page.offset - 25))
+              }
+            >
+              Предыдущая страница
+            </button>
+          )}
+          {page.next_offset !== null && (
+            <button
+              onClick={() => void load(mode, project, query, page.next_offset!)}
+            >
+              Следующая страница
+            </button>
+          )}
         </>
       )}
     </>
