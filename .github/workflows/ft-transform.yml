@@ -37,7 +37,8 @@ jobs:
         run: |
           export NVM_DIR="$HOME/.nvm"
           source "$NVM_DIR/nvm.sh"
-          nvm use 22
+          nvm install 22.14.0
+          test "$(npm --version)" = 10.9.2
           npm ci --ignore-scripts
           npm run build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

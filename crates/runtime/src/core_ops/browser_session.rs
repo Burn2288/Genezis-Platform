@@ -259,7 +259,7 @@ mod platform_admin;
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     #[cfg(feature = "ft-provisioning")]
-    if child_id == "FT.platform.admin.v1" { return true; }
+    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
@@ -2838,6 +2838,27 @@ impl BrowserSessionService {
         Ok((authenticated, now_secs))
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    async fn personal_projects(
+        &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use BrowserSessionError as E;
+        verify_browser_origin_and_csrf(meta, true)?;
+        let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
+        let (mut uow, key) = self.open_uow_and_mac_key().await?;
+        let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
+        let value = super::ft_projects::execute(
+            uow, &session.session_id, &session.access_token_hash,
+            &self.config.secrets_dir, &self.environment, body,
+        ).await.map_err(|code| match code {
+            "FT_PROJECT_INVALID" => E::InvalidRequest(code),
+            "FT_PROJECT_DENIED" => E::Forbidden(code),
+            "FT_PROJECT_CONFLICT" => E::VersionConflict(code),
+            _ => E::Unavailable("FT_PROJECT_STORAGE_UNAVAILABLE"),
+        })?;
+        Ok(BrowserHttpOutcome::ok(json!({"result":value,"correlation_id":corr})))
+    }
+
     /// Main contract entrypoint for all DEV-25 browser & UX contracts under
     /// `POST /v2/contracts/{childID}` (`X-Contract-Manifest: 2`).
     pub async fn dispatch_contract(
@@ -2850,6 +2871,10 @@ impl BrowserSessionService {
         #[cfg(feature = "ft-provisioning")]
         if child_id == "FT.platform.admin.v1" {
             return self.platform_admin(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
+        }
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if child_id == "FT.projects.v1" {
+            return self.personal_projects(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         if self.environment != "synthetic"
             && matches!(
