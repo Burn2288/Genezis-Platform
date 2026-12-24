@@ -7,6 +7,12 @@ const labels = {
   "registry.read": "Просмотр реестра",
   "audit.read": "Просмотр истории",
 };
+const hints = {
+  "registry.read":
+    "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.",
+  "audit.read":
+    "Открывает историю назначений. Для журнала проекта нужен также просмотр реестра.",
+};
 const states = {
   active: "Действует",
   suspended: "Приостановлен",
@@ -32,6 +38,7 @@ type Event = {
   target: string;
   operation: Operation;
   occurred_at: string;
+  previous?: Admin | null;
   result: Admin;
 };
 type Context = {
@@ -152,6 +159,9 @@ export function Platform({
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
+  const [older, loadingOlder] = useState(false);
+  const [olderError, failOlder] = useState("");
+  const paging = useRef(false);
   const [busy, loading] = useState(true);
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
@@ -175,8 +185,13 @@ export function Platform({
     );
   }
   async function load(log: boolean, before?: number) {
-    loading(true);
+    if (paging.current || (log ? !audit : !registry)) return;
+    paging.current = true;
+    if (before) loadingOlder(true);
+    else loading(true);
+    failOlder("");
     fail("");
+    notify("");
     select(null);
     showHistory(log);
     try {
@@ -184,14 +199,22 @@ export function Platform({
         const rows = await request<Event[]>("audit", before ? { before } : {});
         if (
           !Array.isArray(rows) ||
+          rows.length > 100 ||
           !rows.every(
-            (e) =>
+            (e, index) =>
               Number.isSafeInteger(e.seq) &&
+              e.seq > 0 &&
+              e.seq < (index ? rows[index - 1].seq : (before ?? Infinity)) &&
               typeof e.target === "string" &&
               typeof e.actor === "string" &&
               Object.hasOwn(actions, e.operation) &&
               Number.isFinite(Date.parse(e.occurred_at)) &&
-              validAdmin(e.result),
+              validAdmin(e.result) &&
+              e.result.subject_id === e.target &&
+              (e.previous == null ||
+                (validAdmin(e.previous) &&
+                  e.previous.subject_id === e.target &&
+                  e.previous.version + 1 === e.result.version)),
           )
         )
           throw Error();
@@ -210,8 +233,11 @@ export function Platform({
         setAdmins(result.admins);
       }
     } catch (e) {
-      fail(message(e));
+      if (before) failOlder(message(e));
+      else fail(message(e));
     } finally {
+      paging.current = false;
+      loadingOlder(false);
       loading(false);
     }
   }
@@ -327,7 +353,7 @@ export function Platform({
     );
   return (
     <>
-      <h1>Управление платформой</h1>
+      <h1>{registry ? "Управление платформой" : "Аудит платформы"}</h1>
       <button className="at-link" onClick={leave}>
         ← В личное пространство
       </button>
@@ -345,7 +371,7 @@ export function Platform({
           {overview && <Overview />}
           <button
             className="at-link"
-            disabled={busy || !!error}
+            disabled={busy || older || !!error}
             onClick={() => {
               notify("");
               showDirectory(true);
@@ -355,7 +381,7 @@ export function Platform({
           </button>
           <button
             className="at-link"
-            disabled={busy}
+            disabled={busy || older}
             onClick={() => showBrowse(true)}
           >
             Проекты платформы
@@ -365,7 +391,7 @@ export function Platform({
       <div className="at-tabs">
         {registry && (
           <button
-            disabled={busy}
+            disabled={busy || older}
             aria-pressed={!history}
             onClick={() => void load(false)}
           >
@@ -374,7 +400,7 @@ export function Platform({
         )}
         {audit && (
           <button
-            disabled={busy}
+            disabled={busy || older}
             aria-pressed={history}
             onClick={() => void load(true)}
           >
@@ -390,32 +416,17 @@ export function Platform({
         </section>
       ) : busy ? (
         <p role="status">Обновляем данные…</p>
-      ) : history ? (
-        <>
-          <h2>История действий</h2>
-          {!events.length && <p>Действий пока нет.</p>}
-          {events.map((e) => (
-            <article className="at-box" key={e.seq}>
-              <strong>
-                {actions[e.operation]} · {e.target}
-              </strong>
-              <p>Кто изменил — {e.actor}</p>
-              <time>{new Date(e.occurred_at).toLocaleString("ru-RU")}</time>
-              <p>
-                {states[e.result.status]} ·{" "}
-                {e.result.rights
-                  .map((r) => labels[r as keyof typeof labels])
-                  .join(", ")}
-              </p>
-            </article>
-          ))}
-          {more && (
-            <button onClick={() => void load(true, events.at(-1)?.seq)}>
-              Показать более ранние
-            </button>
-          )}
-        </>
-      ) : edit && owner ? (
+      ) : history && audit ? (
+        <AuditHistory
+          events={events}
+          registry={registry}
+          admins={admins}
+          more={more}
+          busy={older}
+          error={olderError}
+          loadMore={() => void load(true, events.at(-1)?.seq)}
+        />
+      ) : !registry ? null : edit && owner ? (
         <form
           className="at-box at-admin"
           onSubmit={(e) => {
@@ -467,20 +478,26 @@ export function Platform({
             <fieldset>
               <legend>Выберите хотя бы одно право</legend>
               {Object.entries(labels).map(([r, label]) => (
-                <label key={r}>
-                  <input
-                    type="checkbox"
-                    checked={rights.includes(r)}
-                    onChange={(e) =>
-                      choose(
-                        e.target.checked
-                          ? [...rights, r]
-                          : rights.filter((x) => x !== r),
-                      )
-                    }
-                  />
-                  {label}
-                </label>
+                <div key={r}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      aria-describedby={`hint-${r}`}
+                      checked={rights.includes(r)}
+                      onChange={(e) =>
+                        choose(
+                          e.target.checked
+                            ? [...rights, r]
+                            : rights.filter((x) => x !== r),
+                        )
+                      }
+                    />
+                    {label}
+                  </label>
+                  <small id={`hint-${r}`}>
+                    {hints[r as keyof typeof hints]}
+                  </small>
+                </div>
               ))}
             </fieldset>
           )}
@@ -1216,6 +1233,208 @@ function Directory({
           )}
         </>
       )}
+    </>
+  );
+}
+
+const eventTitles: Record<Operation, string> = {
+  grant: "Администратор назначен",
+  change: "Права изменены",
+  suspend: "Доступ приостановлен",
+  resume: "Доступ возобновлён",
+  revoke: "Доступ отозван",
+};
+function accessSummary(row: Admin) {
+  if (row.status !== "active") return states[row.status];
+  return (
+    "Действует · " +
+    row.rights.map((r) => labels[r as keyof typeof labels]).join(", ")
+  );
+}
+
+function AuditHistory({
+  events,
+  registry,
+  admins,
+  more,
+  busy,
+  error,
+  loadMore,
+}: {
+  events: Event[];
+  registry: boolean;
+  admins: Admin[];
+  more: boolean;
+  busy: boolean;
+  error: string;
+  loadMore: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [operation, filter] = useState("");
+  const [target, open] = useState("");
+  // Retain version floors across card visits, never a cached permission snapshot.
+  const versions = useRef(new Map<string, number>());
+  const needle = search.trim().toLowerCase();
+  const visible = events.filter(
+    (e) =>
+      (!operation || e.operation === operation) &&
+      (!needle ||
+        e.actor.toLowerCase().includes(needle) ||
+        e.target.toLowerCase().includes(needle)),
+  );
+  if (registry && target) {
+    const known = admins.find((a) => a.subject_id === target)?.version ?? 0;
+    const minimum = events.reduce(
+      (v, e) => (e.target === target ? Math.max(v, e.result.version) : v),
+      known,
+    );
+    return (
+      <CurrentAdmin
+        subject={target}
+        versions={versions.current}
+        minimum={minimum}
+        back={() => open("")}
+      />
+    );
+  }
+  return (
+    <>
+      <h2>История действий</h2>
+      {!events.length ? (
+        <p>Действий пока нет.</p>
+      ) : (
+        <section className="at-box ft-command">
+          <label>
+            Автор или получатель
+            <input
+              type="search"
+              maxLength={128}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Часть идентификатора"
+            />
+          </label>
+          <label>
+            Тип действия
+            <select value={operation} onChange={(e) => filter(e.target.value)}>
+              <option value="">Все действия</option>
+              {Object.entries(eventTitles).map(([op, title]) => (
+                <option key={op} value={op}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small role="status">
+            Среди загруженных записей найдено {visible.length} из{" "}
+            {events.length}.
+          </small>
+          {(search || operation) && (
+            <button
+              onClick={() => {
+                setSearch("");
+                filter("");
+              }}
+            >
+              Сбросить фильтры
+            </button>
+          )}
+        </section>
+      )}
+      {visible.map((e) => (
+        <article className="at-box" key={e.seq}>
+          <strong>{eventTitles[e.operation]}</strong>
+          <time dateTime={e.occurred_at}>
+            {new Date(e.occurred_at).toLocaleString("ru-RU")}
+          </time>
+          <p>Автор — {e.actor}</p>
+          <p>Получатель — {e.target}</p>
+          {e.previous && <p>До изменения — {accessSummary(e.previous)}</p>}
+          <p>После изменения — {accessSummary(e.result)}</p>
+          {registry && (
+            <button disabled={busy} onClick={() => open(e.target)}>
+              Текущая карточка администратора
+            </button>
+          )}
+        </article>
+      ))}
+      {error && <p role="alert">{error}</p>}
+      {more && (
+        <button disabled={busy} onClick={loadMore}>
+          {busy ? "Загружаем…" : "Показать более ранние"}
+        </button>
+      )}
+    </>
+  );
+}
+
+function CurrentAdmin({
+  subject,
+  minimum,
+  versions,
+  back,
+}: {
+  subject: string;
+  minimum: number;
+  versions: Map<string, number>;
+  back: () => void;
+}) {
+  const [revision, reload] = useState(0);
+  const [row, set] = useState<Admin | null>();
+  const [error, fail] = useState("");
+  useEffect(() => {
+    let current = true;
+    request<{ admins: Admin[] }>("list")
+      .then((result) => {
+        if (!Array.isArray(result.admins) || !result.admins.every(validAdmin))
+          throw Error();
+        if (!current) return;
+        const matches = result.admins.filter((a) => a.subject_id === subject);
+        if (
+          matches.length > 1 ||
+          (matches.length &&
+            matches[0].version < Math.max(minimum, versions.get(subject) ?? 0))
+        )
+          throw Error();
+        if (matches[0]) versions.set(subject, matches[0].version);
+        set(matches[0] ?? null);
+      })
+      .catch(() => {
+        if (current)
+          fail("Не удалось подтвердить текущие права. Обновите карточку.");
+      });
+    return () => {
+      current = false;
+    };
+  }, [revision, subject, minimum, versions]);
+  return (
+    <>
+      <button className="at-link" onClick={back}>
+        ← К истории действий
+      </button>
+      <section className="at-box">
+        <h2>Текущая карточка администратора</h2>
+        <strong>{subject}</strong>
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : row === undefined ? (
+          <p role="status">Проверяем реестр…</p>
+        ) : row === null ? (
+          <p>Записи в реестре больше нет.</p>
+        ) : (
+          <p>Текущий доступ — {accessSummary(row)}</p>
+        )}
+        <button
+          disabled={row === undefined && !error}
+          onClick={() => {
+            set(undefined);
+            fail("");
+            reload((n) => n + 1);
+          }}
+        >
+          Обновить карточку
+        </button>
+      </section>
     </>
   );
 }
