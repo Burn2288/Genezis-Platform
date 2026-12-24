@@ -28,7 +28,8 @@
 //! {"request_id":"p1","operation":"projects","q":"north","limit":10}
 //! result = {items,total,offset,limit,next_offset}, null next_offset ends.
 //! Projects expose project_id,name,status (STAGED/ACTIVE),version,created_at,
-//! activated_at. Resources expose project_id,resource_id,name,resource_type,
+//! activated_at and nullable owner_subject_id (optional exact projects filter).
+//! Resources expose project_id,resource_id,name,resource_type,
 //! state,version,created_at,updated_at. Timeline exposes project_id,event_id,
 //! resource_id (nullable),command_id,state,created_at from management operations.
 //! FT drafts share the projects page and overview counts. Their created_at and
@@ -39,6 +40,7 @@
 //! IDs, names, states and command/type. Unknown project returns an empty page.
 //! S3: users (registry.read) accepts q/limit/offset, returns the same page
 //! with subject_id, global_owner, admin_status and version (0 if never granted).
+//! Each user also has registered_at (Unix seconds) and owned_projects (count).
 //! Use subject_id as target_id. No Telegram ID parameter. permissions returns
 //! effective, assignable and owner_only rights. Only owners see assignable rights.
 //! overview (registry.read) returns aggregate counts, no per-user activity.
@@ -63,9 +65,16 @@ struct Request {
     rights: Option<Vec<String>>,
     before: Option<i64>,
     project_id: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_owner_filter")]
+    owner_subject_id: Option<String>,
     q: Option<String>,
     limit: Option<u32>,
     offset: Option<u32>,
+}
+
+// Absence is allowed, but explicit null must not disable the filter.
+fn deserialize_owner_filter<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    <String as serde::Deserialize>::deserialize(d).map(Some)
 }
 
 impl Request {
@@ -76,6 +85,9 @@ impl Request {
     fn validate(&self) -> Result<bool, BrowserSessionError> {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
+        if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
+            return Err(invalid);
+        }
         let mutation = match op {
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" => false,
