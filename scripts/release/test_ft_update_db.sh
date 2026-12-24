@@ -51,7 +51,7 @@ GRANT UPDATE(created_at) ON dev10_identity.session_receipt TO genezis_runtime;
 SET ROLE genezis_runtime;
 \i ft_telegram_application_v1.sql
 INSERT INTO dev10_identity.internal_identity
- SELECT 'subj-tg-'||n,1,now(),now(),'ESTABLISHED',1 FROM generate_series(1,2) n;
+ SELECT 'subj-tg-'||n,1,to_timestamp(1700000000.875+n),now(),'ESTABLISHED',1 FROM generate_series(1,2) n;
 INSERT INTO dev10_identity.provider_binding
  SELECT 'binding-'||n,1,now(),now(),'subj-tg-'||n,'TELEGRAM','bot',n::text,now(),'VERIFIED'
  FROM generate_series(1,2) n;
@@ -124,6 +124,31 @@ BEGIN
          @> '{"total":1,"next_offset":null,"items":[{"subject_id":"subj-tg-2","global_owner":false,"admin_status":"active","version":1}]}') IS NOT TRUE
  OR ft_platform.browse('s2','1','{"operation":"timeline","project_id":"test"}') IS DISTINCT FROM 'denied'
  THEN RAISE EXCEPTION 'registry.read projection or audit gate'; END IF;
+ UPDATE dev11_mfa.state SET payload='{
+   "project_team":{"projects":{"a":{"id":"a","created_at":42,"owner_subject_id":"subj-tg-2"},
+     "b":{"id":"b","created_at":43},"bad":{"id":"bad","owner_subject_id":"subj-tg-1"}}},
+   "authority":{"projects":{"a":{"id":"a","owner_subject_id":"subj-tg-1"},
+     "b":{"id":"b","owner_subject_id":"subj-tg-2"},"bad":{"id":"other","owner_subject_id":"subj-tg-1"},
+     "ft-project-new":{"id":"ft-project-new","owner_subject_id":"subj-tg-1","ownership_epoch":1,"status":"STAGED"}}},
+   "ux_home":{"projects":{"ft-project-new":{"project_id":"ft-project-new","state":"STAGED","community_id":"c"}},
+     "communities":{"c":{"tenant_id":"ft-project-new"}}},
+   "ft_projects":{"owners":{"subj-tg-1":{"progress":{"ft-project-new":{"ownership_epoch":1}}}}}
+ }' WHERE id='isolated-functional';
+ IF (ft_platform.browse('s2','1','{"operation":"users"}')::jsonb @>
+     '{"items":[{"subject_id":"subj-tg-1","registered_at":1700000001,"owned_projects":2},
+                {"subject_id":"subj-tg-2","registered_at":1700000002,"owned_projects":1}]}') IS NOT TRUE
+ OR (ft_platform.browse('s2','1','{"operation":"projects","owner_subject_id":"subj-tg-1","limit":1,"offset":1}')::jsonb
+     @> '{"total":2,"next_offset":null,"items":[{"project_id":"ft-project-new","owner_subject_id":"subj-tg-1",
+          "created_at":null,"activated_at":null}]}') IS NOT TRUE
+ OR (ft_platform.browse('s2','1','{"operation":"projects"}')::jsonb
+     @> '{"total":4,"items":[{"project_id":"bad","owner_subject_id":null},{"project_id":"a","owner_subject_id":"subj-tg-1"}]}') IS NOT TRUE
+ OR (ft_platform.browse('s2','1','{"operation":"projects","owner_subject_id":"subj-tg"}')::jsonb->>'total') IS DISTINCT FROM '0'
+ THEN RAISE EXCEPTION 'user registration or project ownership'; END IF;
+ IF ft_platform.browse('s2','1','{"operation":"users","owner_subject_id":"x"}') IS DISTINCT FROM 'denied'
+ OR ft_platform.browse('s2','1','{"operation":"projects","owner_subject_id":null}') IS DISTINCT FROM 'denied'
+ OR ft_platform.browse('s2','1','{"operation":"projects","owner_subject_id":""}') IS DISTINCT FROM 'denied'
+ OR ft_platform.dispatch('s1','1','{"operation":"context","owner_subject_id":"x"}') IS DISTINCT FROM 'denied'
+ THEN RAISE EXCEPTION 'invalid owner filter'; END IF;
  BEGIN
    UPDATE dev10_identity.session_receipt SET created_at=now();
    RAISE EXCEPTION 'receipt writable';

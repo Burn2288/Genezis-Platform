@@ -72,6 +72,7 @@ DECLARE
  updated ft_platform.admin;
  answer jsonb;
 BEGIN
+ IF req ? 'owner_subject_id' THEN RETURN 'denied'; END IF;
  SELECT s.subject_id,a.claimed_owner_subject_id,a.bot_id INTO STRICT actor_id,owner_id,bot
  FROM dev10_identity.session s
  JOIN dev10_identity.telegram_application a ON a.id=s.audience_binding_id AND a.bot_id=s.audience
@@ -177,6 +178,8 @@ BEGIN
  IF ctx='denied' THEN RETURN 'denied'; END IF;
  caps:=ctx::jsonb->'rights';
  IF (caps ? 'registry.read') IS NOT TRUE OR
+    (req ? 'owner_subject_id' AND (op <> 'projects' OR jsonb_typeof(req->'owner_subject_id') <> 'string'
+      OR length(req->>'owner_subject_id') NOT BETWEEN 1 AND 128 OR req->>'owner_subject_id' ~ '[[:cntrl:]]')) OR
     (op='timeline' AND (caps ? 'audit.read') IS NOT TRUE) OR
     op IS NULL OR op NOT IN ('projects','resources','timeline','users') OR
     (op IN ('resources','timeline') AND coalesce(pid,'')='') OR (op='users' AND pid IS NOT NULL) OR length(needle)>128 OR
@@ -185,16 +188,27 @@ BEGIN
  SELECT payload INTO STRICT snapshot FROM dev11_mfa.state
  WHERE id='isolated-functional' FOR SHARE;
 
- WITH projects AS (
-   SELECT project_id,p FROM ft_platform.project_rows(snapshot)
+ WITH linked AS (
+   SELECT r.project_id,r.p,
+     CASE WHEN a.item->>'id'=r.project_id AND jsonb_typeof(a.item->'owner_subject_id')='string'
+          THEN a.item->>'owner_subject_id' END AS current_owner
+   FROM ft_platform.project_rows(snapshot) r
+   CROSS JOIN LATERAL (SELECT snapshot#>ARRAY['authority','projects',r.project_id] AS item) a
+   WHERE op IN ('users','projects')
+ ), counts AS (
+   SELECT current_owner,count(*) AS owned FROM linked
+   WHERE op='users' AND current_owner IS NOT NULL GROUP BY current_owner
+ ), projects AS (
+   SELECT project_id,p,current_owner FROM linked
    WHERE op='projects' AND (pid IS NULL OR project_id=pid)
+     AND (NOT (req ? 'owner_subject_id') OR current_owner=req->>'owner_subject_id')
    UNION ALL
-   SELECT key,value FROM jsonb_each(snapshot#>'{project_team,projects}')
+   SELECT key,value,NULL::text FROM jsonb_each(snapshot#>'{project_team,projects}')
    WHERE op IN ('resources','timeline') AND key=pid AND key=value->>'id'
  ), visible AS (
    SELECT project_id AS item_id, (p->>'created_at')::bigint AS ts,
      jsonb_build_object('project_id',project_id,'name',p->>'name','status',p->>'status',
-       'version',p->'version','created_at',p->'created_at','activated_at',p->'activated_at') AS item
+       'owner_subject_id',current_owner,'version',p->'version','created_at',p->'created_at','activated_at',p->'activated_at') AS item
    FROM projects WHERE op='projects'
    UNION ALL
    SELECT r.key,(r.value->>'created_at_secs')::bigint,
@@ -213,13 +227,17 @@ BEGIN
    WHERE op='timeline' AND e.key=e.value->>'operation_id'
    UNION ALL
    SELECT u.subject_id,0::bigint,jsonb_build_object('subject_id',u.subject_id,
+     'registered_at',floor(extract(epoch FROM i.created_at))::bigint,'owned_projects',coalesce(c.owned,0),
      'global_owner',u.external_id=owner_pin,'admin_status',d.status,'version',coalesce(d.version,0))
    FROM ft_platform.verified_users((SELECT audience FROM dev10_identity.session WHERE id=sid)) u
+   JOIN dev10_identity.internal_identity i ON i.id=u.subject_id
+   LEFT JOIN counts c ON c.current_owner=u.subject_id
    LEFT JOIN ft_platform.admin d ON d.subject_id=u.subject_id
    WHERE op='users'
  ), filtered AS (
    SELECT * FROM visible WHERE needle='' OR EXISTS (
-     SELECT FROM jsonb_each_text(item) f WHERE strpos(lower(f.value),needle)>0
+     SELECT FROM jsonb_each_text(item) f
+     WHERE f.key NOT IN ('registered_at','owned_projects','owner_subject_id') AND strpos(lower(f.value),needle)>0
    )
  ), page AS (
    SELECT * FROM filtered ORDER BY ts DESC NULLS LAST,item_id COLLATE "C" LIMIT page_size OFFSET skip_rows
