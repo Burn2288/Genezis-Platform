@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=which('chromium'))
-    page = b.new_page(locale='ru-RU')
+    page = b.new_context(locale='ru-RU').new_page()
     page.set_default_timeout(5000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -35,10 +35,12 @@ with sync_playwright() as p:
             return ok(dict(version=1, selected_project_id='p', projects=[project]))
         if 'resource.read' in path:
             return ok(dict(items=[dict(resource_id='r'+i, community_id='c', name='Группа '+i,
+                                       provider_chat_id='-100'+i,is_administrator=True,
                                        resource_type='CHANNEL' if i=='3' else 'GROUP', state='VERIFIED')
                                   for i in '1234']))
         if 'binding.list' in path:
             return ok(dict(items=[dict(primary_resource_id='r'+i, project_id='p', bot_id='bot'+i,
+                                       custody_receipt_id='receipt'+i,binding_epoch=1,credential_epoch=1,
                                        binding_id='b'+i, binding_state='STAGED' if i=='4' else 'ACTIVE')
                                   for i in '1234']))
         if path != '/v2/contracts/FT.commands.v1':
@@ -53,6 +55,19 @@ with sync_playwright() as p:
         target = dict(project_id='p', resource_id='r'+group, binding_id='b'+group)
         rows = history[group]
         expected = dict(**target, op=op)
+        if op == 'poll_membership_event':
+            assert group=='1' and q==expected and rows[-1]['enabled']
+            polls.append(outcome)
+            if outcome=='wait':
+                held.append(r)
+                return
+            if outcome=='unsupported':
+                return r.fulfill(status=400,json=dict(error='FT_COMMAND_INVALID'))
+            if outcome=='expired':
+                return r.fulfill(status=401,json={})
+            if outcome=='disconnect':
+                return r.abort()
+            return ok(dict(status=outcome))
         if op != 'list':
             expected.update(name='/hello', expected_version=len(rows))
             if op == 'save':
@@ -72,16 +87,29 @@ with sync_playwright() as p:
                                 op='reply', at=1740000010+i, status=status,
                                 finished_at=None if not i else 1740000020+i,
                                 message_id=42 if i==2 and fault!='invalid' else None))
+        if polls and group=='1':
+            for i, value in enumerate(polls):
+                if value in ('FT_COMMAND_SENT','FT_COMMAND_UNKNOWN'):
+                    sent=value=='FT_COMMAND_SENT'
+                    log.append(dict(name='/hello',version=3,revision_id='2',operation_id='observed'+str(i),
+                                    op='reply',at=1740000100+i,status='SUCCESS' if sent else 'UNKNOWN',
+                                    finished_at=1740000110+i,message_id=100+i if sent else None))
         if fault=='wrong':
             target['resource_id']='other'
         return ok(dict(**target, commands=rows[-1:], history=rows, operations=log))
 
     history = {'1':[], '2':[]}
     calls = []
+    polls,held=[],[]
+    outcome='NO_PROVIDER_UPDATE'
+    start='Начать наблюдение'
+    stop='Остановить наблюдение'
+    page.clock.install()
     fault = None
     page.context.add_cookies([dict(name='genezis_csrf',value='fixture',url='https://local.invalid')])
     page.route('**/*', serve)
     page.set_viewport_size(dict(width=320, height=740))
+    page.add_init_script("""window.Telegram={WebApp:{onEvent(type,fn){if(type==='deactivated') window.minimize=fn;},offEvent(){}}}""")
     page.goto('https://local.invalid/app/')
     page.get_by_role('button', name='Проекты', exact=True).click()
     page.locator('.ft-project-name').click()
@@ -112,12 +140,115 @@ with sync_playwright() as p:
     click(refresh)
     assert page.locator('textarea').input_value()==reply
     click('Сохранить команду')
+    assert not page.get_by_text(start,exact=True).count()
     click('Включить')
     shown('Доставлено · сообщение №42')
     shown('Ожидаем подтверждения')
     shown('Доставка не подтверждена')
     assert page.locator('details').count()>=3
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not polls
+    baseline=calls[:]
+    page.locator('textarea').fill('Черновик')
+    def begin():
+        with page.expect_request(lambda r: 'FT.commands' in r.url and r.post_data_json['op']=='poll_membership_event'):
+            click(start)
+    begin()
+    page.wait_for_timeout(100)
+    assert page.get_by_role('button',name='Отключить',exact=True).is_disabled()
+    page.clock.fast_forward(4000)
+    assert len(polls)==1
+    outcome='FT_COMMAND_SENT'
+    page.clock.fast_forward(1500)
+    shown('Доставлено · сообщение №101')
+    assert page.locator('textarea').input_value()=='Черновик'
+    outcome='FT_COMMAND_UNKNOWN'
+    page.clock.fast_forward(5100)
+    shown('Наблюдение остановлено')
+    page.locator('[data-phase=UNKNOWN]').nth(1).wait_for()
+    page.clock.fast_forward(15000)
+    assert len(polls)==3
+    assert page.get_by_role('button',name=start).is_disabled()
+    click(refresh)
+    outcome='wait'
+    begin()
+    page.clock.fast_forward(10000)
+    assert len(polls)==4
+    other = page.context.new_page()
+    other.set_default_timeout(4000)
+    other.route('**/*', serve)
+    other.goto('https://local.invalid/app/')
+    other.get_by_role('button',name='Проекты',exact=True).click()
+    other.locator('.ft-project-name').click()
+    other.get_by_role('button',name='Открыть проект',exact=True).click()
+    other.get_by_label('Привязанная группа').select_option('b1')
+    other.get_by_role('button',name=start).click()
+    other.get_by_text('Этот бот уже проверяется.',exact=False).wait_for()
+    other.close()
+    assert len(polls)==4
+    click(stop)
+    held.pop().fulfill(json=dict(result=dict(status='FT_COMMAND_SENT'),correlation_id='fixture'))
+    shown('Результат проверки неизвестен')
+    click(refresh)
+    outcome='NO_PROVIDER_UPDATE'
+    begin()
+    page.wait_for_timeout(100)
+    page.evaluate("Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))")
+    page.clock.fast_forward(20000)
+    assert len(polls)==5
+    page.evaluate("delete document.hidden")
+    begin()
+    page.wait_for_timeout(100)
+    select.select_option('b2')
+    shown('Команд пока нет')
+    page.clock.fast_forward(15000)
+    assert len(polls)==6
+    select.select_option('b1')
+    shown('Доставлено · сообщение №42')
+    outcome='disconnect'
+    begin()
+    shown('Результат проверки неизвестен')
+    page.clock.fast_forward(20000)
+    assert len(polls)==7 and page.locator('[data-phase=UNKNOWN]').count()==2
+    click(refresh)
+    outcome='NO_PROVIDER_UPDATE'
+    begin()
+    page.wait_for_timeout(100)
+    page.evaluate('window.minimize()')
+    page.clock.fast_forward(20000)
+    assert len(polls)==8
+    begin()
+    page.wait_for_timeout(100)
+    click('← Все проекты')
+    page.clock.fast_forward(20000)
+    assert len(polls)==9
+    page.locator('.ft-project-name').click()
+    click('Открыть проект')
+    select.select_option('b1')
+    outcome='expired'
+    begin()
+    shown('Войти снова')
+    page.clock.fast_forward(20000)
+    assert len(polls)==10
+    click('Войти снова')
+    page.locator('.ft-project-name').click()
+    click('Открыть проект')
+    select.select_option('b1')
+    shown('Доставлено · сообщение №42')
+    assert len(polls)==10
+    click(refresh)
+    outcome='unsupported'
+    begin()
+    shown('Обновляется только журнал')
+    before=len(calls)
+    with page.expect_response(lambda r: 'FT.commands' in r.url):
+        page.clock.fast_forward(15100)
+    assert calls[before:]==['list'] and len(polls)==11
+    click(stop)
+    assert set(calls[len(baseline):])=={'list','poll_membership_event'}
+    after_watch=len(calls)
+    click(refresh)
+    shown('Доставлено · сообщение №42')
     click('Отключить')
     shown('Команда отключена')
     fault = 'unchanged'
@@ -132,5 +263,5 @@ with sync_playwright() as p:
     select.select_option('b2')
     shown('Команд пока нет')
     assert not page.locator('[data-phase]').count()
-    assert not errors and calls==['list','save','save','list','save','enable','disable','enable','list','list','list'], (errors,calls)
+    assert not errors and baseline+calls[after_watch:]==['list','save','save','list','save','enable','list','disable','enable','list','list','list'], (errors,calls)
     print('PASS FT.commands', calls)

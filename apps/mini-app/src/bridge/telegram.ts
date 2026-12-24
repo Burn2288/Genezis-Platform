@@ -344,3 +344,9 @@ export function openInstalledTelegramProviderLogin(clientId: string, nonce: stri
     } catch { finish(); }
   });
 }
+
+export function onMiniAppDeactivated(stop: () => void) {
+  const app = getWebApp();
+  app?.onEvent?.("deactivated", stop);
+  return () => app?.offEvent?.("deactivated", stop);
+}
