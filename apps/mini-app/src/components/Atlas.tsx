@@ -1,5 +1,7 @@
+import { observeSession } from "../api/sessionBoundary";
+import { discardDrafts } from "./sessionDraft";
 import { Platform, usePlatform } from "./Platform";
-import { useState, type ReactNode } from "react";
+import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { PersonalProjects } from "./PersonalProjects";
@@ -38,7 +40,92 @@ type Props = {
   children: ReactNode;
 };
 
-export function Atlas({
+export function Atlas(props: Props) {
+  const session = useSession();
+  const home = useHome();
+  const [blocked, block] = useState(false);
+  const [checking, check] = useState(false);
+  const pending = useRef(false);
+  const failures = useRef(0);
+  const signedIn = session.authenticated && session.operatorUI;
+  useLayoutEffect(() => {
+    if (!signedIn) return;
+    return observeSession((status) => {
+      failures.current++;
+      if (status === 401) session.handleUnauthenticated();
+      else block(true);
+    });
+  }, [signedIn, session.handleUnauthenticated]);
+
+  async function verify() {
+    if (pending.current || session.loading) return;
+    pending.current = true;
+    check(true);
+    const generation = failures.current;
+    try {
+      if (!(await session.readSession())) {
+        block(true);
+        return;
+      }
+      if (blocked && generation === failures.current) await home.refreshHome();
+      if (generation === failures.current) block(false);
+    } finally {
+      pending.current = false;
+      check(false);
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (!signedIn || blocked) return;
+    const resume = () => {
+      if (document.visibilityState === "visible") void verify();
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) resume();
+    };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", restore);
+    };
+  });
+
+  return (
+    <>
+      {signedIn && (blocked || checking) && (
+        <div className="atlas at-entry">
+          <main>
+            {checking ? (
+              <p role="status">Проверяем сессию…</p>
+            ) : (
+              <section className="at-box" role="alert">
+                <h1>Сервис временно недоступен</h1>
+                <p>
+                  Проверьте сессию, чтобы продолжить. Если вы отправляли
+                  изменения, проверьте результат перед повторной отправкой.
+                </p>
+                <button
+                  disabled={session.loading}
+                  onClick={() => void verify()}
+                >
+                  Повторить попытку
+                </button>
+              </section>
+            )}
+          </main>
+        </div>
+      )}
+      {(!signedIn || !blocked) && (
+        <div hidden={signedIn && checking}>
+          <AtlasContent {...props} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function AtlasContent({
   route,
   go,
   back,
@@ -80,16 +167,31 @@ export function Atlas({
             <p role="status">Входим в аккаунт…</p>
           ) : !session.runtimeEnvironment ||
             session.lastError?.httpStatus === 503 ? (
-            retry(() => location.reload())
+            retry(() =>
+              session.runtimeEnvironment
+                ? void session.retryEntry()
+                : location.reload(),
+            )
           ) : (
             <section className="at-box">
-              <h1>{denied ? "Нет доступа" : "Вход через Telegram"}</h1>
+              <h1>
+                {denied
+                  ? "Нет доступа"
+                  : session.sessionExpiredNotice
+                    ? "Сессия истекла"
+                    : "Вход через Telegram"}
+              </h1>
               <p>
                 {denied
                   ? "Уточните у владельца, какой аккаунт добавлен в список доступа."
                   : "Откройте приложение в @GenezisPlatformBot. Вход выполнится автоматически."}
               </p>
-              <button onClick={() => location.reload()}>Войти снова</button>
+              <button
+                disabled={session.loading}
+                onClick={() => void session.retryEntry()}
+              >
+                Войти снова
+              </button>
             </section>
           )}
         </main>
@@ -285,7 +387,13 @@ export function Atlas({
         {link("settings", "Настройки")}
         {plans && link("plans", "Тарифы")}
         {profile && children}
-        <button className="at-link" onClick={logout}>
+        <button
+          className="at-link"
+          onClick={() => {
+            discardDrafts();
+            logout();
+          }}
+        >
           Выйти
         </button>
       </>

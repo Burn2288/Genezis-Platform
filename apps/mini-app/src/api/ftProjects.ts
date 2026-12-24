@@ -1,3 +1,4 @@
+import { sessionFetch, missingSession } from "../api/sessionBoundary";
 import { getCsrfToken } from "./client";
 
 export const steps = {
@@ -63,13 +64,16 @@ export async function personalProjects(
   signal?: AbortSignal,
 ): Promise<Workspace> {
   const token = getCsrfToken();
-  if (!token) throw new Error("401");
+  if (!token) {
+    missingSession();
+    throw new Error("401");
+  }
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener("abort", abort, { once: true });
   const timer = setTimeout(abort, 15000);
   try {
-    const response = await fetch("/v2/contracts/FT.projects.v1", {
+    const response = await sessionFetch("/v2/contracts/FT.projects.v1", {
       method: "POST",
       credentials: "same-origin",
       cache: "no-store",

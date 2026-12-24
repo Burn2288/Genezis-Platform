@@ -1,3 +1,4 @@
+import { useDraft } from "./sessionDraft";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { newIdempotencyKey } from "../api/client";
 import {
@@ -55,7 +56,7 @@ export function PersonalProjects({
   const [data, set] = useState<Workspace | null>(null);
   const [busy, wait] = useState(true),
     [error, fail] = useState(""),
-    [name, rename] = useState("");
+    [name, rename] = useDraft("projectName");
   const [details, show] = useState(false);
   const [panel, display] = useState(false);
   const inFlight = useRef<AbortController | null>(null);

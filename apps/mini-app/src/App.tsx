@@ -767,7 +767,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
   }
 
   if (session.operatorUI || session.runtimeEnvironment === null) {
-    return <Atlas key={session.sessionId ?? "signed-out"} route={route} go={goTo} back={handleBack} logout={handleLogout}
+    return <Atlas key={JSON.stringify([session.subjectId, session.sessionId])} route={route} go={goTo} back={handleBack} logout={handleLogout}
       support={supportPermitted} profile={profilePermitted} plans={plansPermitted}
       tools={[
         ["analytics", "Аналитика", canViewAnalytics], ["entryControl", "Контроль доступа", canViewEntryControl],
@@ -914,7 +914,7 @@ function AppWithSession() {
     ) {
       goTo({ kind: "entry" }, { replace: true });
     }
-  }, [goTo, session]);
+  }, [goTo, session.handleUnauthenticated]);
 
   const homeSessionIdentityKey =
     session.authenticated && session.subjectId

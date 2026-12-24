@@ -1,3 +1,4 @@
+import { sessionFetch } from "../api/sessionBoundary";
 import {
   createContext,
   useCallback,
@@ -182,7 +183,7 @@ async function defaultContractCaller<T>(
       }
     }
 
-    const response = await fetch(`${resolveApiBase()}/${encodeURIComponent(commandId)}`, {
+    const response = await sessionFetch(`${resolveApiBase()}/${encodeURIComponent(commandId)}`, {
       method: "POST",
       credentials: "same-origin",
       headers,

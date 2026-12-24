@@ -1,3 +1,4 @@
+import { sessionFetch } from "../api/sessionBoundary";
 /**
  * DEV-25 S2: Server-backed browser session state context.
  *
@@ -130,7 +131,7 @@ async function authRequest(
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (csrf) headers["X-CSRF-Token"] = csrf;
     if (contractManifest) headers["X-Contract-Manifest"] = "2";
-    const response = await fetch(path, {
+    const response = await sessionFetch(path, {
       method: body === undefined ? "GET" : "POST",
       credentials: "same-origin",
       cache: "no-store",
@@ -300,6 +301,7 @@ export interface SessionContextValue {
   readonly defaultCommunityId: string | null;
   readonly bridgeSource: TelegramBridgeSource;
   readonly bridgeInfo: TelegramBridgeInfo;
+  readonly retryEntry: () => Promise<boolean>;
   readonly sessionExpiredNotice: boolean;
   readonly lastError: ApiError | null;
   readonly lastCorrelationId: string | null;
@@ -331,6 +333,7 @@ function normalizeError(err: unknown): ApiError {
 
 export function SessionProvider({ children }: { readonly children: ReactNode }) {
   const [bridgeInfo, setBridgeInfo] = useState<TelegramBridgeInfo>(() => initTelegramBridge());
+  const operatorRuntime = useRef(false);
   const [operatorUI, setOperatorUI] = useState(false);
   const [sessionOwner, setSessionOwner] = useState(false);
   const [runtimeEnvironment, setRuntimeEnvironment] = useState<string | null>(null);
@@ -440,6 +443,13 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         scope: { kind: "GLOBAL_OWNER" },
         input: {},
       });
+      if (operatorRuntime.current && (typeof env.result.subject_id !== "string" || !env.result.subject_id ||
+          typeof env.result.session_id !== "string" || !env.result.session_id ||
+          env.result.purpose !== "STANDARD")) {
+        clearLocalSession(false);
+        setLastError({ code: "INVALID_RESPONSE", retryable: false });
+        return false;
+      }
       if (bridgeInfo.isTelegram && (typeof env.result.session_id !== "string" || !env.result.session_id)) {
         clearLocalSession(false);
         setLastError({ code: "INVALID_RESPONSE", retryable: false });
@@ -494,7 +504,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       const err = normalizeError(rawErr);
       if (err.httpStatus === 401 || err.code === "UNAUTHENTICATED" || err.code === "SESSION_EXPIRED") {
         sessionReadStatus.current = "missing";
-        clearLocalSession(err.code === "SESSION_EXPIRED");
+        clearLocalSession(err.code === "SESSION_EXPIRED" || (operatorRuntime.current && authenticated));
         setLastError(null);
       } else {
         setLastError(err);
@@ -504,7 +514,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
+  }, [authenticated, bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
 
   const createNativeProject = useCallback(async (name: string): Promise<boolean> => {
     if (runtimeEnvironment !== "pilot" || !nativeBootstrapSession || !sessionId || entryInFlight.current || firstOwner?.phase === "UNKNOWN" || nativeProjectSetup) return false;
@@ -1006,6 +1016,13 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setLoading(false);
     }
   }, [clearLocalSession, readSession]);
+  const retryEntry = useCallback(async () => {
+    if (await readSession()) return true;
+    if (sessionReadStatus.current === "missing" && bridgeInfo.isTelegram)
+      return establishWithTelegram();
+    return false;
+  }, [bridgeInfo.isTelegram, establishWithTelegram, readSession]);
+
 
   const bootstrapOwner = useCallback(async (): Promise<boolean> => {
     if (!ownerBootstrapRequired || entryInFlight.current) return false;
@@ -1044,7 +1061,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
             || typeof (capabilities as Record<string, unknown>).synthetic_personas !== "boolean") {
           throw { code: "INVALID_RESPONSE", retryable: false } satisfies ApiError;
         }
-        setOperatorUI(runtime.ft_operator_profile === true && runtime.environment === "pilot");
+        operatorRuntime.current = runtime.ft_operator_profile === true && runtime.environment === "pilot";
+        setOperatorUI(operatorRuntime.current);
         setRuntimeEnvironment(runtime.environment);
         setProviderBootstrapAudience(typeof runtime.bootstrap_audience === "string"
           && runtime.bootstrap_audience.length > 0 && runtime.bootstrap_audience.length <= 128
@@ -1054,6 +1072,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       } catch (rawErr) {
         // Missing/unknown runtime capability NEVER falls back to test entry.
         setLastError(normalizeError(rawErr));
+        setLoading(false);
+        return;
       }
       const bridge = initTelegramBridge(synthetic);
       setBridgeInfo(bridge);
@@ -1266,6 +1286,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       proveNativeRegistration,
       consumeNativeRegistration,
       approveNativeRegistration,
+      retryEntry,
       establishWithTelegram,
       bootstrapOwner,
       authenticated,
@@ -1323,6 +1344,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       proveNativeRegistration,
       consumeNativeRegistration,
       approveNativeRegistration,
+      retryEntry,
       establishWithTelegram,
       bootstrapOwner,
       audienceBotId,

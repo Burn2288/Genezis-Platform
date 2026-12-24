@@ -1,3 +1,4 @@
+import { sessionFetch } from "../api/sessionBoundary";
 /**
  * DEV-25 S2: Contract manifest 2 HTTP client for GENEZIS Mini App.
  *
@@ -155,7 +156,7 @@ export async function callContract<TResult>(
     }
 
     const url = `${resolveApiBase()}/${encodeURIComponent(childId)}`;
-    const response = await fetch(url, {
+    const response = await sessionFetch(url, {
       method: "POST",
       credentials: "same-origin",
       headers,

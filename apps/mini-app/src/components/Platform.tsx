@@ -1,3 +1,4 @@
+import { useDraft } from "./sessionDraft";
 import { useEffect, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { useSession } from "../state/sessionContext";
@@ -152,8 +153,13 @@ export function Platform({
   const [notice, notify] = useState("");
   const [more, setMore] = useState(false);
   const [edit, select] = useState<{ op: Operation; row?: Admin } | null>(null);
-  const [target, identify] = useState("");
-  const [rights, choose] = useState<string[]>([]);
+  const [target, identify] = useDraft("adminTarget");
+  const [saved, store] = useDraft("adminRights");
+  const [rights, setRights] = useState<string[]>([]);
+  function choose(next: string[]) {
+    setRights(next);
+    store(JSON.stringify([edit?.row?.subject_id, edit?.row?.version, next]));
+  }
   async function load(log: boolean, before?: number) {
     loading(true);
     fail("");
@@ -200,12 +206,18 @@ export function Platform({
   }, []);
   function start(op: Operation, row?: Admin) {
     select({ op, row });
-    identify(row?.subject_id ?? "");
-    choose(row?.rights ?? []);
+    const [subject, version, draft] = saved ? JSON.parse(saved) : [];
+    setRights(
+      draft &&
+        subject === (row?.subject_id ?? null) &&
+        version === (row?.version ?? null)
+        ? draft
+        : (row?.rights ?? []),
+    );
     notify("");
   }
   const permissions = edit?.op === "grant" || edit?.op === "change";
-  const id = target.trim();
+  const id = edit?.row?.subject_id ?? target.trim();
   const duplicate = !edit?.row && admins.some((a) => a.subject_id === id);
   async function save() {
     if (
@@ -234,6 +246,8 @@ export function Platform({
         throw Error();
       setAdmins((old) => [updated, ...old.filter((a) => a.subject_id !== id)]);
       select(null);
+      store("");
+      if (!edit.row) identify("");
       notify("Изменения сохранены.");
     } catch (e) {
       select(null);
@@ -336,7 +350,7 @@ export function Platform({
               maxLength={128}
               required
               readOnly={!!edit.row}
-              value={target}
+              value={edit.row?.subject_id ?? target}
               onChange={(e) => identify(e.target.value)}
               aria-describedby="subject-help"
             />
@@ -388,7 +402,14 @@ export function Platform({
           >
             Подтвердить
           </button>
-          <button type="button" onClick={() => select(null)}>
+          <button
+            type="button"
+            onClick={() => {
+              store("");
+              if (!edit.row) identify("");
+              select(null);
+            }}
+          >
             Отмена
           </button>
         </form>
@@ -453,6 +474,7 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
   const [mode, setMode] = useState<BrowseMode>("projects");
   const [page, setPage] = useState<Page | null>(null);
   const [query, setQuery] = useState("");
+  const [search, setSearch] = useDraft("search");
   const [error, fail] = useState("");
   const [busy, wait] = useState(true);
   async function load(
@@ -564,7 +586,13 @@ function Browse({ audit, back }: { audit: boolean; back: () => void }) {
       >
         <label>
           Поиск по названию, коду или статусу
-          <input name="q" type="search" maxLength={128} />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            name="q"
+            type="search"
+            maxLength={128}
+          />
         </label>
         <button disabled={busy}>Найти</button>
       </form>
