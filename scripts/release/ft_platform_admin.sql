@@ -92,3 +92,72 @@ GRANT SELECT,INSERT,UPDATE ON ft_platform.admin TO genezis_runtime;
 GRANT SELECT,INSERT ON ft_platform.audit TO genezis_runtime;
 GRANT EXECUTE ON FUNCTION ft_platform.dispatch(text,text,jsonb) TO genezis_runtime;
 COMMIT;
+
+-- S1 iteration 2. Existing installations apply only this transaction.
+BEGIN;
+CREATE OR REPLACE FUNCTION ft_platform.browse(sid text, owner_pin text, req jsonb)
+RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
+DECLARE
+ op text := req->>'operation';
+ pid text := req->>'project_id';
+ needle text := lower(btrim(coalesce(req->>'q','')));
+ page_size integer := coalesce((req->>'limit')::integer,25);
+ skip_rows bigint := coalesce((req->>'offset')::bigint,0);
+ ctx text;
+ caps jsonb;
+ snapshot jsonb;
+ result text;
+BEGIN
+ -- Reuse the locked session, current owner binding and live registry decision.
+ ctx:=ft_platform.dispatch(sid,owner_pin,'{"operation":"context"}'::jsonb);
+ IF ctx='denied' THEN RETURN 'denied'; END IF;
+ caps:=ctx::jsonb->'rights';
+ IF (caps ? 'registry.read') IS NOT TRUE OR
+    (op='timeline' AND (caps ? 'audit.read') IS NOT TRUE) OR
+    op IS NULL OR op NOT IN ('projects','resources','timeline') OR
+    (op<>'projects' AND coalesce(pid,'')='') OR length(needle)>128 OR
+    page_size NOT BETWEEN 1 AND 100 OR skip_rows NOT BETWEEN 0 AND 4294967295
+ THEN RETURN 'denied'; END IF;
+ SELECT payload INTO STRICT snapshot FROM dev11_mfa.state
+ WHERE id='isolated-functional' FOR SHARE;
+
+ WITH projects AS (
+   SELECT key AS project_id,value AS p
+   FROM jsonb_each(snapshot#>'{project_team,projects}')
+   WHERE (pid IS NULL OR key=pid) AND key=value->>'id'
+ ), visible AS (
+   SELECT project_id AS item_id, (p->>'created_at')::bigint AS ts,
+     jsonb_build_object('project_id',project_id,'name',p->>'name','status',p->>'status',
+       'version',p->'version','created_at',p->'created_at','activated_at',p->'activated_at') AS item
+   FROM projects WHERE op='projects'
+   UNION ALL
+   SELECT r.key,(r.value->>'created_at_secs')::bigint,
+     jsonb_build_object('project_id',project_id,'resource_id',r.key,'name',r.value->>'name',
+       'resource_type',r.value->>'resource_type','state',r.value->>'state','version',r.value->'version',
+       'created_at',r.value->'created_at_secs','updated_at',r.value->'updated_at_secs')
+   FROM projects JOIN jsonb_each(snapshot#>'{management_ops,resources}') r
+     ON r.value->>'tenant_id'=project_id
+   WHERE op='resources' AND r.key=r.value->>'resource_id'
+   UNION ALL
+   SELECT e.key,(e.value->>'created_at_secs')::bigint,
+     jsonb_build_object('project_id',project_id,'event_id',e.key,'resource_id',e.value->>'resource_id',
+       'command_id',e.value->>'command_id','state',e.value->>'state','created_at',e.value->'created_at_secs')
+   FROM projects JOIN jsonb_each(snapshot#>'{management_ops,operations}') e
+     ON e.value->>'tenant_id'=project_id
+   WHERE op='timeline' AND e.key=e.value->>'operation_id'
+ ), filtered AS (
+   SELECT * FROM visible WHERE needle='' OR EXISTS (
+     SELECT FROM jsonb_each_text(item) f WHERE strpos(lower(f.value),needle)>0
+   )
+ ), page AS (
+   SELECT * FROM filtered ORDER BY ts DESC,item_id COLLATE "C" LIMIT page_size OFFSET skip_rows
+ ), totals AS (SELECT count(*) AS n FROM filtered)
+ SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY ts DESC,item_id COLLATE "C") FROM page),'[]'),
+   'total',n,'offset',skip_rows,'limit',page_size,
+   'next_offset',CASE WHEN skip_rows+page_size<n THEN skip_rows+page_size END)::text
+ INTO result FROM totals;
+ RETURN result;
+END $$;
+REVOKE ALL ON FUNCTION ft_platform.browse(text,text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ft_platform.browse(text,text,jsonb) TO genezis_runtime;
+COMMIT;

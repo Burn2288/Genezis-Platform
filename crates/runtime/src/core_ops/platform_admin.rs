@@ -18,6 +18,23 @@
 //! use same target/version without rights. Regrant revoked with current version.
 //! Success returns updated row. Replayed mutation or stale version => 409.
 //! No project selector, actor, role, owner UID or authority accepted from client.
+//!
+//! S3 additions on the same POST, cookies and headers. Send request_id and
+//! operation "projects" (registry.read), "resources" (registry.read) or
+//! "timeline" (registry.read AND audit.read). For resources and timeline
+//! project_id is mandatory, for projects optional exact filter. It selects
+//! data only. Optional q (literal substring, <=128 chars), limit (1..100,
+//! default 25), offset (default 0). Example request
+//! {"request_id":"p1","operation":"projects","q":"north","limit":10}
+//! result = {items,total,offset,limit,next_offset}, null next_offset ends.
+//! Projects expose project_id,name,status (STAGED/ACTIVE),version,created_at,
+//! activated_at. Resources expose project_id,resource_id,name,resource_type,
+//! state,version,created_at,updated_at. Timeline exposes project_id,event_id,
+//! resource_id (nullable),command_id,state,created_at from management operations.
+//! Times are Unix seconds. Newest first, then ID ascending. Pages are live,
+//! refresh from offset zero after concurrent changes. Search covers displayed
+//! IDs, names, states and command/type. Unknown project returns an empty page.
+//! Apply the second SQL transaction alone to upgrade an existing S1 registry.
 use super::*;
 
 #[derive(serde::Deserialize)]
@@ -29,17 +46,37 @@ struct Request {
     expected_version: Option<i64>,
     rights: Option<Vec<String>>,
     before: Option<i64>,
+    project_id: Option<String>,
+    q: Option<String>,
+    limit: Option<u32>,
+    offset: Option<u32>,
 }
 
 impl Request {
+    fn browse(&self) -> bool {
+        matches!(self.operation.as_str(), "projects" | "resources" | "timeline")
+    }
+
     fn validate(&self) -> Result<bool, BrowserSessionError> {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
         let mutation = match op {
+            "projects" | "resources" | "timeline" => false,
             "context" | "list" | "audit" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" => true,
             _ => return Err(invalid),
         };
+        if self.browse() {
+            if (op != "projects" && self.project_id.is_none())
+                || self.project_id.as_deref().is_some_and(|v| !is_valid_opaque_id(v))
+                || self.q.as_ref().is_some_and(|v| v.chars().count() > 128 || v.chars().any(char::is_control))
+                || self.limit.is_some_and(|v| !(1..=100).contains(&v))
+            {
+                return Err(invalid);
+            }
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || self.offset.is_some() {
+            return Err(invalid);
+        }
         if !is_valid_opaque_id(&self.request_id)
             || self.before.is_some_and(|v| op != "audit" || v <= 0)
             || mutation != self.target_id.is_some()
@@ -85,8 +122,13 @@ impl BrowserSessionService {
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
             let payload = String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?;
+            let query = if req.browse() {
+                "SELECT ft_platform.browse($1,$2,$3::text::jsonb)"
+            } else {
+                "SELECT ft_platform.dispatch($1,$2,$3::text::jsonb)"
+            };
             let data: String = uow.mfa_kernel().run(move |conn| Box::pin(async move {
-                sqlx::query_scalar("SELECT ft_platform.dispatch($1,$2,$3::text::jsonb)")
+                sqlx::query_scalar(query)
                     .bind(sid).bind(owner).bind(payload).fetch_one(conn).await
             })).await.map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
             match data.as_str() {
