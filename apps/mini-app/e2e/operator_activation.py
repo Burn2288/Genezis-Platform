@@ -64,6 +64,7 @@ with sync_playwright() as p:
             return ok(dict(receipts=receipts))
         if 'binding.list' in path:
             return ok(dict(items=bindings))
+        mutations.append(path)
         assert r.request.headers['x-csrf-token']=='primary'
         if 'assurance.establish' in path:
             data = q['input']
@@ -102,6 +103,7 @@ with sync_playwright() as p:
     project=dict(project_id='p',community_id='c',state='STAGED',name='Проект',version=1,
                  step='project',resource_id=None,binding_id=None,links_stale=False)
     ws=dict(version=12,projects=[project],selected_project_id='p')
+    mutations = []
     attempts, groups, receipts, bindings, writes, pending = [], [], [], [], [], {}
     page.context.add_cookies([dict(name='genezis_csrf',value='primary',url='https://local.invalid')])
     page.route('**/*',serve)
@@ -111,6 +113,26 @@ with sync_playwright() as p:
     def click(name):
         page.get_by_role('button',name=name,exact=True).click()
 
+    def reopen(unavailable):
+        if unavailable:
+            project['connection_assurance_unavailable'] = True
+        else:
+            project.pop('connection_assurance_unavailable', None)
+        click('← Все проекты')
+        page.locator('.ft-project-name').click()
+        click('Открыть проект')
+
+    hint = page.get_by_text('попросите администратора платформы', exact=False)
+    def blocked():
+        before = mutations.copy()
+        reopen(True)
+        hint.wait_for()
+        assert not page.locator('input[name=token]').count()
+        assert not page.get_by_role('button', name='Запросить подтверждение').count()
+        assert not page.get_by_text('Группа подключена.', exact=False).count()
+        assert mutations == before
+        reopen(False)
+
     click('Проекты')
     for fault in (403,409,dict(state='STAGED'),dict(project_id='other'),dict(community_id='other'),None):
         page.locator('.ft-project-name').click()
@@ -118,14 +140,13 @@ with sync_playwright() as p:
         if fault:
             click('Проверить список')
     page.get_by_label('Название группы').wait_for()
-    click('← Все проекты')
-    page.locator('.ft-project-name').click()
-    click('Открыть проект')
+    blocked()
     page.get_by_label('Название группы').fill('Клуб')
     for i, action in enumerate(['Зарегистрировать группу','Передать токен бота','Подготовить привязку',
                                 'Проверить права бота','Активировать привязку']):
         page.get_by_role('heading',name=action,exact=True).wait_for()
         if i==1:
+            blocked()
             page.get_by_label('Токен бота Telegram').fill('local-only-marker')
         if i==3:
             page.locator('input[pattern]').fill('-10011')
@@ -135,7 +156,11 @@ with sync_playwright() as p:
         click('Подтвердить действие')
         click(action)
     page.get_by_text('Группа подключена.',exact=False).wait_for()
-    assert len(attempts)==7 and len(writes)==5 and not errors,errors
+    assert len(attempts)==10 and len(writes)==5 and not errors, errors
+    reopen(True)
+    page.get_by_text('Группа подключена.',exact=False).wait_for()
+    assert not hint.count() and not page.locator('input[name=token]').count()
+    assert len(mutations)==15 and not errors, errors
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
     print('PASS activation, reopen, project scope, assurance, CR-01', writes)
