@@ -1,0 +1,702 @@
+//! POST FT.commands.v1. Browser dispatch must authenticate cookie, origin and CSRF.
+//! Worker input is trusted provider JSON only. Never expose reserve/finish via HTTP.
+#![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+use crate::{
+    authority::{
+        model::{Action, ProjectStatus, ResourceStatus, Role, Scope, Status},
+        policy,
+    },
+    byob::model::BindingStatus,
+    identity::{
+        session::{AuthorityClass, SessionPurpose, SessionScopeKind, StoredSessionState},
+        store::{CurrentTelegramSession, IdentityUnitOfWork},
+    },
+    mfa::{MfaState, store},
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{collections::BTreeMap, path::Path};
+
+type Result<T> = std::result::Result<T, &'static str>;
+const INVALID: &str = "FT_COMMAND_INVALID";
+const CONFLICT: &str = "FT_COMMAND_CONFLICT";
+const DENIED: &str = "FT_COMMAND_DENIED";
+const STORAGE: &str = "FT_COMMAND_STORAGE_UNAVAILABLE";
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(crate) struct CommandState {
+    revisions: Vec<Revision>,
+    deliveries: BTreeMap<String, Delivery>,
+}
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct Target {
+    project_id: String,
+    resource_id: String,
+    binding_id: String,
+    bot_id: String,
+    chat_id: i64,
+    ownership_epoch: u64,
+    binding_epoch: u64,
+    binding_version: u64,
+    credential_epoch: u64,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Revision {
+    target: Target,
+    actor: String,
+    at: i64,
+    operation_id: String,
+    op: Op,
+    name: String,
+    reply: String,
+    enabled: bool,
+    version: u64,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Op {
+    List,
+    Save,
+    Enable,
+    Disable,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: Op,
+    project_id: String,
+    binding_id: String,
+    resource_id: String,
+    name: Option<String>,
+    reply: Option<String>,
+    expected_version: Option<u64>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum Phase {
+    Pending,
+    Unknown,
+    Success,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Delivery {
+    operation_id: String,
+    revision_id: String,
+    update_id: u64,
+    started_at: i64,
+    finished_at: Option<i64>,
+    status: Phase,
+    message_id: Option<i64>,
+}
+
+fn target(
+    state: &MfaState,
+    project: &str,
+    binding: &str,
+    resource: &str,
+    now: i64,
+) -> Result<Target> {
+    let p = state.authority.projects.get(project).ok_or(DENIED)?;
+    let a = state.authority.resources.get(resource).ok_or(DENIED)?;
+    let b = state.byob.bindings.get(binding).ok_or(DENIED)?;
+    let r = state.byob.resources.records.get(resource).ok_or(DENIED)?;
+    let m = state.management_ops.resources.get(resource).ok_or(DENIED)?;
+    let receipt = state
+        .management_ops
+        .custody_receipts
+        .get(&b.custody_receipt_id)
+        .ok_or(DENIED)?;
+    let native = state
+        .byob
+        .custody_receipts
+        .get(&b.custody_receipt_id)
+        .ok_or(DENIED)?;
+    if native.view.receipt_id != b.custody_receipt_id
+        || native.view.bot_id != b.bot_id
+        || native.view.tenant_id != project
+        || native.binding_id.as_deref() != Some(binding)
+    {
+        return Err(DENIED);
+    }
+    let t = &r.target;
+    let chat_id = r.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
+    state.byob.validate_bindings().map_err(|_| DENIED)?;
+    if p.id != project
+        || p.status != ProjectStatus::Active
+        || a.id != resource
+        || a.project_id != project
+        || a.status != ResourceStatus::Active
+        || b.status != BindingStatus::Active
+        || b.project_id != project
+        || b.primary_resource_id != resource
+        || b.ownership_epoch != p.ownership_epoch
+        || t.project_id != project
+        || t.resource_id != resource
+        || t.binding_id != binding
+        || t.bot_id != b.bot_id
+        || t.binding_epoch != b.epoch
+        || t.binding_version != b.version
+        || r.audience != b.audience
+        || !r.rights.is_administrator
+        || now < r.observed_at
+        || now >= r.control_expires_at
+        || receipt.bot_identity != "TELEGRAM_GET_ME"
+        || receipt.tenant_id != project
+        || receipt.bot_id != b.bot_id
+        || receipt.custody_receipt_id != b.custody_receipt_id
+        || m.tenant_id != project
+        || m.resource_id != resource
+        || m.resource_type != "GROUP"
+        || m.provider_chat_id.as_ref() != Some(&r.provider_chat_id)
+        || !matches!(m.state.as_str(), "VERIFIED" | "ACTIVE")
+        || chat_id >= 0
+        || chat_id.to_string() != r.provider_chat_id
+    {
+        return Err(DENIED);
+    }
+    Ok(Target {
+        project_id: project.into(),
+        resource_id: resource.into(),
+        binding_id: binding.into(),
+        bot_id: b.bot_id.clone(),
+        chat_id,
+        ownership_epoch: p.ownership_epoch,
+        binding_epoch: b.epoch,
+        binding_version: b.version,
+        credential_epoch: b.credential_epoch,
+    })
+}
+
+fn valid_name(name: &str) -> bool {
+    name.strip_prefix('/').is_some_and(|s| {
+        (1..=32).contains(&s.len())
+            && s.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    })
+}
+impl CommandState {
+    fn latest(&self, t: &Target, name: &str) -> Option<&Revision> {
+        self.revisions
+            .iter()
+            .rev()
+            .find(|v| &v.target == t && v.name == name)
+    }
+    fn change(&mut self, t: Target, actor: &str, q: Request, now: i64) -> Result<()> {
+        let name = q.name.filter(|n| valid_name(n)).ok_or(INVALID)?;
+        let old = self.latest(&t, &name);
+        let version = old.map_or(0, |r| r.version);
+        if q.expected_version.ok_or(INVALID)? != version {
+            return Err(CONFLICT);
+        }
+        let (reply, enabled) = match (q.op, q.reply) {
+            (Op::Save, Some(text))
+                if !text.trim().is_empty()
+                    && text.chars().count() <= 1024
+                    && !text.contains('\0') =>
+            {
+                (text, old.is_some_and(|r| r.enabled))
+            }
+            (Op::Enable | Op::Disable, None) => {
+                let r = old.ok_or(CONFLICT)?;
+                let enable = q.op == Op::Enable;
+                if enable == r.enabled {
+                    return Err(CONFLICT);
+                }
+                (r.reply.clone(), enable)
+            }
+            _ => return Err(INVALID),
+        };
+        self.revisions.push(Revision {
+            target: t,
+            actor: actor.into(),
+            at: now,
+            operation_id: fresh("ft-cmd")?,
+            op: q.op,
+            name,
+            reply,
+            enabled,
+            version: version.checked_add(1).ok_or(CONFLICT)?,
+        });
+        Ok(())
+    }
+    fn view(&self, t: &Target) -> Value {
+        let mut commands = BTreeMap::new();
+        let mut history = Vec::new();
+        let mut log = Vec::new();
+        let mut versions = BTreeMap::new();
+        for v in self.revisions.iter().filter(|v| &v.target == t) {
+            let row = json!({"name":v.name,"version":v.version,"reply":v.reply,"enabled":v.enabled,"actor":v.actor,"at":v.at,"op":v.op,"operation_id":v.operation_id});
+            commands.insert(&v.name, row.clone());
+            history.push(row);
+            versions.insert(&v.operation_id, v);
+            log.push(json!({"at":v.at,"actor":v.actor,"op":v.op,"name":v.name,"version":v.version,"operation_id":v.operation_id,"status":"SUCCESS"}));
+        }
+        for d in self.deliveries.values() {
+            if let Some(v) = versions.get(&d.revision_id) {
+                log.push(json!({"at":d.started_at,"finished_at":d.finished_at,"op":"reply","name":v.name,"version":v.version,"operation_id":d.operation_id,"revision_id":d.revision_id,"status":d.status,"message_id":d.message_id}));
+            }
+        }
+        log.sort_by_key(|v| std::cmp::Reverse(v["at"].as_i64()));
+        json!({"project_id":t.project_id,"binding_id":t.binding_id,"resource_id":t.resource_id,"commands":commands.into_values().collect::<Vec<_>>(),"history":history,"operations":log})
+    }
+}
+fn fresh(prefix: &str) -> Result<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| STORAGE)?;
+    Ok(format!("{prefix}-{:032x}", u128::from_be_bytes(bytes)))
+}
+
+fn authorize(current: &CurrentTelegramSession, root: &Path, environment: &str) -> Result<()> {
+    let policy = super::ft_access::load(root, environment)
+        .map_err(|e| e.code())?
+        .ok_or(DENIED)?;
+    let uid = current
+        .subject_id()
+        .strip_prefix("subj-tg-")
+        .and_then(|id| id.parse::<u64>().ok())
+        .ok_or(DENIED)?;
+    policy.authorize(uid).map_err(|e| e.code())?;
+    let row = current.record();
+    if current.configured_owner() != policy.owner_id()
+        || current.subject_id() != super::telegram_auth::telegram_subject_id(uid)
+        || row.state != StoredSessionState::Active
+        || row.purpose != SessionPurpose::Standard
+        || !matches!(
+            row.authority_class,
+            AuthorityClass::Member | AuthorityClass::Privileged
+        )
+        || row.scope_kind != SessionScopeKind::GlobalOwner
+        || row.global_owner_id.as_ref().map(|id| id.as_str()) != Some(current.subject_id())
+        || row.tenant_id.is_some()
+    {
+        return Err(DENIED);
+    }
+    Ok(())
+}
+
+// As in ft_projects the authenticated FT session is global. A project
+// selector never confers access. Require both ownership and a current
+// project-wide grant on every mutation, read and worker reservation.
+fn check_owner(state: &MfaState, t: &Target, owner: &str, now: i64) -> Result<()> {
+    if state
+        .authority
+        .projects
+        .get(&t.project_id)
+        .ok_or(DENIED)?
+        .owner_subject_id
+        != owner
+    {
+        return Err(DENIED);
+    }
+    state.authority.validate().map_err(|_| DENIED)?;
+    let member = state
+        .authority
+        .membership(&t.project_id, owner)
+        .ok_or(DENIED)?;
+    if member.status != Status::Active
+        || member.role != Role::Owner
+        || member.epoch == 0
+        || member.version == 0
+    {
+        return Err(DENIED);
+    }
+    policy::authorize_member(
+        &state.authority,
+        owner,
+        member.role,
+        Action::BindingManage,
+        &Scope::Project {
+            project_id: t.project_id.clone(),
+        },
+        now,
+    )
+    .map_err(|_| DENIED)?;
+    Ok(())
+}
+async fn persist(
+    mut uow: IdentityUnitOfWork,
+    locked: store::LockedMfa,
+    op: &'static str,
+    actor: &str,
+) -> Result<()> {
+    let (done, _) = store::write_op(&mut uow, locked, op, fresh("ft-receipt")?, actor)
+        .await
+        .map_err(|_| STORAGE)?;
+    uow.commit_mfa(done)
+        .await
+        .map_err(|_| "FT_COMMAND_COMMIT_UNCERTAIN")?;
+    Ok(())
+}
+
+pub(crate) async fn execute(
+    mut uow: IdentityUnitOfWork,
+    session_id: &str,
+    access_hash: &str,
+    secrets_root: &Path,
+    environment: &str,
+    body: &[u8],
+) -> Result<Value> {
+    if body.len() > 8192 {
+        return Err(INVALID);
+    }
+    let q: Request = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    let current = uow
+        .current_telegram_session(session_id, access_hash)
+        .await
+        .map_err(|_| DENIED)?;
+    authorize(&current, secrets_root, environment)?;
+    let actor = current.subject_id().to_owned();
+    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
+    let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+    current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+    let now = clock.value().timestamp();
+    let t = target(
+        &locked.state,
+        &q.project_id,
+        &q.binding_id,
+        &q.resource_id,
+        now,
+    )?;
+    check_owner(&locked.state, &t, &actor, now)?;
+    let data = &mut locked.state.ft_commands;
+    if q.op == Op::List {
+        if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
+            return Err(INVALID);
+        }
+        let result = data.view(&t);
+        uow.rollback().await.map_err(|_| STORAGE)?;
+        return Ok(result);
+    }
+    data.change(t.clone(), &actor, q, now)?;
+    let result = data.view(&t);
+    let current = uow
+        .current_telegram_session(session_id, access_hash)
+        .await
+        .map_err(|_| DENIED)?;
+    authorize(&current, secrets_root, environment)?;
+    if current.subject_id() != actor {
+        return Err(DENIED);
+    }
+    persist(uow, locked, "FT.commands.v1", session_id).await?;
+    Ok(result)
+}
+
+/// One committed attempt. No Clone, Debug or wire deserialization. Resolve the
+/// current credential for these pins before sending. Never retry a lost ticket.
+pub(crate) struct Pending {
+    pub(crate) bot_id: String,
+    pub(crate) chat_id: i64,
+    pub(crate) reply: String,
+    pub(crate) binding_id: String,
+    pub(crate) binding_version: u64,
+    pub(crate) binding_epoch: u64,
+    pub(crate) credential_epoch: u64,
+    pub(crate) resource_id: String,
+    pub(crate) project_id: String,
+    key: String,
+    operation_id: String,
+}
+pub(crate) enum Outcome {
+    Unknown,
+    Success { message_id: i64 },
+}
+
+impl CommandState {
+    fn claim(
+        &mut self,
+        t: &Target,
+        username: &str,
+        update: &Value,
+        now: i64,
+    ) -> Result<Option<Pending>> {
+        let id = update["update_id"].as_u64().ok_or(INVALID)?;
+        let key = format!("{}:{id}", t.bot_id);
+        if self.deliveries.contains_key(&key) {
+            return Ok(None);
+        }
+        let m = &update["message"];
+        if !matches!(m["chat"]["type"].as_str(), Some("group" | "supergroup"))
+            || m["chat"]["id"].as_i64() != Some(t.chat_id)
+            || m["from"]["is_bot"] != false
+            || !m["from"]["id"].as_u64().is_some_and(|v| v > 0)
+            || !m["message_id"].as_i64().is_some_and(|v| v > 0)
+        {
+            return Ok(None);
+        }
+        let Some(token) = m["text"].as_str().and_then(|s| s.split_whitespace().next()) else {
+            return Ok(None);
+        };
+        let name = match token.split_once('@') {
+            Some((name, who)) if !username.is_empty() && who.eq_ignore_ascii_case(username) => name,
+            Some(_) => return Ok(None),
+            None => token,
+        };
+        if !valid_name(name) {
+            return Ok(None);
+        }
+        let Some(v) = self.latest(t, name).filter(|v| v.enabled) else {
+            return Ok(None);
+        };
+        let operation_id = fresh("ft-send")?;
+        let ticket = Pending {
+            bot_id: t.bot_id.clone(),
+            chat_id: t.chat_id,
+            reply: v.reply.clone(),
+            binding_id: t.binding_id.clone(),
+            binding_version: t.binding_version,
+            binding_epoch: t.binding_epoch,
+            credential_epoch: t.credential_epoch,
+            resource_id: t.resource_id.clone(),
+            project_id: t.project_id.clone(),
+            key: key.clone(),
+            operation_id: operation_id.clone(),
+        };
+        let delivery = Delivery {
+            operation_id,
+            revision_id: v.operation_id.clone(),
+            update_id: id,
+            started_at: now,
+            finished_at: None,
+            status: Phase::Pending,
+            message_id: None,
+        };
+        self.deliveries.insert(key, delivery);
+        Ok(Some(ticket))
+    }
+    fn settle(&mut self, ticket: &Pending, outcome: Outcome, now: i64) -> Result<()> {
+        let d = self.deliveries.get_mut(&ticket.key).ok_or(DENIED)?;
+        if d.operation_id != ticket.operation_id {
+            return Err(DENIED);
+        }
+        let (status, message_id) = match outcome {
+            Outcome::Success { message_id } if message_id > 0 => (Phase::Success, Some(message_id)),
+            Outcome::Unknown => (Phase::Unknown, None),
+            _ => return Err(INVALID),
+        };
+        if d.status != Phase::Pending {
+            return if d.status == status && d.message_id == message_id {
+                Ok(())
+            } else {
+                Err(CONFLICT)
+            };
+        }
+        d.status = status;
+        d.message_id = message_id;
+        d.finished_at = Some(now);
+        Ok(())
+    }
+}
+
+/// Called only by the worker after authenticated Telegram polling. bot_id and
+/// username come from getMe for the same credential, never from message.from.
+/// A successful return is the earliest point at which the worker may send.
+pub(crate) async fn reserve(
+    mut uow: IdentityUnitOfWork,
+    root: &Path,
+    environment: &str,
+    binding_id: &str,
+    bot_id: &str,
+    username: &str,
+    update: &Value,
+) -> Result<Option<Pending>> {
+    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
+    let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
+    let state = &mut locked.state;
+    let b = state.byob.bindings.get(binding_id).ok_or(DENIED)?;
+    if b.bot_id != bot_id {
+        return Err(DENIED);
+    }
+    let t = target(
+        state,
+        &b.project_id,
+        binding_id,
+        &b.primary_resource_id,
+        now,
+    )?;
+    let owner = &state
+        .authority
+        .projects
+        .get(&t.project_id)
+        .ok_or(DENIED)?
+        .owner_subject_id;
+    let uid = owner
+        .strip_prefix("subj-tg-")
+        .and_then(|s| s.parse().ok())
+        .ok_or(DENIED)?;
+    super::ft_access::load(root, environment)
+        .map_err(|e| e.code())?
+        .ok_or(DENIED)?
+        .authorize(uid)
+        .map_err(|_| DENIED)?;
+    check_owner(state, &t, owner, now)?;
+    let ticket = state.ft_commands.claim(&t, username, update, now)?;
+    if ticket.is_some() {
+        persist(uow, locked, "FT.commands.pending.v1", "ft-command-worker").await?
+    } else {
+        uow.rollback().await.map_err(|_| STORAGE)?;
+    }
+    Ok(ticket)
+}
+
+/// New UOW after sendMessage. Only an acknowledged Message in the target
+/// chat is Success. Timeouts and ambiguous responses must be marked Unknown.
+pub(crate) async fn finish(
+    mut uow: IdentityUnitOfWork,
+    ticket: &Pending,
+    outcome: Outcome,
+) -> Result<()> {
+    let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
+    let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
+    locked.state.ft_commands.settle(ticket, outcome, now)?;
+    persist(uow, locked, "FT.commands.result.v1", "ft-command-worker").await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn target_fixture() -> Target {
+        Target {
+            project_id: "p".into(),
+            binding_id: "b".into(),
+            resource_id: "r".into(),
+            bot_id: "123".into(),
+            chat_id: -100,
+            ownership_epoch: 1,
+            binding_epoch: 1,
+            binding_version: 2,
+            credential_epoch: 1,
+        }
+    }
+    fn edit(s: &mut CommandState, op: Op, version: u64, text: Option<&str>) -> Result<()> {
+        let t = target_fixture();
+        let q = Request {
+            op,
+            project_id: t.project_id.clone(),
+            binding_id: t.binding_id.clone(),
+            resource_id: t.resource_id.clone(),
+            name: Some("/hello".into()),
+            reply: text.map(str::to_owned),
+            expected_version: Some(version),
+        };
+        s.change(t, "owner", q, 10)
+    }
+    fn msg(i: u64) -> Value {
+        json!({"update_id":i,"message":{"message_id":15,"chat":{"type":"supergroup","id":-100},"from":{"id":28,"is_bot":false},"text":"/hello@DemoBot arg"}})
+    }
+    fn enabled() -> CommandState {
+        let mut s = CommandState::default();
+        edit(&mut s, Op::Save, 0, Some("one")).unwrap();
+        assert!(
+            s.claim(&target_fixture(), "DemoBot", &msg(1), 11)
+                .unwrap()
+                .is_none()
+        );
+        edit(&mut s, Op::Enable, 1, None).unwrap();
+        s
+    }
+    #[test]
+    fn version_change_disable_and_isolation() {
+        let mut s = enabled();
+        let mut t = target_fixture();
+        assert_eq!(edit(&mut s, Op::Save, 1, Some("stale")), Err(CONFLICT));
+        edit(&mut s, Op::Save, 2, Some("two")).unwrap();
+        assert!(s.claim(&t, "other", &msg(2), 12).unwrap().is_none());
+        let mut wrong = msg(2);
+        wrong["message"]["chat"]["id"] = json!(-101);
+        assert!(s.claim(&t, "demobot", &wrong, 12).unwrap().is_none());
+        assert_eq!(
+            s.claim(&t, "demobot", &msg(2), 12).unwrap().unwrap().reply,
+            "two"
+        );
+        edit(&mut s, Op::Disable, 3, None).unwrap();
+        assert!(s.claim(&t, "DemoBot", &msg(3), 14).unwrap().is_none());
+        assert_eq!(s.view(&t)["history"].as_array().unwrap().len(), 4);
+        t.ownership_epoch += 1;
+        assert_eq!(s.view(&t)["operations"], json!([]));
+    }
+    #[test]
+    fn replay_never_sends_twice_after_restart() {
+        let mut s = enabled();
+        let t = target_fixture();
+        let ticket = s.claim(&t, "DemoBot", &msg(9), 11).unwrap().unwrap();
+        let mut s: CommandState = serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
+        assert!(s.claim(&t, "DemoBot", &msg(9), 12).unwrap().is_none());
+        s.settle(&ticket, Outcome::Unknown, 13).unwrap();
+        assert!(s.claim(&t, "DemoBot", &msg(9), 14).unwrap().is_none());
+        assert_eq!(
+            s.settle(&ticket, Outcome::Success { message_id: 42 }, 15),
+            Err(CONFLICT)
+        );
+        let next = s.claim(&t, "DemoBot", &msg(10), 16).unwrap().unwrap();
+        s.settle(&next, Outcome::Success { message_id: 43 }, 17)
+            .unwrap();
+        assert!(s.claim(&t, "DemoBot", &msg(10), 18).unwrap().is_none());
+        assert_eq!(s.view(&t)["operations"][0]["status"], "SUCCESS");
+    }
+    #[test]
+    fn rejects_unverified_and_forged_inputs() {
+        assert!(target(&MfaState::default(), "p", "b", "r", 1).is_err());
+        assert!(serde_json::from_value::<Request>(json!({"op":"list","project_id":"p","binding_id":"b","resource_id":"r","owner":true})).is_err());
+        assert!(!valid_name("/hello@other"));
+        assert_eq!(
+            edit(&mut CommandState::default(), Op::Save, 0, Some(" ")),
+            Err(INVALID)
+        );
+    }
+
+    #[test]
+    fn only_current_owner_with_unexpired_project_grant() {
+        use crate::authority::model::{CapabilityGrant, Membership, Project};
+        let mut s = MfaState::default();
+        let t = target_fixture();
+        s.authority.projects.insert(
+            "p".into(),
+            Project {
+                id: "p".into(),
+                owner_subject_id: "owner".into(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Active,
+            },
+        );
+        s.authority.memberships.insert(
+            "mem".into(),
+            Membership {
+                id: "mem".into(),
+                subject_id: "owner".into(),
+                project_id: "p".into(),
+                role: Role::Owner,
+                epoch: 1,
+                version: 1,
+                status: Status::Active,
+            },
+        );
+        assert!(check_owner(&s, &t, "owner", 10).is_err());
+        s.authority.grants.insert(
+            "grant".into(),
+            CapabilityGrant {
+                id: "grant".into(),
+                subject_id: "owner".into(),
+                scope: Scope::Project {
+                    project_id: "p".into(),
+                },
+                actions: [Action::BindingManage].into(),
+                delegable: false,
+                issuer_subject_id: "owner".into(),
+                parent_grant_id: None,
+                issuer_epoch: 1,
+                subject_epoch: 1,
+                ownership_epoch: 1,
+                version: 1,
+                status: Status::Active,
+                expires_at: Some(20),
+            },
+        );
+        assert!(check_owner(&s, &t, "owner", 19).is_ok());
+        assert!(check_owner(&s, &t, "owner", 20).is_err());
+        assert!(check_owner(&s, &t, "other", 19).is_err());
+        s.authority.projects.get_mut("p").unwrap().ownership_epoch += 1;
+        assert!(check_owner(&s, &t, "owner", 19).is_err());
+    }
+}
