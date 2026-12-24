@@ -9,6 +9,7 @@ export const APP_BASE_PATH = "/app";
 
 export type AppRoute =
   | { kind: "workspace" }
+  | {kind:"platform"}
   | { kind: "create" }
   | { kind: "projects" }
   | { kind: "entry" }
@@ -45,6 +46,7 @@ export type RoleRouteKind = "owner" | "admin" | "moderator" | "member" | "applic
 export function routeToPath(route: AppRoute): string {
   switch (route.kind) {
     case "projects": return APP_BASE_PATH + "/projects";
+    case "platform": return APP_BASE_PATH + "/platform";
     case "create": return APP_BASE_PATH + "/create";
     case "workspace": return APP_BASE_PATH + "/workspace";
     case "entry":
@@ -128,6 +130,7 @@ export function parseRoutePath(pathname: string): AppRoute {
 
   const sub = normalized.slice(`${APP_BASE_PATH}/`.length);
   if (sub === "projects") return { kind: "projects" };
+  if(sub==="platform") return {kind:"platform"};
   if (sub === "create") return { kind: "create" };
   if (sub === "workspace") return { kind: "workspace" };
   if (sub === "bootstrap") {

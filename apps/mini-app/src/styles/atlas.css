@@ -225,3 +225,86 @@
     --border-subtle: #384461;
   }
 }
+.atlas {
+  padding-top: calc(14px + max(env(safe-area-inset-top), var(--safe-top, 0px)));
+  padding-bottom: calc(
+    104px + max(env(safe-area-inset-bottom), var(--safe-bottom, 0px))
+  );
+}
+.atlas,
+.atlas nav {
+  padding-left: max(12px, env(safe-area-inset-left), var(--safe-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right), var(--safe-right, 0px));
+}
+.atlas .at-hero {
+  padding: 18px;
+  gap: 12px;
+  background: linear-gradient(125deg, #4637c5, #29209c);
+}
+.atlas .at-hero h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.at-tabs {
+  display: flex;
+  gap: 8px;
+}
+.at-tabs button,
+.at-admin button[type="button"] {
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: inherit;
+  min-height: 46px;
+  font: inherit;
+  cursor: pointer;
+}
+.at-tabs button[aria-pressed="true"] {
+  border: 2px solid var(--accent-primary);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.at-admin fieldset {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+.at-admin fieldset label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+}
+.at-admin input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-primary);
+}
+.atlas button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.atlas :is(input, button, summary) {
+  scroll-margin-block: 100px;
+}
+.atlas :is(input, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Keep the permission controls clear of the keyboard and navigation. */
+.atlas:has(.at-admin) > nav {
+  position: static;
+  transform: none;
+  margin: 18px auto 0;
+  padding-inline: 0;
+}
+.atlas:has(.at-admin) {
+  padding-bottom: 0;
+}
+.at-admin input[type="checkbox"] {
+  padding: 0;
+}
