@@ -4,6 +4,9 @@
 //! A selected project is a preference, never a tenant admission or grant.
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 
+mod activation;
+pub(crate) use activation::{Draft, attach_admission, execute_tenant};
+
 use super::home_projection::{
     CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
 };
@@ -30,6 +33,17 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
     owners: BTreeMap<String, Workspace>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    activated: BTreeMap<String, Activation>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Activation {
+    project_id: String,
+    draft_subject: String,
+    native_subject: String,
+    ownership_epoch: u64,
 }
 
 #[derive(Clone, Default, Serialize, Deserialize)]
@@ -217,6 +231,10 @@ fn view(state: &MfaState, owner: &str, now: i64) -> Value {
             "step": progress.map_or(Step::Project, |p| p.step),
             "resource_id": progress.and_then(|p| p.resource_id.as_ref()),
             "binding_id": progress.and_then(|p| p.binding_id.as_ref()),
+            "activated_project_id": state.ft_projects.activated.get(id)
+                .filter(|a| a.draft_subject==owner && state.authority.projects.get(&a.project_id)
+                .is_some_and(|p| p.owner_subject_id==a.native_subject && p.ownership_epoch==a.ownership_epoch && p.status==ProjectStatus::Active))
+                .map(|a|&a.project_id),
             "links_stale": saved.is_some() && progress.is_none()
         }));
     }
@@ -352,6 +370,9 @@ fn apply(
             if version != expected_version
                 || ws.and_then(|w| w.selected.as_ref()) != Some(&project_id)
             {
+                return Err(CONFLICT);
+            }
+            if state.ft_projects.activated.contains_key(&project_id) {
                 return Err(CONFLICT);
             }
             let p = Progress {
