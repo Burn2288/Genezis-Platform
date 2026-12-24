@@ -1793,6 +1793,66 @@ mod tests {
 }
 
 impl DurableWorkerService {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    fn ft_poll_error(code: &'static str) -> WorkerBridgeError {
+        match code {
+            "FT_WORKER_BUSY" | "FT_UPDATE_HELD" => WorkerBridgeError::Conflict(code),
+            "FT_WORKER_DENIED" => WorkerBridgeError::Forbidden(code),
+            _ => WorkerBridgeError::Unavailable(code),
+        }
+    }
+
+    /// Poll one queue head using only a tenant cookie and group selectors.
+    /// The caller runs this on the blocking worker runtime after HTTP/CSRF checks.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub async fn poll_ft_group(
+        &self,
+        cookie: &str,
+        project: &str,
+        binding: &str,
+        resource: &str,
+    ) -> Result<&'static str, WorkerBridgeError> {
+        use super::ft_commands::GroupSelector;
+        use crate::event_inbox::shared::ft_command_worker::{Context, PollSource, Tick, tick};
+
+        let WorkerExecutor::Pilot(executor) = &self.executor else {
+            return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
+        };
+        self.pilot_ports()?;
+        if !self.external_effects_enabled {
+            return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
+        }
+        if cookie.trim().is_empty() {
+            return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
+        }
+        for id in [project, binding, resource] {
+            validate_opaque_id(Some(id), "INVALID_LIVE_MEMBERSHIP_SELECTOR")?;
+        }
+        let context = Context {
+            root: &self.config.secrets_dir,
+            environment: "pilot",
+            external_effects_enabled: self.external_effects_enabled,
+            vault: &self.custody,
+            client: executor.provider_client(),
+            source: PollSource::Commands(GroupSelector { project, binding, resource }),
+        };
+        let result = tick(
+            context,
+            self.open_connection().await?.0,
+            || self.begin_authenticated_uow(cookie, 0),
+            |_| async { Err::<(), _>(WorkerBridgeError::Conflict("FT_UPDATE_HELD")) },
+        )
+        .await
+        .map_err(Self::ft_poll_error)?;
+        match result {
+            Tick::Empty => Ok("NO_PROVIDER_UPDATE"),
+            Tick::Ignored => Ok("FT_COMMAND_IGNORED"),
+            Tick::Sent => Ok("FT_COMMAND_SENT"),
+            Tick::Unknown => Ok("FT_COMMAND_UNKNOWN"),
+            Tick::Membership(()) => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
+        }
+    }
+
     async fn persist_live_phase(&self,mut uow:IdentityUnitOfWork,actor:&VerifiedActor,locked:mfa_store::LockedMfa,operation:&'static str)->Result<(crate::postgres::unit_of_work::CommitReceipt,String),WorkerBridgeError> {
         let receipt=fresh_worker_receipt_id("live-policy")?;
         let (completion,saved)=mfa_store::write(&mut uow,actor,locked,operation,receipt).await.map_err(map_mfa_error)?;
@@ -1813,7 +1873,7 @@ impl DurableWorkerService {
             .is_some();
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if operator && wire.op == "poll_membership_event" {
-            use crate::event_inbox::shared::ft_command_worker::{tick, Context, Tick};
+            use crate::event_inbox::shared::ft_command_worker::{tick, Context, PollSource, Tick};
             let WorkerExecutor::Pilot(executor) = &self.executor else {
                 return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
             };
@@ -1824,8 +1884,7 @@ impl DurableWorkerService {
                 external_effects_enabled: self.external_effects_enabled,
                 vault: &self.custody,
                 client: executor.provider_client(),
-                expected,
-                resource_id: &resource,
+                source: PollSource::Policy(expected, &resource),
             };
             let result = tick(
                 context,
@@ -1835,11 +1894,7 @@ impl DurableWorkerService {
                     let out = self.consume_live_membership(cookie, wire, batch, Vec::new()).await?;
                     terminal_membership(out)
                 },
-            ).await.map_err(|code| match code {
-                "FT_WORKER_BUSY" | "FT_UPDATE_HELD" => WorkerBridgeError::Conflict(code),
-                "FT_WORKER_DENIED" => WorkerBridgeError::Forbidden(code),
-                _ => WorkerBridgeError::Unavailable(code),
-            })?;
+            ).await.map_err(Self::ft_poll_error)?;
             let status = match result {
                 Tick::Membership(out) => return Ok(out),
                 Tick::Empty => "NO_PROVIDER_UPDATE",

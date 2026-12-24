@@ -403,16 +403,59 @@ fn native_owner(state: &MfaState, t: &Target, owner: &str) -> Result<u64> {
     linked_uid(&state.ft_projects, t, owner)
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct GroupSelector<'a> {
+    pub(crate) project: &'a str,
+    pub(crate) binding: &'a str,
+    pub(crate) resource: &'a str,
+}
+
+impl Request {
+    fn group(&self) -> GroupSelector<'_> {
+        GroupSelector {
+            project: &self.project_id,
+            binding: &self.binding_id,
+            resource: &self.resource_id,
+        }
+    }
+}
+
+pub(crate) async fn group_expectation(
+    state: &MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &mut IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    group: GroupSelector<'_>,
+) -> Result<crate::byob::rotation::ActiveCredentialExpectation> {
+    let uid = uow
+        .current_telegram_provider_subject(actor, clock)
+        .await
+        .map_err(|_| DENIED)?
+        .telegram_user_id(actor, uow, clock)
+        .map_err(|_| DENIED)?;
+    let t = tenant_target(state, actor, uow, clock, group, uid)?;
+    let binding = state.byob.bindings.get(&t.binding_id).ok_or(DENIED)?;
+    if binding.id != t.binding_id {
+        return Err(DENIED);
+    }
+    Ok(crate::byob::rotation::ActiveCredentialExpectation {
+        binding_id: t.binding_id,
+        custody_receipt_id: binding.custody_receipt_id.clone(),
+        binding_epoch: t.binding_epoch,
+        credential_epoch: t.credential_epoch,
+    })
+}
+
 fn tenant_target(
     state: &MfaState,
     actor: &crate::mfa::shared::VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &crate::identity::store::DbUtc,
-    q: &Request,
+    group: GroupSelector<'_>,
     uid: u64,
 ) -> Result<Target> {
     let id = actor.tenant_id().ok_or(DENIED)?;
-    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding()) || id != q.project_id {
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding()) || id != group.project {
         return Err(DENIED);
     }
     let project = state.project_team.projects.get(id).ok_or(DENIED)?;
@@ -431,8 +474,8 @@ fn tenant_target(
     let (t, owner_uid) = target(
         state,
         id,
-        &q.binding_id,
-        &q.resource_id,
+        group.binding,
+        group.resource,
         clock.value().timestamp(),
     )?;
     if owner_uid != uid {
@@ -471,7 +514,7 @@ pub(crate) async fn execute_tenant(
             .map_err(|_| DENIED)
     };
     check_access()?;
-    let t = tenant_target(&locked.state, actor, &uow, &clock, &q, uid)?;
+    let t = tenant_target(&locked.state, actor, &uow, &clock, q.group(), uid)?;
     if q.op == Op::List {
         if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
             return Err(INVALID);
@@ -494,7 +537,9 @@ pub(crate) async fn execute_tenant(
         .map_err(|_| DENIED)?
         .telegram_user_id(actor, &uow, &terminal)
         .map_err(|_| DENIED)?;
-    if current_uid != uid || tenant_target(&locked.state, actor, &uow, &terminal, &q, uid)? != t {
+    if current_uid != uid
+        || tenant_target(&locked.state, actor, &uow, &terminal, q.group(), uid)? != t
+    {
         return Err(DENIED);
     }
     check_access()?;
