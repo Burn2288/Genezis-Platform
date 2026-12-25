@@ -1,3 +1,4 @@
+import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
 import { replySupportTicket } from "../api/portal";
 import { cancelOperation, reconcileOperation } from "../api/entry";
@@ -683,6 +684,7 @@ export function Platform({
 
       {registry && !edit && (
         <>
+          <PlatformSettings key={context.subject_id} subject={context.subject_id} owner={owner} locale={locale} />
           <button
             className="at-link"
             aria-expanded={overview}
