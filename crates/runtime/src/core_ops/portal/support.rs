@@ -887,7 +887,21 @@ fn ticket_list(
         if let Some(q) = &queue {
             if staff && matches!(t.state, TicketState::Open | TicketState::Assigned | TicketState::Reopened) {
                 if t.kind == TicketKind::Appeal && t.appeal_decision.is_none() {
-                    wire["can_review"] = json!(q.can_review(ctx.subject_id, t));
+                    if q.can_review(ctx.subject_id, t) {
+                        if let Some(r) = t.restriction_id.as_ref()
+                            .and_then(|id| portal.appealable_restrictions.get(id)
+                                .filter(|r| &r.restriction_id == id))
+                            .filter(|r| r.tenant_id == t.tenant_id && r.community_id == t.community_id
+                                && r.subject_id == t.author_subject_id
+                                && r.appeal_ticket_id.as_deref() == Some(t.ticket_id.as_str()))
+                        {
+                            wire["can_review"] = json!(true);
+                            wire["review_basis"] = json!({
+                                "restriction_id":r.restriction_id, "resource_id":r.resource_id,
+                                "kind":r.kind, "reason_code":r.reason_code,
+                            });
+                        }
+                    }
                 }
                 wire["can_close"] = json!(q.can_close(ctx.subject_id, t) && has_review(t));
                 wire["can_reply"] = json!(q.can_reply(ctx.subject_id, false));

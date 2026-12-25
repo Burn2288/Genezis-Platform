@@ -337,6 +337,9 @@ pub(crate) fn dispatch_personal(
                         ticket[key] = json!(false);
                     }
                 }
+                if ticket["can_review"] != true {
+                    ticket.as_object_mut().ok_or_else(denied)?.remove("review_basis");
+                }
                 if !escalate {
                     ticket.as_object_mut().ok_or_else(denied)?.remove("escalation_target");
                 }
