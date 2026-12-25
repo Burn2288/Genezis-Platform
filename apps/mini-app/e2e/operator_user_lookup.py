@@ -75,17 +75,21 @@ def serve(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
-    def enter():
+    def enter(via_personal=False):
         page = browser.new_page(locale='ru-RU', viewport={'width': 320, 'height': 700})
         page.set_default_timeout(4000)
         page.route('**/*', serve)
         page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url='https://local.invalid')])
         page.goto('https://local.invalid/app/')
+        if via_personal:
+            page.get_by_role('button', name='Личное пространство').click()
+            page.get_by_test_id('workspace-choice').click()
+            expect(page.get_by_role('heading', name='Выберите пространство')).to_be_visible()
         page.get_by_text('Платформа администратора').click()
         page.get_by_role('button', name='Пользователи платформы', exact=True).click()
         return page
 
-    page = enter()
+    page = enter(via_personal=True)
     expect(page.get_by_text('Имя и username', exact=False)).to_be_visible()
     page.locator('button.at-link').filter(has_text='legacy').first.click()
     expect(page.get_by_text('Нет доступных сведений об участии')).to_be_visible()
