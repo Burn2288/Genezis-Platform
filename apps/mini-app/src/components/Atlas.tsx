@@ -602,6 +602,13 @@ function AtlasContent({
             platform.context?.global_owner ? copy.owner : copy.admin,
           )}
         <h2>{copy.account}</h2>
+        {!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
+          active.project_id.startsWith("ft-project-") && (
+            <PersonalProjects key={active.project_id} create={false} shared={null}
+              resumeProfile={{project: active.project_id, community: active.community_id}}
+              onActivated={home.selectProject}
+              open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
+        )}
         {profile && active && active.state === "ACTIVE" && (
           <ProfileDetails key={JSON.stringify([active.project_id, active.community_id])}
             label={copy.profileData}>{children}</ProfileDetails>

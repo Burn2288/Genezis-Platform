@@ -14,8 +14,9 @@ SUMMARY = 'Данные профиля и имя'
 NOW = '2026-01-02T10:00:00Z'
 
 
-def check(browser, allowed):
-    rights = ['portal.profile.self', 'portal.handle.self'] if allowed else []
+def check(browser, allowed, resume=False):
+    rights = ['portal.profile.self', 'portal.handle.self'] if allowed and not resume else []
+    activations = []
     project = dict(project_id=PROJECT, community_id=COMMUNITY, name='Клуб', state='ACTIVE', version=2)
     errors, portal_calls, writes = [], [], []
     projected_versions = []
@@ -51,8 +52,14 @@ def check(browser, allowed):
         if 'preferences.read' in path:
             return ok(dict(locale='ru', reduced_motion=True, version=1))
         q = request.post_data_json
-        if 'FT.projects' in path and q == dict(op='list'):
+        if 'FT.projects' in path:
             personal = dict(project, step='resource', resource_id=None, binding_id=None, links_stale=False)
+            if resume:
+                personal.update(connection_assurance='DEVICE_ED25519_V1', authority_version=1)
+            if q != dict(op='list'):
+                assert resume and q == dict(op='activate', project_id=PROJECT, expected_version=2)
+                activations.append(q)
+                rights.extend(['portal.profile.self', 'portal.handle.self'])
             return ok(dict(version=2, selected_project_id=PROJECT, projects=[personal]))
         if 'home.context' in path:
             return ok(dict(subject_id=OWNER, active_project_id=PROJECT, active_community_id=COMMUNITY,
@@ -121,6 +128,14 @@ def check(browser, allowed):
         expect(page.get_by_role('button', name='Настройки', exact=True)).to_be_visible()
         page.wait_for_load_state('networkidle')
         summary = page.locator('main summary').filter(has_text=SUMMARY)
+        assert not activations
+        if resume:
+            expect(summary).to_have_count(0)
+            test('profile-resume-project').click()
+            expect(summary).to_be_visible()
+            assert len(activations) == 1 and not portal_calls
+        else:
+            expect(test('profile-resume-project')).to_have_count(0)
 
         def open_editor(previous_calls):
             expect(summary).to_be_visible()
@@ -228,5 +243,6 @@ if __name__ == '__main__':
         try:
             check(browser, False)
             check(browser, True)
+            check(browser, True, resume=True)
         finally:
             browser.close()

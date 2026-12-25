@@ -129,6 +129,7 @@ export type ProjectEntry = {
 
 export function PersonalProjects({
   home,
+  resumeProfile,
   onActivated,
   initial,
   create,
@@ -137,6 +138,7 @@ export function PersonalProjects({
   shared,
 }: {
   onActivated?: (projectId: string, communityId: string) => void;
+  resumeProfile?: { project: string; community: string };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -314,6 +316,25 @@ export function PersonalProjects({
       </button>
     </section>
   );
+  if (resumeProfile) {
+    if (error) return problem;
+    // Only resume the already selected, active personal project on explicit input.
+    // The refreshed home response still determines access to the profile.
+    if (!data || !selected || selected.project_id !== resumeProfile.project ||
+        selected.community_id !== resumeProfile.community || selected.state !== "ACTIVE" ||
+        selected.connection_assurance !== "DEVICE_ED25519_V1") return null;
+    return (
+      <button className="at-link" data-testid="profile-resume-project"
+        disabled={busy || ready}
+        onClick={() => void run({op: "activate", project_id: selected.project_id, expected_version: data.version})}>
+        <span className="ft-project-name">
+          {locale === "ru" ? "Открыть данные профиля" : "Open profile details"}
+          <small>{busy || ready ? (locale === "ru" ? "Проверяем доступ…" : "Checking access…") : selected.name}</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
+    );
+  }
   if (home) {
     const projects = data?.projects ?? [];
     const preview = selected
