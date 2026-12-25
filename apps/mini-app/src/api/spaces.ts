@@ -118,6 +118,7 @@ export interface PinnedStarterProjection {
 }
 
 export interface SpacesProjectionResult {
+  readonly community_version?: number | null;
   readonly tenant_id: string;
   readonly community_id: string;
   readonly target_subject_id: string;
@@ -412,36 +413,27 @@ export async function publishInitialSpacesPolicy(
   communityId: string,
   initialSpaceIds: readonly string[],
   stepUpProofId: string,
-  expectedVersion?: number,
+  communityVersion: number,
   idempotencyKey?: string,
   signal?: AbortSignal,
 ): Promise<ContractEnvelope<InitialSpacesPublishResult>> {
-  const input: Record<string, unknown> = {
-    initial_space_ids: [...initialSpaceIds],
-  };
-  if (communityId && communityId.trim().length > 0) {
-    input.community_id = communityId.trim();
+  if (!Number.isSafeInteger(communityVersion) || communityVersion < 1 ||
+      !communityId.trim() || !stepUpProofId.trim() || !initialSpaceIds.length ||
+      initialSpaceIds.length > 100 || new Set(initialSpaceIds).size !== initialSpaceIds.length) {
+    throw Error("Invalid initial spaces publication");
   }
-  if (typeof expectedVersion === "number" && expectedVersion >= 1) {
-    input.expected_policy_revision = expectedVersion;
-  }
-
-  const body: Record<string, unknown> = {
+  const body = {
     request_id: newRequestId("req-isp-pub"),
     scope: buildTenantScope(tenantId),
-    input,
+    input: {
+      community_id: communityId,
+      initial_space_ids: [...initialSpaceIds],
+      expected_policy_revision: communityVersion,
+    },
+    expected_version: communityVersion,
     idempotency_key: idempotencyKey ?? newIdempotencyKey("idem-isp-pub"),
+    security_references: { proof_id: stepUpProofId.trim() },
   };
-  if (typeof expectedVersion === "number" && expectedVersion >= 1) {
-    body.expected_version = expectedVersion;
-  }
-  const trimmedProof = stepUpProofId.trim();
-  if (trimmedProof.length > 0) {
-    body.security_references = {
-      proof_id: trimmedProof,
-    };
-  }
-
   return callContract<InitialSpacesPublishResult>(
     "CR-01.initial_spaces.publish.v1",
     body,

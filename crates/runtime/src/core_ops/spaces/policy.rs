@@ -431,37 +431,21 @@ pub fn handle_initial_spaces_publish(
     let current_policy_opt = spaces
         .current_policy(&community_id)
         .filter(|p| p.tenant_id == tenant_id);
-    let current_policy_id_opt = current_policy_opt.map(|p| p.policy_id.clone());
     let current_revision = current_policy_opt.map(|p| p.policy_revision).unwrap_or(0);
-    let current_community_version = onboarding
-        .communities
-        .get(&community_id)
-        .filter(|c| c.tenant_id == tenant_id)
-        .map(|c| c.version.max(1))
-        .unwrap_or_else(|| current_revision.max(1));
-
-    if let Some(exp_rev) = req.input.expected_policy_revision {
-        let expected_match = if current_revision > 0 {
-            exp_rev == current_revision
-        } else {
-            exp_rev == 1
-        };
-        if !expected_match {
-            return Err(SpacesError::version_conflict(
-                "INITIAL_SPACE_POLICY_REVISION_CONFLICT",
-            ));
-        }
+    // Both writers use the community token. A policy revision can remain unchanged
+    // across unrelated configuration writes and must never authorize a retry.
+    let comm = onboarding.communities.get_mut(&community_id)
+        .filter(|c| c.tenant_id == tenant_id && c.community_id == community_id)
+        .ok_or_else(|| SpacesError::not_found("COMMUNITY_NOT_FOUND"))?;
+    let expected = req.input.expected_policy_revision
+        .ok_or_else(|| SpacesError::invalid_request("EXPECTED_POLICY_REVISION_REQUIRED"))?;
+    if expected != comm.version || effective_expected_version.is_some_and(|v| v != comm.version) {
+        return Err(SpacesError::version_conflict("INITIAL_SPACE_POLICY_VERSION_CONFLICT"));
     }
-
-    if let Some(exp_ver) = effective_expected_version {
-        let matches_community = exp_ver == current_community_version;
-        let matches_revision = current_revision > 0 && exp_ver == current_revision;
-        if !matches_community && !matches_revision {
-            return Err(SpacesError::version_conflict(
-                "INITIAL_SPACE_POLICY_VERSION_CONFLICT",
-            ));
-        }
-    }
+    let next_version = comm.version.checked_add(1)
+        .ok_or_else(|| SpacesError::version_conflict("COMMUNITY_VERSION_EXHAUSTED"))?;
+    let new_revision = current_revision.checked_add(1)
+        .ok_or_else(|| SpacesError::version_conflict("POLICY_REVISION_EXHAUSTED"))?;
 
     // Require & consume single-use intent-bound Step-Up proof atomically.
     let effective_proof_id = req
@@ -481,19 +465,10 @@ pub fn handle_initial_spaces_publish(
         &tenant_id,
         CMD_INITIAL_SPACES_PUBLISH,
         Some(&community_id),
-        false,
+        true,
     )?;
 
-    // Supersede previous active policy revision (never mutating pinned_admissions or grants).
-    if let Some(prev_policy_id) = current_policy_id_opt {
-        if let Some(prev_pol) = spaces.policies.get_mut(&prev_policy_id) {
-            prev_pol.state = PolicyRevisionState::Superseded;
-            prev_pol.superseded_at_secs = Some(ctx.now_secs);
-            prev_pol.updated_at_secs = ctx.now_secs;
-        }
-    }
-
-    let new_revision = current_revision.saturating_add(1).max(1);
+    // Older records remain immutable. Supersession follows the current pointer.
     let candidate_policy_id = format!("pol-init-{community_id}-v{new_revision}");
     let new_policy_id = if spaces.policies.contains_key(&candidate_policy_id) {
         fresh_id(spaces, "pol-init")
@@ -520,14 +495,10 @@ pub fn handle_initial_spaces_publish(
         .current_policy_by_community
         .insert(community_id.clone(), new_policy_id.clone());
 
-    if let Some(comm) = onboarding.communities.get_mut(&community_id) {
-        if comm.tenant_id == tenant_id {
-            comm.initial_space_policy_id = new_policy_id.clone();
-            comm.initial_space_policy_revision = new_revision;
-            comm.version = comm.version.saturating_add(1).max(new_revision);
-            comm.updated_at_secs = ctx.now_secs;
-        }
-    }
+    comm.initial_space_policy_id = new_policy_id.clone();
+    comm.initial_space_policy_revision = new_revision;
+    comm.version = next_version;
+    comm.updated_at_secs = ctx.now_secs;
 
     let _receipt_id = record_commit_receipt(
         spaces,
@@ -721,7 +692,9 @@ pub fn handle_initial_spaces_read(
         "policy_id": policy.policy_id,
         "policy_revision": policy.policy_revision,
         "community_version": community_version,
-        "state": policy.state.as_str(),
+        "state": if spaces.current_policy(&policy.community_id).is_some_and(|p| p.policy_id == policy.policy_id) {
+            policy.state.as_str()
+        } else { "SUPERSEDED" },
         "initial_space_ids": policy.initial_space_ids,
         "resource_id": resource_id,
         "resource_name": resource_name,
@@ -886,15 +859,9 @@ mod tests {
             json!([RESOURCE_ALPHA_APP, RESOURCE_ALPHA_VIP])
         );
 
-        // Prior rev 1 superseded; legacy pinned admission & grant 100% untouched
-        assert_eq!(
-            state.spaces.policies[POLICY_ALPHA_V1].state,
-            PolicyRevisionState::Superseded
-        );
-        assert_eq!(
-            state.spaces.policies[POLICY_ALPHA_V1].superseded_at_secs,
-            Some(now)
-        );
+        assert_eq!(state.spaces.policies[POLICY_ALPHA_V1].state, PolicyRevisionState::Published);
+        assert_eq!(state.spaces.policies[POLICY_ALPHA_V1].superseded_at_secs, None);
+        assert_eq!(state.onboarding.communities["comm-alpha"].version, 2);
         assert_eq!(state.spaces.pinned_admissions[&legacy_key], legacy_pin_before);
         assert_eq!(state.spaces.grants[GRANT_ALPHA_LEGACY_1], legacy_grant_before);
         assert_eq!(
@@ -1081,6 +1048,20 @@ mod tests {
             state.management_ops.proofs["proof-topic-guard"].state,
             "ACTIVE"
         );
+
+        // A concurrent settings edit advances Community.version but leaves policy v1 active.
+        state.onboarding.communities.get_mut("comm-alpha").unwrap().version = 7;
+        let mut stale = cas_req.clone();
+        stale["input"]["expected_policy_revision"] = json!(1);
+        for expected_status in [409, 400] {
+            let err = handle_initial_spaces_publish(
+                &state.authority, &mut state.management_ops, &mut state.step_up,
+                &mut state.onboarding, &mut state.entry, &mut state.spaces, &owner_ctx, &stale,
+            ).unwrap_err();
+            assert_eq!(err.status, expected_status);
+            assert_eq!(state.management_ops.proofs["proof-topic-guard"].state, "ACTIVE");
+            stale["input"].as_object_mut().unwrap().remove("expected_policy_revision");
+        }
 
         // 5. Foreign subject trying to publish on proj-alpha gets 404
         let foreign_ctx = make_ctx("subj-dev25-foreign", now);

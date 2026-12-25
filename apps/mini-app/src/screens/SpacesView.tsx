@@ -341,6 +341,15 @@ function ScopedSpaces({
           setPhase("FORBIDDEN");
           return;
         }
+        if (proj.starter_policy && (proj.starter_policy.tenant_id !== activeTenantId ||
+            proj.starter_policy.community_id !== community || proj.starter_policy.state !== "PUBLISHED" ||
+            !Number.isSafeInteger(proj.starter_policy.policy_revision) ||
+            proj.starter_policy.policy_revision < 1) ||
+            proj.policies.some(p => p.tenant_id !== activeTenantId || p.community_id !== community)) {
+          setProjection(null);
+          setPhase("FORBIDDEN");
+          return;
+        }
         setProjection(proj);
         setDraftInterests([...proj.selected_interests]);
 
@@ -401,10 +410,13 @@ function ScopedSpaces({
     return set;
   }, [permittedActions, projection]);
 
-  const showPolicyPanel =
-    effectivePermitted.has("community.initial_spaces.read") ||
-    effectivePermitted.has("community.initial_spaces.publish");
-  const canPublishPolicy = effectivePermitted.has("community.initial_spaces.publish");
+  // A cached home action is insufficient for editing the current community.
+  const token = projection?.community_version;
+  const publishRight = projection?.permitted_actions.includes("community.initial_spaces.publish");
+  const showPolicyPanel = publishRight || projection?.permitted_actions.includes("community.initial_spaces.read");
+  const canPublishPolicy = publishRight === true && phase === "READY" &&
+    typeof token === "number" && Number.isSafeInteger(token) && token > 0;
+  const publishing = useRef(false);
 
   const showGrantsPanel =
     effectivePermitted.has("grant.read") ||
@@ -587,24 +599,36 @@ function ScopedSpaces({
     initialSpaceIds: string[],
     stepUpProofId: string,
   ): Promise<void> => {
-    if (isOffline || policyBusy) {
+    if (!canPublishPolicy || !projection || publishing.current || policyBusy) return;
+    if (initialSpaceIds.some(id => !projection.spaces.some(space =>
+      space.resource_id === id && !space.navigation_only && space.kind !== "FORUM_TOPIC"))) {
+      setPolicyError(copy.policyFeedback.forumTopicBlocked);
       return;
     }
+    publishing.current = true;
     setPolicyBusy(true);
     setPolicyFeedback(null);
     setPolicyError(null);
 
     try {
-      await publishInitialSpacesPolicy(
-        activeTenantId,
-        communityId,
-        initialSpaceIds,
-        stepUpProofId,
-        projection?.starter_policy?.policy_revision,
+      const { result } = await publishInitialSpacesPolicy(
+        activeTenantId, communityId, initialSpaceIds, stepUpProofId, token,
       );
+      const expectedRevision = (projection.starter_policy?.policy_revision ?? 0) + 1;
+      const fresh = await loadWorkspace({ silent: true });
+      if (!fresh || result.community_id !== community || result.state !== "PUBLISHED" ||
+          !result.policy_id || result.policy_revision !== expectedRevision ||
+          fresh.starter_policy?.policy_id !== result.policy_id ||
+          fresh.starter_policy.policy_revision !== expectedRevision ||
+          fresh.community_version !== token + 1 ||
+          [result.initial_space_ids, fresh.starter_policy.initial_space_ids].some(ids =>
+            ids.length !== initialSpaceIds.length || ids.some((id, i) => id !== initialSpaceIds[i]))) {
+        setPolicyError(locale === "ru" ? "Публикация не подтверждена. Обновите список." :
+          "Publication not confirmed. Refresh the list.");
+        return;
+      }
       setPolicyFeedback(copy.policyFeedback.published);
       announce(copy.announcements.policyPublished);
-      await loadWorkspace({ silent: true });
     } catch (err) {
       if (isApiError(err)) {
         if (err.code === "STEP_UP_REQUIRED") {
@@ -613,6 +637,9 @@ function ScopedSpaces({
           setPolicyError(copy.policyFeedback.stepUpExpired);
         } else if (err.code === "INVALID_STATE") {
           setPolicyError(copy.policyFeedback.forumTopicBlocked);
+        } else if (err.httpStatus === 403) {
+          setPolicyError(translateErrorCode(err.code));
+          await loadWorkspace({ silent: true });
         } else if (err.code === "VERSION_CONFLICT") {
           setPolicyError(copy.policyFeedback.versionConflict);
           await loadWorkspace({ silent: true });
@@ -623,6 +650,7 @@ function ScopedSpaces({
         setPolicyError(copy.errors.genericActionError);
       }
     } finally {
+      publishing.current = false;
       setPolicyBusy(false);
     }
   };
@@ -1256,6 +1284,9 @@ function ScopedSpaces({
                               testId={`space-starter-badge-${space.resource_id}`}
                             />
                           )}
+                          {!space.starter_included && !space.navigation_only && space.kind !== "FORUM_TOPIC" && (
+                            <StatusBadge tone="neutral" label={locale === "ru" ? "Дополнительное" : "Additional"} />
+                          )}
                           {space.recommended && (
                             <StatusBadge
                               tone="ok"
@@ -1384,7 +1415,15 @@ function ScopedSpaces({
                 }}
               >
                 {showPolicyPanel && (
+                  <div className="stack-sm" style={{ minWidth: 0 }}>
+                  <p>{locale === "ru"
+                    ? "Отметьте стартовые пространства для новых участников. Остальные пространства доступны по отдельной заявке при соблюдении условий доступа. Темы форума служат только для навигации."
+                    : "Select starter spaces for new members. Other eligible spaces require a separate request. Forum topics are for navigation only."}</p>
+                  {publishRight && !isOffline && !canPublishPolicy && <p role="alert">
+                    {locale === "ru" ? "Версия сообщества недоступна. Обновите список." : "Community version unavailable. Refresh the list."}
+                  </p>}
                   <InitialSpacesPolicyPanel
+                    key={JSON.stringify([token, canPublishPolicy, projection.starter_policy?.policy_id])}
                     locale={locale}
                     communityId={communityId}
                     activePolicy={activePolicySummary}
@@ -1396,6 +1435,7 @@ function ScopedSpaces({
                     error={policyError}
                     onPublish={handlePublishPolicy}
                   />
+                  </div>
                 )}
 
                 {showGrantsPanel && (
