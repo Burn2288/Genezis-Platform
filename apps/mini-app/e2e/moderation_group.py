@@ -20,6 +20,16 @@ def check(browser, dist):
         path = urlparse(request.url).path
         if path.startswith("/app/assets/") or path == "/app/":
             return route.fulfill(path=dist / (path[5:] or "index.html"))
+        if path == "/v2/contracts/CR-08.restriction.lift.v1":
+            body = request.post_data_json
+            writes.append(path)
+            assert request.headers["x-csrf-token"] == "fixture" and body["idempotency_key"]
+            assert body["scope"] == dict(kind="TENANT", tenant_id="project", resource_id="group")
+            assert body["expected_version"] == 1 and len(reads) == 4
+            assert body["input"] == dict(restriction_id="restriction-a", reason="Reviewed")
+            records[-1].update(version=2, state="LIFTED", lift_operation_id="lift-a", updated_at="2026-02-01T00:00:00Z")
+            result = dict(restriction_id="restriction-a", operation_id="lift-a", version=2, state="LIFTED")
+            return route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
         if path == "/v2/contracts/CR-08.restriction.apply.v1":
             body = request.post_data_json
             writes.append(path)
@@ -28,7 +38,10 @@ def check(browser, dist):
             assert body["expected_version"] == 7 and len(reads) == 2
             assert body["input"] == dict(resource_id="group", subject_selector="member", cause="ABUSE",
                                          until="2090-01-01T10:00:00Z", reason="Test reason")
-            records.append(dict(id="restriction-a", version=1, tenant_id="project", resource_id="group",
+            records.append(dict(id="other", version=1, tenant_id="project", resource_id="group",
+                                subject_id="member", cause="SPAM", reason="Separate", state="IN_FORCE",
+                                created_at="2026-01-01T00:00:00Z", apply_operation_id="operation-b"))
+            records.append(dict(created_at="2026-01-02T00:00:00Z", id="restriction-a", version=1, tenant_id="project", resource_id="group",
                                 subject_id="member", cause="ABUSE", reason="Test reason", state="IN_FORCE",
                                 expires_at=body["input"]["until"], apply_operation_id="operation-a"))
             result = dict(restriction_id="restriction-a", operation_id="operation-a", version=1, state="IN_FORCE")
@@ -41,9 +54,9 @@ def check(browser, dist):
         assert body["input"] == dict(resource_id="group")
         reads.append(path)
         group = dict(resource_id="group", name="Test", resource_type="SUPERGROUP",
-                     policy_version=7, bot_is_admin=True, can_restrict_members=len(reads) != 5)
+                     policy_version=7, bot_is_admin=True, can_restrict_members=len(reads) != 7)
         grants = ["moderation.read", "moderation.signals.read"]
-        if len(reads) != 4:
+        if len(reads) != 6:
             grants.append("moderation.restrict")
         spam = dict(signal_id="a", subject_id="member", resource_id="group", version=1,
                     observed_at="2026-01-01T00:00:00Z", provenance="test", source_event_id="evt",
@@ -51,12 +64,19 @@ def check(browser, dist):
                     violation_proved=True, summary="Test event")
         signals = [spam, dict(spam, signal_id="b", evidence_basis="CONFIRMED_ABUSE_EVENT"),
                    dict(spam, signal_id="c", kind="SUSPICION", violation_proved=False)]
-        if len(reads) == 6:
+        if len(reads) == 8:
             signals[0]["resource_id"] = "foreign"
+        effective = dict(subject_id="member", resource_id="group", external_readback_state="UNKNOWN",
+                         active_restriction_ids=[r["id"] for r in records if r["state"] == "IN_FORCE"],
+                         raise_rights_deferred=True)
+        audit = dict(id="audit", subject_id="member", tenant_id="project", resource_id="group",
+                     target_id="restriction-a", command_id="CR-08.restriction.lift.v1",
+                     actor_id="test-reviewer", at="2026-02-01T00:00:00Z", outcome_state="LIFTED")
+        events = [audit, dict(audit, id="x", actor_id="foreign-actor", resource_id="foreign")] if len(writes) == 2 else []
         result = dict(tenant_id="project", community_id="community", resource_id="group",
                       resource_policy_version=7, resources=[group], signals=signals,
-                      permitted_actions=grants, restrictions=records, effective_subjects=[],
-                      external_facts=[], audit_log=[], moderation_version=1)
+                      permitted_actions=grants, restrictions=records, effective_subjects=[effective],
+                      external_facts=[], audit_log=events, moderation_version=1)
         route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
 
     page.route("**/*", serve)
@@ -86,16 +106,33 @@ def check(browser, dist):
                   "Исполнение в Telegram не подтверждено"):
         expect(receipt).to_contain_text(value)
     expect(get("measure-apply")).to_have_count(0)
+    history = get("restriction-row")
+    expect(history).to_have_count(2)
+    history.first.click()
+    expect(get("lift-review")).to_be_disabled()
+    get("lift-reason").fill("Reviewed")
+    get("lift-review").click()
+    assert len(writes) == 1
+    get("lift-confirm").click()
+    expect(get("lift-result")).to_contain_text("Снятие проверено в базе")
+    review_card = get("restriction-review")
+    for value in ("LIFTED", "lift-a", "test-reviewer", "CR-08 · other", "UNKNOWN", "Исполнение в Telegram не подтверждено"):
+        expect(review_card).to_contain_text(value)
+    expect(review_card).not_to_contain_text("foreign-actor")
+    expect(get("lift-confirm")).to_have_count(0)
     for _ in range(2):
         get("violations-refresh").click()
+        history.last.click()
+        expect(get("restriction-review")).to_be_visible()
+        expect(get("lift-review")).to_have_count(0)
         rows.first.click()
         expect(get("violation-card")).to_be_visible()
         expect(measure).to_have_count(0)
     get("violations-refresh").click()
     expect(page.get_by_role("alert")).to_be_visible()
     expect(rows).to_have_count(0)
-    assert len(reads) == 6 and len(writes) == 1 and not unexpected, unexpected
-    print("PASS group moderation, 6 scoped reads, one simulated apply and verified receipt")
+    assert len(reads) == 8 and len(writes) == 2 and not unexpected, unexpected
+    print("PASS group moderation, 8 scoped reads, simulated apply and isolated lift with readback")
 
 
 if __name__ == "__main__":

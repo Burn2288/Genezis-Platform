@@ -16,6 +16,8 @@ import {
   applyModerationRestriction,
   fetchModerationProjection,
   fetchGroupViolations,
+  canLiftGroupRestriction,
+  type ModerationRestrictionLiftResult,
   liftModerationRestriction,
   readEffectiveSubject,
   recordModerationSignal,
@@ -761,6 +763,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
   const [data, setData] = useState<Awaited<ReturnType<typeof fetchGroupViolations>> | null>(null);
   const [failed, setFailed] = useState(false);
   const [selected, select] = useState("");
+  const [reviewId, review] = useState("");
+  const [lifted, setLifted] = useState<ModerationRestrictionLiftResult | null>(null);
   const [choice, choose] = useState("");
   const [reason, setReason] = useState("");
   const [until, setUntil] = useState("");
@@ -771,6 +775,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => running.current?.abort(), []);
   function resetForm() {
+    review(""); setLifted(null);
     setReason(""); setUntil(""); confirm(false); setReceipt(null); setIssue(null);
   }
 
@@ -793,7 +798,65 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
     !/[<>\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(reason);
   const expiry = new Date(until);
   const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999;
+  const record = data?.restrictions.find(item => item.id === reviewId);
+  const effective = data?.effective.find(item => item.subject_id === record?.subject_id);
   const locked = busy || !!receipt || !!issue;
+  async function lift() {
+    if (!record || !data || !canLiftGroupRestriction(data, record) || !validReason ||
+        !confirming || locked || running.current || lifted) return;
+    const controller = new AbortController();
+    running.current = controller;
+    const { signal } = controller;
+    setBusy(true);
+    let sent = false;
+    let accepted = false;
+    try {
+      const fresh = await fetchGroupViolations(projectId, communityId, resourceId, signal);
+      if (signal.aborted) return;
+      const current = fresh.restrictions.find(item => item.id === record.id);
+      if (!current || !canLiftGroupRestriction(fresh, current) ||
+          current.version !== record.version || current.subject_id !== record.subject_id ||
+          current.cause !== record.cause || current.apply_operation_id !== record.apply_operation_id ||
+          current.expires_at !== record.expires_at || current.reason !== record.reason) {
+        setIssue("changed");
+        return;
+      }
+      sent = true;
+      const { result } = await liftModerationRestriction(projectId, {
+        resourceId, restrictionId: current.id, expectedVersion: current.version, reason, signal,
+      });
+      if (signal.aborted) return;
+      if (result.restriction_id !== current.id || result.state !== "LIFTED" ||
+          result.version !== current.version + 1 || !Number.isSafeInteger(result.version) ||
+          typeof result.operation_id !== "string" || !result.operation_id.trim()) {
+        setIssue("unknown");
+        return;
+      }
+      accepted = true;
+      setLifted(result);
+      const read = await fetchGroupViolations(projectId, communityId, resourceId, signal);
+      if (signal.aborted) return;
+      const after = read.restrictions.find(item => item.id === current.id);
+      const subject = read.effective.find(item => item.subject_id === current.subject_id);
+      if (!after || after.version !== result.version || after.state !== result.state ||
+          after.lift_operation_id !== result.operation_id || after.subject_id !== current.subject_id ||
+          after.cause !== current.cause || after.apply_operation_id !== current.apply_operation_id ||
+          !Array.isArray(subject?.active_restriction_ids) || subject.active_restriction_ids.includes(current.id)) {
+        setIssue("unverified");
+        return;
+      }
+      setData(read);
+    } catch (error) {
+      if (signal.aborted) return;
+      const rejected = isApiError(error) && ["FORBIDDEN", "INVALID_REQUEST", "VERSION_CONFLICT",
+        "INVALID_STATE", "NOT_FOUND", "UNAUTHENTICATED"].includes(error.code);
+      setIssue(accepted ? "unverified" : !sent ? "changed" : rejected ? "rejected" : "unknown");
+    } finally {
+      running.current = null;
+      if (!signal.aborted) { setBusy(false); confirm(false); }
+    }
+  }
+
   async function apply() {
     if (!data || !card || !cause || !validReason || !validUntil ||
         !confirming || locked || running.current) return;
@@ -832,6 +895,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
       setReceipt(result);
       const read = await fetchGroupViolations(projectId, communityId, resourceId, signal);
       if (signal.aborted) return;
+      setData(read);
       if (!read.restrictions.some(item => item.id === result.restriction_id &&
           item.apply_operation_id === result.operation_id && item.version === result.version &&
           item.state === result.state && item.subject_id === current.subject_id && item.cause === cause &&
@@ -926,16 +990,65 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
                 {!busy && !issue && <p>{ru ? "Запись ограничения проверена." : "Restriction record verified."}</p>}
                 <p>{ru ? "Исполнение в Telegram не подтверждено." : "Telegram execution is unconfirmed."}</p>
               </div>}
-              {issue && <p role="alert">{({
-                changed: ru ? "Не удалось подтвердить актуальность данных. Запрос не отправлен." : "Could not verify current data. Request not sent.",
-                rejected: ru ? "Сервер отклонил запрос." : "Server rejected the request.",
-                unknown: ru ? "Результат неизвестен. Проверьте ограничения перед повтором." : "Outcome unknown. Check restrictions before retrying.",
-                unverified: ru ? "Повторное чтение не подтвердило запись." : "Readback could not confirm the record.",
-              })[issue]} {ru ? "Обновите список." : "Refresh the list."}</p>}
             </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
             : "Restriction unavailable for this group or your permissions."}</p>}
         </article>}
+        <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>
+        {!data.restrictions.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
+        {[...data.restrictions].reverse().map(item =>
+          <button key={item.id} type="button" className="btn touch-target" data-testid="restriction-row"
+            style={{ whiteSpace: "normal", textAlign: "start" }}
+            aria-pressed={reviewId === item.id} disabled={busy || !!issue}
+            onClick={() => { resetForm(); select(""); choose(""); review(item.id); }}>
+            {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {item.state} · {item.id} · {item.created_at}
+          </button>)}
+        {record && <article className="card-subtle stack-sm" data-testid="restriction-review">
+          <h3>{ru ? "Пересмотр ограничения" : "Restriction review"}</h3>
+          <strong>{record.subject_id} · {record.id} · v{record.version} · {record.state}</strong>
+          <p>{formatCauseLabel(record.cause, copy)} · {record.reason}</p>
+          <p>{record.created_at} — {record.expires_at ?? (ru ? "без срока" : "no expiry")}</p>
+          <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p>
+          {record.lift_operation_id && <p>{ru ? "Операция снятия" : "Lift operation"} · {record.lift_operation_id} · {record.updated_at}</p>}
+          {data.audit.filter(event => event.target_id === record.id && event.subject_id === record.subject_id)
+            .map(event => <p className="text-xs" key={event.id}>
+              {event.at} · {event.actor_id} · {event.outcome_state}
+            </p>)}
+          {effective && <>
+            <p>{ru ? "Действующие ограничения CR-08" : "Active CR-08 restrictions"} · {effective.active_restriction_ids.join(", ") || "—"}</p>
+            <p>{ru ? "Внешнее наблюдение" : "External observation"} · {effective.external_readback_state}</p>
+            {effective.raise_rights_deferred && <p>{ru ? "Восстановление прав отложено." : "Restoration of rights deferred."}</p>}
+          </>}
+          <p>{ru ? "Статус CR-08 относится к записи в базе. Исполнение в Telegram не подтверждено."
+            : "CR-08 shows the database state. Telegram execution is unconfirmed."}</p>
+          {lifted && <p role="status" data-testid="lift-result">
+            CR-08 · {lifted.state} · v{lifted.version} · {lifted.operation_id}
+            {!busy && !issue && (ru ? " · Снятие проверено в базе." : " · Lift verified in database.")}
+          </p>}
+          {canLiftGroupRestriction(data, record) && !lifted && !issue && <>
+            <label className="field-group stack-xs">{ru ? "Причина снятия" : "Reason for lifting"}
+              <textarea className="input" data-testid="lift-reason" required value={reason}
+                disabled={busy || confirming} onChange={event => setReason(event.target.value)} />
+            </label>
+            {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
+              : "Enter 1–2048 characters without angle brackets."}</small>}
+            {!confirming ? <button className="btn" type="button" data-testid="lift-review"
+              disabled={!validReason || busy} onClick={() => confirm(true)}>
+              {ru ? "Снять ограничение" : "Lift restriction"}
+            </button> : <>
+              <strong>{ru ? "Снять только эту запись?" : "Lift only this record?"} · {data.group.name} · {record.subject_id} · {record.id}</strong>
+              <button className="btn btn-danger" type="button" data-testid="lift-confirm"
+                disabled={busy} onClick={() => void lift()}>{ru ? "Подтвердить снятие" : "Confirm lift"}</button>
+              <button className="btn" type="button" disabled={busy} onClick={() => confirm(false)}>{ru ? "Отмена" : "Cancel"}</button>
+            </>}
+          </>}
+        </article>}
+        {issue && <p role="alert">{({
+          changed: ru ? "Не удалось подтвердить актуальность данных. Запрос не отправлен." : "Could not verify current data. Request not sent.",
+          rejected: ru ? "Сервер отклонил запрос." : "Server rejected the request.",
+          unknown: ru ? "Результат неизвестен. Проверьте ограничения перед повтором." : "Outcome unknown. Check restrictions before retrying.",
+          unverified: ru ? "Повторное чтение не подтвердило запись." : "Readback could not confirm the record.",
+        })[issue]} {ru ? "Обновите список." : "Refresh the list."}</p>}
       </>}
   </section>;
 }
