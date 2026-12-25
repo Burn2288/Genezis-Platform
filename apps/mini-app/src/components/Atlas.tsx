@@ -428,6 +428,20 @@ function AtlasContent({
               <p>{session.logoutNotice === "confirmed" ? copy.exitHint : copy.exitWarning}</p>
               {canCloseMiniApp() && <button onClick={closeMiniApp}>{copy.closeWindow}</button>}
             </section>
+          ) : session.lastError?.maintenanceNotice ? (
+            <section className="at-box" role="status">
+              <h1>{locale === "ru" ? "Технические работы" : "Maintenance"}</h1>
+              <p style={{whiteSpace:"pre-wrap", overflowWrap:"anywhere"}}>{session.lastError.maintenanceNotice}</p>
+              <button onClick={() => void session.retryEntry()}>{copy.retry}</button>
+            </section>
+          ) : session.lastError?.code === "PLATFORM_CLOSED_TEST" ||
+              session.lastError?.code === "PLATFORM_REGISTRATION_CLOSED" ? (
+            <section className="at-box" role="status">
+              <h1>{session.lastError.code === "PLATFORM_CLOSED_TEST"
+                ? (locale === "ru" ? "Вход только по приглашению" : "Invitation required")
+                : (locale === "ru" ? "Регистрация временно закрыта" : "Registration is temporarily closed")}</h1>
+              {canCloseMiniApp() && <button onClick={closeMiniApp}>{copy.closeWindow}</button>}
+            </section>
           ) : !session.runtimeEnvironment ||
             session.lastError?.httpStatus === 503 ? (
             retry(() =>

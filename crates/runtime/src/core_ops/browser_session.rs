@@ -2404,6 +2404,25 @@ impl BrowserSessionService {
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(feature = "ft-provisioning")]
+        if let Some(policy) = self.ft_access_policy()? {
+            let access = &locked.state.platform_settings.access;
+            if let Err(e) = access.admit_login(&mut uow, &source, &policy).await {
+                let mut result = e.to_outcome(&fresh_correlation_id());
+                match e.code() {
+                    "PLATFORM_MAINTENANCE" => {
+                        result.body["entry_reason"] = json!(e.code());
+                        result.body["maintenance_notice"] = json!(access.notice());
+                    }
+                    "PLATFORM_CLOSED_TEST" | "PLATFORM_REGISTRATION_CLOSED" => {
+                        result.body["entry_reason"] = json!(e.code());
+                    }
+                    _ => {}
+                }
+                let _ = uow.rollback().await;
+                return Ok(result);
+            }
+        }
         let identity = uow
             .admit_telegram_identity(&source)
             .await
@@ -2851,6 +2870,9 @@ impl BrowserSessionService {
             })).await.map_err(|_| BrowserSessionError::Unavailable("FT_PROVIDER_LOOKUP_FAILED"))?;
             let uid = if ids.len()==1 { ids[0].parse::<u64>().ok().filter(|v| *v>0 && v.to_string()==ids[0]) } else { None }
                 .ok_or(BrowserSessionError::Forbidden("FT_PROVIDER_DENIED"))?;
+            #[cfg(feature = "ft-provisioning")]
+            platform_settings::admit_session(uow, &policy, uid).await?;
+            #[cfg(not(feature = "ft-provisioning"))]
             policy.authorize(uid).map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
         }
         self.remember_assurance_cookie(raw_cookie, &authenticated, now_secs)?;

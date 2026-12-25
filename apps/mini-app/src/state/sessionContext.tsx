@@ -141,6 +141,19 @@ async function authRequest(
     });
     if (!response.ok) {
       // Do not surface arbitrary response bodies from the credential exchange.
+      if (path === "/v2/auth/telegram/webapp" && [403, 503].includes(response.status)) {
+        const failure = await response.json().catch(() => null);
+        const reason = failure?.entry_reason;
+        if (response.status === 403 &&
+            (reason === "PLATFORM_CLOSED_TEST" || reason === "PLATFORM_REGISTRATION_CLOSED")) {
+          throw { code: reason, retryable: false, httpStatus: 403 } satisfies ApiError;
+        }
+        const notice = failure?.maintenance_notice;
+        if (response.status === 503 && reason === "PLATFORM_MAINTENANCE" &&
+            typeof notice === "string" && notice.trim() && notice.length <= 512) {
+          throw { code: reason, maintenanceNotice: notice, retryable: true, httpStatus: 503 } satisfies ApiError;
+        }
+      }
       throw {
         code: response.status === 401 ? "UNAUTHENTICATED"
           : response.status === 403 ? "FORBIDDEN" : "TEMPORARILY_UNAVAILABLE",

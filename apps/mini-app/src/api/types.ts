@@ -49,6 +49,7 @@ export interface ApiFieldError {
 }
 
 export interface ApiError {
+  readonly maintenanceNotice?: string;
   readonly code: string;
   readonly correlation_id?: string | null;
   readonly retryable: boolean;
