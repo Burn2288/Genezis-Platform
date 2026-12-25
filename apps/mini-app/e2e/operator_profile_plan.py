@@ -10,6 +10,7 @@ from operator_profile import BASE, OWNER, PROJECT, COMMUNITY, SCOPE, SUMMARY
 def check(browser):
     rights = ['portal.read', 'portal.plan.read']
     errors, reads = [], []
+    session_id = 'fixture-session'
     snapshot = dict(tenant_id=PROJECT, plan_tier='PRO', version=4, rules_used=3,
                     resources_used=10, exports_used=21,
                     limits=dict(max_rules=20, max_resources=10, max_exports_per_day=20,
@@ -37,7 +38,7 @@ def check(browser):
             route.fulfill(json=dict(request_id='test', result=result, correlation_id='fixture'))
 
         if 'session.read' in path:
-            return ok(dict(subject_id=OWNER, session_id='fixture-session', role='member',
+            return ok(dict(subject_id=OWNER, session_id=session_id, role='member',
                            purpose='STANDARD', version=1, capability_version=1))
         if 'FT.platform.admin' in path:
             return ok(dict(subject_id=OWNER, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
@@ -123,7 +124,27 @@ def check(browser):
         refresh.click()
         expect(test('profile-view')).to_contain_text('недоступны')
         expect(panel).to_have_count(0)
-        assert not errors and len(reads) == 5, (errors, reads)
+        access = test('profile-plan-access')
+        expect(access).to_contain_text('нет доступа')
+        session_id = 'returning'
+        rights[:] = ['portal.profile.self', 'portal.handle.self']
+        snapshot.update(resources_used=0, plan_tier='FREE')
+        page.reload()
+        summary.click()
+        expect(access).to_contain_text('нет доступа')
+        expect(tier).to_have_count(0)
+        expect(test('profile-plan-limits')).to_have_count(0)
+        fits()
+        access.get_by_role('link', name='Выбрать проект').click()
+        expect(page).to_have_url(BASE + 'projects')
+        expect(page.locator('.ft-project-name').first).to_contain_text('Клуб')
+        rights.append('portal.plan.read')
+        page.get_by_role('button', name='Профиль', exact=True).click()
+        summary.click()
+        expect(tier).to_have_text('Free')
+        expect(access).to_have_count(0)
+        expect(test('profile-plan-limits').locator('dd').first).to_contain_text('0')
+        assert not errors and len(reads) == 7, (errors, reads)
         print('PASS profile plan, quotas, tenant and permission isolation, 320px')
 
 

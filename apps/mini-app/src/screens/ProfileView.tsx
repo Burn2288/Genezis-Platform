@@ -35,6 +35,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { HandleRegistryPanel, PersonalHandlePanel } from "../components/HandleRegistryPanel";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
+import { routeToPath } from "../router";
 import { ProfilePlan } from "../components/ProfilePlan";
 import { PublishedProfile } from "../components/PublishedProfile";
 import { ProfilePrivacyPanel, PersonalPrivacyPanel } from "../components/ProfilePrivacyPanel";
@@ -276,6 +277,21 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
     }
   }
 
+  const chooseProject = !privacyOnly && (
+    <section className="stack-sm" data-testid="profile-plan-access">
+      <h3>{locale === "ru" ? "Тариф и лимиты" : "Plan and limits"}</h3>
+      <p role="status">{validContext && data
+        ? (locale === "ru"
+          ? "В этом проекте у вас нет доступа к тарифу и лимитам. Выберите проект, где вам разрешён их просмотр."
+          : "You don’t have access to this project’s plan and limits. Choose a project where you can view them.")
+        : (locale === "ru"
+          ? "Откройте проект, чтобы проверить доступ к тарифу и лимитам."
+          : "Open a project to check access to its plan and limits.")}</p>
+      <a className="btn btn-secondary" href={routeToPath({ kind: "projects" })}>
+        {locale === "ru" ? "Выбрать проект" : "Choose a project"}
+      </a>
+    </section>
+  );
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
   const canPlan = !privacyOnly && data?.permitted_actions.includes("portal.plan.read");
@@ -299,7 +315,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
       .personal-data section + section {border-top:1px solid var(--border-strong);padding-top:16px}
     `}</style>
       {!validContext ? (
-        <p role="status">{text("denied")}</p>
+        <><p role="status">{text("denied")}</p>{chooseProject}</>
       ) : (
         <>
           {failure && (
@@ -435,6 +451,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               }}
             />
           )}
+          {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
             <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
           )}
