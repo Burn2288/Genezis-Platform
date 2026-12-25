@@ -4,6 +4,7 @@ import { Platform, usePlatform } from "./Platform";
 import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
+import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { isHomeRoute, type AppRoute } from "../router";
 
@@ -437,6 +438,27 @@ function AtlasContent({
     content = (
       <>
         <h1>Профиль</h1>
+        <p className="at-box">Вы вошли через Telegram.</p>
+        <h2>Ваши пространства</h2>
+        <button
+          className="at-link"
+          onClick={() => {
+            enter(true);
+            go({ kind: "entry" });
+          }}
+        >
+          Личное пространство <span aria-hidden="true">›</span>
+        </button>
+        {link("projects", "Мои проекты")}
+        {active && link("workspace", active.name)}
+        {platform.allowed &&
+          link(
+            "platform",
+            platform.context?.global_owner
+              ? "Платформа владельца"
+              : "Платформа администратора",
+          )}
+        <h2>Аккаунт</h2>
         {link("settings", "Настройки")}
         {plans && link("plans", "Тарифы")}
         {profile && children}
@@ -453,10 +475,10 @@ function AtlasContent({
     );
   else if (kind === "support" && !support)
     content = (
-      <>
-        <h1>Поддержка</h1>
-        {home.lastError ? retry(() => void home.refreshHome()) : unavailable}
-      </>
+      <PersonalHelp
+        openProjects={() => go({ kind: "projects" })}
+        retry={home.lastError ? () => void home.refreshHome() : undefined}
+      />
     );
   else if (
     kind === "bootstrap" ||
