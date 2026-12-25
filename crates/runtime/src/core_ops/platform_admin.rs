@@ -325,15 +325,24 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
-            if req.operation == "resources" {
+            if matches!(req.operation.as_str(), "resources" | "timeline") {
                 let project = req.project_id.as_deref().ok_or(E::InvalidRequest("PROJECT_REQUIRED"))?;
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
-                if let Some(rows) = value["items"].as_array_mut() {
-                    for row in rows {
-                        if row["project_id"].as_str() != Some(project) { continue; }
-                        if let Some(id) = row["resource_id"].as_str() {
-                            let facts = resource_facts(&locked.state, project, id, now);
-                            row["facts"] = facts;
+                // UI hint only. CR-10 rechecks the project grant on every diagnostic read.
+                if crate::core_ops::management_ops::subject_has_capability(
+                    &locked.state.authority, &locked.state.management_ops,
+                    &session.subject_id, project, None, "diagnostics.read", now,
+                ) {
+                    value["diagnostics_project"] = json!(project);
+                }
+                if req.operation == "resources" {
+                    if let Some(rows) = value["items"].as_array_mut() {
+                        for row in rows {
+                            if row["project_id"].as_str() != Some(project) { continue; }
+                            if let Some(id) = row["resource_id"].as_str() {
+                                let facts = resource_facts(&locked.state, project, id, now);
+                                row["facts"] = facts;
+                            }
                         }
                     }
                 }
