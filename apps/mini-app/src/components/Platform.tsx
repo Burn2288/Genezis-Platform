@@ -1,3 +1,4 @@
+import { PlatformOp } from "./PlatformOp";
 import { replySupportTicket } from "../api/portal";
 import { cancelOperation, reconcileOperation } from "../api/entry";
 import { readDiagnostics } from "../api/management";
@@ -1187,6 +1188,7 @@ function ResourceFacts({ item }: { item: Item }) {
     <>
       <p>{t("Ресурс —")} {label(item.resource_type)} · {item.resource_id}</p>
       <p>{t("Статус привязки бота —")} {label(facts?.binding)}</p>
+      {item.resource_id && <PlatformOp key={JSON.stringify([item.project_id, item.resource_id])} project={item.project_id} resource={item.resource_id} />}
       <p>{t("Политика входа —")} {entry
         ? <>{label(entry.mode)} · {label(entry.state)}</> : unknown}</p>
       {checked && <p>{t("Проверка прав —")} <DateLabel seconds={facts.observed_at!} /></p>}
