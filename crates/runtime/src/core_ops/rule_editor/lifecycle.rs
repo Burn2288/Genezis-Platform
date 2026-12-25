@@ -216,6 +216,9 @@ fn execute_rule_lifecycle(
         return Err(RuleEditorError::version_conflict("VERSION_CONFLICT"));
     }
 
+    if personal && op == LifecycleOp::Rollback && rule_snap.current_version >= 9_007_199_254_740_991 {
+        return Err(RuleEditorError::invalid_state("RULE_VERSION_LIMIT"));
+    }
     let source_spec = match op {
         LifecycleOp::Publish => {
             if req.input.rule_version != rule_snap.current_version {
@@ -243,6 +246,18 @@ fn execute_rule_lifecycle(
             if target_ver.state != RuleLifecycleState::Published {
                 return Err(RuleEditorError::invalid_state("INVALID_ROLLBACK_TARGET"));
             }
+            if personal && (target_ver.tenant_id != tenant_id
+                || target_ver.resource_id != rule_snap.resource_id
+                || target_ver.community_id != rule_snap.community_id
+                || target_ver.rule_id != req.input.rule_id || target_ver.version != req.input.rule_version
+                || target_ver.spec_json["tenantId"] != tenant_id
+                || target_ver.spec_json["resourceId"] != rule_snap.resource_id
+                || target_ver.spec_json["ruleId"] != req.input.rule_id
+                || target_ver.spec_json["version"] != req.input.rule_version
+                || target_ver.spec_json["enabled"] != true)
+            {
+                return Err(RuleEditorError::invalid_state("INVALID_ROLLBACK_TARGET"));
+            }
             target_ver.spec_json.clone()
         }
         LifecycleOp::Disable => {
@@ -265,7 +280,16 @@ fn execute_rule_lifecycle(
     // unique and immutable across resources. Keep the CR-14 target <=128 chars.
     let target = if personal {
         use sha2::{Digest, Sha256};
-        format!("rule-v{}-{:x}", req.expected_version, Sha256::digest(req.input.rule_id.as_bytes()))
+        if op == LifecycleOp::Rollback {
+            // Same ordered JSON tuple as the browser. The source is immutable.
+            let bytes = serde_json::to_vec(&(
+                &tenant_id, &rule_snap.resource_id, &req.input.rule_id,
+                req.expected_version, req.input.rule_version,
+            )).map_err(|_| RuleEditorError::invalid_state("INVALID_ROLLBACK_TARGET"))?;
+            format!("rule-rollback-{:x}", Sha256::digest(bytes))
+        } else {
+            format!("rule-v{}-{:x}", req.expected_version, Sha256::digest(req.input.rule_id.as_bytes()))
+        }
     } else {
         req.input.rule_id.clone()
     };
@@ -398,6 +422,7 @@ pub(super) fn handle_personal(
     let op = match child_id {
         CMD_RULE_PUBLISH => LifecycleOp::Publish,
         CMD_RULE_DISABLE => LifecycleOp::Disable,
+        CMD_RULE_ROLLBACK => LifecycleOp::Rollback,
         _ => return Err(RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED")),
     };
     execute_rule_lifecycle(op, true, authority, mgmt, step_up, rule_editor, ctx, request)

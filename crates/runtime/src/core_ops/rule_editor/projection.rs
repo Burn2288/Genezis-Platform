@@ -738,7 +738,7 @@ pub(super) fn attach_matches(
 
     // Keep at most 50 newest matches per rule. No input, actor, subject,
     // provider identifiers or action payloads leave the aggregate.
-    let mut recent = BTreeMap::<String, BinaryHeap<Reverse<(i64, u64, u64)>>>::new();
+    let mut recent = BTreeMap::<String, BinaryHeap<Reverse<(i64, u64, u64, &'static str)>>>::new();
     for (id, commit) in &ledger.commits {
         if commit.status != CommitStatus::Match || commit.id != *id || commit.committed_at > now
             || !(1..=8).contains(&commit.committed_intents)
@@ -748,8 +748,13 @@ pub(super) fn attach_matches(
         let Some(ev) = ledger.evaluations.get(&commit.evaluation_id) else { continue };
         let coords = &ev.input.coordinates;
         // Only provider-backed observations, never demo inputs or previews.
-        if !matches!(ev.input.fixture, InputFixture::ProviderMembershipPresent | InputFixture::ProviderMembershipAbsent)
-            || ev.key.tenant_id != tenant || coords.project_id != tenant || coords.resource_id != resource
+        // Closed, non-identifying facts from rules/shared.rs. Never disclose the source.
+        let kind = match ev.input.fixture {
+            InputFixture::ProviderMembershipPresent => "TELEGRAM_MEMBERSHIP_PRESENT",
+            InputFixture::ProviderMembershipAbsent => "TELEGRAM_MEMBERSHIP_ABSENT",
+            _ => continue,
+        };
+        if ev.key.tenant_id != tenant || coords.project_id != tenant || coords.resource_id != resource
             || ev.key.mode != EvaluationMode::Execute || ev.state != EvaluationState::Planned
             || ev.id != commit.evaluation_id || ev.commit_id.as_ref() != Some(id)
             || ev.root_id != commit.root_id || ev.key.input_id != ev.input.id
@@ -769,18 +774,19 @@ pub(super) fn attach_matches(
             continue;
         }
         let items = recent.entry(key.0).or_default();
-        items.push(Reverse((commit.committed_at, *version, commit.committed_intents)));
+        items.push(Reverse((commit.committed_at, *version, commit.committed_intents, kind)));
         if items.len() > 50 { items.pop(); }
     }
     for rule in rules {
         let Some(id) = rule["rule_id"].as_str() else { continue };
         let entries = recent.remove(id).unwrap_or_default().into_sorted_vec();
-        rule["matches"] = Value::Array(entries.into_iter().filter_map(|Reverse((at, version, count))| {
+        rule["matches"] = Value::Array(entries.into_iter().filter_map(|Reverse((at, version, count, kind))| {
             let utc = chrono::DateTime::<chrono::Utc>::from_timestamp(at, 0)?;
             Some(json!({
                 "version": version,
                 "at": utc.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
                 "planned_actions": count,
+                "fact_kind": kind,
             }))
         }).collect());
     }
