@@ -217,6 +217,13 @@ const russianActions = {
   "binding.activate": "Активировать привязку",
 };
 type Action = keyof typeof russianActions;
+const connectionSteps: Record<Action, number> = {
+  "resource.register": 1,
+  "custody.intake": 2,
+  "binding.stage": 3,
+  "resource.control.verify": 4,
+  "binding.activate": 5,
+};
 const englishActions: Record<Action, string> = {
   "resource.register": "Register group",
   "custody.intake": "Submit bot token",
@@ -703,11 +710,50 @@ function ConnectionStep({
       if (mounted.current) wait(false);
     }
   }
+  const step = connectionSteps[action];
+  const cancelButton = (phase === "bind" ||
+        phase === "sign" ||
+        phase === "prove" ||
+        phase === "approval") && (
+        <button
+          type="button"
+          style={deviceMode ? secondary : undefined}
+          disabled={busy}
+          onClick={() => {
+            pending.current = null;
+            setPhase("input");
+          }}
+        >
+          {en ? "Cancel action" : "Отменить действие"}
+        </button>
+      );
   return (
     <form className="stack-md" onSubmit={submit} autoComplete="off">
+      {deviceMode && (
+        <div role="status" data-testid="connection-step" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <strong className="text-sm">
+            {en ? `Step ${step} of 5` : `Шаг ${step} из 5`}
+          </strong>
+          <span aria-hidden="true" style={{ display: "flex", flex: 1, gap: 4 }}>
+            {[1, 2, 3, 4, 5].map(n => (
+              <span key={n} style={{
+                flex: 1, height: 4, borderRadius: 4,
+                background: "var(--accent-primary)", opacity: n <= step ? 1 : 0.2,
+              }} />
+            ))}
+          </span>
+        </div>
+      )}
       <h3>{labels[action]}</h3>
       {deviceMode && phase === "input" && (
         <p>
+          {action === "resource.register" && (
+            <>
+              {en
+                ? "Enter the group name, for example “Book club”. You’ll need the chat ID at step 4."
+                : "Введите название группы, например «Книжный клуб». ID чата понадобится на шаге 4."}{" "}
+            </>
+          )}
           {action === "binding.stage" && (
             <>
               {en
@@ -724,7 +770,7 @@ function ConnectionStep({
           )}
           {en
             ? "Confirm this action on your device."
-            : "Вы сами подтверждаете действие на своём устройстве."}
+            : "Подтвердите действие на своём устройстве."}
         </p>
       )}
       {phase === "input" && action === "resource.register" && (
@@ -781,11 +827,24 @@ function ConnectionStep({
           </label>
         )}
       {phase === "bind" && (
-        <p>
-          {en
-            ? `Link this browser to “${project.name}”? The private key stays on this device. Confirm the action to finish linking. Switching browsers or clearing browser data will require account recovery.`
-            : `Привязать этот браузер к проекту «${project.name}»? Закрытый ключ останется на устройстве. Привязка завершится при подтверждении действия. При смене браузера или удалении данных потребуется восстановление доступа.`}
-        </p>
+        <div className="stack-sm" style={{ overflowWrap: "anywhere" }}>
+          <strong>
+            {en
+              ? `Link this browser to “${project.name}”?`
+              : `Привязать этот браузер к проекту «${project.name}»?`}
+          </strong>
+          <p>
+            {en
+              ? "The private key stays on this device. Confirm the action on the next screen to finish linking."
+              : "Закрытый ключ останется на устройстве. Чтобы завершить привязку, подтвердите действие на следующем экране."}
+          </p>
+          <p className="text-sm">
+            <strong>{en ? "Important. " : "Важно. "}</strong>
+            {en
+              ? "If you switch browsers or clear browser data, you’ll need to recover access."
+              : "Если смените браузер или очистите его данные, придётся восстановить доступ."}
+          </p>
+        </div>
       )}
       {phase === "sign" && (
         <p>
@@ -842,22 +901,7 @@ function ConnectionStep({
         </p>
       )}
       {error && <p role="alert">{errorText(error, en)}</p>}
-      {(phase === "bind" ||
-        phase === "sign" ||
-        phase === "prove" ||
-        phase === "approval") && (
-        <button
-          type="button"
-          style={deviceMode ? secondary : undefined}
-          disabled={busy}
-          onClick={() => {
-            pending.current = null;
-            setPhase("input");
-          }}
-        >
-          {en ? "Cancel action" : "Отменить действие"}
-        </button>
-      )}
+      {!deviceMode && cancelButton}
       {phase !== "unknown" && (
         <button
           key={phase}
@@ -884,6 +928,7 @@ function ConnectionStep({
                     : labels[action]}
         </button>
       )}
+      {deviceMode && cancelButton}
     </form>
   );
 }
