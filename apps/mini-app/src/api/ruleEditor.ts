@@ -107,7 +107,7 @@ export interface RuleSampleEventWire {
   readonly content_type: string | null;
   readonly fact_kind: string | null;
   readonly fact_count: number | null;
-  readonly notification_eligible: boolean;
+  readonly notification_eligible: boolean | null;
   readonly is_newcomer: boolean;
   readonly is_bot: boolean;
 }
