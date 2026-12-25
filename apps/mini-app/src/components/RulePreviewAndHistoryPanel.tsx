@@ -29,6 +29,7 @@ export interface RulePreviewAndHistoryPanelProps {
   effectsEmittedCount: number;
   auditLog: readonly RuleAuditWire[];
   canPreview: boolean;
+  personal?: boolean;
   canPublish: boolean;
   canRollback: boolean;
   canDisable: boolean;
@@ -206,6 +207,7 @@ export function RulePreviewAndHistoryPanel({
   effectsEmittedCount,
   auditLog,
   canPreview,
+  personal,
   canPublish,
   canRollback,
   canDisable,
@@ -222,7 +224,13 @@ export function RulePreviewAndHistoryPanel({
   const copy = COPY[locale];
   const sharedCopy = RULE_EDITOR_COPY[locale];
 
-  const [stepUpIntent, setStepUpIntent] = useState<StepUpCommandId>("CR-09.rule.publish.v1");
+  const [requestedIntent, setStepUpIntent] = useState<StepUpCommandId>("CR-09.rule.publish.v1");
+
+  const intents: StepUpCommandId[] = [];
+  if (canPublish) intents.push("CR-09.rule.publish.v1");
+  if (canRollback) intents.push("CR-09.rule.rollback.v1");
+  if (canDisable) intents.push("CR-09.rule.disable.v1");
+  const stepUpIntent = intents.includes(requestedIntent) ? requestedIntent : intents[0];
 
   const selectedSet = useMemo(() => new Set(selectedSampleIds), [selectedSampleIds]);
 
@@ -379,7 +387,10 @@ export function RulePreviewAndHistoryPanel({
                 className="select"
                 data-testid="rule-stepup-intent-select"
                 value={stepUpIntent}
-                onChange={(ev) => setStepUpIntent(ev.target.value as StepUpCommandId)}
+                onChange={(ev) => {
+                  onChangeStepUpProofId("");
+                  setStepUpIntent(ev.target.value as StepUpCommandId);
+                }}
                 disabled={busy}
                 style={{
                   width: "100%",
@@ -389,13 +400,17 @@ export function RulePreviewAndHistoryPanel({
                   boxSizing: "border-box",
                 }}
               >
-                <option value="CR-09.rule.publish.v1">{copy.intentPublish}</option>
-                <option value="CR-09.rule.rollback.v1">{copy.intentRollback}</option>
-                <option value="CR-09.rule.disable.v1">{copy.intentDisable}</option>
+                {canPublish && <option value="CR-09.rule.publish.v1">{copy.intentPublish}</option>}
+                {canRollback && <option value="CR-09.rule.rollback.v1">{copy.intentRollback}</option>}
+                {canDisable && <option value="CR-09.rule.disable.v1">{copy.intentDisable}</option>}
               </select>
             </label>
 
-            <label className="field-group stack-xs" htmlFor="rule-stepup-proof-field">
+            {personal ? <p className="text-xs" role="status" style={{ overflowWrap: "anywhere" }}>
+              {activeRule?.rule_id} · v{activeRule?.current_version} · {hasProof
+                ? (locale === "ru" ? "Step-Up получен. Подтвердите действие кнопкой ниже." : "Step-Up obtained. Confirm the action below.")
+                : (locale === "ru" ? "Сначала пройдите Step-Up." : "Complete Step-Up first.")}
+            </p> : <label className="field-group stack-xs" htmlFor="rule-stepup-proof-field">
               <span className="text-xs" style={{ fontWeight: 600 }}>
                 {copy.stepUpProofLabel}
               </span>
@@ -416,7 +431,7 @@ export function RulePreviewAndHistoryPanel({
                   boxSizing: "border-box",
                 }}
               />
-            </label>
+            </label>}
 
             <button
               type="button"
@@ -445,7 +460,7 @@ export function RulePreviewAndHistoryPanel({
               type="button"
               className="btn btn-primary touch-target"
               data-testid="rule-publish-btn"
-              disabled={busy || !activeRule || !hasProof}
+              disabled={busy || !activeRule || !hasProof || stepUpIntent !== "CR-09.rule.publish.v1"}
               onClick={() => void onPublish(stepUpProofId.trim())}
               style={{
                 minHeight: "44px",
@@ -462,7 +477,7 @@ export function RulePreviewAndHistoryPanel({
               type="button"
               className="btn btn-danger touch-target"
               data-testid="rule-disable-btn"
-              disabled={busy || !activeRule || !hasProof}
+              disabled={busy || !activeRule || !hasProof || stepUpIntent !== "CR-09.rule.disable.v1"}
               onClick={() => void onDisable(stepUpProofId.trim())}
               style={{
                 minHeight: "44px",
@@ -552,7 +567,7 @@ export function RulePreviewAndHistoryPanel({
                       type="button"
                       className="btn btn-secondary touch-target"
                       data-testid={`rule-rollback-btn-${activeRule.rule_id}-v${v.version}`}
-                      disabled={busy || !hasProof}
+                      disabled={busy || !hasProof || stepUpIntent !== "CR-09.rule.rollback.v1"}
                       onClick={() => void onRollback(v.version, stepUpProofId.trim())}
                       style={{
                         minHeight: "44px",
