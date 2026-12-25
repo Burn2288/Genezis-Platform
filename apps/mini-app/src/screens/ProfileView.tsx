@@ -1,3 +1,4 @@
+import { ProfileExport } from "../components/ProfileExport";
 /**
  * DEV-36 S3 Voluntary Profile & Global Handle Registry Workspace (`/app/profile`).
  *
@@ -294,6 +295,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
   );
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
+  const canExport = !privacyOnly && (home.hasPermittedAction("data.export") || data?.permitted_actions.includes("data.export"));
   const canPlan = !privacyOnly && data?.permitted_actions.includes("portal.plan.read");
   const canView = !privacyOnly && data?.permitted_actions.includes("portal.profile.visible");
   const canHandle = !privacyOnly && data?.permitted_actions.includes("portal.handle.self");
@@ -329,7 +331,10 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             </p>
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
-          {data && !canPlan && !canView && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
+          {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
+          {data && canExport && (
+            <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} />
+          )}
           {data && canProfile && (
             <PersonalPrivacyPanel
               privacyOnly={privacyOnly}

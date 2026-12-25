@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from "react";
+import { callContract, getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
+
+const path = "/v2/exports/download";
+const states = {
+  QUEUED: ["В очереди", "Queued"],
+  READY: ["Архив готов", "Archive ready"],
+  FAILED: ["Не удалось подготовить архив", "Archive preparation failed"],
+  EXPIRED: ["Срок хранения истёк", "Archive expired"],
+};
+type Status = { export_id: string; version: number; state: keyof typeof states;
+  download_available?: boolean; artifact_expires_at?: string };
+type Receipt = { export_id: string; download_receipt_id: string; expires_at: string;
+  redeem_path: string; state: string };
+const id = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9_:.\-]{1,128}$/.test(v);
+
+export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject: string; ru: boolean }) {
+  const t = (a: string, b: string) => ru ? a : b;
+  const scope = { kind: "TENANT", tenant_id: tenant };
+  // Store only the job selector. Every read rechecks both permission and ownership.
+  const key = JSON.stringify(["profile-export", tenant, subject]);
+  const [job, setJob] = useState(() => {
+    try { const v = sessionStorage.getItem(key); return id(v) ? v : ""; }
+    catch { return ""; }
+  });
+  const [status, setStatus] = useState<Status>();
+  const [receipt, setReceipt] = useState<Receipt>();
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const retry = useRef(new Map<string, string>());
+  useEffect(() => () => active.current?.abort(), []);
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(() => setReceipt(undefined), Math.max(0, Date.parse(receipt.expires_at) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [receipt]);
+
+  function selectJob(value: string) {
+    setJob(value);
+    try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); }
+    catch { /* The current page still holds the selector. */ }
+  }
+
+  async function run(action: "request" | "read" | "issue" | "download") {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
+    setMessage("");
+    setBusy(true);
+    setReceipt(undefined);
+    try {
+      if (action === "download") {
+        const csrf = getCsrfToken();
+        if (!receipt || !csrf || Date.parse(receipt.expires_at) <= Date.now()) throw Error();
+        const response = await fetch(path, {
+          method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error",
+          cache: "no-store", signal, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+          body: JSON.stringify({ download_receipt_id: receipt.download_receipt_id }),
+        });
+        const length = Number(response.headers.get("Content-Length"));
+        if (!response.ok || response.headers.get("Content-Type") !== "application/zip" ||
+            !Number.isSafeInteger(length) || length < 1 || length > 67108864) throw Error();
+        const blob = await response.blob();
+        if (signal.aborted || blob.size !== length) throw Error();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "genezis-export.zip";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        setMessage(t("Загрузка начата.", "Download started."));
+        return;
+      }
+      const request_id = newRequestId("export");
+      const input = action === "request"
+        ? { from: from + "T00:00:00Z", to: to + "T23:59:59Z" } : { export_id: job };
+      const mutation = action !== "read";
+      const expected_version = action === "request" ? 1 : status?.version;
+      const fingerprint = JSON.stringify([action, input, expected_version]);
+      if (mutation && !retry.current.has(fingerprint)) retry.current.set(fingerprint, newIdempotencyKey("export"));
+      const body = { request_id, scope, input,
+        ...(mutation ? { expected_version, idempotency_key: retry.current.get(fingerprint) } : {}) };
+      if (action === "issue") {
+        if (!status?.download_available || status.state !== "READY" || status.export_id !== job) throw Error();
+        const response = await callContract<Receipt>("CR-13.export.download.issue.v1", body, { mutation, signal });
+        if (signal.aborted) return;
+        const r = response.result;
+        if (response.request_id !== request_id || r.export_id !== job || r.state !== "ISSUED" ||
+            r.redeem_path !== path || !id(r.download_receipt_id) || !(Date.parse(r.expires_at) > Date.now())) throw Error();
+        setReceipt(r);
+      } else {
+        setStatus(undefined);
+        const response = await callContract<Status>("CR-13.export." + action + ".v1", body, { mutation, signal });
+        if (signal.aborted) return;
+        const s = response.result;
+        if (response.request_id !== request_id || !id(s.export_id) || !Object.hasOwn(states, s.state) ||
+            !Number.isSafeInteger(s.version) || s.version < 1 ||
+            (action === "read" ? s.export_id !== job : s.state !== "QUEUED")) throw Error();
+        selectJob(s.export_id);
+        setStatus(s);
+      }
+      retry.current.delete(fingerprint);
+    } catch {
+      if (!signal.aborted) setMessage(action === "download"
+        ? t("Запросите новое разрешение на скачивание.", "Request a new download permission.")
+        : t("Операция не подтверждена. Проверьте доступ и повторите попытку.", "Unconfirmed. Check access and retry."));
+    } finally {
+      if (!signal.aborted) setBusy(false);
+      active.current = null;
+    }
+  }
+
+  return <section className="card stack-sm" data-testid="profile-export">
+    <h2>{t("Экспорт данных проекта", "Project data export")}</h2>
+    <p>{t("Архив включает разрешённые ответы на анкеты выбранного проекта за период по UTC.",
+      "The archive includes permitted form submissions for the selected project during the UTC date range.")}</p>
+    {!job ? <form className="stack-sm" onSubmit={event => { event.preventDefault(); void run("request"); }}>
+      <label>{t("С", "From")}<input type="date" required disabled={busy} value={from} max={to || undefined}
+        onChange={event => setFrom(event.target.value)} /></label>
+      <label>{t("По", "Through")}<input type="date" required disabled={busy} value={to} min={from || undefined}
+        onChange={event => setTo(event.target.value)} /></label>
+      <button className="self-action" disabled={busy || !from || !to || from > to}>{t("Запросить экспорт", "Request export")}</button>
+    </form> : <>
+      {status && <strong role="status">{states[status.state][ru ? 0 : 1]}</strong>}
+      <button className="btn-secondary" disabled={busy} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
+      {receipt ? <>
+        <small>{t("Разрешение действует до ", "Permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
+        <button className="self-action" disabled={busy} onClick={() => void run("download")}>{t("Скачать ZIP", "Download ZIP")}</button>
+      </> : status?.state === "READY" && status.download_available === true &&
+        <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить ссылку", "Get download link")}</button>}
+      <button className="btn-ghost" disabled={busy} onClick={() => {
+        setStatus(undefined); setReceipt(undefined); setMessage(""); selectJob("");
+      }}>{t("Выбрать другой период", "Choose another period")}</button>
+    </>}
+    {message && <p role="status">{message}</p>}
+  </section>;
+}
