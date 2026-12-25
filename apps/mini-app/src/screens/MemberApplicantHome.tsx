@@ -1,3 +1,4 @@
+import { OwnRestrictions } from "./OwnRestrictions";
 import { useState } from "react";
 import type { MemberApplicantHomeProps } from "../App";
 import type {
@@ -584,6 +585,14 @@ export function MemberApplicantHome({
           </dl>
         </section>
       )}
+
+      {mode === "member" && session.authenticated && session.subjectId &&
+        home.viewState === "READY" && !isReadOnlyOffline && !home.lastError &&
+        home.activeProjectId && home.activeCommunityId && home.homeRead?.community_id === home.activeCommunityId &&
+        <OwnRestrictions key={JSON.stringify([session.subjectId, home.activeProjectId, home.activeCommunityId])}
+          locale={locale} subject={session.subjectId} tenant={home.activeProjectId}
+          community={home.activeCommunityId} snapshot={"own_restrictions" in home.homeRead
+            ? home.homeRead.own_restrictions : undefined} />}
 
       {/* Server-Permitted Actions (Strictly Server-Driven, Empty for Public Visitor & Offline) */}
       <section className="card stack-sm" aria-labelledby="member-actions-heading">
