@@ -2,17 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { personalProjects } from "../api/ftProjects";
-import type { ResourceRegisterResult } from "../api/types";
+import type { ManagedResourceItem, ResourceRegisterResult } from "../api/types";
 import { useI18n } from "../i18n";
 import { useSession } from "../state/sessionContext";
 import type { ResourcesPanelProps } from "./ResourcesPanel";
 
-const command = "CR-01.resource.register.v1";
+type Verification = {
+  resource_id: string;
+  state: "VERIFIED";
+  evidence_id: string;
+  version: number;
+  bot_rights: { is_administrator: boolean };
+};
 
-export function SecondaryGroup({ tenantId, communityId, onResourcesChanged }: ResourcesPanelProps) {
+export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, resource }:
+  ResourcesPanelProps & { resource?: ManagedResourceItem }) {
+  const command = resource ? "CR-01.resource.control.verify.v1" : "CR-01.resource.register.v1";
   const ru = useI18n().locale === "ru";
   const { subjectId } = useSession();
-  const [name, setName] = useState("");
+  const [value, setValue] = useState(resource?.provider_chat_id ?? "");
+  const valid = resource ? /^-[1-9]\d{0,15}$/.test(value.trim()) : !!value.trim();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState<{
@@ -26,7 +35,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged }: Re
   }, []);
 
   async function submit() {
-    if (busy || !subjectId || !name.trim()) return;
+    if (busy || !subjectId || !valid) return;
     setBusy(true);
     setError("");
     let sent = false;
@@ -42,8 +51,10 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged }: Re
           request_id: newRequestId("ft-group"),
           idempotency_key: newIdempotencyKey("ft-group"),
           scope: { kind: "TENANT", tenant_id: tenantId },
-          expected_version: project.authority_version,
-          input: { community_id: communityId, resource_type: "GROUP", name: name.trim() },
+          expected_version: resource?.version ?? project.authority_version,
+          input: resource
+            ? { resource_id: resource.resource_id, provider_chat_id: value.trim() }
+            : { community_id: communityId, resource_type: "GROUP", name: value.trim() },
         };
         const device = await prepareDevice(subjectId, tenantId);
         if (!mounted.current || !device.saved) throw Error();
@@ -57,12 +68,17 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged }: Re
         challenge.challenge, challenge.expires, () => mounted.current);
       if (!mounted.current) return;
       sent = true;
-      const response = await callContract<ResourceRegisterResult>(command, {
+      const response = await callContract<ResourceRegisterResult | Verification>(command, {
         ...request, security_references: { proof_id: proof },
       }, { mutation: true });
       const result = response.result;
-      if (response.request_id !== request.request_id || !result.resource_id ||
-          result.role !== "SECONDARY" || result.state !== "STAGED" ||
+      if (response.request_id !== request.request_id || !result.resource_id) throw Error();
+      if (resource) {
+        if (!("evidence_id" in result) || result.resource_id !== resource.resource_id ||
+            result.state !== "VERIFIED" || result.version !== resource.version + 1 ||
+            !result.evidence_id || result.evidence_id === resource.evidence_id ||
+            result.bot_rights?.is_administrator !== true) throw Error();
+      } else if (!("role" in result) || result.role !== "SECONDARY" || result.state !== "STAGED" ||
           result.community_id !== communityId || result.resource_type !== "GROUP") throw Error();
       if (mounted.current) await onResourcesChanged?.();
     } catch {
@@ -79,15 +95,20 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged }: Re
 
   return (
     <form className="stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
-      <strong>{ru ? "Дополнительная группа" : "Additional group"}</strong>
-      <p>{ru ? "Будет сохранено только название. Проверка Telegram для дополнительных групп пока недоступна."
-        : "Only the name will be saved. Telegram checks for additional groups are currently unavailable."}</p>
-      <label>{ru ? "Название группы" : "Group name"}
-        <input style={{ width: "100%", boxSizing: "border-box" }} required maxLength={80}
-          value={name} disabled={busy || !!pending} onChange={event => setName(event.target.value)} />
+      {resource ? <p>{ru
+        ? "Для проверки вы и бот должны быть администраторами этой группы."
+        : "You and the bot must both be administrators of this group."}</p>
+        : <strong>{ru ? "Дополнительная группа" : "Additional group"}</strong>}
+      <label>{resource ? (ru ? "ID группы в Telegram" : "Telegram group ID")
+        : (ru ? "Название группы" : "Group name")}
+        <input style={{ width: "100%", boxSizing: "border-box" }} required maxLength={resource ? 17 : 80}
+          placeholder={resource ? "-100…" : undefined} readOnly={!!resource?.provider_chat_id}
+          value={value} disabled={busy || !!pending} onChange={event => setValue(event.target.value)} />
       </label>
-      <button className="setup-tab" disabled={busy || !name.trim()} type="submit">
-        {pending ? (ru ? "Подписать и добавить" : "Sign and add") : (ru ? "Добавить группу" : "Add group")}
+      <button className="setup-tab" disabled={busy || !valid} type="submit">
+        {resource
+          ? pending ? (ru ? "Подписать и проверить" : "Sign and check") : (ru ? "Проверить права бота" : "Check bot permissions")
+          : pending ? (ru ? "Подписать и добавить" : "Sign and add") : (ru ? "Добавить группу" : "Add group")}
       </button>
       {pending && <button type="button" disabled={busy} onClick={() => setPending(undefined)}>
         {ru ? "Отмена" : "Cancel"}

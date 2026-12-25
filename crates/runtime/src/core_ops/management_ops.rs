@@ -7752,13 +7752,22 @@ fn prepare_live_wizard_inner(
                 &tenant,
                 clock.value(),
             ))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            let secondary = if subject.is_some() && request.pointer("/security_references/proof_id")
+                .and_then(Value::as_str).is_some_and(|id| id.starts_with("ftc-")) {
+                ft_secondary_binding(state, &tenant, &req.input.resource_id, &req.input.provider_chat_id)
+                    .map(|b| b.id.as_str())
+            } else { None };
+            #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+            let secondary: Option<&str> = None;
             let binding = state
                 .byob
                 .bindings
                 .values()
                 .find(|b| {
                     b.project_id == tenant
-                        && b.primary_resource_id == req.input.resource_id
+                        && (b.primary_resource_id == req.input.resource_id
+                            || secondary == Some(b.id.as_str()))
                         && matches!(
                             b.status,
                             ByobBindingStatus::Staged | ByobBindingStatus::Active
@@ -8037,22 +8046,36 @@ pub(crate) fn complete_live_wizard(
             if std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
                 && p.tenant.starts_with("ft-project-")
             {
-                let binding = state.management_ops.bindings.get_mut(&target.binding_id)
-                    .ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?;
-                if binding.project_id != p.tenant || binding.primary_resource_id != p.resource
-                    || binding.bot_id != target.bot_id
-                {
+                if target.project_id != p.tenant || target.resource_id != p.resource {
                     return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
                 }
-                // Only project the signed observation. No grant or guard assignment.
-                binding.rights = [
-                    ("is_administrator", rights.is_administrator),
-                    ("can_invite_users", rights.can_invite_users),
-                    ("can_restrict_members", rights.can_restrict_members),
-                    ("can_delete_messages", rights.can_delete_messages),
-                    ("can_post_messages", rights.can_post_messages),
-                ].into_iter().filter(|(_, present)| *present).map(|(name, _)| name.to_owned()).collect();
-                binding.checked_at = Some(format_utc_rfc3339(clock.value().timestamp()));
+                if state.management_ops.resources[&p.resource].role == "SECONDARY" {
+                    let record = state.byob.resources.records.get(&p.resource)
+                        .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+                    if record.target != target || record.version != p.resource_version {
+                        return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
+                    }
+                    live_error(crate::byob::resources::observed_group_type(
+                        &state.byob, record, &id, provider, actor, uow, clock.value(),
+                    ))?;
+                } else {
+                    let binding = state.management_ops.bindings.get_mut(&target.binding_id)
+                        .ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?;
+                    if binding.project_id != p.tenant || binding.primary_resource_id != p.resource
+                        || binding.bot_id != target.bot_id
+                    {
+                        return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                    }
+                    // Only project the signed observation. No grant or guard assignment.
+                    binding.rights = [
+                        ("is_administrator", rights.is_administrator),
+                        ("can_invite_users", rights.can_invite_users),
+                        ("can_restrict_members", rights.can_restrict_members),
+                        ("can_delete_messages", rights.can_delete_messages),
+                        ("can_post_messages", rights.can_post_messages),
+                    ].into_iter().filter(|(_, present)| *present).map(|(name, _)| name.to_owned()).collect();
+                    binding.checked_at = Some(format_utc_rfc3339(clock.value().timestamp()));
+                }
             }
             let record = state
                 .management_ops
@@ -8695,6 +8718,38 @@ fn ft_secondary_ready(
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_secondary_binding<'a>(
+    state: &'a crate::mfa::MfaState, tenant: &str, resource: &str, chat: &str,
+) -> Option<&'a ByobBotBinding> {
+    let rows = &state.management_ops.resources;
+    let row = rows.get(resource)?;
+    let binding = state.byob.bindings.values().find(|b|
+        b.project_id == tenant && b.status == ByobBindingStatus::Active)?;
+    let primary = rows.get(&binding.primary_resource_id)?;
+    let home = state.ux_home.projects.get(tenant)?;
+    if row.resource_id != resource || row.role != "SECONDARY" || row.resource_type != "GROUP"
+        || row.tenant_id != tenant || row.community_id != home.community_id
+        || primary.tenant_id != tenant || primary.role != "PRIMARY"
+        || primary.community_id != row.community_id || !ft_secondary_ready(state, tenant, primary)
+        || chat.parse::<i64>().ok().is_none_or(|id| id >= 0 || id.to_string() != chat)
+        || primary.provider_chat_id.as_deref() == Some(chat)
+    {
+        return None;
+    }
+    // Management has a staged row before the first BYOB record exists.
+    match state.byob.resources.records.get(resource) {
+        None if row.state == "STAGED" && row.version == 1
+            && row.provider_chat_id.is_none() && row.evidence_id.is_none() => Some(binding),
+        Some(old) if row.state == "VERIFIED" && old.target.binding_id == binding.id
+            && old.target.resource_id == resource && old.target.project_id == tenant
+            && old.version.checked_add(1) == Some(row.version)
+            && old.provider_chat_id == chat && row.provider_chat_id.as_deref() == Some(chat)
+            && row.evidence_id.is_some() && row.evidence_id != primary.evidence_id => Some(binding),
+        _ => None,
+    }
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 fn ft_connection_target(
     state: &crate::mfa::MfaState,
     command: &str,
@@ -8745,6 +8800,10 @@ fn ft_connection_target(
         _ => return Err(denied()),
     }.ok_or_else(denied)?;
     let row = mgmt.resources.get(resource).ok_or_else(denied)?;
+    if row.role == "SECONDARY" && command == "CR-01.resource.control.verify.v1" {
+        let chat = input["provider_chat_id"].as_str().ok_or_else(denied)?;
+        return ft_secondary_binding(state, tenant, resource, chat).map(|_| ()).ok_or_else(denied);
+    }
     if row.tenant_id != tenant || row.resource_type != "GROUP" || row.role != "PRIMARY"
         || row.resource_id != resource
     {
