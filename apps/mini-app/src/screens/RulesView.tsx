@@ -12,6 +12,7 @@
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sameDraft, validDraft } from "./ruleDraftValidation";
 import { isApiError, newRequestId } from "../api/client";
 import {
   disableRuleVersion,
@@ -85,11 +86,6 @@ function cloneRuleSpec(spec: RuleSpec): RuleSpec {
 function computeIsComplexPredicate(spec: RuleSpec): boolean {
   return !simpleConditions(spec) || spec.actions.length !== 1 ||
     !["warn", "review", "restrict"].includes(spec.actions[0]?.type);
-}
-
-// JSONB may reorder object keys. Keep operand types and argument order intact.
-function predicateKey(spec: RuleSpec): string {
-  return JSON.stringify(spec.predicate, ["op", "field", "value", "arg", "args"]);
 }
 
 function extractLatestSpec(
@@ -206,6 +202,7 @@ export function RulesView(props: RulesViewProps) {
         return copy.errors.offlineReadOnly;
       }
       switch (err.code) {
+        case "RULE_INVALID":
         case "INVALID_RULE_SPEC":
         case "INVALID_RULE_SCOPE":
           return copy.errors.invalidRuleSpec;
@@ -253,6 +250,11 @@ export function RulesView(props: RulesViewProps) {
       const limitsVersion = obj.limitsVersion;
 
       if (
+        Object.keys(obj).some(k => !["ruleId", "tenantId", "resourceId", "version", "enabled",
+          "trigger", "predicate", "actions", "limitsVersion", "priority"].includes(k)) ||
+        obj.tenantId !== activeTenantId || obj.resourceId !== fallbackResourceId ||
+        typeof obj.enabled !== "boolean" || typeof obj.version !== "number" ||
+        !Number.isSafeInteger(obj.version) || obj.version < 1 ||
         ruleId.length === 0 ||
         trigger.length === 0 ||
         !predicate ||
@@ -269,25 +271,17 @@ export function RulesView(props: RulesViewProps) {
       if (!validPriority(priority)) return { ok: false, message: copy.errors.invalidRuleShape };
       const normalized: RuleSpec = {
         ruleId,
-        tenantId:
-          typeof obj.tenantId === "string" && obj.tenantId.trim().length > 0
-            ? obj.tenantId.trim()
-            : activeTenantId,
-        resourceId:
-          typeof obj.resourceId === "string" && obj.resourceId.trim().length > 0
-            ? obj.resourceId.trim()
-            : fallbackResourceId,
-        version:
-          typeof obj.version === "number" && Number.isFinite(obj.version) && obj.version >= 1
-            ? Math.floor(obj.version)
-            : 1,
-        enabled: typeof obj.enabled === "boolean" ? obj.enabled : true,
+        tenantId: activeTenantId,
+        resourceId: fallbackResourceId,
+        version: obj.version,
+        enabled: obj.enabled,
         trigger,
         predicate: JSON.parse(JSON.stringify(predicate)) as RuleSpec["predicate"],
         actions: JSON.parse(JSON.stringify(actions)) as RuleSpec["actions"],
         limitsVersion: 2,
         priority,
       };
+      if (!validDraft(normalized)) return { ok: false, message: copy.errors.invalidRuleShape };
       return { ok: true, spec: normalized };
     },
     [activeTenantId, copy.errors.invalidJsonSyntax, copy.errors.invalidRuleShape],
@@ -330,6 +324,7 @@ export function RulesView(props: RulesViewProps) {
               e.tenant_id !== activeTenantId || e.resource_id !== pinned))) {
           throw new Error("RULE_SCOPE_MISMATCH");
         }
+        setPreviewOutcome(null);
         setProjection(proj);
         selectedResourceRef.current = proj.resource_id;
         setSelectedResourceId(proj.resource_id);
@@ -420,7 +415,7 @@ export function RulesView(props: RulesViewProps) {
 
   const effectivePermitted = useMemo(() => {
     if (pinned) return new Set((projection?.permitted_actions ?? [])
-      .filter((a) => a === "rule.read" || a === "rule.draft"));
+      .filter((a) => a === "rule.read" || a === "rule.draft" || a === "rule.preview"));
     const set = new Set<string>(permittedActions);
     if (projection) {
       for (const action of projection.permitted_actions) {
@@ -431,8 +426,7 @@ export function RulesView(props: RulesViewProps) {
   }, [permittedActions, projection, pinned]);
 
   const canDraft = effectivePermitted.has("rule.draft");
-  const canPreview =
-    !pinned && (effectivePermitted.has("rule.preview") || effectivePermitted.has("rule.read"));
+  const canPreview = effectivePermitted.has("rule.preview");
   const canPublish = effectivePermitted.has("rule.publish");
   const canRollback = effectivePermitted.has("rule.rollback");
   const canDisable = effectivePermitted.has("rule.disable");
@@ -461,6 +455,15 @@ export function RulesView(props: RulesViewProps) {
     () => computeIsComplexPredicate(draftSpec),
     [draftSpec],
   );
+
+  const parsedDraft = editorMode === "ADVANCED"
+    ? parseAdvancedJsonToSpec(advancedJsonText, activeResourceId) : null;
+  const candidate = parsedDraft ? (parsedDraft.ok ? parsedDraft.spec : null) : draftSpec;
+  const valid = !!candidate && validDraft(candidate) &&
+    (editorMode !== "SIMPLE" || isComplexPredicate || !invalidSimpleText(draftSpec));
+  const saved = activeRule?.versions.find(v => v.version === activeRule.current_version);
+  const savedMatches = valid && !!saved && !!candidate && sameDraft(saved.spec, candidate);
+  const previewReady = canPreview && savedMatches && selectedSampleIds.length > 0 && !isOffline;
 
   const handleSelectResource = (nextResourceId: string) => {
     selectedResourceRef.current = nextResourceId;
@@ -519,12 +522,16 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleSimpleSpecChange = (next: RuleSpec) => {
+    setPreviewOutcome(null);
+    setFeedback(null);
     setDraftSpec(next);
     setAdvancedJsonText(JSON.stringify(next, null, 2));
     setAdvancedJsonError(null);
   };
 
   const handleAdvancedTextChange = (next: string) => {
+    setPreviewOutcome(null);
+    setFeedback(null);
     setAdvancedJsonText(next);
     setAdvancedJsonError(null);
   };
@@ -554,7 +561,7 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleSaveDraft = async () => {
-    if (isOffline || mutating || !canDraft) {
+    if (isOffline || mutating || !canDraft || !valid) {
       return;
     }
 
@@ -616,13 +623,7 @@ export function RulesView(props: RulesViewProps) {
       if (!read?.rules.some((r) => r.rule_id === cleanRuleId &&
           r.current_version === targetRuleVersion && r.resource_id === activeResourceId &&
           r.versions.some((v) => v.version === targetRuleVersion && v.state === "DRAFT" &&
-            v.spec.trigger === canonicalSpec.trigger &&
-            (v.spec.priority ?? 0) === (canonicalSpec.priority ?? 0) &&
-            predicateKey(v.spec) === predicateKey(canonicalSpec) &&
-            v.spec.actions.length === canonicalSpec.actions.length &&
-            v.spec.actions.every((action, i) => action.type === canonicalSpec.actions[i].type &&
-              action.durationSeconds === canonicalSpec.actions[i].durationSeconds &&
-              action.dimension === canonicalSpec.actions[i].dimension)))) {
+            sameDraft(v.spec, canonicalSpec)))) {
         setError(locale === "ru" ? "Сохранение не подтверждено. Обновите список правил." :
           "Save not confirmed. Refresh the rules list.");
         return;
@@ -645,13 +646,15 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleToggleSampleId = (id: string) => {
+    setPreviewOutcome(null);
+    setFeedback(null);
     setSelectedSampleIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
   const handleRunPreview = async () => {
-    if (isOffline || mutating || !canPreview || !activeRule) {
+    if (!previewReady || mutating || !activeRule || !saved) {
       return;
     }
     setMutating(true);
@@ -659,12 +662,18 @@ export function RulesView(props: RulesViewProps) {
     setError(null);
 
     try {
+      setPreviewOutcome(null);
       const res = await previewRuleDryRun(activeTenantId, {
         ruleId: activeRule.rule_id,
         ruleVersion: Math.max(1, activeRule.current_version),
         sampleEventIds: selectedSampleIds,
         resourceId: activeRule.resource_id,
       });
+      if (res.result.rule_id !== activeRule.rule_id || res.result.version !== saved.version ||
+          res.result.state !== saved.state ||
+          !["MATCH", "NO_MATCH", "NOT_EVALUATED", "STOPPED"].includes(res.result.evaluation)) {
+        throw new Error("RULE_PREVIEW_RESULT_MISMATCH");
+      }
       setPreviewOutcome(res.result);
       setFeedback(
         `${copy.feedback.previewCompletedPrefix} ${formatEvaluationLabel(res.result.evaluation, copy)}`,
@@ -999,8 +1008,7 @@ export function RulesView(props: RulesViewProps) {
                     type="button"
                     className="btn btn-primary touch-target"
                     data-testid="rule-draft-save-btn"
-                    disabled={mutating || isOffline || (editorMode === "SIMPLE" &&
-                      (!validPriority(draftSpec.priority ?? 0) || (!isComplexPredicate && invalidSimpleText(draftSpec))))}
+                    disabled={mutating || isOffline || !valid}
                     onClick={() => {
                       void handleSaveDraft();
                     }}
@@ -1154,17 +1162,26 @@ export function RulesView(props: RulesViewProps) {
               </div>
 
               <div style={{ minWidth: 0 }}>
+                <p role="status" data-testid="rule-validation">
+                  {!valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : copy.errors.invalidRuleSpec)
+                    : !savedMatches ? (locale === "ru"
+                      ? "Структура проверена. Сохраните черновик для проверки на сервере и предпросмотра."
+                      : "Structure checked. Save the draft for server validation and preview.")
+                    : !canPreview ? (locale === "ru" ? "Нет права на предпросмотр." : "Preview permission required.")
+                    : !selectedSampleIds.length ? (locale === "ru" ? "Выберите тестовое событие." : "Select a sample event.")
+                    : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + saved?.version}
+                </p>
                 <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
                   draftVersion={activeRule?.current_version ?? draftSpec.version}
                   sampleEvents={projection.sample_events}
                   selectedSampleIds={selectedSampleIds}
-                  previewOutcome={previewOutcome}
+                  previewOutcome={savedMatches ? previewOutcome : null}
                   durableQuotaUsed={projection.durable_quota_used}
                   effectsEmittedCount={projection.effects_emitted_count}
                   auditLog={projection.audit_log}
-                  canPreview={canPreview && !isOffline}
+                  canPreview={previewReady}
                   canPublish={canPublish && !isOffline}
                   canRollback={canRollback && !isOffline}
                   canDisable={canDisable && !isOffline}

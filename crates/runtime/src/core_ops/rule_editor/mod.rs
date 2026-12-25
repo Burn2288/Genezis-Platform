@@ -396,13 +396,13 @@ pub(crate) async fn dispatch_personal(
     request: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     use super::{entry::model::{EntryControlState, ResourceEntryMeta, ResourceKind}, ft_commands, ft_projects};
-    use model::RuleEditorCapability::{RuleDraft, RuleRead};
+    use model::{RuleEditorCapability::{RuleDraft, RulePreview, RuleRead}, RuleSampleEvent};
     let denied = || RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED");
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     let scope = &request["scope"];
     let id = scope["resource_id"].as_str().ok_or_else(denied)?;
     let now = clock.value().timestamp();
-    if !matches!(child_id, "CR-09.rule.projection.v1" | "CR-09.rule.draft.save.v1")
+    if !matches!(child_id, "CR-09.rule.projection.v1" | "CR-09.rule.draft.save.v1" | "CR-09.rule.preview.v1")
         || !ft_projects::is_personal_project(state, tenant)
         || ctx.session_purpose != "STANDARD" || ctx.session_expires_at_secs <= now
         || actor.subject_id() != ctx.subject_id || actor.audience() != ctx.audience_bot_id
@@ -420,6 +420,11 @@ pub(crate) async fn dispatch_personal(
     if child_id == "CR-09.rule.draft.save.v1" {
         authz::require_rule_capability(
             &state.authority, &state.rule_editor, tenant, ctx.subject_id, RuleDraft, now,
+        )?;
+    }
+    if child_id == "CR-09.rule.preview.v1" {
+        authz::require_rule_capability(
+            &state.authority, &state.rule_editor, tenant, ctx.subject_id, RulePreview, now,
         )?;
     }
     let record = state.byob.resources.records.get(id).ok_or_else(denied)?;
@@ -456,13 +461,42 @@ pub(crate) async fn dispatch_personal(
         ..Default::default()
     });
     let scoped = RuleEditorContext { session_id: actor.session_id(), now_secs: now, ..ctx.clone() };
-    if child_id == "CR-09.rule.projection.v1" {
-        projection::handle_rule_projection(
-            &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
-        )
-    } else {
-        draft::handle_rule_draft_save(
+    if child_id == "CR-09.rule.draft.save.v1" {
+        return draft::handle_rule_draft_save(
             &state.authority, &entry, &mut state.rule_editor, &scoped, request,
+        );
+    }
+
+    // Identical request-local examples for projection and PREVIEW. Never
+    // persist examples or read live messages into the editor.
+    let events = [
+        ("sample-link", "MESSAGE"),
+        ("sample-join", "JOIN_OBSERVED"),
+        ("sample-flood", "MODERATION_FACT"),
+    ].into_iter().map(|(key, trigger)| {
+        let message = trigger == "MESSAGE";
+        let flood = trigger == "MODERATION_FACT";
+        (key.to_owned(), RuleSampleEvent {
+            id: key.into(),
+            tenant_id: tenant.into(),
+            resource_id: id.into(),
+            trigger: trigger.into(),
+            event_type: trigger.into(),
+            event_text: message.then(|| "https://example.invalid/".into()),
+            content_type: message.then(|| "text".into()),
+            fact_kind: flood.then(|| "FLOOD_THRESHOLD_EXCEEDED".into()),
+            fact_count: flood.then_some(8),
+            notification_eligible: flood.then_some(true),
+            is_newcomer: Some(trigger == "JOIN_OBSERVED"),
+            is_bot: Some(false),
+        })
+    }).collect();
+    if child_id == "CR-09.rule.preview.v1" {
+        preview::with_samples(&state.authority, &state.rule_editor, &scoped, request, &events)
+    } else {
+        projection::with_samples(
+            &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
+            &events,
         )
     }
 }
