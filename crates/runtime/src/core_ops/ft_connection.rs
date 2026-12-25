@@ -137,7 +137,7 @@ fn current(
             }
             Some(&r.resource_id)
         }
-        "CR-01.binding.activate.v1" => {
+        "CR-01.binding.activate.v1" | "CR-01.binding.rotate.v1" | "CR-01.binding.disconnect.v1" => {
             let b = m.bindings.get(target).ok_or(DENIED)?;
             if b.project_id != tenant || b.binding_id != *target {
                 return Err(DENIED);

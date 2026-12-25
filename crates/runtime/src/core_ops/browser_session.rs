@@ -4984,6 +4984,8 @@ impl BrowserSessionService {
             if matches!(
                 child_id,
                 "CR-01.binding.activate.v1"
+                    | "CR-01.binding.rotate.v1"
+                    | "CR-01.binding.disconnect.v1"
                     | "CR-01.binding.stage.v1"
                     | "CR-01.resource.register.v1"
                     | "CR-01.resource.update.v1"
@@ -5000,6 +5002,11 @@ impl BrowserSessionService {
                     }
                     #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
                     return Err(ManagementError::forbidden("FT_GROUP_REQUIRED"));
+                } else if matches!(child_id, "CR-01.binding.rotate.v1" | "CR-01.binding.disconnect.v1") {
+                    management_ops::byob_lifecycle::handle(
+                        &mut locked.state, &actor, &uow, &clock, &ports.custody,
+                        child_id, req_val, &receipt,
+                    )?
                 } else if child_id == "CR-01.resource.register.v1" {
                     management_ops::handle_live_resource_register(
                         &mut locked.state,
@@ -5048,6 +5055,10 @@ impl BrowserSessionService {
                             "live01.resource.register.v1"
                         } else if child_id == "CR-01.binding.stage.v1" {
                             "live01.binding.stage.v1"
+                        } else if child_id == "CR-01.binding.rotate.v1" {
+                            "live01.binding.rotate.v1"
+                        } else if child_id == "CR-01.binding.disconnect.v1" {
+                            "live01.binding.disconnect.v1"
                         } else {
                             "live01.binding.activate.v1"
                         },
@@ -5179,6 +5190,8 @@ impl BrowserSessionService {
                     | "CR-01.resource.control.verify.v1"
                     | "CR-01.binding.stage.v1"
                     | "CR-01.binding.activate.v1"
+                    | "CR-01.binding.rotate.v1"
+                    | "CR-01.binding.disconnect.v1"
             )
         {
             return self
