@@ -18,12 +18,15 @@ pub(crate) struct Presentation {
 pub(crate) struct Settings {
     pub(crate) version: u64,
     pub(crate) presentation: Presentation,
+    #[serde(default)]
+    pub(crate) access: Access,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
             version: 1,
+            access: Access::default(),
             presentation: Presentation {
                 name: "GENEZIS".into(),
                 description: String::new(),
@@ -33,6 +36,101 @@ impl Default for Settings {
             },
         }
     }
+}
+
+// Additional restrictions only. The mounted FT policy always applies first.
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Access {
+    registration_open: bool,
+    closed_testing: bool,
+    allowed_ids: Vec<String>,
+    maintenance: bool,
+    maintenance_message: String,
+}
+
+impl Default for Access {
+    fn default() -> Self {
+        Self {
+            registration_open: true, closed_testing: false, allowed_ids: Vec::new(),
+            maintenance: false, maintenance_message: String::new(),
+        }
+    }
+}
+
+impl Access {
+    fn valid(&self) -> bool {
+        let mut unique = std::collections::BTreeSet::new();
+        let message = &self.maintenance_message;
+        self.allowed_ids.len() <= 100 && self.allowed_ids.iter().all(|s|
+            s.parse::<u64>().is_ok_and(|id| id > 0 && id.to_string() == *s && unique.insert(id)))
+            && (!self.maintenance || !message.is_empty()) && message.trim() == message
+            && message.encode_utf16().count() <= 512
+            && !message.chars().any(|c| (c.is_control() && c != '\n')
+                || matches!(c, '<' | '>' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'))
+    }
+
+    pub(crate) fn notice(&self) -> Option<&str> {
+        (self.maintenance && self.valid()).then_some(self.maintenance_message.as_str())
+    }
+
+    fn check(&self, uid: u64, verified_owner: bool, registered: bool) -> Result<(), BrowserSessionError> {
+        use BrowserSessionError as E;
+        if uid == 0 || !self.valid() { return Err(E::Unavailable("PLATFORM_ACCESS_INVALID")); }
+        if verified_owner { return Ok(()); }
+        if self.maintenance { return Err(E::Unavailable("PLATFORM_MAINTENANCE")); }
+        if self.closed_testing && !self.allowed_ids.contains(&uid.to_string()) {
+            return Err(E::Forbidden("PLATFORM_CLOSED_TEST"));
+        }
+        if !registered && !self.registration_open {
+            return Err(E::Forbidden("PLATFORM_REGISTRATION_CLOSED"));
+        }
+        Ok(())
+    }
+
+    // Under the admission lock, before admit_telegram_identity creates records.
+    pub(crate) async fn admit_login(
+        &self, uow: &mut IdentityUnitOfWork, source: &crate::identity::audience::TelegramProviderAdmission,
+        policy: &crate::core_ops::ft_access::FtAccessPolicy,
+    ) -> Result<(), BrowserSessionError> {
+        let uid = source.user_id();
+        if source.configured_owner() != policy.owner_id() || policy.authorize(uid).is_err() {
+            return Err(BrowserSessionError::Forbidden("FT_ACCESS_DENIED"));
+        }
+        self.check(uid, uid == policy.owner_id(), true)?;
+        if self.registration_open || uid == policy.owner_id() { return Ok(()); }
+        let subject = source.subject_id();
+        let audience = source.subject().audience().as_str().to_owned();
+        let registered: bool = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM ft_platform.verified_users($1) WHERE subject_id=$2)")
+                .bind(audience).bind(subject).fetch_one(conn).await
+        })).await.map_err(|_| BrowserSessionError::Unavailable("PLATFORM_ACCESS_LOOKUP"))?;
+        self.check(uid, false, registered)
+    }
+}
+
+// Check current settings after provider verification, before remembering assurance.
+pub(crate) async fn admit_session(
+    uow: &mut IdentityUnitOfWork, policy: &crate::core_ops::ft_access::FtAccessPolicy, uid: u64,
+) -> Result<(), BrowserSessionError> {
+    policy.authorize(uid).map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
+    read_access(uow).await?.check(uid, uid == policy.owner_id(), true)
+}
+
+// For FT launch/maintenance responses expose only the public notice.
+pub(crate) async fn maintenance_notice(uow: &mut IdentityUnitOfWork) -> Result<Option<String>, BrowserSessionError> {
+    Ok(read_access(uow).await?.notice().map(str::to_owned))
+}
+
+async fn read_access(uow: &mut IdentityUnitOfWork) -> Result<Access, BrowserSessionError> {
+    let raw: Option<String> = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+        sqlx::query_scalar("SELECT (payload#>'{platform_settings,access}')::text
+            FROM dev11_mfa.state WHERE id='isolated-functional'").fetch_one(conn).await
+    })).await.map_err(|_| BrowserSessionError::Unavailable("PLATFORM_ACCESS_LOOKUP"))?;
+    let access: Access = raw.as_deref().map(serde_json::from_str).transpose()
+        .map_err(|_| BrowserSessionError::Unavailable("PLATFORM_ACCESS_INVALID"))?.unwrap_or_default();
+    if !access.valid() { return Err(BrowserSessionError::Unavailable("PLATFORM_ACCESS_INVALID")); }
+    Ok(access)
 }
 
 impl Presentation {
@@ -56,7 +154,7 @@ enum Command {
     #[serde(rename = "settings_read")]
     Read { request_id: String },
     #[serde(rename = "settings_update")]
-    Update { request_id: String, expected_version: u64, input: Presentation },
+    Update { request_id: String, expected_version: u64, input: Presentation, access: Option<Access> },
 }
 
 pub(super) fn handles(body: &[u8]) -> bool {
@@ -76,8 +174,9 @@ impl BrowserSessionService {
             .map_err(|_| E::InvalidRequest("INVALID_PLATFORM_SETTINGS"))?;
         let (request_id, update) = match command {
             Command::Read { request_id } => (request_id, None),
-            Command::Update { request_id, expected_version, input } if input.valid() =>
-                (request_id, Some((expected_version, input))),
+            Command::Update { request_id, expected_version, input, access }
+                if input.valid() && access.as_ref().is_none_or(Access::valid) =>
+                (request_id, Some((expected_version, input, access))),
             _ => return Err(E::InvalidRequest("INVALID_PLATFORM_SETTINGS")),
         };
         if !is_valid_opaque_id(&request_id) {
@@ -108,15 +207,18 @@ impl BrowserSessionService {
                 && rights.iter().any(|r| r == "registry.manage");
             let saved = &mut locked.state.platform_settings;
             let writing = update.is_some();
-            if let Some((expected, input)) = update {
+            if let Some((expected, input, access)) = update {
                 if !can_edit { return Err(denied()); }
                 if expected != saved.version || !(1..9_007_199_254_740_991).contains(&expected) {
                     return Err(E::VersionConflict("PLATFORM_SETTINGS_CONFLICT"));
                 }
+                if let Some(access) = access { saved.access = access; }
                 saved.presentation = input;
                 saved.version += 1;
             }
-            let value = json!({"subject_id":session.subject_id,"can_edit":can_edit,"settings":saved});
+            let mut value = json!({"subject_id":session.subject_id,"can_edit":can_edit,
+                "settings":{"version":saved.version,"presentation":saved.presentation}});
+            if can_edit { value["settings"]["access"] = json!(&saved.access); }
             let completion = if writing {
                 Some(mfa_store::write_op(&mut uow, locked, "FT.platform.settings.update",
                     fresh_id("ft-settings")?, &session.session_id).await
@@ -134,5 +236,32 @@ impl BrowserSessionService {
             let _ = uow.rollback().await;
         }
         Ok(BrowserHttpOutcome::ok(json!({"request_id":request_id,"result":value,"correlation_id":corr})))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn access_gates_are_additional_and_registration_only_affects_new_identities() {
+        let mut a = Access::default();
+        assert!(a.check(8, false, false).is_ok());
+        a.registration_open = false;
+        assert!(a.check(8, false, false).is_err());
+        assert!(a.check(8, false, true).is_ok());
+        a.closed_testing = true;
+        assert!(a.check(8, false, true).is_err());
+        a.allowed_ids.push("8".into());
+        assert!(a.check(8, false, true).is_ok());
+        assert!(a.check(8, false, false).is_err());
+        a.maintenance = true;
+        assert!(!a.valid());
+        a.maintenance_message = "Maintenance".into();
+        assert_eq!(a.notice(), Some("Maintenance"));
+        assert!(a.check(8, false, true).is_err());
+        assert!(a.check(9, true, true).is_ok());
+        a.allowed_ids.push("8".into());
+        assert!(!a.valid());
     }
 }
