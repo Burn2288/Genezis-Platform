@@ -463,7 +463,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           {data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
           {data && !privacyOnly && (home.hasPermittedAction("portal.handle.reissue") ||
             data.permitted_actions.includes("portal.handle.reissue")) &&
-            <HandleReview review ru={locale === "ru"} />}
+            <HandleReview key={JSON.stringify([session.sessionId, subjectId, tenant, data.state_version])} review ru={locale === "ru"} />}
           {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
             <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />

@@ -33,15 +33,24 @@ type Request = {
   input: { reservation_id: string; generation: number; decision: Decision; reason_code: string };
 };
 type Assurance = {
-  challenge_id?: string; expires_at: string | number; next_action: string; reference_id?: string;
+  intent_id?: string; state?: string; challenge_id?: string; expires_at: string | number; next_action: string; reference_id?: string;
   proof_id?: string; approval_id?: string; approval_status?: string;
 };
-type Pending = { request: Request; challenge: string; expires: number; proof?: string; approval?: string };
+type Pending = { intent: string; approved?: boolean; request: Request; challenge: string; expires: number; proof?: string; approval?: string };
 
 function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void }) {
   const [pending, setPending] = useState<Pending>();
   const [busy, wait] = useState(false);
   const [error, fail] = useState(false);
+  const [notice, inform] = useState("");
+  useEffect(() => {
+    if (!pending || busy) return;
+    const timer = setTimeout(() => {
+      setPending(undefined);
+      inform(ru ? "Срок подтверждения истёк. Начните заново." : "Verification expired. Start again.");
+    }, Math.max(0, pending.expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [pending, ru, busy]);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -55,6 +64,7 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
     const { signal } = controller;
     wait(true);
     fail(false);
+    inform("");
     try {
       if (pending && Date.now() >= pending.expires) throw Error();
       const request = pending?.request ?? {
@@ -65,6 +75,27 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
         },
       };
       if (pending?.proof && pending.approval) {
+        if (!pending.approved) {
+          const request_id = newRequestId("profile-approval");
+          const response = await callContract<{
+            reference_id: string; state: string; record_kind: string; version: number; expires_at: string;
+          }>("CR-14.assurance.read.v1", { request_id, scope, input: { reference_id: pending.approval } }, { signal });
+          if (signal.aborted) return;
+          const row = response.result;
+          if (response.request_id !== request_id || row.record_kind !== "APPROVAL" ||
+              row.reference_id !== pending.approval) throw Error();
+          const expires = Math.min(pending.expires, Date.parse(row.expires_at));
+          if (["DECLINED", "REVOKED", "EXPIRED"].includes(row.state) || expires <= Date.now()) {
+            setPending(undefined);
+            inform(ru ? "Одобрение отклонено, отозвано или истекло. Решение не отправлено."
+              : "Approval declined, revoked or expired. Decision not sent.");
+          } else if (row.state === "PENDING" && row.version === 1 && expires > Date.now()) {
+            inform(ru ? "Ответ проверяющего ещё не получен." : "Still waiting for the reviewer.");
+          } else if (row.state === "APPROVED" && row.version === 2 && expires > Date.now()) {
+            setPending({ ...pending, expires, approved: true });
+          } else throw Error();
+          return;
+        }
         const response = await callContract<Pick<Item, "version" | "reservation_id" | "generation" | "review_state">>(
           command_id, { ...request, security_references: { proof_id: pending.proof, approval_ids: [pending.approval] } },
           { mutation: true, signal });
@@ -88,10 +119,10 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
       const r = response.result;
       const expires = typeof r.expires_at === "number" ? r.expires_at * 1000 : Date.parse(r.expires_at);
       if (response.request_id !== request_id || !(expires > Date.now())) throw Error();
-      if (!pending && r.next_action === "PROVE" && valid(r.challenge_id))
-        setPending({ request, expires, challenge: r.challenge_id });
+      if (!pending && r.next_action === "PROVE" && valid(r.challenge_id) && valid(r.intent_id))
+        setPending({ request, intent: r.intent_id, expires, challenge: r.challenge_id });
       else if (pending && r.next_action === "APPROVE" && r.approval_status === "PENDING" &&
-        valid(r.approval_id) && valid(r.proof_id) && r.reference_id === r.proof_id)
+        r.intent_id === pending.intent && r.state === "ACTIVE" && valid(r.approval_id) && valid(r.proof_id) && r.reference_id === r.proof_id)
         setPending({ ...pending, expires, proof: r.proof_id, approval: r.approval_id });
       else throw Error();
     } catch {
@@ -117,17 +148,28 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
     </> : <>
       <strong>{pending.request.input.decision === "APPROVE" ? (ru ? "Разрешить" : "Approve")
         : (ru ? "Отклонить" : "Reject")} · {pending.request.input.reason_code}</strong>
-      {pending.approval ? <p>{ru ? "Отправьте решение после независимого одобрения." : "Submit after independent approval."}</p>
+      <p>{ru ? "Подтверждение действует до " : "Verification valid until "}
+        {new Date(pending.expires).toLocaleTimeString(ru ? "ru" : "en")}</p>
+      {pending.approval ? pending.approved
+        ? <p role="status">{ru ? "Одобрено. Проверьте решение перед отправкой." : "Approved. Review before submitting."}</p>
+        : <div className="stack-sm">
+          <p>{ru ? "Передайте независимому проверяющему оба ID. Версия запроса 1."
+            : "Share both IDs with the independent reviewer. Request version 1."}</p>
+          <span>{ru ? "ID действия" : "Intent ID"} <code>{pending.intent}</code></span>
+          <span>{ru ? "ID запроса" : "Approval ID"} <code>{pending.approval}</code></span>
+        </div>
         : <>
           <label>{ru ? "Идентификатор фактора" : "Factor ID"}<input required name="factor" disabled={busy} /></label>
           <label>{ru ? "Код подтверждения" : "Confirmation code"}
             <input name="credential" required type="password" autoComplete="one-time-code" disabled={busy} />
           </label>
         </>}
-      <button type="button" disabled={busy} onClick={() => { setPending(undefined); fail(false); }}>{ru ? "Отмена" : "Cancel"}</button>
+      <button type="button" disabled={busy} onClick={() => { setPending(undefined); fail(false); inform(""); }}>{ru ? "Отмена" : "Cancel"}</button>
     </>}
-    <button className="self-action" disabled={busy}>{pending?.approval ? (ru ? "Отправить решение" : "Submit decision")
+    <button className="self-action" disabled={busy}>{pending?.approval && !pending.approved
+      ? (ru ? "Проверить одобрение" : "Check approval") : pending?.approved ? (ru ? "Отправить решение" : "Submit decision")
       : (ru ? "Подтвердить решение" : "Confirm decision")}</button>
+    {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{ru ? "Решение не подтверждено. Проверьте доступ и одобрение." : "Unconfirmed. Check access and approval."}</p>}
   </form>;
 }

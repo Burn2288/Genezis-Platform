@@ -308,6 +308,39 @@ pub(crate) fn dispatch(
         .as_str()
         .filter(|v| is_valid_opaque_id(v))
         .ok_or_else(invalid)?;
+    // Native profile approvals live in StepUpState, separate from management proofs.
+    // The caller routes only handle review references to this read-only branch.
+    if command == "CR-14.assurance.read.v1" {
+        use crate::mfa::step_up::ApprovalStatus;
+        let id = req["input"]["reference_id"].as_str()
+            .filter(|v| is_valid_opaque_id(v)).ok_or_else(invalid)?;
+        if req.as_object().map(|o| o.len()) != Some(3)
+            || req["input"] != json!({"reference_id": id})
+        {
+            return Err(invalid());
+        }
+        reviewers.ok_or_else(denied)?.require_handle_reissue(actor, clock)?;
+        let row = state.step_up.approvals.get(id).ok_or_else(denied)?;
+        if row.intent.action != CMD_HANDLE_REISSUE_REVIEW
+            || row.intent.actor != ActorBinding::from_actor(actor).map_err(|_| denied())?
+        {
+            return Err(denied());
+        }
+        let status = match row.state {
+            ApprovalStatus::Pending | ApprovalStatus::Approved if row.expires_at <= clock.value() =>
+                ApprovalStatus::Expired,
+            other => other,
+        };
+        let version = match row.state {
+            ApprovalStatus::Pending => 1,
+            ApprovalStatus::Revoked if row.decided_at.is_some() => 3,
+            _ => 2,
+        };
+        return Ok(PortalOutcome::read_only(wrap_ok(request_id, json!({
+            "reference_id":id, "record_kind":"APPROVAL", "state":status,
+            "version":version, "expires_at":row.expires_at
+        }), receipt)));
+    }
     if command == CMD_HANDLE_AVAILABILITY {
         let input = &req["input"];
         let review = match input["view"].as_str() {
