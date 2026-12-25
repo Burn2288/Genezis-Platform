@@ -60,6 +60,81 @@
 //! Installation permits, owner UID and operator access alone never confer rights.
 use super::*;
 
+// Separate from staff grants. Keep a version after lifting to reject stale writes.
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+pub(crate) struct UserRestrictions(std::collections::BTreeMap<String, Restriction>);
+
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+struct Restriction {
+    version: i64,
+    reason: Option<String>,
+    actor: String,
+    updated_at: i64,
+    request_id: String,
+}
+
+impl UserRestrictions {
+    pub(crate) fn check_entry(&self, subject: &str) -> Result<(), BrowserSessionError> {
+        if self.0.get(subject).is_some_and(|row| row.reason.is_some()) {
+            return Err(BrowserSessionError::Forbidden("FT_USER_RESTRICTED"));
+        }
+        Ok(())
+    }
+
+    fn apply(&mut self, req: &Request, actor: &str, now: i64) -> Result<Value, BrowserSessionError> {
+        use BrowserSessionError as E;
+        let target = req.target_id.as_deref().filter(|id| *id != actor)
+            .ok_or(E::Forbidden("PLATFORM_ADMIN_DENIED"))?;
+        let current = self.0.get(target);
+        let version = current.map_or(0, |row| row.version);
+        if req.operation != "user_restriction" {
+            if req.expected_version != Some(version)
+                || current.is_some_and(|row| row.reason.is_some()) == req.reason.is_some()
+                || self.0.values().any(|row| row.actor == actor && row.request_id == req.request_id)
+            {
+                return Err(E::VersionConflict("PLATFORM_ADMIN_CONFLICT"));
+            }
+            self.0.insert(target.to_owned(), Restriction {
+                version: version + 1,
+                reason: req.reason.as_deref().map(|v| v.trim().to_owned()),
+                actor: actor.to_owned(), updated_at: now, request_id: req.request_id.clone(),
+            });
+        }
+        let row = self.0.get(target);
+        let reason = row.and_then(|v| v.reason.as_deref());
+        Ok(json!({"subject_id":target, "restricted":reason.is_some(), "reason":reason,
+            "version":row.map_or(0, |v| v.version)}))
+    }
+}
+
+// Current sessions only need the denial bit. Do not expose the operator's reason.
+pub(super) async fn check_restriction(
+    uow: &mut IdentityUnitOfWork, subject: &str,
+) -> Result<(), BrowserSessionError> {
+    let id = subject.to_owned();
+    let blocked: bool = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+        sqlx::query_scalar("SELECT EXISTS (SELECT FROM dev11_mfa.state
+            WHERE id='isolated-functional' AND
+            payload->'platform_restrictions'->($1::text)->>'reason' IS NOT NULL)")
+            .bind(id).fetch_one(conn).await
+    })).await.map_err(|_| BrowserSessionError::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+    if blocked { return Err(BrowserSessionError::Forbidden("FT_USER_RESTRICTED")); }
+    Ok(())
+}
+
+const RESTRICTION_SQL: &str = r#"
+WITH gate AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx
+)
+SELECT CASE WHEN ctx='denied' THEN 'denied'
+    WHEN (ctx::jsonb->'global_owner') = 'true'::jsonb
+      AND (ctx::jsonb->'rights' ? 'registry.manage')
+      AND EXISTS (SELECT FROM dev10_identity.session s
+          CROSS JOIN LATERAL ft_platform.verified_users(s.audience) u
+          WHERE s.id=$1 AND u.subject_id=$3::text AND u.external_id<>$2)
+    THEN ctx ELSE 'denied' END FROM gate
+"#;
+
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -67,6 +142,7 @@ struct Request {
     request_id: String,
     operation: String,
     target_id: Option<String>,
+    reason: Option<String>,
     expected_version: Option<i64>,
     rights: Option<Vec<String>>,
     before: Option<i64>,
@@ -169,7 +245,15 @@ impl Request {
         if self.operation_id.is_some() && op != "operations" {
             return Err(invalid);
         }
+        if (op == "restrict_user") != self.reason.is_some()
+            || self.reason.as_deref().is_some_and(|v| v.trim().is_empty()
+                || v.chars().count() > 256 || v.chars().any(char::is_control))
+        {
+            return Err(invalid);
+        }
         let mutation = match op {
+            "user_restriction" => false,
+            "restrict_user" | "unrestrict_user" => true,
             "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections" => false,
             _ if self.history() => false,
             "support" | "operations" | "op_workspace" => false,
@@ -215,7 +299,7 @@ impl Request {
             || (op == "review") != self.event_seq.is_some()
             || self.event_seq.is_some_and(|seq| seq <= 0)
             || self.before.is_some_and(|v| op != "audit" || v <= 0)
-            || (mutation && op != "review") != self.target_id.is_some()
+            || ((mutation && op != "review") || op == "user_restriction") != self.target_id.is_some()
             || (mutation && op != "review") != self.expected_version.is_some()
             || self.expected_version.is_some_and(|v| v < 0 || v == i64::MAX)
             || self.target_id.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
@@ -966,7 +1050,7 @@ impl BrowserSessionService {
             {
                 return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
             }
-            let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
+            let mut locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
             // verified_users guarantees subj-tg-<decimal>. With C ordering the
             // exact subject precedes all longer prefix matches on the first page.
@@ -977,7 +1061,11 @@ impl BrowserSessionService {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 Some(published_names(&locked.state, &session.subject_id, q, now))
             } else { None };
-            let payload = if let Some(matches) = &names {
+            let restriction = matches!(req.operation.as_str(),
+                "user_restriction" | "restrict_user" | "unrestrict_user");
+            let payload = if restriction {
+                req.target_id.clone().ok_or(E::InvalidRequest("TARGET_REQUIRED"))?
+            } else if let Some(matches) = &names {
                 json!({"ids":matches.keys().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
             } else if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
@@ -986,7 +1074,9 @@ impl BrowserSessionService {
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
-            let query = if names.is_some() {
+            let query = if restriction {
+                RESTRICTION_SQL
+            } else if names.is_some() {
                 NAME_SEARCH_SQL
             } else if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
                 OBJECT_HISTORY_SQL
@@ -1018,6 +1108,13 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if restriction {
+                if !session.telegram_owner || value["subject_id"].as_str() != Some(session.subject_id.as_str()) {
+                    return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
+                }
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                value = locked.state.platform_restrictions.apply(&req, &session.subject_id, now)?;
+            }
             if req.operation == "users" {
                 let queue_context = value.as_object_mut().and_then(|map| map.remove("queue_context"));
                 if let Some(id) = exact {
