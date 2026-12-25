@@ -220,6 +220,66 @@ SELECT CASE WHEN totals IN ('denied','conflict') THEN totals ELSE (
 FROM access_check
 "#;
 
+// Registry projection only. A stored binding does not prove provider availability.
+// Never return bot/chat identifiers, custody references or raw policy records.
+fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i64) -> Value {
+    use crate::byob::model::BindingStatus;
+    let Some(resource) = state.management_ops.resources.get(id)
+        .filter(|r| r.resource_id == id && r.tenant_id == project)
+    else { return Value::Null };
+    let mut facts = json!({});
+    if let Some(policy) = state.entry.policies.get(id).filter(|p|
+        p.tenant_id == project && p.resource_id == id && p.community_id == resource.community_id
+    ) {
+        facts["entry"] = json!({"mode":policy.mode.as_str(), "state":policy.state.as_str()});
+    }
+    let Some(owner) = state.authority.projects.get(project).filter(|p| p.id == project)
+    else { return facts };
+    let mut matches = state.byob.bindings.values().filter(|b|
+        b.project_id == project && b.primary_resource_id == id && b.ownership_epoch == owner.ownership_epoch
+    );
+    let Some(binding) = matches.next() else { return facts };
+    // Historical disabled bindings can coexist with the current binding.
+    let mut current = binding;
+    for other in matches {
+        if other.status == BindingStatus::Disabled { continue; }
+        if current.status != BindingStatus::Disabled { return facts; }
+        current = other;
+    }
+    let Some(mirror) = state.management_ops.bindings.get(&current.id) else { return facts };
+    let status = match current.status {
+        BindingStatus::Active => "ACTIVE",
+        BindingStatus::Staged => "STAGED",
+        BindingStatus::Disabled => "DISABLED",
+    };
+    if mirror.binding_id != current.id || mirror.project_id != project
+        || mirror.primary_resource_id != id || mirror.bot_id != current.bot_id
+        || mirror.binding_state != status || mirror.version != current.version
+        || mirror.binding_epoch != current.epoch || mirror.credential_epoch != current.credential_epoch
+    { return facts; }
+    facts["binding"] = json!(status);
+    if current.status != BindingStatus::Active { return facts; }
+    let Some(record) = state.byob.resources.records.get(id) else { return facts };
+    let target = &record.target;
+    if target.project_id != project || target.resource_id != id || target.binding_id != current.id
+        || target.bot_id != current.bot_id || target.binding_epoch != current.epoch
+        || target.binding_version != current.version || record.audience != current.audience
+        || resource.provider_chat_id.as_ref() != Some(&record.provider_chat_id)
+        || record.observed_at > now || record.observed_at >= record.control_expires_at
+    { return facts; }
+    facts["observed_at"] = json!(record.observed_at);
+    if now >= record.control_expires_at {
+        facts["expired"] = json!(true);
+        return facts;
+    }
+    let rights = &record.rights;
+    facts["rights"] = json!({
+        "invite":rights.can_invite_users, "restrict":rights.can_restrict_members,
+        "delete":rights.can_delete_messages, "post":rights.can_post_messages
+    });
+    facts
+}
+
 impl BrowserSessionService {
     pub(super) async fn platform_admin(
         &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
@@ -265,6 +325,19 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if req.operation == "resources" {
+                let project = req.project_id.as_deref().ok_or(E::InvalidRequest("PROJECT_REQUIRED"))?;
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                if let Some(rows) = value["items"].as_array_mut() {
+                    for row in rows {
+                        if row["project_id"].as_str() != Some(project) { continue; }
+                        if let Some(id) = row["resource_id"].as_str() {
+                            let facts = resource_facts(&locked.state, project, id, now);
+                            row["facts"] = facts;
+                        }
+                    }
+                }
+            }
             // Only enrich the exact row returned by registry.read under this lock.
             // Project roles are informational and never grant project capabilities.
             if let (Some(offset), Some(id)) = (req.team_offset, req.project_id.as_deref()) {
