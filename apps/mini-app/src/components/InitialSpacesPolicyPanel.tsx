@@ -28,7 +28,9 @@ export interface InitialSpacesPolicyPanelProps {
   busy: boolean;
   feedback: string | null;
   error: string | null;
-  onPublish: (initialSpaceIds: string[], stepUpProofId: string) => Promise<void>;
+  review: { enrolling: boolean; version: number; ids: readonly string[] } | null;
+  onCancel: () => void;
+  onPublish: (initialSpaceIds: string[]) => Promise<void>;
 }
 
 interface PolicyPanelCopy {
@@ -42,10 +44,6 @@ interface PolicyPanelCopy {
   readonly selectSpacesLabel: string;
   readonly navOnlyBadge: string;
   readonly navOnlyHint: string;
-  readonly stepUpLabel: string;
-  readonly stepUpPlaceholder: string;
-  readonly stepUpHint: string;
-  readonly publishBtn: string;
   readonly publishingBtn: string;
   readonly readOnlyNotice: string;
   readonly historyHeading: string;
@@ -77,14 +75,8 @@ const COPY: Record<"ru" | "en", PolicyPanelCopy> = {
     navOnlyBadge: "Только навигация — не стартовый",
     navOnlyHint:
       "Топики форума служат только для навигации и не могут быть включены в стартовые гранты.",
-    stepUpLabel: "Подтверждение Step-Up (proof_id)",
-    stepUpPlaceholder: "Введите одноразовый proof_id Step-Up…",
-    stepUpHint:
-      "Для публикации новой ревизии политики требуется свежее одноразовое подтверждение Step-Up.",
-    publishBtn: "Опубликовать ревизию политики",
     publishingBtn: "Публикация…",
-    readOnlyNotice:
-      "Режим только для чтения: публикация новой ревизии доступна только при наличии права community.initial_spaces.publish.",
+    readOnlyNotice: "Публикация доступна только с правом на изменение стартовых пространств.",
     historyHeading: "История ревизий политики",
     historyEmpty: "История ревизий пока пуста.",
     publishedByLabel: "Опубликовал",
@@ -112,14 +104,8 @@ const COPY: Record<"ru" | "en", PolicyPanelCopy> = {
     navOnlyBadge: "Navigation only — not starter",
     navOnlyHint:
       "Forum topics are navigation-only and cannot be included in starter space grants.",
-    stepUpLabel: "Step-Up confirmation (proof_id)",
-    stepUpPlaceholder: "Enter single-use Step-Up proof_id…",
-    stepUpHint:
-      "A fresh single-use Step-Up proof is required to publish a new starter policy revision.",
-    publishBtn: "Publish Policy Revision",
     publishingBtn: "Publishing…",
-    readOnlyNotice:
-      "Read-only view: publishing a new revision requires the community.initial_spaces.publish capability.",
+    readOnlyNotice: "Publishing requires permission to change starter spaces.",
     historyHeading: "Policy Revision History",
     historyEmpty: "No policy revisions recorded yet.",
     publishedByLabel: "Published by",
@@ -177,6 +163,8 @@ export function InitialSpacesPolicyPanel({
   busy,
   feedback,
   error,
+  review,
+  onCancel,
   onPublish,
 }: InitialSpacesPolicyPanelProps) {
   const copy = COPY[locale];
@@ -189,7 +177,7 @@ export function InitialSpacesPolicyPanel({
   const [selectedSpaceIds, setSelectedSpaceIds] = useState<string[]>(() =>
     activePolicy ? [...activePolicy.initial_space_ids] : [],
   );
-  const [stepUpProofId, setStepUpProofId] = useState<string>("");
+  const ru = locale === "ru";
 
   useEffect(() => {
     setSelectedSpaceIds(activePolicy ? [...activePolicy.initial_space_ids] : []);
@@ -226,12 +214,8 @@ export function InitialSpacesPolicyPanel({
     if (!canPublish || busy) {
       return;
     }
-    const proof = stepUpProofId.trim();
-    if (selectedSpaceIds.length === 0 || proof.length === 0) {
-      return;
-    }
-    await onPublish([...selectedSpaceIds], proof);
-    setStepUpProofId("");
+    if (!selectedSpaceIds.length || selectedSpaceIds.length > 100) return;
+    await onPublish([...selectedSpaceIds]);
   };
 
   const activeMeta = activePolicy ? policyStateMeta(activePolicy.state, copy) : null;
@@ -350,7 +334,7 @@ export function InitialSpacesPolicyPanel({
                       minWidth: 0,
                       maxWidth: "100%",
                       boxSizing: "border-box",
-                      cursor: !canPublish || busy || isNavOnly ? "not-allowed" : "pointer",
+                      cursor: !canPublish || busy || !!review || isNavOnly ? "not-allowed" : "pointer",
                       opacity: isNavOnly ? 0.8 : 1,
                     }}
                   >
@@ -367,7 +351,7 @@ export function InitialSpacesPolicyPanel({
                         type="checkbox"
                         data-testid={`policy-space-toggle-${s.resource_id}`}
                         checked={checked}
-                        disabled={!canPublish || busy || isNavOnly}
+                        disabled={!canPublish || busy || !!review || isNavOnly}
                         onChange={() => handleToggleSpace(s.resource_id)}
                         style={{ width: "20px", height: "20px", flexShrink: 0 }}
                       />
@@ -398,38 +382,28 @@ export function InitialSpacesPolicyPanel({
 
         {canPublish ? (
           <div className="stack-sm" style={{ minWidth: 0 }}>
-            <label className="field-group stack-xs" htmlFor="policy-stepup-proof-field">
-              <span className="text-xs" style={{ fontWeight: 600 }}>
-                {copy.stepUpLabel}
-              </span>
-              <input
-                id="policy-stepup-proof-field"
-                type="text"
-                className="input"
-                data-testid="policy-stepup-proof-input"
-                value={stepUpProofId}
-                onChange={(ev) => setStepUpProofId(ev.target.value)}
-                placeholder={copy.stepUpPlaceholder}
-                disabled={busy}
-                style={{
-                  width: "100%",
-                  maxWidth: "100%",
-                  minWidth: 0,
-                  minHeight: "44px",
-                  boxSizing: "border-box",
-                }}
-              />
-              <span className="text-xs text-muted">{copy.stepUpHint}</span>
-            </label>
-
+            {review && (
+              <div role="group" aria-label={ru ? "Подтверждение публикации" : "Confirm publication"}>
+                <strong>{ru ? "Проверьте стартовые пространства" : "Review starter spaces"}</strong>
+                <p>{ru ? "Версия сообщества" : "Community version"} · {review.version}</p>
+                <ol>{review.ids.map(id => <li key={id}>{spaceNameMap.get(id)}</li>)}</ol>
+                {review.enrolling && <p>{ru ? "При подтверждении устройство будет привязано к проекту."
+                  : "Confirming will link this device to the project."}</p>}
+                <button type="button" className="btn touch-target" disabled={busy} onClick={onCancel}>
+                  {ru ? "Вернуться к выбору" : "Back to selection"}
+                </button>
+              </div>
+            )}
             <button
               type="submit"
               className="btn btn-primary touch-target"
               data-testid="policy-publish-btn"
-              disabled={busy || selectedSpaceIds.length === 0 || stepUpProofId.trim().length === 0}
+              disabled={busy || selectedSpaceIds.length === 0 || selectedSpaceIds.length > 100}
               style={{ minHeight: "44px", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
             >
-              {busy ? copy.publishingBtn : copy.publishBtn}
+              {busy ? (review ? copy.publishingBtn : (ru ? "Подготовка…" : "Preparing…"))
+                : review ? (ru ? "Подтвердить и опубликовать" : "Confirm and publish")
+                : (ru ? "Проверить перед публикацией" : "Review before publishing")}
             </button>
           </div>
         ) : (

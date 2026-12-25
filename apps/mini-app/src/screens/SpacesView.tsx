@@ -11,6 +11,8 @@
  * Telegram observation separation, and responsive 320px/1280px layout.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { bindDevice, confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
+import { useSession } from "../state/sessionContext";
 import { useHome } from "../state/homeContext";
 import { cancelAccessRequest } from "../api/accessQueue";
 import { isApiError } from "../api/client";
@@ -19,6 +21,8 @@ import {
   fetchSpacesProjection,
   grantSpaceAccess,
   listSpaceGrants,
+  initialSpacesCommand,
+  initialSpacesRequest,
   publishInitialSpacesPolicy,
   readSpaceGrant,
   requestAdditionalSpaceAccess,
@@ -124,13 +128,14 @@ function sameInterests(a: readonly string[], b: readonly string[]) {
 
 export function SpacesView(props: SpacesViewProps) {
   const home = useHome();
+  const session = useSession();
   const community = home.activeCommunityId;
-  if (!community || !props.subjectId || home.activeProjectId !== props.activeTenantId ||
+  if (!session.sessionKey || session.subjectId !== props.subjectId || !community || !props.subjectId || home.activeProjectId !== props.activeTenantId ||
       home.homeRead?.community_id !== community || home.isOffline || home.lastError ||
       home.viewState !== "READY") {
     return <p role="status">{props.locale === "ru" ? "Данные сообщества недоступны" : "Community unavailable"}</p>;
   }
-  return <ScopedSpaces key={JSON.stringify([props.subjectId, props.activeTenantId, community])}
+  return <ScopedSpaces key={JSON.stringify([session.sessionKey, props.subjectId, props.activeTenantId, community])}
     {...props} community={community}/>;
 }
 
@@ -417,6 +422,25 @@ function ScopedSpaces({
   const canPublishPolicy = publishRight === true && phase === "READY" &&
     typeof token === "number" && Number.isSafeInteger(token) && token > 0;
   const publishing = useRef(false);
+  const [pending, review] = useState<{
+    request: ReturnType<typeof initialSpacesRequest>;
+    challenge: Awaited<ReturnType<typeof confirmDevice>>;
+  }>();
+  const liveProjection = useRef(projection);
+  useEffect(() => {
+    liveProjection.current = canPublishPolicy ? projection : null;
+    review(undefined);
+    return () => { liveProjection.current = null; };
+  }, [projection, canPublishPolicy]);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setTimeout(() => {
+      review(undefined);
+      setPolicyError(locale === "ru" ? "Время подтверждения истекло. Повторите проверку."
+        : "Confirmation expired. Review again.");
+    }, Math.max(0, pending.challenge.expires - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [pending, locale]);
 
   const showGrantsPanel =
     effectivePermitted.has("grant.read") ||
@@ -597,7 +621,6 @@ function ScopedSpaces({
 
   const handlePublishPolicy = async (
     initialSpaceIds: string[],
-    stepUpProofId: string,
   ): Promise<void> => {
     if (!canPublishPolicy || !projection || publishing.current || policyBusy) return;
     if (initialSpaceIds.some(id => !projection.spaces.some(space =>
@@ -610,10 +633,28 @@ function ScopedSpaces({
     setPolicyFeedback(null);
     setPolicyError(null);
 
+    const live = () => liveProjection.current === projection;
+    let sending = false;
     try {
-      const { result } = await publishInitialSpacesPolicy(
-        activeTenantId, communityId, initialSpaceIds, stepUpProofId, token,
-      );
+      if (!pending) {
+        const request = initialSpacesRequest(activeTenantId, communityId, initialSpaceIds, token);
+        const device = await prepareDevice(subjectId, activeTenantId);
+        if (!live()) return;
+        const challenge = await confirmDevice(device, initialSpacesCommand, request);
+        if (live()) review({ request, challenge });
+        return;
+      }
+      const { request, challenge } = pending;
+      if (request.expected_version !== token || request.input.community_id !== communityId ||
+          JSON.stringify(request.input.initial_space_ids) !== JSON.stringify(initialSpaceIds) ||
+          Date.now() >= challenge.expires || !live()) throw Error();
+      if (challenge.enrolling) await bindDevice(challenge.device);
+      if (!live()) return;
+      const proof = await proveDevice(challenge.device, initialSpacesCommand, request,
+        challenge.challenge, challenge.expires, live);
+      if (!live() || Date.now() >= challenge.expires) throw Error();
+      sending = true;
+      const { result } = await publishInitialSpacesPolicy(request, proof);
       const expectedRevision = (projection.starter_policy?.policy_revision ?? 0) + 1;
       const fresh = await loadWorkspace({ silent: true });
       if (!fresh || result.community_id !== community || result.state !== "PUBLISHED" ||
@@ -630,11 +671,14 @@ function ScopedSpaces({
       setPolicyFeedback(copy.policyFeedback.published);
       announce(copy.announcements.policyPublished);
     } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "STEP_UP_REQUIRED") {
-          setPolicyError(copy.policyFeedback.stepUpRequired);
-        } else if (err.code === "STEP_UP_EXPIRED" || err.code === "CHALLENGE_EXPIRED") {
-          setPolicyError(copy.policyFeedback.stepUpExpired);
+      if (!live()) return;
+      if (!sending) {
+        setPolicyError(locale === "ru" ? "Подтверждение не получено. Проверьте устройство и права, затем повторите выбор."
+          : "Confirmation failed. Check your device and permissions, then review again.");
+        await loadWorkspace({ silent: true });
+      } else if (isApiError(err)) {
+        if (["STEP_UP_REQUIRED", "STEP_UP_EXPIRED", "CHALLENGE_EXPIRED"].includes(err.code)) {
+          setPolicyError(locale === "ru" ? "Повторите подтверждение публикации." : "Confirm publication again.");
         } else if (err.code === "INVALID_STATE") {
           setPolicyError(copy.policyFeedback.forumTopicBlocked);
         } else if (err.httpStatus === 403) {
@@ -650,6 +694,7 @@ function ScopedSpaces({
         setPolicyError(copy.errors.genericActionError);
       }
     } finally {
+      if (pending) review(undefined);
       publishing.current = false;
       setPolicyBusy(false);
     }
@@ -1433,6 +1478,9 @@ function ScopedSpaces({
                     busy={policyBusy}
                     feedback={policyFeedback}
                     error={policyError}
+                    review={pending ? { enrolling: pending.challenge.enrolling,
+                      version: pending.request.expected_version, ids: pending.request.input.initial_space_ids } : null}
+                    onCancel={() => review(undefined)}
                     onPublish={handlePublishPolicy}
                   />
                   </div>
