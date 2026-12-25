@@ -40,6 +40,9 @@
 //! IDs, names, states and command/type. Unknown project returns an empty page.
 //! S3: users (registry.read) accepts q/limit/offset, returns the same page
 //! with subject_id, global_owner, admin_status and version (0 if never granted).
+//! registered_at comes from internal_identity.created_at. identity_state is distinct
+//! from admin_status. last_activity_at is the latest retained STANDARD session
+//! activity for this application (Unix seconds or null), not a presence indicator.
 //! Each user also has registered_at (Unix seconds) and owned_projects (count).
 //! Use subject_id as target_id. No Telegram ID parameter. permissions returns
 //! effective, assignable and owner_only rights. Only owners see assignable rights.

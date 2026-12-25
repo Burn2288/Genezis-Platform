@@ -101,6 +101,10 @@ const english = {
   "Роль —": "Role —",
   "Доступ администратора —": "Admin access —",
   "не назначен": "not assigned",
+  "Статус учётной записи —": "Account status —",
+  "подтверждена": "verified",
+  "Последняя активность в приложении —": "Last activity in this app —",
+  "нет данных": "unavailable",
   "Регистрация —": "Registered —",
   "Проектов во владении —": "Projects owned —",
   "Назначить администратором": "Make admin",
@@ -1121,7 +1125,9 @@ function Overview() {
 }
 
 type VerifiedUser = {
-  registered_at?: number;
+  registered_at?: number | null;
+  last_activity_at?: number | null;
+  identity_state?: string | null;
   owned_projects?: number;
   subject_id: string;
   global_owner: boolean;
@@ -1270,11 +1276,25 @@ function Directory({
                 : t("не назначен")}
             </p>
           )}
+          <p>
+            {t("Статус учётной записи —")}{" "}
+            {selected.identity_state === "ESTABLISHED" ? t("подтверждена") : t("нет данных")}
+          </p>
+          <p>
+            {t("Регистрация —")}{" "}
+            {timestamp(selected.registered_at)
+              ? <DateLabel seconds={selected.registered_at} />
+              : t("нет данных")}
+          </p>
+          <p>
+            {t("Последняя активность в приложении —")}{" "}
+            {timestamp(selected.last_activity_at) &&
+              (!timestamp(selected.registered_at) || selected.last_activity_at >= selected.registered_at)
+              ? <DateLabel seconds={selected.last_activity_at} />
+              : t("нет данных")}
+          </p>
           {hasProfile(selected) && (
             <>
-              <p>
-                {t("Регистрация —")} <DateLabel seconds={selected.registered_at} />
-              </p>
               <p>{t("Проектов во владении —")} {selected.owned_projects}</p>
               <button onClick={() => showProjects(true)}>
                 {t("Проекты пользователя")}

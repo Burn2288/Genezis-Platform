@@ -287,8 +287,23 @@ BEGIN
    )
  ), page AS (
    SELECT * FROM filtered ORDER BY ts DESC NULLS LAST,item_id COLLATE "C" LIMIT page_size OFFSET skip_rows
+ ), enriched AS (
+   -- Only enrich the authorized page. Keep private session fields out of search.
+   SELECT item_id,ts,CASE WHEN op='users' THEN item || jsonb_build_object(
+     'identity_state',i.state,
+     'last_activity_at',(
+       SELECT floor(extract(epoch FROM max(sess.last_activity_at)))::bigint
+       FROM dev10_identity.session sess
+       JOIN dev10_identity.session caller ON caller.id=sid
+         AND sess.audience=caller.audience
+         AND sess.audience_binding_id=caller.audience_binding_id
+       WHERE sess.subject_id=page.item_id AND sess.purpose='STANDARD'
+         AND sess.last_activity_at BETWEEN i.created_at AND statement_timestamp()
+     )
+   ) ELSE item END AS item
+   FROM page LEFT JOIN dev10_identity.internal_identity i ON op='users' AND i.id=page.item_id
  ), totals AS (SELECT count(*) AS n FROM filtered)
- SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY ts DESC NULLS LAST,item_id COLLATE "C") FROM page),'[]'),
+ SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY ts DESC NULLS LAST,item_id COLLATE "C") FROM enriched),'[]'),
    'total',n,'offset',skip_rows,'limit',page_size,
    'next_offset',CASE WHEN skip_rows+page_size<n THEN skip_rows+page_size END)::text
  INTO result FROM totals;
