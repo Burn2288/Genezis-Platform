@@ -189,7 +189,14 @@ with sync_playwright() as p:
     shown('Показаны 11–14 из 14')
     click('Предыдущая страница')
     shown('Показаны 1–10 из 14')
+    expect(page.get_by_role('searchbox', name='Весь реестр · ID или статус')).to_be_visible()
     search = page.get_by_role('searchbox')
+    search.fill('user-09')
+    click('Найти')
+    shown('Показаны 1–1 из 1')
+    expect(page.locator('.ft-project-name')).to_contain_text('user-09')
+    click('Сбросить поиск')
+    shown('Показаны 1–10 из 14')
     assert search.get_attribute('placeholder') == 'Действует, приостановлен, отозван'
     for value, expected in [('ДЕЙСТВУЕТ', 'active'), ('Приостановлен', 'suspended'),
                             ('отозван', 'revoked'), ('Действует-42', 'Действует-42')]:
@@ -210,8 +217,8 @@ with sync_playwright() as p:
     click('Найти')
     shown('Показаны 1–10 из 13')
     shown('только на текущей странице')
-    role_filter = page.get_by_role('combobox', name='Роль')
-    sorting = page.get_by_role('combobox', name='Сортировка')
+    role_filter = page.get_by_role('combobox', name='Роль на странице')
+    sorting = page.get_by_role('combobox', name='Сортировка на странице')
     role_filter.select_option(label='Администратор')
     shown('Видно 1 из 10')
     click('Следующая страница')

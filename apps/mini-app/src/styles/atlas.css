@@ -360,6 +360,7 @@
 .at-admin input[type="checkbox"] {
   padding: 0;
 }
+.atlas .at-link .ft-community-name,
 .atlas .at-link .ft-project-name {
   display: grid;
   gap: 6px;
@@ -369,12 +370,20 @@
   font-size: 16px;
   overflow-wrap: anywhere;
 }
+.ft-community-name small,
 .ft-project-name small {
   color: var(--ink-secondary);
   font-weight: 400;
 }
 .atlas .at-link:has(.ft-project-name) {
   gap: 14px;
+}
+.atlas .at-link .ft-resume-connection {
+  max-width: 48%;
+  color: inherit;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .atlas progress {
   width: 100%;

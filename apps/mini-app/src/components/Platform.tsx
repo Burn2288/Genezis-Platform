@@ -99,7 +99,9 @@ const english = {
   "Регистрация —": "Registered —",
   "Проектов во владении —": "Projects owned —",
   "Назначить администратором": "Make admin",
-  "Поиск по идентификатору или статусу": "Search by ID or status",
+  "Весь реестр · ID или статус": "All users · ID or status",
+  "Роль на странице": "Role on this page",
+  "Сортировка на странице": "Sort this page",
   "Действует, приостановлен, отозван": "Active, suspended, revoked",
   "Сбросить поиск": "Clear search",
   "Загружаем пользователей…": "Loading users…",
@@ -1274,7 +1276,7 @@ function Directory({
             }}
           >
             <label>
-              {t("Поиск по идентификатору или статусу")}
+              {t("Весь реестр · ID или статус")}
               <input
                 className="at-user-search"
                 placeholder={t("Действует, приостановлен, отозван")}
@@ -1319,7 +1321,7 @@ function Directory({
 
                   </p>
                   <label>
-                    {t("Роль")}
+                    {t("Роль на странице")}
                     <select
                       value={roleFilter}
                       onChange={(e) => filterRole(e.target.value)}
@@ -1335,7 +1337,7 @@ function Directory({
                     </select>
                   </label>
                   <label>
-                    {t("Сортировка")}
+                    {t("Сортировка на странице")}
                     <select
                       value={extended || sort === "id" ? sort : "server"}
                       onChange={(e) => sortBy(e.target.value)}

@@ -57,6 +57,7 @@ const messages = {
     availableCommunities: "Доступные сообщества",
     loadingCommunity: "Загружаем сообщество…",
     community: "Сообщество",
+    openCommunity: "Открыть сообщество",
     application: "Моя анкета",
     spaces: "Пространства",
     management: "Управление",
@@ -124,6 +125,7 @@ const messages = {
     availableCommunities: "Available communities",
     loadingCommunity: "Loading community…",
     community: "Community",
+    openCommunity: "Open community",
     application: "My application",
     spaces: "Workspaces",
     management: "Management",
@@ -490,7 +492,10 @@ function AtlasContent({
               go({ kind: "workspace" });
             }}
           >
-            {project.name}
+            <span className="ft-community-name">
+              {project.name}
+              <small>{copy.openCommunity}</small>
+            </span>
             <span aria-hidden="true">›</span>
           </button>
         ))

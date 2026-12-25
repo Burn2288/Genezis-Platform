@@ -29,6 +29,7 @@ const messages = {
     groupBot: "Группа и бот",
     unavailable: "Недоступен",
     resume: "Продолжить",
+    resumeConnection: "Продолжить подключение",
     selected: "Выбран",
     open: "Открыть",
     review: "Проверить список",
@@ -77,6 +78,7 @@ const messages = {
     groupBot: "Group and bot",
     unavailable: "Unavailable",
     resume: "Continue",
+    resumeConnection: "Continue setup",
     selected: "Selected",
     open: "Open",
     review: "Check list",
@@ -326,6 +328,8 @@ export function PersonalProjects({
           ? copy.open
           : p.state === "DISABLED"
           ? copy.unavailable
+          : p.connection_assurance && p.step !== "commands" && !p.links_stale
+            ? <span className="ft-resume-connection">{copy.resumeConnection}</span>
           : home || p.connection_assurance
             ? copy.resume
             : selected === p

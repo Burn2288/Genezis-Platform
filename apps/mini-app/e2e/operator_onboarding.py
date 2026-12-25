@@ -184,7 +184,7 @@ with sync_playwright() as pw:
     # A mismatched project response must hide previously available actions.
     button('Проекты').click()
     mode = 'wrong-project'
-    page.get_by_role('button', name='Книжный клуб').click()
+    button('Книжный клуб Открыть сообщество').click()
     expect(button('Повторить попытку')).to_be_visible()
     private_only()
     mode = 'normal'
