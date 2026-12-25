@@ -56,6 +56,7 @@ export interface FormEditorPanelProps
   extends Partial<Omit<OnboardingPanelContext, "tenantId" | "communityId">> {
   readonly tenantId: string;
   readonly communityId: string;
+  readonly operator?: boolean;
   readonly initialFormId?: string | null;
   readonly initialDraftVersion?: number | null;
   readonly currentPublishedVersion?: number | null;
@@ -446,7 +447,84 @@ function formatClientValidationError(rawCode: string, copy: FormEditorCopy, pref
   return prefix ? `${prefix}: ${rawCode}` : rawCode;
 }
 
+const operatorCopy: Record<Locale, FormEditorCopy> = {
+  ru: {
+    ...COPY.ru,
+    title: "Анкета для вступления",
+    subtitle:
+      "Заполните оба перевода и добавьте варианты ответа. Участники увидят изменения после публикации.",
+    reloadBtn: "Загрузить заново",
+    loadingTitle: "Загружаем анкету…",
+    loadingDetail: "",
+    ruSectionTitle: "На русском",
+    enSectionTitle: "На английском",
+    headingLabel: "Заголовок",
+    introLabel: "Приветствие",
+    questionLabel: "Вопрос об источнике",
+    rulesLabel: "Правила сообщества",
+    totalLengthLabel: (n, max) => `Всего символов ${n} / ${max}`,
+    choicesSectionTitle: "Варианты ответа",
+    choicesSectionHint:
+      "От 2 до 12 вариантов без повторов. Оставьте один свободный ответ и один ответ «Затрудняюсь».",
+    choiceIdLabel: "Код варианта",
+    choiceKindLabel: "Тип ответа",
+    choiceRuLabel: "По-русски",
+    choiceEnLabel: "По-английски",
+    choiceLockedBadge: "Тип закреплён",
+    kindLabels: { KNOWN: "Готовый ответ", OTHER: "Свободный ответ", UNKNOWN: "Затрудняюсь" },
+    saveCreateBtn: "Создать черновик",
+    saveSuccessTitle: (_, n) => `Черновик №${n} сохранён`,
+    saveSuccessDetail: () =>
+      "Откройте «Версии и публикация», чтобы посмотреть сохранённую анкету перед публикацией.",
+    conflictTitle: "Анкета изменилась",
+    conflictDetail: "Скопируйте свои правки перед загрузкой новой версии.",
+    noDraftCapabilityNotice: "У вас нет права сохранять черновики.",
+    validationMessages: {
+      ...COPY.ru.validationMessages,
+      "choices:EXACT_ONE_UNKNOWN_REQUIRED": "Оставьте один ответ «Затрудняюсь».",
+      "choices:EXACT_ONE_OTHER_REQUIRED": "Оставьте один свободный ответ.",
+      INVALID_ID: "Проверьте код варианта.",
+      DUPLICATE_ID: "Код варианта повторяется.",
+      RU_DUPLICATE_LABEL: "Русский текст варианта повторяется.",
+      EN_DUPLICATE_LABEL: "Английский текст варианта повторяется.",
+    },
+  },
+  en: {
+    ...COPY.en,
+    title: "Membership form",
+    subtitle: "Complete both translations and add answer choices. Members only see published changes.",
+    loadingTitle: "Loading form…",
+    loadingDetail: "",
+    reloadBtn: "Reload",
+    ruSectionTitle: "Russian",
+    enSectionTitle: "English",
+    choicesSectionTitle: "Answers",
+    choicesSectionHint: "Use 2–12 distinct answers, including one free response and one unsure option.",
+    choiceIdLabel: "Answer code",
+    choiceKindLabel: "Answer type",
+    choiceLockedBadge: "Type locked",
+    kindLabels: { KNOWN: "Preset answer", OTHER: "Free response", UNKNOWN: "Unsure" },
+    totalLengthLabel: (n, max) => `Characters ${n} / ${max}`,
+    saveCreateBtn: "Create draft",
+    saveSuccessTitle: (_, n) => `Draft #${n} saved`,
+    saveSuccessDetail: () => "Open Versions and publishing to preview the saved form.",
+    conflictTitle: "Form changed",
+    conflictDetail: "Copy your changes before reloading the latest version.",
+    noDraftCapabilityNotice: "You cannot save drafts.",
+    validationMessages: {
+      ...COPY.en.validationMessages,
+      "choices:EXACT_ONE_UNKNOWN_REQUIRED": "Include one unsure answer.",
+      "choices:EXACT_ONE_OTHER_REQUIRED": "Include one free response.",
+      INVALID_ID: "Check the answer code.",
+      DUPLICATE_ID: "Duplicate answer code.",
+      RU_DUPLICATE_LABEL: "Duplicate Russian label.",
+      EN_DUPLICATE_LABEL: "Duplicate English label.",
+    },
+  },
+};
+
 export function FormEditorPanel({
+  operator = false,
   tenantId,
   communityId,
   locale: localeProp,
@@ -461,8 +539,15 @@ export function FormEditorPanel({
 }: FormEditorPanelProps) {
   const { locale: i18nLocale } = useI18n();
   const effectiveLocale: Locale = localeProp ?? i18nLocale;
-  const copy = COPY[effectiveLocale];
+  const copy = (operator ? operatorCopy : COPY)[effectiveLocale];
+  const [section, selectSection] = useState(0);
+  const [attempted, attempt] = useState(false);
+  const ru = effectiveLocale === "ru";
+  const sections = ru ? ["Русский", "English", "Ответы"] : ["Russian", "English", "Answers"];
 
+  const ChoiceOptions = operator ? "details" : "div";
+  const editorHeading = useRef<HTMLHeadingElement>(null);
+  const sectionButtons = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const ruHeadingFieldId = useId();
   const ruIntroFieldId = useId();
@@ -495,6 +580,10 @@ export function FormEditorPanel({
 
   const [saving, setSaving] = useState<boolean>(false);
   const [saveFeedback, setSaveFeedback] = useState<SaveFeedback | null>(null);
+
+  useEffect(() => {
+    if (operator && saveFeedback) editorHeading.current?.scrollIntoView({block: "start"});
+  }, [operator, saveFeedback]);
 
   const requestSeqRef = useRef<number>(0);
   const choiceCounterRef = useRef<number>(4);
@@ -538,6 +627,7 @@ export function FormEditorPanel({
           return;
         }
         const editor = projEnv.result.editor ?? null;
+        if (operator && (editor?.community_id !== communityId || !editor.capabilities)) throw Error();
         setEditorProjection(editor);
 
         const resolvedFormId = editor?.active_form_id ?? initialFormIdRef.current ?? null;
@@ -653,7 +743,7 @@ export function FormEditorPanel({
         }
       }
     },
-    [tenantId, communityId],
+    [tenantId, communityId, operator],
   );
 
   useEffect(() => {
@@ -689,19 +779,24 @@ export function FormEditorPanel({
 
     const choiceInputs = toChoiceInputs(choices);
     for (const errCode of validateChoicesClient(choiceInputs)) {
-      messages.push(formatClientValidationError(errCode, copy));
+      if (operator && errCode.startsWith("choice:")) {
+        const index = choices.findIndex(c => c.choice_id.trim() === errCode.slice(7, errCode.lastIndexOf(":")));
+        const reason = errCode.slice(errCode.lastIndexOf(":") + 1);
+        messages.push(`${ru ? "Вариант" : "Answer"} №${index + 1} · ${copy.validationMessages[reason] ?? copy.validationHeading}`);
+      } else messages.push(formatClientValidationError(errCode, copy));
     }
     for (const ch of choices) {
       const enNorm = normalizeNfcTrim(ch.en);
       if (!enNorm && !containsHtmlOrForbiddenControl(ch.en)) {
-        messages.push(copy.choiceEnRequiredMsg(ch.choice_id));
+        messages.push(operator ? (ru ? "Добавьте перевод каждого ответа на английский." : "Translate every answer into English.") : copy.choiceEnRequiredMsg(ch.choice_id));
       }
     }
 
-    return messages;
-  }, [ruParts, enParts, choices, copy]);
+    return operator ? [...new Set(messages)] : messages;
+  }, [ruParts, enParts, choices, copy, operator, ru]);
 
   const effectiveCanDraft =
+    operator ? canDraftProp === true && editorProjection?.capabilities.can_draft === true :
     editorProjection?.capabilities.can_draft ?? canDraftProp ?? true;
 
   const updateChoice = useCallback(
@@ -769,6 +864,10 @@ export function FormEditorPanel({
       return;
     }
 
+    if (operator) {
+      attempt(true);
+      if (clientValidationErrors.length) return;
+    }
     const writeMode = hasExistingForm ? "UPDATE" : "CREATE";
     const expectedVersion = hasExistingForm ? Math.max(1, serverVersion) : 1;
     const ruWire = serializeFormText(ruParts);
@@ -801,6 +900,7 @@ export function FormEditorPanel({
       setActiveDraftVersion(res.version);
       setHasExistingForm(true);
       setSavedSnapshot(currentSnapshot);
+      if (operator) attempt(false);
       setSaveFeedback({
         kind: "SUCCESS",
         title: copy.saveSuccessTitle(res.write_mode, res.version),
@@ -847,10 +947,10 @@ export function FormEditorPanel({
           setSaveFeedback({
             kind: "ERROR",
             title: translateErrorCode(err.code, effectiveLocale),
-            detail: `${copy.serverCodeLabel}: ${err.code.toUpperCase()}`,
+            detail: operator ? undefined : `${copy.serverCodeLabel}: ${err.code.toUpperCase()}`,
             code: err.code,
             correlationId: err.correlation_id,
-            fieldErrors: serverFieldLines,
+            fieldErrors: operator ? [] : serverFieldLines,
           });
         }
       } else {
@@ -884,8 +984,24 @@ export function FormEditorPanel({
       data-testid="form-editor-panel"
       aria-labelledby={headingId}
     >
-      {/* Header & Version Metadata */}
-      <div className="card stack-sm">
+      {operator ? (
+        <div className="stack-sm">
+          <h2 ref={editorHeading} id={headingId}>{copy.title}</h2>
+          <p className="text-sm text-muted">{effectiveCanDraft ? copy.subtitle : copy.noDraftCapabilityNotice}</p>
+          <div className="row-between">
+            {isUnsaved && <StatusBadge tone="warn" label={copy.unsavedBadge} testId="form-editor-unsaved-badge" />}
+            {(serverFormId || isUnsaved) && <button type="button" className="btn btn-ghost"
+              data-testid="form-editor-reload-top-btn" disabled={reloading || saving}
+              onClick={() => {
+                if (!isUnsaved || window.confirm(ru ? "Заменить несохранённые изменения последней версией?" : "Discard unsaved changes and reload?")) {
+                  setSaveFeedback(null);
+                  attempt(false);
+                  void loadEditorState(false);
+                }
+              }}>{copy.reloadBtn}</button>}
+          </div>
+        </div>
+      ) : <div className="card stack-sm">
         <div className="row-between">
           <div style={{ minWidth: 0 }}>
             <h2 id={headingId} style={{ margin: 0, fontSize: "1.15rem" }}>
@@ -963,7 +1079,7 @@ export function FormEditorPanel({
             ! {copy.noDraftCapabilityNotice}
           </p>
         )}
-      </div>
+      </div>}
 
       {/* Primary Load States */}
       {loadPhase === "LOADING" && (
@@ -1005,7 +1121,7 @@ export function FormEditorPanel({
               {saveFeedback.detail}
             </p>
           )}
-          {saveFeedback.correlationId && (
+          {!operator && saveFeedback.correlationId && (
             <p className="mono-id" style={{ margin: 0 }}>
               {copy.correlationIdLabel}: {saveFeedback.correlationId}
             </p>
@@ -1025,7 +1141,7 @@ export function FormEditorPanel({
               {saveFeedback.detail}
             </p>
           )}
-          {saveFeedback.correlationId && (
+          {!operator && saveFeedback.correlationId && (
             <p className="mono-id" style={{ margin: 0 }}>
               {copy.correlationIdLabel}: {saveFeedback.correlationId}
             </p>
@@ -1076,13 +1192,18 @@ export function FormEditorPanel({
       {/* Structured Editor Form */}
       {loadPhase === "READY" && (
         <form
+          onChange={operator && saveFeedback?.kind === "SUCCESS" ? () => setSaveFeedback(null) : undefined}
           className="stack-md"
           data-testid="form-editor-form"
           onSubmit={(ev) => void handleSaveSubmit(ev)}
           noValidate
         >
+          {operator && <div ref={sectionButtons} className="ft-switch">
+            {sections.map((label, index) => <button key={label} type="button"
+              aria-pressed={section === index} onClick={() => selectSection(index)}>{label}</button>)}
+          </div>}
           {/* Russian (RU) 4-section block */}
-          <fieldset className="card stack-sm" style={{ margin: 0 }}>
+          <fieldset disabled={operator && !effectiveCanDraft} hidden={operator && section !== 0} className="card stack-sm" style={{ margin: 0 }}>
             <legend style={{ fontWeight: 700, padding: "0 4px" }}>{copy.ruSectionTitle}</legend>
 
             <div>
@@ -1177,7 +1298,7 @@ export function FormEditorPanel({
           </fieldset>
 
           {/* English (EN) 4-section block */}
-          <fieldset className="card stack-sm" style={{ margin: 0 }}>
+          <fieldset disabled={operator && !effectiveCanDraft} hidden={operator && section !== 1} className="card stack-sm" style={{ margin: 0 }}>
             <legend style={{ fontWeight: 700, padding: "0 4px" }}>{copy.enSectionTitle}</legend>
 
             <div>
@@ -1272,7 +1393,7 @@ export function FormEditorPanel({
           </fieldset>
 
           {/* Ordered Source Choices (2..12) */}
-          <fieldset className="card stack-sm" style={{ margin: 0 }}>
+          <fieldset disabled={operator && !effectiveCanDraft} hidden={operator && section !== 2} className="card stack-sm" style={{ margin: 0 }}>
             <div className="row-between">
               <legend style={{ fontWeight: 700, padding: "0 4px" }}>
                 {copy.choicesSectionTitle} ({choices.length}/{MAX_CHOICES_COUNT})
@@ -1341,7 +1462,8 @@ export function FormEditorPanel({
                     </div>
                   </div>
 
-                  <div>
+                  <ChoiceOptions>
+                    {operator && <summary>{ru ? "Код варианта" : "Answer code"}</summary>}
                     <label
                       className="field-label"
                       htmlFor={`choice-id-${choice.key}`}
@@ -1357,7 +1479,7 @@ export function FormEditorPanel({
                       disabled={saving || choice.locked}
                       onChange={(ev) => updateChoice(idx, { choice_id: ev.target.value })}
                     />
-                  </div>
+                  </ChoiceOptions>
 
                   <div>
                     <label
@@ -1435,7 +1557,7 @@ export function FormEditorPanel({
           </fieldset>
 
           {/* Inline Validation Errors */}
-          {combinedValidationMessages.length > 0 && (
+          {(!operator || attempted) && combinedValidationMessages.length > 0 && (
             <div
               className="card state-panel state-panel--danger stack-xs"
               data-testid="form-editor-validation-errors"
@@ -1453,6 +1575,8 @@ export function FormEditorPanel({
             </div>
           )}
 
+          {operator && section < 2 && <button type="button" className="btn btn-secondary"
+            onClick={() => { selectSection(section + 1); sectionButtons.current?.scrollIntoView(); }}>{ru ? "Далее" : "Next"} · {sections[section + 1]}</button>}
           {/* Save Draft Action */}
           <div className="row-wrap">
             <button
