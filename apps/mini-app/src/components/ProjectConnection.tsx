@@ -16,6 +16,7 @@ import type {
   CustodyReceiptStatusItem,
   BotBindingItem,
 } from "../api/types";
+import { CommandGroups } from "./CommandGroups";
 import { useDraft } from "./sessionDraft";
 
 import { useSession } from "../state/sessionContext";
@@ -43,6 +44,10 @@ type Snapshot = {
   receipts: readonly CustodyReceiptStatusItem[];
   bindings: readonly BotBindingItem[];
 };
+const secondary = {
+  background: "var(--bg-canvas)",
+  color: "var(--ink-primary)",
+};
 type Props = { project: PersonalProject };
 const valid = (x: unknown): x is string => typeof x === "string" && !!x.trim();
 const version = (x: unknown): x is number =>
@@ -50,6 +55,8 @@ const version = (x: unknown): x is number =>
 
 export function ProjectConnection({ project }: Props) {
   const { subjectId, sessionId, operatorUI } = useSession();
+  const [commands, showCommands] = useState(false);
+  const guided = project.connection_assurance === "DEVICE_ED25519_V1";
   const [snapshot, set] = useState<Snapshot>();
   const [failed, fail] = useState(false);
   const [revision, reload] = useState(0);
@@ -115,6 +122,22 @@ export function ProjectConnection({ project }: Props) {
       snapshot?.groups.find((g) => g.role === "PRIMARY")) ||
       snapshot?.groups[0]);
   const refresh = () => reload((n) => n + 1);
+  if (guided && commands)
+    return (
+      <>
+        <button
+          className="at-link"
+          onClick={() => {
+            set(undefined);
+            refresh();
+            showCommands(false);
+          }}
+        >
+          ← К подключению
+        </button>
+        <CommandGroups project={project} />
+      </>
+    );
   return (
     <section className="at-box ft-command">
       <h2>Подключение группы и бота</h2>
@@ -127,20 +150,24 @@ export function ProjectConnection({ project }: Props) {
         <p role="status">Проверяем подключения…</p>
       ) : (
         <>
-          {group && (
-            <label>
-              Группа проекта
-              <select
-                value={group.resource_id}
-                onChange={(e) => pick(e.target.value)}
-              >
-                {snapshot.groups.map((g) => (
-                  <option value={g.resource_id} key={g.resource_id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {group && guided && snapshot.groups.length === 1 ? (
+            <p>Группа · {group.name}</p>
+          ) : (
+            group && (
+              <label>
+                Группа проекта
+                <select
+                  value={group.resource_id}
+                  onChange={(e) => pick(e.target.value)}
+                >
+                  {snapshot.groups.map((g) => (
+                    <option value={g.resource_id} key={g.resource_id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
           )}
           <ConnectionStep
             project={project}
@@ -158,12 +185,18 @@ export function ProjectConnection({ project }: Props) {
               group?.resource_id,
               project.connection_assurance_unavailable,
             ])}
+            openCommands={() => showCommands(true)}
             refresh={refresh}
           />
         </>
       )}
       {(failed || snapshot) && (
-        <button onClick={refresh}>Обновить подключения</button>
+        <button
+          style={guided && !failed ? secondary : undefined}
+          onClick={refresh}
+        >
+          Обновить подключения
+        </button>
       )}
     </section>
   );
@@ -199,11 +232,13 @@ function ConnectionStep({
   group,
   snapshot,
   deviceOwner,
+  openCommands,
   refresh,
 }: Props & {
   group?: ManagedResourceItem;
   snapshot: Snapshot;
   deviceOwner: string | null;
+  openCommands: () => void;
   refresh: () => void;
 }) {
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
@@ -281,7 +316,14 @@ function ConnectionStep({
   if (deviceMode && group && group.role !== "PRIMARY")
     return <p role="alert">Выберите основную группу проекта.</p>;
   if (binding?.binding_state === "ACTIVE")
-    return verified ? (
+    return verified && deviceMode ? (
+      <>
+        <p role="status">
+          Группа подключена. Бот {binding.bot_id} активен, права проверены.
+        </p>
+        <button onClick={openCommands}>Перейти к командам</button>
+      </>
+    ) : verified ? (
       <p role="status">
         Группа подключена. Привязка бота {binding.bot_id} активна. Перейдите к
         командам.
@@ -571,8 +613,19 @@ function ConnectionStep({
       <h3>{labels[action]}</h3>
       {deviceMode && phase === "input" && (
         <p>
-          Для тестового проекта вы сами подтверждаете действие на своём
-          устройстве. Второй проверяющий не участвует.
+          {action === "binding.stage" && (
+            <>
+              Токен принят. Подготовьте привязку бота {receipt?.bot_id} к
+              группе.{" "}
+            </>
+          )}
+          {action === "binding.activate" && (
+            <>
+              Права бота проверены. Активируйте привязку, чтобы перейти к
+              командам.{" "}
+            </>
+          )}
+          Вы сами подтверждаете действие на своём устройстве.
         </p>
       )}
       {phase === "input" && action === "resource.register" && (
@@ -677,6 +730,7 @@ function ConnectionStep({
         phase === "approval") && (
         <button
           type="button"
+          style={deviceMode ? secondary : undefined}
           disabled={busy}
           onClick={() => {
             pending.current = null;
