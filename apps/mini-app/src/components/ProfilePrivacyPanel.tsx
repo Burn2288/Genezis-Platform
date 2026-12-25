@@ -512,7 +512,7 @@ type PersonalPrivacyProps = Pick<
   | "onPublishProfile"
   | "onWithdrawProfile"
   | "onDeleteProfile"
->;
+> & { privacyOnly?: boolean };
 
 export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   const { ownProfile: profile, busy, locale } = props;
@@ -559,54 +559,62 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               ? "Видно только вам"
               : "Only you can see this profile"}
       </p>
-      <label>
-        {nameLabel}
-        <input
-          className="field-input"
-          data-testid="profile-name-input"
-          disabled={busy}
-          maxLength={2048}
-          value={name}
-          onChange={(e) => rename(e.target.value)}
-        />
-      </label>
-      <label>
-        {bioLabel}
-        <textarea
-          className="field-input"
-          data-testid="profile-bio-input"
-          disabled={busy}
-          rows={2}
-          maxLength={2048}
-          value={bio}
-          onChange={(e) => describe(e.target.value)}
-        />
-      </label>
-      {visible && changed && (
-        <p className="text-sm">
-          {ru
-            ? "Изменения открытых полей будут видны сразу после сохранения."
-            : "Changes to shared fields will be visible when you save."}
-        </p>
+      {props.privacyOnly && !profile && (
+        <p>{ru ? "Создайте профиль в разделе «Данные профиля и имя»."
+          : "Create a profile in Profile details and handle."}</p>
       )}
-      <button
-        type="button"
-        className="btn btn-primary"
-        data-testid={profile ? "profile-save-btn" : "profile-create-btn"}
-        disabled={busy || !changed}
-        onClick={() => {
-          const save = profile ? props.onUpdateProfile : props.onCreateProfile;
-          save({ displayName: name.trim(), bio: bio.trim() });
-        }}
-      >
-        {profile
-          ? ru
-            ? "Сохранить"
-            : "Save changes"
-          : ru
-            ? "Создать закрытый профиль"
-            : "Create private profile"}
-      </button>
+      {!props.privacyOnly && (
+        <>
+          <label>
+            {nameLabel}
+            <input
+              className="field-input"
+              data-testid="profile-name-input"
+              disabled={busy}
+              maxLength={2048}
+              value={name}
+              onChange={(e) => rename(e.target.value)}
+            />
+          </label>
+          <label>
+            {bioLabel}
+            <textarea
+              className="field-input"
+              data-testid="profile-bio-input"
+              disabled={busy}
+              rows={2}
+              maxLength={2048}
+              value={bio}
+              onChange={(e) => describe(e.target.value)}
+            />
+          </label>
+          {visible && changed && (
+            <p className="text-sm">
+              {ru
+                ? "Изменения открытых полей будут видны сразу после сохранения."
+                : "Changes to shared fields will be visible when you save."}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-testid={profile ? "profile-save-btn" : "profile-create-btn"}
+            disabled={busy || !changed}
+            onClick={() => {
+              const save = profile ? props.onUpdateProfile : props.onCreateProfile;
+              save({ displayName: name.trim(), bio: bio.trim() });
+            }}
+          >
+            {profile
+              ? ru
+                ? "Сохранить"
+                : "Save changes"
+              : ru
+                ? "Создать закрытый профиль"
+                : "Create private profile"}
+          </button>
+        </>
+      )}
       {profile && (
         <>
           <label>
@@ -705,7 +713,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               {ru ? "Скрыть профиль" : "Make private"}
             </button>
           )}
-          {deleting ? (
+          {props.privacyOnly ? null : deleting ? (
             <>
               <p>
                 {ru

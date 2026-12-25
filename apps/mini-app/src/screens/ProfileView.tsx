@@ -110,7 +110,33 @@ type PersonalData = Pick<
   "state_version" | "permitted_actions" | "own_profile" | "handle_records"
 >;
 
-function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: PortalScreenProps) {
+export function ProfilePrivacySettings({ locale }: Pick<PortalScreenProps, "locale">) {
+  const home = useHome();
+  const session = useSession();
+  const project = home.activeProject;
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const scope = JSON.stringify([session.sessionKey, project?.project_id, session.subjectId]);
+  if (!session.operatorUI || !session.subjectId || project?.state !== "ACTIVE" ||
+      !(home.hasPermittedAction("portal.profile.self") || home.hasPermittedAction("portal.read") ||
+        home.hasPermittedAction("CR-19.portal.projection.v1"))) return null;
+  return (
+    <details key={scope} className="card" data-testid="settings-privacy"
+      onToggle={event => setExpanded(event.currentTarget.open ? scope : null)}>
+      <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+        {locale === "ru" ? "Приватность профиля" : "Profile privacy"} · {project.name}
+      </summary>
+      {expanded === scope && (
+        <PersonalProfileView
+          locale={locale} activeTenantId={project.project_id} subjectId={session.subjectId}
+          privacyOnly
+        />
+      )}
+    </details>
+  );
+}
+
+function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privacyOnly = false }:
+  Omit<PortalScreenProps, "permittedActions"> & { privacyOnly?: boolean }) {
   const home = useHome();
   const session = useSession();
   const text = (key: PersonalMessage) => personalMessages[key][locale === "ru" ? 0 : 1];
@@ -158,7 +184,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
             !["PRIVATE", "COMMUNITY", "PUBLIC"].includes(profile.visibility))
         )
           throw Error();
-        const records = rights.includes("portal.handle.self") ? result.handle_records : [];
+        const records = !privacyOnly && rights.includes("portal.handle.self") ? result.handle_records : [];
         const own = records.filter(
           (h) =>
             h.owner_subject_id === subjectId &&
@@ -180,7 +206,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
         fail(isApiError(err) && [403, 404].includes(err.httpStatus ?? 0) ? "denied" : "failed");
       }
     },
-    [tenant, subjectId],
+    [tenant, subjectId, privacyOnly],
   );
 
   const refresh = useCallback(() => {
@@ -244,8 +270,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
 
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
-  const canView = data?.permitted_actions.includes("portal.profile.visible");
-  const canHandle = data?.permitted_actions.includes("portal.handle.self");
+  const canView = !privacyOnly && data?.permitted_actions.includes("portal.profile.visible");
+  const canHandle = !privacyOnly && data?.permitted_actions.includes("portal.handle.self");
   return (
     <section
       data-testid="profile-view"
@@ -279,6 +305,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
           {data && !canView && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
           {data && canProfile && (
             <PersonalPrivacyPanel
+              privacyOnly={privacyOnly}
               key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
               locale={locale}
               busy={busy}
