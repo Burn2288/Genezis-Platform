@@ -69,7 +69,7 @@ function isVersionConflictCode(code: string): boolean {
 }
 
 import { useHome } from "../state/homeContext";
-import { PersonalHelp, ProjectFAQ } from "../components/PersonalHelp";
+import { PersonalHelp, ProjectFAQ, supportZone, formatSupportTime as formatTime } from "../components/PersonalHelp";
 
 const personalCopy = {
   ru: {
@@ -167,17 +167,14 @@ const field = {
   borderRadius: 12,
   boxSizing: "border-box",
 } as const;
-function formatTime(value: string, locale: PortalScreenProps["locale"]) {
-  const date = new Date(value);
-  return Number.isFinite(date.getTime())
-    ? date.toLocaleString(locale === "en" ? "en-US" : "ru-RU", { dateStyle: "short", timeStyle: "short" })
-    : "";
-}
+type SupportZone = ReturnType<typeof supportZone>;
 function Message({
+  zone,
   own,
   body,
   time,
 }: {
+  zone: SupportZone;
   own: boolean;
   body: string;
   time: string;
@@ -193,13 +190,13 @@ function Message({
       }}
     >
       <strong>{own ? text.you : text.support}</strong>{" "}
-      <small>{formatTime(time, locale)}</small>
+      <small>{formatTime(time, locale, zone)}</small>
       <p style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>{body}</p>
     </article>
   );
 }
 
-type SupportProps = PortalScreenProps & { openProjects?: () => void; supportContacts?: unknown };
+type SupportProps = PortalScreenProps & { openProjects?: () => void; supportContacts?: unknown; userTimezone?: string; defaultTimezone?: string };
 export function SupportView(props: SupportProps) {
   return props.openProjects ? (
     <PersonalSupport {...props} openProjects={props.openProjects} />
@@ -228,7 +225,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
   )
     return (
       <PersonalHelp
-        contacts={props.supportContacts}
+        contacts={props.supportContacts} userTimezone={props.userTimezone} defaultTimezone={props.defaultTimezone}
         openProjects={props.openProjects}
         retry={() => void home.refreshHome()}
       />
@@ -302,7 +299,8 @@ function appealResult(ticket: SupportTicketWire, ru: boolean) {
   </div>;
 }
 
-function ProjectQueue({tenant, community, locale, disabled, viewer}: {
+function ProjectQueue({zone, tenant, community, locale, disabled, viewer}: {
+  zone: SupportZone;
   viewer: string;
   tenant: string;
   community: string;
@@ -520,7 +518,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Сохранить решение" : "Save decision"}</button>
             </form>}
-          <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale)}
+          <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale, zone)}
             {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
           <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id || (ru ? "Не назначен" : "Unassigned")}</p>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
@@ -647,7 +645,8 @@ const zones = Array.from({length: 105}, (_, i) => {
   return `UTC${n < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(n) / 60))}:${pad(Math.abs(n) % 60)}`;
 });
 
-function HoursEditor({hours, ru, disabled, save}: {
+function HoursEditor({defaultTimezone, hours, ru, disabled, save}: {
+  defaultTimezone?: string;
   hours?: ProjectHours;
   ru: boolean;
   disabled: boolean;
@@ -673,7 +672,8 @@ function HoursEditor({hours, ru, disabled, save}: {
       <label>{ru ? "Начало" : "Start"} <input required type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
       <label>{ru ? "Конец" : "End"} <input required type="time" value={end} onChange={e => setEnd(e.target.value)} /></label>
       <label>{ru ? "Часовой пояс (фиксированный)" : "Time zone (fixed)"}
-        <select name="zone" defaultValue={hours && zones.includes(hours.timezone) ? hours.timezone : "UTC+00:00"}>
+        <select name="zone" defaultValue={hours ? hours.timezone : defaultTimezone && zones.includes(defaultTimezone) ? defaultTimezone : "UTC+00:00"}>
+          {hours && !zones.includes(hours.timezone) && <option value={hours.timezone}>{hours.timezone}</option>}
           {zones.map(zone => <option key={zone}>{zone}</option>)}
         </select>
       </label>
@@ -684,7 +684,9 @@ function HoursEditor({hours, ru, disabled, save}: {
   </form>;
 }
 
-function SupportSchedule({tenant, community, disabled, editable}: {
+function SupportSchedule({zone, defaultTimezone, tenant, community, disabled, editable}: {
+  zone: SupportZone;
+  defaultTimezone?: string;
   editable: boolean;
   tenant: string;
   community: string;
@@ -774,7 +776,7 @@ function SupportSchedule({tenant, community, disabled, editable}: {
               : (ru ? "Сейчас вне рабочего времени" : "Outside support hours")}</strong>
             <p>{scheduleLabel(state.schedule_label, ru)} · {state.timezone}</p>
             {state.window_state === "CLOSED" && typeof state.next_window_start === "number" &&
-              <p>{ru ? "Следующее открытие (местное время)" : "Next opening (local time)"} · {new Date(state.next_window_start * 1000).toLocaleString(ru ? "ru" : "en", {timeZoneName:"short"})}</p>}
+              <p>{ru ? "Следующее открытие" : "Next opening"} · {formatTime(state.next_window_start, ru ? "ru" : "en", zone)}</p>}
             {state.response_sla_minutes > 0 && <p>{ru ? "Срок ответа" : "Response time"} · {state.response_sla_minutes} {ru ? "мин" : "min"}</p>}
             {state.non_urgent_notice && <p>{state.non_urgent_notice}</p>}
           </div>
@@ -782,7 +784,7 @@ function SupportSchedule({tenant, community, disabled, editable}: {
       </div>
       {error && <p role="alert">{ru ? "Сохранение не подтверждено. Обновите график." : "Save unconfirmed. Reload hours."}</p>}
       {editable && (state === "missing" || hours) &&
-        <HoursEditor hours={hours} ru={ru} disabled={disabled || saving || error} save={save} />}
+        <HoursEditor defaultTimezone={defaultTimezone} hours={hours} ru={ru} disabled={disabled || saving || error} save={save} />}
     </section>
   );
 }
@@ -803,7 +805,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const { announce } = useLiveAnnouncer();
 
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
-  const [projection, setProjection] = useState<(PortalProjectionResult & { support_contacts?: unknown }) | null>(null);
+  const [projection, setProjection] = useState<PortalProjectionResult | null>(null);
+  const zone = supportZone(props.userTimezone, projection?.support_default_timezone ?? props.defaultTimezone);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [selectedTicketId, setSelectedTicketId] = useState<string>("");
   const [lastDiagnostics, setLastDiagnostics] =
@@ -1305,14 +1308,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   );
 
   if (props.openProjects && (phase === "FORBIDDEN" || phase === "ERROR")) {
-    return <PersonalHelp contacts={props.supportContacts} openProjects={props.openProjects}
+    return <PersonalHelp contacts={props.supportContacts} userTimezone={props.userTimezone} defaultTimezone={props.defaultTimezone} openProjects={props.openProjects}
       retry={phase === "ERROR" ? () => void loadWorkspace() : undefined} />;
   }
   if (props.openProjects && phase === "LOADING") {
     return <p role="status">{text.checking}</p>;
   }
   if (props.openProjects && !projection) {
-    return <PersonalHelp contacts={props.supportContacts} openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
+    return <PersonalHelp contacts={props.supportContacts} userTimezone={props.userTimezone} defaultTimezone={props.defaultTimezone} openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
   }
 
   const staff = isTeam || canAppeal || isOpEligible;
@@ -1323,7 +1326,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const projectQueue = queueAllowed && projection && !isOpEligible && !isOffline &&
     projection.tenant_id === activeTenantId && projection.subject_id === props.subjectId &&
     projection.community_id &&
-    <ProjectQueue viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
+    <ProjectQueue zone={zone} viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
       tenant={activeTenantId} community={projection.community_id} locale={locale} disabled={busy} />;
   if (props.openProjects && projection && !(staff && advanced)) {
     const mine = projection.tickets
@@ -1420,7 +1423,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                   <br />
                   <small>
                     {text.states.get(t.state) ?? text.unknown} ·{" "}
-                    {formatTime(t.updated_at, locale)}
+                    {formatTime(t.updated_at, locale, zone)}
                   </small>
                 </button>
               ))}
@@ -1495,7 +1498,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                   onChange={e => setRestriction(e.target.value)}>
                   <option value="" disabled>{locale === "ru" ? "Выберите меру" : "Choose a restriction"}</option>
                   {restrictions.map(r => <option key={r.restriction_id} value={r.restriction_id}>
-                    {text.appeal} {formatTime(r.created_at, locale)} · {r.kind} · {r.resource_id}
+                    {text.appeal} {formatTime(r.created_at, locale, zone)} · {r.kind} · {r.resource_id}
                   </option>)}
                 </select>
               </label> : <p role="status">{locale === "ru" ? "Нет доступных ограничений для обжалования. Здесь можно выбрать только своё действующее ограничение в этом сообществе, по которому ещё нет апелляции." :
@@ -1547,11 +1550,12 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             <section className="at-box">
               <h2>{ticket.subject_title}</h2>
               {appealResult(ticket, locale === "ru")}
-              <Message own body={ticket.body} time={ticket.created_at} />
+              <Message zone={zone} own body={ticket.body} time={ticket.created_at} />
               {ticket.messages
                 .filter((m) => m.visibility === "PUBLIC")
                 .map((m) => (
                   <Message
+                    zone={zone}
                     key={m.message_id}
                     own={m.author_subject_id === props.subjectId}
                     body={m.body}
@@ -1607,9 +1611,9 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         )}
         {projectQueue}
         {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
-          <SupportSchedule editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
+          <SupportSchedule zone={zone} defaultTimezone={projection.support_default_timezone ?? props.defaultTimezone} editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
-        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ contacts={isOffline ? undefined : projection.support_contacts} />}
+        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
         <div className="at-box">
           {staff && (
             <button
