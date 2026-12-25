@@ -1,4 +1,5 @@
 import { useHome } from "../state/homeContext";
+import { FtProjectQuota } from "./FtProjectQuota";
 import { useSession } from "../state/sessionContext";
 import { useI18n } from "../i18n";
 import { CommandGroups } from "./CommandGroups";
@@ -483,13 +484,15 @@ export function PersonalProjects({
   }
   if (problem) return problem;
   if (!data) return <p role="status">{copy.loading}</p>;
+  const atLimit = data.quota?.max_projects != null &&
+    data.quota.projects_used >= data.quota.max_projects;
   if (create)
     return (
       <form
         className="at-box"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!name.trim() || busy) return;
+          if (!name.trim() || busy || atLimit) return;
           void run({
             op: "create",
             name: name.trim(),
@@ -513,7 +516,8 @@ export function PersonalProjects({
         </label>
         <p id="name-hint">{copy.hint}</p>
         <ProjectDescription value={description} change={describe} busy={busy} />
-        <button disabled={busy || !name.trim()}>
+        <FtProjectQuota quota={data.quota} locale={locale} />
+        <button disabled={busy || !name.trim() || atLimit}>
           {busy ? copy.creating : copy.create}
         </button>
       </form>

@@ -27,6 +27,7 @@ export type PersonalProject = {
   authority_version?: number;
 };
 export type Workspace = {
+  quota?: import("../components/FtProjectQuota").FtProjectQuotaSnapshot;
   projects: PersonalProject[];
   version: number;
   selected_project_id: string | null;

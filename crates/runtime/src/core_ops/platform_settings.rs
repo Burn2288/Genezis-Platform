@@ -54,6 +54,8 @@ pub(crate) struct PlatformDefaults {
     pub(crate) exports_enabled: bool,
     pub(crate) notify_tickets: bool,
     pub(crate) notify_failures: bool,
+    #[serde(default)]
+    pub(crate) max_projects: Option<u32>,
     pub(crate) max_rules: Option<u32>,
     pub(crate) max_resources: Option<u32>,
     pub(crate) max_exports_per_day: Option<u32>,
@@ -65,7 +67,7 @@ impl Default for PlatformDefaults {
             timezone_minutes: 0, support_email: String::new(), support_handle: String::new(),
             rules_enabled: true, spaces_enabled: true, exports_enabled: true,
             notify_tickets: false, notify_failures: false,
-            max_rules: None, max_resources: None, max_exports_per_day: None,
+            max_projects: None, max_rules: None, max_resources: None, max_exports_per_day: None,
         }
     }
 }
@@ -86,6 +88,7 @@ impl PlatformDefaults {
                 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'));
         let ceiling = PlanTier::Enterprise.limits();
         valid_email && valid_handle && (-720..=840).contains(&self.timezone_minutes)
+            && self.max_projects != Some(0)
             && self.timezone_minutes % 15 == 0
             && [(self.max_rules, ceiling.max_rules), (self.max_resources, ceiling.max_resources),
                 (self.max_exports_per_day, ceiling.max_exports_per_day)]
@@ -303,6 +306,7 @@ impl BrowserSessionService {
             let mut value = json!({"subject_id":session.subject_id,"can_edit":can_edit,
                 "settings":{"version":saved.version,"presentation":saved.presentation,
                     "defaults":saved.defaults,"ceiling":PlanTier::Enterprise.limits()}});
+            value["settings"]["ceiling"]["max_projects"] = json!(u32::MAX);
             if can_edit { value["settings"]["access"] = json!(&saved.access); }
             let completion = if writing {
                 Some(mfa_store::write_op(&mut uow, locked, "FT.platform.settings.update",

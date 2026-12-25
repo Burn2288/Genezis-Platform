@@ -410,6 +410,13 @@ fn validate_links(state: &MfaState, home: &HomeProjectRecord, p: &Progress) -> R
     Ok(())
 }
 
+fn project_quota(state: &MfaState, owner: &str) -> Result<super::portal::plans::FtProjectQuota> {
+    super::portal::plans::ft_project_quota(
+        &state.authority, owner, state.platform_settings.defaults.max_projects,
+        |id| state.ft_projects.activated.contains_key(id),
+    ).map_err(|_| DENIED)
+}
+
 fn view(state: &MfaState, owner: &str, now: i64) -> Value {
     let workspace = state.ft_projects.owners.get(owner);
     let mut selected = None;
@@ -436,12 +443,13 @@ fn view(state: &MfaState, owner: &str, now: i64) -> Value {
             "links_stale": saved.is_some() && progress.is_none()
         }));
     }
-    json!({"projects":projects, "selected_project_id":selected,
+    json!({"projects":projects, "selected_project_id":selected,"quota":project_quota(state,owner).ok(),
            "version":workspace.map_or(0, |w| w.version)})
 }
 
-fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Result<String> {
+fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str, now: i64) -> Result<String> {
     let (name, description) = card::fields(name, description)?;
+    project_quota(state, owner)?.check_create().map_err(|_| CONFLICT)?;
     let id = fresh("ft-project")?;
     let community = fresh("ft-community")?;
     if state.authority.projects.contains_key(&id)
@@ -451,6 +459,9 @@ fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Re
     {
         return Err(CONFLICT);
     }
+    super::portal::plans::init_new_ft_plan(&mut state.portal, &state.authority, &id, now)
+        .map_err(|_| CONFLICT)?;
+    let locale = state.platform_settings.presentation.default_locale.clone();
     state.authority.version = state.authority.version.checked_add(1).ok_or(CONFLICT)?;
     state.authority.projects.insert(
         id.clone(),
@@ -470,7 +481,7 @@ fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Re
             version: 1,
             state: HomeProjectState::Staged,
             community_id: community.clone(),
-            default_locale: "ru".into(),
+            default_locale: locale.clone(),
             resource_setup: None,
         },
     );
@@ -482,7 +493,7 @@ fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Re
             name: name.into(),
             description: description.into(),
             publication_state: PublicationState::Unconfigured,
-            default_locale: "ru".into(),
+            default_locale: locale,
             rules: None,
             primary_resource_id: None,
         },
@@ -535,7 +546,7 @@ fn apply(
             if version != expected_version {
                 return Err(CONFLICT);
             }
-            let id = stage(state, owner, &name, &description)?;
+            let id = stage(state, owner, &name, &description, now)?;
             state.management_ops.idempotency.insert(
                 key,
                 super::management_ops::StoredIdempotencyRecord {

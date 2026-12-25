@@ -53,6 +53,7 @@ const flags = [
   ["notify_failures", "Ошибки операций", "Operation failures"],
 ] as const;
 const quotas = [
+  ["max_projects", "Проекты на владельца", "Projects per owner"],
   ["max_rules", "Правила", "Rules"], ["max_resources", "Ресурсы", "Resources"],
   ["max_exports_per_day", "Экспорты за день", "Exports per day"],
 ] as const;
