@@ -234,6 +234,20 @@ mod tests {
         out.map(|o| o.envelope["result"].clone())
     }
     #[test]
+    fn personal_plan_visible_only_with_current_read_grant() {
+        let s = &mut MfaState::default();
+        let read = PortalCapability::PortalPlanRead;
+        s.portal.grant_capabilities(TENANT, OWNER, &[read]);
+        let view = call(s, PROJECTION, json!({}), 0).unwrap();
+        assert_eq!(view["entitlements"]["tenant_id"], TENANT);
+        assert_eq!(view["entitlements"]["plan_tier"], "FREE");
+        assert_eq!(view["entitlements"]["billing_payments_enabled"], false);
+        assert!(view["permitted_actions"].as_array().unwrap().contains(&json!(read.as_str())));
+        s.portal.revoke_capability(TENANT, OWNER, read);
+        assert!(call(s, PROJECTION, json!({}), 0).unwrap().get("entitlements").is_none());
+    }
+
+    #[test]
     fn self_lifecycle_keeps_contract_checks_and_restores_grants() {
         let s = &mut MfaState::default();
         let create = "CR-15.profile.create.v1";
