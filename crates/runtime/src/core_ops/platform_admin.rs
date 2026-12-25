@@ -78,6 +78,7 @@ struct Request {
     team_offset: Option<u32>,
     links_offset: Option<u32>,
     plans_offset: Option<u32>,
+    tickets_offset: Option<u32>,
     binding_id: Option<String>,
     resource_type: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
@@ -103,10 +104,12 @@ impl Request {
         if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
             return Err(invalid);
         }
-        if self.links_offset.is_some() && self.plans_offset.is_some() {
+        let details = [self.links_offset, self.plans_offset, self.tickets_offset]
+            .into_iter().flatten().count();
+        if details > 1 {
             return Err(invalid);
         }
-        if (self.links_offset.is_some() || self.plans_offset.is_some()) && (op != "users" || self.limit != Some(1)
+        if details == 1 && (op != "users" || self.limit != Some(1)
             || self.offset != Some(0) || !self.q.as_deref().is_some_and(|q|
                 (1..=20).contains(&q.len()) && q.bytes().all(|b| b.is_ascii_digit())))
         {
@@ -485,6 +488,42 @@ fn user_plans(
     json!({"items":items,"offset":offset,"next_offset":next})
 }
 
+// Only queue-authorized CR-11 results can contribute rows or affect pagination.
+fn user_tickets(
+    state: &crate::mfa::MfaState, viewer: &crate::core_ops::portal::PortalContext<'_>,
+    target: &str, request_id: &str, offset: u32,
+) -> Value {
+    let scopes: std::collections::BTreeSet<_> = state.portal.tickets.values()
+        .filter(|t| t.author_subject_id == target && state.authority.projects.contains_key(&t.tenant_id))
+        .map(|t| (t.tenant_id.as_str(), t.community_id.as_str())).collect();
+    let mut visible = Vec::new();
+    for (tenant, community) in scopes {
+        let request = json!({"request_id":request_id,"scope":{"kind":"TENANT","tenant_id":tenant},
+            "input":{"view":"QUEUE","community_id":community}});
+        let Ok(queue) = crate::core_ops::portal::support::handle_ticket_list(
+            &state.authority, &state.portal, viewer, &request,
+        ) else { continue };
+        for row in queue.envelope["result"]["tickets"].as_array().into_iter().flatten() {
+            if row["author_subject_id"].as_str() != Some(target) { continue; }
+            let Some(id) = row["ticket_id"].as_str() else { continue };
+            let Some(ticket) = state.portal.tickets.get(id) else { continue };
+            if ticket.ticket_id == id && ticket.author_subject_id == target
+                && ticket.tenant_id == tenant && ticket.community_id == community {
+                visible.push(ticket);
+            }
+        }
+    }
+    visible.sort_unstable_by(|a, b| b.updated_at_secs.cmp(&a.updated_at_secs)
+        .then_with(|| a.ticket_id.cmp(&b.ticket_id)));
+    let mut rows = visible.into_iter().skip(offset as usize);
+    let items: Vec<_> = rows.by_ref().take(20).map(|t| json!({
+        "id":t.ticket_id,"project":t.tenant_id,"title":t.subject_title,
+        "state":t.state.as_str(),"updated":t.updated_at_secs
+    })).collect();
+    let next = rows.next().and_then(|_| offset.checked_add(20));
+    json!({"offset":offset,"next_offset":next,"items":items})
+}
+
 fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value) {
     use crate::core_ops::portal::support::platform;
     use crate::core_ops::rule_editor::{authz, model::{RuleEditorCapability, RuleLifecycleState}};
@@ -630,7 +669,7 @@ impl BrowserSessionService {
                             &locked.state, &session.subject_id, &id, now, start,
                         );
                     }
-                    if let Some(start) = req.plans_offset.filter(|_| found && offset == 0) {
+                    if let Some(start) = req.plans_offset.or(req.tickets_offset).filter(|_| found && offset == 0) {
                         let viewer = crate::core_ops::portal::PortalContext {
                             subject_id: &session.subject_id, session_id: &session.session_id,
                             session_purpose: &session.purpose, session_expires_at_secs: session.expires_at_secs,
@@ -638,9 +677,15 @@ impl BrowserSessionService {
                             now_secs: uow.db_utc().await.map_err(unavailable)?.value().timestamp(),
                             idempotency_key: None, expected_version: None, security_references: None,
                         };
-                        value["items"][0]["plans"] = user_plans(
-                            &locked.state, &viewer, &id, &req.request_id, start,
-                        );
+                        if req.tickets_offset.is_some() {
+                            value["items"][0]["tickets"] = user_tickets(
+                                &locked.state, &viewer, &id, &req.request_id, start,
+                            );
+                        } else {
+                            value["items"][0]["plans"] = user_plans(
+                                &locked.state, &viewer, &id, &req.request_id, start,
+                            );
+                        }
                     }
                     value["total"] = json!(u32::from(found));
                     value["offset"] = json!(offset);

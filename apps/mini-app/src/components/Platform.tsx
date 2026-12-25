@@ -191,6 +191,14 @@ const english = {
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
   "Введите Telegram ID целиком. Имя и username недоступны в реестре.": "Enter the full Telegram ID. Names and usernames are unavailable in this directory.",
+  "История обращений": "Ticket history",
+  "Действия пользователя в журнале": "User actions in the audit log",
+  "Нет доступных обращений.": "No accessible tickets.",
+  "Открыто": "Open",
+  "Назначено": "Assigned",
+  "Передано выше": "Escalated",
+  "Закрыто": "Closed",
+  "Открыто повторно": "Reopened",
   "Тарифы и лимиты": "Plans and quotas",
   "Действующие проекты во владении пользователя. Указаны расход и лимит каждого проекта.": "Active projects owned by this user. Usage and limits are shown per project.",
   "Нет доступных сведений о тарифах.": "No plan information available.",
@@ -602,6 +610,7 @@ export function Platform({
   if (registry && directory)
     return (
       <Directory
+        support={context.support_available === true}
         audit={audit}
         back={() => {
           showDirectory(false);
@@ -1910,7 +1919,109 @@ function UserPlans({ subject }: { subject: string }) {
   );
 }
 
+const ticketStates: Record<string, TextKey> = {
+  OPEN: "Открыто", ASSIGNED: "Назначено", ESCALATED: "Передано выше",
+  CLOSED: "Закрыто", REOPENED: "Открыто повторно",
+};
+
+type TicketPage = {
+  offset: number;
+  next_offset: number | null;
+  items: { id: string; project: string; title: string; state: string; updated: number }[];
+};
+
+function TicketHistory({ subject }: { subject: string }) {
+  const { t } = usePlatformText();
+  const [page, set] = useState<TicketPage>();
+  const [busy, loading] = useState(false);
+  const [error, fail] = useState<TextKey>();
+  async function load(offset: number) {
+    loading(true);
+    set(undefined);
+    fail(undefined);
+    try {
+      const result = await request<Page<VerifiedUser>>("users", {
+        q: subject.slice(8), limit: 1, offset: 0, tickets_offset: offset,
+      });
+      const user = result.items[0];
+      const data = user?.tickets;
+      if (!validUser(user) || user.subject_id !== subject || !data || data.offset !== offset ||
+          !Array.isArray(data.items) || data.items.length > 20 ||
+          (data.next_offset !== null && (data.next_offset !== offset + 20 || data.items.length !== 20)) ||
+          !data.items.every((item) => typeof item.id === "string" && typeof item.project === "string" &&
+            typeof item.title === "string" && Object.hasOwn(ticketStates, item.state))) {
+        fail("нет данных");
+      } else set(data);
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      loading(false);
+    }
+  }
+  return (
+    <section className="stack-sm" aria-label={t("История обращений")}>
+      <button disabled={busy} onClick={() => void load(0)}>{t("История обращений")}</button>
+      {busy && <p role="status">{t("Загружаем…")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {page && <>
+        {!page.items.length && <p>{t("Нет доступных обращений.")}</p>}
+        {page.items.map((item) => (
+          <article key={item.id} style={{ overflowWrap: "anywhere" }}>
+            <strong>{item.title}</strong>
+            <p>{item.project} · {item.id} · {t(ticketStates[item.state])}</p>
+            {timestamp(item.updated) && <DateLabel seconds={item.updated} />}
+          </article>
+        ))}
+        {page.offset > 0 && <button onClick={() => void load(page.offset - 20)}>{t("Предыдущая страница")}</button>}
+        {page.next_offset !== null && <button onClick={() => void load(page.next_offset!)}>{t("Следующая страница")}</button>}
+      </>}
+    </section>
+  );
+}
+
+function UserActions({ subject }: { subject: string }) {
+  const { t } = usePlatformText();
+  const [rows, set] = useState<Event[]>();
+  const [busy, loading] = useState(false);
+  const [error, fail] = useState<TextKey>();
+  async function load(before?: number) {
+    loading(true);
+    fail(undefined);
+    try {
+      const page = await readAudit({ ...allEvents, actor: subject }, before);
+      set(before ? [...(rows ?? []), ...page] : page);
+      more(page.length === 100);
+    } catch (err) {
+      set(undefined);
+      more(false);
+      fail(message(err));
+    } finally {
+      loading(false);
+    }
+  }
+  const [hasMore, more] = useState(false);
+  return (
+    <section className="stack-sm" aria-label={t("Действия пользователя в журнале")}>
+      <button disabled={busy} onClick={() => void load()}>{t("Действия пользователя в журнале")}</button>
+      {busy && <p role="status">{t("Загружаем…")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {rows?.length === 0 && <p>{t("Действий пока нет.")}</p>}
+      {rows?.map((event) => (
+        <article key={event.seq} style={{ overflowWrap: "anywhere" }}>
+          <strong>{t(eventTitles[event.operation])} · #{event.seq}</strong>
+          <p>{t("Получатель —")} {event.target}</p>
+          <DateLabel seconds={Math.floor(Date.parse(event.occurred_at) / 1000)} />
+        </article>
+      ))}
+      {hasMore && <button disabled={busy} onClick={() => void load(rows?.at(-1)?.seq)}>
+        {t("Показать более ранние")}
+      </button>}
+    </section>
+  );
+}
+
 type VerifiedUser = {
+  tickets?: TicketPage;
   plans?: PlanPage;
   links?: UserLinks;
   participation?: { items: { id: string; name: string; role: string }[]; more: boolean };
@@ -1949,6 +2060,7 @@ function validUser(u: VerifiedUser) {
 }
 const pageSize = 10;
 function Directory({
+  support,
   audit,
   back,
   changeRow,
@@ -1958,6 +2070,7 @@ function Directory({
 }: {
   back: () => void;
   audit: boolean;
+  support: boolean;
   changeRow: (user: VerifiedUser) => Admin | undefined;
   change: (row: Admin) => void;
   canGrant: (user: VerifiedUser) => boolean;
@@ -2059,6 +2172,8 @@ function Directory({
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <div key={selected.subject_id}>
+              {support && <TicketHistory subject={selected.subject_id} />}
+              {audit && <UserActions subject={selected.subject_id} />}
               <UserPlans subject={selected.subject_id} />
               <LinkedResources subject={selected.subject_id} />
             </div>}

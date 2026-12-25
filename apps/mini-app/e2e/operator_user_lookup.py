@@ -12,6 +12,7 @@ telegram_id = '9007199254740993'
 rows = [user('subj-tg-' + telegram_id, participation=dict(
     items=[dict(id='other', name='Клуб', role='MODERATOR')], more=False)), user('legacy')]
 calls = []
+support = audit = False
 
 
 def serve(route):
@@ -38,6 +39,16 @@ def serve(route):
     calls.append(op)
     matches = rows if not body.get('q') else [
         row for row in rows if row['subject_id'] == 'subj-tg-' + body['q']]
+    if 'tickets_offset' in body:
+        assert support and body['q'] == telegram_id and body['tickets_offset'] == 0
+        ticket = dict(id='t1', project='own', title='Помощь', state='CLOSED', updated=1700000000)
+        matches = [dict(matches[0], tickets=dict(offset=0, next_offset=None, items=[ticket]))]
+    if op == 'audit':
+        assert audit and body['audit_actor'] == 'subj-tg-' + telegram_id
+        event = dict(seq=8, actor=body['audit_actor'], target='staff', operation='grant',
+                     occurred_at='2026-01-03T17:04:05Z',
+                     result=dict(subject_id='staff', rights=['registry.read'], status='active', version=1))
+        return route.fulfill(json=dict(request_id=body['request_id'], result=[event]))
     if 'plans_offset' in body:
         assert body['q'] == telegram_id and body['plans_offset'] == 0
         assert set(body) == {'request_id', 'operation', 'q', 'offset', 'limit', 'plans_offset'}
@@ -54,8 +65,8 @@ def serve(route):
             dict(kind='GROUP', id='group1', name='Чат', project='Клуб', project_id='other', owner=False)])
         matches = [dict(matches[0], links=links)]
     result = {
-        'context': dict(subject_id='reader', global_owner=False, rights=['registry.read'],
-                        spaces=[dict(kind='personal'), dict(kind='platform')]),
+        'context': dict(subject_id='reader', global_owner=False, support_available=support,
+                        rights=['registry.read'] + (['audit.read'] if audit else []), spaces=[dict(kind='personal'), dict(kind='platform')]),
         'list': dict(owner_id='owner', admins=[]),
         'users': dict(items=matches, total=len(matches), offset=0, limit=body.get("limit", 10), next_offset=None),
     }[op]
@@ -64,13 +75,17 @@ def serve(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
-    page = browser.new_page(locale='ru-RU', viewport={'width': 320, 'height': 700})
-    page.set_default_timeout(4000)
-    page.route('**/*', serve)
-    page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url='https://local.invalid')])
-    page.goto('https://local.invalid/app/')
-    page.get_by_text('Платформа администратора').click()
-    page.get_by_role('button', name='Пользователи платформы', exact=True).click()
+    def enter():
+        page = browser.new_page(locale='ru-RU', viewport={'width': 320, 'height': 700})
+        page.set_default_timeout(4000)
+        page.route('**/*', serve)
+        page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url='https://local.invalid')])
+        page.goto('https://local.invalid/app/')
+        page.get_by_text('Платформа администратора').click()
+        page.get_by_role('button', name='Пользователи платформы', exact=True).click()
+        return page
+
+    page = enter()
     expect(page.get_by_text('Имя и username', exact=False)).to_be_visible()
     page.locator('button.at-link').filter(has_text='legacy').first.click()
     expect(page.get_by_text('Нет доступных сведений об участии')).to_be_visible()
@@ -101,5 +116,23 @@ with sync_playwright() as pw:
     expect(links.get_by_text('Клуб · other · Участник')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert set(calls) == {'context', 'list', 'users'}
+    for support, audit in [(False, False), (True, False), (False, True)]:
+        if support or audit:
+            page.context.close()
+            page = enter()
+            page.locator('button.at-link').filter(has_text=telegram_id).first.click()
+            expect(page.get_by_text('Карточка пользователя', exact=True)).to_be_visible()
+        tickets = page.get_by_role('button', name='История обращений', exact=True)
+        actions = page.get_by_role('button', name='Действия пользователя в журнале', exact=True)
+        expect(tickets).to_have_count(int(support))
+        expect(actions).to_have_count(int(audit))
+        if support:
+            tickets.click()
+            expect(page.get_by_text('own · t1 · Закрыто')).to_be_visible()
+        if audit:
+            actions.click()
+            expect(page.get_by_text('Администратор назначен · #8')).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert calls.count('audit') == 1
     browser.close()
-    print('PASS project plans, quotas, unavailable, linked bot and group, Telegram ID, membership, missing data, 320px')
+    print('PASS separate ticket and audit rights, project plans, quotas, unavailable, linked bot and group, Telegram ID, membership, missing data, 320px')
