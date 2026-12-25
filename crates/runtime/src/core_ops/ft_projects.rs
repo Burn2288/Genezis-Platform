@@ -61,6 +61,106 @@ struct ProjectSession {
     expires: i64,
 }
 
+fn refresh_link<'a>(
+    state: &'a MfaState,
+    session: &str,
+    subject: &str,
+    audience: &str,
+    expires: i64,
+    now: i64,
+) -> Option<&'a ProjectSession> {
+    let nav = &state.ft_projects;
+    let link = nav.sessions.get(session)?;
+    if link.expires <= now
+        || link.expires != expires
+        || link.id == session
+        || nav.owners.get(subject)?.selected.as_ref() != Some(&link.project)
+        || !is_personal_project(state, &link.project)
+        || nav
+            .sessions
+            .iter()
+            .any(|(key, other)| key != session && other.id == link.id)
+        || verify_personal(state, subject, &link.project, audience, now).is_err()
+    {
+        return None;
+    }
+    Some(link)
+}
+
+/// Called with the browser's locked aggregate before rotating its authenticated
+/// parent. A missing/stale selection does not block ordinary parent refresh.
+pub(crate) async fn refresh_personal(
+    state: &mut MfaState,
+    uow: &mut IdentityUnitOfWork,
+    parent: &CurrentTelegramSession,
+    activity: &crate::identity::store::DbUtc,
+    root: &Path,
+    environment: &str,
+) -> Result<bool> {
+    let row = parent.record();
+    let Some(link) = refresh_link(
+        state,
+        parent.session_id(),
+        parent.subject_id(),
+        &row.audience,
+        row.expires_at.timestamp(),
+        activity.value().timestamp(),
+    ) else {
+        return Ok(false);
+    };
+    authorize(parent, root, environment)?;
+    let Some(expires) = uow
+        .refresh_ft_child(parent, &link.project, &link.id, &state.authority, activity)
+        .await
+        .map_err(|_| STORAGE)?
+    else {
+        return Ok(false);
+    };
+    state
+        .ft_projects
+        .sessions
+        .get_mut(parent.session_id())
+        .ok_or(DENIED)?
+        .expires = expires;
+    Ok(true)
+}
+
+pub(crate) async fn check_refreshed_personal(
+    state: &MfaState,
+    uow: &mut IdentityUnitOfWork,
+    parent: &CurrentTelegramSession,
+) -> Result<()> {
+    let link = state
+        .ft_projects
+        .sessions
+        .get(parent.session_id())
+        .ok_or(DENIED)?;
+    let actor = uow
+        .ft_project_actor(parent, &link.project, &link.id)
+        .await
+        .map_err(|_| DENIED)?;
+    let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+    let now = clock.value().timestamp();
+    if link.expires != actor.not_after().timestamp() || link.expires <= now {
+        return Err(DENIED);
+    }
+    verify_personal(
+        state,
+        parent.subject_id(),
+        &link.project,
+        &parent.record().audience,
+        now,
+    )?;
+    crate::byob::binding::authorize_owner(
+        &state.authority,
+        &actor,
+        uow,
+        &link.project,
+        clock.value(),
+    )
+    .map_err(|_| DENIED)
+}
+
 pub(crate) async fn project_actor(
     uow: &mut IdentityUnitOfWork, parent: &CurrentTelegramSession,
     root: &Path, environment: &str,
@@ -555,6 +655,41 @@ mod tests {
             expected_version: 0,
             idempotency_key: "k".into(),
         }
+    }
+
+    #[test]
+    fn ft_refresh_requires_exact_current_selection_and_active_owner() {
+        let mut state = MfaState::default();
+        let owner = "subj-tg-42";
+        let (created, _) = apply(&mut state, owner, create(), 10).unwrap();
+        let id = created["created_project_id"].as_str().unwrap().to_owned();
+        personal::remember_creation(&mut state, &id, owner, "parent", "bot", 10).unwrap();
+        activate_personal(&mut state, owner, &id, 1, 11).unwrap();
+        let current = |s: &MfaState| refresh_link(s, "parent", owner, "bot", 900, 100).is_some();
+        assert!(!current(&state));
+        let link = ProjectSession {
+            id: "child".into(),
+            project: id.clone(),
+            expires: 900,
+        };
+        state
+            .ft_projects
+            .sessions
+            .insert("parent".into(), link.clone());
+        assert!(current(&state));
+        assert!(refresh_link(&state, "foreign", owner, "bot", 900, 100).is_none());
+        assert!(refresh_link(&state, "parent", "other", "bot", 900, 100).is_none());
+        assert!(refresh_link(&state, "parent", owner, "other", 900, 100).is_none());
+        assert!(refresh_link(&state, "parent", owner, "bot", 900, 900).is_none());
+        assert!(refresh_link(&state, "parent", owner, "bot", 901, 100).is_none());
+        state.ft_projects.sessions.insert("duplicate".into(), link);
+        assert!(!current(&state));
+        state.ft_projects.sessions.remove("duplicate");
+        state.ft_projects.owners.get_mut(owner).unwrap().selected = None;
+        assert!(!current(&state));
+        state.ft_projects.owners.get_mut(owner).unwrap().selected = Some(id);
+        state.authority.grants.clear();
+        assert!(!current(&state));
     }
 
     #[test]

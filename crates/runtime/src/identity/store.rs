@@ -3247,20 +3247,27 @@ impl IdentityUnitOfWork {
     }
 
     pub(crate) async fn ft_project_actor(
-        &mut self, parent: &CurrentTelegramSession, tenant: &str, id: &str,
+        &mut self,
+        parent: &CurrentTelegramSession,
+        tenant: &str,
+        id: &str,
     ) -> Result<crate::mfa::shared::VerifiedActor> {
-        use super::session::{AuthenticatedSession,SessionScopeKind};
+        self.verified_ft_child(parent, tenant, id)
+            .await
+            .map(|(actor, _)| actor)
+    }
+
+    async fn verified_ft_child(
+        &mut self,
+        parent: &CurrentTelegramSession,
+        tenant: &str,
+        id: &str,
+    ) -> Result<(crate::mfa::shared::VerifiedActor, SessionRecord)> {
+        use super::session::AuthenticatedSession;
         let denied = || TransactionError::new(TransactionErrorKind::AuthorityUnavailable);
         let locked = self.lock_session(id).await?.ok_or_else(denied)?;
         let record = SessionRecord::from_locked(&locked).map_err(|_| denied())?;
-        let p = parent.record();
-        if p.scope_kind != SessionScopeKind::GlobalOwner || record.scope_kind != SessionScopeKind::Tenant
-            || record.tenant_id.as_ref().map(|v| v.as_str()) != Some(tenant)
-            || record.subject_id != p.subject_id || record.audience != p.audience
-            || record.audience_binding_id != p.audience_binding_id || record.binding_epoch != p.binding_epoch
-            || record.identity_epoch != p.identity_epoch || record.privacy_epoch != p.privacy_epoch
-            || record.session_epoch != p.session_epoch || record.expires_at > p.expires_at
-            || record.hard_expires_at > p.hard_expires_at || record.bootstrap_nomination_id.is_some() {
+        if !ft_child_matches(parent.record(), &record, tenant) {
             return Err(denied());
         }
         let sid = id.to_owned();
@@ -3269,14 +3276,134 @@ impl IdentityUnitOfWork {
             sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id WHERE r.operation='ft.project.session.v1' AND r.actor_id=$1 AND r.session_id=$2)")
                 .bind(subject).bind(sid).fetch_one(conn).await
         })).await?;
-        if !admitted { return Err(denied()); }
+        if !admitted {
+            return Err(denied());
+        }
         let clock = self.db_utc().await?;
-        parent.ensure_uow(self,&clock)?;
-        let child = CurrentTelegramSession { binding:self.binding(),record,
-            configured_owner:parent.configured_owner,claimed_owner:parent.claimed_owner.clone() };
-        let session = AuthenticatedSession::from_current_telegram(child,self,&clock).map_err(|_| denied())?;
-        crate::mfa::shared::VerifiedActor::from_session(&session,self).map_err(|_| denied())
+        parent.ensure_uow(self, &clock)?;
+        let child = CurrentTelegramSession {
+            binding: self.binding(),
+            record: record.clone(),
+            configured_owner: parent.configured_owner,
+            claimed_owner: parent.claimed_owner.clone(),
+        };
+        let session = AuthenticatedSession::from_current_telegram(child, self, &clock)
+            .map_err(|_| denied())?;
+        let actor = crate::mfa::shared::VerifiedActor::from_session(&session, self)
+            .map_err(|_| denied())?;
+        Ok((actor, record))
     }
+
+    // The parent is already locked. Lock the child in the same UOW. Only an existing,
+    // admitted child can move forward. No credential is delivered for it.
+    pub(crate) async fn refresh_ft_child(
+        &mut self,
+        parent: &CurrentTelegramSession,
+        tenant: &str,
+        id: &str,
+        authority: &crate::authority::model::AuthorityState,
+        activity: &DbUtc,
+    ) -> Result<Option<i64>> {
+        parent.ensure_uow(self, activity)?;
+        let (actor, child) = match self.verified_ft_child(parent, tenant, id).await {
+            Ok(pair) => pair,
+            Err(e) if e.kind() == TransactionErrorKind::AuthorityUnavailable => return Ok(None),
+            Err(e) => return Err(e),
+        };
+        let now = self.db_utc().await?;
+        parent.ensure_uow(self, &now)?;
+        if crate::byob::binding::authorize_owner(authority, &actor, self, tenant, now.value())
+            .is_err()
+        {
+            return Ok(None);
+        }
+        let Some(deadline) =
+            ft_child_deadline(parent.record(), &child, activity.value(), now.value())
+        else {
+            return Ok(None);
+        };
+        let sid = id.to_owned();
+        let version = physical_counter(&child.version)?;
+        let at = activity.value().to_rfc3339();
+        let until = deadline.to_rfc3339();
+        let changed = self.kernel.run(move |conn| Box::pin(async move {
+            sqlx::query("UPDATE dev10_identity.session
+                SET version=version+1, updated_at=$3::text::timestamptz,
+                    last_activity_at=$3::text::timestamptz, expires_at=$4::text::timestamptz
+                WHERE id=$1 AND version=$2 AND state='ACTIVE' AND purpose='STANDARD'
+                  AND date_trunc('second',expires_at)>clock_timestamp() AND hard_expires_at >= $4::text::timestamptz
+                  AND last_activity_at + inactivity_seconds * interval '1 second' > clock_timestamp()")
+                .bind(sid).bind(version).bind(at).bind(until).execute(conn).await
+                .map(|result| result.rows_affected())
+        })).await?;
+        if changed != 1 {
+            return self.reject(TransactionErrorKind::VersionConflict);
+        }
+        Ok(Some(deadline.timestamp()))
+    }
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_child_matches(p: &SessionRecord, record: &SessionRecord, tenant: &str) -> bool {
+    p.scope_kind == SessionScopeKind::GlobalOwner
+        && record.scope_kind == SessionScopeKind::Tenant
+        && record.tenant_id.as_ref().map(|v| v.as_str()) == Some(tenant)
+        && record.subject_id == p.subject_id
+        && record.audience == p.audience
+        && record.audience_binding_id == p.audience_binding_id
+        && record.binding_epoch == p.binding_epoch
+        && record.identity_epoch == p.identity_epoch
+        && record.privacy_epoch == p.privacy_epoch
+        && record.session_epoch == p.session_epoch
+        && record.expires_at <= p.expires_at
+        && record.hard_expires_at <= p.hard_expires_at
+        && record.bootstrap_nomination_id.is_none()
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_child_deadline(
+    parent: &SessionRecord,
+    child: &SessionRecord,
+    activity: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Option<DateTime<Utc>> {
+    use super::session::access_deadline;
+    // The project row was cloned on activation. An older parent-only
+    // rotation must never be used to catch up an unrelated project session.
+    if activity > now
+        || child.expires_at.timestamp() <= now.timestamp()
+        || child.updated_at > activity
+        || parent.updated_at > activity
+        || child.created_at < parent.created_at
+        || child.expires_at != parent.expires_at
+        || child.authority_class != parent.authority_class
+        || child.audience_source_kind != parent.audience_source_kind
+        || child.credential_hash_key_version != parent.credential_hash_key_version
+        || child.state != StoredSessionState::Active
+        || parent.state != StoredSessionState::Active
+        || child.purpose != SessionPurpose::Standard
+        || parent.purpose != SessionPurpose::Standard
+        || child.check_deadlines(now, true).is_err()
+        || parent.check_deadlines(now, true).is_err()
+    {
+        return None;
+    }
+    let limit = access_deadline(
+        activity,
+        parent.hard_expires_at,
+        activity,
+        parent.inactivity_seconds,
+    )
+    .ok()?;
+    let next = access_deadline(
+        activity,
+        child.hard_expires_at,
+        activity,
+        child.inactivity_seconds,
+    )
+    .ok()?
+    .min(limit);
+    (next > child.expires_at).then_some(next)
 }
 
 use super::audience::{TELEGRAM_PLATFORM_BINDING_ID, TelegramProviderAdmission};
@@ -3848,5 +3975,127 @@ impl IdentityUnitOfWork {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
         };
         Ok(CurrentTelegramProviderSubject{binding:self.binding(),subject:actor.subject_id().into(),session:actor.session_id().into(),audience:actor.audience().into(),epochs:actor.epochs(),user_id})
+    }
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+mod ft_refresh_tests {
+    use super::*;
+    use chrono::Duration;
+
+    fn pair() -> (SessionRecord, SessionRecord) {
+        let t: DateTime<Utc> = "2026-12-01T10:00:00.812345Z".parse().unwrap();
+        let one = || "1".parse::<PositiveInteger>().unwrap();
+        let id = |v: &str| v.to_owned().try_into().unwrap();
+        let parent = SessionRecord {
+            id: id("tg-session-test"),
+            version: one(),
+            created_at: t,
+            updated_at: t,
+            tenant_id: None,
+            subject_id: id("subj-tg-42"),
+            audience: "bot-1".into(),
+            session_epoch: one(),
+            expires_at: t + Duration::seconds(900),
+            state: StoredSessionState::Active,
+            scope_kind: SessionScopeKind::GlobalOwner,
+            global_owner_id: Some(id("subj-tg-42")),
+            purpose: SessionPurpose::Standard,
+            bootstrap_nomination_id: None,
+            last_activity_at: t,
+            hard_expires_at: t + Duration::seconds(28800),
+            inactivity_seconds: 900,
+            authority_class: AuthorityClass::Privileged,
+            access_token_hash: [1; 32],
+            refresh_token_hash: [1; 32],
+            credential_hash_key_version: one(),
+            refresh_generation: one(),
+            identity_epoch: one(),
+            binding_epoch: Some(one()),
+            privacy_epoch: one(),
+            audience_source_kind: AudienceSourceKind::BotBinding,
+            audience_binding_id: Some(id(TELEGRAM_PLATFORM_BINDING_ID)),
+        };
+        let child = SessionRecord {
+            id: id("child"),
+            tenant_id: Some(id("ft-project-a")),
+            scope_kind: SessionScopeKind::Tenant,
+            global_owner_id: None,
+            ..parent.clone()
+        };
+        (parent, child)
+    }
+
+    #[test]
+    fn ft_refresh_bounded_and_live_only() {
+        let (mut p, mut c) = pair();
+        let at = p.created_at + Duration::seconds(720);
+        assert_eq!(
+            ft_child_deadline(&p, &c, at, at),
+            Some(at + Duration::seconds(900))
+        );
+        assert_eq!(ft_child_deadline(&p, &c, at, c.expires_at), None);
+        assert_eq!(
+            ft_child_deadline(&p, &c, at, at - Duration::seconds(1)),
+            None
+        );
+        p.hard_expires_at = at + Duration::seconds(300);
+        c.hard_expires_at = p.hard_expires_at;
+        assert_eq!(ft_child_deadline(&p, &c, at, at), Some(p.hard_expires_at));
+        c.hard_expires_at -= Duration::seconds(10);
+        assert_eq!(ft_child_deadline(&p, &c, at, at), Some(c.hard_expires_at));
+        c.expires_at -= Duration::seconds(1);
+        assert_eq!(ft_child_deadline(&p, &c, at, at), None);
+        c.expires_at = p.expires_at;
+        c.state = StoredSessionState::Revoked;
+        assert_eq!(ft_child_deadline(&p, &c, at, at), None);
+        c.state = StoredSessionState::Active;
+        p.state = StoredSessionState::Revoked;
+        assert_eq!(ft_child_deadline(&p, &c, at, at), None);
+    }
+
+    #[test]
+    fn ft_refresh_rejects_mixed_lineage() {
+        let (p, c) = pair();
+        let matches = |row: &SessionRecord| ft_child_matches(&p, row, "ft-project-a");
+        assert!(matches(&c));
+        assert!(!ft_child_matches(&p, &c, "ft-project-b"));
+        let two = || "2".parse::<PositiveInteger>().unwrap();
+        for bad in [
+            SessionRecord {
+                subject_id: "other".to_owned().try_into().unwrap(),
+                ..c.clone()
+            },
+            SessionRecord {
+                audience: "other".into(),
+                ..c.clone()
+            },
+            SessionRecord {
+                audience_binding_id: None,
+                ..c.clone()
+            },
+            SessionRecord {
+                binding_epoch: Some(two()),
+                ..c.clone()
+            },
+            SessionRecord {
+                privacy_epoch: two(),
+                ..c.clone()
+            },
+            SessionRecord {
+                identity_epoch: two(),
+                ..c.clone()
+            },
+            SessionRecord {
+                session_epoch: two(),
+                ..c.clone()
+            },
+            SessionRecord {
+                hard_expires_at: p.hard_expires_at + Duration::seconds(1),
+                ..c.clone()
+            },
+        ] {
+            assert!(!matches(&bad));
+        }
     }
 }
