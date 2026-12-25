@@ -15,6 +15,7 @@ import { isApiError, newRequestId } from "../api/client";
 import {
   applyModerationRestriction,
   fetchModerationProjection,
+  fetchGroupViolations,
   liftModerationRestriction,
   readEffectiveSubject,
   recordModerationSignal,
@@ -27,7 +28,7 @@ import {
 } from "../api/moderation";
 import type { ApiError } from "../api/types";
 import { useI18n } from "../i18n";
-import { MODERATION_COPY } from "../i18n/moderationCopy";
+import { MODERATION_COPY, formatCauseLabel, formatEvidenceBasisLabel } from "../i18n/moderationCopy";
 import { StatusBadge } from "../components/StatusBadge";
 import {
   ErrorState,
@@ -733,3 +734,93 @@ export function ModerationView(props: ModerationViewProps) {
 }
 
 export default ModerationView;
+
+interface PersonalModerationProps {
+  locale: "ru" | "en";
+  subjectId: string;
+  projectId: string;
+  communityId: string;
+  resourceId: string;
+}
+
+// A change of actor or group must discard both the card and the local choice.
+export function PersonalModerationView(props: PersonalModerationProps) {
+  const { subjectId, projectId, communityId, resourceId } = props;
+  if (!subjectId.trim() || !projectId.trim() || !communityId.trim() || !resourceId.trim()) {
+    return <p role="status">{props.locale === "ru" ? "Выберите группу." : "Select a group."}</p>;
+  }
+  return <GroupViolations key={JSON.stringify([subjectId, projectId, communityId, resourceId])}
+    {...props} />;
+}
+
+function GroupViolations({ projectId, communityId, resourceId, locale }: PersonalModerationProps) {
+  const ru = locale === "ru";
+  const copy = MODERATION_COPY[locale];
+  const [revision, reload] = useState(0);
+  const [data, setData] = useState<Awaited<ReturnType<typeof fetchGroupViolations>> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [selected, select] = useState("");
+  const [choice, choose] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetchGroupViolations(projectId, communityId, resourceId, signal).then(result => {
+      if (!signal.aborted) setData(result);
+    }).catch(() => {
+      if (!signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [projectId, communityId, resourceId, revision]);
+
+  const card = data?.violations.find(item => item.signal_id === selected);
+  const causes: RestrictionCause[] = card && data?.canRestrict
+    ? [card.evidence_basis === "CONFIRMED_SPAM_EVENT" ? "SPAM" : "ABUSE", "MANUAL"] : [];
+  return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}
+    data-testid="group-violations">
+    <div className="row-wrap">
+      <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
+      <button type="button" className="btn touch-target" disabled={!data && !failed}
+        data-testid="violations-refresh" onClick={() => {
+          select(""); choose(""); setFailed(false); setData(null); reload(n => n + 1);
+        }}>{ru ? "Обновить" : "Refresh"}</button>
+    </div>
+    {failed ? <p role="alert">{ru ? "Не удалось прочитать нарушения этой группы. Проверьте доступ."
+      : "Cannot read violations for this group. Check access."}</p>
+      : !data ? <p role="status">{ru ? "Загрузка…" : "Loading…"}</p> : <>
+        <strong>{data.group.name} · {data.violations.length}</strong>
+        {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
+          : "No confirmed violations."}</p>}
+        {data.violations.map(item => <button key={item.signal_id} className="btn touch-target"
+          type="button" aria-pressed={selected === item.signal_id} data-testid="violation-row"
+          style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
+          onClick={() => { select(item.signal_id); choose(""); }}>
+          {formatEvidenceBasisLabel(item.evidence_basis, copy)} · {item.subject_id} · {item.observed_at}
+        </button>)}
+        {card && <article className="card-subtle stack-sm" data-testid="violation-card">
+          <h3>{formatEvidenceBasisLabel(card.evidence_basis, copy)}</h3>
+          <p>{card.summary}</p>
+          <p>{ru ? "Участник" : "Member"} · {card.subject_id}</p>
+          <p>{ru ? "Сигнал" : "Signal"} · {card.signal_id} · v{card.version}</p>
+          <p>{ru ? "Источник" : "Source"} · {card.provenance} · {card.source_event_id}</p>
+          <time dateTime={card.observed_at}>{card.observed_at}</time>
+          {causes.length ? <>
+            <label className="field-group stack-xs">
+              {ru ? "Ограничение участника — основание" : "Member restriction — cause"}
+              <select className="select" data-testid="violation-measure" value={choice}
+                onChange={event => choose(event.target.value)}>
+                <option value="">{ru ? "Выберите меру" : "Choose a measure"}</option>
+                {causes.map(cause => <option key={cause} value={cause}>
+                  {formatCauseLabel(cause, copy)}
+                </option>)}
+              </select>
+            </label>
+            {choice && <p role="status">{ru
+              ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
+              : "Message, media and join restriction selected. No action taken."}</p>}
+          </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
+            : "Restriction unavailable for this group or your permissions."}</p>}
+        </article>}
+      </>}
+  </section>;
+}

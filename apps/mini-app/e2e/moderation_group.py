@@ -1,0 +1,90 @@
+"""Run from mini-app after npm ci. Build the real screen in an isolated copy."""
+from pathlib import Path
+from shutil import copytree, which
+from subprocess import run
+from tempfile import TemporaryDirectory
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser, dist):
+    page = browser.new_page(viewport=dict(width=320, height=700))
+    page.set_default_timeout(3500)
+    reads, unexpected = [], []
+    page.on("pageerror", lambda error: unexpected.append(str(error)))
+
+    def serve(route):
+        request = route.request
+        path = urlparse(request.url).path
+        if path.startswith("/app/assets/") or path == "/app/":
+            return route.fulfill(path=dist / (path[5:] or "index.html"))
+        if path != "/v2/contracts/CR-08.moderation.projection.v1":
+            unexpected.append(path)
+            return route.abort()
+        body = request.post_data_json
+        assert body["scope"] == dict(kind="TENANT", tenant_id="project", resource_id="group")
+        assert body["input"] == dict(resource_id="group")
+        reads.append(path)
+        group = dict(resource_id="group", name="Test", resource_type="SUPERGROUP",
+                     policy_version=1, bot_is_admin=True, can_restrict_members=len(reads) != 3)
+        grants = ["moderation.read", "moderation.signals.read"]
+        if len(reads) != 2:
+            grants.append("moderation.restrict")
+        spam = dict(signal_id="a", subject_id="member", resource_id="group", version=1,
+                    observed_at="2026-01-01T00:00:00Z", provenance="test", source_event_id="evt",
+                    kind="CONFIRMED_VIOLATION", evidence_basis="CONFIRMED_SPAM_EVENT",
+                    violation_proved=True, summary="Test event")
+        signals = [spam, dict(spam, signal_id="b", evidence_basis="CONFIRMED_ABUSE_EVENT"),
+                   dict(spam, signal_id="c", kind="SUSPICION", violation_proved=False)]
+        if len(reads) == 4:
+            signals[0]["resource_id"] = "foreign"
+        result = dict(tenant_id="project", community_id="community", resource_id="group",
+                      resource_policy_version=1, resources=[group], signals=signals,
+                      permitted_actions=grants, restrictions=[], effective_subjects=[],
+                      external_facts=[], audit_log=[], moderation_version=1)
+        route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
+
+    page.route("**/*", serve)
+    page.goto("https://local.invalid/app/")
+    get = page.get_by_test_id
+    rows, measure = get("violation-row"), get("violation-measure")
+    expect(rows).to_have_count(2)
+    rows.first.click()
+    expect(get("violation-card")).to_contain_text("Test event")
+    measure.select_option("SPAM")
+    expect(get("violation-card")).to_contain_text("Мера не применена")
+    rows.last.click()
+    expect(measure).to_have_value("")
+    expect(measure.locator('[value="SPAM"]')).to_have_count(0)
+    measure.select_option("ABUSE")
+    for _ in range(2):
+        get("violations-refresh").click()
+        rows.first.click()
+        expect(get("violation-card")).to_be_visible()
+        expect(measure).to_have_count(0)
+    get("violations-refresh").click()
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(rows).to_have_count(0)
+    assert len(reads) == 4 and not unexpected, unexpected
+    print("PASS group moderation, 4 scoped reads, no other requests")
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        app = Path(tmp)
+        copytree("src", app / "src")
+        for name in ("node_modules", "tsconfig.json", "vite.config.ts", "package.json"):
+            (app / name).symlink_to(Path(name).resolve())
+        (app / "index.html").write_text('<div id="root"></div><script type="module" src="/src/check.tsx"></script>')
+        (app / "src/check.tsx").write_text("""
+import {createRoot} from "react-dom/client";
+import {PersonalModerationView} from "./screens/ModerationView";
+createRoot(document.getElementById("root")!).render(<PersonalModerationView
+  locale="ru" subjectId="actor" projectId="project" communityId="community" resourceId="group"/>);
+""")
+        run(["npm", "run", "build"], cwd=app, check=True)
+        with sync_playwright() as api:
+            chromium = api.chromium.launch(executable_path=which("chromium"))
+            check(chromium, app / "dist")
+            chromium.close()

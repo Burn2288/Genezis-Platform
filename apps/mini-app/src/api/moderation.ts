@@ -418,3 +418,40 @@ export async function setExternalRestrictionFact(
     { mutation: true, signal: params.signal },
   );
 }
+
+/** A group-bound, read-only subset of the existing CR-08 projection. */
+export async function fetchGroupViolations(
+  tenantId: string, communityId: string, resourceId: string, signal: AbortSignal,
+) {
+  if (![tenantId, communityId, resourceId].every(id => id && id === id.trim())) {
+    throw new Error("GROUP_REQUIRED");
+  }
+  const { result } = await fetchModerationProjection(tenantId, { resourceId, signal });
+  const groups = result.resources.filter(group => group.resource_id === resourceId);
+  if (result.tenant_id !== tenantId || result.community_id !== communityId ||
+      result.resource_id !== resourceId || groups.length !== 1 ||
+      !Array.isArray(result.permitted_actions) ||
+      !result.permitted_actions.includes("moderation.read") ||
+      !result.permitted_actions.includes("moderation.signals.read") ||
+      result.signals.some(item => item.resource_id !== resourceId)) {
+    throw new Error("MODERATION_SCOPE_MISMATCH");
+  }
+  const group = groups[0];
+  const canRestrict = result.permitted_actions.includes("moderation.restrict") &&
+    group.resource_type === "SUPERGROUP" && group.bot_is_admin === true &&
+    group.can_restrict_members === true && Number.isSafeInteger(group.policy_version) &&
+    group.policy_version > 0 && group.policy_version === result.resource_policy_version;
+  const violations = result.signals.filter(item => item.kind === "CONFIRMED_VIOLATION" &&
+    item.violation_proved === true && (item.evidence_basis === "CONFIRMED_SPAM_EVENT" ||
+      item.evidence_basis === "CONFIRMED_ABUSE_EVENT"));
+  const ids = new Set<string>();
+  for (const item of violations) {
+    if (ids.has(item.signal_id) || !Number.isSafeInteger(item.version) || item.version < 1 ||
+        ![item.signal_id, item.subject_id, item.source_event_id, item.provenance, item.observed_at,
+          item.summary].every(value => typeof value === "string" && value.trim())) {
+      throw new Error("INVALID_VIOLATION");
+    }
+    ids.add(item.signal_id);
+  }
+  return { group, violations, canRestrict };
+}
