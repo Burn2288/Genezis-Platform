@@ -162,6 +162,44 @@ impl Author<'_> {
     }
 }
 
+// CR-11 resolves both operation IDs and ref aliases. Reject ambiguous matches
+// before dispatch (including replays), and never copy diagnostic content.
+fn diagnostic_choices(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    tenant: &str,
+    community: &str,
+) -> std::collections::BTreeMap<String, (String, String)> {
+    let rows = &state.portal.redacted_diagnostics;
+    let mut seen = BTreeSet::new();
+    let mut ambiguous = BTreeSet::new();
+    for d in rows.values().filter(|d| d.tenant_id == tenant) {
+        for id in [d.operation_id.as_str(), d.diagnostic_ref_id.as_str()].into_iter().collect::<BTreeSet<_>>() {
+            if !seen.insert(id) {
+                ambiguous.insert(id);
+            }
+        }
+    }
+    rows.iter().filter_map(|(key, d)| {
+        if d.tenant_id != tenant || key != &d.diagnostic_ref_id || !d.tenant_redacted
+            || !d.secrets_stripped || d.visibility != "OP_REDACTED"
+            || !is_valid_opaque_id(&d.operation_id) || !is_valid_opaque_id(key)
+            || ambiguous.contains(d.operation_id.as_str()) {
+            return None;
+        }
+        let meta = state.entry.resource_meta.get(&d.resource_id)?;
+        if meta.tenant_id != tenant || meta.resource_id != d.resource_id
+            || meta.community_id.as_deref() != Some(community) {
+            return None;
+        }
+        let scope = Scope::Resource { project_id: tenant.into(), resource_id: d.resource_id.clone() };
+        policy::authorize(&state.authority, actor, uow, Action::DiagnosticsRead, &scope, clock.value()).ok()?;
+        Some((d.operation_id.clone(), (key.clone(), d.resource_id.clone())))
+    }).collect()
+}
+
 pub(crate) fn dispatch_personal(
     command: &str,
     state: &mut MfaState,
@@ -233,7 +271,8 @@ pub(crate) fn dispatch_personal(
             && t.tenant_id == tenant && t.community_id == home.community_id));
     // Own replies and reopens retain the author-only path and replay namespace.
     let staff_write = match command {
-        CMD_TICKET_ASSIGN | CMD_TICKET_ESCALATE | CMD_TICKET_CLOSE | CMD_APPEAL_REVIEW => true,
+        CMD_TICKET_ASSIGN | CMD_TICKET_ESCALATE | CMD_TICKET_CLOSE | CMD_APPEAL_REVIEW
+        | CMD_TICKET_LINK_DIAGNOSTIC => true,
         CMD_TICKET_REPLY | CMD_TICKET_REOPEN =>
             target.is_some_and(|t| t.author_subject_id != ctx.subject_id),
         _ => false,
@@ -249,6 +288,11 @@ pub(crate) fn dispatch_personal(
             || req.get("security_references").is_some() {
             return Err(denied());
         }
+        let diagnostics = if list_queue || command == CMD_TICKET_LINK_DIAGNOSTIC {
+            diagnostic_choices(state, actor, uow, clock, tenant, &home.community_id)
+        } else {
+            Default::default()
+        };
         if list_queue {
             if req["input"]["community_id"] != home.community_id {
                 return Err(denied());
@@ -272,7 +316,22 @@ pub(crate) fn dispatch_personal(
             ];
             let escalate = allowed(Action::TicketEscalate);
             for ticket in result["tickets"].as_array_mut().ok_or_else(denied)? {
-                ticket["linked_diagnostics"] = json!([]);
+                let staff = ticket["author_subject_id"] != ctx.subject_id;
+                let links = ticket["linked_diagnostics"].as_array_mut().ok_or_else(denied)?;
+                links.retain(|link| staff && link["operation_id"].as_str()
+                    .and_then(|op| diagnostics.get(op))
+                    .is_some_and(|(id, _)| link["diagnostic_ref_id"] == id.as_str()));
+                if staff && ticket["state"] != "CLOSED" {
+                    let choices: Vec<_> = diagnostics.iter().filter_map(|(op, (_, resource))| {
+                        if ticket["topic_resource_id"].as_str().is_some_and(|r| r != resource.as_str())
+                            || ticket["linked_diagnostics"].as_array()?.iter()
+                                .any(|link| link["operation_id"] == op.as_str()) {
+                            return None;
+                        }
+                        Some(op)
+                    }).collect();
+                    ticket["diagnostic_operations"] = json!(choices);
+                }
                 for (key, permitted) in flags {
                     if !permitted {
                         ticket[key] = json!(false);
@@ -288,6 +347,15 @@ pub(crate) fn dispatch_personal(
         let id = current.ticket_id.clone();
         // Dispatch through CR-11 so its permission checks also run on replays.
         let mut out = match command {
+            CMD_TICKET_LINK_DIAGNOSTIC => {
+                let op = req["input"]["operation_id"].as_str().ok_or_else(denied)?;
+                let (_, resource) = diagnostics.get(op).ok_or_else(denied)?;
+                if current.author_subject_id == ctx.subject_id || current.state == TicketState::Closed
+                    || current.topic_resource_id.as_ref().is_some_and(|r| r != resource) {
+                    return Err(denied());
+                }
+                handle_ticket_link_diagnostic(&state.authority, &mut state.portal, &ctx, req)?
+            }
             CMD_TICKET_ASSIGN if allowed(Action::TicketAssign) =>
                 handle_ticket_assign(&state.authority, &mut state.portal, &ctx, req)?,
             CMD_TICKET_REPLY if allowed(Action::TicketReply)
@@ -309,7 +377,11 @@ pub(crate) fn dispatch_personal(
             || saved["community_id"] != home.community_id {
             return Err(denied());
         }
-        saved["linked_diagnostics"] = json!([]);
+        saved["linked_diagnostics"].as_array_mut().ok_or_else(denied)?.retain(|link| {
+            command == CMD_TICKET_LINK_DIAGNOSTIC && link["operation_id"] == req["input"]["operation_id"]
+                && link["operation_id"].as_str().and_then(|op| diagnostics.get(op))
+                    .is_some_and(|(id, _)| link["diagnostic_ref_id"] == id.as_str())
+        });
         return Ok(out);
     }
     if command == schedule::SAVE {

@@ -95,7 +95,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                            tenant_id=tenant, community_id=community, state_version=9,
                            hours=dict(community_id=community, available_now=False, schedule_label=projection_label,
                                       timezone='UTC', response_sla_minutes=83),
-                           tickets=[] if personal else tickets, appealable_restrictions=restrictions, op_cases=[], jit_grants=[]))
+                           tickets=[t for t in tickets if t["author_subject_id"] == "private-user"] if personal else tickets, appealable_restrictions=restrictions, op_cases=[], jit_grants=[]))
         if path == '/v2/contracts/CR-11.appeal.review.v1':
             q = route.request.post_data_json
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
@@ -142,6 +142,14 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                     return ok(dict(tenant_id=tenant, community_id=community, tickets=tickets,
                                    assignees=['private-user', 'second'], view='QUEUE'))
                 assert q['expected_version'] == row['version'] and q['idempotency_key']
+                if path.endswith('.link_diagnostic.v1'):
+                    assert data == dict(ticket_id='case1', operation_id='op-safe')
+                    assert route.request.headers['x-csrf-token'] == 'fixture'
+                    assert row['diagnostic_operations'] == ['op-safe']
+                    ref = dict(operation_id='op-safe', diagnostic_ref_id='ref-safe', visibility='OP_REDACTED')
+                    row.update(version=row['version']+1, linked_diagnostics=[ref], diagnostic_operations=[])
+                    writes.append('LINK')
+                    return ok(dict(ticket=row, diagnostic_ref=ref, state_version=21))
                 if path.endswith('.assign.v1'):
                     target = 'private-user' if not writes else 'second'
                     assert data == dict(ticket_id='case1', assignee_id=target, reason_code='TRIAGE_ASSIGNED')
@@ -215,6 +223,54 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         page.get_by_role('button', name='Поддержка', exact=True).click()
 
     queue = page.get_by_test_id('project-queue')
+    if '--appeal-link' in sys.argv:
+        personal = True
+        tenant, community = 'ft-project-owner', 'personal-community'
+        rights = ['portal.support.self']
+        tickets = []
+        open_support()
+        appeal = page.get_by_role('button', name='Обжаловать ограничение', exact=True)
+        appeal.click()
+        expect(page.get_by_text('Нет доступных ограничений', exact=False)).to_be_visible()
+        submit = page.get_by_role('button', name='Отправить обращение')
+        expect(submit).to_be_disabled()
+        assert not writes
+        own = dict(restriction_id='own', tenant_id=tenant, community_id=community, subject_id='private-user',
+                   kind='MANUAL', resource_id='group', status='ACTIVE', appeal_ticket_id=None, created_at=now)
+        restrictions.extend([own, dict(own, restriction_id='other', subject_id='other'),
+                             dict(own, restriction_id='foreign', community_id='other'),
+                             dict(own, restriction_id='lifted', status='LIFTED')])
+        open_support()
+        appeal.click()
+        picker = page.get_by_label('Ваше ограничение')
+        expect(picker.locator('option')).to_have_count(2)
+        picker.select_option('own')
+        page.get_by_label('Тема', exact=True).fill('Проверка меры')
+        page.get_by_label('Сообщение', exact=True).fill('Прошу проверить')
+        submit.click()
+        expect(page.get_by_role('heading', name='Проверка меры', exact=True)).to_be_visible()
+        appeal.click()
+        expect(page.get_by_role('button', name=re.compile('Дополнить апелляцию'))).to_be_visible()
+        expect(submit).to_be_disabled()
+        queue_allowed = True
+        row = dict(ticket('case1', 'Вопрос читателя'), author_subject_id='reader', linked_diagnostics=[])
+        tickets.append(row)
+        open_support()
+        refresh = queue.get_by_role('button', name=re.compile('Очередь проекта'))
+        refresh.click()
+        expect(queue).to_contain_text('Вопрос читателя')
+        choice = queue.get_by_label('Операция диагностики')
+        expect(choice).to_have_count(0)
+        row['diagnostic_operations'] = ['op-safe']
+        refresh.click()
+        choice.select_option('op-safe')
+        queue.get_by_role('button', name='Связать диагностику с обращением').click()
+        expect(queue).to_contain_text('Диагностика привязана')
+        expect(queue).to_contain_text('Связанная операция · op-safe')
+        expect(choice).to_have_count(0)
+        assert writes == ['APPEAL', 'LINK'] and not errors, (writes, errors)
+        print('PASS appeal eligibility, duplicate prevention and scoped diagnostic link at 320px')
+        sys.exit(0)
     if '--personal-queue' in sys.argv:
         personal = True
         tenant, community = 'ft-project-owner', 'personal-community'
