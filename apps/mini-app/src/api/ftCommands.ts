@@ -15,6 +15,7 @@ type Event = {
 export type Revision = Event & {
   op: Action;
   reply: string;
+  buttons?: string[];
   enabled: boolean;
   actor: string;
 };
@@ -33,14 +34,19 @@ type View = Target & {
 };
 export type Change =
   | { op: "list" }
-  | { op: "save"; name: string; reply: string; expected_version: number }
+  | { op: "save"; name: string; reply: string; buttons?: string[]; expected_version: number }
   | { op: "enable" | "disable" | "delete"; name: string; expected_version: number };
 const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
+export const welcome = "event:new_chat_members";
+export const sameButtons = (a: string[] = [], b: string[] = []) =>
+  a.length === b.length && a.every((key, i) => key === b[i]);
+export const validButtons = (keys: string[] = []) => Array.isArray(keys) && keys.length <= 4 &&
+  new Set(keys).size === keys.length && keys.every(k => typeof k === "string" && /^\/[a-z0-9_]{1,32}$/.test(k));
 export const keywordPrefix = "keyword:";
 export const triggerLabel = (name: string) =>
-  name.startsWith(keywordPrefix) ? `Слово «${name.slice(keywordPrefix.length)}»` : name;
+  name === welcome ? "Приветствие новых участников" : name.startsWith(keywordPrefix) ? `Слово «${name.slice(keywordPrefix.length)}»` : name;
 export const validName = (v: string) =>
-  text(v) && (/^\/[a-z0-9_]{1,32}$/.test(v) ||
+  text(v) && (v === welcome || /^\/[a-z0-9_]{1,32}$/.test(v) ||
     (v.startsWith(keywordPrefix) &&
       /^[\p{Alphabetic}\p{Number}]{1,64}$/u.test(v.slice(keywordPrefix.length))));
 export const validReply = (v: string) =>
@@ -60,7 +66,7 @@ function validEvent(e: Event) {
 function validRevision(r: Revision) {
   return (
     validEvent(r) &&
-    text(r.actor) &&
+    text(r.actor) && validButtons(r.buttons) && (r.op !== "delete" || !r.buttons?.length) &&
     (r.op === "delete" ? r.reply === "" && !r.enabled : validReply(r.reply)) &&
     typeof r.enabled === "boolean" &&
     ["save", "enable", "disable", "delete"].includes(r.op)
@@ -95,7 +101,7 @@ export async function commands(
         : r.op === "delete"
           ? !prior || prior.op === "delete"
           : !prior || prior.op === "delete" ||
-          r.reply !== prior.reply ||
+          r.reply !== prior.reply || !sameButtons(r.buttons, prior.buttons) ||
           r.enabled === prior.enabled ||
           r.enabled !== (r.op === "enable"))
     )
@@ -113,7 +119,7 @@ export async function commands(
     const last = latest.get(r.name);
     if (
       !validRevision(r) ||
-      !last || last.op === "delete" ||
+      !last || last.op === "delete" || !sameButtons(last.buttons, r.buttons) ||
       (
         [
           "name",
@@ -164,6 +170,7 @@ export async function commands(
       saved.op !== change.op ||
       saved.version !== change.expected_version + 1 ||
       saved.reply !== (change.op === "save" ? change.reply : change.op === "delete" ? "" : before?.reply) ||
+      !sameButtons(saved.buttons, change.op === "save" ? change.buttons : change.op === "delete" ? [] : before?.buttons) ||
       saved.enabled !==
         (change.op === "save"
           ? (before?.enabled ?? false)
@@ -178,7 +185,7 @@ export async function commands(
     if (!confirmed || confirmed.operation_id !== saved.operation_id ||
         confirmed.version !== saved.version || confirmed.actor !== saved.actor ||
         confirmed.op !== saved.op || confirmed.reply !== saved.reply ||
-        confirmed.enabled !== saved.enabled || confirmed.at !== saved.at)
+        !sameButtons(confirmed.buttons, saved.buttons) || confirmed.enabled !== saved.enabled || confirmed.at !== saved.at)
       throw Error();
     return read;
   }

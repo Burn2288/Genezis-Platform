@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PersonalMigrationView } from "../screens/PersonalMigrationView";
 import {
   commands,
-  keywordPrefix,
+  keywordPrefix, welcome, validButtons, sameButtons,
   triggerLabel,
   validName,
   validReply,
@@ -182,13 +182,18 @@ function Editor({
   const {
     name,
     reply,
-    version,
-  }: { name: string; reply: string; version: number } = draft
+    version, buttons = [],
+  }: { name: string; reply: string; version: number; buttons?: string[] } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
+  const greeting = name === welcome;
   const keyword = name.startsWith(keywordPrefix);
   const [deleting, confirmDelete] = useState("");
   const current = data?.commands.find((r) => r.name === name);
+  const options = data?.commands.filter(r => r.enabled && r.name.startsWith("/")).map(r => r.name) ?? [];
+  const unavailable = buttons.filter(key => !options.includes(key));
+  const edited = (current?.reply !== reply || !sameButtons(current?.buttons, buttons)) &&
+    validButtons(buttons) && !unavailable.length;
   const deleted = !current && data?.history.slice().reverse().find((r) => r.name === name);
   const changed = (current?.version ?? 0) !== version;
   const watch = useCommandWatch(target, bot, scope, set);
@@ -213,7 +218,10 @@ function Editor({
       if (q.op === "list" && !initial) watch.refreshed();
       if (q.op !== "list") {
         if (q.op === "save") write("");
-        if (q.name.startsWith(keywordPrefix)) {
+        if (q.name === welcome) {
+          notify(({ save: "Приветствие сохранено.", enable: "Приветствие включено.",
+            disable: "Приветствие отключено.", delete: "Приветствие удалено." })[q.op]);
+        } else if (q.name.startsWith(keywordPrefix)) {
           const labels = {
             save: "Ответ сохранён.", enable: "Автоответ включён.",
             disable: "Автоответ отключён.", delete: "Автоответ удалён.",
@@ -266,7 +274,7 @@ function Editor({
         {enabled && observable && (
           <>
             <p>
-              Бот может ответить на включённые команды и ключевые слова в выбранной группе.
+              Бот может отвечать на команды и ключевые слова и приветствовать новых участников выбранной группы.
               Проверка каждые 5 секунд, пока экран открыт.
             </p>
             {watch.running ? (
@@ -310,13 +318,15 @@ function Editor({
               : (r.enabled ? "Включена" : "Отключена")} ·
             v{r.version}
             <p className="ft-reply">{r.reply}</p>
+            {!!r.buttons?.length && <p>Кнопки · {r.buttons.map(key =>
+              options.includes(key) ? key : key + " (недоступна)").join(" · ")}</p>}
             <button
               disabled={busy || !!draft}
               onClick={() =>
                 write(
                   JSON.stringify({
                     name: r.name,
-                    reply: r.reply,
+                    reply: r.reply, buttons: r.buttons,
                     version: r.version,
                   }),
                 )
@@ -351,7 +361,7 @@ function Editor({
             ) : (
               <button disabled={locked || name === r.name}
                 onClick={() => confirmDelete(r.operation_id)}>
-                {r.name.startsWith(keywordPrefix) ? "Удалить автоответ" : "Удалить команду"}
+                {r.name === welcome ? "Удалить приветствие" : r.name.startsWith(keywordPrefix) ? "Удалить автоответ" : "Удалить команду"}
               </button>
             )}
           </article>
@@ -365,32 +375,36 @@ function Editor({
             if (
               !locked &&
               !changed &&
-              current?.reply !== reply &&
+              edited &&
               validName(name) &&
               validReply(reply)
             )
               void run(
-                { op: "save", name, reply, expected_version: deleted ? deleted.version : version },
+                { op: "save", name, reply, ...(buttons.length ? { buttons } : {}), expected_version: deleted ? deleted.version : version },
                 current,
               );
           }}
         >
-          <h2>{version ? "Изменить ответ" : keyword ? "Новый автоответ" : "Новая команда"}</h2>
+          <h2>{version ? "Изменить ответ" : greeting ? "Приветствие новых участников" : keyword ? "Новый автоответ" : "Новая команда"}</h2>
           {!version && (
             <label>
               Условие ответа
               <select
                 disabled={locked}
-                value={keyword ? "keyword" : "command"}
+                value={greeting ? "welcome" : keyword ? "keyword" : "command"}
                 onChange={(e) => write(JSON.stringify({
-                  name: e.target.value === "keyword" ? keywordPrefix : "", reply, version,
+                  name: e.target.value === "welcome" ? welcome : e.target.value === "keyword" ? keywordPrefix : "", reply, buttons, version,
                 }))}
               >
                 <option value="command">Команда со знаком /</option>
+                <option value="welcome">Вступление новых участников</option>
                 <option value="keyword">Ключевое слово целиком</option>
               </select>
             </label>
           )}
+          {greeting ? <small>Одно приветствие на сообщение о вступлении людей в группу.
+            Ботам приветствие не отправляется. После сохранения включите приветствие и наблюдение.
+          </small> : <>
           <label>
             {keyword ? "Ключевое слово" : "Команда"}
             <input
@@ -401,8 +415,8 @@ function Editor({
               maxLength={keyword ? 128 : 33}
               onChange={(e) => {
                 const value = e.target.value;
-                if (!keyword && value.startsWith(keywordPrefix)) return;
-                write(JSON.stringify({ name: keyword ? keywordPrefix + value : value, reply, version }));
+                if (!keyword && (value === welcome || value.startsWith(keywordPrefix))) return;
+                write(JSON.stringify({ name: keyword ? keywordPrefix + value : value, reply, buttons, version }));
               }}
             />
           </label>
@@ -412,7 +426,7 @@ function Editor({
               Пробелы и знаки препинания отменяют совпадение. После сохранения включите
               автоответ и запустите наблюдение в выбранной группе.
             </small>
-          ) : <small>После / допустимы от 1 до 32 символов — a–z, цифры и _.</small>}
+          ) : <small>После / допустимы от 1 до 32 символов — a–z, цифры и _.</small>}</>}
           <label>
             Ответ бота
             <textarea
@@ -420,11 +434,32 @@ function Editor({
               rows={4}
               value={reply}
               onChange={(e) =>
-                write(JSON.stringify({ name, reply: e.target.value, version }))
+                write(JSON.stringify({ name, reply: e.target.value, buttons, version }))
               }
             />
           </label>
           <small>{Array.from(reply).length} / 1024</small>
+          <fieldset disabled={locked}>
+            <legend>Кнопки ответа · {buttons.length} / 4</legend>
+            <small>Нажатие отправляет команду в группу. Выберите включённые команды в порядке показа.</small>
+            {!options.length && <p>Сначала включите команду со знаком / в этой группе.</p>}
+            {[...options, ...unavailable].map(key => (
+              <label key={key}>
+                <input type="checkbox" checked={buttons.includes(key)}
+                  disabled={!buttons.includes(key) && buttons.length >= 4}
+                  onChange={e => write(JSON.stringify({ name, reply, version,
+                    buttons: e.target.checked ? [...buttons, key] : buttons.filter(k => k !== key),
+                  }))} />
+                {key}{unavailable.includes(key) && " (недоступна, снимите отметку)"}
+              </label>
+            ))}
+          </fieldset>
+          {reply && <section aria-label="Предпросмотр ответа">
+            <strong>Предпросмотр без отправки</strong>
+            <p className="ft-reply">{reply}</p>
+            {buttons.filter(k => options.includes(k)).map(key =>
+              <div key={key}><button type="button" disabled>{key}</button></div>)}
+          </section>}
           {changed &&
             (current ? (
               <>
@@ -437,7 +472,7 @@ function Editor({
                   disabled={busy}
                   onClick={() =>
                     write(
-                      JSON.stringify({ name, reply, version: current.version }),
+                      JSON.stringify({ name, reply, buttons, version: current.version }),
                     )
                   }
                 >
@@ -456,10 +491,10 @@ function Editor({
               changed ||
               !validName(name) ||
               !validReply(reply) ||
-              current?.reply === reply
+              !edited
             }
           >
-            {keyword ? "Сохранить автоответ" : "Сохранить команду"}
+            {greeting ? "Сохранить приветствие" : keyword ? "Сохранить автоответ" : "Сохранить команду"}
           </button>
           {draft && (
             <button type="button" disabled={busy} onClick={() => write("")}>
@@ -487,7 +522,7 @@ function Editor({
                 {e.status === "SUCCESS"
                   ? `Доставлено · сообщение №${e.message_id}`
                   : e.status === "REFUSED_DISABLED"
-                    ? (e.name.startsWith(keywordPrefix) ? "Отказ · автоответ отключён" : "Отказ · команда отключена")
+                    ? (e.name === welcome ? "Отказ · приветствие отключено" : e.name.startsWith(keywordPrefix) ? "Отказ · автоответ отключён" : "Отказ · команда отключена")
                     : e.status === "PENDING"
                       ? "Ожидаем подтверждения"
                       : "Доставка не подтверждена · UNKNOWN"}
@@ -516,6 +551,7 @@ function Editor({
                   {date(r.at)} · {r.actor}
                 </p>
                 <p className="ft-reply">{r.reply}</p>
+                {!!r.buttons?.length && <p>Кнопки · {r.buttons.join(" · ")}</p>}
               </details>
             ))}
         </section>
