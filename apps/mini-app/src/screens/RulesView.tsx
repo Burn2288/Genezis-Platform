@@ -150,6 +150,7 @@ export function RulesView(props: RulesViewProps) {
   const [advancedJsonError, setAdvancedJsonError] = useState<string | null>(null);
 
   // Preview & Step-Up state
+  const [previewVersion, setPreviewVersion] = useState<number | null>(null);
   const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);
   const [previewOutcome, setPreviewOutcome] = useState<{
     rule_id: string;
@@ -317,7 +318,12 @@ export function RulesView(props: RulesViewProps) {
         if (pinned && (proj.tenant_id !== activeTenantId || proj.resource_id !== pinned ||
             proj.resources.length !== 1 || proj.resources[0].resource_id !== pinned ||
             !proj.permitted_actions.includes("rule.read") ||
-            proj.rules.some((r) => r.resource_id !== pinned || r.versions.some((v) =>
+            new Set(proj.rules.map(r => r.rule_id)).size !== proj.rules.length ||
+            new Set(proj.sample_events.map(e => e.id)).size !== proj.sample_events.length ||
+            proj.rules.some((r) => r.resource_id !== pinned || !r.rule_id || r.rule_id === NEW_RULE_SENTINEL ||
+              !r.versions.some(v => v.version === r.current_version && v.state === r.latest_state) ||
+              new Set(r.versions.map(v => v.version)).size !== r.versions.length ||
+              r.versions.some((v) => v.rule_id !== r.rule_id || !Number.isSafeInteger(v.version) || v.version < 1 ||
               v.spec.tenantId !== activeTenantId || v.spec.resourceId !== pinned ||
               v.spec.ruleId !== r.rule_id || v.spec.version !== v.version)) ||
             [...proj.sample_events, ...proj.audit_log].some((e) =>
@@ -325,6 +331,7 @@ export function RulesView(props: RulesViewProps) {
           throw new Error("RULE_SCOPE_MISMATCH");
         }
         setPreviewOutcome(null);
+        setPreviewVersion(null);
         setProjection(proj);
         selectedResourceRef.current = proj.resource_id;
         setSelectedResourceId(proj.resource_id);
@@ -466,7 +473,12 @@ export function RulesView(props: RulesViewProps) {
     (editorMode !== "SIMPLE" || isComplexPredicate || !invalidSimpleText(draftSpec));
   const saved = activeRule?.versions.find(v => v.version === activeRule.current_version);
   const savedMatches = valid && !!saved && !!candidate && sameDraft(saved.spec, candidate);
-  const previewReady = canPreview && savedMatches && selectedSampleIds.length > 0 && !isOffline;
+  // The preview target is independent of the draft and of lifecycle CAS.
+  const previewTarget = previewVersion === null ? saved :
+    activeRule?.versions.find(v => v.version === previewVersion);
+  const previewReady = canPreview && savedMatches && !!previewTarget && !isOffline &&
+    (pinned ? selectedSampleIds.length === 1 : selectedSampleIds.length > 0) &&
+    selectedSampleIds.every(id => projection?.sample_events.some(event => event.id === id));
 
   const publishReady = canPublish && savedMatches && saved?.state === "DRAFT";
   const disableReady = canDisable && !!saved && saved.state !== "DISABLED" &&
@@ -492,6 +504,7 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleSelectRule = (nextRuleId: string) => {
+    setPreviewVersion(null);
     selectedRuleRef.current = nextRuleId;
     setSelectedRuleId(nextRuleId);
     setPreviewOutcome(null);
@@ -659,13 +672,13 @@ export function RulesView(props: RulesViewProps) {
   const handleToggleSampleId = (id: string) => {
     setPreviewOutcome(null);
     setFeedback(null);
-    setSelectedSampleIds((prev) =>
+    setSelectedSampleIds((prev) => pinned ? [id] :
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
   const handleRunPreview = async () => {
-    if (!previewReady || mutating || !activeRule || !saved) {
+    if (!previewReady || mutating || !activeRule || !previewTarget) {
       return;
     }
     setMutating(true);
@@ -676,12 +689,12 @@ export function RulesView(props: RulesViewProps) {
       setPreviewOutcome(null);
       const res = await previewRuleDryRun(activeTenantId, {
         ruleId: activeRule.rule_id,
-        ruleVersion: Math.max(1, activeRule.current_version),
+        ruleVersion: previewTarget.version,
         sampleEventIds: selectedSampleIds,
         resourceId: activeRule.resource_id,
       });
-      if (res.result.rule_id !== activeRule.rule_id || res.result.version !== saved.version ||
-          res.result.state !== saved.state ||
+      if (res.result.rule_id !== activeRule.rule_id || res.result.version !== previewTarget.version ||
+          res.result.state !== previewTarget.state ||
           !["MATCH", "NO_MATCH", "NOT_EVALUATED", "STOPPED"].includes(res.result.evaluation)) {
         throw new Error("RULE_PREVIEW_RESULT_MISMATCH");
       }
@@ -926,6 +939,22 @@ export function RulesView(props: RulesViewProps) {
               </div>
             </div>
 
+            {pinned && <section className="stack-xs" data-testid="group-rule-list">
+              <h3>{locale === "ru" ? "Правила группы" : "Group rules"} · {projection.rules.length}</h3>
+              {!projection.rules.length && <p>{locale === "ru" ? "В группе пока нет правил." : "No rules in this group yet."}</p>}
+              {projection.rules.map(rule => {
+                const current = rule.versions.find(v => v.version === rule.current_version);
+                return <button type="button" className="btn touch-target" key={rule.rule_id}
+                  data-testid="group-rule-row" disabled={mutating} aria-pressed={selectedRuleId === rule.rule_id}
+                  style={{ textAlign: "start", whiteSpace: "normal", overflowWrap: "anywhere" }}
+                  onClick={() => { if (selectedRuleId !== rule.rule_id) handleSelectRule(rule.rule_id); }}>
+                  {rule.rule_id} · v{rule.current_version} · {formatRuleStateLabel(rule.latest_state, copy)}
+                  {" · "}{current?.spec.trigger} · {locale === "ru" ? "Приоритет" : "Priority"} {current?.spec.priority ?? 0}
+                  {rule.published_version != null && (locale === "ru" ? " · Опубликована v" : " · Published v") + rule.published_version}
+                </button>;
+              })}
+            </section>}
+
             {/* Editor Mode & Draft Save toolbar */}
             <div
               className="row-between row-wrap"
@@ -1150,7 +1179,7 @@ export function RulesView(props: RulesViewProps) {
                       : "Structure checked. Save the draft for server validation and preview.")
                     : !canPreview ? (locale === "ru" ? "Нет права на предпросмотр." : "Preview permission required.")
                     : !selectedSampleIds.length ? (locale === "ru" ? "Выберите тестовое событие." : "Select a sample event.")
-                    : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + saved?.version}
+                    : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + previewTarget?.version}
                 </p>
                 {pinned && activeRule && <p className="text-xs" data-testid="rule-published-version">
                   {locale === "ru" ? "Опубликованная версия " : "Published version "}
@@ -1162,13 +1191,19 @@ export function RulesView(props: RulesViewProps) {
                 <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
-                  draftVersion={activeRule?.current_version ?? draftSpec.version}
+                  draftVersion={previewTarget?.version ?? draftSpec.version}
+                  onPreviewVersion={version => {
+                    setPreviewVersion(version);
+                    setPreviewOutcome(null);
+                    setFeedback(null);
+                  }}
                   sampleEvents={projection.sample_events}
                   selectedSampleIds={selectedSampleIds}
                   previewOutcome={savedMatches ? previewOutcome : null}
                   durableQuotaUsed={projection.durable_quota_used}
                   effectsEmittedCount={projection.effects_emitted_count}
-                  auditLog={projection.audit_log}
+                  auditLog={pinned ? projection.audit_log.filter(item => item.rule_id === activeRule?.rule_id)
+                    : projection.audit_log}
                   canPreview={previewReady}
                   personal={!!pinned}
                   canPublish={publishReady && !isOffline}

@@ -17,6 +17,7 @@ export interface RulePreviewAndHistoryPanelProps {
   locale: "ru" | "en";
   activeRule: RuleDetailWire | null;
   draftVersion: number;
+  onPreviewVersion?: (version: number) => void;
   sampleEvents: readonly RuleSampleEventWire[];
   selectedSampleIds: readonly string[];
   previewOutcome: {
@@ -200,6 +201,7 @@ export function RulePreviewAndHistoryPanel({
   locale,
   activeRule,
   draftVersion,
+  onPreviewVersion,
   sampleEvents,
   selectedSampleIds,
   previewOutcome,
@@ -273,6 +275,15 @@ export function RulePreviewAndHistoryPanel({
       </div>
 
       <div className="stack-xs" style={{ minWidth: 0 }}>
+        {personal && activeRule && <label className="field-group stack-xs">
+          {locale === "ru" ? "Версия только для предпросмотра" : "Version for preview only"}
+          <select className="select" data-testid="preview-version" disabled={busy} value={draftVersion}
+            onChange={event => onPreviewVersion?.(Number(event.target.value))}>
+            {sortedVersions.map(v => <option key={v.version} value={v.version}>
+              v{v.version} · {formatRuleStateLabel(v.state, sharedCopy)} · {v.spec.trigger}
+            </option>)}
+          </select>
+        </label>}
         <strong className="text-sm">{copy.samplesHeading}</strong>
         {sampleEvents.length === 0 ? (
           <p className="text-xs text-muted" style={{ margin: 0 }}>
@@ -296,7 +307,8 @@ export function RulePreviewAndHistoryPanel({
                 }}
               >
                 <input
-                  type="checkbox"
+                  type={personal ? "radio" : "checkbox"}
+                  name={personal ? "rule-preview-event" : undefined}
                   data-testid={`preview-sample-checkbox-${ev.id}`}
                   checked={selectedSet.has(ev.id)}
                   disabled={busy}
@@ -307,6 +319,9 @@ export function RulePreviewAndHistoryPanel({
                   <strong>{ev.id}</strong> · {ev.trigger}
                   {ev.event_text ? ` — ${ev.event_text}` : ""}
                   {ev.fact_kind ? ` — ${ev.fact_kind}` : ""}
+                  {personal && ev.fact_count != null && ` · fact.count = ${ev.fact_count}`}
+                  {personal && ev.notification_eligible != null && ` · fact.notificationEligible = ${ev.notification_eligible}`}
+                  {personal && ev.is_newcomer != null && ` · subject.isNewcomer = ${ev.is_newcomer}`}
                 </span>
               </label>
             ))}
@@ -345,6 +360,9 @@ export function RulePreviewAndHistoryPanel({
             minWidth: 0,
           }}
         >
+          {personal && previewOutcome && <strong data-testid="preview-event-result">
+            {previewOutcome.rule_id} · v{previewOutcome.version} · {selectedSampleIds[0]} · {previewOutcome.evaluation}
+          </strong>}
           <span className="text-xs text-muted">{copy.previewResultLabel}</span>
           <StatusBadge
             tone={evalBadgeStyle.tone}
@@ -552,6 +570,11 @@ export function RulePreviewAndHistoryPanel({
                     {copy.updatedByLabel}: {v.updated_by} · {copy.savedAtLabel}: {v.saved_at}
                   </div>
 
+                  {personal && <details>
+                    <summary>{locale === "ru" ? "Сохранённая версия" : "Saved version"} · {v.spec.trigger}
+                      {" · "}{locale === "ru" ? "Приоритет" : "Priority"} {v.spec.priority ?? 0}</summary>
+                    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(v.spec, null, 2)}</pre>
+                  </details>}
                   {v.rolled_back_from_version !== null && (
                     <div className="text-xs">
                       <StatusBadge
