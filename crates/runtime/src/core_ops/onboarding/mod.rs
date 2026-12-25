@@ -570,6 +570,7 @@ pub(crate) fn dispatch_onboarding_contract(
                 .and_then(Value::as_str);
             if view == Some("ANALYTICS") {
                 analytics::handle_analytics_projection(
+                    &state.access_queue,
                     &state.onboarding,
                     &state.privacy,
                     ctx,
