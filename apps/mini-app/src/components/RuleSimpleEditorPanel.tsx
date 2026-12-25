@@ -164,14 +164,29 @@ function initial(field: Field, trigger: string): RulePredicate {
   return { op: "eq", field, value };
 }
 
-// Only flat all/any and a single negation per leaf can round-trip through SIMPLE.
+export function validPriority(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 1000;
+}
+
+// Global exclusions must stay outside the match group, especially for ANY.
+function splitPredicate(root: RulePredicate) {
+  const args = root.args;
+  if (root.op === "all" && Array.isArray(args) && args.length > 1 &&
+      Object.keys(root).every(k => k === "op" || k === "args") &&
+      (args[0]?.op === "all" || args[0]?.op === "any") &&
+      args.slice(1).every(row => row?.op === "not")) {
+    return { match: args[0], exclusions: args.slice(1) };
+  }
+  return { match: root, exclusions: [] };
+}
+
 export function simpleConditions(spec: RuleSpec): RulePredicate[] | null {
-  const root = spec.predicate;
+  const { match: root, exclusions } = splitPredicate(spec.predicate);
   const grouped = root.op === "all" || root.op === "any";
   const rows = grouped ? root.args : [root];
   if (!TRIGGERS.some((t) => t === spec.trigger) || !Array.isArray(rows) || !rows.length ||
       (grouped && Object.keys(root).some((k) => k !== "op" && k !== "args"))) return null;
-  for (const row of rows) {
+  for (const row of [...rows, ...exclusions]) {
     if (!row || (row.op === "not" && Object.keys(row).some((k) => k !== "op" && k !== "arg"))) return null;
     const leaf = row.op === "not" ? row.arg : row;
     const field = leaf?.field as Field;
@@ -180,7 +195,7 @@ export function simpleConditions(spec: RuleSpec): RulePredicate[] | null {
         Object.keys(leaf).some((k) => !["op", "field", "value"].includes(k)) ||
         typeof leaf.value !== typeof initial(field, spec.trigger).value) return null;
   }
-  return rows;
+  return [...rows, ...exclusions];
 }
 
 export function invalidSimpleText(spec: RuleSpec): boolean {
@@ -222,8 +237,10 @@ export function RuleSimpleEditorPanel({
   const ru = locale === "ru";
   const language = ru ? 0 : 1;
   const rows = simpleConditions(draftSpec) ?? [];
-  const mode = draftSpec.predicate.op === "any" ? "any" : "all";
-  const nodes = rows.reduce((n, row) => n + (row.op === "not" ? 2 : 1), 1);
+  const { match, exclusions } = splitPredicate(draftSpec.predicate);
+  const count = rows.length - exclusions.length;
+  const mode = match.op === "any" ? "any" : "all";
+  const nodes = rows.reduce((n, row) => n + (row.op === "not" ? 2 : 1), exclusions.length ? 2 : 1);
   const firstActionRaw = (draftSpec.actions[0] ?? { type: "warn" }) as unknown as Record<
     string,
     unknown
@@ -237,9 +254,14 @@ export function RuleSimpleEditorPanel({
 
   const disabled = !canDraft || busy;
   const predicateDisabled = disabled || isComplexPredicate;
-  const replaceRows = (next: RulePredicate[], join = mode) => {
+  const replaceRows = (next: RulePredicate[], join = mode, excluded = exclusions.length) => {
     if (predicateDisabled || !next.length) return;
-    onChangeSpec({ ...draftSpec, predicate: next.length === 1 ? next[0] : { op: join, args: next } });
+    const args = next.slice(0, next.length - excluded);
+    if (!args.length) return;
+    const group = { op: join, args };
+    const predicate = excluded ? { op: "all", args: [group, ...next.slice(args.length)] }
+      : args.length === 1 ? args[0] : group;
+    onChangeSpec({ ...draftSpec, predicate });
   };
 
   const updateAction = (nextType: SimpleActionType, nextDurationSecs: number) => {
@@ -440,11 +462,10 @@ export function RuleSimpleEditorPanel({
             max={1000}
             className="input"
             data-testid="simple-priority-input"
-            value={draftSpec.priority}
+            value={Number.isNaN(draftSpec.priority) ? "" : draftSpec.priority ?? 0}
+            aria-invalid={!validPriority(draftSpec.priority ?? 0)}
             onChange={(ev) => {
-              const n = Number.parseInt(ev.target.value, 10);
-              const clamped = Number.isFinite(n) ? Math.max(0, Math.min(1000, n)) : 0;
-              onChangeSpec({ ...draftSpec, priority: clamped });
+              onChangeSpec({ ...draftSpec, priority: ev.target.valueAsNumber });
             }}
             disabled={disabled}
             style={{
@@ -455,6 +476,9 @@ export function RuleSimpleEditorPanel({
               boxSizing: "border-box",
             }}
           />
+          {!validPriority(draftSpec.priority ?? 0) && <span role="alert">
+            {ru ? "Введите целое число от 0 до 1000." : "Enter an integer from 0 to 1000."}
+          </span>}
         </label>
       </div>
 
@@ -468,7 +492,7 @@ export function RuleSimpleEditorPanel({
         {isComplexPredicate ? (
           <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
         ) : <>
-          {rows.length > 1 && <label className="field-group stack-xs">
+          {count > 1 && <label className="field-group stack-xs">
             {ru ? "Когда срабатывает правило" : "Match mode"}
             <select className="select" data-testid="condition-mode" value={mode} disabled={disabled}
               onChange={(e) => replaceRows(rows, e.target.value as "all" | "any")}>
@@ -477,6 +501,7 @@ export function RuleSimpleEditorPanel({
             </select>
           </label>}
           {rows.map((row, index) => {
+            const excluded = index >= count;
             const negated = row.op === "not";
             const leaf = negated ? row.arg! : row;
             const field = leaf.field as Field;
@@ -485,7 +510,7 @@ export function RuleSimpleEditorPanel({
               replaceRows(rows.map((r, i) => i === index ? (invert ? { op: "not", arg: next } : next) : r));
             const suffix = index ? "-" + index : "";
             return <fieldset key={index} className="stack-xs" disabled={disabled} style={{ minWidth: 0 }}>
-              <legend>{ru ? "Условие" : "Condition"} {index + 1}</legend>
+              <legend>{excluded ? (ru ? "Исключение" : "Exception") : (ru ? "Условие" : "Condition")} {index + 1 - (excluded ? count : 0)}</legend>
               <label className="field-group stack-xs">{copy.fieldLabel}
                 <select className="select" data-testid={"simple-predicate-field-select" + suffix}
                   value={field} onChange={(e) => edit(initial(e.target.value as Field, draftSpec.trigger))}>
@@ -513,11 +538,11 @@ export function RuleSimpleEditorPanel({
                     </>}
                   </select>}
               </label>
-              <label><input type="checkbox" checked={negated} disabled={!negated && nodes >= 128}
-                onChange={() => edit(leaf, !negated)} /> {ru ? "Инвертировать условие" : "Negate condition"}</label>
-              {rows.length > 1 && <button className="btn" type="button"
-                onClick={() => replaceRows(rows.filter((_, i) => i !== index))}>
-                {ru ? "Удалить условие" : "Remove condition"}
+              {!excluded && <label><input type="checkbox" checked={negated} disabled={!negated && nodes >= 128}
+                onChange={() => edit(leaf, !negated)} /> {ru ? "Инвертировать условие" : "Negate condition"}</label>}
+              {(excluded || count > 1) && <button className="btn" type="button"
+                onClick={() => replaceRows(rows.filter((_, i) => i !== index), mode, exclusions.length - Number(excluded))}>
+                {excluded ? (ru ? "Удалить исключение" : "Remove exception") : (ru ? "Удалить условие" : "Remove condition")}
               </button>}
             </fieldset>;
           })}
@@ -526,8 +551,16 @@ export function RuleSimpleEditorPanel({
               : "Enter 1 to 256 characters per text condition."}
           </p>}
           <button className="btn" type="button" disabled={disabled || nodes >= 128}
-            data-testid="add-condition" onClick={() => replaceRows([...rows, initial("event.type", "")])}>
+            data-testid="add-condition" onClick={() => replaceRows([...rows.slice(0, count), initial("event.type", ""), ...exclusions])}>
             {ru ? "Добавить условие" : "Add condition"}
+          </button>
+          <p className="text-xs">{ru ? "При совпадении с любым исключением правило не сработает."
+            : "Any matching exception prevents this rule from matching."}</p>
+          <button type="button" className="btn" data-testid="add-exception"
+            disabled={disabled || nodes + (exclusions.length ? 2 : 3) > 128}
+            onClick={() => replaceRows([...rows, { op: "not", arg: initial("event.type", "") }],
+              mode, exclusions.length + 1)}>
+            {ru ? "Добавить исключение" : "Add exception"}
           </button>
         </>}
       </div>
