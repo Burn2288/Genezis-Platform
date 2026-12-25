@@ -33,6 +33,8 @@ use std::collections::BTreeSet;
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod personal;
+mod schedule;
+mod window;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) use personal::dispatch_personal;
 
@@ -555,7 +557,7 @@ pub fn handle_ticket_get_availability(
 
     Ok(PortalOutcome::read_only(wrap_ok(
         &req.request_id,
-        support_hours_to_wire(hours),
+        schedule::project(authority, portal, hours, ctx.now_secs),
         ctx.correlation_id,
     )))
 }
