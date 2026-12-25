@@ -5256,6 +5256,27 @@ impl BrowserSessionService {
             }
         }
         let dispatch_res = match child_id {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            "CR-12.capability.revoke.v1"
+                if req_val["input"]["target_kind"] == "INVITATION"
+                    && req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                        .is_some_and(|id| super::ft_projects::is_personal_project(state, id)) =>
+            {
+                if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                    || self.live_management.is_none() || session.telegram_user_id.is_none()
+                    || session.purpose != "STANDARD"
+                {
+                    return Err(BrowserSessionError::Forbidden("FT_CANCEL_DENIED"));
+                }
+                let scoped = self.ft_scoped_actor(
+                    &mut uow, &session.session_id, &session.access_token_hash,
+                ).await?;
+                let clock = uow.db_utc().await
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                management_ops::cancel_personal_invitation(
+                    state, &actor, &scoped, &uow, &clock, req_val,
+                )
+            }
             "CR-01.project.create.v1" => management_ops::handle_project_create(
                 &mut state.authority,
                 &mut state.ux_home,
@@ -6665,7 +6686,7 @@ impl BrowserSessionService {
             && session.telegram_user_id.is_some()
             && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
             && (matches!(child_id, "CR-11.ticket.get_availability.v1" | "FT.support.schedule.v1"
-                    | "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
+                    | "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1" | "CR-11.ticket.assign.v1"
                     | "CR-11.ticket.list.v1" | "CR-11.ticket.read.v1" | "CR-11.ticket.reopen.v1")
                 || child_id == "CR-19.portal.projection.v1"
                 || child_id.starts_with("CR-15.") || child_id.starts_with("CR-16."))

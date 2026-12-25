@@ -122,7 +122,7 @@ fn current(
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
         // The dedicated intent builder validates the community and draft.
-        "CR-04.form.publish.v1" | "CR-12.capability.invite.v1" => None,
+        "CR-04.form.publish.v1" | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
         "CR-01.resource.register.v1" if target == tenant => None,
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
         "CR-01.binding.stage.v1" => {
@@ -286,6 +286,8 @@ pub(crate) fn execute(
     }
     let result = if env.command_id == "CR-12.capability.invite.v1" {
         super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
+    } else if env.command_id == "CR-12.capability.revoke.v1" {
+        super::management_ops::ft_cancel_invitation_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-04.form.publish.v1" {
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
     } else {
