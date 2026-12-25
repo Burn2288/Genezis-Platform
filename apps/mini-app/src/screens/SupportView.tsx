@@ -65,9 +65,105 @@ function isVersionConflictCode(code: string): boolean {
   );
 }
 
+import { useHome } from "../state/homeContext";
 import { PersonalHelp } from "../components/PersonalHelp";
 
-export function SupportView(props: PortalScreenProps & { openProjects?: () => void }) {
+const ticketStates = new Map([
+  ["OPEN", "Открыто"],
+  ["CLOSED", "Закрыто"],
+  ["ASSIGNED", "В работе"],
+  ["ESCALATED", "Передано специалисту"],
+  ["REOPENED", "Открыто повторно"],
+]);
+const field = {
+  width: "100%",
+  minHeight: 48,
+  padding: 10,
+  font: "inherit",
+  color: "inherit",
+  background: "var(--bg-subtle, var(--bg-canvas))",
+  border: "1px solid var(--border-strong, var(--ink-secondary))",
+  borderRadius: 12,
+  boxSizing: "border-box",
+} as const;
+function formatTime(value: string) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })
+    : "";
+}
+function Message({
+  own,
+  body,
+  time,
+}: {
+  own: boolean;
+  body: string;
+  time: string;
+}) {
+  return (
+    <article
+      style={{
+        background: own ? "var(--accent-soft)" : "var(--bg-subtle, var(--bg-canvas))",
+        borderRadius: 14,
+        padding: 12,
+      }}
+    >
+      <strong>{own ? "Вы" : "Поддержка"}</strong>{" "}
+      <small>{formatTime(time)}</small>
+      <p style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>{body}</p>
+    </article>
+  );
+}
+
+type SupportProps = PortalScreenProps & { openProjects?: () => void };
+export function SupportView(props: SupportProps) {
+  return props.openProjects ? (
+    <PersonalSupport {...props} openProjects={props.openProjects} />
+  ) : (
+    <SupportWorkspace {...props} />
+  );
+}
+
+function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
+  const home = useHome();
+  const communityId = home.activeCommunityId;
+  if (home.viewState === "LOADING")
+    return <p role="status">Загружаем обращения…</p>;
+  if (
+    home.lastError ||
+    !communityId ||
+    !props.subjectId ||
+    !props.activeTenantId ||
+    home.homeContext?.subject_id !== props.subjectId ||
+    home.homeContext.active_project_id !== props.activeTenantId ||
+    home.homeContext.active_community_id !== communityId ||
+    home.activeProject?.project_id !== props.activeTenantId ||
+    home.activeProject.community_id !== communityId ||
+    home.homeRead?.community_id !== communityId
+  )
+    return (
+      <PersonalHelp
+        openProjects={props.openProjects}
+        retry={() => void home.refreshHome()}
+      />
+    );
+  return (
+    <SupportWorkspace
+      key={JSON.stringify([props.subjectId, props.activeTenantId, communityId])}
+      {...props}
+      communityId={communityId}
+    />
+  );
+}
+
+function SupportWorkspace(props: SupportProps & { communityId?: string }) {
+  const [advanced, setAdvanced] = useState(false);
+  const [composing, setComposing] = useState(false);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [restriction, setRestriction] = useState("");
+  const [replies, setReplies] = useState<Record<string, string>>({});
   const { locale, activeTenantId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
@@ -132,12 +228,19 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
 
       try {
         const env = await fetchPortalProjection(activeTenantId, {
+          communityId: props.communityId,
           signal: opts?.signal,
         });
         if (opts?.signal?.aborted) {
           return;
         }
         const data = env.result;
+        if (props.communityId && (data.community_id !== props.communityId ||
+          data.tenant_id !== activeTenantId || data.subject_id !== props.subjectId)) {
+          setProjection(null);
+          setPhase("FORBIDDEN");
+          return;
+        }
         setProjection(data);
 
         const candidateId =
@@ -147,7 +250,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
           : undefined;
         const nextTicketId = found
           ? found.ticket_id
-          : (data.tickets[0]?.ticket_id ?? "");
+          : props.communityId ? "" : (data.tickets[0]?.ticket_id ?? "");
         selectedTicketRef.current = nextTicketId;
         setSelectedTicketId(nextTicketId);
 
@@ -183,7 +286,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce],
+    [activeTenantId, announce, props.communityId, props.subjectId],
   );
 
   useEffect(() => {
@@ -195,22 +298,24 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
   }, [loadWorkspace]);
 
   const effectivePermitted = useMemo(() => {
-    const set = new Set<string>(permittedActions);
+    const set = new Set<string>(props.communityId && projection ? [] : permittedActions);
     if (projection) {
       for (const action of projection.permitted_actions) {
         set.add(action);
       }
     }
     return set;
-  }, [permittedActions, projection]);
+  }, [permittedActions, projection, props.communityId]);
 
   const isTeam =
+    (!!props.openProjects && effectivePermitted.has("portal.support.team")) ||
     effectivePermitted.has("portal.support.manage") ||
     effectivePermitted.has("support.ticket.manage") ||
     effectivePermitted.has("portal.support.appeal_review") ||
     effectivePermitted.has("moderation.case.act");
 
   const canAppeal =
+    (!!props.openProjects && effectivePermitted.has("portal.support.appeal")) ||
     effectivePermitted.has("portal.support.appeal_review") ||
     effectivePermitted.has("support.appeal.review") ||
     isTeam;
@@ -266,15 +371,28 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
         if (opts?.clearDiagnosticsOnError) {
           setLastDiagnostics(null);
         }
-        if (isApiError(err) && isVersionConflictCode(err.code)) {
+        const conflict =
+          isApiError(err) &&
+          (isVersionConflictCode(err.code) ||
+            err.code === "TICKET_VERSION_CONFLICT" ||
+            err.httpStatus === 409);
+        if (conflict) {
           await loadWorkspace({ silent: true });
         }
-        setError(mapActionError(err));
+        setError(
+          props.communityId
+            ? conflict
+              ? "Обращение изменилось. Проверьте историю перед повторной отправкой."
+              : isApiError(err) && err.httpStatus === 403
+                ? "Нет доступа к этому действию. Обновите историю."
+                : "Не удалось подтвердить отправку. Проверьте историю перед повторной попыткой."
+            : mapActionError(err),
+        );
       } finally {
         setBusy(false);
       }
     },
-    [busy, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
+    [busy, props.communityId, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
   );
 
   const handleSelectTicket = useCallback((ticketId: string) => {
@@ -292,13 +410,17 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
     }) => {
       void runAction(async () => {
         const res = await createSupportTicket(activeTenantId, {
-          communityId: p.communityId || projection?.community_id || "comm-alpha",
+          communityId: props.communityId || p.communityId || projection?.community_id || "comm-alpha",
           kind: p.kind,
           subjectTitle: p.subjectTitle,
           body: p.body,
           restrictionId: p.restrictionId,
           expectedVersion: Math.max(1, projection?.state_version ?? 1),
         });
+        setComposing(false);
+        setBody("");
+        setTitle("");
+        setRestriction("");
         const newId = res.result.ticket.ticket_id;
         selectedTicketRef.current = newId;
         setSelectedTicketId(newId);
@@ -308,7 +430,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
         };
       });
     },
-    [activeTenantId, copy.support.ticketCreated, projection, runAction],
+    [activeTenantId, props.communityId, copy.support.ticketCreated, projection, runAction],
   );
 
   const handleAssignTicket = useCallback(
@@ -338,6 +460,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
           visibility,
           expectedVersion: ticketVersionFor(ticketId),
         });
+        setReplies((previous) => ({ ...previous, [ticketId]: "" }));
         return {
           preferredTicketId: ticketId,
           message: copy.support.ticketReplied,
@@ -390,6 +513,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
           body,
           expectedVersion: ticketVersionFor(ticketId),
         });
+        setReplies((previous) => ({ ...previous, [ticketId]: "" }));
         return {
           preferredTicketId: ticketId,
           message: copy.support.ticketReopened,
@@ -546,6 +670,284 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
   if (props.openProjects && phase === "LOADING") {
     return <p role="status">Проверяем доступ к обращениям…</p>;
   }
+  if (props.openProjects && !projection) {
+    return <PersonalHelp openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
+  }
+
+  const staff = isTeam || canAppeal || isOpEligible;
+  if (props.openProjects && projection && !(staff && advanced)) {
+    const mine = projection.tickets
+      .filter(
+        (t) =>
+          t.tenant_id === activeTenantId &&
+          t.community_id === projection.community_id &&
+          t.author_subject_id === props.subjectId,
+      )
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    const ticket =
+      mine.find((t) => t.ticket_id === selectedTicketId) ?? mine[0];
+    const restrictions = projection.appealable_restrictions.filter(
+      (r) =>
+        r.tenant_id === activeTenantId &&
+        r.community_id === projection.community_id &&
+        r.subject_id === props.subjectId &&
+        !r.appeal_ticket_id,
+    );
+    const appealId =
+      restrictions.find((r) => r.restriction_id === restriction)
+        ?.restriction_id ?? "";
+    const writable = projection.permitted_actions.includes(
+      "portal.support.self",
+    );
+    const replyAllowed =
+      writable || projection.permitted_actions.includes("portal.support.team");
+    const reply =
+      ticket && Object.hasOwn(replies, ticket.ticket_id)
+        ? replies[ticket.ticket_id]
+        : "";
+    const closed = ticket?.state === "CLOSED";
+    const disabled = busy || isOffline;
+    const reset = () => {
+      setFeedback(null);
+      setError(null);
+      setComposing(false);
+    };
+    return (
+      <section
+        className="stack-md"
+        data-testid="support-view"
+        style={{
+          overflowWrap: "anywhere",
+          minWidth: 0,
+          width: "100%",
+          maxWidth: 760,
+          marginInline: "auto",
+        }}
+      >
+        <h1>Поддержка</h1>
+        <section className="at-box">
+          <h2>Мои обращения</h2>
+          {isOffline && (
+            <p role="alert">
+              Нет связи. Показана последняя загруженная история.
+            </p>
+          )}
+          {!mine.length && <p>У вас пока нет обращений.</p>}
+          {!!mine.length && (
+            <div
+              style={{
+                display: "grid",
+                gap: 8,
+                maxHeight: "32vh",
+                overflowY: "auto",
+              }}
+            >
+              {mine.map((t) => (
+                <button
+                  key={t.ticket_id}
+                  data-testid={`ticket-row-${t.ticket_id}`}
+                  disabled={busy}
+                  aria-pressed={!composing && ticket === t}
+                  style={{
+                    textAlign: "left",
+                    background:
+                      !composing && ticket === t
+                        ? "var(--accent-soft)"
+                        : "var(--bg-subtle, var(--bg-canvas))",
+                    color: "inherit",
+                  }}
+                  onClick={() => {
+                    reset();
+                    handleSelectTicket(t.ticket_id);
+                  }}
+                >
+                  {t.subject_title}
+                  <br />
+                  <small>
+                    {ticketStates.get(t.state) ?? "Статус уточняется"} ·{" "}
+                    {formatTime(t.updated_at)}
+                  </small>
+                </button>
+              ))}
+            </div>
+          )}
+          {writable && !composing && (
+            <button
+              disabled={disabled}
+              onClick={() => {
+                reset();
+                setComposing(true);
+              }}
+            >
+              Новое обращение
+            </button>
+          )}
+          {!replyAllowed && <p>Доступен только просмотр истории.</p>}
+          <button
+            style={{ background: "transparent", color: "inherit" }}
+            disabled={busy}
+            onClick={() => {
+              reset();
+              void loadWorkspace();
+            }}
+          >
+            Обновить историю
+          </button>
+        </section>
+        {composing && writable ? (
+          <form
+            className="at-box"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!title.trim() || !body.trim() || disabled) return;
+              handleCreateTicket({
+                communityId: projection.community_id,
+                kind: appealId ? "APPEAL" : "GENERAL",
+                restrictionId: appealId || null,
+                subjectTitle: title.trim(),
+                body: body.trim(),
+              });
+            }}
+          >
+            <h2>Новое обращение</h2>
+            {restrictions.length > 0 && (
+              <label>
+                Что случилось?
+                <select
+                  style={field}
+                  value={appealId}
+                  disabled={disabled}
+                  onChange={(e) => setRestriction(e.target.value)}
+                >
+                  <option value="">Вопрос в поддержку</option>
+                  {restrictions.map((r) => (
+                    <option key={r.restriction_id} value={r.restriction_id}>
+                      Обжаловать ограничение от {formatTime(r.created_at)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              Тема
+              <input
+                required
+                maxLength={256}
+                disabled={disabled}
+                style={field}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </label>
+            <label>
+              Сообщение
+              <textarea
+                required
+                rows={4}
+                maxLength={2048}
+                disabled={disabled}
+                style={field}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+            </label>
+            <small>Не отправляйте пароли, токены и коды подтверждения.</small>
+            <button disabled={disabled || !title.trim() || !body.trim()}>
+              Отправить обращение
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              style={{ background: "transparent", color: "inherit" }}
+              onClick={() => {
+                reset();
+                setTitle("");
+                setBody("");
+                setRestriction("");
+              }}
+            >
+              Отмена
+            </button>
+          </form>
+        ) : (
+          ticket && (
+            <section className="at-box">
+              <h2>{ticket.subject_title}</h2>
+              <Message own body={ticket.body} time={ticket.created_at} />
+              {ticket.messages
+                .filter((m) => m.visibility === "PUBLIC")
+                .map((m) => (
+                  <Message
+                    key={m.message_id}
+                    own={m.author_subject_id === props.subjectId}
+                    body={m.body}
+                    time={m.created_at}
+                  />
+                ))}
+              {closed && <p>Обращение закрыто. {ticket.resolution_note}</p>}
+              {replyAllowed && (
+                <form
+                  className="stack-sm"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const text = reply.trim();
+                    if (!text || disabled) return;
+                    handleSelectTicket(ticket.ticket_id);
+                    if (closed) handleReopenTicket(ticket.ticket_id, text);
+                    else handleReplyTicket(ticket.ticket_id, text, "PUBLIC");
+                  }}
+                >
+                  <label>
+                    {closed ? "Почему вопрос ещё не решён?" : "Ваш ответ"}
+                    <textarea
+                      style={field}
+                      rows={3}
+                      required
+                      maxLength={2048}
+                      disabled={disabled}
+                      value={reply}
+                      onChange={(e) =>
+                        setReplies({
+                          ...replies,
+                          [ticket.ticket_id]: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  <button disabled={disabled || !reply.trim()}>
+                    {closed ? "Открыть снова" : "Отправить ответ"}
+                  </button>
+                </form>
+              )}
+            </section>
+          )
+        )}
+        {busy ? (
+          <p role="status">Отправляем…</p>
+        ) : error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          feedback && <p role="status">{feedback}</p>
+        )}
+        <div className="at-box">
+          {staff && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                reset();
+                setAdvanced(true);
+              }}
+            >
+              Рабочая панель поддержки
+            </button>
+          )}
+          <button disabled={busy} onClick={props.openProjects}>
+            К проектам
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       className="portal-workspace stack-md"
@@ -553,6 +955,7 @@ export function SupportView(props: PortalScreenProps & { openProjects?: () => vo
       aria-label={copy.support.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
+      {props.openProjects && <div className="at-box"><button disabled={busy} onClick={() => setAdvanced(false)}>Мои обращения</button></div>}
       {/* Header */}
       <header
         className="card portal-card stack-sm"

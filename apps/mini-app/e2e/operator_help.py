@@ -21,6 +21,16 @@ with sync_playwright() as pw:
     portal = show_history = False
     base = 'https://local.invalid/app/'
 
+    now = '2026-01-02T10:00:00Z'
+    rights = ['portal.support.self']
+    mode = 'ready'
+    writes = []
+
+    def ticket(key, title, state='OPEN'):
+        return dict(ticket_id=key, subject_title=title, kind='GENERAL', body='Первый вопрос',
+                    tenant_id='p4', community_id='c4', author_subject_id='private-user',
+                    state=state, version=1, messages=[], created_at=now, updated_at=now)
+
     def serve(route):
         path = urlparse(route.request.url).path
         if path.startswith('/app/assets/'):
@@ -54,12 +64,46 @@ with sync_playwright() as pw:
             return ok(dict(community_id='c4', name='Читатели', description='', publication_state='PUBLISHED',
                            actions=[], grant=dict(state='NONE'), observation='UNKNOWN',
                            permitted_actions=[dict(command_id='portal.read', resource_id=None)] if portal else []))
-        if portal and 'portal.projection' in path and show_history:
-            return ok(dict(permitted_actions=[], diagnostic_refs=[], redacted_diagnostics=[],
-                           hours=dict(available_now=False, schedule_label='Пн', timezone='UTC', response_sla_minutes=60),
-                           tickets=[dict(ticket_id='past', subject_title='Помощь с группой', kind='SUPPORT',
-                                         state='CLOSED', version=1, messages=[])],
-                           appealable_restrictions=[], op_cases=[], jit_grants=[]))
+        if portal and 'portal.projection' in path and show_history and route.request.post_data_json['input'].get('community_id'):
+            q = route.request.post_data_json
+            assert q['scope']['tenant_id'] == 'p4' and q['input']['community_id'] == 'c4'
+            if mode == 'error':
+                return route.fulfill(status=500, json={})
+            if mode == 'denied':
+                return route.fulfill(status=403, json={})
+            return ok(dict(permitted_actions=rights, diagnostic_refs=[], redacted_diagnostics=[],
+                           subject_id='other' if mode == 'foreign' else 'private-user',
+                           tenant_id='p4', community_id='c4', state_version=9,
+                           hours=dict(community_id='c4', available_now=False, schedule_label='Пн',
+                                      timezone='UTC', response_sla_minutes=60),
+                           tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
+        if 'CR-11.ticket.' in path:
+            q = route.request.post_data_json
+            assert q['scope']['tenant_id'] == 'p4' and q['idempotency_key']
+            data = q['input']
+            op = path.split('ticket.')[1].split('.')[0]
+            writes.append(op)
+            if op == 'create':
+                assert q['expected_version'] == 9
+                assert data == dict(subject_title='Новая тема', body='Вопрос', kind='GENERAL', community_id='c4')
+                current = ticket('new', data['subject_title'])
+                current.update(body=data['body'])
+                tickets.append(current)
+            else:
+                current = next(t for t in tickets if t['ticket_id'] == data['ticket_id'])
+                assert q['expected_version'] == current['version']
+                if op == 'reply':
+                    assert data['visibility'] == 'PUBLIC' and current['state'] != 'CLOSED'
+                else:
+                    assert op == 'reopen' and current['state'] == 'CLOSED'
+                    current.update(state='REOPENED')
+                if mode == 'conflict':
+                    current['version'] += 1
+                    return route.fulfill(status=409, json=dict(code='TICKET_VERSION_CONFLICT'))
+                current['messages'].append(dict(message_id=str(len(writes)), visibility='PUBLIC',
+                    author_subject_id='private-user', body=data['body'], created_at=now))
+                current['version'] += 1
+            return ok(dict(ticket=current, state_version=10))
         if 'preferences.read' not in path:
             calls.append(path)
         route.fulfill(status=403, json={})
@@ -103,9 +147,65 @@ with sync_playwright() as pw:
     page.get_by_test_id('profile-view').wait_for()
     expect(main).to_contain_text('Платформа администратора')
     show_history = True
-    click('Поддержка')
-    page.get_by_test_id('support-view').wait_for()
-    expect(page.get_by_test_id('ticket-row-past')).to_contain_text('Помощь с группой')
-    expect(topics).to_have_count(0)
+    for width in (320, 1280):
+        page.set_viewport_size(dict(width=width, height=800))
+        rights = ['portal.support.self']
+        mode = 'ready'
+        writes.clear()
+        past = ticket('past', 'Помощь с группой', 'CLOSED')
+        past['messages'] = [dict(message_id=v, author_subject_id='staff', visibility=v,
+                                 body=text, created_at=now) for v, text in
+                            [('PUBLIC', 'Ответ поддержки'), ('INTERNAL', 'Скрытая заметка')]]
+        tickets = [past, dict(past, ticket_id='foreign', author_subject_id='other', subject_title='Чужое')]
+        tickets.extend(ticket(str(n), 'ДлиннаяТема' * 12) for n in range(8))
+        click('Поддержка')
+        expect(page.get_by_test_id('ticket-row-past')).to_contain_text('Помощь с группой')
+        expect(main).to_contain_text('Ответ поддержки')
+        assert all(word not in main.inner_text() for word in ('Скрытая', 'Чужое', 'private-', 'CLOSED'))
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_label('Почему вопрос ещё не решён?').fill('Остался вопрос')
+        click('Открыть снова')
+        expect(main).to_contain_text('Остался вопрос')
+        answer = page.get_by_label('Ваш ответ')
+        answer.fill('Дополнение')
+        mode = 'conflict'
+        click('Отправить ответ')
+        expect(main.get_by_role('alert')).to_contain_text('Проверьте историю')
+        expect(answer).to_have_value('Дополнение')
+        mode = 'ready'
+        click('Отправить ответ')
+        expect(main).to_contain_text('Дополнение')
+        expect(answer).to_have_value('')
+        click('Новое обращение')
+        main.get_by_label('Тема', exact=True).fill('Новая тема')
+        main.get_by_label('Сообщение', exact=True).fill('Вопрос')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        click('Отправить обращение')
+        expect(page.get_by_test_id('ticket-row-new')).to_have_attribute('aria-pressed', 'true')
+        assert writes == ['reopen', 'reply', 'reply', 'create']
+        rights = ['portal.support.read']
+        tickets = []
+        click('Обновить историю')
+        expect(main).to_contain_text('У вас пока нет обращений')
+        assert not main.locator('textarea').count()
+        rights = ['portal.support.team']
+        click('Обновить историю')
+        click('Рабочая панель поддержки')
+        page.get_by_test_id('ticket-kind-select').wait_for()
+        click('Мои обращения')
+        mode = 'error'
+        click('Обновить историю')
+        expect(main).to_contain_text('Не удалось загрузить обращения')
+        mode = 'ready'
+        click('Повторить попытку')
+        click('Рабочая панель поддержки')
+        click('Мои обращения')
+        for mode in ('foreign', 'denied'):
+            click('Обновить историю')
+            expect(topics).to_have_count(6)
+            click('Профиль')
+            if mode == 'foreign':
+                mode = 'ready'
+                click('Поддержка')
     assert not errors, errors
-    print('PASS help, profile, navigation and portal permissions at 320px')
+    print('PASS personal help, ticket history, reopen, conflict, reply, create, roles and denial at 320/1280')
