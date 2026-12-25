@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { personalProjects, type Workspace } from "../api/ftProjects";
+import { useHome } from "../state/homeContext";
+import { useEffect, useRef, useState } from "react";
 import { parseFormText, readCommunityHome } from "../api/onboarding";
 import type { HomeReadResult } from "../api/types";
 import { SafeDialog } from "../components/SafeDialog";
@@ -59,6 +61,8 @@ function CommunityText({ home }: { home: HomeReadResult }) {
 export function CommunityPage({ project, community, application, settings }: Props) {
   const { locale } = useI18n();
   const en = locale === "en";
+  const context = useHome();
+  const [editing, edit] = useState(false);
   const [home, setHome] = useState<HomeReadResult>();
   const [failed, fail] = useState(false);
   const [preview, show] = useState(false);
@@ -99,13 +103,106 @@ export function CommunityPage({ project, community, application, settings }: Pro
   return (
     <section className="at-box">
       <CommunityText home={home} />
+      {settings && context.activeProject?.presentation_role === "OWNER" && project.startsWith("ft-project-") && (
+        <CommunityEditor project={project} community={community} home={home} en={en}
+          editing={editing} edit={edit} saved={() => void context.refreshHome()} />
+      )}
+      {!editing && <>
       {settings && <button onClick={() => refresh(true)}>{en ? "Preview community" : "Предпросмотр сообщества"}</button>}
       {!unpublished && application && <button onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
       {canEdit && <button onClick={settings}>{en ? "Form settings" : "Настройки анкеты"}</button>}
       <button className="at-link" onClick={() => refresh()}>{en ? "Refresh" : "Обновить"}</button>
+      </>}
       <SafeDialog open={preview} title={en ? "Participant view" : "Как видит участник"} onClose={() => show(false)}>
         <CommunityText home={home} />
       </SafeDialog>
     </section>
+  );
+}
+
+
+function CommunityEditor({ project, community, home, en, editing, edit, saved }: {
+  project: string; community: string; home: HomeReadResult; en: boolean;
+  editing: boolean; edit: (value: boolean) => void; saved: () => void;
+}) {
+  const [version, setVersion] = useState<number>();
+  const [name, rename] = useState(home.name);
+  const [description, describe] = useState(home.description);
+  const [error, fail] = useState("");
+  const [busy, wait] = useState(false);
+  const writing = useRef(false);
+  const controller = useRef<AbortController | null>(null);
+
+  function selected(w: Workspace) {
+    return w.selected_project_id === project && w.projects.find(p =>
+      p.project_id === project && p.community_id === community && p.state === "ACTIVE" &&
+      !p.links_stale && typeof p.description === "string");
+  }
+
+  useEffect(() => {
+    const abort = new AbortController();
+    controller.current = abort;
+    personalProjects({ op: "list" }, abort.signal).then(w => {
+      const card = selected(w);
+      if (!abort.signal.aborted && card && card.name === home.name && card.description === home.description)
+        setVersion(w.version);
+    }).catch(() => {
+      if (!abort.signal.aborted) fail(en ? "Could not check editing access. Refresh this page."
+        : "Не удалось проверить доступ к редактированию. Нажмите «Обновить».");
+    });
+    return () => abort.abort();
+  }, [project, community, home, en]);
+
+  const title = name.trim();
+  const text = description.trim();
+  const invalid = !title || Array.from(title).length > 120 || Array.from(text).length > 2048 ||
+    /\p{Cc}/u.test(title + text.replaceAll("\n", ""));
+  async function submit() {
+    const signal = controller.current?.signal;
+    if (!signal || signal.aborted || writing.current || version === undefined || invalid) return;
+    writing.current = true;
+    wait(true);
+    try {
+      const result = await personalProjects({ op: "edit", project_id: project,
+        expected_version: version, name: title, description: text }, signal);
+      if (signal.aborted) return;
+      if (!selected(result)) throw Error();
+      edit(false);
+      saved();
+    } catch (e) {
+      if (signal.aborted) return;
+      setVersion(undefined);
+      edit(false);
+      fail(e instanceof Error && e.message === "409"
+        ? (en ? "Project changed. Refresh before editing." : "Проект изменился. Нажмите «Обновить» перед редактированием.")
+        : (en ? "Save not confirmed. Refresh and check the current details."
+              : "Сохранение не подтверждено. Нажмите «Обновить» и проверьте данные."));
+    }
+  }
+  if (error) return <p role="alert">{error}</p>;
+  if (version === undefined) return null;
+  if (!editing) return <button onClick={() => edit(true)}>
+    {en ? "Edit community details" : "Изменить название и описание"}
+  </button>;
+  return (
+    <form className="stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <p>{en ? "These changes also update the project. Members can see the description."
+        : "Название и описание изменятся и в проекте. Описание видно участникам."}</p>
+      <label>{en ? "Community name" : "Название сообщества"}
+        <input className="field-input" required disabled={busy} value={name} onChange={e => rename(e.target.value)} />
+      </label>
+      <label>{en ? "Community description" : "Описание сообщества"}
+        <textarea className="field-input" rows={4} disabled={busy} value={description}
+          onChange={e => describe(e.target.value)} />
+      </label>
+      {invalid && <p role="alert">{en ? "Use 1–120 characters for the name and up to 2048 for the description. Remove control characters."
+        : "Название должно содержать от 1 до 120 символов, описание — до 2048. Уберите управляющие символы."}</p>}
+      <button type="submit" disabled={busy || invalid || (title === home.name && text === home.description)}>
+        {en ? "Save changes" : "Сохранить изменения"}
+      </button>
+      <button type="button" disabled={busy} onClick={() => {
+        rename(home.name); describe(home.description); edit(false);
+      }}>{en ? "Cancel" : "Отмена"}</button>
+    </form>
   );
 }

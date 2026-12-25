@@ -15,7 +15,9 @@ with sync_playwright() as pw:
     page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
-    errors, calls = [], []
+    errors, calls, writes = [], [], []
+    details = dict(name='Читатели', description='Читаем вместе')
+    workspace = dict(version=6, selected_project_id=TENANT)
     page.on('pageerror', lambda error: errors.append(str(error)))
 
     def serve(route):
@@ -41,10 +43,25 @@ with sync_playwright() as pw:
         if 'preferences.read' in path:
             return route.fulfill(status=403, json={})
         if 'FT.projects' in path:
-            return ok(dict(version=0, selected_project_id=None, projects=[]))
+            cmd = route.request.post_data_json
+            assert role == 'OWNER'
+            if cmd['op'] == 'edit':
+                assert route.request.headers['x-csrf-token'] == 'fixture'
+                assert cmd == dict(op='edit', project_id=TENANT, expected_version=6,
+                                   name='Новый клуб', description='Первая строка\nВторая строка')
+                writes.append(cmd)
+                if len(writes) == 1:
+                    return route.fulfill(status=409, json={})
+                details.update(name=cmd['name'], description=cmd['description'])
+                workspace['version'] += 1
+            else:
+                assert cmd == dict(op='list')
+            return ok(dict(**workspace, projects=[dict(**details, project_id=TENANT,
+                           community_id=COMMUNITY, state='ACTIVE', step='resource', version=2,
+                           resource_id=None, binding_id=None, links_stale=False)]))
         q = route.request.post_data_json
         if 'home.context' in path:
-            project = dict(project_id=TENANT, name='Проект', version=2, state='ACTIVE',
+            project = dict(project_id=TENANT, name=details['name'], version=2, state='ACTIVE',
                            community_id=COMMUNITY, presentation_role=role, default_locale='ru')
             return ok(dict(subject_id=actor, projects=[project], active_project_id=TENANT,
                            active_community_id=COMMUNITY))
@@ -52,7 +69,7 @@ with sync_playwright() as pw:
             assert q['scope'] == SCOPE and q['input'] == dict(community_id=COMMUNITY)
             calls.append(mode)
             return ok(dict(community_id='other' if mode == 'foreign' else COMMUNITY,
-                           name='Читатели', description='Читаем вместе',
+                           **details,
                            publication_state='UNCONFIGURED' if mode == 'empty' else 'PUBLISHED',
                            rules_version=version, rules=dict(form_id='public-form', rules_text=content,
                            rules_version=1 if mode == 'mixed' else version, locale='ru', locale_fallback=False),
@@ -72,10 +89,35 @@ with sync_playwright() as pw:
     for label in ('Читатели', 'Читаем вместе', 'Добро пожаловать', 'Версия правил 2 · RU', 'Уважайте друг друга.'):
         expect(card).to_contain_text(label)
     expect(card).not_to_contain_text('Как вы нас нашли?')
+    edit = button('Изменить название и описание')
+    save = button('Сохранить изменения')
+    name = page.get_by_role('textbox', name='Название сообщества', exact=True)
+    description = page.get_by_role('textbox', name='Описание сообщества', exact=True)
+    edit.click()
+    expect(name).to_have_value('Читатели')
+    expect(description).to_have_value('Читаем вместе')
+    name.fill('  ')
+    expect(save).to_be_disabled()
+    button('Отмена').click()
+    assert not writes
+    for attempt in range(2):
+        edit.click()
+        name.fill(' Новый клуб ')
+        description.fill('Первая строка\nВторая строка')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        save.click()
+        if attempt == 0:
+            expect(page.get_by_role('alert').filter(has_text='Проект изменился')).to_be_visible()
+            expect(edit).to_have_count(0)
+            button('Обновить').click()
+    expect(card).to_contain_text('Новый клуб')
+    expect(card).to_contain_text('Вторая строка')
+    assert len(writes) == 2
     version, content = 3, RULES.replace('Уважайте друг друга.', 'Новые правила.')
     before = len(calls)
     button('Предпросмотр сообщества').click()
     dialog = page.get_by_role('dialog')
+    expect(dialog).to_contain_text('Новый клуб')
     expect(dialog).to_contain_text('Новые правила.')
     expect(dialog).to_contain_text('Версия правил 3')
     expect(dialog).not_to_contain_text('Настройки анкеты')
@@ -100,6 +142,8 @@ with sync_playwright() as pw:
     expect(card).to_contain_text('Добро пожаловать')
     expect(button('Предпросмотр сообщества')).to_have_count(0)
     expect(button('Настройки анкеты')).to_have_count(0)
+    expect(edit).to_have_count(0)
+    assert len(writes) == 2
     assert not errors, errors
     browser.close()
     print('OPERATOR_COMMUNITY_OK')
