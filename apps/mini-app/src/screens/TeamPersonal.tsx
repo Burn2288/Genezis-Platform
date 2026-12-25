@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
-import { acceptCapability, listTeam } from "../api/management";
+import { prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
+import { acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
 import type { TeamInvitationItem, TeamListResult } from "../api/types";
 import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
@@ -179,8 +180,7 @@ export function TeamPersonal(props: TeamViewProps) {
   return <Roster {...props} subject={session.subjectId} name={project.name} />;
 }
 
-// Telegram sessions cannot obtain the browser proof required for CR-12
-// invite/revoke. A delegation right alone does not enable those actions.
+
 function Roster({
   tenantId,
   subject,
@@ -192,6 +192,7 @@ function Roster({
   const role = (key: string) => roles[key]?.[locale] ?? roles.MEMBER[locale];
   const label = (cap: string) => rights[cap]?.[locale] ?? copy.otherPermission;
   const [team, setTeam] = useState<TeamListResult>();
+  const [sentInvite, setSentInvite] = useState(false);
   const [byCode, setByCode] = useState(false);
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState<Notice[]>([]);
@@ -201,6 +202,7 @@ function Roster({
   async function refresh(accepted = false) {
     const request = ++seq.current;
     setBusy(true);
+    setSentInvite(false);
     const messagesAfterAccept: Notice[] = accepted ? ["accepted"] : [];
     setNotice(messagesAfterAccept);
     setByCode(false);
@@ -342,7 +344,7 @@ function Roster({
       <div style={row}>
         <h1>{copy.title}</h1>
         <div className="at-tabs">
-          <button disabled={busy} onClick={() => void refresh()}>
+          <button disabled={busy} onClick={() => { if (!writing.current) void refresh(); }}>
             {copy.refresh}
           </button>
         </div>
@@ -435,6 +437,17 @@ function Roster({
               </details>
             ))}
           </section>
+          {sentInvite && <p role="status">{locale === "ru"
+            ? "Приглашение отправлено. Права появятся после принятия."
+            : "Invitation sent. Permissions take effect after acceptance."}</p>}
+          {!busy && teamInviteOptions(team, subject).length > 0 && (
+            <TeamInvite team={team} subject={subject} lock={value => {
+              writing.current = value;
+            }} sent={async () => {
+              await refresh();
+              setSentInvite(true);
+            }} />
+          )}
           {sent.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.pending}</h2>
@@ -452,5 +465,113 @@ function Roster({
         </>
       )}
     </>
+  );
+}
+
+function TeamInvite({ team, subject, lock, sent }: {
+  team: TeamListResult;
+  subject: string;
+  lock: (value: boolean) => void;
+  sent: () => Promise<void>;
+}) {
+  const { locale } = useI18n();
+  const ru = locale === "ru";
+  const [number, change] = useState("");
+  const [role, choose] = useState("MEMBER");
+  const [selected, select] = useState<string[]>([]);
+  const [message, report] = useState("");
+  const [waiting, wait] = useState(false);
+  const [unknown, block] = useState(false);
+  const [pending, review] = useState<{
+    request: ReturnType<typeof teamInviteRequest>;
+    challenge: Awaited<ReturnType<typeof confirmDevice>>;
+  }>();
+  const live = useRef(false);
+  const running = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    return () => { live.current = false; };
+  }, []);
+  const recipient = "subj-tg-" + number;
+  const existing = team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE");
+  const options = teamInviteOptions(team, subject);
+  async function submit() {
+    if (running.current || unknown || existing) return;
+    running.current = true;
+    lock(true);
+    wait(true);
+    report("");
+    let sending = false;
+    try {
+      if (!pending) {
+        const request = teamInviteRequest(team, subject, recipient, role, selected);
+        const device = await prepareDevice(subject, team.project_id);
+        if (!live.current) return;
+        const challenge = await confirmDevice(device, teamInviteCommand, request);
+        // Device enrollment belongs to the project connection flow.
+        if (challenge.enrolling || !device.saved) throw Error();
+        if (live.current) review({ request, challenge });
+        return;
+      }
+      const { request, challenge } = pending;
+      review(undefined);
+      const proof = await proveDevice(challenge.device, teamInviteCommand, request,
+        challenge.challenge, challenge.expires, () => live.current);
+      if (!live.current || Date.now() >= challenge.expires) return;
+      sending = true;
+      await submitTeamInvite(request, proof);
+      if (live.current) await sent();
+    } catch (err) {
+      if (!live.current) return;
+      if (sending && (!isApiError(err) || err.unknown || err.offline)) {
+        block(true);
+        report(ru ? "Результат неизвестен. Обновите команду перед повтором."
+          : "Outcome unknown. Refresh the team before retrying.");
+      } else {
+        report(ru ? "Не удалось подтвердить действие. Приглашение не отправлено."
+          : "Could not confirm this action. Invitation not sent.");
+      }
+    } finally {
+      running.current = false;
+      lock(false);
+      if (live.current) wait(false);
+    }
+  }
+  return (
+    <details className="at-box">
+      <summary style={summary}>{ru ? "Роль и права нового участника" : "New member role and permissions"}</summary>
+      <form style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
+        <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
+          : "Roles grant no permissions. Selected permissions apply after acceptance."}</p>
+        <fieldset disabled={waiting || unknown || !!pending} style={stack}>
+          <label>{ru ? "Номер пользователя Telegram" : "Telegram user ID"}
+            <input required inputMode="numeric" pattern="[1-9][0-9]{0,15}" maxLength={16}
+              autoComplete="off" value={number} onChange={e => change(e.target.value)} />
+          </label>
+          {existing && <p>{ru ? "Уже в команде" : "Already on the team"}</p>}
+          <label>{ru ? "Роль" : "Role"}
+            <select value={role} onChange={e => choose(e.target.value)}>
+              {["MEMBER", "MODERATOR", "ADMIN"].map(r => <option key={r} value={r}>{roles[r][locale]}</option>)}
+            </select>
+          </label>
+          {options.map(c => (
+            <label key={c}>
+              <input type="checkbox" checked={selected.includes(c)}
+                onChange={e => select(e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
+              {rights[c][locale]}
+            </label>
+          ))}
+        </fieldset>
+        <p>{ru ? "Нужно подтверждение на привязанном устройстве." : "Confirmation on a linked device is required."}</p>
+        {message && <p role="status">{message}</p>}
+        <button disabled={waiting || unknown || existing || !selected.length || !number}>
+          {pending ? (ru ? "Подтвердить и отправить" : "Confirm and send")
+            : (ru ? "Проверить возможность приглашения" : "Check invitation availability")}
+        </button>
+        {pending && <button type="button" disabled={waiting} onClick={() => review(undefined)}>
+          {ru ? "Изменить" : "Edit"}
+        </button>}
+      </form>
+    </details>
   );
 }
