@@ -372,7 +372,14 @@ fn published_names(
     state: &crate::mfa::MfaState, subject: &str, query: &str, now: i64,
 ) -> std::collections::BTreeMap<String, String> {
     use crate::core_ops::portal::{authz, model::{PortalCapability, ProfileVisibility}};
+    use crate::core_ops::portal::model::{HandleState, normalize_global_handle};
     let needle = query.trim().to_lowercase();
+    // CR-15 has no independently publishable handle. A claim alone is private.
+    // Require an explicit @token in the published name AND a live CR-16 claim.
+    let handle = if query.trim().starts_with('@') {
+        let Ok(key) = normalize_global_handle(query) else { return Default::default() };
+        Some(key)
+    } else { None };
     let mut allowed = std::collections::BTreeMap::new();
     state.portal.profiles.iter().filter_map(|(id, profile)| {
         if id != &profile.subject_id || !profile.opt_in || profile.deleted
@@ -384,7 +391,18 @@ fn published_names(
                 subject, PortalCapability::PortalProfileVisible, now).is_ok());
         if !*visible { return None; }
         let name = profile.display_name.as_deref()?.trim();
-        name.to_lowercase().contains(&needle).then(|| (id.clone(), name.to_owned()))
+        let matched = if let Some(key) = &handle {
+            if !name.split_whitespace().any(|token| token.eq_ignore_ascii_case(&needle)) {
+                return None;
+            }
+            let record = state.portal.handles.get(key)?;
+            record.state == HandleState::Claimed && &record.normalized_handle == key
+                && record.owner_subject_id.as_ref() == Some(id)
+                && record.tenant_id.as_ref() == Some(&profile.tenant_id)
+        } else {
+            name.to_lowercase().contains(&needle)
+        };
+        matched.then(|| (id.clone(), name.to_owned()))
     }).collect()
 }
 
@@ -1210,7 +1228,12 @@ impl BrowserSessionService {
                         });
                     let items: Vec<_> = projects.by_ref().take(25).collect();
                     let more = projects.next().is_some();
-                    if let Some(name) = name { row["display_name"] = json!(name); }
+                    if let Some(name) = name {
+                        row["display_name"] = json!(name);
+                        if let Some(q) = req.name_query.as_deref().filter(|q| q.trim().starts_with('@')) {
+                            row["public_handle"] = json!(q.trim().to_ascii_lowercase());
+                        }
+                    }
                     row["participation"] = json!({"items":items,"more":more});
                 }
             }
