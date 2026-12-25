@@ -1,3 +1,4 @@
+import { HandleReview, releaseOwnHandle } from "../components/HandleReview";
 import { ProfileExport } from "../components/ProfileExport";
 /**
  * DEV-36 S3 Voluntary Profile & Global Handle Registry Workspace (`/app/profile`).
@@ -433,29 +434,16 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
                 );
                 if (own)
                   void run(
-                    async (signal) => {
-                      const { result } = await releaseHandle(tenant, {
-                        handle,
-                        generation,
-                        expectedVersion: own.version,
-                        signal,
-                      });
-                      const released = result.handle;
-                      if (
-                        released.reservation_id !== own.reservation_id ||
-                        released.normalized_handle !== handle ||
-                        released.generation !== generation ||
-                        released.state !== "QUARANTINED" ||
-                        released.owner_subject_id !== null ||
-                        !Number.isSafeInteger(released.version) ||
-                        released.version <= own.version
-                      ) throw Error();
-                    },
+                    signal => releaseOwnHandle(own, signal),
                     "released",
                   );
               }}
             />
           )}
+          {data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
+          {data && !privacyOnly && (home.hasPermittedAction("portal.handle.reissue") ||
+            data.permitted_actions.includes("portal.handle.reissue")) &&
+            <HandleReview review ru={locale === "ru"} />}
           {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
             <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />

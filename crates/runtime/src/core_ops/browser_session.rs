@@ -6766,7 +6766,20 @@ impl BrowserSessionService {
             .and_then(|s| s.get("tenant_id"))
             .and_then(Value::as_str);
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-        let personal = if self.environment == "pilot"
+        let global_handle = self.environment == "pilot"
+            && session.telegram_user_id.is_some()
+            && matches!(child_id, "CR-16.handle.release.v1" | "CR-16.handle.availability.v1")
+            && req_val["scope"] == serde_json::json!({"kind":"GLOBAL_OWNER"})
+            && self.ft_access_policy()?.is_some();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let personal = if global_handle {
+            let actor = uow.current_telegram_session(&session.session_id, &session.access_token_hash)
+                .await.map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED"))?
+                .into_verified_actor(&mut uow).await
+                .map_err(|_| BrowserSessionError::Unauthenticated("CURRENT_ACTOR_REQUIRED"))?;
+            let clock = uow.db_utc().await.map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            Some((actor, clock))
+        } else if self.environment == "pilot"
             && session.telegram_user_id.is_some()
             && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
             && (matches!(child_id, "CR-11.ticket.get_availability.v1" | "FT.support.schedule.v1"
@@ -6828,7 +6841,12 @@ impl BrowserSessionService {
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         let dispatch_res = if let Some((actor, clock)) = &personal {
             audit_session = actor.session_id();
-            if child_id.starts_with("CR-11.") || child_id == "FT.support.schedule.v1"
+            if global_handle {
+                // The owner's cookie only authorizes their own records. No reviewer fallback.
+                portal::profile_handle::registry::dispatch(
+                    &mut locked.state, actor, &uow, clock, child_id, req_val, None, corr,
+                )
+            } else if child_id.starts_with("CR-11.") || child_id == "FT.support.schedule.v1"
                 || (child_id == "CR-19.portal.projection.v1" && req_val.pointer("/input/community_id").is_some())
             {
                 portal::support::dispatch_personal(child_id, &mut locked.state, actor, &uow, clock, req_val, corr)

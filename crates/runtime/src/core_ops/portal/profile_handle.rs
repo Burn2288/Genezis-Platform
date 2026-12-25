@@ -1670,6 +1670,7 @@ pub fn handle_handle_reissue_review(
         .map_err(|_| PortalError::invalid_request("INVALID_REQUEST_PAYLOAD"))?;
     validate_request_id(&env.request_id)?;
     let (tenant_id, _resource_id) = env.scope.require_tenant_scope()?;
+    if tenant_id.starts_with("ft-project-") { return Err(PortalError::forbidden("GLOBAL_HANDLE_REVIEW_REQUIRED")); }
     let idem_key = require_idempotency_key(env.idempotency_key.as_deref(), ctx.idempotency_key)?;
     let expected_version = require_expected_version(env.expected_version, ctx.expected_version)?;
 
@@ -2575,3 +2576,5 @@ mod tests {
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod exports;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod registry;
