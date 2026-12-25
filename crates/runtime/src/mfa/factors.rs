@@ -19,6 +19,8 @@
 //! only a salted digest of a supplied synthetic possession credential. Subsequent
 //! verification checks that credential. This is intentionally NOT WebAuthn/MFA
 //! provider assurance; real provider ceremonies/hardening are STANDARD/HIGH work.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod personal;
 use genezis_contracts::OpaqueId;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -144,6 +146,8 @@ pub(crate) struct AdmissionRecord {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub(crate) struct EnrollmentRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ft_project: Option<String>,
     pub(crate) id: String,
     pub(crate) actor: ActorBinding,
     pub(crate) admission_id: String,
@@ -414,6 +418,7 @@ impl FactorState {
         self.enrollments.insert(
             enrollment_id.clone(),
             EnrollmentRecord {
+                ft_project: None,
                 id: enrollment_id.clone(),
                 actor: actor.clone(),
                 admission_id: admission_id.into(),
@@ -672,6 +677,31 @@ mod tests {
             purpose,
         )
         .unwrap()
+    }
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn personal_additional_then_selective_revoke() {
+        let mut s = FactorState::default();
+        let owner = actor("one", EnrollmentPurpose::Standard);
+        let other = actor("other", EnrollmentPurpose::Standard);
+        let one = first(&mut s, &owner);
+        let credential = "synthetic-possession-key-one";
+        let proof = s.prove_existing(&owner, &one, credential, 103).unwrap();
+        let permit = s.issue_additional(&owner, &proof, 104).unwrap();
+        let start = s.begin(&owner, &permit, None, 105).unwrap();
+        let two = s.complete(&owner, &start.enrollment_id, &start.challenge,
+            "synthetic-possession-key-two", None, 106).unwrap();
+        assert!(s.revoke_one(&other, &two, &one, 1, credential).is_err());
+        assert!(s.revoke_one(&owner, &two, &two, 1, "synthetic-possession-key-two").is_err());
+        assert!(s.revoke_one(&owner, &two, &one, 2, credential).is_err());
+        assert!(s.revoke_one(&owner, &two, &one, 1, "wrong").is_err());
+        assert_eq!(s.active_count(&owner), 2);
+        s.revoke_one(&owner, &two, &one, 1, credential).unwrap();
+        assert!(s.revoke_one(&owner, &two, &one, 1, credential).is_err());
+        assert!(s.revoke_one(&owner, &one, &two, 1, "synthetic-possession-key-two").is_err());
+        assert_eq!(s.active_count(&owner), 1);
+        s.verify_credential(&owner, &one, credential).unwrap();
+        assert_eq!(s.factor(&two).unwrap().status, FactorStatus::Revoked);
     }
     fn first(state: &mut FactorState, subject: &ActorBinding) -> String {
         let reviewer = actor("reviewer", EnrollmentPurpose::Standard);
