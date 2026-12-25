@@ -15,6 +15,7 @@ type Props = {
   receipts: readonly CustodyReceiptStatusItem[];
   subject: string;
   en: boolean;
+  rememberIntake: (id: string) => void;
   finish: (result: "rotate" | "disconnect" | "unknown") => void;
 };
 type Request = {
@@ -30,7 +31,7 @@ type Pending = {
   challenge: Awaited<ReturnType<typeof confirmDevice>>;
 };
 
-export function BotLifecycle({ binding: b, group, receipts, subject, en, finish }: Props) {
+export function BotLifecycle({ binding: b, group, receipts, subject, en, finish, rememberIntake }: Props) {
   const t = (ru: string, english: string) => en ? english : ru;
   const [action, select] = useState<Action>();
   const [review, show] = useState(false);
@@ -97,6 +98,7 @@ export function BotLifecycle({ binding: b, group, receipts, subject, en, finish 
     running.current = true;
     wait(true);
     report("");
+    let original: string | undefined;
     let sent = false;
     try {
       const command = commands[action];
@@ -118,6 +120,7 @@ export function BotLifecycle({ binding: b, group, receipts, subject, en, finish 
         challenge.expires, () => live.current);
       if (!live.current) return;
       if (Date.now() >= challenge.expires || (action === "rotate" && (!receipt || Date.now() >= receipt.expires))) throw Error();
+      if (action === "intake") original = request.request_id;
       sent = true;
       const response = await callContract<Record<string, unknown>>(command,
         { ...request, security_references: { proof_id: proof } }, { mutation: true });
@@ -144,6 +147,7 @@ export function BotLifecycle({ binding: b, group, receipts, subject, en, finish 
       clear();
       if (!live.current) return;
       show(false);
+      if (original) rememberIntake(original);
       if (sent) finish("unknown");
       else report(t("Не удалось подтвердить действие. Проверьте устройство и срок подтверждения.",
         "Could not confirm. Check the registered device and confirmation expiry."));
