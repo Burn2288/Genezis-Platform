@@ -65,6 +65,23 @@ with sync_playwright() as pw:
                            community_id=COMMUNITY, presentation_role=role, default_locale='ru')
             return ok(dict(subject_id=actor, projects=[project], active_project_id=TENANT,
                            active_community_id=COMMUNITY))
+        if 'resource.read' in path:
+            assert role == 'OWNER' and q['scope'] == SCOPE and q['input'] == {}
+            return ok(dict(items=[dict(resource_id=k, community_id=COMMUNITY, resource_type='GROUP',
+                                       name=k, state='VERIFIED', version=2) for k in ('A','B','C')]))
+        if 'entry.projection' in path:
+            key = q['input']['resource_id']
+            assert q['scope'] == dict(SCOPE, resource_id=key)
+            assert q['input'] == dict(resource_id=key, view='ADMIN')
+            scope = dict(tenant_id=TENANT, resource_id=key, community_id=COMMUNITY)
+            return ok(dict(view='ADMIN', resource=scope, metadata=scope,
+                           policy=dict(community_id='foreign' if key == 'C' else COMMUNITY,
+                                       state='PUBLISHED', policy_revision=2,
+                                       mode='STRICT' if key == 'A' else 'FLEXIBLE'),
+                           permitted_actions=['entry.manage'] if key == 'A' else [],
+                           local_decision=dict(resource_id=key, community_id=COMMUNITY,
+                               submission_state='IN_PROGRESS', submission_id='test',
+                               submission_ttl_expires_at='2028-01-01T12:00:00Z') if key == 'A' else None))
         if 'home.read' in path:
             assert q['scope'] == SCOPE and q['input'] == dict(community_id=COMMUNITY)
             calls.append(mode)
@@ -79,7 +96,7 @@ with sync_playwright() as pw:
                            grant=dict(state='GRANTED' if mode == 'absent' else 'NONE'),
                            observation=mode.upper() if mode in ('present', 'absent') else 'UNKNOWN',
                            permitted_actions=[dict(command_id=cmd, resource_id=None) for cmd in
-                               (['CR-04.form.versions.list.v1', 'portal.support.self'] if role == 'OWNER' else [])]))
+                               (['CR-04.form.versions.list.v1', 'portal.support.self', 'moderation.restrict'] if role == 'OWNER' else [])]))
         errors.append(path)
         route.fulfill(status=403, json={})
 
@@ -98,6 +115,20 @@ with sync_playwright() as pw:
     expect(status).to_contain_text('участие в чате Telegram не подтверждено')
     expect(status).to_contain_text('не подтверждает отправку')
     expect(status.get_by_role('link')).to_have_count(0)
+    policy = page.get_by_test_id('community-entry')
+    policy.locator('summary').click()
+    expect(policy).to_contain_text('Строгий режим')
+    expect(policy).to_contain_text('2028')
+    expect(policy.get_by_role('link')).to_have_attribute('href', '/app/entry-control')
+    policy.locator('select').select_option('B')
+    expect(policy).to_contain_text('Гибкий режим')
+    expect(policy).to_contain_text('Доступен только просмотр')
+    expect(policy).not_to_contain_text('2028')
+    expect(policy.get_by_role('link')).to_have_count(0)
+    policy.locator('select').select_option('C')
+    expect(policy.get_by_role('alert')).to_be_visible()
+    expect(policy).not_to_contain_text('Гибкий режим')
+    policy.locator('summary').click()
     edit = button('Изменить название и описание')
     save = button('Сохранить изменения')
     name = page.get_by_role('textbox', name='Название сообщества', exact=True)
@@ -163,6 +194,7 @@ with sync_playwright() as pw:
     expect(button('Предпросмотр сообщества')).to_have_count(0)
     expect(button('Настройки анкеты')).to_have_count(0)
     expect(edit).to_have_count(0)
+    expect(policy).to_have_count(0)
     assert len(writes) == 2
     assert not errors, errors
     browser.close()

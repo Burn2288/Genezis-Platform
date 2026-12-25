@@ -1,3 +1,4 @@
+import { CommunityEntryPolicy } from "./CommunityEntryPolicy";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { useHome } from "../state/homeContext";
 import { useEffect, useRef, useState } from "react";
@@ -159,6 +160,10 @@ export function CommunityPage({ project, community, application, settings }: Pro
           editing={editing} edit={edit} saved={() => void context.refreshHome()} />
       )}
       {!editing && <>
+      {settings && ["entry.manage", "moderation.restrict", "operation.read"].some(right =>
+        context.hasPermittedAction(right) && home.permitted_actions.some(a => a.command_id === right)) && (
+        <CommunityEntryPolicy project={project} community={community} />
+      )}
       {settings && <button onClick={() => refresh(true)}>{en ? "Preview community" : "Предпросмотр сообщества"}</button>}
       {!unpublished && application && <button onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
       {canEdit && <button onClick={settings}>{en ? "Form settings" : "Настройки анкеты"}</button>}
