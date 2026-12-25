@@ -99,6 +99,10 @@ fn deserialize_owner_filter<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Op
 }
 
 impl Request {
+    fn history(&self) -> bool {
+        matches!(self.operation.as_str(), "settings_changes" | "rule_publications" | "failed_operations" | "ticket_history")
+    }
+
     fn browse(&self) -> bool {
         matches!(self.operation.as_str(), "projects" | "resources" | "timeline" | "users")
     }
@@ -153,6 +157,7 @@ impl Request {
         }
         let mutation = match op {
             "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections" => false,
+            _ if self.history() => false,
             "support" | "operations" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
@@ -177,7 +182,7 @@ impl Request {
             {
                 return Err(invalid);
             }
-        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry" | "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections") && self.offset.is_some()) {
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry" | "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections") && !self.history() && self.offset.is_some()) {
             return Err(invalid);
         }
         for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
@@ -430,6 +435,76 @@ fn registry_bindings<'a>(
     })
 }
 
+// Scope every page against the locked session. Never return setting values,
+// rule specifications, ticket text or diagnostic payloads in this projection.
+fn activity_history(
+    state: &crate::mfa::MfaState, subject: &str, now: i64, req: &Request, context: &Value,
+) -> Result<Value, BrowserSessionError> {
+    use crate::core_ops::onboarding::model::{has_capability, has_tenant_capability, OnboardingCapability};
+    use crate::core_ops::rule_editor::{authz, model::RuleEditorCapability};
+    use crate::core_ops::portal::support::platform;
+    if context["subject_id"].as_str() != Some(subject)
+        || !context["rights"].as_array().is_some_and(|rights|
+            ["registry.read", "audit.read"].iter().all(|cap| rights.iter().any(|r| r == *cap)))
+    {
+        return Err(BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED"));
+    }
+    let offset = req.offset.unwrap_or(0) as usize;
+    if req.operation == "ticket_history" {
+        let page = platform::read(state, subject, now, context, &json!({"view":"QUEUE","offset":offset}))
+            .map_err(|_| BrowserSessionError::Forbidden("PLATFORM_SUPPORT_DENIED"))?;
+        let items: Vec<_> = page["items"].as_array().into_iter().flatten().map(|t| json!({
+            "project":t["tenant_id"], "id":t["ticket_id"], "status":t["state"],
+            "at_secs":t["updated"], "created":t["created"]
+        })).collect();
+        return Ok(json!({"items":items,"offset":offset,"limit":page["limit"],"total":page["total"]}));
+    }
+    let mut rows = Vec::new();
+    if req.operation == "settings_changes" {
+        let db = &state.onboarding;
+        for e in &db.audit_events {
+            let tenant = &e.tenant_id;
+            if e.command_id != "CR-01.settings.update.v1" || e.outcome != "COMMITTED"
+                || !(1..=now).contains(&e.recorded_at_secs) || !db.tenant_presentation.contains_key(tenant)
+            { continue; }
+            let visible = [OnboardingCapability::HomeRead, OnboardingCapability::SettingsConfigure]
+                .into_iter().any(|cap| if e.target_id == *tenant {
+                    has_tenant_capability(db, subject, tenant, cap)
+                } else {
+                    db.communities.get(&e.target_id).is_some_and(|c|
+                        c.tenant_id == *tenant && c.community_id == e.target_id)
+                        && has_capability(db, subject, tenant, &e.target_id, cap)
+                });
+            if visible {
+                rows.push((e.recorded_at_secs, &e.audit_id, json!({
+                    "project":tenant,"id":e.target_id,"actor":e.actor_subject_id,
+                    "at_secs":e.recorded_at_secs,"status":e.outcome
+                })));
+            }
+        }
+    } else {
+        let mut readable = std::collections::BTreeMap::new();
+        for e in &state.rule_editor.audit_log {
+            if e.command_id != "CR-09.rule.publish.v1" || e.outcome_state != "PUBLISHED"
+                || !(1..=now).contains(&e.at_secs) || e.version == 0
+            { continue; }
+            let allowed = readable.entry(&e.tenant_id).or_insert_with(||
+                authz::require_rule_capability(&state.authority, &state.rule_editor, &e.tenant_id,
+                    subject, RuleEditorCapability::RuleRead, now).is_ok());
+            if *allowed {
+                rows.push((e.at_secs, &e.id, json!({
+                    "project":e.tenant_id,"id":e.rule_id,"actor":e.actor_id,
+                    "at_secs":e.at_secs,"status":e.outcome_state,"version":e.version
+                })));
+            }
+        }
+    }
+    rows.sort_unstable_by(|a,b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
+    let total = rows.len();
+    let items: Vec<_> = rows.into_iter().skip(offset).take(25).map(|(_,_,row)| row).collect();
+    Ok(json!({"items":items,"offset":offset,"limit":25,"total":total}))
+}
+
 // Match the native project join and field allowlist of ft_platform.browse("timeline").
 // Do not serialize OperationLogRecord, including reasons and diagnostic references.
 fn operation_registry(
@@ -482,7 +557,8 @@ fn operation_registry(
         })
     });
     let mut rows: Vec<_> = logs.chain(entries).filter(|op| {
-        req.operation_id.as_deref().is_none_or(|id| id == op.id)
+        (req.operation != "failed_operations" || op.status == "FAILED")
+            && req.operation_id.as_deref().is_none_or(|id| id == op.id)
             && req.project_id.as_deref().is_none_or(|id| id == op.tenant)
             && state.project_team.projects.get(op.tenant).is_some_and(|p| p.id == op.tenant)
             && (needle.is_empty() || [op.id, op.tenant, op.command, op.resource.unwrap_or_default(), op.status]
@@ -786,7 +862,7 @@ impl BrowserSessionService {
                 .map(|q| format!("subj-tg-{q}"));
             let payload = if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
-            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections") {
+            } else if req.history() || matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -941,8 +1017,11 @@ impl BrowserSessionService {
                     .map(|(at, _, project, id)| json!({"id":id,"project":project,"at_secs":at.0}))
                     .collect());
             }
-            if req.operation == "operations" {
+            if matches!(req.operation.as_str(), "operations" | "failed_operations") {
                 value = operation_registry(&locked.state, &session.subject_id, &req, &value)?;
+            } else if req.history() {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                value = activity_history(&locked.state, &session.subject_id, now, &req, &value)?;
             }
             if matches!(req.operation.as_str(), "bots" | "resource_registry") {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
