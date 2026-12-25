@@ -214,6 +214,11 @@ pub(crate) fn read(
                     t.state,
                     TicketState::Open | TicketState::Assigned | TicketState::Reopened
                 );
+            if t.escalated_queue_id.as_deref() == Some(PROJECT_ESCALATION) {
+                card["escalated_queue_id"] = json!(PROJECT_ESCALATION);
+            } else if active && t.escalated_queue_id.is_none() && queue.can_escalate(subject, t) {
+                card["escalation_target"] = json!(PROJECT_ESCALATION);
+            }
             card["can_reply"] = json!(active && queue.can_reply(subject, false));
             card["can_note"] = json!(active && queue.can_reply(subject, true));
             card["can_close"] = json!(active && queue.can_close(subject, t) && has_review(t));
@@ -360,6 +365,7 @@ mod tests {
         let own = read(&state, who, now, &ctx, &card).unwrap();
         assert!(!own.to_string().contains("hidden"));
         assert_eq!(own["card"]["can_note"], false);
+        assert!(own["card"].get("escalation_target").is_none());
         assert!(own["card"].get("diagnostics").is_none());
         assert!(
             read(
