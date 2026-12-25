@@ -6,6 +6,7 @@
 
 mod activation;
 mod personal;
+pub(crate) use personal::{editor_owner, editor_allowed};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
 pub(crate) use personal::activate_personal;
 pub(crate) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
@@ -476,6 +477,7 @@ pub(crate) async fn execute(
         let owner = current.subject_id();
         let result = activate_personal(&mut locked.state, owner, &project_id, expected_version, now)?;
         verify_personal(&locked.state, owner, &project_id, &current.record().audience, now)?;
+        personal::ensure_editor(&mut locked.state, owner, &project_id, now)?;
         let sessions = &mut locked.state.ft_projects.sessions;
         sessions.retain(|_, s| s.expires > now);
         if !sessions.get(current.session_id()).is_some_and(|s| s.project == project_id) {

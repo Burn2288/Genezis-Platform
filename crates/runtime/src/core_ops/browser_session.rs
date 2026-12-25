@@ -5379,6 +5379,20 @@ impl BrowserSessionService {
             .get("scope")
             .and_then(|s| s.get("tenant_id"))
             .and_then(Value::as_str);
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if let Some(id) = req_tenant_id {
+            let editor = child_id.starts_with("CR-04.form.")
+                || (child_id == "CR-04.onboarding.projection.v1"
+                    && req_val.pointer("/input/view").and_then(Value::as_str) == Some("EDITOR"));
+            if editor && super::ft_projects::editor_owner(&locked.state, &session.subject_id, id) {
+                let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                if actor.tenant_id() != Some(id)
+                    || !super::ft_projects::editor_allowed(&locked.state, &session.subject_id, id, now_secs)
+                {
+                    return Err(BrowserSessionError::Forbidden("FT_PROJECT_SESSION_REQUIRED"));
+                }
+            }
+        }
         let effective_locale = locked
             .state
             .preferences

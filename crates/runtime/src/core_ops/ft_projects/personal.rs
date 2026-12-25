@@ -124,6 +124,46 @@ pub(super) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience:
     verify_active(state, id, now)
 }
 
+pub(crate) fn editor_owner(state: &MfaState, owner: &str, id: &str) -> bool {
+    state.ft_projects.personal.get(id).is_some_and(|origin| origin.owner == owner)
+}
+
+pub(crate) fn editor_allowed(state: &MfaState, owner: &str, id: &str, now: i64) -> bool {
+    editor_owner(state, owner, id)
+        && crate::core_ops::home_projection::subject_has_action(
+            &state.authority, owner, &Scope::Project { project_id: id.into() }, Action::FormPublish, now,
+        )
+}
+
+// Called after verification in the activation UOW, also for pre-existing FT projects.
+// Never repair an existing editor or restore a removed capability on reopen.
+pub(super) fn ensure_editor(state: &mut MfaState, owner: &str, id: &str, now: i64) -> Result<()> {
+    use crate::core_ops::onboarding::model::{CommunityConfigRecord, OnboardingCapability as Cap, grant_capabilities};
+    let cid = owned(state, owner, id, now)?.community_id.clone();
+    if let Some(existing) = state.onboarding.communities.get(&cid) {
+        return if existing.tenant_id == id && existing.community_id == cid { Ok(()) } else { Err(DENIED) };
+    }
+    let c = &state.ux_home.communities[&cid];
+    if !editor_allowed(state, owner, id, now)
+        || !matches!(c.publication_state, PublicationState::Unconfigured)
+        || c.rules.is_some()
+        || state.onboarding.forms.values().any(|f| f.community_id == cid)
+        || state.onboarding.grants.values().any(|g| g.community_id == cid)
+    {
+        return Ok(());
+    }
+    state.onboarding.communities.insert(cid.clone(), CommunityConfigRecord {
+        community_id: cid.clone(), tenant_id: id.into(), primary_resource_id: c.primary_resource_id.clone(),
+        name: c.name.clone(), description: c.description.clone(), default_locale: c.default_locale.clone(),
+        version: 1, current_form_id: None, current_form_version: None, current_rules_version: None,
+        initial_space_policy_id: String::new(), initial_space_policy_revision: 0,
+        mandatory_rules_replacement: false, reentry_policy: Default::default(), updated_at_secs: now,
+    });
+    grant_capabilities(&mut state.onboarding, id, &cid, owner,
+        &[Cap::FormDraft, Cap::FormPreview, Cap::FormConfigure, Cap::FormPublish]);
+    Ok(())
+}
+
 fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     let owner = &origin.owner;
@@ -419,6 +459,25 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn editor_is_personal_and_reopen_preserves_revocation() {
+        use crate::core_ops::onboarding::model::{OnboardingCapability as Cap, has_capability, revoke_capability};
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        assert!(ensure_editor(&mut s, "foreign", &id, 12).is_err());
+        ensure_editor(&mut s, OWNER, &id, 12).unwrap();
+        let cid = s.ux_home.projects[&id].community_id.clone();
+        assert_eq!(s.onboarding.communities[&cid].tenant_id, id);
+        assert!(has_capability(&s.onboarding, OWNER, &id, &cid, Cap::FormDraft));
+        assert!(!has_capability(&s.onboarding, OWNER, "other", &cid, Cap::FormDraft));
+        revoke_capability(&mut s.onboarding, &id, &cid, OWNER, Cap::FormDraft);
+        ensure_editor(&mut s, OWNER, &id, 13).unwrap();
+        assert!(!has_capability(&s.onboarding, OWNER, &id, &cid, Cap::FormDraft));
+        assert_eq!(s.onboarding.communities[&cid].updated_at_secs, 12);
+        s.authority.grants.clear();
+        assert!(!editor_allowed(&s, OWNER, &id, 14));
+    }
+
     #[test]
     fn project_only_and_reopen_without_regrant() {
         let (mut s, id) = draft();
