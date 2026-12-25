@@ -408,21 +408,20 @@ export async function readInitialSpacesPolicy(
   );
 }
 
-export async function publishInitialSpacesPolicy(
+export const initialSpacesCommand = "CR-01.initial_spaces.publish.v1";
+
+export function initialSpacesRequest(
   tenantId: string,
   communityId: string,
   initialSpaceIds: readonly string[],
-  stepUpProofId: string,
   communityVersion: number,
-  idempotencyKey?: string,
-  signal?: AbortSignal,
-): Promise<ContractEnvelope<InitialSpacesPublishResult>> {
+) {
   if (!Number.isSafeInteger(communityVersion) || communityVersion < 1 ||
-      !communityId.trim() || !stepUpProofId.trim() || !initialSpaceIds.length ||
+      !communityId.trim() || !initialSpaceIds.length ||
       initialSpaceIds.length > 100 || new Set(initialSpaceIds).size !== initialSpaceIds.length) {
     throw Error("Invalid initial spaces publication");
   }
-  const body = {
+  return {
     request_id: newRequestId("req-isp-pub"),
     scope: buildTenantScope(tenantId),
     input: {
@@ -431,13 +430,19 @@ export async function publishInitialSpacesPolicy(
       expected_policy_revision: communityVersion,
     },
     expected_version: communityVersion,
-    idempotency_key: idempotencyKey ?? newIdempotencyKey("idem-isp-pub"),
-    security_references: { proof_id: stepUpProofId.trim() },
+    idempotency_key: newIdempotencyKey("idem-isp-pub"),
   };
+}
+
+export async function publishInitialSpacesPolicy(
+  request: ReturnType<typeof initialSpacesRequest>,
+  proof: string,
+): Promise<ContractEnvelope<InitialSpacesPublishResult>> {
+  if (!proof.trim()) throw Error("Missing confirmation");
   return callContract<InitialSpacesPublishResult>(
-    "CR-01.initial_spaces.publish.v1",
-    body,
-    { mutation: true, signal },
+    initialSpacesCommand,
+    { ...request, security_references: { proof_id: proof } },
+    { mutation: true },
   );
 }
 

@@ -278,6 +278,104 @@ pub fn handle_initial_spaces_publish(
     ctx: &SpaceContext<'_>,
     req_val: &Value,
 ) -> Result<SpaceOutcome, SpacesError> {
+    publish(authority, onboarding, entry, spaces, ctx, req_val, |refs, tenant, community| {
+        verify_and_consume_spaces_step_up(
+            mgmt, step_up, refs, ctx, tenant, CMD_INITIAL_SPACES_PUBLISH, Some(community), true,
+        ).map(|_| ())
+    })
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_publication_intent(
+    state: &crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    request: &Value,
+) -> Result<(crate::mfa::step_up::IntentBinding, String), crate::core_ops::management_ops::ManagementError> {
+    use crate::core_ops::{ft_projects, management_ops::ManagementError};
+    use crate::identity::session::{SessionPurpose, SessionScopeKind};
+    use crate::mfa::step_up::{ActorBinding, IntentBinding};
+
+    let denied = || ManagementError::forbidden("FT_INITIAL_SPACES_DENIED");
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    let now = clock.value().timestamp();
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != SessionPurpose::Standard || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.bootstrap_nomination_id().is_some() || !tenant.starts_with("ft-project-")
+        || std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+        || request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+    {
+        return Err(denied());
+    }
+    actor.ensure_current(clock.value()).map_err(|_| denied())?;
+    ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now)
+        .map_err(|_| denied())?;
+    authz::require_space_capability(
+        &state.authority, &state.spaces, tenant, actor.subject_id(),
+        SpaceCapability::CommunityInitialSpacesPublish, now,
+    ).map_err(|_| denied())?;
+    let community = &state.ux_home.projects.get(tenant).ok_or_else(denied)?.community_id;
+    let config = state.onboarding.communities.get(community).ok_or_else(denied)?;
+    let req: WireInitialSpacesPublishRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
+    let version = req.expected_version.filter(|v| *v > 0).ok_or_else(denied)?;
+    let ids = &req.input.initial_space_ids;
+    if config.tenant_id != tenant || config.community_id != *community
+        || req.input.community_id.as_ref() != Some(community)
+        || req.input.expected_policy_revision != Some(version)
+        || !is_valid_opaque_id(&req.request_id)
+        || !req.idempotency_key.as_deref().is_some_and(is_valid_opaque_id)
+        || ids.is_empty() || ids.len() > MAX_INITIAL_SPACE_IDS
+        || ids.iter().collect::<BTreeSet<_>>().len() != ids.len()
+    {
+        return Err(denied());
+    }
+    // Only the receipt lookup can succeed after a concurrent version change.
+    // New writes recheck the shared CAS and every resource before consuming proof.
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or_else(denied)?.remove("security_references") {
+        let proof = refs["proof_id"].as_str().ok_or_else(denied)?;
+        if !proof.starts_with("ftc-") || refs != json!({"proof_id":proof}) {
+            return Err(denied());
+        }
+    } else if version != config.version || ids.iter().any(|id| {
+        !is_valid_opaque_id(id) || !state.spaces.resources.get(id).is_some_and(|r| {
+            r.resource_id == *id && r.tenant_id == tenant && r.community_id == *community
+                && !r.navigation_only && !r.kind.is_navigation_only() && r.kind != SpaceKind::ForumTopic
+        })
+    }) {
+        return Err(denied());
+    }
+    let intent = IntentBinding::new(
+        ActorBinding::from_actor(actor).map_err(|_| denied())?,
+        CMD_INITIAL_SPACES_PUBLISH, community,
+        version.to_string().parse().map_err(|_| denied())?,
+        &serde_json::to_vec(&payload).map_err(|_| denied())?,
+    ).map_err(|_| denied())?;
+    Ok((intent, tenant.into()))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn publish_personal(
+    state: &mut crate::mfa::MfaState, ctx: &SpaceContext<'_>, request: &Value,
+    proof: crate::core_ops::ft_connection::Publication,
+) -> Result<SpaceOutcome, SpacesError> {
+    publish(&state.authority, &mut state.onboarding, &state.entry, &mut state.spaces,
+        ctx, request, |_, tenant, _| {
+            proof.consume(&mut state.ft_projects.connection, ctx.subject_id, tenant, request)
+                .map_err(|_| SpacesError::forbidden("FT_INITIAL_SPACES_PROOF_REQUIRED"))
+        })
+}
+
+fn publish(
+    authority: &AuthorityState,
+    onboarding: &mut OnboardingState,
+    entry: &EntryControlState,
+    spaces: &mut SpacesState,
+    ctx: &SpaceContext<'_>,
+    req_val: &Value,
+    consume: impl FnOnce(Option<&SpaceSecurityReferencesInput>, &str, &str) -> Result<(), SpacesError>,
+) -> Result<SpaceOutcome, SpacesError> {
     ensure_not_bootstrap(ctx)?;
     if ctx.subject_id.is_empty() {
         return Err(SpacesError::unauthenticated("SUBJECT_REQUIRED"));
@@ -416,7 +514,7 @@ pub fn handle_initial_spaces_publish(
         let Some(res) = spaces.resources.get(rid) else {
             return Err(SpacesError::not_found("SPACE_RESOURCE_NOT_FOUND"));
         };
-        if res.tenant_id != tenant_id || res.community_id != community_id {
+        if res.resource_id != *rid || res.tenant_id != tenant_id || res.community_id != community_id {
             return Err(SpacesError::not_found("SPACE_RESOURCE_NOT_FOUND"));
         }
         if res.navigation_only
@@ -457,16 +555,7 @@ pub fn handle_initial_spaces_publish(
         return Err(SpacesError::step_up_required("STEP_UP_PROOF_REQUIRED"));
     }
 
-    let _step_up_ref = verify_and_consume_spaces_step_up(
-        mgmt,
-        step_up,
-        req.security_references.as_ref(),
-        ctx,
-        &tenant_id,
-        CMD_INITIAL_SPACES_PUBLISH,
-        Some(&community_id),
-        true,
-    )?;
+    consume(req.security_references.as_ref(), &tenant_id, &community_id)?;
 
     // Older records remain immutable. Supersession follows the current pointer.
     let candidate_policy_id = format!("pol-init-{community_id}-v{new_revision}");
