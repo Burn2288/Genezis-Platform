@@ -614,7 +614,18 @@ pub fn handle_operation_read_unified(
             return Err(EntryError::forbidden("OPERATION_READ_FORBIDDEN"));
         }
 
-        let reason_code = truncate_reason_code(op.reason_code.as_deref().unwrap_or("OK"));
+        // CR-08 plans are local records, not committed LiveExecutor work.
+        // Project the gap for existing plans too, without rewriting the ledger.
+        let reason = op.reason_code.as_deref().unwrap_or("OK");
+        let reason_code = if op.state == EntryOperationState::Queued && op.dispatched_at_secs.is_none() {
+            match (op.command_id.as_str(), reason) {
+                ("restrictChatMember", "RESTRICTION_APPLY_PLANNED") => "RESTRICTION_APPLY_NO_EXECUTOR".to_owned(),
+                ("restrictChatMember.lift", "RESTRICTION_LIFT_PLANNED") => "RESTRICTION_LIFT_NO_EXECUTOR".to_owned(),
+                _ => truncate_reason_code(reason),
+            }
+        } else {
+            truncate_reason_code(reason)
+        };
         let result = json!({
             "operation_id": op.id,
             "state": op.state.as_str(),

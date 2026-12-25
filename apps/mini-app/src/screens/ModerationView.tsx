@@ -803,7 +803,15 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
     <small role="status">
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
         : result === "unavailable" ? (ru ? "Статус операции недоступен." : "Operation status unavailable.")
-        : result && <>{labels[result.state]} · {result.observed_at}</>}
+        : result && <>
+          {result.state === "QUEUED" && result.reason_code === "RESTRICTION_APPLY_NO_EXECUTOR"
+            ? (ru ? "Ограничение записано локально. Исполнитель не подключён, запрос в Telegram не отправлен."
+              : "Restriction recorded locally. No executor is connected. No request was sent to Telegram.")
+            : result.state === "QUEUED" && result.reason_code === "RESTRICTION_LIFT_NO_EXECUTOR"
+              ? (ru ? "Снятие записано локально. Исполнитель не подключён, восстановление прав в Telegram не подтверждено."
+                : "Lift recorded locally. No executor is connected. Restored Telegram permissions are unverified.")
+              : labels[result.state]} · {result.observed_at}
+        </>}
     </small>
   </div>;
 }
