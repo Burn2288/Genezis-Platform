@@ -322,6 +322,23 @@ impl BrowserSessionService {
                     "defaults":saved.defaults,"ceiling":PlanTier::Enterprise.limits()}});
             value["settings"]["ceiling"]["max_projects"] = json!(u32::MAX);
             if can_edit { value["settings"]["access"] = json!(&saved.access); }
+            // Optional in-app summaries only. History endpoints retain independent ACLs.
+            let mut sources = Vec::new();
+            if rights.iter().any(|r| r == "audit.read") {
+                if saved.defaults.notify_failures {
+                    sources.push("failed_operations");
+                }
+                if saved.defaults.notify_tickets {
+                    let now = uow.db_utc().await.map_err(|_| E::Unavailable("DB_CLOCK_FAILED"))?
+                        .value().timestamp();
+                    if crate::core_ops::portal::support::platform::available(
+                        &locked.state, &session.subject_id, now, &ctx,
+                    ) {
+                        sources.push("ticket_history");
+                    }
+                }
+            }
+            value["notification_sources"] = json!(sources);
             let completion = if writing {
                 Some(mfa_store::write_op(&mut uow, locked, "FT.platform.settings.update",
                     fresh_id("ft-settings")?, &session.session_id).await

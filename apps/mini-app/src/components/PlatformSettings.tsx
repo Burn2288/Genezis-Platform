@@ -1,3 +1,4 @@
+import { PlatformNotifications } from "./PlatformNotifications";
 import { useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 
@@ -9,6 +10,7 @@ type Access = {
   maintenance: boolean; maintenance_message: string;
 };
 type Snapshot = {
+  notification_sources?: string[];
   subject_id: string; can_edit: boolean; settings: { version: number; presentation: Presentation; access?: Access; defaults?: Defaults; ceiling?: Ceiling };
 };
 const fields = [
@@ -116,8 +118,8 @@ function DefaultFields({ d, cap, ru, disabled, change }: {
     {toggles(0,3)}
     <h3>{ru ? "Уведомления" : "Notifications"}</h3>
     {toggles(3,5)}
-    <p>{ru ? "Сохранение не запускает рассылку и не переключает работающие сервисы."
-      : "Saving does not send notifications or switch running services."}</p>
+    <p>{ru ? "Переключатели меняют только ленту уведомлений после сохранения. История и ошибки действий остаются видны. Рассылок нет."
+      : "Saved changes affect only the notification feed. History and action errors stay visible. No messages are sent."}</p>
     <h3>{ru ? "Ограничения по умолчанию" : "Default limits"}</h3>
     <p>{ru ? "Пустое поле сохраняет лимит тарифа. Действует меньшее из двух значений."
       : "Leave blank to inherit the plan limit. The lower limit applies."}</p>
@@ -280,6 +282,10 @@ export function PlatformSettings({ subject, owner, locale }: {
         </button>}
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
       </form>}
+      {!busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
+        <PlatformNotifications ru={ru}
+          tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
+          failures={snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations")} />}
       {!dirty && <button disabled={busy} type="button" onClick={() => void load()}>
         {ru ? "Обновить настройки" : "Reload settings"}
       </button>}

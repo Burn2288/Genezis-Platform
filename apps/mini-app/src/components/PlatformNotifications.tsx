@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { callContract, newRequestId } from "../api/client";
+
+type Source = "ticket_history" | "failed_operations";
+type Notice = { source: Source; id: string; project: string; at: number };
+type Page = { items: Record<string, unknown>[]; offset: number; limit: number; total: number };
+
+// Use only the first authorized page of each history. Never filter the history itself.
+async function recent(source: Source): Promise<Notice[]> {
+  const tickets = source === "ticket_history";
+  const limit = tickets ? 20 : 25;
+  const { result } = await callContract<Page>("FT.platform.admin.v1", {
+    request_id: newRequestId("platform-notices"), operation: source, offset: 0,
+  }, { mutation: true });
+  if (result.offset !== 0 || result.limit !== limit || !Number.isSafeInteger(result.total) ||
+      result.total < 0 || !Array.isArray(result.items) ||
+      result.items.length !== Math.min(limit, result.total)) throw Error();
+  return result.items.flatMap(row => {
+    const id = tickets ? row.id : row.event_id;
+    const project = tickets ? row.project : row.project_id;
+    const at = tickets ? row.created : row.created_at;
+    if (typeof id !== "string" || !id.trim() || typeof project !== "string" || !project.trim() ||
+        typeof at !== "number" || !Number.isSafeInteger(at) || at < 1 || at > 253402300799 ||
+        (tickets ? typeof row.status !== "string" : row.state !== "FAILED")) throw Error();
+    if (tickets && row.status !== "OPEN") return [];
+    return [{ source, id, project, at }];
+  });
+}
+
+export function PlatformNotifications({ ru, tickets, failures }: {
+  ru: boolean; tickets: boolean; failures: boolean;
+}) {
+  const [feed, set] = useState<{ rows: Notice[]; errors: Source[] }>();
+  useEffect(() => {
+    let current = true;
+    const sources: Source[] = [];
+    if (tickets) sources.push("ticket_history");
+    if (failures) sources.push("failed_operations");
+    set(undefined);
+    void Promise.allSettled(sources.map(recent)).then(results => {
+      if (!current) return;
+      const rows: Notice[] = [];
+      const errors: Source[] = [];
+      results.forEach((result, i) => {
+        if (result.status === "fulfilled") rows.push(...result.value);
+        else errors.push(sources[i]);
+      });
+      set({ rows: rows.sort((a, b) => b.at - a.at).slice(0, 10), errors });
+    });
+    return () => { current = false; };
+  }, [tickets, failures]);
+  if (!tickets && !failures) return null;
+  const label = (s: Source) => s === "ticket_history"
+    ? (ru ? "Новое обращение" : "New ticket") : (ru ? "Ошибка операции" : "Operation failure");
+  return <section data-testid="platform-notifications" style={{ overflowWrap: "anywhere" }}>
+    <h3>{ru ? "Лента уведомлений" : "Notification feed"}</h3>
+    <small>{ru ? "До 10 событий из последних записей истории по времени создания."
+      : "Up to 10 events from recent history, ordered by creation time."}</small>
+    {!feed && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
+    {feed?.errors.map(s => <p role="alert" key={s}>{label(s)} · {ru ? "Не удалось загрузить" : "Could not load"}</p>)}
+    {feed && !feed.errors.length && !feed.rows.length && <p>{ru ? "Нет уведомлений" : "No notifications"}</p>}
+    {feed?.rows.map(row => <p key={JSON.stringify([row.source, row.project, row.id])}>
+      <strong>{label(row.source)}</strong> · {row.project} · {row.id}<br />
+      {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-US")}
+    </p>)}
+  </section>;
+}
