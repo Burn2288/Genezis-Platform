@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { assignSupportTicket, replySupportTicket } from "../api/portal";
+import { assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
 import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
 type Props = { subjectId: string; locale: "ru" | "en" };
@@ -19,7 +19,10 @@ type Ticket = {
   tenant_id: string; ticket_id: string; project: string; title: string;
   kind: string; state: string; assignment: string; created: number; updated: number;
 };
+type Action = "assign" | "reply" | "note" | "close" | "reopen";
+const empty = {reply:"", note:"", close:"", reopen:""};
 type Card = Ticket & {
+  notes?: string[]; can_note: boolean; can_close: boolean; can_reopen: boolean;
   version: number; assignees: string[]; can_reply: boolean;
   messages: {body: string; customer: boolean}[];
   body: string; resolution: string | null };
@@ -53,13 +56,13 @@ function Queue({ subjectId, locale }: Props) {
   const [draft, setDraft] = useState<Filters>({ q: "" });
   const [query, setQuery] = useState<Query>({ filters: draft, offset: 0 });
   const [result, setResult] = useState<Result | "denied" | "failed" | null>(null);
-  const [reply, setReply] = useState("");
+  const [texts, setTexts] = useState(empty);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const navigate = (next: Query) => {
-    if (!next.ticket) setReply("");
+    if (!next.ticket) setTexts(empty);
     setNotice("");
     setResult(null);
     setQuery(next);
@@ -79,6 +82,8 @@ function Queue({ subjectId, locale }: Props) {
         if (!("card" in data) || !valid(data.card) ||
             !Number.isSafeInteger(data.card.version) || data.card.version < 1 ||
             !Array.isArray(data.card.assignees) || !data.card.assignees.every(id => typeof id === "string" && id.trim()) ||
+            (data.card.notes !== undefined && (!Array.isArray(data.card.notes) ||
+              !data.card.notes.every(n => typeof n === "string"))) ||
             !Array.isArray(data.card.messages) || !data.card.messages.every(m =>
               typeof m.body === "string" && typeof m.customer === "boolean") || data.card.tenant_id !== ticket.tenant_id ||
             data.card.ticket_id !== ticket.ticket_id || typeof data.card.body !== "string" ||
@@ -90,7 +95,7 @@ function Queue({ subjectId, locale }: Props) {
       setResult(data);
     }).catch(error => {
       if (controller.signal.aborted) return;
-      setReply("");
+      setTexts(empty);
       setNotice("");
       setResult(isApiError(error) && [401, 403, 404].includes(error.httpStatus ?? 0) ? "denied" : "failed");
     });
@@ -112,15 +117,16 @@ function Queue({ subjectId, locale }: Props) {
     return <>
       <strong>{t.title}</strong>
       <span>{t.project} · {kinds[t.kind][i]}</span>
-      <span>{states[t.state][i]} · {assignments[t.assignment][i]}</span>
+      <span>{!query.ticket && states[t.state][i] + " · "}{assignments[t.assignment][i]}</span>
       <small>{ru ? "Обновлено" : "Updated"} · {date(t.updated)}</small>
     </>;
   }
   const page = result && typeof result === "object" && "items" in result ? result : null;
   const card = result && typeof result === "object" && "card" in result ? result.card : null;
-  async function save(t: Card, staff?: string) {
-    if (pending.current || (staff !== undefined ? !t.assignees.includes(staff)
-      : t.can_reply !== true || !reply.trim())) return;
+  async function save(t: Card, action: Action, staff = "") {
+    const body = action === "assign" ? "" : texts[action].trim();
+    if (pending.current || (action === "assign" ? !t.assignees.includes(staff)
+      : t[`can_${action}` as const] !== true || !body)) return;
     const controller = new AbortController();
     pending.current = controller;
     const meta = {ticketId:t.ticket_id, expectedVersion:t.version, signal:controller.signal,
@@ -128,25 +134,49 @@ function Queue({ subjectId, locale }: Props) {
     setBusy(true);
     setNotice("");
     try {
-      const body = reply.trim();
-      const result = staff !== undefined
+      const visibility = action === "note" ? "INTERNAL" : "PUBLIC";
+      const result = action === "assign"
         ? (await assignSupportTicket(t.tenant_id, {...meta, assigneeId:staff, reasonCode:"TRIAGE_ASSIGNED"})).result
-        : (await replySupportTicket(t.tenant_id, {...meta, body, visibility:"PUBLIC"})).result;
+        : action === "close" ? (await closeSupportTicket(t.tenant_id, {...meta, resolutionNote:body})).result
+        : action === "reopen" ? (await reopenSupportTicket(t.tenant_id, {...meta, body})).result
+        : (await replySupportTicket(t.tenant_id, {...meta, body, visibility})).result;
       if (controller.signal.aborted) return;
       const saved = result.ticket;
-      if (saved.ticket_id !== t.ticket_id || saved.tenant_id !== t.tenant_id || saved.version !== t.version + 1 ||
-          (staff !== undefined ? saved.assignee_id !== staff || saved.state !== "ASSIGNED"
-            : saved.state !== t.state || !("message_id" in result) || !result.message_id ||
-              !saved.messages.some(m => m.message_id === result.message_id && m.visibility === "PUBLIC" &&
-                m.author_subject_id === subjectId && m.body === body))) throw new Error();
-      if (staff === undefined) setReply("");
+      if (saved.ticket_id !== t.ticket_id || saved.tenant_id !== t.tenant_id ||
+          saved.version !== t.version + 1) throw new Error();
+      switch (action) {
+        case "assign":
+          if (saved.assignee_id !== staff || saved.state !== "ASSIGNED") throw new Error();
+          break;
+        case "close":
+          if (saved.state !== "CLOSED" || saved.resolution_note !== body) throw new Error();
+          break;
+        case "reopen": {
+          const last = saved.messages.at(-1);
+          if (saved.state !== "OPEN" || saved.assignee_id !== null || saved.resolution_note !== null ||
+              last?.visibility !== "PUBLIC" || last.author_subject_id !== subjectId || last.body !== body ||
+              (t.resolution && !saved.messages.slice(0,-1).some(m =>
+                m.visibility === "PUBLIC" && m.body === t.resolution))) throw new Error();
+          break;
+        }
+        default:
+          if (saved.state !== t.state || !("message_id" in result) || !result.message_id ||
+              !saved.messages.some(m => m.message_id === result.message_id && m.visibility === visibility &&
+                m.author_subject_id === subjectId && m.body === body)) throw new Error();
+      }
+      if (action !== "assign") setTexts(prev => ({...prev,[action]:""}));
       navigate({...query});
-      setNotice(staff !== undefined ? (ru ? "Назначение сохранено" : "Assignment saved")
-        : (ru ? "Ответ отправлен" : "Reply sent"));
+      setNotice({
+        assign:ru ? "Назначение сохранено" : "Assignment saved",
+        reply:ru ? "Ответ отправлен" : "Reply sent",
+        note:ru ? "Заметка сохранена" : "Note saved",
+        close:ru ? "Обращение закрыто" : "Ticket closed",
+        reopen:ru ? "Обращение открыто повторно" : "Ticket reopened",
+      }[action]);
     } catch (error) {
       if (controller.signal.aborted) return;
       if (isApiError(error) && [401,403,404].includes(error.httpStatus ?? 0)) {
-        setReply("");
+        setTexts(empty);
         setResult("denied");
         return;
       }
@@ -196,6 +226,7 @@ function Queue({ subjectId, locale }: Props) {
     {card && <article style={{display:"grid", gap:6, minWidth:0}}>
       {notice && <p role="status">{notice}</p>}
       {details(card)}
+      <p>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</p>
       <small>№ {card.ticket_id} · {ru ? "Создано" : "Created"} · {date(card.created)}</small>
       <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
       {card.messages.map((m,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
@@ -203,7 +234,7 @@ function Queue({ subjectId, locale }: Props) {
         <br/>{m.body}</p>)}
       {card.assignees.length > 0 && <form onSubmit={e => {
         e.preventDefault();
-        void save(card, String(new FormData(e.currentTarget).get("staff")));
+        void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
       }}>
         <select style={field} required disabled={busy} defaultValue="" name="staff"
           aria-label={ru ? "Сотрудник" : "Staff"}>
@@ -213,14 +244,25 @@ function Queue({ subjectId, locale }: Props) {
         <button className="at-link" disabled={busy}>{card.assignment === "UNASSIGNED"
           ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
       </form>}
-      {card.can_reply === true && <form onSubmit={e => {e.preventDefault(); void save(card);}}>
-        <label>{ru ? "Ответ клиенту" : "Public reply"}
-          <textarea style={field} rows={4} maxLength={2048} disabled={busy}
-            value={reply} onChange={e => setReply(e.target.value)}/>
-        </label>
-        <button className="at-link" disabled={busy || !reply.trim()}>{ru ? "Отправить ответ" : "Send reply"}</button>
-      </form>}
+      {card.notes?.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
+        <strong>{ru ? "Только команде" : "Team only"}</strong><br/>{n}</p>)}
       {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
+      {(["reply","note","close","reopen"] as const).map(action => {
+        if (card[`can_${action}` as const] !== true) return null;
+        const [label, button] = {
+          reply:ru ? ["Ответ клиенту","Отправить ответ"] : ["Public reply","Send reply"],
+          note:ru ? ["Внутренняя заметка · только команде","Добавить заметку"] : ["Internal note · team only","Add note"],
+          close:ru ? ["Итог для клиента","Закрыть обращение"] : ["Outcome for customer","Close ticket"],
+          reopen:ru ? ["Новое сообщение клиенту","Открыть повторно"] : ["New public message","Reopen ticket"],
+        }[action];
+        return <form key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
+          <label>{label}
+            <textarea style={field} rows={3} maxLength={2048} disabled={busy}
+              value={texts[action]} onChange={e => setTexts({...texts,[action]:e.target.value})}/>
+          </label>
+          <button className="at-link" disabled={busy || !texts[action].trim()}>{button}</button>
+        </form>;
+      })}
     </article>}
   </section>;
 }
