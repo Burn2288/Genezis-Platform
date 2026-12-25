@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { callContract, isApiError, newRequestId } from "../api/client";
+import { useEffect, useRef, useState } from "react";
+import { assignSupportTicket, replySupportTicket } from "../api/portal";
+import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
 type Props = { subjectId: string; locale: "ru" | "en" };
 type Labels = Record<string, [string, string]>;
@@ -18,7 +19,10 @@ type Ticket = {
   tenant_id: string; ticket_id: string; project: string; title: string;
   kind: string; state: string; assignment: string; created: number; updated: number;
 };
-type Card = Ticket & { body: string; resolution: string | null };
+type Card = Ticket & {
+  version: number; assignees: string[]; can_reply: boolean;
+  messages: {body: string; customer: boolean}[];
+  body: string; resolution: string | null };
 type Page = { items: Ticket[]; total: number; offset: number; limit: number };
 type Filters = { q: string; kind?: string; state?: string; assignment?: string };
 type Query = { filters: Filters; offset: number; ticket?: Ticket };
@@ -49,7 +53,17 @@ function Queue({ subjectId, locale }: Props) {
   const [draft, setDraft] = useState<Filters>({ q: "" });
   const [query, setQuery] = useState<Query>({ filters: draft, offset: 0 });
   const [result, setResult] = useState<Result | "denied" | "failed" | null>(null);
-  const navigate = (next: Query) => { setResult(null); setQuery(next); };
+  const [reply, setReply] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  const navigate = (next: Query) => {
+    if (!next.ticket) setReply("");
+    setNotice("");
+    setResult(null);
+    setQuery(next);
+  };
   useEffect(() => {
     const controller = new AbortController();
     const { ticket, offset, filters } = query;
@@ -62,7 +76,11 @@ function Queue({ subjectId, locale }: Props) {
       if (controller.signal.aborted) return;
       if (data.subject_id !== subjectId) throw new Error();
       if (ticket) {
-        if (!("card" in data) || !valid(data.card) || data.card.tenant_id !== ticket.tenant_id ||
+        if (!("card" in data) || !valid(data.card) ||
+            !Number.isSafeInteger(data.card.version) || data.card.version < 1 ||
+            !Array.isArray(data.card.assignees) || !data.card.assignees.every(id => typeof id === "string" && id.trim()) ||
+            !Array.isArray(data.card.messages) || !data.card.messages.every(m =>
+              typeof m.body === "string" && typeof m.customer === "boolean") || data.card.tenant_id !== ticket.tenant_id ||
             data.card.ticket_id !== ticket.ticket_id || typeof data.card.body !== "string" ||
             !(data.card.resolution === null || typeof data.card.resolution === "string")) throw new Error();
       } else if (!("items" in data) || !Array.isArray(data.items) || !data.items.every(valid) ||
@@ -72,6 +90,8 @@ function Queue({ subjectId, locale }: Props) {
       setResult(data);
     }).catch(error => {
       if (controller.signal.aborted) return;
+      setReply("");
+      setNotice("");
       setResult(isApiError(error) && [401, 403, 404].includes(error.httpStatus ?? 0) ? "denied" : "failed");
     });
     return () => controller.abort();
@@ -98,10 +118,50 @@ function Queue({ subjectId, locale }: Props) {
   }
   const page = result && typeof result === "object" && "items" in result ? result : null;
   const card = result && typeof result === "object" && "card" in result ? result.card : null;
+  async function save(t: Card, staff?: string) {
+    if (pending.current || (staff !== undefined ? !t.assignees.includes(staff)
+      : t.can_reply !== true || !reply.trim())) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const meta = {ticketId:t.ticket_id, expectedVersion:t.version, signal:controller.signal,
+      idempotencyKey:newIdempotencyKey("idem-support")};
+    setBusy(true);
+    setNotice("");
+    try {
+      const body = reply.trim();
+      const result = staff !== undefined
+        ? (await assignSupportTicket(t.tenant_id, {...meta, assigneeId:staff, reasonCode:"TRIAGE_ASSIGNED"})).result
+        : (await replySupportTicket(t.tenant_id, {...meta, body, visibility:"PUBLIC"})).result;
+      if (controller.signal.aborted) return;
+      const saved = result.ticket;
+      if (saved.ticket_id !== t.ticket_id || saved.tenant_id !== t.tenant_id || saved.version !== t.version + 1 ||
+          (staff !== undefined ? saved.assignee_id !== staff || saved.state !== "ASSIGNED"
+            : saved.state !== t.state || !("message_id" in result) || !result.message_id ||
+              !saved.messages.some(m => m.message_id === result.message_id && m.visibility === "PUBLIC" &&
+                m.author_subject_id === subjectId && m.body === body))) throw new Error();
+      if (staff === undefined) setReply("");
+      navigate({...query});
+      setNotice(staff !== undefined ? (ru ? "Назначение сохранено" : "Assignment saved")
+        : (ru ? "Ответ отправлен" : "Reply sent"));
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (isApiError(error) && [401,403,404].includes(error.httpStatus ?? 0)) {
+        setReply("");
+        setResult("denied");
+        return;
+      }
+      navigate({...query});
+      setNotice(ru ? "Изменение не подтверждено. Проверьте карточку перед повтором."
+        : "Change unconfirmed. Review the ticket before retrying.");
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
   return <section className="at-box" style={{minWidth:0, overflowWrap:"anywhere", display:"grid", gap:12}}>
     <h2>{query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Общая очередь" : "Support queue")}</h2>
     {query.ticket ? <button type="button" className="at-link"
-      onClick={() => navigate({...query, ticket:undefined})}>{ru ? "К очереди" : "Back to queue"}</button>
+      disabled={busy} onClick={() => navigate({...query, ticket:undefined})}>{ru ? "К очереди" : "Back to queue"}</button>
       : <form style={{display:"grid", gap:8, minWidth:0}} onSubmit={e => {
         e.preventDefault(); navigate({filters:draft, offset:0});
       }}>
@@ -121,7 +181,7 @@ function Queue({ subjectId, locale }: Props) {
     {typeof result === "string" && <p role="alert">{result === "denied"
       ? (ru ? "Доступ к данным не подтверждён" : "Access not confirmed")
       : (ru ? "Не удалось загрузить данные" : "Unable to load data")}</p>}
-    {result && <button type="button" className="at-link" onClick={() => navigate({...query})}>
+    {result && <button type="button" className="at-link" disabled={busy} onClick={() => navigate({...query})}>
       {ru ? "Обновить" : "Refresh"}</button>}
     {page && <>
       <p role="status">{ru ? "Найдено" : "Results"} · {page.total}</p>
@@ -134,9 +194,32 @@ function Queue({ subjectId, locale }: Props) {
         onClick={() => navigate({...query,offset:page.offset+page.limit})}>{ru ? "Далее" : "Next"}</button>}
     </>}
     {card && <article style={{display:"grid", gap:6, minWidth:0}}>
+      {notice && <p role="status">{notice}</p>}
       {details(card)}
       <small>№ {card.ticket_id} · {ru ? "Создано" : "Created"} · {date(card.created)}</small>
       <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
+      {card.messages.map((m,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
+        <strong>{m.customer ? (ru ? "Клиент" : "Customer") : (ru ? "Поддержка" : "Support")}</strong>
+        <br/>{m.body}</p>)}
+      {card.assignees.length > 0 && <form onSubmit={e => {
+        e.preventDefault();
+        void save(card, String(new FormData(e.currentTarget).get("staff")));
+      }}>
+        <select style={field} required disabled={busy} defaultValue="" name="staff"
+          aria-label={ru ? "Сотрудник" : "Staff"}>
+          <option value="" disabled>{ru ? "Выберите сотрудника" : "Choose staff"}</option>
+          {card.assignees.map(id => <option key={id} value={id}>{id}</option>)}
+        </select>
+        <button className="at-link" disabled={busy}>{card.assignment === "UNASSIGNED"
+          ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
+      </form>}
+      {card.can_reply === true && <form onSubmit={e => {e.preventDefault(); void save(card);}}>
+        <label>{ru ? "Ответ клиенту" : "Public reply"}
+          <textarea style={field} rows={4} maxLength={2048} disabled={busy}
+            value={reply} onChange={e => setReply(e.target.value)}/>
+        </label>
+        <button className="at-link" disabled={busy || !reply.trim()}>{ru ? "Отправить ответ" : "Send reply"}</button>
+      </form>}
       {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
     </article>}
   </section>;

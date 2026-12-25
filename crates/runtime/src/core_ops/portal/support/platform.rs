@@ -1,4 +1,4 @@
-//! Read-only platform view over CR-11 project queues. Use the same locked
+//! Platform read projection over CR-11 project queues. Use the same locked
 //! state, authenticated subject, database time and fresh platform context
 //! for every page and card. No OP case, JIT, diagnostic or private note data.
 use super::*;
@@ -133,6 +133,29 @@ pub(crate) fn read(
                 .filter(|t| t.ticket_id == ticket_id && t.tenant_id == tenant_id && visible(t))
                 .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
             let mut card = summary(state, t, subject, category(t));
+            let queue = queue::Queue::new(&state.authority, portal, &tenant_id, now);
+            let mut candidates = if matches!(
+                t.state,
+                TicketState::Open | TicketState::Reopened | TicketState::Assigned
+            ) {
+                queue.candidates(subject)?
+            } else {
+                BTreeSet::new()
+            };
+            if let Some(current) = t.assignee_id.as_deref() {
+                candidates.remove(current);
+            }
+            card["version"] = json!(t.version);
+            card["assignees"] = json!(candidates);
+            card["can_reply"] = json!(
+                t.author_subject_id != subject
+                    && t.state != TicketState::Closed
+                    && queue.can_reply(subject, false)
+            );
+            card["messages"] = json!(t.messages.iter()
+                .filter(|m| m.visibility == TicketMessageVisibility::Public)
+                .map(|m| json!({"body":m.body,"customer":m.author_subject_id == t.author_subject_id}))
+                .collect::<Vec<_>>());
             card["body"] = json!(t.body);
             card["resolution"] = json!(t.resolution_note);
             Ok(json!({"subject_id":subject,"card":card}))

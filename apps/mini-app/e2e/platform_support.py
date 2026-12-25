@@ -19,13 +19,39 @@ def main():
     calls = []
     denied = False
     row = dict(ticket_id="t1", tenant_id="p1", project="Клуб", title="Проверка",
-               kind="COMPLAINT", state="OPEN", assignment="MINE",
+               kind="COMPLAINT", state="OPEN", assignment="UNASSIGNED",
                created=1700000000, updated=1700000100)
+
+    extra = dict(version=1, assignees=["a", "b"], can_reply=True, messages=[])
+    keys = set()
 
     def serve(route):
         req = route.request
         if req.url == origin + "/":
             return route.fulfill(content_type="text/html", body='<div id="root"></div>')
+        if req.url in [origin + "/v2/contracts/CR-11.ticket." + op + ".v1" for op in ("assign", "reply")]:
+            data = req.post_data_json
+            assert req.headers["x-csrf-token"] == "fixture"
+            assert data["scope"] == dict(kind="TENANT", tenant_id="p1")
+            assert data["expected_version"] == extra["version"]
+            assert data["idempotency_key"] and data["idempotency_key"] not in keys
+            keys.add(data["idempotency_key"])
+            result = {}
+            if req.url.endswith("assign.v1"):
+                staff = "a" if extra["version"] == 1 else "b"
+                assert data["input"] == dict(ticket_id="t1", assignee_id=staff, reason_code="TRIAGE_ASSIGNED")
+                row.update(state="ASSIGNED", assignment="ASSIGNED")
+                extra.update(assignee_id=staff, assignees=["b" if staff == "a" else "a"])
+            else:
+                assert data["input"] == dict(ticket_id="t1", body="Здравствуйте", visibility="PUBLIC")
+                result["message_id"] = "m1"
+                extra["messages"].append(dict(body="Здравствуйте", customer=False))
+            extra["version"] += 1
+            result["ticket"] = dict(row, **extra)
+            if result.get("message_id"):
+                result["ticket"]["messages"] = [dict(message_id="m1", author_subject_id="staff",
+                                                     visibility="PUBLIC", body="Здравствуйте")]
+            return route.fulfill(json=dict(request_id=data["request_id"], correlation_id="test", result=result))
         if req.url != origin + "/v2/contracts/FT.platform.admin.v1":
             return route.abort()
         assert req.headers["x-contract-version"] == "1"
@@ -39,7 +65,7 @@ def main():
         if calls[-1]["view"] == "QUEUE":
             result.update(items=[row], total=1, offset=0, limit=20)
         else:
-            result.update(card=dict(row, body="Текст обращения", resolution=None))
+            result.update(card=dict(row, body="Текст обращения", resolution=None, **extra))
         route.fulfill(json=dict(request_id=data["request_id"], correlation_id="test", result=result))
 
     with sync_playwright() as pw:
@@ -58,14 +84,23 @@ def main():
         page.get_by_role("searchbox").fill("p1")
         page.get_by_label("Все категории").select_option("COMPLAINT")
         page.get_by_label("Все статусы").select_option("OPEN")
-        page.get_by_label("Все назначения").select_option("MINE")
+        page.get_by_label("Все назначения").select_option("UNASSIGNED")
         page.get_by_text("Показать").click()
         expect(ticket).to_be_visible()
-        filters = dict(view="QUEUE", offset=0, q="p1", kind="COMPLAINT", state="OPEN", assignment="MINE")
+        filters = dict(view="QUEUE", offset=0, q="p1", kind="COMPLAINT", state="OPEN", assignment="UNASSIGNED")
         assert calls[-1] == filters
         ticket.click()
         expect(body).to_be_visible()
         assert calls[-1] == dict(view="CARD", tenant_id="p1", ticket_id="t1")
+        for staff, action in [("a", "Назначить"), ("b", "Переназначить")]:
+            page.get_by_label("Сотрудник", exact=True).select_option(staff)
+            page.get_by_role("button", name=action, exact=True).click()
+            expect(page.get_by_label("Сотрудник", exact=True).locator(f'option[value="{staff}"]')).to_have_count(0)
+        page.get_by_label("Ответ клиенту").fill("Здравствуйте")
+        page.get_by_text("Отправить ответ").click()
+        expect(page.get_by_text("Ответ отправлен")).to_be_visible()
+        expect(page.locator("article p").filter(has_text="Здравствуйте")).to_be_visible()
+        assert len(keys) == 3
         page.get_by_text("К очереди").click()
         expect(ticket).to_be_visible()
         assert calls[-1] == filters
