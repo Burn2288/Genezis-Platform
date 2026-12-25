@@ -293,6 +293,8 @@ pub fn server_requires_dual_approval(cmd: &str) -> bool {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ManagementOpsState {
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) pending_byob_transfers: BTreeSet<String>,
     pub counter: u64,
     pub bootstrap_permits: BTreeMap<String, BootstrapPermitRecord>,
     pub browser_handoffs: BTreeMap<String, CompletedBrowserHandoffRecord>,
@@ -3757,6 +3759,24 @@ pub(crate) fn handle_ft_custody_status(
     let result = &mut outcome.envelope["result"];
     let receipts = result["receipts"].as_array_mut()
         .ok_or(ManagementError::invalid_state("CUSTODY_STATUS_INVALID"))?;
+    let hidden = || ManagementError::not_found("CUSTODY_RECEIPT_NOT_FOUND");
+    let tenant = req_val["scope"]["tenant_id"].as_str().ok_or_else(hidden)?;
+    let input = &req_val["input"];
+    let detail = input.get("custody_receipt_id").is_some() || input.get("original_request_id").is_some();
+    if detail && !input.as_object().is_some_and(|obj| obj.len()==1 &&
+        obj.values().all(|v|v.as_str().is_some_and(is_valid_opaque_id))) {
+        return Err(ManagementError::invalid_request("ONE_CUSTODY_SELECTOR_REQUIRED"));
+    }
+    receipts.retain(|item| {
+        let Some(id) = item["custody_receipt_id"].as_str() else { return false };
+        let Some(saved) = state.byob.custody_receipts.get(id) else { return false };
+        let view = &saved.view;
+        view.receipt_id == id && view.tenant_id == tenant && view.actor_subject_id == actor.subject_id
+            && project_session == Some(view.actor_session_id.as_str())
+            && state.project_team.projects.get(tenant).is_some_and(|p| p.audience == view.audience)
+            && item["bot_id"] == view.bot_id
+            && req_val["scope"].get("resource_id").is_none_or(|rid| rid == &item["resource_id"])
+    });
     for item in receipts.iter_mut() {
         let usable = item["custody_receipt_id"].as_str().is_some_and(|id| {
             let Some(saved) = state.byob.custody_receipts.get(id) else { return false };
@@ -3777,8 +3797,17 @@ pub(crate) fn handle_ft_custody_status(
         });
         item["receipt_usable"] = Value::Bool(usable);
     }
-    let latest = receipts.first().cloned().unwrap_or(Value::Null);
-    result["latest"] = latest;
+    if detail {
+        if receipts.len()!=1 {return Err(hidden());}
+        let row = &receipts[0];
+        let id = row["custody_receipt_id"].as_str().ok_or_else(hidden)?;
+        let r = state.management_ops.custody_receipts.get(id).ok_or_else(hidden)?;
+        let consumed = state.byob.custody_receipts.get(id).is_some_and(|v| v.binding_id.is_some());
+        *result = byob_status::detail(r,row["receipt_usable"]==true,consumed,actor.now_secs);
+    } else {
+        let latest = receipts.first().cloned().unwrap_or(Value::Null);
+        result["latest"] = latest;
+    }
     Ok(outcome)
 }
 
@@ -4557,7 +4586,13 @@ pub fn handle_binding_list(
         .bindings
         .values()
         .filter(|b| b.project_id == tenant_id)
-        .map(binding_to_json)
+        .map(|b| {
+            let mut row = binding_to_json(b);
+            if mgmt.pending_byob_transfers.contains(&b.binding_id) {
+                row["transfer_pending"] = json!(true);
+            }
+            row
+        })
         .collect();
     let result = json!({
         "items": items,
@@ -5683,6 +5718,9 @@ pub(crate) fn handle_binding_transfer(
         ));
     }
     let (tenant_id, _scope_res_id, source_scope) = req.scope.require_tenant_scope()?;
+    if tenant_id.starts_with("ft-project-") || req.input.target_tenant_id.starts_with("ft-project-") {
+        return Err(ManagementError::forbidden("NATIVE_BYOB_TRANSFER_REQUIRED"));
+    }
     if req.input.target_tenant_id == tenant_id {
         return Err(ManagementError::invalid_request(
             "TRANSFER_TARGET_MUST_DIFFER",
@@ -7633,6 +7671,9 @@ mod tests {
 // Prepare and finish run in separate ordinary UOWs; observe accepts committed work
 // only. No raw credential is persisted in MfaState or returned in an envelope.
 pub(crate) mod byob_lifecycle;
+pub(crate) mod byob_transfer;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod byob_status;
 
 struct LiveWizardPin {
     rotation: Option<BotBindingRecord>,
@@ -8174,6 +8215,9 @@ pub(crate) fn handle_live_binding_activate(
         .verification_id
         .as_deref()
         .ok_or(ManagementError::invalid_request("VERIFICATION_ID_REQUIRED"))?;
+    if byob_transfer::pending(state,binding_id).is_some() {
+        return Err(ManagementError::forbidden("NATIVE_BYOB_ACCEPTANCE_REQUIRED"));
+    }
     let target = live_error(crate::byob::resources::evidence_target(
         &state.byob,
         evidence,
@@ -8806,6 +8850,12 @@ fn ft_connection_target(
             }
             return Ok(());
         }
+        byob_transfer::COMMAND => {
+            // Only native independently reviewed assurance may consume this command.
+            let (source, id, _, _) = byob_transfer::release_target(state, request)?;
+            if source != tenant { return Err(denied()); }
+            Some(mgmt.bindings.get(&id).ok_or_else(denied)?.primary_resource_id.as_str())
+        }
         byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT => {
             let id = input["binding_id"].as_str().ok_or_else(denied)?;
             Some(mgmt.bindings.get(id).ok_or_else(denied)?.primary_resource_id.as_str())
@@ -9264,6 +9314,10 @@ pub(crate) fn native_management_intent(
     { return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED")); }
     live_error(actor.ensure_current(clock.value()))?;
     let (tenant, target, version) = match command {
+        byob_transfer::COMMAND => {
+            let (tenant,id,version,_) = byob_transfer::release_target(state,request)?;
+            (tenant,id,version)
+        }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT =>
             byob_lifecycle::target(state, command, request, clock.value().timestamp())?,
@@ -9326,6 +9380,15 @@ pub(crate) fn native_management_intent(
     }
     let mut payload = request.clone();
     payload.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?.remove("security_references");
+    // Bind approval to the resolved staged candidate or the exact saved release.
+    if command == byob_transfer::COMMAND {
+        let (_,_,_,id) = byob_transfer::release_target(state,request)?;
+        payload["resolved_target"] = json!(id);
+    } else if command == "CR-01.binding.activate.v1" {
+        if let Some(t) = byob_transfer::pending(state,&target) {
+            payload["release"] = json!([t.id,t.version]);
+        }
+    }
     let mut bytes = serde_json::to_vec(&payload).map_err(|_|ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?;
     if let Some(Value::String(raw)) = payload.pointer_mut("/input/token") { zeroize_string(raw); }
     let binding = live_error(StepUpActorBinding::from_actor(actor))?;
@@ -9356,7 +9419,7 @@ fn ensure_native_management_target(
                 && r.view.session_epoch==actor.epochs().session.to_string()
                 && clock.value().timestamp() >= r.view.issued_at && clock.value().timestamp() < r.view.expires_at)
             .map(|r|r.version),
-        byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT |
+        byob_transfer::COMMAND | byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT |
         "CR-01.binding.activate.v1" => state.management_ops.bindings.get(&intent.target_id).filter(|r|r.project_id==tenant).map(|r|r.version),
         _ => None,
     }.ok_or(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"))?;

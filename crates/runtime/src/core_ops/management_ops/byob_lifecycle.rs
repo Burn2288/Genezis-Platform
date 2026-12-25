@@ -12,7 +12,7 @@ fn denied() -> ManagementError {
     ManagementError::forbidden("BYOB_LIFECYCLE_DENIED")
 }
 
-fn current<'a>(
+pub(super) fn current<'a>(
     s: &'a MfaState,
     tenant: &str,
     id: &str,

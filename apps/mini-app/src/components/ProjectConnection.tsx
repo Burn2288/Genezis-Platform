@@ -1,3 +1,5 @@
+import { BotTransfer } from "./BotTransfer";
+import { BotIntakeStatus } from "./BotIntakeStatus";
 import { BotLifecycle } from "./BotLifecycle";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
@@ -55,6 +57,7 @@ function fresh(value: unknown) {
 type Snapshot = {
   resources: ManagedResourceItem[];
   groups: ManagedResourceItem[];
+  history: readonly CustodyReceiptStatusItem[];
   receipts: readonly CustodyReceiptStatusItem[];
   bindings: readonly BotBindingItem[];
 };
@@ -114,6 +117,7 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
             (r.resource_type === "GROUP" || r.resource_type === "CHANNEL"),
           ),
           groups,
+          history: status.result.receipts,
           // Keep the selected receipt stable while the owner reviews the request.
           receipts: project.connection_assurance
             ? status.result.receipts.filter((r) => fresh(r.expires_at))
@@ -193,6 +197,10 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
               </label>
             )
           )}
+          {guided && group && operatorUI && subjectId && <BotIntakeStatus
+            key={JSON.stringify([sessionId, subjectId, project_id, group.resource_id, revision])}
+            en={en} tenant={project_id}
+            history={snapshot.history.filter(r => r.resource_id === group.resource_id && valid(r.intake_request_id))} />}
           <ConnectionStep
             project={project}
             group={group}
@@ -386,7 +394,8 @@ function ConnectionStep({
 }) {
   const en = useI18n().locale === "en";
   const labels = en ? englishActions : russianActions;
-  const [outcome, finish] = useState<"rotate" | "disconnect" | "unknown">();
+  const [unknownIntake, rememberIntake] = useState<string>();
+  const [outcome, finish] = useState<"rotate" | "disconnect" | "unknown" | "released" | "accepted">();
   const tokenHintId = useId();
   const chatHintId = useId();
   const [invalidChat, setInvalidChat] = useState(false);
@@ -475,9 +484,14 @@ function ConnectionStep({
   if (outcome) return <section>
     <p role="status">{outcome === "unknown"
       ? (en ? "Outcome unknown. Refresh before retrying." : "Результат неизвестен. Обновите данные перед повтором.")
+      : outcome === "released"
+        ? (en ? "Source disabled. Activate the staged bot in the destination project." : "Исходная привязка отключена. Активируйте бота в целевом проекте.")
+      : outcome === "accepted"
+        ? (en ? "Transfer accepted. Binding active." : "Перенос принят. Привязка активна.")
       : outcome === "rotate"
         ? (en ? "Token replaced. Telegram status unverified." : "Токен заменён. Статус в Telegram не проверен.")
         : (en ? "Bot disconnected locally. Telegram status unknown." : "Бот отключён от проекта. Состояние в Telegram неизвестно.")}</p>
+    {unknownIntake && <BotIntakeStatus tenant={project.project_id} en={en} original={unknownIntake} history={[]} />}
     <button onClick={refresh}>{en ? "Refresh status" : "Обновить данные"}</button>
   </section>;
   if (deviceMode && group && !binding && snapshot.bindings.some(b =>
@@ -487,13 +501,15 @@ function ConnectionStep({
       : "Бот отключён от этой группы в проекте. Состояние в Telegram неизвестно."}</p>;
   const card = deviceMode && binding && (
     <>
+      {deviceOwner && binding.binding_state === "ACTIVE" && !project.connection_assurance_unavailable &&
+        <BotTransfer binding={binding} en={en} finish={finish} />}
       <ConnectedBotCard en={en} binding={binding} bindings={snapshot.bindings} resources={snapshot.resources} />
       {deviceOwner && group && binding.binding_state === "ACTIVE" &&
         !project.connection_assurance_unavailable && version(binding.credential_epoch) &&
         version(binding.binding_epoch) && version(group.version) &&
         <BotLifecycle key={JSON.stringify([binding.binding_id, binding.version, group.version])}
           binding={binding} group={group} receipts={snapshot.receipts}
-          subject={deviceOwner} en={en} finish={finish} />}
+          subject={deviceOwner} en={en} finish={finish} rememberIntake={rememberIntake} />}
     </>
   );
   if (binding?.binding_state === "ACTIVE")
@@ -542,6 +558,9 @@ function ConnectionStep({
           : "Проверьте состояние привязки."}
       </p>
     );
+  if (deviceMode && binding && verified && group?.evidence_id &&
+      "transfer_pending" in binding && binding.transfer_pending === true)
+    return <>{card}<BotTransfer binding={binding} evidence={group.evidence_id} en={en} finish={finish} /></>;
   const action: Action = !group
     ? "resource.register"
     : !binding
@@ -790,6 +809,7 @@ function ConnectionStep({
       } else throw Error();
     } catch (cause) {
       if (!mounted.current) return;
+      if (deviceMode && sent && action === "custody.intake") rememberIntake(pending.current?.request.request_id);
       pending.current = null;
       setPhase("unknown");
       fail(
@@ -1035,6 +1055,7 @@ function ConnectionStep({
         </p>
       )}
       {error && <p role="alert">{errorText(error, en)}</p>}
+      {unknownIntake && <BotIntakeStatus tenant={project.project_id} en={en} original={unknownIntake} history={[]} />}
       {!deviceMode && cancelButton}
       {phase !== "unknown" && (
         <button
