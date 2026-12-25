@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { sessionFetch } from "../api/sessionBoundary";
 import { useSession } from "../state/sessionContext";
-import { callContract, getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
+import { getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
 
 const path = "/v2/exports/download";
 const states = {
@@ -14,6 +15,23 @@ type Status = { export_id: string; version: number; state: keyof typeof states;
 type Receipt = { version: number; export_id: string; download_receipt_id: string; expires_at: string;
   redeem_path: string; state: string };
 const id = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9_:.\-]{1,128}$/.test(v);
+
+async function exportContract<T>(action: "request" | "read" | "download.issue", body: object, signal: AbortSignal) {
+  const csrf = getCsrfToken();
+  if (!csrf) throw Error();
+  const response = await sessionFetch(`/v2/contracts/CR-13.export.${action}.v1`, {
+    method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error",
+    cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    headers: { "Content-Type": "application/json", "X-Contract-Manifest": "2",
+      "X-Contract-Version": "1", "X-CSRF-Token": csrf },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw Error();
+  const envelope = await response.json();
+  if (!envelope?.result || envelope.error || typeof envelope.correlation_id !== "string" ||
+      !envelope.correlation_id.trim()) throw Error();
+  return envelope as { request_id: string; result: T };
+}
 
 type Props = { tenant: string; subject: string; ru: boolean };
 
@@ -75,7 +93,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
       if (action === "download") {
         const csrf = getCsrfToken();
         if (!receipt || receipt.export_id !== job || !csrf || !(Date.parse(receipt.expires_at) > Date.now())) throw Error();
-        const response = await fetch(path, {
+        const response = await sessionFetch(path, {
           method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error",
           cache: "no-store", signal, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
           body: JSON.stringify({ download_receipt_id: receipt.download_receipt_id }),
@@ -83,6 +101,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
         const length = Number(response.headers.get("Content-Length"));
         if (response.status !== 200 || !response.headers.get("Cache-Control")?.includes("no-store") ||
             response.headers.get("Content-Type") !== "application/zip" ||
+            response.headers.get("Content-Disposition") !== 'attachment; filename="genezis-export.zip"' ||
             !Number.isSafeInteger(length) || length < 1 || length > 67108864) throw Error();
         const blob = await response.blob();
         if (signal.aborted || blob.size !== length) throw Error();
@@ -106,7 +125,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
       if (action === "issue") {
         if (!status?.download_available || status.state !== "READY" || status.export_id !== job ||
             !(Date.parse(status.artifact_expires_at ?? "") > Date.now())) throw Error();
-        const response = await callContract<Receipt>("CR-13.export.download.issue.v1", body, { mutation, signal });
+        const response = await exportContract<Receipt>("download.issue", body, signal);
         if (signal.aborted) return;
         const r = response.result;
         if (response.request_id !== request_id || r.export_id !== job || r.state !== "ISSUED" || r.version !== 1 ||
@@ -115,7 +134,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
         setReceipt(r);
       } else {
         setStatus(undefined);
-        const response = await callContract<Status>("CR-13.export." + action + ".v1", body, { mutation, signal });
+        const response = await exportContract<Status>(action, body, signal);
         if (signal.aborted) return;
         const s = response.result;
         if (response.request_id !== request_id || !id(s.export_id) || !Object.hasOwn(states, s.state) ||

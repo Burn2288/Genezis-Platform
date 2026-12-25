@@ -210,6 +210,65 @@ pub(crate) fn default_storage_root() -> PathBuf {
     PathBuf::from(format!("/tmp/dev22-private-{}", std::process::id()))
 }
 
+/// FT never initializes or repairs a missing privacy store. Both existing
+/// DEV-22 settings must designate the same root when supplied together.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn pilot_storage_root() -> Result<PathBuf, PrivacyError> {
+    let explicit = std::env::var_os("DEV22_PRIVATE_STORAGE_DIR").map(PathBuf::from);
+    let harness = std::env::var_os("DEV22_PRIVACY_STORAGE_ROOT").map(PathBuf::from);
+    configured_root(explicit, harness)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn configured_root(
+    primary: Option<PathBuf>,
+    alternate: Option<PathBuf>,
+) -> Result<PathBuf, PrivacyError> {
+    let root = match (primary, alternate) {
+        (Some(a), Some(b)) if a == b => a,
+        (Some(a), None) | (None, Some(a)) => a,
+        _ => return Err(PrivacyError::StorageUnavailable),
+    };
+    if !root.is_absolute() || root.parent().is_none() {
+        return Err(PrivacyError::StorageUnavailable);
+    }
+    Ok(root)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn check_pilot_storage(root: &Path) -> Result<(u64, u64), PrivacyError> {
+    use std::os::unix::fs::MetadataExt;
+    let unavailable = PrivacyError::StorageUnavailable;
+    reject_parent_components(root)?;
+    if !root.is_absolute()
+        || root.parent().is_none()
+        || root.canonicalize().map_err(|_| unavailable)? != root
+    {
+        return Err(unavailable);
+    }
+    let uid = fs::metadata("/proc/self").map_err(|_| unavailable)?.uid();
+    let private = |path: &Path, directory: bool| {
+        let m = fs::symlink_metadata(path).map_err(|_| unavailable)?;
+        let expected = if directory { 0o700 } else { 0o600 };
+        if m.uid() != uid
+            || m.mode() & 0o7777 != expected
+            || (directory && !m.is_dir())
+            || (!directory && (!m.is_file() || m.nlink() != 1))
+        {
+            return Err(unavailable);
+        }
+        Ok(m)
+    };
+    let dir = private(root, true)?;
+    private(&root.join(CONTROL_SUBDIR), true)?;
+    private(&root.join(CONTROL_SUBDIR).join(CONTROL_FILENAME), false)?;
+    let exports = root.join(EXPORTS_SUBDIR);
+    if verify_existing_dir_no_symlink(&exports)? {
+        private(&exports, true)?;
+    }
+    Ok((dir.dev(), dir.ino()))
+}
+
 fn reject_parent_components(path: &Path) -> Result<(), PrivacyError> {
     if path.as_os_str().is_empty() {
         return Err(PrivacyError::InvalidRequest);

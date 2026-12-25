@@ -1,5 +1,5 @@
-//! Profile surface for tenant exports. The caller owns the authenticated
-//! same-origin transaction, CSRF admission and the private storage root.
+//! Profile exports. The caller authenticates the cookie and verifies origin/CSRF.
+//! Each operation owns its transaction and resolves the private DEV-22 root.
 use crate::{
     identity::{
         session::{SessionPurpose, SessionScopeKind},
@@ -17,49 +17,145 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
-/// Available only from the isolated DEV-22 app. Do not infer a directory from
-/// HTTP, restore snapshots, or the demo's automatic temporary fallback.
-pub(crate) struct IsolatedRoot(PathBuf);
+struct PilotRoot {
+    path: PathBuf,
+    identity: (u64, u64),
+}
 
-impl IsolatedRoot {
-    #[cfg(all(feature = "dev07-isolated-harness", debug_assertions))]
-    pub(crate) fn configured(app: &crate::privacy::demo::DemoApp) -> Result<Self, Error> {
-        let path =
-            std::env::var("DEV22_PRIVACY_STORAGE_ROOT").map_err(|_| Error::StorageUnavailable)?;
-        if app.storage_root() != Path::new(&path) {
-            return Err(Error::StorageUnavailable);
-        }
-        ExternalControlStore::load_strict(app.storage_root())?;
-        Self::checked(app.storage_root())
+impl PilotRoot {
+    fn configured() -> Result<Self, Error> {
+        Self::checked(&store::pilot_storage_root()?)
     }
 
     fn checked(path: &Path) -> Result<Self, Error> {
-        use std::os::unix::fs::PermissionsExt;
-        if !path.is_absolute()
-            || path.parent().is_none()
-            || path.canonicalize().map_err(|_| Error::StorageUnavailable)? != path
-            || path
-                .metadata()
-                .map_err(|_| Error::StorageUnavailable)?
-                .permissions()
-                .mode()
-                & 0o077
-                != 0
-        {
-            return Err(Error::StorageUnavailable);
-        }
-        Ok(Self(path.to_owned()))
+        let identity = store::check_pilot_storage(path)?;
+        Ok(Self {
+            path: path.to_owned(),
+            identity,
+        })
     }
 
     fn path(&self) -> Result<&Path, Error> {
-        Self::checked(&self.0)?;
-        Ok(&self.0)
+        if store::check_pilot_storage(&self.path)? != self.identity {
+            return Err(Error::StorageUnavailable);
+        }
+        Ok(&self.path)
     }
 }
 
-const REQUEST: &str = "CR-13.export.request.v1";
-const READ: &str = "CR-13.export.read.v1";
-const ISSUE: &str = "CR-13.export.download.issue.v1";
+pub(crate) const REQUEST: &str = "CR-13.export.request.v1";
+pub(crate) const READ: &str = "CR-13.export.read.v1";
+pub(crate) const ISSUE: &str = "CR-13.export.download.issue.v1";
+pub(crate) const DOWNLOAD: &str = export_delivery::EXPORT_DOWNLOAD_REDEEM_PATH;
+
+pub(crate) enum Operation<'a> {
+    Contract(&'a str, &'a [u8]),
+    // Internal only. Never accept a materialization selector from the browser.
+    Build(&'a str),
+    Download(&'a [u8]),
+}
+pub(crate) enum Reply {
+    Json(Value),
+    Built,
+    Zip(export_delivery::ExportDownloadResponse),
+}
+
+/// Call after cookie authentication and origin/CSRF checks. Re-resolve the
+/// project session and current FT policy even for the post-commit worker.
+pub(crate) async fn run(
+    mut uow: IdentityUnitOfWork,
+    parent: &crate::identity::store::CurrentTelegramSession,
+    secrets_dir: &Path,
+    environment: &str,
+    op: Operation<'_>,
+    correlation: &str,
+) -> Result<Reply, Error> {
+    use crate::{core_ops::ft_projects, mfa::store as mfa};
+    if environment != "pilot" {
+        return Err(Error::Forbidden);
+    }
+    let actor = ft_projects::project_actor(&mut uow, parent, secrets_dir, environment)
+        .await
+        .map_err(|_| Error::Forbidden)?;
+    let mut locked = mfa::lock_op(&mut uow)
+        .await
+        .map_err(|_| Error::StorageUnavailable)?;
+    let storage = PilotRoot::configured()?;
+    let ext = ExternalControlStore::load_strict(storage.path()?)?;
+    if ext.control_epoch == 0 || ext.current_restore_generation == 0 {
+        return Err(Error::ControlUnavailable);
+    }
+
+    let clock = uow.db_utc().await.map_err(|_| Error::StorageUnavailable)?;
+    let mut apply = || {
+        let parse = |raw: &[u8]| -> Result<Value, Error> {
+            if raw.len() > 16384 {
+                return Err(Error::InvalidRequest);
+            }
+            serde_json::from_slice(raw).map_err(|_| Error::InvalidRequest)
+        };
+        let state = &mut locked.state;
+        let (reply, audit) = match op {
+            Operation::Contract(cmd, raw) => {
+                let audit = match cmd {
+                    REQUEST => Some(REQUEST),
+                    READ => None,
+                    ISSUE => Some(ISSUE),
+                    _ => return Err(Error::InvalidRequest),
+                };
+                let json = execute(
+                    state,
+                    &actor,
+                    &uow,
+                    &clock,
+                    &storage,
+                    cmd,
+                    &parse(raw)?,
+                    correlation,
+                )?;
+                (Reply::Json(json), audit)
+            }
+            Operation::Build(id) => {
+                materialize(state, &storage, &actor, &uow, &clock, id)?;
+                (Reply::Built, Some("ft.export.materialize.v1"))
+            }
+            Operation::Download(raw) => {
+                let zip = redeem(state, &actor, &uow, &clock, &storage, &parse(raw)?)?;
+                (Reply::Zip(zip), Some("ft.export.redeem.v1"))
+            }
+        };
+        if ExternalControlStore::load_strict(storage.path()?)? != ext {
+            return Err(Error::StaleGeneration);
+        }
+        Ok((reply, audit))
+    };
+    let (reply, audit) = match apply() {
+        Ok(r) => r,
+        Err(e) => {
+            let _ = uow.rollback().await;
+            return Err(e);
+        }
+    };
+    if let Some(operation) = audit {
+        let (completion, _) = mfa::write_op(
+            &mut uow,
+            locked,
+            operation,
+            store::fresh_id("export")?,
+            actor.session_id(),
+        )
+        .await
+        .map_err(|_| Error::StorageUnavailable)?;
+        uow.commit_mfa(completion)
+            .await
+            .map_err(|_| Error::StorageUnavailable)?;
+    } else {
+        uow.rollback()
+            .await
+            .map_err(|_| Error::StorageUnavailable)?;
+    }
+    Ok(reply)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -158,12 +254,12 @@ fn own_job(
 
 /// Execute under the current locked MFA state. Persist mutations before replying.
 /// A request only queues work. No artifact is built in this HTTP transaction.
-pub(crate) fn execute(
+fn execute(
     state: &mut MfaState,
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     command: &str,
     body: &Value,
     correlation: &str,
@@ -184,7 +280,7 @@ pub(crate) fn execute(
 fn dispatch(
     state: &mut MfaState,
     user: &VerifiedPrivacyActor,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     command: &str,
     body: &Value,
     correlation: &str,
@@ -316,9 +412,9 @@ fn dispatch(
 /// Called only by the local worker after the queue transaction commits.
 /// Re-read the same tenant job under a fresh MFA lock and DB clock. No HTTP
 /// command may invoke this as a side effect of status polling.
-pub(crate) fn materialize(
+fn materialize(
     state: &mut MfaState,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
@@ -330,7 +426,7 @@ pub(crate) fn materialize(
 
 fn build(
     state: &mut MfaState,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     user: &VerifiedPrivacyActor,
     export_id: &str,
     now: i64,
@@ -361,12 +457,12 @@ fn build(
 }
 
 /// Only for POST /v2/exports/download. Commit the consumed gate before streaming.
-pub(crate) fn redeem(
+fn redeem(
     state: &mut MfaState,
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     body: &Value,
 ) -> Result<export_delivery::ExportDownloadResponse, Error> {
     let user = current(actor, uow, clock)?;
@@ -376,7 +472,7 @@ pub(crate) fn redeem(
 fn download(
     state: &mut MfaState,
     user: &VerifiedPrivacyActor,
-    storage: &IsolatedRoot,
+    storage: &PilotRoot,
     body: &Value,
     now: i64,
 ) -> Result<export_delivery::ExportDownloadResponse, Error> {
@@ -458,9 +554,13 @@ fn isolated_profile_export_roundtrip() {
         .create(&path)
         .unwrap();
     let dir = Fixture(path);
-    assert!(IsolatedRoot::checked(Path::new(".")).is_err());
+    assert!(store::configured_root(None, None).is_err());
+    assert!(store::configured_root(Some(dir.0.clone()), Some(dir.0.join("other"))).is_err());
+    assert!(PilotRoot::checked(Path::new(".")).is_err());
+    assert!(PilotRoot::checked(&dir.0).is_err());
     ExternalControlStore::load_or_init(&dir.0, 1).unwrap();
-    let root = IsolatedRoot::checked(&dir.0).unwrap();
+    let configured = store::configured_root(Some(dir.0.clone()), None).unwrap();
+    let root = PilotRoot::checked(&configured).unwrap();
     let mut state = MfaState::default();
     let user =
         VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", "club");
