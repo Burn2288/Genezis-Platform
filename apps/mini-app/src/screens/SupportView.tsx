@@ -244,6 +244,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
 type QueueTicket = SupportTicketWire & {
   can_reply?: boolean;
   can_note?: boolean;
+  diagnostic_operations?: string[];
   can_review?: boolean;
   can_close?: boolean;
   can_reopen?: boolean;
@@ -251,6 +252,7 @@ type QueueTicket = SupportTicketWire & {
 };
 
 type QueueAction =
+  | {kind: "link"; operation: string}
   | {kind: "close"; note: string}
   | {kind: "reopen"; body: string}
   | {kind: "review"; decision: AppealDecision; reason: string}
@@ -318,6 +320,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       const matches = (t: SupportTicketWire) => {
         if (!ticket || !action || t.ticket_id !== ticket.ticket_id || t.tenant_id !== tenant ||
             t.community_id !== community || t.version !== ticket.version + 1) return false;
+        if (action.kind === "link") return t.state === ticket.state &&
+          t.linked_diagnostics?.some(d => d.visibility === "OP_REDACTED" && d.operation_id === action.operation);
         if (action.kind === "review") return t.kind === "APPEAL" && t.restriction_id === ticket.restriction_id &&
           t.appeal_decision === action.decision && t.appeal_reason_code === action.reason;
         if (action.kind === "close") return t.state === "CLOSED" && t.resolution_note === action.note;
@@ -332,7 +336,10 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       if (ticket && action) {
         const meta = {ticketId: ticket.ticket_id, expectedVersion: ticket.version, signal};
         let saved: SupportTicketWire;
-        if (action.kind === "review") {
+        if (action.kind === "link") {
+          if (!ticket.diagnostic_operations?.includes(action.operation)) throw new Error();
+          saved = (await linkTicketDiagnostic(tenant, {...meta, operationId:action.operation})).result.ticket;
+        } else if (action.kind === "review") {
           const {result} = await reviewSupportAppeal(tenant, {...meta, decision:action.decision, reasonCode:action.reason});
           if (result.restriction.restriction_id !== ticket.restriction_id ||
               result.restriction.tenant_id !== tenant || result.restriction.community_id !== community ||
@@ -374,6 +381,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           setMessage(action.kind === "close" ? (ru ? "Обращение закрыто" : "Ticket closed")
             : (ru ? "Обращение открыто снова" : "Ticket reopened"));
         } else if (action.kind === "review") setMessage(ru ? "Решение сохранено" : "Decision saved");
+        else if (action.kind === "link") setMessage(ru ? "Диагностика привязана" : "Diagnostic linked");
         else if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
         else if (action.kind === "escalate") {
           setAssigned("");
@@ -423,10 +431,29 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       {!rows.length && <p>{ru ? "Нет подходящих обращений" : "No matching tickets"}</p>}
       {rows.map(t => {
         const age = Math.max(0, Math.floor((Date.now() - Date.parse(t.created_at)) / 60000));
+        const operations = Array.isArray(t.diagnostic_operations)
+          ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
         const options = page.assignees.filter(id => id !== t.assignee_id);
         return <article key={t.ticket_id} style={{minWidth:0}}>
           <h3>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</h3>
           {appealResult(t, ru)}
+          {t.author_subject_id !== viewer && Array.isArray(t.diagnostic_operations) &&
+            t.linked_diagnostics?.filter(d => d.visibility === "OP_REDACTED").map(d =>
+              <p key={d.operation_id}>{ru ? "Связанная операция" : "Linked operation"} · {d.operation_id}</p>)}
+          {t.author_subject_id !== viewer && t.state !== "CLOSED" && operations.length > 0 &&
+            <form onSubmit={event => {
+              event.preventDefault();
+              const operation = String(new FormData(event.currentTarget).get("operation"));
+              if (operations.includes(operation)) void refresh(t, {kind:"link", operation});
+            }}>
+              <label>{ru ? "Операция диагностики" : "Diagnostic operation"}
+                <select style={field} required defaultValue="" name="operation" disabled={disabled}>
+                  <option value="" disabled>{ru ? "Выберите операцию" : "Choose an operation"}</option>
+                  {operations.map(op => <option value={op} key={op}>{op}</option>)}
+                </select>
+              </label>
+              <button className="at-link" disabled={disabled}>{ru ? "Связать диагностику с обращением" : "Link diagnostic"}</button>
+            </form>}
           {t.can_review === true && t.kind === "APPEAL" && t.restriction_id && !t.appeal_decision &&
             t.assignee_id === viewer && t.author_subject_id !== viewer &&
             <form onSubmit={event => {
@@ -1367,6 +1394,12 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               {text.create}
             </button>
           )}
+          {writable && !composing && <button disabled={disabled} onClick={() => {
+            reset();
+            setCategory("APPEAL");
+            setRestriction("");
+            setComposing(true);
+          }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
           {!replyAllowed && <p>{text.readOnly}</p>}
           <button
             style={{ background: "transparent", color: "inherit" }}
@@ -1420,8 +1453,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                     {text.appeal} {formatTime(r.created_at, locale)} · {r.kind} · {r.resource_id}
                   </option>)}
                 </select>
-              </label> : <p role="status">{locale === "ru" ? "Нет доступных ограничений для обжалования" :
-                "No restrictions available to appeal"}</p>}
+              </label> : <p role="status">{locale === "ru" ? "Нет доступных ограничений для обжалования. Здесь можно выбрать только своё действующее ограничение в этом сообществе, по которому ещё нет апелляции." :
+                "No restrictions available to appeal. Only your active restrictions in this community without an existing appeal can be selected."}</p>}
             </>}
             <label>
               {text.subject}
