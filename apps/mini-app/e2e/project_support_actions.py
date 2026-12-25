@@ -96,6 +96,17 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             q = route.request.post_data_json
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
             data = q['input']
+            if path.endswith('.reopen.v1'):
+                assert q['expected_version'] == row['version'] and q['idempotency_key']
+                assert row['state'] == 'CLOSED' and data == dict(ticket_id='case1', body='Нужна проверка')
+                row['messages'].extend([
+                    dict(message_id='outcome', visibility='PUBLIC', author_subject_id='staff',
+                         body=row['resolution_note'], created_at=now),
+                    dict(message_id='again', visibility='PUBLIC', author_subject_id='private-user',
+                         body=data['body'], created_at=now)])
+                row.update(state='OPEN', version=row['version']+1, assignee_id=None, resolution_note=None)
+                writes.append('REOPEN')
+                return ok(dict(ticket=row, state_version=15))
             assert 'portal.support.team' in rights
             if path.endswith('.list.v1'):
                 assert data == dict(view='QUEUE', community_id=community)
@@ -103,6 +114,12 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                                assignees=[], view='QUEUE'))
             assert q['idempotency_key'] and q['expected_version'] == row['version']
             assert data['ticket_id'] == 'case1'
+            if path.endswith('.close.v1'):
+                assert data == dict(ticket_id='case1', resolution_note='Права проверены')
+                row.update(version=5, state='CLOSED', resolution_note=data['resolution_note'],
+                           can_close=False, can_reply=False, can_note=False, can_reopen=False)
+                writes.append('CLOSE')
+                return ok(dict(ticket=row, state_version=14))
             if path.endswith('.reply.v1'):
                 visibility, body = [('PUBLIC', 'Доступ открыт'), ('INTERNAL', 'Служебная запись')][len(writes)]
                 assert data == dict(ticket_id='case1', visibility=visibility, body=body)
@@ -116,7 +133,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             assert data == dict(ticket_id='case1', target_queue_id='ESCALATED',
                                 reason_code='COMPLEX_PERMISSION_CHECK')
             row.update(version=4, assignee_id=None, state='OPEN', escalated_queue_id='ESCALATED',
-                       escalation_target=None)
+                       escalation_target=None, can_close=True)
             writes.append('ESCALATED')
             return ok(dict(ticket=row, state_version=13))
         if 'preferences.read' not in path:
@@ -152,6 +169,12 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     expect(queue).to_contain_text('Открыто')
     expect(queue.get_by_label('Причина передачи')).to_have_count(0)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    queue.get_by_label('Итог для автора обращения').fill('Права проверены')
+    queue.get_by_role('button', name='Сохранить итог и закрыть').click()
+    expect(queue).to_contain_text('Обращение закрыто')
+    expect(queue).to_contain_text('Итог · Права проверены')
+    expect(queue.get_by_label('Ответ автору')).to_have_count(0)
+    expect(queue.get_by_role('button', name='Открыть снова')).to_have_count(0)
     # Deliberately over-inclusive fixture to check client-side author isolation.
     rights = ['portal.support.read', 'portal.support.self']
     row['author_subject_id'] = 'private-user'
@@ -159,5 +182,15 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     expect(queue).to_have_count(0)
     expect(page.locator('main')).to_contain_text('Доступ открыт')
     expect(page.locator('main')).not_to_contain_text('Служебная запись')
-    assert writes == ['PUBLIC', 'INTERNAL', 'ESCALATED'] and not calls and not errors, (writes, calls, errors)
-    print('PASS project reply, internal note, escalation readback, author isolation at 320px')
+    expect(page.locator('main')).to_contain_text('Права проверены')
+    expect(page.get_by_label('Почему вопрос ещё не решён?')).to_have_count(0)
+    row['can_reopen'] = True
+    open_support()
+    page.get_by_label('Почему вопрос ещё не решён?').fill('Нужна проверка')
+    page.get_by_role('button', name='Открыть снова', exact=True).click()
+    expect(page.get_by_label('Ваш ответ')).to_be_visible()
+    expect(page.locator('main')).to_contain_text('Права проверены')
+    expect(page.locator('main')).to_contain_text('Нужна проверка')
+    expect(page.locator('main')).not_to_contain_text('Служебная запись')
+    assert writes == ['PUBLIC', 'INTERNAL', 'ESCALATED', 'CLOSE', 'REOPEN'] and not calls and not errors, (writes, calls, errors)
+    print('PASS project reply, internal note, escalation, close, reopen, history and author isolation at 320px')

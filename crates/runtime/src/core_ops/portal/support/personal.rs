@@ -204,6 +204,11 @@ pub(crate) fn dispatch_personal(
             &Scope::Project { project_id: tenant.to_owned() },
             clock.value(),
         ).is_ok();
+    if command == CMD_TICKET_REOPEN {
+        policy::authorize(&state.authority, actor, uow, Action::TicketReopen,
+            &Scope::Project { project_id: tenant.to_owned() }, clock.value())
+            .map_err(|_| denied())?;
+    }
     let author = Author {
         can_read_hours,
         tenant,
@@ -410,6 +415,7 @@ mod tests {
         reopen["idempotency_key"] = json!("again");
         reopen["expected_version"] = json!(1);
         p.tickets.get_mut(id).unwrap().state = TicketState::Closed;
+        record_commit_receipt(&mut p, CMD_TICKET_CLOSE, &c, AUTHOR.tenant, id, 1);
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &foreign, &reopen).is_err());
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &c, &reopen).unwrap().mutated);
     }
