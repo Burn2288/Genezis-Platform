@@ -303,6 +303,7 @@ export interface SessionContextValue {
   readonly bridgeInfo: TelegramBridgeInfo;
   readonly retryEntry: () => Promise<boolean>;
   readonly sessionExpiredNotice: boolean;
+  readonly logoutNotice: "confirmed" | "unconfirmed" | null;
   readonly lastError: ApiError | null;
   readonly lastCorrelationId: string | null;
   readonly establishWithPersona: (persona: SyntheticPersona) => Promise<boolean>;
@@ -389,6 +390,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     () => readStoredScopeHint().communityId,
   );
   const [sessionExpiredNotice, setSessionExpiredNotice] = useState<boolean>(false);
+  const [logoutNotice, setLogoutNotice] = useState<"confirmed" | "unconfirmed" | null>(null);
   const [lastError, setLastError] = useState<ApiError | null>(null);
   const [lastCorrelationId, setLastCorrelationId] = useState<string | null>(null);
 
@@ -500,6 +502,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         if (env.result.version !== sessionVersion) setViewVersion(env.result.version);
       }
       setSessionExpiredNotice(false);
+      setLogoutNotice(null);
       setLastError(null);
       setLastCorrelationId(env.correlation_id);
       return !pendingOwner && !nativeRestricted;
@@ -1137,6 +1140,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         setDefaultTenantId(nextTenant);
         setDefaultCommunityId(nextComm);
         setSessionExpiredNotice(false);
+        setLogoutNotice(null);
         setLastError(null);
         setLastCorrelationId(env.correlation_id);
         writeStoredSessionId(env.result.session_id);
@@ -1261,9 +1265,10 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const revokeSession = useCallback(async (): Promise<void> => {
     setLoading(true);
     setLastError(null);
+    let confirmed = false;
     try {
       if (authenticated && sessionId) {
-        await callContract<SessionRevokeResult>(
+        const {result} = await callContract<SessionRevokeResult>(
           "CR-02.session.revoke.v1",
           {
             request_id: newRequestId("sess-rev"),
@@ -1274,6 +1279,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
           },
           { mutation: true },
         );
+        confirmed = result?.session_id === sessionId && result.state === "REVOKED";
       }
     } catch (rawErr) {
       const err = normalizeError(rawErr);
@@ -1281,6 +1287,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setLastCorrelationId(err.correlation_id ?? null);
     } finally {
       clearLocalSession(false);
+      setLogoutNotice(confirmed ? "confirmed" : "unconfirmed");
       setLoading(false);
     }
   }, [authenticated, clearLocalSession, sessionId, sessionVersion]);
@@ -1344,6 +1351,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       bridgeSource: bridgeInfo.source,
       bridgeInfo,
       sessionExpiredNotice,
+      logoutNotice,
       lastError,
       lastCorrelationId,
       establishWithPersona,
@@ -1405,6 +1413,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       refreshSession,
       revokeSession,
       sessionExpiredNotice,
+      logoutNotice,
       sessionId,
       sessionKey,
       sessionVersion,

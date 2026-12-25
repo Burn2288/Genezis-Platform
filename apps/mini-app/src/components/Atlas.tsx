@@ -28,6 +28,10 @@ const messages = {
     signingIn: "Входим в аккаунт…",
     denied: "Нет доступа",
     expired: "Сессия истекла",
+    signedOut: "Вы вышли из GENEZIS",
+    unconfirmedExit: "Сервер не подтвердил выход",
+    exitHint: "Чтобы войти снова, закройте окно и нажмите GENEZIS в чате с @GenezisPlatformBot.",
+    exitWarning: "Сеанс на сервере может оставаться активным. Закройте окно. Откройте GENEZIS из бота и повторите выход, если проект снова доступен.",
     reopen: "Закройте это окно и снова нажмите GENEZIS в чате с @GenezisPlatformBot. Вход выполнится автоматически.",
     closeWindow: "Закрыть окно",
     telegramLogin: "Вход через Telegram",
@@ -92,6 +96,10 @@ const messages = {
     signingIn: "Signing in…",
     denied: "Access denied",
     expired: "Session expired",
+    signedOut: "Signed out of GENEZIS",
+    unconfirmedExit: "The server did not confirm sign-out",
+    exitHint: "To sign in again, close this window and tap GENEZIS in the chat with @GenezisPlatformBot.",
+    exitWarning: "Your server session may still be active. Close this window, reopen GENEZIS from the bot and sign out again if you can still access your project.",
     reopen: "Close this window and tap GENEZIS in the chat with @GenezisPlatformBot to sign in again.",
     closeWindow: "Close window",
     telegramLogin: "Sign in with Telegram",
@@ -397,6 +405,12 @@ function AtlasContent({
         <main>
           {wait ? (
             <p role="status">{copy.signingIn}</p>
+          ) : session.bridgeInfo.isTelegram && session.logoutNotice ? (
+            <section className="at-box" data-testid="telegram-logout">
+              <h1>{session.logoutNotice === "confirmed" ? copy.signedOut : copy.unconfirmedExit}</h1>
+              <p>{session.logoutNotice === "confirmed" ? copy.exitHint : copy.exitWarning}</p>
+              {canCloseMiniApp() && <button onClick={closeMiniApp}>{copy.closeWindow}</button>}
+            </section>
           ) : !session.runtimeEnvironment ||
             session.lastError?.httpStatus === 503 ? (
             retry(() =>

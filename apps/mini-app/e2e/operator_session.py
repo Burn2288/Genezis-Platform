@@ -45,6 +45,15 @@ with sync_playwright() as p:
             else:
                 raise AssertionError(op)
             return r.fulfill(json=dict(request_id=q['request_id'], result=result))
+        if 'session.revoke' in path:
+            q = r.request.post_data_json
+            assert q['input'] == {'session_id': 'test'}
+            assert r.request.headers['x-csrf-token'] == 'fixture'
+            calls.append('revoke')
+            if revoke_status != 200:
+                return r.fulfill(status=revoke_status, json={})
+            return r.fulfill(json=dict(request_id=q['request_id'], result=dict(
+                session_id=receipt_session, state='REVOKED', version=2, expires_at='2026-12-25T12:00:00Z')))
         if 'session.read' in path:
             if role == 'out':
                 return r.fulfill(status=401, json={})
@@ -131,3 +140,18 @@ with sync_playwright() as p:
     click('Закрыть окно')
     assert page.evaluate('window.closedByUser') and not errors, errors
     print('PASS expired Telegram session')
+    role = 'member'
+    for revoke_status, receipt_session in [(200, 'test'), (503, 'test'), (200, 'other')]:
+        before = calls.count('revoke')
+        page.goto('https://local.invalid/app/')
+        click('Профиль')
+        click('Выйти')
+        notice = page.get_by_test_id('telegram-logout')
+        expected = 'Вы вышли из GENEZIS' if revoke_status == 200 and receipt_session == 'test' else 'Сервер не подтвердил выход'
+        notice.get_by_role('heading', name=expected, exact=True).wait_for()
+        assert not page.get_by_text('Войти снова').count()
+        assert not page.get_by_role('navigation').count()
+        assert not page.evaluate('!!window.closedByUser')
+        click('Закрыть окно')
+        assert page.evaluate('window.closedByUser') and calls.count('revoke') == before + 1 and not errors
+    print('PASS explicit Telegram sign-out, unavailable server and mismatched receipt')
