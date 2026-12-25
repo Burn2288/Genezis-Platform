@@ -8,6 +8,7 @@ import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
+import { WorkspaceChoice } from "./WorkspaceChoice";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -314,7 +315,8 @@ function AtlasContent({
   tools,
   children,
 }: Props) {
-  const copy = messages[useI18n().locale];
+  const { locale } = useI18n();
+  const copy = messages[locale];
   const session = useSession(),
     home = useHome();
   const platform = usePlatform();
@@ -579,6 +581,8 @@ function AtlasContent({
     content = (
       <>
         <h1>{copy.home}</h1>
+        <WorkspaceChoice locale={locale} subjectId={session.subjectId}
+          platform={platform} onChoose={() => enter(false)} />
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
           <section aria-label={copy.availableCommunities}>
