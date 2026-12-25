@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSession } from "../state/sessionContext";
 import { callContract, getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
 
 const path = "/v2/exports/download";
@@ -10,11 +11,19 @@ const states = {
 };
 type Status = { export_id: string; version: number; state: keyof typeof states;
   download_available?: boolean; artifact_expires_at?: string };
-type Receipt = { export_id: string; download_receipt_id: string; expires_at: string;
+type Receipt = { version: number; export_id: string; download_receipt_id: string; expires_at: string;
   redeem_path: string; state: string };
 const id = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9_:.\-]{1,128}$/.test(v);
 
-export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject: string; ru: boolean }) {
+type Props = { tenant: string; subject: string; ru: boolean };
+
+export function ProfileExport(props: Props) {
+  const session = useSession();
+  if (!session.authenticated || session.subjectId !== props.subject) return null;
+  return <ExportForm key={JSON.stringify([session.sessionKey, props.tenant, props.subject])} {...props} />;
+}
+
+function ExportForm({ tenant, subject, ru }: Props) {
   const t = (a: string, b: string) => ru ? a : b;
   const scope = { kind: "TENANT", tenant_id: tenant };
   // Store only the job selector. Every read rechecks both permission and ownership.
@@ -38,6 +47,16 @@ export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject
     return () => clearTimeout(timer);
   }, [receipt]);
 
+  useEffect(() => {
+    if (status?.state !== "READY" || !status.artifact_expires_at) return;
+    const timer = window.setTimeout(() => {
+      setReceipt(undefined);
+      setStatus(undefined);
+      setMessage(t("Срок хранения архива истёк. Проверьте статус.", "Archive deadline reached. Check status."));
+    }, Math.max(0, Date.parse(status.artifact_expires_at) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [status, ru]);
+
   function selectJob(value: string) {
     setJob(value);
     try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); }
@@ -55,14 +74,15 @@ export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject
     try {
       if (action === "download") {
         const csrf = getCsrfToken();
-        if (!receipt || !csrf || Date.parse(receipt.expires_at) <= Date.now()) throw Error();
+        if (!receipt || receipt.export_id !== job || !csrf || !(Date.parse(receipt.expires_at) > Date.now())) throw Error();
         const response = await fetch(path, {
           method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error",
           cache: "no-store", signal, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
           body: JSON.stringify({ download_receipt_id: receipt.download_receipt_id }),
         });
         const length = Number(response.headers.get("Content-Length"));
-        if (!response.ok || response.headers.get("Content-Type") !== "application/zip" ||
+        if (response.status !== 200 || !response.headers.get("Cache-Control")?.includes("no-store") ||
+            response.headers.get("Content-Type") !== "application/zip" ||
             !Number.isSafeInteger(length) || length < 1 || length > 67108864) throw Error();
         const blob = await response.blob();
         if (signal.aborted || blob.size !== length) throw Error();
@@ -84,11 +104,13 @@ export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject
       const body = { request_id, scope, input,
         ...(mutation ? { expected_version, idempotency_key: retry.current.get(fingerprint) } : {}) };
       if (action === "issue") {
-        if (!status?.download_available || status.state !== "READY" || status.export_id !== job) throw Error();
+        if (!status?.download_available || status.state !== "READY" || status.export_id !== job ||
+            !(Date.parse(status.artifact_expires_at ?? "") > Date.now())) throw Error();
         const response = await callContract<Receipt>("CR-13.export.download.issue.v1", body, { mutation, signal });
         if (signal.aborted) return;
         const r = response.result;
-        if (response.request_id !== request_id || r.export_id !== job || r.state !== "ISSUED" ||
+        if (response.request_id !== request_id || r.export_id !== job || r.state !== "ISSUED" || r.version !== 1 ||
+            Date.parse(r.expires_at) > Date.parse(status.artifact_expires_at ?? "") ||
             r.redeem_path !== path || !id(r.download_receipt_id) || !(Date.parse(r.expires_at) > Date.now())) throw Error();
         setReceipt(r);
       } else {
@@ -98,7 +120,8 @@ export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject
         const s = response.result;
         if (response.request_id !== request_id || !id(s.export_id) || !Object.hasOwn(states, s.state) ||
             !Number.isSafeInteger(s.version) || s.version < 1 ||
-            (action === "read" ? s.export_id !== job : s.state !== "QUEUED")) throw Error();
+            (action === "read" ? s.export_id !== job : s.state !== "QUEUED" || s.version !== 1) ||
+            (s.state === "READY" && !(Date.parse(s.artifact_expires_at ?? "") > Date.now()))) throw Error();
         selectJob(s.export_id);
         setStatus(s);
       }
@@ -125,9 +148,12 @@ export function ProfileExport({ tenant, subject, ru }: { tenant: string; subject
       <button className="self-action" disabled={busy || !from || !to || from > to}>{t("Запросить экспорт", "Request export")}</button>
     </form> : <>
       {status && <strong role="status">{states[status.state][ru ? 0 : 1]}</strong>}
-      <button className="btn-secondary" disabled={busy} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
+      {status?.state === "READY" && status.artifact_expires_at &&
+        <small>{t("Архив доступен до ", "Archive available until ")}
+          {new Date(status.artifact_expires_at).toLocaleString(ru ? "ru" : "en")}</small>}
+      <button type="button" className="btn-secondary" disabled={busy || !!receipt} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
       {receipt ? <>
-        <small>{t("Разрешение действует до ", "Permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
+        <small>{t("Одноразовое разрешение действует до ", "Single-use permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
         <button className="self-action" disabled={busy} onClick={() => void run("download")}>{t("Скачать ZIP", "Download ZIP")}</button>
       </> : status?.state === "READY" && status.download_available === true &&
         <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить ссылку", "Get download link")}</button>}

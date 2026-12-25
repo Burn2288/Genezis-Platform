@@ -15,7 +15,47 @@ use crate::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+/// Available only from the isolated DEV-22 app. Do not infer a directory from
+/// HTTP, restore snapshots, or the demo's automatic temporary fallback.
+pub(crate) struct IsolatedRoot(PathBuf);
+
+impl IsolatedRoot {
+    #[cfg(all(feature = "dev07-isolated-harness", debug_assertions))]
+    pub(crate) fn configured(app: &crate::privacy::demo::DemoApp) -> Result<Self, Error> {
+        let path =
+            std::env::var("DEV22_PRIVACY_STORAGE_ROOT").map_err(|_| Error::StorageUnavailable)?;
+        if app.storage_root() != Path::new(&path) {
+            return Err(Error::StorageUnavailable);
+        }
+        ExternalControlStore::load_strict(app.storage_root())?;
+        Self::checked(app.storage_root())
+    }
+
+    fn checked(path: &Path) -> Result<Self, Error> {
+        use std::os::unix::fs::PermissionsExt;
+        if !path.is_absolute()
+            || path.parent().is_none()
+            || path.canonicalize().map_err(|_| Error::StorageUnavailable)? != path
+            || path
+                .metadata()
+                .map_err(|_| Error::StorageUnavailable)?
+                .permissions()
+                .mode()
+                & 0o077
+                != 0
+        {
+            return Err(Error::StorageUnavailable);
+        }
+        Ok(Self(path.to_owned()))
+    }
+
+    fn path(&self) -> Result<&Path, Error> {
+        Self::checked(&self.0)?;
+        Ok(&self.0)
+    }
+}
 
 const REQUEST: &str = "CR-13.export.request.v1";
 const READ: &str = "CR-13.export.read.v1";
@@ -123,20 +163,41 @@ pub(crate) fn execute(
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
-    root: &Path,
+    storage: &IsolatedRoot,
     command: &str,
     body: &Value,
     correlation: &str,
 ) -> Result<Value, Error> {
     let user = current(actor, uow, clock)?;
-    let ext = ExternalControlStore::load_strict(root)?;
-    let now = clock.value().timestamp();
+    dispatch(
+        state,
+        &user,
+        storage,
+        command,
+        body,
+        correlation,
+        clock.value().timestamp(),
+        actor.not_after().timestamp(),
+    )
+}
+
+fn dispatch(
+    state: &mut MfaState,
+    user: &VerifiedPrivacyActor,
+    storage: &IsolatedRoot,
+    command: &str,
+    body: &Value,
+    correlation: &str,
+    now: i64,
+    session_end: i64,
+) -> Result<Value, Error> {
+    let ext = ExternalControlStore::load_strict(storage.path()?)?;
     let invalid = |_| Error::InvalidRequest;
     let (request_id, result) = match command {
         REQUEST => {
             let req: Mutation<Period> = serde_json::from_value(body.clone()).map_err(invalid)?;
             store::validate_opaque_id(&req.request_id)?;
-            scoped(&user, &req.scope)?;
+            scoped(user, &req.scope)?;
             let (from, to) = period(req.input)?;
             (
                 req.request_id,
@@ -144,7 +205,7 @@ pub(crate) fn execute(
                     &mut state.privacy,
                     &state.authority,
                     &ext,
-                    &user,
+                    user,
                     req.scope,
                     from,
                     to,
@@ -158,24 +219,24 @@ pub(crate) fn execute(
         READ => {
             let req: Wire<Job> = serde_json::from_value(body.clone()).map_err(invalid)?;
             store::validate_opaque_id(&req.request_id)?;
-            let scope = scoped(&user, &req.scope)?;
+            let scope = scoped(user, &req.scope)?;
             authority::authorize_export_action(
                 &state.privacy,
                 &state.authority,
                 &ext,
-                &user,
+                user,
                 &scope,
                 false,
                 now,
             )?;
-            own_job(state, &user, &scope, &req.input.export_id)?;
+            own_job(state, user, &scope, &req.input.export_id)?;
             (
                 req.request_id,
                 export_delivery::read_export_status(
                     &state.privacy,
                     &state.authority,
                     &ext,
-                    &user,
+                    user,
                     req.scope,
                     &req.input.export_id,
                     now,
@@ -185,23 +246,23 @@ pub(crate) fn execute(
         ISSUE => {
             let req: Mutation<Job> = serde_json::from_value(body.clone()).map_err(invalid)?;
             store::validate_opaque_id(&req.request_id)?;
-            let scope = scoped(&user, &req.scope)?;
+            let scope = scoped(user, &req.scope)?;
             authority::authorize_export_action(
                 &state.privacy,
                 &state.authority,
                 &ext,
-                &user,
+                user,
                 &scope,
                 false,
                 now,
             )?;
             let id = &req.input.export_id;
-            own_job(state, &user, &scope, id)?;
+            own_job(state, user, &scope, id)?;
             let status = export_delivery::read_export_status(
                 &state.privacy,
                 &state.authority,
                 &ext,
-                &user,
+                user,
                 req.scope.clone(),
                 id,
                 now,
@@ -213,7 +274,7 @@ pub(crate) fn execute(
                 &mut state.privacy,
                 &state.authority,
                 &ext,
-                &user,
+                user,
                 req.scope,
                 id,
                 req.expected_version,
@@ -240,7 +301,7 @@ pub(crate) fn execute(
                         && r.state == DownloadReceiptState::Issued
                 })
                 .ok_or(Error::InvalidState)?;
-            receipt.expires_at = receipt.expires_at.min(actor.not_after().timestamp());
+            receipt.expires_at = receipt.expires_at.min(session_end);
             if receipt.expires_at <= now {
                 return Err(Error::Expired);
             }
@@ -252,16 +313,74 @@ pub(crate) fn execute(
     Ok(json!({"request_id":request_id,"correlation_id":correlation,"result":result}))
 }
 
+/// Called only by the local worker after the queue transaction commits.
+/// Re-read the same tenant job under a fresh MFA lock and DB clock. No HTTP
+/// command may invoke this as a side effect of status polling.
+pub(crate) fn materialize(
+    state: &mut MfaState,
+    storage: &IsolatedRoot,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    export_id: &str,
+) -> Result<Value, Error> {
+    let user = current(actor, uow, clock)?;
+    build(state, storage, &user, export_id, clock.value().timestamp())
+}
+
+fn build(
+    state: &mut MfaState,
+    storage: &IsolatedRoot,
+    user: &VerifiedPrivacyActor,
+    export_id: &str,
+    now: i64,
+) -> Result<Value, Error> {
+    let scope = PrivacyScope::Tenant {
+        tenant_id: user.session_scope_id.clone(),
+    };
+    own_job(state, user, &scope, export_id)?;
+    let root = storage.path()?;
+    let ext = ExternalControlStore::load_strict(root)?;
+    authority::authorize_export_action(
+        &state.privacy,
+        &state.authority,
+        &ext,
+        user,
+        &scope,
+        false,
+        now,
+    )?;
+    export_build::materialize_export_job(
+        &mut state.privacy,
+        &state.authority,
+        &ext,
+        root,
+        export_id,
+        now,
+    )
+}
+
 /// Only for POST /v2/exports/download. Commit the consumed gate before streaming.
 pub(crate) fn redeem(
     state: &mut MfaState,
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
-    root: &Path,
+    storage: &IsolatedRoot,
     body: &Value,
 ) -> Result<export_delivery::ExportDownloadResponse, Error> {
     let user = current(actor, uow, clock)?;
+    download(state, &user, storage, body, clock.value().timestamp())
+}
+
+fn download(
+    state: &mut MfaState,
+    user: &VerifiedPrivacyActor,
+    storage: &IsolatedRoot,
+    body: &Value,
+    now: i64,
+) -> Result<export_delivery::ExportDownloadResponse, Error> {
+    let root = storage.path()?;
     let req: Download = serde_json::from_value(body.clone()).map_err(|_| Error::InvalidRequest)?;
     let ext = ExternalControlStore::load_strict(root)?;
     let scope = PrivacyScope::Tenant {
@@ -275,15 +394,15 @@ pub(crate) fn redeem(
             r.scope == scope && r.session_id == user.session_id && r.subject_id == user.subject_id
         })
         .ok_or(Error::NotFound)?;
-    own_job(state, &user, &scope, &receipt.export_job_id)?;
+    own_job(state, user, &scope, &receipt.export_job_id)?;
     export_delivery::redeem_download(
         &mut state.privacy,
         &state.authority,
         &ext,
         root,
-        &user,
+        user,
         &req.download_receipt_id,
-        clock.value().timestamp(),
+        now,
     )
 }
 
@@ -318,4 +437,102 @@ fn profile_export_scope_and_wire() {
             .is_err()
     );
     assert!(serde_json::from_value::<Wire<Job>>(json!({"request_id":"read","scope":{"kind":"TENANT","tenant_id":"club"},"input":{"export_id":"job"},"expected_version":1})).is_err());
+}
+
+#[test]
+fn isolated_profile_export_roundtrip() {
+    use crate::authority::model::{
+        Action, CapabilityGrant, Membership, Project, ProjectStatus, Role, Scope, Status,
+    };
+    use std::os::unix::fs::DirBuilderExt;
+    // Never read the process's configured data in a test.
+    struct Fixture(PathBuf);
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let path = std::env::temp_dir().join(store::fresh_id("profile-export").unwrap());
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&path)
+        .unwrap();
+    let dir = Fixture(path);
+    assert!(IsolatedRoot::checked(Path::new(".")).is_err());
+    ExternalControlStore::load_or_init(&dir.0, 1).unwrap();
+    let root = IsolatedRoot::checked(&dir.0).unwrap();
+    let mut state = MfaState::default();
+    let user =
+        VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", "club");
+    let now = 1_780_000_000;
+    let scope = json!({"kind":"TENANT","tenant_id":"club"});
+    let req = json!({"request_id":"req","scope":scope,"input":{"from":"2026-01-01T00:00:00Z","to":"2026-01-02T00:00:00Z"},"expected_version":1,"idempotency_key":"request-key"});
+    let run = |state: &mut MfaState, cmd: &str, body: &Value| {
+        dispatch(state, &user, &root, cmd, body, "corr", now, now + 600)
+    };
+    assert!(run(&mut state, REQUEST, &req).is_err());
+    let auth = &mut state.authority;
+    auth.projects.insert(
+        "club".into(),
+        Project {
+            id: "club".into(),
+            owner_subject_id: "owner".into(),
+            ownership_epoch: 1,
+            version: 1,
+            status: ProjectStatus::Active,
+        },
+    );
+    auth.memberships.insert(
+        "member".into(),
+        Membership {
+            id: "member".into(),
+            subject_id: "owner".into(),
+            project_id: "club".into(),
+            role: Role::Owner,
+            epoch: 1,
+            version: 1,
+            status: Status::Active,
+        },
+    );
+    auth.grants.insert(
+        "grant".into(),
+        CapabilityGrant {
+            id: "grant".into(),
+            subject_id: "owner".into(),
+            scope: Scope::Project {
+                project_id: "club".into(),
+            },
+            actions: [Action::DataExport].into_iter().collect(),
+            delegable: true,
+            issuer_subject_id: "owner".into(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: Some(now + 600),
+        },
+    );
+    let queued = run(&mut state, REQUEST, &req).unwrap();
+    assert_eq!(queued, run(&mut state, REQUEST, &req).unwrap());
+    let id = queued["result"]["export_id"].as_str().unwrap();
+    let read = json!({"request_id":"read","scope":scope,"input":{"export_id":id}});
+    assert_eq!(
+        run(&mut state, READ, &read).unwrap()["result"]["state"],
+        "QUEUED"
+    );
+    let issue = json!({"request_id":"issue","scope":scope,"input":{"export_id":id},"expected_version":2,"idempotency_key":"issue-key"});
+    assert!(run(&mut state, ISSUE, &issue).is_err());
+    build(&mut state, &root, &user, id, now).unwrap();
+    assert_eq!(
+        run(&mut state, READ, &read).unwrap()["result"]["download_available"],
+        true
+    );
+    let issued = run(&mut state, ISSUE, &issue).unwrap();
+    let body = json!({"download_receipt_id":issued["result"]["download_receipt_id"]});
+    let zip = download(&mut state, &user, &root, &body, now).unwrap();
+    assert_eq!(zip.content_type, "application/zip");
+    assert!(export_build::extract_stored_zip_entry(&zip.zip_bytes, "manifest.json").is_ok());
+    assert!(download(&mut state, &user, &root, &body, now).is_err());
 }
