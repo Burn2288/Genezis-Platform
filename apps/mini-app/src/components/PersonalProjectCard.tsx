@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useHome } from "../state/homeContext";
+import { useSession } from "../state/sessionContext";
+import { readAccessProjection } from "../api/accessQueue";
+import { fetchPortalProjection } from "../api/portal";
+import { useEffect, useState } from "react";
 import type { PersonalProject, ProjectEventKind } from "../api/ftProjects";
 import { useI18n } from "../i18n";
 
@@ -150,3 +154,66 @@ const eventLabels: Record<ProjectEventKind, [string, string]> = {
   connected: ["Бот подключён", "Bot connected"],
   disconnected: ["Бот отключён", "Bot disconnected"],
 };
+
+export function HomeProjectFacts({ project }: { project: PersonalProject }) {
+  const ru = useI18n().locale === "ru";
+  const home = useHome();
+  const { subjectId, sessionKey } = useSession();
+  const events = project.recent_events ?? [];
+  const latest = events[0];
+  const connection = events.find(e => ["connected", "disconnected", "staged", "verified", "unconfirmed"].includes(e.kind));
+  const current = subjectId && sessionKey && home.homeContext?.subject_id === subjectId &&
+    !home.lastError && !home.isOffline && home.viewState === "READY" &&
+    home.activeProject?.state === "ACTIVE" && home.activeProject.project_id === project.project_id &&
+    home.activeCommunityId === project.community_id && home.activeProject.community_id === project.community_id;
+  const tickets = home.hasPermittedAction("portal.support.self") ||
+    home.hasPermittedAction("CR-11.ticket.create.v1");
+  const requests = home.hasPermittedAction("access.read");
+  const eventLine = (event: typeof latest) => (
+    <small>{eventLabels[event.kind][ru ? 0 : 1]} · {new Date(event.at * 1000).toLocaleString(
+      ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</small>
+  );
+  return <>
+    {latest && eventLine(latest)}
+    {connection && connection !== latest && eventLine(connection)}
+    {!!project.problem_resources?.length && (
+      <small>{ru ? "Проблемные ресурсы" : "Resources needing attention"} · {project.problem_resources.length}</small>
+    )}
+    {current && (tickets || requests) && <HomeCounts
+      key={JSON.stringify([sessionKey, subjectId, project.project_id, project.community_id, tickets, requests, home.lastCorrelationId])}
+      tenant={project.project_id} community={project.community_id} subject={subjectId}
+      tickets={tickets} requests={requests} ru={ru} />}
+  </>;
+}
+
+function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
+  tenant: string; community: string; subject: string; tickets: boolean; requests: boolean; ru: boolean;
+}) {
+  const [mine, setMine] = useState<number>();
+  const [pending, setPending] = useState<number>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    // Optional reads may be denied independently. Never substitute zero on failure.
+    if (tickets) void fetchPortalProjection(tenant, { communityId: community, signal })
+      .then(({ result: p }) => {
+        if (!signal.aborted && p.tenant_id === tenant && p.community_id === community &&
+            p.subject_id === subject && Array.isArray(p.permitted_actions) &&
+            p.permitted_actions.includes("portal.support.self") && Array.isArray(p.tickets) &&
+            p.tickets.every(t => t.author_subject_id === subject && t.tenant_id === tenant &&
+              t.community_id === community)) setMine(p.tickets.length);
+      }).catch(() => {});
+    if (requests) void readAccessProjection({ tenantId: tenant, view: "QUEUE", signal })
+      .then(({ result: q }) => {
+        if (!signal.aborted && q.tenant_id === tenant && q.view === "QUEUE" &&
+            q.resource_id === null && Array.isArray(q.permitted_actions) &&
+            q.permitted_actions.includes("access.read") && Number.isSafeInteger(q.counts?.pending) &&
+            q.counts.pending >= 0) setPending(q.counts.pending);
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [tenant, community, subject, tickets, requests]);
+  return <>
+    {mine !== undefined && <small>{ru ? "Мои обращения в списке" : "My listed tickets"} · {mine}</small>}
+    {pending !== undefined && <small>{ru ? "Заявки на рассмотрении" : "Pending requests"} · {pending}</small>}
+  </>;
+}
