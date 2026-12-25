@@ -142,6 +142,10 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  useLayoutEffect(() => {
+    // A new screen should not inherit the scroll offset of a long form.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [kind]);
   // Atlas is keyed by subject and session. Consume a snapshot only on the
   // immediate navigation, never when returning via browser history.
   const [entry, setEntry] = useState<ProjectEntry | null>(null);
@@ -175,6 +179,7 @@ function AtlasContent({
     home.hasPermittedAction("CR-04.form.publish.v1");
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
+  const diagnostics = manage && context?.diagnostics_permitted === true;
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
@@ -410,7 +415,7 @@ function AtlasContent({
               {link("setup", "Настройки проекта")}
               {link("team", "Команда")}
               {canReadForm && link("forms", "Формы")}
-              {link("diagnostics", "Проверка проекта")}
+              {diagnostics && link("diagnostics", "Проверка проекта")}
             </>
           )}
           {serviceTools &&
@@ -487,6 +492,7 @@ function AtlasContent({
     kind === "bootstrap" ||
     (kind === "spaces" && !active) ||
     (["setup", "team", "forms", "diagnostics"].includes(kind) && !manage) ||
+    (kind === "diagnostics" && !diagnostics) ||
     (kind === "forms" && !canReadForm) ||
     tools.some(
       ([to, , allowed]) => to === kind && (!serviceTools || !allowed),

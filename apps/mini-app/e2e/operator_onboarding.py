@@ -51,6 +51,7 @@ with sync_playwright() as pw:
                 project_id=TENANT, name='Книжный клуб', version=2, state='ACTIVE',
                 community_id=COMMUNITY, presentation_role=role, default_locale='ru')]
             return ok(dict(subject_id='other' if mode == 'foreign' else actor, projects=projects,
+                           diagnostics_permitted=mode == 'diagnostics',
                            active_project_id=TENANT if projects else None,
                            active_community_id=COMMUNITY if projects else None))
         assert q['scope'] == SCOPE, q
@@ -59,6 +60,8 @@ with sync_playwright() as pw:
             assert data == dict(community_id=COMMUNITY)
             # Even a projected administrative command must not expose staff UI to applicants.
             rights = ['CR-04.form.versions.list.v1', 'CR-01.settings.update.v1', 'access.read']
+            if mode == 'decision-only':
+                rights = ['CR-07.request.decide.v1']
             return ok(dict(community_id='unrelated' if mode == 'mismatch' else COMMUNITY,
                            name='Читатели', description='Читаем вместе', publication_state='PUBLISHED',
                            rules=dict(rules_text=RULES, rules_version=2), rules_version=2,
@@ -157,7 +160,16 @@ with sync_playwright() as pw:
     page.reload()
     page.get_by_role('alert').wait_for()
     expect(button('Начать анкету')).to_have_count(0)
-    actor, role, mode = 'owner', 'OWNER', 'normal'
+    actor, role, mode = 'owner', 'OWNER', 'decision-only'
+    page.goto(BASE + 'workspace')
+    expect(button('Настройки проекта')).to_be_visible()
+    expect(button('Проверка проекта')).to_have_count(0)
+    expect(button('Заявки')).to_have_count(0)
+    mode = 'diagnostics'
+    page.reload()
+    expect(button('Проверка проекта')).to_be_visible()
+    expect(button('Заявки')).to_be_visible()
+    mode = 'normal'
     page.goto(BASE + 'workspace')
     expect(button('Настройки проекта')).to_be_visible()
     expect(button('Формы')).to_be_visible()

@@ -107,7 +107,7 @@ export function DecisionQueueView({
 
   const resourceOptions = useMemo(() => {
     const base: readonly string[] =
-      tenantId === "proj-beta" ? BETA_RESOURCE_IDS : ALPHA_RESOURCE_IDS;
+      session.operatorUI ? [] : tenantId === "proj-beta" ? BETA_RESOURCE_IDS : ALPHA_RESOURCE_IDS;
     const seen = new Set<string>(base);
     const extras: string[] = [];
     if (projection) {
@@ -119,7 +119,7 @@ export function DecisionQueueView({
       }
     }
     return [...base, ...extras];
-  }, [tenantId, projection]);
+  }, [session.operatorUI, tenantId, projection]);
 
   const loadQueue = useCallback(
     async (opts?: { readonly silent?: boolean; readonly signal?: AbortSignal }) => {
@@ -289,10 +289,10 @@ export function DecisionQueueView({
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
-              {copy.title}
+              {session.operatorUI && locale === "ru" ? "Заявки на вступление" : copy.title}
             </h1>
             <p className="text-sm text-muted" style={{ margin: 0 }}>
-              {copy.subtitle}
+              {session.operatorUI && locale === "ru" ? "Выберите заявку, чтобы посмотреть анкету и принять решение." : copy.subtitle}
             </p>
           </div>
 

@@ -422,7 +422,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     home.hasPermittedAction("moderation.restrict") ||
     home.hasPermittedAction("operation.read");
 
-  const canViewQueue =
+  // The queue projection and list both require access.read. A grant to
+  // decide an individual request does not authorize reading the whole queue.
+  const canViewQueue = session.operatorUI ? home.hasPermittedAction("access.read") :
     home.hasPermittedAction("access.read") ||
     home.hasPermittedAction("request.decide") ||
     home.hasPermittedAction("request.override") ||
@@ -622,8 +624,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "queue":
       screen = (
         <DecisionQueueView
-          onBack={handleBack}
-          onOpenEntryControl={handleGoEntryControl}
+          key={resolvedTenantId}
+          onBack={session.operatorUI ? undefined : handleBack}
+          onOpenEntryControl={!session.operatorUI || canViewEntryControl ? handleGoEntryControl : undefined}
         />
       );
       break;
