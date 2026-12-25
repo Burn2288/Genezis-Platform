@@ -47,6 +47,36 @@ pub(super) fn attach(
     Ok(outcome)
 }
 
+// Project only known evidence types. Route values and campaign identifiers stay private.
+fn acquisition_source(ob: &OnboardingState, sub: &OnboardingSubmissionRecord) -> Value {
+    let history = ob.touch_history.iter().filter(|h| {
+        h.submission_id.as_deref() == Some(sub.submission_id.as_str())
+            && h.entry_generation == sub.entry_generation
+            && h.tenant_id == sub.tenant_id
+            && h.community_id == sub.community_id
+            && h.subject_id == sub.subject_id
+    }).max_by_key(|h| h.accepted_at_secs);
+    let touch = ob.attribution_touches.get(&sub.submission_id).filter(|t| {
+        t.submission_id == sub.submission_id && t.tenant_id == sub.tenant_id
+            && t.community_id == sub.community_id && t.subject_id == sub.subject_id
+    });
+    let report = touch.and_then(|t| t.self_report.as_ref())
+        .or_else(|| history.and_then(|h| h.self_report.as_ref()));
+    let observed = history.filter(|h| !h.observed_synthetic);
+    let current = touch.filter(|t| !t.observed_synthetic);
+    let present = |value: &Option<String>| value.as_ref().is_some_and(|v| !v.trim().is_empty());
+    let category = observed.and_then(|h| h.observed_category_tag.as_deref())
+        .filter(|tag| matches!(*tag, "telegram_channel" | "member_referral"));
+    json!({
+        "category": category,
+        "invite": current.is_some_and(|t| present(&t.observed_invite))
+            || observed.is_some_and(|h| present(&h.observed_invite)),
+        "campaign": current.is_some_and(|t| present(&t.campaign_id))
+            || observed.is_some_and(|h| present(&h.campaign_id)),
+        "reported": report.is_some() && report == sub.answer.as_ref(),
+    })
+}
+
 fn project(
     state: &MfaState,
     ctx: &OnboardingContext<'_>,
@@ -115,6 +145,7 @@ fn project(
         if !own && !can_read {
             continue;
         }
+        card["acquisition"] = acquisition_source(ob, sub);
         let Some(form) = ob
             .get_form_version(&sub.form_id, sub.form_version)
             .filter(|f| {

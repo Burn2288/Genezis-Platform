@@ -71,12 +71,23 @@ fn owner_application_review_v5() {
         );
     }
     ob.ensure_sub_ext_mut("hidden").deletion_status = SubmissionPrivacyStatus::DeletionPending;
+    ob.attribution_touches.insert("other".into(), AttributionTouchRecord {
+        touch_id: "private-touch".into(), submission_id: "other".into(),
+        tenant_id: tenant.into(), community_id: cid.into(), subject_id: "member".into(),
+        observed_invite: Some("private-link".into()), campaign_id: Some("private-campaign".into()),
+        campaign_revision: Some(1), observed_synthetic: false, observed_at_secs: Some(now),
+        self_report: Some(answer), self_reported_at_secs: Some(now), created_at_secs: now,
+    });
     let read = |s: &MfaState, id| project(s, &ctx, tenant, cid, id);
     let list = read(&state, None).unwrap();
     assert_eq!(list["items"].as_array().unwrap().len(), 1);
     assert_eq!(list["items"][0]["id"], "mine");
     assert!(list["items"][0].get("answer").is_none());
     let mine = read(&state, Some("mine")).unwrap();
+    assert!(list["items"][0].get("acquisition").is_none());
+    assert_eq!(mine["card"]["acquisition"], json!({
+        "category":null, "invite":false, "campaign":false, "reported":false
+    }));
     assert_eq!(mine["card"]["form_version"], 5);
     assert_eq!(mine["card"]["answer"]["label"], label);
     for id in ["hidden", "other", "draft"] {
@@ -113,6 +124,7 @@ fn owner_application_review_v5() {
             .get("answer")
             .is_none()
     );
+    assert!(read(&state, Some("other")).unwrap()["card"].get("acquisition").is_none());
     grant_capabilities(
         &mut state.onboarding,
         tenant,
@@ -124,6 +136,15 @@ fn owner_application_review_v5() {
         read(&state, Some("other")).unwrap()["card"]["answer"]["label"],
         label
     );
+    let detail = read(&state, Some("other")).unwrap();
+    assert!(!detail.to_string().contains("private-"));
+    assert_eq!(detail["card"]["acquisition"], json!({
+        "category":null, "invite":true, "campaign":true, "reported":true
+    }));
+    state.onboarding.attribution_touches.get_mut("other").unwrap().observed_synthetic = true;
+    assert_eq!(read(&state, Some("other")).unwrap()["card"]["acquisition"]["invite"], false);
+    state.onboarding.attribution_touches.get_mut("other").unwrap().subject_id = "wrong".into();
+    assert_eq!(read(&state, Some("other")).unwrap()["card"]["acquisition"], mine["card"]["acquisition"]);
     state
         .access_queue
         .revoke_capability(tenant, ctx.subject_id, "access.read");
