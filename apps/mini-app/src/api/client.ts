@@ -147,7 +147,9 @@ export async function callContract<TResult>(
       "Content-Type": "application/json",
       "X-Contract-Manifest": "2",
     };
-    if (childId === "FT.platform.admin.v1") headers["X-Contract-Version"] = "1";
+    if (childId === "FT.platform.admin.v1" || childId === "FT.support.schedule.v1") {
+      headers["X-Contract-Version"] = "1";
+    }
     if (options.mutation) {
       const csrf = getCsrfToken();
       if (csrf) {

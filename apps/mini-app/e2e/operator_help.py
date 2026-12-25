@@ -93,6 +93,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                                       timezone='UTC', response_sla_minutes=83),
                            tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
         if path == '/v2/contracts/FT.support.schedule.v1':
+            assert route.request.headers.get('x-contract-version') == '1'
+            assert route.request.headers.get('x-contract-manifest') == '2'
             q = route.request.post_data_json
             assert 'portal.support.schedule' in rights and q['idempotency_key']
             assert q['expected_version'] == 0 and q['scope'] == dict(kind='TENANT', tenant_id=tenant)
