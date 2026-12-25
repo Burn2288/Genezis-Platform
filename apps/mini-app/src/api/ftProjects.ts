@@ -6,7 +6,12 @@ export const steps = {
   commands: "Команды",
 };
 export type Step = keyof typeof steps;
+const eventKinds = ["created", "edited", "activated", "registered", "verified",
+  "unconfirmed", "staged", "connected", "disconnected"] as const;
+export type ProjectEventKind = typeof eventKinds[number];
 export type PersonalProject = {
+  recent_events?: { at: number; kind: ProjectEventKind }[];
+  problem_resources?: { name: string; reason: "rights" | "unconfirmed"; group: boolean }[];
   project_id: string;
   community_id: string;
   name: string;
@@ -62,6 +67,12 @@ function project(p: PersonalProject) {
     id(p.project_id) &&
     id(p.community_id) &&
     id(p.name) &&
+    (p.recent_events === undefined || (Array.isArray(p.recent_events) &&
+      p.recent_events.length <= 5 && p.recent_events.every(e => e && eventKinds.includes(e.kind) &&
+        version(e.at) && e.at > 0 && e.at <= 8640000000000))) &&
+    (p.problem_resources === undefined || (Array.isArray(p.problem_resources) &&
+      p.problem_resources.every(r => r && id(r.name) && typeof r.group === "boolean" &&
+        (r.reason === "rights" || r.reason === "unconfirmed")))) &&
     (p.description === undefined ||
       (typeof p.description === "string" && Array.from(p.description).length <= 2048)) &&
     version(p.version) &&

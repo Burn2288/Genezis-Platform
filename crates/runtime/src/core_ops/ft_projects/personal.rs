@@ -17,7 +17,9 @@ pub(super) struct Origin {
     owner: String,
     session: String,
     audience: String,
-    created_at: i64,
+    pub(super) created_at: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) edited_at: Option<i64>,
     activation: Option<PersonalActivation>,
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -64,6 +66,7 @@ pub(super) fn remember_creation(
             session: session.into(),
             audience: audience.into(),
             created_at: now,
+            edited_at: None,
             activation: None,
         },
     );
