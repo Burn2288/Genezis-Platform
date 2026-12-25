@@ -1,4 +1,5 @@
 """Run after npm run build. Chromium uses only intercepted local responses."""
+import re
 from contextlib import ExitStack
 from shutil import which
 from urllib.parse import urlparse
@@ -30,6 +31,11 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     rights = ['portal.support.self']
     mode = 'ready'
     writes = []
+    availability = []
+    schedule_mode = None
+    projection_label = 'Архивный график'
+    live_label = 'Вт–Чт 09:15–16:45'
+    foreign_label = 'Чужой график'
 
     def ticket(key, title, state='OPEN'):
         return dict(ticket_id=key, subject_title=title, kind='GENERAL', body='Первый вопрос',
@@ -82,9 +88,21 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             return ok(dict(permitted_actions=rights, diagnostic_refs=[], redacted_diagnostics=[],
                            subject_id='other' if mode == 'foreign' else 'private-user',
                            tenant_id=tenant, community_id=community, state_version=9,
-                           hours=dict(community_id=community, available_now=False, schedule_label='Пн',
-                                      timezone='UTC', response_sla_minutes=60),
+                           hours=dict(community_id=community, available_now=False, schedule_label=projection_label,
+                                      timezone='UTC', response_sla_minutes=83),
                            tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
+        if path == '/v2/contracts/CR-11.ticket.get_availability.v1':
+            availability.append(schedule_mode)
+            q = route.request.post_data_json
+            assert personal and 'portal.support.read' in rights
+            assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
+            assert q['input'] == dict(community_id=community)
+            if schedule_mode == 'missing':
+                return route.fulfill(status=404, json=dict(code='COMMUNITY_NOT_FOUND', retryable=False))
+            foreign = schedule_mode == 'foreign'
+            return ok(dict(community_id='outside' if foreign else community, timezone='UTC',
+                           schedule_label=foreign_label if foreign else live_label, available_now=True,
+                           response_sla_minutes=97 if foreign else 37, non_urgent_notice=''))
         if 'CR-11.ticket.' in path:
             q = route.request.post_data_json
             assert q['scope']['tenant_id'] == tenant and q['idempotency_key']
@@ -190,6 +208,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     portal = True
     page.goto(base)
     click('Профиль')
+    main.locator('summary').filter(has_text='Данные профиля и имя').click()
     page.get_by_test_id('profile-view').wait_for()
     expect(main).to_contain_text('Платформа администратора')
     for width, height in sizes:
@@ -254,6 +273,63 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 click('Поддержка')
         if width != sizes[-1][0]:
             click('Профиль')
+
+    # The personal schedule is a separate, explicitly requested CR-11 read.
+    assert not availability, availability
+    personal, portal = True, False
+    tenant, community = 'ft-project-help', 'ft-community-help'
+    mode, tickets = 'ready', []
+    schedule = main.get_by_test_id('support-schedule')
+    opener = main.get_by_test_id('support-schedule-open')
+
+    def open_help():
+        page.goto(base)
+        page.locator('.ft-project-name').wait_for()
+        click('Поддержка')
+        expect(main).to_contain_text('У вас пока нет обращений')
+        page.wait_for_load_state('networkidle')
+        assert not availability, availability
+        expect(main).not_to_contain_text(projection_label)
+
+    def check_source():
+        expect(main).not_to_contain_text(projection_label)
+        expect(main).not_to_contain_text(foreign_label)
+        expect(schedule).not_to_contain_text(re.compile(r'\b(?:83|97)\b'))
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    for width, height in sizes:
+        page.set_viewport_size(dict(width=width, height=height))
+        rights = ['portal.support.self']
+        open_help()
+        expect(opener).to_have_count(0)
+
+        rights = ['portal.support.read']
+        for schedule_mode in ('foreign', 'missing'):
+            open_help()
+            expect(schedule).to_be_visible()
+            expect(schedule.get_by_test_id('support-schedule-open')).to_be_visible()
+            expect(schedule).not_to_contain_text(live_label)
+            check_source()
+            assert not availability
+            opener.click()
+            page.wait_for_load_state('networkidle')
+            assert availability == [schedule_mode], availability
+            check_source()
+            if schedule_mode == 'foreign':
+                expect(main).not_to_contain_text('outside')
+                retry = schedule.get_by_role('button', name=re.compile('повтор', re.I))
+                expect(retry).to_be_visible()
+                schedule_mode = 'ready'
+                retry.click()
+                expect(schedule).to_contain_text(live_label)
+                expect(schedule).to_contain_text(re.compile(r'\b37\b'))
+                assert availability == ['foreign', 'ready'], availability
+            else:
+                expect(schedule).to_contain_text('График не указан')
+                expect(schedule).not_to_contain_text(live_label)
+            check_source()
+            availability.clear()
+        print('PASS personal support schedule', width)
 
 assert not calls, calls
 assert not errors, errors
