@@ -120,6 +120,11 @@ function errorKey(e: unknown, write: boolean) {
       return write ? "unconfirmed" : "loadFailed";
   }
 }
+function selectedDraftName(workspace: Workspace) {
+  return workspace.projects.find((p) =>
+    p.project_id === workspace.selected_project_id && p.state === "STAGED")?.name ?? null;
+}
+
 export type ProjectEntry = {
   kind: "projects" | "create";
   workspace: Workspace;
@@ -129,6 +134,7 @@ export type ProjectEntry = {
 
 export function PersonalProjects({
   home,
+  onDraftSelection,
   setup,
   resumeProfile,
   onActivated,
@@ -138,6 +144,7 @@ export function PersonalProjects({
   list,
   shared,
 }: {
+  onDraftSelection?: (name: string | null) => void;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string };
   setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
@@ -229,6 +236,7 @@ export function PersonalProjects({
             onActivated?.(active.project_id, active.community_id);
         }
         if (home) {
+          onDraftSelection?.(selectedDraftName(next));
           home({
             kind: "projects",
             workspace: next,
@@ -239,6 +247,7 @@ export function PersonalProjects({
         }
         show(true);
       }
+      onDraftSelection?.(selectedDraftName(next));
       set(next);
       if (cmd.op === "create") {
         rename("");
@@ -294,15 +303,17 @@ export function PersonalProjects({
         <span className="ft-project-name">
           {p.name}
           <small>
-            {status[p.state]} ·{" "}
-            {p.links_stale
+            {status[p.state]}
+            {p.state === "ACTIVE" && <> · {p.links_stale
               ? copy.check
               : p.connection_assurance
                 ? copy.groupBot
-                : steps[p.step]}
+                : steps[p.step]}</>}
           </small>
         </span>
-        {p.state === "DISABLED"
+        {p.state === "STAGED"
+          ? copy.open
+          : p.state === "DISABLED"
           ? copy.unavailable
           : home || p.connection_assurance
             ? copy.resume
@@ -475,7 +486,7 @@ export function PersonalProjects({
         </button>
         <section className="at-box">
           <h2>{selected.name}</h2>
-          {!guided && (
+          {!guided && selected.state === "ACTIVE" && (
             <>
               <p role="status">
                 {status[selected.state]} · {copy.step(index + 1)} ·{" "}
@@ -484,7 +495,7 @@ export function PersonalProjects({
               <progress aria-label={copy.progress} max={4} value={index + 1} />
             </>
           )}
-          {selected.state === "STAGED" && <p>{copy.inactive}</p>}
+          {selected.state === "STAGED" && <p role="status">{copy.inactive}</p>}
           {selected.state !== "DISABLED" && !ready && (
             <button
               disabled={busy}
@@ -510,12 +521,12 @@ export function PersonalProjects({
         {ready && !guided && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />
         )}
-        {!guided && index < 3 && (
+        {!guided && selected.state === "ACTIVE" && index < 3 && (
           <button disabled={busy} onClick={() => jump(order[index + 1])}>
             {copy.next} · {steps[order[index + 1]]}
           </button>
         )}
-        {!guided && index > 0 && (
+        {!guided && selected.state === "ACTIVE" && index > 0 && (
           <button
             className="at-link"
             style={{ justifyContent: "center" }}

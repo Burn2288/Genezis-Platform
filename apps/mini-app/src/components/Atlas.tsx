@@ -68,6 +68,7 @@ const messages = {
     signedIn: "Вы вошли через Telegram.",
     yourSpaces: "Ваши пространства",
     myProjects: "Мои проекты",
+    draft: "Выбран черновик",
     account: "Аккаунт",
     settings: "Настройки",
     plans: "Тарифы",
@@ -129,6 +130,7 @@ const messages = {
     signedIn: "You’re signed in with Telegram.",
     yourSpaces: "Your workspaces",
     myProjects: "My projects",
+    draft: "Selected draft",
     account: "Account",
     settings: "Settings",
     plans: "Plans",
@@ -320,12 +322,18 @@ function AtlasContent({
   // Atlas is keyed by subject and session. Consume a snapshot only on the
   // immediate navigation, never when returning via browser history.
   const [entry, setEntry] = useState<ProjectEntry | null>(null);
+  // Selecting a draft does not create a tenant session. The previous personal
+  // workspace can still be in the home snapshot until activation completes.
+  const [draftName, setDraftName] = useState<string | null>(null);
   useLayoutEffect(() => {
     if (entry) setEntry(null);
   }, [entry]);
   const context = home.homeContext;
   const project = home.activeProject;
+  const draftSelected = draftName !== null && (!project ||
+    (project.presentation_role === "OWNER" && project.project_id.startsWith("ft-project-")));
   const active =
+    !draftSelected &&
     home.viewState === "READY" &&
     !home.isOffline &&
     !home.lastError &&
@@ -432,12 +440,14 @@ function AtlasContent({
   const unavailable = <p className="at-box">{copy.restricted}</p>;
   const projects =
     context?.subject_id === session.subjectId ? context?.projects : null;
+  const available = draftName === null ? projects : projects?.filter((item) =>
+    item.presentation_role !== "OWNER" || !item.project_id.startsWith("ft-project-"));
   const projectList = (
     <>
       {home.lastError ? (
         retry(() => void home.refreshHome())
-      ) : projects?.length ? (
-        projects.map((project) => (
+      ) : available?.length ? (
+        available.map((project) => (
           <button
             key={project.project_id}
             className="at-link"
@@ -526,6 +536,7 @@ function AtlasContent({
         {community && participant && link("workspace", active.name)}
         <PersonalProjects
           create={false}
+          onDraftSelection={setDraftName}
           onActivated={home.selectProject}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
@@ -552,13 +563,14 @@ function AtlasContent({
         <h1>{kind === "create" ? copy.newProject : copy.projects}</h1>
         <PersonalProjects
           key={kind}
+          onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
           onActivated={home.selectProject}
           create={kind === "create"}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
           shared={
-            projects?.length ? (
+            available?.length ? (
               <>
                 <h2>{copy.availableCommunities}</h2>
                 {projectList}
@@ -618,6 +630,11 @@ function AtlasContent({
             </details>
           )}
         </>
+      ) : draftSelected ? (
+        <>
+          <p role="status" style={{overflowWrap: "anywhere"}}>{copy.draft} · {draftName}</p>
+          {link("projects", copy.goToProjects)}
+        </>
       ) : (
         projectList
       );
@@ -647,6 +664,7 @@ function AtlasContent({
         >
           {copy.personal} <span aria-hidden="true">›</span>
         </button>
+        {draftSelected && <p role="status" style={{overflowWrap:"anywhere"}}>{copy.draft} · {draftName}</p>}
         {link("projects", copy.myProjects)}
         {active && link("workspace", active.name)}
         {platform.allowed &&
@@ -658,6 +676,7 @@ function AtlasContent({
         {!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
           active.project_id.startsWith("ft-project-") && (
             <PersonalProjects key={active.project_id} create={false} shared={null}
+              onDraftSelection={setDraftName}
               resumeProfile={{project: active.project_id, community: active.community_id}}
               onActivated={(project, community) => {
                 setResumeTarget(JSON.stringify([project, community]));
@@ -685,7 +704,7 @@ function AtlasContent({
     );
   else if (
     kind === "support" &&
-    !support &&
+    (draftSelected || !support) &&
     !(
       active?.presentation_role === "OWNER" &&
       active.project_id.startsWith("ft-project-")
