@@ -783,8 +783,8 @@ function ConnectionStep({
           {action === "resource.register" && (
             <>
               {en
-                ? "You’ll need the chat ID at step 4."
-                : "ID чата понадобится на шаге 4."}{" "}
+                ? "This saves the name in your project. At step 4, enter the chat ID or paste a private supergroup message link."
+                : "Название сохранится в проекте. На шаге 4 укажите ID чата или вставьте ссылку на сообщение из закрытой супергруппы."}{" "}
             </>
           )}
           {action === "binding.stage" && (
