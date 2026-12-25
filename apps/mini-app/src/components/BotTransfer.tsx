@@ -9,7 +9,7 @@ type Props = {
   en: boolean;
   finish: (result: "released" | "accepted" | "unknown") => void;
 };
-type Step = { request: ReturnType<typeof build>; expires: number; challenge: string;
+type Step = { request: ReturnType<typeof build>; expires: number; challenge: string; intent: string;
   proof?: string; approval?: string };
 function build(b: BotBindingItem, target: string, evidence?: string) {
   return {
@@ -45,8 +45,10 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
     try {
       if (!evidence && !choices) {
         const w = await personalProjects({ op: "list" });
-        if (live.current) list(w.projects.filter(p => p.project_id !== b.project_id &&
-          p.state === "ACTIVE" && !p.links_stale));
+        if (!live.current) return;
+        if (w.selected_project_id !== b.project_id) throw Error();
+        list(w.projects.filter(p => p.project_id !== b.project_id &&
+          p.state === "ACTIVE" && !p.links_stale && !p.connection_assurance_unavailable));
         return;
       }
       if (!evidence && !choices?.some(p => p.project_id === target)) throw Error();
@@ -59,7 +61,7 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
         }, { mutation: true });
         const r = res.result;
         if (res.request_id !== request.request_id || !valid(r.operation_id) || !valid(r.binding_id) ||
-            (evidence ? r.binding_id !== b.binding_id || r.state !== "ACTIVE" || r.version !== b.version + 1
+            (evidence ? r.intent !== "BINDING" || r.binding_id !== b.binding_id || r.state !== "ACTIVE" || r.version !== b.version + 1
               : r.binding_id === b.binding_id || r.state !== "STAGED" || r.version !== 1 || r.source_version !== b.version + 1))
           throw Error();
         if (live.current) finish(evidence ? "accepted" : "released");
@@ -78,8 +80,8 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
       const expires = typeof r.expires_at === "number" ? r.expires_at * 1000 : Date.parse(String(r.expires_at));
       if (response.request_id !== request_id || !(expires > Date.now())) throw Error();
       if (!step && r.next_action === "PROVE" && valid(r.challenge_id) && valid(r.intent_id)) {
-        advance({ request, expires, challenge: r.challenge_id });
-      } else if (step && r.next_action === "APPROVE" && r.approval_status === "PENDING" &&
+        advance({ request, expires, challenge: r.challenge_id, intent: r.intent_id });
+      } else if (step && r.intent_id === step.intent && r.state === "ACTIVE" && r.next_action === "APPROVE" && r.approval_status === "PENDING" &&
           valid(r.approval_id) && valid(r.proof_id) && r.reference_id === r.proof_id) {
         advance({ ...step, expires, approval: r.approval_id, proof: r.proof_id });
       } else throw Error();
@@ -113,6 +115,8 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
       <label>{t("Идентификатор фактора", "Factor ID")}<input name="factor" autoComplete="off" required /></label>
       <label>{t("Подтверждение фактора", "Factor credential")}<input name="credential" type="password" autoComplete="off" required /></label>
     </>}
+    {step && <p>{t("Бот", "Bot")} <bdi>{b.bot_id}</bdi> · {t("Проект назначения", "Destination")} <bdi>{target || b.project_id}</bdi>
+      {" · "}{t("Подтверждение до", "Confirm by")} {new Date(step.expires).toLocaleString(en ? "en-GB" : "ru-RU")}</p>}
     {step?.approval && <p>{t("Дождитесь независимого одобрения запроса", "Wait for independent approval of request")} <bdi>{step.approval}</bdi></p>}
     <button disabled={busy || (!!choices && !target)}>
       {step?.approval ? (evidence ? t("Активировать", "Activate") : t("Выполнить перенос", "Complete transfer"))

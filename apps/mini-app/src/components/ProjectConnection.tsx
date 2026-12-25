@@ -44,7 +44,7 @@ function groupChatInput(raw: string): string | null {
 }
 
 function fresh(value: unknown) {
-  if (value == null) return true;
+  if (value == null) return false;
   const ms =
     typeof value === "number"
       ? value * 1000
@@ -400,6 +400,8 @@ function ConnectionStep({
   const [outcome, finish] = useState<"rotate" | "disconnect" | "unknown" | "released" | "accepted">();
   const tokenHintId = useId();
   const chatHintId = useId();
+  const [selectedReceipt, selectReceipt] = useState("");
+  const [recheck, setRecheck] = useState(false);
   const [invalidChat, setInvalidChat] = useState(false);
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
   const [name, rename] = useDraft(`group:${project.project_id}`);
@@ -443,20 +445,20 @@ function ConnectionStep({
         b.primary_resource_id === group.resource_id &&
         b.binding_state !== "DISABLED",
     );
-  const receipt =
-    group &&
-    snapshot.receipts.find(
+  const candidates = snapshot.receipts.filter(
       (r) =>
-        r.resource_id === group.resource_id &&
-        (!deviceMode || (!r.binding_id && valid(r.bot_id))) &&
+        r.resource_id === group?.resource_id &&
+        (!deviceMode || (!r.binding_id && valid(r.bot_id) && r.bot_identity === "TELEGRAM_GET_ME")) &&
         r.receipt_usable === true &&
         r.receipt_state === "STORED" &&
         r.purpose === "STAGE" &&
         valid(r.custody_receipt_id) &&
         version(r.receipt_version),
     );
+  const receipt = candidates.find(r => r.custody_receipt_id === selectedReceipt) ??
+    (!deviceMode || candidates.length === 1 ? candidates[0] : undefined);
   const verified =
-    group &&
+    !recheck && group &&
     ["VERIFIED", "ACTIVE"].includes(group.state) &&
     valid(group.evidence_id) &&
     (!deviceMode ||
@@ -519,8 +521,8 @@ function ConnectionStep({
       <>
         <p role="status">
           {en
-            ? "Group connected. Bot permissions verified."
-            : "Группа подключена. Права бота проверены."}
+            ? "Group connected. The last check confirmed administrator and invite permissions."
+            : "Группа подключена. При последней проверке подтверждены права администратора и приглашения участников."}
         </p>
         {card}
         <button onClick={openCommands}>
@@ -560,9 +562,23 @@ function ConnectionStep({
           : "Проверьте состояние привязки."}
       </p>
     );
+  const repeatCheck = deviceMode && verified && group && (
+    <button type="button" disabled={busy} style={secondary} onClick={() => {
+      changeChat(group.provider_chat_id ?? "");
+      setRecheck(true);
+    }}>{en ? "Check permissions again" : "Повторно проверить права"}</button>
+  );
+  if (deviceMode && !binding && candidates.length > 1 && !receipt)
+    return <section className="stack-sm">
+      <h3>{en ? "Choose the verified bot to stage" : "Выберите проверенного бота для привязки"}</h3>
+      {candidates.map(r => <button key={r.custody_receipt_id} type="button"
+        onClick={() => selectReceipt(r.custody_receipt_id)}>
+        {en ? "Bot" : "Бот"} {r.bot_id} · {en ? "valid until" : "до"} {new Date(r.expires_at).toLocaleString(en ? "en-GB" : "ru-RU")}
+      </button>)}
+    </section>;
   if (deviceMode && binding && verified && group?.evidence_id &&
       "transfer_pending" in binding && binding.transfer_pending === true)
-    return <>{card}<BotTransfer binding={binding} evidence={group.evidence_id} en={en} finish={finish} /></>;
+    return <>{card}<BotTransfer binding={binding} evidence={group.evidence_id} en={en} finish={finish} />{repeatCheck}</>;
   const action: Action = !group
     ? "resource.register"
     : !binding
@@ -648,6 +664,7 @@ function ConnectionStep({
           r.resource_id === group?.resource_id &&
           r.custody_receipt_id === receipt?.custody_receipt_id &&
           r.bot_id === receipt?.bot_id &&
+          (!deviceMode || (r.resource_version === group?.version && valid(r.operation_id))) &&
           r.state === "STAGED" &&
           valid(r.binding_id) &&
           version(r.version)
@@ -656,6 +673,7 @@ function ConnectionStep({
         return (
           r.resource_id === group?.resource_id &&
           r.state === "VERIFIED" &&
+          (!deviceMode || (group && r.version === group.version + 1 && r.evidence_id !== group.evidence_id)) &&
           (!deviceMode ||
             (r.bot_rights != null &&
               typeof r.bot_rights === "object" &&
@@ -671,6 +689,7 @@ function ConnectionStep({
           r.binding_id === binding?.binding_id &&
           r.intent === "BINDING" &&
           r.state === "ACTIVE" &&
+          (!deviceMode || (!!binding && r.version === binding.version + 1)) &&
           version(r.version)
         );
     }
@@ -868,6 +887,15 @@ function ConnectionStep({
         </div>
       )}
       <h3>{labels[action]}</h3>
+      {phase === "input" && action === "binding.activate" && repeatCheck}
+      {phase === "input" && deviceMode && action === "binding.stage" && candidates.length > 1 &&
+        <button type="button" disabled={busy} style={secondary} onClick={() => selectReceipt("")}>
+          {en ? "Choose another bot" : "Выбрать другого бота"}
+        </button>}
+      {phase === "input" && deviceMode && action === "resource.control.verify" && binding &&
+        <p>{en ? "Bot ID" : "ID бота"} · <bdi>{binding.bot_id}</bdi>. {en
+          ? "For a transfer, release the binding from the source project before activating here."
+          : "Если переносите бота, сначала выполните перенос из исходного проекта, затем активируйте привязку здесь."}</p>}
       {phase === "input" && action === "resource.register" && (
         <label>
           {en ? "Group or supergroup name" : "Название группы или супергруппы"}
