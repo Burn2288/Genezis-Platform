@@ -215,6 +215,7 @@ WITH access_check AS MATERIALIZED (
 )
 SELECT CASE WHEN totals IN ('denied','conflict') THEN totals ELSE (
     SELECT (totals::jsonb || jsonb_build_object(
+        'queue_context', ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb)::jsonb,
         'period_days', days,
         'new_users', CASE WHEN count(users.created_at) = count(*) THEN
             count(*) FILTER (WHERE users.created_at BETWEEN as_of - days * interval '24 hours' AND as_of)
@@ -384,10 +385,65 @@ fn resource_registry(
 
 // One row per binding. Use the CR-01 binding-list permission check in addition
 // to the current platform context. Never serialize a binding or custody record.
+fn registry_binding_status(
+    state: &crate::mfa::MfaState,
+    b: &crate::byob::model::BotBinding,
+    mirror: &crate::core_ops::management_ops::BotBindingRecord,
+) -> &'static str {
+    use crate::byob::model::BindingStatus;
+    let status = match b.status {
+        BindingStatus::Active => "ACTIVE",
+        BindingStatus::Staged => "STAGED",
+        BindingStatus::Disabled => "DISABLED",
+    };
+    let aligned = mirror.binding_state == status && mirror.version == b.version
+        && mirror.binding_epoch == b.epoch && mirror.credential_epoch == b.credential_epoch
+        && state.authority.projects.get(&b.project_id)
+            .is_some_and(|p| p.id == b.project_id && p.ownership_epoch == b.ownership_epoch);
+    if aligned { status } else { "UNKNOWN" }
+}
+
+fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value) {
+    use crate::core_ops::portal::support::platform;
+    use crate::core_ops::rule_editor::{authz, model::{RuleEditorCapability, RuleLifecycleState}};
+    use std::collections::BTreeSet;
+
+    let authority = &state.authority;
+    let active: BTreeSet<_> = authority.projects.iter()
+        .filter(|(id, p)| *id == &p.id && p.status == ProjectStatus::Active
+            && state.project_team.projects.get(*id).is_some_and(|record| record.id == p.id))
+        .map(|(id, _)| id.as_str()).collect();
+    let members: BTreeSet<_> = authority.memberships.values()
+        .filter(|m| m.status == Status::Active && active.contains(m.project_id.as_str())
+            && !m.subject_id.is_empty())
+        .map(|m| m.subject_id.as_str()).collect();
+    value["known_members"] = json!((!active.is_empty()).then_some(members.len()));
+
+    let readable: BTreeSet<_> = active.into_iter().filter(|id|
+        authz::require_rule_capability(authority, &state.rule_editor, id, subject,
+            RuleEditorCapability::RuleRead, now).is_ok()).collect();
+    let published = state.rule_editor.rules.values().filter(|rule|
+        readable.contains(rule.tenant_id.as_str()) && rule.latest_state != RuleLifecycleState::Disabled
+        && rule.published_version.and_then(|v| rule.versions.get(&v))
+            .is_some_and(|v| v.state == RuleLifecycleState::Published && v.rule_id == rule.rule_id
+                && v.tenant_id == rule.tenant_id)).count();
+    value["active_rules"] = json!((!readable.is_empty()).then_some(published));
+
+    // Use the same live context and queue visibility checks as the support screen.
+    let context = value["queue_context"].take();
+    if let Some(object) = value.as_object_mut() {
+        object.remove("queue_context");
+    }
+    let count = |input: Value| platform::read(state, subject, now, &context, &input)
+        .ok().and_then(|page| page["total"].as_u64());
+    let open = count(json!({"view":"QUEUE"})).and_then(|all|
+        all.checked_sub(count(json!({"view":"QUEUE","state":"CLOSED"}))?));
+    value["open_tickets"] = json!(open);
+}
+
 fn bot_registry(
     state: &crate::mfa::MfaState, subject: &str, now: i64, req: &Request, context: &Value,
 ) -> Result<Value, BrowserSessionError> {
-    use crate::byob::model::BindingStatus;
     let denied = || BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED");
     let rights = context["rights"].as_array().ok_or_else(denied)?;
     if context["subject_id"].as_str() != Some(subject) || !rights.iter().any(|v| v == "registry.read") {
@@ -401,18 +457,11 @@ fn bot_registry(
         let id = &b.id;
         total += 1;
         if total <= offset || items.len() >= 25 { continue; }
-        let status = match b.status {
-            BindingStatus::Active => "ACTIVE",
-            BindingStatus::Staged => "STAGED",
-            BindingStatus::Disabled => "DISABLED",
-        };
-        let aligned = mirror.binding_state == status && mirror.version == b.version
-            && mirror.binding_epoch == b.epoch && mirror.credential_epoch == b.credential_epoch
-            && state.authority.projects.get(&b.project_id)
-                .is_some_and(|p| p.id == b.project_id && p.ownership_epoch == b.ownership_epoch);
+        let status = registry_binding_status(state, b, mirror);
+        let aligned = status != "UNKNOWN";
         let mut row = json!({
             "binding_id":id, "bot_id":b.bot_id, "project_id":b.project_id,
-            "resource_id":b.primary_resource_id, "status":if aligned { status } else { "UNKNOWN" },
+            "resource_id":b.primary_resource_id, "status":status,
             "version":b.version
         });
         if history {
@@ -527,9 +576,14 @@ impl BrowserSessionService {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 let mut bots = std::collections::BTreeSet::new();
                 let mut bindings = 0usize;
-                for (binding, _) in registry_bindings(&locked.state, &session.subject_id, now, None) {
+                overview_metrics(&locked.state, &session.subject_id, now, &mut value);
+                let mut problems = 0usize;
+                for (binding, mirror) in registry_bindings(&locked.state, &session.subject_id, now, None) {
                     bots.insert(binding.bot_id.as_str());
                     bindings += 1;
+                    if registry_binding_status(&locked.state, binding, mirror) == "UNKNOWN" {
+                        problems += 1;
+                    }
                 }
                 let mut groups = 0usize;
                 let mut channels = 0usize;
@@ -541,6 +595,7 @@ impl BrowserSessionService {
                     }
                 }
                 value["bots"] = json!(bots.len());
+                value["problem_bindings"] = json!((bindings > 0).then_some(problems));
                 value["bot_bindings"] = json!(bindings);
                 value["groups"] = json!(groups);
                 value["channels"] = json!(channels);

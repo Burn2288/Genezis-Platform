@@ -191,6 +191,11 @@ const english = {
   "Участие в других проектах": "Membership in other projects",
   "Нет доступных сведений об участии": "No membership information available",
   "Показаны первые 25 проектов": "Showing the first 25 projects",
+  "Известные участники": "Known members",
+  "Активные правила": "Active rules",
+  "Проблемные подключения": "Problem connections",
+  "Открытые обращения": "Open tickets",
+  "Уникальные активные участники команд, опубликованные правила, привязки ботов с расхождениями в реестрах и незакрытые обращения. Каждый показатель учитывает только доступные вам данные.": "Unique active team members, published rules, inconsistent bot binding records and unresolved tickets. Each count covers only data you can access.",
   "нет данных": "unavailable",
   "Регистрация —": "Registered —",
   "Проектов во владении —": "Projects owned —",
@@ -1565,6 +1570,10 @@ const metrics = {
 type Counts = Record<keyof typeof metrics, number>;
 const countKeys = Object.keys(metrics) as (keyof Counts)[];
 type OverviewCounts = Counts & {
+  known_members?: number | null;
+  active_rules?: number | null;
+  problem_bindings?: number | null;
+  open_tickets?: number | null;
   bots?: number;
   bot_bindings?: number;
   groups?: number;
@@ -1603,7 +1612,7 @@ function Overview({ days, setDays, openBots, openResources }: {
       current = false;
     };
   }, [revision, days]);
-  function registryCount(key: "bots" | "bot_bindings" | "groups" | "channels") {
+  function registryCount(key: "known_members" | "active_rules" | "problem_bindings" | "open_tickets" | "bots" | "bot_bindings" | "groups" | "channels") {
     const count = snapshot?.counts[key];
     return typeof count === "number" && Number.isSafeInteger(count) && count >= 0
       ? count.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
@@ -1645,6 +1654,11 @@ function Overview({ days, setDays, openBots, openResources }: {
           </div>
           <h3>{t("Текущие показатели")}</h3>
           <div className="stack-sm">
+            <p>{t("Известные участники")} — <strong>{registryCount("known_members")}</strong></p>
+            <p>{t("Активные правила")} — <strong>{registryCount("active_rules")}</strong></p>
+            <p>{t("Проблемные подключения")} — <strong>{registryCount("problem_bindings")}</strong></p>
+            <p>{t("Открытые обращения")} — <strong>{registryCount("open_tickets")}</strong></p>
+            <small>{t("Уникальные активные участники команд, опубликованные правила, привязки ботов с расхождениями в реестрах и незакрытые обращения. Каждый показатель учитывает только доступные вам данные.")}</small>
             <button onClick={openBots}>
               {t("Боты")} — {registryCount("bots")} · {t("Привязки")} — {registryCount("bot_bindings")}
             </button>
