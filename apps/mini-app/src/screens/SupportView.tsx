@@ -280,14 +280,25 @@ function reopened(t: SupportTicketWire, before: SupportTicketWire, viewer: strin
       m.visibility === "PUBLIC" && m.body === before.resolution_note));
 }
 
+function appealDecision(ticket: SupportTicketWire, ru: boolean) {
+  switch (ticket.appeal_decision) {
+    case "UPHOLD": return ru ? "Ограничение оставлено в силе" : "Restriction upheld";
+    case "REDUCE": return ru ? "Принято решение смягчить ограничение" : "Decision to reduce the restriction";
+    case "OVERTURN": return ru ? "Принято решение отменить ограничение" : "Decision to lift the restriction";
+    default: return null;
+  }
+}
+
 function appealResult(ticket: SupportTicketWire, ru: boolean) {
   if (ticket.kind !== "APPEAL") return null;
-  const label = ticket.appeal_decision === "UPHOLD" ? (ru ? "Оставить меру в силе" : "Uphold")
-    : ticket.appeal_decision === "REDUCE" ? (ru ? "Смягчить меру" : "Reduce")
-    : ticket.appeal_decision === "OVERTURN" ? (ru ? "Отменить меру" : "Overturn") : null;
-  return <p>{ru ? "Апелляция" : "Appeal"} · {label ?? (ru ? "Ожидает решения" : "Pending review")}
-    {label && <small> · {ru ? "Исполнение меры проверяется отдельно" : "Enforcement is verified separately"}</small>}
-  </p>;
+  const label = appealDecision(ticket, ru);
+  const pending = ticket.appeal_decision == null && ticket.state !== "CLOSED";
+  return <div role="status">
+    <strong>{ru ? "Результат апелляции" : "Appeal result"}</strong>
+    <p>{label ?? (pending ? (ru ? "Ожидает решения" : "Pending review")
+      : (ru ? "Решение недоступно" : "Decision unavailable"))}</p>
+    {label && <small>{ru ? "Исполнение меры проверяется отдельно" : "Enforcement is verified separately"}</small>}
+  </div>;
 }
 
 function ProjectQueue({tenant, community, locale, disabled, viewer}: {
@@ -1403,6 +1414,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                   {t.kind === "COMPLAINT" && (locale === "ru" ? "Жалоба · " : "Complaint · ")}
                   {t.kind === "APPEAL" && (locale === "ru" ? "Апелляция · " : "Appeal · ")}
                   {t.subject_title}
+                  {t.kind === "APPEAL" && appealDecision(t, locale === "ru") &&
+                    <strong> · {locale === "ru" ? "Есть решение" : "Decision available"}</strong>}
                   <br />
                   <small>
                     {text.states.get(t.state) ?? text.unknown} ·{" "}
