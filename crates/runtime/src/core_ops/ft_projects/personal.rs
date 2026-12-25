@@ -255,9 +255,11 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         .get(id)
         .ok_or(DENIED)?;
     let prefix = format!("{id}:");
-    let migration_prefix = format!("{id}|");
+    let scoped_prefix = format!("{id}|");
     if origin.activation.is_some()
-        || state.migration.capabilities.keys().any(|key| key.starts_with(&migration_prefix))
+        || state.migration.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
+        || state.spaces.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
+        || state.access_queue.subject_capabilities.keys().any(|key| key.starts_with(&prefix))
         || p.version != 1
         || p.ownership_epoch != 1
         || home.state != HomeProjectState::Staged
@@ -370,6 +372,9 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     home.version = 2;
     // Explicit grants only on first activation. Reopening must preserve revocations.
     use crate::core_ops::migration::model::MigrationCapability;
+    use crate::core_ops::spaces::model::SpaceCapability;
+    state.access_queue.grant_capabilities(id, owner, &["access.read"]);
+    state.spaces.grant_capabilities(id, owner, &[SpaceCapability::SpaceList]);
     state.migration.grant_capabilities(
         id, owner, &[MigrationCapability::MigrationRead, MigrationCapability::MigrationManage],
     );
@@ -510,14 +515,22 @@ mod tests {
     }
 
     #[test]
-    fn migration_is_personal_and_reopen_preserves_revocation() {
+    fn onboarding_is_personal_and_reopen_preserves_revocation() {
         use crate::core_ops::migration::model::MigrationCapability::{MigrationManage, MigrationRead};
+        use crate::core_ops::spaces::model::SpaceCapability::SpaceList;
         let (mut state, id) = draft();
         let mut conflict = state.clone();
         conflict.migration.grant_capabilities(&id, "foreign", &[MigrationRead]);
         reject(&mut conflict, OWNER, &id, 1, DENIED);
         assert!(!state.migration.has_capability(&id, OWNER, MigrationRead));
         activate_personal(&mut state, OWNER, &id, 1, 11).unwrap();
+        assert!(state.access_queue.has_capability(&id, OWNER, "access.read"));
+        assert!(!state.access_queue.has_capability(&id, OWNER, "request.override"));
+        assert!(!state.access_queue.has_capability(&id, "foreign", "access.read"));
+        assert!(state.spaces.has_capability(&id, OWNER, SpaceList));
+        assert!(!state.spaces.has_capability(&id, "foreign", SpaceList));
+        state.spaces.revoke_capability(&id, OWNER, SpaceList);
+        state.access_queue.revoke_capability(&id, OWNER, "access.read");
         for capability in [MigrationRead, MigrationManage] {
             assert!(state.migration.has_capability(&id, OWNER, capability));
             assert!(!state.migration.has_capability(&id, "foreign", capability));
@@ -525,6 +538,8 @@ mod tests {
             state.migration.revoke_capability(&id, OWNER, capability);
         }
         activate_personal(&mut state, OWNER, &id, 2, 12).unwrap();
+        assert!(!state.spaces.has_capability(&id, OWNER, SpaceList));
+        assert!(!state.access_queue.has_capability(&id, OWNER, "access.read"));
         assert!(!state.migration.has_capability(&id, OWNER, MigrationRead));
         assert!(!state.migration.has_capability(&id, OWNER, MigrationManage));
     }
