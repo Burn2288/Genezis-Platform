@@ -248,8 +248,7 @@ impl FtProjectQuota {
     }
 }
 
-/// Call only inside the new native FT tenant transaction before inserting
-/// the authority project. Never materialize fallback plans for existing IDs.
+/// Initialize only before registration or during first promotion of a pristine FT draft.
 pub(crate) fn init_new_ft_plan(
     portal: &mut PortalState,
     authority: &AuthorityState,
@@ -258,7 +257,10 @@ pub(crate) fn init_new_ft_plan(
 ) -> Result<(), PortalError> {
     let plan = default_tenant_plan(id, now);
     if !is_valid_opaque_id(id) || !is_valid_opaque_id(&plan.plan_id)
-        || authority.projects.contains_key(id) || portal.plans.contains_key(id)
+        || authority.projects.get(id).is_some_and(|p| {
+            !id.starts_with("ft-project-") || p.id != id || p.version != 1
+                || p.ownership_epoch != 1 || p.status != crate::authority::model::ProjectStatus::Staged
+        }) || portal.plans.contains_key(id)
         || portal.version == u64::MAX
     {
         return Err(PortalError::version_conflict("FT_PLAN_CONFLICT"));

@@ -328,6 +328,10 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     let observed_at = DateTime::<Utc>::from_timestamp(now, 0)
         .ok_or(INVALID)?
         .to_rfc3339_opts(SecondsFormat::Secs, true);
+    // Only a clean draft may be promoted. Keep the plan in the same candidate
+    // as the first owner membership, never in the draft or the reopen path.
+    crate::core_ops::portal::plans::init_new_ft_plan(&mut state.portal, &state.authority, id, now)
+        .map_err(|_| CONFLICT)?;
     let a = &mut state.authority;
     a.version = a.version.checked_add(1).ok_or(CONFLICT)?;
     let project = a.projects.get_mut(id).ok_or(DENIED)?;

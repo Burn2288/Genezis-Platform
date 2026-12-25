@@ -447,7 +447,7 @@ fn view(state: &MfaState, owner: &str, now: i64) -> Value {
            "version":workspace.map_or(0, |w| w.version)})
 }
 
-fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str, now: i64) -> Result<String> {
+fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Result<String> {
     let (name, description) = card::fields(name, description)?;
     project_quota(state, owner)?.check_create().map_err(|_| CONFLICT)?;
     let id = fresh("ft-project")?;
@@ -459,8 +459,6 @@ fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str, now: 
     {
         return Err(CONFLICT);
     }
-    super::portal::plans::init_new_ft_plan(&mut state.portal, &state.authority, &id, now)
-        .map_err(|_| CONFLICT)?;
     let locale = state.platform_settings.presentation.default_locale.clone();
     state.authority.version = state.authority.version.checked_add(1).ok_or(CONFLICT)?;
     state.authority.projects.insert(
@@ -546,7 +544,7 @@ fn apply(
             if version != expected_version {
                 return Err(CONFLICT);
             }
-            let id = stage(state, owner, &name, &description, now)?;
+            let id = stage(state, owner, &name, &description)?;
             state.management_ops.idempotency.insert(
                 key,
                 super::management_ops::StoredIdempotencyRecord {
@@ -747,8 +745,10 @@ mod tests {
         let owner = "subj-tg-42";
         let (created, _) = apply(&mut state, owner, create(), 10).unwrap();
         let id = created["created_project_id"].as_str().unwrap().to_owned();
+        assert!(!state.portal.plans.contains_key(&id));
         personal::remember_creation(&mut state, &id, owner, "parent", "bot", 10).unwrap();
         activate_personal(&mut state, owner, &id, 1, 11).unwrap();
+        assert_eq!(state.portal.plans[&id].tier, super::super::portal::model::PlanTier::Free);
         let current = |s: &MfaState| refresh_link(s, "parent", owner, "bot", 900, 100).is_some();
         assert!(!current(&state));
         let link = ProjectSession {

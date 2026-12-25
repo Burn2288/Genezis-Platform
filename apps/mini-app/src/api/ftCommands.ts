@@ -153,7 +153,7 @@ export async function commands(
           : e.message_id !== null) ||
         (e.status === "PENDING"
           ? e.finished_at !== null
-          : !time(e.finished_at) || e.finished_at < e.at)
+          : e.finished_at === null || !time(e.finished_at) || e.finished_at < e.at)
       )
         throw Error();
     } else if (
