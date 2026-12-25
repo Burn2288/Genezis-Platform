@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PersonalMigrationView } from "../screens/PersonalMigrationView";
 import {
   commands,
   keywordPrefix,
@@ -27,7 +28,7 @@ type Group = {
 export function CommandGroups({ project }: { project: PersonalProject }) {
   const { sessionKey, subjectId, operatorUI, authenticated, loading } = useSession();
   const { locale } = useI18n();
-  const [panel, show] = useState<"commands" | "rules" | "moderation">("commands");
+  const [panel, show] = useState<"commands" | "rules" | "moderation" | "migration">("commands");
   const [groups, set] = useState<Group[]>([]);
   const [selected, pick] = useState("");
   const [revision, refresh] = useState(0);
@@ -122,8 +123,11 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
               <option value="commands">{locale === "ru" ? "Команды" : "Commands"}</option>
               <option value="rules">{locale === "ru" ? "Правила" : "Rules"}</option>
               <option value="moderation">{locale === "ru" ? "Модерация" : "Moderation"}</option>
+              <option value="migration">{locale === "ru" ? "Оформление участников" : "Member onboarding"}</option>
             </select>
           </label>
+          {panel === "migration" && <PersonalMigrationView locale={locale} subjectId={subjectId}
+            project={project} resourceId={group.target.resource_id} />}
           {panel === "rules" && <PersonalRuleEditor locale={locale} subjectId={subjectId}
             projectId={project_id} resourceId={group.target.resource_id} />}
           {panel === "moderation" && <PersonalModerationView locale={locale} subjectId={subjectId}
