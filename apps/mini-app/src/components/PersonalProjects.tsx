@@ -31,6 +31,7 @@ const messages = {
     check: "Проверьте подключения",
     groupBot: "Группа и бот",
     unavailable: "Недоступен",
+    lastOpened: "Последний открытый проект",
     resume: "Продолжить",
     resumeConnection: "Продолжить подключение",
     selected: "Выбран",
@@ -80,6 +81,7 @@ const messages = {
     check: "Check connections",
     groupBot: "Group and bot",
     unavailable: "Unavailable",
+    lastOpened: "Last opened project",
     resume: "Continue",
     resumeConnection: "Continue setup",
     selected: "Selected",
@@ -348,6 +350,9 @@ export function PersonalProjects({
         }
       >
         <span className="ft-project-name">
+          {home && selected === p && !p.links_stale && p.state !== "DISABLED" && (
+            <small data-testid="last-opened-project">{copy.lastOpened}</small>
+          )}
           {p.name}
           <small>
             {status[p.state]}

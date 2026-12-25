@@ -86,6 +86,9 @@ with sync_playwright() as pw:
     ws.update(version=7, selected_project_id='p4', projects=[project(n) for n in range(1, 5)])
     click('Главная')
     expect(rows).to_have_count(3)
+    last = page.get_by_test_id('last-opened-project')
+    expect(last).to_have_count(1)
+    expect(rows.first).to_contain_text('Последний открытый проект')
     expect(rows.first).to_contain_text('Клуб 4')
     expect(rows.first).to_contain_text('Активен')
     expect(rows.last).to_contain_text('Клуб 2')
@@ -102,6 +105,7 @@ with sync_playwright() as pw:
     assert urlparse(page.url).path == '/app/projects'
     assert [q['op'] for q in calls] == ['list', 'list', 'list', 'switch']
     page.go_back()
+    expect(rows.first.get_by_test_id('last-opened-project')).to_be_visible()
     expect(rows.first).to_contain_text('Клуб 2')
     for fault in ('conflict', 'wrong', 'version', 'community'):
         rows.first.click()
@@ -132,6 +136,19 @@ with sync_playwright() as pw:
     expect(page.get_by_role('heading', name='Главная')).to_be_visible()
     assert not page.get_by_text('Клуб 2', exact=False).count()
     assert [q['op'] for q in calls[-3:]] == ['switch', 'list', 'list']
+    expect(last).to_have_count(0)
+    # A nonempty list is not a selection. Bob's server preference survives reload.
+    ws.update(version=1, projects=[project(8), project(9)])
+    page.reload()
+    expect(rows).to_have_count(2)
+    expect(last).to_have_count(0)
+    ws.update(version=2, selected_project_id='p9')
+    page.reload()
+    expect(rows.first.get_by_test_id('last-opened-project')).to_be_visible()
+    expect(rows.first).to_contain_text('Клуб 9')
+    expect(last).to_have_count(1)
+    expect(page.locator('main')).not_to_contain_text('Клуб 2')
+    assert calls[-2:] == [dict(op='list'), dict(op='list')]
     assert not errors, errors
     print('PASS operator home', [q['op'] for q in calls])
     browser.close()
