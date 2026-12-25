@@ -690,9 +690,20 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               </dl>
             </div>
           )}
+          <p className="text-sm" role="status" data-testid="publish-hint">
+            {busy
+              ? (ru ? "Дождитесь завершения запроса." : "Wait for the request to finish.")
+              : changed
+                ? (ru ? "Сохраните изменения и выберите поля для публикации." : "Save changes and select fields to share.")
+                : !fields.length
+                  ? (ru ? "Отметьте хотя бы одно поле выше. При смене аудитории выберите поля заново."
+                        : "Check at least one field above. Select fields again after changing the audience.")
+                  : (ru ? "Проверьте предпросмотр и нажмите «Опубликовать выбранное»."
+                        : "Review the preview and choose “Share selected fields”.")}
+          </p>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn self-action"
             data-testid="profile-publish-btn"
             disabled={busy || changed || !fields.length}
             onClick={() => {

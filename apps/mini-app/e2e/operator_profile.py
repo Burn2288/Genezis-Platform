@@ -91,6 +91,15 @@ def check(browser, allowed, resume=False):
                            uid_active=True, op_eligible=False, state_version=state_version,
                            deleted_watermark=0, cache_ack_generation=0, own_profile=profile,
                            handle_records=handles, permitted_actions=rights))
+        if command == 'CR-16.handle.claim.v1':
+            assert data == dict(handle='book_club') and q['expected_version'] == state_version
+            assert 'portal.handle.self' in rights and q['idempotency_key']
+            claimed = dict(mine, reservation_id='new', normalized_handle='book_club',
+                           state='CLAIMED', owner_subject_id=OWNER, generation=1, version=1)
+            handles.append(claimed)
+            state_version += 1
+            writes.append(command)
+            return ok(dict(handle=claimed, state_version=state_version))
         if command == 'CR-16.handle.release.v1':
             assert 'portal.handle.self' in rights and request.headers['x-csrf-token'] == 'fixture'
             assert data == dict(handle='my_club', generation=mine['generation'])
@@ -240,6 +249,11 @@ def check(browser, allowed, resume=False):
             expect(share_name).not_to_be_checked()
             expect(share_bio).not_to_be_checked()
             expect(publish).to_be_disabled()
+            expect(test('publish-hint')).to_contain_text('выберите поля заново')
+            share_name.check()
+            expect(publish).to_be_enabled()
+            expect(test('publish-hint')).to_contain_text('Проверьте предпросмотр')
+            share_name.uncheck()
             publish.evaluate('button => button.click()')
             expect(visibility).to_have_text('Видно только вам')
             query = test('handle-query-input')
@@ -296,6 +310,14 @@ def check(browser, allowed, resume=False):
             expect(test('handle-claim-btn')).to_have_count(0)
             expect(name).to_have_value('Лиса')
             assert len(releases) == 2
+            query.fill('book_club')
+            test('handle-check-btn').click()
+            test('handle-claim-btn').click()
+            expect(test('release-hint')).to_contain_text('затем подтвердите')
+            expect(release).to_be_enabled()
+            release.click()
+            expect(confirm).to_be_enabled()
+            assert len(releases) == 2
             rights.remove('portal.handle.self')
             test('profile-refresh-btn').click()
             expect(panel).to_have_count(0)
@@ -305,7 +327,7 @@ def check(browser, allowed, resume=False):
     assert not errors, errors
     if allowed:
         assert writes == ['CR-15.profile.create.v1', 'CR-15.profile.update.v1',
-                          'CR-16.handle.release.v1'], writes
+                          'CR-16.handle.release.v1', 'CR-16.handle.claim.v1'], writes
         assert 'CR-15.profile.publish.v1' not in portal_calls
         assert profile['visibility'] == 'PRIVATE' and not profile['published_fields']
     else:
