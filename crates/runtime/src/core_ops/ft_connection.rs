@@ -308,6 +308,10 @@ pub(crate) fn execute(
         super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-12.capability.revoke.v1" {
         super::management_ops::ft_revoke_intent(state, actor, uow, clock, &request)
+    } else if env.command_id == "CR-01.resource.update.v1"
+        && super::entry::policy::personal::selects(state, &request)
+    {
+        super::entry::policy::personal::intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-04.form.publish.v1" {
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-01.initial_spaces.publish.v1" {

@@ -8,6 +8,7 @@
  *   with empty `permitted_actions`.
  */
 import { useState, type FormEvent } from "react";
+import { FirstOwnerAdmission } from "../components/FirstOwnerAdmission";
 import type { PresentationRole, SyntheticPersona } from "../api/types";
 import { useI18n } from "../i18n";
 import { DEV26_SHELL_COPY_EN } from "../i18n/en";
@@ -101,7 +102,6 @@ export function EntryGate({
   const [selectedPersona, setSelectedPersona] = useState<SyntheticPersona>("owner");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [nativeProjectName, setNativeProjectName] = useState("");
-  const [firstAdmission, setFirstAdmission] = useState("");
   const [firstCredential, setFirstCredential] = useState("");
   const [reviewContext, setReviewContext] = useState("");
   const [reviewProject, setReviewProject] = useState("");
@@ -427,17 +427,10 @@ export function EntryGate({
               {!nativeTenantAdmitted && firstOwner && (
                 <section className="stack-sm" data-testid="first-owner-enrollment">
                   <p role="status">{firstOwner.phase}</p>
-                  {bootstrapContextRef && <p style={{ overflowWrap: "anywhere" }}>{locale === "ru" ? "Контекст для независимого проверяющего: " : "Context for independent reviewer: "}{bootstrapContextRef}</p>}
+                  {firstOwner.phase !== "CREATED" && bootstrapContextRef && <p style={{ overflowWrap: "anywhere" }}>{locale === "ru" ? "Контекст для независимого проверяющего: " : "Context for independent reviewer: "}{bootstrapContextRef}</p>}
                   {firstOwner.enrollmentId && <p style={{ overflowWrap: "anywhere" }}>Enrollment ID: {firstOwner.enrollmentId}</p>}
                   {firstOwner.approvalId && <p style={{ overflowWrap: "anywhere" }}>Approval ID: {firstOwner.approvalId}</p>}
-                  {firstOwner.phase === "CREATED" && <form className="stack-sm" onSubmit={(event) => {
-                    event.preventDefault(); if (!isBusy) void runFirstOwner("begin_first", { admissionId: firstAdmission });
-                  }}>
-                    <label>{locale === "ru" ? "Admission ID, выданный проверяющему" : "Admission ID issued to reviewer"}
-                      <input value={firstAdmission} maxLength={256} required onChange={(e) => setFirstAdmission(e.target.value)} />
-                    </label>
-                    <button className="btn btn-primary touch-target" disabled={isBusy || !firstAdmission}>{locale === "ru" ? "Начать регистрацию фактора" : "Begin factor enrollment"}</button>
-                  </form>}
+                  <FirstOwnerAdmission ru={locale === "ru"} busy={isBusy} />
                   {(firstOwner.phase === "ENROLLING" || firstOwner.phase === "CONFIRMED") && <form className="stack-sm" onSubmit={(event) => {
                     event.preventDefault(); if (isBusy || !firstCredential) return;
                     const credential = firstCredential; setFirstCredential("");

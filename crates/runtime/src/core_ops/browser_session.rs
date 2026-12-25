@@ -254,7 +254,7 @@ impl Error for BrowserSessionError {}
 
 #[cfg(feature = "ft-provisioning")]
 #[path = "platform_admin.rs"]
-mod platform_admin;
+pub(crate) mod platform_admin;
 #[cfg(feature = "ft-provisioning")]
 #[path = "platform_settings.rs"]
 pub(crate) mod platform_settings;
@@ -2423,6 +2423,8 @@ impl BrowserSessionService {
                 return Ok(result);
             }
         }
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        locked.state.platform_restrictions.check_entry(&subject)?;
         let identity = uow
             .admit_telegram_identity(&source)
             .await
@@ -2872,6 +2874,8 @@ impl BrowserSessionService {
                 .ok_or(BrowserSessionError::Forbidden("FT_PROVIDER_DENIED"))?;
             #[cfg(feature = "ft-provisioning")]
             platform_settings::admit_session(uow, &policy, uid).await?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            platform_admin::check_restriction(uow, &authenticated.subject_id).await?;
             #[cfg(not(feature = "ft-provisioning"))]
             policy.authorize(uid).map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
         }
@@ -5042,9 +5046,15 @@ impl BrowserSessionService {
                 } else if group_update {
                     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
                     {
-                        management_ops::handle_ft_resource_update(
-                            &mut locked.state, &actor, &uow, &clock, req_val, &receipt,
-                        )?
+                        if super::entry::policy::personal::selects(&locked.state, req_val) {
+                            super::entry::policy::personal::handle(
+                                &mut locked.state, &actor, &uow, &clock, &ports.provider, req_val, &receipt,
+                            )?
+                        } else {
+                            management_ops::handle_ft_resource_update(
+                                &mut locked.state, &actor, &uow, &clock, req_val, &receipt,
+                            )?
+                        }
                     }
                     #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
                     return Err(ManagementError::forbidden("FT_GROUP_REQUIRED"));
