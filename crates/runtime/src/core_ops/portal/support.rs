@@ -80,6 +80,8 @@ impl TicketAccess<'_> {
 }
 
 const CMD_TICKET_CREATE: &str = "CR-11.ticket.create.v1";
+// Project-local destination from support_tickets/shared.rs (harness-only module).
+const PROJECT_ESCALATION: &str = "ESCALATED";
 const CMD_TICKET_ASSIGN: &str = "CR-11.ticket.assign.v1";
 const CMD_TICKET_REPLY: &str = "CR-11.ticket.reply.v1";
 const CMD_TICKET_ESCALATE: &str = "CR-11.ticket.escalate.v1";
@@ -821,17 +823,11 @@ fn ticket_list(
         .collect();
     matching.sort_by(|a, b| a.ticket_id.cmp(&b.ticket_id));
 
-    let tickets: Vec<Value> = matching
-        .into_iter()
-        .map(|t| support_ticket_to_wire(t, has_team))
-        .collect();
-
     let mut result = json!({
         "view": req.input.view.as_str(),
         "community_id": req.input.community_id,
-        "tickets": tickets,
     });
-    if req.input.view == TicketListView::Queue {
+    let queue = if req.input.view == TicketListView::Queue {
         if _scope_res_id.is_some() {
             return Err(PortalError::forbidden("PROJECT_QUEUE_REQUIRED"));
         }
@@ -843,7 +839,26 @@ fn ticket_list(
         let queue = queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs);
         result["assignees"] = json!(queue.candidates(ctx.subject_id)?);
         result["tenant_id"] = json!(tenant_id);
+        Some(queue)
+    } else {
+        None
+    };
+    let mut tickets = Vec::with_capacity(matching.len());
+    for t in matching {
+        let staff = queue.is_some() && t.author_subject_id != ctx.subject_id;
+        let mut wire = support_ticket_to_wire(t, staff);
+        if let Some(q) = &queue {
+            if staff && matches!(t.state, TicketState::Open | TicketState::Assigned | TicketState::Reopened) {
+                wire["can_reply"] = json!(q.can_reply(ctx.subject_id, false));
+                wire["can_note"] = json!(q.can_reply(ctx.subject_id, true));
+                if t.escalated_queue_id.is_none() && q.can_escalate(ctx.subject_id, t) {
+                    wire["escalation_target"] = json!(PROJECT_ESCALATION);
+                }
+            }
+        }
+        tickets.push(wire);
     }
+    result["tickets"] = Value::Array(tickets);
     Ok(PortalOutcome::read_only(wrap_ok(&req.request_id, result, ctx.correlation_id)))
 }
 
@@ -898,7 +913,7 @@ fn ticket_read(
     Ok(PortalOutcome::read_only(wrap_ok(
         &req.request_id,
         json!({
-            "ticket": support_ticket_to_wire(ticket, has_team),
+            "ticket": support_ticket_to_wire(ticket, has_team && ticket.author_subject_id != ctx.subject_id),
         }),
         ctx.correlation_id,
     )))
@@ -995,7 +1010,7 @@ pub fn handle_ticket_assign(
         if ticket.state == TicketState::Closed {
             return Err(PortalError::invalid_state("TICKET_CLOSED"));
         }
-        if ticket.state == TicketState::Escalated || ticket.escalated_queue_id.is_some() {
+        if ticket.state == TicketState::Escalated {
             return Err(PortalError::invalid_state("TICKET_OUTSIDE_PROJECT_QUEUE"));
         }
         ticket.assignee_id = Some(req.input.assignee_id.clone());
@@ -1004,7 +1019,7 @@ pub fn handle_ticket_assign(
         }
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, true), ticket.version)
+        (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -1102,6 +1117,29 @@ fn ticket_reply(
         return Err(PortalError::forbidden("INTERNAL_NOTE_TEAM_REQUIRED"));
     }
 
+    // Check current access before replay. A cached staff response can include notes.
+    let current = portal.tickets.get(&req.input.ticket_id)
+        .filter(|t| t.tenant_id == tenant_id)
+        .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
+    let internal = req.input.visibility == TicketMessageVisibility::Internal;
+    if current.author_subject_id == ctx.subject_id {
+        if internal {
+            return Err(PortalError::forbidden("AUTHOR_CANNOT_ADD_INTERNAL_NOTE"));
+        }
+    } else {
+        let authority = match access {
+            TicketAccess::Portal(a) => a,
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            TicketAccess::Personal(_) => return Err(PortalError::forbidden("SUPPORT_TEAM_REQUIRED")),
+        };
+        if !has_team || _scope_res_id.is_some()
+            || !queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs)
+                .can_reply(ctx.subject_id, internal)
+        {
+            return Err(PortalError::forbidden("TICKET_REPLY_REQUIRED"));
+        }
+    }
+
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -1159,7 +1197,7 @@ fn ticket_reply(
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
         (
-            support_ticket_to_wire(ticket, has_team),
+            support_ticket_to_wire(ticket, has_team && ticket.author_subject_id != ctx.subject_id),
             ticket.version,
             ticket.state.as_str(),
         )
@@ -1212,7 +1250,7 @@ fn ticket_reply(
     )))
 }
 
-/// `CR-11.ticket.escalate.v1` handler (`portal.support.team`, state -> `Escalated`, CAS).
+/// `CR-11.ticket.escalate.v1` handler (`portal.support.team`, transfer to project second line, reset to OPEN, CAS).
 pub fn handle_ticket_escalate(
     authority: &AuthorityState,
     portal: &mut PortalState,
@@ -1260,6 +1298,17 @@ pub fn handle_ticket_escalate(
         PortalCapability::PortalSupportTeam,
     )?;
 
+    let current = portal.tickets.get(&req.input.ticket_id)
+        .filter(|t| t.tenant_id == tenant_id)
+        .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
+    if _scope_res_id.is_some() || req.input.target_queue_id != PROJECT_ESCALATION
+        || current.author_subject_id == ctx.subject_id
+        || !queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs)
+            .can_escalate(ctx.subject_id, current)
+    {
+        return Err(PortalError::forbidden("PROJECT_ESCALATION_REQUIRED"));
+    }
+
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -1295,11 +1344,15 @@ pub fn handle_ticket_escalate(
         if ticket.state == TicketState::Closed {
             return Err(PortalError::invalid_state("TICKET_CLOSED"));
         }
-        ticket.state = TicketState::Escalated;
+        if ticket.escalated_queue_id.is_some() || ticket.state == TicketState::Escalated {
+            return Err(PortalError::invalid_state("TICKET_ALREADY_ESCALATED"));
+        }
+        ticket.assignee_id = None;
+        ticket.state = TicketState::Open;
         ticket.escalated_queue_id = Some(req.input.target_queue_id.clone());
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, true), ticket.version)
+        (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -1309,7 +1362,7 @@ pub fn handle_ticket_escalate(
         &tenant_id,
         CMD_TICKET_ESCALATE,
         &req.input.ticket_id,
-        TicketState::Escalated.as_str(),
+        TicketState::Open.as_str(),
         false,
         format!(
             "Escalated ticket {} to queue {} ({})",
@@ -1425,7 +1478,7 @@ pub fn handle_ticket_close(
         ticket.resolution_note = Some(resolution_note);
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, true), ticket.version)
+        (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -1571,7 +1624,7 @@ fn ticket_reopen(
         });
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, has_team), ticket.version)
+        (support_ticket_to_wire(ticket, has_team && ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -1727,7 +1780,7 @@ pub fn handle_appeal_review(
         ticket.appeal_reason_code = Some(reason_code.clone());
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, true), ticket.version)
+        (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -1877,7 +1930,7 @@ pub fn handle_ticket_link_diagnostic(
         }
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
-        (support_ticket_to_wire(ticket, true), ticket.version)
+        (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
     };
 
     let state_version = portal.bump_version();
@@ -2065,7 +2118,8 @@ mod tests {
         // Explicit test grants. The moderator role alone cannot assign.
         assert!(handle_ticket_assign(&state.authority, &mut state.portal, &mod_ctx, &assign_req).is_err());
         state.authority.grants.get_mut("grant-dev25-alpha-mod").unwrap()
-            .actions.extend([Action::TicketAssign, Action::TicketReview, Action::TicketReply]);
+            .actions.extend([Action::TicketAssign, Action::TicketReview, Action::TicketReply,
+                Action::TicketResolve, Action::TicketEscalate]);
         let queue = handle_ticket_list(&state.authority, &state.portal, &mod_ctx, &queue_req).unwrap();
         assert_eq!(queue.envelope["result"]["assignees"], json!(["subj-dev25-mod"]));
         let mut forged = assign_req.clone();
@@ -2146,14 +2200,19 @@ mod tests {
             "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
             "input": {
                 "ticket_id": ticket_id,
-                "target_queue_id": "queue-tier2",
+                "target_queue_id": "ESCALATED",
                 "reason_code": "COMPLEX_PERMISSION_CHECK"
             }
         });
+        let mut foreign_queue = esc_req.clone();
+        foreign_queue["input"]["target_queue_id"] = json!("outside");
+        assert!(handle_ticket_escalate(&state.authority, &mut state.portal, &mod_ctx, &foreign_queue).is_err());
         let esc_out =
             handle_ticket_escalate(&state.authority, &mut state.portal, &mod_ctx, &esc_req)
                 .expect("mod escalates ticket");
-        assert_eq!(esc_out.envelope["result"]["ticket"]["state"], "ESCALATED");
+        assert_eq!(esc_out.envelope["result"]["ticket"]["state"], "OPEN");
+        assert_eq!(esc_out.envelope["result"]["ticket"]["escalated_queue_id"], "ESCALATED");
+        assert!(esc_out.envelope["result"]["ticket"]["assignee_id"].is_null());
         assert_eq!(esc_out.envelope["result"]["ticket"]["version"], 5);
 
         let foreign_diag_req = json!({
