@@ -1,0 +1,99 @@
+//! Corporate project queue. Personal authors and platform operators cannot
+//! supply a staff context. Recheck the candidate on every assignment/replay.
+use super::*;
+use crate::authority::{
+    model::{Action, Role, Scope, Status},
+    policy,
+};
+
+pub(super) struct Queue<'a> {
+    authority: &'a AuthorityState,
+    portal: &'a PortalState,
+    scope: Scope,
+    now: i64,
+}
+
+impl<'a> Queue<'a> {
+    pub(super) fn new(
+        authority: &'a AuthorityState,
+        portal: &'a PortalState,
+        tenant: &str,
+        now: i64,
+    ) -> Self {
+        Self {
+            authority,
+            portal,
+            scope: Scope::Project {
+                project_id: tenant.to_owned(),
+            },
+            now,
+        }
+    }
+
+    fn allows(&self, subject: &str, actions: &[Action]) -> bool {
+        let tenant = self.scope.project_id();
+        let Some(member) = self.authority.membership(tenant, subject) else {
+            return false;
+        };
+        member.status == Status::Active
+            && matches!(member.role, Role::Owner | Role::Admin | Role::Moderator)
+            && !self.portal.is_op_actor(subject)
+            && [
+                PortalCapability::PortalSupportRead,
+                PortalCapability::PortalSupportTeam,
+            ]
+            .into_iter()
+            .all(|cap| {
+                authz::has_portal_capability(
+                    self.authority,
+                    self.portal,
+                    tenant,
+                    subject,
+                    cap,
+                    self.now,
+                )
+            })
+            && actions.iter().all(|&action| {
+                policy::authorize_member(
+                    self.authority,
+                    subject,
+                    member.role,
+                    action,
+                    &self.scope,
+                    self.now,
+                )
+                .is_ok()
+            })
+    }
+
+    pub(super) fn can_assign(&self, subject: &str) -> bool {
+        self.allows(subject, &[Action::TicketRead, Action::TicketAssign])
+    }
+
+    pub(super) fn eligible(&self, subject: &str) -> bool {
+        self.allows(
+            subject,
+            &[
+                Action::TicketRead,
+                Action::TicketReview,
+                Action::TicketReply,
+            ],
+        )
+    }
+
+    pub(super) fn candidates(&self, actor: &str) -> Result<BTreeSet<&str>, PortalError> {
+        if !self.allows(actor, &[Action::TicketRead]) {
+            return Err(PortalError::forbidden("PROJECT_QUEUE_REQUIRED"));
+        }
+        if !self.can_assign(actor) {
+            return Ok(BTreeSet::new());
+        }
+        Ok(self
+            .authority
+            .memberships
+            .values()
+            .filter(|m| m.project_id == self.scope.project_id() && self.eligible(&m.subject_id))
+            .map(|m| m.subject_id.as_str())
+            .collect())
+    }
+}
