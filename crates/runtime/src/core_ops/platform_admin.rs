@@ -153,7 +153,11 @@ impl Request {
         if (op == "support") != self.input.is_some() {
             return Err(invalid);
         }
-        if self.resource_id.as_deref().is_some_and(|id| op != "resource_registry"
+        if op == "op_workspace" {
+            if !self.resource_id.as_deref().is_some_and(is_valid_opaque_id) {
+                return Err(invalid);
+            }
+        } else if self.resource_id.as_deref().is_some_and(|id| op != "resource_registry"
             || !is_valid_opaque_id(id) || self.offset != Some(0)) {
             return Err(invalid);
         }
@@ -168,7 +172,7 @@ impl Request {
         let mutation = match op {
             "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections" => false,
             _ if self.history() => false,
-            "support" | "operations" => false,
+            "support" | "operations" | "op_workspace" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
@@ -473,6 +477,45 @@ fn registry_resources(state: &crate::mfa::MfaState) -> impl Iterator<Item = (
         let project = state.project_team.projects.get(&r.tenant_id).filter(|p| p.id == r.tenant_id)?;
         Some((r, project))
     })
+}
+
+// Read-only FT projection. CR-14 remains the sole mutation path.
+fn op_workspace(
+    state: &crate::mfa::MfaState, viewer: &crate::core_ops::portal::PortalContext<'_>,
+    context: &Value, resource: &str,
+) -> Result<Value, BrowserSessionError> {
+    use crate::core_ops::portal::{authz, model::PortalCapability, op_case_to_wire, op_jit_grant_to_wire};
+    let denied = || BrowserSessionError::Forbidden("PLATFORM_OP_DENIED");
+    if context["subject_id"].as_str() != Some(viewer.subject_id)
+        || !context["rights"].as_array().is_some_and(|rights| rights.iter().any(|r| r == "registry.read"))
+    { return Err(denied()); }
+    let (_, project) = registry_resources(state).find(|(r, _)| r.resource_id == resource)
+        .ok_or_else(denied)?;
+    let tenant = &project.id;
+    let portal = &state.portal;
+    authz::require_session_portal_capability(&state.authority, portal, viewer, tenant,
+        PortalCapability::PortalRead).map_err(|_| denied())?;
+    let allowed = |cap| authz::require_op_lane(&state.authority, portal, viewer, tenant, cap).is_ok();
+    if !allowed(PortalCapability::PortalOpRead) { return Err(denied()); }
+    let can_request = allowed(PortalCapability::PortalOpCase);
+    let can_review = allowed(PortalCapability::PortalOpJitAuthorize);
+    let tickets: Vec<_> = portal.tickets.iter().filter_map(|(id,t)| {
+        (can_request && t.ticket_id == *id && t.tenant_id == *tenant && t.state.as_str() != "CLOSED")
+            .then_some(id)
+    }).collect();
+    let cases: std::collections::BTreeMap<_,_> = portal.op_cases.iter().filter_map(|(id,c)| {
+        (c.case_id == *id && c.tenant_id == *tenant && c.target_resource_id == resource
+            && c.state.as_str() == "OPEN" && portal.tickets.get(&c.ticket_id)
+                .is_some_and(|t| t.ticket_id == c.ticket_id && t.tenant_id == *tenant))
+            .then(|| (id, op_case_to_wire(c)))
+    }).collect();
+    let grants: Vec<_> = portal.jit_grants.iter().filter_map(|(id,g)| {
+        (g.jit_id == *id && g.tenant_id == *tenant && cases.contains_key(&g.case_id))
+            .then(|| op_jit_grant_to_wire(g, viewer.now_secs))
+    }).collect();
+    Ok(json!({"subject":viewer.subject_id,"project":tenant,"resource":resource,
+        "version":portal.version.max(1),"can_request":can_request,"can_review":can_review,
+        "tickets":tickets,"cases":cases.into_values().collect::<Vec<_>>(),"grants":grants}))
 }
 
 fn registry_bindings<'a>(
@@ -932,7 +975,7 @@ impl BrowserSessionService {
                 json!({"ids":matches.keys().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
             } else if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
-            } else if req.history() || matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections") {
+            } else if req.history() || matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections" | "op_workspace") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -1090,6 +1133,17 @@ impl BrowserSessionService {
                     let visible = platform::available(&locked.state, &session.subject_id, now, &value);
                     value["support_available"] = json!(visible);
                 }
+            }
+            if req.operation == "op_workspace" {
+                let viewer = crate::core_ops::portal::PortalContext {
+                    subject_id: &session.subject_id, session_id: &session.session_id,
+                    session_purpose: &session.purpose, session_expires_at_secs: session.expires_at_secs,
+                    audience_bot_id: &session.audience_bot_id, locale: "ru", correlation_id: corr,
+                    now_secs: uow.db_utc().await.map_err(unavailable)?.value().timestamp(),
+                    idempotency_key: None, expected_version: None, security_references: None,
+                };
+                let resource = req.resource_id.as_deref().ok_or(E::InvalidRequest("RESOURCE_REQUIRED"))?;
+                value = op_workspace(&locked.state, &viewer, &value, resource)?;
             }
             if req.operation == "connections" {
                 if value["subject_id"].as_str() != Some(session.subject_id.as_str())
