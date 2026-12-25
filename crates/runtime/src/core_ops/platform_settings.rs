@@ -1,6 +1,7 @@
 //! FT.platform.admin.v1 settings_read / settings_update. Include beside platform_admin.
 //! Persist Settings as #[serde(default)] MfaState.platform_settings. No provider calls.
 use super::*;
+use crate::core_ops::portal::model::{PlanQuotaLimits, PlanTier};
 use crate::core_ops::telegram_platform_bot::{DEFAULT_MINI_APP_BUTTON_TEXT, DEFAULT_START_GREETING};
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -20,6 +21,8 @@ pub(crate) struct Settings {
     pub(crate) presentation: Presentation,
     #[serde(default)]
     pub(crate) access: Access,
+    #[serde(default)]
+    pub(crate) defaults: PlatformDefaults,
 }
 
 impl Default for Settings {
@@ -27,6 +30,7 @@ impl Default for Settings {
         Self {
             version: 1,
             access: Access::default(),
+            defaults: PlatformDefaults::default(),
             presentation: Presentation {
                 name: "GENEZIS".into(),
                 description: String::new(),
@@ -35,6 +39,74 @@ impl Default for Settings {
                 default_locale: "ru".into(),
             },
         }
+    }
+}
+
+// Product defaults only. No role grants, provider actions or changes to running services.
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PlatformDefaults {
+    pub(crate) timezone_minutes: i16,
+    pub(crate) support_email: String,
+    pub(crate) support_handle: String,
+    pub(crate) rules_enabled: bool,
+    pub(crate) spaces_enabled: bool,
+    pub(crate) exports_enabled: bool,
+    pub(crate) notify_tickets: bool,
+    pub(crate) notify_failures: bool,
+    pub(crate) max_rules: Option<u32>,
+    pub(crate) max_resources: Option<u32>,
+    pub(crate) max_exports_per_day: Option<u32>,
+}
+
+impl Default for PlatformDefaults {
+    fn default() -> Self {
+        Self {
+            timezone_minutes: 0, support_email: String::new(), support_handle: String::new(),
+            rules_enabled: true, spaces_enabled: true, exports_enabled: true,
+            notify_tickets: false, notify_failures: false,
+            max_rules: None, max_resources: None, max_exports_per_day: None,
+        }
+    }
+}
+
+impl PlatformDefaults {
+    fn valid(&self) -> bool {
+        let email = &self.support_email;
+        let handle = &self.support_handle;
+        let valid_email = email.is_empty() || (email.len() <= 254 && email.split_once('@').is_some_and(|(local, domain)| {
+            !local.is_empty() && local.len() <= 64 && !local.starts_with('.') && !local.ends_with('.')
+                && !local.contains("..") && local.bytes().all(|b| b.is_ascii_alphanumeric() || b"._+-".contains(&b))
+                && domain.contains('.') && domain.split('.').all(|label|
+                    (1..=63).contains(&label.len()) && !label.starts_with('-') && !label.ends_with('-')
+                        && label.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+        }));
+        let valid_handle = handle.is_empty() || handle.strip_prefix('@').is_some_and(|id|
+            (5..=32).contains(&id.len()) && id.as_bytes()[0].is_ascii_alphabetic()
+                && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'));
+        let ceiling = PlanTier::Enterprise.limits();
+        valid_email && valid_handle && (-720..=840).contains(&self.timezone_minutes)
+            && self.timezone_minutes % 15 == 0
+            && [(self.max_rules, ceiling.max_rules), (self.max_resources, ceiling.max_resources),
+                (self.max_exports_per_day, ceiling.max_exports_per_day)]
+                .into_iter().all(|(value, max)| value.is_none_or(|n| (1..=max).contains(&n)))
+    }
+
+    pub(crate) fn timezone(&self) -> String {
+        let minutes = self.timezone_minutes.unsigned_abs();
+        format!("UTC{}{:02}:{:02}", if self.timezone_minutes < 0 { "-" } else { "+" },
+            minutes / 60, minutes % 60)
+    }
+
+    // Consumers must still enforce capability, plan, and operational checks.
+    pub(crate) fn restrict(&self, mut limits: PlanQuotaLimits) -> PlanQuotaLimits {
+        if let Some(n) = self.max_resources { limits.max_resources = limits.max_resources.min(n); }
+        if let Some(n) = self.max_rules { limits.max_rules = limits.max_rules.min(n); }
+        if let Some(n) = self.max_exports_per_day { limits.max_exports_per_day = limits.max_exports_per_day.min(n); }
+        if !self.rules_enabled { limits.max_rules = 0; }
+        if !self.exports_enabled { limits.max_exports_per_day = 0; }
+        limits.custom_spaces_enabled &= self.spaces_enabled;
+        limits
     }
 }
 
@@ -154,7 +226,7 @@ enum Command {
     #[serde(rename = "settings_read")]
     Read { request_id: String },
     #[serde(rename = "settings_update")]
-    Update { request_id: String, expected_version: u64, input: Presentation, access: Option<Access> },
+    Update { request_id: String, expected_version: u64, input: Presentation, access: Option<Access>, defaults: Option<PlatformDefaults> },
 }
 
 pub(super) fn handles(body: &[u8]) -> bool {
@@ -174,9 +246,10 @@ impl BrowserSessionService {
             .map_err(|_| E::InvalidRequest("INVALID_PLATFORM_SETTINGS"))?;
         let (request_id, update) = match command {
             Command::Read { request_id } => (request_id, None),
-            Command::Update { request_id, expected_version, input, access }
-                if input.valid() && access.as_ref().is_none_or(Access::valid) =>
-                (request_id, Some((expected_version, input, access))),
+            Command::Update { request_id, expected_version, input, access, defaults }
+                if input.valid() && access.as_ref().is_none_or(Access::valid)
+                    && defaults.as_ref().is_none_or(PlatformDefaults::valid) =>
+                (request_id, Some((expected_version, input, access, defaults))),
             _ => return Err(E::InvalidRequest("INVALID_PLATFORM_SETTINGS")),
         };
         if !is_valid_opaque_id(&request_id) {
@@ -207,17 +280,19 @@ impl BrowserSessionService {
                 && rights.iter().any(|r| r == "registry.manage");
             let saved = &mut locked.state.platform_settings;
             let writing = update.is_some();
-            if let Some((expected, input, access)) = update {
+            if let Some((expected, input, access, defaults)) = update {
                 if !can_edit { return Err(denied()); }
                 if expected != saved.version || !(1..9_007_199_254_740_991).contains(&expected) {
                     return Err(E::VersionConflict("PLATFORM_SETTINGS_CONFLICT"));
                 }
                 if let Some(access) = access { saved.access = access; }
+                if let Some(defaults) = defaults { saved.defaults = defaults; }
                 saved.presentation = input;
                 saved.version += 1;
             }
             let mut value = json!({"subject_id":session.subject_id,"can_edit":can_edit,
-                "settings":{"version":saved.version,"presentation":saved.presentation}});
+                "settings":{"version":saved.version,"presentation":saved.presentation,
+                    "defaults":saved.defaults,"ceiling":PlanTier::Enterprise.limits()}});
             if can_edit { value["settings"]["access"] = json!(&saved.access); }
             let completion = if writing {
                 Some(mfa_store::write_op(&mut uow, locked, "FT.platform.settings.update",
@@ -242,6 +317,22 @@ impl BrowserSessionService {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn defaults_never_expand_plan_limits() {
+        let mut d = PlatformDefaults::default();
+        assert_eq!(d.restrict(PlanTier::Free.limits()), PlanTier::Free.limits());
+        d.timezone_minutes = -345;
+        assert_eq!(d.timezone(), "UTC-05:45");
+        d.max_rules = Some(12);
+        d.max_resources = Some(1);
+        d.exports_enabled = false;
+        assert!(d.valid());
+        let effective = d.restrict(PlanTier::Free.limits());
+        assert_eq!((effective.max_rules, effective.max_resources, effective.max_exports_per_day), (2,1,0));
+        d.max_rules = Some(0);
+        assert!(!d.valid());
+    }
 
     #[test]
     fn access_gates_are_additional_and_registration_only_affects_new_identities() {
