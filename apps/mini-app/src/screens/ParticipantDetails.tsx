@@ -1,0 +1,63 @@
+import { useEffect, useState } from "react";
+import type { Participant } from "../api/participantProjection";
+import { interests, restriction, tickets, type Restrictions, type TicketSummary } from "../api/participantDetails";
+
+type Props = { person: Participant; tenant: string; community: string; ru: boolean };
+
+export function ParticipantDetails({ person, tenant, community, ru }: Props) {
+  const [tags, setTags] = useState<string[] | null>();
+  const [limits, setLimits] = useState<Restrictions>(new Map());
+  const [cases, setCases] = useState<TicketSummary[] | null>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const subject = person.subjectId;
+    interests(tenant, community, subject, signal).catch(() => null).then(data => {
+      if (!signal.aborted) setTags(data);
+    });
+    tickets(tenant, community, subject, signal).catch(() => null).then(data => {
+      if (!signal.aborted) setCases(data);
+    });
+    // Read only requested resources, one at a time. Closing the card cancels further reads.
+    void (async () => {
+      for (const [number, id] of person.resourceIds) {
+        if (signal.aborted) return;
+        const value = await restriction(tenant, id, subject, signal).catch(() => null);
+        if (!signal.aborted) setLimits(previous => new Map(previous).set(number, value));
+      }
+    })();
+    return () => controller.abort();
+  }, [person, tenant, community]);
+
+  const unavailable = ru ? "Данные недоступны" : "Data unavailable";
+  const loading = ru ? "Загрузка…" : "Loading…";
+  const state = {
+    OPEN: ru ? "Открыто" : "Open", ASSIGNED: ru ? "Назначено" : "Assigned",
+    CLOSED: ru ? "Закрыто" : "Closed", REOPENED: ru ? "Открыто повторно" : "Reopened",
+    ESCALATED: ru ? "Передано на рассмотрение" : "Escalated",
+  };
+  const effective = {
+    RESTRICTED: ru ? "Есть ограничения" : "Restricted",
+    UNRESTRICTED: ru ? "Ограничений нет" : "Unrestricted",
+    UNKNOWN_EXTERNAL: ru ? "Внешний статус неизвестен" : "External status unknown",
+  };
+  return <div style={{ overflowWrap: "anywhere" }}>
+    <h3>{ru ? "Интересы" : "Interests"}</h3>
+    <p>{tags === undefined ? loading : tags === null ? unavailable :
+      tags.join(" · ") || (ru ? "Интересы не выбраны" : "No interests selected")}</p>
+    <h3>{ru ? "Ограничения" : "Restrictions"}</h3>
+    {!person.resourceIds.size && <p>{unavailable}</p>}
+    {Array.from(person.resourceIds.keys(), n => {
+      const value = limits.get(n);
+      return <p key={n}>{ru ? "Ресурс № " : "Resource #"}{n} · {
+        value === undefined ? loading : value === null ? unavailable : effective[value]}</p>;
+    })}
+    <h3>{ru ? "Обращения" : "Support tickets"}</h3>
+    {!cases?.length && <p>{cases === undefined ? loading : cases === null ? unavailable :
+      (ru ? "Нет доступных обращений" : "No visible tickets")}</p>}
+    {cases?.map((item, i) => <p key={i}>
+      {item.appeal ? (ru ? "Апелляция" : "Appeal") : (ru ? "Обращение" : "Ticket")} · {state[item.state]} · {" "}
+      <time dateTime={new Date(item.created).toISOString()}>{new Date(item.created).toLocaleDateString(ru ? "ru" : "en")}</time>
+    </p>)}
+  </div>;
+}

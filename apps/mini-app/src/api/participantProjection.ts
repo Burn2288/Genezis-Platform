@@ -9,6 +9,8 @@ type RequestEntry = {
 };
 
 export type Participant = {
+  subjectId: string;
+  resourceIds: Map<number, string>;
   number: number;
   telegramNumber?: string;
   onboarding: "SUBMITTED" | "IN_PROGRESS" | "EXPIRED" | "UNKNOWN";
@@ -16,7 +18,7 @@ export type Participant = {
   access: Map<number, TelegramObservationState>;
 };
 
-// Only retain display data. Queue rows may contain answers, reviewer notes and internal IDs.
+// Retain selectors in memory for scoped reads only. Queue rows may contain answers, reviewer notes and internal IDs.
 export function projectParticipants(data: AccessProjectionResult, tenant: string, community: string) {
   if (!tenant || !community || data.tenant_id !== tenant || data.view !== "QUEUE" ||
       data.resource_id !== null || data.state_filter !== "ALL" || !Array.isArray(data.items)) {
@@ -41,6 +43,7 @@ export function projectParticipants(data: AccessProjectionResult, tenant: string
     if (!person) {
       const status = row.onboarding_state;
       person = {
+        subjectId: row.subject_id, resourceIds: new Map(),
         number: people.size + 1,
         telegramNumber: /^subj-tg-([1-9]\d{0,18})$/.exec(row.subject_id)?.[1],
         onboarding: status === "SUBMITTED" || status === "IN_PROGRESS" || status === "EXPIRED"
@@ -54,6 +57,7 @@ export function projectParticipants(data: AccessProjectionResult, tenant: string
     if (row.resource_id?.trim()) {
       resource = resources.get(row.resource_id) ?? resources.size + 1;
       resources.set(row.resource_id, resource);
+      person.resourceIds.set(resource, row.resource_id);
       // CR-06 observes the latest episode per subject/resource, not the outcome
       // of each historical request. Neither approval nor operation state proves presence.
       const observed = row.telegram_observation;
