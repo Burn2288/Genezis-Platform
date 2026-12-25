@@ -759,6 +759,11 @@ export function PersonalModerationView(props: PersonalModerationProps) {
     {...props} />;
 }
 
+function localDeadline(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString().slice(0, 19);
+}
+
 function GroupViolations({ projectId, communityId, resourceId, locale, subjectId }: PersonalModerationProps) {
   const ru = locale === "ru";
   const copy = MODERATION_COPY[locale];
@@ -800,7 +805,12 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const validReason = !!reason.trim() && Array.from(reason.trim()).length <= 2048 &&
     !/[<>\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(reason);
   const expiry = new Date(until);
-  const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999;
+  // Presets retain the exact instant across DST changes and confirmation.
+  const preset = until.endsWith("Z");
+  const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999 &&
+    expiry.getMilliseconds() === 0 &&
+    (preset || localDeadline(expiry) === (until.length === 16 ? until + ":00" : until));
+  const deadlineUtc = validUntil ? expiry.toISOString().replace(".000Z", "Z") : "";
   const record = data?.restrictions.find(item => item.id === reviewId);
   const effective = data?.effective.find(item => item.subject_id === record?.subject_id);
   const memberHistory = data?.restrictions.filter(item => item.subject_id === record?.subject_id).reverse() ?? [];
@@ -883,10 +893,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
         setIssue("changed");
         return;
       }
-      const utc = expiry.toISOString().replace(/\.000Z$/, "Z");
       sent = true;
       const { result } = await applyModerationRestriction(projectId, {
-        resourceId, subjectSelector: current.subject_id, cause, reason: reason.trim(), until: utc,
+        resourceId, subjectSelector: current.subject_id, cause, reason: reason.trim(), until: deadlineUtc,
         expectedVersion: fresh.group.policy_version, signal,
       });
       if (signal.aborted) return;
@@ -969,9 +978,19 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               </label>
               {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
                 : "Enter 1–2048 characters without angle brackets."}</small>}
+              <fieldset disabled={locked || confirming}>
+                <legend>{ru ? "Срок с момента выбора" : "Duration from selection"}</legend>
+                {[15, 60, 1440].map(minutes => (
+                  <button key={minutes} type="button" className="btn"
+                    onClick={() => setUntil(new Date((Math.floor(Date.now() / 1000) + minutes * 60) * 1000).toISOString())}>
+                    {minutes === 15 ? (ru ? "15 минут" : "15 minutes")
+                      : minutes === 60 ? (ru ? "1 час" : "1 hour") : (ru ? "24 часа" : "24 hours")}
+                  </button>
+                ))}
+              </fieldset>
               <label className="field-group stack-xs">{ru ? "До (местное время)" : "Until (local time)"}
-                <input className="input" required type="datetime-local" data-testid="measure-until"
-                  style={{ minWidth: 0, maxWidth: "100%" }} value={until} disabled={locked || confirming}
+                <input className="input" required type="datetime-local" step="1" data-testid="measure-until"
+                  style={{ minWidth: 0, maxWidth: "100%" }} value={preset ? localDeadline(expiry) : until} disabled={locked || confirming}
                   onChange={e => setUntil(e.target.value)} />
               </label>
               {!validUntil && !locked && <small>{ru ? "Укажите будущую дату и время." : "Choose a future date and time."}</small>}
@@ -983,16 +1002,18 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   disabled={!validReason || !validUntil} onClick={() => confirm(true)}>
                   {ru ? "Проверить перед применением" : "Review restriction"}
                 </button> : <>
-                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {expiry.toISOString()}</strong>
+                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {deadlineUtc}</strong>
                   <button type="button" className="btn btn-danger" data-testid="measure-apply"
-                    onClick={() => void apply()}>{ru ? "Подтвердить и применить" : "Confirm and apply"}</button>
+                    disabled={!validUntil} onClick={() => void apply()}>{ru ? "Подтвердить и применить" : "Confirm and apply"}</button>
                   <button type="button" className="btn" onClick={() => confirm(false)}>{ru ? "Изменить" : "Edit"}</button>
                 </>)}
               {busy && <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>}
               {receipt && <div role="status" data-testid="measure-result">
                 <p>CR-08 · {receipt.state} · {receipt.restriction_id} · v{receipt.version}</p>
                 <p>{ru ? "Операция" : "Operation"} · {receipt.operation_id}</p>
-                {!busy && !issue && <p>{ru ? "Запись ограничения проверена." : "Restriction record verified."}</p>}
+                {!busy && !issue && <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
+                  <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
+                </p>}
                 <p>{ru ? "Исполнение в Telegram не подтверждено." : "Telegram execution is unconfirmed."}</p>
               </div>}
             </>}

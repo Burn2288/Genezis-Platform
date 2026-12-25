@@ -154,8 +154,13 @@ export function ModerationMeasuresPanel({
 
   const [subjectSelector, setSubjectSelector] = useState<string>("subj-dev33-spammer");
   const [cause, setCause] = useState<RestrictionCause>("MANUAL");
-  const [until, setUntil] = useState<string>("2027-01-15T12:00:00Z");
+  const [until, setUntil] = useState<string>("");
   const [reason, setReason] = useState<string>("Manual moderation measure applied");
+
+  const cleanUntil = until.trim();
+  const validUntil = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(cleanUntil) &&
+    Date.parse(cleanUntil) > Date.now() &&
+    new Date(cleanUntil).toISOString().replace(".000Z", "Z") === cleanUntil;
 
   const handleApplySubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
@@ -163,9 +168,8 @@ export function ModerationMeasuresPanel({
       return;
     }
     const cleanSubject = subjectSelector.trim();
-    const cleanUntil = until.trim();
     const cleanReason = reason.trim();
-    if (!cleanSubject || !cleanUntil || !cleanReason) {
+    if (!cleanSubject || !validUntil || Date.parse(cleanUntil) <= Date.now() || !cleanReason) {
       return;
     }
     await onApplyRestriction({
@@ -266,6 +270,8 @@ export function ModerationMeasuresPanel({
               type="text"
               className="input"
               data-testid="measure-until-input"
+              placeholder="YYYY-MM-DDTHH:mm:ssZ"
+              aria-invalid={!!until && !validUntil}
               value={until}
               onChange={(ev) => setUntil(ev.target.value)}
               disabled={busy}
@@ -279,6 +285,9 @@ export function ModerationMeasuresPanel({
             />
           </label>
 
+          {until && !validUntil && <small role="alert">
+            {locale === "ru" ? "Укажите будущий срок в UTC с точностью до секунды." : "Enter a future UTC deadline in whole seconds."}
+          </small>}
           <label className="field-group stack-xs" htmlFor="measure-reason-field">
             <span className="text-xs" style={{ fontWeight: 600 }}>
               {copy.reasonLabel}
@@ -306,7 +315,7 @@ export function ModerationMeasuresPanel({
             className="btn btn-primary touch-target"
             data-testid="measure-apply-submit"
             disabled={
-              busy || !subjectSelector.trim() || !until.trim() || !reason.trim()
+              busy || !subjectSelector.trim() || !validUntil || !reason.trim()
             }
             style={{
               minHeight: "44px",

@@ -148,6 +148,12 @@ fn parse_rfc3339_utc_z(raw: &str) -> Result<i64, EntryError> {
     let parsed = DateTime::parse_from_rfc3339(raw).map_err(|_| {
         EntryError::invalid_request_field("INVALID_UNTIL_TIMESTAMP", "input.until", "FORMAT")
     })?;
+    // Both the restriction and its operation store exact whole UTC seconds.
+    if parsed.timestamp_subsec_nanos() != 0 {
+        return Err(EntryError::invalid_request_field(
+            "UNTIL_REQUIRES_WHOLE_SECONDS", "input.until", "FORMAT",
+        ));
+    }
     Ok(parsed.timestamp())
 }
 
@@ -317,6 +323,14 @@ pub fn handle_restriction_apply(
         ));
     }
 
+    // A replay returns its original receipt above, even after the deadline.
+    // Only a new admission must still be in the future at database time.
+    if until_secs <= ctx.now_secs {
+        return Err(EntryError::invalid_request_field(
+            "RESTRICTION_UNTIL_NOT_FUTURE", "input.until", "RANGE",
+        ));
+    }
+
     let restriction_id = fresh_id(entry, "restr");
     let operation_id = fresh_id(entry, "op-entry");
     let dimensions = dimensions_for_cause(req.input.cause);
@@ -363,15 +377,16 @@ pub fn handle_restriction_apply(
         cause_root_id: Some(restriction_id.clone()),
         deadline_secs: Some(until_secs),
         reason_code: Some("RESTRICTION_APPLIED".to_owned()),
-        state: EntryOperationState::Confirmed,
-        dispatched_at_secs: Some(ctx.now_secs),
+        // IN_FORCE is the local decision. No external dispatch occurred here.
+        state: EntryOperationState::Queued,
+        dispatched_at_secs: None,
         observed_at_secs: ctx.now_secs,
         telegram_observation: ObservationPresence::Unknown,
         local_decision_ref: Some(restriction_id.clone()),
         summary: format!(
-            "Synthetic restrictChatMember ({}) applied to {}",
+            "Planned restrictChatMember ({}) until {}",
             req.input.cause.as_str(),
-            req.input.subject_selector
+            super::format_utc_rfc3339(until_secs)
         ),
     };
     entry.operations.insert(operation_id.clone(), operation);
@@ -1104,6 +1119,47 @@ mod tests {
             "idempotency_key": idem,
             "expected_version": expected_version,
         })
+    }
+
+    #[test]
+    fn ft2218_manual_until_is_frozen_across_plan_expiry_and_replay() {
+        use crate::core_ops::{entry::format_utc_rfc3339, moderation::effective::evaluate_effective_subject};
+        let (auth, _, _, mut entry) = seeded();
+        let now = DEV29_SEED_TS_SECS + 100;
+        let end = now + 900;
+        let ctx = make_ctx("subj-dev25-mod", now);
+        let subject = "subj-dev25-applicant";
+        let mut req = apply_req("proj-alpha", RESOURCE_ALPHA_PRIMARY, subject, "MANUAL", "timed-1", 1);
+        let before = entry.clone();
+        for invalid in [format_utc_rfc3339(now - 1), format_utc_rfc3339(now),
+                        format_utc_rfc3339(end).replace('Z', ".500Z")] {
+            req["input"]["until"] = json!(invalid);
+            assert!(handle_restriction_apply(&auth, &mut entry, &ctx, &req).is_err());
+            assert_eq!(entry, before);
+        }
+        req["input"]["until"] = json!(format_utc_rfc3339(end));
+        let receipt = handle_restriction_apply(&auth, &mut entry, &ctx, &req).unwrap();
+        let result = &receipt.envelope["result"];
+        let id = result["restriction_id"].as_str().unwrap();
+        let plan = &entry.operations[result["operation_id"].as_str().unwrap()];
+        assert_eq!(plan.intent_id, id);
+        assert_eq!(plan.command_id, "restrictChatMember");
+        assert_eq!(plan.deadline_secs, Some(end));
+        assert_eq!(entry.restrictions[id].expires_at_secs, Some(end));
+        assert_eq!(plan.state, EntryOperationState::Queued);
+        assert!(plan.dispatched_at_secs.is_none());
+        let active = |at| evaluate_effective_subject(
+            &entry, &Default::default(), "proj-alpha", RESOURCE_ALPHA_PRIMARY, subject, at,
+        ).active_restriction_ids.iter().any(|r| r == id);
+        assert!(active(end - 1));
+        assert!(!active(end));
+        let frozen = entry.clone();
+        let later = make_ctx("subj-dev25-mod", end + 1);
+        let replay = handle_restriction_apply(&auth, &mut entry, &later, &req).unwrap();
+        assert_eq!(replay.envelope["result"], *result);
+        req["input"]["until"] = json!(format_utc_rfc3339(end + 900));
+        assert!(handle_restriction_apply(&auth, &mut entry, &later, &req).is_err());
+        assert_eq!(entry, frozen);
     }
 
     #[test]
