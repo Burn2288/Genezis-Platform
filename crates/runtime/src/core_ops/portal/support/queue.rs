@@ -66,6 +66,17 @@ impl<'a> Queue<'a> {
             })
     }
 
+    pub(super) fn can_close(&self, subject: &str, ticket: &SupportTicketRecord) -> bool {
+        ticket.author_subject_id != subject
+            && self.allows(subject, &[Action::TicketRead, Action::TicketResolve, Action::TicketClose])
+            && (ticket.assignee_id.as_deref() == Some(subject) || self.can_assign(subject))
+    }
+
+    pub(super) fn can_reopen(&self, subject: &str) -> bool {
+        self.allows(subject, &[Action::TicketRead, Action::TicketAssign,
+            Action::TicketResolve, Action::TicketReopen])
+    }
+
     pub(super) fn can_reply(&self, subject: &str, internal: bool) -> bool {
         self.allows(subject, &[Action::TicketRead, Action::TicketReply])
             && (!internal || self.allows(subject, &[Action::TicketResolve]))

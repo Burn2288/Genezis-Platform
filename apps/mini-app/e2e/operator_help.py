@@ -156,7 +156,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                     assert data['visibility'] == 'PUBLIC' and current['state'] != 'CLOSED'
                 else:
                     assert op == 'reopen' and current['state'] == 'CLOSED'
-                    current.update(state='REOPENED')
+                    current.update(state='OPEN', assignee_id=None, resolution_note=None)
                 if mode == 'conflict':
                     current['version'] += 1
                     return route.fulfill(status=409, json=dict(code='TICKET_VERSION_CONFLICT'))

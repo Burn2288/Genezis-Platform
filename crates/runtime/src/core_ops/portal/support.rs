@@ -847,8 +847,17 @@ fn ticket_list(
     for t in matching {
         let staff = queue.is_some() && t.author_subject_id != ctx.subject_id;
         let mut wire = support_ticket_to_wire(t, staff);
+        if t.state == TicketState::Closed {
+            let permitted = if staff {
+                queue.as_ref().is_some_and(|q| q.can_reopen(ctx.subject_id))
+            } else {
+                t.author_subject_id == ctx.subject_id
+            };
+            wire["can_reopen"] = json!(permitted && recent_closure(portal, t, ctx.now_secs).is_some());
+        }
         if let Some(q) = &queue {
             if staff && matches!(t.state, TicketState::Open | TicketState::Assigned | TicketState::Reopened) {
+                wire["can_close"] = json!(q.can_close(ctx.subject_id, t) && has_review(t));
                 wire["can_reply"] = json!(q.can_reply(ctx.subject_id, false));
                 wire["can_note"] = json!(q.can_reply(ctx.subject_id, true));
                 if t.escalated_queue_id.is_none() && q.can_escalate(ctx.subject_id, t) {
@@ -1399,6 +1408,28 @@ pub fn handle_ticket_escalate(
     )))
 }
 
+fn has_review(ticket: &SupportTicketRecord) -> bool {
+    ticket.kind != TicketKind::Appeal
+        || (ticket.appeal_decision.is_some() && ticket.restriction_id.is_some())
+}
+
+// Only the committed close establishes the deadline. Later diagnostics may
+// change updated_at_secs without starting a new seven-day window.
+fn recent_closure<'a>(
+    portal: &'a PortalState,
+    ticket: &SupportTicketRecord,
+    now: i64,
+) -> Option<&'a super::model::PortalCommitReceipt> {
+    let receipt = portal.commit_receipts.iter().rev().find(|r| {
+        r.command_id == CMD_TICKET_CLOSE && r.tenant_id == ticket.tenant_id
+            && r.target_id == ticket.ticket_id
+    })?;
+    let age = now.checked_sub(receipt.recorded_at_secs)?;
+    (ticket.state == TicketState::Closed && receipt.version <= ticket.version
+        && (0..=crate::support_tickets::model::REOPEN_SECONDS).contains(&age))
+        .then_some(receipt)
+}
+
 /// `CR-11.ticket.close.v1` handler (`portal.support.team`, non-empty `resolution_note`, CAS).
 pub fn handle_ticket_close(
     authority: &AuthorityState,
@@ -1440,6 +1471,16 @@ pub fn handle_ticket_close(
         PortalCapability::PortalSupportTeam,
     )?;
 
+    let current = portal.tickets.get(&req.input.ticket_id)
+        .filter(|t| t.tenant_id == tenant_id)
+        .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
+    if _scope_res_id.is_some()
+        || !queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs)
+            .can_close(ctx.subject_id, current)
+    {
+        return Err(PortalError::forbidden("TICKET_CLOSE_REQUIRED"));
+    }
+
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -1474,8 +1515,12 @@ pub fn handle_ticket_close(
         if ticket.state == TicketState::Closed {
             return Err(PortalError::invalid_state("TICKET_ALREADY_CLOSED"));
         }
-        ticket.state = TicketState::Closed;
+        if !has_review(ticket) || ticket.state == TicketState::Escalated {
+            return Err(PortalError::invalid_state("TICKET_REVIEW_REQUIRED"));
+        }
+        // The portal close contract commits the visible outcome and closure together.
         ticket.resolution_note = Some(resolution_note);
+        ticket.state = TicketState::Closed;
         ticket.version = ticket.version.saturating_add(1);
         ticket.updated_at_secs = ctx.now_secs;
         (support_ticket_to_wire(ticket, ticket.author_subject_id != ctx.subject_id), ticket.version)
@@ -1569,6 +1614,26 @@ fn ticket_reopen(
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         TicketAccess::Personal(_) => false,
     };
+    let current = portal.tickets.get(&req.input.ticket_id)
+        .filter(|t| t.tenant_id == tenant_id)
+        .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
+    let permitted = match access {
+        TicketAccess::Portal(authority) if current.author_subject_id == ctx.subject_id => {
+            use crate::authority::{model::{Action, Scope}, policy};
+            let scope = Scope::Project { project_id: tenant_id.clone() };
+            authority.membership(&tenant_id, ctx.subject_id).is_some_and(|m| {
+                policy::authorize_member(authority, ctx.subject_id, m.role,
+                    Action::TicketReopen, &scope, ctx.now_secs).is_ok()
+            })
+        }
+        TicketAccess::Portal(authority) => has_team
+            && queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs).can_reopen(ctx.subject_id),
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        TicketAccess::Personal(_) => current.author_subject_id == ctx.subject_id,
+    };
+    if !permitted || _scope_res_id.is_some() {
+        return Err(PortalError::forbidden("TICKET_REOPEN_REQUIRED"));
+    }
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -1608,13 +1673,30 @@ fn ticket_reopen(
         }
     }
 
+    let receipt = recent_closure(portal, current, ctx.now_secs)
+        .ok_or_else(|| PortalError::invalid_state("REOPEN_WINDOW_EXPIRED"))?;
+    let previous = current.resolution_note.clone().map(|body| {
+        (body, receipt.subject_id.clone(), receipt.recorded_at_secs)
+    });
+    let history = previous.map(|(body, author_subject_id, created_at_secs)| TicketMessageRecord {
+        message_id: fresh_id(portal, "tmsg"),
+        author_subject_id,
+        visibility: TicketMessageVisibility::Public,
+        body,
+        created_at_secs,
+    });
     let message_id = fresh_id(portal, "tmsg");
     let (ticket_wire, new_ticket_ver) = {
         let ticket = portal
             .tickets
             .get_mut(&req.input.ticket_id)
             .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
-        ticket.state = TicketState::Reopened;
+        ticket.state = TicketState::Open;
+        ticket.assignee_id = None;
+        ticket.resolution_note = None;
+        ticket.appeal_decision = None;
+        ticket.appeal_reason_code = None;
+        ticket.messages.extend(history);
         ticket.messages.push(TicketMessageRecord {
             message_id,
             author_subject_id: ctx.subject_id.to_owned(),
@@ -1634,7 +1716,7 @@ fn ticket_reopen(
         &tenant_id,
         CMD_TICKET_REOPEN,
         &req.input.ticket_id,
-        TicketState::Reopened.as_str(),
+        TicketState::Open.as_str(),
         false,
         format!("Reopened ticket {}", req.input.ticket_id),
     );
@@ -2119,7 +2201,9 @@ mod tests {
         assert!(handle_ticket_assign(&state.authority, &mut state.portal, &mod_ctx, &assign_req).is_err());
         state.authority.grants.get_mut("grant-dev25-alpha-mod").unwrap()
             .actions.extend([Action::TicketAssign, Action::TicketReview, Action::TicketReply,
-                Action::TicketResolve, Action::TicketEscalate]);
+                Action::TicketResolve, Action::TicketEscalate, Action::TicketClose]);
+        state.authority.grants.get_mut("grant-dev25-alpha-member").unwrap()
+            .actions.insert(Action::TicketReopen);
         let queue = handle_ticket_list(&state.authority, &state.portal, &mod_ctx, &queue_req).unwrap();
         assert_eq!(queue.envelope["result"]["assignees"], json!(["subj-dev25-mod"]));
         let mut forged = assign_req.clone();
@@ -2257,7 +2341,7 @@ mod tests {
             "OP_REDACTED"
         );
 
-        // 7. Reopen BEFORE close fails with 409 INVALID_STATE; close with empty note fails 400; close (v6 -> v7) then reopen with stale CAS fails 409 VERSION_CONFLICT; reopen with v7 -> v8 REOPENED.
+        // 7. Reopen BEFORE close fails with 409 INVALID_STATE; close with empty note fails 400; close (v6 -> v7) then reopen with stale CAS fails 409 VERSION_CONFLICT; reopen with v7 -> v8 OPEN.
         let early_reopen = json!({
             "request_id": "req-reopen-early",
             "idempotency_key": "idem-reopen-early",
@@ -2327,10 +2411,18 @@ mod tests {
             "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
             "input": { "ticket_id": ticket_id, "body": "Follow-up after closing" }
         });
+        let mut later = make_ctx("subj-dev25-member", now + 7 * 86400 + 1);
+        state.portal.tickets.get_mut(&ticket_id).unwrap().updated_at_secs = later.now_secs;
+        assert!(handle_ticket_reopen(&state.authority, &mut state.portal, &later, &reopen_req).is_err());
+        later.now_secs -= 1;
         let reopen_out =
-            handle_ticket_reopen(&state.authority, &mut state.portal, &member_ctx, &reopen_req)
+            handle_ticket_reopen(&state.authority, &mut state.portal, &later, &reopen_req)
                 .expect("member reopens own closed ticket");
-        assert_eq!(reopen_out.envelope["result"]["ticket"]["state"], "REOPENED");
+        assert_eq!(reopen_out.envelope["result"]["ticket"]["state"], "OPEN");
+        let reopened = &state.portal.tickets[&ticket_id];
+        assert!(reopened.assignee_id.is_none() && reopened.resolution_note.is_none());
+        assert_eq!(reopened.messages[2].body, "Resolved topic permission guidance.");
+        assert_eq!(reopened.messages[3].body, "Follow-up after closing");
         assert_eq!(reopen_out.envelope["result"]["ticket"]["version"], 8);
     }
 

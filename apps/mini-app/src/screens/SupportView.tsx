@@ -244,10 +244,14 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
 type QueueTicket = SupportTicketWire & {
   can_reply?: boolean;
   can_note?: boolean;
+  can_close?: boolean;
+  can_reopen?: boolean;
   escalation_target?: string;
 };
 
 type QueueAction =
+  | {kind: "close"; note: string}
+  | {kind: "reopen"; body: string}
   | {kind: "assign"; subject: string}
   | {kind: "reply"; visibility: "PUBLIC" | "INTERNAL"; body: string}
   | {kind: "escalate"; target: string; reason: string};
@@ -259,6 +263,17 @@ type QueuePage = {
   tickets: QueueTicket[];
   assignees: string[];
 };
+
+function reopened(t: SupportTicketWire, before: SupportTicketWire, viewer: string, body: string) {
+  const last = t.messages.at(-1);
+  return t.ticket_id === before.ticket_id && t.tenant_id === before.tenant_id &&
+    t.community_id === before.community_id && t.version === before.version + 1 &&
+    t.state === "OPEN" && t.assignee_id === null && t.resolution_note === null &&
+    last?.visibility === "PUBLIC" && last.author_subject_id === viewer && last.body === body &&
+    !before.messages.some(m => m.message_id === last.message_id) &&
+    (!before.resolution_note || t.messages.slice(0, -1).some(m =>
+      m.visibility === "PUBLIC" && m.body === before.resolution_note));
+}
 
 function ProjectQueue({tenant, community, locale, disabled, viewer}: {
   viewer: string;
@@ -291,6 +306,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       const matches = (t: SupportTicketWire) => {
         if (!ticket || !action || t.ticket_id !== ticket.ticket_id || t.tenant_id !== tenant ||
             t.community_id !== community || t.version !== ticket.version + 1) return false;
+        if (action.kind === "close") return t.state === "CLOSED" && t.resolution_note === action.note;
+        if (action.kind === "reopen") return reopened(t, ticket, viewer, action.body);
         if (action.kind === "assign") return t.assignee_id === action.subject && t.state === "ASSIGNED";
         if (action.kind === "escalate") return t.escalated_queue_id === action.target &&
           t.assignee_id === null && t.state === "OPEN";
@@ -301,7 +318,11 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       if (ticket && action) {
         const meta = {ticketId: ticket.ticket_id, expectedVersion: ticket.version, signal};
         let saved: SupportTicketWire;
-        if (action.kind === "assign") {
+        if (action.kind === "close") {
+          saved = (await closeSupportTicket(tenant, {...meta, resolutionNote: action.note})).result.ticket;
+        } else if (action.kind === "reopen") {
+          saved = (await reopenSupportTicket(tenant, {...meta, body: action.body})).result.ticket;
+        } else if (action.kind === "assign") {
           saved = (await assignSupportTicket(tenant, {...meta, assigneeId: action.subject,
             reasonCode: "TRIAGE_ASSIGNED"})).result.ticket;
         } else if (action.kind === "reply") {
@@ -327,7 +348,12 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       setPage(result);
       if (action) {
         if (!result.tickets.some(matches)) throw new Error();
-        if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
+        if (action.kind === "close" || action.kind === "reopen") {
+          setState("");
+          setAssigned("");
+          setMessage(action.kind === "close" ? (ru ? "Обращение закрыто" : "Ticket closed")
+            : (ru ? "Обращение открыто снова" : "Ticket reopened"));
+        } else if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
         else if (action.kind === "escalate") {
           setAssigned("");
           setState("");
@@ -389,6 +415,22 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
               <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
                 (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
             </p>)}
+          {t.state === "CLOSED" && <p>{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
+          {((t.state === "CLOSED" && t.can_reopen === true) ||
+            (t.state !== "CLOSED" && t.can_close === true)) &&
+            <form onSubmit={event => {
+              event.preventDefault();
+              const value = String(new FormData(event.currentTarget).get("outcome") ?? "").trim();
+              if (value) void refresh(t, t.state === "CLOSED"
+                ? {kind:"reopen", body:value} : {kind:"close", note:value});
+            }}>
+              <label>{t.state === "CLOSED" ? text.whyReopen :
+                (ru ? "Итог для автора обращения" : "Outcome for the author")}
+                <textarea name="outcome" style={field} disabled={disabled} required maxLength={2048} />
+              </label>
+              <button className="at-link" disabled={disabled}>{t.state === "CLOSED" ? text.reopen :
+                (ru ? "Сохранить итог и закрыть" : "Save outcome and close")}</button>
+            </form>}
           {t.author_subject_id !== viewer && (["PUBLIC","INTERNAL"] as const).map(visibility => {
             const note = visibility === "INTERNAL";
             if ((note ? t.can_note : t.can_reply) !== true) return null;
@@ -904,11 +946,15 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const handleCloseTicket = useCallback(
     (ticketId: string, resolutionNote: string) => {
       void runAction(async () => {
-        await closeSupportTicket(activeTenantId, {
+        if (!resolutionNote.trim() || resolutionNote === "Resolved in support workspace") throw new Error();
+        const {result} = await closeSupportTicket(activeTenantId, {
           ticketId,
           resolutionNote,
           expectedVersion: ticketVersionFor(ticketId),
         });
+        if (result.ticket.ticket_id !== ticketId || result.ticket.tenant_id !== activeTenantId ||
+            result.ticket.state !== "CLOSED" || result.ticket.resolution_note !== resolutionNote.trim() ||
+            result.ticket.version !== ticketVersionFor(ticketId) + 1) throw new Error();
         return {
           preferredTicketId: ticketId,
           message: copy.support.ticketClosed,
@@ -921,11 +967,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const handleReopenTicket = useCallback(
     (ticketId: string, body: string) => {
       void runAction(async () => {
-        await reopenSupportTicket(activeTenantId, {
+        const before = projection?.tickets.find(t => t.ticket_id === ticketId);
+        if (!before || before.state !== "CLOSED" || !body.trim() || body === "Reopen requested") throw new Error();
+        const {result} = await reopenSupportTicket(activeTenantId, {
           ticketId,
           body,
           expectedVersion: ticketVersionFor(ticketId),
         });
+        if (!reopened(result.ticket, before, props.subjectId, body.trim())) throw new Error();
         setReplies((previous) => ({ ...previous, [ticketId]: "" }));
         return {
           preferredTicketId: ticketId,
@@ -933,7 +982,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         };
       });
     },
-    [activeTenantId, copy.support.ticketReopened, runAction, ticketVersionFor],
+    [activeTenantId, copy.support.ticketReopened, runAction, ticketVersionFor, projection, props.subjectId],
   );
 
   const handleReviewAppeal = useCallback(
@@ -1304,7 +1353,9 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                   />
                 ))}
               {closed && <p>{text.closed} {ticket.resolution_note}</p>}
-              {replyAllowed && (
+              {closed && (ticket as QueueTicket).can_reopen === false &&
+                <p>{locale === "ru" ? "Повторное открытие недоступно" : "Reopening unavailable"}</p>}
+              {replyAllowed && (!closed || (ticket as QueueTicket).can_reopen !== false) && (
                 <form
                   className="stack-sm"
                   onSubmit={(e) => {
