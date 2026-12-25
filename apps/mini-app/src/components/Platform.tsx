@@ -225,8 +225,8 @@ const english = {
   "Статус учётной записи —": "Account status —",
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
-  "Введите имя или @адрес, указанный в публичном имени GENEZIS. Поиск по Telegram @username недоступен.": "Enter a name or @handle listed in a public GENEZIS name. Telegram @username search is unavailable.",
-  "Введите Telegram ID целиком или укажите статус.": "Enter the full Telegram ID or a status.",
+  "Введите имя или @адрес, указанный в публичном имени GENEZIS.": "Enter a name or @handle listed in a public GENEZIS name.",
+  "Введите Telegram ID, статус или точный @username Telegram. Поиск учитывает подтверждённые входы за последние 5 минут на этом сервере.": "Enter a Telegram ID, status or exact Telegram @username. Search covers verified logins on this server in the last 5 minutes.",
   "История обращений": "Ticket history",
   "Действия пользователя в журнале": "User actions in the audit log",
   "Нет доступных обращений.": "No accessible tickets.",
@@ -258,7 +258,7 @@ const english = {
   "Регистрация —": "Registered —",
   "Проектов во владении —": "Projects owned —",
   "Назначить администратором": "Make admin",
-  "Весь реестр · ID или статус": "All users · ID or status",
+  "Весь реестр · ID, @username Telegram или статус": "All users · ID, Telegram @username or status",
   "Роль на странице": "Role on this page",
   "Сортировка на странице": "Sort this page",
   "Действует, приостановлен, отозван": "Active, suspended, revoked",
@@ -2535,6 +2535,7 @@ function UserActions({ subject }: { subject: string }) {
 type VerifiedUser = {
   display_name?: string;
   public_handle?: string;
+  telegram_username?: string;
   staff_notes?: StaffNotes;
   tickets?: TicketPage;
   plans?: PlanPage;
@@ -2654,8 +2655,8 @@ function Directory({
   const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
   const [byName, mode] = useState(false);
-  const invalidHandle = byName && search.trim().startsWith("@") &&
-    !/^@[a-zA-Z0-9_]{3,24}$/.test(search.trim());
+  const invalidHandle = search.trim().startsWith("@") && !(byName
+    ? /^@[a-zA-Z0-9_]{3,24}$/ : /^@[a-zA-Z0-9_]{1,32}$/).test(search.trim());
   const [query, load] = useState({ q: "", offset: 0, name: false });
   const [page, set] = useState<Page<VerifiedUser>>();
   const [error, fail] = useState<TextKey | "">("");
@@ -2679,7 +2680,7 @@ function Directory({
       ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
     request<Page<VerifiedUser>>("users", {
-      ...(query.name ? { name_query: q } : q ? { q: status ?? q } : {}),
+      ...(query.name ? { name_query: q } : q.startsWith("@") ? { telegram_username: q.slice(1) } : q ? { q: status ?? q } : {}),
       offset,
       limit: pageSize,
     })
@@ -2695,6 +2696,8 @@ function Directory({
           data.next_offset !==
             (offset + pageSize < data.total ? offset + pageSize : null) ||
           !data.items.every(validUser) ||
+          (!query.name && q.startsWith("@") && (data.total > 1 ||
+            !data.items.every(u => u.telegram_username === q.slice(1).toLowerCase()))) ||
           (query.name && !data.items.every(u => typeof u.display_name === "string" &&
             (q.startsWith("@")
               ? u.public_handle === q.toLowerCase() && u.display_name.split(/\s+/).some(
@@ -2753,6 +2756,8 @@ function Directory({
         <section className="at-box">
           <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
+          {!query.name && q.startsWith("@") && selected.telegram_username &&
+            <p>Telegram · @{selected.telegram_username}</p>}
           {query.name && selected.display_name && <p>{selected.display_name}</p>}
           {query.name && q.startsWith("@") && selected.public_handle &&
             <p>GENEZIS · {selected.public_handle}</p>}
@@ -2839,7 +2844,7 @@ function Directory({
               {locale === "ru" ? "По опубликованному имени или @username GENEZIS" : "Search published names or GENEZIS @username"}
             </label>
             <label>
-              {byName ? (locale === "ru" ? "Имя профиля или точный @username" : "Profile name or exact @username") : t("Весь реестр · ID или статус")}
+              {byName ? (locale === "ru" ? "Имя профиля или точный @username" : "Profile name or exact @username") : t("Весь реестр · ID, @username Telegram или статус")}
               <input
                 className="at-user-search"
                 placeholder={byName ? undefined : t("Действует, приостановлен, отозван")}
@@ -2851,9 +2856,12 @@ function Directory({
               />
             </label>
             <p>{byName
-              ? t("Введите имя или @адрес, указанный в публичном имени GENEZIS. Поиск по Telegram @username недоступен.")
-              : t("Введите Telegram ID целиком или укажите статус.")}</p>
-            {invalidHandle && <p role="alert">{locale === "ru"
+              ? t("Введите имя или @адрес, указанный в публичном имени GENEZIS.")
+              : t("Введите Telegram ID, статус или точный @username Telegram. Поиск учитывает подтверждённые входы за последние 5 минут на этом сервере.")}</p>
+            {invalidHandle && !byName && <p role="alert">{locale === "ru"
+              ? "После @ допустимы латинские буквы, цифры и знак подчёркивания, до 32 символов."
+              : "Use up to 32 letters (A–Z), digits or underscores after @."}</p>}
+            {invalidHandle && byName && <p role="alert">{locale === "ru"
               ? "После @ укажите от 3 до 24 латинских букв, цифр или знаков подчёркивания."
               : "Use 3–24 letters (A–Z), digits or underscores after @."}</p>}
             <button disabled={busy || invalidHandle || (byName && !search.trim())}>{t("Найти")}</button>
@@ -2933,6 +2941,7 @@ function Directory({
                   onClick={() => open(u)}
                 >
                   <span className="ft-project-name">
+                    {!query.name && q.startsWith("@") && <strong>Telegram · @{u.telegram_username} · </strong>}
                     {query.name && <strong>{u.display_name} · </strong>}{u.subject_id}
                     <small>
                       {t(role(u))}

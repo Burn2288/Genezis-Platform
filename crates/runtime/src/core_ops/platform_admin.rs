@@ -60,6 +60,9 @@
 //! Installation permits, owner UID and operator access alone never confer rights.
 use super::*;
 
+#[path = "platform_usernames.rs"]
+pub(crate) mod usernames;
+
 // Separate from staff grants. Keep a version after lifting to reject stale writes.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub(crate) struct UserRestrictions(std::collections::BTreeMap<String, Restriction>);
@@ -175,6 +178,7 @@ struct Request {
     tickets_offset: Option<u32>,
     note_ticket: Option<String>,
     name_query: Option<String>,
+    telegram_username: Option<String>,
     binding_id: Option<String>,
     bot_id: Option<String>,
     resource_type: Option<String>,
@@ -210,6 +214,9 @@ impl Request {
             .into_iter().flatten().count();
         let details = details + usize::from(self.note_ticket.is_some());
         if self.note_ticket.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
+            || self.telegram_username.as_deref().is_some_and(|v|
+                op != "users" || self.q.is_some() || self.name_query.is_some() || details != 0
+                || self.limit != Some(10) || !usernames::valid(v))
             || self.name_query.as_deref().is_some_and(|q| op != "users" || self.q.is_some()
                 || details != 0 || q.trim().is_empty() || q.chars().count() > 128
                 || q.chars().any(char::is_control) || self.limit != Some(10))
@@ -334,7 +341,7 @@ impl Request {
     }
 }
 
-// The match set is derived exclusively from the locked portal snapshot.
+// Candidate IDs come from visible profiles or a verified exact Telegram username.
 // Intersect with verified identities for this audience BEFORE counting/paging.
 const NAME_SEARCH_SQL: &str = r#"
 WITH gate AS MATERIALIZED (
@@ -366,8 +373,8 @@ SELECT CASE WHEN ctx='denied' THEN 'denied'
 FROM gate
 "#;
 
-// Only public, opted-in display names with CR-15 visibility. A Telegram
-// username is not persisted. CR-16 reservations do not grant owner lookup.
+// Only public, opted-in display names with CR-15 visibility.
+// CR-16 reservations do not grant owner lookup.
 fn published_names(
     state: &crate::mfa::MfaState, subject: &str, query: &str, now: i64,
 ) -> std::collections::BTreeMap<String, String> {
@@ -1094,10 +1101,16 @@ impl BrowserSessionService {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 Some(published_names(&locked.state, &session.subject_id, q, now))
             } else { None };
+            let telegram = if let Some(name) = req.telegram_username.as_deref() {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                usernames::lookup(&session.audience_bot_id, name, now)
+            } else { None };
             let restriction = matches!(req.operation.as_str(),
                 "user_restriction" | "restrict_user" | "unrestrict_user");
             let payload = if restriction {
                 req.target_id.clone().ok_or(E::InvalidRequest("TARGET_REQUIRED"))?
+            } else if req.telegram_username.is_some() {
+                json!({"ids":telegram.iter().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
             } else if let Some(matches) = &names {
                 json!({"ids":matches.keys().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
             } else if let Some(id) = &exact {
@@ -1114,7 +1127,7 @@ impl BrowserSessionService {
                 DELEGATE_SQL
             } else if restriction {
                 RESTRICTION_SQL
-            } else if names.is_some() {
+            } else if names.is_some() || req.telegram_username.is_some() {
                 NAME_SEARCH_SQL
             } else if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
                 OBJECT_HISTORY_SQL
@@ -1228,6 +1241,9 @@ impl BrowserSessionService {
                         });
                     let items: Vec<_> = projects.by_ref().take(25).collect();
                     let more = projects.next().is_some();
+                    if telegram.as_deref() == Some(subject) {
+                        row["telegram_username"] = json!(req.telegram_username.as_deref().map(str::to_ascii_lowercase));
+                    }
                     if let Some(name) = name {
                         row["display_name"] = json!(name);
                         if let Some(q) = req.name_query.as_deref().filter(|q| q.trim().starts_with('@')) {
