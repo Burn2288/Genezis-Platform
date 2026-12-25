@@ -121,6 +121,8 @@ fn current(
     let m = &state.management_ops;
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
+        // The dedicated intent builder validates the community and draft.
+        "CR-04.form.publish.v1" => None,
         "CR-01.resource.register.v1" if target == tenant => None,
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
         "CR-01.binding.stage.v1" => {
@@ -282,14 +284,18 @@ pub(crate) fn execute(
     {
         return Err(INVALID);
     }
-    let result = super::management_ops::native_management_intent(
-        state,
-        actor,
-        uow,
-        clock,
-        &env.command_id,
-        &request,
-    );
+    let result = if env.command_id == "CR-04.form.publish.v1" {
+        super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
+    } else {
+        super::management_ops::native_management_intent(
+            state,
+            actor,
+            uow,
+            clock,
+            &env.command_id,
+            &request,
+        )
+    };
     if let Some(Value::String(token)) = request.pointer_mut("/input/token") {
         super::management_ops::zeroize_string(token);
     }
@@ -319,6 +325,58 @@ pub(crate) fn execute(
     }
 }
 
+// A selector is not a proof. Reconstruct the binding under the caller's
+// aggregate lock, then consume the device proof only after replay and CAS.
+pub(crate) struct Publication {
+    scope: Scope,
+    session: String,
+    intent: Hash,
+    request: Hash,
+    now: i64,
+}
+
+impl Publication {
+    pub(crate) fn bind(
+        state: &MfaState,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+        request: &Value,
+    ) -> Check<Self> {
+        let (intent, _) =
+            super::management_ops::ft_publication_intent(state, actor, uow, clock, request)
+                .map_err(|_| DENIED)?;
+        let now = clock.value().timestamp();
+        let (scope, intent) = current(state, actor, &intent, now)?;
+        Ok(Self {
+            scope,
+            session: actor.session_id().into(),
+            intent,
+            request: hash(&serde_json::to_vec(request).map_err(|_| INVALID)?),
+            now,
+        })
+    }
+
+    pub(crate) fn consume(
+        self,
+        connection: &mut State,
+        subject: &str,
+        tenant: &str,
+        request: &Value,
+    ) -> Check<()> {
+        if self.scope.owner != subject
+            || self.scope.project != tenant
+            || self.request != hash(&serde_json::to_vec(request).map_err(|_| INVALID)?)
+        {
+            return Err(DENIED);
+        }
+        let proof = request["security_references"]["proof_id"]
+            .as_str()
+            .ok_or(DENIED)?;
+        connection.take(&self.session, &self.scope, self.intent, proof, self.now)
+    }
+}
+
 /// Caller reconstructs the native intent from the live CR-01 request and
 /// accepts exactly one proof selector with approval_ids absent.
 pub(crate) fn consume(
@@ -336,7 +394,7 @@ pub(crate) fn consume(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
 
@@ -362,6 +420,60 @@ mod tests {
             .map(|b| format!("{b:02x}"))
             .collect()
     }
+    pub(crate) fn signed_publication(
+        state: &mut State,
+        request: &mut Value,
+        now: i64,
+    ) -> impl Fn(&Value, &str, i64) -> Publication + use<> {
+        use crate::mfa::step_up::{EpochBinding, IntentScope};
+        let (key, mut pin) = device();
+        pin.scope.owner = "subj-dev25-owner".into();
+        pin.scope.project = "proj-alpha".into();
+        let scope = pin.scope.clone();
+        let digest = |req: &Value, session: &str| {
+            let actor = ActorBinding {
+                subject_id: "subj-dev25-owner".into(),
+                session_id: session.into(),
+                audience: "bot".into(),
+                scope: IntentScope::Tenant {
+                    tenant_id: "proj-alpha".into(),
+                },
+                epochs: EpochBinding {
+                    identity: "1".parse().unwrap(),
+                    session: "1".parse().unwrap(),
+                    membership: Some("1".parse().unwrap()),
+                    binding: None,
+                },
+            };
+            let intent = crate::core_ops::management_ops::ft_publication_binding(
+                actor,
+                req["input"]["form_id"].as_str().unwrap(),
+                req["expected_version"].as_u64().unwrap(),
+                req,
+            )
+            .unwrap();
+            hash(&serde_json::to_vec(&intent).unwrap())
+        };
+        let session = "project-session";
+        let intent = digest(request, session);
+        let raw = hash(&serde_json::to_vec(request).unwrap());
+        let challenge = state
+            .confirm(session, pin.clone(), intent, raw, now, now + 300)
+            .unwrap();
+        let id = challenge["challenge_id"].as_str().unwrap();
+        let proof = state
+            .prove(session, pin, intent, raw, now, id, &sign(&key, id))
+            .unwrap();
+        request["security_references"] = json!({"proof_id": proof["proof_id"]});
+        move |req, session, now| Publication {
+            scope: scope.clone(),
+            session: session.into(),
+            intent: digest(req, session),
+            request: hash(&serde_json::to_vec(req).unwrap()),
+            now,
+        }
+    }
+
     fn start(s: &mut State, pin: &Pin, session: &str) -> String {
         let out = s
             .confirm(session, pin.clone(), [1; 32], [2; 32], 100, 300)

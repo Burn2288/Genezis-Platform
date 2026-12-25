@@ -5505,16 +5505,33 @@ impl BrowserSessionService {
             .and_then(|s| s.get("tenant_id"))
             .and_then(Value::as_str);
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let mut publication = None;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if let Some(id) = req_tenant_id {
             let editor = child_id.starts_with("CR-04.form.")
                 || (child_id == "CR-04.onboarding.projection.v1"
                     && req_val.pointer("/input/view").and_then(Value::as_str) == Some("EDITOR"));
-            if editor && super::ft_projects::editor_owner(&locked.state, &session.subject_id, id) {
+            let personal_publish = child_id == "CR-04.form.publish.v1"
+                && super::ft_projects::is_personal_project(&locked.state, id);
+            if personal_publish || (editor && super::ft_projects::editor_owner(&locked.state, &session.subject_id, id)) {
                 let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
                 if actor.tenant_id() != Some(id)
                     || !super::ft_projects::editor_allowed(&locked.state, &session.subject_id, id, now_secs)
                 {
                     return Err(BrowserSessionError::Forbidden("FT_PROJECT_SESSION_REQUIRED"));
+                }
+                if personal_publish {
+                    if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                        || session.telegram_user_id.is_none() || self.live_management.is_none()
+                        || actor.subject_id() != session.subject_id
+                    {
+                        return Err(BrowserSessionError::Forbidden("FT_PUBLICATION_DENIED"));
+                    }
+                    let clock = uow.db_utc().await
+                        .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                    publication = Some(super::ft_connection::Publication::bind(
+                        &locked.state, &actor, &uow, &clock, req_val,
+                    ).map_err(|_| BrowserSessionError::Forbidden("FT_PUBLICATION_DENIED"))?);
                 }
             }
         }
@@ -5559,12 +5576,14 @@ impl BrowserSessionService {
             audit_events: Vec::new(),
         };
 
-        let dispatch_res = onboarding::dispatch_onboarding_contract(
-            child_id,
-            &mut locked.state,
-            &mut ctx,
-            req_val,
-        );
+        let dispatch_res = match child_id {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            "CR-04.form.publish.v1" if publication.is_some() => {
+                let proof = publication.ok_or(BrowserSessionError::Forbidden("FT_PUBLICATION_DENIED"))?;
+                onboarding::form_publish::publish_personal(&mut locked.state, &mut ctx, req_val, proof)
+            }
+            _ => onboarding::dispatch_onboarding_contract(child_id, &mut locked.state, &mut ctx, req_val),
+        };
 
         match dispatch_res {
             Ok(mut outcome) => {

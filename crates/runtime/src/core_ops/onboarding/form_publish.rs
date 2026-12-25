@@ -96,6 +96,75 @@ pub fn handle_form_publish(
     ctx: &mut OnboardingContext<'_>,
     req_val: &Value,
 ) -> Result<OnboardingOutcome, OnboardingError> {
+    publish(onboarding, authority, ctx, req_val, |req, ctx, tenant| {
+        verify_and_consume_step_up_proof(
+            mgmt, step_up, req.security_references.as_ref(), ctx, tenant,
+            "CR-04.form.publish.v1", Some(&req.input.form_id), true,
+        ).map(|_| ())
+    })
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn personal_target(
+    state: &OnboardingState, owner: &str, tenant: &str, community: &str, request: &Value,
+) -> Option<(String, u64)> {
+    let req: FormPublishRequest = serde_json::from_value(request.clone()).ok()?;
+    let input = &req.input;
+    if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || input.community_id != community || req.expected_version == 0
+        || !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.idempotency_key)
+        || !is_valid_opaque_id(&input.form_id)
+        || !has_capability(state, owner, tenant, community, OnboardingCapability::FormPublish)
+    {
+        return None;
+    }
+    let config = state.communities.get(community)?;
+    let draft = state.get_form_version(&input.form_id, req.expected_version)?;
+    // A committed request may read its receipt after the draft was retired.
+    // The shared CAS below still requires a current draft for every new write.
+    let replay = request.get("security_references").is_some();
+    if config.tenant_id != tenant || config.community_id != community
+        || draft.tenant_id != tenant || draft.community_id != community
+        || draft.form_id != input.form_id || draft.version != req.expected_version
+        || (!replay && (draft.state != FormVersionState::Draft ||
+            state.forms.values().any(|v| v.form_id == input.form_id && v.version > draft.version)))
+        || draft.rules_text != input.rules_text || input.rules_i18n.as_ref() != Some(&draft.rules_i18n)
+        || draft.choices.len() != input.choices.len()
+    {
+        return None;
+    }
+    for (saved, choice) in draft.choices.iter().zip(&input.choices) {
+        // Preview localizes the presentation label. Both stored translations,
+        // order, IDs and choice kinds must still match the saved snapshot.
+        if saved.choice_id != choice.choice_id || saved.kind != choice.kind
+            || saved.label_i18n != choice.label_i18n
+            || !(choice.label == saved.label || ["ru", "en"].iter().any(|locale|
+                choice.label == super::model::resolve_choice_label(saved, locale)))
+        {
+            return None;
+        }
+    }
+    Some((req.input.form_id, req.expected_version))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn publish_personal(
+    state: &mut crate::mfa::MfaState, ctx: &mut OnboardingContext<'_>, request: &Value,
+    proof: crate::core_ops::ft_connection::Publication,
+) -> Result<OnboardingOutcome, OnboardingError> {
+    publish(&mut state.onboarding, &state.authority, ctx, request, |_, ctx, tenant| {
+        proof.consume(&mut state.ft_projects.connection, ctx.subject_id, tenant, request)
+            .map_err(|_| OnboardingError::forbidden("FT_PUBLICATION_PROOF_REQUIRED"))
+    })
+}
+
+fn publish(
+    onboarding: &mut OnboardingState,
+    authority: &AuthorityState,
+    ctx: &mut OnboardingContext<'_>,
+    req_val: &Value,
+    consume: impl FnOnce(&FormPublishRequest, &OnboardingContext<'_>, &str) -> Result<(), OnboardingError>,
+) -> Result<OnboardingOutcome, OnboardingError> {
     ensure_not_bootstrap(ctx)?;
 
     let req: FormPublishRequest = serde_json::from_value(req_val.clone())
@@ -325,16 +394,7 @@ pub fn handle_form_publish(
     }
 
     // Consume fresh single-use intent-bound Step-Up proof only after all preconditions succeed.
-    let _proof_id = verify_and_consume_step_up_proof(
-        mgmt,
-        step_up,
-        req.security_references.as_ref(),
-        ctx,
-        &tenant_id,
-        "CR-04.form.publish.v1",
-        Some(&req.input.form_id),
-        true,
-    )?;
+    consume(&req, ctx, &tenant_id)?;
 
     // Determine RulesVersion mapping before mutating records.
     let new_rules_body_ru = parsed_ru.rules_body;
@@ -855,6 +915,57 @@ mod tests {
             req["security_references"] = json!({ "proof_id": pid });
         }
         req
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn personal_publication_device_v4_to_v5() {
+        use crate::core_ops::ft_connection::tests::signed_publication;
+        const OWNER: &str = "subj-dev25-owner";
+        const SESSION: &str = "project-session";
+        let now = DEV27_SEED_TS_SECS + 100;
+        let mut mfa = MfaState::default();
+        ensure_synthetic_dev27_fixtures(&mut mfa);
+        seed_authority_for_subject(&mut mfa.authority, "proj-alpha", OWNER, Role::Owner, &[Action::FormPublish]);
+        let rules = sample_rules_i18n("Правила.", "Rules.", "v4");
+        let choices = sample_choices(None);
+        let form = "form-device";
+        seed_draft(&mut mfa.onboarding, "proj-alpha", "comm-gamma", form, 4, &rules, &choices, now);
+        let mut req = make_publish_req("proj-alpha", "comm-gamma", form, 4, "device-4", None, &rules, &choices);
+        let target = |r: &Value| personal_target(&mfa.onboarding, OWNER, "proj-alpha", "comm-gamma", r);
+        assert_eq!(target(&req), Some((form.into(), 4)));
+        let mut changed = req.clone();
+        changed["input"]["rules_i18n"]["en"] = json!("Changed");
+        assert!(target(&changed).is_none());
+        changed = req.clone();
+        changed["scope"]["tenant_id"] = json!("foreign");
+        assert!(target(&changed).is_none());
+
+        let bind = signed_publication(&mut mfa.ft_projects.connection, &mut req, now);
+        let mut ctx = make_ctx(OWNER, now);
+        for (session, time) in [("other-session", now), (SESSION, now + 120)] {
+            assert!(publish_personal(&mut mfa, &mut ctx, &req, bind(&req, session, time)).is_err());
+        }
+        changed = req.clone();
+        changed["idempotency_key"] = json!("another");
+        assert!(publish_personal(&mut mfa, &mut ctx, &changed, bind(&changed, SESSION, now)).is_err());
+        changed = req.clone();
+        changed["expected_version"] = json!(3);
+        assert!(publish_personal(&mut mfa, &mut ctx, &changed, bind(&changed, SESSION, now)).is_err());
+        let grants = std::mem::take(&mut mfa.authority.grants);
+        assert!(publish_personal(&mut mfa, &mut ctx, &req, bind(&req, SESSION, now)).is_err());
+        mfa.authority.grants = grants;
+        let outcome = publish_personal(&mut mfa, &mut ctx, &req, bind(&req, SESSION, now)).unwrap();
+        assert!(outcome.mutated);
+        assert_eq!(outcome.envelope["result"]["version"], 5);
+        let published = mfa.onboarding.get_form_version(form, 5).unwrap();
+        assert_eq!(published.state, FormVersionState::Published);
+        assert_eq!(published.rules_i18n, rules);
+        assert!(bind(&req, SESSION, now).consume(&mut mfa.ft_projects.connection, OWNER, "proj-alpha", &req).is_err());
+        assert!(personal_target(&mfa.onboarding, OWNER, "proj-alpha", "comm-gamma", &req).is_some());
+        let replay = publish_personal(&mut mfa, &mut ctx, &req, bind(&req, SESSION, now)).unwrap();
+        assert!(!replay.mutated);
+        assert_eq!(outcome.envelope["result"], replay.envelope["result"]);
     }
 
     #[test]

@@ -8465,6 +8465,53 @@ fn ft_connection_target(
     Ok(())
 }
 
+// Separate from native_management_intent: CR-04 is available only on the
+// scoped FT device route, never via the generic management approval flow.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_publication_intent(
+    state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    request: &Value,
+) -> Result<(StepUpIntentBinding, String), ManagementError> {
+    let denied = || ManagementError::forbidden("FT_PUBLICATION_DENIED");
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+    {
+        return Err(denied());
+    }
+    live_error(actor.ensure_current(clock.value()))?;
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    ft_connection_actor(state, actor, tenant, clock.value().timestamp())?;
+    let scope = Scope::Project { project_id: tenant.into() };
+    let decision = crate::authority::policy::authorize(
+        &state.authority, actor, uow, Action::FormPublish, &scope, clock.value(),
+    ).map_err(|_| denied())?;
+    if decision.role != Role::Owner { return Err(denied()); }
+    let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
+    let (form, version) = super::onboarding::form_publish::personal_target(
+        &state.onboarding, actor.subject_id(), tenant, &home.community_id, request,
+    ).ok_or_else(denied)?;
+    let binding = live_error(StepUpActorBinding::from_actor(actor))?;
+    Ok((ft_publication_binding(binding, &form, version, request)?, tenant.into()))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_publication_binding(
+    binding: StepUpActorBinding, form: &str, version: u64, request: &Value,
+) -> Result<StepUpIntentBinding, ManagementError> {
+    let denied = || ManagementError::forbidden("FT_PUBLICATION_DENIED");
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or_else(denied)?.remove("security_references") {
+        if !ft_proof_only(&refs, refs["proof_id"].as_str().ok_or_else(denied)?) {
+            return Err(denied());
+        }
+    }
+    let bytes = serde_json::to_vec(&payload).map_err(|_| denied())?;
+    live_error(StepUpIntentBinding::new(
+        binding, "CR-04.form.publish.v1", form, positive_u64(version), &bytes,
+    ))
+}
+
 /// Reconstructed both at confirmation and consumption from current authority,
 /// current target version and the SAME mutation bytes, excluding proof selectors.
 pub(crate) fn native_management_intent(
