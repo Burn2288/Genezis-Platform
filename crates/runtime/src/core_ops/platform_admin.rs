@@ -453,7 +453,14 @@ impl BrowserSessionService {
             }
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
-            let payload = if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry") {
+            // verified_users guarantees subj-tg-<decimal>. With C ordering the
+            // exact subject precedes all longer prefix matches on the first page.
+            let exact = req.q.as_deref().filter(|q| req.operation == "users"
+                && (1..=20).contains(&q.len()) && q.bytes().all(|b| b.is_ascii_digit()))
+                .map(|q| format!("subj-tg-{q}"));
+            let payload = if let Some(id) = &exact {
+                json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
+            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -479,6 +486,41 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if req.operation == "users" {
+                if let Some(id) = exact {
+                    let offset = req.offset.unwrap_or(0);
+                    let found = value["items"][0]["subject_id"].as_str() == Some(id.as_str());
+                    if !found || offset != 0 {
+                        value["items"] = json!([]);
+                    }
+                    value["total"] = json!(u32::from(found));
+                    value["offset"] = json!(offset);
+                    value["limit"] = json!(req.limit.unwrap_or(25));
+                    value["next_offset"] = Value::Null;
+                }
+                // Only enrich verified rows after browse has checked registry.read.
+                // Private profiles and context-specific handles are outside this grant.
+                let authority = &locked.state.authority;
+                for row in value["items"].as_array_mut().into_iter().flatten() {
+                    let Some(subject) = row["subject_id"].as_str() else { continue };
+                    let mut projects = authority.memberships.values()
+                        .filter(|m| m.subject_id == subject && m.status == Status::Active && m.role != Role::Owner)
+                        .filter_map(|m| {
+                            let project = authority.projects.get(&m.project_id)?;
+                            let record = locked.state.project_team.projects.get(&m.project_id)?;
+                            if project.id != m.project_id || record.id != project.id
+                                || project.status != ProjectStatus::Active
+                                || record.status != crate::project_team::model::ProjectStatus::Active
+                                || project.owner_subject_id.is_empty() || project.owner_subject_id == subject {
+                                return None;
+                            }
+                            Some(json!({"id":project.id,"name":record.name,"role":m.role}))
+                        });
+                    let items: Vec<_> = projects.by_ref().take(25).collect();
+                    let more = projects.next().is_some();
+                    row["participation"] = json!({"items":items,"more":more});
+                }
+            }
             // dispatch("overview") already checked registry.read. Binding access
             // additionally depends on the live grant for each individual project.
             if req.operation == "overview" {

@@ -187,6 +187,10 @@ const english = {
   "Статус учётной записи —": "Account status —",
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
+  "Введите Telegram ID целиком. Имя и username недоступны в реестре.": "Enter the full Telegram ID. Names and usernames are unavailable in this directory.",
+  "Участие в других проектах": "Membership in other projects",
+  "Нет доступных сведений об участии": "No membership information available",
+  "Показаны первые 25 проектов": "Showing the first 25 projects",
   "нет данных": "unavailable",
   "Регистрация —": "Registered —",
   "Проектов во владении —": "Projects owned —",
@@ -1695,7 +1699,12 @@ function Overview({ days, setDays, openBots, openResources }: {
   );
 }
 
+const participationRoles: Record<string, TextKey> = {
+  ADMIN: "Администратор", MODERATOR: "Модератор", MEMBER: "Участник",
+};
+
 type VerifiedUser = {
+  participation?: { items: { id: string; name: string; role: string }[]; more: boolean };
   registered_at?: number | null;
   last_activity_at?: number | null;
   identity_state?: string | null;
@@ -1837,6 +1846,16 @@ function Directory({
         <section className="at-box">
           <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
+          {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
+            <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
+          <h2>{t("Участие в других проектах")}</h2>
+          {selected.participation?.items.length
+            ? selected.participation.items.map((project) => (
+                <p key={project.id}>{project.name} · {project.id} · {Object.hasOwn(participationRoles, project.role)
+                  ? t(participationRoles[project.role]) : t("нет данных")}</p>
+              ))
+            : <p>{t("Нет доступных сведений об участии")}</p>}
+          {selected.participation?.more && <p>{t("Показаны первые 25 проектов")}</p>}
           <p>{t("Вход через Telegram подтверждён")}</p>
           <p>{t("Роль —")} {t(role(selected))}</p>
           {!selected.global_owner && (
@@ -1906,6 +1925,7 @@ function Directory({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
+            <p>{t("Введите Telegram ID целиком. Имя и username недоступны в реестре.")}</p>
             <button disabled={busy}>{t("Найти")}</button>
             {q && (
               <button type="button" disabled={busy} onClick={() => go("")}>
