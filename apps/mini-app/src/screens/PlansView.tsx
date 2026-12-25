@@ -12,7 +12,7 @@
  * integration (`FC-PLAN-PAYMENTS` remains `PROPOSED`), resets transient banners
  * on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import {
   changeTenantPlan,
@@ -49,7 +49,11 @@ function isVersionConflictCode(code: string): boolean {
 }
 
 export function PlansView(props: PortalScreenProps) {
-  const { locale, activeTenantId, subjectId, permittedActions } = props;
+  return <ScopedPlans key={JSON.stringify([props.activeTenantId, props.subjectId])} {...props} />;
+}
+
+function ScopedPlans(props: PortalScreenProps) {
+  const { locale, activeTenantId, subjectId } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
   const { announce } = useLiveAnnouncer();
@@ -59,13 +63,12 @@ export function PlansView(props: PortalScreenProps) {
   const [loadError, setLoadError] = useState<ApiError | null>(null);
 
   const [lastQuotaCheck, setLastQuotaCheck] = useState<(QuotaCheckResult & { delta: number }) | null>(null);
-  const [planProofId, setPlanProofId] = useState<string>("");
+  const [proof, setProof] = useState<{ id: string; intent: string }>();
 
   const [busy, setBusy] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const prevTenantRef = useRef<string>(activeTenantId);
   const loadedAnnouncementRef = useRef(copy.announcements.plansLoaded);
   loadedAnnouncementRef.current = copy.announcements.plansLoaded;
 
@@ -74,16 +77,6 @@ export function PlansView(props: PortalScreenProps) {
     setFeedback(null);
     setError(null);
   }, [locale]);
-
-  useEffect(() => {
-    if (prevTenantRef.current !== activeTenantId) {
-      prevTenantRef.current = activeTenantId;
-      setLastQuotaCheck(null);
-      setPlanProofId("");
-      setFeedback(null);
-      setError(null);
-    }
-  }, [activeTenantId]);
 
   const mapActionError = useCallback(
     (err: unknown): string => {
@@ -101,6 +94,7 @@ export function PlansView(props: PortalScreenProps) {
   const loadWorkspace = useCallback(
     async (opts?: { readonly silent?: boolean; readonly signal?: AbortSignal }) => {
       setLastQuotaCheck(null);
+      setProof(undefined);
       setFeedback(null);
       if (!opts?.silent) {
         setPhase("LOADING");
@@ -137,6 +131,7 @@ export function PlansView(props: PortalScreenProps) {
         if (!opts?.silent) {
           announce(loadedAnnouncementRef.current);
         }
+        return result;
       } catch (err) {
         if (opts?.signal?.aborted) {
           return;
@@ -176,23 +171,17 @@ export function PlansView(props: PortalScreenProps) {
     };
   }, [loadWorkspace]);
 
-  const effectivePermitted = useMemo(() => {
-    const set = new Set<string>(permittedActions);
-    if (projection) {
-      for (const action of projection.permitted_actions) {
-        set.add(action);
-      }
-    }
-    return set;
-  }, [permittedActions, projection]);
-
-  const canManagePlan =
-    effectivePermitted.has("portal.plan.manage") ||
-    effectivePermitted.has("plan.change") ||
-    effectivePermitted.has("tenant.manage");
-
+  const plan = projection?.entitlements;
+  const fixture = activeTenantId === "proj-alpha" ? "pol-alpha-plan" :
+    activeTenantId === "proj-beta" ? "pol-beta-plan" : null;
+  const initial = plan?.last_change_reason === null && plan.plan_tier === "FREE";
+  const reason = initial ? "TEST_PLAN_ASSIGN" : "TEST_PLAN_CHANGE";
+  const canManagePlan = !!fixture && !!plan && plan.tenant_id === activeTenantId &&
+    plan.plan_id === fixture && plan.billing_payments_enabled === false &&
+    plan.entitlement_grants_admin_rights === false && Number.isSafeInteger(plan.version) &&
+    plan.version > 0 && projection?.permitted_actions.includes("portal.plan.manage") === true;
+  const intent = (tier: PlanTier) => `${fixture}-${reason}-${tier}-v${plan?.version}`;
   const isOffline = phase === "OFFLINE_LIMITED";
-  const hasStepUpProof = planProofId.trim().length > 0;
 
   const runAction = useCallback(
     async (
@@ -222,7 +211,7 @@ export function PlansView(props: PortalScreenProps) {
             err.code === "STEP_UP_EXPIRED" ||
             err.code === "CHALLENGE_EXPIRED"
           ) {
-            setPlanProofId("");
+            setProof(undefined);
           }
           if (isVersionConflictCode(err.code)) {
             await loadWorkspace({ silent: true });
@@ -273,43 +262,43 @@ export function PlansView(props: PortalScreenProps) {
     ],
   );
 
-  const handleMintPlanStepUp = useCallback(() => {
-    void runAction(
-      async () => {
-        const proofId = await mintPortalStepUpProof(
-          activeTenantId,
-          "CR-19.plan.change.v1",
-          projection?.entitlements.plan_id,
-        );
-        setPlanProofId(proofId);
-        return copy.plans.planStepUpMinted;
-      },
-      { reloadAfter: false },
-    );
-  }, [activeTenantId, copy.plans.planStepUpMinted, projection, runAction]);
+  function handleMintPlanStepUp(tier: PlanTier) {
+    if (!canManagePlan || phase !== "READY" || (!initial && tier === plan?.plan_tier)) return;
+    void runAction(async () => {
+      setProof(undefined);
+      const target = intent(tier);
+      const id = await mintPortalStepUpProof(activeTenantId, "CR-19.plan.change.v1", target);
+      if (!id?.trim()) throw Error();
+      setProof({ id, intent: target });
+      return copy.plans.planStepUpMinted;
+    }, { reloadAfter: false });
+  }
 
-  const handleChangePlan = useCallback(
-    (targetPlan: PlanTier, reasonCode: string) => {
-      void runAction(async () => {
-        const res = await changeTenantPlan(activeTenantId, {
-          targetPlan,
-          reasonCode,
-          expectedVersion: Math.max(1, projection?.entitlements.version ?? 1),
-          stepUpProofId: planProofId,
+  function handleChangePlan(tier: PlanTier) {
+    if (!canManagePlan || !plan || phase !== "READY" || !proof || proof.intent !== intent(tier)) return;
+    void runAction(async () => {
+      setProof(undefined);
+      let confirmed = false;
+      try {
+        const { result } = await changeTenantPlan(activeTenantId, {
+          targetPlan: tier, reasonCode: reason, expectedVersion: plan.version, stepUpProofId: proof.id,
         });
-        setPlanProofId("");
-        setLastQuotaCheck(null);
-        return `${copy.plans.planChangedPrefix} ${res.result.plan_tier}`;
-      });
-    },
-    [
-      activeTenantId,
-      copy.plans.planChangedPrefix,
-      planProofId,
-      projection,
-      runAction,
-    ],
-  );
+        confirmed = result.previous_tier === plan.plan_tier && result.plan_tier === tier &&
+          result.version === plan.version + 1 && result.entitlements.tenant_id === activeTenantId &&
+          result.entitlements.plan_id === plan.plan_id;
+      } finally {
+        const current = (await loadWorkspace({ silent: true }))?.entitlements;
+        confirmed = confirmed && !!current && current.plan_id === plan.plan_id &&
+          current.plan_tier === tier && current.version === plan.version + 1 &&
+          current.last_change_reason === reason && current.billing_payments_enabled === false &&
+          current.entitlement_grants_admin_rights === false && current.downgrade_preserved_data === true;
+      }
+      if (!confirmed) throw Error();
+      return locale === "ru"
+        ? (initial ? "Тестовый тариф назначен" : "Тестовый тариф изменён") + " · " + tier
+        : (initial ? "Test plan assigned" : "Test plan changed") + " · " + tier;
+    }, { reloadAfter: false });
+  }
 
   return (
     <section
@@ -466,7 +455,10 @@ export function PlansView(props: PortalScreenProps) {
               locale={locale}
               busy={busy || isOffline}
               canManagePlan={canManagePlan}
-              hasStepUpProof={hasStepUpProof}
+              key={projection.entitlements.version}
+              initialAssignment={initial}
+              onResetProof={() => { setProof(undefined); setFeedback(null); }}
+              hasStepUpProof={!!proof}
               entitlements={projection.entitlements}
               lastQuotaCheck={lastQuotaCheck}
               auditLog={projection.audit_log ?? []}

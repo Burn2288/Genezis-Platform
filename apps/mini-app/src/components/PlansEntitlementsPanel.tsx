@@ -65,11 +65,10 @@ export interface PlansEntitlementsPanelProps {
     quotaKind: "rules" | "resources" | "exports",
     delta: number,
   ) => void;
-  readonly onMintPlanStepUp: () => void;
-  readonly onChangePlan: (
-    targetPlan: "FREE" | "PRO" | "ENTERPRISE",
-    reasonCode: string,
-  ) => void;
+  readonly onMintPlanStepUp: (tier: PlanTier) => void;
+  readonly onResetProof: () => void;
+  readonly initialAssignment: boolean;
+  readonly onChangePlan: (tier: PlanTier) => void;
 }
 
 interface PlansEntitlementsCopy {
@@ -295,7 +294,7 @@ export function PlansEntitlementsPanel({
   lastQuotaCheck,
   auditLog,
   onCheckQuota,
-  onMintPlanStepUp,
+  onMintPlanStepUp, onResetProof, initialAssignment,
   onChangePlan,
 }: PlansEntitlementsPanelProps) {
   const copy = COPY[locale];
@@ -303,7 +302,7 @@ export function PlansEntitlementsPanel({
   const [quotaKind, setQuotaKind] = useState<"rules" | "resources" | "exports">("rules");
   const [deltaInput, setDeltaInput] = useState<string>("1");
   const [targetTier, setTargetTier] = useState<"FREE" | "PRO" | "ENTERPRISE">("PRO");
-  const [reasonCode, setReasonCode] = useState<string>("PLAN_TIER_UPDATE");
+  const unchanged = !initialAssignment && targetTier === entitlements?.plan_tier;
 
   const parsedDelta = Number(deltaInput);
   const validDelta = Number.isInteger(parsedDelta) && parsedDelta >= 1 && parsedDelta <= 0xffffffff;
@@ -495,86 +494,35 @@ export function PlansEntitlementsPanel({
         </div>
       </div>
 
-      <div className="stack-sm">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "6px",
-          }}
-        >
-          <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.changeHeading}</h3>
-          <StatusBadge
-            tone={hasStepUpProof ? "ok" : "warn"}
-            icon={hasStepUpProof ? "✓" : "!"}
-            label={hasStepUpProof ? copy.stepUpReady : copy.stepUpMissing}
-          />
-        </div>
-
-        {!canManagePlan ? (
-          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
-            {copy.manageRestrictedHint}
-          </p>
-        ) : null}
-
-        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          <span className="field-label">{copy.targetTierLabel}</span>
-          <select
-            className="field-select"
-            data-testid="plans-target-tier-select"
-            value={targetTier}
-            disabled={busy}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "FREE" || v === "PRO" || v === "ENTERPRISE") {
-                setTargetTier(v);
-              }
-            }}
-            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-          >
-            {tiers.map((tier) => <option key={tier} value={tier}>{tier}</option>)}
-          </select>
-        </label>
-
-        <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          <span className="field-label">{copy.reasonLabel}</span>
-          <input
-            type="text"
-            className="field-input"
-            value={reasonCode}
-            disabled={busy}
-            onChange={(e) => setReasonCode(e.target.value)}
-            style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-          />
-        </label>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          <button
-            type="button"
-            className="btn touch-target"
-            data-testid="plans-stepup-btn"
-            disabled={busy || !canManagePlan}
-            onClick={() => onMintPlanStepUp()}
-            style={{ minHeight: "44px", minWidth: "44px" }}
-          >
-            {copy.stepUpBtn}
+      {canManagePlan && entitlements && (
+        <section className="stack-sm" data-testid="test-plan-management">
+          <h3>{initialAssignment
+            ? (ru ? "Назначить тестовый тариф" : "Assign test plan")
+            : (ru ? "Изменить тестовый тариф" : "Change test plan")}</h3>
+          <p>{ru ? "Тестовый проект" : "Test project"} · {entitlements.tenant_id}</p>
+          <p>{ru ? "Платежи отключены. Тариф не меняет права доступа."
+            : "Billing is disabled. Plan changes do not affect permissions."}</p>
+          <label>{copy.targetTierLabel}
+            <select className="field-select" data-testid="plans-target-tier-select" value={targetTier}
+              disabled={busy} onChange={e => {
+                onResetProof();
+                setTargetTier(e.target.value as PlanTier);
+              }}>
+              {tiers.map(tier => <option key={tier} value={tier}>{tier}</option>)}
+            </select>
+          </label>
+          <p>{entitlements.plan_tier} → {targetTier}</p>
+          {unchanged && <p>{ru ? "Выберите другой тариф." : "Select a different plan."}</p>}
+          <button type="button" className="btn touch-target" data-testid="plans-stepup-btn"
+            disabled={busy || unchanged || hasStepUpProof} onClick={() => onMintPlanStepUp(targetTier)}>
+            {ru ? "Подтвердить личность" : "Verify identity"}
           </button>
-          <button
-            type="button"
-            className="btn btn-primary touch-target"
-            data-testid="plans-change-btn"
-            disabled={busy || !canManagePlan || !hasStepUpProof}
-            onClick={() =>
-              onChangePlan(targetTier, reasonCode.trim() || "PLAN_TIER_UPDATE")
-            }
-            style={{ minHeight: "44px", minWidth: "44px" }}
-          >
-            {copy.changeBtn}
+          <button type="button" className="btn btn-primary touch-target" data-testid="plans-change-btn"
+            disabled={busy || unchanged || !hasStepUpProof} onClick={() => onChangePlan(targetTier)}>
+            {initialAssignment ? (ru ? "Назначить" : "Assign") : (ru ? "Изменить" : "Change")} · {targetTier}
           </button>
-        </div>
-      </div>
+        </section>
+      )}
 
       <div className="stack-xs">
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.auditHeading}</h3>
