@@ -221,7 +221,8 @@ const english = {
   "Статус учётной записи —": "Account status —",
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
-  "Введите Telegram ID целиком или ищите по доступным публичным именам профилей. Имя и username Telegram не сохраняются в реестре.": "Enter a full Telegram ID or search visible public profile names. The directory does not store Telegram names or usernames.",
+  "Введите имя из публичного профиля GENEZIS. Поиск по @username Telegram недоступен.": "Enter a public GENEZIS profile name. Telegram @username search is unavailable.",
+  "Введите Telegram ID целиком или укажите статус.": "Enter the full Telegram ID or a status.",
   "История обращений": "Ticket history",
   "Действия пользователя в журнале": "User actions in the audit log",
   "Нет доступных обращений.": "No accessible tickets.",
@@ -2690,7 +2691,9 @@ function Directory({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            <p>{t("Введите Telegram ID целиком или ищите по доступным публичным именам профилей. Имя и username Telegram не сохраняются в реестре.")}</p>
+            <p>{byName
+              ? t("Введите имя из публичного профиля GENEZIS. Поиск по @username Telegram недоступен.")
+              : t("Введите Telegram ID целиком или укажите статус.")}</p>
             <button disabled={busy || (byName && !search.trim())}>{t("Найти")}</button>
             {q && (
               <button type="button" disabled={busy} onClick={() => go("", 0, false)}>
