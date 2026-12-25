@@ -1,4 +1,4 @@
-import { sessionFetch } from "../api/sessionBoundary";
+import { rotateWhenIdle, sessionFetch } from "../api/sessionBoundary";
 /**
  * DEV-25 S2: Server-backed browser session state context.
  *
@@ -380,6 +380,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const [audienceBotId, setAudienceBotId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [sessionVersion, setSessionVersion] = useState<number>(1);
+  const [viewVersion, setViewVersion] = useState(1);
   const [capabilityVersion, setCapabilityVersion] = useState<number>(1);
   const [defaultTenantId, setDefaultTenantId] = useState<string | null>(
     () => readStoredScopeHint().tenantId,
@@ -412,6 +413,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     setAudienceBotId(null);
     setExpiresAt(null);
     setSessionVersion(1);
+    setViewVersion(1);
     setCapabilityVersion(1);
     setDefaultTenantId(null);
     setDefaultCommunityId(null);
@@ -495,6 +497,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setCapabilityVersion(env.result.capability_version);
       if (typeof env.result.version === "number" && env.result.version >= 1) {
         setSessionVersion(env.result.version);
+        if (env.result.version !== sessionVersion) setViewVersion(env.result.version);
       }
       setSessionExpiredNotice(false);
       setLastError(null);
@@ -514,7 +517,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [authenticated, bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup]);
+  }, [authenticated, bridgeInfo.isTelegram, clearLocalSession, nativeProjectSetup, sessionVersion]);
 
   const createNativeProject = useCallback(async (name: string): Promise<boolean> => {
     if (runtimeEnvironment !== "pilot" || !nativeBootstrapSession || !sessionId || entryInFlight.current || firstOwner?.phase === "UNKNOWN" || nativeProjectSetup) return false;
@@ -1200,6 +1203,12 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
         },
         { mutation: true },
       );
+      if (env.result.session_id !== sessionId || env.result.state !== "ACTIVE" ||
+          env.result.version !== sessionVersion + 1 ||
+          !Number.isFinite(Date.parse(env.result.expires_at))) {
+        clearLocalSession(true);
+        return false;
+      }
       setExpiresAt(env.result.expires_at);
       setSessionVersion(env.result.version);
       setLastCorrelationId(env.correlation_id);
@@ -1216,6 +1225,38 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       setLoading(false);
     }
   }, [authenticated, clearLocalSession, sessionId, sessionVersion]);
+
+  // A real interaction in the last two minutes can renew an unexpired
+  // Telegram session. Never keep an unattended window alive on a timer.
+  const attemptedRefresh = useRef<string | null>(null);
+  useEffect(() => {
+    if (!operatorUI || !authenticated || !bridgeInfo.isTelegram || !sessionId ||
+        !expiresAt || loading || ownerBootstrapRequired || nativeBootstrapSession) return;
+    const deadline = Date.parse(expiresAt);
+    const key = JSON.stringify([sessionId, sessionVersion]);
+    if (!Number.isFinite(deadline) || attemptedRefresh.current === key) return;
+    let timer: number | undefined;
+    const tryRefresh = () => {
+      timer = undefined;
+      const remaining = deadline - Date.now();
+      if (remaining <= 0 || remaining > 120000 || document.visibilityState !== "visible" ||
+          attemptedRefresh.current === key || !getCsrfToken()) return;
+      const request = rotateWhenIdle(refreshSession, getCsrfToken);
+      if (request) attemptedRefresh.current = key;
+    };
+    const activity = (event: Event) => {
+      if (!event.isTrusted || document.visibilityState !== "visible" ||
+          timer !== undefined || deadline - Date.now() > 120000) return;
+      timer = window.setTimeout(tryRefresh, 450);
+    };
+    const events = ["input", "keydown", "pointerdown", "wheel"];
+    for (const name of events) document.addEventListener(name, activity, true);
+    return () => {
+      window.clearTimeout(timer);
+      for (const name of events) document.removeEventListener(name, activity, true);
+    };
+  }, [operatorUI, authenticated, bridgeInfo.isTelegram, sessionId, sessionVersion,
+      expiresAt, loading, ownerBootstrapRequired, nativeBootstrapSession, refreshSession]);
 
   const revokeSession = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -1248,8 +1289,8 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     if (!authenticated || !subjectId) {
       return null;
     }
-    return `${subjectId}:${sessionId ?? "cookie"}:v${sessionVersion}:c${capabilityVersion}`;
-  }, [authenticated, capabilityVersion, sessionId, sessionVersion, subjectId]);
+    return `${subjectId}:${sessionId ?? "cookie"}:v${operatorUI ? viewVersion : sessionVersion}:c${capabilityVersion}`;
+  }, [authenticated, capabilityVersion, sessionId, sessionVersion, subjectId, operatorUI, viewVersion]);
 
   const value: SessionContextValue = useMemo(
     () => ({

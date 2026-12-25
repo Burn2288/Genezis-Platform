@@ -943,7 +943,7 @@ function AppWithSession() {
     }
   }, [goTo, session.handleUnauthenticated]);
 
-  const homeSessionIdentityKey =
+  const homeSessionIdentityKey = session.operatorUI ? session.sessionKey :
     session.authenticated && session.subjectId
       ? `${session.subjectId}:${session.sessionId ?? "cookie"}:v${session.sessionVersion}`
       : null;
