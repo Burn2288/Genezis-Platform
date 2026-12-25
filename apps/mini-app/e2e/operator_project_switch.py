@@ -13,6 +13,7 @@ COMMUNITY = 'ft-community-a'
 def check(browser, width, club):
     active = dict(project_id=A, community_id=COMMUNITY, name=club, state='ACTIVE',
                   version=2, step='resource', resource_id=None, binding_id=None, links_stale=False,
+                  recent_events=[dict(kind='edited', at=1700000030), dict(kind='connected', at=1700000020)],
                   description='', resource_count=4, problem_resources=[
                       dict(name='Лес', reason='rights', group=True),
                       dict(name='Озеро', reason='unconfirmed', group=False)],
@@ -78,9 +79,19 @@ def check(browser, width, club):
             if 'home.read' in path:
                 assert q['input'] == dict(community_id=COMMUNITY)
                 rights = ['portal.profile.self', 'portal.handle.self']
+                if width == 320:
+                    rights += ['portal.support.self', 'access.read']
                 return ok(dict(community_id=COMMUNITY, name=club, description='', publication_state='UNCONFIGURED',
                                actions=[], grant=dict(state='NONE'), observation='UNKNOWN',
                                permitted_actions=[dict(command_id=r, resource_id=None) for r in rights]))
+            if width == 320 and 'portal.projection' in path:
+                assert q['input'] == dict(community_id=COMMUNITY)
+                return ok(dict(tenant_id=A, community_id=COMMUNITY, subject_id='owner',
+                               permitted_actions=['portal.support.self'], tickets=[
+                                   dict(tenant_id=A, community_id=COMMUNITY, author_subject_id='owner')]))
+            if width == 320 and 'access.projection' in path:
+                return ok(dict(tenant_id=A, view='QUEUE', resource_id=None,
+                               permitted_actions=['access.read'], counts=dict(pending=3)))
             if 'resource.read' in path or 'binding.list' in path:
                 return ok(dict(items=[]))
             if 'custody.status' in path:
@@ -102,7 +113,14 @@ def check(browser, width, club):
     try:
         page.goto(BASE)
         row(club).wait_for()
-        navigate('Проекты')
+        expect(row(club)).to_contain_text('Карточка обновлена')
+        expect(row(club)).to_contain_text('Бот подключён')
+        if width == 320:
+            expect(row(club)).to_contain_text('Заявки на рассмотрении · 3')
+            expect(row(club)).to_contain_text('Мои обращения в списке · 1')
+        else:
+            expect(row(club)).not_to_contain_text('Заявки на рассмотрении')
+        expect(row(club)).to_be_in_viewport()
         assert not writes
         expect(row(DRAFT)).to_have_count(1)
         expect(main.locator('button.at-link:not(:has(.ft-project-name))').filter(has_text=DRAFT)).to_have_count(0)

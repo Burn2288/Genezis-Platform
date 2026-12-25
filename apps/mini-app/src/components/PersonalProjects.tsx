@@ -12,7 +12,7 @@ import {
   type Step,
   type Workspace,
 } from "../api/ftProjects";
-import { PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
+import { HomeProjectFacts, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
 import { ProjectConnection } from "./ProjectConnection";
 
 const messages = {
@@ -357,8 +357,10 @@ export function PersonalProjects({
                 ? copy.groupBot
                 : steps[p.step]}</>}
           </small>
+          {home && !busy && !error && p.state === "ACTIVE" && !p.links_stale &&
+            p.description !== undefined && <HomeProjectFacts project={p} />}
         </span>
-        {p.state === "STAGED"
+        {home && p.state === "ACTIVE" ? copy.openProject : p.state === "STAGED"
           ? copy.open
           : p.state === "DISABLED"
           ? copy.unavailable
@@ -442,6 +444,7 @@ export function PersonalProjects({
       : projects;
     return (
       <>
+        {preview.slice(0, 3).map(projectRow)}
         <section className="at-hero">
           <h2>{projects.length ? copy.projects : copy.community}</h2>
           <p>{projects.length ? copy.intro : copy.welcome}</p>
@@ -459,7 +462,6 @@ export function PersonalProjects({
         {problem}
         {!error && !data && <p role="status">{copy.loading}</p>}
         {data && !error && <AvailableRoles />}
-        {preview.slice(0, 3).map(projectRow)}
         {data && projects.length > 0 && (
           <button
             className="at-link"
