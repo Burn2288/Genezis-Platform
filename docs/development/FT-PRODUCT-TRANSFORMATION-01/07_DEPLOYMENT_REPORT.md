@@ -1,5 +1,11 @@
 # FUNCTIONAL_TEST · история подготовки
 
+## 25 декабря 2026 · 185fb0ed → 2a364f40
+
+[Сборка 51752144736](https://github.com/Burn2288/Genezis-Platform/actions/runs/51752144736) · исходники 2a364f4091b9bd937e51b6f21bd0d2891cf28fad · дерево 3a0769cddbb42ff02b106ea58f3f64731443ac1a. SHA256 c1558fa8c69d6f9712ac815ee2d529c7369e2505aabeec6353368fecff309a51. Авторизация до 2027-01-01 08:15:25 UTC.
+
+Состав и подпись проверены. В WSL два перехода и два отката с имитацией systemctl. Проверены ресурсы, совместимость миграций и читаемость дампа. VDS в 08:17:13 UTC после обновления контекста вернул 200 по readiness, /app/, JS, CSS, Telegram SDK и /v2/runtime. Core занимал 56 МиБ. Соседние боты, Docker, nginx и VPN без перезапуска.
+
 ## 25 декабря 2026 · bf171b91 → 185fb0ed
 
 [Сборка 51749811587](https://github.com/Burn2288/Genezis-Platform/actions/runs/51749811587) · исходники 185fb0ed5918df84117449812b598b27a79ee65e · дерево ae7a1aef4e95fe5f2c849cf656d8ecb109dbb16a. SHA256 комплекта 1d28d92be67539b0d8ad5a8ffccd1fe0410b6c7d3cc63da0e62a12480b37154d. Авторизация до 2027-01-01 07:51:02 UTC.

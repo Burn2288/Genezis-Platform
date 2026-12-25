@@ -1,0 +1,24 @@
+{
+  "status": "IN_PROGRESS",
+  "scope": "FUNCTIONAL_TEST",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "installed": {
+    "commit": "2a364f4091b9bd937e51b6f21bd0d2891cf28fad",
+    "tree": "3a0769cddbb42ff02b106ea58f3f64731443ac1a",
+    "run": 51752144736
+  },
+  "requirements": {
+    "total": 105,
+    "partial": 20,
+    "source_only": 85
+  },
+  "telegram": {
+    "project_created": true,
+    "active_session_beyond_900s": true,
+    "admin_panel_verified": false,
+    "device_binding_verified": false,
+    "group_delivery_verified": false
+  },
+  "main_merged": false
+}
