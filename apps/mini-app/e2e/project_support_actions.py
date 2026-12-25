@@ -34,6 +34,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     queue_allowed = False
     candidates = ['private-user', 'second']
     writes = []
+    review_attempts = []
+    basis = dict(restriction_id="own", resource_id="group", kind="MANUAL", reason_code="FLOOD")
 
     projection_label = 'График'
     def ticket(key, title, state='OPEN'):
@@ -101,8 +103,12 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             q = route.request.post_data_json
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
             assert q['input'] == dict(ticket_id='appeal', decision='UPHOLD', reason_code='Проверено')
-            assert q['expected_version'] == 2 and q['idempotency_key']
-            row.update(version=3, appeal_decision='UPHOLD', appeal_reason_code='Проверено', can_review=False)
+            assert q['expected_version'] == row['version'] and q['idempotency_key']
+            review_attempts.append(q['expected_version'])
+            if personal and len(review_attempts) == 1:
+                row.update(version=3)
+                return route.fulfill(status=409, json=dict(code='VERSION_CONFLICT', retryable=False))
+            row.update(version=row['version']+1, appeal_decision='UPHOLD', appeal_reason_code='Проверено', can_review=False)
             writes.append('REVIEW')
             return ok(dict(ticket=row, restriction=restrictions[0], state_version=21))
         if path.startswith('/v2/contracts/CR-11.ticket.'):
@@ -341,13 +347,21 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                                  subject_id='reader', appeal_ticket_id='appeal'))
         row = dict(ticket('appeal', 'Проверка ограничения', 'ASSIGNED'), kind='APPEAL',
                    author_subject_id='reader', assignee_id='private-user', restriction_id='own',
-                   version=2, can_review=True)
+                   version=2, can_review=True, review_basis=basis)
         tickets.append(row)
         queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+        expect(queue).to_contain_text('Основание ограничения · FLOOD')
         queue.get_by_label('Решение по апелляции').select_option('UPHOLD')
         queue.get_by_label('Основание решения').fill('Проверено')
         queue.get_by_role('button', name='Сохранить решение').click()
+        expect(queue).to_contain_text('подтвердите решение снова')
+        expect(queue.get_by_label('Решение по апелляции')).to_have_value('UPHOLD')
+        expect(queue.get_by_label('Основание решения')).to_have_value('Проверено')
+        assert review_attempts == [2] and 'REVIEW' not in writes
+        queue.get_by_role('button', name='Сохранить решение').click()
         expect(queue).to_contain_text('Решение сохранено')
+        expect(queue.get_by_label('Решение по апелляции')).to_have_count(0)
+        assert review_attempts == [2, 3]
         queue_allowed = False
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         expect(page.locator('body')).to_contain_text('Мои обращения')
@@ -436,7 +450,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     main.get_by_role('button', name=re.compile('Дополнить апелляцию')).click()
     expect(main).to_contain_text('Ожидает решения')
     row = tickets[-1]
-    row.update(author_subject_id='reader', assignee_id='private-user', can_review=True,
+    restrictions[0]['subject_id'] = 'reader'
+    row.update(author_subject_id='reader', assignee_id='private-user', can_review=True, review_basis=basis,
                version=2, state='ASSIGNED')
     rights = ['portal.support.read', 'portal.support.team', 'portal.support.appeal']
     open_support()

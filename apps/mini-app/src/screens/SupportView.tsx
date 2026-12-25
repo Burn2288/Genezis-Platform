@@ -246,6 +246,7 @@ type QueueTicket = SupportTicketWire & {
   can_note?: boolean;
   diagnostic_operations?: string[];
   can_review?: boolean;
+  review_basis?: {restriction_id:string; resource_id:string; kind:string; reason_code:string};
   can_close?: boolean;
   can_reopen?: boolean;
   escalation_target?: string;
@@ -299,6 +300,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
   const ru = locale === "ru";
   const text = personalCopy[locale];
   const [page, setPage] = useState<QueuePage>();
+  const [draft, setDraft] = useState<{id:string; decision:AppealDecision; reason:string}>();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [kind, setKind] = useState("");
@@ -315,6 +317,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
     setMessage("");
     setPending(true);
     setPage(undefined);
+    setDraft(undefined);
+    let conflict = false;
     try {
       let messageId = "";
       const matches = (t: SupportTicketWire) => {
@@ -323,6 +327,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
         if (action.kind === "link") return t.state === ticket.state &&
           t.linked_diagnostics?.some(d => d.visibility === "OP_REDACTED" && d.operation_id === action.operation);
         if (action.kind === "review") return t.kind === "APPEAL" && t.restriction_id === ticket.restriction_id &&
+          t.author_subject_id === ticket.author_subject_id && t.state === ticket.state &&
           t.appeal_decision === action.decision && t.appeal_reason_code === action.reason;
         if (action.kind === "close") return t.state === "CLOSED" && t.resolution_note === action.note;
         if (action.kind === "reopen") return reopened(t, ticket, viewer, action.body);
@@ -340,11 +345,19 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           if (!ticket.diagnostic_operations?.includes(action.operation)) throw new Error();
           saved = (await linkTicketDiagnostic(tenant, {...meta, operationId:action.operation})).result.ticket;
         } else if (action.kind === "review") {
-          const {result} = await reviewSupportAppeal(tenant, {...meta, decision:action.decision, reasonCode:action.reason});
-          if (result.restriction.restriction_id !== ticket.restriction_id ||
-              result.restriction.tenant_id !== tenant || result.restriction.community_id !== community ||
-              result.restriction.appeal_ticket_id !== ticket.ticket_id) throw new Error();
-          saved = result.ticket;
+          try {
+            const {result} = await reviewSupportAppeal(tenant, {...meta, decision:action.decision, reasonCode:action.reason});
+            if (result.restriction.restriction_id !== ticket.restriction_id ||
+                result.restriction.tenant_id !== tenant || result.restriction.community_id !== community ||
+                result.restriction.subject_id !== ticket.author_subject_id ||
+                result.restriction.appeal_ticket_id !== ticket.ticket_id) throw new Error();
+            saved = result.ticket;
+          } catch (error) {
+            if (!isApiError(error) || error.httpStatus !== 409) throw error;
+            // Re-read only. A changed version always requires a new confirmation.
+            conflict = true;
+            saved = ticket;
+          }
         } else if (action.kind === "close") {
           saved = (await closeSupportTicket(tenant, {...meta, resolutionNote: action.note})).result.ticket;
         } else if (action.kind === "reopen") {
@@ -360,7 +373,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           saved = (await escalateSupportTicket(tenant, {...meta, targetQueueId: action.target,
             reasonCode: action.reason})).result.ticket;
         }
-        if (!matches(saved)) throw new Error();
+        if (!conflict && !matches(saved)) throw new Error();
       }
       const {result} = await callContract<QueuePage>("CR-11.ticket.list.v1", {
         request_id: newRequestId("req-queue"),
@@ -373,6 +386,16 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           !Array.isArray(result.tickets) || !result.tickets.every(t => t.tenant_id === tenant &&
             t.community_id === community && Number.isSafeInteger(t.version) && t.version > 0)) throw new Error();
       setPage(result);
+      if (conflict && ticket && action?.kind === "review") {
+        const current = result.tickets.find(t => t.ticket_id === ticket.ticket_id &&
+          t.author_subject_id === ticket.author_subject_id && t.restriction_id === ticket.restriction_id &&
+          t.kind === "APPEAL" && t.assignee_id === viewer && t.can_review === true && !t.appeal_decision);
+        if (current) setDraft({id:current.ticket_id, decision:action.decision, reason:action.reason});
+        setMessage(current ? (ru ? "Обращение изменилось. Проверьте данные и подтвердите решение снова."
+          : "Ticket changed. Review the details and confirm again.")
+          : (ru ? "Обращение изменилось. Решение не подтверждено." : "Ticket changed. Decision unconfirmed."));
+        return;
+      }
       if (action) {
         if (!result.tickets.some(matches)) throw new Error();
         if (action.kind === "close" || action.kind === "reopen") {
@@ -433,6 +456,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
         const age = Math.max(0, Math.floor((Date.now() - Date.parse(t.created_at)) / 60000));
         const operations = Array.isArray(t.diagnostic_operations)
           ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
+        const basis = t.review_basis;
+        const review = draft?.id === t.ticket_id ? draft : undefined;
         const options = page.assignees.filter(id => id !== t.assignee_id);
         return <article key={t.ticket_id} style={{minWidth:0}}>
           <h3>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</h3>
@@ -456,6 +481,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
             </form>}
           {t.can_review === true && t.kind === "APPEAL" && t.restriction_id && !t.appeal_decision &&
             t.assignee_id === viewer && t.author_subject_id !== viewer &&
+            ["OPEN","ASSIGNED","REOPENED"].includes(t.state) && basis?.restriction_id === t.restriction_id &&
             <form onSubmit={event => {
               event.preventDefault();
               const fields = new FormData(event.currentTarget);
@@ -464,8 +490,13 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
               if (reason && (decision === "UPHOLD" || decision === "REDUCE" || decision === "OVERTURN"))
                 void refresh(t, {kind:"review", decision, reason});
             }}>
+              <h4>{ru ? "Рассмотреть апелляцию" : "Review appeal"}</h4>
+              <p>{ru ? "Ограничение" : "Restriction"} · {basis.kind} · {basis.resource_id}</p>
+              <p>{ru ? "Основание ограничения" : "Restriction reason"} · {basis.reason_code}</p>
+              <p>{ru ? "Решение сохранится в обращении. Действующая мера останется без изменений." :
+                "The decision is recorded on the ticket. The current measure remains unchanged."}</p>
               <label>{ru ? "Решение по апелляции" : "Appeal decision"}
-                <select name="decision" style={field} required defaultValue="" disabled={disabled}>
+                <select name="decision" style={field} required defaultValue={review?.decision ?? ""} disabled={disabled}>
                   <option value="" disabled>{ru ? "Выберите решение" : "Select a decision"}</option>
                   <option value="UPHOLD">{ru ? "Оставить меру в силе" : "Uphold"}</option>
                   <option value="REDUCE">{ru ? "Смягчить меру" : "Reduce"}</option>
@@ -473,7 +504,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
                 </select>
               </label>
               <label>{ru ? "Основание решения" : "Decision reason"}
-                <input name="reason" required maxLength={64} style={field} disabled={disabled} />
+                <input name="reason" defaultValue={review?.reason ?? ""} required maxLength={64} style={field} disabled={disabled} />
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Сохранить решение" : "Save decision"}</button>
             </form>}
