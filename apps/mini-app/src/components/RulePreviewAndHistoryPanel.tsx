@@ -738,6 +738,34 @@ export function RulePreviewAndHistoryPanel({
 
 export default RulePreviewAndHistoryPanel;
 
+const warningStates = {
+  QUEUED: ["В очереди", "Queued"],
+  RUNNING: ["В обработке", "Processing"],
+  UNKNOWN: ["Исход неизвестен", "Unknown outcome"],
+  CONFIRMED: ["Подтверждена запись операции", "Operation record confirmed"],
+  CANCELLED: ["Отменено", "Cancelled"],
+  FAILED: ["Ошибка", "Failed"],
+  SUPERSEDED: ["Заменено", "Superseded"],
+  EXPIRED: ["Срок истёк", "Expired"],
+} as const;
+
+function WarningOperations({ count, states, ru }: {
+  count: number; states?: readonly (string | null)[]; ru: boolean;
+}) {
+  if (!count) return null;
+  const valid = Array.isArray(states) && states.length === count && count <= 8;
+  const unavailable = ru ? "Нет проверенной записи" : "No verified record";
+  return <div data-testid="warning-operations">
+    <strong>{ru ? "Предупреждения участнику" : "Member warnings"}</strong>
+    {valid ? states.map((state, index) => <div key={index}>
+      {index + 1} · {typeof state === "string" && Object.prototype.hasOwnProperty.call(warningStates, state)
+        ? warningStates[state as keyof typeof warningStates][ru ? 0 : 1] : unavailable}
+    </div>) : <div>{unavailable}</div>}
+    <small>{ru ? "Показан статус в очереди. Канал отправки не подключён, доставка не подтверждена."
+      : "Outbox status only. The sender is not connected and delivery is unconfirmed."}</small>
+  </div>;
+}
+
 function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolean; onCorrect?: (kind: string) => void }) {
   const [version, choose] = useState("");
   const history = rule.matches;
@@ -765,6 +793,8 @@ function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolea
           {rows.map((item, index) => <li key={index} data-testid="match-entry">
             <strong>v{item.version}</strong> · <time dateTime={item.at}>{item.at}</time>
             <div>{ru ? "Запланировано действий" : "Planned actions"} · {item.planned_actions}</div>
+            <WarningOperations ru={ru} states={item.warning_operations}
+              count={published.find(v => v.version === item.version)?.spec.actions.filter(a => a.type === "warn").length ?? 0} />
             <details data-testid="review-match">
               <summary>{ru ? "Пересмотреть возможное ложное срабатывание" : "Review a possible false positive"}</summary>
               {(() => {

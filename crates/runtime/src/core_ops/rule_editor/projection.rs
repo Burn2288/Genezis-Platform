@@ -704,6 +704,7 @@ mod tests {
 pub(super) fn attach_matches(
     outcome: &mut RuleEditorOutcome,
     ledger: &crate::rule_automation::model::CausalState,
+    outbox: &crate::effect_outbox::model::OutboxState,
     tenant: &str,
     resource: &str,
     now: i64,
@@ -738,7 +739,7 @@ pub(super) fn attach_matches(
 
     // Keep at most 50 newest matches per rule. No input, actor, subject,
     // provider identifiers or action payloads leave the aggregate.
-    let mut recent = BTreeMap::<String, BinaryHeap<Reverse<(i64, u64, u64, &'static str)>>>::new();
+    let mut recent = BTreeMap::<String, BinaryHeap<Reverse<(i64, u64, u64, &'static str, &str)>>>::new();
     for (id, commit) in &ledger.commits {
         if commit.status != CommitStatus::Match || commit.id != *id || commit.committed_at > now
             || !(1..=8).contains(&commit.committed_intents)
@@ -774,19 +775,41 @@ pub(super) fn attach_matches(
             continue;
         }
         let items = recent.entry(key.0).or_default();
-        items.push(Reverse((commit.committed_at, *version, commit.committed_intents, kind)));
+        items.push(Reverse((commit.committed_at, *version, commit.committed_intents, kind, plan.id.as_str())));
         if items.len() > 50 { items.pop(); }
     }
     for rule in rules {
         let Some(id) = rule["rule_id"].as_str() else { continue };
         let entries = recent.remove(id).unwrap_or_default().into_sorted_vec();
-        rule["matches"] = Value::Array(entries.into_iter().filter_map(|Reverse((at, version, count, kind))| {
+        rule["matches"] = Value::Array(entries.into_iter().filter_map(|Reverse((at, version, count, kind, plan_id))| {
+            let plan = ledger.plans.get(plan_id)?;
+            let ev = ledger.evaluations.get(&plan.evaluation_id)?;
+            let mut warnings = Vec::new();
+            for (ordinal, item_id) in plan.item_ids.iter().enumerate() {
+                let item = ledger.items.get(item_id)?;
+                if item.id != *item_id || item.plan_id != plan.id || item.resource_id != resource
+                    || item.subject_id != ev.input.subject_id || usize::from(item.ordinal) != ordinal
+                {
+                    return None;
+                }
+                if !matches!(item.action, crate::rules::model::RuleAction::Warn) { continue; }
+                let status = item.outbox.as_ref()
+                    .filter(|_| item.state == crate::rule_automation::model::PlanItemState::Admitted)
+                    .and_then(|link| crate::effect_outbox::creation::warning_operation(
+                        outbox, &crate::rule_automation::bridge::plan_request(ev, item),
+                        &ev.initiator, link,
+                    ));
+                // Even CONFIRMED can be a synthetic operation. The live adapter
+                // has no automation.warn route or member message receipt.
+                warnings.push(status);
+            }
             let utc = chrono::DateTime::<chrono::Utc>::from_timestamp(at, 0)?;
             Some(json!({
                 "version": version,
                 "at": utc.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
                 "planned_actions": count,
                 "fact_kind": kind,
+                "warning_operations": warnings,
             }))
         }).collect());
     }

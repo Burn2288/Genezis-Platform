@@ -219,9 +219,13 @@ function NotificationSettings({ spec, ru, disabled, change }: {
       : "Saving and preview send nothing. The event determines the recipient. RuleSpec has no message or channel settings."}</p>
     <button type="button" className="btn" data-testid="toggle-warning"
       disabled={disabled || !validDraft(next)} onClick={() => change(next)}>{toggleLabel}</button>
+    {warnings > 0 && <p role="status" data-testid="warning-channel">
+      {ru ? "Канал отправки предупреждений участникам не подключён. Статус операции доступен в истории срабатываний."
+        : "Member warning delivery is not connected. Check the operation in match history."}
+    </p>}
     {warnings > 0 && spec.trigger === "MODERATION_FACT" && <>
-      <p>{ru ? "Для антифлуда сервер повторно проверяет лимит одного предупреждения участнику за 24 часа в сообществе."
-        : "For flood alerts the server rechecks the limit of one warning per member per community in 24 hours."}</p>
+      <p>{ru ? "Для антифлуда действует лимит одного предупреждения участнику за 24 часа в сообществе. Предварительное разрешение не подтверждает отправку."
+        : "Flood warnings are limited to one per member per community in 24 hours. Preliminary eligibility does not confirm dispatch."}</p>
       <p>{ru
         ? "Сохраните черновик и сравните два примера флуда в предпросмотре. В обоих 8 сообщений, но разрешение на предупреждение разное."
         : "Save the draft and compare both flood samples in preview. Each has 8 messages but different notification eligibility."}</p>
