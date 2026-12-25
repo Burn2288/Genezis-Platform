@@ -10,6 +10,46 @@ pub(crate) mod entry;
 pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
     tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
 }
+
+// Only after the live activation handler has verified and committed its signed
+// observation in this UOW. A catalogue entry is not a grant or a Telegram URL.
+pub(crate) fn catalog_primary(state: &mut MfaState, binding_id: &str) -> Result<()> {
+    use super::spaces::model::{SpaceKind, SpaceResourceRecord};
+    let binding = state.byob.bindings.get(binding_id).ok_or(DENIED)?;
+    let tenant = &binding.project_id;
+    if !is_personal_project(state, tenant) {
+        return Ok(());
+    }
+    let id = &binding.primary_resource_id;
+    let managed = state.management_ops.resources.get(id).ok_or(DENIED)?;
+    let record = state.byob.resources.records.get(id).ok_or(DENIED)?;
+    let home = state.ux_home.projects.get(tenant).ok_or(DENIED)?;
+    if binding.id != binding_id || binding.status != crate::byob::model::BindingStatus::Active
+        || record.target.binding_id != binding_id || record.target.project_id != *tenant
+        || record.target.resource_id != *id || record.target.binding_version != binding.version
+        || record.target.binding_epoch != binding.epoch || record.target.bot_id != binding.bot_id
+        || managed.tenant_id != *tenant || managed.community_id != home.community_id
+        || managed.role != "PRIMARY" || managed.resource_id != *id || managed.resource_type != "GROUP"
+        || managed.evidence_id.is_none() || managed.evidence_id != binding.control_evidence_id
+        || managed.provider_chat_id.as_ref() != Some(&record.provider_chat_id)
+    {
+        return Err(DENIED);
+    }
+    if let Some(existing) = state.spaces.resources.get(id) {
+        return (existing.resource_id == *id && existing.tenant_id == *tenant
+            && existing.community_id == home.community_id && existing.kind == SpaceKind::PrivateChat
+            && existing.acl_scope == "PRIVATE_RESOURCE" && !existing.navigation_only)
+            .then_some(()).ok_or(CONFLICT);
+    }
+    state.spaces.resources.insert(id.clone(), SpaceResourceRecord {
+        resource_id: id.clone(), tenant_id: tenant.clone(), community_id: home.community_id.clone(),
+        name: managed.name.clone(), description: String::new(), kind: SpaceKind::PrivateChat,
+        acl_scope: "PRIVATE_RESOURCE".into(), navigation_only: false, interest_tags: vec![],
+        parent_resource_id: None, topic_thread_id: None,
+        created_at_secs: managed.created_at_secs, updated_at_secs: managed.updated_at_secs,
+    });
+    Ok(())
+}
 mod personal;
 pub(crate) use personal::{editor_owner, editor_allowed};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};

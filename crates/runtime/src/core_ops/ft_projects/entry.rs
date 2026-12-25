@@ -373,6 +373,20 @@ mod tests {
         (s, id)
     }
     #[test]
+    fn primary_catalog_is_private_scoped_and_does_not_issue_access() {
+        let (mut state, tenant) = fixture();
+        let grants = state.spaces.grants.clone();
+        crate::core_ops::ft_projects::catalog_primary(&mut state, "binding").unwrap();
+        let row = &state.spaces.resources[RID];
+        assert_eq!(row.tenant_id, tenant);
+        assert_eq!(row.acl_scope, "PRIVATE_RESOURCE");
+        assert_eq!(state.spaces.grants, grants);
+        state.spaces.resources.get_mut(RID).unwrap().tenant_id = "other".into();
+        assert!(crate::core_ops::ft_projects::catalog_primary(&mut state, "binding").is_err());
+        assert_eq!(state.spaces.resources[RID].tenant_id, "other");
+    }
+
+    #[test]
     fn owner_projection_is_read_only_and_scoped() {
         let (s, id) = fixture();
         let ctx = ctx();

@@ -1,6 +1,7 @@
 //! POST FT.commands.v1. Browser dispatch must authenticate cookie, origin and CSRF.
 //! Worker input is trusted provider JSON only. Never expose reserve/finish via HTTP.
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod member_group;
 use crate::{
     authority::{
         model::{Action, ProjectStatus, ResourceStatus, Role, Scope, Status},

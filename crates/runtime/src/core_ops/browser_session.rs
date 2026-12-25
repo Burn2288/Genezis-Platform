@@ -5017,6 +5017,13 @@ impl BrowserSessionService {
                     )?
                 };
                 if outcome.mutated {
+                    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                    if child_id == "CR-01.binding.activate.v1" {
+                        let binding = req_val.pointer("/input/binding_id").and_then(Value::as_str)
+                            .ok_or(ManagementError::invalid_request("BINDING_ID_REQUIRED"))?;
+                        super::ft_projects::catalog_primary(&mut locked.state, binding)
+                            .map_err(ManagementError::forbidden)?;
+                    }
                     let (completion, _) = mfa_store::write_op(
                         &mut uow,
                         locked,
@@ -6165,11 +6172,45 @@ impl BrowserSessionService {
             security_references,
         };
 
-        let dispatch_res =
-            spaces::dispatch_spaces_contract(child_id, &mut locked.state, &ctx, req_val);
+        let dispatch_res = match req_tenant_id {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            Some(id) if child_id == "CR-01.initial_spaces.publish.v1"
+                && super::ft_projects::is_personal_project(&locked.state, id) =>
+            {
+                if self.environment != "pilot" || !self.ft_operator_profile()?
+                    || session.telegram_user_id.is_none() || self.live_management.is_none()
+                {
+                    return Err(BrowserSessionError::Forbidden("FT_INITIAL_SPACES_DENIED"));
+                }
+                let actor = self.ft_scoped_actor(
+                    &mut uow, &session.session_id, &session.access_token_hash,
+                ).await?;
+                if actor.subject_id() != session.subject_id || actor.tenant_id() != Some(id) {
+                    return Err(BrowserSessionError::Forbidden("FT_INITIAL_SPACES_DENIED"));
+                }
+                let clock = uow.db_utc().await
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                let proof = super::ft_connection::Publication::bind_spaces(
+                    &locked.state, &actor, &uow, &clock, req_val,
+                ).map_err(|_| BrowserSessionError::Forbidden("FT_INITIAL_SPACES_DENIED"))?;
+                spaces::policy::publish_personal(&mut locked.state, &ctx, req_val, proof)
+            }
+            _ => spaces::dispatch_spaces_contract(child_id, &mut locked.state, &ctx, req_val),
+        };
 
         match dispatch_res {
             Ok(outcome) => {
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                let outcome = if child_id == "CR-03.spaces.projection.v1"
+                    && self.environment == "pilot" && session.telegram_user_id.is_some()
+                    && self.ft_operator_profile()?
+                {
+                    let mut view = outcome;
+                    super::ft_commands::member_group::attach(
+                        &locked.state, &ctx, req_val, &mut view.envelope,
+                    );
+                    view
+                } else { outcome };
                 if outcome.mutated || seeded {
                     let rcpt = fresh_id("dev31-spaces")?;
                     let op_name = spaces::dev31_audit_operation_name(child_id);

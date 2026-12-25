@@ -122,7 +122,8 @@ fn current(
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
         // The dedicated intent builder validates the community and draft.
-        "CR-04.form.publish.v1" | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
+        "CR-04.form.publish.v1" | "CR-01.initial_spaces.publish.v1"
+        | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
         "CR-06.migration.plan.v1" | "CR-06.migration.start.v1" | "CR-06.migration.pause.v1"
         | "CR-06.migration.resume.v1" | "CR-06.migration.cancel.v1" => Some(target),
         "CR-01.resource.register.v1" if target == tenant => None,
@@ -305,6 +306,8 @@ pub(crate) fn execute(
         super::management_ops::ft_revoke_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-04.form.publish.v1" {
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
+    } else if env.command_id == "CR-01.initial_spaces.publish.v1" {
+        super::spaces::policy::ft_publication_intent(state, actor, uow, clock, &request)
     } else {
         super::management_ops::native_management_intent(
             state,
@@ -355,6 +358,15 @@ pub(crate) struct Publication {
 }
 
 impl Publication {
+    pub(crate) fn bind_spaces(
+        state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+        request: &Value,
+    ) -> Check<Self> {
+        let (intent, _) = super::spaces::policy::ft_publication_intent(state, actor, uow, clock, request)
+            .map_err(|_| DENIED)?;
+        Self::from_intent(state, actor, clock, request, &intent)
+    }
+
     pub(crate) fn bind(
         state: &MfaState,
         actor: &VerifiedActor,
@@ -365,8 +377,15 @@ impl Publication {
         let (intent, _) =
             super::management_ops::ft_publication_intent(state, actor, uow, clock, request)
                 .map_err(|_| DENIED)?;
+        Self::from_intent(state, actor, clock, request, &intent)
+    }
+
+    fn from_intent(
+        state: &MfaState, actor: &VerifiedActor, clock: &DbUtc, request: &Value,
+        intent: &IntentBinding,
+    ) -> Check<Self> {
         let now = clock.value().timestamp();
-        let (scope, intent) = current(state, actor, &intent, now)?;
+        let (scope, intent) = current(state, actor, intent, now)?;
         Ok(Self {
             scope,
             session: actor.session_id().into(),
