@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
-    errors, calls = [], []
+    errors, calls, checks = [], [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
 
     def serve(route):
@@ -48,6 +48,14 @@ with sync_playwright() as pw:
                            community_id=COMMUNITY, presentation_role='OWNER', default_locale='ru')
             return ok(dict(subject_id=actor, projects=[project], active_project_id=TENANT,
                            active_community_id=COMMUNITY))
+        if 'FT.connection' in path:
+            assert q['op'] == 'confirm' and q['command_id'] == 'CR-12.capability.invite.v1'
+            req = q['request']
+            assert req['scope'] == SCOPE and 'security_references' not in req
+            assert req['input'] == dict(recipient_selector='subj-tg-222', role_label='MODERATOR',
+                                        capabilities=['team.read'])
+            checks.append(q['op'])
+            return route.fulfill(status=403, json={})
         assert q['scope'] == SCOPE
         if 'home.read' in path:
             return ok(dict(community_id=COMMUNITY, name='Читатели', description='', publication_state='PUBLISHED',
@@ -91,10 +99,23 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=width, height=height))
         expect(main.get_by_text('Участники · 1', exact=True)).to_be_in_viewport()
         expect(main.get_by_role('button')).to_have_count(1)
-        main.locator('summary').click()
-        expect(main.get_by_text('Смотреть команду')).to_be_visible()
+        main.locator('summary').first.click()
+        expect(main.locator('li').filter(has_text='Смотреть команду')).to_be_visible()
         fits()
-        main.locator('summary').click()
+        main.locator('summary').first.click()
+    invite = main.get_by_text('Роль и права нового участника', exact=True)
+    invite.click()
+    form = main.locator('form')
+    form.get_by_label('Номер пользователя Telegram').fill('222')
+    form.get_by_role('combobox').select_option('MODERATOR')
+    assert form.get_by_role('checkbox').count() == 2
+    expect(form.get_by_role('checkbox', checked=True)).to_have_count(0)
+    expect(form.get_by_role('button')).to_be_disabled()
+    form.get_by_label('Смотреть команду').check()
+    fits()
+    form.get_by_role('button').click()
+    expect(form).to_contain_text('Приглашение не отправлено')
+    assert checks == ['confirm'] and not calls
     for key, who, expires in [('other', 'subj-tg-222', '2099'), ('old', actor, '2020'), ('mine', actor, '2099')]:
         invitations.append(dict(id=key, recipient_subject_id=who, inviter_subject_id='subj-tg-333',
                                 role_label='MEMBER', state='PENDING', version=1, capabilities=['team.read'],
@@ -102,6 +123,7 @@ with sync_playwright() as pw:
     rights.remove('capability.delegate')
     click('Обновить')
     expect(main.get_by_text('Принять приглашение', exact=True)).to_have_count(1)
+    expect(invite).to_have_count(0)
     expect(main.get_by_text('История приглашений · 1')).to_be_visible()
     fits()
     assert not calls

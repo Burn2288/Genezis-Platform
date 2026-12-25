@@ -862,3 +862,49 @@ export async function readDiagnostics(
     { mutation: false },
   );
 }
+
+// Only offer capabilities with a direct CR-12 action mapping. Derived read
+// permissions must not turn into an implicit project.read grant.
+const teamActions = [
+  "project.read", "team.read", "capability.delegate", "binding.manage",
+  "form.publish", "access.manage", "moderation.restrict", "ticket.read",
+  "ticket.self", "appeal.review", "data.export", "diagnostics.read",
+];
+
+export function teamInviteOptions(team: TeamListResult, actor: string) {
+  const member = team.members.find(m => m.subject_id === actor && m.state === "ACTIVE");
+  if (!member?.grants.some(g => g.delegable && g.resource_id === null)) return [];
+  const allowed = teamActions.filter(c =>
+    member.capabilities.includes(c) && team.available_capabilities.includes(c));
+  return allowed.includes("capability.delegate") ? allowed : [];
+}
+
+export const teamInviteCommand = "CR-12.capability.invite.v1";
+
+export function teamInviteRequest(team: TeamListResult, actor: string, recipient: string,
+  role: string, selected: string[]) {
+  const allowed = teamInviteOptions(team, actor);
+  if (!/^subj-tg-[1-9][0-9]{0,15}$/.test(recipient) || actor === recipient ||
+      !["MEMBER", "MODERATOR", "ADMIN"].includes(role) ||
+      !selected.length || selected.some(c => !allowed.includes(c)) ||
+      team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE"))
+    throw Error();
+  return {
+    request_id: newRequestId("cap-inv"),
+    idempotency_key: newIdempotencyKey("cap-inv"),
+    expected_version: 1,
+    scope: { kind: "TENANT", tenant_id: team.project_id },
+    input: { recipient_selector: recipient, role_label: role, capabilities: [...selected].sort() },
+  };
+}
+
+export async function submitTeamInvite(request: ReturnType<typeof teamInviteRequest>, proof: string) {
+  if (!proof.trim()) throw Error();
+  const { result } = await callContract<CapabilityInviteResult>(teamInviteCommand,
+    { ...request, security_references: { proof_id: proof } }, { mutation: true });
+  const input = request.input;
+  if (result.state !== "PENDING" || !result.id || result.version !== 1 ||
+      result.recipient_subject_id !== input.recipient_selector || result.role_label !== input.role_label ||
+      JSON.stringify([...result.capabilities].sort()) !== JSON.stringify(input.capabilities))
+    throw Error();
+}
