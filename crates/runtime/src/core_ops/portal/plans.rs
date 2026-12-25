@@ -203,6 +203,71 @@ pub(super) fn default_tenant_plan(tenant_id: &str, now_secs: i64) -> TenantPlanR
     }
 }
 
+/// Compute under the FT create lock, after replay and before stage(). The caller
+/// knows which staged IDs already have a native replacement. A project ceiling
+/// must come from server policy, never from the resource allowance or the client.
+#[derive(Clone, Copy, serde::Serialize)]
+#[must_use]
+pub(crate) struct FtProjectQuota {
+    projects_used: u32,
+    max_projects: Option<u32>,
+    plan_tier: PlanTier,
+    limits: super::model::PlanQuotaLimits,
+}
+
+pub(crate) fn ft_project_quota(
+    authority: &AuthorityState,
+    owner: &str,
+    max_projects: Option<u32>,
+    replaced: impl Fn(&str) -> bool,
+) -> Result<FtProjectQuota, PortalError> {
+    if !is_valid_opaque_id(owner) {
+        return Err(PortalError::forbidden("INVALID_PROJECT_OWNER"));
+    }
+    let used = authority.projects.iter().filter(|(id, project)| {
+        project.owner_subject_id == owner && !replaced(id)
+    }).count();
+    let plan_tier = PlanTier::Free;
+    Ok(FtProjectQuota {
+        projects_used: u32::try_from(used)
+            .map_err(|_| PortalError::version_conflict("PROJECT_COUNT_OVERFLOW"))?,
+        max_projects,
+        plan_tier,
+        limits: plan_tier.limits(),
+    })
+}
+
+impl FtProjectQuota {
+    pub(crate) fn check_create(&self) -> Result<(), PortalError> {
+        if let Some(limit) = self.max_projects {
+            if self.projects_used >= limit {
+                return Err(PortalError::quota_exceeded(0, limit, self.projects_used));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Call only inside the new native FT tenant transaction before inserting
+/// the authority project. Never materialize fallback plans for existing IDs.
+pub(crate) fn init_new_ft_plan(
+    portal: &mut PortalState,
+    authority: &AuthorityState,
+    id: &str,
+    now: i64,
+) -> Result<(), PortalError> {
+    let plan = default_tenant_plan(id, now);
+    if !is_valid_opaque_id(id) || !is_valid_opaque_id(&plan.plan_id)
+        || authority.projects.contains_key(id) || portal.plans.contains_key(id)
+        || portal.version == u64::MAX
+    {
+        return Err(PortalError::version_conflict("FT_PLAN_CONFLICT"));
+    }
+    portal.plans.insert(id.to_owned(), plan);
+    portal.bump_version();
+    Ok(())
+}
+
 fn sanitize_reason_code(raw: &str) -> Result<String, PortalError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
@@ -840,6 +905,28 @@ mod tests {
                 approval_id: None,
             },
         );
+    }
+
+    #[test]
+    fn ft_new_project_quota_and_plan_are_create_only() {
+        let (authority, _, _, mut portal) = seeded();
+        let before = portal.clone();
+        let quota = ft_project_quota(&authority, OWNER_ID, Some(1), |_| false).unwrap();
+        assert_eq!(quota.check_create().unwrap_err().code, "QUOTA_EXCEEDED");
+        ft_project_quota(&authority, MOD_ID, Some(1), |_| false).unwrap().check_create().unwrap();
+        ft_project_quota(&authority, OWNER_ID, Some(1), |id| id == "proj-alpha")
+            .unwrap().check_create().unwrap();
+        assert!(init_new_ft_plan(&mut portal, &authority, "proj-alpha", NOW).is_err());
+        assert_eq!(portal, before);
+        let id = "ft-new-native";
+        init_new_ft_plan(&mut portal, &authority, id, NOW).unwrap();
+        let plan = &portal.plans[id];
+        assert_eq!(plan.tier.limits(), quota.limits);
+        assert_eq!(plan, &default_tenant_plan(id, NOW));
+        let after = portal.clone();
+        assert!(init_new_ft_plan(&mut portal, &authority, id, NOW + 1).is_err());
+        assert_eq!(portal, after);
+        assert_eq!(portal.plans["proj-alpha"], before.plans["proj-alpha"]);
     }
 
     #[test]
