@@ -65,7 +65,7 @@ with sync_playwright() as pw:
             return ok(dict(community_id='unrelated' if mode == 'mismatch' else COMMUNITY,
                            name='Читатели', description='Читаем вместе',
                            publication_state='UNCONFIGURED' if mode == 'unpublished' else 'PUBLISHED',
-                           rules=dict(rules_text=RULES, rules_version=2), rules_version=2,
+                           rules=dict(form_id='form', rules_text=RULES, rules_version=2, locale='ru', locale_fallback=False), rules_version=2,
                            actions=[] if mode == 'denied' else ['RESUME' if attempt['submission_id'] else 'START'],
                            onboarding=attempt, grant=dict(state='NONE'), observation='UNKNOWN',
                            permitted_actions=[dict(command_id=c, resource_id=None) for c in rights]))
@@ -91,7 +91,8 @@ with sync_playwright() as pw:
             assert data['answer']['choice_id'] == 'friend' and q['expected_version'] == attempt['version']
             if 'source.submit' in path:
                 assert data['accepted_rules'] and data['rules_version'] == 2
-                attempt['state'] = 'SUBMITTED'
+                attempt.update(state='SUBMITTED', join_status=dict(state='PENDING'),
+                               decision_reason='private-note', decision_history=[dict(actor_subject_id='reviewer-id')])
             attempt.update(version=attempt['version'] + 1, answer=data['answer'])
             return ok(attempt)
         errors.append(path)
@@ -140,6 +141,20 @@ with sync_playwright() as pw:
         page.get_by_label('Принимаю правила сообщества').check()
         button('Отправить анкету').click()
         page.get_by_text('Анкета отправлена.').wait_for()
+        page.get_by_text('Заявка на рассмотрении.').wait_for()
+        attempt['join_status'] = dict(state='APPROVED', operation='QUEUED', observation='UNKNOWN')
+        button('Обновить статус').click()
+        page.get_by_text('Заявка одобрена.').wait_for()
+        page.get_by_text('Участие в Telegram пока не подтверждено.').wait_for()
+        attempt['join_status'] = dict(state='DECLINED', reason='Уточните данные')
+        button('Обновить статус').click()
+        page.get_by_text('Причина · Уточните данные').wait_for()
+        del attempt['join_status']
+        attempt['decision_state'] = 'APPROVED'
+        button('Обновить статус').click()
+        page.get_by_text('Статус заявки пока недоступен.').wait_for()
+        for hidden in ('private-note', 'reviewer-id', 'Уточните данные', 'Заявка одобрена.'):
+            assert hidden not in page.locator('main').inner_text()
         private_only()
         for path in ('forms', 'setup', 'team', 'diagnostics'):
             page.goto(BASE + path)

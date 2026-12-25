@@ -509,6 +509,46 @@ function LegacyWorkspace({
 
 export default OnboardingWorkspaceView;
 
+type JoinStatus = {
+  state: AccessRequestState;
+  reason: string | null;
+  operation: string | null;
+  observation: "PRESENT" | "ABSENT" | "UNKNOWN";
+};
+type PersonalSubmission = OnboardingSelfProjection & { join_status?: JoinStatus };
+
+function JoinResult({ status, en }: { status?: JoinStatus; en: boolean }) {
+  const state = status?.state;
+  const result = state === "PENDING" ? (en ? "Awaiting review." : "Заявка на рассмотрении.")
+    : state === "APPROVED" ? (en ? "Application approved." : "Заявка одобрена.")
+    : state === "DECLINED" ? (en ? "Application declined." : "Заявка отклонена.")
+    : state === "EXPIRED" ? (en ? "Application expired." : "Срок действия заявки истёк.")
+    : state === "CANCELLED" ? (en ? "Application cancelled." : "Заявка отменена.")
+    : null;
+  if (!result || !status) return <p role="status">{en
+    ? "Join request status unavailable." : "Статус заявки пока недоступен."}</p>;
+  const operation = status.operation;
+  const progress = operation === "QUEUED" ? (en ? "Queued" : "В очереди")
+    : operation === "RUNNING" ? (en ? "In progress" : "Выполняется")
+    : operation === "CONFIRMED" ? (en ? "Confirmed" : "Подтверждено")
+    : operation === "FAILED" ? (en ? "Failed" : "Ошибка")
+    : operation === "EXPIRED" ? (en ? "Expired" : "Срок истёк")
+    : operation === "CANCELLED" ? (en ? "Cancelled" : "Отменено")
+    : operation === "SUPERSEDED" ? (en ? "Superseded" : "Заменено")
+    : (en ? "Unknown" : "Нет данных");
+  return (
+    <div role="status" style={{ overflowWrap: "anywhere" }}>
+      <p>{result}</p>
+      {state === "DECLINED" && typeof status.reason === "string" && status.reason.trim() &&
+        <p>{en ? "Reason" : "Причина"} · {status.reason}</p>}
+      {operation && <p>{en ? "Processing" : "Исполнение решения"} · {progress}</p>}
+      {state === "APPROVED" && <p>{status.observation === "PRESENT"
+        ? (en ? "Telegram membership confirmed." : "Участие в Telegram подтверждено.")
+        : (en ? "Telegram membership has not been confirmed." : "Участие в Telegram пока не подтверждено.")}</p>}
+    </div>
+  );
+}
+
 function PersonalApplication({
   tenant,
   community,
@@ -520,7 +560,7 @@ function PersonalApplication({
   const en = useI18n().locale === "en";
   const scope = { kind: "TENANT" as const, tenant_id: tenant };
   const community_id = community.community_id;
-  const [self, setSelf] = useState<OnboardingSelfProjection | null>(null);
+  const [self, setSelf] = useState<PersonalSubmission | null>(null);
   const [form, setForm] = useState<FormReadResult | null>(null);
   const [choice, choose] = useState("");
   const [other, describe] = useState("");
@@ -569,6 +609,14 @@ function PersonalApplication({
       live.current = false;
     };
   }, [tenant, community_id]);
+
+  async function refreshStatus(id: string, version: number) {
+    const current = await read();
+    if (!live.current) return;
+    if (current.state !== "SUBMITTED" || current.submission_id !== id ||
+        !current.version || current.version < version) throw Error();
+    setSelf(current);
+  }
 
   const actions = community.actions ?? [];
   const resume =
@@ -660,8 +708,12 @@ function PersonalApplication({
     )
       throw Error();
     setSelf({ ...self, version: result.version, state: result.state });
-    if (submit) setForm(null);
-    else notify("saved");
+    if (submit) {
+      setForm(null);
+      // A failed status read must not invite a second submission.
+      try { await refreshStatus(self.submission_id, result.version); }
+      catch { if (live.current) setSelf({ ...self, state: "SUBMITTED", version: result.version, join_status: undefined }); }
+    } else notify("saved");
   }
 
   const content = form && parseFormText(form.rules_text);
@@ -742,7 +794,16 @@ function PersonalApplication({
       ) : !self ? (
         <p role="status">{en ? "Checking your application…" : "Проверяем анкету…"}</p>
       ) : self.state === "SUBMITTED" ? (
-        <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
+        <>
+          <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
+          <h2>{en ? "Join request" : "Заявка на вступление"}</h2>
+          {busy ? <p role="status">{en ? "Checking status…" : "Проверяем статус…"}</p>
+            : <JoinResult status={self.join_status} en={en} />}
+          <button disabled={busy} onClick={() => void run(async () => {
+            if (!self.submission_id || !self.version) throw Error();
+            await refreshStatus(self.submission_id, self.version);
+          })}>{en ? "Refresh status" : "Обновить статус"}</button>
+        </>
       ) : community.publication_state === "PUBLISHED" &&
         community.rules &&
         (start || resume) ? (
