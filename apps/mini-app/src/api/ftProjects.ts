@@ -17,6 +17,8 @@ export type PersonalProject = {
   binding_id: string | null;
   links_stale: boolean;
   connection_assurance_unavailable?: boolean;
+  connection_assurance?: "DEVICE_ED25519_V1";
+  authority_version?: number;
 };
 export type Workspace = {
   projects: PersonalProject[];
@@ -55,6 +57,12 @@ function project(p: PersonalProject) {
     ["STAGED", "ACTIVE", "DISABLED"].includes(p.state) &&
     Object.hasOwn(steps, p.step) &&
     typeof p.links_stale === "boolean" &&
+    (p.connection_assurance === undefined ||
+      (p.connection_assurance === "DEVICE_ED25519_V1" &&
+        p.state === "ACTIVE" &&
+        typeof p.authority_version === "number" &&
+        version(p.authority_version) &&
+        p.authority_version > 0)) &&
     (p.connection_assurance_unavailable === undefined ||
       typeof p.connection_assurance_unavailable === "boolean") &&
     (p.resource_id === null || id(p.resource_id)) &&
