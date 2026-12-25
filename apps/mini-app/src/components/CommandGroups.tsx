@@ -128,6 +128,7 @@ const actions = {
   save: "Сохранение",
   enable: "Включение",
   disable: "Отключение",
+  delete: "Удаление",
 };
 const date = (n: number) => new Date(n * 1000).toLocaleString("ru-RU");
 function Editor({
@@ -153,7 +154,9 @@ function Editor({
   }: { name: string; reply: string; version: number } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
+  const [deleting, confirmDelete] = useState("");
   const current = data?.commands.find((r) => r.name === name);
+  const deleted = !current && data?.history.slice().reverse().find((r) => r.name === name);
   const changed = (current?.version ?? 0) !== version;
   const watch = useCommandWatch(target, bot, scope, set);
   const locked = busy || watch.running;
@@ -166,6 +169,7 @@ function Editor({
     if (flight.current || watch.active.current) return;
     const controller = new AbortController();
     flight.current = controller;
+    confirmDelete("");
     wait(true);
     fail("");
     notify("");
@@ -181,7 +185,9 @@ function Editor({
             ? "Команда сохранена."
             : q.op === "enable"
               ? "Команда включена."
-              : "Команда отключена.",
+              : q.op === "delete"
+                ? "Команда удалена."
+                : "Команда отключена.",
         );
       }
     } catch (e) {
@@ -290,6 +296,19 @@ function Editor({
             >
               {r.enabled ? "Отключить" : "Включить"}
             </button>
+            {deleting === r.operation_id ? (
+              <div>
+                <p>Удалить {r.name}? История изменений и доставок сохранится.</p>
+                <button disabled={locked || name === r.name}
+                  onClick={() => void run({ op: "delete", name: r.name, expected_version: r.version }, r)}>
+                  Подтвердить удаление
+                </button>
+                <button onClick={() => confirmDelete("")}>Отмена</button>
+              </div>
+            ) : (
+              <button disabled={locked || name === r.name}
+                onClick={() => confirmDelete(r.operation_id)}>Удалить команду</button>
+            )}
           </article>
         ))}
       </section>
@@ -306,7 +325,7 @@ function Editor({
               validReply(reply)
             )
               void run(
-                { op: "save", name, reply, expected_version: version },
+                { op: "save", name, reply, expected_version: deleted ? deleted.version : version },
                 current,
               );
           }}

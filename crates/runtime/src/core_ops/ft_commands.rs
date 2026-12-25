@@ -60,6 +60,7 @@ enum Op {
     Save,
     Enable,
     Disable,
+    Delete,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -219,6 +220,9 @@ impl CommandState {
     fn change(&mut self, t: Target, actor: &str, q: Request, now: i64) -> Result<()> {
         let name = q.name.filter(|n| valid_name(n)).ok_or(INVALID)?;
         let old = self.latest(&t, &name);
+        if old.is_some_and(|r| r.actor != actor) {
+            return Err(DENIED);
+        }
         let version = old.map_or(0, |r| r.version);
         if q.expected_version.ok_or(INVALID)? != version {
             return Err(CONFLICT);
@@ -231,8 +235,13 @@ impl CommandState {
             {
                 (text, old.is_some_and(|r| r.enabled))
             }
+            // Keep the version fence and audit trail when a name is reused.
+            (Op::Delete, None) => {
+                old.filter(|r| r.op != Op::Delete).ok_or(CONFLICT)?;
+                (String::new(), false)
+            }
             (Op::Enable | Op::Disable, None) => {
-                let r = old.ok_or(CONFLICT)?;
+                let r = old.filter(|r| r.op != Op::Delete).ok_or(CONFLICT)?;
                 let enable = q.op == Op::Enable;
                 if enable == r.enabled {
                     return Err(CONFLICT);
@@ -261,7 +270,11 @@ impl CommandState {
         let mut versions = BTreeMap::new();
         for v in self.revisions.iter().filter(|v| &v.target == t) {
             let row = json!({"name":v.name,"version":v.version,"reply":v.reply,"enabled":v.enabled,"actor":v.actor,"at":v.at,"op":v.op,"operation_id":v.operation_id});
-            commands.insert(&v.name, row.clone());
+            if v.op == Op::Delete {
+                commands.remove(&v.name);
+            } else {
+                commands.insert(&v.name, row.clone());
+            }
             history.push(row);
             versions.insert(&v.operation_id, v);
             log.push(json!({"at":v.at,"actor":v.actor,"op":v.op,"name":v.name,"version":v.version,"operation_id":v.operation_id,"status":"SUCCESS"}));
@@ -515,6 +528,11 @@ pub(crate) async fn execute_tenant(
     };
     check_access()?;
     let t = tenant_target(&locked.state, actor, &uow, &clock, q.group(), uid)?;
+    if locked.state.ft_commands.revisions.iter().any(|r| {
+        r.target == t && r.actor != actor.subject_id()
+    }) {
+        return Err(DENIED);
+    }
     if q.op == Op::List {
         if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
             return Err(INVALID);
@@ -858,6 +876,28 @@ mod tests {
         t.ownership_epoch += 1;
         assert_eq!(s.view(&t)["operations"], json!([]));
     }
+    #[test]
+    fn deletion_survives_reload_and_fences_old_writes() {
+        let t = target_fixture();
+        let mut s = enabled();
+        let foreign = Request {
+            op: Op::Delete, project_id: t.project_id.clone(),
+            binding_id: t.binding_id.clone(), resource_id: t.resource_id.clone(),
+            name: Some("/hello".into()), reply: None, expected_version: Some(2),
+        };
+        assert_eq!(s.change(t.clone(), "other", foreign, 11), Err(DENIED));
+        edit(&mut s, Op::Delete, 2, None).unwrap();
+        let mut s: CommandState = serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
+        assert_eq!(s.view(&t)["commands"], json!([]));
+        assert_eq!(s.view(&t)["history"][2]["op"], "delete");
+        assert!(s.claim(&t, "owner", "DemoBot", &msg(99), 12).unwrap().is_none());
+        assert_eq!(edit(&mut s, Op::Enable, 3, None), Err(CONFLICT));
+        assert_eq!(edit(&mut s, Op::Save, 0, Some("old")), Err(CONFLICT));
+        edit(&mut s, Op::Save, 3, Some("new")).unwrap();
+        assert_eq!(s.view(&t)["commands"][0]["version"], 4);
+        assert_eq!(s.view(&t)["commands"][0]["enabled"], false);
+    }
+
     #[test]
     fn replay_never_sends_twice_after_restart() {
         let mut s = enabled();
