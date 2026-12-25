@@ -10,6 +10,7 @@ type Scope = { project: string; community: string };
 type Group = { resource_id: string; name: string };
 
 export function CommunityEntryPolicy(props: Scope) {
+  const { subjectId, sessionId } = useSession();
   const en = useI18n().locale === "en";
   const [open, toggle] = useState(false);
   return (
@@ -17,7 +18,7 @@ export function CommunityEntryPolicy(props: Scope) {
       <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
         {en ? "Entry mode and application deadline" : "Режим вступления и срок оформления"}
       </summary>
-      {open && <Groups key={JSON.stringify([props.project, props.community])} {...props} />}
+      {open && <Groups key={JSON.stringify([props.project, props.community, subjectId, sessionId])} {...props} />}
     </details>
   );
 }
@@ -53,6 +54,19 @@ function Groups({ project, community }: Scope) {
   </>;
 }
 
+// A published policy describes the selected mode, not current guard availability.
+// Never infer an assignment from administrator or invitation rights.
+function confirmedStrict(data: EntryProjectionResult) {
+  const r = data.resource;
+  const verified = r.guard_last_verified_at;
+  return data.entry_settings?.strict_available === true &&
+    r.resource_kind === "SUPERGROUP" && r.degraded === false &&
+    r.bot_is_admin === true && r.can_invite_users === true &&
+    r.guard_capable === "TRUE" && r.guard_assigned === "TRUE" &&
+    typeof r.guard_bot_id === "string" && !!r.guard_bot_id.trim() &&
+    typeof verified === "string" && Date.parse(verified) <= Date.parse(data.metadata.as_of);
+}
+
 function Policy({ project, community, resource }: Scope & { resource: string }) {
   const { locale, formatUtcDateTime } = useI18n();
   const en = locale === "en";
@@ -72,13 +86,22 @@ function Policy({ project, community, resource }: Scope & { resource: string }) 
             (p.policy !== null && (p.policy.community_id !== community ||
               !["STRICT", "FLEXIBLE"].includes(p.policy.mode) ||
               !Number.isSafeInteger(p.policy.policy_revision) || p.policy.policy_revision < 1))) throw Error();
-        set(p);
+        if (p.entry_settings && !confirmedStrict(p)) {
+          set({ ...p, entry_settings: { ...p.entry_settings, strict_available: false } });
+        } else {
+          set(p);
+        }
       }).catch(() => { if (!signal.aborted) set(null); });
     return () => controller.abort();
   }, [project, community, resource, revision, subjectId, sessionId]);
+  function refresh() {
+    set(undefined);
+    reload(n => n + 1);
+  }
   if (data === undefined) return <p role="status">{en ? "Checking entry mode…" : "Проверяем режим…"}</p>;
-  if (!data) return <p role="alert">{en ? "Cannot verify this group’s policy. Refresh the page."
-    : "Не удалось проверить правила вступления этой группы. Обновите страницу."}</p>;
+  if (!data) return <div><p role="alert">{en ? "Cannot verify this group’s policy. Refresh the page."
+    : "Не удалось проверить правила вступления этой группы. Обновите страницу."}</p>
+    <button type="button" onClick={refresh}>{en ? "Retry" : "Повторить"}</button></div>;
   const policy = data.policy;
   const active = policy?.state === "PUBLISHED";
   const manage = data.permitted_actions.includes("entry.manage");
@@ -99,7 +122,16 @@ function Policy({ project, community, resource }: Scope & { resource: string }) 
     {timed && <p>{Date.parse(deadline) <= Date.parse(data.metadata.as_of)
       ? (en ? "Deadline passed." : "Срок истёк.")
       : (en ? "Application in progress." : "Оформление продолжается.")}</p>}
-    {data.entry_settings ? <EntryModeSettings data={data} refresh={() => reload(n => n + 1)} />
+    {data.entry_settings && <div className="stack-sm" data-testid="strict-guard">
+      <p role="status">{confirmedStrict(data)
+        ? (en ? "Guard assignment verified at" : "Назначение защитного бота проверено") +
+          " · " + formatUtcDateTime(data.resource.guard_last_verified_at!)
+        : (en ? "Strict entry is not confirmed for this group." : "Доступность строгого входа для этой группы не подтверждена.")}</p>
+      <button type="button" onClick={refresh}>
+        {en ? "Recheck guard assignment" : "Проверить назначение бота повторно"}
+      </button>
+    </div>}
+    {data.entry_settings ? <EntryModeSettings data={data} refresh={refresh} />
       : !manage ? <p>{en ? "View only" : "Доступен только просмотр"}</p>
       : !subjectId || subjectId.startsWith("subj-tg-") ?
         <p>{en ? "This session cannot verify a mode change." : "В этой сессии недоступно подтверждение смены режима."}</p>
