@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useI18n, type Locale } from "../i18n";
 import { useSession } from "../state/sessionContext";
+import { CurrentSessionSettings } from "../components/CurrentSessionSettings";
 import { ProfilePrivacySettings } from "./ProfileView";
 import { usePreferences, type PreferencesSyncStatus } from "../state/preferencesContext";
 
@@ -71,7 +72,7 @@ export interface SettingsViewProps {
 }
 
 export function SettingsView({ onBack }: SettingsViewProps) {
-  const { operatorUI } = useSession();
+  const { operatorUI, sessionKey } = useSession();
   const { t, translateErrorCode } = useI18n();
   const {
     locale,
@@ -369,6 +370,9 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
       </form>
       {operatorUI && authenticated && <ProfilePrivacySettings locale={locale} />}
+      {operatorUI && authenticated && (
+        <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
+      )}
     </section>
   );
 }
