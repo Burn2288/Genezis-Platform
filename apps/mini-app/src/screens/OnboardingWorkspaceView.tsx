@@ -16,6 +16,7 @@ import {
   containsHtmlOrForbiddenControl,
   normalizeNfcTrim,
 } from "../api/onboarding";
+import { decideAccessRequest, type AccessDecision, type AccessRequestState } from "../api/accessQueue";
 import type {
   FormChoiceView,
   FormReadResult,
@@ -764,7 +765,17 @@ type ApplicationRow = {
   submitted_at: string;
   form_version: number;
 };
+type ApplicationDecision = {
+  request_id: string;
+  version: number;
+  state: AccessRequestState;
+  can_decide: boolean;
+  reason: string | null;
+  history: { seq: number; state: AccessRequestState; reason: string; at: string; override: boolean }[];
+};
+
 type ApplicationCard = ApplicationRow & {
+  decision?: ApplicationDecision;
   rules_version: number;
   accepted_rules: boolean;
   answer?: { question: string; label: string; other: string | null };
@@ -780,9 +791,34 @@ function ApplicationReview({ tenant, community, en }: {
   const [busy, wait] = useState(false);
   const [failed, fail] = useState(false);
   const sequence = useRef(0);
+  const writing = useRef(false);
+  const [uncertain, warn] = useState(false);
   useLayoutEffect(() => () => { sequence.current++; }, []);
 
-  async function load(id?: string) {
+  async function decide(decision: AccessDecision, reason: string) {
+    const target = card?.decision;
+    if (!card || !target?.can_decide || target.state !== "PENDING" || busy || writing.current) return;
+    writing.current = true;
+    wait(true);
+    const request = ++sequence.current;
+    let confirmed = false;
+    try {
+      const { result } = await decideAccessRequest({
+        tenantId: tenant, requestId: target.request_id, expectedVersion: target.version,
+        decision, reason,
+      });
+      confirmed = result.request_id === target.request_id && result.decision === decision &&
+        result.version === target.version + 1 && !!result.operation_id;
+    } catch {
+      // Re-read the authoritative card even on a timeout. Never replay the mutation automatically.
+    } finally {
+      writing.current = false;
+      if (request === sequence.current) await load(card.id, !confirmed);
+    }
+  }
+
+  async function load(id?: string, unconfirmed = false) {
+    warn(unconfirmed);
     const request = ++sequence.current;
     wait(true);
     fail(false);
@@ -832,6 +868,9 @@ function ApplicationReview({ tenant, community, en }: {
           (en ? "Open queue" : "Открыть очередь")}
       </button>
       {busy && <p role="status">{en ? "Loading…" : "Загрузка…"}</p>}
+      {uncertain && !busy && <p role="alert">{en
+        ? "Decision not confirmed. Check the current status before trying again."
+        : "Решение не подтверждено. Перед повтором проверьте текущий статус."}</p>}
       {failed && <p role="alert">{en ? "Applications unavailable. Refresh the queue." :
         "Анкеты недоступны. Обновите очередь."}</p>}
       {items && !items.length && <p>{en ? "No submissions visible to you." : "Нет доступных вам анкет."}</p>}
@@ -851,7 +890,64 @@ function ApplicationReview({ tenant, community, en }: {
             {card.answer.other && <p>{card.answer.other}</p>}
           </>
         ) : <p>{en ? "Answer unavailable." : "Ответ недоступен."}</p>}
+        {card.decision ? (
+          <DecisionPanel data={card.decision} en={en} busy={busy} decide={decide} />
+        ) : <p>{en ? "No accessible decision record." : "Нет доступной записи о решении."}</p>}
       </article>}
+    </section>
+  );
+}
+
+function DecisionPanel({ data, en, busy, decide }: {
+  data: ApplicationDecision;
+  en: boolean;
+  busy: boolean;
+  decide: (action: AccessDecision, reason: string) => Promise<void>;
+}) {
+  const [reason, edit] = useState("");
+  const clean = reason.trim();
+  const invalid = Array.from(clean).length > 2048 || containsHtmlOrForbiddenControl(reason);
+  const status = (state: AccessRequestState) => ({
+    PENDING: en ? "Pending" : "Ожидает решения",
+    APPROVED: en ? "Approved" : "Одобрено",
+    DECLINED: en ? "Declined" : "Отклонено",
+    CANCELLED: en ? "Cancelled" : "Отменено",
+    EXPIRED: en ? "Expired" : "Срок истёк",
+  })[state];
+  const explain = (text: string) => !en && text === "Approved by reviewer" ? "Одобрено проверяющим" : text;
+  return (
+    <section>
+      <h4>{en ? "Decision" : "Решение"}</h4>
+      <p role="status">{status(data.state)}</p>
+      {data.state === "PENDING" && (data.can_decide ? (
+        <fieldset disabled={busy} style={{ minWidth: 0 }}>
+          <legend>{en ? "Review application" : "Рассмотреть анкету"}</legend>
+          <label>{en ? "Reason (required to decline)" : "Причина (обязательна для отклонения)"}
+            <textarea rows={3} style={{ width: "100%", boxSizing: "border-box" }}
+              value={reason} onChange={e => edit(e.target.value)} />
+          </label>
+          {invalid && <p role="alert">{en ? "Use plain text up to 2,048 characters."
+            : "Введите обычный текст до 2048 символов."}</p>}
+          <button type="button" disabled={invalid} onClick={() => void decide("APPROVE", clean)}>
+            {en ? "Approve" : "Одобрить"}
+          </button>
+          <button type="button" disabled={invalid || !clean} onClick={() => void decide("DECLINE", clean)}>
+            {en ? "Decline" : "Отклонить"}
+          </button>
+        </fieldset>
+      ) : <p>{en ? "You can view this request only." : "Вам доступен только просмотр заявки."}</p>)}
+      <h4>{en ? "Decision history" : "История решений"}</h4>
+      {data.history.length ? (
+        <ol>
+          {data.history.map(event => (
+            <li key={event.seq}>
+              <time dateTime={event.at}>{new Date(event.at).toLocaleString(en ? "en-GB" : "ru-RU")}</time>
+              {" · "}{event.override && (en ? "Revised decision · " : "Пересмотр · ")}{status(event.state)}
+              <p style={{ whiteSpace: "pre-wrap" }}>{explain(event.reason)}</p>
+            </li>
+          ))}
+        </ol>
+      ) : <p>{data.reason ? explain(data.reason) : en ? "No decisions yet." : "Решений пока нет."}</p>}
     </section>
   );
 }
