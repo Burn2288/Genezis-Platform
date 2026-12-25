@@ -447,3 +447,138 @@ export function HandleRegistryPanel({
 }
 
 export default HandleRegistryPanel;
+type PersonalHandleProps = Pick<
+  HandleRegistryPanelProps,
+  | "locale"
+  | "busy"
+  | "subjectId"
+  | "handleRecords"
+  | "availabilityResult"
+  | "onCheckAvailability"
+  | "onClaimHandle"
+  | "onReleaseHandle"
+> & {
+  clearAvailability: () => void;
+};
+
+export function PersonalHandlePanel(props: PersonalHandleProps) {
+  const { locale, busy, handleRecords, availabilityResult } = props;
+  const ru = locale === "ru";
+  const [input, setInput] = useState("");
+  const [release, setRelease] = useState<string | null>(null);
+  const valid = /^@?[a-zA-Z0-9_]{3,24}$/.test(input.trim());
+  const handle = normalizeHandleLocal(input);
+  const checked =
+    valid && availabilityResult?.normalized_handle === handle ? availabilityResult : null;
+  const free = checked?.available === true && checked.status_code === "AVAILABLE";
+  const own = handleRecords.filter(
+    (record) => record.owner_subject_id === props.subjectId && record.state === "CLAIMED",
+  );
+
+  return (
+    <section className="stack-sm" data-testid="handle-registry-panel">
+      <h3>{ru ? "Имя пользователя" : "Username"}</h3>
+      {own.map((record) => (
+        <div className="stack-xs" key={record.reservation_id}>
+          <strong>@{record.normalized_handle}</strong>
+          {release === record.reservation_id ? (
+            <>
+              <p className="text-sm">
+                {ru
+                  ? "После освобождения имя нельзя сразу занять снова."
+                  : "You won’t be able to reclaim this name right away."}
+              </p>
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={busy}
+                data-testid="handle-release-confirm"
+                onClick={() => props.onReleaseHandle(record.normalized_handle, record.generation)}
+              >
+                {ru ? "Подтвердить освобождение" : "Confirm release"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy}
+                onClick={() => setRelease(null)}
+              >
+                {ru ? "Отмена" : "Cancel"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={busy}
+              data-testid="handle-release-btn"
+              onClick={() => setRelease(record.reservation_id)}
+            >
+              {ru ? "Освободить имя" : "Release username"}
+            </button>
+          )}
+        </div>
+      ))}
+      <label>
+        {ru ? "Новое имя" : "New username"}
+        <input
+          className="field-input"
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="@name"
+          aria-describedby="handle-format"
+          data-testid="handle-query-input"
+          value={input}
+          disabled={busy}
+          onChange={(e) => {
+            setInput(e.target.value);
+            props.clearAvailability();
+          }}
+        />
+      </label>
+      <p id="handle-format" className="text-sm">
+        {ru
+          ? "3–24 символа, латинские буквы, цифры и _"
+          : "3–24 letters (A–Z), numbers or underscores"}
+      </p>
+      {checked && (
+        <p role="status" data-testid="handle-availability-badge">
+          @{handle} ·{" "}
+          {free
+            ? ru
+              ? "Свободно"
+              : "Available"
+            : checked.status_code === "QUARANTINED"
+              ? ru
+                ? "Временно недоступно"
+                : "Temporarily unavailable"
+              : ru
+                ? "Занято"
+                : "Taken"}
+        </p>
+      )}
+      {free ? (
+        <button
+          type="button"
+          className="btn btn-primary"
+          data-testid="handle-claim-btn"
+          disabled={busy}
+          onClick={() => props.onClaimHandle(handle)}
+        >
+          {ru ? "Занять имя" : "Claim username"}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          data-testid="handle-check-btn"
+          disabled={busy || !valid}
+          onClick={() => props.onCheckAvailability(handle)}
+        >
+          {ru ? "Проверить доступность" : "Check availability"}
+        </button>
+      )}
+    </section>
+  );
+}
