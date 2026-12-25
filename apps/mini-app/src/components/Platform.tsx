@@ -77,6 +77,9 @@ const english = {
   "Применить фильтры": "Apply filters",
   "Сбросить поиск по истории": "Clear history search",
   "Событий по запросу нет.": "No matching events.",
+  "Последние события": "Recent events",
+  "До пяти последних записей журнала за всё время.": "Up to five latest audit entries across all dates.",
+  "← К последним событиям": "← Back to recent events",
   "Карточка события": "Event details",
   "Номер события —": "Event number —",
   "Версия записи —": "Record version —",
@@ -472,34 +475,7 @@ export function Platform({
     showHistory(log);
     try {
       if (log && audit) {
-        const params = auditParams(criteria);
-        const rows = await request<Event[]>("audit", { ...params, ...(before && { before }) });
-        if (
-          !Array.isArray(rows) ||
-          rows.length > 100 ||
-          !rows.every(
-            (e, index) =>
-              Number.isSafeInteger(e.seq) &&
-              e.seq > 0 &&
-              e.seq < (index ? rows[index - 1].seq : (before ?? Infinity)) &&
-              typeof e.target === "string" &&
-              typeof e.actor === "string" &&
-              (e.reviewer == null || typeof e.reviewer === "string") &&
-              Object.hasOwn(actions, e.operation) &&
-              Number.isFinite(Date.parse(e.occurred_at)) &&
-              (!criteria.actor || e.actor === criteria.actor) &&
-              (!criteria.recipient || e.target === criteria.recipient) &&
-              (params.from_secs == null || Date.parse(e.occurred_at) >= params.from_secs * 1000) &&
-              (params.until_secs == null || Date.parse(e.occurred_at) < params.until_secs * 1000) &&
-              validAdmin(e.result) &&
-              e.result.subject_id === e.target &&
-              (e.previous == null ||
-                (validAdmin(e.previous) &&
-                  e.previous.subject_id === e.target &&
-                  e.previous.version + 1 === e.result.version)),
-          )
-        )
-          throw Error();
+        const rows = await readAudit(criteria, before);
         setQuery(criteria);
         setEvents((old) => (before ? [...old, ...rows] : rows));
         setMore(rows.length === 100);
@@ -659,7 +635,7 @@ export function Platform({
             {t("Обзор платформы")}{" "}
             <span aria-hidden="true">{overview ? "−" : "+"}</span>
           </button>
-          {overview && <Overview days={days} setDays={setDays}
+          {overview && <Overview key={context.subject_id} audit={audit} days={days} setDays={setDays}
             openBots={() => showBots(true)} openResources={showResources} />}
           {context.support_available === true && (
             <PlatformSupport key={context.subject_id} locale={locale} subjectId={context.subject_id} />
@@ -1660,7 +1636,8 @@ type OverviewCounts = Counts & {
   active_users?: number | null;
 };
 
-function Overview({ days, setDays, openBots, openResources }: {
+function Overview({ audit, days, setDays, openBots, openResources }: {
+  audit: boolean;
   days: number;
   setDays: (days: number) => void;
   openBots: () => void;
@@ -1770,6 +1747,7 @@ function Overview({ days, setDays, openBots, openResources }: {
               </div>
             ))}
           </dl>
+          {audit && <RecentEvents />}
         </>
       ) : error ? (
         <p role="alert">{error && t(error)}</p>
@@ -2170,6 +2148,95 @@ function ReviewButton({ seq, actor, done }: {
   );
 }
 
+async function readAudit(criteria: AuditFilter, before?: number) {
+  const params = auditParams(criteria);
+  const rows = await request<Event[]>("audit", { ...params, ...(before && { before }) });
+  if (
+    !Array.isArray(rows) ||
+    rows.length > 100 ||
+    !rows.every(
+      (e, index) =>
+        Number.isSafeInteger(e.seq) &&
+        e.seq > 0 &&
+        e.seq < (index ? rows[index - 1].seq : (before ?? Infinity)) &&
+        typeof e.target === "string" &&
+        typeof e.actor === "string" &&
+        (e.reviewer == null || typeof e.reviewer === "string") &&
+        Object.hasOwn(actions, e.operation) &&
+        typeof e.occurred_at === "string" && Number.isFinite(Date.parse(e.occurred_at)) &&
+        (!criteria.actor || e.actor === criteria.actor) &&
+        (!criteria.recipient || e.target === criteria.recipient) &&
+        (params.from_secs == null || Date.parse(e.occurred_at) >= params.from_secs * 1000) &&
+        (params.until_secs == null || Date.parse(e.occurred_at) < params.until_secs * 1000) &&
+        validAdmin(e.result) &&
+        e.result.subject_id === e.target &&
+        (e.previous == null ||
+          (validAdmin(e.previous) &&
+            e.previous.subject_id === e.target &&
+            e.previous.version + 1 === e.result.version)),
+    )
+  )
+    throw Error();
+  return rows;
+}
+
+function EventCard({ event, back, backLabel }: {
+  event: Event;
+  back: () => void;
+  backLabel: TextKey;
+}) {
+  const { t } = usePlatformText();
+  return (
+    <article className="at-box">
+      <button onClick={back}>{t(backLabel)}</button>
+      <h2>{t("Карточка события")}</h2>
+      <p>{t("Номер события —")} {event.seq}</p>
+      <strong>{t(eventTitles[event.operation])}</strong>
+      <p><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toISOString()}</time></p>
+      <p>{t("Автор —")} {event.actor}</p>
+      <p>{t("Получатель —")} {event.target}</p>
+      <p>{t("До изменения —")} {event.previous ? accessSummary(event.previous, t) : t("нет данных")}</p>
+      <p>{t("После изменения —")} {accessSummary(event.result, t)}</p>
+      <p>{t("Версия записи —")} {event.result.version}</p>
+      {event.reviewer && <p>{t("Проверил сотрудник —")} {event.reviewer}</p>}
+    </article>
+  );
+}
+
+function RecentEvents() {
+  const { t, locale } = usePlatformText();
+  const [rows, setRows] = useState<Event[]>();
+  const [error, fail] = useState<TextKey>();
+  const [selected, select] = useState<Event>();
+  useEffect(() => {
+    let current = true;
+    readAudit(allEvents)
+      .then((events) => { if (current) setRows(events.slice(0, 5)); })
+      .catch((err) => { if (current) fail(message(err)); });
+    return () => { current = false; };
+  }, []);
+  if (selected) {
+    return <EventCard event={selected} back={() => select(undefined)} backLabel="← К последним событиям" />;
+  }
+  return (
+    <section className="stack-sm" aria-label={t("Последние события")}>
+      <h3>{t("Последние события")}</h3>
+      <small>{t("До пяти последних записей журнала за всё время.")}</small>
+      {error ? <p role="alert">{t(error)}</p> : !rows ? <p role="status">{t("Загружаем…")}</p>
+        : !rows.length ? <p>{t("Действий пока нет.")}</p>
+        : rows.map((event) => (
+          <button key={event.seq} onClick={() => select(event)} style={{ overflowWrap: "anywhere" }}>
+            {t(eventTitles[event.operation])} · {event.target} · #{event.seq}
+            <br />
+            <time dateTime={event.occurred_at}>
+              {new Date(event.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
+            </time>
+          </button>
+        ))}
+    </section>
+  );
+}
+
 function AuditHistory({
   criteria,
   apply,
@@ -2214,21 +2281,7 @@ function AuditHistory({
   );
   const event = events.find((row) => row.seq === detail);
   if (event) {
-    return (
-      <article className="at-box">
-        <button onClick={() => showDetail(undefined)}>{t("← К истории действий")}</button>
-        <h2>{t("Карточка события")}</h2>
-        <p>{t("Номер события —")} {event.seq}</p>
-        <strong>{t(eventTitles[event.operation])}</strong>
-        <p><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toISOString()}</time></p>
-        <p>{t("Автор —")} {event.actor}</p>
-        <p>{t("Получатель —")} {event.target}</p>
-        <p>{t("До изменения —")} {event.previous ? accessSummary(event.previous, t) : t("нет данных")}</p>
-        <p>{t("После изменения —")} {accessSummary(event.result, t)}</p>
-        <p>{t("Версия записи —")} {event.result.version}</p>
-        {event.reviewer && <p>{t("Проверил сотрудник —")} {event.reviewer}</p>}
-      </article>
-    );
+    return <EventCard event={event} back={() => showDetail(undefined)} backLabel="← К истории действий" />;
   }
   if (registry && target) {
     const known = admins.find((a) => a.subject_id === target)?.version ?? 0;
