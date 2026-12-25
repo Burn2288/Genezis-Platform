@@ -36,6 +36,15 @@ export function PersonalHelp({
     <>
       <h1>Поддержка</h1>
       <section className="at-box">
+        <h2>Обращения</h2>
+        <p role="status">
+          {retry
+            ? "Не удалось загрузить обращения. Попробуйте ещё раз."
+            : "В этом пространстве отправка обращений и просмотр истории сейчас недоступны."}
+        </p>
+        {retry && <button onClick={retry}>Повторить попытку</button>}
+      </section>
+      <section className="at-box">
         <h2>Частые вопросы</h2>
         {topics.map(([question, answer]) => (
           <details key={question}>
@@ -49,15 +58,6 @@ export function PersonalHelp({
         ))}
       </section>
       <button onClick={openProjects}>К проектам</button>
-      <section className="at-box">
-        <h2>Обращения</h2>
-        <p role="status">
-          {retry
-            ? "Не удалось проверить доступ к обращениям."
-            : "В этом пространстве отправка обращений и просмотр истории сейчас недоступны."}
-        </p>
-        {retry && <button onClick={retry}>Проверить доступ</button>}
-      </section>
     </>
   );
 }
