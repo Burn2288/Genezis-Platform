@@ -30,6 +30,7 @@
 //! before consume; the snapshot is data, not current authority. Current factor
 //! status is checked by S2. Use revoke_subject for recovery invalidation.
 //! Only S5 performs the single necessary composed functional/PG/browser run.
+pub(crate) mod review;
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
@@ -852,6 +853,31 @@ mod tests {
             expires_at: capped(now(), 900, now() + chrono::Duration::seconds(1200)).unwrap(),
             decided_at: Some(now()),
         }
+    }
+    #[test]
+    fn review_approval_then_revoke_cas() {
+        let mut row = approval();
+        let by = row.approved_by.take().unwrap();
+        row.state = ApprovalStatus::Pending;
+        row.approver_factor_id = None;
+        row.decided_at = None;
+        let expires = row.expires_at;
+        let approve = review::Input::Decision {
+            approval_id: row.id.clone(), intent_id: "confirmation-1".into(),
+            decision: review::Decision::Approve,
+        };
+        let revoke = review::Input::Revoke {
+            approval_id: row.id.clone(), reason_code: "WITHDRAWN".into(),
+        };
+        let apply = |cmd: &review::Input, row: &mut ApprovalRecord, actor, version|
+            cmd.transition(row, actor, "bob-factor".into(), version, expires, now());
+        assert!(apply(&approve, &mut row, intent().actor, 1).is_err());
+        assert_eq!(apply(&approve, &mut row, by.clone(), 1).unwrap()["version"], 2);
+        check_approval(&row, &intent(), now()).unwrap();
+        assert!(apply(&revoke, &mut row, by.clone(), 1).is_err());
+        assert_eq!(apply(&revoke, &mut row, by.clone(), 2).unwrap()["state"], "REVOKED");
+        assert!(check_approval(&row, &intent(), now()).is_err());
+        assert!(apply(&approve, &mut row, by, 1).is_err());
     }
     #[test]
     fn exact_proof_binding_and_single_consumption() {
