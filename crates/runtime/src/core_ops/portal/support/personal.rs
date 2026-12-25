@@ -45,7 +45,6 @@ impl Author<'_> {
             || t.author_subject_id != subject
             || t.tenant_id != self.tenant
             || t.community_id != self.community_id
-            || t.kind != TicketKind::General
         {
             return Err(missing());
         }
@@ -113,8 +112,8 @@ impl Author<'_> {
         }
         let mut out = match command {
             CMD_TICKET_CREATE
-                if req.pointer("/input/kind").and_then(Value::as_str) == Some("GENERAL")
-                    && req.pointer("/input/restriction_id").is_none()
+                if matches!(req.pointer("/input/kind").and_then(Value::as_str),
+                    Some("GENERAL" | "COMPLAINT" | "APPEAL"))
                     && req.pointer("/input/topic_resource_id").is_none() =>
             {
                 ticket_create(access, portal, ctx, req)?
@@ -157,7 +156,6 @@ impl Author<'_> {
             strip(ticket);
         }
         if let Some(Value::Array(tickets)) = out.envelope.pointer_mut("/result/tickets") {
-            tickets.retain(|t| t["kind"] == "GENERAL");
             tickets.iter_mut().for_each(strip);
         }
         Ok(out)
@@ -233,7 +231,14 @@ pub(crate) fn dispatch_personal(
         }
         return schedule::save(&mut state.portal, &ctx, req, tenant, &home.community_id);
     }
+    if command == CMD_TICKET_CREATE {
+        return appeals::create(&state.entry, &mut state.portal, &ctx, req,
+            |portal| author.dispatch(command, portal, &ctx, req));
+    }
     let mut out = author.dispatch(command, &mut state.portal, &ctx, req)?;
+    if command == PROJECTION {
+        appeals::project(&state.entry, &state.portal, &ctx, &mut out.envelope["result"]);
+    }
     if command == PROJECTION && can_read_hours {
         out.envelope["result"]["permitted_actions"] =
             json!(["portal.support.self", "portal.support.read", "portal.support.schedule"]);
