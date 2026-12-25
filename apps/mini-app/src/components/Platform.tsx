@@ -1,3 +1,4 @@
+import { cancelOperation, reconcileOperation } from "../api/entry";
 import { readDiagnostics } from "../api/management";
 import type { DiagnosticsReadResult } from "../api/types";
 import { useI18n } from "../i18n";
@@ -178,6 +179,16 @@ const english = {
   "Отозванные назначения": "Revoked assignments",
   "Активные проекты": "Active projects",
   "Черновики проектов": "Project drafts",
+  "Отменить операцию": "Cancel operation",
+  "Сверить результат": "Reconcile result",
+  "В очереди": "Queued",
+  "Выполняется": "Running",
+  "Отменена": "Cancelled",
+  "Результат неизвестен": "Outcome unknown",
+  "Отмена возможна только до отправки. Подтвердить отмену?": "Only unsent operations can be cancelled. Confirm cancellation?",
+  "Сверить по сохранённым наблюдениям без повторной отправки?": "Reconcile using stored observations without resending?",
+  "Результат остаётся неизвестным. Повторной отправки не было.": "The outcome remains unknown. Nothing was resent.",
+  "Запрос выполнен.": "Request completed.",
   "Операции платформы": "Platform operations",
   "Карточка операции": "Operation details",
   "Открыть операцию": "Open operation",
@@ -1303,6 +1314,7 @@ function ProjectDiagnostics({ projectId, events }: { projectId: string; events: 
 type RegistryResource = Item & { project_name: string; resource_id: string; name: string };
 
 type OperationRow = {
+  control?: { action: "cancel" | "reconcile"; version: number };
   event_id: string;
   project_id: string;
   resource_id: string | null;
@@ -1320,6 +1332,8 @@ function validOperation(row: OperationRow) {
 function OperationSummary({ row }: { row: OperationRow }) {
   const { t } = usePlatformText();
   const status: Record<string, TextKey> = {
+    QUEUED: "В очереди", RUNNING: "Выполняется", CANCELLED: "Отменена",
+    UNKNOWN: "Результат неизвестен", CONFIRMED: "Подтверждено",
     SUCCEEDED: "Выполнено", COMPLETED: "Завершено", FAILED: "Ошибка", PENDING: "В ожидании",
   };
   return <>
@@ -1329,6 +1343,86 @@ function OperationSummary({ row }: { row: OperationRow }) {
     <p>{t("Код проекта —")} {row.project_id}</p>
     {row.resource_id && <p>{t("Ресурс —")} {row.resource_id}</p>}
     <DateLabel seconds={row.created_at} />
+  </>;
+}
+
+async function readOperation(id: string, project: string) {
+  const data = await request<Page<OperationRow>>("operations", { operation_id: id, project_id: project });
+  const row = data.items[0];
+  if (data.total !== 1 || data.items.length !== 1 || !validOperation(row) ||
+      row.event_id !== id || row.project_id !== project) throw Error();
+  return row;
+}
+
+function OperationCard({ initial, back, changed }: {
+  initial: OperationRow;
+  back: () => void;
+  changed?: (row: OperationRow) => void;
+}) {
+  const { t } = usePlatformText();
+  const [row, set] = useState(initial);
+  const [confirm, ask] = useState(false);
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState<TextKey>();
+  const [notice, notify] = useState<TextKey>();
+  const pending = useRef(false);
+  const control = row.control;
+  const cancel = control?.action === "cancel" && row.state === "QUEUED";
+  const reconcile = control?.action === "reconcile" && ["UNKNOWN", "RUNNING"].includes(row.state);
+  const allowed = control && Number.isSafeInteger(control.version) && control.version > 0 &&
+    row.resource_id && (cancel || reconcile);
+
+  async function run(mutate: boolean) {
+    if (pending.current || (mutate && (!confirm || error || !allowed))) return;
+    pending.current = true;
+    wait(true);
+    ask(false);
+    notify(undefined);
+    try {
+      let outcome: string | undefined;
+      if (mutate && control && row.resource_id) {
+        const params = { tenantId: row.project_id, resourceId: row.resource_id,
+          operationId: row.event_id, expectedVersion: control.version };
+        // Never supply an observation or replay the original command.
+        const { result } = await (cancel ? cancelOperation(params) : reconcileOperation(params));
+        if (result.operation_id !== row.event_id ||
+            (result.version != null && result.version !== control.version + 1) ||
+            !(cancel ? ["CANCELLED", "UNKNOWN"] : ["CONFIRMED", "FAILED", "UNKNOWN"]).includes(result.state))
+          throw Error();
+        outcome = result.state;
+      }
+      const fresh = await readOperation(row.event_id, row.project_id);
+      if (fresh.resource_id !== row.resource_id || fresh.command_id !== row.command_id ||
+          (mutate && fresh.control && control && fresh.control.version <= control.version)) throw Error();
+      set(fresh);
+      changed?.(fresh);
+      fail(undefined);
+      if (outcome) notify(fresh.state === "UNKNOWN"
+        ? "Результат остаётся неизвестным. Повторной отправки не было." : "Запрос выполнен.");
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      pending.current = false;
+      wait(false);
+    }
+  }
+  return <>
+    <button disabled={busy} onClick={back}>{t("← Назад")}</button>
+    <h2>{t("Карточка операции")}</h2>
+    {error ? <p role="alert">{t(error)}</p> : <>
+      <OperationSummary row={row} />
+      {notice && <p role="status">{t(notice)}</p>}
+      {allowed && !busy && (confirm ? <>
+        <p>{t(cancel ? "Отмена возможна только до отправки. Подтвердить отмену?"
+          : "Сверить по сохранённым наблюдениям без повторной отправки?")}</p>
+        <button onClick={() => void run(true)}>{t("Подтвердить")}</button>
+        <button onClick={() => ask(false)}>{t("Отмена")}</button>
+      </> : <button onClick={() => ask(true)}>{t(cancel ? "Отменить операцию" : "Сверить результат")}</button>)}
+      <Related audit target={{ kind: "project", id: row.project_id }} />
+      {row.resource_id && <Related audit target={{ kind: "resource", id: row.resource_id, project: row.project_id }} />}
+    </>}
+    {busy && <p role="status">{t("Загружаем…")}</p>}
+    {(error || control) && <button disabled={busy} onClick={() => void run(false)}>{t("Обновить")}</button>}
   </>;
 }
 
@@ -1374,7 +1468,10 @@ function Operations({ back }: { back: () => void }) {
     {page?.items.map((row) => (
       <article className="at-box" key={row.event_id} style={{ overflowWrap: "anywhere" }}>
         <OperationSummary row={row} />
-        <Related audit target={{ kind: "operation", id: row.event_id, project: row.project_id }} />
+        <Related audit target={{ kind: "operation", id: row.event_id, project: row.project_id,
+          changed: (fresh) => set((old) => old && ({ ...old, items: old.items.map((item) =>
+            item.event_id === fresh.event_id && item.project_id === fresh.project_id ? fresh : item) })),
+        }} />
       </article>
     ))}
     {page && page.offset > 0 && <button onClick={() => load(query.q, page.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -1384,7 +1481,7 @@ function Operations({ back }: { back: () => void }) {
 }
 
 type Destination =
-  | { kind: "operation"; id: string; project: string }
+  | { kind: "operation"; id: string; project: string; changed?: (row: OperationRow) => void }
   | { kind: "project"; id: string }
   | { kind: "resource"; project: string; id: string; group?: boolean }
   | { kind: "bot"; bot: BotRow }
@@ -1422,20 +1519,8 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
     async function read() {
       if (target.kind === "operation") {
         if (!audit) return;
-        const data = await request<Page<OperationRow>>("operations", {
-          operation_id: target.id, project_id: target.project,
-        });
-        const row = data.items[0];
-        if (data.total !== 1 || data.items.length !== 1 || !validOperation(row) ||
-            row.event_id !== target.id || row.project_id !== target.project) return;
-        return <>
-          <button onClick={back}>{t("← Назад")}</button>
-          <h2>{t("Карточка операции")}</h2>
-          <OperationSummary row={row} />
-          <Related audit={audit} target={{ kind: "project", id: row.project_id }} />
-          {row.resource_id && <Related audit={audit}
-            target={{ kind: "resource", id: row.resource_id, project: row.project_id }} />}
-        </>;
+        const row = await readOperation(target.id, target.project);
+        return <OperationCard initial={row} back={back} changed={target.changed} />;
       }
       if (target.kind === "bot") {
         return <BotRegistry nested audit={audit} linked={target.bot} back={back} />;

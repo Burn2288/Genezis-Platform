@@ -405,29 +405,65 @@ fn operation_registry(
         return Err(BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED"));
     }
     let needle = req.q.as_deref().unwrap_or_default().trim().to_lowercase();
-    let mut rows = Vec::new();
-    for (key, op) in &state.management_ops.operations {
-        if key != &op.operation_id || req.operation_id.as_ref().is_some_and(|id| id != key)
-            || req.project_id.as_ref().is_some_and(|id| id != &op.tenant_id)
-            || !state.project_team.projects.get(&op.tenant_id).is_some_and(|p| p.id == op.tenant_id)
-        {
-            continue;
-        }
-        if !needle.is_empty() && ![key.as_str(), op.tenant_id.as_str(), op.command_id.as_str(),
-            op.resource_id.as_deref().unwrap_or_default(), op.state.as_str()]
-            .iter().any(|field| field.to_lowercase().contains(&needle)) {
-            continue;
-        }
-        rows.push(op);
+    use crate::core_ops::entry::model::{EntryCapability, EntryOperationState};
+    struct Summary<'a> {
+        id: &'a str,
+        tenant: &'a str,
+        resource: Option<&'a str>,
+        command: &'a str,
+        status: &'a str,
+        created: i64,
+        action: Option<(&'static str, u64)>,
     }
-    rows.sort_unstable_by(|a, b| b.created_at_secs.cmp(&a.created_at_secs)
-        .then_with(|| a.operation_id.cmp(&b.operation_id)));
+    // Management logs are never CR-10 mutation targets. Keep ambiguous IDs read-only.
+    let logs = state.management_ops.operations.iter().filter_map(|(key, op)| {
+        (key == &op.operation_id).then_some(Summary {
+            id: key, tenant: &op.tenant_id, resource: op.resource_id.as_deref(),
+            command: &op.command_id, status: &op.state, created: op.created_at_secs, action: None,
+        })
+    });
+    let entries = state.entry.operations.iter().filter_map(|(key, op)| {
+        if key != &op.id || state.management_ops.operations.contains_key(key)
+            || !state.entry.has_entry_capability(&op.tenant_id, subject, EntryCapability::OperationRead)
+        {
+            return None;
+        }
+        // A detail-only hint. CR-10 rechecks operation.manage, scope, version and state.
+        let action = if req.operation_id.as_ref() == Some(key) && op.version > 0
+            && is_valid_opaque_id(&op.resource_id)
+            && state.entry.has_entry_capability(&op.tenant_id, subject, EntryCapability::OperationManage)
+        {
+            match op.state {
+                EntryOperationState::Queued if op.dispatched_at_secs.is_none() => Some(("cancel", op.version)),
+                EntryOperationState::Unknown | EntryOperationState::Running => Some(("reconcile", op.version)),
+                _ => None,
+            }
+        } else { None };
+        Some(Summary {
+            id: key, tenant: &op.tenant_id, resource: Some(op.resource_id.as_str()),
+            command: &op.command_id, status: op.state.as_str(), created: op.created_at_secs, action,
+        })
+    });
+    let mut rows: Vec<_> = logs.chain(entries).filter(|op| {
+        req.operation_id.as_deref().is_none_or(|id| id == op.id)
+            && req.project_id.as_deref().is_none_or(|id| id == op.tenant)
+            && state.project_team.projects.get(op.tenant).is_some_and(|p| p.id == op.tenant)
+            && (needle.is_empty() || [op.id, op.tenant, op.command, op.resource.unwrap_or_default(), op.status]
+                .iter().any(|field| field.to_lowercase().contains(&needle)))
+    }).collect();
+    rows.sort_unstable_by(|a, b| b.created.cmp(&a.created).then_with(|| a.id.cmp(b.id)));
     let offset = req.offset.unwrap_or(0) as usize;
     let total = rows.len();
-    let items: Vec<_> = rows.into_iter().skip(offset).take(25).map(|op| json!({
-        "event_id":op.operation_id,"project_id":op.tenant_id,"resource_id":op.resource_id,
-        "command_id":op.command_id,"state":op.state,"created_at":op.created_at_secs
-    })).collect();
+    let items: Vec<_> = rows.into_iter().skip(offset).take(25).map(|op| {
+        let mut row = json!({
+            "event_id":op.id,"project_id":op.tenant,"resource_id":op.resource,
+            "command_id":op.command,"state":op.status,"created_at":op.created
+        });
+        if let Some((action, version)) = op.action {
+            row["control"] = json!({"action":action,"version":version});
+        }
+        row
+    }).collect();
     let next = (offset + items.len() < total).then_some(offset + items.len());
     Ok(json!({"items":items,"total":total,"offset":offset,"limit":25,"next_offset":next}))
 }
