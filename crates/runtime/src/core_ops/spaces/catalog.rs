@@ -1064,6 +1064,44 @@ pub fn handle_spaces_projection(
         permitted_actions.push("access.self");
     }
 
+    // Only the unfiltered community workspace may carry management data.
+    // Keep the participant projection separate from the actor's own grants.
+    use crate::core_ops::access_queue::{
+        authz as queue_authz, model::{AccessCapability, AccessRequestKind},
+    };
+    let workspace = req.input.subject_id.is_none() && resource_filter.is_none()
+        && req.input.kind.is_none() && tag_filter.is_none() && query_filter.is_none();
+    let eligible = |id: &str| spaces.resources.get(id).is_some_and(|r| {
+        r.resource_id == id && r.tenant_id == tenant_id && r.community_id == community_id
+            && !r.navigation_only && !r.kind.is_navigation_only()
+    });
+    let assignments = (workspace && permitted_actions.contains(&authz::ACTION_GRANT_READ)).then(|| {
+        spaces.grants.iter().filter(|(id, g)| {
+            **id == g.grant_id && g.tenant_id == tenant_id && g.community_id == community_id
+                && g.state == super::model::SpaceGrantState::Granted && eligible(&g.resource_id)
+        }).map(|(_, g)| json!({
+            "grant_id": g.grant_id, "version": g.version,
+            "resource_id": g.resource_id, "subject_id": g.subject_id,
+            "observation_state": admission_bridge::observe_resource_presence(
+                entry, &tenant_id, &g.resource_id, &g.subject_id),
+        })).collect::<Vec<_>>()
+    });
+    let reviews = (workspace && [AccessCapability::AccessRead, AccessCapability::RequestDecide]
+        .into_iter().all(|cap| queue_authz::has_access_capability(
+            authority, access_queue, &tenant_id, ctx.subject_id, cap, ctx.now_secs,
+        ))).then(|| {
+        access_queue.requests.iter().filter(|(id, r)| {
+            **id == r.id && r.tenant_id == tenant_id && r.community_id == community_id
+                && r.kind == AccessRequestKind::Additional && r.state == AccessRequestState::Pending
+                && eligible(&r.resource_id)
+                && queue_authz::allowed_actions_for_request(authority, access_queue, r, ctx.subject_id,
+                    ctx.now_secs).contains(&queue_authz::CMD_REQUEST_DECIDE)
+        }).map(|(_, r)| json!({
+            "request_id": r.id, "version": r.version,
+            "resource_id": r.resource_id, "subject_id": r.subject_id,
+        })).collect::<Vec<_>>()
+    });
+
     let result = json!({
         "tenant_id": tenant_id,
         "community_id": community_id,
@@ -1072,6 +1110,8 @@ pub fn handle_spaces_projection(
             .filter(|c| c.tenant_id == tenant_id && c.community_id == community_id)
             .map(|c| c.version),
         "starter_policy": starter_policy,
+        "active_assignments": assignments,
+        "additional_reviews": reviews,
         "policies": policies_json,
         "selected_interests": selected_interests_vec,
         "member_interests": member_interests_json,
@@ -1341,6 +1381,19 @@ mod tests {
         assert_eq!(res["pinned_starter"]["policy_revision"], 1);
         assert_eq!(res["grants"].as_array().unwrap().len(), 1);
         assert_eq!(res["has_blocking_sanction"], false);
+
+        assert!(res["active_assignments"].is_null());
+        let workspace = |ctx: &SpaceContext<'_>| handle_spaces_projection(
+            &auth, &onb, &entry, &queue, &spaces, ctx,
+            &json!({"request_id":"directory","scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+                "input":{"community_id":"comm-alpha"}}),
+        ).unwrap().envelope;
+        assert!(workspace(&member_ctx)["result"]["active_assignments"].is_null());
+        let directory = workspace(&mod_ctx);
+        assert!(directory["result"]["additional_reviews"].is_null());
+        let rows = directory["result"]["active_assignments"].as_array().unwrap();
+        assert!(rows.iter().any(|r| r["subject_id"] == SUBJECT_LEGACY_ENTRANT));
+        assert!(rows.iter().all(|r| r.get("reason").is_none()));
 
         // Active MANUAL sanction blocks eligibility across all spaces
         entry.restrictions.insert(

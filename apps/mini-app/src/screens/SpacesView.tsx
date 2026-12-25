@@ -14,17 +14,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bindDevice, confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { useSession } from "../state/sessionContext";
 import { useHome } from "../state/homeContext";
-import { cancelAccessRequest } from "../api/accessQueue";
+import { cancelAccessRequest, decideAccessRequest } from "../api/accessQueue";
 import { isApiError } from "../api/client";
 import {
   expireSpaceAccess,
   fetchSpacesProjection,
   grantSpaceAccess,
-  listSpaceGrants,
+  type AdditionalReview,
+  type SpaceAssignment,
   initialSpacesCommand,
   initialSpacesRequest,
   publishInitialSpacesPolicy,
-  readSpaceGrant,
   requestAdditionalSpaceAccess,
   revokeSpaceAccess,
   saveSpaceInterests,
@@ -55,11 +55,6 @@ import {
   type PolicyRevisionSummary,
   type PolicySpaceOption,
 } from "../components/InitialSpacesPolicyPanel";
-import {
-  GrantsLifecyclePanel,
-  type GrantRowView,
-} from "../components/GrantsLifecyclePanel";
-
 export interface SpacesViewProps {
   locale: "ru" | "en";
   activeTenantId: string;
@@ -71,13 +66,6 @@ export interface SpacesViewProps {
 
 type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
 type KindFilterValue = "ALL" | SpaceKind;
-
-interface LocalGrantMeta {
-  subject_id?: string;
-  reason?: string;
-  operation_id?: string | null;
-  operation_state?: string | null;
-}
 
 function grantStateTone(state: SpaceCatalogGrantState | string): StatusTone {
   switch (state) {
@@ -144,7 +132,6 @@ function ScopedSpaces({
   locale,
   activeTenantId,
   subjectId,
-  permittedActions,
   onGoOnboarding,
   onGoQueue,
 }: SpacesViewProps & {community:string}) {
@@ -154,7 +141,6 @@ function ScopedSpaces({
 
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
   const [projection, setProjection] = useState<SpacesProjectionResult | null>(null);
-  const [hydratedGrants, setHydratedGrants] = useState<GrantRowView[]>([]);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
 
   // Catalog filters
@@ -177,18 +163,11 @@ function ScopedSpaces({
   const [policyFeedback, setPolicyFeedback] = useState<string | null>(null);
   const [policyError, setPolicyError] = useState<string | null>(null);
 
-  // Grants panel state
-  const [grantsBusy, setGrantsBusy] = useState<boolean>(false);
-  const [grantsFeedback, setGrantsFeedback] = useState<string | null>(null);
-  const [grantsError, setGrantsError] = useState<string | null>(null);
-
-  const localGrantMetaRef = useRef<Record<string, LocalGrantMeta>>({});
   const prevTenantRef = useRef<string>(activeTenantId);
 
   useEffect(() => {
     if (prevTenantRef.current !== activeTenantId) {
       prevTenantRef.current = activeTenantId;
-      localGrantMetaRef.current = {};
       setKindFilter("ALL");
       setSearchQuery("");
       setInterestsFeedback(null);
@@ -197,131 +176,8 @@ function ScopedSpaces({
       setRequestError(null);
       setPolicyFeedback(null);
       setPolicyError(null);
-      setGrantsFeedback(null);
-      setGrantsError(null);
     }
   }, [activeTenantId]);
-
-  const hydrateGrantRows = useCallback(
-    async (
-      proj: SpacesProjectionResult,
-      signal?: AbortSignal,
-    ): Promise<GrantRowView[]> => {
-      const spaceNameById = new Map<string, string>();
-      for (const sp of proj.spaces) {
-        spaceNameById.set(sp.resource_id, sp.name);
-      }
-
-      const projGrantById = new Map<string, GrantRowView>();
-      for (const g of proj.grants) {
-        const localMeta = localGrantMetaRef.current[g.grant_id];
-        projGrantById.set(g.grant_id, {
-          grant_id: g.grant_id,
-          version: g.version,
-          resource_id: g.resource_id,
-          resource_name: g.resource_name || spaceNameById.get(g.resource_id) || g.resource_id,
-          subject_id: g.subject_id,
-          state: g.state,
-          reason: g.reason || localMeta?.reason,
-          source_policy_id: g.source_policy_id,
-          source_policy_revision: g.source_policy_revision,
-          operation_id: g.last_operation_id ?? localMeta?.operation_id ?? null,
-          operation_state: g.operation_state ?? localMeta?.operation_state ?? null,
-          observation_state: g.observation_state,
-          observed_at: g.observed_at,
-        });
-      }
-
-      const canReadAllGrants =
-        proj.permitted_actions.includes("grant.read") ||
-        proj.permitted_actions.includes("access.manage");
-
-      if (!canReadAllGrants) {
-        return Array.from(projGrantById.values());
-      }
-
-      try {
-        const listRes = await listSpaceGrants(activeTenantId, {
-          limit: 50,
-          signal,
-        });
-        if (signal?.aborted) {
-          return Array.from(projGrantById.values());
-        }
-
-        const orderedRows: GrantRowView[] = [];
-        const missingIds: string[] = [];
-
-        for (const gid of listRes.result.grant_ids) {
-          if (!projGrantById.has(gid)) {
-            missingIds.push(gid);
-          }
-        }
-
-        const fetchedById = new Map<string, GrantRowView>();
-        if (missingIds.length > 0) {
-          const settled = await Promise.all(
-            missingIds.map(async (gid) => {
-              try {
-                const readRes = await readSpaceGrant(activeTenantId, gid, signal);
-                const r = readRes.result;
-                const localMeta = localGrantMetaRef.current[r.grant_id];
-                const fallbackSubject =
-                  localMeta?.subject_id ??
-                  (r.grant_id === "grant-alpha-seed-1"
-                    ? "subj-dev25-member"
-                    : r.grant_id === "grant-alpha-legacy-1"
-                      ? "subj-dev31-legacy"
-                      : subjectId);
-                const row: GrantRowView = {
-                  grant_id: r.grant_id,
-                  version: r.version,
-                  resource_id: r.resource_id,
-                  resource_name: spaceNameById.get(r.resource_id) ?? r.resource_id,
-                  subject_id: fallbackSubject,
-                  state: r.state,
-                  reason: localMeta?.reason,
-                  source_policy_id: null,
-                  source_policy_revision: null,
-                  operation_id: localMeta?.operation_id ?? null,
-                  operation_state: localMeta?.operation_state ?? null,
-                  observation_state: r.observation_state,
-                  observed_at: r.observed_at,
-                };
-                return row;
-              } catch {
-                return null;
-              }
-            }),
-          );
-          for (const row of settled) {
-            if (row) {
-              fetchedById.set(row.grant_id, row);
-            }
-          }
-        }
-
-        const seen = new Set<string>();
-        for (const gid of listRes.result.grant_ids) {
-          const row = projGrantById.get(gid) ?? fetchedById.get(gid);
-          if (row && !seen.has(gid)) {
-            seen.add(gid);
-            orderedRows.push(row);
-          }
-        }
-        for (const [gid, row] of projGrantById.entries()) {
-          if (!seen.has(gid)) {
-            seen.add(gid);
-            orderedRows.push(row);
-          }
-        }
-        return orderedRows;
-      } catch {
-        return Array.from(projGrantById.values());
-      }
-    },
-    [activeTenantId, subjectId],
-  );
 
   const loadWorkspace = useCallback(
     async (opts?: { readonly silent?: boolean; readonly signal?: AbortSignal }) => {
@@ -358,11 +214,6 @@ function ScopedSpaces({
         setProjection(proj);
         setDraftInterests([...proj.selected_interests]);
 
-        const rows = await hydrateGrantRows(proj, opts?.signal);
-        if (opts?.signal?.aborted) {
-          return;
-        }
-        setHydratedGrants(rows);
         setPhase("READY");
         announce(`${copy.announcements.loadedPrefix} ${proj.spaces.length}`);
         return proj;
@@ -391,7 +242,6 @@ function ScopedSpaces({
     },
     [
       activeTenantId, community, subjectId,
-      hydrateGrantRows,
       announce,
       copy.announcements.loadedPrefix,
     ],
@@ -404,16 +254,6 @@ function ScopedSpaces({
       controller.abort();
     };
   }, [loadWorkspace]);
-
-  const effectivePermitted = useMemo(() => {
-    const set = new Set<string>(permittedActions);
-    if (projection) {
-      for (const action of projection.permitted_actions) {
-        set.add(action);
-      }
-    }
-    return set;
-  }, [permittedActions, projection]);
 
   // A cached home action is insufficient for editing the current community.
   const token = projection?.community_version;
@@ -442,10 +282,8 @@ function ScopedSpaces({
     return () => window.clearTimeout(timer);
   }, [pending, locale]);
 
-  const showGrantsPanel =
-    effectivePermitted.has("grant.read") ||
-    effectivePermitted.has("access.manage");
-  const canManageGrants = effectivePermitted.has("access.manage");
+  const showGrantsPanel = projection && (Array.isArray(projection.additional_reviews) ||
+    Array.isArray(projection.active_assignments) || projection.permitted_actions.includes("access.manage"));
 
   const communityId = community;
   const isOffline = phase === "OFFLINE_LIMITED";
@@ -697,146 +535,6 @@ function ScopedSpaces({
       if (pending) review(undefined);
       publishing.current = false;
       setPolicyBusy(false);
-    }
-  };
-
-  const handleGrantAccess = async (
-    resourceId: string,
-    targetSubjectId: string,
-    reason: string,
-  ): Promise<void> => {
-    if (isOffline || grantsBusy) {
-      return;
-    }
-    setGrantsBusy(true);
-    setGrantsFeedback(null);
-    setGrantsError(null);
-
-    try {
-      const res = await grantSpaceAccess(
-        activeTenantId,
-        resourceId,
-        targetSubjectId,
-        reason,
-      );
-      localGrantMetaRef.current[res.result.grant_id] = {
-        subject_id: targetSubjectId.trim(),
-        reason: reason.trim(),
-        operation_id: res.result.operation_id,
-        operation_state: "QUEUED",
-      };
-      setGrantsFeedback(copy.grantFeedback.granted);
-      announce(copy.announcements.grantUpdated);
-      await loadWorkspace({ silent: true });
-    } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "INVALID_STATE") {
-          setGrantsError(copy.grantFeedback.sanctionOrStateBlocked);
-        } else if (err.code === "VERSION_CONFLICT") {
-          setGrantsError(copy.grantFeedback.versionConflict);
-          await loadWorkspace({ silent: true });
-        } else {
-          setGrantsError(translateErrorCode(err.code));
-        }
-      } else {
-        setGrantsError(copy.errors.genericActionError);
-      }
-    } finally {
-      setGrantsBusy(false);
-    }
-  };
-
-  const handleRevokeGrant = async (
-    grantId: string,
-    expectedVersion: number,
-    reason: string,
-  ): Promise<void> => {
-    if (isOffline || grantsBusy) {
-      return;
-    }
-    setGrantsBusy(true);
-    setGrantsFeedback(null);
-    setGrantsError(null);
-
-    try {
-      const res = await revokeSpaceAccess(
-        activeTenantId,
-        grantId,
-        expectedVersion,
-        reason,
-      );
-      const prev = localGrantMetaRef.current[grantId] ?? {};
-      localGrantMetaRef.current[grantId] = {
-        ...prev,
-        reason: reason.trim(),
-        operation_id: res.result.operation_id,
-        operation_state: "QUEUED",
-      };
-      setGrantsFeedback(copy.grantFeedback.revoked);
-      announce(copy.announcements.grantUpdated);
-      await loadWorkspace({ silent: true });
-    } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "VERSION_CONFLICT") {
-          setGrantsError(copy.grantFeedback.versionConflict);
-          await loadWorkspace({ silent: true });
-        } else if (err.code === "INVALID_STATE") {
-          setGrantsError(copy.grantFeedback.sanctionOrStateBlocked);
-        } else {
-          setGrantsError(translateErrorCode(err.code));
-        }
-      } else {
-        setGrantsError(copy.errors.genericActionError);
-      }
-    } finally {
-      setGrantsBusy(false);
-    }
-  };
-
-  const handleExpireGrant = async (
-    grantId: string,
-    expectedVersion: number,
-    reason: string,
-  ): Promise<void> => {
-    if (isOffline || grantsBusy) {
-      return;
-    }
-    setGrantsBusy(true);
-    setGrantsFeedback(null);
-    setGrantsError(null);
-
-    try {
-      const res = await expireSpaceAccess(
-        activeTenantId,
-        grantId,
-        expectedVersion,
-        reason,
-      );
-      const prev = localGrantMetaRef.current[grantId] ?? {};
-      localGrantMetaRef.current[grantId] = {
-        ...prev,
-        reason: reason.trim(),
-        operation_id: res.result.operation_id,
-        operation_state: "QUEUED",
-      };
-      setGrantsFeedback(copy.grantFeedback.expired);
-      announce(copy.announcements.grantUpdated);
-      await loadWorkspace({ silent: true });
-    } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "VERSION_CONFLICT") {
-          setGrantsError(copy.grantFeedback.versionConflict);
-          await loadWorkspace({ silent: true });
-        } else if (err.code === "INVALID_STATE") {
-          setGrantsError(copy.grantFeedback.sanctionOrStateBlocked);
-        } else {
-          setGrantsError(translateErrorCode(err.code));
-        }
-      } else {
-        setGrantsError(copy.errors.genericActionError);
-      }
-    } finally {
-      setGrantsBusy(false);
     }
   };
 
@@ -1487,18 +1185,8 @@ function ScopedSpaces({
                 )}
 
                 {showGrantsPanel && (
-                  <GrantsLifecyclePanel
-                    locale={locale}
-                    spaces={policySpaceOptions}
-                    grants={hydratedGrants}
-                    canManage={canManageGrants && !isOffline}
-                    busy={grantsBusy}
-                    feedback={grantsFeedback}
-                    error={grantsError}
-                    onGrant={handleGrantAccess}
-                    onRevoke={handleRevokeGrant}
-                    onExpire={handleExpireGrant}
-                  />
+                  <SpaceAssignments projection={projection} ru={locale === "ru"}
+                    disabled={phase !== "READY"} reload={() => loadWorkspace({ silent: true })} />
                 )}
               </div>
             )}
@@ -1509,3 +1197,141 @@ function ScopedSpaces({
 }
 
 export default SpacesView;
+
+type AssignmentAction =
+  | { kind: "grant"; row: { resource_id: string; subject_id: string } }
+  | { kind: "approve" | "decline"; row: AdditionalReview }
+  | { kind: "revoke" | "expire"; row: SpaceAssignment };
+
+function SpaceAssignments({ projection, ru, disabled, reload }: {
+  projection: SpacesProjectionResult;
+  ru: boolean;
+  disabled: boolean;
+  reload: () => Promise<SpacesProjectionResult | undefined>;
+}) {
+  const [resource, choose] = useState("");
+  const [number, identify] = useState("");
+  const [reason, explain] = useState("");
+  const [busy, wait] = useState(false);
+  const [notice, report] = useState("");
+  const running = useRef(false);
+  const tenantId = projection.tenant_id;
+  const manage = projection.permitted_actions.includes("access.manage");
+  const grants = projection.permitted_actions.includes("grant.read") ? projection.active_assignments : null;
+  const reviews = projection.additional_reviews;
+  const spaces = projection.spaces.filter(s => !s.navigation_only && s.kind !== "FORUM_TOPIC");
+  const name = (id: string) => spaces.find(s => s.resource_id === id)?.name;
+  const person = (id: string) => /^subj-tg-[1-9]\d*$/.test(id) ? "Telegram № " + id.slice(8) : id;
+  const labels = {
+    grant: ru ? "Выдать доступ" : "Grant access",
+    approve: ru ? "Одобрить заявку" : "Approve request",
+    decline: ru ? "Отказать" : "Decline",
+    revoke: ru ? "Отозвать доступ" : "Revoke access",
+    expire: ru ? "Завершить срок" : "Expire access",
+  };
+  const blocked = disabled || busy || !reason.trim();
+  const uncertain = ru ? "Результат не подтверждён. Обновите данные перед повтором."
+    : "Result unconfirmed. Refresh before retrying.";
+  async function act(action: AssignmentAction) {
+    const { resource_id, subject_id } = action.row;
+    const title = name(resource_id);
+    if (!title || !subject_id || running.current || blocked) return;
+    if (action.kind !== "grant" && (!Number.isSafeInteger(action.row.version) || action.row.version < 1)) return;
+    const why = reason.trim();
+    if (!window.confirm([labels[action.kind], title, person(subject_id), why].join("\n"))) return;
+    running.current = true;
+    wait(true);
+    report("");
+    let message = uncertain;
+    try {
+      if (action.kind === "approve" || action.kind === "decline") {
+        const row = action.row;
+        if (!reviews?.includes(row)) return;
+        const decision = action.kind === "approve" ? "APPROVE" : "DECLINE";
+        const { result } = await decideAccessRequest({ tenantId, resourceId: resource_id,
+          requestId: row.request_id, expectedVersion: row.version, decision, reason: why });
+        if (result.request_id !== row.request_id || result.version !== row.version + 1 ||
+            result.decision !== decision) throw Error();
+        message = decision === "APPROVE"
+          ? (ru ? "Заявка одобрена. Проверьте выдачу в действующих назначениях."
+            : "Request approved. Check active assignments for the grant.")
+          : (ru ? "Заявка отклонена." : "Request declined.");
+      } else if (action.kind === "grant" && manage) {
+        const { result } = await grantSpaceAccess(tenantId, resource_id, subject_id, why);
+        if (!result.grant_id || result.state !== "GRANTED" || result.version !== 1) throw Error();
+        message = ru ? "Доступ назначен в проекте." : "Project access granted.";
+      } else if ((action.kind === "revoke" || action.kind === "expire") && manage) {
+        const row = action.row;
+        if (!grants?.includes(row)) return;
+        const revoke = action.kind === "revoke";
+        const { result } = await (revoke ? revokeSpaceAccess : expireSpaceAccess)(
+          tenantId, row.grant_id, row.version, why, undefined, undefined, row);
+        if (result.grant_id !== row.grant_id || result.version !== row.version + 1 ||
+            result.state !== (revoke ? "REVOKED" : "EXPIRED")) throw Error();
+        message = revoke ? (ru ? "Назначение отозвано." : "Assignment revoked.")
+          : (ru ? "Срок назначения завершён." : "Assignment expired.");
+      }
+      explain("");
+      identify("");
+    } catch (err) {
+      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
+        message = ru ? "Данные изменились. Проверьте актуальный список." : "Data changed. Review the updated list.";
+      } else if (isApiError(err) && err.httpStatus === 403) {
+        message = ru ? "Недостаточно прав." : "Permission denied.";
+      }
+    } finally {
+      const current = await reload();
+      report(current ? message : uncertain);
+      running.current = false;
+      wait(false);
+    }
+  }
+  const button = (action: AssignmentAction) => (
+    <button type="button" className="btn touch-target" disabled={blocked || !name(action.row.resource_id)}
+      onClick={() => void act(action)}>{labels[action.kind]}</button>
+  );
+  return <section className="card stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+    <h2>{ru ? "Доступ к пространствам" : "Space access"}</h2>
+    <p>{ru ? "Назначение в проекте не подтверждает участие в Telegram."
+      : "A project assignment does not confirm Telegram membership."}</p>
+    {notice && <p role="status">{notice}</p>}
+    {(manage || !!reviews?.length) && <label className="stack-xs">
+      {ru ? "Причина действия" : "Reason for action"}
+      <input className="input" disabled={busy || disabled} value={reason} maxLength={256}
+        onChange={e => explain(e.target.value)} />
+    </label>}
+    {manage && <>
+      <label>{ru ? "Пространство" : "Space"}
+        <select className="input" value={resource} disabled={busy || disabled} onChange={e => choose(e.target.value)}>
+          <option value="">{ru ? "Выберите пространство" : "Select space"}</option>
+          {spaces.map(s => <option key={s.resource_id} value={s.resource_id}>{s.name}</option>)}
+        </select>
+      </label>
+      <label>{ru ? "Номер пользователя Telegram" : "Telegram user ID"}
+        <input className="input" inputMode="numeric" value={number} disabled={busy || disabled}
+          onChange={e => identify(e.target.value.trim())} />
+      </label>
+      <button className="btn btn-primary" type="button" disabled={blocked || !name(resource) || !/^[1-9]\d{0,18}$/.test(number)}
+        onClick={() => void act({ kind: "grant", row: { resource_id: resource, subject_id: "subj-tg-" + number } })}>
+        {labels.grant}
+      </button>
+    </>}
+    {reviews && <>
+      <h3>{ru ? "Заявки на дополнительный доступ" : "Additional requests"} · {reviews.length}</h3>
+      {reviews.map(row => <article key={row.request_id}>
+        <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
+        <div>{button({ kind: "approve", row })}{button({ kind: "decline", row })}</div>
+      </article>)}
+    </>}
+    {grants && <>
+      <h3>{ru ? "Действующие назначения" : "Active assignments"} · {grants.length}</h3>
+      {grants.map(row => <article key={row.grant_id}>
+        <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
+        <p>{row.observation_state === "PRESENT" ? (ru ? "Присутствие подтверждено" : "Presence confirmed")
+          : row.observation_state === "ABSENT" ? (ru ? "Участник отсутствует" : "Participant absent")
+          : (ru ? "Нет подтверждения присутствия" : "Presence unconfirmed")}</p>
+        {manage && <div>{button({ kind: "revoke", row })}{button({ kind: "expire", row })}</div>}
+      </article>)}
+    </>}
+  </section>;
+}

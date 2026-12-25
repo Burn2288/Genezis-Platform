@@ -117,7 +117,13 @@ export interface PinnedStarterProjection {
   readonly pinned_at: string;
 }
 
+export type SpaceTarget = { resource_id: string; subject_id: string; version: number };
+export type SpaceAssignment = SpaceTarget & { grant_id: string; observation_state: SpaceObservationState };
+export type AdditionalReview = SpaceTarget & { request_id: string };
+
 export interface SpacesProjectionResult {
+  readonly active_assignments?: readonly SpaceAssignment[] | null;
+  readonly additional_reviews?: readonly AdditionalReview[] | null;
   readonly community_version?: number | null;
   readonly tenant_id: string;
   readonly community_id: string;
@@ -477,14 +483,16 @@ export async function revokeSpaceAccess(
   reason: string,
   idempotencyKey?: string,
   signal?: AbortSignal,
+  target?: SpaceTarget,
 ): Promise<ContractEnvelope<SpaceGrantMutationResult>> {
   return callContract<SpaceGrantMutationResult>(
     "CR-08.grant.revoke.v1",
     {
       request_id: newRequestId("req-grant-rev"),
-      scope: buildTenantScope(tenantId),
+      scope: buildTenantScope(tenantId, target?.resource_id),
       input: {
         grant_id: grantId.trim(),
+        ...(target && { resource_id: target.resource_id, subject_selector: target.subject_id }),
         reason: reason.trim(),
       },
       idempotency_key: idempotencyKey ?? newIdempotencyKey("idem-grant-rev"),
@@ -501,14 +509,16 @@ export async function expireSpaceAccess(
   reason: string,
   idempotencyKey?: string,
   signal?: AbortSignal,
+  target?: SpaceTarget,
 ): Promise<ContractEnvelope<SpaceGrantMutationResult>> {
   return callContract<SpaceGrantMutationResult>(
     "CR-08.grant.expire.v1",
     {
       request_id: newRequestId("req-grant-exp"),
-      scope: buildTenantScope(tenantId),
+      scope: buildTenantScope(tenantId, target?.resource_id),
       input: {
         grant_id: grantId.trim(),
+        ...(target && { resource_id: target.resource_id, subject_selector: target.subject_id }),
         reason: reason.trim(),
       },
       idempotency_key: idempotencyKey ?? newIdempotencyKey("idem-grant-exp"),
