@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
   PreviewEvaluationState,
   RuleAuditWire,
@@ -244,6 +244,9 @@ export function RulePreviewAndHistoryPanel({
   }, [activeRule]);
 
   const hasProof = stepUpProofId.trim().length > 0;
+  const [confirmed, confirmDisable] = useState(false);
+  useEffect(() => confirmDisable(false), [activeRule, stepUpIntent, stepUpProofId]);
+  const needsConfirmation = personal && stepUpIntent === "CR-09.rule.disable.v1";
   const evalStr = previewOutcome?.evaluation ?? "NOT_EVALUATED";
   const evalBadgeStyle = evaluationTone(evalStr);
   const evalBadgeLabel = previewOutcome
@@ -387,6 +390,8 @@ export function RulePreviewAndHistoryPanel({
         </p>
       </div>
 
+      {personal && activeRule && <RuleMatches key={activeRule.rule_id} rule={activeRule} ru={locale === "ru"} />}
+
       {/* 2. Step-Up & Lifecycle Actions */}
       <div
         className="card-subtle rules-card stack-sm"
@@ -424,6 +429,18 @@ export function RulePreviewAndHistoryPanel({
               </select>
             </label>
 
+            {needsConfirmation && activeRule && <div className="stack-xs" data-testid="disable-impact">
+              <p>{locale === "ru"
+                ? `Отключение создаст версию v${activeRule.current_version + 1}. История сохранится. Уже выполненные действия останутся в силе.`
+                : `Disabling creates v${activeRule.current_version + 1}. History is retained. Completed actions remain in effect.`}</p>
+              {activeRule.published_version != null && <strong>{locale === "ru"
+                ? "Будет снята с публикации версия " : "Version to unpublish "}v{activeRule.published_version}</strong>}
+              {hasProof && <label>
+                <input type="checkbox" disabled={busy} checked={confirmed} data-testid="confirm-disable"
+                  onChange={e => confirmDisable(e.target.checked)} />
+                {locale === "ru" ? " Подтверждаю отключение правила " : " Confirm disabling rule "}{activeRule.rule_id}
+              </label>}
+            </div>}
             {personal ? <p className="text-xs" role="status" style={{ overflowWrap: "anywhere" }}>
               {activeRule?.rule_id} · v{activeRule?.current_version} · {hasProof
                 ? (locale === "ru" ? "Step-Up получен. Подтвердите действие кнопкой ниже." : "Step-Up obtained. Confirm the action below.")
@@ -495,7 +512,7 @@ export function RulePreviewAndHistoryPanel({
               type="button"
               className="btn btn-danger touch-target"
               data-testid="rule-disable-btn"
-              disabled={busy || !activeRule || !hasProof || stepUpIntent !== "CR-09.rule.disable.v1"}
+              disabled={busy || !activeRule || !hasProof || (needsConfirmation && !confirmed) || stepUpIntent !== "CR-09.rule.disable.v1"}
               onClick={() => void onDisable(stepUpProofId.trim())}
               style={{
                 minHeight: "44px",
@@ -657,3 +674,36 @@ export function RulePreviewAndHistoryPanel({
 }
 
 export default RulePreviewAndHistoryPanel;
+
+function RuleMatches({ rule, ru }: { rule: RuleDetailWire; ru: boolean }) {
+  const [version, choose] = useState("");
+  const history = rule.matches;
+  const published = rule.versions.filter(v => v.state === "PUBLISHED" && v.spec.enabled);
+  const available = Array.isArray(history) && history.length <= 50 && history.every(item =>
+    item && published.some(v => v.version === item.version) &&
+    typeof item.at === "string" && item.at.endsWith("Z") && Number.isFinite(Date.parse(item.at)) &&
+    Number.isSafeInteger(item.planned_actions) && item.planned_actions >= 1 && item.planned_actions <= 8);
+  const rows = available ? history.filter(item => !version || String(item.version) === version) : [];
+  return <section className="card-subtle stack-xs" data-testid="rule-matches">
+    <h3>{ru ? "История срабатываний" : "Match history"}</h3>
+    <small>{ru ? "До 50 последних совпадений по событиям провайдера. Предпросмотры сюда не входят. Планирование действия не подтверждает его выполнение."
+      : "Up to 50 recent matches on provider events. Previews are excluded. A planned action does not confirm execution."}</small>
+    {!available ? <p role="status">{ru ? "История срабатываний недоступна." : "Match history unavailable."}</p> : <>
+      {published.length > 0 && <label className="field-group stack-xs">
+        {ru ? "Опубликованные версии" : "Published versions"}
+        <select className="select" value={version} data-testid="match-version" onChange={e => choose(e.target.value)}>
+          <option value="">{ru ? "Все версии" : "All versions"}</option>
+          {published.map(v => <option key={v.version} value={v.version}>v{v.version}</option>)}
+        </select>
+      </label>}
+      {!rows.length ? <p>{ru ? "В доступной истории нет совпадений для выбранных версий."
+        : "No matches for these versions in the available history."}</p> :
+        <ol className="stack-xs">
+          {rows.map((item, index) => <li key={index} data-testid="match-entry">
+            <strong>v{item.version}</strong> · <time dateTime={item.at}>{item.at}</time>
+            <div>{ru ? "Запланировано действий" : "Planned actions"} · {item.planned_actions}</div>
+          </li>)}
+        </ol>}
+    </>}
+  </section>;
+}

@@ -505,10 +505,12 @@ pub(crate) async fn dispatch_personal(
     if child_id == "CR-09.rule.preview.v1" {
         preview::with_samples(&state.authority, &state.rule_editor, &scoped, request, &events)
     } else {
-        projection::with_samples(
+        let mut outcome = projection::with_samples(
             &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
             &events,
-        )
+        )?;
+        projection::attach_matches(&mut outcome, &state.causal, tenant, id, now);
+        Ok(outcome)
     }
 }
 

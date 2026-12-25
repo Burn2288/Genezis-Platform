@@ -697,3 +697,91 @@ mod tests {
         assert_eq!(cross_res_err.detail_code, "RESOURCE_NOT_FOUND");
     }
 }
+
+/// Extend only the already authorized FT workspace. The editor and runtime
+/// store separate snapshots, so an ID/version pair alone is not evidence.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(super) fn attach_matches(
+    outcome: &mut RuleEditorOutcome,
+    ledger: &crate::rule_automation::model::CausalState,
+    tenant: &str,
+    resource: &str,
+    now: i64,
+) {
+    use crate::rule_automation::model::{CommitStatus, EvaluationMode, EvaluationState};
+    use crate::rules::shared::InputFixture;
+    use sha2::{Digest, Sha256};
+    use std::{cmp::Reverse, collections::{BTreeMap, BinaryHeap}};
+
+    let Some(rules) = outcome.envelope["result"]["rules"].as_array_mut() else { return };
+    let mut versions = BTreeMap::new();
+    for rule in rules.iter() {
+        let Some(id) = rule["rule_id"].as_str() else { continue };
+        let Some(history) = rule["versions"].as_array() else { continue };
+        for snapshot in history {
+            if snapshot["state"] != "PUBLISHED" || snapshot["rule_id"] != id { continue; }
+            let Some(version) = snapshot["version"].as_u64() else { continue };
+            let Ok(raw) = serde_json::to_vec(&snapshot["spec"]) else { continue };
+            let Ok(validated) = crate::rules::syntax::parse_rule(&raw) else { continue };
+            let spec = validated.spec();
+            if !spec.enabled || spec.tenant_id != tenant || spec.resource_id != resource
+                || spec.rule_id != id || snapshot["spec"]["version"] != version
+            {
+                continue;
+            }
+            // Same normalized bytes as rule_automation::bridge::resolve_source.
+            let Ok(bytes) = serde_json::to_vec(spec) else { continue };
+            let digest = format!("{:x}", Sha256::digest(bytes));
+            versions.insert((id.to_owned(), spec.version.canonical()), (version, digest));
+        }
+    }
+
+    // Keep at most 50 newest matches per rule. No input, actor, subject,
+    // provider identifiers or action payloads leave the aggregate.
+    let mut recent = BTreeMap::<String, BinaryHeap<Reverse<(i64, u64, u64)>>>::new();
+    for (id, commit) in &ledger.commits {
+        if commit.status != CommitStatus::Match || commit.id != *id || commit.committed_at > now
+            || !(1..=8).contains(&commit.committed_intents)
+        {
+            continue;
+        }
+        let Some(ev) = ledger.evaluations.get(&commit.evaluation_id) else { continue };
+        let coords = &ev.input.coordinates;
+        // Only provider-backed observations, never demo inputs or previews.
+        if !matches!(ev.input.fixture, InputFixture::ProviderMembershipPresent | InputFixture::ProviderMembershipAbsent)
+            || ev.key.tenant_id != tenant || coords.project_id != tenant || coords.resource_id != resource
+            || ev.key.mode != EvaluationMode::Execute || ev.state != EvaluationState::Planned
+            || ev.id != commit.evaluation_id || ev.commit_id.as_ref() != Some(id)
+            || ev.root_id != commit.root_id || ev.key.input_id != ev.input.id
+            || ev.key.rule_id != ev.rule.rule_id || ev.key.rule_version != ev.rule.version
+        {
+            continue;
+        }
+        let key = (ev.rule.rule_id.clone(), ev.rule.version.canonical());
+        let Some((version, digest)) = versions.get(&key) else { continue };
+        if *digest != ev.rule.normalized_digest { continue; }
+        let Some(plan) = commit.plan_id.as_ref().and_then(|pid| ledger.plans.get(pid)) else { continue };
+        if commit.plan_id.as_ref() != Some(&plan.id)
+            || plan.tenant_id != tenant || plan.commit_id != *id || plan.evaluation_id != ev.id
+            || plan.root_id != ev.root_id || plan.rule != ev.rule || plan.input_id != ev.input.id
+            || plan.item_ids.len() as u64 != commit.committed_intents
+        {
+            continue;
+        }
+        let items = recent.entry(key.0).or_default();
+        items.push(Reverse((commit.committed_at, *version, commit.committed_intents)));
+        if items.len() > 50 { items.pop(); }
+    }
+    for rule in rules {
+        let Some(id) = rule["rule_id"].as_str() else { continue };
+        let entries = recent.remove(id).unwrap_or_default().into_sorted_vec();
+        rule["matches"] = Value::Array(entries.into_iter().filter_map(|Reverse((at, version, count))| {
+            let utc = chrono::DateTime::<chrono::Utc>::from_timestamp(at, 0)?;
+            Some(json!({
+                "version": version,
+                "at": utc.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+                "planned_actions": count,
+            }))
+        }).collect());
+    }
+}

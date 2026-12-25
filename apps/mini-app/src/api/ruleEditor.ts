@@ -82,6 +82,12 @@ export interface RuleVersionWire {
 }
 
 export interface RuleDetailWire {
+  /** Latest scoped EXECUTE matches, absent on older projections. */
+  readonly matches?: readonly {
+    readonly version: number;
+    readonly at: string;
+    readonly planned_actions: number;
+  }[];
   readonly rule_id: string;
   readonly resource_id: string;
   readonly current_version: number;
