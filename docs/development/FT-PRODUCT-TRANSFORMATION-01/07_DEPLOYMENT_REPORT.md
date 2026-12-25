@@ -1,5 +1,17 @@
 # FUNCTIONAL_TEST · история подготовки
 
+## 25 декабря 2026 · bf171b91 → 185fb0ed
+
+[Сборка 51749811587](https://github.com/Burn2288/Genezis-Platform/actions/runs/51749811587) · исходники 185fb0ed5918df84117449812b598b27a79ee65e · дерево ae7a1aef4e95fe5f2c849cf656d8ecb109dbb16a. SHA256 комплекта 1d28d92be67539b0d8ad5a8ffccd1fe0410b6c7d3cc63da0e62a12480b37154d. Авторизация до 2027-01-01 07:51:02 UTC.
+
+Проверены подпись, хеши, миграции, дамп и наличие свободных ресурсов. Два переключения и два отката в WSL с имитацией systemctl. На VDS в 07:53:19 UTC readiness после обновления контекста 200, память Core 55 МиБ. HTML, CSS, JS, SDK Telegram и /v2/runtime вернули 200. Соседние службы без перезапуска.
+
+## 25 декабря 2026 · c8727cfb → bf171b91
+
+[Сборка 51747196133](https://github.com/Burn2288/Genezis-Platform/actions/runs/51747196133) · исходники bf171b91a360ceb4a1188be5a4a065745f057a6d · дерево 2e9497d6dcadf1d5aa451abfa588462611cf40b8. SHA256 подписанного FT-комплекта e9d45d7f468ed07dc4accb9505d3d901447f8f651303b223fbc0abb991ea86d5.
+
+Проверены подпись и состав. В WSL выполнены два переключения и возврата с имитацией systemctl. На VDS проверена читаемость дампа, миграции не менялись. HTTPS отдал ожидаемые HTML, JS и CSS. /v2/runtime и readiness после обновления контекста вернули 200. Службы ботов, nginx, VPN и Docker сохранили InvocationID. В 07:46:25 UTC Core занимал 39 МиБ.
+
 ## 25 декабря 2026 · переход с e87d6380 на c8727cfb
 
 В 07:10 UTC установлен ft-debug-51744204580 ([сборка](https://github.com/Burn2288/Genezis-Platform/actions/runs/51744204580)). Commit `c8727cfb3f1a57afbce8b98bed17762823888b54`, tree `7ebb0dce48500995c2858b2ec081ad963ae9f073`. SHA256 архива `556aece26026ea7773fc41d7c8fa641f5d160d30655d507a067baa69418b2dea`. Авторизация до 2027-01-01 07:07 UTC.
