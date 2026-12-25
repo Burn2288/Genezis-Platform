@@ -291,15 +291,35 @@ pub(super) fn execute(
     row.preferred_badge = None;
     row.published_fields.clear();
     // Only quarantine current reservations in this profile's context. Never release another owner's handle.
+    let profile_tenant = row.tenant_id.clone();
+    let mut released = Vec::new();
     for h in state.portal.handles.values_mut().filter(|h| {
         h.owner_subject_id.as_ref() == Some(subject)
-            && h.tenant_id.as_ref() == Some(&row.tenant_id)
+            && h.tenant_id.as_ref() == Some(&profile_tenant)
             && h.state == HandleState::Claimed
     }) {
         h.state = HandleState::Quarantined;
         h.owner_subject_id = None;
         h.updated_at_secs = now;
         h.version = h.version.checked_add(1).ok_or_else(unavailable)?;
+        h.handle_link_token.clear();
+        h.last_reissue_reason = None;
+        released.push((h.reservation_id.clone(), h.version));
+    }
+    // An implicit release has the same cooldown and reviewer separation as
+    // an explicit one. Keep the former owner only in the private receipt.
+    for (target_id, version) in released {
+        let receipt_id = fresh_id(&mut state.portal, "rcpt-portal");
+        state.portal.commit_receipts.push(model::PortalCommitReceipt {
+            receipt_id,
+            command_id: "CR-16.handle.release.v1".into(),
+            subject_id: subject.clone(),
+            tenant_id: profile_tenant.clone(),
+            target_id,
+            version,
+            correlation_id: correlation.into(),
+            recorded_at_secs: now,
+        });
     }
     state.portal.profile_delete_watermark = state
         .portal

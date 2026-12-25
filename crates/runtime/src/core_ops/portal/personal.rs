@@ -89,6 +89,7 @@ pub(crate) fn dispatch(
     parent: &PortalContext<'_>,
 ) -> Result<PortalOutcome, PortalError> {
     let tenant = actor.tenant_id().ok_or_else(denied)?;
+    if command == "CR-16.handle.release.v1" { return Err(denied()); }
     verify(state, actor, uow, clock, tenant, parent.subject_id)?;
     let ctx = PortalContext {
         subject_id: actor.subject_id(),

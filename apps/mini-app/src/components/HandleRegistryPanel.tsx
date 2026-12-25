@@ -490,8 +490,8 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
             <>
               <p className="text-sm">
                 {ru
-                  ? "После освобождения имя нельзя сразу занять снова."
-                  : "You won’t be able to reclaim this name right away."}
+                  ? "Имя будет недоступно 30 дней. Затем для повторной выдачи потребуется независимая проверка."
+                  : "The username will be unavailable for 30 days. Reissue then requires independent review."}
               </p>
               <button
                 type="button"
