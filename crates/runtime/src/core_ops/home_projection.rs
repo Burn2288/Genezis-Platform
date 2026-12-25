@@ -16,6 +16,8 @@
 //!   is explicitly held in a current, non-revoked, unexpired grant chain.
 //! - Uses `std::time::SystemTime` only (no chrono clock features).
 
+mod own_restrictions;
+
 use crate::authority::{
     model::{Action, AuthorityState, ProjectStatus, Role, Scope, Status},
     policy::{current_grant, scope_contains},
@@ -1313,7 +1315,9 @@ pub fn handle_home_read_with_all_domains_and_portal(
         .get(&req.input.community_id)
         .filter(|c| c.tenant_id == req.scope.tenant_id)
     else {
-        return handle_home_read_at(home_state, authority, subject_id, req_val, now_secs);
+        let mut envelope = handle_home_read_at(home_state, authority, subject_id, req_val, now_secs)?;
+        own_restrictions::attach(&mut envelope["result"], entry_state, authority, subject_id, &req, now_secs);
+        return Ok(envelope);
     };
 
     let active_subject = subject_id.filter(|s| !s.is_empty());
@@ -1755,7 +1759,7 @@ pub fn handle_home_read_with_all_domains_and_portal(
         })
         .unwrap_or(ob_comm.default_locale.as_str());
 
-    let result_obj = if is_published {
+    let mut result_obj = if is_published {
         let form = published_form.ok_or_else(HomeProjectionError::not_found)?;
         let rules_ver = published_rules_version.unwrap_or(1);
         let (resolved_rules_text, resolved_locale, locale_fallback) =
@@ -1809,6 +1813,7 @@ pub fn handle_home_read_with_all_domains_and_portal(
         })
     };
 
+    own_restrictions::attach(&mut result_obj, entry_state, authority, active_subject, &req, now_secs);
     Ok(json!({
         "request_id": req.request_id,
         "result": result_obj,
