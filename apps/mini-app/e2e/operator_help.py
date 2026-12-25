@@ -310,7 +310,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             open_help()
             if schedule_mode == 'offline':
                 click('Новое обращение')
-                draft = main.get_by_label('Сообщение', exact=True)
+                draft = main.locator("form textarea")
+                expect(draft).to_have_accessible_name("Сообщение")
                 draft.fill('Черновик без отправки')
             expect(schedule).to_be_visible()
             expect(schedule.get_by_test_id('support-schedule-open')).to_be_visible()
