@@ -2,6 +2,10 @@
 //! from the current parent cookie in this same locked UOW before dispatch.
 use super::*;
 use crate::{
+    authority::{
+        model::{Action, Scope},
+        policy,
+    },
     core_ops::ft_projects,
     identity::{
         session::{SessionPurpose, SessionScopeKind},
@@ -10,10 +14,14 @@ use crate::{
     mfa::{MfaState, shared::VerifiedActor},
 };
 
+const AVAILABILITY: &str = "CR-11.ticket.get_availability.v1";
+const PROJECTION: &str = "CR-19.portal.projection.v1";
+
 #[derive(Clone, Copy)]
 pub(super) struct Author<'a> {
     tenant: &'a str,
     community_id: &'a str,
+    can_read_hours: bool,
 }
 
 impl Author<'_> {
@@ -64,11 +72,26 @@ impl Author<'_> {
             return Err(denied());
         }
         let access = TicketAccess::Personal(self);
-        if command == "CR-19.portal.projection.v1" {
+        if matches!(command, PROJECTION | AVAILABILITY) {
             let id = req["request_id"].as_str().filter(|s| is_valid_opaque_id(s)).ok_or_else(denied)?;
             if *req != json!({"request_id": id, "scope": {"kind":"TENANT","tenant_id":self.tenant},
                 "input":{"community_id":self.community_id}}) {
                 return Err(denied());
+            }
+            if command == AVAILABILITY {
+                if !self.can_read_hours {
+                    return Err(PortalError::forbidden("CAPABILITY_REQUIRED"));
+                }
+                // The exact envelope above binds the request to the verified home.
+                if !is_valid_opaque_id(self.community_id) {
+                    return Err(denied());
+                }
+                let hours = portal.support_hours.get(self.community_id)
+                    .filter(|h| h.tenant_id == self.tenant && h.community_id == self.community_id)
+                    .ok_or_else(|| PortalError::not_found("COMMUNITY_NOT_FOUND"))?;
+                return Ok(PortalOutcome::read_only(wrap_ok(
+                    id, support_hours_to_wire(hours), ctx.correlation_id,
+                )));
             }
             let mut list = req.clone();
             list["input"]["view"] = json!("MY");
@@ -77,7 +100,12 @@ impl Author<'_> {
             data["subject_id"] = json!(ctx.subject_id);
             data["tenant_id"] = json!(self.tenant);
             data["state_version"] = json!(portal.version.max(1));
-            data["permitted_actions"] = json!(["portal.support.self"]);
+            // Presentation only. TicketAccess::Personal remains author-only.
+            data["permitted_actions"] = if self.can_read_hours {
+                json!(["portal.support.self", "portal.support.read"])
+            } else {
+                json!(["portal.support.self"])
+            };
             for key in ["diagnostic_refs", "redacted_diagnostics", "appealable_restrictions", "op_cases", "jit_grants"] {
                 data[key] = json!([]);
             }
@@ -166,7 +194,18 @@ pub(crate) fn dispatch_personal(
         now,
     )?;
     let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
+    // verify_personal checks the home project and its community in this UOW.
+    let can_read_hours = matches!(command, PROJECTION | AVAILABILITY)
+        && policy::authorize(
+            &state.authority,
+            actor,
+            uow,
+            Action::SupportAvailability,
+            &Scope::Project { project_id: tenant.to_owned() },
+            clock.value(),
+        ).is_ok();
     let author = Author {
+        can_read_hours,
         tenant,
         community_id: &home.community_id,
     };
@@ -194,6 +233,7 @@ mod tests {
     const AUTHOR: Author<'static> = Author {
         tenant: "personal",
         community_id: "home",
+        can_read_hours: false,
     };
 
     fn ctx() -> PortalContext<'static> {
@@ -221,6 +261,119 @@ mod tests {
         r["expected_version"] = json!(1);
         r["idempotency_key"] = json!("create");
         r
+    }
+
+    #[test]
+    fn availability_requires_project_permission_and_exact_stored_hours() {
+        let mut p = PortalState::default();
+        let c = ctx();
+        let req = request(json!({"community_id":"home"}));
+        let reader = Author {
+            can_read_hours: true,
+            ..AUTHOR
+        };
+        let err = reader.dispatch(AVAILABILITY, &mut p, &c, &req).unwrap_err();
+        assert_eq!(err, PortalError::not_found("COMMUNITY_NOT_FOUND"));
+        p.support_hours.insert(
+            "home".into(),
+            crate::core_ops::portal::model::SupportHoursRecord {
+                tenant_id: "personal".into(),
+                community_id: "home".into(),
+                timezone: "Europe/Paris".into(),
+                schedule_label: "Tuesday".into(),
+                available_now: false,
+                response_sla_minutes: 240,
+                ..Default::default()
+            },
+        );
+        let before = p.clone();
+        let unprivileged = AUTHOR.dispatch(PROJECTION, &mut p, &c, &req).unwrap();
+        assert_eq!(
+            unprivileged.envelope["result"]["permitted_actions"],
+            json!(["portal.support.self"])
+        );
+        let err = AUTHOR.dispatch(AVAILABILITY, &mut p, &c, &req).unwrap_err();
+        assert_eq!(err.status, 403);
+        let view = reader.dispatch(PROJECTION, &mut p, &c, &req).unwrap();
+        assert_eq!(
+            view.envelope["result"]["permitted_actions"],
+            json!(["portal.support.self", "portal.support.read"])
+        );
+        let out = reader.dispatch(AVAILABILITY, &mut p, &c, &req).unwrap();
+        assert!(!out.mutated);
+        assert_eq!(
+            out.envelope["result"],
+            support_hours_to_wire(&before.support_hours["home"])
+        );
+        assert_eq!(p, before);
+        for (tenant, community) in [("other", "home"), ("personal", "other")] {
+            let hours = p.support_hours.get_mut("home").unwrap();
+            hours.tenant_id = tenant.into();
+            hours.community_id = community.into();
+            let err = reader.dispatch(AVAILABILITY, &mut p, &c, &req).unwrap_err();
+            assert_eq!(err, PortalError::not_found("COMMUNITY_NOT_FOUND"));
+        }
+    }
+
+    #[test]
+    fn availability_rejects_foreign_scope_and_does_not_unlock_team_access() {
+        let mut p = PortalState::default();
+        let c = ctx();
+        let reader = Author {
+            can_read_hours: true,
+            ..AUTHOR
+        };
+        let req = request(json!({"community_id":"home"}));
+        let mut foreign = req.clone();
+        foreign["scope"]["tenant_id"] = json!("other");
+        let mut resource = req.clone();
+        resource["scope"]["resource_id"] = json!("other");
+        for bad in [
+            foreign,
+            resource,
+            request(json!({"community_id":"other"})),
+            request(json!({"community_id":"home","view":"QUEUE"})),
+        ] {
+            for cmd in [PROJECTION, AVAILABILITY] {
+                assert_eq!(
+                    reader.dispatch(cmd, &mut p, &c, &bad).unwrap_err().status,
+                    403
+                );
+            }
+        }
+        let mut expired = ctx();
+        expired.session_expires_at_secs = expired.now_secs;
+        assert_eq!(
+            reader
+                .dispatch(AVAILABILITY, &mut p, &expired, &req)
+                .unwrap_err()
+                .status,
+            403
+        );
+        let mut other = ctx();
+        other.subject_id = "other";
+        let ticket = AUTHOR
+            .dispatch(CMD_TICKET_CREATE, &mut p, &other, &create())
+            .unwrap();
+        let id = &ticket.envelope["result"]["ticket"]["ticket_id"];
+        let view = reader.dispatch(PROJECTION, &mut p, &c, &req).unwrap();
+        assert_eq!(view.envelope["result"]["tickets"], json!([]));
+        assert!(
+            reader
+                .dispatch(READ, &mut p, &c, &request(json!({"ticket_id":id})))
+                .is_err()
+        );
+        assert!(
+            reader
+                .dispatch(
+                    LIST,
+                    &mut p,
+                    &c,
+                    &request(json!({"community_id":"home","view":"QUEUE"}))
+                )
+                .is_err()
+        );
+        assert!(p.capabilities.is_empty());
     }
 
     #[test]
