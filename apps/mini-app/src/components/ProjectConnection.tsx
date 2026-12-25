@@ -1,3 +1,4 @@
+import { BotLifecycle } from "./BotLifecycle";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   isApiError,
@@ -385,6 +386,7 @@ function ConnectionStep({
 }) {
   const en = useI18n().locale === "en";
   const labels = en ? englishActions : russianActions;
+  const [outcome, finish] = useState<"rotate" | "disconnect" | "unknown">();
   const tokenHintId = useId();
   const chatHintId = useId();
   const [invalidChat, setInvalidChat] = useState(false);
@@ -470,8 +472,29 @@ function ConnectionStep({
           : "Выберите основную группу проекта."}
       </p>
     );
+  if (outcome) return <section>
+    <p role="status">{outcome === "unknown"
+      ? (en ? "Outcome unknown. Refresh before retrying." : "Результат неизвестен. Обновите данные перед повтором.")
+      : outcome === "rotate"
+        ? (en ? "Token replaced. Telegram status unverified." : "Токен заменён. Статус в Telegram не проверен.")
+        : (en ? "Bot disconnected locally. Telegram status unknown." : "Бот отключён от проекта. Состояние в Telegram неизвестно.")}</p>
+    <button onClick={refresh}>{en ? "Refresh status" : "Обновить данные"}</button>
+  </section>;
+  if (deviceMode && group && !binding && snapshot.bindings.some(b =>
+    b.primary_resource_id === group.resource_id && b.binding_state === "DISABLED"))
+    return <p role="status">{en
+      ? "Bot disconnected from this group locally. Telegram status unknown."
+      : "Бот отключён от этой группы в проекте. Состояние в Telegram неизвестно."}</p>;
   const card = deviceMode && binding && (
-    <ConnectedBotCard en={en} binding={binding} bindings={snapshot.bindings} resources={snapshot.resources} />
+    <>
+      <ConnectedBotCard en={en} binding={binding} bindings={snapshot.bindings} resources={snapshot.resources} />
+      {deviceOwner && group && binding.binding_state === "ACTIVE" &&
+        !project.connection_assurance_unavailable && version(binding.credential_epoch) &&
+        version(binding.binding_epoch) && version(group.version) &&
+        <BotLifecycle key={JSON.stringify([binding.binding_id, binding.version, group.version])}
+          binding={binding} group={group} receipts={snapshot.receipts}
+          subject={deviceOwner} en={en} finish={finish} />}
+    </>
   );
   if (binding?.binding_state === "ACTIVE")
     return verified && deviceMode ? (
