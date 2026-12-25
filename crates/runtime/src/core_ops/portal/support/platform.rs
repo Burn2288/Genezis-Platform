@@ -206,6 +206,23 @@ pub(crate) fn read(
             if let Some(current) = t.assignee_id.as_deref() {
                 candidates.remove(current);
             }
+            // Same projection and locked clock as CR-11.ticket.get_availability.
+            // Legacy labels and available_now alone cannot establish a window.
+            card["hours"] = portal
+                .support_hours
+                .get(&t.community_id)
+                .filter(|h| h.tenant_id == t.tenant_id && h.community_id == t.community_id)
+                .map(|h| schedule::project(&state.authority, portal, h, now))
+                .filter(|h| matches!(h["window_state"].as_str(), Some("OPEN" | "CLOSED")))
+                .map(|h| {
+                    json!({
+                        "policy_version":h["policy_version"], "window_state":h["window_state"],
+                        "days":h["days"], "start":h["start"], "end":h["end"],
+                        "time_zone":h["timezone"], "next_window_start":h["next_window_start"],
+                        "checked_at":now
+                    })
+                })
+                .unwrap_or(Value::Null);
             card["version"] = json!(t.version);
             card["assignees"] = json!(candidates);
             let staff = t.author_subject_id != subject;
