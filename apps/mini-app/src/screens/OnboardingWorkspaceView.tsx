@@ -549,6 +549,36 @@ function JoinResult({ status, en }: { status?: JoinStatus; en: boolean }) {
   );
 }
 
+function SubmittedSource({ tenant, self, en }: {
+  tenant: string; self: PersonalSubmission; en: boolean;
+}) {
+  const [label, setLabel] = useState("");
+  const choice = self.answer?.choice_id;
+  const { submission_id, form_id, form_version, attribution } = self;
+  useEffect(() => {
+    let live = true;
+    if (submission_id && choice && form_id && form_version) {
+      void readFrozenForm({ scope: { kind: "TENANT", tenant_id: tenant }, submission_id })
+        .then(({ result }) => {
+          if (!live || result.form_id !== form_id || result.version !== form_version) return;
+          const matches = result.choices.filter(c => c.choice_id === choice);
+          if (matches.length === 1) setLabel(matches[0].label);
+        }).catch(() => { /* Status remains available without the historical form. */ });
+    }
+    return () => { live = false; };
+  }, [tenant, submission_id, form_id, form_version, choice]);
+  const observed = attribution?.observed_synthetic === false;
+  return <section data-testid="submitted-source">
+    <h2>{en ? "Acquisition source" : "Источник привлечения"}</h2>
+    {label && <p>{en ? "Your answer" : "Ваш ответ"} · {label}</p>}
+    <p>{observed && attribution.observed_invite?.trim()
+      ? (en ? "An invitation link was recorded." : "Зафиксирован переход по приглашению.")
+      : (en ? "No invitation details available." : "Сведений о приглашении нет.")}</p>
+    {observed && attribution.campaign_id?.trim() &&
+      <p>{en ? "Campaign recorded." : "Зафиксирована кампания."}</p>}
+  </section>;
+}
+
 function PersonalApplication({
   tenant,
   community,
@@ -713,7 +743,16 @@ function PersonalApplication({
       // A failed status read must not invite a second submission.
       try { await refreshStatus(self.submission_id, result.version); }
       catch { if (live.current) setSelf({ ...self, state: "SUBMITTED", version: result.version, join_status: undefined }); }
-    } else notify("saved");
+    } else {
+      const saved = await read();
+      if (!live.current) return;
+      if (saved.state !== "IN_PROGRESS" || saved.submission_id !== result.submission_id ||
+          saved.version !== result.version || saved.form_id !== self.form_id ||
+          saved.form_version !== form.version || saved.answer?.choice_id !== input.answer.choice_id ||
+          (saved.answer.other_text ?? null) !== input.answer.other_text) throw Error();
+      setSelf(saved);
+      notify("saved");
+    }
   }
 
   const content = form && parseFormText(form.rules_text);
@@ -796,6 +835,8 @@ function PersonalApplication({
       ) : self.state === "SUBMITTED" ? (
         <>
           <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
+          <SubmittedSource key={JSON.stringify([self.submission_id, self.version, self.answer?.choice_id])}
+            tenant={tenant} self={self} en={en} />
           <h2>{en ? "Join request" : "Заявка на вступление"}</h2>
           {busy ? <p role="status">{en ? "Checking status…" : "Проверяем статус…"}</p>
             : <JoinResult status={self.join_status} en={en} />}
@@ -837,7 +878,8 @@ type ApplicationDecision = {
 
 type ApplicationCard = ApplicationRow & {
   acquisition?: {
-    category: "telegram_channel" | "member_referral" | null;
+    category: "telegram_channel" | "member_referral" | "youtube" | "partner" | null;
+    conflict?: boolean;
     invite: boolean;
     campaign: boolean;
     reported: boolean;
@@ -854,6 +896,8 @@ function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean })
   const observed = [
     source.category === "telegram_channel" && (en ? "Telegram channel" : "Канал Telegram"),
     source.category === "member_referral" && (en ? "Member referral" : "Рекомендация участника"),
+    source.category === "youtube" && "YouTube",
+    source.category === "partner" && (en ? "Partners" : "Партнёры"),
     source.invite === true && (en ? "Invite link" : "Пригласительная ссылка"),
     source.campaign === true && (en ? "Campaign" : "Кампания"),
   ].filter(Boolean);
@@ -863,6 +907,10 @@ function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean })
       <p>{observed.length
         ? (en ? "Recorded · " : "Зафиксировано · ") + observed.join(" · ")
         : (en ? "No observed source recorded." : "Источник перехода не зафиксирован.")}</p>
+      {source.conflict === true && source.reported === true && card.answer && (
+        <p>{en ? "The recorded route differs from the applicant’s answer."
+          : "Источник перехода отличается от ответа заявителя."}</p>
+      )}
       {source.reported === true && card.answer && (
         <p>{en ? "Reported by applicant" : "Со слов заявителя"} · {card.answer.label}</p>
       )}
