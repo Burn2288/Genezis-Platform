@@ -526,6 +526,8 @@ export function FormVersionsPreviewPanel({
   const [loadPhase, setLoadPhase] = useState<LoadPhase>("LOADING");
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [versions, setVersions] = useState<readonly FormVersionListItem[]>([]);
+  const [archiveOnly, setArchiveOnly] = useState(false);
+  const hasArchive = operator && versions.some(item => item.state === "RETIRED");
   const [nextAfterVersion, setNextAfterVersion] = useState<number | null>(null);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
@@ -613,6 +615,7 @@ export function FormVersionsPreviewPanel({
         form_id: effectiveFormId,
         limit: 25,
       });
+      setArchiveOnly(false);
       setVersions(listEnv.result.versions);
       setNextAfterVersion(listEnv.result.next_after_version);
       setLoadPhase("READY");
@@ -982,7 +985,19 @@ export function FormVersionsPreviewPanel({
               />
             ) : (
               <>
-                {versions.map((item) => {
+                {hasArchive && <>
+                  <label className="row-wrap touch-target">
+                    <input type="checkbox" checked={archiveOnly}
+                      onChange={e => setArchiveOnly(e.target.checked)} />
+                    {locale === "ru" ? "Только архивные версии" : "Archived versions only"}
+                  </label>
+                  {archiveOnly && <p className="text-sm text-muted">
+                    {locale === "ru"
+                      ? "Заменённые версии попадают сюда автоматически. Просмотр не меняет анкету и отправленные ответы."
+                      : "Replaced versions are archived automatically. Previewing them leaves the form and submitted answers unchanged."}
+                  </p>}
+                </>}
+                {versions.filter(item => !hasArchive || !archiveOnly || item.state === "RETIRED").map((item) => {
                   const isCurrent =
                     item.state === "PUBLISHED" &&
                     resolvedPublishedVersion === item.version;

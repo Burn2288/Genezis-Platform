@@ -128,9 +128,11 @@ def check(browser, width, height):
             return ok(dict(form_id=FORM, version=target))
         if 'form.versions.list' in path:
             assert drafts and data['form_id'] == FORM
-            return ok(dict(form_id=FORM, next_after_version=None,
-                           versions=[dict(version=target if published else len(drafts),
-                                          state='PUBLISHED' if published else 'DRAFT', published_at=None)]))
+            latest = target if published else len(drafts)
+            versions = [dict(version=latest, state='PUBLISHED' if published else 'DRAFT', published_at=None)]
+            if published:
+                versions.append(dict(version=1, state='RETIRED', published_at=None))
+            return ok(dict(form_id=FORM, next_after_version=None, versions=versions))
         if 'form.preview' in path:
             assert data['form_id'] == FORM
             draft = published[0] if published and data['form_version'] == target else drafts[data['form_version'] - 1]
@@ -271,6 +273,15 @@ def check(browser, width, height):
     test('form-publish-confirm-btn').click()
     expect(page.get_by_text(f'Опубликовано №{target}', exact=True)).to_be_visible()
     click('Версии и публикация')
+    expect(test(f'form-preview-btn-v{target}')).to_be_visible()
+    archive = page.get_by_label('Только архивные версии')
+    archive.check()
+    expect(test(f'form-preview-btn-v{target}')).to_have_count(0)
+    expect(test('form-version-state-v1')).to_contain_text('В архиве')
+    test('form-preview-btn-v1').click()
+    expect(dialog).to_contain_text('Книжный клуб')
+    page.keyboard.press('Escape')
+    archive.uncheck()
     expect(test(f'form-preview-btn-v{target}')).to_be_visible()
     assert len(published) == 1
     writable = False
