@@ -1,6 +1,9 @@
 //! FT.platform.admin.v1 settings_read / settings_update. Include beside platform_admin.
 //! Persist Settings as #[serde(default)] MfaState.platform_settings. No provider calls.
 use super::*;
+
+#[path = "platform_module_gate.rs"]
+mod platform_module_gate;
 use crate::core_ops::portal::model::{PlanQuotaLimits, PlanTier};
 use crate::core_ops::telegram_platform_bot::{DEFAULT_MINI_APP_BUTTON_TEXT, DEFAULT_START_GREETING};
 
@@ -235,6 +238,17 @@ pub(super) fn handles(body: &[u8]) -> bool {
 }
 
 impl BrowserSessionService {
+    /// Apply after authentication and lock_op, before preflight or dispatch.
+    /// A successful check only permits continuing to normal authorization.
+    pub(super) fn check_ft_module(
+        &self, settings: &Settings, command_id: &str,
+    ) -> Result<(), BrowserSessionError> {
+        if self.ft_operator_profile()? {
+            settings.defaults.check_module(command_id).map_err(BrowserSessionError::Forbidden)?;
+        }
+        Ok(())
+    }
+
     pub(super) async fn platform_settings(
         &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
