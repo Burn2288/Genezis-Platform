@@ -2405,9 +2405,11 @@ impl BrowserSessionService {
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         #[cfg(feature = "ft-provisioning")]
-        if let Some(policy) = self.ft_access_policy()? {
+        let admission_policy = self.ft_access_policy()?;
+        #[cfg(feature = "ft-provisioning")]
+        if let Some(ref policy) = admission_policy {
             let access = &locked.state.platform_settings.access;
-            if let Err(e) = access.admit_login(&mut uow, &source, &policy).await {
+            if let Err(e) = access.admit_login(&mut uow, &source, policy).await {
                 let mut result = e.to_outcome(&fresh_correlation_id());
                 match e.code() {
                     "PLATFORM_MAINTENANCE" => {
@@ -2528,6 +2530,10 @@ impl BrowserSessionService {
         let delivery = pending
             .release(&commit)
             .map_err(|_| BrowserSessionError::Unavailable("COMMIT_BINDING_MISMATCH"))?;
+        #[cfg(feature = "ft-provisioning")]
+        if admission_policy.is_some() {
+            platform_admin::usernames::remember(&source, &input.init_data, &token);
+        }
         Ok(BrowserHttpOutcome::ok_with_cookies(
             json!({"authenticated":true,"subject_id":delivery.subject_id,"session_id":delivery.session_id,"telegram_user_id":user_id,"role":role,"owner_bootstrap_required":required,"csrf_token":delivery.csrf}),
             build_session_set_cookies(&delivery.cookie, &delivery.csrf),
