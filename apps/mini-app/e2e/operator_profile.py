@@ -1,0 +1,196 @@
+"""Run after npm run build. Local Chromium fixtures only, no Telegram traffic."""
+from contextlib import ExitStack
+from shutil import which
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = 'https://local.invalid/app/'
+OWNER = 'fixture-owner'
+PROJECT = 'ft-project-club'
+COMMUNITY = 'ft-community-club'
+SCOPE = dict(kind='TENANT', tenant_id=PROJECT)
+SUMMARY = 'Данные профиля и имя'
+NOW = '2026-01-02T10:00:00Z'
+
+
+def check(browser, allowed):
+    rights = ['portal.profile.self', 'portal.handle.self'] if allowed else []
+    project = dict(project_id=PROJECT, community_id=COMMUNITY, name='Клуб', state='ACTIVE', version=2)
+    errors, portal_calls, writes = [], [], []
+    profile = None
+    state_version = 9
+
+    def serve(route):
+        nonlocal profile, state_version
+        request = route.request
+        url = urlparse(request.url)
+        path = url.path
+        if url.netloc != 'local.invalid':
+            errors.append('External request')
+            return route.abort()
+        if path.startswith('/app/assets/'):
+            return route.fulfill(path='dist/' + path[5:])
+        if path.startswith('/app/vendor'):
+            return route.fulfill(body='', content_type='application/javascript')
+        if path.startswith('/app/'):
+            return route.fulfill(path='dist/index.html')
+        if path == '/v2/runtime':
+            return route.fulfill(json=dict(environment='pilot', ft_operator_profile=True,
+                                           capabilities=dict(synthetic_personas=False)))
+
+        def ok(result):
+            route.fulfill(json=dict(request_id='test', result=result, correlation_id='fixture'))
+
+        if 'session.read' in path:
+            return ok(dict(subject_id=OWNER, session_id='fixture-session', role='member',
+                           purpose='STANDARD', version=1, capability_version=1))
+        if 'FT.platform.admin' in path:
+            return ok(dict(subject_id=OWNER, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
+        if 'preferences.read' in path:
+            return ok(dict(locale='ru', reduced_motion=True, version=1))
+        q = request.post_data_json
+        if 'FT.projects' in path and q == dict(op='list'):
+            personal = dict(project, step='resource', resource_id=None, binding_id=None, links_stale=False)
+            return ok(dict(version=2, selected_project_id=PROJECT, projects=[personal]))
+        if 'home.context' in path:
+            return ok(dict(subject_id=OWNER, active_project_id=PROJECT, active_community_id=COMMUNITY,
+                           projects=[dict(project, presentation_role='OWNER', default_locale='ru')]))
+        assert q['scope'] == SCOPE, path
+        data = q['input']
+        if 'home.read' in path:
+            assert data == dict(community_id=COMMUNITY)
+            return ok(dict(community_id=COMMUNITY, name=project['name'], description='',
+                           publication_state='UNCONFIGURED', grant=dict(state='NONE'), actions=[],
+                           observation='UNKNOWN', permitted_actions=[
+                               dict(command_id=right, resource_id=None) for right in rights]))
+
+        command = path.rsplit('/', 1)[-1]
+        portal_calls.append(command)
+        if not allowed:
+            return route.fulfill(status=403, json={})
+        if command == 'CR-19.portal.projection.v1':
+            # community_id routes the request to personal support instead.
+            assert data == {}, data
+            return ok(dict(tenant_id=PROJECT, community_id=COMMUNITY, subject_id=OWNER,
+                           uid_active=True, op_eligible=False, state_version=state_version,
+                           deleted_watermark=0, cache_ack_generation=0, own_profile=profile,
+                           handle_records=[], permitted_actions=rights))
+        if command in ('CR-15.profile.create.v1', 'CR-15.profile.update.v1'):
+            assert q['idempotency_key']
+            if command == 'CR-15.profile.create.v1':
+                assert profile is None and q['expected_version'] == state_version
+                assert data == dict(display_name='Лиса', bio='Читаю', opt_in=True, notice_version='2026-12-08')
+                profile = dict(**data, profile_id='fixture-profile', subject_id=OWNER, tenant_id=PROJECT,
+                               visibility='PRIVATE', published_fields=[], preferred_badge=None,
+                               deleted=False, generation=1, version=1, created_at=NOW,
+                               updated_at=NOW, deleted_at=None)
+            else:
+                assert profile and q['expected_version'] == profile['version']
+                assert data == dict(display_name='Лиса', bio='Читаю романы')
+                profile.update(**data, version=profile['version'] + 1)
+            writes.append(command)
+            state_version += 1
+            return ok(dict(profile=profile, uid_active=True, state_version=state_version))
+        if command == 'CR-16.handle.availability.v1':
+            assert data == dict(handle='@Book_Club')
+            return ok(dict(normalized_handle='book_club', available=True, status_code='AVAILABLE',
+                           lookups_used=1, lookups_limit=10))
+        errors.append(command)
+        route.fulfill(status=403, json={})
+
+    with ExitStack() as cleanup:
+        page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
+        cleanup.callback(page.context.close)
+        page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
+        page.set_default_timeout(5000)
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.route('**/*', serve)
+        cleanup.callback(page.unroute_all, behavior='wait')
+        test = page.get_by_test_id
+
+        def fits():
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+        page.goto(BASE)
+        page.locator('.ft-project-name').wait_for()
+        page.get_by_role('button', name='Профиль', exact=True).click()
+        expect(page).to_have_url(BASE + 'profile')
+        expect(page.get_by_role('button', name='Настройки', exact=True)).to_be_visible()
+        page.wait_for_load_state('networkidle')
+        summary = page.locator('main summary').filter(has_text=SUMMARY)
+
+        def open_editor():
+            # The standalone S1 view is inline. Atlas may wrap it in a disclosure.
+            if summary.count() and not test('profile-privacy-panel').is_visible():
+                summary.click()
+            expect(test('profile-privacy-panel')).to_be_visible()
+            expect(test('handle-registry-panel')).to_be_visible()
+
+        if not allowed:
+            expect(summary).to_have_count(0)
+            for panel in ('profile-view', 'profile-privacy-panel', 'handle-registry-panel'):
+                expect(test(panel)).to_have_count(0)
+            fits()
+        else:
+            open_editor()
+            privacy = test('profile-privacy-panel')
+            fits()
+            name, bio = test('profile-name-input'), test('profile-bio-input')
+            name.fill('Лиса')
+            bio.fill('Читаю')
+            test('profile-create-btn').click()
+            expect(privacy).to_contain_text('PRIVATE · v1')
+            expect(test('profile-create-btn')).to_be_disabled()
+            bio.fill('Читаю романы')
+            test('profile-save-btn').click()
+            expect(privacy).to_contain_text('PRIVATE · v2')
+            reads = portal_calls.count('CR-19.portal.projection.v1')
+            page.reload()
+            expect(page.get_by_role('button', name='Настройки', exact=True)).to_be_visible()
+            page.wait_for_load_state('networkidle')
+            open_editor()
+            assert portal_calls.count('CR-19.portal.projection.v1') > reads
+            expect(privacy).to_contain_text('PRIVATE · v2')
+            expect(name).to_have_value('Лиса')
+            expect(bio).to_have_value('Читаю романы')
+
+            fields = privacy.get_by_role('checkbox')
+            publish = test('profile-publish-btn')
+            expect(fields).to_have_count(2)
+            expect(fields.first).not_to_be_checked()
+            expect(fields.last).not_to_be_checked()
+            expect(publish).to_be_disabled()
+            fields.first.check()
+            expect(publish).to_be_enabled()
+            fields.first.uncheck()
+            expect(publish).to_be_disabled()
+            fields.last.check()
+            expect(publish).to_be_enabled()
+            test('profile-audience-select').select_option('PUBLIC')
+            expect(fields.last).not_to_be_checked()
+            expect(publish).to_be_disabled()
+            publish.evaluate('button => button.click()')
+            test('handle-query-input').fill('@Book_Club')
+            test('handle-check-btn').click()
+            expect(test('handle-registry-panel')).to_contain_text('@book_club: Свободен')
+            fits()
+
+    assert not errors, errors
+    if allowed:
+        assert writes == ['CR-15.profile.create.v1', 'CR-15.profile.update.v1'], writes
+        assert 'CR-15.profile.publish.v1' not in portal_calls
+        assert profile['visibility'] == 'PRIVATE' and not profile['published_fields']
+    else:
+        assert not portal_calls, portal_calls
+    print('PASS operator profile 320px', 'self' if allowed else 'no rights')
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=which('chromium'))
+        try:
+            check(browser, False)
+            check(browser, True)
+        finally:
+            browser.close()
