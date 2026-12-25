@@ -517,6 +517,12 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Передать и снять назначение" : "Transfer and unassign"}</button>
             </form>}
+          {["OPEN","REOPENED"].includes(t.state) && !t.assignee_id && options.includes(viewer) &&
+            t.author_subject_id !== viewer &&
+            <button className="at-link" type="button" disabled={disabled || pending}
+              onClick={() => void refresh(t, {kind:"assign", subject:viewer})}>
+              {ru ? "Взять в работу" : "Assign to me"}
+            </button>}
           {["OPEN","REOPENED","ASSIGNED"].includes(t.state) &&
             (options.length ? <form onSubmit={e => {
               e.preventDefault();
@@ -769,12 +775,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
     [copy, translateErrorCode],
   );
 
+  const projectionGeneration = useRef(0);
   const loadWorkspace = useCallback(
     async (opts?: {
       readonly preferredTicketId?: string | null;
       readonly silent?: boolean;
       readonly signal?: AbortSignal;
     }) => {
+      const generation = ++projectionGeneration.current;
       if (!opts?.silent) {
         setPhase("LOADING");
         setLoadError(null);
@@ -785,7 +793,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           communityId: props.communityId,
           signal: opts?.signal,
         });
-        if (opts?.signal?.aborted) {
+        if (opts?.signal?.aborted || generation !== projectionGeneration.current) {
           return;
         }
         const data = env.result;
@@ -813,7 +821,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           announce(loadedAnnouncementRef.current);
         }
       } catch (err) {
-        if (opts?.signal?.aborted) {
+        if (opts?.signal?.aborted || generation !== projectionGeneration.current) {
           return;
         }
         if (isApiError(err)) {
@@ -850,6 +858,28 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
       controller.abort();
     };
   }, [loadWorkspace]);
+
+  // On webview resume discard the previous queue and recheck the projection.
+  useEffect(() => {
+    if (!props.communityId) return;
+    let resume: AbortController | undefined;
+    function visibility() {
+      resume?.abort();
+      if (document.hidden) {
+        ++projectionGeneration.current;
+        setProjection(null);
+        setPhase("LOADING");
+      } else {
+        resume = new AbortController();
+        void loadWorkspace({signal:resume.signal});
+      }
+    }
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      resume?.abort();
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [props.communityId, loadWorkspace]);
 
   const effectivePermitted = useMemo(() => {
     const set = new Set<string>(props.communityId && projection ? [] : permittedActions);
@@ -1213,10 +1243,13 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   }
 
   const staff = isTeam || canAppeal || isOpEligible;
-  const projectQueue = projection && !isOpEligible && !isOffline &&
+  const queueAllowed = projection && ("project_queue_available" in projection
+    ? projection.project_queue_available === true
+    : projection.permitted_actions.includes("portal.support.team") &&
+      projection.permitted_actions.includes("portal.support.read"));
+  const projectQueue = queueAllowed && projection && !isOpEligible && !isOffline &&
     projection.tenant_id === activeTenantId && projection.subject_id === props.subjectId &&
-    projection.community_id && projection.permitted_actions.includes("portal.support.team") &&
-    projection.permitted_actions.includes("portal.support.read") &&
+    projection.community_id &&
     <ProjectQueue viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
       tenant={activeTenantId} community={projection.community_id} locale={locale} disabled={busy} />;
   if (props.openProjects && projection && !(staff && advanced)) {

@@ -1,5 +1,6 @@
 """Run after npm run build. Chromium uses only intercepted local responses."""
 import re
+import sys
 from contextlib import ExitStack
 from shutil import which
 from urllib.parse import urlparse
@@ -29,7 +30,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
 
     now = '2026-01-02T10:00:00Z'
     rights = ['portal.support.read', 'portal.support.team']
-    mode = 'ready'
+    mode = "ready"
+    queue_allowed = False
     writes = []
 
     projection_label = 'График'
@@ -87,12 +89,13 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 return route.fulfill(status=500, json={})
             if mode == 'denied':
                 return route.fulfill(status=403, json={})
-            return ok(dict(permitted_actions=rights, diagnostic_refs=[], redacted_diagnostics=[],
+            return ok(dict(**({"project_queue_available":queue_allowed} if personal else {}),
+                           permitted_actions=rights, diagnostic_refs=[], redacted_diagnostics=[],
                            subject_id='other' if mode == 'foreign' else 'private-user',
                            tenant_id=tenant, community_id=community, state_version=9,
                            hours=dict(community_id=community, available_now=False, schedule_label=projection_label,
                                       timezone='UTC', response_sla_minutes=83),
-                           tickets=tickets, appealable_restrictions=restrictions, op_cases=[], jit_grants=[]))
+                           tickets=[] if personal else tickets, appealable_restrictions=restrictions, op_cases=[], jit_grants=[]))
         if path == '/v2/contracts/CR-11.appeal.review.v1':
             q = route.request.post_data_json
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
@@ -129,6 +132,26 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 row.update(state='OPEN', version=row['version']+1, assignee_id=None, resolution_note=None)
                 writes.append('REOPEN')
                 return ok(dict(ticket=row, state_version=15))
+            if personal:
+                assert queue_allowed
+                if path.endswith('.list.v1'):
+                    assert data == dict(view='QUEUE', community_id=community)
+                    return ok(dict(tenant_id=tenant, community_id=community, tickets=tickets,
+                                   assignees=['private-user', 'second'], view='QUEUE'))
+                assert q['expected_version'] == row['version'] and q['idempotency_key']
+                if path.endswith('.assign.v1'):
+                    target = 'private-user' if not writes else 'second'
+                    assert data == dict(ticket_id='case1', assignee_id=target, reason_code='TRIAGE_ASSIGNED')
+                    row.update(version=row['version']+1, state='ASSIGNED', assignee_id=target)
+                    writes.append(target)
+                    return ok(dict(ticket=row, state_version=12))
+                assert path.endswith('.reply.v1')
+                assert data == dict(ticket_id='case1', visibility='PUBLIC', body='Ответ проекта')
+                row['messages'].append(dict(message_id='m', visibility='PUBLIC',
+                    author_subject_id='private-user', body=data['body'], created_at=now))
+                row['version'] += 1
+                writes.append('PUBLIC')
+                return ok(dict(ticket=row, message_id='m', state_version=13))
             assert 'portal.support.team' in rights
             if path.endswith('.list.v1'):
                 assert data == dict(view='QUEUE', community_id=community)
@@ -171,8 +194,39 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         expect(page.locator('main')).to_contain_text('Читатели')
         page.get_by_role('button', name='Поддержка', exact=True).click()
 
-    open_support()
     queue = page.get_by_test_id('project-queue')
+    if '--personal-queue' in sys.argv:
+        personal = True
+        tenant, community = 'ft-project-owner', 'personal-community'
+        rights = ['portal.support.self', 'portal.support.read']
+        row = dict(ticket('case1', 'Вопрос читателя'), author_subject_id='reader',
+                   assignee_id=None, can_reply=True)
+        tickets = [row]
+        open_support()
+        expect(page.locator('main')).to_contain_text('Мои обращения')
+        expect(queue).to_have_count(0)
+        queue_allowed = True
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+        queue.get_by_role('button', name='Взять в работу').click()
+        expect(queue).to_contain_text('Ответственный · private-user')
+        expect(queue.get_by_role('button', name='Взять в работу')).to_have_count(0)
+        queue.get_by_label('Выберите сотрудника').select_option('second')
+        queue.get_by_role('button', name='Сменить ответственного').click()
+        expect(queue).to_contain_text('Ответственный · second')
+        queue.get_by_label('Ответ автору').fill('Ответ проекта')
+        queue.get_by_role('button', name='Ответить автору').click()
+        expect(queue).to_contain_text('Ответ сохранён')
+        expect(queue).to_contain_text('Ответ проекта')
+        queue_allowed = False
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        expect(page.locator('main')).to_contain_text('Мои обращения')
+        expect(queue).to_have_count(0)
+        expect(page.locator('main')).not_to_contain_text('Вопрос читателя')
+        assert writes == ['private-user', 'second', 'PUBLIC'] and not errors, (writes,errors)
+        print('PASS scoped project queue, self-assignment, reassignment, reply and revocation')
+        sys.exit(0)
+    open_support()
     queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
     queue.get_by_label('Ответ автору').fill('Доступ открыт')
     queue.get_by_label('Внутренняя заметка').fill('Черновик')
