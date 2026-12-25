@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAssurance } from "../api/management";
-import { isApiError } from "../api/client";
+import { FormDeviceConfirmation, publishCommand, type PublicationProof } from "./FormDeviceConfirmation";
+import { callContract, isApiError } from "../api/client";
 import {
   establishOnboardingStepUp,
   listFormVersions,
@@ -536,7 +537,8 @@ export function FormVersionsPreviewPanel({
   const [previewLocale, setPreviewLocale] = useState<Locale>(locale);
 
   // Step-Up publish state.
-  const [stepUp, setStepUp] = useState<StepUpReadyPayload | null>(null);
+  const devicePublication = operator && tenantId.startsWith("ft-project-");
+  const [stepUp, setStepUp] = useState<PublicationProof | null>(null);
   const [stepUpKey, setStepUpKey] = useState<number>(0);
   const [publishing, setPublishing] = useState<boolean>(false);
   const [publishError, setPublishError] = useState<ApiError | null>(null);
@@ -645,7 +647,7 @@ export function FormVersionsPreviewPanel({
       setStepUp(null);
       setStepUpKey(k => k + 1);
     }
-  }, [operator, resolvedDraftVersion, effectiveCanPublish]);
+  }, [operator, resolvedDraftVersion, effectiveCanPublish, pendingEdits]);
 
   useEffect(() => {
     void loadVersions();
@@ -735,42 +737,57 @@ export function FormVersionsPreviewPanel({
     setLastPublished(null);
 
     try {
-      let choicesToPublish: readonly FormChoiceInput[];
-      let rulesTextToPublish: string;
-      let rulesI18nToPublish: LocalizedText | undefined;
-
-      if (draftPayload && draftPayload.version === resolvedDraftVersion) {
-        choicesToPublish = draftPayload.choices;
-        rulesTextToPublish = draftPayload.rules_text;
-        rulesI18nToPublish = draftPayload.rules_i18n;
+      let pubEnv;
+      if (devicePublication) {
+        const request = stepUp.request;
+        if (!request || request.scope !== scope || request.expected_version !== resolvedDraftVersion ||
+            request.input.form_id !== resolvedFormId || request.input.community_id !== communityId ||
+            !(Date.parse(stepUp.expiresAt) > Date.now()) || pendingEdits) throw Error();
+        // Submit precisely the saved snapshot that was confirmed, once.
+        setStepUp(null);
+        setStepUpKey(k => k + 1);
+        pubEnv = await callContract<FormPublishResult>(publishCommand,
+          { ...request, security_references: { proof_id: stepUp.proofId } }, { mutation: true });
+        if (pubEnv.result.form_id !== resolvedFormId || pubEnv.result.version !== resolvedDraftVersion + 1)
+          throw Error();
       } else {
-        // Authoritative read-only fetch of the exact saved draft before publishing.
-        const prevEnv = await previewFormVersion({
+        let choicesToPublish: readonly FormChoiceInput[];
+        let rulesTextToPublish: string;
+        let rulesI18nToPublish: LocalizedText | undefined;
+
+        if (draftPayload && draftPayload.version === resolvedDraftVersion) {
+          choicesToPublish = draftPayload.choices;
+          rulesTextToPublish = draftPayload.rules_text;
+          rulesI18nToPublish = draftPayload.rules_i18n;
+        } else {
+          // Authoritative read-only fetch of the exact saved draft before publishing.
+          const prevEnv = await previewFormVersion({
+            scope,
+            form_id: resolvedFormId,
+            form_version: resolvedDraftVersion,
+          });
+          choicesToPublish = prevEnv.result.choices.map((ch) => ({
+            choice_id: ch.choice_id,
+            label: ch.label,
+            kind: ch.kind,
+            label_i18n: ch.label_i18n,
+          }));
+          rulesTextToPublish = prevEnv.result.rules_i18n?.ru ?? prevEnv.result.rules_text;
+          rulesI18nToPublish = prevEnv.result.rules_i18n;
+        }
+
+        pubEnv = await publishFormVersion({
           scope,
+          community_id: communityId,
           form_id: resolvedFormId,
-          form_version: resolvedDraftVersion,
+          choices: choicesToPublish,
+          rules_text: rulesTextToPublish,
+          rules_i18n: rulesI18nToPublish,
+          expected_version: resolvedDraftVersion,
+          proof_id: stepUp.proofId,
         });
-        choicesToPublish = prevEnv.result.choices.map((ch) => ({
-          choice_id: ch.choice_id,
-          label: ch.label,
-          kind: ch.kind,
-          label_i18n: ch.label_i18n,
-        }));
-        rulesTextToPublish = prevEnv.result.rules_i18n?.ru ?? prevEnv.result.rules_text;
-        rulesI18nToPublish = prevEnv.result.rules_i18n;
+
       }
-
-      const pubEnv = await publishFormVersion({
-        scope,
-        community_id: communityId,
-        form_id: resolvedFormId,
-        choices: choicesToPublish,
-        rules_text: rulesTextToPublish,
-        rules_i18n: rulesI18nToPublish,
-        expected_version: resolvedDraftVersion,
-        proof_id: stepUp.proofId,
-      });
-
       const outcome = pubEnv.result;
       setLastPublished(outcome);
       // Clear consumed single-use Step-Up proof cleanly.
@@ -1087,7 +1104,12 @@ export function FormVersionsPreviewPanel({
               </p>
             </div>
 
-            {operator ? (
+            {devicePublication ? (
+              <FormDeviceConfirmation key={JSON.stringify([stepUpKey, tenantId, communityId, resolvedFormId, resolvedDraftVersion])}
+                scope={scope} project={tenantId} community={communityId} form={resolvedFormId}
+                version={resolvedDraftVersion} ready={!!stepUp} disabled={publishing} onReady={handleStepUpReady}
+                reset={() => { setStepUp(null); setStepUpKey(k => k + 1); }} />
+            ) : operator ? (
               <PublicationConfirmation key={stepUpKey} scope={scope} form={resolvedFormId}
                 disabled={publishing} ready={!!stepUp} onReady={handleStepUpReady}
                 reset={() => {setStepUp(null); setStepUpKey(k => k + 1);}} />
