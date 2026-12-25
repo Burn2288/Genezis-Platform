@@ -1,3 +1,5 @@
+import { readDiagnostics } from "../api/management";
+import type { DiagnosticsReadResult } from "../api/types";
 import { useI18n } from "../i18n";
 import { useDraft } from "./sessionDraft";
 import { useEffect, useRef, useState } from "react";
@@ -6,6 +8,16 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "История операций проекта": "Project operation history",
+  "Код операции —": "Operation ID —",
+  "Диагностика проекта": "Project diagnostics",
+  "Диагностика операции": "Operation diagnostics",
+  "Закрыть диагностику": "Close diagnostics",
+  "Нет диагностических записей.": "No diagnostic entries.",
+  "Локальное состояние —": "Local state —",
+  "Внешнее состояние —": "External state —",
+  "Диагностика недоступна.": "Diagnostics unavailable.",
+  "Выполнено": "Succeeded",
   "Группа": "Group",
   "Канал": "Channel",
   "Ресурс —": "Resource —",
@@ -840,6 +852,7 @@ type Item = {
   owner_subject_id?: string | null;
 };
 type Page<T = Item> = {
+  diagnostics_project?: string;
   items: T[];
   total: number;
   offset: number;
@@ -953,6 +966,70 @@ function ProjectTeam({ project }: { project: Item }) {
   );
 }
 
+function ProjectDiagnostics({ projectId, events }: { projectId: string; events: Item[] }) {
+  const { t } = usePlatformText();
+  const [data, setData] = useState<DiagnosticsReadResult>();
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState(false);
+  const [selection, select] = useState("");
+  async function read() {
+    if (busy) return;
+    wait(true);
+    fail(false);
+    setData(undefined);
+    try {
+      const { result } = await readDiagnostics(projectId, selection || undefined);
+      const op = result.operation;
+      if (result.status !== "DIAGNOSTICS_READY" || result.scope.kind !== "TENANT" ||
+          result.scope.tenant_id !== projectId || result.scope.resource_id != null ||
+          !Array.isArray(result.diagnostic_entries) ||
+          !result.diagnostic_entries.every((entry) => typeof entry.safe_summary === "string" &&
+            typeof entry.recorded_at === "string" && Number.isFinite(Date.parse(entry.recorded_at))) ||
+          (selection ? !op || op.operation_id !== selection ||
+            !events.some((row) => row.event_id === selection && row.command_id === op.command_id) ||
+            typeof op.local_state !== "string" || typeof op.external_state !== "string" : op != null))
+        throw Error();
+      setData(result);
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="at-box">
+      {events.length > 0 && (
+        <label>{t("Диагностика операции")}
+          <select disabled={busy} value={selection} style={{ maxWidth: "100%" }}
+            onChange={(e) => { select(e.target.value); setData(undefined); fail(false); }}>
+            <option value="">{t("Диагностика проекта")}</option>
+            {events.map((row) => <option key={row.event_id} value={row.event_id}>
+              {row.command_id} · {row.event_id}
+            </option>)}
+          </select>
+        </label>
+      )}
+      <button disabled={busy} onClick={read}>
+        {busy ? t("Загружаем…") : selection ? t("Диагностика операции") : t("Диагностика проекта")}
+      </button>
+      {error && <p role="alert">{t("Диагностика недоступна.")}</p>}
+      {data && <>
+        {data.operation ? <>
+          <p>{t("Локальное состояние —")} {data.operation.local_state}</p>
+          <p>{t("Внешнее состояние —")} {data.operation.external_state}</p>
+        </> : data.diagnostic_entries.length === 0 ? <p>{t("Нет диагностических записей.")}</p>
+          : data.diagnostic_entries.map((entry) => (
+            <p key={entry.entry_id}>
+              <time dateTime={entry.recorded_at}>{new Date(entry.recorded_at).toISOString()}</time>
+              {" · "}{entry.safe_summary}
+            </p>
+          ))}
+        <button onClick={() => setData(undefined)}>{t("Закрыть диагностику")}</button>
+      </>}
+    </section>
+  );
+}
+
 function Browse({
   audit,
   back,
@@ -1046,7 +1123,8 @@ function Browse({
               timestamp(i.activated_at)) &&
             (operation === "timeline"
               ? typeof i.command_id === "string" &&
-                typeof i.event_id === "string"
+                typeof i.event_id === "string" && i.event_id.trim() !== "" &&
+                (i.resource_id == null || typeof i.resource_id === "string")
               : typeof i.name === "string") &&
             (operation === "resources"
               ? typeof i.resource_id === "string" &&
@@ -1081,6 +1159,7 @@ function Browse({
     FAILED: t("Ошибка"),
     PENDING: t("В ожидании"),
     COMPLETED: t("Завершено"),
+    SUCCEEDED: t("Выполнено"),
   };
   return (
     <>
@@ -1135,6 +1214,11 @@ function Browse({
             </button>
           )}
         </div>
+      )}
+      {mode === "timeline" && <h2>{t("История операций проекта")}</h2>}
+      {project && page?.diagnostics_project === project.project_id && (
+        <ProjectDiagnostics key={project.project_id + mode} projectId={project.project_id}
+          events={mode === "timeline" ? page.items : []} />
       )}
       <form
         className="at-box"
@@ -1191,6 +1275,10 @@ function Browse({
             >
               <strong>{i.name ?? i.command_id}</strong>
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
+              {mode === "timeline" && <>
+                <p>{t("Код операции —")} {i.event_id}</p>
+                {i.resource_id && <p>{t("Ресурс —")} {i.resource_id}</p>}
+              </>}
               {mode === "resources" && <ResourceFacts item={i} />}
               {i.created_at !== null ? (
                 <p>
