@@ -64,6 +64,7 @@ export interface FormEditorPanelProps
   readonly canPreview?: boolean;
   readonly refreshNonce?: number;
   readonly onDraftSaved?: (res: FormDraftSaveResult) => void;
+  readonly onEditState?: (state: "clean" | "dirty" | "saving") => void;
 }
 
 interface EditableChoice {
@@ -536,6 +537,7 @@ export function FormEditorPanel({
   refreshNonce = 0,
   onAuthorityRefresh,
   onDraftSaved,
+  onEditState,
 }: FormEditorPanelProps) {
   const { locale: i18nLocale } = useI18n();
   const effectiveLocale: Locale = localeProp ?? i18nLocale;
@@ -763,6 +765,9 @@ export function FormEditorPanel({
     [ruParts, enParts, choices],
   );
   const isUnsaved = loadPhase === "READY" && currentSnapshot !== savedSnapshot;
+  useEffect(() => {
+    onEditState?.(saving ? "saving" : isUnsaved ? "dirty" : "clean");
+  }, [saving, isUnsaved, onEditState]);
 
   const ruTotalScalars = useMemo(() => scalarLength(serializeFormText(ruParts)), [ruParts]);
   const enTotalScalars = useMemo(() => scalarLength(serializeFormText(enParts)), [enParts]);
@@ -997,15 +1002,6 @@ export function FormEditorPanel({
                     ? (ru ? "Сохранено" : "Saved")
                     : (ru ? "Новая анкета" : "New form")}</span>}
             </span>
-            {(serverFormId || isUnsaved) && <button type="button" className="btn btn-ghost"
-              data-testid="form-editor-reload-top-btn" disabled={reloading || saving}
-              onClick={() => {
-                if (!isUnsaved || window.confirm(ru ? "Заменить несохранённые изменения последней версией?" : "Discard unsaved changes and reload?")) {
-                  setSaveFeedback(null);
-                  attempt(false);
-                  void loadEditorState(false);
-                }
-              }}>{copy.reloadBtn}</button>}
           </div>
         </div>
       ) : <div className="card stack-sm">

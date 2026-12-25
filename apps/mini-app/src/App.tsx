@@ -1,4 +1,5 @@
 import { Atlas } from "./components/Atlas";
+import { FormExitContext, type FormExit } from "./state/formExit";
 import {
   useCallback,
   useEffect,
@@ -877,6 +878,7 @@ function AppWithHomeAndPrefs({
 }
 
 function AppWithSession() {
+  const formExit = useRef<FormExit | null>(null);
   const session = useSession();
   const [route, setRoute] = useState<AppRoute>(() => getCurrentRoute());
   const [historyDepth, setHistoryDepth] = useState<number>(0);
@@ -897,7 +899,7 @@ function AppWithSession() {
     };
   }, []);
 
-  const goTo = useCallback((next: AppRoute, options?: { replace?: boolean }) => {
+  const commitRoute = useCallback((next: AppRoute, options?: { replace?: boolean }) => {
     const currentPath = routeToPath(routeRef.current);
     const nextPath = routeToPath(next);
     navigateToRoute(next, options);
@@ -907,15 +909,24 @@ function AppWithSession() {
     }
   }, []);
 
+  const goTo = useCallback((next: AppRoute, options?: { replace?: boolean }) => {
+    if (formExit.current && !options?.replace && next.kind !== "forms") {
+      formExit.current(() => commitRoute(next, options));
+      return;
+    }
+    commitRoute(next, options);
+  }, [commitRoute]);
+
   const goBack = useCallback(
     (fallback: AppRoute) => {
-      if (typeof window !== "undefined" && historyDepth > 0) {
-        window.history.back();
-        return;
-      }
-      goTo(fallback, { replace: true });
+      const leave = () => {
+        if (typeof window !== "undefined" && historyDepth > 0) window.history.back();
+        else commitRoute(fallback, { replace: true });
+      };
+      if (formExit.current) formExit.current(leave);
+      else leave();
     },
-    [goTo, historyDepth],
+    [commitRoute, historyDepth],
   );
 
   const handleSessionUnauthenticated = useCallback(() => {
@@ -947,6 +958,7 @@ function AppWithSession() {
       defaultCommunityId={session.operatorUI ? null : session.defaultCommunityId}
       onUnauthenticated={handleSessionUnauthenticated}
     >
+      <FormExitContext.Provider value={formExit}>
       <AppWithHomeAndPrefs
         route={route}
         historyDepth={historyDepth}
@@ -954,6 +966,7 @@ function AppWithSession() {
         goBack={goBack}
         onUnauthenticated={handleSessionUnauthenticated}
       />
+      </FormExitContext.Provider>
     </HomeProvider>
   );
 }

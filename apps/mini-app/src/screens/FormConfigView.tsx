@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FormExitContext } from "../state/formExit";
 import { isApiError } from "../api/client";
 import { readOnboardingProjection } from "../api/onboarding";
 import type {
@@ -152,6 +153,12 @@ function FormWorkspace({
   const operator = session.operatorUI;
   const [editing, edit] = useState(false);
   const [history, showHistory] = useState(false);
+  const [editState, setEditState] = useState<"clean" | "dirty" | "saving">("clean");
+  const exit = useContext(FormExitContext);
+  const pending = useRef<(() => void) | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [revision, resetEditor] = useState(0);
   const ru = locale === "ru";
   const tenantId = operator ? home.activeProject!.project_id :
     home.activeProjectId ??
@@ -236,6 +243,19 @@ function FormWorkspace({
   const workspace = !operator || (!!editorProj && (exists || (editing && caps?.can_draft)));
   const versions = history || (!caps?.can_draft && !caps?.can_preview);
   const editorVisible = !operator || !exists || !versions;
+  const protect = operator && workspace && editState !== "clean";
+  const ask = useCallback((action: () => void, leave: boolean) => {
+    if (!protect) return action();
+    if (editState === "saving" || dialog.current?.open) return;
+    pending.current = action;
+    setLeaving(leave);
+    dialog.current?.showModal();
+  }, [protect, editState]);
+  useLayoutEffect(() => {
+    if (!exit || !protect) return;
+    exit.current = leave => ask(leave, true);
+    return () => { exit.current = null; };
+  }, [exit, protect, ask]);
 
   return (
     <section
@@ -275,8 +295,34 @@ function FormWorkspace({
               <p className="text-muted">{home.activeProject?.name}</p>
             </div>
             <button className="btn btn-secondary" data-testid="form-config-refresh-btn"
-              disabled={loading} onClick={() => void triggerFullSync()}>{ru ? "Обновить" : "Refresh"}</button>
+              disabled={loading || editState === "saving"} onClick={() => ask(() => {
+                if (protect) {
+                  resetEditor(n => n + 1);
+                  setEditState("clean");
+                  showHistory(false);
+                } else void triggerFullSync();
+              }, false)}>{ru ? "Обновить" : "Refresh"}</button>
           </div>
+          <dialog ref={dialog} aria-labelledby="ft-discard-heading" data-testid="form-discard"
+            style={{width:"min(360px, 90vw)", boxSizing:"border-box", border:0, borderRadius:18, color:"inherit", background:"var(--bg-surface)"}}
+            onCancel={() => { pending.current = null; }}>
+            <div className="stack-md">
+              <h2 id="ft-discard-heading">{leaving
+                ? ru ? "Выйти без сохранения?" : "Leave without saving?"
+                : ru ? "Сбросить изменения?" : "Discard changes?"}</h2>
+              <p>{ru ? "Последние правки анкеты будут потеряны. Сохранённая версия останется без изменений." : "Your latest edits will be lost. The saved version will stay unchanged."}</p>
+              <button type="button" className="btn btn-primary" onClick={() => {
+                pending.current = null;
+                dialog.current?.close();
+              }}>{ru ? "Продолжить редактирование" : "Keep editing"}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => {
+                const action = pending.current;
+                pending.current = null;
+                dialog.current?.close();
+                action?.();
+              }}>{leaving ? ru ? "Выйти без сохранения" : "Discard and leave" : ru ? "Сбросить правки" : "Discard edits"}</button>
+            </div>
+          </dialog>
           {editorProj && !exists && !workspace && (
             <section className="at-box" data-testid="form-config-empty">
               <h2>{ru ? "Анкеты пока нет" : "No form yet"}</h2>
@@ -456,6 +502,8 @@ function FormWorkspace({
       {workspace && <div className={operator ? "stack-md" : "dev27-workspace-grid"}>
         <div hidden={!editorVisible} className="stack-md" style={{ minWidth: 0 }}>
           <FormEditorPanel
+            key={revision}
+            onEditState={operator ? setEditState : undefined}
             operator={operator}
             tenantId={tenantId}
             communityId={selectedCommunityId}
@@ -471,6 +519,7 @@ function FormWorkspace({
 
         {(!operator || exists) && <div hidden={operator && editorVisible} className="stack-md" style={{ minWidth: 0 }}>
           <FormVersionsPreviewPanel
+            pendingEdits={protect}
             operator={operator}
             tenantId={tenantId}
             communityId={selectedCommunityId}

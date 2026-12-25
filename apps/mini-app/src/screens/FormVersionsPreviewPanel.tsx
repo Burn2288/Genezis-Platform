@@ -51,6 +51,7 @@ export interface FormVersionsPreviewPanelProps {
   readonly canListVersions?: boolean;
   readonly canPreview?: boolean;
   readonly canPublish?: boolean;
+  readonly pendingEdits?: boolean;
   readonly refreshToken?: number;
   readonly draftPayload?: DraftPublishPayload | null;
   readonly onPublished?: (result: FormPublishResult) => Promise<void> | void;
@@ -504,6 +505,7 @@ export function FormVersionsPreviewPanel({
   canListVersions,
   canPreview,
   canPublish,
+  pendingEdits = false,
   refreshToken = 0,
   draftPayload = null,
   onPublished,
@@ -569,7 +571,7 @@ export function FormVersionsPreviewPanel({
       ? canPreview
       : (editorProj?.capabilities.can_preview ?? true);
   const effectiveCanPublish =
-    canPublish !== undefined
+    pendingEdits ? false : canPublish !== undefined
       ? canPublish
       : (editorProj?.capabilities.can_publish ?? false);
 
@@ -1037,7 +1039,9 @@ export function FormVersionsPreviewPanel({
           {copy.publishSubtitle}
         </p>
 
-        {!effectiveCanPublish ? (
+        {pendingEdits ? (
+          <p role="status">{locale === "ru" ? "Чтобы опубликовать анкету, сначала сохраните изменения на вкладке «Анкета»." : "Save your changes on the Form tab before publishing."}</p>
+        ) : !effectiveCanPublish ? (
           <div
             className="card-subtle state-panel--warn text-xs"
             role="status"
