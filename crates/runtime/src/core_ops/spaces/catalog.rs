@@ -887,7 +887,13 @@ pub fn handle_spaces_projection(
             .cmp(&a.policy_revision)
             .then_with(|| a.policy_id.cmp(&b.policy_id))
     });
-    let policies_json: Vec<Value> = community_policies.into_iter().map(policy_to_json).collect();
+    let policies_json: Vec<Value> = community_policies.into_iter().map(|policy| {
+        let mut row = policy_to_json(policy);
+        if !spaces.current_policy(&community_id).is_some_and(|p| p.policy_id == policy.policy_id) {
+            row["state"] = json!("SUPERSEDED");
+        }
+        row
+    }).collect();
 
     let starter_ids = active_starter_ids_for_community(spaces, &tenant_id, &community_id);
 
@@ -1062,6 +1068,9 @@ pub fn handle_spaces_projection(
         "tenant_id": tenant_id,
         "community_id": community_id,
         "target_subject_id": target_subject_id,
+        "community_version": onboarding.communities.get(&community_id)
+            .filter(|c| c.tenant_id == tenant_id && c.community_id == community_id)
+            .map(|c| c.version),
         "starter_policy": starter_policy,
         "policies": policies_json,
         "selected_interests": selected_interests_vec,
