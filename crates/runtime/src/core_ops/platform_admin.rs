@@ -77,6 +77,7 @@ struct Request {
     project_id: Option<String>,
     team_offset: Option<u32>,
     links_offset: Option<u32>,
+    plans_offset: Option<u32>,
     binding_id: Option<String>,
     resource_type: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
@@ -102,7 +103,10 @@ impl Request {
         if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
             return Err(invalid);
         }
-        if self.links_offset.is_some() && (op != "users" || self.limit != Some(1)
+        if self.links_offset.is_some() && self.plans_offset.is_some() {
+            return Err(invalid);
+        }
+        if (self.links_offset.is_some() || self.plans_offset.is_some()) && (op != "users" || self.limit != Some(1)
             || self.offset != Some(0) || !self.q.as_deref().is_some_and(|q|
                 (1..=20).contains(&q.len()) && q.bytes().all(|b| b.is_ascii_digit())))
         {
@@ -449,6 +453,38 @@ fn user_links(state: &crate::mfa::MfaState, viewer: &str, target: &str, now: i64
     json!({"items":items,"offset":offset,"next_offset":next})
 }
 
+// Entitlements belong to tenants. Ownership selects candidates only, never the reader.
+fn user_plans(
+    state: &crate::mfa::MfaState, viewer: &crate::core_ops::portal::PortalContext<'_>,
+    target: &str, request_id: &str, offset: u32,
+) -> Value {
+    let mut plans = state.authority.projects.iter().filter_map(|(id, project)| {
+        if project.id != *id || project.owner_subject_id != target
+            || project.status != ProjectStatus::Active { return None; }
+        let record = state.project_team.projects.get(id)?;
+        if record.id != *id || record.status != crate::project_team::model::ProjectStatus::Active {
+            return None;
+        }
+        let result = crate::core_ops::portal::plans::handle_entitlements_read(
+            &state.authority, &state.portal, viewer,
+            &json!({"request_id":request_id,"scope":{"kind":"TENANT","tenant_id":id},"input":{}}),
+        ).ok()?;
+        let plan = &result.envelope["result"];
+        if result.mutated || plan["tenant_id"].as_str() != Some(id.as_str()) { return None; }
+        let limits = &plan["limits"];
+        Some(json!({
+            "project_id":id,"name":record.name,"tier":plan["plan_tier"],
+            "default_plan":!state.portal.plans.contains_key(id),
+            "rules":[plan["rules_used"],limits["max_rules"]],
+            "resources":[plan["resources_used"],limits["max_resources"]],
+            "exports":[plan["exports_used"],limits["max_exports_per_day"]]
+        }))
+    }).skip(offset as usize);
+    let items: Vec<_> = plans.by_ref().take(25).collect();
+    let next = plans.next().and_then(|_| offset.checked_add(25));
+    json!({"items":items,"offset":offset,"next_offset":next})
+}
+
 fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value) {
     use crate::core_ops::portal::support::platform;
     use crate::core_ops::rule_editor::{authz, model::{RuleEditorCapability, RuleLifecycleState}};
@@ -592,6 +628,18 @@ impl BrowserSessionService {
                         let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                         value["items"][0]["links"] = user_links(
                             &locked.state, &session.subject_id, &id, now, start,
+                        );
+                    }
+                    if let Some(start) = req.plans_offset.filter(|_| found && offset == 0) {
+                        let viewer = crate::core_ops::portal::PortalContext {
+                            subject_id: &session.subject_id, session_id: &session.session_id,
+                            session_purpose: &session.purpose, session_expires_at_secs: session.expires_at_secs,
+                            audience_bot_id: &session.audience_bot_id, locale: "ru", correlation_id: corr,
+                            now_secs: uow.db_utc().await.map_err(unavailable)?.value().timestamp(),
+                            idempotency_key: None, expected_version: None, security_references: None,
+                        };
+                        value["items"][0]["plans"] = user_plans(
+                            &locked.state, &viewer, &id, &req.request_id, start,
                         );
                     }
                     value["total"] = json!(u32::from(found));

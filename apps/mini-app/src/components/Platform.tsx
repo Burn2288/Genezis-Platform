@@ -191,6 +191,13 @@ const english = {
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
   "Введите Telegram ID целиком. Имя и username недоступны в реестре.": "Enter the full Telegram ID. Names and usernames are unavailable in this directory.",
+  "Тарифы и лимиты": "Plans and quotas",
+  "Действующие проекты во владении пользователя. Указаны расход и лимит каждого проекта.": "Active projects owned by this user. Usage and limits are shown per project.",
+  "Нет доступных сведений о тарифах.": "No plan information available.",
+  "Тариф по умолчанию": "Default plan",
+  "Действующий тариф": "Current plan",
+  "Правила": "Rules",
+  "Экспорт за сутки": "Daily exports",
   "Связанные боты и группы": "Linked bots and groups",
   "Активные привязки ботов и группы в действующих проектах пользователя.": "Active bot bindings and groups in the user’s active projects.",
   "Доступных связей нет.": "No accessible links.",
@@ -1833,7 +1840,78 @@ function LinkedResources({ subject }: { subject: string }) {
   );
 }
 
+type PlanPage = {
+  offset: number;
+  next_offset: number | null;
+  items: {
+    project_id: string;
+    name: string;
+    tier: "FREE" | "PRO" | "ENTERPRISE";
+    default_plan: boolean;
+    rules: number[];
+    resources: number[];
+    exports: number[];
+  }[];
+};
+
+function UserPlans({ subject }: { subject: string }) {
+  const { t } = usePlatformText();
+  const [page, set] = useState<PlanPage>();
+  const [busy, loading] = useState(false);
+  const [error, fail] = useState<TextKey>();
+  async function load(offset: number) {
+    loading(true);
+    set(undefined);
+    fail(undefined);
+    try {
+      const result = await request<Page<VerifiedUser>>("users", {
+        q: subject.slice(8), limit: 1, offset: 0, plans_offset: offset,
+      });
+      const user = result.items[0];
+      const plans = user?.plans;
+      if (!validUser(user) || user.subject_id !== subject || !plans || plans.offset !== offset ||
+          !Array.isArray(plans.items) || plans.items.length > 25 ||
+          (plans.next_offset !== null && (plans.next_offset !== offset + 25 || plans.items.length !== 25)) ||
+          !plans.items.every((item) => typeof item.project_id === "string" && typeof item.name === "string" &&
+            typeof item.default_plan === "boolean" && ["FREE", "PRO", "ENTERPRISE"].includes(item.tier))) {
+        fail("нет данных");
+      } else set(plans);
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      loading(false);
+    }
+  }
+  function usage(pair: number[]) {
+    return Array.isArray(pair) && pair.length === 2 && pair.every((n) => Number.isSafeInteger(n) && n >= 0)
+      ? pair.join(" / ") : t("нет данных");
+  }
+  return (
+    <section className="stack-sm" aria-label={t("Тарифы и лимиты")}>
+      <button disabled={busy} onClick={() => void load(0)}>{t("Тарифы и лимиты")}</button>
+      {busy && <p role="status">{t("Загружаем…")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {page && <>
+        <small>{t("Действующие проекты во владении пользователя. Указаны расход и лимит каждого проекта.")}</small>
+        {!page.items.length && <p>{t("Нет доступных сведений о тарифах.")}</p>}
+        {page.items.map((plan) => (
+          <article key={plan.project_id} style={{ overflowWrap: "anywhere" }}>
+            <strong>{plan.name} · {plan.project_id}</strong>
+            <p>{t(plan.default_plan ? "Тариф по умолчанию" : "Действующий тариф")} — {plan.tier}</p>
+            <p>{t("Правила")} — {usage(plan.rules)}</p>
+            <p>{t("Ресурсы")} — {usage(plan.resources)}</p>
+            <p>{t("Экспорт за сутки")} — {usage(plan.exports)}</p>
+          </article>
+        ))}
+        {page.offset > 0 && <button onClick={() => void load(page.offset - 25)}>{t("Предыдущая страница")}</button>}
+        {page.next_offset !== null && <button onClick={() => void load(page.next_offset!)}>{t("Следующая страница")}</button>}
+      </>}
+    </section>
+  );
+}
+
 type VerifiedUser = {
+  plans?: PlanPage;
   links?: UserLinks;
   participation?: { items: { id: string; name: string; role: string }[]; more: boolean };
   registered_at?: number | null;
@@ -1980,7 +2058,10 @@ function Directory({
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
-            <LinkedResources key={selected.subject_id} subject={selected.subject_id} />}
+            <div key={selected.subject_id}>
+              <UserPlans subject={selected.subject_id} />
+              <LinkedResources subject={selected.subject_id} />
+            </div>}
           <h2>{t("Участие в других проектах")}</h2>
           {selected.participation?.items.length
             ? selected.participation.items.map((project) => (
