@@ -184,6 +184,7 @@ export function HomeProvider({
   const fetchGenerationRef = useRef<number>(0);
 
   const clearHomeCache = useCallback(() => {
+    fetchGenerationRef.current += 1;
     memorySnapshotRef.current = null;
     removeOfflineSnapshot();
     setOfflineSnapshot(null);
@@ -250,6 +251,9 @@ export function HomeProvider({
       });
       if (fetchGenerationRef.current !== generation) {
         return null;
+      }
+      if (env.result.community_id !== communityId) {
+        throw new Error("HOME_COMMUNITY_MISMATCH");
       }
       setHomeRead(env.result);
       setLastCorrelationId(env.correlation_id);
@@ -345,6 +349,12 @@ export function HomeProvider({
         }
 
         const ctx = ctxEnv.result;
+        if (targetTenant && ctx.active_project_id && ctx.active_project_id !== targetTenant) {
+          throw new Error("HOME_PROJECT_MISMATCH");
+        }
+        if (targetCommunity && ctx.active_community_id && ctx.active_community_id !== targetCommunity) {
+          throw new Error("HOME_COMMUNITY_MISMATCH");
+        }
         setHomeContext(ctx);
         setLastCorrelationId(ctxEnv.correlation_id);
 
@@ -428,6 +438,8 @@ export function HomeProvider({
   const selectProject = useCallback(
     async (projectId: string, communityId?: string) => {
       // Immediately clear previous project cache so no data bleeds across tenants.
+      setHomeRead(null);
+      setHomeContext(null);
       memorySnapshotRef.current = null;
       removeOfflineSnapshot();
       setOfflineSnapshot(null);
@@ -605,13 +617,14 @@ export function HomeProvider({
     [activeProjectId, authenticated, clearHomeCache, onUnauthenticated],
   );
 
-  // In OFFLINE_LIMITED or unauthenticated state, permittedActions is ALWAYS empty.
+  // Never carry the previous project's actions into loading or error screens.
   const permittedActions: readonly PermittedAction[] = useMemo(() => {
-    if (!authenticated || isOffline || viewState === "OFFLINE_LIMITED") {
+    if (!authenticated || isOffline || viewState !== "READY" ||
+        !activeCommunityId || homeRead?.community_id !== activeCommunityId) {
       return [];
     }
     return homeRead?.permitted_actions ?? [];
-  }, [authenticated, homeRead, isOffline, viewState]);
+  }, [activeCommunityId, authenticated, homeRead, isOffline, viewState]);
 
   const hasPermittedAction = useCallback(
     (commandId: string): boolean =>

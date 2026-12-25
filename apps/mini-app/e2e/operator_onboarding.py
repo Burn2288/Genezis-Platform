@@ -44,6 +44,9 @@ with sync_playwright() as pw:
             return ok(dict(version=0, selected_project_id=None, projects=[]))
         q = route.request.post_data_json
         if 'home.context' in path:
+            if mode == 'wrong-project' and q['scope']['kind'] == 'TENANT':
+                return ok(dict(subject_id=actor, projects=[], active_project_id='wrong',
+                               active_community_id=COMMUNITY))
             projects = [] if mode == 'empty' else [dict(
                 project_id=TENANT, name='Книжный клуб', version=2, state='ACTIVE',
                 community_id=COMMUNITY, presentation_role=role, default_locale='ru')]
@@ -157,6 +160,15 @@ with sync_playwright() as pw:
     actor, role, mode = 'owner', 'OWNER', 'normal'
     page.goto(BASE + 'workspace')
     expect(button('Настройки проекта')).to_be_visible()
+    expect(button('Формы')).to_be_visible()
+    # A mismatched project response must hide previously available actions.
+    button('Проекты').click()
+    mode = 'wrong-project'
+    page.get_by_role('button', name='Книжный клуб').click()
+    expect(button('Повторить попытку')).to_be_visible()
+    private_only()
+    mode = 'normal'
+    button('Повторить попытку').click()
     expect(button('Формы')).to_be_visible()
     button('Сообщество').click()
     page.get_by_text('Читаем вместе').wait_for()

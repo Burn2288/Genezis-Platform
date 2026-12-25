@@ -350,6 +350,7 @@ function AtlasContent({
         {community && participant && link("workspace", active.name)}
         <PersonalProjects
           create={false}
+          onActivated={home.selectProject}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
           shared={null}
@@ -376,6 +377,7 @@ function AtlasContent({
         <PersonalProjects
           key={kind}
           initial={entry?.kind === kind ? entry : null}
+          onActivated={home.selectProject}
           create={kind === "create"}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
