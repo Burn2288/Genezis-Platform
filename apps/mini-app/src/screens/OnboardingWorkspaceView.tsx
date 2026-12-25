@@ -663,10 +663,10 @@ function PersonalApplication({
         <>
           <h2>{content.heading}</h2>
           <p>{content.intro}</p>
-          <fieldset disabled={busy} style={{ minWidth: 0 }}>
+          <fieldset disabled={busy} className="at-application">
             <legend>{content.question}</legend>
             {form.choices.map((c) => (
-              <label key={c.choice_id}>
+              <label className="at-choice" key={c.choice_id}>
                 <input
                   type="radio"
                   name="source"
@@ -695,7 +695,7 @@ function PersonalApplication({
               <p role="alert">Введите обычный текст до 120 символов.</p>
             )}
             <p style={{ whiteSpace: "pre-wrap" }}>{content.rules_body}</p>
-            <label>
+            <label className="at-choice">
               <input
                 type="checkbox"
                 checked={accepted}
