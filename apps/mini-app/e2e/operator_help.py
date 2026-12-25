@@ -1,24 +1,29 @@
 """Run after npm run build. Chromium uses only intercepted local responses."""
+from contextlib import ExitStack
 from shutil import which
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
 
-def project():
-    return dict(project_id='p4', community_id='c4', name='Клуб',
+def project(tenant, community):
+    return dict(project_id=tenant, community_id=community, name='Клуб',
                 state='ACTIVE', step='bot',
                 version=1, resource_id=None, binding_id=None, links_stale=False)
 
 
-with sync_playwright() as pw:
+with sync_playwright() as pw, ExitStack() as cleanup:
     browser = pw.chromium.launch(executable_path=which('chromium'))
+    cleanup.callback(browser.close)
     page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
+    cleanup.callback(page.close)
     page.set_default_timeout(5000)
     errors, calls = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url='https://local.invalid')])
-    portal = show_history = False
+    tenant, community = 'p4', 'c4'
+    portal = personal = False
+    sizes = ((384, 590), (320, 740), (1280, 800))
     base = 'https://local.invalid/app/'
 
     now = '2026-01-02T10:00:00Z'
@@ -28,7 +33,7 @@ with sync_playwright() as pw:
 
     def ticket(key, title, state='OPEN'):
         return dict(ticket_id=key, subject_title=title, kind='GENERAL', body='Первый вопрос',
-                    tenant_id='p4', community_id='c4', author_subject_id='private-user',
+                    tenant_id=tenant, community_id=community, author_subject_id='private-user',
                     state=state, version=1, messages=[], created_at=now, updated_at=now)
 
     def serve(route):
@@ -55,37 +60,40 @@ with sync_playwright() as pw:
                            spaces=[dict(kind='personal'), dict(kind='platform')]))
         if 'FT.projects' in path:
             assert route.request.post_data_json == dict(op='list')
-            return ok(dict(version=1, selected_project_id='p4', projects=[project()]))
+            return ok(dict(version=1, selected_project_id=tenant, projects=[project(tenant, community)]))
         if 'home.context' in path:
-            return ok(dict(subject_id='private-user', active_project_id='p4', active_community_id='c4',
-                           projects=[dict(project_id='p4', community_id='c4', name='Читатели',
-                                          presentation_role='MEMBER', state='ACTIVE', version=1, default_locale='ru')]))
+            return ok(dict(subject_id='private-user', active_project_id=tenant, active_community_id=community,
+                           projects=[dict(project_id=tenant, community_id=community, name='Читатели',
+                                          presentation_role='OWNER' if personal else 'MEMBER', state='ACTIVE', version=1, default_locale='ru')]))
         if 'home.read' in path:
-            return ok(dict(community_id='c4', name='Читатели', description='', publication_state='PUBLISHED',
+            return ok(dict(community_id=community, name='Читатели', description='', publication_state='PUBLISHED',
                            actions=[], grant=dict(state='NONE'), observation='UNKNOWN',
                            permitted_actions=[dict(command_id='portal.read', resource_id=None)] if portal else []))
-        if portal and 'portal.projection' in path and show_history and route.request.post_data_json['input'].get('community_id'):
+        if portal and 'portal.projection' in path and not route.request.post_data_json['input'].get('community_id'):
+            # Profile requests have no community scope.
+            return route.fulfill(status=403, json={})
+        if (personal or portal) and 'portal.projection' in path:
             q = route.request.post_data_json
-            assert q['scope']['tenant_id'] == 'p4' and q['input']['community_id'] == 'c4'
+            assert q['scope']['tenant_id'] == tenant and q['input']['community_id'] == community
             if mode == 'error':
                 return route.fulfill(status=500, json={})
             if mode == 'denied':
                 return route.fulfill(status=403, json={})
             return ok(dict(permitted_actions=rights, diagnostic_refs=[], redacted_diagnostics=[],
                            subject_id='other' if mode == 'foreign' else 'private-user',
-                           tenant_id='p4', community_id='c4', state_version=9,
-                           hours=dict(community_id='c4', available_now=False, schedule_label='Пн',
+                           tenant_id=tenant, community_id=community, state_version=9,
+                           hours=dict(community_id=community, available_now=False, schedule_label='Пн',
                                       timezone='UTC', response_sla_minutes=60),
                            tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
         if 'CR-11.ticket.' in path:
             q = route.request.post_data_json
-            assert q['scope']['tenant_id'] == 'p4' and q['idempotency_key']
+            assert q['scope']['tenant_id'] == tenant and q['idempotency_key']
             data = q['input']
             op = path.split('ticket.')[1].split('.')[0]
             writes.append(op)
             if op == 'create':
                 assert q['expected_version'] == 9
-                assert data == dict(subject_title='Новая тема', body='Вопрос', kind='GENERAL', community_id='c4')
+                assert data == dict(subject_title='Новая тема', body='Вопрос', kind='GENERAL', community_id=community)
                 current = ticket('new', data['subject_title'])
                 current.update(body=data['body'])
                 tickets.append(current)
@@ -112,6 +120,8 @@ with sync_playwright() as pw:
         page.get_by_role('button', name=name, exact=True).click()
 
     page.route('**/*', serve)
+    # Drain in-flight fulfill calls before page, browser and Playwright shut down.
+    cleanup.callback(page.unroute_all, behavior='wait')
     page.goto(base)
     page.locator('.ft-project-name').wait_for()
     click('Поддержка')
@@ -141,14 +151,49 @@ with sync_playwright() as pw:
     page.locator('.ft-project-name').wait_for()
     assert not calls, calls
 
+    # Active personal FT owner, without portal.read or platform privileges.
+    personal = True
+    tenant, community = 'ft-project-help', 'ft-community-help'
+    for width, height in sizes:
+        page.set_viewport_size(dict(width=width, height=height))
+        mode = 'ready'
+        tickets = [ticket('mine', 'Мой вопрос'),
+                   dict(ticket('other', 'Чужой вопрос'), author_subject_id='other'),
+                   dict(ticket('outside', 'Другое сообщество'), community_id='outside'),
+                   dict(ticket('another', 'Другой проект'), tenant_id='other')]
+        page.goto(base)
+        page.locator('.ft-project-name').wait_for()
+        click('Поддержка')
+        expect(page.get_by_test_id('ticket-row-mine')).to_contain_text('Мой вопрос')
+        expect(main.locator('[data-testid^="ticket-row-"]')).to_have_count(1)
+        expect(main).to_contain_text('Первый вопрос')
+        expect(main.get_by_role('button', name='Рабочая панель поддержки')).to_have_count(0)
+        expect(topics).to_have_count(6)
+        topics.filter(has_text='Как подключить бота?').click()
+        expect(main.locator('details[open] p')).to_contain_text('@BotFather')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        mode = 'denied'
+        with page.expect_response(lambda response: 'portal.projection' in response.url) as denied:
+            click('Обновить историю')
+        assert denied.value.status == 403
+        expect(main).to_contain_text('просмотр истории сейчас недоступны')
+        expect(topics).to_have_count(6)
+        expect(main).not_to_contain_text('Мой вопрос')
+        expect(main).not_to_contain_text('Первый вопрос')
+        expect(main.locator('textarea')).to_have_count(0)
+        expect(main.get_by_role('button', name='Новое обращение')).to_have_count(0)
+        assert not writes, writes
+        assert not calls, calls
+
+    personal = False
+    tenant, community = 'p4', 'c4'
     portal = True
     page.goto(base)
     click('Профиль')
     page.get_by_test_id('profile-view').wait_for()
     expect(main).to_contain_text('Платформа администратора')
-    show_history = True
-    for width in (320, 1280):
-        page.set_viewport_size(dict(width=width, height=800))
+    for width, height in sizes:
+        page.set_viewport_size(dict(width=width, height=height))
         rights = ['portal.support.self']
         mode = 'ready'
         writes.clear()
@@ -203,9 +248,13 @@ with sync_playwright() as pw:
         for mode in ('foreign', 'denied'):
             click('Обновить историю')
             expect(topics).to_have_count(6)
-            click('Профиль')
             if mode == 'foreign':
+                click('Профиль')
                 mode = 'ready'
                 click('Поддержка')
-    assert not errors, errors
-    print('PASS personal help, ticket history, reopen, conflict, reply, create, roles and denial at 320/1280')
+        if width != sizes[-1][0]:
+            click('Профиль')
+
+assert not calls, calls
+assert not errors, errors
+print('PASS personal help, ticket history, reopen, conflict, reply, create, roles and denial at 384x590, 320x740 and 1280x800')
