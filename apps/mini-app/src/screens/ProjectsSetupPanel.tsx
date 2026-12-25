@@ -590,22 +590,62 @@ export function ProjectsSetupPanel({
 
 export default ProjectsSetupPanel;
 
-const projectStates: Record<HomeProjectSummary["state"], string> = {
-  ACTIVE: "Активен",
-  STAGED: "Ожидает активации",
-  DISABLED: "Отключён",
-  SUSPENDED: "Приостановлен",
-  ARCHIVED: "В архиве",
+const overviewCopy = {
+  ru: {
+    title: "Выбранный проект",
+    staged: "Ожидает активации",
+    unknown: "Статус уточняется",
+    retry: "Повторить загрузку",
+    loading: "Загружаем сведения…",
+    group: "Группа",
+    notConfigured: "Пока не настроена",
+    technical: "Технические сведения",
+    project: "Проект",
+    version: "версия",
+    typeAndState: "Тип и состояние",
+    switchProject: "Сменить проект",
+    errors: {
+      mismatch: "Не удалось подтвердить выбранный проект.",
+      denied: "Нет доступа к подробностям проекта.",
+      load: "Не удалось загрузить сведения о проекте.",
+    },
+    groupStates: new Map([
+      ["ACTIVE", "Активна"],
+      ["VERIFIED", "Права подтверждены"],
+      ["STAGED", "Ожидает проверки"],
+      ["DISABLED", "Отключена"],
+      ["SUSPENDED", "Приостановлена"],
+      ["ARCHIVED", "В архиве"],
+    ]),
+  },
+  en: {
+    title: "Selected project",
+    staged: "Awaiting activation",
+    unknown: "Status pending",
+    retry: "Try again",
+    loading: "Loading details…",
+    group: "Group",
+    notConfigured: "Not set up yet",
+    technical: "Technical details",
+    project: "Project",
+    version: "version",
+    typeAndState: "Type and status",
+    switchProject: "Switch project",
+    errors: {
+      mismatch: "Could not verify the selected project.",
+      denied: "You don’t have access to this project’s details.",
+      load: "Could not load project details.",
+    },
+    groupStates: new Map([
+      ["ACTIVE", "Active"],
+      ["VERIFIED", "Permissions verified"],
+      ["STAGED", "Awaiting verification"],
+      ["DISABLED", "Disabled"],
+      ["SUSPENDED", "Suspended"],
+      ["ARCHIVED", "Archived"],
+    ]),
+  },
 };
-
-const groupStates = new Map([
-  ["ACTIVE", "Активна"],
-  ["VERIFIED", "Права подтверждены"],
-  ["STAGED", "Ожидает проверки"],
-  ["DISABLED", "Отключена"],
-  ["SUSPENDED", "Приостановлена"],
-  ["ARCHIVED", "В архиве"],
-]);
 
 // Use the current account's project context. The global owner list can omit
 // the selected project and must never determine which tenant to inspect.
@@ -618,14 +658,17 @@ export function OperatorProjectPanel({
   projects: readonly HomeProjectSummary[];
   select: (id: string) => void;
 }) {
+  const { locale, t } = useI18n();
+  const copy = overviewCopy[locale];
+  const projectStates = { ...t.states.project, STAGED: copy.staged };
   const [detail, setDetail] = useState<ProjectReadResult | null>(null);
-  const [failure, setFailure] = useState("");
+  const [failure, setFailure] = useState<keyof typeof copy.errors | null>(null);
   const [attempt, retry] = useState(0);
   const { project_id, community_id } = project;
 
   useEffect(() => {
     const controller = new AbortController();
-    setFailure("");
+    setFailure(null);
     setDetail(null);
     void callContract<ProjectReadResult>(
       "CR-01.project.read.v1",
@@ -643,7 +686,7 @@ export function OperatorProjectPanel({
           (result.resource_setup &&
             result.resource_setup.community_id !== community_id)
         ) {
-          setFailure("Не удалось подтвердить выбранный проект.");
+          setFailure("mismatch");
           return;
         }
         setDetail(result);
@@ -651,9 +694,7 @@ export function OperatorProjectPanel({
       .catch((error) => {
         if (!controller.signal.aborted)
           setFailure(
-            isApiError(error) && error.httpStatus === 403
-              ? "Нет доступа к подробностям проекта."
-              : "Не удалось загрузить сведения о проекте.",
+            isApiError(error) && error.httpStatus === 403 ? "denied" : "load",
           );
       });
     return () => controller.abort();
@@ -668,57 +709,55 @@ export function OperatorProjectPanel({
   const state = detail?.state ?? project.state;
   return (
     <section className="at-box" data-testid="projects-setup-panel">
-      <h2>Выбранный проект</h2>
+      <h2>{copy.title}</h2>
       <div data-testid="project-detail-card">
         <strong>{detail?.name ?? project.name}</strong>
         <div data-testid="project-detail-state-badge">
           {Object.hasOwn(projectStates, state)
             ? projectStates[state as HomeProjectSummary["state"]]
-            : "Статус уточняется"}
+            : copy.unknown}
         </div>
       </div>
       {failure ? (
         <>
-          <p role="alert">{failure}</p>
-          <button onClick={() => retry((n) => n + 1)}>
-            Повторить загрузку
-          </button>
+          <p role="alert">{copy.errors[failure]}</p>
+          <button onClick={() => retry((n) => n + 1)}>{copy.retry}</button>
         </>
       ) : !detail ? (
-        <p role="status">Загружаем сведения…</p>
+        <p role="status">{copy.loading}</p>
       ) : (
         <>
           <div>
-            <strong>Группа</strong>
+            <strong>{copy.group}</strong>
             <div>
               {group
-                ? (groupStates.get(group.state) ?? "Статус уточняется")
-                : "Пока не настроена"}
+                ? (copy.groupStates.get(group.state) ?? copy.unknown)
+                : copy.notConfigured}
             </div>
           </div>
           <details>
             <summary
               style={{ minHeight: 48, paddingBlock: 12, cursor: "pointer" }}
             >
-              Технические сведения
+              {copy.technical}
             </summary>
             <dl>
-              <dt>Проект</dt>
+              <dt>{copy.project}</dt>
               <dd>
-                {project_id} · версия {detail.version}
+                {project_id} · {copy.version} {detail.version}
               </dd>
               {group && (
                 <>
-                  <dt>Сообщество</dt>
+                  <dt>{COPY[locale].communityLabel}</dt>
                   <dd>
-                    {community_id} · версия {group.community_version}
+                    {community_id} · {copy.version} {group.community_version}
                   </dd>
-                  <dt>Основной ресурс</dt>
+                  <dt>{COPY[locale].primaryResourceLabel}</dt>
                   <dd>
-                    {group.primary_resource_id} · версия{" "}
+                    {group.primary_resource_id} · {copy.version}{" "}
                     {group.resource_version}
                   </dd>
-                  <dt>Тип и состояние</dt>
+                  <dt>{copy.typeAndState}</dt>
                   <dd>
                     {group.kind} · {group.state}
                   </dd>
@@ -730,7 +769,7 @@ export function OperatorProjectPanel({
       )}
       {others.length > 0 && (
         <div className="stack-sm" data-testid="projects-list">
-          <h3>Сменить проект</h3>
+          <h3>{copy.switchProject}</h3>
           {others.map((p) => (
             <button
               key={p.project_id}
