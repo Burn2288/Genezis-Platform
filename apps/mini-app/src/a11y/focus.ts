@@ -146,7 +146,9 @@ export function focusHeadingOrMain(targetId?: string): void {
     }
 
     try {
-      target.focus({ preventScroll: false });
+      // Atlas already scrolls the route to the top. Scrolling its tall main
+      // landmark into view again moves the back button above the viewport.
+      target.focus({ preventScroll: target.matches(".atlas > main") });
     } catch {
       try {
         target.focus();

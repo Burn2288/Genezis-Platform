@@ -25,6 +25,7 @@ import { TeamView } from "./screens/TeamView";
 import { DiagnosticsView } from "./screens/DiagnosticsView";
 import { AnalyticsView } from "./screens/AnalyticsView";
 import { EntryControlView } from "./screens/EntryControlView";
+import { ProjectEntryControl } from "./screens/ProjectEntryControl";
 import { DecisionQueueView } from "./screens/DecisionQueueView";
 import { SpacesView } from "./screens/SpacesView";
 import { MigrationView } from "./screens/MigrationView";
@@ -619,7 +620,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       screen = <AnalyticsView onBack={handleBack} />;
       break;
     case "entryControl":
-      screen = <EntryControlView onBack={handleBack} />;
+      screen = session.operatorUI
+        ? <ProjectEntryControl openProjects={() => goTo({ kind: "projects" })} />
+        : <EntryControlView onBack={handleBack} />;
       break;
     case "queue":
       screen = (
