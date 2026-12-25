@@ -148,6 +148,7 @@ with sync_playwright() as p:
             result=dict(binding_id='b',resource_id='g',bot_id='bot',state='STAGED',version=1,custody_receipt_id='receipt')
             bindings.append(dict(**result,project_id='p',primary_resource_id='g',binding_state='STAGED'))
         elif 'control.verify' in path:
+            assert q['input']['provider_chat_id'] == ('-1001234567890' if device_mode else '-10011')
             if device_mode:
                 groups[0].update(is_administrator=True, can_invite_users=True,
                                  bot_rights=dict(is_administrator=True, can_invite_users=True))
@@ -369,7 +370,17 @@ with sync_playwright() as p:
             click('Обновить подключения')
             page.get_by_role('heading', name=action, exact=True).wait_for()
         if i == 3:
-            page.locator('input[pattern]').fill('-10011')
+            field = page.get_by_label('ID чата Telegram или ссылка на сообщение')
+            field.fill('https://t.me/c/42/11')
+            assert field.input_value() == '-1000000000042'
+            for invalid in ('https://t.me/+invite', 'https://other.invalid/c/42/11',
+                            'https://t.me/c/997852516353/1', 'https://t.me/c/42/11?comment=12'):
+                field.fill(invalid)
+                assert not field.input_value() and field.get_attribute('aria-invalid') == 'true'
+                assert not field.evaluate('(el) => el.validity.valid')
+            field.fill('https://t.me/c/1234567890/7/11')
+            assert field.input_value() == '-1001234567890'
+            assert field.get_attribute('aria-invalid') == 'false'
             click('Запросить подтверждение')
             assert len(operations) == 3 * (i + 1)
             page.get_by_role('checkbox').check()

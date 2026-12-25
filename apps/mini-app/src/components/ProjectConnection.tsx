@@ -29,6 +29,16 @@ import {
   proveDevice,
 } from "../api/ftConnection";
 
+// https://core.telegram.org/api/links#message-links and /api/bots/ids
+// Never retain a pasted URL in the draft or submit it for signing.
+function groupChatInput(raw: string): string | null {
+  const text = raw.trim();
+  if (text === "" || text === "-" || /^-[1-9][0-9]*$/.test(text)) return text;
+  const match = /^(?:https:\/\/)?t\.me\/c\/([1-9]\d{0,11})\/(?:[1-9]\d*\/)?[1-9]\d*$/.exec(text);
+  if (!match || Number(match[1]) > 997852516352) return null;
+  return String(-(1_000_000_000_000 + Number(match[1])));
+}
+
 function fresh(value: unknown) {
   if (value == null) return true;
   const ms =
@@ -322,6 +332,8 @@ function ConnectionStep({
   const en = useI18n().locale === "en";
   const labels = en ? englishActions : russianActions;
   const tokenHintId = useId();
+  const chatHintId = useId();
+  const [invalidChat, setInvalidChat] = useState(false);
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
   const [name, rename] = useDraft(`group:${project.project_id}`);
   const [chat, changeChat] = useDraft(
@@ -808,18 +820,36 @@ function ConnectionStep({
         </label>
       )}
       {phase === "input" && action === "resource.control.verify" && (
-        <label>
-          {en
-            ? "Make the bot a group admin and enter the Telegram chat ID"
-            : "Назначьте бота администратором группы и укажите ID чата Telegram"}
-          <input
-            disabled={busy}
-            required
-            pattern="-[1-9][0-9]*"
-            value={chat}
-            onChange={(e) => changeChat(e.target.value)}
-          />
-        </label>
+        <div>
+          {!deviceMode && (
+            <p>{en ? "Make the bot a group admin." : "Назначьте бота администратором группы."}</p>
+          )}
+          <label>
+            {en ? "Telegram chat ID or message link" : "ID чата Telegram или ссылка на сообщение"}
+            <input
+              disabled={busy}
+              required
+              pattern="-[1-9][0-9]*"
+              aria-describedby={chatHintId}
+              aria-invalid={invalidChat}
+              value={chat}
+              onChange={(e) => {
+                const id = groupChatInput(e.target.value);
+                setInvalidChat(id === null);
+                changeChat(id ?? "");
+              }}
+            />
+          </label>
+          <p id={chatHintId} className="text-sm" role={invalidChat ? "alert" : undefined}>
+            {invalidChat
+              ? en
+                ? "Use a negative chat ID or a t.me/c/ message link. Invite links won’t work."
+                : "Нужен ID с минусом или ссылка на сообщение t.me/c/. Приглашение не подойдёт."
+              : en
+                ? "Copy a message link in your private supergroup and paste it here. The field will show the chat ID."
+                : "В закрытой супергруппе скопируйте ссылку на сообщение и вставьте сюда. В поле появится ID чата."}
+          </p>
+        </div>
       )}
       {deviceMode &&
         phase === "input" &&
