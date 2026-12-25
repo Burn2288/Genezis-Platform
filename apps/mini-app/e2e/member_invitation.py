@@ -65,15 +65,19 @@ with sync_playwright() as pw:
         item = dict(resource_id='r1', tenant_id=TENANT, community_id=COMMUNITY, name='Клуб',
                     description='', kind='PRIVATE_CHAT', acl_scope='TELEGRAM_PRIVATE', navigation_only=False, interest_tags=[],
                     matched_interests=[], grant_state=state, effective_grant_state=state,
-                    effective_grant_id='g1', observation_state='UNKNOWN', external_state='UNKNOWN',
+                    effective_grant_id='g1', observation_state='PRESENT', external_state='PRESENT',
                     topic_link='https://private.invalid/hidden')
         record = dict(grant_id='g1', subject_id=actor, resource_id='r1', state=state,
                       tenant_id=TENANT, community_id=COMMUNITY)
         return ok(dict(tenant_id=TENANT, community_id=COMMUNITY, target_subject_id=actor,
+                       member_group_url=destination if target else None,
                        spaces=[item], grants=[record], selected_interests=[], available_interest_tags=[],
                        member_interests=dict(version=0), pending_access_requests=[], policies=[],
                        has_blocking_sanction=False, permitted_actions=['space.list']))
 
+    destination = None
+    page.add_init_script('''window.openedGroups = [];
+        window.Telegram = {WebApp: {openTelegramLink: url => window.openedGroups.push(url)}};''')
     actor, grant, revoked = 'member', 'NONE', False
     page.route('**/*', serve)
     invitation = BASE + f'community?project_id={TENANT}&community_id={COMMUNITY}'
@@ -98,6 +102,18 @@ with sync_playwright() as pw:
     expect(page.get_by_text('Доступ к группе выдан.')).to_be_visible()
     assert 'private.invalid' not in page.content()
     assert calls == [None, 'r1', None, 'r1']
+    enter = page.get_by_role('button', name='Открыть в Telegram')
+    for destination, revoked in [(None, False), ('https://t.me/+fixture', False),
+                                 ('https://t.me/c/1234567890/42', True)]:
+        enter.click()
+        expect(page.get_by_text('Переход в группу недоступен.', exact=False)).to_be_visible()
+        assert page.evaluate('window.openedGroups') == []
+    revoked = False
+    enter.click()
+    page.wait_for_function('window.openedGroups.length === 1')
+    assert page.evaluate('window.openedGroups') == [destination]
+    assert calls == [None, 'r1', None, 'r1'] + ['r1'] * 4
+    assert 'https://t.me/' not in page.content()
     page.get_by_role('link', name='Перейти в пространства').click()
     expect(page.get_by_test_id('space-card-r1')).to_be_visible()
     assert not errors, errors

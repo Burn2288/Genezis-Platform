@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { openMemberGroup } from "../api/memberGroup";
+import { useEffect, useRef, useState } from "react";
 import { fetchSpacesProjection } from "../api/spaces";
 import { readCommunityHome } from "../api/onboarding";
 import { SafeDialog } from "../components/SafeDialog";
@@ -6,6 +7,36 @@ import { routeToPath } from "../router";
 
 type Group = { id: string; name: string; observation: string };
 type Props = { project: string; community: string; subject: string; en: boolean };
+
+function TelegramEntry({ project, community, subject, en, resource }: Props & { resource: string }) {
+  const pending = useRef<AbortController | null>(null);
+  const [state, setState] = useState<"ready" | "checking" | "unavailable">("ready");
+  useEffect(() => () => pending.current?.abort(), [project, community, subject, resource]);
+
+  async function enter() {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setState("checking");
+    try {
+      await openMemberGroup(project, community, subject, resource, controller.signal);
+      if (!controller.signal.aborted) setState("ready");
+    } catch {
+      if (!controller.signal.aborted) setState("unavailable");
+    } finally {
+      pending.current = null;
+    }
+  }
+
+  return <>
+    <button disabled={state === "checking"} onClick={() => void enter()}>
+      {en ? "Open in Telegram" : "Открыть в Telegram"}
+    </button>
+    {state === "unavailable" && <p role="alert">{en
+      ? "The group link is unavailable. Refresh and check your access."
+      : "Переход в группу недоступен. Обновите страницу и проверьте доступ."}</p>}
+  </>;
+}
 
 export function MemberGroupEntry({ project, community, subject, en }: Props) {
   const [groups, setGroups] = useState<Group[]>([]);
@@ -78,6 +109,8 @@ export function MemberGroupEntry({ project, community, subject, en }: Props) {
       <p>{opened?.observation === "PRESENT"
         ? (en ? "You were a member at the last check." : "При последней проверке вы состояли в группе.")
         : (en ? "Membership is unconfirmed." : "Участие в группе не подтверждено.")}</p>
+      {opened?.observation === "PRESENT" && <TelegramEntry
+        project={project} community={community} subject={subject} en={en} resource={opened.id} />}
       <a className="btn btn-primary" href={routeToPath({ kind: "spaces" })}>
         {en ? "Go to spaces" : "Перейти в пространства"}
       </a>
