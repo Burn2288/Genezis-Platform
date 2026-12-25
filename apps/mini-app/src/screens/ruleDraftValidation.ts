@@ -30,6 +30,9 @@ export function validDraft(spec: RuleSpec): boolean {
     if (!["event.text", "event.contentType", "event.type", "fact.kind"].includes(field)) return false;
     if (op === "in") return Array.isArray(value) && value.length > 0 && value.length <= 32 &&
       new Set(value).size === value.length && value.every(v => typeof v === "string" && Array.from(v).length <= 128);
+    // Empty message patterns could match every message after a mode switch.
+    if (field === "event.text" && (op === "contains" || op === "regex") &&
+        typeof value === "string" && !value.trim()) return false;
     return typeof value === "string" && Array.from(value).length <= 256 &&
       (op === "eq" || op === "contains" || (op === "regex" && new TextEncoder().encode(value).length <= 256));
   }
