@@ -159,7 +159,8 @@ with sync_playwright() as p:
             result=groups[0]
         else:
             assert 'binding.activate' in path and q['input']['verification_id']=='verified'
-            bindings[0].update(binding_state='ACTIVE',version=2)
+            bindings[0].update(binding_state='ACTIVE',version=2,external_state='OBSERVED_ONLY',
+                               checked_at='2026-01-02T12:15:00Z')
             result=dict(binding_id='b',intent='BINDING',state='ACTIVE',version=2)
         return r.fulfill(json=dict(request_id=q['request_id'],result=result))
 
@@ -377,6 +378,8 @@ with sync_playwright() as p:
             click('Обновить подключения')
             page.get_by_role('heading', name=action, exact=True).wait_for()
         if i == 3:
+            card = page.get_by_test_id('connected-bot')
+            assert card.get_by_test_id('bot-binding-state').inner_text() == 'Ожидает активации'
             rights = page.get_by_test_id('bot-permissions')
             assert 'Добавить администратора' in rights.inner_text()
             assert 'Пока не проверено' in rights.inner_text() and not rights.locator('li').count()
@@ -426,7 +429,27 @@ with sync_playwright() as p:
             retry.click()
             click(confirm + action)
     page.get_by_text('Группа подключена.', exact=False).wait_for()
+    assert card.locator('h3').inner_text() == 'Бот bot'
+    assert card.get_by_test_id('bot-binding-state').inner_text() == 'Подключён'
+    assert 'последней проверки' in card.inner_text() and 'receipt' not in card.inner_text()
+    assert card.locator('time').get_attribute('datetime') == bindings[0]['checked_at']
+    card.locator('summary').click()
+    rows = card.get_by_test_id('bot-resources').locator('li')
+    assert len(rows.all_inner_texts()) == 1 and 'Группа · Клуб' in rows.first.inner_text()
     guided_layout()
+    # The list must follow exact bot/resource links, not project-wide proximity.
+    for key, bot, state in [('channel', 'bot', 'STAGED'), ('unrelated', 'other', 'ACTIVE'),
+                            ('disabled', 'bot', 'DISABLED')]:
+        groups.append(dict(resource_id=key,community_id='c',resource_type='CHANNEL',name=key,version=1))
+        bindings.append(dict(binding_id=key, project_id='p', primary_resource_id=key, bot_id=bot,
+                             binding_state=state, version=1))
+    click('Обновить подключения')
+    card.locator('summary').filter(has_text='Связанные ресурсы · 2').click()
+    assert rows.count() == 2 and 'Канал · channel' in rows.last.inner_text()
+    assert 'Ожидает активации' in rows.last.inner_text()
+    assert all(word not in card.inner_text() for word in ('unrelated', 'disabled', 'local-only-marker'))
+    del groups[1:]
+    del bindings[1:]
     click('Перейти к командам')
     page.get_by_label('Привязанная группа').wait_for()
     guided_layout()
@@ -434,6 +457,8 @@ with sync_playwright() as p:
     click('← К подключению')
     page.get_by_text('Привязка активна, но права бота не подтверждены.').wait_for()
     assert not page.get_by_role('button', name='Перейти к командам').count()
+    assert card.get_by_test_id('bot-binding-state').inner_text() == 'Подключён'
+    assert 'Связанные ресурсы · 1' in card.inner_text()
     groups[0]['can_invite_users'] = True
     click('Обновить подключения')
     page.get_by_role('button', name='Перейти к командам').wait_for()
