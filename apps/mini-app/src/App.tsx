@@ -777,10 +777,13 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     return <Atlas key={JSON.stringify([session.subjectId, session.sessionId])} route={route} go={goTo} back={handleBack} logout={handleLogout}
       support={supportPermitted} profile={profilePermitted} plans={plansPermitted}
       tools={[
-        ["analytics", "Аналитика", canViewAnalytics], ["entryControl", "Контроль доступа", canViewEntryControl],
-        ["queue", "Заявки", canViewQueue], ["migration", "Перенос участников", migrationPermitted],
-        ["moderation", "Модерация", moderationPermitted], ["rules", "Правила", rulesPermitted],
-        ["protection", "Защита", protectionPermitted],
+        ["analytics", locale === "en" ? "Analytics" : "Аналитика", canViewAnalytics],
+        ["entryControl", locale === "en" ? "Access control" : "Контроль доступа", canViewEntryControl],
+        ["queue", locale === "en" ? "Applications" : "Заявки", canViewQueue],
+        ["migration", locale === "en" ? "Member transfer" : "Перенос участников", migrationPermitted],
+        ["moderation", locale === "en" ? "Moderation" : "Модерация", moderationPermitted],
+        ["rules", locale === "en" ? "Rules" : "Правила", rulesPermitted],
+        ["protection", locale === "en" ? "Protection" : "Защита", protectionPermitted],
       ]}>{screen}</Atlas>;
   }
   return (

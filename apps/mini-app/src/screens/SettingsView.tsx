@@ -39,7 +39,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
     locale,
     reducedMotion,
     osReducedMotion,
-    effectiveReducedMotion,
     version,
     authenticated,
     status,
@@ -59,11 +58,13 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
   const isBusy = status === "loading" || status === "saving";
   const hasChanges = draftLocale !== locale || draftReducedMotion !== reducedMotion;
-  const badge = statusMeta(status, t.settings);
+  const badge = hasChanges && ["idle", "saved", "local_only"].includes(status)
+    ? { toneClass: "status-badge--warn", icon: "!", label: t.settings.unsavedHint }
+    : statusMeta(status, t.settings);
 
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (isBusy) {
+    if (isBusy || !hasChanges || status === "unknown") {
       return;
     }
     await savePreferences({
@@ -78,7 +79,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       data-testid="settings-view"
       aria-labelledby="settings-heading"
     >
-      <div className="card stack-sm">
+      <div className="stack-sm">
         <div
           style={{
             display: "flex",
@@ -92,9 +93,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             <h1 id="settings-heading" style={{ margin: 0, fontSize: "1.25rem" }}>
               {t.settings.title}
             </h1>
-            <p className="text-muted" style={{ margin: "4px 0 0" }}>
-              {t.settings.subtitle}
-            </p>
           </div>
           {onBack && (
             <button
@@ -129,12 +127,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             {badge.label}
           </span>
 
-          <span
-            className="status-badge status-badge--neutral"
-            data-testid="preferences-version"
-          >
-            {t.settings.versionLabel}: {version}
-          </span>
         </div>
       </div>
 
@@ -208,9 +200,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <legend style={{ fontWeight: 700, padding: "0 4px" }}>
             {t.settings.languageSectionTitle}
           </legend>
-          <p className="text-muted" style={{ margin: 0 }}>
-            {t.settings.languageHint}
-          </p>
           <div
             role="group"
             aria-label={t.settings.languageSectionTitle}
@@ -299,52 +288,45 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </label>
 
           <div className="stack-xs" style={{ fontSize: "0.875rem" }}>
-            <p className="text-muted" style={{ margin: 0 }}>
-              {osReducedMotion
-                ? t.settings.osReducedMotionActive
-                : t.settings.osReducedMotionInactive}
-            </p>
-            <p className="text-muted" style={{ margin: 0 }}>
-              {effectiveReducedMotion || draftReducedMotion
-                ? t.settings.effectiveMotionReduced
-                : t.settings.effectiveMotionStandard}
-            </p>
+            {osReducedMotion && <p className="text-muted" style={{ margin: 0 }}>
+              {t.settings.osReducedMotionActive}
+            </p>}
           </div>
         </fieldset>
 
-        <div className="card stack-sm">
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-            {t.settings.noAuthorityChangeNotice}
-          </p>
-
-          {hasChanges && (
-            <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem", fontWeight: 600 }}>
-              {t.settings.unsavedHint}
-            </p>
-          )}
-
+        <div className="stack-sm">
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button
               type="submit"
               data-testid="preferences-save-btn"
               className="btn btn-primary touch-target"
               style={{ minHeight: "44px", minWidth: "160px", flex: "1 1 160px" }}
-              disabled={isBusy}
+              disabled={isBusy || !hasChanges || status === "unknown"}
             >
               {status === "saving" ? t.settings.savingBtn : t.settings.saveBtn}
             </button>
-            {authenticated && (
+            {hasChanges && status !== "unknown" ? (
+              <button type="button" className="btn btn-secondary touch-target" disabled={isBusy}
+                onClick={() => { setDraftLocale(locale); setDraftReducedMotion(reducedMotion); }}>
+                {t.dialog.cancelLabel}
+              </button>
+            ) : authenticated && !["unknown", "conflict", "error"].includes(status) && (
               <button
                 type="button"
                 className="btn btn-secondary touch-target"
                 style={{ minHeight: "44px", minWidth: "140px" }}
-                disabled={isBusy}
+                disabled={isBusy || hasChanges}
                 onClick={() => void refreshPreferences()}
               >
                 {t.settings.refreshBtn}
               </button>
             )}
           </div>
+          <details className="text-sm text-muted">
+            <summary style={{ cursor: "pointer", paddingBlock: "12px" }}>{t.dialog.detailsTitle}</summary>
+            <p>{t.settings.noAuthorityChangeNotice}</p>
+            <p data-testid="preferences-version">{t.settings.versionLabel}: {version}</p>
+          </details>
         </div>
       </form>
     </section>
