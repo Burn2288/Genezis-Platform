@@ -1,0 +1,106 @@
+import { useEffect, useState } from "react";
+import { readEntryProjection, type EntryProjectionResult } from "../api/entry";
+import { readResources } from "../api/management";
+import { useI18n } from "../i18n";
+import { routeToPath } from "../router";
+import { useSession } from "../state/sessionContext";
+
+type Scope = { project: string; community: string };
+type Group = { resource_id: string; name: string };
+
+export function CommunityEntryPolicy(props: Scope) {
+  const en = useI18n().locale === "en";
+  const [open, toggle] = useState(false);
+  return (
+    <details onToggle={e => toggle(e.currentTarget.open)} data-testid="community-entry">
+      <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+        {en ? "Entry mode and application deadline" : "Режим вступления и срок оформления"}
+      </summary>
+      {open && <Groups {...props} />}
+    </details>
+  );
+}
+
+function Groups({ project, community }: Scope) {
+  const en = useI18n().locale === "en";
+  const [groups, setGroups] = useState<Group[]>();
+  const [chosen, choose] = useState("");
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    readResources(project).then(({ result }) => {
+      if (!live) return;
+      const eligible = result.items.filter(g => g.community_id === community && g.resource_type === "GROUP"
+        && (g.state === "ACTIVE" || g.state === "VERIFIED"));
+      if (eligible.some(g => !g.resource_id.trim() || !g.name.trim()) ||
+          new Set(eligible.map(g => g.resource_id)).size !== eligible.length) throw Error();
+      setGroups(eligible);
+    }).catch(() => { if (live) fail(true); });
+    return () => { live = false; };
+  }, [project, community]);
+  if (failed) return <p role="alert">{en ? "Cannot load groups. Refresh the page." : "Не удалось загрузить группы. Обновите страницу."}</p>;
+  if (!groups) return <p role="status">{en ? "Loading groups…" : "Загружаем группы…"}</p>;
+  if (!groups.length) return <p>{en ? "Connect and verify a group first." : "Сначала подключите и подтвердите группу."}</p>;
+  const group = groups.find(g => g.resource_id === chosen) ?? groups[0];
+  return <>
+    <label>{en ? "Group" : "Группа"}
+      <select className="field-input" value={group.resource_id} onChange={e => choose(e.target.value)}>
+        {groups.map(g => <option key={g.resource_id} value={g.resource_id}>{g.name}</option>)}
+      </select>
+    </label>
+    <Policy key={group.resource_id} project={project} community={community} resource={group.resource_id} />
+  </>;
+}
+
+function Policy({ project, community, resource }: Scope & { resource: string }) {
+  const { locale, formatUtcDateTime } = useI18n();
+  const en = locale === "en";
+  const { subjectId } = useSession();
+  const [data, set] = useState<EntryProjectionResult | null>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    readEntryProjection({ tenantId: project, resourceId: resource, view: "ADMIN", signal })
+      .then(({ result: p }) => {
+        if (signal.aborted) return;
+        if (p.view !== "ADMIN" || !Array.isArray(p.permitted_actions) ||
+            ![p.metadata, p.resource].every(r => r.tenant_id === project &&
+              r.community_id === community && r.resource_id === resource) ||
+            (p.policy !== null && (p.policy.community_id !== community ||
+              !["STRICT", "FLEXIBLE"].includes(p.policy.mode) ||
+              !Number.isSafeInteger(p.policy.policy_revision) || p.policy.policy_revision < 1))) throw Error();
+        set(p);
+      }).catch(() => { if (!signal.aborted) set(null); });
+    return () => controller.abort();
+  }, [project, community, resource]);
+  if (data === undefined) return <p role="status">{en ? "Checking entry mode…" : "Проверяем режим…"}</p>;
+  if (!data) return <p role="alert">{en ? "Cannot verify this group’s policy. Refresh the page."
+    : "Не удалось проверить правила вступления этой группы. Обновите страницу."}</p>;
+  const policy = data.policy;
+  const active = policy?.state === "PUBLISHED";
+  const manage = data.permitted_actions.includes("entry.manage");
+  const episode = data.local_decision;
+  const deadline = episode?.submission_ttl_expires_at;
+  const timed = episode?.community_id === community && episode.resource_id === resource &&
+    episode.submission_state === "IN_PROGRESS" && episode.submission_id && typeof deadline === "string" &&
+    Number.isFinite(Date.parse(deadline));
+  return <div className="stack-sm">
+    <strong>{!active ? (en ? "No published entry mode" : "Нет опубликованного режима вступления")
+      : policy.mode === "STRICT" ? (en ? "Strict mode" : "Строгий режим")
+      : (en ? "Flexible mode" : "Гибкий режим")}</strong>
+    <p>{en ? "Strict mode checks admission before joining. Flexible mode permits direct entry with possible restrictions until completion."
+      : "В строгом режиме допуск проверяется до вступления. В гибком возможен прямой вход с ограничениями до завершения оформления."}</p>
+    {data.resource.degraded && <p role="alert">{en ? "Enforcement is not confirmed." : "Применение ограничений не подтверждено."}</p>}
+    <p>{timed ? (en ? "Latest application deadline" : "Срок оформления последней попытки") + " · " + formatUtcDateTime(deadline)
+      : (en ? "No confirmed deadline for the latest attempt." : "Срок последней попытки не подтверждён.")}</p>
+    <small>{en ? "The server sets each deadline when the application starts."
+      : "Сервер назначает срок отдельно при начале оформления. Изменить его здесь нельзя."}</small>
+    {!manage ? <p>{en ? "View only" : "Доступен только просмотр"}</p>
+      : !subjectId || subjectId.startsWith("subj-tg-") ?
+        <p>{en ? "This session cannot verify a mode change." : "В этой сессии недоступно подтверждение смены режима."}</p>
+      : active && <a className="btn btn-secondary" href={routeToPath({ kind: "entryControl" })}>
+        {en ? "Select this group in Access control to confirm a change"
+          : "Для смены режима выберите эту группу в разделе «Контроль доступа» и подтвердите действие"}
+      </a>}
+  </div>;
+}
