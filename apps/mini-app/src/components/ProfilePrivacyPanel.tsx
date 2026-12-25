@@ -523,7 +523,6 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   const [shareName, setShareName] = useState(false);
   const [shareBio, setShareBio] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const fields = [...(shareName ? ["display_name"] : []), ...(shareBio ? ["bio"] : [])];
   const visible = profile && profile.visibility !== "PRIVATE";
   const changed =
     name.trim() !== (profile?.display_name ?? "") || bio.trim() !== (profile?.bio ?? "");
@@ -531,6 +530,13 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   const bioLabel = ru ? "О себе" : "About me";
   const community = ru ? "Участники сообщества" : "Community members";
   const everyone = ru ? "Все" : "Everyone";
+  // The preview and the publish request share one allowlist of saved values.
+  const selection = [
+    { key: "display_name", label: nameLabel, value: profile?.display_name, checked: shareName },
+    { key: "bio", label: bioLabel, value: profile?.bio, checked: shareBio },
+  ].filter(field => !changed && field.checked && field.value?.trim());
+  const fields = selection.map(field => field.key);
+  const audienceLabel = audience === "PUBLIC" ? everyone : community;
   const shared = profile?.published_fields
     .map((field) => {
       if (field === "display_name") return nameLabel;
@@ -647,6 +653,35 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
             />
             {bioLabel}
           </label>
+          {selection.length > 0 && (
+            <div
+              role="region"
+              aria-label={ru ? "Предпросмотр профиля" : "Profile preview"}
+              aria-live="polite"
+              data-testid="profile-preview"
+              className="stack-sm"
+              style={{
+                border: "1px solid var(--border-strong)",
+                borderRadius: 12,
+                padding: 12,
+                minWidth: 0,
+                overflowWrap: "anywhere",
+              }}
+            >
+              <strong>{ru ? "Предпросмотр" : "Preview"}</strong>
+              <p className="text-sm" data-testid="profile-preview-audience">
+                {ru ? "Аудитория после публикации" : "Audience after publishing"} · {audienceLabel}
+              </p>
+              <dl className="stack-sm" style={{ margin: 0 }}>
+                {selection.map(field => (
+                  <div key={field.key}>
+                    <dt className="text-sm text-muted">{field.label}</dt>
+                    <dd dir="auto" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{field.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
           <button
             type="button"
             className="btn btn-secondary"
