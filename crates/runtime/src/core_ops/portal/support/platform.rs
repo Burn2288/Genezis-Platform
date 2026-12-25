@@ -1,6 +1,6 @@
 //! Platform read projection over CR-11 project queues. Use the same locked
 //! state, authenticated subject, database time and fresh platform context
-//! for every page and card. No OP case, JIT, diagnostic data. Internal notes are staff-only.
+//! for every page and card. No OP case, JIT or diagnostic payload. Internal notes are staff-only.
 use super::*;
 use crate::mfa::MfaState;
 
@@ -73,6 +73,67 @@ fn summary(state: &MfaState, t: &SupportTicketRecord, subject: &str, kind: &str)
     json!({"ticket_id":t.ticket_id,"tenant_id":t.tenant_id,"project":name,
         "title":t.subject_title,"kind":kind,"state":t.state.as_str(),
         "assignment":assignment(t,subject),"created":t.created_at_secs,"updated":t.updated_at_secs})
+}
+
+// Queue access alone never authorizes diagnostic references. Resolve only
+// the exact linked pair against the current resource and community.
+fn diagnostic_refs(
+    state: &MfaState,
+    t: &SupportTicketRecord,
+    subject: &str,
+    now: i64,
+) -> Vec<Value> {
+    use crate::authority::model::{Action, ResourceStatus, Scope};
+    use crate::core_ops::home_projection::subject_has_action;
+
+    t.linked_diagnostics
+        .iter()
+        .filter_map(|link| {
+            let d = state
+                .portal
+                .redacted_diagnostics
+                .get(&link.diagnostic_ref_id)?;
+            let resource = state.authority.resources.get(&d.resource_id)?;
+            let meta = state.entry.resource_meta.get(&d.resource_id)?;
+            if link.visibility != "OP_REDACTED"
+                || d.visibility != link.visibility
+                || !d.tenant_redacted
+                || !d.secrets_stripped
+                || d.diagnostic_ref_id != link.diagnostic_ref_id
+                || d.operation_id != link.operation_id
+                || !is_valid_opaque_id(&d.operation_id)
+                || d.tenant_id != t.tenant_id
+                || resource.status != ResourceStatus::Active
+                || resource.project_id != t.tenant_id
+                || resource.id != d.resource_id
+                || meta.resource_id != d.resource_id
+                || meta.tenant_id != t.tenant_id
+                || meta.community_id.as_ref() != Some(&t.community_id)
+                || t.topic_resource_id
+                    .as_ref()
+                    .is_some_and(|id| id != &d.resource_id)
+                || d.created_at_secs <= 0
+                || d.created_at_secs > now
+            {
+                return None;
+            }
+            let scope = Scope::Resource {
+                project_id: t.tenant_id.clone(),
+                resource_id: d.resource_id.clone(),
+            };
+            subject_has_action(
+                &state.authority,
+                subject,
+                &scope,
+                Action::DiagnosticsRead,
+                now,
+            )
+            .then(|| {
+                json!({"operation_id":d.operation_id, "visibility":"OP_REDACTED",
+                "created":d.created_at_secs})
+            })
+        })
+        .collect()
 }
 
 pub(crate) fn read(
@@ -163,6 +224,7 @@ pub(crate) fn read(
                     && recent_closure(portal, t, now).is_some()
             );
             if staff {
+                card["diagnostics"] = json!(diagnostic_refs(state, t, subject, now));
                 card["notes"] = json!(
                     t.messages
                         .iter()
@@ -173,7 +235,7 @@ pub(crate) fn read(
             }
             card["messages"] = json!(t.messages.iter()
                 .filter(|m| m.visibility == TicketMessageVisibility::Public)
-                .map(|m| json!({"body":m.body,"customer":m.author_subject_id == t.author_subject_id}))
+                .map(|m| json!({"body":m.body,"customer":m.author_subject_id == t.author_subject_id, "created":m.created_at_secs}))
                 .collect::<Vec<_>>());
             card["body"] = json!(t.body);
             card["resolution"] = json!(t.resolution_note);
@@ -298,6 +360,7 @@ mod tests {
         let own = read(&state, who, now, &ctx, &card).unwrap();
         assert!(!own.to_string().contains("hidden"));
         assert_eq!(own["card"]["can_note"], false);
+        assert!(own["card"].get("diagnostics").is_none());
         assert!(
             read(
                 &state,

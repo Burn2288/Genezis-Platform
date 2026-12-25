@@ -24,7 +24,8 @@ const empty = {reply:"", note:"", close:"", reopen:""};
 type Card = Ticket & {
   notes?: string[]; can_note: boolean; can_close: boolean; can_reopen: boolean;
   version: number; assignees: string[]; can_reply: boolean;
-  messages: {body: string; customer: boolean}[];
+  messages: {body: string; customer: boolean; created?: number}[];
+  diagnostics?: {operation_id: string; visibility: string; created: number}[];
   body: string; resolution: string | null };
 type Page = { items: Ticket[]; total: number; offset: number; limit: number };
 type Filters = { q: string; kind?: string; state?: string; assignment?: string };
@@ -84,6 +85,7 @@ function Queue({ subjectId, locale }: Props) {
             !Array.isArray(data.card.assignees) || !data.card.assignees.every(id => typeof id === "string" && id.trim()) ||
             (data.card.notes !== undefined && (!Array.isArray(data.card.notes) ||
               !data.card.notes.every(n => typeof n === "string"))) ||
+            (data.card.diagnostics !== undefined && !Array.isArray(data.card.diagnostics)) ||
             !Array.isArray(data.card.messages) || !data.card.messages.every(m =>
               typeof m.body === "string" && typeof m.customer === "boolean") || data.card.tenant_id !== ticket.tenant_id ||
             data.card.ticket_id !== ticket.ticket_id || typeof data.card.body !== "string" ||
@@ -228,10 +230,26 @@ function Queue({ subjectId, locale }: Props) {
       {details(card)}
       <p>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</p>
       <small>№ {card.ticket_id} · {ru ? "Создано" : "Created"} · {date(card.created)}</small>
+      <h3>{ru ? "История переписки" : "Conversation history"}</h3>
+      <strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
       <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
       {card.messages.map((m,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
         <strong>{m.customer ? (ru ? "Клиент" : "Customer") : (ru ? "Поддержка" : "Support")}</strong>
+        {typeof m.created === "number" && Number.isSafeInteger(m.created) && m.created > 0 &&
+          <small> · {date(m.created)}</small>}
         <br/>{m.body}</p>)}
+      {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
+      {card.notes?.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
+        <strong>{ru ? "Только команде" : "Team only"}</strong><br/>{n}</p>)}
+      {card.diagnostics?.filter(d => d?.visibility === "OP_REDACTED" &&
+        typeof d.operation_id === "string" && d.operation_id.trim() &&
+        Number.isSafeInteger(d.created) && d.created > 0).map(d =>
+        <section key={d.operation_id} style={{minWidth:0, overflowWrap:"anywhere"}}>
+          <h3>{ru ? "Связанная диагностика" : "Linked diagnostic"}</h3>
+          <p>{ru ? "Операция" : "Operation"} · {d.operation_id}</p>
+          <small>{ru ? "Диагностическая запись OP" : "OP diagnostic record"} · {date(d.created)}</small>
+          <p>{ru ? "Статус исполнения неизвестен" : "Execution status unknown"}</p>
+        </section>)}
       {card.assignees.length > 0 && <form onSubmit={e => {
         e.preventDefault();
         void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
@@ -244,9 +262,6 @@ function Queue({ subjectId, locale }: Props) {
         <button className="at-link" disabled={busy}>{card.assignment === "UNASSIGNED"
           ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
       </form>}
-      {card.notes?.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
-        <strong>{ru ? "Только команде" : "Team only"}</strong><br/>{n}</p>)}
-      {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
       {(["reply","note","close","reopen"] as const).map(action => {
         if (card[`can_${action}` as const] !== true) return null;
         const [label, button] = {

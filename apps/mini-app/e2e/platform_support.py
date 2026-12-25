@@ -24,6 +24,11 @@ def main():
 
     extra = dict(version=1, assignees=["a", "b"], can_reply=True, messages=[], notes=[],
                  can_note=True, can_close=True, can_reopen=False, resolution=None)
+    extra["messages"] = [dict(body="Первое уточнение", customer=True, created=1700000010),
+                         dict(body="Первый ответ", customer=False, created=1700000020)]
+    extra["diagnostics"] = [dict(operation_id="operation-1", visibility="OP_REDACTED",
+                                 created=1700000030, summary="PRIVATE-CONTENT"),
+                            dict(operation_id="private-op", visibility="INTERNAL", created=1700000031)]
     keys = set()
 
     def serve(route):
@@ -113,6 +118,19 @@ def main():
         ticket.click()
         expect(body).to_be_visible()
         assert calls[-1] == dict(view="CARD", tenant_id="p1", ticket_id="t1")
+        expect(page.get_by_text("История переписки")).to_be_visible()
+        history = page.locator("article p")
+        expect(history.nth(1)).to_contain_text("Текст обращения")
+        expect(history.nth(2)).to_contain_text("Первое уточнение")
+        expect(history.nth(3)).to_contain_text("Первый ответ")
+        expect(history.nth(3).locator("small")).to_be_visible()
+        expect(page.get_by_text("Операция · operation-1")).to_be_visible()
+        expect(page.get_by_text("PRIVATE-CONTENT")).to_have_count(0)
+        expect(page.get_by_text("private-op", exact=False)).to_have_count(0)
+        extra.pop("diagnostics")
+        page.get_by_text("Обновить", exact=True).click()
+        expect(page.get_by_text("Связанная диагностика")).to_have_count(0)
+        expect(body).to_be_visible()
         for staff, action in [("a", "Назначить"), ("b", "Переназначить")]:
             page.get_by_label("Сотрудник", exact=True).select_option(staff)
             page.get_by_role("button", name=action, exact=True).click()
