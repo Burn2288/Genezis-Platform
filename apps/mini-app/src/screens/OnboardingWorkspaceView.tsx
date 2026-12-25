@@ -28,6 +28,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { AttributionCaptureSummary } from "../components/AttributionCaptureSummary";
 import { EmptyState } from "../components/StateViews";
+import { CommunityPage } from "./CommunityPage";
 import { CommunityHomeView } from "./CommunityHomeView";
 import { OnboardingLandingView } from "./OnboardingLandingView";
 import { OnboardingFormView } from "./OnboardingFormView";
@@ -162,24 +163,14 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
   const unpublished = community.publication_state === "UNCONFIGURED" &&
     community.onboarding?.state === "NOT_STARTED" && !community.onboarding.submission_id;
   if (props.initialStep === "home") {
-    const rules = community.rules?.rules_text;
     return (
-      <section className="at-box">
-        <h1>{community.name}</h1>
-        {community.description && <p>{community.description}</p>}
-        {community.publication_state === "PUBLISHED" && rules ? (
-          <>
-            <h2>{en ? "Community rules" : "Правила сообщества"}</h2>
-            <p style={{ whiteSpace: "pre-wrap" }}>
-              {parseFormText(rules)?.rules_body ?? rules}
-            </p>
-          </>
-        ) : (
-          <p>{en ? "The rules haven’t been published yet." : "Правила пока не опубликованы."}</p>
-        )}
-        {!unpublished && <button onClick={props.onNavigateOnboarding}>{en ? "My application" : "Моя анкета"}</button>}
-        {canEdit && <button onClick={props.onNavigateForms}>{en ? "Form settings" : "Настройки анкеты"}</button>}
-      </section>
+      <CommunityPage
+        key={JSON.stringify([session.sessionKey, project.project_id, community.community_id, en])}
+        project={project.project_id}
+        community={community.community_id}
+        application={props.onNavigateOnboarding}
+        settings={props.onNavigateForms}
+      />
     );
   }
   if (unpublished) return (

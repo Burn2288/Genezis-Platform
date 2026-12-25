@@ -1,0 +1,105 @@
+"""Run from apps/mini-app after npm run build. Local Chromium, intercepted API only."""
+from shutil import which
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = 'https://local.invalid/app/'
+TENANT = 'ft-project-78'
+COMMUNITY = 'book-club-23'
+RULES = 'Клуб\n\nДобро пожаловать\n\nКак вы нас нашли?\n\nУважайте друг друга.'
+SCOPE = dict(kind='TENANT', tenant_id=TENANT)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
+    page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
+    page.set_default_timeout(5000)
+    errors, calls = [], []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def serve(route):
+        path = urlparse(route.request.url).path
+        if path.startswith('/app/assets/'):
+            return route.fulfill(path='dist/' + path[5:])
+        if path.startswith('/app/vendor'):
+            return route.fulfill(body='', content_type='application/javascript')
+        if path.startswith('/app/'):
+            return route.fulfill(path='dist/index.html')
+        if path == '/v2/runtime':
+            return route.fulfill(json=dict(environment='pilot', ft_operator_profile=True,
+                                           capabilities=dict(synthetic_personas=False)))
+
+        def ok(result):
+            route.fulfill(json=dict(request_id='test', result=result, correlation_id='fixture'))
+
+        if 'session.read' in path:
+            return ok(dict(subject_id=actor, session_id='session-' + actor, role='member',
+                           purpose='STANDARD', version=1, capability_version=1))
+        if 'FT.platform.admin' in path:
+            return ok(dict(subject_id=actor, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
+        if 'preferences.read' in path:
+            return route.fulfill(status=403, json={})
+        if 'FT.projects' in path:
+            return ok(dict(version=0, selected_project_id=None, projects=[]))
+        q = route.request.post_data_json
+        if 'home.context' in path:
+            project = dict(project_id=TENANT, name='Проект', version=2, state='ACTIVE',
+                           community_id=COMMUNITY, presentation_role=role, default_locale='ru')
+            return ok(dict(subject_id=actor, projects=[project], active_project_id=TENANT,
+                           active_community_id=COMMUNITY))
+        if 'home.read' in path:
+            assert q['scope'] == SCOPE and q['input'] == dict(community_id=COMMUNITY)
+            calls.append(mode)
+            return ok(dict(community_id='other' if mode == 'foreign' else COMMUNITY,
+                           name='Читатели', description='Читаем вместе',
+                           publication_state='UNCONFIGURED' if mode == 'empty' else 'PUBLISHED',
+                           rules_version=version, rules=dict(form_id='public-form', rules_text=content,
+                           rules_version=1 if mode == 'mixed' else version, locale='ru', locale_fallback=False),
+                           actions=['START'], onboarding=dict(state='NOT_STARTED', submission_id=None),
+                           grant=dict(state='NONE'), observation='UNKNOWN',
+                           permitted_actions=[dict(command_id='CR-04.form.versions.list.v1', resource_id=None)]))
+        errors.append(path)
+        route.fulfill(status=403, json={})
+
+    def button(text):
+        return page.get_by_role('button', name=text, exact=True)
+
+    actor, role, mode, version, content = 'owner', 'OWNER', 'active', 2, RULES
+    page.route('**/*', serve)
+    page.goto(BASE + 'community')
+    card = page.locator('article').first
+    for label in ('Читатели', 'Читаем вместе', 'Добро пожаловать', 'Версия правил 2 · RU', 'Уважайте друг друга.'):
+        expect(card).to_contain_text(label)
+    expect(card).not_to_contain_text('Как вы нас нашли?')
+    version, content = 3, RULES.replace('Уважайте друг друга.', 'Новые правила.')
+    before = len(calls)
+    button('Предпросмотр сообщества').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog).to_contain_text('Новые правила.')
+    expect(dialog).to_contain_text('Версия правил 3')
+    expect(dialog).not_to_contain_text('Настройки анкеты')
+    assert len(calls) == before + 1
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+    mode = 'mixed'
+    button('Обновить').click()
+    expect(page.locator('p[role=alert]')).to_contain_text('Не удалось проверить')
+    mode = 'foreign'
+    before = len(calls)
+    button('Повторить').click()
+    expect(page.locator('p[role=alert]')).to_contain_text('Не удалось проверить')
+    assert len(calls) > before
+    mode, content = 'empty', 'Черновик'
+    button('Повторить').click()
+    expect(card).to_contain_text('Правила пока не опубликованы.')
+    expect(card).not_to_contain_text('Черновик')
+    actor, role, mode, content = 'participant', 'MEMBER', 'active', RULES
+    page.reload()
+    expect(card).to_contain_text('Добро пожаловать')
+    expect(button('Предпросмотр сообщества')).to_have_count(0)
+    expect(button('Настройки анкеты')).to_have_count(0)
+    assert not errors, errors
+    browser.close()
+    print('OPERATOR_COMMUNITY_OK')
