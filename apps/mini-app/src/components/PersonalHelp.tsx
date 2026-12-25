@@ -44,6 +44,14 @@ export function PersonalHelp({
         </p>
         {retry && <button onClick={retry}>Повторить попытку</button>}
       </section>
+      <ProjectFAQ />
+      <button onClick={openProjects}>К проектам</button>
+    </>
+  );
+}
+
+export function ProjectFAQ() {
+  return (
       <section className="at-box">
         <h2>Частые вопросы</h2>
         {topics.map(([question, answer]) => (
@@ -57,7 +65,5 @@ export function PersonalHelp({
           </details>
         ))}
       </section>
-      <button onClick={openProjects}>К проектам</button>
-    </>
   );
 }

@@ -66,7 +66,7 @@ function isVersionConflictCode(code: string): boolean {
 }
 
 import { useHome } from "../state/homeContext";
-import { PersonalHelp } from "../components/PersonalHelp";
+import { PersonalHelp, ProjectFAQ } from "../components/PersonalHelp";
 
 const ticketStates = new Map([
   ["OPEN", "Открыто"],
@@ -929,6 +929,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         ) : (
           feedback && <p role="status">{feedback}</p>
         )}
+        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ />}
         <div className="at-box">
           {staff && (
             <button

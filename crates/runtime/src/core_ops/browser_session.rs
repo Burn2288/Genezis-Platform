@@ -6394,15 +6394,27 @@ impl BrowserSessionService {
             ));
         }
 
-        let mut locked = mfa_store::lock_op(&mut uow)
-            .await
-            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
-        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
-
         let req_tenant_id = req_val
             .get("scope")
             .and_then(|s| s.get("tenant_id"))
             .and_then(Value::as_str);
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let personal = if self.environment == "pilot"
+            && session.telegram_user_id.is_some()
+            && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
+            && (matches!(child_id, "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
+                    | "CR-11.ticket.list.v1" | "CR-11.ticket.read.v1" | "CR-11.ticket.reopen.v1")
+                || (child_id == "CR-19.portal.projection.v1" && req_val.pointer("/input/community_id").is_some()))
+            && self.ft_access_policy()?.is_some()
+        {
+            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            let clock = uow.db_utc().await.map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            Some((actor, clock))
+        } else { None };
+        let mut locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let seeded = self.seed_synthetic_fixtures(&mut locked.state);
         let effective_locale = locked
             .state
             .preferences
@@ -6441,8 +6453,16 @@ impl BrowserSessionService {
             security_references,
         };
 
-        let dispatch_res =
-            portal::dispatch_portal_contract(child_id, &mut locked.state, &ctx, req_val);
+        let mut audit_session = session.session_id.as_str();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let dispatch_res = if let Some((actor, clock)) = &personal {
+            audit_session = actor.session_id();
+            portal::support::dispatch_personal(child_id, &mut locked.state, actor, &uow, clock, req_val, corr)
+        } else {
+            portal::dispatch_portal_contract(child_id, &mut locked.state, &ctx, req_val)
+        };
+        #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+        let dispatch_res = portal::dispatch_portal_contract(child_id, &mut locked.state, &ctx, req_val);
 
         match dispatch_res {
             Ok(outcome) => {
@@ -6450,7 +6470,7 @@ impl BrowserSessionService {
                     let rcpt = fresh_id("dev36-portal")?;
                     let op_name = portal::dev36_audit_operation_name(child_id);
                     let (completion, _) =
-                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
+                        mfa_store::write_op(&mut uow, locked, op_name, rcpt, audit_session)
                             .await
                             .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
                     uow.commit_mfa(completion)

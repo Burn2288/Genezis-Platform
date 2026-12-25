@@ -64,6 +64,25 @@ impl Author<'_> {
             return Err(denied());
         }
         let access = TicketAccess::Personal(self);
+        if command == "CR-19.portal.projection.v1" {
+            let id = req["request_id"].as_str().filter(|s| is_valid_opaque_id(s)).ok_or_else(denied)?;
+            if *req != json!({"request_id": id, "scope": {"kind":"TENANT","tenant_id":self.tenant},
+                "input":{"community_id":self.community_id}}) {
+                return Err(denied());
+            }
+            let mut list = req.clone();
+            list["input"]["view"] = json!("MY");
+            let mut out = self.dispatch("CR-11.ticket.list.v1", portal, ctx, &list)?;
+            let data = &mut out.envelope["result"];
+            data["subject_id"] = json!(ctx.subject_id);
+            data["tenant_id"] = json!(self.tenant);
+            data["state_version"] = json!(portal.version.max(1));
+            data["permitted_actions"] = json!(["portal.support.self"]);
+            for key in ["diagnostic_refs", "redacted_diagnostics", "appealable_restrictions", "op_cases", "jit_grants"] {
+                data[key] = json!([]);
+            }
+            return Ok(out);
+        }
         let mut out = match command {
             CMD_TICKET_CREATE
                 if req.pointer("/input/kind").and_then(Value::as_str) == Some("GENERAL")
@@ -73,7 +92,7 @@ impl Author<'_> {
                 ticket_create(access, portal, ctx, req)?
             }
             "CR-11.ticket.list.v1" => ticket_list(access, portal, ctx, req)?,
-            "CR-11.ticket.read.v1" | CMD_TICKET_REPLY => {
+            "CR-11.ticket.read.v1" | CMD_TICKET_REPLY | CMD_TICKET_REOPEN => {
                 let missing = || PortalError::not_found("TICKET_NOT_FOUND");
                 let id = req
                     .pointer("/input/ticket_id")
@@ -83,6 +102,8 @@ impl Author<'_> {
                 self.require_ticket(portal, ctx.subject_id, id)?;
                 if command == CMD_TICKET_REPLY {
                     ticket_reply(access, portal, ctx, req)?
+                } else if command == CMD_TICKET_REOPEN {
+                    ticket_reopen(access, portal, ctx, req)?
                 } else {
                     ticket_read(access, portal, ctx, req)?
                 }
@@ -200,6 +221,30 @@ mod tests {
         r["expected_version"] = json!(1);
         r["idempotency_key"] = json!("create");
         r
+    }
+
+    #[test]
+    fn personal_projection_and_reopen_stay_author_only() {
+        let mut p = PortalState::default();
+        let c = ctx();
+        let created = AUTHOR.dispatch(CMD_TICKET_CREATE, &mut p, &c, &create()).unwrap();
+        let id = created.envelope["result"]["ticket"]["ticket_id"].as_str().unwrap();
+        let projection = "CR-19.portal.projection.v1";
+        let req = request(json!({"community_id":"home"}));
+        let out = AUTHOR.dispatch(projection, &mut p, &c, &req).unwrap();
+        assert_eq!(out.envelope["result"]["tickets"][0]["ticket_id"], id);
+        assert_eq!(out.envelope["result"]["permitted_actions"], json!(["portal.support.self"]));
+        let mut foreign = ctx();
+        foreign.subject_id = "another";
+        let other = AUTHOR.dispatch(projection, &mut p, &foreign, &req).unwrap();
+        assert_eq!(other.envelope["result"]["tickets"], json!([]));
+        assert!(AUTHOR.dispatch(projection, &mut p, &c, &request(json!({"community_id":"foreign"}))).is_err());
+        let mut reopen = request(json!({"ticket_id":id,"body":"Follow up"}));
+        reopen["idempotency_key"] = json!("again");
+        reopen["expected_version"] = json!(1);
+        p.tickets.get_mut(id).unwrap().state = TicketState::Closed;
+        assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &foreign, &reopen).is_err());
+        assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &c, &reopen).unwrap().mutated);
     }
 
     #[test]

@@ -1452,6 +1452,15 @@ pub fn handle_ticket_reopen(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_reopen(TicketAccess::Portal(authority), portal, ctx, req_val)
+}
+
+fn ticket_reopen(
+    access: TicketAccess<'_>,
+    portal: &mut PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketReopenRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_REOPEN_SCHEMA_INVALID"))?;
     let (idem_key, expected_version) = require_mutation_meta(
@@ -1478,15 +1487,18 @@ pub fn handle_ticket_reopen(
         "REOPEN_BODY_INVALID",
     )?;
 
-    let has_team = require_self_or_team_session(authority, portal, ctx, &tenant_id)?;
-
+    let has_team = match access {
+        TicketAccess::Portal(authority) => require_self_or_team_session(authority, portal, ctx, &tenant_id)?,
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        TicketAccess::Personal(_) => false,
+    };
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
         "body": body,
         "expected_version": expected_version,
     });
-    let payload_sha256 = sha256_payload_hex(CMD_TICKET_REOPEN, &idem_payload);
+    let payload_sha256 = access.digest(CMD_TICKET_REOPEN, &idem_payload);
     if let Some(stored) = check_idempotency(
         portal,
         CMD_TICKET_REOPEN,

@@ -475,7 +475,8 @@ function AtlasContent({
         </button>
       </>
     );
-  else if (kind === "support" && !support)
+  else if (kind === "support" && !support &&
+    !(active?.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-")))
     content = (
       <PersonalHelp
         openProjects={() => go({ kind: "projects" })}
