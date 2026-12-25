@@ -115,6 +115,13 @@ function kindBadgeTone(kind: SpaceKind | string): StatusTone {
   }
 }
 
+// Mirrors MAX_INTEREST_TAGS in spaces/model.rs.
+const MAX_INTEREST_TAGS = 16;
+
+function sameInterests(a: readonly string[], b: readonly string[]) {
+  return a.length === b.length && a.every(tag => b.includes(tag));
+}
+
 export function SpacesView(props: SpacesViewProps) {
   const home = useHome();
   const community = home.activeCommunityId;
@@ -344,6 +351,7 @@ function ScopedSpaces({
         setHydratedGrants(rows);
         setPhase("READY");
         announce(`${copy.announcements.loadedPrefix} ${proj.spaces.length}`);
+        return proj;
       } catch (err) {
         if (opts?.signal?.aborted) {
           return;
@@ -406,18 +414,15 @@ function ScopedSpaces({
   const communityId = community;
   const isOffline = phase === "OFFLINE_LIMITED";
 
-  const availableTags = useMemo(() => {
-    const set = new Set<string>();
-    if (projection) {
-      for (const tag of projection.available_interest_tags) {
-        set.add(tag.toLowerCase());
-      }
-    }
-    for (const tag of draftInterests) {
-      set.add(tag.toLowerCase());
-    }
-    return Array.from(set).sort();
-  }, [projection, draftInterests]);
+  // Keep previously selected tags removable even if the catalogue changes.
+  const availableTags = useMemo(() => projection
+    ? [...new Set([...projection.available_interest_tags, ...projection.selected_interests])].sort()
+    : [], [projection]);
+  const canEditInterests = projection?.permitted_actions.includes("spaces.interest.save") === true;
+  const interestsBusy = phase !== "READY" || savingInterests || requestingResourceId !== null;
+  const canSaveInterests = canEditInterests && !interestsBusy && projection &&
+    Number.isSafeInteger(projection.member_interests.version) && projection.member_interests.version >= 0 &&
+    draftInterests.length <= MAX_INTEREST_TAGS && !sameInterests(draftInterests, projection.selected_interests);
 
   const visibleSpaces = useMemo<readonly SpaceCatalogItem[]>(() => {
     if (!projection) {
@@ -492,7 +497,7 @@ function ScopedSpaces({
   };
 
   const handleSaveInterests = async () => {
-    if (isOffline || savingInterests || !projection) {
+    if (!canSaveInterests || !projection) {
       return;
     }
     setSavingInterests(true);
@@ -500,23 +505,31 @@ function ScopedSpaces({
     setInterestsError(null);
 
     try {
-      await saveSpaceInterests(
+      const { result } = await saveSpaceInterests(
         activeTenantId,
         communityId,
         draftInterests,
         projection.member_interests.version,
       );
+      const current = await loadWorkspace({ silent: true });
+      if (!current || result.tenant_id !== activeTenantId || result.community_id !== community ||
+          result.subject_id !== subjectId || result.version !== projection.member_interests.version + 1 ||
+          current.member_interests.version !== result.version ||
+          !sameInterests(draftInterests, result.interest_tags) ||
+          !sameInterests(draftInterests, current.selected_interests)) {
+        setInterestsError(locale === "ru" ? "Изменение не подтверждено. Проверьте выбор." :
+          "Change unconfirmed. Check your selection.");
+        return;
+      }
       setInterestsFeedback(copy.interests.savedBanner);
       announce(copy.announcements.interestsSaved);
-      await loadWorkspace({ silent: true });
     } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "VERSION_CONFLICT") {
-          await loadWorkspace({ silent: true });
-        }
-        setInterestsError(translateErrorCode(err.code));
+      if (isApiError(err) && (err.httpStatus === 409 || err.code === "VERSION_CONFLICT")) {
+        await loadWorkspace({ silent: true });
+        setInterestsError(locale === "ru" ? "Интересы изменились. Проверьте текущий выбор." :
+          "Interests changed. Review the current selection.");
       } else {
-        setInterestsError(copy.errors.genericActionError);
+        setInterestsError(isApiError(err) ? translateErrorCode(err.code) : copy.errors.genericActionError);
       }
     } finally {
       setSavingInterests(false);
@@ -803,7 +816,7 @@ function ScopedSpaces({
               type="button"
               className="btn btn-secondary touch-target"
               data-testid="spaces-refresh-btn"
-              disabled={phase === "LOADING" || requestingResourceId !== null}
+              disabled={phase === "LOADING" || savingInterests || requestingResourceId !== null}
               onClick={() => {
                 void loadWorkspace();
               }}
@@ -901,7 +914,7 @@ function ScopedSpaces({
               </div>
             )}
 
-            {/* Interests Picker */}
+            {canEditInterests && (
             <section
               className="card spaces-interests-card stack-sm"
               data-testid="spaces-interests-section"
@@ -912,11 +925,13 @@ function ScopedSpaces({
                 <div className="stack-xs" style={{ minWidth: 0 }}>
                   <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.interests.sectionTitle}</h2>
                   <p className="text-sm text-muted" style={{ margin: 0 }}>
-                    {copy.interests.subtitle}
+                    {copy.interests.subtitle}{" "}
+                    {locale === "ru" ? "Выбор интересов не даёт доступа к пространствам." :
+                      "Selecting interests does not grant access to spaces."}
                   </p>
                 </div>
                 <span className="text-xs text-muted">
-                  {copy.interests.selectedCountLabel}: {draftInterests.length} ·{" "}
+                  {copy.interests.selectedCountLabel}: {draftInterests.length}/{MAX_INTEREST_TAGS} ·{" "}
                   {copy.interests.versionLabel}: v{projection.member_interests.version}
                 </span>
               </div>
@@ -943,7 +958,7 @@ function ScopedSpaces({
                         }
                         data-testid={`interest-tag-${tag}`}
                         aria-pressed={selected}
-                        disabled={savingInterests || isOffline}
+                        disabled={interestsBusy || (!selected && draftInterests.length >= MAX_INTEREST_TAGS)}
                         onClick={() => handleToggleInterest(tag)}
                         style={{ minHeight: "44px" }}
                       >
@@ -959,7 +974,7 @@ function ScopedSpaces({
                   type="button"
                   className="btn btn-primary touch-target"
                   data-testid="interests-save-btn"
-                  disabled={savingInterests || isOffline}
+                  disabled={!canSaveInterests}
                   onClick={() => {
                     void handleSaveInterests();
                   }}
@@ -1007,6 +1022,8 @@ function ScopedSpaces({
                 </div>
               )}
             </section>
+
+            )}
 
             {/* Filters + Catalog */}
             <section
@@ -1333,7 +1350,7 @@ function ScopedSpaces({
                               type="button"
                               className="btn btn-primary touch-target"
                               data-testid={`space-${action === "request" ? "request" : "cancel"}-btn-${space.resource_id}`}
-                              disabled={isOffline || requestingResourceId !== null}
+                              disabled={isOffline || savingInterests || requestingResourceId !== null}
                               onClick={() => {
                                 void handleAccess(space);
                               }}
