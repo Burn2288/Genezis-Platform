@@ -871,9 +871,16 @@ const teamActions = [
   "ticket.self", "appeal.review", "data.export", "diagnostics.read",
 ];
 
+function inviteParent(team: TeamListResult, actor: string) {
+  const owner = team.members.find(m => m.subject_id === actor && m.state === "ACTIVE" && m.role_label === "OWNER");
+  const parents = owner?.grants.filter(g => g.delegable && g.resource_id === null);
+  return parents?.length === 1 && Number.isSafeInteger(parents[0].version) && parents[0].version > 0
+    ? parents[0] : undefined;
+}
+
 export function teamInviteOptions(team: TeamListResult, actor: string) {
   const member = team.members.find(m => m.subject_id === actor && m.state === "ACTIVE");
-  if (!member?.grants.some(g => g.delegable && g.resource_id === null)) return [];
+  if (!member || !inviteParent(team, actor)) return [];
   const allowed = teamActions.filter(c =>
     member.capabilities.includes(c) && team.available_capabilities.includes(c));
   return allowed.includes("capability.delegate") ? allowed : [];
@@ -884,15 +891,18 @@ export const teamInviteCommand = "CR-12.capability.invite.v1";
 export function teamInviteRequest(team: TeamListResult, actor: string, recipient: string,
   role: string, selected: string[]) {
   const allowed = teamInviteOptions(team, actor);
+  const parent = inviteParent(team, actor);
   if (!/^subj-tg-[1-9][0-9]{0,15}$/.test(recipient) || actor === recipient ||
-      !["MEMBER", "MODERATOR", "ADMIN"].includes(role) ||
+      !parent || Number(recipient.slice(8)) > 4503599627370495 ||
+      !["MEMBER", "MODERATOR"].includes(role) || selected.includes("capability.delegate") ||
+      new Set(selected).size !== selected.length ||
       !selected.length || selected.some(c => !allowed.includes(c)) ||
       team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE"))
     throw Error();
   return {
     request_id: newRequestId("cap-inv"),
     idempotency_key: newIdempotencyKey("cap-inv"),
-    expected_version: 1,
+    expected_version: parent.version,
     scope: { kind: "TENANT", tenant_id: team.project_id },
     input: { recipient_selector: recipient, role_label: role, capabilities: [...selected].sort() },
   };

@@ -2458,6 +2458,36 @@ pub(crate) fn handle_capability_invite(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
+    invite(authority, project_team, mgmt, actor, req_val, None, |mgmt, req, tenant| {
+        consume_step_up_proof(
+            mgmt, step_up, req.security_references.as_ref(), actor, "TENANT",
+            Some(tenant), "CR-12.capability.invite.v1", None, false,
+        ).map(|_| ())
+    })
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn invite_personal(
+    state: &mut crate::mfa::MfaState, actor: &ActorContext<'_>, request: &Value,
+    proof: super::ft_connection::Invitation,
+) -> Result<ManagementOutcome, ManagementError> {
+    let audience = proof.audience().to_owned();
+    invite(&state.authority, &mut state.project_team, &mut state.management_ops,
+        actor, request, Some(&audience), |_, _, tenant| {
+            proof.consume(&mut state.ft_projects.connection, actor.subject_id, tenant, request)
+                .map_err(|_| ManagementError::forbidden("FT_INVITE_PROOF_REQUIRED"))
+        })
+}
+
+fn invite(
+    authority: &AuthorityState,
+    project_team: &mut ProjectTeamState,
+    mgmt: &mut ManagementOpsState,
+    actor: &ActorContext<'_>,
+    req_val: &Value,
+    audience: Option<&str>,
+    consume: impl FnOnce(&mut ManagementOpsState, &CapabilityInviteRequest, &str) -> Result<(), ManagementError>,
+) -> Result<ManagementOutcome, ManagementError> {
     ensure_not_bootstrap(actor)?;
     let req: CapabilityInviteRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| ManagementError::invalid_request("INVALID_CAPABILITY_INVITE_REQUEST"))?;
@@ -2499,14 +2529,22 @@ pub(crate) fn handle_capability_invite(
     }
 
     let caps_vec: Vec<String> = requested_caps.iter().cloned().collect();
-    let payload_sha = sha256_domain_hex(
+    let payload_sha = if let Some(audience) = audience {
+        let mut domain = req_val.clone();
+        let body = domain.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_INVITE"))?;
+        body.remove("security_references");
+        body.remove("request_id");
+        sha256_domain_hex(IDEM_PAYLOAD_DOMAIN, json!([audience, domain]).to_string().as_bytes())
+    } else {
+        sha256_domain_hex(
         IDEM_PAYLOAD_DOMAIN,
         format!(
             "cap.invite:{tenant_id}:{recipient_subject_id}:{role_label}:{}",
             caps_vec.join(",")
         )
         .as_bytes(),
-    );
+    )
+    };
     if let Some(prev) = check_idempotency(
         mgmt,
         "CR-12.capability.invite.v1",
@@ -2546,18 +2584,15 @@ pub(crate) fn handle_capability_invite(
         }
     }
 
-    // Require valid single-use StepUpProof bound to `CR-12.capability.invite.v1`.
-    let _proof = consume_step_up_proof(
-        mgmt,
-        step_up,
-        req.security_references.as_ref(),
-        actor,
-        "TENANT",
-        Some(&tenant_id),
-        "CR-12.capability.invite.v1",
-        None,
-        false,
-    )?;
+    if audience.is_some() && (authority.membership(&tenant_id, &recipient_subject_id).is_some()
+        || project_team.members.values().any(|m| m.project_id == tenant_id && m.subject_id == recipient_subject_id)
+        || mgmt.invitations.values().any(|inv| inv.project_id == tenant_id
+            && inv.recipient_subject_id == recipient_subject_id && inv.state == "PENDING"
+            && inv.expires_at_secs > actor.now_secs))
+    {
+        return Err(ManagementError::invalid_state("TEAM_RECIPIENT_ALREADY_PRESENT"));
+    }
+    consume(mgmt, &req, &tenant_id)?;
 
     let ttl = req
         .input
@@ -2629,7 +2664,7 @@ pub(crate) fn handle_capability_invite(
             project_id: tenant_id.clone(),
             issuer_subject_id: actor.subject_id.to_owned(),
             recipient_subject_id: recipient_subject_id.clone(),
-            audience: "dev26-browser-session".to_owned(),
+            audience: audience.unwrap_or("dev26-browser-session").to_owned(),
             role: parsed_role,
             scope: inv_scope,
             actions: pt_actions,
@@ -2811,6 +2846,27 @@ pub(crate) fn handle_capability_accept(
         .ok_or(ManagementError::forbidden("INVITER_MEMBERSHIP_INACTIVE"))?;
 
     let (_, parsed_role) = parse_role_label(Some(&inv_snapshot.role_label));
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if tenant_id.starts_with("ft-project-") {
+        let denied = || ManagementError::forbidden("FT_INVITE_STALE");
+        let stored = project_team.invitations.get(&req.input.invitation_id).ok_or_else(denied)?;
+        let parent = authority.grants.get(&parent_grant_id).ok_or_else(denied)?;
+        if stored.status != PtInvitationStatus::Invited || stored.id != inv_snapshot.id
+            || stored.project_id != tenant_id || stored.scope != grant_scope
+            || stored.recipient_subject_id != actor.subject_id || stored.issuer_subject_id != inv_snapshot.inviter_subject_id
+            || project.owner_subject_id != stored.issuer_subject_id || stored.ownership_epoch != project.ownership_epoch
+            || stored.issuer_epoch != issuer_epoch || stored.parent_grant_id != parent_grant_id
+            || parent.expires_at.is_some() || !parent.actions.contains(&Action::CapabilityDelegate)
+            || stored.version != inv_snapshot.version || stored.expires_at != inv_snapshot.expires_at_secs
+            || stored.role != parsed_role || !matches!(parsed_role, Role::Member | Role::Moderator)
+            || stored.delegable || stored.actions != actions || actions.contains(&Action::CapabilityDelegate)
+            || inv_snapshot.capabilities.iter().any(|c| action_for_capability_name(c).is_none())
+            || authority.membership(&tenant_id, actor.subject_id).is_some()
+            || project_team.members.values().any(|m| m.project_id == tenant_id && m.subject_id == actor.subject_id)
+        {
+            return Err(denied());
+        }
+    }
     let (membership_id, subject_epoch) = if let Some(existing_mem) = authority
         .memberships
         .values_mut()
@@ -8463,6 +8519,79 @@ fn ft_connection_target(
         }
     }
     Ok(())
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_invite_intent(
+    state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
+    request: &Value,
+) -> Result<(StepUpIntentBinding, String), ManagementError> {
+    let denied = || ManagementError::forbidden("FT_INVITE_DENIED");
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+        || server_requires_dual_approval("CR-12.capability.invite.v1")
+    {
+        return Err(denied());
+    }
+    live_error(actor.ensure_current(clock.value()))?;
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    ft_connection_actor(state, actor, tenant, clock.value().timestamp())?;
+    let scope = Scope::Project { project_id: tenant.into() };
+    let decision = crate::authority::policy::authorize(
+        &state.authority, actor, uow, Action::CapabilityDelegate, &scope, clock.value(),
+    ).map_err(|_| denied())?;
+    if decision.role != Role::Owner { return Err(denied()); }
+    let binding = live_error(StepUpActorBinding::from_actor(actor))?;
+    let intent = ft_invite_binding(&state.authority, binding, tenant, request, clock.value().timestamp())?;
+    Ok((intent, tenant.into()))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_invite_binding(
+    authority: &AuthorityState, binding: StepUpActorBinding, tenant: &str, request: &Value, now: i64,
+) -> Result<StepUpIntentBinding, ManagementError> {
+    let denied = || ManagementError::forbidden("FT_INVITE_DENIED");
+    let req: CapabilityInviteRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
+    let input = req.input;
+    let recipient = input.recipient_selector;
+    let uid = recipient.strip_prefix("subj-tg-").and_then(|s| s.parse::<u64>().ok()).ok_or_else(denied)?;
+    let project = authority.projects.get(tenant).ok_or_else(denied)?;
+    if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.idempotency_key)
+        || uid == 0 || uid > 4_503_599_627_370_495 || recipient != format!("subj-tg-{uid}")
+        || binding.subject_id != project.owner_subject_id || binding.subject_id == recipient
+        || input.resource_id.is_some() || input.capability.is_some() || input.expires_in_secs.is_some()
+        || !matches!(input.role_label.as_deref(), Some("MEMBER" | "MODERATOR"))
+    {
+        return Err(denied());
+    }
+    // Never turn metadata-only labels into ProjectRead, or delegate the
+    // ability to grant further access via this single-device workflow.
+    let caps = input.capabilities.ok_or_else(denied)?;
+    let actions: BTreeSet<_> = caps.iter().map(|c| action_for_capability_name(c))
+        .collect::<Option<_>>().ok_or_else(denied)?;
+    if actions.is_empty() || actions.len() != caps.len() || actions.contains(&Action::CapabilityDelegate) {
+        return Err(denied());
+    }
+    let scope = Scope::Project { project_id: tenant.into() };
+    let parent = find_delegable_parent_grant_id(authority, &binding.subject_id, &scope, &actions, now)
+        .and_then(|id| authority.grants.get(&id)).ok_or_else(denied)?;
+    if parent.version != req.expected_version || parent.version == 0 || parent.expires_at.is_some()
+        || !parent.actions.contains(&Action::CapabilityDelegate) || parent.parent_grant_id.is_some()
+    {
+        return Err(denied());
+    }
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or_else(denied)?.remove("security_references") {
+        if !ft_proof_only(&refs, refs["proof_id"].as_str().ok_or_else(denied)?) {
+            return Err(denied());
+        }
+    }
+    let bytes = serde_json::to_vec(&json!([project.ownership_epoch, parent.id, parent.subject_epoch, payload]))
+        .map_err(|_| denied())?;
+    live_error(StepUpIntentBinding::new(binding, "CR-12.capability.invite.v1",
+        &recipient, positive_u64(parent.version), &bytes))
 }
 
 // Separate from native_management_intent: CR-04 is available only on the

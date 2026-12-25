@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
-import { prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
+import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
 import { acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
 import type { TeamInvitationItem, TeamListResult } from "../api/types";
 import { useI18n, type Locale } from "../i18n";
@@ -329,6 +329,9 @@ function Roster({
           <>
             <p>{i.resource_id ? copy.groupOnly : copy.wholeProject}</p>
             <p>{i.capabilities.map(label).join(" · ")}</p>
+            {!recipient && i.inviter_subject_id === subject && (
+              <p style={{ overflowWrap: "anywhere" }}>{copy.code} · {i.id}</p>
+            )}
             {recipient && (
               <button disabled={busy} onClick={() => void accept(i)}>
                 {copy.accept}
@@ -508,16 +511,20 @@ function TeamInvite({ team, subject, lock, sent }: {
         const device = await prepareDevice(subject, team.project_id);
         if (!live.current) return;
         const challenge = await confirmDevice(device, teamInviteCommand, request);
-        // Device enrollment belongs to the project connection flow.
-        if (challenge.enrolling || !device.saved) throw Error();
         if (live.current) review({ request, challenge });
         return;
       }
       const { request, challenge } = pending;
       review(undefined);
+      if (Date.now() >= challenge.expires) throw Error();
+      if (challenge.enrolling) {
+        await bindDevice(challenge.device);
+        if (!live.current) return;
+      }
       const proof = await proveDevice(challenge.device, teamInviteCommand, request,
         challenge.challenge, challenge.expires, () => live.current);
-      if (!live.current || Date.now() >= challenge.expires) return;
+      if (!live.current) return;
+      if (Date.now() >= challenge.expires) throw Error();
       sending = true;
       await submitTeamInvite(request, proof);
       if (live.current) await sent();
@@ -551,21 +558,24 @@ function TeamInvite({ team, subject, lock, sent }: {
           {existing && <p>{ru ? "Уже в команде" : "Already on the team"}</p>}
           <label>{ru ? "Роль" : "Role"}
             <select value={role} onChange={e => choose(e.target.value)}>
-              {["MEMBER", "MODERATOR", "ADMIN"].map(r => <option key={r} value={r}>{roles[r][locale]}</option>)}
+              {["MEMBER", "MODERATOR"].map(r => <option key={r} value={r}>{roles[r][locale]}</option>)}
             </select>
           </label>
           {options.map(c => (
             <label key={c}>
-              <input type="checkbox" checked={selected.includes(c)}
+              <input type="checkbox" disabled={c === "capability.delegate"} checked={selected.includes(c)}
                 onChange={e => select(e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
               {rights[c][locale]}
             </label>
           ))}
         </fieldset>
-        <p>{ru ? "Нужно подтверждение на привязанном устройстве." : "Confirmation on a linked device is required."}</p>
+        <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
+          : "Assigning an administrator or delegating access management requires separate approval."}</p>
         {message && <p role="status">{message}</p>}
         <button disabled={waiting || unknown || existing || !selected.length || !number}>
-          {pending ? (ru ? "Подтвердить и отправить" : "Confirm and send")
+          {pending?.challenge.enrolling
+            ? (ru ? "Привязать устройство и отправить" : "Link device and send")
+            : pending ? (ru ? "Подтвердить и отправить" : "Confirm and send")
             : (ru ? "Проверить возможность приглашения" : "Check invitation availability")}
         </button>
         {pending && <button type="button" disabled={waiting} onClick={() => review(undefined)}>
