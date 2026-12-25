@@ -45,9 +45,13 @@ export async function sessionFetch(...args: Parameters<typeof fetch>) {
   } finally {
     activeRequests--;
   }
+  // An optional hours lookup has its own retry UI. A transient failure there
+  // must not tear down the open support form or discard an unsent message.
+  const hoursLookup = typeof args[0] === "string" &&
+    args[0].endsWith("/CR-11.ticket.get_availability.v1");
   if (
     listener === current &&
-    (response.status === 401 || response.status === 503)
+    (response.status === 401 || (response.status === 503 && !hoursLookup))
   )
     listener?.(response.status);
   return response;

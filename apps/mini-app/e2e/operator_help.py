@@ -305,9 +305,13 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         open_help()
         expect(opener).to_have_count(0)
 
-        rights = ['portal.support.read']
+        rights = ['portal.support.read', 'portal.support.self']
         for schedule_mode in ('foreign', 'offline', 'missing'):
             open_help()
+            if schedule_mode == 'offline':
+                click('Новое обращение')
+                draft = main.get_by_label('Сообщение', exact=True)
+                draft.fill('Черновик без отправки')
             expect(schedule).to_be_visible()
             expect(schedule.get_by_test_id('support-schedule-open')).to_be_visible()
             expect(schedule).not_to_contain_text(live_label)
@@ -328,6 +332,8 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 expect(schedule).to_contain_text(live_label)
                 expect(schedule).to_contain_text(re.compile(r'\b37\b'))
                 assert availability == [first, 'ready'], availability
+                if first == 'offline':
+                    expect(draft).to_have_value('Черновик без отправки')
             else:
                 expect(schedule).to_contain_text('График не указан')
                 expect(schedule).not_to_contain_text(live_label)
