@@ -1,3 +1,5 @@
+import { useHome } from "../state/homeContext";
+import { useSession } from "../state/sessionContext";
 import { useI18n } from "../i18n";
 import { CommandGroups } from "./CommandGroups";
 import { useDraft } from "./sessionDraft";
@@ -131,6 +133,26 @@ export type ProjectEntry = {
   details: boolean;
   opened?: string;
 };
+
+function AvailableRoles() {
+  const { homeContext, lastError } = useHome();
+  const { subjectId } = useSession();
+  const { locale, t } = useI18n();
+  if (!subjectId || homeContext?.subject_id !== subjectId || lastError) return null;
+  const active = homeContext.projects.filter(p => p.state === "ACTIVE");
+  return (
+    <section className="at-box" data-testid="personal-roles">
+      <h2>{locale === "ru" ? "Доступные роли" : "Available roles"}</h2>
+      {active.length ? active.map(p => (
+        <p key={JSON.stringify([p.project_id, p.community_id])}>
+          {p.name} — {t.roles[p.presentation_role]?.title}
+        </p>
+      )) : <p>{locale === "ru"
+        ? "В активных проектах пока нет ролей. Создайте проект или попросите владельца пригласить вас."
+        : "You have no roles in active projects yet. Create a project or ask an owner to invite you."}</p>}
+    </section>
+  );
+}
 
 export function PersonalProjects({
   managementLink,
@@ -337,7 +359,7 @@ export function PersonalProjects({
     <section className="at-box" role="alert">
       <p>{copy[error]}</p>
       <button onClick={() => (create ? list() : void run({ op: "list" }))}>
-        {copy.review}
+        {error === "loadFailed" ? (locale === "ru" ? "Повторить загрузку" : "Retry loading") : copy.review}
       </button>
     </section>
   );
@@ -420,6 +442,7 @@ export function PersonalProjects({
         </section>
         {problem}
         {!error && !data && <p role="status">{copy.loading}</p>}
+        {data && !error && <AvailableRoles />}
         {preview.slice(0, 3).map(projectRow)}
         {data && projects.length > 0 && (
           <button
