@@ -1,5 +1,6 @@
 //! Personal operator self-service. Only the browser resolves the current
 //! project session from its parent cookie, under the same aggregate lock.
+pub(crate) mod deletion;
 use super::*;
 use crate::{
     core_ops::ft_projects,
@@ -146,6 +147,9 @@ fn run(
                 "handle_records":handles,"state_version":state.portal.version.max(1),
                 "permitted_actions":SELF.map(|c|c.as_str())
             });
+            if let Some(row) = local.filter(|p| p.deleted) {
+                view["profile_deletion_operation_id"] = json!(deletion::operation(state, subject, &row.profile_id));
+            }
             let read = PortalCapability::PortalPlanRead;
             if authz::require_session_portal_capability(
                 &state.authority, &state.portal, ctx, tenant, read,
@@ -163,8 +167,11 @@ fn run(
         | "CR-15.profile.read.v1"
         | "CR-15.profile.update.v1"
         | "CR-15.profile.publish.v1"
-        | "CR-15.profile.unpublish.v1"
-        | "CR-15.profile.delete.v1" => {
+        | "CR-15.profile.unpublish.v1" => {
+            if command == "CR-15.profile.create.v1" && state.privacy.global_profiles.values().any(|p|
+                p.owner_subject_id == subject && p.state == crate::privacy::model::GlobalProfileState::DeletionPending) {
+                return Err(PortalError::invalid_state("PROFILE_DELETION_PENDING"));
+            }
             if profile.is_some() && local.is_none() {
                 return Err(denied());
             }
@@ -272,13 +279,27 @@ mod tests {
         )
         .unwrap();
         call(s, "CR-15.profile.unpublish.v1", json!({}), 3).unwrap();
-        call(
-            s,
-            "CR-15.profile.delete.v1",
-            json!({"reason_code":"USER_REQUEST","confirmation_ref":"confirm"}),
-            4,
-        )
-        .unwrap();
+        assert!(call(s, "CR-15.profile.delete.v1", json!({"confirmation":"DELETE_PROFILE"}), 4).is_err());
+        use crate::privacy::{authority::VerifiedPrivacyActor,model::ExternalPrivacyControlState,correction};
+        correction::ensure_store_registry_initialized(&mut s.privacy, 100);
+        let mut ext = ExternalPrivacyControlState {control_epoch:1,current_restore_generation:1,..Default::default()};
+        let actor = VerifiedPrivacyActor::from_subject_session(OWNER,"session",1,1,1,"GLOBAL_OWNER",OWNER);
+        let mut delete = json!({"request_id":"d","scope":{"kind":"GLOBAL_OWNER"},"input":{"confirmation":"DELETE_PROFILE"},"idempotency_key":"delete","expected_version":3});
+        let cmd="CR-15.profile.delete.v1";
+        assert!(deletion::execute(cmd,s,&mut ext,&actor,&delete,100,"corr").is_err());
+        delete["expected_version"]=json!(4);
+        let out=deletion::execute(cmd,s,&mut ext,&actor,&delete,100,"corr").unwrap();
+        assert_eq!(out.envelope["result"]["state"],"DELETION_PENDING");
+        let op=&out.envelope["result"]["operation_id"];
+        assert_eq!(call(s,PROJECTION,json!({}),0).unwrap()["profile_deletion_operation_id"],*op);
+        let check=json!({"request_id":"r","scope":{"kind":"GLOBAL_OWNER"},"input":{"operation_id":op}});
+        let status="CR-15.profile.deletion.read.v1";
+        let reply=deletion::execute(status,s,&mut ext,&actor,&check,101,"corr").unwrap();
+        assert!(!reply.mutated);
+        assert_eq!(reply.envelope["result"]["state"],"RUNNING");
+        assert!(reply.envelope["result"]["completed_at"].is_null());
+        let other=VerifiedPrivacyActor::from_subject_session("other","s2",1,1,1,"GLOBAL_OWNER","other");
+        assert!(deletion::execute(status,s,&mut ext,&other,&check,101,"corr").is_err());
         assert!(call(s, read, json!({}), 0).unwrap()["own_profile"].is_null());
     }
     #[test]

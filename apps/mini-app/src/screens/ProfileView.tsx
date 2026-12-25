@@ -1,3 +1,4 @@
+import { DeletionStatus, rememberDeletion, requestDeletion, savedDeletion } from "../components/ProfileDeletion";
 import { ProfileExport } from "../components/ProfileExport";
 /**
  * DEV-36 S3 Voluntary Profile & Global Handle Registry Workspace (`/app/profile`).
@@ -103,7 +104,7 @@ const personalMessages = {
   saved: ["Изменения сохранены.", "Changes saved."],
   shared: ["Выбранные поля опубликованы.", "Selected fields shared."],
   hidden: ["Профиль скрыт.", "Profile is private."],
-  deleted: ["Данные профиля удалены.", "Profile details deleted."],
+  deleted: ["Профиль скрыт. Запрос на удаление принят.", "Profile hidden. Deletion requested."],
   claimed: ["Имя закреплено за вами.", "Username claimed."],
   released: [
     "Имя освобождено. Повторно занять его пока нельзя.",
@@ -158,6 +159,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
       home.homeContext.active_project_id === tenant &&
       home.activeProject?.project_id === tenant,
   );
+  const [operation, setOperation] = useState(() => savedDeletion(subjectId));
+  const [completed, setCompleted] = useState<string | null>(null);
   const [data, setData] = useState<PersonalData | null>(null);
   const [availability, setAvailability] = useState<HandleAvailabilityResult | null>(null);
   const [failure, fail] = useState<PersonalMessage | null>(null);
@@ -202,6 +205,15 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             Number.isSafeInteger(h.generation) &&
             h.generation > 0,
         );
+        const saved = (result as PortalProjectionResult & { profile_deletion_operation_id?: string })
+          .profile_deletion_operation_id;
+        if (profile && !profile.deleted) {
+          setOperation(null);
+          rememberDeletion(subjectId, null);
+        } else if (typeof saved === "string" && /^[a-zA-Z0-9_.:-]{1,128}$/.test(saved)) {
+          setOperation(saved);
+          rememberDeletion(subjectId, saved);
+        }
         setData({
           state_version: result.state_version,
           permitted_actions: rights,
@@ -316,6 +328,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
       .personal-data .btn-danger {background:#b42318;color:white}
       .personal-data section + section {border-top:1px solid var(--border-strong);padding-top:16px}
     `}</style>
+      {operation && session.authenticated && session.subjectId === subjectId && (
+        <DeletionStatus key={operation} operation={operation} ru={locale === "ru"} onComplete={setCompleted} />
+      )}
       {!validContext ? (
         <><p role="status">{text("denied")}</p>{chooseProject}</>
       ) : (
@@ -335,7 +350,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           {data && canExport && (
             <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} />
           )}
-          {data && canProfile && (
+          {data && canProfile && (!operation || completed === operation) && (
             <PersonalPrivacyPanel
               privacyOnly={privacyOnly}
               key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
@@ -382,8 +397,13 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               onDeleteProfile={(reasonCode) =>
                 profile &&
                 void run(
-                  (signal) =>
-                    deleteProfile(tenant, { reasonCode, expectedVersion: profile.version, signal }),
+                  async signal => {
+                    const id = await requestDeletion(profile, reasonCode, signal);
+                    if (signal.aborted) return;
+                    setData(null);
+                    setOperation(id);
+                    rememberDeletion(subjectId, id);
+                  },
                   "deleted",
                 )
               }
