@@ -84,7 +84,9 @@ def check(browser, allowed, resume=False):
             return ok(dict(tenant_id=PROJECT, community_id=COMMUNITY, subject_id=OWNER,
                            uid_active=True, op_eligible=False, state_version=state_version,
                            deleted_watermark=0, cache_ack_generation=0, own_profile=profile,
-                           handle_records=[], permitted_actions=rights))
+                           handle_records=[dict(reservation_id='mine', normalized_handle='my_club',
+                                                owner_subject_id=OWNER, state='CLAIMED', version=1,
+                                                generation=1)], permitted_actions=rights))
         if command in ('CR-15.profile.create.v1', 'CR-15.profile.update.v1'):
             assert q['idempotency_key']
             if command == 'CR-15.profile.create.v1':
@@ -102,9 +104,10 @@ def check(browser, allowed, resume=False):
             state_version += 1
             return ok(dict(profile=profile, uid_active=True, state_version=state_version))
         if command == 'CR-16.handle.availability.v1':
-            assert data == dict(handle='book_club')
-            return ok(dict(normalized_handle='book_club', available=True, status_code='AVAILABLE',
-                           lookups_used=1, lookups_limit=10))
+            handle = data['handle']
+            status = {'book_club': 'AVAILABLE', 'other_club': 'CLAIMED', 'old_club': 'QUARANTINED'}[handle]
+            return ok(dict(normalized_handle=handle, available=status == 'AVAILABLE', status_code=status,
+                           lookups_used=portal_calls.count(command), lookups_limit=25))
         errors.append(command)
         route.fulfill(status=403, json={})
 
@@ -222,13 +225,26 @@ def check(browser, allowed, resume=False):
             expect(visibility).to_have_text('Видно только вам')
             query = test('handle-query-input')
             expect(test('handle-check-btn')).to_be_disabled()
+            before_check = portal_calls.copy()
+            query.fill('@My_CLUB')
+            expect(test('handle-owned')).to_have_text('Это ваше имя в GENEZIS')
+            expect(test('handle-check-btn')).to_have_count(0)
+            expect(test('handle-claim-btn')).to_have_count(0)
+            assert portal_calls == before_check
+            for item, label in [('other_club', 'Занято'), ('old_club', 'Временно недоступно')]:
+                query.fill(item)
+                test('handle-check-btn').click()
+                expect(test('handle-availability-badge')).to_have_text('@' + item + ' · ' + label)
+                expect(test('handle-claim-btn')).to_have_count(0)
             query.fill('@Book_Club')
             expect(test('handle-claim-btn')).to_have_count(0)
             test('handle-check-btn').click()
             expect(test('handle-availability-badge')).to_have_text('@book_club · Свободно')
+            expect(test('handle-remaining')).to_have_text('Осталось проверок: 22')
             expect(test('handle-claim-btn')).to_be_enabled()
             fits()
             query.fill('another_name')
+            expect(test('handle-remaining')).to_have_count(0)
             expect(test('handle-availability-badge')).to_have_count(0)
             expect(test('handle-claim-btn')).to_have_count(0)
             expect(test('handle-check-btn')).to_be_enabled()

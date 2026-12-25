@@ -468,12 +468,17 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
   const [release, setRelease] = useState<string | null>(null);
   const valid = /^@?[a-zA-Z0-9_]{3,24}$/.test(input.trim());
   const handle = normalizeHandleLocal(input);
-  const checked =
-    valid && availabilityResult?.normalized_handle === handle ? availabilityResult : null;
-  const free = checked?.available === true && checked.status_code === "AVAILABLE";
   const own = handleRecords.filter(
     (record) => record.owner_subject_id === props.subjectId && record.state === "CLAIMED",
   );
+  const mine = valid && own.some(record => record.normalized_handle === handle);
+  const checked =
+    !mine && valid && availabilityResult?.normalized_handle === handle ? availabilityResult : null;
+  const free = checked?.available === true && checked.status_code === "AVAILABLE";
+  const remaining = checked?.lookups_limit != null && checked.lookups_used != null &&
+    Number.isSafeInteger(checked.lookups_limit) && Number.isSafeInteger(checked.lookups_used) &&
+    checked.lookups_used >= 0 && checked.lookups_limit >= checked.lookups_used
+    ? checked.lookups_limit - checked.lookups_used : null;
 
   return (
     <section className="stack-sm" data-testid="handle-registry-panel">
@@ -542,6 +547,11 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
           ? "3–24 символа, латинские буквы, цифры и _"
           : "3–24 letters (A–Z), numbers or underscores"}
       </p>
+      {mine && (
+        <p role="status" data-testid="handle-owned">
+          {ru ? "Это ваше имя в GENEZIS" : "This is your GENEZIS username"}
+        </p>
+      )}
       {checked && (
         <p role="status" data-testid="handle-availability-badge">
           @{handle} ·{" "}
@@ -558,7 +568,12 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
                 : "Taken"}
         </p>
       )}
-      {free ? (
+      {remaining !== null && (
+        <p className="text-sm" data-testid="handle-remaining">
+          {ru ? "Осталось проверок" : "Checks remaining"}: {remaining}
+        </p>
+      )}
+      {mine ? null : free ? (
         <button
           type="button"
           className="btn btn-primary"
