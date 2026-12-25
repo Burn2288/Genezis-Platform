@@ -568,6 +568,16 @@ pub fn handle_ticket_get_availability(
     )))
 }
 
+/// Only the two published channels belong in user-facing responses.
+#[cfg(feature = "ft-provisioning")]
+pub(crate) fn support_contacts(state: &crate::mfa::MfaState) -> Value {
+    let defaults = &state.platform_settings.defaults;
+    json!({
+        "support_email": defaults.support_email,
+        "support_handle": defaults.support_handle,
+    })
+}
+
 /// Standard project adapters for the portal dispatcher. Use the same locked
 /// aggregate for entry facts, ticket projection and creation.
 pub(crate) fn project_projection(
@@ -575,6 +585,10 @@ pub(crate) fn project_projection(
 ) -> Result<PortalOutcome, PortalError> {
     let mut out = super::handle_portal_projection(&state.authority, &state.portal, ctx, req)?;
     appeals::project(&state.entry, &state.portal, ctx, &mut out.envelope["result"]);
+    #[cfg(feature = "ft-provisioning")]
+    {
+        out.envelope["result"]["support_contacts"] = support_contacts(state);
+    }
     Ok(out)
 }
 
@@ -2157,6 +2171,30 @@ mod tests {
             expected_version: None,
             security_references: None,
         }
+    }
+
+    #[cfg(feature = "ft-provisioning")]
+    #[test]
+    fn support_contacts_follow_current_settings_after_authorization() {
+        let mut state = seeded_mfa();
+        let now = DEV36_SEED_TS_SECS + 60;
+        let ctx = make_ctx("subj-dev25-member", now);
+        let req = json!({
+            "request_id":"req-support-contacts",
+            "scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+            "input":{}
+        });
+        for (email, handle) in [("help@example.invalid", "@example_help"), ("", "")] {
+            state.platform_settings.defaults.support_email = email.into();
+            state.platform_settings.defaults.support_handle = handle.into();
+            let out = project_projection(&state, &ctx, &req).unwrap();
+            assert!(!out.mutated);
+            assert_eq!(out.envelope["result"]["support_contacts"], json!({
+                "support_email":email, "support_handle":handle
+            }));
+        }
+        let foreign = make_ctx("subj-dev25-foreign", now);
+        assert!(project_projection(&state, &foreign, &req).is_err());
     }
 
     #[test]

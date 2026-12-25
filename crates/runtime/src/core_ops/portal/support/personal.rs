@@ -399,6 +399,7 @@ pub(crate) fn dispatch_personal(
     }
     let mut out = author.dispatch(command, &mut state.portal, &ctx, req)?;
     if command == PROJECTION {
+        out.envelope["result"]["support_contacts"] = support_contacts(state);
         out.envelope["result"]["project_queue_available"] = json!(available);
         appeals::project(&state.entry, &state.portal, &ctx, &mut out.envelope["result"]);
     }

@@ -199,7 +199,7 @@ function Message({
   );
 }
 
-type SupportProps = PortalScreenProps & { openProjects?: () => void };
+type SupportProps = PortalScreenProps & { openProjects?: () => void; supportContacts?: unknown };
 export function SupportView(props: SupportProps) {
   return props.openProjects ? (
     <PersonalSupport {...props} openProjects={props.openProjects} />
@@ -228,6 +228,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
   )
     return (
       <PersonalHelp
+        contacts={props.supportContacts}
         openProjects={props.openProjects}
         retry={() => void home.refreshHome()}
       />
@@ -802,7 +803,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const { announce } = useLiveAnnouncer();
 
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
-  const [projection, setProjection] = useState<PortalProjectionResult | null>(null);
+  const [projection, setProjection] = useState<(PortalProjectionResult & { support_contacts?: unknown }) | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [selectedTicketId, setSelectedTicketId] = useState<string>("");
   const [lastDiagnostics, setLastDiagnostics] =
@@ -1304,14 +1305,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   );
 
   if (props.openProjects && (phase === "FORBIDDEN" || phase === "ERROR")) {
-    return <PersonalHelp openProjects={props.openProjects}
+    return <PersonalHelp contacts={props.supportContacts} openProjects={props.openProjects}
       retry={phase === "ERROR" ? () => void loadWorkspace() : undefined} />;
   }
   if (props.openProjects && phase === "LOADING") {
     return <p role="status">{text.checking}</p>;
   }
   if (props.openProjects && !projection) {
-    return <PersonalHelp openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
+    return <PersonalHelp contacts={props.supportContacts} openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
   }
 
   const staff = isTeam || canAppeal || isOpEligible;
@@ -1608,7 +1609,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
           <SupportSchedule editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
-        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ />}
+        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ contacts={isOffline ? undefined : projection.support_contacts} />}
         <div className="at-box">
           {staff && (
             <button

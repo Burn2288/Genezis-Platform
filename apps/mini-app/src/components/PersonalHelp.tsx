@@ -55,12 +55,44 @@ const topics = {
   ],
 };
 
+function validEmail(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 254) return false;
+  const [local, domain, extra] = value.split("@");
+  return !!local && !!domain && extra === undefined &&
+    /^[A-Za-z0-9._+-]{1,64}$/.test(local) && !local.includes("..") &&
+    !local.startsWith(".") && !local.endsWith(".") && domain.includes(".") &&
+    domain.split(".").every(part => /^[A-Za-z0-9-]{1,63}$/.test(part) &&
+      !part.startsWith("-") && !part.endsWith("-"));
+}
+
+function SupportContacts({ contacts }: { contacts?: unknown }) {
+  const en = useI18n().locale === "en";
+  if (!contacts || typeof contacts !== "object") return null;
+  const email = "support_email" in contacts ? contacts.support_email : null;
+  const handle = "support_handle" in contacts ? contacts.support_handle : null;
+  const address = validEmail(email) ? email : null;
+  const username = typeof handle === "string" && /^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(handle)
+    ? handle : null;
+  if (!address && !username) return null;
+  return (
+    <section className="at-box" data-testid="support-contacts" style={{ overflowWrap: "anywhere" }}>
+      <h2>{en ? "Support contacts" : "Контакты поддержки"}</h2>
+      {address && <p>{en ? "Email" : "Почта"} · <a href={`mailto:${address}`}>{address}</a></p>}
+      {username && <p>Telegram · <bdi>{username}</bdi></p>}
+      <p>{en ? "Never send passwords, bot tokens or verification codes."
+        : "Не отправляйте пароли, токены ботов и коды подтверждения."}</p>
+    </section>
+  );
+}
+
 export function PersonalHelp({
   openProjects,
+  contacts,
   retry,
 }: {
   openProjects: () => void;
   retry?: () => void;
+  contacts?: unknown;
 }) {
   const en = useI18n().locale === "en";
   return (
@@ -83,7 +115,7 @@ export function PersonalHelp({
           </button>
         )}
       </section>
-      <ProjectFAQ />
+      <ProjectFAQ contacts={contacts} />
       <button onClick={openProjects}>
         {en ? "Go to projects" : "К проектам"}
       </button>
@@ -91,23 +123,26 @@ export function PersonalHelp({
   );
 }
 
-export function ProjectFAQ() {
+export function ProjectFAQ({ contacts }: { contacts?: unknown }) {
   const { locale } = useI18n();
   return (
-    <section className="at-box">
-      <h2>
-        {locale === "en" ? "Frequently asked questions" : "Частые вопросы"}
-      </h2>
-      {topics[locale].map(([question, answer]) => (
-        <details key={question}>
-          <summary
-            style={{ minHeight: 48, paddingBlock: 12, cursor: "pointer" }}
-          >
-            {question}
-          </summary>
-          <p>{answer}</p>
-        </details>
-      ))}
-    </section>
+    <>
+      <SupportContacts contacts={contacts} />
+      <section className="at-box">
+        <h2>
+          {locale === "en" ? "Frequently asked questions" : "Частые вопросы"}
+        </h2>
+        {topics[locale].map(([question, answer]) => (
+          <details key={question}>
+            <summary
+              style={{ minHeight: 48, paddingBlock: 12, cursor: "pointer" }}
+            >
+              {question}
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+    </>
   );
 }
