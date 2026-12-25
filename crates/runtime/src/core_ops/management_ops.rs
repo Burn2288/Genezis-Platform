@@ -8671,6 +8671,30 @@ fn ft_connection_actor(
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_secondary_ready(
+    state: &crate::mfa::MfaState,
+    tenant: &str,
+    primary: &ManagedResourceRecord,
+) -> bool {
+    let mut active = state.byob.bindings.values().filter(|b| b.project_id == tenant
+        && matches!(b.status, ByobBindingStatus::Active | ByobBindingStatus::Staged));
+    let Some(b) = active.next() else { return false };
+    active.next().is_none()
+        && b.status == ByobBindingStatus::Active
+        && b.primary_resource_id == primary.resource_id
+        && primary.resource_type == "GROUP" && primary.state == "ACTIVE"
+        && primary.is_administrator == Some(true) && primary.can_invite_users == Some(true)
+        && primary.reason_code.as_deref() == Some("LIVE_TELEGRAM_ADMIN_OBSERVED")
+        && primary.evidence_id.is_some() && primary.evidence_id == b.control_evidence_id
+        && state.authority.projects.get(tenant).is_some_and(|p| p.ownership_epoch == b.ownership_epoch)
+        && state.management_ops.bindings.get(&b.id).is_some_and(|view|
+            view.binding_id == b.id && view.project_id == tenant && view.binding_state == "ACTIVE"
+            && view.primary_resource_id == primary.resource_id && view.bot_id == b.bot_id
+            && view.version == b.version && view.binding_epoch == b.epoch
+            && view.credential_epoch == b.credential_epoch)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 fn ft_connection_target(
     state: &crate::mfa::MfaState,
     command: &str,
@@ -8691,7 +8715,9 @@ fn ft_connection_target(
                 return Err(ManagementError::version_conflict("FT_CONNECTION_CONFLICT"));
             }
             if input["resource_type"] != "GROUP" || input.get("provider_chat_id").is_some()
-                || mgmt.resources.values().any(|r| r.tenant_id == tenant && r.role == "PRIMARY")
+                || mgmt.resources.values().any(|r| r.tenant_id == tenant && r.role == "PRIMARY"
+                    && (input["community_id"] != r.community_id
+                        || !ft_secondary_ready(state, tenant, r)))
             {
                 return Err(denied());
             }
@@ -9493,6 +9519,47 @@ mod ft_connection_tests {
         ] {
             assert!(!ft_proof_only(&refs, proof));
         }
+    }
+
+    #[test]
+    fn secondary_registration_requires_matching_active_binding() {
+        let mut state = crate::mfa::MfaState::default();
+        let tenant = "ft-project-test";
+        state.authority.projects.insert(tenant.into(), Project {
+            id: tenant.into(), owner_subject_id: "owner".into(), ownership_epoch: 1,
+            version: 2, status: ProjectStatus::Active,
+        });
+        state.management_ops.resources.insert("r".into(), ManagedResourceRecord {
+            resource_id:"r".into(), tenant_id:tenant.into(), community_id:"c".into(),
+            name:"primary".into(), resource_type:"GROUP".into(), kind:"TELEGRAM_GROUP".into(),
+            role:"PRIMARY".into(), state:"ACTIVE".into(), provider_chat_id:Some("-10".into()),
+            can_invite_users:Some(true), is_administrator:Some(true), evidence_id:Some("e".into()),
+            reason_code:Some("LIVE_TELEGRAM_ADMIN_OBSERVED".into()), observed_at:Some("2025-01-01T00:00:00Z".into()),
+            guard_capability:"CAPABLE".into(), guard_assignment:"UNASSIGNED".into(),
+            version:2, created_at_secs:1, updated_at_secs:2,
+        });
+        let request = json!({"scope":{"kind":"TENANT","tenant_id":tenant},
+            "expected_version":2,"input":{"resource_type":"GROUP","community_id":"c"}});
+        let check = |s: &crate::mfa::MfaState, q: &Value| ft_connection_target(s, "CR-01.resource.register.v1", tenant, q);
+        assert!(check(&state, &request).is_err());
+        state.byob.bindings.insert("b".into(), ByobBotBinding {
+            id:"b".into(), project_id:tenant.into(), bot_id:"bot".into(), primary_resource_id:"r".into(),
+            version:2, epoch:1, credential_epoch:1, status:ByobBindingStatus::Active,
+            custody_receipt_id:"receipt".into(), staged_by:"owner".into(), audience:"a".into(),
+            ownership_epoch:1, created_at:1, activated_at:Some(2), control_evidence_id:Some("e".into()),
+        });
+        state.management_ops.bindings.insert("b".into(), BotBindingRecord {
+            binding_id:"b".into(), project_id:tenant.into(), bot_id:"bot".into(), primary_resource_id:"r".into(),
+            custody_receipt_id:"receipt".into(), binding_state:"ACTIVE".into(), binding_epoch:1,
+            credential_epoch:1, version:2, rights:vec![], guard_capable:true, guard_assigned:false,
+            checked_at:None, external_state:"OBSERVED_ONLY".into(), created_at_secs:1, updated_at_secs:2,
+        });
+        assert!(check(&state, &request).is_ok());
+        let mut foreign = request.clone();
+        foreign["input"]["community_id"] = json!("other");
+        assert!(check(&state, &foreign).is_err());
+        state.byob.bindings.get_mut("b").unwrap().status = ByobBindingStatus::Staged;
+        assert!(check(&state, &request).is_err());
     }
 
     #[test]

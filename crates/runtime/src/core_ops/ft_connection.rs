@@ -155,10 +155,19 @@ fn current(
         project: tenant.into(),
         ownership_epoch: p.ownership_epoch,
     };
-    Ok((
-        scope,
-        hash(&serde_json::to_vec(intent).map_err(|_| DENIED)?),
-    ))
+    // A registration challenge must not cross activation, rotation or disconnect.
+    let digest = if intent.action == "CR-01.resource.register.v1" {
+        let binding = state.byob.bindings.values().find(|b| b.project_id == tenant
+            && b.status == crate::byob::model::BindingStatus::Active);
+        if binding.is_some_and(|b| b.audience != actor.audience()) {
+            return Err(DENIED);
+        }
+        let pin = binding.map(|b| (&b.id, &b.primary_resource_id, b.version, b.epoch, b.credential_epoch));
+        hash(&serde_json::to_vec(&(intent, pin)).map_err(|_| DENIED)?)
+    } else {
+        hash(&serde_json::to_vec(intent).map_err(|_| DENIED)?)
+    };
+    Ok((scope, digest))
 }
 
 impl State {
