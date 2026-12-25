@@ -168,11 +168,12 @@ pub(crate) fn resolve_source(
         return Err(MfaError::Denied);
     }
     let kill = super::kill::current(&s.automation_kill, project, trusted.resource_id())?;
-    super::kill::ensure_epoch(
+    super::kill::ensure_rule(
         &s.automation_kill,
         project,
         trusted.resource_id(),
         kill.epoch,
+        rule_id, &version.canonical(),
     )?;
     let intent = if ad.is_live() {
         EffectIntent::Live {provider_user_id:trusted.subject_id().into(),action:crate::effect_outbox::model::LiveAction::RestrictChatMember{duration_seconds:30}}
@@ -270,11 +271,12 @@ pub(crate) fn compute(
     if root.state != RootState::Open || c.value().timestamp() >= root.expires_at {
         return stop(StopReason::RootExpired);
     }
-    if super::kill::ensure_epoch(
+    if super::kill::ensure_rule(
         &s.automation_kill,
         &evaluation.key.tenant_id,
         &evaluation.input.coordinates.resource_id,
         evaluation.kill_epoch,
+        &evaluation.rule.rule_id, &evaluation.rule.version.canonical(),
     )
     .is_err()
     {
@@ -384,11 +386,12 @@ pub(crate) fn settle_and_outbox(
             .get(&commit.evaluation_id)
             .ok_or(MfaError::Denied)?
             .clone();
-        super::kill::ensure_epoch(
+        super::kill::ensure_rule(
             &candidate.automation_kill,
             &evaluation.key.tenant_id,
             &evaluation.input.coordinates.resource_id,
             evaluation.kill_epoch,
+            &evaluation.rule.rule_id, &evaluation.rule.version.canonical(),
         )?;
         if saved_plan.item_ids.len() != measured.actions.len() {
             return Err(MfaError::Conflict);

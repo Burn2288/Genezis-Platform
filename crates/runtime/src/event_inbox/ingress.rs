@@ -64,7 +64,9 @@ fn store_received(
         .and_then(|ids| ids.get(&update.update_id()))
     {
         let original = state.records.get_mut(marker).ok_or(MfaError::Conflict)?;
-        if original.coordinates.bot_id != coordinates.bot_id
+        if original.event_id != *marker
+            || original.normalized_digest != normalized_digest(&original.update)?
+            || original.coordinates.bot_id != coordinates.bot_id
             || original.update.update_id() != update.update_id()
         {
             return Err(MfaError::Conflict);
@@ -162,6 +164,35 @@ mod tests {
         assert!(parse_update(br#"{"kind":"MESSAGE","update_id":7}"#).is_err());
         assert!(parse_update(br#"{"kind":"MEMBERSHIP_SNAPSHOT","update_id":7,"update_id":8,"provider_chat_id":"-42","provider_user_id":"10","membership":"PRESENT"}"#).is_err());
     }
+    #[test]
+    fn ft28b_observations_require_complete_facts_and_one_original_event() {
+        use crate::event_inbox::consumers::{ConsumerId, project_fixture, require_facts};
+        let mut state = InboxState::default();
+        let scope = coordinates();
+        let first = store_received(&mut state, &scope, update(MembershipStatus::Present), 100).unwrap();
+        let original = state.records[&first.event_id].clone();
+        project_fixture(&mut state, &original, ConsumerId::ObservationProjection);
+        assert!(require_facts(&state, &original).is_err());
+        project_fixture(&mut state, &original, ConsumerId::LocalReviewProjection);
+        let mut state: InboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        require_facts(&state, &original).unwrap();
+        let facts = state.facts.clone();
+        let replay = store_received(&mut state, &scope, update(MembershipStatus::Present), 200).unwrap();
+        assert_eq!(replay.disposition, ReceiveDisposition::Duplicate);
+        assert_eq!(replay.event_id, original.event_id);
+        assert_eq!(state.records.len(), 1);
+        assert_eq!(state.facts, facts);
+        let mut damaged = state.clone();
+        damaged.facts.events.get_mut(&first.event_id).unwrap().provenance.binding_epoch += 1;
+        assert!(require_facts(&damaged, &original).is_err());
+        damaged.records.get_mut(&first.event_id).unwrap().event_id = "other".into();
+        assert!(store_received(&mut damaged, &scope, update(MembershipStatus::Present), 201).is_err());
+        let conflict = store_received(&mut state, &scope, update(MembershipStatus::Absent), 202).unwrap();
+        assert!(conflict.quarantined);
+        assert!(require_facts(&state, &state.records[&first.event_id]).is_err());
+        assert_eq!(state.facts, facts);
+    }
+
     #[test]
     fn global_replay_preserves_original_and_durable_quarantine() {
         let mut state = InboxState::default();

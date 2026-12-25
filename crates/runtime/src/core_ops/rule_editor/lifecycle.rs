@@ -295,6 +295,12 @@ fn execute_rule_lifecycle(
                 .and_then(|refs| refs.proof_id.as_deref()).ok_or_else(denied)?;
             crate::core_ops::ft_connection::consume(state, actor, &intent, proof, ctx.now_secs)
                 .map_err(|_| denied())?;
+            // Under the same lock as the verified proof and immutable version.
+            // Replays returned before proof consumption and cannot move the fence.
+            crate::rule_automation::kill::record_transition(
+                &mut state.automation_kill, &tenant_id, &rule_snap.resource_id, &req.input.rule_id,
+                (op != LifecycleOp::Disable).then_some(rule_snap.current_version + 1),
+            );
             &mut state.rule_editor
         }
     };

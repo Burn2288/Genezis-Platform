@@ -2142,6 +2142,35 @@ mod tests {
     }
 
     #[test]
+    fn ft28b_ops_budget_cli_checks_cap_and_arithmetic_before_release() {
+        let dir = temp_dir("ft28b");
+        let path = dir.join("budget.json");
+        let run = |input: &OperationsBudgetInput| {
+            fs::write(&path, serde_json::to_vec(input).unwrap()).unwrap();
+            crate::core_ops::cli_ops_budget(&path)
+        };
+        let mut input = OperationsBudgetInput::baseline_3000();
+        input.ai_api_rub = 100;
+        let ok = run(&input);
+        assert_eq!(ok.exit_code, 0);
+        let report: BudgetEvaluationReport = serde_json::from_str(&ok.stdout).unwrap();
+        assert_eq!(report.infra_total_rub, 3000);
+        assert_eq!(report.separate_total_rub, 100);
+        assert!(!report.procurement_authorized);
+        input.reserve_rub += 1;
+        let over = run(&input);
+        assert_ne!(over.exit_code, 0);
+        let report: BudgetEvaluationReport = serde_json::from_str(&over.stdout).unwrap();
+        assert_eq!(report.over_cap_by_rub, 1);
+        assert!(!report.within_cap);
+        input.compute_rub = u64::MAX;
+        let invalid = run(&input);
+        assert_ne!(invalid.exit_code, 0);
+        assert!(invalid.stdout.is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn budget_calculator_enforces_3000_rub_cap_and_separates_non_infra() {
         let mut base = OperationsBudgetInput::baseline_3000();
         base.ai_api_rub = 1200;

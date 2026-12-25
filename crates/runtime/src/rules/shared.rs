@@ -137,7 +137,7 @@ impl TrustedInput {
 
 use crate::{
     byob::custody::PrivateCustody,
-    event_inbox::{shared::{LiveMembershipBatch,ResolvedIngress},model::{SyntheticUpdate,MembershipStatus},consumers::ConsumerId},
+    event_inbox::{shared::{LiveMembershipBatch,ResolvedIngress},model::{SyntheticUpdate,MembershipStatus},consumers::require_facts},
     identity::store::{IdentityUnitOfWork,DbUtc},
     mfa::{MfaState,shared::{VerifiedActor,MfaError,MfaResult}},
     authority::{model::{Action,Scope},policy},
@@ -183,7 +183,9 @@ pub(crate) fn input(s:&MfaState,a:&VerifiedActor,u:&IdentityUnitOfWork,ad:&impl 
         || provider_user_id!=&saved.subject_id {return Err(MfaError::Denied)}
     let provider_variant=matches!(saved.fixture,InputFixture::ProviderMembershipPresent|InputFixture::ProviderMembershipAbsent);
     if ad.is_live() {
-        if ad.provider_update_id()!=Some(source.update.update_id()) || !provider_variant
+        d(require_facts(&s.event_inbox,source))?;
+        if source.event_id != saved.source_event_id || source.received_at != saved.observed_at
+            || ad.provider_update_id()!=Some(source.update.update_id()) || !provider_variant
             || !matches!((membership,saved.fixture),(MembershipStatus::Present,InputFixture::ProviderMembershipPresent)|(MembershipStatus::Absent,InputFixture::ProviderMembershipAbsent))
         {return Err(MfaError::Denied)}
     } else if provider_variant {return Err(MfaError::Denied)}
@@ -198,8 +200,7 @@ pub(crate) fn save_live_input(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOf
     let source=s.event_inbox.records.get(event_id).ok_or(MfaError::Denied)?;
     if source.quarantined || ad.provider_update_id()!=Some(source.update.update_id()) {return Err(MfaError::Denied)}
     let context=resource(s,a,u,ad,&source.coordinates.resource_id,c)?;context.ensure_for(&source.coordinates,u,c)?;
-    let progress=s.event_inbox.consumers.progress.get(event_id).ok_or(MfaError::Denied)?;
-    for id in ConsumerId::ALL {if progress.get(&id).is_none_or(|p|p.digest!=source.normalized_digest) {return Err(MfaError::Denied)}}
+    if source.event_id != event_id {return Err(MfaError::Denied)}
     let SyntheticUpdate::MembershipSnapshot{provider_user_id,membership,..}=&source.update;
     let fixture=match membership {MembershipStatus::Present=>InputFixture::ProviderMembershipPresent,MembershipStatus::Absent=>InputFixture::ProviderMembershipAbsent,_=>return Err(MfaError::Denied)};
     let digest=Sha256::digest(serde_json::to_vec(&(event_id,&source.normalized_digest,&source.coordinates)).map_err(|_|MfaError::Denied)?);

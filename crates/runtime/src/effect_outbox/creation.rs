@@ -219,7 +219,7 @@ fn store_created(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::{
         authority::model::{Action, Scope},
@@ -275,6 +275,12 @@ mod tests {
                 provider_chat_id: "-42".into(),
             },
         }
+    }
+    pub(in crate::effect_outbox) fn queued_fixture() -> (OutboxState, CreationResult) {
+        let request = request();
+        let mut state = OutboxState::default();
+        let result = store_created(&mut state, &request, &snapshot(&request), 100).unwrap();
+        (state, result)
     }
     #[test]
     fn bounded_normalization_and_closed_request() {

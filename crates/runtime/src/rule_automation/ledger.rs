@@ -696,11 +696,12 @@ pub(crate) fn settle(
     let intents = u64::try_from(actions.len()).map_err(|_| LedgerError::InvalidInput)?;
     let events = measured.generated_event_units();
     let mut reason = forced_stop.or(measured.stop_reason());
-    if kill::ensure_epoch(
+    if kill::ensure_rule(
         kill_state,
         &evaluation.key.tenant_id,
         &evaluation.input.coordinates.resource_id,
         reservation.kill_epoch,
+        &evaluation.rule.rule_id, &evaluation.rule.version.canonical(),
     )
     .is_err()
     {

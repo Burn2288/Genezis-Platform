@@ -107,6 +107,12 @@ fn operation_effect<'a>(state: &'a OutboxState, id: &str) -> Result<(&'a Operati
 }
 /// A queued status alone cannot license resend of a possible historical send.
 fn safe_to_claim(state: &OutboxState, effect: &Effect) -> Result<bool> {
+    if effect.fence != effect.attempt_ids.len() as u64 {
+        return Err(RunnerError::Conflict);
+    }
+    if effect.attempt_ids.len() >= MAX_ATTEMPTS {
+        return Ok(false);
+    }
     let Some(id) = effect.attempt_ids.last() else {
         return Ok(true);
     };
@@ -117,7 +123,8 @@ fn safe_to_claim(state: &OutboxState, effect: &Effect) -> Result<bool> {
     {
         return Err(RunnerError::Conflict);
     }
-    Ok(previous.status == AttemptStatus::DefinitiveRefusal
+    Ok(!state.live_evidence.contains_key(id)
+        && previous.status == AttemptStatus::DefinitiveRefusal
         && previous.result == Some(AttemptResult::TemporaryNonApplication)
         && previous.completed_at.is_some())
 }
@@ -140,7 +147,6 @@ pub(crate) fn pick_pending(
         if op.status == OperationStatus::Queued
             && effect.lease_until.is_none()
             && effect.next_attempt_at <= clock.value().timestamp()
-            && effect.attempt_ids.len() < MAX_ATTEMPTS
             && safe_to_claim(state, effect)?
             && original_actor(effect, actor).is_ok()
         {
@@ -167,7 +173,6 @@ pub(crate) fn claim(
     if op.status != OperationStatus::Queued
         || effect.lease_until.is_some()
         || effect.next_attempt_at > now
-        || effect.attempt_ids.len() >= MAX_ATTEMPTS
         || !safe_to_claim(state, effect)?
     {
         return Err(RunnerError::Conflict);
@@ -290,6 +295,17 @@ fn finish_attempt(
     *state = candidate;
     Ok(result)
 }
+// A lost acknowledgment and an expired SEND_STARTED lease have the same
+// irreversible knowledge boundary. Both consume the attempt without a retry.
+fn finish_unknown(state: &mut OutboxState, selected: &AttemptSelector, now: i64) -> Result<Operation> {
+    let (_, _, attempt) = selected_attempt(state, selected)?;
+    if attempt.status != AttemptStatus::SendStarted || attempt.send_started_at.is_none() {
+        return Err(RunnerError::Conflict);
+    }
+    finish_attempt(state, selected, AttemptStatus::Ambiguous, AttemptResult::PossibleApplication,
+        OperationStatus::Unknown, None, now)
+}
+
 /// Expired PREPARED is definitely unsent. Expired SEND_STARTED is POSSIBLE send
 /// and becomes UNKNOWN, never queued or confirmed. No new adapter invocation.
 pub(crate) fn expire_lease(
@@ -331,15 +347,7 @@ pub(crate) fn expire_lease(
                 now,
             )
         }
-        AttemptStatus::SendStarted if attempt.send_started_at.is_some() => finish_attempt(
-            state,
-            selected,
-            AttemptStatus::Ambiguous,
-            AttemptResult::PossibleApplication,
-            OperationStatus::Unknown,
-            None,
-            now,
-        ),
+        AttemptStatus::SendStarted if attempt.send_started_at.is_some() => finish_unknown(state, selected, now),
         _ => Err(RunnerError::Conflict),
     }
 }
@@ -563,14 +571,89 @@ pub(crate) fn complete(
                 now,
             )
         }
-        AdapterOutcome::AmbiguousPossibleExecution => finish_attempt(
-            state,
-            &selected,
-            AttemptStatus::Ambiguous,
-            AttemptResult::PossibleApplication,
-            OperationStatus::Unknown,
-            None,
-            now,
-        ),
+        AdapterOutcome::AmbiguousPossibleExecution => finish_unknown(state, &selected, now),
+    }
+}
+
+#[cfg(test)]
+mod ft28b_tests {
+    use super::*;
+    use super::super::{creation::tests::queued_fixture, model::{AutomationCorrelation, EffectIntent}};
+
+    #[test]
+    fn ft28b_signed_disable_blocks_only_the_selected_rule_and_old_effects() {
+        use crate::rule_automation::kill::{KillState, ensure_effect, record_transition};
+        let (state, ids) = queued_fixture();
+        let effect = state.effects[&ids.effect_id].clone();
+        let mut kill = KillState::default();
+        let version = |n: u64| n.to_string().parse::<genezis_contracts::PositiveInteger>().unwrap().to_string();
+        let automatic = |rule: &str, v: u64| {
+            let mut candidate = effect.clone();
+            let attribution = AutomationCorrelation {
+                root_id: "root".into(), evaluation_id: "evaluation".into(), plan_id: "plan".into(),
+                item_id: "item".into(), rule_id: rule.into(), rule_version: version(v),
+                input_id: "input".into(), kill_epoch: 1,
+            };
+            candidate.automation = Some(attribution.clone());
+            candidate.intent = EffectIntent::AutomaticRule {
+                provider_user_id: "10".into(), action: crate::rules::model::RuleAction::Review, attribution,
+            };
+            candidate
+        };
+        let old = automatic("one", 1);
+        ensure_effect(&kill, &old).unwrap();
+        record_transition(&mut kill, "project", "resource", "one", None);
+        let mut kill: KillState = serde_json::from_slice(&serde_json::to_vec(&kill).unwrap()).unwrap();
+        assert!(ensure_effect(&kill, &old).is_err());
+        ensure_effect(&kill, &automatic("two", 1)).unwrap();
+        ensure_effect(&kill, &effect).unwrap();
+        record_transition(&mut kill, "project", "resource", "one", Some(3));
+        assert!(ensure_effect(&kill, &old).is_err());
+        ensure_effect(&kill, &automatic("one", 3)).unwrap();
+    }
+
+    #[test]
+    fn ft28b_retry_budget_requires_definitive_nonapplication() {
+        let (mut state, ids) = queued_fixture();
+        assert!(safe_to_claim(&state, &state.effects[&ids.effect_id]).unwrap());
+        for n in 1..=MAX_ATTEMPTS {
+            let id = format!("attempt-{n}");
+            let effect = state.effects.get_mut(&ids.effect_id).unwrap();
+            effect.fence = n as u64;
+            effect.attempt_ids.push(id.clone());
+            state.attempts.insert(id.clone(), Attempt {
+                id, operation_id: ids.operation_id.clone(), fence: n as u64,
+                status: AttemptStatus::DefinitiveRefusal, prepared_at: 101,
+                send_started_at: None, completed_at: Some(132),
+                result: Some(AttemptResult::TemporaryNonApplication),
+            });
+            assert_eq!(safe_to_claim(&state, &state.effects[&ids.effect_id]).unwrap(), n < MAX_ATTEMPTS);
+        }
+    }
+
+    #[test]
+    fn ft28b_unknown_survives_reload_and_cannot_be_claimed_again() {
+        let (mut state, ids) = queued_fixture();
+        let selected = AttemptSelector {
+            operation_id: ids.operation_id.clone(), attempt_id: "attempt".into(), fence: 1,
+        };
+        let effect = state.effects.get_mut(&ids.effect_id).unwrap();
+        effect.fence = 1;
+        effect.lease_until = Some(131);
+        effect.attempt_ids.push(selected.attempt_id.clone());
+        state.operations.get_mut(&ids.operation_id).unwrap().status = OperationStatus::Running;
+        state.attempts.insert(selected.attempt_id.clone(), Attempt {
+            id: selected.attempt_id.clone(), operation_id: ids.operation_id.clone(), fence: 1,
+            status: AttemptStatus::SendStarted, prepared_at: 101, send_started_at: Some(102),
+            completed_at: None, result: None,
+        });
+        assert_eq!(finish_unknown(&mut state, &selected, 131).unwrap().status, OperationStatus::Unknown);
+        let mut state: OutboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(state.operations[&ids.operation_id].status, OperationStatus::Unknown);
+        assert_eq!(state.attempts["attempt"].result, Some(AttemptResult::PossibleApplication));
+        assert!(!safe_to_claim(&state, &state.effects[&ids.effect_id]).unwrap());
+        assert!(finish_unknown(&mut state, &selected, 132).is_err());
+        state.effects.get_mut(&ids.effect_id).unwrap().attempt_ids.clear();
+        assert!(safe_to_claim(&state, &state.effects[&ids.effect_id]).is_err());
     }
 }
