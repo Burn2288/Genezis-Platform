@@ -1,4 +1,9 @@
+import type { RulePredicate, RuleSpec } from "../api/ruleEditor";
+import { validDraft } from "../screens/ruleDraftValidation";
+
 export interface RuleAdvancedEditorPanelProps {
+  spec: RuleSpec | null;
+  onReset: () => void;
   locale: "ru" | "en";
   jsonText: string;
   parseError: string | null;
@@ -48,6 +53,8 @@ const COPY: Record<"ru" | "en", AdvancedEditorCopy> = {
 
 export function RuleAdvancedEditorPanel({
   locale,
+  spec,
+  onReset,
   jsonText,
   parseError,
   canDraft,
@@ -84,6 +91,8 @@ export function RuleAdvancedEditorPanel({
         </p>
       )}
 
+      {spec && <NotificationSettings spec={spec} ru={locale === "ru"} disabled={disabled}
+        change={next => onChangeJsonText(JSON.stringify(next, null, 2))} />}
       <label className="field-group stack-xs" htmlFor="advanced-json-field">
         <span className="text-xs" style={{ fontWeight: 600 }}>
           {copy.textareaLabel}
@@ -133,7 +142,7 @@ export function RuleAdvancedEditorPanel({
           type="button"
           className="btn btn-secondary touch-target"
           data-testid="advanced-format-btn"
-          disabled={disabled}
+          disabled={disabled || !spec}
           onClick={onFormatJson}
           style={{
             minHeight: "44px",
@@ -148,7 +157,7 @@ export function RuleAdvancedEditorPanel({
           type="button"
           className="btn btn-primary touch-target"
           data-testid="advanced-apply-json-btn"
-          disabled={disabled}
+          disabled={disabled || !spec}
           onClick={onApplyJson}
           style={{
             minHeight: "44px",
@@ -161,6 +170,10 @@ export function RuleAdvancedEditorPanel({
         </button>
       </div>
 
+      {canDraft && <button type="button" className="btn" disabled={busy}
+        data-testid="advanced-reset" onClick={onReset}>
+        {locale === "ru" ? "Отменить правки после применения JSON" : "Revert to last applied JSON"}
+      </button>}
       <p className="text-xs text-muted" style={{ margin: 0 }}>
         {copy.schemaHint}
       </p>
@@ -169,3 +182,50 @@ export function RuleAdvancedEditorPanel({
 }
 
 export default RuleAdvancedEditorPanel;
+
+// A fact guard belongs to the entire predicate. Never silently drop it when
+// removing warn, or infer eligibility from an OR branch or a negated leaf.
+function mentionsEligibility(node: RulePredicate): boolean {
+  return node.field === "fact.notificationEligible" ||
+    !!node.args?.some(mentionsEligibility) || (!!node.arg && mentionsEligibility(node.arg));
+}
+
+function NotificationSettings({ spec, ru, disabled, change }: {
+  spec: RuleSpec; ru: boolean; disabled: boolean; change: (next: RuleSpec) => void;
+}) {
+  const others = spec.actions.filter(a => a.type !== "warn");
+  const warnings = spec.actions.length - others.length;
+  const next = { ...spec, actions: warnings ? (others.length ? others : [{ type: "review" }])
+    : [...spec.actions, { type: "warn" }] };
+  const predicate = spec.predicate;
+  const eligibility = { op: "eq", field: "fact.notificationEligible", value: true };
+  const guarded = { ...spec, predicate: { op: "all", args: predicate.op === "all"
+    ? [...(predicate.args ?? []), eligibility] : [predicate, eligibility] } };
+  const toggleLabel = !warnings ? (ru ? "Добавить предупреждение" : "Add warning")
+    : others.length ? (ru ? "Убрать предупреждения" : "Remove warnings")
+    : (ru ? "Заменить предупреждение проверкой" : "Replace warning with review");
+  return <section className="card-subtle stack-xs" data-testid="advanced-notifications">
+    <strong>{ru ? "Уведомление участника" : "Member notification"}</strong>
+    <p>{spec.trigger} · {ru ? "Действия" : "Actions"} · {spec.actions.map(a => a.type).join(", ")}</p>
+    <p>{ru ? "Сохранение и предпросмотр ничего не отправляют. Получателя определяет событие. Текст и канал в RuleSpec не задаются."
+      : "Saving and preview send nothing. The event determines the recipient. RuleSpec has no message or channel settings."}</p>
+    <button type="button" className="btn" data-testid="toggle-warning"
+      disabled={disabled || !validDraft(next)} onClick={() => change(next)}>{toggleLabel}</button>
+    {warnings > 0 && spec.trigger === "MODERATION_FACT" && <>
+      <p>{ru ? "Для антифлуда сервер повторно проверяет лимит одного предупреждения участнику за 24 часа в сообществе."
+        : "For flood alerts the server rechecks the limit of one warning per member per community in 24 hours."}</p>
+      {mentionsEligibility(predicate) ?
+        <small data-testid="eligibility-present">{ru
+          ? "В JSON уже есть fact.notificationEligible. Проверьте его значение и положение в условии."
+          : "The JSON already contains fact.notificationEligible. Check its value and position in the condition."}</small>
+        : <>
+          <small>{ru ? "Условие разрешения применяется ко всем действиям. Если поле отсутствует, правило не совпадёт. Для независимой проверки создайте отдельное правило."
+            : "Eligibility applies to every action. Missing eligibility prevents a match. Use a separate rule for independent review."}</small>
+          <button type="button" className="btn" data-testid="require-eligibility"
+            disabled={disabled || !validDraft(guarded)} onClick={() => change(guarded)}>
+            {ru ? "Требовать разрешение на уведомление" : "Require notification eligibility"}
+          </button>
+        </>}
+    </>}
+  </section>;
+}
