@@ -18,6 +18,7 @@ def check(browser, allowed):
     rights = ['portal.profile.self', 'portal.handle.self'] if allowed else []
     project = dict(project_id=PROJECT, community_id=COMMUNITY, name='Клуб', state='ACTIVE', version=2)
     errors, portal_calls, writes = [], [], []
+    projected_versions = []
     profile = None
     state_version = 9
 
@@ -72,6 +73,7 @@ def check(browser, allowed):
         if command == 'CR-19.portal.projection.v1':
             # community_id routes the request to personal support instead.
             assert data == {}, data
+            projected_versions.append(profile['version'] if profile else None)
             return ok(dict(tenant_id=PROJECT, community_id=COMMUNITY, subject_id=OWNER,
                            uid_active=True, op_eligible=False, state_version=state_version,
                            deleted_watermark=0, cache_ack_generation=0, own_profile=profile,
@@ -93,7 +95,7 @@ def check(browser, allowed):
             state_version += 1
             return ok(dict(profile=profile, uid_active=True, state_version=state_version))
         if command == 'CR-16.handle.availability.v1':
-            assert data == dict(handle='@Book_Club')
+            assert data == dict(handle='book_club')
             return ok(dict(normalized_handle='book_club', available=True, status_code='AVAILABLE',
                            lookups_used=1, lookups_limit=10))
         errors.append(command)
@@ -120,10 +122,14 @@ def check(browser, allowed):
         page.wait_for_load_state('networkidle')
         summary = page.locator('main summary').filter(has_text=SUMMARY)
 
-        def open_editor():
-            # The standalone S1 view is inline. Atlas may wrap it in a disclosure.
-            if summary.count() and not test('profile-privacy-panel').is_visible():
+        def open_editor(previous_calls):
+            expect(summary).to_be_visible()
+            expect(summary.locator('..')).to_have_js_property('open', False)
+            expect(test('profile-view')).to_have_count(0)
+            assert portal_calls == previous_calls, portal_calls
+            with page.expect_response(lambda r: r.url.endswith('/CR-19.portal.projection.v1')):
                 summary.click()
+            expect(summary.locator('..')).to_have_js_property('open', True)
             expect(test('profile-privacy-panel')).to_be_visible()
             expect(test('handle-registry-panel')).to_be_visible()
 
@@ -133,47 +139,77 @@ def check(browser, allowed):
                 expect(test(panel)).to_have_count(0)
             fits()
         else:
-            open_editor()
+            open_editor([])
+            assert projected_versions == [None]
             privacy = test('profile-privacy-panel')
             fits()
             name, bio = test('profile-name-input'), test('profile-bio-input')
             name.fill('Лиса')
             bio.fill('Читаю')
             test('profile-create-btn').click()
-            expect(privacy).to_contain_text('PRIVATE · v1')
-            expect(test('profile-create-btn')).to_be_disabled()
+            visibility = test('profile-visibility')
+            expect(visibility).to_have_text('Видно только вам')
+            expect(test('profile-create-btn')).to_have_count(0)
+            expect(test('profile-save-btn')).to_be_disabled()
+            assert projected_versions[-1] == 1
+            assert profile['visibility'] == 'PRIVATE' and not profile['published_fields']
             bio.fill('Читаю романы')
+            # Collapsing the editor must not discard unsaved changes or fetch them again.
+            before_collapse = portal_calls.copy()
+            summary.click()
+            expect(privacy).to_be_hidden()
+            summary.click()
+            expect(privacy).to_be_visible()
+            expect(bio).to_have_value('Читаю романы')
+            assert portal_calls == before_collapse, portal_calls
             test('profile-save-btn').click()
-            expect(privacy).to_contain_text('PRIVATE · v2')
-            reads = portal_calls.count('CR-19.portal.projection.v1')
+            expect(test('profile-feedback')).to_have_text('Изменения сохранены.')
+            expect(bio).to_be_enabled()
+            expect(test('profile-save-btn')).to_be_disabled()
+            expect(visibility).to_have_text('Видно только вам')
+            assert projected_versions[-1] == 2
+            before_reload = portal_calls.copy()
             page.reload()
             expect(page.get_by_role('button', name='Настройки', exact=True)).to_be_visible()
             page.wait_for_load_state('networkidle')
-            open_editor()
-            assert portal_calls.count('CR-19.portal.projection.v1') > reads
-            expect(privacy).to_contain_text('PRIVATE · v2')
+            open_editor(before_reload)
+            assert projected_versions[-1] == 2
+            expect(visibility).to_have_text('Видно только вам')
             expect(name).to_have_value('Лиса')
             expect(bio).to_have_value('Читаю романы')
 
-            fields = privacy.get_by_role('checkbox')
+            share_name = test('profile-share-name')
+            share_bio = test('profile-share-bio')
             publish = test('profile-publish-btn')
-            expect(fields).to_have_count(2)
-            expect(fields.first).not_to_be_checked()
-            expect(fields.last).not_to_be_checked()
+            expect(privacy.get_by_role('checkbox')).to_have_count(2)
+            expect(share_name).not_to_be_checked()
+            expect(share_bio).not_to_be_checked()
             expect(publish).to_be_disabled()
-            fields.first.check()
+            share_name.check()
             expect(publish).to_be_enabled()
-            fields.first.uncheck()
+            share_name.uncheck()
             expect(publish).to_be_disabled()
-            fields.last.check()
+            share_bio.check()
             expect(publish).to_be_enabled()
+            share_name.check()
             test('profile-audience-select').select_option('PUBLIC')
-            expect(fields.last).not_to_be_checked()
+            expect(share_name).not_to_be_checked()
+            expect(share_bio).not_to_be_checked()
             expect(publish).to_be_disabled()
             publish.evaluate('button => button.click()')
-            test('handle-query-input').fill('@Book_Club')
+            expect(visibility).to_have_text('Видно только вам')
+            query = test('handle-query-input')
+            expect(test('handle-check-btn')).to_be_disabled()
+            query.fill('@Book_Club')
+            expect(test('handle-claim-btn')).to_have_count(0)
             test('handle-check-btn').click()
-            expect(test('handle-registry-panel')).to_contain_text('@book_club: Свободен')
+            expect(test('handle-availability-badge')).to_have_text('@book_club · Свободно')
+            expect(test('handle-claim-btn')).to_be_enabled()
+            fits()
+            query.fill('another_name')
+            expect(test('handle-availability-badge')).to_have_count(0)
+            expect(test('handle-claim-btn')).to_have_count(0)
+            expect(test('handle-check-btn')).to_be_enabled()
             fits()
 
     assert not errors, errors
