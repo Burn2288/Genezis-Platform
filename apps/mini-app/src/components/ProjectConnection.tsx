@@ -17,6 +17,7 @@ import type {
   BotBindingItem,
 } from "../api/types";
 import { CommandGroups } from "./CommandGroups";
+import { useI18n } from "../i18n";
 import { useDraft } from "./sessionDraft";
 
 import { useSession } from "../state/sessionContext";
@@ -54,6 +55,7 @@ const version = (x: unknown): x is number =>
   Number.isSafeInteger(x) && Number(x) > 0;
 
 export function ProjectConnection({ project }: Props) {
+  const en = useI18n().locale === "en";
   const { subjectId, sessionId, operatorUI } = useSession();
   const [commands, showCommands] = useState(false);
   const guided = project.connection_assurance === "DEVICE_ED25519_V1";
@@ -133,29 +135,34 @@ export function ProjectConnection({ project }: Props) {
             showCommands(false);
           }}
         >
-          ← К подключению
+          {en ? "← Back to connection" : "← К подключению"}
         </button>
         <CommandGroups project={project} />
       </>
     );
   return (
     <section className="at-box ft-command">
-      <h2>Подключение группы и бота</h2>
+      <h2>{en ? "Connect a group and bot" : "Подключение группы и бота"}</h2>
       {failed ? (
         <p role="alert">
-          Не удалось проверить подключения проекта. Обновите данные или откройте
-          проект заново.
+          {en
+            ? "Could not check project connections. Refresh or reopen the project."
+            : "Не удалось проверить подключения проекта. Обновите данные или откройте проект заново."}
         </p>
       ) : !snapshot ? (
-        <p role="status">Проверяем подключения…</p>
+        <p role="status">
+          {en ? "Checking connections…" : "Проверяем подключения…"}
+        </p>
       ) : (
         <>
           {group && guided && snapshot.groups.length === 1 ? (
-            <p>Группа · {group.name}</p>
+            <p>
+              {en ? "Group ·" : "Группа ·"} {group.name}
+            </p>
           ) : (
             group && (
               <label>
-                Группа проекта
+                {en ? "Project group" : "Группа проекта"}
                 <select
                   value={group.resource_id}
                   onChange={(e) => pick(e.target.value)}
@@ -195,21 +202,85 @@ export function ProjectConnection({ project }: Props) {
           style={guided && !failed ? secondary : undefined}
           onClick={refresh}
         >
-          Обновить подключения
+          {en ? "Refresh connections" : "Обновить подключения"}
         </button>
       )}
     </section>
   );
 }
 
-const labels = {
+const russianActions = {
   "resource.register": "Зарегистрировать группу",
   "custody.intake": "Передать токен бота",
   "binding.stage": "Подготовить привязку",
   "resource.control.verify": "Проверить права бота",
   "binding.activate": "Активировать привязку",
 };
-type Action = keyof typeof labels;
+type Action = keyof typeof russianActions;
+const englishActions: Record<Action, string> = {
+  "resource.register": "Register group",
+  "custody.intake": "Submit bot token",
+  "binding.stage": "Prepare bot connection",
+  "resource.control.verify": "Check bot permissions",
+  "binding.activate": "Activate bot connection",
+};
+
+const errors = {
+  expired: [
+    "Время подтверждения истекло. Обновите подключения.",
+    "Confirmation expired. Refresh connections.",
+  ],
+  receipt: [
+    "Срок квитанции истёк. Обновите подключения и передайте токен заново.",
+    "The token receipt expired. Refresh connections and submit the token again.",
+  ],
+  unsupported: [
+    "Устройство не поддерживает Ed25519 или недоступно защищённое хранилище браузера. Откройте проект на поддерживаемом устройстве.",
+    "Ed25519 or secure browser storage is unavailable. Open the project on a supported device.",
+  ],
+  mismatch: [
+    "Не удалось подтвердить устройство. Откройте проект в том же браузере на привязанном устройстве. Ключ не заменён.",
+    "Device verification failed. Use the same browser on the linked device. The key was not replaced.",
+  ],
+  access: [
+    " Проверьте также доступ и версию проекта.",
+    " Also check your access and the project version.",
+  ],
+  rejected: [
+    "Операция отклонена. Проверьте права и обновите подключения.",
+    "Action denied. Check your permissions and refresh connections.",
+  ],
+  unknown: [
+    "Результат операции не подтверждён. Обновите подключения перед новой попыткой.",
+    "The outcome is unknown. Refresh connections before trying again.",
+  ],
+  signing: [
+    "Результат подтверждения неизвестен. Действие не отправлено. Обновите подключения на привязанном устройстве.",
+    "Confirmation status is unknown. The action was not sent. Refresh connections on the linked device.",
+  ],
+  failed: [
+    "Подтверждение не получено. Проверьте доступ и данные, затем обновите подключения.",
+    "Confirmation failed. Check your access and details, then refresh connections.",
+  ],
+} as const;
+
+type ConnectionError = Exclude<keyof typeof errors, "access"> | "deviceAccess";
+
+// The device API supplies Russian messages without machine-readable error codes.
+function deviceError(message: string): ConnectionError {
+  if (message === errors.unsupported[0]) return "unsupported";
+  if (message === errors.mismatch[0]) return "mismatch";
+  if (message === errors.mismatch[0] + errors.access[0]) return "deviceAccess";
+  if (message === errors.receipt[0]) return "receipt";
+  return "failed";
+}
+
+function errorText(error: ConnectionError, en: boolean) {
+  const i = en ? 1 : 0;
+  return error === "deviceAccess"
+    ? errors.mismatch[i] + errors.access[i]
+    : errors[error][i];
+}
 type Request = {
   scope: { kind: string; tenant_id: string };
   request_id: string;
@@ -241,13 +312,15 @@ function ConnectionStep({
   openCommands: () => void;
   refresh: () => void;
 }) {
+  const en = useI18n().locale === "en";
+  const labels = en ? englishActions : russianActions;
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
   const [name, rename] = useDraft(`group:${project.project_id}`);
   const [chat, changeChat] = useDraft(
     `chat:${project.project_id}:${group?.resource_id ?? ""}`,
   );
   const [busy, wait] = useState(false);
-  const [error, fail] = useState("");
+  const [error, fail] = useState<ConnectionError | null>(null);
   const [phase, setPhase] = useState<
     "input" | "bind" | "sign" | "prove" | "approval" | "unknown"
   >("input");
@@ -270,7 +343,7 @@ function ConnectionStep({
         if (pending.current !== active || inFlight.current) return;
         pending.current = null;
         setPhase("unknown");
-        fail("Время подтверждения истекло. Обновите подключения.");
+        fail("expired");
       },
       Math.max(0, active.expires - Date.now()),
     );
@@ -310,36 +383,60 @@ function ConnectionStep({
   )
     return (
       <p role="alert">
-        Откройте активный личный проект после входа через Telegram.
+        {en
+          ? "Sign in with Telegram and open an active personal project."
+          : "Откройте активный личный проект после входа через Telegram."}
       </p>
     );
   if (deviceMode && group && group.role !== "PRIMARY")
-    return <p role="alert">Выберите основную группу проекта.</p>;
+    return (
+      <p role="alert">
+        {en
+          ? "Select the main group for this project."
+          : "Выберите основную группу проекта."}
+      </p>
+    );
   if (binding?.binding_state === "ACTIVE")
     return verified && deviceMode ? (
       <>
         <p role="status">
-          Группа подключена. Бот {binding.bot_id} активен, права проверены.
+          {en
+            ? `Group connected. Bot ${binding.bot_id} is active and its permissions are verified.`
+            : `Группа подключена. Бот ${binding.bot_id} активен, права проверены.`}
         </p>
-        <button onClick={openCommands}>Перейти к командам</button>
+        <button onClick={openCommands}>
+          {en ? "Go to commands" : "Перейти к командам"}
+        </button>
       </>
     ) : verified ? (
       <p role="status">
-        Группа подключена. Привязка бота {binding.bot_id} активна. Перейдите к
-        командам.
+        {en
+          ? `Group connected. Bot ${binding.bot_id} is active. Go to commands.`
+          : `Группа подключена. Привязка бота ${binding.bot_id} активна. Перейдите к командам.`}
       </p>
     ) : (
-      <p role="alert">Привязка активна, но права бота не подтверждены.</p>
+      <p role="alert">
+        {en
+          ? "The connection is active, but bot permissions are unverified."
+          : "Привязка активна, но права бота не подтверждены."}
+      </p>
     );
   if (project.connection_assurance_unavailable)
     return (
       <p role="status">
-        Чтобы подключить группу и бота, попросите администратора платформы
-        настроить подтверждение действий.
+        {en
+          ? "Ask a platform administrator to set up action confirmation before connecting your group and bot."
+          : "Чтобы подключить группу и бота, попросите администратора платформы настроить подтверждение действий."}
       </p>
     );
   if (binding && binding.binding_state !== "STAGED")
-    return <p role="alert">Проверьте состояние привязки.</p>;
+    return (
+      <p role="alert">
+        {en
+          ? "Check the bot connection status."
+          : "Проверьте состояние привязки."}
+      </p>
+    );
   const action: Action = !group
     ? "resource.register"
     : !binding
@@ -462,7 +559,7 @@ function ConnectionStep({
       field.value = "";
     inFlight.current = true;
     wait(true);
-    fail("");
+    fail(null);
     let sent = false;
     try {
       const checkReceipt = () => {
@@ -471,9 +568,7 @@ function ConnectionStep({
           action === "binding.stage" &&
           !fresh(receipt?.expires_at)
         )
-          throw new DeviceError(
-            "Срок квитанции истёк. Обновите подключения и передайте токен заново.",
-          );
+          throw new DeviceError(errors.receipt[0]);
       };
       checkReceipt();
       const current = pending.current;
@@ -591,17 +686,17 @@ function ConnectionStep({
       setPhase("unknown");
       fail(
         cause instanceof DeviceError
-          ? cause.message
+          ? deviceError(cause.message)
           : deviceMode &&
               sent &&
               isApiError(cause) &&
               (cause.httpStatus === 403 || cause.httpStatus === 409)
-            ? "Операция отклонена. Проверьте права и обновите подключения."
+            ? "rejected"
             : sent
-              ? "Результат операции не подтверждён. Обновите подключения перед новой попыткой."
+              ? "unknown"
               : deviceMode && phase === "sign"
-                ? "Результат подтверждения неизвестен. Действие не отправлено. Обновите подключения на привязанном устройстве."
-                : "Подтверждение не получено. Проверьте доступ и данные, затем обновите подключения.",
+                ? "signing"
+                : "failed",
       );
     } finally {
       inFlight.current = false;
@@ -615,22 +710,26 @@ function ConnectionStep({
         <p>
           {action === "binding.stage" && (
             <>
-              Токен принят. Подготовьте привязку бота {receipt?.bot_id} к
-              группе.{" "}
+              {en
+                ? `Token accepted. Prepare to connect bot ${receipt?.bot_id} to the group.`
+                : `Токен принят. Подготовьте привязку бота ${receipt?.bot_id} к группе.`}{" "}
             </>
           )}
           {action === "binding.activate" && (
             <>
-              Права бота проверены. Активируйте привязку, чтобы перейти к
-              командам.{" "}
+              {en
+                ? "Bot permissions verified. Activate the connection to access commands."
+                : "Права бота проверены. Активируйте привязку, чтобы перейти к командам."}{" "}
             </>
           )}
-          Вы сами подтверждаете действие на своём устройстве.
+          {en
+            ? "Confirm this action on your device."
+            : "Вы сами подтверждаете действие на своём устройстве."}
         </p>
       )}
       {phase === "input" && action === "resource.register" && (
         <label>
-          Название группы
+          {en ? "Group name" : "Название группы"}
           <input
             disabled={busy}
             required
@@ -642,7 +741,7 @@ function ConnectionStep({
       )}
       {phase === "input" && action === "custody.intake" && (
         <label>
-          Токен бота Telegram
+          {en ? "Telegram bot token" : "Токен бота Telegram"}
           <input
             disabled={busy}
             type="password"
@@ -654,7 +753,9 @@ function ConnectionStep({
       )}
       {phase === "input" && action === "resource.control.verify" && (
         <label>
-          Назначьте бота администратором группы и укажите ID чата Telegram
+          {en
+            ? "Make the bot a group admin and enter the Telegram chat ID"
+            : "Назначьте бота администратором группы и укажите ID чата Telegram"}
           <input
             disabled={busy}
             required
@@ -674,39 +775,55 @@ function ConnectionStep({
               disabled={busy}
               style={{ flex: "0 0 22px", width: 22, height: 22, margin: 0 }}
             />
-            Я администратор этой группы Telegram. Бот назначен администратором с
-            правом приглашать участников.
+            {en
+              ? "I am an admin of this Telegram group. The bot is an admin and can invite members."
+              : "Я администратор этой группы Telegram. Бот назначен администратором с правом приглашать участников."}
           </label>
         )}
       {phase === "bind" && (
         <p>
-          Привязать этот браузер к проекту «{project.name}»? Закрытый ключ
-          останется на устройстве. Привязка завершится при подтверждении
-          действия. При смене браузера или удалении данных потребуется
-          восстановление доступа.
+          {en
+            ? `Link this browser to “${project.name}”? The private key stays on this device. Confirm the action to finish linking. Switching browsers or clearing browser data will require account recovery.`
+            : `Привязать этот браузер к проекту «${project.name}»? Закрытый ключ останется на устройстве. Привязка завершится при подтверждении действия. При смене браузера или удалении данных потребуется восстановление доступа.`}
         </p>
       )}
       {phase === "sign" && (
         <p>
-          Проект «{project.name}», группа «
-          {group?.name ?? pending.current?.request.input.name}».
+          {en
+            ? `Project “${project.name}”, group “${group?.name ?? pending.current?.request.input.name}”.`
+            : `Проект «${project.name}», группа «${group?.name ?? pending.current?.request.input.name}».`}
           {action === "resource.control.verify" && (
-            <> Чат {pending.current?.request.input.provider_chat_id}.</>
+            <>
+              {" "}
+              {en ? "Chat" : "Чат"}{" "}
+              {pending.current?.request.input.provider_chat_id}.
+            </>
           )}
-          {binding && <> Бот {binding.bot_id}.</>}
-          {action === "binding.stage" && <> Бот {receipt?.bot_id}.</>} После
-          подтверждения устройство подпишет запрос, и действие будет отправлено
-          сразу.
+          {binding && (
+            <>
+              {" "}
+              {en ? "Bot" : "Бот"} {binding.bot_id}.
+            </>
+          )}
+          {action === "binding.stage" && (
+            <>
+              {" "}
+              {en ? "Bot" : "Бот"} {receipt?.bot_id}.
+            </>
+          )}{" "}
+          {en
+            ? "When you confirm, your device will sign the request and send it immediately."
+            : "После подтверждения устройство подпишет запрос, и действие будет отправлено сразу."}
         </p>
       )}
       {phase === "prove" && (
         <>
           <label>
-            Идентификатор фактора
+            {en ? "Factor ID" : "Идентификатор фактора"}
             <input disabled={busy} required name="factor" maxLength={128} />
           </label>
           <label>
-            Код подтверждения
+            {en ? "Confirmation code" : "Код подтверждения"}
             <input
               disabled={busy}
               required
@@ -719,11 +836,12 @@ function ConnectionStep({
       )}
       {phase === "approval" && (
         <p>
-          Дождитесь одобрения запроса {pending.current?.approval} уполномоченным
-          проверяющим. Затем выполните действие.
+          {en
+            ? `Wait for an authorized reviewer to approve request ${pending.current?.approval}, then proceed.`
+            : `Дождитесь одобрения запроса ${pending.current?.approval} уполномоченным проверяющим. Затем выполните действие.`}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{errorText(error, en)}</p>}
       {(phase === "bind" ||
         phase === "sign" ||
         phase === "prove" ||
@@ -737,7 +855,7 @@ function ConnectionStep({
             setPhase("input");
           }}
         >
-          Отменить действие
+          {en ? "Cancel action" : "Отменить действие"}
         </button>
       )}
       {phase !== "unknown" && (
@@ -746,15 +864,23 @@ function ConnectionStep({
           disabled={busy || (action === "resource.register" && !name.trim())}
         >
           {busy
-            ? "Проверяем…"
+            ? en
+              ? "Checking…"
+              : "Проверяем…"
             : phase === "bind"
-              ? "Привязать устройство"
+              ? en
+                ? "Link device"
+                : "Привязать устройство"
               : phase === "sign"
-                ? "Подтвердить: " + labels[action]
+                ? (en ? "Confirm: " : "Подтвердить: ") + labels[action]
                 : phase === "input"
-                  ? "Запросить подтверждение"
+                  ? en
+                    ? "Request confirmation"
+                    : "Запросить подтверждение"
                   : phase === "prove"
-                    ? "Подтвердить действие"
+                    ? en
+                      ? "Confirm action"
+                      : "Подтвердить действие"
                     : labels[action]}
         </button>
       )}
