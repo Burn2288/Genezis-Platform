@@ -3845,12 +3845,13 @@ pub(crate) fn handle_resource_register(
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
-    handle_resource_register_inner(authority, mgmt, step_up, actor, req_val, None)
+    handle_resource_register_inner(authority, mgmt, step_up, actor, req_val, None, Ok(()))
 }
 fn handle_resource_register_inner(
     authority: &mut AuthorityState, mgmt: &mut ManagementOpsState,
     step_up: &mut StepUpState, actor: &ActorContext<'_>, req_val: &Value,
     native: Option<&NativeManagementConsumption>,
+    growth: Result<(), ManagementError>,
 ) -> Result<ManagementOutcome, ManagementError> {
     ensure_not_bootstrap(actor)?;
     let req: ResourceRegisterRequest = serde_json::from_value(req_val.clone())
@@ -3926,6 +3927,8 @@ fn handle_resource_register_inner(
     )?;
     }
 
+    // Replay and authorization precede quota enforcement. Allocate no ID on denial.
+    growth?;
     let has_primary = mgmt
         .resources
         .values()
@@ -9562,7 +9565,16 @@ pub(crate) fn handle_live_resource_register(
     let native = consume_native_management_assurance(state, actor, uow, clock, "CR-01.resource.register.v1", request, mutation_receipt)?;
     let context = ActorContext { subject_id:actor.subject_id(), session_id:actor.session_id(), purpose:"STANDARD",
         now_secs:clock.value().timestamp(), session_expires_at_secs:actor.not_after().timestamp(), correlation_id:mutation_receipt };
-    let outcome = handle_resource_register_inner(&mut state.authority, &mut state.management_ops, &mut state.step_up, &context, request, Some(&native))?;
+    let growth = Ok(());
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    let growth = if native.tenant.starts_with("ft-project-")
+        && std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+    {
+        use super::portal::plans::ft::{Growth, check_growth};
+        check_growth(state, &native.tenant, context.now_secs, Growth::RegisterResource)
+            .map_err(|_| ManagementError::forbidden("FT_RESOURCE_QUOTA_EXCEEDED"))
+    } else { growth };
+    let outcome = handle_resource_register_inner(&mut state.authority, &mut state.management_ops, &mut state.step_up, &context, request, Some(&native), growth)?;
     let resource_id = outcome.envelope.pointer("/result/resource_id").and_then(Value::as_str).ok_or(ManagementError::invalid_state("REGISTERED_RESOURCE_RESULT_MISSING"))?;
     sync_native_resource_projection(state, &native.tenant, resource_id)?;
     Ok(outcome)

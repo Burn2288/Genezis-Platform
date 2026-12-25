@@ -2937,6 +2937,50 @@ impl BrowserSessionService {
             uow.commit_mfa(completion).await.map_err(|_| E::Unavailable("FT_CONNECTION_COMMIT_UNCERTAIN"))?;
             return Ok(BrowserHttpOutcome::ok(json!({"result":result,"correlation_id":corr})));
         }
+        if child_id == "FT.commands.v1" && body.len() <= 16384 {
+            #[derive(serde::Deserialize)]
+            struct Selector { op: String }
+            if let Ok(Selector { op }) = serde_json::from_slice(body) {
+                let operation = match op.as_str() {
+                    "factor_list" => Some("ft.factor.list.v1"),
+                    "factor_apply" => Some("ft.factor.apply.v1"),
+                    "factor_complete" => Some("ft.factor.complete.v1"),
+                    _ => None,
+                };
+                if let Some(operation) = operation {
+                    use crate::mfa::factors::{FactorError, personal};
+                    if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                        || session.telegram_user_id.is_none() || self.live_management.is_none()
+                    {
+                        return Err(E::Forbidden("FT_FACTOR_DENIED"));
+                    }
+                    let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                    let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| E::Unavailable("MFA_LOCK_FAILED"))?;
+                    let clock = uow.db_utc().await.map_err(|_| E::Unavailable("DB_CLOCK_FAILED"))?;
+                    let result = match personal::execute(&mut locked.state, &actor, &uow, &clock, body) {
+                        Ok(value) => value,
+                        Err(error) => {
+                            let _ = uow.rollback().await;
+                            return Err(match error {
+                                FactorError::InvalidInput => E::InvalidRequest("FT_FACTOR_INVALID"),
+                                FactorError::Conflict => E::VersionConflict("FT_FACTOR_CONFLICT"),
+                                FactorError::EntropyUnavailable => E::Unavailable("FT_FACTOR_UNAVAILABLE"),
+                                _ => E::Forbidden("FT_FACTOR_DENIED"),
+                            });
+                        }
+                    };
+                    if op == "factor_list" {
+                        uow.rollback().await.map_err(|_| E::Unavailable("FT_FACTOR_STORAGE"))?;
+                    } else {
+                        let (completion, _) = mfa_store::write_op(
+                            &mut uow, locked, operation, fresh_id("ft-factor")?, actor.session_id(),
+                        ).await.map_err(|_| E::Unavailable("FT_FACTOR_STORAGE"))?;
+                        uow.commit_mfa(completion).await.map_err(|_| E::Unavailable("FT_FACTOR_COMMIT_UNCERTAIN"))?;
+                    }
+                    return Ok(BrowserHttpOutcome::ok(json!({"result":result,"correlation_id":corr})));
+                }
+            }
+        }
         let mut value = if child_id == "FT.commands.v1" {
             let actor = if session.telegram_user_id.is_some() {
                 self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?

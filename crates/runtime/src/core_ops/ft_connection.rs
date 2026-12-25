@@ -121,6 +121,7 @@ fn current(
     let m = &state.management_ops;
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
+        crate::mfa::factors::personal::BEGIN | crate::mfa::factors::personal::REVOKE => None,
         // The dedicated intent builder validates the community and draft.
         "CR-04.form.publish.v1" | "CR-01.initial_spaces.publish.v1"
         | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
@@ -304,7 +305,11 @@ pub(crate) fn execute(
     {
         return Err(INVALID);
     }
-    let result = if env.command_id.starts_with("CR-06.migration.") {
+    use crate::mfa::factors::personal;
+    let factor = matches!(env.command_id.as_str(), personal::BEGIN | personal::REVOKE);
+    let result = if factor {
+        personal::intent(state, actor, uow, clock, &env.command_id, &request)
+    } else if env.command_id.starts_with("CR-06.migration.") {
         Ok(migration_intent(state, actor, uow, clock, &env.command_id, &request)?)
     } else if env.command_id == "CR-12.capability.invite.v1" {
         super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
@@ -343,6 +348,9 @@ pub(crate) fn execute(
     }
     let pin = Pin { scope, key };
     let connection = &mut state.ft_projects.connection;
+    if factor && connection.pins.get(&pin.scope.project) != Some(&pin) {
+        return Err(DENIED);
+    }
     let session = actor.session_id();
     let raw_digest = hash(raw.as_bytes());
     match (env.op.as_str(), env.challenge_id, env.signature) {

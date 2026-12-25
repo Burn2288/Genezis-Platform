@@ -67,6 +67,8 @@ function AutomaticTheme({ ru }: { ru: boolean }) {
   );
 }
 
+import { PersonalFactors } from "../components/PersonalFactors";
+
 export interface SettingsViewProps {
   onBack?: () => void;
 }
@@ -370,6 +372,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
       </form>
       {operatorUI && authenticated && <ProfilePrivacySettings locale={locale} />}
+      {operatorUI && authenticated && <PersonalFactors ru={locale === "ru"} />}
       {operatorUI && authenticated && (
         <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
       )}

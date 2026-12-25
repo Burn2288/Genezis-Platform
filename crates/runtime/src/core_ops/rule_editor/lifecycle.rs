@@ -290,6 +290,11 @@ fn execute_rule_lifecycle(
         }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         LifecycleStore::Device(state, actor, intent) => {
+            if op != LifecycleOp::Disable {
+                use crate::core_ops::portal::plans::ft::{Growth, check_growth};
+                check_growth(state, &tenant_id, ctx.now_secs, Growth::Publish(&req.input.rule_id))
+                    .map_err(|_| RuleEditorError::forbidden("FT_RULE_QUOTA_EXCEEDED"))?;
+            }
             let denied = || RuleEditorError::step_up_required("FT_RULE_PROOF_REQUIRED");
             let proof = req.security_references.as_ref()
                 .and_then(|refs| refs.proof_id.as_deref()).ok_or_else(denied)?;
