@@ -96,8 +96,10 @@ impl LifecycleOp {
 // Shared Lifecycle Execution Engine
 // ============================================================================
 
+#[allow(clippy::too_many_arguments)]
 fn execute_rule_lifecycle(
     op: LifecycleOp,
+    personal: bool,
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
     step_up: &mut StepUpState,
@@ -259,7 +261,14 @@ fn execute_rule_lifecycle(
         }
     };
 
-    // Consume single-use intent-bound Step-Up proof (`require_target_match: false`).
+    // Personal targets must match the exact saved version. Rule IDs are
+    // unique and immutable across resources. Keep the CR-14 target <=128 chars.
+    let target = if personal {
+        use sha2::{Digest, Sha256};
+        format!("rule-v{}-{:x}", req.expected_version, Sha256::digest(req.input.rule_id.as_bytes()))
+    } else {
+        req.input.rule_id.clone()
+    };
     let _consumed_proof_id = consume_rule_step_up(
         mgmt,
         step_up,
@@ -267,8 +276,8 @@ fn execute_rule_lifecycle(
         ctx,
         &tenant_id,
         cmd_id,
-        Some(&req.input.rule_id),
-        false,
+        Some(&target),
+        personal,
     )?;
 
     // Build new monotonic forward immutable version snapshot (`new_ver = current_version + 1 >= 2`).
@@ -307,6 +316,8 @@ fn execute_rule_lifecycle(
         rule_mut.latest_state = new_state;
         if matches!(op, LifecycleOp::Publish | LifecycleOp::Rollback) {
             rule_mut.published_version = Some(new_ver);
+        } else if personal {
+            rule_mut.published_version = None;
         }
     }
 
@@ -374,6 +385,24 @@ fn execute_rule_lifecycle(
 // Public Contract Handlers (`CR-09.rule.{publish,rollback,disable}.v1`)
 // ============================================================================
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(super) fn handle_personal(
+    child_id: &str,
+    authority: &AuthorityState,
+    mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
+    rule_editor: &mut RuleEditorState,
+    ctx: &RuleEditorContext<'_>,
+    request: &Value,
+) -> Result<RuleEditorOutcome, RuleEditorError> {
+    let op = match child_id {
+        CMD_RULE_PUBLISH => LifecycleOp::Publish,
+        CMD_RULE_DISABLE => LifecycleOp::Disable,
+        _ => return Err(RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED")),
+    };
+    execute_rule_lifecycle(op, true, authority, mgmt, step_up, rule_editor, ctx, request)
+}
+
 /// Handles `CR-09.rule.publish.v1` (`rule.publish`, Step-Up required).
 pub fn handle_rule_publish(
     authority: &AuthorityState,
@@ -385,6 +414,7 @@ pub fn handle_rule_publish(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Publish,
+        false,
         authority,
         mgmt,
         step_up,
@@ -405,6 +435,7 @@ pub fn handle_rule_rollback(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Rollback,
+        false,
         authority,
         mgmt,
         step_up,
@@ -425,6 +456,7 @@ pub fn handle_rule_disable(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Disable,
+        false,
         authority,
         mgmt,
         step_up,

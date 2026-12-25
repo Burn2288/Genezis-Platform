@@ -396,14 +396,21 @@ pub(crate) async fn dispatch_personal(
     request: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     use super::{entry::model::{EntryControlState, ResourceEntryMeta, ResourceKind}, ft_commands, ft_projects};
-    use model::{RuleEditorCapability::{RuleDraft, RulePreview, RuleRead}, RuleSampleEvent};
+    use model::{RuleEditorCapability::{RuleDisable, RuleDraft, RulePreview, RulePublish, RuleRead}, RuleSampleEvent};
     let denied = || RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED");
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     let scope = &request["scope"];
     let id = scope["resource_id"].as_str().ok_or_else(denied)?;
     let now = clock.value().timestamp();
-    if !matches!(child_id, "CR-09.rule.projection.v1" | "CR-09.rule.draft.save.v1" | "CR-09.rule.preview.v1")
-        || !ft_projects::is_personal_project(state, tenant)
+    let capability = match child_id {
+        "CR-09.rule.projection.v1" => RuleRead,
+        "CR-09.rule.draft.save.v1" => RuleDraft,
+        "CR-09.rule.preview.v1" => RulePreview,
+        "CR-09.rule.publish.v1" => RulePublish,
+        "CR-09.rule.disable.v1" => RuleDisable,
+        _ => return Err(denied()),
+    };
+    if !ft_projects::is_personal_project(state, tenant)
         || ctx.session_purpose != "STANDARD" || ctx.session_expires_at_secs <= now
         || actor.subject_id() != ctx.subject_id || actor.audience() != ctx.audience_bot_id
         || scope["kind"] != "TENANT" || scope["tenant_id"] != tenant
@@ -417,14 +424,9 @@ pub(crate) async fn dispatch_personal(
     authz::require_rule_capability(
         &state.authority, &state.rule_editor, tenant, ctx.subject_id, RuleRead, now,
     )?;
-    if child_id == "CR-09.rule.draft.save.v1" {
+    if capability != RuleRead {
         authz::require_rule_capability(
-            &state.authority, &state.rule_editor, tenant, ctx.subject_id, RuleDraft, now,
-        )?;
-    }
-    if child_id == "CR-09.rule.preview.v1" {
-        authz::require_rule_capability(
-            &state.authority, &state.rule_editor, tenant, ctx.subject_id, RulePreview, now,
+            &state.authority, &state.rule_editor, tenant, ctx.subject_id, capability, now,
         )?;
     }
     let record = state.byob.resources.records.get(id).ok_or_else(denied)?;
@@ -449,6 +451,15 @@ pub(crate) async fn dispatch_personal(
         &state.byob, record, managed.evidence_id.as_deref().ok_or_else(denied)?,
         provider, actor, uow, clock.value(),
     ).map_err(|_| denied())?;
+    if matches!(capability, RulePublish | RuleDisable) {
+        // CR-14 issued this proof to the authenticated parent browser session.
+        // The selected project actor and live group were verified above.
+        let browser = RuleEditorContext { now_secs: now, ..ctx.clone() };
+        return lifecycle::handle_personal(
+            child_id, &state.authority, &mut state.management_ops, &mut state.step_up,
+            &mut state.rule_editor, &browser, request,
+        );
+    }
     let mut entry = EntryControlState::default();
     entry.resource_meta.insert(id.into(), ResourceEntryMeta {
         resource_id: id.into(), tenant_id: tenant.into(),

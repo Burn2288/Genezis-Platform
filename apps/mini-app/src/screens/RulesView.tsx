@@ -415,7 +415,8 @@ export function RulesView(props: RulesViewProps) {
 
   const effectivePermitted = useMemo(() => {
     if (pinned) return new Set((projection?.permitted_actions ?? [])
-      .filter((a) => a === "rule.read" || a === "rule.draft" || a === "rule.preview"));
+      .filter((a) => a === "rule.read" || a === "rule.draft" || a === "rule.preview" ||
+        a === "rule.publish" || a === "rule.disable"));
     const set = new Set<string>(permittedActions);
     if (projection) {
       for (const action of projection.permitted_actions) {
@@ -459,11 +460,21 @@ export function RulesView(props: RulesViewProps) {
   const parsedDraft = editorMode === "ADVANCED"
     ? parseAdvancedJsonToSpec(advancedJsonText, activeResourceId) : null;
   const candidate = parsedDraft ? (parsedDraft.ok ? parsedDraft.spec : null) : draftSpec;
-  const valid = !!candidate && validDraft(candidate) &&
+  const correctId = !pinned || (activeRule ? candidate?.ruleId.trim() === activeRule.rule_id
+    : !projection?.rules.some(r => r.rule_id === candidate?.ruleId.trim()));
+  const valid = correctId && !!candidate && validDraft(candidate) &&
     (editorMode !== "SIMPLE" || isComplexPredicate || !invalidSimpleText(draftSpec));
   const saved = activeRule?.versions.find(v => v.version === activeRule.current_version);
   const savedMatches = valid && !!saved && !!candidate && sameDraft(saved.spec, candidate);
   const previewReady = canPreview && savedMatches && selectedSampleIds.length > 0 && !isOffline;
+
+  const publishReady = canPublish && savedMatches && saved?.state === "DRAFT";
+  const disableReady = canDisable && !!saved && saved.state !== "DISABLED" &&
+    !!candidate && sameDraft(saved.spec, candidate);
+
+  useEffect(() => {
+    setStepUpProofId("");
+  }, [projection, selectedRuleId, draftSpec, advancedJsonText]);
 
   const handleSelectResource = (nextResourceId: string) => {
     selectedResourceRef.current = nextResourceId;
@@ -687,15 +698,22 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleMintStepUpProof = async (commandId: RuleStepUpCommandId) => {
-    if (isOffline || mutating) {
-      return;
-    }
+    if (isOffline || mutating || !activeRule) return;
+    if (commandId === "CR-09.rule.publish.v1" ? !publishReady :
+        commandId === "CR-09.rule.disable.v1" ? !disableReady : !canRollback) return;
     setMutating(true);
+    setStepUpProofId("");
     setFeedback(null);
     setError(null);
 
     try {
-      const targetId = activeRule?.rule_id || draftSpec.ruleId.trim() || undefined;
+      let targetId = activeRule.rule_id;
+      if (pinned) {
+        // Match the version-bound personal target in rule_editor/lifecycle.rs.
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(targetId));
+        const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+        targetId = `rule-v${activeRule.current_version}-${hex}`;
+      }
       const proofId = await mintRuleStepUpProof(activeTenantId, commandId, targetId);
       setStepUpProofId(proofId);
       setFeedback(copy.feedback.stepUpMinted);
@@ -706,39 +724,40 @@ export function RulesView(props: RulesViewProps) {
     }
   };
 
-  const handlePublish = async (proofId: string) => {
-    if (isOffline || mutating || !canPublish || !activeRule) {
-      return;
-    }
+  const changeLifecycle = async (publish: boolean, proofId: string) => {
+    if (isOffline || mutating || !activeRule || !saved || !proofId ||
+        proofId !== stepUpProofId.trim() || !(publish ? publishReady : disableReady)) return;
+    const { rule_id: ruleId, current_version: current, resource_id: resourceId } = activeRule;
+    const state = publish ? "PUBLISHED" : "DISABLED";
+    const version = current + 1;
     setMutating(true);
+    setStepUpProofId("");
     setFeedback(null);
     setError(null);
-
     try {
-      const res = await publishRuleVersion(activeTenantId, {
-        ruleId: activeRule.rule_id,
-        ruleVersion: Math.max(1, activeRule.current_version),
-        expectedVersion: Math.max(1, activeRule.current_version),
-        stepUpProofId: proofId,
-        resourceId: activeRule.resource_id,
+      const change = publish ? publishRuleVersion : disableRuleVersion;
+      const { result } = await change(activeTenantId, {
+        ruleId, ruleVersion: current, expectedVersion: current, stepUpProofId: proofId, resourceId,
       });
-      setStepUpProofId("");
-      setFeedback(`${copy.feedback.publishedPrefix} v${res.result.version}`);
-      announce(copy.announcements.published);
-      await loadWorkspace({
-        resourceId: activeResourceId,
-        preferredRuleId: activeRule.rule_id,
-        syncDraftFromServer: true,
-        silent: true,
+      const read = await loadWorkspace({
+        resourceId, preferredRuleId: ruleId, syncDraftFromServer: true, silent: true,
       });
+      const updated = read?.rules.find(r => r.rule_id === ruleId && r.resource_id === resourceId);
+      const snapshot = updated?.versions.find(v => v.version === version);
+      const expected = { ...saved.spec, version, enabled: publish ? saved.spec.enabled : false };
+      if (result.rule_id !== ruleId || result.version !== version || result.state !== state ||
+          result.evaluation !== "NOT_EVALUATED" || updated?.current_version !== version ||
+          updated.latest_state !== state || snapshot?.state !== state || !sameDraft(snapshot.spec, expected) ||
+          (publish ? updated.published_version !== version : pinned && updated.published_version != null)) {
+        setError(locale === "ru" ? "Изменение не подтверждено. Обновите список правил."
+          : "Change not confirmed. Refresh the rule list.");
+        return;
+      }
+      setFeedback(`${publish ? copy.feedback.publishedPrefix : copy.feedback.disabledPrefix} v${version}`);
+      announce(publish ? copy.announcements.published : copy.announcements.disabled);
     } catch (err) {
       if (isApiError(err) && err.code === "VERSION_CONFLICT") {
-        await loadWorkspace({
-          resourceId: activeResourceId,
-          preferredRuleId: activeRule.rule_id,
-          syncDraftFromServer: true,
-          silent: true,
-        });
+        await loadWorkspace({ resourceId, preferredRuleId: ruleId, syncDraftFromServer: true, silent: true });
       }
       setError(mapActionError(err));
     } finally {
@@ -765,46 +784,6 @@ export function RulesView(props: RulesViewProps) {
       setStepUpProofId("");
       setFeedback(`${copy.feedback.rolledBackPrefix} v${res.result.version}`);
       announce(copy.announcements.rolledBack);
-      await loadWorkspace({
-        resourceId: activeResourceId,
-        preferredRuleId: activeRule.rule_id,
-        syncDraftFromServer: true,
-        silent: true,
-      });
-    } catch (err) {
-      if (isApiError(err) && err.code === "VERSION_CONFLICT") {
-        await loadWorkspace({
-          resourceId: activeResourceId,
-          preferredRuleId: activeRule.rule_id,
-          syncDraftFromServer: true,
-          silent: true,
-        });
-      }
-      setError(mapActionError(err));
-    } finally {
-      setMutating(false);
-    }
-  };
-
-  const handleDisable = async (proofId: string) => {
-    if (isOffline || mutating || !canDisable || !activeRule) {
-      return;
-    }
-    setMutating(true);
-    setFeedback(null);
-    setError(null);
-
-    try {
-      const res = await disableRuleVersion(activeTenantId, {
-        ruleId: activeRule.rule_id,
-        ruleVersion: Math.max(1, activeRule.current_version),
-        expectedVersion: Math.max(1, activeRule.current_version),
-        stepUpProofId: proofId,
-        resourceId: activeRule.resource_id,
-      });
-      setStepUpProofId("");
-      setFeedback(`${copy.feedback.disabledPrefix} v${res.result.version}`);
-      announce(copy.announcements.disabled);
       await loadWorkspace({
         resourceId: activeResourceId,
         preferredRuleId: activeRule.rule_id,
@@ -1163,7 +1142,9 @@ export function RulesView(props: RulesViewProps) {
 
               <div style={{ minWidth: 0 }}>
                 <p role="status" data-testid="rule-validation">
-                  {!valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : copy.errors.invalidRuleSpec)
+                  {!correctId ? (locale === "ru" ? "Выберите правило из списка для изменения или задайте новый ID при создании."
+                    : "Select a rule to edit it or use a new ID when creating a rule.")
+                    : !valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : copy.errors.invalidRuleSpec)
                     : !savedMatches ? (locale === "ru"
                       ? "Структура проверена. Сохраните черновик для проверки на сервере и предпросмотра."
                       : "Structure checked. Save the draft for server validation and preview.")
@@ -1171,6 +1152,13 @@ export function RulesView(props: RulesViewProps) {
                     : !selectedSampleIds.length ? (locale === "ru" ? "Выберите тестовое событие." : "Select a sample event.")
                     : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + saved?.version}
                 </p>
+                {pinned && activeRule && <p className="text-xs" data-testid="rule-published-version">
+                  {locale === "ru" ? "Опубликованная версия " : "Published version "}
+                  {activeRule.published_version == null ? "—" : "v" + activeRule.published_version}
+                  {canDraft && (locale === "ru"
+                    ? ". Сохранение изменений создаёт черновик. Для публикации нужен отдельный Step-Up."
+                    : ". Saving changes creates a draft. Publishing requires a separate Step-Up.")}
+                </p>}
                 <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
@@ -1182,18 +1170,19 @@ export function RulesView(props: RulesViewProps) {
                   effectsEmittedCount={projection.effects_emitted_count}
                   auditLog={projection.audit_log}
                   canPreview={previewReady}
-                  canPublish={canPublish && !isOffline}
+                  personal={!!pinned}
+                  canPublish={publishReady && !isOffline}
                   canRollback={canRollback && !isOffline}
-                  canDisable={canDisable && !isOffline}
+                  canDisable={disableReady && !isOffline}
                   busy={mutating}
                   stepUpProofId={stepUpProofId}
                   onChangeStepUpProofId={setStepUpProofId}
                   onMintStepUpProof={handleMintStepUpProof}
                   onToggleSampleId={handleToggleSampleId}
                   onRunPreview={handleRunPreview}
-                  onPublish={handlePublish}
+                  onPublish={id => changeLifecycle(true, id)}
                   onRollback={handleRollback}
-                  onDisable={handleDisable}
+                  onDisable={id => changeLifecycle(false, id)}
                 />
               </div>
             </div>
