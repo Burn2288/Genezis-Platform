@@ -61,6 +61,7 @@ use super::*;
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
+    input: Option<Value>,
     request_id: String,
     operation: String,
     target_id: Option<String>,
@@ -110,7 +111,11 @@ impl Request {
         {
             return Err(invalid);
         }
+        if (op == "support") != self.input.is_some() {
+            return Err(invalid);
+        }
         let mutation = match op {
+            "support" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
@@ -373,7 +378,7 @@ impl BrowserSessionService {
             }
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
-            let payload = if req.operation == "bots" {
+            let payload = if matches!(req.operation.as_str(), "bots" | "support") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -399,6 +404,18 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if matches!(req.operation.as_str(), "context" | "support") {
+                use crate::core_ops::portal::support::platform;
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                if req.operation == "support" {
+                    let input = req.input.as_ref().ok_or(E::InvalidRequest("SUPPORT_INPUT_REQUIRED"))?;
+                    value = platform::read(&locked.state, &session.subject_id, now, &value, input)
+                        .map_err(|_| E::Forbidden("PLATFORM_SUPPORT_DENIED"))?;
+                } else {
+                    let visible = platform::available(&locked.state, &session.subject_id, now, &value);
+                    value["support_available"] = json!(visible);
+                }
+            }
             if req.operation == "bots" {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 value = bot_registry(&locked.state, &session.subject_id, now, &req, &value)?;

@@ -180,5 +180,27 @@ BEGIN
  THEN RAISE EXCEPTION 'legacy projection or nonempty history'; END IF;
 END $$;
 ROLLBACK;
+
+-- Operational review must require a current grant and an independent event.
+BEGIN;
+INSERT INTO ft_platform.audit(actor,request_id,operation,target,previous,result)
+ VALUES ('fixture-a','independent-review','grant','fixture-b',NULL,'{}');
+SET LOCAL ROLE genezis_runtime;
+DO $review$
+DECLARE
+ ev bigint := (SELECT seq FROM ft_platform.audit WHERE request_id='independent-review');
+ own_event bigint := (SELECT seq FROM ft_platform.audit WHERE request_id='g');
+ request jsonb := jsonb_build_object('operation','review','event_seq',ev,'request_id','review-1');
+BEGIN
+ IF ft_platform.dispatch('s2','1',request) IS DISTINCT FROM 'denied'
+ THEN RAISE EXCEPTION 'unexpected review capability'; END IF;
+ IF (ft_platform.dispatch('s1','1','{"operation":"change","request_id":"review-grant","target_id":"subj-tg-2","expected_version":1,"rights":["registry.read","audit.read","audit.review"]}')::jsonb->'rights' ? 'audit.review') IS NOT TRUE
+ THEN RAISE EXCEPTION 'review grant not applied'; END IF;
+ IF ft_platform.dispatch('s2','1',request || jsonb_build_object('event_seq',own_event)) IS DISTINCT FROM 'conflict'
+ THEN RAISE EXCEPTION 'cannot review own grant'; END IF;
+ IF ft_platform.dispatch('s2','1',request)::jsonb->>'reviewer' IS DISTINCT FROM 'subj-tg-2'
+ THEN RAISE EXCEPTION 'independent review failed'; END IF;
+END $review$;
+ROLLBACK;
 SQL
 echo FT_UPDATE_DB_PG16_OK

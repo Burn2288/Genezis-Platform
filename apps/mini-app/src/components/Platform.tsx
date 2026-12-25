@@ -1,6 +1,7 @@
 import { readDiagnostics } from "../api/management";
 import type { DiagnosticsReadResult } from "../api/types";
 import { useI18n } from "../i18n";
+import { PlatformSupport } from "./PlatformSupport";
 import { useDraft } from "./sessionDraft";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
@@ -287,6 +288,7 @@ type Event = {
   result: Admin;
 };
 type Context = {
+  support_available?: boolean;
   subject_id: string;
   global_owner: boolean;
   rights: string[];
@@ -390,7 +392,7 @@ export function Platform({
   leave: () => void;
   refresh: () => void;
 }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
   const session = useSession();
   const owner =
     context.rights.includes("registry.read") &&
@@ -632,6 +634,9 @@ export function Platform({
             <span aria-hidden="true">{overview ? "−" : "+"}</span>
           </button>
           {overview && <Overview />}
+          {context.support_available === true && (
+            <PlatformSupport key={context.subject_id} locale={locale} subjectId={context.subject_id} />
+          )}
           <button
             className="at-link"
             disabled={busy || older || !!error}
