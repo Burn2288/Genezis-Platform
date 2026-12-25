@@ -5,7 +5,7 @@ export type Target = {
   binding_id: string;
   resource_id: string;
 };
-type Action = "save" | "enable" | "disable";
+type Action = "save" | "enable" | "disable" | "delete";
 type Event = {
   name: string;
   version: number;
@@ -34,7 +34,7 @@ type View = Target & {
 export type Change =
   | { op: "list" }
   | { op: "save"; name: string; reply: string; expected_version: number }
-  | { op: "enable" | "disable"; name: string; expected_version: number };
+  | { op: "enable" | "disable" | "delete"; name: string; expected_version: number };
 const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
 export const validName = (v: string) =>
   text(v) && /^\/[a-z0-9_]{1,32}$/.test(v);
@@ -56,9 +56,9 @@ function validRevision(r: Revision) {
   return (
     validEvent(r) &&
     text(r.actor) &&
-    validReply(r.reply) &&
+    (r.op === "delete" ? r.reply === "" && !r.enabled : validReply(r.reply)) &&
     typeof r.enabled === "boolean" &&
-    ["save", "enable", "disable"].includes(r.op)
+    ["save", "enable", "disable", "delete"].includes(r.op)
   );
 }
 
@@ -67,7 +67,7 @@ export async function commands(
   change: Change,
   before: Revision | undefined,
   signal: AbortSignal,
-) {
+): Promise<View> {
   const v = await ftRequest<View>("commands", { ...target, ...change }, signal);
   if (
     v.project_id !== target.project_id ||
@@ -87,7 +87,9 @@ export async function commands(
       r.version !== (prior?.version ?? 0) + 1 ||
       (r.op === "save"
         ? r.enabled !== (prior?.enabled ?? false)
-        : !prior ||
+        : r.op === "delete"
+          ? !prior || prior.op === "delete"
+          : !prior || prior.op === "delete" ||
           r.reply !== prior.reply ||
           r.enabled === prior.enabled ||
           r.enabled !== (r.op === "enable"))
@@ -96,16 +98,17 @@ export async function commands(
     versions.set(r.operation_id, r);
     latest.set(r.name, r);
   }
+  const live = [...latest.values()].filter((r) => r.op !== "delete");
   if (
-    v.commands.length !== latest.size ||
-    new Set(v.commands.map((r) => r.name)).size !== latest.size
+    v.commands.length !== live.length ||
+    new Set(v.commands.map((r) => r.name)).size !== live.length
   )
     throw Error();
   for (const r of v.commands) {
     const last = latest.get(r.name);
     if (
       !validRevision(r) ||
-      !last ||
+      !last || last.op === "delete" ||
       (
         [
           "name",
@@ -153,7 +156,7 @@ export async function commands(
       !saved ||
       saved.op !== change.op ||
       saved.version !== change.expected_version + 1 ||
-      saved.reply !== (change.op === "save" ? change.reply : before?.reply) ||
+      saved.reply !== (change.op === "save" ? change.reply : change.op === "delete" ? "" : before?.reply) ||
       saved.enabled !==
         (change.op === "save"
           ? (before?.enabled ?? false)
@@ -161,6 +164,16 @@ export async function commands(
       (before && versions.get(before.operation_id)?.name !== before.name)
     )
       throw Error();
+    // A mutation response alone does not establish durable state.
+    if (signal.aborted) throw Error();
+    const read = await commands(target, { op: "list" }, undefined, signal);
+    const confirmed = [...read.history].reverse().find((r) => r.name === change.name);
+    if (!confirmed || confirmed.operation_id !== saved.operation_id ||
+        confirmed.version !== saved.version || confirmed.actor !== saved.actor ||
+        confirmed.op !== saved.op || confirmed.reply !== saved.reply ||
+        confirmed.enabled !== saved.enabled || confirmed.at !== saved.at)
+      throw Error();
+    return read;
   }
   return v;
 }

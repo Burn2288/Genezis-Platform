@@ -1,4 +1,5 @@
 """Run after npm run build with Python Playwright and Chromium. All responses are local fixtures."""
+import sys
 from shutil import which
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
@@ -75,12 +76,16 @@ with sync_playwright() as p:
             if op == 'save':
                 expected['reply'] = reply
         assert q == expected, q
+        if fault == 'forbidden':
+            return r.fulfill(status=403, json={})
         if fault == 'conflict':
             return r.fulfill(status=409, json={})
-        if op != 'list' and not fault:
+        if op != 'list' and fault in (None, 'stale-read'):
             enabled = op=='enable' or (op=='save' and bool(rows) and rows[-1]['enabled'])
-            rows.append(dict(name='/hello', version=len(rows)+1, actor='test', op=op, reply=reply,
+            rows.append(dict(name='/hello', version=len(rows)+1, actor='test', op=op, reply='' if op=='delete' else reply,
                              enabled=enabled, operation_id=str(len(rows)), at=1740000000+len(rows)))
+        if op == 'list' and fault == 'stale-read':
+            rows = rows[:-1]
         log = [dict(status='SUCCESS', **{k:v for k,v in row.items() if k not in ('reply','enabled')})
                for row in rows]
         if len(rows)>=3:
@@ -98,7 +103,7 @@ with sync_playwright() as p:
                                     finished_at=1740000110+i,message_id=100+i if sent else None))
         if fault=='wrong':
             target['resource_id']='other'
-        return ok(dict(**target, commands=rows[-1:], history=rows, operations=log))
+        return ok(dict(**target, commands=[v for v in rows[-1:] if v["op"]!="delete"], history=rows, operations=log))
 
     history = {'1':[], '2':[]}
     calls = []
@@ -150,6 +155,48 @@ with sync_playwright() as p:
     assert page.locator('details').count()>=3
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not polls
+    if '--lifecycle' in sys.argv:
+        assert calls == ['list','save','list','save','list','save','list','enable','list'], calls
+        click('Изменить ответ')
+        reply = 'Изменено после включения'
+        page.locator('textarea').fill(reply)
+        click('Сохранить команду')
+        shown('Команда сохранена')
+        assert page.get_by_role('button', name='Отключить', exact=True).count()
+        click('Отключить')
+        shown('Команда отключена')
+        click('Удалить команду')
+        click('Отмена')
+        assert calls[-4:] == ['save','list','disable','list']
+        click('Удалить команду')
+        fault = 'forbidden'
+        click('Подтвердить удаление')
+        shown('Нет доступа')
+        assert len(history['1']) == 5 and not page.locator('details').count()
+        fault = None
+        click(refresh)
+        click('Удалить команду')
+        click('Подтвердить удаление')
+        shown('Команда удалена')
+        assert calls[-2:] == ['delete','list']
+        select.select_option('b2')
+        shown('Команд пока нет')
+        assert not page.locator('details').count()
+        select.select_option('b1')
+        shown('/hello · v6 · Удаление')
+        assert not page.get_by_role('button', name='Включить', exact=True).count()
+        page.get_by_placeholder('/help').fill('/hello')
+        page.locator('textarea').fill(reply)
+        click('Сохранить команду')
+        shown('Команда сохранена')
+        assert history['1'][-1]['version'] == 7 and not history['1'][-1]['enabled']
+        fault = 'stale-read'
+        click('Включить')
+        shown('Результат изменения неизвестен')
+        assert calls[-2:] == ['enable','list'] and not polls and not errors
+        print('PASS lifecycle', calls)
+        b.close()
+        sys.exit(0)
     baseline=calls[:]
     page.locator('textarea').fill('Черновик')
     def begin():
@@ -282,5 +329,5 @@ with sync_playwright() as p:
     select.select_option('b2')
     shown('Команд пока нет')
     assert not page.locator('[data-phase]').count()
-    assert not errors and baseline+calls[after_watch:]==['list','save','save','list','save','enable','list','disable','enable','list','list','list'], (errors,calls)
+    assert not errors and baseline+calls[after_watch:]==['list','save','list','save','list','save','list','enable','list','list','disable','list','enable','list','list','list'], (errors,calls)
     print('PASS FT.commands', calls)
