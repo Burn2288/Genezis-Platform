@@ -259,6 +259,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     if origin.activation.is_some()
         || state.migration.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
         || state.spaces.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
+        || state.rule_editor.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
         || state.access_queue.subject_capabilities.keys().any(|key| key.starts_with(&prefix))
         || state.portal.capabilities.keys().any(|key| key.starts_with(&prefix))
         || state.portal.plans.contains_key(id)
@@ -378,7 +379,16 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     use crate::core_ops::spaces::model::SpaceCapability;
     state.portal.grant_capabilities(id, owner, &[PortalCapability::PortalPlanRead]);
     state.access_queue.grant_capabilities(id, owner, &["access.read"]);
-    state.spaces.grant_capabilities(id, owner, &[SpaceCapability::SpaceList]);
+    state.spaces.grant_capabilities(id, owner, &[
+        SpaceCapability::SpaceList,
+        SpaceCapability::CommunityInitialSpacesRead,
+        SpaceCapability::CommunityInitialSpacesPublish,
+    ]);
+    use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+    state.rule_editor.grant_capabilities(id, owner, &[
+        Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
+        Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
+    ]);
     state.migration.grant_capabilities(
         id, owner, &[MigrationCapability::MigrationRead, MigrationCapability::MigrationManage],
     );
@@ -520,10 +530,15 @@ mod tests {
 
     #[test]
     fn onboarding_is_personal_and_reopen_preserves_revocation() {
+        use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+        use crate::core_ops::spaces::model::SpaceCapability as Space;
         use crate::core_ops::portal::model::PortalCapability::{PortalPlanRead, PortalPlanManage};
         use crate::core_ops::migration::model::MigrationCapability::{MigrationManage, MigrationRead};
         use crate::core_ops::spaces::model::SpaceCapability::SpaceList;
         let (mut state, id) = draft();
+        let mut occupied = state.clone();
+        occupied.rule_editor.grant_capabilities(&id, "foreign", &[Rule::RuleRead]);
+        reject(&mut occupied, OWNER, &id, 1, DENIED);
         let mut conflict = state.clone();
         conflict.migration.grant_capabilities(&id, "foreign", &[MigrationRead]);
         reject(&mut conflict, OWNER, &id, 1, DENIED);
@@ -541,6 +556,18 @@ mod tests {
         assert!(!state.access_queue.has_capability(&id, OWNER, "request.override"));
         assert!(!state.access_queue.has_capability(&id, "foreign", "access.read"));
         assert!(state.spaces.has_capability(&id, OWNER, SpaceList));
+        for cap in [Space::CommunityInitialSpacesRead, Space::CommunityInitialSpacesPublish] {
+            assert!(state.spaces.has_capability(&id, OWNER, cap));
+            assert!(!state.spaces.has_capability(&id, "foreign", cap));
+        }
+        assert!(!state.spaces.has_capability(&id, OWNER, Space::AccessManage));
+        for cap in Rule::ALL {
+            assert!(state.rule_editor.has_capability(&id, OWNER, cap));
+            assert!(!state.rule_editor.has_capability(&id, "foreign", cap));
+            assert!(!state.rule_editor.has_capability("other", OWNER, cap));
+        }
+        state.rule_editor.revoke_capability(&id, OWNER, Rule::RuleRollback);
+        state.spaces.revoke_capability(&id, OWNER, Space::CommunityInitialSpacesPublish);
         assert!(!state.spaces.has_capability(&id, "foreign", SpaceList));
         state.spaces.revoke_capability(&id, OWNER, SpaceList);
         state.access_queue.revoke_capability(&id, OWNER, "access.read");
@@ -552,6 +579,8 @@ mod tests {
         }
         activate_personal(&mut state, OWNER, &id, 2, 12).unwrap();
         assert!(!state.spaces.has_capability(&id, OWNER, SpaceList));
+        assert!(!state.rule_editor.has_capability(&id, OWNER, Rule::RuleRollback));
+        assert!(!state.spaces.has_capability(&id, OWNER, Space::CommunityInitialSpacesPublish));
         assert!(!state.access_queue.has_capability(&id, OWNER, "access.read"));
         assert!(!state.portal.has_capability(&id, OWNER, PortalPlanRead));
         assert!(!state.migration.has_capability(&id, OWNER, MigrationRead));
