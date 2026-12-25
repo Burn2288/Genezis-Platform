@@ -13,6 +13,9 @@ COMMUNITY = 'ft-community-a'
 def check(browser, width, club):
     active = dict(project_id=A, community_id=COMMUNITY, name=club, state='ACTIVE',
                   version=2, step='resource', resource_id=None, binding_id=None, links_stale=False,
+                  description='', resource_count=4, problem_resources=[
+                      dict(name='Лес', reason='rights', group=True),
+                      dict(name='Озеро', reason='unconfirmed', group=False)],
                   connection_assurance='DEVICE_ED25519_V1', authority_version=9)
     draft = dict(project_id=B, community_id='ft-community-b', name=DRAFT, state='STAGED',
                  version=1, step='project', resource_id=None, binding_id=None, links_stale=False)
@@ -152,6 +155,16 @@ def check(browser, width, club):
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             title.click()
             expect(field).to_be_in_viewport(ratio=1)
+        summary = main.locator('summary').filter(has_text='Статистика')
+        expect(summary).to_contain_text('Проблемных — 2')
+        summary.click()
+        stats = main.get_by_test_id('project-statistics')
+        expect(stats).to_contain_text('кроме отключённых) · 4')
+        expect(stats).to_contain_text('Недостаточно прав · 1')
+        expect(stats).to_contain_text('Проверка не подтверждена · 1')
+        main.get_by_text('Лес · Недостаточно прав').click()
+        expect(main.get_by_role('button', name='К подключению группы')).to_be_visible()
+        summary.click()
         field.fill('Лесной клуб')
         manage.click()
         expect(main.get_by_role('heading', name=club, exact=True)).to_be_visible()
