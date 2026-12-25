@@ -1156,17 +1156,38 @@ mod tests {
                 "tenant_id":"proj-alpha","resource_id":RESOURCE_ALPHA_PRIMARY},
                 "input":{"operation_id":key}});
             operations::handle_operation_read_unified(&auth, &mgmt, state, &ctx, &req)
-                .unwrap().envelope["result"]["state"].clone()
+                .unwrap().envelope["result"].clone()
         };
-        assert_eq!(read(&entry, op), "QUEUED");
+        assert_eq!(read(&entry, op)["state"], "QUEUED");
+        assert_eq!(read(&entry, op)["reason_code"], "RESTRICTION_APPLY_NO_EXECUTOR");
         let req = lift_req("proj-alpha", id, "ft19-lift", 1);
         let lifted = handle_restriction_lift(&auth, &mut entry, &ctx, &req).unwrap();
         let lift = lifted.envelope["result"]["operation_id"].as_str().unwrap();
-        assert_eq!(read(&entry, op), "SUPERSEDED");
+        assert_eq!(read(&entry, op)["state"], "SUPERSEDED");
         for key in [lift, other] {
-            assert_eq!(read(&entry, key), "QUEUED");
+            assert_eq!(read(&entry, key)["state"], "QUEUED");
             assert!(entry.operations[key].dispatched_at_secs.is_none());
             assert_eq!(entry.operations[key].telegram_observation, ObservationPresence::Unknown);
+        }
+        assert_eq!(read(&entry, op)["reason_code"], "SUPERSEDED_BY_LIFT");
+        assert_eq!(read(&entry, lift)["reason_code"], "RESTRICTION_LIFT_NO_EXECUTOR");
+        // Fake membership responses cannot prove TG-M04 rights in either direction.
+        for key in [other, lift] {
+            let mut pending = entry.clone();
+            let plan = pending.operations.get_mut(key).unwrap();
+            plan.state = EntryOperationState::Unknown;
+            plan.dispatched_at_secs = Some(now);
+            let snapshot = pending.clone();
+            for observation in ["PRESENT", "ABSENT"] {
+                let request = json!({"request_id":"ft19-reconcile",
+                    "scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+                    "input":{"operation_id":key,"telegram_observation":observation},
+                    "idempotency_key":"ft19-fake","expected_version":1});
+                let err = operations::handle_operation_reconcile(&auth, &mut pending, &ctx, &request)
+                    .unwrap_err();
+                assert_eq!(err.detail_code, "RESTRICTION_PERMISSION_READBACK_REQUIRED");
+                assert_eq!(pending, snapshot);
+            }
         }
         let effective = evaluate_effective_subject(&entry, &Default::default(), "proj-alpha",
             RESOURCE_ALPHA_PRIMARY, subject, now);
