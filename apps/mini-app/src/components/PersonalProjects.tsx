@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { CommandGroups } from "./CommandGroups";
 import { useDraft } from "./sessionDraft";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -11,26 +12,112 @@ import {
 } from "../api/ftProjects";
 import { ProjectConnection } from "./ProjectConnection";
 
-const steps = { ...projectSteps, resource: "Группа" };
-const status = {
-  ACTIVE: "Активен",
-  STAGED: "Черновик",
-  DISABLED: "Отключён",
+const messages = {
+  ru: {
+    steps: { ...projectSteps, resource: "Группа" },
+    status: { ACTIVE: "Активен", STAGED: "Черновик", DISABLED: "Отключён" },
+    step: (n: number) => `Шаг ${n} из 4`,
+    expired: "Срок входа истёк. Откройте приложение снова.",
+    denied: "Нет доступа к этому проекту. Обновите список доступных проектов.",
+    conflict:
+      "Проекты изменились в другом окне. Обновите список перед продолжением.",
+    invalid: "Проверьте название и выбранный проект.",
+    unconfirmed:
+      "Не удалось подтвердить изменение. Проверьте список перед повторной попыткой.",
+    loadFailed: "Не удалось загрузить проекты. Попробуйте ещё раз.",
+    check: "Проверьте подключения",
+    groupBot: "Группа и бот",
+    unavailable: "Недоступен",
+    resume: "Продолжить",
+    selected: "Выбран",
+    open: "Открыть",
+    review: "Проверить список",
+    projects: "Ваши проекты",
+    community: "Ваше сообщество",
+    intro: "Настройте группы и ботов Telegram для своих проектов.",
+    welcome:
+      "В GENEZIS можно подключить группу Telegram, настроить ответы бота и управлять доступом участников.",
+    create: "Создать проект",
+    loading: "Загружаем проекты…",
+    all: "Все проекты",
+    name: "Название проекта",
+    example: "Например, Книжный клуб",
+    hint: "До 120 символов. Откройте созданный черновик и активируйте проект, чтобы подключить группу и бота.",
+    creating: "Создаём…",
+    progress: "Текущий шаг настройки",
+    inactive:
+      "Проект ещё не активирован. После активации можно подключить группу и бота.",
+    opening: "Открываем проект…",
+    activate: "Активировать проект",
+    openProject: "Открыть проект",
+    next: "Следующий шаг",
+    previous: "Предыдущий шаг",
+    personal: "Личные проекты",
+    empty: "Личных проектов пока нет.",
+    refresh: "Обновить список",
+  },
+  en: {
+    steps: {
+      project: "Project",
+      resource: "Group",
+      bot: "Bot",
+      commands: "Commands",
+    },
+    status: { ACTIVE: "Active", STAGED: "Draft", DISABLED: "Disabled" },
+    step: (n: number) => `Step ${n} of 4`,
+    expired: "Your session expired. Reopen the app.",
+    denied: "You don’t have access to this project. Refresh your project list.",
+    conflict:
+      "Your projects changed in another window. Refresh the list to continue.",
+    invalid: "Check the project name and selection.",
+    unconfirmed:
+      "We couldn’t confirm the change. Check the list before trying again.",
+    loadFailed: "Couldn’t load projects. Try again.",
+    check: "Check connections",
+    groupBot: "Group and bot",
+    unavailable: "Unavailable",
+    resume: "Continue",
+    selected: "Selected",
+    open: "Open",
+    review: "Check list",
+    projects: "Your projects",
+    community: "Your community",
+    intro: "Set up Telegram groups and bots for your projects.",
+    welcome:
+      "With GENEZIS, you can connect a Telegram group, set up bot replies and manage member access.",
+    create: "Create project",
+    loading: "Loading projects…",
+    all: "All projects",
+    name: "Project name",
+    example: "For example, Book Club",
+    hint: "Up to 120 characters. Open the draft and activate the project to connect your group and bot.",
+    creating: "Creating…",
+    progress: "Current setup step",
+    inactive:
+      "This project isn’t active yet. Activate it to connect your group and bot.",
+    opening: "Opening project…",
+    activate: "Activate project",
+    openProject: "Open project",
+    next: "Next step",
+    previous: "Previous step",
+    personal: "Personal projects",
+    empty: "You don’t have any personal projects yet.",
+    refresh: "Refresh list",
+  },
 };
-function explain(e: unknown, write: boolean) {
+
+function errorKey(e: unknown, write: boolean) {
   switch (e instanceof Error ? e.message : "") {
     case "401":
-      return "Срок входа истёк. Откройте приложение снова.";
+      return "expired";
     case "403":
-      return "Нет доступа к этому проекту. Обновите список доступных проектов.";
+      return "denied";
     case "409":
-      return "Проекты изменились в другом окне. Обновите список перед продолжением.";
+      return "conflict";
     case "400":
-      return "Проверьте название и выбранный проект.";
+      return "invalid";
     default:
-      return write
-        ? "Не удалось подтвердить изменение. Проверьте список перед повторной попыткой."
-        : "Не удалось загрузить проекты. Попробуйте ещё раз.";
+      return write ? "unconfirmed" : "loadFailed";
   }
 }
 export type ProjectEntry = {
@@ -57,9 +144,12 @@ export function PersonalProjects({
   list: () => void;
   shared: ReactNode;
 }) {
+  const { locale } = useI18n();
+  const copy = messages[locale];
+  const { status, steps } = copy;
   const [data, set] = useState<Workspace | null>(initial?.workspace ?? null);
   const [busy, wait] = useState(!initial),
-    [error, fail] = useState(""),
+    [error, fail] = useState<ReturnType<typeof errorKey> | null>(null),
     [name, rename] = useDraft("projectName");
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
@@ -70,7 +160,7 @@ export function PersonalProjects({
     const controller = new AbortController();
     inFlight.current = controller;
     wait(true);
-    fail("");
+    fail(null);
     setActivating(cmd.op === "activate");
     if (cmd.op !== "save") setOpened(null);
     try {
@@ -154,7 +244,7 @@ export function PersonalProjects({
       if (!controller.signal.aborted) {
         set(null);
         show(false);
-        fail(explain(e, cmd.op !== "list"));
+        fail(errorKey(e, cmd.op !== "list"));
       }
     } finally {
       if (inFlight.current === controller) {
@@ -201,26 +291,26 @@ export function PersonalProjects({
           <small>
             {status[p.state]} ·{" "}
             {p.links_stale
-              ? "Проверьте подключения"
+              ? copy.check
               : p.connection_assurance
-                ? "Группа и бот"
+                ? copy.groupBot
                 : steps[p.step]}
           </small>
         </span>
         {p.state === "DISABLED"
-          ? "Недоступен"
+          ? copy.unavailable
           : home || p.connection_assurance
-            ? "Продолжить"
+            ? copy.resume
             : selected === p
-              ? "Выбран"
-              : "Открыть"}
+              ? copy.selected
+              : copy.open}
       </button>
     );
   const problem = error && (
     <section className="at-box" role="alert">
-      <p>{error}</p>
+      <p>{copy[error]}</p>
       <button onClick={() => (create ? list() : void run({ op: "list" }))}>
-        Проверить список
+        {copy.review}
       </button>
     </section>
   );
@@ -232,12 +322,8 @@ export function PersonalProjects({
     return (
       <>
         <section className="at-hero">
-          <h2>{projects.length ? "Ваши проекты" : "Ваше сообщество"}</h2>
-          <p>
-            {projects.length
-              ? "Настройте группы и ботов Telegram для своих проектов."
-              : "В GENEZIS можно подключить группу Telegram, настроить ответы бота и управлять доступом участников."}
-          </p>
+          <h2>{projects.length ? copy.projects : copy.community}</h2>
+          <p>{projects.length ? copy.intro : copy.welcome}</p>
           <button
             disabled={busy}
             onClick={() =>
@@ -246,11 +332,11 @@ export function PersonalProjects({
                 : open()
             }
           >
-            ＋ Создать проект
+            ＋ {copy.create}
           </button>
         </section>
         {problem}
-        {!error && !data && <p role="status">Загружаем проекты…</p>}
+        {!error && !data && <p role="status">{copy.loading}</p>}
         {preview.slice(0, 3).map(projectRow)}
         {data && projects.length > 0 && (
           <button
@@ -260,14 +346,14 @@ export function PersonalProjects({
               home({ kind: "projects", workspace: data, details: false })
             }
           >
-            Все проекты
+            {copy.all}
           </button>
         )}
       </>
     );
   }
   if (problem) return problem;
-  if (!data) return <p role="status">Загружаем проекты…</p>;
+  if (!data) return <p role="status">{copy.loading}</p>;
   if (create)
     return (
       <form
@@ -284,7 +370,7 @@ export function PersonalProjects({
         }}
       >
         <label>
-          Название проекта
+          {copy.name}
           <input
             name="name"
             required
@@ -292,21 +378,18 @@ export function PersonalProjects({
             value={name}
             onChange={(e) => rename(e.target.value)}
             aria-describedby="name-hint"
-            placeholder="Например, Книжный клуб"
+            placeholder={copy.example}
           />
         </label>
-        <p id="name-hint">
-          До 120 символов. Откройте созданный черновик и активируйте проект,
-          чтобы подключить группу и бота.
-        </p>
+        <p id="name-hint">{copy.hint}</p>
         <button disabled={busy || !name.trim()}>
-          {busy ? "Создаём…" : "Создать проект"}
+          {busy ? copy.creating : copy.create}
         </button>
       </form>
     );
   if (selected && details) {
     const guided = selected.connection_assurance === "DEVICE_ED25519_V1";
-    const order = Object.keys(steps) as Step[];
+    const order = Object.keys(projectSteps) as Step[];
     const index = order.indexOf(selected.step);
     const jump = (step: Step) =>
       void run({
@@ -327,29 +410,20 @@ export function PersonalProjects({
             show(false);
           }}
         >
-          ← Все проекты
+          ← {copy.all}
         </button>
         <section className="at-box">
           <h2>{selected.name}</h2>
           {!guided && (
             <>
               <p role="status">
-                {status[selected.state]} · Шаг {index + 1} из 4 ·{" "}
+                {status[selected.state]} · {copy.step(index + 1)} ·{" "}
                 {steps[selected.step]}
               </p>
-              <progress
-                aria-label="Текущий шаг настройки"
-                max={4}
-                value={index + 1}
-              />
+              <progress aria-label={copy.progress} max={4} value={index + 1} />
             </>
           )}
-          {selected.state === "STAGED" && (
-            <p>
-              Проект ещё не активирован. После активации можно подключить группу
-              и бота.
-            </p>
-          )}
+          {selected.state === "STAGED" && <p>{copy.inactive}</p>}
           {selected.state !== "DISABLED" && !ready && (
             <button
               disabled={busy}
@@ -362,10 +436,10 @@ export function PersonalProjects({
               }
             >
               {activating
-                ? "Открываем проект…"
+                ? copy.opening
                 : selected.state === "STAGED"
-                  ? "Активировать проект"
-                  : "Открыть проект"}
+                  ? copy.activate
+                  : copy.openProject}
             </button>
           )}
         </section>
@@ -377,7 +451,7 @@ export function PersonalProjects({
         )}
         {!guided && index < 3 && (
           <button disabled={busy} onClick={() => jump(order[index + 1])}>
-            Следующий шаг · {steps[order[index + 1]]}
+            {copy.next} · {steps[order[index + 1]]}
           </button>
         )}
         {!guided && index > 0 && (
@@ -387,7 +461,7 @@ export function PersonalProjects({
             disabled={busy}
             onClick={() => jump(order[index - 1])}
           >
-            Предыдущий шаг
+            {copy.previous}
           </button>
         )}
       </>
@@ -395,16 +469,16 @@ export function PersonalProjects({
   }
   return (
     <>
-      <button onClick={open}>＋ Создать проект</button>
-      <h2>Личные проекты</h2>
-      {data.projects.length === 0 && <p>Личных проектов пока нет.</p>}
+      <button onClick={open}>＋ {copy.create}</button>
+      <h2>{copy.personal}</h2>
+      {data.projects.length === 0 && <p>{copy.empty}</p>}
       {data.projects.map(projectRow)}
       <button
         className="at-link"
         disabled={busy}
         onClick={() => void run({ op: "list" })}
       >
-        Обновить список
+        {copy.refresh}
       </button>
       {shared}
     </>
