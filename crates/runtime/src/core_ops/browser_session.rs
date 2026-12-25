@@ -3488,6 +3488,11 @@ impl BrowserSessionService {
             return Err(BrowserSessionError::Forbidden("SESSION_ID_MISMATCH"));
         }
 
+        if session.telegram_user_id.is_some() && req.scope.kind != session.scope_kind {
+            let _ = uow.rollback().await;
+            return Err(BrowserSessionError::Forbidden("SESSION_SCOPE_MISMATCH"));
+        }
+
         let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
         let payload_digest = sha256_hex(
             RECEIPT_PAYLOAD_DOMAIN,
@@ -3536,19 +3541,83 @@ impl BrowserSessionService {
             ));
         }
 
-        let next_version = session.version + 1;
-        let next_gen = session.refresh_generation + 1;
-        let next_expires_secs = (now_secs + SESSION_ACCESS_TTL_SECS)
-            .min(session.hard_expires_at_secs)
-            .min(now_secs + session.inactivity_seconds);
-        let next_expires_iso = format_utc_rfc3339(next_expires_secs);
+        let next_version =
+            session
+                .version
+                .checked_add(1)
+                .ok_or(BrowserSessionError::VersionConflict(
+                    "SESSION_VERSION_CONFLICT",
+                ))?;
+        let next_gen = session.refresh_generation.checked_add(1).ok_or(
+            BrowserSessionError::VersionConflict("SESSION_GENERATION_CONFLICT"),
+        )?;
+        let locked = mfa_store::lock_op(&mut uow)
+            .await
+            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let mut locked = locked;
 
-        let nonce = random_hex(16)?;
-        let csrf_token = random_hex(24)?;
+        // Telegram rows carry subsecond timestamps. Rounding either timestamp
+        // to BIGINT can move activity before creation or expiry past hard TTL.
+        let telegram = session.telegram_user_id.is_some();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let mut extended = false;
+        let (activity, deadline) = if telegram {
+            let parent = uow
+                .current_telegram_session(&session.session_id, &session.access_token_hash)
+                .await
+                .map_err(|_| {
+                    BrowserSessionError::Unauthenticated("TELEGRAM_SESSION_NOT_CURRENT")
+                })?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            parent
+                .ensure_uow(&uow, &clock)
+                .map_err(|_| BrowserSessionError::SessionExpired("SESSION_EXPIRED"))?;
+            let row = parent.record();
+            let at = clock.value();
+            let until = crate::identity::session::access_deadline(
+                at,
+                row.hard_expires_at,
+                at,
+                row.inactivity_seconds,
+            )
+            .map_err(|_| BrowserSessionError::SessionExpired("SESSION_EXPIRED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if self.environment == "pilot" && self.ft_access_policy()?.is_some() {
+                extended = super::ft_projects::refresh_personal(
+                    &mut locked.state,
+                    &mut uow,
+                    &parent,
+                    &clock,
+                    &self.config.secrets_dir,
+                    &self.environment,
+                )
+                .await
+                .map_err(|code| BrowserSessionError::Unavailable(code))?;
+            }
+            (
+                at.to_rfc3339(),
+                until.to_rfc3339_opts(SecondsFormat::Micros, true),
+            )
+        } else {
+            let until = (now_secs + SESSION_ACCESS_TTL_SECS)
+                .min(session.hard_expires_at_secs)
+                .min(now_secs + session.inactivity_seconds);
+            (format_utc_rfc3339(now_secs), format_utc_rfc3339(until))
+        };
+
+        let nonce = random_hex(if telegram { 32 } else { 16 })?;
+        let csrf_token = random_hex(if telegram { 32 } else { 24 })?;
         let new_cookie = sign_session_cookie(&mac_key, &session.session_id, next_gen, &nonce)?;
         let new_access_hash = sha256_raw_hex(new_cookie.as_bytes());
-        let new_refresh_hash =
-            sha256_raw_hex(format!("refresh:{}:{next_gen}:{nonce}", session.session_id).as_bytes());
+        let new_refresh_hash = if telegram {
+            new_access_hash.clone()
+        } else {
+            sha256_raw_hex(format!("refresh:{}:{next_gen}:{nonce}", session.session_id).as_bytes())
+        };
         let refresh_use_id = fresh_id("ruse-dev25")?;
         let receipt_id = fresh_id("rcpt-dev25-ref")?;
         let audit_id = fresh_id("aud-dev25-ref")?;
@@ -3556,15 +3625,13 @@ impl BrowserSessionService {
         let result_inner = json!({
             "session_id": session.session_id,
             "state": "ACTIVE",
-            "expires_at": next_expires_iso,
+            "expires_at": deadline,
             "version": next_version,
         });
         let result_text = serde_json::to_string(&result_inner)
             .map_err(|_| BrowserSessionError::Unavailable("RESULT_ENCODE_FAILED"))?;
 
-        let locked = mfa_store::lock_op(&mut uow)
-            .await
-            .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let rotated_hash = new_access_hash.clone();
 
         let sid_u = session.session_id.clone();
         let subj_u = session.subject_id.clone();
@@ -3588,23 +3655,31 @@ impl BrowserSessionService {
             .mfa_kernel()
             .run(move |conn| {
                 Box::pin(async move {
-                    sqlx::query(
+                    let updated = sqlx::query(
                         "UPDATE dev10_identity.session \
-                         SET version = $1, updated_at = to_timestamp($2), \
-                             last_activity_at = to_timestamp($2), expires_at = to_timestamp($3), \
+                         SET version = $1, updated_at = $2::text::timestamptz, \
+                             last_activity_at = $2::text::timestamptz, expires_at = $3::text::timestamptz, \
                              refresh_generation = $4, access_token_hash = $5, refresh_token_hash = $6 \
-                         WHERE id = $7 AND version = $8 AND state = 'ACTIVE'",
+                         WHERE id = $7 AND version = $8 AND state = 'ACTIVE'
+                           AND refresh_generation = $9 AND access_token_hash = $10
+                           AND expires_at > clock_timestamp() AND hard_expires_at >= $3::text::timestamptz
+                           AND last_activity_at + inactivity_seconds * interval '1 second' > clock_timestamp()",
                     )
                     .bind(next_version)
-                    .bind(now_secs as f64)
-                    .bind(next_expires_secs as f64)
+                    .bind(&activity)
+                    .bind(&deadline)
                     .bind(next_gen)
                     .bind(&new_access_hash)
                     .bind(&new_refresh_hash)
                     .bind(&sid_u)
                     .bind(old_ver)
+                    .bind(old_gen)
+                    .bind(&old_hash)
                     .execute(&mut *conn)
                     .await?;
+                    if updated.rows_affected() != 1 {
+                        return Err(sqlx::Error::RowNotFound);
+                    }
 
                     sqlx::query(
                         "INSERT INTO dev10_identity.session_refresh_use \
@@ -3612,11 +3687,11 @@ impl BrowserSessionService {
                           global_owner_id, generation, token_hash, hash_key_version, \
                           request_key_digest, request_payload_digest, result_generation, \
                           used_at, expires_at) \
-                         VALUES ($1, 1, to_timestamp($2), to_timestamp($2), $3, $4, $5, $6, \
-                          $7, $8, 1, $9, $10, $11, to_timestamp($2), to_timestamp($12))",
+                         VALUES ($1, 1, $2::text::timestamptz, $2::text::timestamptz, $3, $4, $5, $6, \
+                          $7, $8, 1, $9, $10, $11, $2::text::timestamptz, $12::text::timestamptz)",
                     )
                     .bind(&refresh_use_id)
-                    .bind(now_secs as f64)
+                    .bind(&activity)
                     .bind(&sid_u)
                     .bind(&sk_u)
                     .bind(&tid_u)
@@ -3626,7 +3701,7 @@ impl BrowserSessionService {
                     .bind(&kd_u)
                     .bind(&pd_u)
                     .bind(next_gen)
-                    .bind(next_expires_secs as f64)
+                    .bind(&deadline)
                     .execute(&mut *conn)
                     .await?;
 
@@ -3635,7 +3710,7 @@ impl BrowserSessionService {
                          (id, operation, actor_id, session_id, session_version, generation, \
                           identity_epoch, key_digest, payload_digest, result, created_at) \
                          VALUES ($1, 'CR-02.session.refresh.v1', $2, $3, $4, $5, $6, $7, $8, \
-                          $9::jsonb, to_timestamp($10))",
+                          $9::jsonb, $10::text::timestamptz)",
                     )
                     .bind(&rcpt_u)
                     .bind(&subj_u)
@@ -3646,7 +3721,7 @@ impl BrowserSessionService {
                     .bind(&kd_u)
                     .bind(&pd_u)
                     .bind(&result_text)
-                    .bind(now_secs as f64)
+                    .bind(&activity)
                     .execute(&mut *conn)
                     .await?;
 
@@ -3655,7 +3730,7 @@ impl BrowserSessionService {
                          (id, receipt_id, operation, actor_id, session_id, session_version, \
                           generation, event_type, created_at) \
                          VALUES ($1, $2, 'CR-02.session.refresh.v1', $3, $4, $5, $6, \
-                          'dev10.session.mutated.v1', to_timestamp($7))",
+                          'dev10.session.mutated.v1', $7::text::timestamptz)",
                     )
                     .bind(&aud_u)
                     .bind(&rcpt_u)
@@ -3663,7 +3738,7 @@ impl BrowserSessionService {
                     .bind(&sid_u)
                     .bind(next_version)
                     .bind(next_gen)
-                    .bind(now_secs as f64)
+                    .bind(&activity)
                     .execute(&mut *conn)
                     .await?;
 
@@ -3679,6 +3754,32 @@ impl BrowserSessionService {
             ));
         }
 
+        if telegram {
+            // Re-read the actual rotated row through the same store gate used
+            // by the next cookie request before making either change durable.
+            let refreshed = uow
+                .current_telegram_session(&session.session_id, &rotated_hash)
+                .await
+                .map_err(|_| BrowserSessionError::Unavailable("TELEGRAM_REFRESH_INVALID"))?;
+            if crate::identity::principal::positive_to_pg_i64(
+                &refreshed.record().refresh_generation,
+            )
+            .ok()
+                != Some(next_gen)
+                || crate::identity::principal::positive_to_pg_i64(refreshed.record().version()).ok()
+                    != Some(next_version)
+            {
+                return Err(BrowserSessionError::VersionConflict(
+                    "SESSION_REFRESH_CONFLICT",
+                ));
+            }
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if extended {
+                super::ft_projects::check_refreshed_personal(&locked.state, &mut uow, &refreshed)
+                    .await
+                    .map_err(|code| BrowserSessionError::Unavailable(code))?;
+            }
+        }
         let mfa_rcpt = fresh_id("dev25-sess-ref")?;
         let (completion, _) = mfa_store::write_op(
             &mut uow,
@@ -7386,6 +7487,28 @@ mod tests {
     use crate::authority::policy::current_grant;
 
     const TEST_NOW: i64 = 1_796_600_000;
+
+    #[test]
+    fn ft_refresh_rotated_telegram_cookie_roundtrips() {
+        let key = [0x41; 32];
+        let sid = format!("tg-session-{}", "a".repeat(64));
+        let old = sign_session_cookie(&key, &sid, 1, &random_hex(32).unwrap()).unwrap();
+        let next = sign_session_cookie(&key, &sid, 2, &random_hex(32).unwrap()).unwrap();
+        let headers = build_session_set_cookies(&next, &random_hex(32).unwrap());
+        let parsed = parse_cookie_header(Some(&headers[0]));
+        let cookie = verify_session_cookie(&key, &parsed[SESSION_COOKIE_NAME]).unwrap();
+        assert_eq!(cookie.session_id, sid);
+        assert_eq!(cookie.generation, 2);
+        assert_eq!(
+            sha256_raw_hex(cookie.raw_cookie.as_bytes()),
+            sha256_raw_hex(next.as_bytes())
+        );
+        assert_ne!(
+            sha256_raw_hex(old.as_bytes()),
+            sha256_raw_hex(next.as_bytes())
+        );
+        assert!(is_browser_cookie_mutation("CR-02.session.refresh.v1"));
+    }
 
     #[test]
     fn session_cookie_and_launch_context_mac_roundtrip_and_tamper_rejection() {
