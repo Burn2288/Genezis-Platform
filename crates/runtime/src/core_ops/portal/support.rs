@@ -31,6 +31,51 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod personal;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) use personal::dispatch_personal;
+
+// Only the scoped FT dispatcher can supply a validated author context.
+#[derive(Clone, Copy)]
+enum TicketAccess<'a> {
+    Portal(&'a AuthorityState),
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    Personal(personal::Author<'a>),
+}
+
+impl TicketAccess<'_> {
+    fn team(self, portal: &PortalState, ctx: &PortalContext<'_>, tenant: &str,
+            required: PortalCapability) -> Result<bool, PortalError> {
+        match self {
+            Self::Portal(authority) => {
+                authz::require_session_portal_capability(authority, portal, ctx, tenant, required)?;
+                Ok(authz::has_portal_capability(authority, portal, tenant, ctx.subject_id,
+                    PortalCapability::PortalSupportTeam, ctx.now_secs))
+            }
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            Self::Personal(_) => Ok(false),
+        }
+    }
+
+    fn community(self, portal: &PortalState, tenant: &str, community: &str) -> Result<(), PortalError> {
+        match self {
+            Self::Portal(_) => ensure_community_in_tenant(portal, tenant, community),
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            Self::Personal(author) => author.community(tenant, community),
+        }
+    }
+
+    fn digest(self, command: &str, payload: &Value) -> String {
+        match self {
+            Self::Portal(_) => sha256_payload_hex(command, payload),
+            // A cached team response must never replay into the author lane.
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            Self::Personal(_) => sha256_payload_hex(&format!("ft.personal.{command}"), payload),
+        }
+    }
+}
+
 const CMD_TICKET_CREATE: &str = "CR-11.ticket.create.v1";
 const CMD_TICKET_ASSIGN: &str = "CR-11.ticket.assign.v1";
 const CMD_TICKET_REPLY: &str = "CR-11.ticket.reply.v1";
@@ -522,6 +567,15 @@ pub fn handle_ticket_create(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_create(TicketAccess::Portal(authority), portal, ctx, req_val)
+}
+
+fn ticket_create(
+    access: TicketAccess<'_>,
+    portal: &mut PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketCreateRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_CREATE_SCHEMA_INVALID"))?;
     let (idem_key, expected_version) = require_mutation_meta(
@@ -556,23 +610,9 @@ pub fn handle_ticket_create(
         }
     }
 
-    authz::require_session_portal_capability(
-        authority,
-        portal,
-        ctx,
-        &tenant_id,
-        PortalCapability::PortalSupportSelf,
-    )?;
-    let is_team = authz::has_portal_capability(
-        authority,
-        portal,
-        &tenant_id,
-        ctx.subject_id,
-        PortalCapability::PortalSupportTeam,
-        ctx.now_secs,
-    );
+    let is_team = access.team(portal, ctx, &tenant_id, PortalCapability::PortalSupportSelf)?;
 
-    ensure_community_in_tenant(portal, &tenant_id, &req.input.community_id)?;
+    access.community(portal, &tenant_id, &req.input.community_id)?;
 
     let normalized_restriction_id: Option<String> = match req.input.kind {
         TicketKind::Appeal => {
@@ -632,7 +672,7 @@ pub fn handle_ticket_create(
         "topic_resource_id": req.input.topic_resource_id,
         "expected_version": expected_version,
     });
-    let payload_sha256 = sha256_payload_hex(CMD_TICKET_CREATE, &idem_payload);
+    let payload_sha256 = access.digest(CMD_TICKET_CREATE, &idem_payload);
     if let Some(stored) = check_idempotency(
         portal,
         CMD_TICKET_CREATE,
@@ -724,6 +764,15 @@ pub fn handle_ticket_list(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_list(TicketAccess::Portal(authority), portal, ctx, req_val)
+}
+
+fn ticket_list(
+    access: TicketAccess<'_>,
+    portal: &PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketListRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_LIST_SCHEMA_INVALID"))?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -736,27 +785,13 @@ pub fn handle_ticket_list(
     let (tenant_id, _scope_res_id) = req.scope.require_tenant_scope()?;
     validate_security_references(req.security_references.as_ref())?;
 
-    authz::require_session_portal_capability(
-        authority,
-        portal,
-        ctx,
-        &tenant_id,
-        PortalCapability::PortalSupportRead,
-    )?;
+    let has_team = access.team(portal, ctx, &tenant_id, PortalCapability::PortalSupportRead)?;
 
-    let has_team = authz::has_portal_capability(
-        authority,
-        portal,
-        &tenant_id,
-        ctx.subject_id,
-        PortalCapability::PortalSupportTeam,
-        ctx.now_secs,
-    );
     if req.input.view == TicketListView::Queue && !has_team {
         return Err(PortalError::forbidden("SUPPORT_TEAM_REQUIRED"));
     }
 
-    ensure_community_in_tenant(portal, &tenant_id, &req.input.community_id)?;
+    access.community(portal, &tenant_id, &req.input.community_id)?;
 
     let mut matching: Vec<&SupportTicketRecord> = portal
         .tickets
@@ -806,6 +841,15 @@ pub fn handle_ticket_read(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_read(TicketAccess::Portal(authority), portal, ctx, req_val)
+}
+
+fn ticket_read(
+    access: TicketAccess<'_>,
+    portal: &PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketReadRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_READ_SCHEMA_INVALID"))?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -825,13 +869,7 @@ pub fn handle_ticket_read(
         ));
     }
 
-    authz::require_session_portal_capability(
-        authority,
-        portal,
-        ctx,
-        &tenant_id,
-        PortalCapability::PortalSupportRead,
-    )?;
+    let has_team = access.team(portal, ctx, &tenant_id, PortalCapability::PortalSupportRead)?;
 
     let Some(ticket) = portal.tickets.get(&req.input.ticket_id) else {
         return Err(PortalError::not_found("TICKET_NOT_FOUND"));
@@ -840,14 +878,6 @@ pub fn handle_ticket_read(
         return Err(PortalError::not_found("TICKET_NOT_FOUND"));
     }
 
-    let has_team = authz::has_portal_capability(
-        authority,
-        portal,
-        &tenant_id,
-        ctx.subject_id,
-        PortalCapability::PortalSupportTeam,
-        ctx.now_secs,
-    );
     if ticket.author_subject_id != ctx.subject_id && !has_team {
         return Err(PortalError::forbidden("TICKET_ACCESS_DENIED"));
     }
@@ -1004,6 +1034,15 @@ pub fn handle_ticket_reply(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_reply(TicketAccess::Portal(authority), portal, ctx, req_val)
+}
+
+fn ticket_reply(
+    access: TicketAccess<'_>,
+    portal: &mut PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketReplyRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_REPLY_SCHEMA_INVALID"))?;
     let (idem_key, expected_version) = require_mutation_meta(
@@ -1030,7 +1069,11 @@ pub fn handle_ticket_reply(
         "REPLY_BODY_INVALID",
     )?;
 
-    let has_team = require_self_or_team_session(authority, portal, ctx, &tenant_id)?;
+    let has_team = match access {
+        TicketAccess::Portal(authority) => require_self_or_team_session(authority, portal, ctx, &tenant_id)?,
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        TicketAccess::Personal(_) => false,
+    };
     if req.input.visibility == TicketMessageVisibility::Internal && !has_team {
         return Err(PortalError::forbidden("INTERNAL_NOTE_TEAM_REQUIRED"));
     }
@@ -1042,7 +1085,7 @@ pub fn handle_ticket_reply(
         "visibility": req.input.visibility.as_str(),
         "expected_version": expected_version,
     });
-    let payload_sha256 = sha256_payload_hex(CMD_TICKET_REPLY, &idem_payload);
+    let payload_sha256 = access.digest(CMD_TICKET_REPLY, &idem_payload);
     if let Some(stored) = check_idempotency(
         portal,
         CMD_TICKET_REPLY,
