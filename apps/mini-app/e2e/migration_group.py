@@ -6,6 +6,7 @@ from subprocess import run
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -15,6 +16,8 @@ def check(browser, dist):
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
     previews, mutations, reads = [], [], []
     plans = []
+    challenges, proofs = [], []
+    page.once("dialog", lambda dialog: dialog.accept())
     actions = ["COMMIT", "ACTIVATE", "PAUSE", "RESUME", "CANCEL"]
     states_after = ["DRAFT", "RUNNING", "PAUSED", "RUNNING", "CANCELLED"]
     expiry = (datetime.now(timezone.utc) + timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -29,6 +32,26 @@ def check(browser, dist):
             return route.fulfill(path=dist / (path[5:] or "index.html"))
         body = route.request.post_data_json
         scope = dict(kind="TENANT", tenant_id=project)
+        if path == "/v2/contracts/FT.connection.v1":
+            assert route.request.headers.get("x-csrf-token") == "fixture"
+            i = len(mutations)
+            challenge = "fixture-challenge-" + str(i)
+            expires = int(datetime.now(timezone.utc).timestamp()) + 120
+            request = body["request"]
+            assert request["scope"] == scope and "security_references" not in request
+            if body["op"] == "confirm":
+                assert len(challenges) == i
+                challenges.append(body)
+                result = dict(challenge_id=challenge, enrolling=i == 0, expires_at=expires)
+            else:
+                assert body["op"] == "prove" and body["challenge_id"] == challenge
+                assert body["public_key"] == challenges[0]["public_key"]
+                assert all(body[k] == challenges[i][k] for k in ("request", "command_id", "public_key"))
+                key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(body["public_key"]))
+                key.verify(bytes.fromhex(body["signature"]), ("GENEZIS-FT-CONNECTION-V1\n"+challenge).encode())
+                proofs.append("ftc-fixture-"+actions[i])
+                result = dict(proof_id=proofs[i], expires_at=expires)
+            return route.fulfill(json=dict(result=result, correlation_id="test"))
         if path == "/v2/contracts/CR-01.resource.read.v1":
             result = dict(items=[dict(resource_id=g, community_id="community", name=g,
                                       resource_type="CHANNEL" if g == "channel" else "GROUP",
@@ -52,7 +75,8 @@ def check(browser, dist):
             endpoint = ["plan", "start", "pause", "resume", "cancel"][i]
             assert path == f"/v2/contracts/CR-06.migration.{endpoint}.v1"
             assert route.request.headers.get("x-csrf-token") == "fixture"
-            assert body["security_references"] == dict(proof_id="fixture-"+action)
+            assert path == "/v2/contracts/" + challenges[i]["command_id"]
+            assert body == dict(challenges[i]["request"], security_references=dict(proof_id=proofs[i]))
             assert body["expected_version"] == max(1, i)
             assert body["idempotency_key"] and body["idempotency_key"] not in mutations
             expected = dict(migration_id="plan")
@@ -147,9 +171,8 @@ def check(browser, dist):
     status = page.get_by_test_id("plan-status")
     for action, label in zip(actions, ["Черновик", "В работе", "Приостановлено", "В работе", "Результат · Отменено"]):
         button = page.get_by_test_id(action)
-        expect(button).to_be_disabled()
         controls = button.locator("..")
-        controls.locator("input[type=password]").fill("fixture-"+action)
+        expect(coverage.locator("input[type=password]")).to_have_count(0)
         if action in ("ACTIVATE", "CANCEL"):
             expect(button).to_be_disabled()
             controls.get_by_role("checkbox").check()
@@ -159,7 +182,7 @@ def check(browser, dist):
         if action == "ACTIVATE":
             expect(page.get_by_test_id("CANCEL")).to_have_count(0)
     expect(status.locator("button")).to_have_count(0)
-    assert len(mutations) == 5 and reads == ["ACTIVATE", "RESUME"]
+    assert len(challenges) == len(proofs) == len(mutations) == 5 and reads == ["ACTIVATE", "RESUME"]
     select.select_option("two")
     expect(coverage).to_contain_text("Охват неизвестен")
     expect(page.get_by_test_id("migration-plan")).to_have_count(0)
@@ -169,7 +192,7 @@ def check(browser, dist):
     expect(coverage).to_have_count(0)
     assert len(previews) == 2
     assert calls == ["one"] * 6 + ["two", "one"] and not errors, (calls, errors)
-    print("PASS verified group selection, partial/unknown coverage, rejected foreign record, mock draft, activate, pause, resume, cancel, result")
+    print("PASS signed device requests, verified group selection, partial/unknown coverage, rejected foreign record, mock draft, activate, pause, resume, cancel, result")
 
 
 if __name__ == "__main__":

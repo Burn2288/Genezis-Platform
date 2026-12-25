@@ -123,6 +123,8 @@ fn current(
     let resource = match intent.action.as_str() {
         // The dedicated intent builder validates the community and draft.
         "CR-04.form.publish.v1" | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
+        "CR-06.migration.plan.v1" | "CR-06.migration.start.v1" | "CR-06.migration.pause.v1"
+        | "CR-06.migration.resume.v1" | "CR-06.migration.cancel.v1" => Some(target),
         "CR-01.resource.register.v1" if target == tenant => None,
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
         "CR-01.binding.stage.v1" => {
@@ -284,7 +286,9 @@ pub(crate) fn execute(
     {
         return Err(INVALID);
     }
-    let result = if env.command_id == "CR-12.capability.invite.v1" {
+    let result = if env.command_id.starts_with("CR-06.migration.") {
+        Ok(migration_intent(state, actor, uow, clock, &env.command_id, &request)?)
+    } else if env.command_id == "CR-12.capability.invite.v1" {
         super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-12.capability.revoke.v1" {
         super::management_ops::ft_revoke_intent(state, actor, uow, clock, &request)
@@ -378,6 +382,140 @@ impl Publication {
             .as_str()
             .ok_or(DENIED)?;
         connection.take(&self.session, &self.scope, self.intent, proof, self.now)
+    }
+}
+
+// Only the five personal onboarding operations can use the FT device.
+// Recompute this under the aggregate lock on confirm, prove and dispatch.
+fn migration_intent(
+    state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+    command: &str, request: &Value,
+) -> Check<(IntentBinding, String)> {
+    use super::migration::{authz, model::MigrationCapability};
+    let tenant = actor.tenant_id().ok_or(DENIED)?;
+    let now = clock.value().timestamp();
+    if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+        || !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+        || actor.scope_kind() != crate::identity::session::SessionScopeKind::Tenant
+        || actor.bootstrap_nomination_id().is_some()
+        || !super::ft_projects::is_personal_project(state, tenant)
+        || request["scope"] != json!({"kind":"TENANT", "tenant_id":tenant})
+    {
+        return Err(DENIED);
+    }
+    actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
+    for cap in [MigrationCapability::MigrationRead, MigrationCapability::MigrationManage] {
+        authz::require_migration_capability(
+            &state.authority, &state.migration, tenant, actor.subject_id(), cap, now,
+        ).map_err(|_| DENIED)?;
+    }
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or(INVALID)?.remove("security_references") {
+        let id = refs["proof_id"].as_str().ok_or(INVALID)?;
+        if !id.starts_with("ftc-") || refs != json!({"proof_id":id}) {
+            return Err(DENIED);
+        }
+    }
+    let input = &request["input"];
+    let version = request["expected_version"].as_u64().filter(|v| *v > 0).ok_or(INVALID)?;
+    let purpose = match command {
+        "CR-06.migration.plan.v1" if input["intent"] == "COMMIT" => Some("PREVIEW"),
+        "CR-06.migration.start.v1" if input["intent"] == "ACTIVATE" => Some("ACTIVATE"),
+        "CR-06.migration.resume.v1" => Some("RESUME"),
+        "CR-06.migration.pause.v1" | "CR-06.migration.cancel.v1" => None,
+        _ => return Err(DENIED),
+    };
+    let plan = if purpose == Some("PREVIEW") {
+        None
+    } else {
+        let id = input["migration_id"].as_str().ok_or(INVALID)?;
+        let p = state.migration.plans.get(id).ok_or(DENIED)?;
+        let allowed = matches!((command, p.state.as_str()),
+            ("CR-06.migration.start.v1", "DRAFT")
+            | ("CR-06.migration.pause.v1", "RUNNING")
+            | ("CR-06.migration.resume.v1", "PAUSED")
+            | ("CR-06.migration.cancel.v1", "DRAFT" | "RUNNING" | "PAUSED")
+        );
+        if !allowed || p.tenant_id != tenant || p.migration_id != id || p.version != version {
+            return Err(DENIED);
+        }
+        Some(p)
+    };
+    let resource = match plan {
+        Some(p) => p.resource_id.as_str(),
+        None => input["resource_id"].as_str().ok_or(INVALID)?,
+    };
+    let home = state.ux_home.projects.get(tenant).ok_or(DENIED)?;
+    let r = state.management_ops.resources.get(resource).ok_or(DENIED)?;
+    let binding = state.management_ops.bindings.values()
+        .filter(|b| b.project_id == tenant && b.primary_resource_id == resource && b.binding_state == "ACTIVE")
+        .max_by_key(|b| b.binding_epoch).ok_or(DENIED)?;
+    if r.resource_id != resource || r.tenant_id != tenant || r.community_id != home.community_id
+        || r.resource_type != "GROUP" || !matches!(r.state.as_str(), "ACTIVE" | "VERIFIED")
+        || r.is_administrator != Some(true) || binding.binding_epoch == 0 || binding.credential_epoch == 0
+        || plan.is_some_and(|p| p.community_id != r.community_id || p.binding_epoch != binding.binding_epoch)
+    {
+        return Err(DENIED);
+    }
+    let preview = if let Some(kind) = purpose {
+        let token = input["preview_token"].as_str().ok_or(INVALID)?;
+        let p = state.migration.previews.get(token).ok_or(DENIED)?;
+        if p.preview_token != token || p.consumed || p.valid_until_secs <= now || p.purpose != kind
+            || p.created_by != actor.subject_id() || p.tenant_id != tenant || p.resource_id != resource
+            || p.community_id != r.community_id || p.binding_epoch != binding.binding_epoch
+            || p.migration_id.as_deref() != plan.map(|v| v.migration_id.as_str())
+            || p.plan_version != plan.map(|v| v.version)
+            || (plan.is_none() && version != p.entry_policy_revision)
+        {
+            return Err(DENIED);
+        }
+        Some(p)
+    } else {
+        None
+    };
+    let bytes = serde_json::to_vec(&(payload, r, binding, plan, preview)).map_err(|_| INVALID)?;
+    let intent = IntentBinding::new(
+        ActorBinding::from_actor(actor).map_err(|_| DENIED)?, command, resource,
+        version.to_string().parse().map_err(|_| INVALID)?, &bytes,
+    ).map_err(|_| DENIED)?;
+    Ok((intent, tenant.into()))
+}
+
+pub(crate) struct Migration {
+    bound: Publication,
+    command: String,
+}
+
+impl Migration {
+    pub(crate) fn bind(
+        state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+        command: &str, request: &Value,
+    ) -> Check<Self> {
+        let (intent, _) = migration_intent(state, actor, uow, clock, command, request)?;
+        let now = clock.value().timestamp();
+        let (scope, intent) = current(state, actor, &intent, now)?;
+        Ok(Self {
+            bound: Publication {
+                scope, session: actor.session_id().into(), intent, now,
+                request: hash(&serde_json::to_vec(request).map_err(|_| INVALID)?),
+            },
+            command: command.into(),
+        })
+    }
+
+    pub(crate) fn consume(
+        self, connection: &mut State, subject: &str, tenant: &str,
+        command: &str, proof: &str, request: &Value,
+    ) -> Check<()> {
+        // The pending challenge belongs to the verified project child session,
+        // not the parent browser cookie. Publication::consume takes that exact session.
+        if self.command != command
+            || request["security_references"]["proof_id"] != proof
+        {
+            return Err(DENIED);
+        }
+        self.bound.consume(connection, subject, tenant, request)
     }
 }
 

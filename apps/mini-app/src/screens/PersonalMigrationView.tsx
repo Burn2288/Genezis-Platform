@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
-import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
+import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, type MigrationDevice, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
 import { isApiError } from "../api/client";
 
 type Props = {
@@ -24,7 +24,7 @@ export function PersonalMigrationView(props: Props) {
     project.community_id, project.version, resourceId])} />;
 }
 
-function MigrationGroups({ project, resourceId, locale }: Props) {
+function MigrationGroups({ project, subjectId, resourceId, locale }: Props) {
   const ru = locale === "ru";
   const { project_id: tenant, community_id: community } = project;
   const [groups, setGroups] = useState<Group[] | null>(null);
@@ -76,7 +76,7 @@ function MigrationGroups({ project, resourceId, locale }: Props) {
       onClick={() => { fail(false); setGroups(null); reload(n => n + 1); }}>
       {ru ? "Обновить группы и охват" : "Refresh groups and coverage"}
     </button>
-    {group && <GroupCoverage key={group.id} {...{ tenant, community, group, ru }} />}
+    {group && <GroupCoverage key={group.id} {...{ tenant, subjectId, community, group, ru }} />}
   </section>;
 }
 
@@ -132,10 +132,17 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
-function GroupCoverage({ tenant, community, group, ru }: {
+function GroupCoverage({ tenant, subjectId, community, group, ru }: {
+  subjectId: string;
   tenant: string; community: string; group: Group; ru: boolean;
 }) {
   const [revision, reload] = useState(0);
+  const device: MigrationDevice = {
+    subjectId,
+    confirmEnrollment: () => window.confirm(ru
+      ? "Привязать этот браузер к проекту для подтверждения действий? Используйте только своё устройство."
+      : "Bind this browser to the project to confirm actions? Only use your own device."),
+  };
   const [saving, save] = useState(false);
   const [uncertain, warn] = useState(false);
   const pending = useRef<AbortController | null>(null);
@@ -199,8 +206,8 @@ function GroupCoverage({ tenant, community, group, ru }: {
         {saving && <p role="status">{ru ? "Ожидаем ответ…" : "Waiting for confirmation…"}</p>}
         <fieldset disabled={saving} style={{ minWidth: 0, padding: 0, border: 0 }} className="stack-sm">
         {summary.plans.map(plan => <PlanStatus key={plan.migration_id}
-          {...{ tenant, plan, ru, submit }} manage={summary.manage} />)}
-        {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit }} choices={summary.choices} />
+          {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />)}
+        {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit, device }} choices={summary.choices} />
           : <p>{ru ? "Для подготовки плана нужно право migration.manage."
             : "Preparing a plan requires migration.manage."}</p>}
         </fieldset>
@@ -208,7 +215,8 @@ function GroupCoverage({ tenant, community, group, ru }: {
   </section>;
 }
 
-function PlanPreview({ tenant, group, ru, choices, submit }: {
+function PlanPreview({ tenant, group, ru, choices, submit, device }: {
+  device: MigrationDevice;
   submit: Submit;
   tenant: string; group: Group; ru: boolean; choices: [string, string][];
 }) {
@@ -315,14 +323,14 @@ function PlanPreview({ tenant, group, ru, choices, submit }: {
       <p>{ru ? "Не проверено" : "Unverified"} · {preview.unverified_count}</p>
       <p>{ru ? "Уведомление и срок в UTC" : "Notice and deadline in UTC"} · {start.toISOString()} — {end.toISOString()}</p>
       {preview.eligible_count > 0 && <Confirmation ru={ru} action="COMMIT"
-        run={(proof, instructionRu, instructionEn) => submit(async signal => {
+        run={(instructionRu, instructionEn) => submit(async signal => {
           if (Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
             throw new Error("EXPIRED");
           await commitMigrationPlan(tenant, {
             resourceId: group.id, subjectSelectors: subjects,
             noticeAt: start.toISOString().replace(".000Z", "Z"), deadlineAt: end.toISOString().replace(".000Z", "Z"),
             previewToken: preview.preview_token, expectedVersion: preview.entry_policy_revision,
-            instructionRu, instructionEn, stepUpProofId: proof, signal,
+            instructionRu, instructionEn, stepUpProofId: device, signal,
           });
         })} />}
       <p>{ru ? "Результат действителен до" : "Result valid until"} · {preview.valid_until}</p>
@@ -341,9 +349,8 @@ const labels = {
 
 function Confirmation({ ru, action, run }: {
   ru: boolean; action: keyof typeof labels;
-  run: (proof: string, instructionRu: string, instructionEn: string) => Promise<void>;
+  run: (instructionRu: string, instructionEn: string) => Promise<void>;
 }) {
-  const [proof, setProof] = useState("");
   const [russian, setRussian] = useState("");
   const [english, setEnglish] = useState("");
   const [confirmed, confirm] = useState(false);
@@ -365,12 +372,10 @@ function Confirmation({ ru, action, run }: {
       {action === "ACTIVATE" ? (ru ? "Подтверждаю запуск в разрешённой тестовой группе" : "Start in this authorized test group")
         : (ru ? "Подтверждаю окончательную отмену" : "Confirm permanent cancellation")}
     </label>}
-    <label>{ru ? "Одноразовый идентификатор Step-Up" : "Single-use Step-Up proof ID"}
-      <input type="password" className="input" autoComplete="off" value={proof} onChange={e => setProof(e.target.value)} />
-    </label>
+    <small>{ru ? "Подтвердите действие на привязанном устройстве." : "Confirm on the linked device."}</small>
     <button type="button" className="btn" data-testid={action}
-      disabled={!proof.trim() || !valid || (["ACTIVATE", "CANCEL"].includes(action) && !confirmed)}
-      onClick={() => { setProof(""); void run(proof, russian, english); }}>
+      disabled={!valid || (["ACTIVATE", "CANCEL"].includes(action) && !confirmed)}
+      onClick={() => void run(russian, english)}>
       {labels[action][ru ? 0 : 1]}
     </button>
   </div>;
@@ -381,8 +386,8 @@ const statesRu: Record<string, string> = {
   CANCELLED: "Отменено", COMPLETED: "Завершено", EXPIRED: "Срок истёк",
 };
 
-function PlanStatus({ tenant, plan, ru, manage, submit }: {
-  tenant: string; plan: MigrationPlanListItem; ru: boolean; manage: boolean; submit: Submit;
+function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
+  tenant: string; plan: MigrationPlanListItem; device: MigrationDevice; ru: boolean; manage: boolean; submit: Submit;
 }) {
   const terminal = ["CANCELLED", "COMPLETED", "EXPIRED"].includes(plan.state);
   return <section className="card-subtle stack-xs" data-testid="plan-status">
@@ -397,7 +402,7 @@ function PlanStatus({ tenant, plan, ru, manage, submit }: {
       const allowed = action === "CANCEL" || plan.state ===
         (action === "ACTIVATE" ? "DRAFT" : action === "PAUSE" ? "RUNNING" : "PAUSED");
       return allowed && plan.next_actions.includes(action) && <Confirmation key={action} {...{ action, ru }}
-        run={proof => submit(signal => transitionMigration(tenant, plan, action, proof, signal))} />;
+        run={() => submit(signal => transitionMigration(tenant, plan, action, device, signal))} />;
     })}
   </section>;
 }

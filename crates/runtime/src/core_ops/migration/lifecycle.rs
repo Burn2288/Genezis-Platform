@@ -215,9 +215,9 @@ fn validate_preview_token_readonly(
     Ok(())
 }
 
-fn require_and_consume_step_up(
+fn require_and_consume_step_up<'proof>(
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     sec_refs: Option<&MigrationSecurityReferencesInput>,
     ctx: &MigrationContext<'_>,
     tenant_id: &str,
@@ -262,10 +262,10 @@ fn validate_reason_code(raw: &str) -> Result<String, MigrationError> {
 
 /// Handles `CR-06.migration.start.v1` (`ACTIVATE` | `AUTHORIZE_ENFORCEMENT`, Step-Up).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_start(
+pub fn handle_migration_start<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     entry: &mut EntryControlState,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
@@ -483,10 +483,10 @@ pub fn handle_migration_start(
 
 /// Handles `CR-06.migration.pause.v1` (`RUNNING -> PAUSED`, Step-Up, preserves cursor).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_pause(
+pub fn handle_migration_pause<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
     req_val: &Value,
@@ -610,10 +610,10 @@ pub fn handle_migration_pause(
 
 /// Handles `CR-06.migration.resume.v1` (`PAUSED -> RUNNING` via fresh `RESUME` preview + Step-Up).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_resume(
+pub fn handle_migration_resume<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
     req_val: &Value,
@@ -752,10 +752,10 @@ pub fn handle_migration_resume(
 
 /// Handles `CR-06.migration.cancel.v1` (`-> CANCELLED`, Step-Up).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_cancel(
+pub fn handle_migration_cancel<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
     req_val: &Value,
