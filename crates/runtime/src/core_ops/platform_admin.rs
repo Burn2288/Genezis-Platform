@@ -122,6 +122,21 @@ pub(super) async fn check_restriction(
     Ok(())
 }
 
+// Read the current delegation policy again inside the write transaction.
+// The dispatcher remains responsible for ownership, target, version and audit.
+const DELEGATE_SQL: &str = r#"
+WITH policy AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,'{"operation":"permissions"}'::jsonb) AS caps,
+           $3::text::jsonb AS req
+)
+SELECT CASE WHEN caps='denied' THEN 'denied'
+    WHEN (caps::jsonb->'effective' ? 'registry.manage')
+      AND (caps::jsonb->'assignable' @> (req->'rights'))
+      AND NOT (caps::jsonb->'owner_only' ?| ARRAY(SELECT jsonb_array_elements_text(req->'rights')))
+    THEN ft_platform.dispatch($1,$2,req)
+    ELSE 'denied' END FROM policy
+"#;
+
 const RESTRICTION_SQL: &str = r#"
 WITH gate AS MATERIALIZED (
     SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx
@@ -1074,7 +1089,12 @@ impl BrowserSessionService {
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
-            let query = if restriction {
+            let query = if req.rights.is_some() {
+                if req.target_id.as_deref() == Some(session.subject_id.as_str()) {
+                    return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
+                }
+                DELEGATE_SQL
+            } else if restriction {
                 RESTRICTION_SQL
             } else if names.is_some() {
                 NAME_SEARCH_SQL
