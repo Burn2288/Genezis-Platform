@@ -6567,7 +6567,8 @@ impl BrowserSessionService {
         let personal = if self.environment == "pilot"
             && session.telegram_user_id.is_some()
             && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
-            && (matches!(child_id, "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
+            && (matches!(child_id, "CR-11.ticket.get_availability.v1"
+                    | "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
                     | "CR-11.ticket.list.v1" | "CR-11.ticket.read.v1" | "CR-11.ticket.reopen.v1")
                 || child_id == "CR-19.portal.projection.v1"
                 || child_id.starts_with("CR-15.") || child_id.starts_with("CR-16."))
