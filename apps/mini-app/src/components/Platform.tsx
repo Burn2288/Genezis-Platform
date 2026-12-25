@@ -9,6 +9,10 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Боты": "Bots",
+  "Привязки": "Bindings",
+  "Группы": "Groups",
+  "Каналы": "Channels",
   "Группы и каналы": "Groups and channels",
   "К группам и каналам": "Back to groups and channels",
   "Тип ресурса": "Resource type",
@@ -410,7 +414,8 @@ export function Platform({
   const [overview, showOverview] = useState(false);
   const [directory, showDirectory] = useState(false);
   const writing = useRef(false);
-  const [resources, showResources] = useState(false);
+  const [resources, showResources] = useState<"" | "GROUP" | "CHANNEL" | null>(null);
+  const [days, setDays] = useState(7);
   const [bots, showBots] = useState(false);
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
@@ -611,8 +616,8 @@ export function Platform({
         grant={(u) => start("grant", undefined, u)}
       />
     );
-  if (registry && resources)
-    return <ResourceRegistry audit={audit} back={() => { showResources(false); void load(false); }} />;
+  if (registry && resources !== null)
+    return <ResourceRegistry initialKind={resources} audit={audit} back={() => { showResources(null); void load(false); }} />;
   if (registry && bots)
     return <BotRegistry audit={audit} back={() => { showBots(false); void load(false); }} />;
   if (registry && browse)
@@ -642,7 +647,8 @@ export function Platform({
             {t("Обзор платформы")}{" "}
             <span aria-hidden="true">{overview ? "−" : "+"}</span>
           </button>
-          {overview && <Overview />}
+          {overview && <Overview days={days} setDays={setDays}
+            openBots={() => showBots(true)} openResources={showResources} />}
           {context.support_available === true && (
             <PlatformSupport key={context.subject_id} locale={locale} subjectId={context.subject_id} />
           )}
@@ -666,7 +672,7 @@ export function Platform({
           <button className="at-link" disabled={busy || older || !!error} onClick={() => showBots(true)}>
             {t("Боты платформы")}
           </button>
-          <button className="at-link" disabled={busy || older || !!error} onClick={() => showResources(true)}>
+          <button className="at-link" disabled={busy || older || !!error} onClick={() => showResources("")}>
             {t("Группы и каналы")}
           </button>
         </>
@@ -1157,9 +1163,13 @@ function ProjectDiagnostics({ projectId, events }: { projectId: string; events: 
 
 type RegistryResource = Item & { project_name: string; resource_id: string; name: string };
 
-function ResourceRegistry({ audit, back }: { audit: boolean; back: () => void }) {
+function ResourceRegistry({ audit, back, initialKind }: {
+  audit: boolean;
+  back: () => void;
+  initialKind: string;
+}) {
   const { t } = usePlatformText();
-  const [query, setQuery] = useState({ kind: "", offset: 0 });
+  const [query, setQuery] = useState({ kind: initialKind, offset: 0 });
   const [page, setPage] = useState<Page<RegistryResource>>();
   const [error, fail] = useState<TextKey | "">("");
   const [bot, setBot] = useState<BotRow>();
@@ -1551,15 +1561,23 @@ const metrics = {
 type Counts = Record<keyof typeof metrics, number>;
 const countKeys = Object.keys(metrics) as (keyof Counts)[];
 type OverviewCounts = Counts & {
+  bots?: number;
+  bot_bindings?: number;
+  groups?: number;
+  channels?: number;
   period_days?: number;
   new_users?: number | null;
   active_users?: number | null;
 };
 
-function Overview() {
+function Overview({ days, setDays, openBots, openResources }: {
+  days: number;
+  setDays: (days: number) => void;
+  openBots: () => void;
+  openResources: (kind: "GROUP" | "CHANNEL") => void;
+}) {
   const { t, locale } = usePlatformText();
   const [revision, bump] = useState(0);
-  const [days, setDays] = useState(7);
   const [snapshot, set] = useState<{ counts: OverviewCounts; received: Date }>();
   const [error, fail] = useState<TextKey | "">("");
   useEffect(() => {
@@ -1581,6 +1599,12 @@ function Overview() {
       current = false;
     };
   }, [revision, days]);
+  function registryCount(key: "bots" | "bot_bindings" | "groups" | "channels") {
+    const count = snapshot?.counts[key];
+    return typeof count === "number" && Number.isSafeInteger(count) && count >= 0
+      ? count.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
+      : t("нет данных");
+  }
   function periodCount(key: "new_users" | "active_users") {
     const value = snapshot?.counts[key];
     return snapshot?.counts.period_days === days && typeof value === "number" &&
@@ -1616,6 +1640,17 @@ function Overview() {
             <small>{t("Среди подтверждённых пользователей. Активность учитывается по сохранённым сессиям этого приложения.")}</small>
           </div>
           <h3>{t("Текущие показатели")}</h3>
+          <div className="stack-sm">
+            <button onClick={openBots}>
+              {t("Боты")} — {registryCount("bots")} · {t("Привязки")} — {registryCount("bot_bindings")}
+            </button>
+            <button onClick={() => openResources("GROUP")}>
+              {t("Группы")} — {registryCount("groups")}
+            </button>
+            <button onClick={() => openResources("CHANNEL")}>
+              {t("Каналы")} — {registryCount("channels")}
+            </button>
+          </div>
           <dl
             style={{
               display: "grid",
