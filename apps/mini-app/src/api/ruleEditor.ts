@@ -251,7 +251,11 @@ export async function saveRuleDraft(
   },
 ): Promise<ContractEnvelope<RuleOutcomeResult>> {
   const resolvedResourceId = params.resourceId ?? params.rule.resourceId;
-  return callContract<RuleOutcomeResult>(
+  if (params.rule.tenantId !== tenantId || params.rule.resourceId !== resolvedResourceId ||
+      params.rule.ruleId !== params.ruleId || params.rule.version !== params.ruleVersion) {
+    throw new Error("RULE_DRAFT_SCOPE_MISMATCH");
+  }
+  const result = await callContract<RuleOutcomeResult>(
     "CR-09.rule.draft.save.v1",
     {
       request_id: newRequestId("req-rule-save"),
@@ -267,6 +271,9 @@ export async function saveRuleDraft(
     },
     { mutation: true, signal: params.signal },
   );
+  if (result.result.rule_id !== params.ruleId || result.result.version !== params.ruleVersion ||
+      result.result.state !== "DRAFT") throw new Error("RULE_DRAFT_RESULT_MISMATCH");
+  return result;
 }
 
 export async function previewRuleDryRun(

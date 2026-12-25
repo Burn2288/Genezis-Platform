@@ -380,6 +380,93 @@ pub fn dev34_audit_operation_name(child_id: &str) -> &'static str {
     }
 }
 
+/// FT operator-v1 only. Caller authenticates the parent cookie and resolves
+/// the selected tenant actor before acquiring the MFA write obligation.
+/// The resource projection lives for this request only. No ACL is provisioned
+/// from a read, a draft, a role label or a client-supplied identifier.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) async fn dispatch_personal(
+    child_id: &str,
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &mut crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    ctx: &RuleEditorContext<'_>,
+    request: &Value,
+) -> Result<RuleEditorOutcome, RuleEditorError> {
+    use super::{entry::model::{EntryControlState, ResourceEntryMeta, ResourceKind}, ft_commands, ft_projects};
+    use model::RuleEditorCapability::{RuleDraft, RuleRead};
+    let denied = || RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED");
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    let scope = &request["scope"];
+    let id = scope["resource_id"].as_str().ok_or_else(denied)?;
+    let now = clock.value().timestamp();
+    if !matches!(child_id, "CR-09.rule.projection.v1" | "CR-09.rule.draft.save.v1")
+        || !ft_projects::is_personal_project(state, tenant)
+        || ctx.session_purpose != "STANDARD" || ctx.session_expires_at_secs <= now
+        || actor.subject_id() != ctx.subject_id || actor.audience() != ctx.audience_bot_id
+        || scope["kind"] != "TENANT" || scope["tenant_id"] != tenant
+        || !is_valid_opaque_id(id)
+        || request.pointer("/input/resource_id").is_some_and(|v| v.as_str() != Some(id))
+    {
+        return Err(denied());
+    }
+    ft_projects::verify_personal(state, ctx.subject_id, tenant, ctx.audience_bot_id, now)
+        .map_err(|_| denied())?;
+    authz::require_rule_capability(
+        &state.authority, &state.rule_editor, tenant, ctx.subject_id, RuleRead, now,
+    )?;
+    if child_id == "CR-09.rule.draft.save.v1" {
+        authz::require_rule_capability(
+            &state.authority, &state.rule_editor, tenant, ctx.subject_id, RuleDraft, now,
+        )?;
+    }
+    let record = state.byob.resources.records.get(id).ok_or_else(denied)?;
+    let managed = state.management_ops.resources.get(id).ok_or_else(denied)?;
+    let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
+    if managed.community_id != home.community_id || managed.role != "PRIMARY"
+        || record.controller_subject_id != ctx.subject_id
+        || record.audience != ctx.audience_bot_id
+        || state.entry.resource_meta.get(id).is_some_and(|m| m.tenant_id != tenant
+            || m.resource_id != id || m.community_id.as_ref() != Some(&home.community_id))
+        || state.entry.policies.get(id).is_some_and(|p| p.tenant_id != tenant
+            || p.resource_id != id || p.community_id != home.community_id)
+    {
+        return Err(denied());
+    }
+    // Reuse the live group check, including current owner, provider identity,
+    // actor/UOW binding, resource, custody and binding epochs. No polling.
+    ft_commands::group_expectation(state, actor, uow, clock, ft_commands::GroupSelector {
+        project: tenant, binding: &record.target.binding_id, resource: id,
+    }).await.map_err(|_| denied())?;
+    let kind = crate::byob::resources::observed_group_type(
+        &state.byob, record, managed.evidence_id.as_deref().ok_or_else(denied)?,
+        provider, actor, uow, clock.value(),
+    ).map_err(|_| denied())?;
+    let mut entry = EntryControlState::default();
+    entry.resource_meta.insert(id.into(), ResourceEntryMeta {
+        resource_id: id.into(), tenant_id: tenant.into(),
+        community_id: Some(home.community_id.clone()),
+        resource_kind: match kind {
+            "group" => ResourceKind::BasicGroup,
+            "supergroup" => ResourceKind::Supergroup,
+            _ => return Err(denied()),
+        },
+        ..Default::default()
+    });
+    let scoped = RuleEditorContext { session_id: actor.session_id(), now_secs: now, ..ctx.clone() };
+    if child_id == "CR-09.rule.projection.v1" {
+        projection::handle_rule_projection(
+            &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
+        )
+    } else {
+        draft::handle_rule_draft_save(
+            &state.authority, &entry, &mut state.rule_editor, &scoped, request,
+        )
+    }
+}
+
 /// Dispatches all 7 DEV-34 Rule Editor contracts inside a single PostgreSQL UOW.
 pub(crate) fn dispatch_rule_editor_contract(
     child_id: &str,
@@ -388,6 +475,12 @@ pub(crate) fn dispatch_rule_editor_contract(
     req_val: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     ensure_not_bootstrap(ctx)?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+        .is_some_and(|id| super::ft_projects::is_personal_project(state, id))
+    {
+        return Err(RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED"));
+    }
 
     match child_id {
         "CR-09.rule.list.v1" => projection::handle_rule_list(
