@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { newRequestId } from "../api/client";
 import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
+import { activeFactors, type ActiveFactor as Row } from "../api/personalFactors";
 import { ftRequest } from "../api/ftRequest";
 import { useSession } from "../state/sessionContext";
 import { useHome } from "../state/homeContext";
@@ -8,7 +9,7 @@ import { useHome } from "../state/homeContext";
 const begin = "CR-14.assurance.factor.enrollment.begin.v1";
 const revoke = "CR-14.assurance.factor.revoke.v1";
 const valid = (v: unknown): v is string => typeof v === "string" && !!v.trim() && v.length <= 128;
-type Row = { factor_id: string; version: number };
+
 type Review = {
   command: typeof begin | typeof revoke;
   request: {
@@ -67,13 +68,10 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
 
   function refresh() {
     void run(async signal => {
-      const r = await ftRequest<{ project_id: string; factors: Row[] }>("commands",
-        { op: "factor_list", project_id }, signal);
-      if (signal.aborted || r.project_id !== project_id || !Array.isArray(r.factors) ||
-          !r.factors.every(f => valid(f.factor_id) && f.version === 1) ||
-          new Set(r.factors.map(f => f.factor_id)).size !== r.factors.length) throw Error();
+      const factors = await activeFactors(project_id, signal);
+      if (signal.aborted) return;
       selectTarget("");
-      list(r.factors);
+      list(factors);
     });
   }
 
