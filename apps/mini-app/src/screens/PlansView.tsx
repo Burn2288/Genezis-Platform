@@ -58,7 +58,7 @@ export function PlansView(props: PortalScreenProps) {
   const [projection, setProjection] = useState<PortalProjectionResult | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
 
-  const [lastQuotaCheck, setLastQuotaCheck] = useState<QuotaCheckResult | null>(null);
+  const [lastQuotaCheck, setLastQuotaCheck] = useState<(QuotaCheckResult & { delta: number }) | null>(null);
   const [planProofId, setPlanProofId] = useState<string>("");
 
   const [busy, setBusy] = useState<boolean>(false);
@@ -100,6 +100,8 @@ export function PlansView(props: PortalScreenProps) {
 
   const loadWorkspace = useCallback(
     async (opts?: { readonly silent?: boolean; readonly signal?: AbortSignal }) => {
+      setLastQuotaCheck(null);
+      setFeedback(null);
       if (!opts?.silent) {
         setPhase("LOADING");
         setLoadError(null);
@@ -235,27 +237,37 @@ export function PlansView(props: PortalScreenProps) {
   );
 
   const handleCheckQuota = useCallback(
-    (quotaKind: QuotaKind, delta: number, consume: boolean) => {
+    (quotaKind: QuotaKind, delta: number) => {
       void runAction(
         async () => {
+          setLastQuotaCheck(null);
+          if (!projection) throw new Error("Missing plan projection");
           const res = await checkPlanQuota(activeTenantId, {
             quotaKind,
             delta,
-            consume,
-            expectedVersion: Math.max(1, projection?.entitlements.version ?? 1),
+            consume: false,
+            expectedVersion: projection.entitlements.version,
           });
-          setLastQuotaCheck(res.result);
-          return consume
-            ? copy.plans.quotaConsumed
-            : copy.plans.quotaCheckedAllowed;
+          const q = res.result;
+          const plan = projection?.entitlements;
+          if (!plan || q.tenant_id !== activeTenantId || q.plan_tier !== plan.plan_tier ||
+              q.version !== plan.version || q.quota_kind !== quotaKind ||
+              q.consumed !== false || q.allowed !== true ||
+              ![q.used, q.limit, q.remaining].every(n => Number.isSafeInteger(n) && n >= 0) ||
+              q.remaining !== q.limit - q.used || delta > q.remaining) {
+            await loadWorkspace({ silent: true });
+            throw new Error("Invalid or stale quota response");
+          }
+          setLastQuotaCheck({ ...q, delta });
+          return copy.plans.quotaCheckedAllowed;
         },
-        { reloadAfter: consume },
+        { reloadAfter: false },
       );
     },
     [
       activeTenantId,
       copy.plans.quotaCheckedAllowed,
-      copy.plans.quotaConsumed,
+      loadWorkspace,
       projection,
       runAction,
     ],

@@ -32,6 +32,7 @@ export interface QuotaCheckView {
   readonly plan_tier?: string;
   readonly quota_kind: string;
   readonly allowed: boolean;
+  readonly delta?: number;
   readonly consumed?: boolean;
   readonly used: number;
   readonly limit: number;
@@ -63,7 +64,6 @@ export interface PlansEntitlementsPanelProps {
   readonly onCheckQuota: (
     quotaKind: "rules" | "resources" | "exports",
     delta: number,
-    consume: boolean,
   ) => void;
   readonly onMintPlanStepUp: () => void;
   readonly onChangePlan: (
@@ -95,7 +95,6 @@ interface PlansEntitlementsCopy {
   readonly quotaResources: string;
   readonly quotaExports: string;
   readonly deltaLabel: string;
-  readonly consumeLabel: string;
   readonly checkQuotaBtn: string;
   readonly quotaIdle: string;
   readonly quotaAllowed: string;
@@ -133,13 +132,12 @@ const COPY: Record<"ru" | "en", PlansEntitlementsCopy> = {
     metricExports: "Экспорты / день",
     retentionLabel: "Хранение (дней)",
     preservedCapsLabel: "Сохраняемые права при понижении",
-    quotaHeading: "Проверка и потребление квоты",
+    quotaHeading: "Проверка без списания",
     quotaKindLabel: "Тип квоты",
     quotaRules: "Правила (rules)",
     quotaResources: "Ресурсы (resources)",
     quotaExports: "Экспорты (exports)",
     deltaLabel: "Запрашиваемый объём (delta)",
-    consumeLabel: "Зафиксировать использование (consume)",
     checkQuotaBtn: "Проверить квоту",
     quotaIdle: "Проверка квоты ещё не выполнялась.",
     quotaAllowed: "ДОПУЩЕНО",
@@ -175,13 +173,12 @@ const COPY: Record<"ru" | "en", PlansEntitlementsCopy> = {
     metricExports: "Exports / day",
     retentionLabel: "Retention (days)",
     preservedCapsLabel: "Downgrade-preserved capabilities",
-    quotaHeading: "Quota Check & Probe",
+    quotaHeading: "Check without consuming quota",
     quotaKindLabel: "Quota kind",
     quotaRules: "Rules (rules)",
     quotaResources: "Resources (resources)",
     quotaExports: "Exports (exports)",
     deltaLabel: "Delta",
-    consumeLabel: "Consume quota (mutation)",
     checkQuotaBtn: "Check quota",
     quotaIdle: "No quota check executed yet.",
     quotaAllowed: "ALLOWED",
@@ -305,14 +302,20 @@ export function PlansEntitlementsPanel({
 
   const [quotaKind, setQuotaKind] = useState<"rules" | "resources" | "exports">("rules");
   const [deltaInput, setDeltaInput] = useState<string>("1");
-  const [consume, setConsume] = useState<boolean>(false);
   const [targetTier, setTargetTier] = useState<"FREE" | "PRO" | "ENTERPRISE">("PRO");
   const [reasonCode, setReasonCode] = useState<string>("PLAN_TIER_UPDATE");
 
-  const parsedDelta = (() => {
-    const n = Number.parseInt(deltaInput, 10);
-    return Number.isFinite(n) && n >= 1 ? n : 1;
-  })();
+  const parsedDelta = Number(deltaInput);
+  const validDelta = Number.isInteger(parsedDelta) && parsedDelta >= 1 && parsedDelta <= 0xffffffff;
+  const ru = locale === "ru";
+  function usage(used: number, limit: number) {
+    if (!Number.isSafeInteger(used) || used < 0) return ru ? "Нет данных" : "Unknown";
+    const status = used > limit
+      ? (ru ? "Сверх лимита" : "Over limit") + " +" + (used - limit)
+      : used === limit ? (ru ? "Лимит исчерпан" : "Limit reached")
+      : copy.remainingLabel + " " + (limit - used);
+    return <>{used}<div style={{ fontSize: "0.8125rem" }}>{status}</div></>;
+  }
 
   const tierLabel = entitlements
     ? `${entitlements.plan_tier} (v${entitlements.version})`
@@ -351,7 +354,9 @@ export function PlansEntitlementsPanel({
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <StatusBadge tone="ok" icon="✓" label={copy.noAdminBadge} />
           <StatusBadge tone="info" icon="i" label={copy.noBillingBadge} />
-          <StatusBadge tone="ok" icon="✓" label={copy.downgradeSafeBadge} />
+          {entitlements?.downgrade_preserved_data === true
+            ? <StatusBadge tone="ok" icon="✓" label={copy.downgradeSafeBadge} />
+            : <span>{ru ? "Сохранность данных при понижении не подтверждена" : "Data preservation on downgrade is unconfirmed"}</span>}
         </div>
       </div>
 
@@ -359,11 +364,12 @@ export function PlansEntitlementsPanel({
       {entitlements ? (
         <div className="stack-xs">
           <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.usageHeading}</h3>
+          <p className="muted">{ru ? "Лимит проектов недоступен в данных тарифа." : "Project limit unavailable in plan data."}</p>
           <div
             className="protection-table-wrap"
             style={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}
           >
-            <table
+            <table data-testid="plan-usage"
               style={{
                 width: "100%",
                 borderCollapse: "collapse",
@@ -386,17 +392,17 @@ export function PlansEntitlementsPanel({
               <tbody>
                 <tr>
                   <td style={{ padding: "6px" }}>{copy.metricRules}</td>
-                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.rules_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{usage(entitlements.rules_used, entitlements.limits.max_rules)}</td>
                   <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_rules}</td>
                 </tr>
                 <tr>
                   <td style={{ padding: "6px" }}>{copy.metricResources}</td>
-                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.resources_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{usage(entitlements.resources_used, entitlements.limits.max_resources)}</td>
                   <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_resources}</td>
                 </tr>
                 <tr>
                   <td style={{ padding: "6px" }}>{copy.metricExports}</td>
-                  <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.exports_used}</td>
+                  <td style={{ textAlign: "right", padding: "6px" }}>{usage(entitlements.exports_used, entitlements.limits.max_exports_per_day)}</td>
                   <td style={{ textAlign: "right", padding: "6px" }}>{entitlements.limits.max_exports_per_day}</td>
                 </tr>
               </tbody>
@@ -446,31 +452,15 @@ export function PlansEntitlementsPanel({
           />
         </label>
 
-        <label
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minHeight: "44px",
-            cursor: "pointer",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={consume}
-            disabled={busy}
-            onChange={(e) => setConsume(e.target.checked)}
-          />
-          <span style={{ fontSize: "0.875rem" }}>{copy.consumeLabel}</span>
-        </label>
+        {!validDelta && <span role="alert">{ru ? "Введите целое число от 1 до 4294967295" : "Enter an integer from 1 to 4294967295"}</span>}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
           <button
             type="button"
             className="btn touch-target"
             data-testid="plans-quota-check-btn"
-            disabled={busy}
-            onClick={() => onCheckQuota(quotaKind, parsedDelta, consume)}
+            disabled={busy || !validDelta || !entitlements}
+            onClick={() => onCheckQuota(quotaKind, parsedDelta)}
             style={{ minHeight: "44px", minWidth: "44px" }}
           >
             {copy.checkQuotaBtn}
@@ -497,7 +487,7 @@ export function PlansEntitlementsPanel({
                 label={lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked}
               />
               <span>
-                <code>{lastQuotaCheck.quota_kind}</code>: {lastQuotaCheck.used}/
+                <code>{lastQuotaCheck.quota_kind} +{lastQuotaCheck.delta}</code>: {lastQuotaCheck.used}/
                 {lastQuotaCheck.limit} ({copy.remainingLabel}: {lastQuotaCheck.remaining})
               </span>
             </div>
