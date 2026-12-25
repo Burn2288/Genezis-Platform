@@ -91,6 +91,14 @@ const english = {
   "Не удалось загрузить обзор.": "Could not load the overview.",
   "Данные получены": "Updated",
   "Загружаем обзор…": "Loading overview…",
+  "Период": "Period",
+  "Последние 24 часа": "Last 24 hours",
+  "Последние 7 суток": "Last 7 days",
+  "Последние 30 суток": "Last 30 days",
+  "Новые пользователи": "New users",
+  "Активные пользователи": "Active users",
+  "Среди подтверждённых пользователей. Активность учитывается по сохранённым сессиям этого приложения.": "Among verified users. Activity is based on retained sessions for this app.",
+  "Текущие показатели": "Current totals",
   "Обновить обзор": "Refresh overview",
   "Владелец платформы": "Platform owner",
   "Администратор": "Admin",
@@ -1046,14 +1054,21 @@ const metrics = {
 } as const;
 type Counts = Record<keyof typeof metrics, number>;
 const countKeys = Object.keys(metrics) as (keyof Counts)[];
+type OverviewCounts = Counts & {
+  period_days?: number;
+  new_users?: number | null;
+  active_users?: number | null;
+};
+
 function Overview() {
   const { t, locale } = usePlatformText();
   const [revision, bump] = useState(0);
-  const [snapshot, set] = useState<{ counts: Counts; received: Date }>();
+  const [days, setDays] = useState(7);
+  const [snapshot, set] = useState<{ counts: OverviewCounts; received: Date }>();
   const [error, fail] = useState<TextKey | "">("");
   useEffect(() => {
     let current = true;
-    request<Counts>("overview")
+    request<OverviewCounts>("overview", days === 7 ? {} : { period_days: days })
       .then((counts) => {
         if (
           !countKeys.every(
@@ -1069,9 +1084,28 @@ function Overview() {
     return () => {
       current = false;
     };
-  }, [revision]);
+  }, [revision, days]);
+  function periodCount(key: "new_users" | "active_users") {
+    const value = snapshot?.counts[key];
+    return snapshot?.counts.period_days === days && typeof value === "number" &&
+      Number.isSafeInteger(value) && value >= 0 && value <= snapshot.counts.verified_users
+      ? value.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
+      : t("нет данных");
+  }
   return (
     <section className="at-box" aria-label={t("Обзор платформы")}>
+      <label>
+        {t("Период")}{" "}
+        <select value={days} onChange={(event) => {
+          set(undefined);
+          fail("");
+          setDays(Number(event.target.value));
+        }}>
+          <option value="1">{t("Последние 24 часа")}</option>
+          <option value="7">{t("Последние 7 суток")}</option>
+          <option value="30">{t("Последние 30 суток")}</option>
+        </select>
+      </label>
       {snapshot ? (
         <>
           <small>
@@ -1080,6 +1114,12 @@ function Overview() {
               {snapshot.received.toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
             </time>
           </small>
+          <div aria-live="polite">
+            <p>{t("Новые пользователи")} — <strong>{periodCount("new_users")}</strong></p>
+            <p>{t("Активные пользователи")} — <strong>{periodCount("active_users")}</strong></p>
+            <small>{t("Среди подтверждённых пользователей. Активность учитывается по сохранённым сессиям этого приложения.")}</small>
+          </div>
+          <h3>{t("Текущие показатели")}</h3>
           <dl
             style={{
               display: "grid",
