@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { readResources } from "../api/management";
+import type { ResourcesPanelProps } from "./ResourcesPanel";
+import type { ManagedResourceItem } from "../api/types";
+import { useI18n } from "../i18n";
+
+export function ResourceObservations({ resources }: {
+  resources: readonly ManagedResourceItem[];
+}) {
+  const { locale, formatUtcDateTime } = useI18n();
+  const ru = locale === "ru";
+  const unknown = ru ? "Нет данных" : "Unknown";
+  const permission = (value: boolean | null) =>
+    value === true ? (ru ? "Да" : "Yes") : value === false ? (ru ? "Нет" : "No") : unknown;
+
+  return (
+    <div className="stack-md" data-testid="resources-list">
+      {resources.map((item) => {
+        // Synthetic verification also sets rights. Only project dated live observations.
+        const date = item.observed_at;
+        const observed = date && Date.parse(date) <= Date.now() &&
+          item.evidence_id?.trim() && item.provider_chat_id?.trim() &&
+          item.reason_code === "LIVE_TELEGRAM_ADMIN_OBSERVED" &&
+          (item.state === "VERIFIED" || item.state === "ACTIVE");
+        const group = item.resource_type === "GROUP";
+        return (
+          <article key={item.resource_id} className="at-box stack-sm"
+            style={{ padding: 12, overflowWrap: "anywhere" }}>
+            <strong>{item.name}</strong>
+            <span>
+              {group ? (ru ? "Группа" : "Group") : (ru ? "Канал" : "Channel")}
+              {item.role === "PRIMARY" && (ru ? " · Основной ресурс" : " · Primary")}
+            </span>
+            <small>{observed
+              ? (ru ? "На момент проверки " : "As checked on ") + formatUtcDateTime(date)
+              : (ru ? "Нет подтверждённой проверки" : "No verified observation")}</small>
+            <div>{ru ? "Присутствие бота" : "Bot presence"} — {observed && item.is_administrator === true
+              ? (ru ? "Подтверждено" : "Confirmed")
+              : (ru ? "Не подтверждено" : "Unconfirmed")}</div>
+            <div>{ru ? "Администратор" : "Administrator"} — {observed ? permission(item.is_administrator) : unknown}</div>
+            <div>{ru ? "Приглашение участников" : "Invite members"} — {observed ? permission(item.can_invite_users) : unknown}</div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ProjectResources({ tenantId, communityId }: ResourcesPanelProps) {
+  const ru = useI18n().locale === "ru";
+  const [revision, setRevision] = useState(0);
+  const [items, setItems] = useState<readonly ManagedResourceItem[] | null>();
+  useEffect(() => {
+    let current = true;
+    readResources(tenantId).then(({ result }) => {
+      if (current) setItems(result.items.filter(item =>
+        communityId && item.community_id === communityId));
+    }).catch(() => {
+      if (current) setItems(null);
+    });
+    return () => { current = false; };
+  }, [tenantId, communityId, revision]);
+
+  return (
+    <section className="stack-md" data-testid="resources-panel">
+      <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
+      <p>{ru
+        ? "Здесь показаны сохранённые сведения. Для подключения и проверки основной группы используйте мастер выше."
+        : "These are saved results. Use the wizard above to connect and check the primary group."}</p>
+      <button type="button" className="setup-tab" disabled={items === undefined}
+        onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
+        {ru ? "Обновить сведения" : "Refresh saved results"}
+      </button>
+      <div aria-live="polite">
+        {items === undefined ? (ru ? "Загрузка…" : "Loading…")
+          : items === null ? (ru ? "Не удалось загрузить ресурсы" : "Unable to load resources")
+          : items.length === 0 ? (ru ? "Нет ресурсов" : "No resources")
+          : <ResourceObservations resources={items} />}
+      </div>
+    </section>
+  );
+}

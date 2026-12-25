@@ -1,3 +1,5 @@
+import { useSession } from "../state/sessionContext";
+import { ProjectResources } from "./ResourceObservations";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -368,7 +370,15 @@ function normalizeError(err: unknown): ApiError {
  *   `bot_rights` (never conflating missing observation with confirmed denial).
  * - Never claims live Telegram guard appointment or reads/exposes secret custody.
  */
-export function ResourcesPanel({
+export function ResourcesPanel(props: ResourcesPanelProps) {
+  const { operatorUI, sessionKey } = useSession();
+  if (operatorUI && props.tenantId.startsWith("ft-project-")) {
+    return <ProjectResources key={JSON.stringify([sessionKey, props.tenantId, props.communityId])} {...props} />;
+  }
+  return <ManagementResources {...props} />;
+}
+
+function ManagementResources({
   tenantId,
   communityId,
   onResourcesChanged,
