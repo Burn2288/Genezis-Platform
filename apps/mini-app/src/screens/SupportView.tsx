@@ -241,15 +241,27 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
   );
 }
 
+type QueueTicket = SupportTicketWire & {
+  can_reply?: boolean;
+  can_note?: boolean;
+  escalation_target?: string;
+};
+
+type QueueAction =
+  | {kind: "assign"; subject: string}
+  | {kind: "reply"; visibility: "PUBLIC" | "INTERNAL"; body: string}
+  | {kind: "escalate"; target: string; reason: string};
+
 type QueuePage = {
   view: string;
   tenant_id: string;
   community_id: string;
-  tickets: SupportTicketWire[];
+  tickets: QueueTicket[];
   assignees: string[];
 };
 
-function ProjectQueue({tenant, community, locale, disabled}: {
+function ProjectQueue({tenant, community, locale, disabled, viewer}: {
+  viewer: string;
   tenant: string;
   community: string;
   locale: "ru" | "en";
@@ -266,7 +278,7 @@ function ProjectQueue({tenant, community, locale, disabled}: {
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
-  async function refresh(ticket?: SupportTicketWire, subject?: string) {
+  async function refresh(ticket?: QueueTicket, action?: QueueAction) {
     if (disabled || request.current) return;
     const controller = new AbortController();
     request.current = controller;
@@ -275,17 +287,32 @@ function ProjectQueue({tenant, community, locale, disabled}: {
     setPending(true);
     setPage(undefined);
     try {
-      let version = 0;
-      if (ticket && subject) {
-        const {result} = await assignSupportTicket(tenant, {
-          ticketId: ticket.ticket_id, assigneeId: subject, reasonCode: "TRIAGE_ASSIGNED",
-          expectedVersion: ticket.version, signal,
-        });
-        const saved = result.ticket;
-        if (saved.ticket_id !== ticket.ticket_id || saved.tenant_id !== tenant ||
-            saved.community_id !== community || saved.assignee_id !== subject ||
-            saved.state !== "ASSIGNED" || saved.version !== ticket.version + 1) throw new Error();
-        version = saved.version;
+      let messageId = "";
+      const matches = (t: SupportTicketWire) => {
+        if (!ticket || !action || t.ticket_id !== ticket.ticket_id || t.tenant_id !== tenant ||
+            t.community_id !== community || t.version !== ticket.version + 1) return false;
+        if (action.kind === "assign") return t.assignee_id === action.subject && t.state === "ASSIGNED";
+        if (action.kind === "escalate") return t.escalated_queue_id === action.target &&
+          t.assignee_id === null && t.state === "OPEN";
+        return Boolean(messageId) && t.state === ticket.state && t.messages.some(m =>
+          m.message_id === messageId && m.author_subject_id === viewer &&
+          m.visibility === action.visibility && m.body === action.body);
+      };
+      if (ticket && action) {
+        const meta = {ticketId: ticket.ticket_id, expectedVersion: ticket.version, signal};
+        let saved: SupportTicketWire;
+        if (action.kind === "assign") {
+          saved = (await assignSupportTicket(tenant, {...meta, assigneeId: action.subject,
+            reasonCode: "TRIAGE_ASSIGNED"})).result.ticket;
+        } else if (action.kind === "reply") {
+          const {result} = await replySupportTicket(tenant, {...meta, body: action.body, visibility: action.visibility});
+          messageId = result.message_id;
+          saved = result.ticket;
+        } else {
+          saved = (await escalateSupportTicket(tenant, {...meta, targetQueueId: action.target,
+            reasonCode: action.reason})).result.ticket;
+        }
+        if (!matches(saved)) throw new Error();
       }
       const {result} = await callContract<QueuePage>("CR-11.ticket.list.v1", {
         request_id: newRequestId("req-queue"),
@@ -298,11 +325,16 @@ function ProjectQueue({tenant, community, locale, disabled}: {
           !Array.isArray(result.tickets) || !result.tickets.every(t => t.tenant_id === tenant &&
             t.community_id === community && Number.isSafeInteger(t.version) && t.version > 0)) throw new Error();
       setPage(result);
-      if (ticket) {
-        const current = result.tickets.find(t => t.ticket_id === ticket.ticket_id);
-        if (current?.assignee_id !== subject || current?.version !== version || current.state !== "ASSIGNED")
-          throw new Error();
-        setMessage(ru ? "Назначение сохранено" : "Assignment saved");
+      if (action) {
+        if (!result.tickets.some(matches)) throw new Error();
+        if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
+        else if (action.kind === "escalate") {
+          setAssigned("");
+          setState("");
+          setMessage(ru ? "Обращение передано на вторую линию" : "Transferred to second-line support");
+        } else setMessage(action.visibility === "INTERNAL"
+          ? (ru ? "Внутренняя заметка сохранена" : "Internal note saved")
+          : (ru ? "Ответ сохранён" : "Reply saved"));
       }
     } catch (error) {
       if (signal.aborted) return;
@@ -310,7 +342,7 @@ function ProjectQueue({tenant, community, locale, disabled}: {
         setMessage(ru ? "Доступ к очереди или назначению отозван" : "Queue or assignment access denied");
       else if (isApiError(error) && error.httpStatus === 409)
         setMessage(ru ? "Обращение изменилось. Обновите очередь." : "Ticket changed. Refresh the queue.");
-      else setMessage(ticket ? (ru ? "Назначение не подтверждено. Обновите очередь." : "Assignment unconfirmed. Refresh the queue.")
+      else setMessage(ticket ? (ru ? "Сохранение не подтверждено. Обновите очередь." : "Save unconfirmed. Refresh the queue.")
         : (ru ? "Не удалось загрузить очередь" : "Could not load the queue"));
     } finally {
       request.current = null;
@@ -349,11 +381,59 @@ function ProjectQueue({tenant, community, locale, disabled}: {
           <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale)}
             {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
           <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id || (ru ? "Не назначен" : "Unassigned")}</p>
-          {["OPEN","REOPENED","ASSIGNED"].includes(t.state) && !t.escalated_queue_id &&
+          {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
+          <p>{t.body}</p>
+          {t.messages.filter(m => m.visibility === "PUBLIC" ||
+            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
+            <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>
+              <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
+                (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
+            </p>)}
+          {t.author_subject_id !== viewer && (["PUBLIC","INTERNAL"] as const).map(visibility => {
+            const note = visibility === "INTERNAL";
+            if ((note ? t.can_note : t.can_reply) !== true) return null;
+            const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
+              : (ru ? "Ответ автору" : "Public reply");
+            return <form key={visibility} onSubmit={e => {
+              e.preventDefault();
+              const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
+              if (body) void refresh(t, {kind:"reply", visibility, body});
+            }}>
+              <label>{label}
+                <textarea style={field} name="body" disabled={disabled} required maxLength={2048} />
+              </label>
+              <button className="at-link" disabled={disabled}>{note
+                ? (ru ? "Сохранить только для команды" : "Save for team only")
+                : (ru ? "Ответить автору" : "Reply to author")}</button>
+            </form>;
+          })}
+          {t.author_subject_id !== viewer && t.escalation_target === "ESCALATED" && !t.escalated_queue_id &&
+            <form onSubmit={e => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              if (data.get("target") === t.escalation_target && t.escalation_target)
+                void refresh(t, {kind:"escalate", target:t.escalation_target, reason:String(data.get("reason"))});
+            }}>
+              <label>{ru ? "Очередь проекта для передачи" : "Project destination"}
+                <select name="target" style={field} required defaultValue="" disabled={disabled}>
+                  <option value="" disabled>{ru ? "Выберите очередь" : "Choose queue"}</option>
+                  <option value={t.escalation_target}>{ru ? "Вторая линия проекта" : "Project second line"}</option>
+                </select>
+              </label>
+              <label>{ru ? "Причина передачи" : "Transfer reason"}
+                <select name="reason" style={field} required defaultValue="" disabled={disabled}>
+                  <option value="" disabled>{ru ? "Выберите причину" : "Choose reason"}</option>
+                  <option value="COMPLEX_PERMISSION_CHECK">{ru ? "Проверка прав" : "Permission check"}</option>
+                  <option value="TIER2_ESCALATION">{ru ? "Нужен специалист" : "Specialist required"}</option>
+                </select>
+              </label>
+              <button className="at-link" disabled={disabled}>{ru ? "Передать и снять назначение" : "Transfer and unassign"}</button>
+            </form>}
+          {["OPEN","REOPENED","ASSIGNED"].includes(t.state) &&
             (options.length ? <form onSubmit={e => {
               e.preventDefault();
               const id = String(new FormData(e.currentTarget).get("staff"));
-              if (options.includes(id)) void refresh(t, id);
+              if (options.includes(id)) void refresh(t, {kind:"assign", subject:id});
             }}>
               <select name="staff" style={field} required defaultValue="" disabled={disabled}
                 aria-label={ru ? "Выберите сотрудника" : "Choose staff"}>
@@ -821,24 +901,6 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
     [activeTenantId, copy.support.ticketReplied, runAction, ticketVersionFor],
   );
 
-  const handleEscalateTicket = useCallback(
-    (ticketId: string, targetQueueId: string, reasonCode: string) => {
-      void runAction(async () => {
-        await escalateSupportTicket(activeTenantId, {
-          ticketId,
-          targetQueueId,
-          reasonCode,
-          expectedVersion: ticketVersionFor(ticketId),
-        });
-        return {
-          preferredTicketId: ticketId,
-          message: copy.support.ticketEscalated,
-        };
-      });
-    },
-    [activeTenantId, copy.support.ticketEscalated, runAction, ticketVersionFor],
-  );
-
   const handleCloseTicket = useCallback(
     (ticketId: string, resolutionNote: string) => {
       void runAction(async () => {
@@ -1030,7 +1092,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
     projection.tenant_id === activeTenantId && projection.subject_id === props.subjectId &&
     projection.community_id && projection.permitted_actions.includes("portal.support.team") &&
     projection.permitted_actions.includes("portal.support.read") &&
-    <ProjectQueue key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
+    <ProjectQueue viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
       tenant={activeTenantId} community={projection.community_id} locale={locale} disabled={busy} />;
   if (props.openProjects && projection && !(staff && advanced)) {
     const mine = projection.tickets
@@ -1482,14 +1544,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               isTeam={isTeam}
               canAppeal={canAppeal}
               hours={projection.hours}
-              tickets={projection.tickets}
+              tickets={projection.tickets.map(t => t.author_subject_id === props.subjectId || !isTeam
+                ? {...t, messages: t.messages.filter(m => m.visibility === "PUBLIC")} : t)}
               restrictions={projection.appealable_restrictions}
               diagnostics={diagnosticsList}
               selectedTicketId={selectedTicketId}
               onSelectTicket={handleSelectTicket}
               onCreateTicket={handleCreateTicket}
               onReplyTicket={handleReplyTicket}
-              onEscalateTicket={handleEscalateTicket}
               onCloseTicket={handleCloseTicket}
               onReopenTicket={handleReopenTicket}
               onReviewAppeal={handleReviewAppeal}
@@ -1500,7 +1562,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               locale={locale}
               busy={busy || isOffline}
               isOpEligible={isOpEligible}
-              tickets={projection.tickets}
+              tickets={projection.tickets.map(t => t.author_subject_id === props.subjectId || !isTeam
+                ? {...t, messages: t.messages.filter(m => m.visibility === "PUBLIC")} : t)}
               diagnostics={diagnosticsList}
               opCases={projection.op_cases}
               jitGrants={projection.jit_grants}

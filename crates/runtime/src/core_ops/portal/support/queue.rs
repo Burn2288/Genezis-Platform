@@ -66,6 +66,17 @@ impl<'a> Queue<'a> {
             })
     }
 
+    pub(super) fn can_reply(&self, subject: &str, internal: bool) -> bool {
+        self.allows(subject, &[Action::TicketRead, Action::TicketReply])
+            && (!internal || self.allows(subject, &[Action::TicketResolve]))
+    }
+
+    pub(super) fn can_escalate(&self, subject: &str, ticket: &SupportTicketRecord) -> bool {
+        self.allows(subject, &[Action::TicketRead, Action::TicketEscalate])
+            && (ticket.assignee_id.as_deref() == Some(subject)
+                || self.allows(subject, &[Action::TicketAssign, Action::TicketResolve]))
+    }
+
     pub(super) fn can_assign(&self, subject: &str) -> bool {
         self.allows(subject, &[Action::TicketRead, Action::TicketAssign])
     }

@@ -92,11 +92,6 @@ export interface SupportTicketsPanelProps {
     body: string,
     visibility: "PUBLIC" | "INTERNAL",
   ) => void;
-  readonly onEscalateTicket: (
-    ticketId: string,
-    targetQueueId: string,
-    reasonCode: string,
-  ) => void;
   readonly onCloseTicket: (ticketId: string, resolutionNote: string) => void;
   readonly onReopenTicket: (ticketId: string, body: string) => void;
   readonly onReviewAppeal: (
@@ -130,12 +125,8 @@ interface SupportTicketsCopy {
   readonly noneSelected: string;
   readonly versionPrefix: string;
   readonly replyLabel: string;
-  readonly replyVisLabel: string;
   readonly visPublic: string;
-  readonly visInternal: string;
   readonly replyBtn: string;
-  readonly escalateQueueLabel: string;
-  readonly escalateBtn: string;
   readonly resolutionLabel: string;
   readonly closeBtn: string;
   readonly reopenBtn: string;
@@ -185,12 +176,8 @@ const COPY: Record<"ru" | "en", SupportTicketsCopy> = {
     noneSelected: "Выберите обращение из списка выше.",
     versionPrefix: "версия",
     replyLabel: "Текст ответа / переоткрытия",
-    replyVisLabel: "Видимость ответа",
     visPublic: "Публичный (PUBLIC)",
-    visInternal: "Внутренний для команды (INTERNAL)",
     replyBtn: "Отправить ответ",
-    escalateQueueLabel: "Очередь эскалации",
-    escalateBtn: "Эскалировать",
     resolutionLabel: "Итог закрытия",
     closeBtn: "Закрыть обращение",
     reopenBtn: "Переоткрыть (CAS)",
@@ -238,12 +225,8 @@ const COPY: Record<"ru" | "en", SupportTicketsCopy> = {
     noneSelected: "Select a ticket from the list above.",
     versionPrefix: "v",
     replyLabel: "Reply / reopen message",
-    replyVisLabel: "Reply visibility",
     visPublic: "Public (PUBLIC)",
-    visInternal: "Internal team only (INTERNAL)",
     replyBtn: "Send reply",
-    escalateQueueLabel: "Escalation queue",
-    escalateBtn: "Escalate",
     resolutionLabel: "Resolution note",
     closeBtn: "Close ticket",
     reopenBtn: "Reopen (CAS)",
@@ -313,7 +296,6 @@ export function SupportTicketsPanel({
   onSelectTicket,
   onCreateTicket,
   onReplyTicket,
-  onEscalateTicket,
   onCloseTicket,
   onReopenTicket,
   onReviewAppeal,
@@ -329,8 +311,6 @@ export function SupportTicketsPanel({
   );
 
   const [replyBody, setReplyBody] = useState<string>("");
-  const [replyVisibility, setReplyVisibility] = useState<"PUBLIC" | "INTERNAL">("PUBLIC");
-  const [escalateQueueId, setEscalateQueueId] = useState<string>("L2_REVIEW");
   const [resolutionNote, setResolutionNote] = useState<string>("Resolved in support workspace");
   const [appealDecision, setAppealDecision] = useState<"UPHOLD" | "OVERTURN" | "REDUCE">(
     "OVERTURN",
@@ -611,34 +591,18 @@ export function SupportTicketsPanel({
               style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <span className="field-label">{copy.replyVisLabel}</span>
-            <select
-              className="field-select"
-              data-testid="ticket-reply-vis-select"
-              value={replyVisibility}
-              disabled={busy}
-              onChange={(e) => {
-                const v = e.target.value;
-                setReplyVisibility(v === "INTERNAL" ? "INTERNAL" : "PUBLIC");
-              }}
-              style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-            >
-              <option value="PUBLIC">{copy.visPublic}</option>
-              <option value="INTERNAL">{copy.visInternal}</option>
-            </select>
-          </label>
+          <small>{copy.visPublic}</small>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button
               type="button"
               className="btn btn-primary touch-target"
               data-testid="ticket-reply-btn"
-              disabled={busy || !activeTicketId}
+              disabled={busy || !activeTicketId || !replyBody.trim() || activeTicket?.state === "CLOSED"}
               onClick={() =>
                 onReplyTicket(
                   activeTicketId,
-                  replyBody.trim() || "Follow-up message",
-                  replyVisibility,
+                  replyBody.trim(),
+                  "PUBLIC",
                 )
               }
               style={{ minHeight: "44px", minWidth: "44px" }}
@@ -662,17 +626,6 @@ export function SupportTicketsPanel({
 
         <div className="stack-xs">
           <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <span className="field-label">{copy.escalateQueueLabel}</span>
-            <input
-              type="text"
-              className="field-input"
-              value={escalateQueueId}
-              disabled={busy}
-              onChange={(e) => setEscalateQueueId(e.target.value)}
-              style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-            />
-          </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <span className="field-label">{copy.resolutionLabel}</span>
             <input
               type="text"
@@ -684,22 +637,6 @@ export function SupportTicketsPanel({
             />
           </label>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            <button
-              type="button"
-              className="btn touch-target"
-              data-testid="ticket-escalate-btn"
-              disabled={busy || !activeTicketId || !isTeam}
-              onClick={() =>
-                onEscalateTicket(
-                  activeTicketId,
-                  escalateQueueId.trim() || "L2_REVIEW",
-                  "TIER2_ESCALATION",
-                )
-              }
-              style={{ minHeight: "44px", minWidth: "44px" }}
-            >
-              {copy.escalateBtn}
-            </button>
             <button
               type="button"
               className="btn touch-target"
