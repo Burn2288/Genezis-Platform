@@ -19,7 +19,7 @@ use super::{
     ensure_not_bootstrap, format_utc_rfc3339, fresh_id, push_audit_event, push_event,
     record_commit_receipt, sha256_payload_hex, store_idempotency, wrap_ok,
     model::{
-        EntryCapability, EntryControlState, EntryError, EntryOperationRecord, EntryOperationState,
+        EntryCapability, EntryControlState, EntryEpisodeRecord, EntryError, EntryLocalDecision, EntryOperationRecord, EntryOperationState,
         ObservationPresence, OnboardingReminderRecord, REMINDER_INITIAL_DUE_DELAY_SECS,
         REMINDER_RESOURCE_MINUTE_CAP, REMINDER_SUPPRESSION_WINDOW_SECS, ReminderDeliveryChannel,
         ReminderState, ReminderSuppressionRecord, is_valid_opaque_id,
@@ -223,6 +223,17 @@ struct EvaluationSummary {
     decisions: Vec<Value>,
 }
 
+pub(super) fn completion_open(ep: &EntryEpisodeRecord) -> bool {
+    matches!(ep.local_decision, EntryLocalDecision::Pending | EntryLocalDecision::FallbackRequired)
+        && matches!(ep.submission_state.as_deref(), None | Some("IN_PROGRESS"))
+}
+
+pub(super) fn reminder_window(ep: &EntryEpisodeRecord) -> (i64, i64) {
+    let due = ep.created_at_secs.saturating_add(REMINDER_INITIAL_DUE_DELAY_SECS);
+    let end = due.saturating_add(REMINDER_SUPPRESSION_WINDOW_SECS);
+    (due, ep.submission_ttl_expires_at_secs.map_or(end, |ttl| ttl.min(end)))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn evaluate_due_reminders_internal(
     entry: &mut EntryControlState,
@@ -269,8 +280,16 @@ fn evaluate_due_reminders_internal(
             continue;
         };
 
-        // 1. Deadline expiry check (`now_secs > deadline_secs`): Scheduled -> Expired.
-        if eval_now_secs > snapshot.deadline_secs {
+        // Recheck the current attempt before admitting even a previously scheduled notice.
+        let project = tenant_id.starts_with("ft-project-");
+        let current = entry.latest_episode_for_subject(tenant_id, resource_id, &snapshot.subject_id)
+            .filter(|ep| ep.community_id == snapshot.community_id
+                && ep.episode_id == snapshot.episode_id
+                && ep.entry_generation == snapshot.entry_generation);
+        let expired = project && (eval_now_secs >= snapshot.deadline_secs
+            || current.is_some_and(|ep| ep.submission_state.as_deref() == Some("EXPIRED")
+                || eval_now_secs >= reminder_window(ep).1));
+        if expired || eval_now_secs > snapshot.deadline_secs {
             if let Some(rem) = entry.reminders.get_mut(&rem_id) {
                 rem.state = ReminderState::Expired;
                 rem.version = rem.version.saturating_add(1);
@@ -285,6 +304,21 @@ fn evaluate_due_reminders_internal(
                 "state": ReminderState::Expired.as_str(),
                 "reason_code": "REMINDER_DEADLINE_EXCEEDED",
                 "deadline": format_utc_rfc3339(snapshot.deadline_secs),
+            }));
+            continue;
+        }
+
+        if project && !current.is_some_and(completion_open) {
+            if let Some(rem) = entry.reminders.get_mut(&rem_id) {
+                rem.state = ReminderState::Cancelled;
+                rem.cancel_reason = Some("ENTRY_ATTEMPT_CLOSED".into());
+                rem.version = rem.version.saturating_add(1);
+                rem.updated_at_secs = eval_now_secs;
+            }
+            summary.mutated = true;
+            summary.decisions.push(json!({
+                "reminder_id": rem_id, "outcome": "CANCELLED",
+                "reason_code": "ENTRY_ATTEMPT_CLOSED"
             }));
             continue;
         }
@@ -672,7 +706,9 @@ pub fn handle_schedule_reminder(
             })?,
     };
 
+    let project = tenant_id.starts_with("ft-project-");
     let notice_kind = match req.input.notice_kind.as_deref() {
+        _ if project => "ONB_REM".to_owned(),
         Some(nk) => {
             if !is_valid_opaque_id(nk) {
                 return Err(EntryError::invalid_request_field(
@@ -741,6 +777,31 @@ pub fn handle_schedule_reminder(
         }
         None => format!("mem-{}", req.input.subject_id),
     };
+
+    if project {
+        let ep = linked_episode.as_ref().ok_or_else(|| EntryError::not_found("EPISODE_NOT_FOUND"))?;
+        if policy_opt.is_none() || ep.community_id != community_id
+            || entry.latest_episode_for_subject(&tenant_id, &ep.resource_id, &ep.subject_id) != Some(ep)
+            || !completion_open(ep)
+        {
+            return Err(EntryError::version_conflict("ENTRY_ATTEMPT_CLOSED"));
+        }
+        if req.input.first_received_at_secs.is_some() || req.input.episode_expiry_secs.is_some()
+            || req.input.policy_deadline_secs.is_some()
+        {
+            return Err(EntryError::invalid_request("REMINDER_SERVER_TIME_REQUIRED"));
+        }
+        let (due, end) = reminder_window(ep);
+        if ctx.now_secs.max(due) >= end {
+            return Err(EntryError::version_conflict("REMINDER_WINDOW_CLOSED"));
+        }
+        if entry.reminders.values().any(|r| r.tenant_id == tenant_id && r.resource_id == ep.resource_id
+            && r.episode_id == episode_id && r.entry_generation == entry_generation
+            && r.state == ReminderState::Scheduled)
+        {
+            return Err(EntryError::version_conflict("REMINDER_ALREADY_SCHEDULED"));
+        }
+    }
 
     let first_received_at_secs = req
         .input
@@ -967,6 +1028,12 @@ pub fn handle_evaluate_reminders(
         return Err(EntryError::forbidden("REMINDER_MANAGE_CAPABILITY_REQUIRED"));
     }
 
+    if tenant_id.starts_with("ft-project-") && (req.input.subject_id.is_none()
+        || req.input.at_utc_secs.is_some() || req.input.simulate_unknown_delivery.is_some()
+        || req.input.dm_available.is_some())
+    {
+        return Err(EntryError::invalid_request("REMINDER_SUBJECT_AND_SERVER_TIME_REQUIRED"));
+    }
     let eval_now_secs = req.input.at_utc_secs.unwrap_or(ctx.now_secs);
     let summary = evaluate_due_reminders_internal(
         entry,
@@ -1426,6 +1493,28 @@ mod tests {
             "expected_version": 1,
             "input": input,
         })
+    }
+
+    #[test]
+    fn project_reminder_stops_at_shortened_completion_deadline() {
+        let mut entry = EntryControlState::default();
+        let ep = EntryEpisodeRecord {
+            episode_id: "ep1".into(), tenant_id: "ft-project-test".into(),
+            resource_id: "group".into(), subject_id: "member".into(),
+            submission_ttl_expires_at_secs: Some(4000), ..Default::default()
+        };
+        assert_eq!(reminder_window(&ep), (3600, 4000));
+        entry.reminders.insert("r".into(), OnboardingReminderRecord {
+            id: "r".into(), tenant_id: ep.tenant_id.clone(), episode_id: ep.episode_id.clone(),
+            resource_id: ep.resource_id.clone(), subject_id: ep.subject_id.clone(),
+            next_due_at_secs: 3600, deadline_secs: 90000, ..Default::default()
+        });
+        entry.episodes.insert(ep.episode_id.clone(), ep);
+        let result = evaluate_due_reminders_internal(&mut entry, "ft-project-test", "group",
+            Some("member"), "owner", "test", 4000, false, None);
+        assert_eq!(result.expired_ids, ["r"]);
+        assert_eq!(entry.reminders["r"].state, ReminderState::Expired);
+        assert!(entry.operations.is_empty() && entry.suppressions.is_empty());
     }
 
     #[test]

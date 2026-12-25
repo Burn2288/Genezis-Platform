@@ -275,6 +275,8 @@ fn episode_to_json(ep: &EntryEpisodeRecord, onboarding: &OnboardingState) -> Val
         "recovery_action": ep.recovery_action.map(|a| a.as_str()),
         "submission_id": ep.submission_id,
         "submission_state": resolved_sub_state,
+        "reminder_window_end": format_utc_rfc3339(super::reminder::reminder_window(ep).1),
+        "reminder_due_at": format_utc_rfc3339(super::reminder::reminder_window(ep).0),
         "submission_ttl_expires_at": ep.submission_ttl_expires_at_secs.map(format_utc_rfc3339),
         "created_at": format_utc_rfc3339(ep.created_at_secs),
         "updated_at": format_utc_rfc3339(ep.updated_at_secs),
@@ -1437,6 +1439,7 @@ fn projection(
         .filter(|rem| {
             rem.tenant_id == tenant_id
                 && rem.resource_id == resource_id
+                && res_meta.community_id.as_ref().is_none_or(|cid| &rem.community_id == cid)
                 && subject_filter.is_none_or(|sid| rem.subject_id == sid)
         })
         .collect();
@@ -1536,7 +1539,7 @@ fn projection(
         "restrictions": restrictions_json,
         "reminders": {
             "items": &reminders_items,
-            "active_reminders": &reminders_items,
+            "active_reminders": reminders_items.iter().filter(|item| item["state"] == "SCHEDULED").collect::<Vec<_>>(),
             "suppression_gate": suppression_gate_json,
         },
         "operations": operations_json,

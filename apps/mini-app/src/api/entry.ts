@@ -76,6 +76,8 @@ export interface EntryEpisodeProjection {
   readonly recovery_action: RecoveryAction | null;
   readonly submission_id: string | null;
   readonly submission_state: string | null;
+  readonly reminder_due_at?: string;
+  readonly reminder_window_end?: string;
   readonly submission_ttl_expires_at: string | null;
   readonly created_at: string;
   readonly updated_at: string;
@@ -533,6 +535,7 @@ export async function cancelReminder(params: {
   readonly tenantId: string;
   readonly resourceId: string;
   readonly reminderId: string;
+  readonly expectedVersion?: number;
   readonly reason: string;
 }): Promise<ContractEnvelope<Record<string, unknown>>> {
   return callContract<Record<string, unknown>>(

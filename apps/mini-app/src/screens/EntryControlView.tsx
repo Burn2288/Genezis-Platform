@@ -1717,6 +1717,18 @@ function ManagedEntry({
     query.entry_generation === episode?.entry_generation
       ? query
       : null;
+  const now = Date.parse(p.metadata.as_of);
+  const ttl = episode?.submission_ttl_expires_at;
+  const pending = episode &&
+    ["PENDING", "FALLBACK_REQUIRED"].includes(episode.local_decision) &&
+    (!episode.submission_state || episode.submission_state === "IN_PROGRESS");
+  const expired = episode?.submission_state === "EXPIRED" ||
+    (pending && !!ttl && Date.parse(ttl) <= now);
+  const windowClosed = episode?.reminder_window_end && episode.reminder_due_at &&
+    Math.max(now, Date.parse(episode.reminder_due_at)) >= Date.parse(episode.reminder_window_end);
+  const scheduled = items.filter((r) => r.subject_id === target && r.state === "SCHEDULED");
+  const alreadyScheduled = scheduled.some((r) => r.episode_id === episode?.episode_id &&
+    r.entry_generation === episode?.entry_generation);
   const gate = p.reminders?.suppression_gate;
   const mode = (m: EntryMode) =>
     m === "STRICT" ? copy.policy.modeStrict : copy.policy.modeFlexible;
@@ -2013,12 +2025,22 @@ function ManagedEntry({
               </details>
             )}
           <h2>{copy.tabs.reminders}</h2>
+          {ttl && <p>{t("Срок оформления", "Completion deadline")} · {formatUtcDateTime(ttl)}</p>}
+          {expired ? (
+            <p role="status">{t(
+              "Срок оформления истёк. Для продолжения нужен повторный вход. Проверка закроет старые напоминания без изменения доступа.",
+              "The completion deadline passed. Start a new attempt to continue. Checking closes old reminders without changing access.",
+            )}</p>
+          ) : pending && windowClosed ? (
+            <p>{t("Время для напоминания закончилось.", "The reminder window has closed.")}</p>
+          ) : pending && !alreadyScheduled && episode?.reminder_due_at ? (
+            <p>{t("Напоминание возможно с", "Earliest reminder")} · {formatUtcDateTime(episode.reminder_due_at)}</p>
+          ) : null}
           {gate?.subject_id === target && gate.suppressed_now && (
             <p>
-              {t(
-                "Повторное напоминание пока недоступно.",
-                "Another reminder isn’t available yet.",
-              )}
+              {t("Повторное напоминание пока недоступно.", "Another reminder isn’t available yet.")}
+              {gate.next_eligible_at && <> {t("Повтор возможен с", "Eligible from")} {formatUtcDateTime(gate.next_eligible_at)}</>}
+              {gate.preserved_on_unknown && t(" Доставка не подтверждена.", " Delivery is unconfirmed.")}
             </p>
           )}
           {items
@@ -2026,8 +2048,10 @@ function ManagedEntry({
             .map((r) => (
               <div key={r.id}>
                 <p>
-                  {copy.reminderStates[r.state]} ·{" "}
-                  {formatUtcDateTime(r.next_due_at)}
+                  {r.state === "ADMITTED"
+                    ? t("Принято в локальную очередь. Доставка не подтверждена.", "Queued locally. Delivery is unconfirmed.")
+                    : copy.reminderStates[r.state]} · {formatUtcDateTime(r.next_due_at)}
+                  {" · "}{t("Крайний срок напоминания", "Reminder deadline")} {formatUtcDateTime(r.deadline)}
                 </p>
                 {r.state === "SCHEDULED" &&
                   (reminders ||
@@ -2036,6 +2060,7 @@ function ManagedEntry({
                     cancelReminder({
                       ...scope,
                       reminderId: r.id,
+                      expectedVersion: r.version,
                       reason: "OPERATOR_CANCELLED",
                     }),
                   )}
@@ -2043,6 +2068,7 @@ function ManagedEntry({
             ))}
           {reminders &&
             policy &&
+            pending && !expired && !windowClosed && !alreadyScheduled &&
             !(gate?.subject_id === target && gate.suppressed_now) &&
             episode &&
             action(copy.reminders.scheduleBtn, () =>
@@ -2055,10 +2081,8 @@ function ManagedEntry({
               }),
             )}
           {reminders &&
-            items.some(
-              (r) => r.subject_id === target && r.state === "SCHEDULED",
-            ) &&
-            action(copy.reminders.evaluateBtn, () =>
+            scheduled.length > 0 &&
+            action(expired ? t("Закрыть просроченные напоминания", "Close expired reminders") : copy.reminders.evaluateBtn, () =>
               evaluateReminders({ ...scope, subjectId: target }),
             )}
         </fieldset>
