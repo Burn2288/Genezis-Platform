@@ -16,6 +16,7 @@ import type {
   CustodyReceiptStatusItem,
   BotBindingItem,
 } from "../api/types";
+import { ConnectedBotCard } from "./ConnectedBotCard";
 import { CommandGroups } from "./CommandGroups";
 import { useI18n } from "../i18n";
 import { useDraft } from "./sessionDraft";
@@ -51,6 +52,7 @@ function fresh(value: unknown) {
 }
 
 type Snapshot = {
+  resources: ManagedResourceItem[];
   groups: ManagedResourceItem[];
   receipts: readonly CustodyReceiptStatusItem[];
   bindings: readonly BotBindingItem[];
@@ -106,6 +108,10 @@ export function ProjectConnection({ project }: Props) {
         )
           throw Error();
         set({
+          resources: resources.result.items.filter(r =>
+            r.community_id === community_id && valid(r.resource_id) && valid(r.name) &&
+            (r.resource_type === "GROUP" || r.resource_type === "CHANNEL"),
+          ),
           groups,
           // Keep the selected receipt stable while the owner reviews the request.
           receipts: project.connection_assurance
@@ -464,14 +470,18 @@ function ConnectionStep({
           : "Выберите основную группу проекта."}
       </p>
     );
+  const card = deviceMode && binding && (
+    <ConnectedBotCard en={en} binding={binding} bindings={snapshot.bindings} resources={snapshot.resources} />
+  );
   if (binding?.binding_state === "ACTIVE")
     return verified && deviceMode ? (
       <>
         <p role="status">
           {en
-            ? `Group connected. Bot ${binding.bot_id} is active and its permissions are verified.`
-            : `Группа подключена. Бот ${binding.bot_id} активен, права проверены.`}
+            ? "Group connected. Bot permissions verified."
+            : "Группа подключена. Права бота проверены."}
         </p>
+        {card}
         <button onClick={openCommands}>
           {en ? "Go to commands" : "Перейти к командам"}
         </button>
@@ -489,6 +499,7 @@ function ConnectionStep({
             ? "The connection is active, but bot permissions are unverified."
             : "Привязка активна, но права бота не подтверждены."}
         </p>
+        {card}
         {deviceMode && group && <BotPermissions group={group} en={en} active />}
       </>
     );
@@ -1032,6 +1043,7 @@ function ConnectionStep({
         </button>
       )}
       {deviceMode && cancelButton}
+      {phase === "input" && card}
     </form>
   );
 }
