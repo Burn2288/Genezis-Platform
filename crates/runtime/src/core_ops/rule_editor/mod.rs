@@ -486,9 +486,11 @@ pub(crate) async fn dispatch_personal(
         ("sample-link", "MESSAGE"),
         ("sample-join", "JOIN_OBSERVED"),
         ("sample-flood", "MODERATION_FACT"),
+        ("sample-group-burst", "MODERATION_FACT"),
     ].into_iter().map(|(key, trigger)| {
         let message = trigger == "MESSAGE";
-        let flood = trigger == "MODERATION_FACT";
+        let group = key == "sample-group-burst";
+        let flood = key == "sample-flood";
         (key.to_owned(), RuleSampleEvent {
             id: key.into(),
             tenant_id: tenant.into(),
@@ -497,11 +499,12 @@ pub(crate) async fn dispatch_personal(
             event_type: trigger.into(),
             event_text: message.then(|| "https://example.invalid/".into()),
             content_type: message.then(|| "text".into()),
-            fact_kind: flood.then(|| "FLOOD_THRESHOLD_EXCEEDED".into()),
-            fact_count: flood.then_some(8),
+            fact_kind: if group { Some(super::detectors::group_burst::KIND.into()) }
+                else { flood.then(|| "FLOOD_THRESHOLD_EXCEEDED".into()) },
+            fact_count: (flood || group).then_some(8),
             notification_eligible: flood.then_some(true),
-            is_newcomer: Some(trigger == "JOIN_OBSERVED"),
-            is_bot: Some(false),
+            is_newcomer: (!group).then_some(trigger == "JOIN_OBSERVED"),
+            is_bot: (!group).then_some(false),
         })
     }).collect();
     if child_id == "CR-09.rule.preview.v1" {

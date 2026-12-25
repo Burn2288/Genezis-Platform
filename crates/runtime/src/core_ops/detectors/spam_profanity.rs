@@ -1127,6 +1127,9 @@ pub fn handle_review_decide(
         ));
     }
 
+    if add_subject_exception && existing.source_kind == super::group_burst::KIND {
+        return Err(DetectorsError::invalid_request("GROUP_REVIEW_HAS_NO_SUBJECT"));
+    }
     let item_resource_id = existing.resource_id.clone();
     let item_subject_id = existing.subject_id.clone();
     let now_ms = ctx.now_secs.saturating_mul(1_000);

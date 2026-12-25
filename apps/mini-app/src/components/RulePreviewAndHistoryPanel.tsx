@@ -330,7 +330,9 @@ export function RulePreviewAndHistoryPanel({
                 <span className="text-xs" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
                   <strong>{ev.id}</strong> · {ev.trigger}
                   {ev.event_text ? ` — ${ev.event_text}` : ""}
-                  {ev.fact_kind ? ` — ${ev.fact_kind}` : ""}
+                  {ev.fact_kind === "GROUP_MESSAGE_BURST"
+                    ? (locale === "ru" ? " — вся группа за 10 секунд" : " — whole group over 10 seconds")
+                    : ev.fact_kind ? ` — ${ev.fact_kind}` : ""}
                   {personal && ev.fact_count != null && ` · fact.count = ${ev.fact_count}`}
                   {personal && ev.notification_eligible != null && ` · fact.notificationEligible = ${ev.notification_eligible}`}
                   {personal && ev.is_newcomer != null && ` · subject.isNewcomer = ${ev.is_newcomer}`}

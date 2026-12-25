@@ -20,6 +20,8 @@ def check(browser, dist):
 
     samples = [dict(id="sample-flood", trigger="MODERATION_FACT", fact_kind="FLOOD_THRESHOLD_EXCEEDED",
                     fact_count=8, notification_eligible=True),
+               dict(id="sample-group-burst", trigger="MODERATION_FACT", fact_kind="GROUP_MESSAGE_BURST",
+                    fact_count=8, notification_eligible=None),
                dict(id="sample-join", trigger="JOIN_OBSERVED", is_newcomer=True)]
     for sample in samples:
         sample.update(tenant_id=PROJECT, resource_id="group", event_type=sample["trigger"])
@@ -48,7 +50,7 @@ def check(browser, dist):
                           audit_log=[], sample_events=samples, effects_emitted_count=0, durable_quota_used=0)
         elif path.endswith("preview.v1"):
             key = rules[-1]["rule_id"]
-            sample = "sample-join" if key == "newcomer" else "sample-flood"
+            sample = {"newcomer": "sample-join", "burst": "sample-group-burst"}.get(key, "sample-flood")
             assert q["input"] == dict(rule_id=key, rule_version=1, sample_event_ids=[sample])
             # Stub the response only. Rule evaluation belongs to the runtime.
             result = dict(rule_id=key, version=1, state="DRAFT",
@@ -115,16 +117,19 @@ def check(browser, dist):
     for name, trigger, predicate in [
         ("flood", "MODERATION_FACT", dict(op="all", args=[kind, dict(op="gt", field="fact.count", value=5)])),
         ("newcomer", "JOIN_OBSERVED", dict(op="eq", field="subject.isNewcomer", value=True)),
-        ("burst", "MODERATION_FACT", dict(op="all", args=[kind, dict(op="gte", field="fact.count", value=9)])),
+        ("burst", "MODERATION_FACT", dict(op="all", args=[dict(kind, value="GROUP_MESSAGE_BURST"), dict(op="gte", field="fact.count", value=9)])),
     ]:
         get("rules-select").select_option("__new__")
         get("simple-rule-id-input").fill(name)
         if name == "burst":
             get("simple-template").select_option(name)
-            expect(get("surge-scope")).to_contain_text("Общего счётчика группы нет")
+            expect(get("surge-scope")).to_contain_text("Все авторы выбранной группы за 10 секунд")
             expect(get("burst-minimum").locator("option")).to_have_count(123)
             get("burst-minimum").select_option("9")
             get("apply-template").click()
+            get("simple-action-type-select").select_option("warn")
+            expect(save).to_be_disabled()
+            get("simple-action-type-select").select_option("review")
         else:
             template(name)
         save.click()
@@ -134,8 +139,12 @@ def check(browser, dist):
         if name == "newcomer":
             expect(get("join-scope")).to_contain_text("неизвестной истории")
             get("preview-sample-checkbox-sample-join").check()
+        elif name == "burst":
+            expect(get("group-burst-scope")).to_contain_text("Минимум сообщений 9")
+            expect(get("flood-scope")).to_have_count(0)
+            get("preview-sample-checkbox-sample-group-burst").check()
         else:
-            expect(get("flood-scope")).to_contain_text("не меньше " + ("6" if name == "flood" else "9"))
+            expect(get("flood-scope")).to_contain_text("не меньше 6")
             get("preview-sample-checkbox-sample-flood").check()
         get("rule-preview-run-btn").click()
         outcome = "NO_MATCH" if name == "burst" else "MATCH"
