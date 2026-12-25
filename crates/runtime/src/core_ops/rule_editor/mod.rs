@@ -396,7 +396,7 @@ pub(crate) async fn dispatch_personal(
     request: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     use super::{entry::model::{EntryControlState, ResourceEntryMeta, ResourceKind}, ft_commands, ft_projects};
-    use model::{RuleEditorCapability::{RuleDisable, RuleDraft, RulePreview, RulePublish, RuleRead, RuleRollback}, RuleSampleEvent};
+    use model::RuleEditorCapability::{RuleDisable, RuleDraft, RulePreview, RulePublish, RuleRead, RuleRollback};
     let denied = || RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED");
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     let scope = &request["scope"];
@@ -480,17 +480,34 @@ pub(crate) async fn dispatch_personal(
         );
     }
 
+    let events = personal_samples(tenant, id);
+    if child_id == "CR-09.rule.preview.v1" {
+        preview::with_samples(&state.authority, &state.rule_editor, &scoped, request, &events)
+    } else {
+        let mut outcome = projection::with_samples(
+            &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
+            &events,
+        )?;
+        projection::attach_matches(&mut outcome, &state.causal, tenant, id, now);
+        Ok(outcome)
+    }
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn personal_samples(tenant: &str, id: &str) -> std::collections::BTreeMap<String, model::RuleSampleEvent> {
+    use model::RuleSampleEvent;
     // Identical request-local examples for projection and PREVIEW. Never
     // persist examples or read live messages into the editor.
-    let events = [
+    [
         ("sample-link", "MESSAGE"),
         ("sample-join", "JOIN_OBSERVED"),
         ("sample-flood", "MODERATION_FACT"),
+        ("sample-flood-suppressed", "MODERATION_FACT"),
         ("sample-group-burst", "MODERATION_FACT"),
     ].into_iter().map(|(key, trigger)| {
         let message = trigger == "MESSAGE";
         let group = key == "sample-group-burst";
-        let flood = key == "sample-flood";
+        let flood = matches!(key, "sample-flood" | "sample-flood-suppressed");
         (key.to_owned(), RuleSampleEvent {
             id: key.into(),
             tenant_id: tenant.into(),
@@ -502,21 +519,11 @@ pub(crate) async fn dispatch_personal(
             fact_kind: if group { Some(super::detectors::group_burst::KIND.into()) }
                 else { flood.then(|| "FLOOD_THRESHOLD_EXCEEDED".into()) },
             fact_count: (flood || group).then_some(8),
-            notification_eligible: flood.then_some(true),
+            notification_eligible: flood.then_some(key == "sample-flood"),
             is_newcomer: (!group).then_some(trigger == "JOIN_OBSERVED"),
             is_bot: (!group).then_some(false),
         })
-    }).collect();
-    if child_id == "CR-09.rule.preview.v1" {
-        preview::with_samples(&state.authority, &state.rule_editor, &scoped, request, &events)
-    } else {
-        let mut outcome = projection::with_samples(
-            &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
-            &events,
-        )?;
-        projection::attach_matches(&mut outcome, &state.causal, tenant, id, now);
-        Ok(outcome)
-    }
+    }).collect()
 }
 
 /// Dispatches all 7 DEV-34 Rule Editor contracts inside a single PostgreSQL UOW.

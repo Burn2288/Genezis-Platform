@@ -190,6 +190,14 @@ function mentionsEligibility(node: RulePredicate): boolean {
     !!node.args?.some(mentionsEligibility) || (!!node.arg && mentionsEligibility(node.arg));
 }
 
+// A positive conjunct is required on the path to any successful match.
+// Other forms remain editable without claiming the guard is enforced.
+function requiresEligibility(node: RulePredicate): boolean {
+  if (node.op === "eq") return node.field === "fact.notificationEligible" && node.value === true;
+  if (node.op === "all") return !!node.args?.some(requiresEligibility);
+  return node.op === "any" && !!node.args?.length && node.args.every(requiresEligibility);
+}
+
 function NotificationSettings({ spec, ru, disabled, change }: {
   spec: RuleSpec; ru: boolean; disabled: boolean; change: (next: RuleSpec) => void;
 }) {
@@ -214,7 +222,14 @@ function NotificationSettings({ spec, ru, disabled, change }: {
     {warnings > 0 && spec.trigger === "MODERATION_FACT" && <>
       <p>{ru ? "Для антифлуда сервер повторно проверяет лимит одного предупреждения участнику за 24 часа в сообществе."
         : "For flood alerts the server rechecks the limit of one warning per member per community in 24 hours."}</p>
-      {mentionsEligibility(predicate) ?
+      <p>{ru
+        ? "Сохраните черновик и сравните два примера флуда в предпросмотре. В обоих 8 сообщений, но разрешение на предупреждение разное."
+        : "Save the draft and compare both flood samples in preview. Each has 8 messages but different notification eligibility."}</p>
+      {requiresEligibility(predicate) ?
+        <small data-testid="eligibility-present">{ru
+          ? "Для совпадения требуется предварительное разрешение. Условие влияет на все действия правила."
+          : "A match requires preliminary eligibility. This condition affects every action in the rule."}</small>
+        : mentionsEligibility(predicate) ?
         <small data-testid="eligibility-present">{ru
           ? "В JSON уже есть fact.notificationEligible. Проверьте его значение и положение в условии."
           : "The JSON already contains fact.notificationEligible. Check its value and position in the condition."}</small>

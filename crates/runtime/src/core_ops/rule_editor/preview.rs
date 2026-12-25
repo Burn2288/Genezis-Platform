@@ -651,6 +651,32 @@ mod tests {
         })
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft2012_warning_guard_distinguishes_equal_flood_counts_without_dispatch() {
+        let (authority, mut editor) = seeded();
+        let ctx = make_ctx(OWNER_ID, "STANDARD", NOW);
+        let samples = super::super::personal_samples("proj-alpha", RESOURCE_ALPHA_PRIMARY);
+        let spec = &mut editor.rules.get_mut(SEED_RULE_LINKS_ID).unwrap()
+            .versions.get_mut(&2).unwrap().spec_json;
+        spec["trigger"] = json!("MODERATION_FACT");
+        spec["predicate"] = json!({"op":"all","args":[
+            {"op":"gt","field":"fact.count","value":5},
+            {"op":"eq","field":"fact.notificationEligible","value":true}
+        ]});
+        spec["actions"] = json!([{"type":"warn"}]);
+        let before = editor.clone();
+        for (id, expected) in [("sample-flood", "MATCH"), ("sample-flood-suppressed", "NO_MATCH")] {
+            assert_eq!(samples[id].fact_count, Some(8));
+            let request = preview_req("proj-alpha", SEED_RULE_LINKS_ID, 2, &[id]);
+            let result = with_samples(&authority, &editor, &ctx, &request, &samples).unwrap();
+            assert!(!result.mutated);
+            assert_eq!(result.envelope["result"]["evaluation"], expected);
+            assert_eq!(result.envelope["result"].as_object().unwrap().len(), 4);
+        }
+        assert!(editor == before);
+    }
+
     #[test]
     fn preview_matches_promo_link_and_nested_all_regex_newcomer_with_zero_side_effects() {
         let (authority, mut rule_editor) = seeded();

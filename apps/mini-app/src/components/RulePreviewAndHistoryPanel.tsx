@@ -248,6 +248,26 @@ export function RulePreviewAndHistoryPanel({
     return [...activeRule.versions].sort((a, b) => b.version - a.version);
   }, [activeRule]);
 
+  const previewSpec = previewOutcome && activeRule?.rule_id === previewOutcome.rule_id
+    ? sortedVersions.find(v => v.version === previewOutcome.version)?.spec
+    : undefined;
+  const sample = selectedSampleIds.length === 1
+    ? sampleEvents.find(event => event.id === selectedSampleIds[0])
+    : undefined;
+  const ru = locale === "ru";
+  const warningResult = !previewSpec || !sample ? null
+    : !previewSpec.actions.some(action => action.type === "warn")
+      ? (ru ? "В этой версии нет предупреждения." : "This version has no warning.")
+    : previewOutcome?.evaluation === "NO_MATCH"
+      ? (ru ? "Условие не совпало. Предупреждение не выбрано." : "No match. Warning not selected.")
+    : previewOutcome?.evaluation !== "MATCH"
+      ? (ru ? "Проверка предупреждения не завершена." : "Warning check incomplete.")
+    : sample.notification_eligible === false
+      ? (ru ? "Правило совпало, хотя пример не допускает уведомление. Проверьте условие разрешения."
+            : "The rule matched an ineligible sample. Check the eligibility condition.")
+      : (ru ? "Правило совпало. Предупреждение есть в действиях. Допуск к отправке не проверялся."
+            : "Rule matched and includes a warning. Dispatch eligibility was not checked.");
+
   const [restore, selectRestore] = useState(0);
   const target = rollbackTargets?.find(v => v.version === restore);
   const restoring = personal && stepUpIntent === "CR-09.rule.rollback.v1";
@@ -334,7 +354,11 @@ export function RulePreviewAndHistoryPanel({
                     ? (locale === "ru" ? " — вся группа за 10 секунд" : " — whole group over 10 seconds")
                     : ev.fact_kind ? ` — ${ev.fact_kind}` : ""}
                   {personal && ev.fact_count != null && ` · fact.count = ${ev.fact_count}`}
-                  {personal && ev.notification_eligible != null && ` · fact.notificationEligible = ${ev.notification_eligible}`}
+                  {personal && ev.notification_eligible != null && (
+                    ev.notification_eligible
+                      ? (ru ? " · предварительно разрешено уведомить" : " · provisionally eligible")
+                      : (ru ? " · уведомление подавлено" : " · notification suppressed")
+                  )}
                   {personal && ev.is_newcomer != null && ` · subject.isNewcomer = ${ev.is_newcomer}`}
                 </span>
               </label>
@@ -377,10 +401,8 @@ export function RulePreviewAndHistoryPanel({
           {personal && previewOutcome && <strong data-testid="preview-event-result">
             {previewOutcome.rule_id} · v{previewOutcome.version} · {selectedSampleIds[0]} · {previewOutcome.evaluation}
           </strong>}
-          {personal && previewOutcome && <p data-testid="preview-warning">
-            {sortedVersions.find(v => v.version === previewOutcome.version)?.spec.actions.some(a => a.type === "warn")
-              ? (locale === "ru" ? "В этой версии есть предупреждение." : "This version includes a warning.")
-              : (locale === "ru" ? "В этой версии нет предупреждения." : "This version has no warning.")}
+          {personal && warningResult && <p role="status" data-testid="preview-warning">
+            {warningResult}
             {locale === "ru" ? " Предпросмотр ничего не отправляет." : " Preview sends nothing."}
           </p>}
           <span className="text-xs text-muted">{copy.previewResultLabel}</span>
