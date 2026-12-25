@@ -645,6 +645,7 @@ export function Platform({
   if (registry && directory)
     return (
       <Directory
+        manageAccess={owner ? context.subject_id : undefined}
         support={context.support_available === true}
         audit={audit}
         back={() => {
@@ -2486,7 +2487,64 @@ function validUser(u: VerifiedUser) {
   );
 }
 const pageSize = 10;
+type AccessState = { subject_id: string; version: number; restricted: boolean; reason: string | null };
+
+function UserAccess({ subject }: { subject: string }) {
+  const { t, locale } = usePlatformText();
+  const ru = locale === "ru";
+  const [current, setCurrent] = useState<AccessState>();
+  const [reason, setReason] = useState("");
+  const [confirm, preview] = useState(false);
+  const [busy, pending] = useState(false);
+  const [error, fail] = useState("");
+  async function submit() {
+    if (busy || (current && !confirm)) return;
+    pending(true);
+    fail("");
+    try {
+      const next = await request<AccessState>(
+        !current ? "user_restriction" : current.restricted ? "unrestrict_user" : "restrict_user",
+        { target_id: subject, ...(current && { expected_version: current.version }),
+          ...(current && !current.restricted && { reason: reason.trim() }) },
+      );
+      if (next.subject_id !== subject || !Number.isSafeInteger(next.version) || next.version < 0 ||
+          typeof next.restricted !== "boolean" ||
+          (next.restricted ? typeof next.reason !== "string" || !next.reason.trim() : next.reason !== null) ||
+          (current && (next.version !== current.version + 1 || current.restricted === next.restricted)))
+        throw new Error();
+      setCurrent(next);
+      setReason("");
+    } catch (e) {
+      setCurrent(undefined);
+      fail(t(message(e)));
+    } finally {
+      pending(false);
+      preview(false);
+    }
+  }
+  const action = current?.restricted ? (ru ? "Снять ограничение" : "Lift restriction")
+    : (ru ? "Ограничить доступ" : "Restrict access");
+  return <section className="at-box">
+    {error && <p role="alert">{error}</p>}
+    {!current ? <button disabled={busy} onClick={submit}>{ru ? "Проверить ограничение" : "Check restriction"}</button> :
+      <>
+        <p role="status">{current.restricted ? (ru ? "Доступ ограничен" : "Access restricted")
+          : (ru ? "Ограничения нет" : "No restriction")}</p>
+        {current.restricted ? <p>{current.reason}</p> :
+          <label>{ru ? "Причина ограничения" : "Reason for restriction"}
+            <input required maxLength={256} disabled={confirm} value={reason} onChange={e => setReason(e.target.value)} />
+          </label>}
+        {confirm ? <>
+          <p>{action} · {subject}?</p>
+          <button disabled={busy} onClick={submit}>{ru ? "Подтвердить" : "Confirm"}</button>
+          <button disabled={busy} onClick={() => preview(false)}>{ru ? "Отмена" : "Cancel"}</button>
+        </> : <button disabled={!current.restricted && !reason.trim()} onClick={() => preview(true)}>{action}</button>}
+      </>}
+  </section>;
+}
+
 function Directory({
+  manageAccess,
   initial,
   support,
   audit,
@@ -2498,6 +2556,7 @@ function Directory({
 }: {
   back: () => void;
   audit: boolean;
+  manageAccess?: string;
   initial?: VerifiedUser;
   support: boolean;
   changeRow?: (user: VerifiedUser) => Admin | undefined;
@@ -2607,6 +2666,8 @@ function Directory({
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <div key={selected.subject_id}>
+              {manageAccess && manageAccess !== selected.subject_id && !selected.global_owner &&
+                <UserAccess subject={selected.subject_id} />}
               {support && <TicketHistory subject={selected.subject_id} />}
               {audit && <UserActions subject={selected.subject_id} />}
               <UserPlans subject={selected.subject_id} />
