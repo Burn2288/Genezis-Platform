@@ -1,3 +1,4 @@
+import { MemberGroupEntry } from "./MemberGroupEntry";
 import { CommunityEntryPolicy } from "./CommunityEntryPolicy";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { useHome } from "../state/homeContext";
@@ -145,6 +146,16 @@ export function CommunityPage({ project, community, application, settings }: Pro
     </section>
   );
   if (!home) return <p role="status">{en ? "Loading community…" : "Загружаем сообщество…"}</p>;
+  const params = new URLSearchParams(window.location.search);
+  const invited = params.has("community_id") || params.has("project_id");
+  if (invited && (params.getAll("community_id").length !== 1 || params.get("community_id") !== community ||
+      params.getAll("project_id").length !== 1 || params.get("project_id") !== project)) {
+    return <p role="alert">{en ? "Choose the community named in your invitation."
+      : "Выберите сообщество, указанное в приглашении."}</p>;
+  }
+  const subject = context.homeContext?.subject_id;
+  const canList = !settings && subject && context.hasPermittedAction("space.list") &&
+    home.permitted_actions.some(a => a.command_id === "space.list") && home.grant?.state === "GRANTED";
   const canEdit = settings && home.permitted_actions.some(action =>
     ["CR-04.form.versions.list.v1", "CR-04.form.draft.save.v1", "CR-04.form.publish.v1"].includes(action.command_id));
   const unpublished = home.publication_state === "UNCONFIGURED" &&
@@ -152,7 +163,13 @@ export function CommunityPage({ project, community, application, settings }: Pro
 
   return (
     <section className="at-box">
+      {invited && !settings && <header>
+        <h2>{en ? "Community invitation" : "Приглашение в сообщество"}</h2>
+        <p>{en ? "Read the description and rules before applying. Opening this invitation grants no access."
+          : "Перед подачей анкеты прочитайте описание и правила. Открытие приглашения не даёт доступа."}</p>
+      </header>}
       <CommunityText home={home} />
+      {canList && subject && <MemberGroupEntry project={project} community={community} subject={subject} en={en} />}
       {!editing && <PublicationStatus home={home} manager={!!settings}
         formSettings={!!canEdit} application={!!application} />}
       {settings && context.activeProject?.presentation_role === "OWNER" && project.startsWith("ft-project-") && (
