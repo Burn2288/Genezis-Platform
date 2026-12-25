@@ -1,0 +1,468 @@
+//! FT operator device possession. The caller supplies a current scoped Telegram
+//! actor and commits the locked aggregate in the same UOW as the mutation.
+use crate::{
+    identity::store::{DbUtc, IdentityUnitOfWork},
+    mfa::{
+        MfaState,
+        shared::VerifiedActor,
+        step_up::{ActorBinding, IntentBinding},
+    },
+};
+use ed25519_dalek::{Signature, VerifyingKey};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json, value::RawValue};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+
+const DENIED: &str = "FT_CONNECTION_DENIED";
+const INVALID: &str = "FT_CONNECTION_INVALID";
+const CONFLICT: &str = "FT_CONNECTION_CONFLICT";
+type Check<T> = Result<T, &'static str>;
+type Hash = [u8; 32];
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct State {
+    // One permanent pin per project. An ownership change cannot enroll over it.
+    pins: BTreeMap<String, Pin>,
+    pending: BTreeMap<String, Pending>,
+}
+
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Scope {
+    owner: String,
+    audience: String,
+    project: String,
+    ownership_epoch: u64,
+}
+
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Pin {
+    scope: Scope,
+    key: Hash,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct Pending {
+    pin: Pin,
+    intent: Hash,
+    issued: i64,
+    expires: i64,
+    phase: Phase,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+enum Phase {
+    Challenge { id: String, raw_digest: Hash },
+    Proof { digest: Hash },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Envelope<'a> {
+    op: String,
+    command_id: String,
+    #[serde(borrow)]
+    request: &'a RawValue,
+    public_key: String,
+    #[serde(default, deserialize_with = "present")]
+    challenge_id: Option<String>,
+    #[serde(default, deserialize_with = "present")]
+    signature: Option<String>,
+}
+
+fn present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
+
+fn decode<const N: usize>(s: &str) -> Check<[u8; N]> {
+    if s.len() != 2 * N
+        || !s
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(INVALID);
+    }
+    let mut bytes = [0; N];
+    for (i, b) in bytes.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).map_err(|_| INVALID)?;
+    }
+    Ok(bytes)
+}
+
+fn random_id() -> Check<String> {
+    let mut bytes = [0; 32];
+    getrandom::getrandom(&mut bytes).map_err(|_| DENIED)?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn hash(bytes: &[u8]) -> Hash {
+    Sha256::digest(bytes).into()
+}
+
+fn current(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    intent: &IntentBinding,
+    now: i64,
+) -> Check<(Scope, Hash)> {
+    let tenant = actor.tenant_id().ok_or(DENIED)?;
+    if actor.not_after().timestamp() <= now
+        || intent.actor != ActorBinding::from_actor(actor).map_err(|_| DENIED)?
+    {
+        return Err(DENIED);
+    }
+    super::ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now)
+        .map_err(|_| DENIED)?;
+    let p = state.authority.projects.get(tenant).ok_or(DENIED)?;
+    if p.id != tenant || p.owner_subject_id != actor.subject_id() || p.ownership_epoch == 0 {
+        return Err(DENIED);
+    }
+    let m = &state.management_ops;
+    let target = &intent.target_id;
+    let resource = match intent.action.as_str() {
+        "CR-01.resource.register.v1" if target == tenant => None,
+        "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
+        "CR-01.binding.stage.v1" => {
+            let r = m.custody_receipts.get(target).ok_or(DENIED)?;
+            if r.tenant_id != tenant || r.custody_receipt_id != *target {
+                return Err(DENIED);
+            }
+            Some(&r.resource_id)
+        }
+        "CR-01.binding.activate.v1" => {
+            let b = m.bindings.get(target).ok_or(DENIED)?;
+            if b.project_id != tenant || b.binding_id != *target {
+                return Err(DENIED);
+            }
+            Some(&b.primary_resource_id)
+        }
+        _ => return Err(DENIED),
+    };
+    if let Some(id) = resource {
+        let r = m.resources.get(id).ok_or(DENIED)?;
+        if r.resource_id != *id || r.tenant_id != tenant || r.resource_type != "GROUP" {
+            return Err(DENIED);
+        }
+    }
+    let scope = Scope {
+        owner: actor.subject_id().into(),
+        audience: actor.audience().into(),
+        project: tenant.into(),
+        ownership_epoch: p.ownership_epoch,
+    };
+    Ok((
+        scope,
+        hash(&serde_json::to_vec(intent).map_err(|_| DENIED)?),
+    ))
+}
+
+impl State {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.pins.is_empty() && self.pending.is_empty()
+    }
+
+    fn confirm(
+        &mut self,
+        session: &str,
+        pin: Pin,
+        intent: Hash,
+        raw_digest: Hash,
+        now: i64,
+        deadline: i64,
+    ) -> Check<Value> {
+        let saved = self.pins.get(&pin.scope.project);
+        if saved.is_some_and(|s| s != &pin) {
+            return Err(DENIED);
+        }
+        let enrolling = saved.is_none();
+        let expires = now.checked_add(120).ok_or(DENIED)?.min(deadline);
+        if expires <= now {
+            return Err(DENIED);
+        }
+        let id = random_id()?;
+        self.pending.retain(|_, p| p.expires > now);
+        self.pending.insert(
+            session.into(),
+            Pending {
+                pin,
+                intent,
+                issued: now,
+                expires,
+                phase: Phase::Challenge {
+                    id: id.clone(),
+                    raw_digest,
+                },
+            },
+        );
+        Ok(json!({"challenge_id":id,"expires_at":expires,"enrolling":enrolling}))
+    }
+
+    fn prove(
+        &mut self,
+        session: &str,
+        pin: Pin,
+        intent: Hash,
+        raw: Hash,
+        now: i64,
+        id: &str,
+        signature: &str,
+    ) -> Check<Value> {
+        let sig = Signature::from_bytes(&decode(signature)?);
+        let p = self.pending.get_mut(session).ok_or(CONFLICT)?;
+        if p.issued > now
+            || now >= p.expires
+            || p.pin != pin
+            || p.intent != intent
+            || !matches!(&p.phase,Phase::Challenge{id:expected,raw_digest} if expected==id && *raw_digest==raw)
+        {
+            return Err(CONFLICT);
+        }
+        let key = VerifyingKey::from_bytes(&pin.key).map_err(|_| DENIED)?;
+        key.verify_strict(format!("GENEZIS-FT-CONNECTION-V1\n{id}").as_bytes(), &sig)
+            .map_err(|_| DENIED)?;
+        // Recheck under the state lock: another session may have enrolled first.
+        if self.pins.get(&pin.scope.project).is_some_and(|s| s != &pin) {
+            return Err(DENIED);
+        }
+        let proof = format!("ftc-{}", random_id()?);
+        self.pins.entry(pin.scope.project.clone()).or_insert(pin);
+        p.phase = Phase::Proof {
+            digest: hash(proof.as_bytes()),
+        };
+        Ok(json!({"proof_id":proof,"expires_at":p.expires}))
+    }
+
+    fn take(
+        &mut self,
+        session: &str,
+        scope: &Scope,
+        intent: Hash,
+        proof: &str,
+        now: i64,
+    ) -> Check<()> {
+        let p = self.pending.get(session).ok_or(CONFLICT)?;
+        if !proof.starts_with("ftc-")
+            || p.issued > now
+            || now >= p.expires
+            || p.intent != intent
+            || &p.pin.scope != scope
+            || self.pins.get(&scope.project) != Some(&p.pin)
+            || !matches!(&p.phase,Phase::Proof{digest} if *digest==hash(proof.as_bytes()))
+        {
+            return Err(DENIED);
+        }
+        self.pending.remove(session);
+        Ok(())
+    }
+}
+
+pub(crate) fn execute(
+    state: &mut MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    body: &[u8],
+) -> Check<Value> {
+    let env: Envelope<'_> = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    let key = decode(&env.public_key)?;
+    if VerifyingKey::from_bytes(&key)
+        .map_err(|_| INVALID)?
+        .is_weak()
+    {
+        return Err(INVALID);
+    }
+    let raw = env.request.get();
+    let mut request: Value = serde_json::from_str(raw).map_err(|_| INVALID)?;
+    if request.get("security_references").is_some()
+        || (env.command_id == "CR-01.resource.register.v1"
+            && request
+                .pointer("/input/resource_type")
+                .is_some_and(|v| v != "GROUP"))
+    {
+        return Err(INVALID);
+    }
+    let result = super::management_ops::native_management_intent(
+        state,
+        actor,
+        uow,
+        clock,
+        &env.command_id,
+        &request,
+    );
+    if let Some(Value::String(token)) = request.pointer_mut("/input/token") {
+        super::management_ops::zeroize_string(token);
+    }
+    let (intent, tenant) = result.map_err(|_| DENIED)?;
+    let now = clock.value().timestamp();
+    let (scope, digest) = current(state, actor, &intent, now)?;
+    if scope.project != tenant || intent.action != env.command_id {
+        return Err(DENIED);
+    }
+    let pin = Pin { scope, key };
+    let connection = &mut state.ft_projects.connection;
+    let session = actor.session_id();
+    let raw_digest = hash(raw.as_bytes());
+    match (env.op.as_str(), env.challenge_id, env.signature) {
+        ("confirm", None, None) => connection.confirm(
+            session,
+            pin,
+            digest,
+            raw_digest,
+            now,
+            actor.not_after().timestamp(),
+        ),
+        ("prove", Some(id), Some(sig)) => {
+            connection.prove(session, pin, digest, raw_digest, now, &id, &sig)
+        }
+        _ => Err(INVALID),
+    }
+}
+
+/// Caller reconstructs the native intent from the live CR-01 request and
+/// accepts exactly one proof selector with approval_ids absent.
+pub(crate) fn consume(
+    state: &mut MfaState,
+    actor: &VerifiedActor,
+    intent: &IntentBinding,
+    proof_id: &str,
+    now: i64,
+) -> Check<()> {
+    let (scope, digest) = current(state, actor, intent, now)?;
+    state
+        .ft_projects
+        .connection
+        .take(actor.session_id(), &scope, digest, proof_id, now)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+
+    fn device() -> (SigningKey, Pin) {
+        let mut seed = [0; 32];
+        getrandom::getrandom(&mut seed).unwrap();
+        let k = SigningKey::from_bytes(&seed);
+        let pin = Pin {
+            scope: Scope {
+                owner: "owner".into(),
+                audience: "bot".into(),
+                project: "personal".into(),
+                ownership_epoch: 1,
+            },
+            key: k.verifying_key().to_bytes(),
+        };
+        (k, pin)
+    }
+    fn sign(k: &SigningKey, id: &str) -> String {
+        k.sign(format!("GENEZIS-FT-CONNECTION-V1\n{id}").as_bytes())
+            .to_bytes()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+    fn start(s: &mut State, pin: &Pin, session: &str) -> String {
+        let out = s
+            .confirm(session, pin.clone(), [1; 32], [2; 32], 100, 300)
+            .unwrap();
+        assert_eq!(out["expires_at"], 220);
+        assert_eq!(out["enrolling"], true);
+        let id = out["challenge_id"].as_str().unwrap();
+        assert!(decode::<32>(id).is_ok());
+        id.into()
+    }
+    #[test]
+    fn exact_one_shot_and_durable_pin() {
+        let mut s = State::default();
+        assert!(s.is_empty());
+        let (k, p) = device();
+        let (other, q) = device();
+        let id = start(&mut s, &p, "a");
+        let race = start(&mut s, &q, "b");
+        let sig = sign(&k, &id);
+        assert!(
+            s.prove(
+                "a",
+                p.clone(),
+                [1; 32],
+                [2; 32],
+                101,
+                &id,
+                &sign(&other, &id)
+            )
+            .is_err()
+        );
+        assert!(s.pins.is_empty());
+        let out = s
+            .prove("a", p.clone(), [1; 32], [2; 32], 101, &id, &sig)
+            .unwrap();
+        let proof = out["proof_id"].as_str().unwrap();
+        assert!(proof.starts_with("ftc-"));
+        let mut s: State = serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
+        assert!(
+            s.prove(
+                "b",
+                q.clone(),
+                [1; 32],
+                [2; 32],
+                102,
+                &race,
+                &sign(&other, &race)
+            )
+            .is_err()
+        );
+        assert!(
+            s.prove("a", p.clone(), [1; 32], [2; 32], 102, &id, &sig)
+                .is_err()
+        );
+        let mut changed = p.scope.clone();
+        changed.ownership_epoch += 1;
+        assert!(s.take("a", &changed, [1; 32], proof, 102).is_err());
+        assert!(s.take("b", &p.scope, [1; 32], proof, 102).is_err());
+        assert!(s.take("a", &p.scope, [3; 32], proof, 102).is_err());
+        assert!(s.clone().take("a", &p.scope, [1; 32], proof, 220).is_err());
+        s.take("a", &p.scope, [1; 32], proof, 102).unwrap();
+        assert!(s.take("a", &p.scope, [1; 32], proof, 102).is_err());
+        assert!(s.confirm("a", q, [1; 32], [2; 32], 103, 110).is_err());
+        let next = s.confirm("a", p, [1; 32], [2; 32], 103, 110).unwrap();
+        assert_eq!(next["enrolling"], false);
+        assert_eq!(next["expires_at"], 110);
+    }
+
+    #[test]
+    fn challenge_replacement_expiry_and_request_drift() {
+        let mut s = State::default();
+        let (k, p) = device();
+        let old = start(&mut s, &p, "a");
+        let id = start(&mut s, &p, "a");
+        assert_eq!(s.pending.len(), 1);
+        assert!(
+            s.prove("a", p.clone(), [1; 32], [2; 32], 101, &old, &sign(&k, &old))
+                .is_err()
+        );
+        let sig = sign(&k, &id);
+        for (session, intent, raw, now) in [
+            ("b", 1, 2, 101),
+            ("a", 3, 2, 101),
+            ("a", 1, 3, 101),
+            ("a", 1, 2, 220),
+            ("a", 1, 2, 99),
+        ] {
+            assert!(
+                s.prove(session, p.clone(), [intent; 32], [raw; 32], now, &id, &sig)
+                    .is_err()
+            );
+        }
+        assert!(s.pins.is_empty());
+        for invalid in [
+            "A".repeat(64),
+            "0".repeat(63),
+            "z".repeat(128),
+            "é".repeat(32),
+        ] {
+            assert!(decode::<32>(&invalid).is_err());
+            assert!(decode::<64>(&invalid).is_err());
+        }
+    }
+}
