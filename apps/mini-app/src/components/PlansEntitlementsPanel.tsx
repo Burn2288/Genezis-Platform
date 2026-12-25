@@ -214,6 +214,57 @@ const catalog: Record<PlanTier, PlanLimitsView> = {
   },
 };
 const tiers = Object.keys(catalog) as PlanTier[];
+function QuotaPreview({ snapshot, tier, locale }: {
+  snapshot: EntitlementSnapshotView;
+  tier: PlanTier;
+  locale: "ru" | "en";
+}) {
+  const ru = locale === "ru";
+  const copy = COPY[locale];
+  const limits = catalog[tier];
+  const [projects, setProjects] = useState("");
+  const [caps, setCaps] = useState([
+    "", String(limits.max_rules), String(limits.max_resources), String(limits.max_exports_per_day),
+  ]);
+  const labels = [ru ? "Проекты" : "Projects", copy.metricRules, copy.metricResources, copy.metricExports];
+  const counts = [projects, snapshot.rules_used, snapshot.resources_used, snapshot.exports_used];
+  function valid(value: string) {
+    return /^[0-9]+$/.test(value) && Number(value) <= 0xffffffff;
+  }
+  return (
+    <fieldset className="stack-sm" data-testid="quota-preview">
+      <legend>{ru ? "Расчёт квот" : "Quota preview"} · {tier}</legend>
+      <p>{ru
+        ? "Введите число проектов и пробные лимиты. Расчёт локальный. При подтверждении тарифа действуют только его стандартные квоты."
+        : "Enter a project count and trial limits. This preview is local. Confirming a plan applies only its standard quotas."}</p>
+      <label>{ru ? "Проектов сейчас" : "Current project count"}
+        <input inputMode="numeric" value={projects} onChange={e => setProjects(e.target.value)} />
+      </label>
+      {labels.map((label, i) => {
+        const count = String(counts[i]);
+        const left = Number(caps[i]) - Number(count);
+        return (
+          <div key={label}>
+            <label>{label} · {ru ? "лимит" : "limit"}
+              <input inputMode="numeric" value={caps[i]} onChange={e => {
+                const value = e.target.value;
+                setCaps(old => old.map((cap, index) => index === i ? value : cap));
+              }} />
+            </label>
+            <output aria-label={label}>
+              {!valid(count) || !valid(caps[i])
+                ? (ru ? "Введите целые числа от 0 до 4294967295" : "Enter integers from 0 to 4294967295")
+                : left < 0
+                  ? (ru ? `Превышение на ${-left}` : `Over by ${-left}`)
+                  : (ru ? `Можно добавить: ${left}` : `Available: ${left}`)}
+            </output>
+          </div>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 
 function PlanComparison({ snapshot, locale }: {
   snapshot: EntitlementSnapshotView;
@@ -512,6 +563,12 @@ export function PlansEntitlementsPanel({
             </select>
           </label>
           <p>{entitlements.plan_tier} → {targetTier}</p>
+          <QuotaPreview key={JSON.stringify([entitlements.tenant_id, entitlements.version, targetTier])}
+            snapshot={entitlements} tier={targetTier} locale={locale} />
+          {tiers.indexOf(targetTier) < tiers.findIndex(tier => tier === entitlements.plan_tier) && (
+            <p>{ru ? "При понижении счётчики сохраняются. Если лимит исчерпан, новые операции по этой квоте блокируются."
+              : "Downgrading keeps usage counters. Exhausted quotas block new operations."}</p>
+          )}
           {unchanged && <p>{ru ? "Выберите другой тариф." : "Select a different plan."}</p>}
           <button type="button" className="btn touch-target" data-testid="plans-stepup-btn"
             disabled={busy || unchanged || hasStepUpProof} onClick={() => onMintPlanStepUp(targetTier)}>

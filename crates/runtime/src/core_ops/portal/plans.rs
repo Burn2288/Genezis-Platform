@@ -852,6 +852,13 @@ mod tests {
                 Some(format!("{SEED_PLAN_ALPHA_ID}-{reason}-{tier}-v{version}"));
             let wrong = request(proof, reason, "ENTERPRISE", version);
             let req = request(proof, reason, tier, version);
+            if tier == "FREE" {
+                let plan = portal.plans.get_mut("proj-alpha").unwrap();
+                let free = PlanTier::Free.limits();
+                plan.rules_used = free.max_rules + 1;
+                plan.resources_used = free.max_resources + 1;
+                plan.exports_used = free.max_exports_per_day + 1;
+            }
             let before = portal.plans["proj-alpha"].clone();
             assert!(handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &wrong).is_err());
             assert_eq!(portal.plans["proj-alpha"], before);
@@ -863,6 +870,11 @@ mod tests {
             assert!(changed.mutated);
             assert_eq!(changed.envelope["result"]["plan_tier"], tier);
             assert_eq!(portal.plans["proj-alpha"].version, version + 1);
+            let after = &portal.plans["proj-alpha"];
+            assert_eq!(after.rules_used, before.rules_used);
+            assert_eq!(after.exports_used, before.exports_used);
+            assert!(after.downgrade_preserved_data);
+            assert_eq!(after.downgrade_preserved_capabilities, before.downgrade_preserved_capabilities);
             assert_eq!(portal.plans["proj-alpha"].resources_used, before.resources_used);
             assert!(!handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req).unwrap().mutated);
         }
