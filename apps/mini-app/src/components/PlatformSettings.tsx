@@ -9,7 +9,7 @@ type Access = {
   maintenance: boolean; maintenance_message: string;
 };
 type Snapshot = {
-  subject_id: string; can_edit: boolean; settings: { version: number; presentation: Presentation; access?: Access };
+  subject_id: string; can_edit: boolean; settings: { version: number; presentation: Presentation; access?: Access; defaults?: Defaults; ceiling?: Ceiling };
 };
 const fields = [
   ["name", "Название платформы", "Platform name", 64],
@@ -45,6 +45,91 @@ function sameAccess(a: Access, b: Access) {
     a.allowed_ids.join("\n") === b.allowed_ids.join("\n");
 }
 
+const flags = [
+  ["rules_enabled", "Правила", "Rules"],
+  ["spaces_enabled", "Пользовательские пространства", "Custom spaces"],
+  ["exports_enabled", "Экспорт", "Exports"],
+  ["notify_tickets", "Новые обращения", "New tickets"],
+  ["notify_failures", "Ошибки операций", "Operation failures"],
+] as const;
+const quotas = [
+  ["max_rules", "Правила", "Rules"], ["max_resources", "Ресурсы", "Resources"],
+  ["max_exports_per_day", "Экспорты за день", "Exports per day"],
+] as const;
+type Ceiling = Record<typeof quotas[number][0], number>;
+type Defaults = Record<typeof flags[number][0], boolean> & Record<keyof Ceiling, number | null> & {
+  timezone_minutes: number; support_email: string; support_handle: string;
+};
+const offsets = Array.from({length: 105}, (_, i) => i * 15 - 720);
+function zone(n: number) {
+  const pad = (x: number) => String(x).padStart(2, "0");
+  return "UTC" + (n < 0 ? "-" : "+") + pad(Math.floor(Math.abs(n) / 60)) + ":" + pad(Math.abs(n) % 60);
+}
+function emailValid(value: string) {
+  if (!value) return true;
+  const [local, domain, extra] = value.split("@");
+  return value.length <= 254 && extra === undefined && !!domain && !!local &&
+    /^[A-Za-z0-9._+-]{1,64}$/.test(local) && !local.includes("..") && !local.startsWith(".") &&
+    !local.endsWith(".") && domain.includes(".") && domain.split(".").every(label =>
+      /^[A-Za-z0-9-]{1,63}$/.test(label) && !label.startsWith("-") && !label.endsWith("-"));
+}
+function validDefaults(d: Defaults, cap?: Ceiling) {
+  return !!d && !!cap && offsets.includes(d.timezone_minutes) &&
+    typeof d.support_email === "string" && emailValid(d.support_email) &&
+    typeof d.support_handle === "string" && (!d.support_handle || /^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(d.support_handle)) &&
+    flags.every(([key]) => typeof d[key] === "boolean") &&
+    quotas.every(([key]) => {
+      const n = d[key];
+      return Number.isSafeInteger(cap[key]) && cap[key] > 0 &&
+        (n === null || (Number.isSafeInteger(n) && n >= 1 && n <= cap[key]));
+    });
+}
+function sameDefaults(a: Defaults, b: Defaults) {
+  return a.timezone_minutes === b.timezone_minutes && a.support_email === b.support_email &&
+    a.support_handle === b.support_handle && [...flags, ...quotas].every(([key]) => a[key] === b[key]);
+}
+function DefaultFields({ d, cap, ru, disabled, change }: {
+  d: Defaults; cap: Ceiling; ru: boolean; disabled: boolean; change: (next: Defaults) => void;
+}) {
+  const style = { minWidth: 0, width: "100%", boxSizing: "border-box" as const };
+  const toggles = (from: number, to: number) => flags.slice(from, to).map(([key, label, en]) =>
+    <label key={key}><input type="checkbox" checked={d[key]}
+      onChange={e => change({...d, [key]:e.target.checked})} /> {ru ? label : en}</label>);
+  return <fieldset className="ft-command" style={{minWidth:0}} disabled={disabled}>
+    <legend>{ru ? "Настройки по умолчанию" : "Platform defaults"}</legend>
+    <label>{ru ? "Часовой пояс" : "Time zone"}
+      <select value={d.timezone_minutes} onChange={e => change({...d, timezone_minutes:Number(e.target.value)})}>
+        {offsets.map(n => <option key={n} value={n}>{zone(n)}</option>)}
+      </select>
+    </label>
+    <h3>{ru ? "Контакты поддержки" : "Support contacts"}</h3>
+    <label>{ru ? "Электронная почта" : "Email"}
+      <input style={style} type="email" maxLength={254} value={d.support_email}
+        onChange={e => change({...d, support_email:e.target.value})} />
+    </label>
+    <label>Telegram @username
+      <input style={style} maxLength={33} value={d.support_handle}
+        onChange={e => change({...d, support_handle:e.target.value})} />
+    </label>
+    <h3>{ru ? "Доступные модули" : "Available modules"}</h3>
+    {toggles(0,3)}
+    <h3>{ru ? "Уведомления" : "Notifications"}</h3>
+    {toggles(3,5)}
+    <p>{ru ? "Сохранение не запускает рассылку и не переключает работающие сервисы."
+      : "Saving does not send notifications or switch running services."}</p>
+    <h3>{ru ? "Ограничения по умолчанию" : "Default limits"}</h3>
+    <p>{ru ? "Пустое поле сохраняет лимит тарифа. Действует меньшее из двух значений."
+      : "Leave blank to inherit the plan limit. The lower limit applies."}</p>
+    {quotas.map(([key,label,en]) => <label key={key}>{ru ? label : en} (1–{cap[key]})
+      <input type="number" style={style} min={1} step={1} max={cap[key]} value={d[key] ?? ""}
+        placeholder={ru ? "По тарифу" : "Plan limit"}
+        onChange={e => change({...d, [key]:e.target.value === "" ? null : Number(e.target.value)})} />
+    </label>)}
+    {!validDefaults(d,cap) && <p role="alert">{ru ? "Проверьте формат контактов и диапазоны лимитов."
+      : "Check the contact details and quota ranges."}</p>}
+  </fieldset>;
+}
+
 export function PlatformSettings({ subject, owner, locale }: {
   subject: string; owner: boolean; locale: "ru" | "en";
 }) {
@@ -52,6 +137,7 @@ export function PlatformSettings({ subject, owner, locale }: {
   const [open, expand] = useState(false);
   const [snapshot, set] = useState<Snapshot>();
   const [draft, edit] = useState<Presentation>();
+  const [defaults, setDefaults] = useState<Defaults>();
   const [access, setAccess] = useState<Access>();
   const [confirmed, confirm] = useState(false);
   const [busy, wait] = useState(false);
@@ -66,10 +152,12 @@ export function PlatformSettings({ subject, owner, locale }: {
     confirm(false);
     notify(false);
   }
-  const dirty = accessChanged || !!(draft && snapshot && !same(draft, snapshot.settings.presentation));
+  const defaultsChanged = !!(defaults && snapshot?.settings.defaults && !sameDefaults(defaults, snapshot.settings.defaults));
+  const defaultsReady = !defaultsChanged || (!!defaults && validDefaults(defaults, snapshot?.settings.ceiling));
+  const dirty = defaultsChanged || accessChanged || !!(draft && snapshot && !same(draft, snapshot.settings.presentation));
   const change = (p: Presentation) => { edit(p); notify(false); };
   async function load(save = false) {
-    if (pending.current || (save && (!editable || !accessReady || !draft || !dirty || !valid(draft)))) return;
+    if (pending.current || (save && (!editable || !accessReady || !defaultsReady || !draft || !dirty || !valid(draft)))) return;
     pending.current = true;
     wait(true);
     fail("");
@@ -78,15 +166,18 @@ export function PlatformSettings({ subject, owner, locale }: {
       const version = snapshot?.settings.version;
       const { result } = await callContract<Snapshot>("FT.platform.admin.v1", {
         request_id: newRequestId("platform-settings"),
-        ...(save ? { operation: "settings_update", expected_version: version, input: draft, ...(accessChanged && { access }) }
+        ...(save ? { operation: "settings_update", expected_version: version, input: draft, ...(accessChanged && { access }), ...(defaultsChanged && { defaults }) }
           : { operation: "settings_read" }),
       }, { mutation: true });
       if (result.subject_id !== subject || typeof result.can_edit !== "boolean" ||
           !Number.isSafeInteger(result.settings.version) || result.settings.version < 1 ||
+          (result.settings.defaults !== undefined && !validDefaults(result.settings.defaults, result.settings.ceiling)) ||
+          (save && defaultsChanged && (!result.settings.defaults || !defaults || !sameDefaults(defaults, result.settings.defaults))) ||
           (result.settings.access !== undefined && (!owner || !result.can_edit || !validAccess(result.settings.access))) ||
           (save && accessChanged && (!result.settings.access || !access || !sameAccess(access, result.settings.access))) ||
           !valid(result.settings.presentation) || (save && (!version || !draft || !result.can_edit ||
             result.settings.version !== version + 1 || !same(result.settings.presentation, draft)))) throw Error();
+      setDefaults(result.settings.defaults);
       setAccess(result.settings.access);
       confirm(false);
       set(result);
@@ -94,7 +185,7 @@ export function PlatformSettings({ subject, owner, locale }: {
       notify(save);
     } catch (e) {
       set(undefined);
-      setAccess(undefined);
+      setDefaults(undefined); setAccess(undefined);
       edit(undefined);
       const status = (e as { httpStatus?: number })?.httpStatus;
       fail(status === 409
@@ -108,7 +199,7 @@ export function PlatformSettings({ subject, owner, locale }: {
   }
   return <>
     <button className="at-link" type="button" disabled={busy} aria-expanded={open}
-      onClick={() => { expand(!open); if (!open) void load(); else { set(undefined); edit(undefined); setAccess(undefined); confirm(false); } }}>
+      onClick={() => { expand(!open); if (!open) void load(); else { set(undefined); edit(undefined); setDefaults(undefined); setAccess(undefined); confirm(false); } }}>
       {ru ? "Настройки платформы" : "Platform settings"} <span aria-hidden="true">{open ? "−" : "+"}</span>
     </button>
     {open && <section className="at-box ft-command" data-testid="platform-settings">
@@ -140,6 +231,8 @@ export function PlatformSettings({ subject, owner, locale }: {
           <p>{draft.description}</p><p>{draft.greeting}</p>
           <span className="at-link">{draft.launch_label}</span>
         </div>
+        {defaults && snapshot.settings.ceiling && <DefaultFields d={defaults} cap={snapshot.settings.ceiling}
+          ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
         {editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
           <legend>{ru ? "Доступ к платформе" : "Platform access"}</legend>
           <label><input type="checkbox" checked={access.registration_open}
@@ -180,8 +273,8 @@ export function PlatformSettings({ subject, owner, locale }: {
         {editable && !valid(draft) && <p role="alert">{ru
           ? "Заполните обязательные поля простым текстом без разметки и пробелов по краям."
           : "Complete required fields with plain text and remove leading or trailing spaces."}</p>}
-        {editable && <button disabled={busy || !dirty || !accessReady || !valid(draft)}>{ru ? "Сохранить настройки" : "Save settings"}</button>}
-        {dirty && <button disabled={busy} type="button" onClick={() => { change(snapshot.settings.presentation); setAccess(snapshot.settings.access); confirm(false); }}>
+        {editable && <button disabled={busy || !dirty || !accessReady || !defaultsReady || !valid(draft)}>{ru ? "Сохранить настройки" : "Save settings"}</button>}
+        {dirty && <button disabled={busy} type="button" onClick={() => { change(snapshot.settings.presentation); setDefaults(snapshot.settings.defaults); setAccess(snapshot.settings.access); confirm(false); }}>
           {ru ? "Отменить изменения" : "Discard changes"}
         </button>}
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
