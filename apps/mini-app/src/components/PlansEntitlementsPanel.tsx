@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { PlanTier } from "../api/portal";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
 export interface PlanLimitsView {
@@ -199,6 +200,84 @@ const COPY: Record<"ru" | "en", PlansEntitlementsCopy> = {
   },
 };
 
+// PlanTier::limits in crates/runtime/src/core_ops/portal/model.rs.
+// operator_plan_comparison.py checks these defaults against the Rust model.
+// The active project always uses its authorized entitlement snapshot.
+const catalog: Record<PlanTier, PlanLimitsView> = {
+  FREE: {
+    max_rules: 2, max_resources: 2, max_exports_per_day: 1,
+    retention_days: 7, custom_spaces_enabled: false,
+  },
+  PRO: {
+    max_rules: 20, max_resources: 10, max_exports_per_day: 20,
+    retention_days: 90, custom_spaces_enabled: true,
+  },
+  ENTERPRISE: {
+    max_rules: 200, max_resources: 100, max_exports_per_day: 200,
+    retention_days: 365, custom_spaces_enabled: true,
+  },
+};
+const tiers = Object.keys(catalog) as PlanTier[];
+
+function PlanComparison({ snapshot, locale }: {
+  snapshot: EntitlementSnapshotView;
+  locale: "ru" | "en";
+}) {
+  const ru = locale === "ru";
+  const copy = COPY[locale];
+  const [choice, choose] = useState<PlanTier>();
+  const current = snapshot.plan_tier;
+  const other = choice && choice !== current ? choice : current === "FREE" ? "PRO" : "FREE";
+  const features: [keyof PlanLimitsView, string][] = [
+    ["max_rules", copy.metricRules],
+    ["max_resources", copy.metricResources],
+    ["max_exports_per_day", copy.metricExports],
+    ["retention_days", copy.retentionLabel],
+    ["custom_spaces_enabled", ru ? "Свои пространства" : "Custom spaces"],
+  ];
+  function display(value: number | boolean) {
+    if (typeof value === "number") return value;
+    return value ? (ru ? "Да" : "Yes") : (ru ? "Нет" : "No");
+  }
+  const heading = ru ? "Сравнение тарифов" : "Compare plans";
+  return (
+    <section className="stack-sm" aria-label={heading} data-testid="plan-comparison">
+      <h3 style={{ margin: 0 }}>{heading}</h3>
+      <p style={{ margin: 0 }}>{ru ? "Тариф проекта" : "Project plan"} · <strong>{current}</strong></p>
+      <div role="group" aria-label={ru ? "Сравнить с тарифом" : "Compare with"}
+        style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {tiers.filter((tier) => tier !== current).map((tier) => (
+          <button key={tier} type="button" className="btn btn-secondary"
+            style={{ minHeight: 44, fontWeight: tier === other ? 700 : 400 }}
+            aria-pressed={tier === other} onClick={() => choose(tier)}>
+            {tier === other && <span aria-hidden="true">✓ </span>}{tier}
+          </button>
+        ))}
+      </div>
+      <table style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse",
+        fontSize: "0.8125rem", overflowWrap: "anywhere" }}>
+        <thead><tr>
+          <th scope="col" style={{ width: "40%", textAlign: "left" }}>{ru ? "Функции" : "Features"}</th>
+          <th scope="col">{current}</th>
+          <th scope="col">{other}</th>
+        </tr></thead>
+        <tbody>
+          {features.map(([key, label]) => (
+            <tr key={key} style={{ borderTop: "1px solid var(--border-hairline, #CBD5E1)" }}>
+              <th scope="row" style={{ textAlign: "left", paddingBlock: 8, fontWeight: 500 }}>{label}</th>
+              <td style={{ textAlign: "center" }}>{display(snapshot.limits[key])}</td>
+              <td style={{ textAlign: "center" }}>{display(catalog[other][key])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <small className="muted">{ru
+        ? "Для сравнения показаны стандартные лимиты другого тарифа. Выбор здесь не меняет тариф проекта."
+        : "The other plan shows its standard limits. Comparing plans does not change your project plan."}</small>
+    </section>
+  );
+}
+
 function tierTone(tier: string): StatusTone {
   const upper = tier.toUpperCase();
   if (upper === "ENTERPRISE") {
@@ -276,6 +355,7 @@ export function PlansEntitlementsPanel({
         </div>
       </div>
 
+      {entitlements && <PlanComparison snapshot={entitlements} locale={locale} />}
       {entitlements ? (
         <div className="stack-xs">
           <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.usageHeading}</h3>
@@ -325,7 +405,7 @@ export function PlansEntitlementsPanel({
           <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
             {copy.retentionLabel}: <strong>{entitlements.limits.retention_days}</strong> ·{" "}
             {copy.preservedCapsLabel}:{" "}
-            <code>{entitlements.downgrade_preserved_capabilities.join(", ")}</code>
+            <code>{entitlements.downgrade_preserved_capabilities?.join(", ") || "—"}</code>
           </p>
         </div>
       ) : null}
@@ -464,9 +544,7 @@ export function PlansEntitlementsPanel({
             }}
             style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
           >
-            <option value="FREE">FREE</option>
-            <option value="PRO">PRO</option>
-            <option value="ENTERPRISE">ENTERPRISE</option>
+            {tiers.map((tier) => <option key={tier} value={tier}>{tier}</option>)}
           </select>
         </label>
 

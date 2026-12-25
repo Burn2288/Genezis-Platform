@@ -49,7 +49,7 @@ function isVersionConflictCode(code: string): boolean {
 }
 
 export function PlansView(props: PortalScreenProps) {
-  const { locale, activeTenantId, permittedActions } = props;
+  const { locale, activeTenantId, subjectId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
   const { announce } = useLiveAnnouncer();
@@ -112,7 +112,25 @@ export function PlansView(props: PortalScreenProps) {
         if (opts?.signal?.aborted) {
           return;
         }
-        setProjection(env.result);
+        const result = env.result;
+        if (result.tenant_id !== activeTenantId || result.subject_id !== subjectId ||
+            !Array.isArray(result.permitted_actions) ||
+            !result.permitted_actions.includes("portal.plan.read") ||
+            result.entitlements?.tenant_id !== activeTenantId) {
+          setProjection(null);
+          setPhase("FORBIDDEN");
+          return;
+        }
+        const { limits, plan_tier } = result.entitlements;
+        if (!["FREE", "PRO", "ENTERPRISE"].includes(plan_tier) ||
+            typeof limits?.custom_spaces_enabled !== "boolean" ||
+            ![limits.max_rules, limits.max_resources, limits.max_exports_per_day, limits.retention_days]
+              .every((n) => Number.isSafeInteger(n) && n >= 0)) {
+          setProjection(null);
+          setPhase("ERROR");
+          return;
+        }
+        setProjection(result);
         setPhase("READY");
         if (!opts?.silent) {
           announce(loadedAnnouncementRef.current);
@@ -145,7 +163,7 @@ export function PlansView(props: PortalScreenProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce],
+    [activeTenantId, subjectId, announce],
   );
 
   useEffect(() => {
@@ -430,7 +448,7 @@ export function PlansView(props: PortalScreenProps) {
 
       {/* Main Plans & Entitlements Panel */}
       {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
-        projection !== null && (
+        projection?.tenant_id === activeTenantId && projection.subject_id === subjectId && (
           <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
             <PlansEntitlementsPanel
               locale={locale}
@@ -439,7 +457,7 @@ export function PlansView(props: PortalScreenProps) {
               hasStepUpProof={hasStepUpProof}
               entitlements={projection.entitlements}
               lastQuotaCheck={lastQuotaCheck}
-              auditLog={projection.audit_log}
+              auditLog={projection.audit_log ?? []}
               onCheckQuota={handleCheckQuota}
               onMintPlanStepUp={handleMintPlanStepUp}
               onChangePlan={handleChangePlan}
