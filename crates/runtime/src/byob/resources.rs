@@ -31,9 +31,40 @@ pub(crate) struct ControlTarget {
     /// 0 means an absent resource, otherwise the currently loaded row version.
     pub(crate) resource_version: u64,
 }
+/// TG-R01 and TG-R02 are independent observations. Only retain the match
+/// against the signed target, never another bot's identity or chat details.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct GuardObservation {
+    pub(crate) capable: Option<bool>,
+    pub(crate) assigned: Option<bool>,
+}
+
+impl GuardObservation {
+    pub(crate) fn from_results(
+        me: &serde_json::Value,
+        chat: &serde_json::Value,
+        bot_id: u64,
+        chat_id: i64,
+    ) -> Option<Self> {
+        if bot_id == 0 || me["id"].as_u64() != Some(bot_id) || me["is_bot"] != true
+            || chat["id"].as_i64() != Some(chat_id) || chat["type"] != "supergroup"
+        {
+            return None;
+        }
+        let guard = &chat["guard_bot"];
+        let assigned = guard["id"].as_u64()
+            .filter(|id| *id > 0 && guard["is_bot"] == true)
+            .map(|id| id == bot_id);
+        Some(Self { capable: me["supports_join_request_queries"].as_bool(), assigned })
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ControlClaims {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    guard: Option<GuardObservation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     chat_type: Option<String>,
     target: ControlTarget,
@@ -340,7 +371,19 @@ impl LiveResourceProvider {
         {
             return Err(ResourceError::Denied);
         }
+        // The shared rights adapter discards the optional Telegram fields.
+        // Read both outside SQL with the same scoped credential. A failed
+        // refresh yields no guard evidence, never reuse the previous match.
+        let guard = if observation.chat_type == "supergroup" && observation.rights.can_invite_users {
+            self.client.get_me(byob_token).ok().and_then(|me| {
+                let chat = self.client.get_chat(byob_token, probe.chat_id).ok()?;
+                GuardObservation::from_results(&me, &chat, observation.bot_id, probe.chat_id)
+            })
+        } else {
+            None
+        };
         let claims = ControlClaims {
+            guard,
             chat_type: Some(observation.chat_type),
             target: probe.target,
             actor_subject: probe.subject,
@@ -364,6 +407,8 @@ impl LiveResourceProvider {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ResourceRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) guard: Option<GuardObservation>,
     pub(crate) target: ControlTarget,
     pub(crate) version: u64,
     pub(crate) provider_chat_id: String,
@@ -560,6 +605,7 @@ pub(crate) fn register_resource(
         return Err(ResourceError::Conflict);
     }
     let record = ResourceRecord {
+        guard: verified.claims.guard,
         target: target.clone(),
         version: 1,
         provider_chat_id: verified.claims.provider_chat_id,
@@ -778,6 +824,7 @@ pub(crate) mod synthetic {
                 return Err(ResourceError::Denied);
             }
             let claims = ControlClaims {
+                guard: None,
                 chat_type: None,
                 target: target.clone(),
                 actor_subject: subject.into(),
@@ -1092,6 +1139,7 @@ pub(crate) fn refresh_live_resource(
         .checked_add(1)
         .ok_or(ResourceError::Conflict)?;
     let record = ResourceRecord {
+        guard: verified.claims.guard,
         target: target.clone(),
         version,
         provider_chat_id: verified.claims.provider_chat_id,
@@ -1179,6 +1227,7 @@ fn committed_resource_type(record: &ResourceRecord, claims: &ControlClaims, prim
         || claims.provider_actor_id != record.provider_actor_id
         || claims.actor_subject != record.controller_subject_id
         || claims.actor_audience != record.audience
+        || claims.guard != record.guard
         || claims.rights != record.rights || claims.observed_at != record.observed_at
         || claims.expires_at != record.control_expires_at
     {
@@ -1200,6 +1249,7 @@ fn signed_resource_type(claims: &ControlClaims, primary: bool) -> Result<&'stati
 #[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) fn check_entry_evidence_fixture(record: &ResourceRecord) {
     let mut claims = ControlClaims {
+        guard: record.guard,
         target: record.target.clone(),
         actor_subject: record.controller_subject_id.clone(),
         actor_audience: record.audience.clone(),
@@ -1243,11 +1293,13 @@ fn secondary_control_pins_active_version_and_own_resource() {
         can_restrict_members: false, can_post_messages: false,
     };
     let mut record = ResourceRecord {
+        guard: None,
         target: target.clone(), version: 1, provider_chat_id: "-22".into(),
         provider_actor_id: "42".into(), controller_subject_id: "owner".into(),
         audience: "a".into(), rights: rights.clone(), observed_at: 10, control_expires_at: 100,
     };
     let mut claims = ControlClaims {
+        guard: None,
         target, actor_subject: "owner".into(), actor_audience: "a".into(),
         provider_actor_id: "42".into(), provider_chat_id: "-22".into(), rights,
         observed_at: 10, expires_at: 100, chat_type: Some("supergroup".into()),

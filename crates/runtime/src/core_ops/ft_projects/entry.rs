@@ -259,20 +259,33 @@ pub(crate) fn verified_metadata(
     state: &MfaState, record: &ResourceRecord, community: &str, kind: &str, now: i64,
 ) -> Result<ResourceEntryMeta, EntryError> {
     let mut meta = metadata(record, community, kind)?;
-    // Telegram admin rights alone do not establish a guard assignment.
+    // Both read and CONFIGURE call current() and observed_group_type()
+    // first. The latter verifies the signature and compares the entire record.
     if let Some(existing) = state.entry.resource_meta.get(&meta.resource_id) {
         meta.degraded = existing.degraded;
         meta.degraded_reason = existing.degraded_reason.clone();
-        if let Some(binding) = state.management_ops.bindings.get(&record.target.binding_id) {
-            if binding.guard_capable && binding.guard_assigned
-                && existing.guard_bot_id.as_ref() == Some(&binding.bot_id)
-                && existing.guard_last_verified_at.is_some_and(|at| at >= record.observed_at && at <= now)
-            {
-                meta.guard_capable = existing.guard_capable;
-                meta.guard_assigned = existing.guard_assigned;
-                meta.guard_bot_id = existing.guard_bot_id.clone();
-                meta.guard_last_verified_at = existing.guard_last_verified_at;
-            }
+    }
+    if kind != "supergroup" || !meta.bot_is_admin || !meta.can_invite_users
+        || record.observed_at > now || now >= record.control_expires_at
+    {
+        return Ok(meta);
+    }
+    let Some(guard) = record.guard else { return Ok(meta) };
+    let tri = |fact| match fact {
+        Some(true) => TriState::True,
+        Some(false) => TriState::False,
+        None => TriState::Unknown,
+    };
+    meta.guard_capable = tri(guard.capable);
+    meta.guard_assigned = tri(guard.assigned);
+    if guard.assigned == Some(true) {
+        meta.guard_bot_id = Some(record.target.bot_id.clone());
+        meta.guard_last_verified_at = Some(record.observed_at);
+        if guard.capable == Some(true)
+            && matches!(meta.degraded_reason.as_deref(), Some("MISSING_GUARD" | "BOT_RIGHTS_LOST"))
+        {
+            meta.degraded = false;
+            meta.degraded_reason = None;
         }
     }
     Ok(meta)
@@ -407,6 +420,38 @@ mod tests {
         state.spaces.resources.get_mut(RID).unwrap().tenant_id = "other".into();
         assert!(crate::core_ops::ft_projects::catalog_primary(&mut state, "binding").is_err());
         assert_eq!(state.spaces.resources[RID].tenant_id, "other");
+    }
+
+    #[test]
+    fn signed_guard_facts_follow_the_current_bot_and_do_not_latch() {
+        use crate::byob::resources::GuardObservation;
+        let (mut s, id) = fixture();
+        let (r, _, cid) = current(&s, &ctx(), &id, RID).unwrap();
+        let mut record = r.clone();
+        let cid = cid.to_owned();
+        record.target.bot_id = "42".into();
+        let me = json!({"id":42,"is_bot":true,"supports_join_request_queries":true});
+        let mut chat = json!({"id":-123,"type":"supergroup","guard_bot":{"id":42,"is_bot":true}});
+        record.guard = GuardObservation::from_results(&me, &chat, 42, -123);
+        let meta = verified_metadata(&s, &record, &cid, "supergroup", 20).unwrap();
+        assert_eq!(meta.guard_bot_id.as_deref(), Some("42"));
+        assert_eq!(meta.guard_capable, TriState::True);
+        assert_eq!(meta.guard_assigned, TriState::True);
+        assert_eq!(meta.guard_last_verified_at, Some(record.observed_at));
+        s.entry.resource_meta.insert(RID.into(), meta);
+        assert_eq!(verified_metadata(&s, &record, &cid, "supergroup", 314).unwrap().guard_assigned, TriState::Unknown);
+        assert!(GuardObservation::from_results(&me, &chat, 43, -123).is_none());
+        assert!(GuardObservation::from_results(&me, &chat, 42, -124).is_none());
+        for (value, expected) in [
+            (json!({"id":43,"is_bot":true}), TriState::False),
+            (Value::Null, TriState::Unknown),
+        ] {
+            chat["guard_bot"] = value;
+            record.guard = GuardObservation::from_results(&me, &chat, 42, -123);
+            let next = verified_metadata(&s, &record, &cid, "supergroup", 20).unwrap();
+            assert_eq!(next.guard_assigned, expected);
+            assert!(next.guard_bot_id.is_none() && next.guard_last_verified_at.is_none());
+        }
     }
 
     #[test]
