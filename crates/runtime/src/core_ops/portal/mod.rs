@@ -842,6 +842,8 @@ pub fn handle_portal_projection(
 
 /// Returns `true` for all 31 DEV-36 Support, OP Handoff, Profile, Handle & Plans contracts.
 pub fn is_dev36_portal_contract(child_id: &str) -> bool {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if child_id == "FT.support.schedule.v1" { return true; }
     matches!(
         child_id,
         "CR-19.portal.projection.v1"
@@ -880,6 +882,8 @@ pub fn is_dev36_portal_contract(child_id: &str) -> bool {
 
 /// Returns `true` for DEV-36 mutating contracts requiring browser Origin + CSRF checks.
 pub fn is_dev36_mutation_contract(child_id: &str) -> bool {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if child_id == "FT.support.schedule.v1" { return true; }
     matches!(
         child_id,
         "CR-11.ticket.create.v1"
@@ -910,6 +914,8 @@ pub fn is_dev36_mutation_contract(child_id: &str) -> bool {
 /// Static audit operation name passed into `mfa_store::write_op` on durable commits.
 pub fn dev36_audit_operation_name(child_id: &str) -> &'static str {
     match child_id {
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        "FT.support.schedule.v1" => "ft.support.schedule.v1",
         "CR-11.ticket.create.v1" => "dev36.ticket.create.v1",
         "CR-11.ticket.assign.v1" => "dev36.ticket.assign.v1",
         "CR-11.ticket.reply.v1" => "dev36.ticket.reply.v1",

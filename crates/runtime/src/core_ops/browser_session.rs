@@ -6567,7 +6567,7 @@ impl BrowserSessionService {
         let personal = if self.environment == "pilot"
             && session.telegram_user_id.is_some()
             && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
-            && (matches!(child_id, "CR-11.ticket.get_availability.v1"
+            && (matches!(child_id, "CR-11.ticket.get_availability.v1" | "FT.support.schedule.v1"
                     | "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
                     | "CR-11.ticket.list.v1" | "CR-11.ticket.read.v1" | "CR-11.ticket.reopen.v1")
                 || child_id == "CR-19.portal.projection.v1"
@@ -6624,7 +6624,7 @@ impl BrowserSessionService {
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         let dispatch_res = if let Some((actor, clock)) = &personal {
             audit_session = actor.session_id();
-            if child_id.starts_with("CR-11.")
+            if child_id.starts_with("CR-11.") || child_id == "FT.support.schedule.v1"
                 || (child_id == "CR-19.portal.projection.v1" && req_val.pointer("/input/community_id").is_some())
             {
                 portal::support::dispatch_personal(child_id, &mut locked.state, actor, &uow, clock, req_val, corr)
