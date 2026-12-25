@@ -20,6 +20,8 @@ import {
   decideOpJit,
   escalateSupportTicket,
   fetchPortalProjection,
+  getSupportAvailability,
+  type SupportHoursWire,
   linkTicketDiagnostic,
   openOpCase,
   readOpCaseDiagnostics,
@@ -235,6 +237,73 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
       {...props}
       communityId={communityId}
     />
+  );
+}
+
+function SupportSchedule({tenant, community, disabled}: {
+  tenant: string;
+  community: string;
+  disabled: boolean;
+}) {
+  const ru = useI18n().locale === "ru";
+  const [state, setState] = useState<"idle" | "loading" | "missing" | "failed" | SupportHoursWire>("idle");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function read() {
+    if (disabled || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setState("loading");
+    try {
+      // The portal summary may contain defaults. Only use an explicit schedule.
+      const {result} = await getSupportAvailability(tenant, community, controller.signal);
+      if (controller.signal.aborted) return;
+      if (result.community_id !== community || typeof result.available_now !== "boolean" ||
+          typeof result.schedule_label !== "string" || !result.schedule_label.trim() ||
+          typeof result.timezone !== "string" || !result.timezone.trim() ||
+          !Number.isSafeInteger(result.response_sla_minutes) || result.response_sla_minutes < 0 ||
+          typeof result.non_urgent_notice !== "string") {
+        setState("failed");
+        return;
+      }
+      setState(result);
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setState(isApiError(err) && err.httpStatus === 404 && err.code === "COMMUNITY_NOT_FOUND"
+          ? "missing" : "failed");
+      }
+    } finally {
+      request.current = null;
+    }
+  }
+
+  const label = ru ? "График поддержки" : "Support hours";
+  return (
+    <section data-testid="support-schedule" aria-label={label} style={{overflowWrap:"anywhere"}}>
+      <button className="at-link" data-testid="support-schedule-open"
+        type="button" disabled={disabled || state === "loading"} onClick={() => void read()}>
+        {state === "failed" ? (ru ? "Повторить загрузку графика" : "Retry loading hours") : label}
+        <span aria-hidden="true">{state === "idle" ? "›" : state === "loading" ? "…" : "↻"}</span>
+      </button>
+      <div role="status">
+        {state === "loading" && <p>{ru ? "Загружаем график…" : "Loading hours…"}</p>}
+        {state === "missing" && <p>{ru ? "График не указан." : "No hours have been set."}</p>}
+        {state === "failed" && (
+          <p>{ru ? "Не удалось получить график. Нажмите ещё раз." : "Could not load hours. Tap again to retry."}</p>
+        )}
+        {typeof state === "object" && (
+          <div className="at-box">
+            <strong>{state.available_now
+              ? (ru ? "Сейчас на связи" : "Available now")
+              : (ru ? "Сейчас вне рабочего времени" : "Outside support hours")}</strong>
+            <p>{state.schedule_label} · {state.timezone}</p>
+            <p>{ru ? "Срок ответа" : "Response time"} · {state.response_sla_minutes} {ru ? "мин" : "min"}</p>
+            {state.non_urgent_notice && <p>{state.non_urgent_notice}</p>}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -1010,6 +1079,9 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           <p role="alert">{error}</p>
         ) : (
           feedback && <p role="status">{feedback}</p>
+        )}
+        {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
+          <SupportSchedule tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
         {activeTenantId.startsWith("ft-project-") && <ProjectFAQ />}
         <div className="at-box">
