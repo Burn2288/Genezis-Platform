@@ -1,6 +1,6 @@
 //! Platform read projection over CR-11 project queues. Use the same locked
 //! state, authenticated subject, database time and fresh platform context
-//! for every page and card. No OP case, JIT, diagnostic or private note data.
+//! for every page and card. No OP case, JIT, diagnostic data. Internal notes are staff-only.
 use super::*;
 use crate::mfa::MfaState;
 
@@ -147,11 +147,30 @@ pub(crate) fn read(
             }
             card["version"] = json!(t.version);
             card["assignees"] = json!(candidates);
-            card["can_reply"] = json!(
-                t.author_subject_id != subject
-                    && t.state != TicketState::Closed
-                    && queue.can_reply(subject, false)
+            let staff = t.author_subject_id != subject;
+            let active = staff
+                && matches!(
+                    t.state,
+                    TicketState::Open | TicketState::Assigned | TicketState::Reopened
+                );
+            card["can_reply"] = json!(active && queue.can_reply(subject, false));
+            card["can_note"] = json!(active && queue.can_reply(subject, true));
+            card["can_close"] = json!(active && queue.can_close(subject, t) && has_review(t));
+            card["can_reopen"] = json!(
+                staff
+                    && t.state == TicketState::Closed
+                    && queue.can_reopen(subject)
+                    && recent_closure(portal, t, now).is_some()
             );
+            if staff {
+                card["notes"] = json!(
+                    t.messages
+                        .iter()
+                        .filter(|m| m.visibility == TicketMessageVisibility::Internal)
+                        .map(|m| &m.body)
+                        .collect::<Vec<_>>()
+                );
+            }
             card["messages"] = json!(t.messages.iter()
                 .filter(|m| m.visibility == TicketMessageVisibility::Public)
                 .map(|m| json!({"body":m.body,"customer":m.author_subject_id == t.author_subject_id}))
@@ -268,7 +287,17 @@ mod tests {
         assert!(!page.to_string().contains("only on card"));
         let detail = read(&state, who, now, &ctx, &card).unwrap();
         assert_eq!(detail["card"]["body"], "only on card");
-        assert!(!detail.to_string().contains("hidden"));
+        assert_eq!(detail["card"]["notes"], json!(["hidden"]));
+        assert_eq!(detail["card"]["messages"], json!([]));
+        state
+            .portal
+            .tickets
+            .get_mut("one")
+            .unwrap()
+            .author_subject_id = who.into();
+        let own = read(&state, who, now, &ctx, &card).unwrap();
+        assert!(!own.to_string().contains("hidden"));
+        assert_eq!(own["card"]["can_note"], false);
         assert!(
             read(
                 &state,

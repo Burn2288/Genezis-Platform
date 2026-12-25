@@ -22,14 +22,15 @@ def main():
                kind="COMPLAINT", state="OPEN", assignment="UNASSIGNED",
                created=1700000000, updated=1700000100)
 
-    extra = dict(version=1, assignees=["a", "b"], can_reply=True, messages=[])
+    extra = dict(version=1, assignees=["a", "b"], can_reply=True, messages=[], notes=[],
+                 can_note=True, can_close=True, can_reopen=False, resolution=None)
     keys = set()
 
     def serve(route):
         req = route.request
         if req.url == origin + "/":
             return route.fulfill(content_type="text/html", body='<div id="root"></div>')
-        if req.url in [origin + "/v2/contracts/CR-11.ticket." + op + ".v1" for op in ("assign", "reply")]:
+        if req.url in [origin + "/v2/contracts/CR-11.ticket." + op + ".v1" for op in ("assign", "reply", "close", "reopen")]:
             data = req.post_data_json
             assert req.headers["x-csrf-token"] == "fixture"
             assert data["scope"] == dict(kind="TENANT", tenant_id="p1")
@@ -42,15 +43,35 @@ def main():
                 assert data["input"] == dict(ticket_id="t1", assignee_id=staff, reason_code="TRIAGE_ASSIGNED")
                 row.update(state="ASSIGNED", assignment="ASSIGNED")
                 extra.update(assignee_id=staff, assignees=["b" if staff == "a" else "a"])
+            elif req.url.endswith("close.v1"):
+                assert data["input"] == dict(ticket_id="t1", resolution_note="Готово")
+                row.update(state="CLOSED")
+                extra.update(can_note=False, can_reply=False, can_close=False, can_reopen=True,
+                             resolution="Готово", assignees=[])
+            elif req.url.endswith("reopen.v1"):
+                assert data["input"] == dict(ticket_id="t1", body="Уточнение")
+                row.update(state="OPEN", assignment="UNASSIGNED")
+                extra.update(can_note=True, can_reply=True, can_close=True, can_reopen=False,
+                             resolution=None, assignees=["a", "b"], assignee_id=None)
+                extra["messages"].extend(dict(body=b, customer=False) for b in ("Готово", "Уточнение"))
             else:
-                assert data["input"] == dict(ticket_id="t1", body="Здравствуйте", visibility="PUBLIC")
-                result["message_id"] = "m1"
-                extra["messages"].append(dict(body="Здравствуйте", customer=False))
+                internal = extra["version"] == 4
+                body = "Для команды" if internal else "Здравствуйте"
+                visibility = "INTERNAL" if internal else "PUBLIC"
+                assert data["input"] == dict(ticket_id="t1", body=body, visibility=visibility)
+                result["message_id"] = "m" + str(extra["version"])
+                if internal:
+                    extra["notes"].append(body)
+                else:
+                    extra["messages"].append(dict(body=body, customer=False))
             extra["version"] += 1
-            result["ticket"] = dict(row, **extra)
+            result["ticket"] = dict(row, **extra, resolution_note=extra["resolution"])
             if result.get("message_id"):
-                result["ticket"]["messages"] = [dict(message_id="m1", author_subject_id="staff",
-                                                     visibility="PUBLIC", body="Здравствуйте")]
+                result["ticket"]["messages"] = [dict(message_id=result["message_id"], author_subject_id="staff",
+                                                     visibility=visibility, body=body)]
+            elif req.url.endswith("reopen.v1"):
+                result["ticket"]["messages"] = [dict(author_subject_id="staff", visibility="PUBLIC",
+                                                     body=m["body"]) for m in extra["messages"]]
             return route.fulfill(json=dict(request_id=data["request_id"], correlation_id="test", result=result))
         if req.url != origin + "/v2/contracts/FT.platform.admin.v1":
             return route.abort()
@@ -65,7 +86,7 @@ def main():
         if calls[-1]["view"] == "QUEUE":
             result.update(items=[row], total=1, offset=0, limit=20)
         else:
-            result.update(card=dict(row, body="Текст обращения", resolution=None, **extra))
+            result.update(card=dict(row, body="Текст обращения", **extra))
         route.fulfill(json=dict(request_id=data["request_id"], correlation_id="test", result=result))
 
     with sync_playwright() as pw:
@@ -100,7 +121,21 @@ def main():
         page.get_by_text("Отправить ответ").click()
         expect(page.get_by_text("Ответ отправлен")).to_be_visible()
         expect(page.locator("article p").filter(has_text="Здравствуйте")).to_be_visible()
-        assert len(keys) == 3
+        page.get_by_label("Внутренняя заметка").fill("Для команды")
+        page.get_by_text("Добавить заметку").click()
+        expect(page.get_by_text("Заметка сохранена")).to_be_visible()
+        expect(page.locator("article p").filter(has_text="Для команды")).to_contain_text("Только команде")
+        page.get_by_label("Итог для клиента").fill("Готово")
+        page.get_by_text("Закрыть обращение").click()
+        expect(page.get_by_text("Статус · Закрыто")).to_be_visible()
+        expect(page.get_by_label("Внутренняя заметка")).to_have_count(0)
+        expect(page.get_by_label("Ответ клиенту")).to_have_count(0)
+        page.get_by_label("Новое сообщение клиенту").fill("Уточнение")
+        page.get_by_role("button", name="Открыть повторно").click()
+        expect(page.get_by_text("Обращение открыто повторно")).to_be_visible()
+        expect(page.get_by_text("Статус · Открыто", exact=True)).to_be_visible()
+        expect(page.locator("article p").filter(has_text="Готово")).to_be_visible()
+        assert len(keys) == 6
         page.get_by_text("К очереди").click()
         expect(ticket).to_be_visible()
         assert calls[-1] == filters
