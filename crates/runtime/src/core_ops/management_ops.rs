@@ -8083,6 +8083,25 @@ pub(crate) fn complete_live_wizard(
             ))?;
             let rights = verified.rights().clone();
             let chat = verified.provider_chat_id().to_owned();
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            let classification = if std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+                && p.tenant.starts_with("ft-project-")
+            {
+                let row = state.management_ops.resources.get(&p.resource)
+                    .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+                let pair = match live_error(verified.resource_type(row.role != "SECONDARY"))? {
+                    "group" => ("GROUP", "TELEGRAM_GROUP"),
+                    "supergroup" => ("GROUP", "TELEGRAM_SUPERGROUP"),
+                    "channel" => ("CHANNEL", "TELEGRAM_CHANNEL"),
+                    _ => return Err(ManagementError::forbidden("FT_CONNECTION_DENIED")),
+                };
+                if row.kind != "UNVERIFIED_TELEGRAM" && row.kind != pair.1 {
+                    return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                }
+                Some(pair)
+            } else {
+                None
+            };
             // Registration uses the existing domain guard, only on ACTIVE bindings.
             if state.byob.bindings[&target.binding_id].status == ByobBindingStatus::Active {
                 if target.resource_version == 0 {
@@ -8120,7 +8139,7 @@ pub(crate) fn complete_live_wizard(
                     ) != Some(p.resource_version) {
                         return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
                     }
-                    live_error(crate::byob::resources::observed_group_type(
+                    live_error(crate::byob::resources::observed_resource_type(
                         &state.byob, record, &id, provider, actor, uow, clock.value(),
                     ))?;
                 } else {
@@ -8147,6 +8166,11 @@ pub(crate) fn complete_live_wizard(
                 .resources
                 .get_mut(&p.resource)
                 .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if let Some((category, kind)) = classification {
+                record.resource_type = category.into();
+                record.kind = kind.into();
+            }
             record.provider_chat_id = Some(chat);
             record.state = "VERIFIED".into();
             record.reason_code = Some("LIVE_TELEGRAM_ADMIN_OBSERVED".into());
@@ -8154,7 +8178,7 @@ pub(crate) fn complete_live_wizard(
             record.can_invite_users = Some(rights.can_invite_users);
             record.evidence_id = Some(id.clone());
             record.observed_at = Some(format_utc_rfc3339(clock.value().timestamp()));
-            record.guard_capability = if rights.can_invite_users {
+            record.guard_capability = if record.resource_type == "GROUP" && rights.can_invite_users {
                 "CAPABLE"
             } else {
                 "UNAVAILABLE"
@@ -8786,6 +8810,14 @@ fn ft_secondary_ready(
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_resource_proof_target(row: &ManagedResourceRecord, command: &str) -> bool {
+    row.resource_type == "GROUP" || (command == "CR-01.resource.control.verify.v1"
+        && row.role == "SECONDARY" && row.resource_type == "CHANNEL"
+        && row.kind == "TELEGRAM_CHANNEL" && row.state == "VERIFIED"
+        && row.evidence_id.is_some() && row.provider_chat_id.is_some())
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 fn ft_secondary_binding<'a>(
     state: &'a crate::mfa::MfaState, tenant: &str, resource: &str, chat: &str,
 ) -> Option<&'a ByobBotBinding> {
@@ -8795,7 +8827,8 @@ fn ft_secondary_binding<'a>(
         b.project_id == tenant && b.status == ByobBindingStatus::Active)?;
     let primary = rows.get(&binding.primary_resource_id)?;
     let home = state.ux_home.projects.get(tenant)?;
-    if row.resource_id != resource || row.role != "SECONDARY" || row.resource_type != "GROUP"
+    if row.resource_id != resource || row.role != "SECONDARY"
+        || !ft_resource_proof_target(row, "CR-01.resource.control.verify.v1")
         || row.tenant_id != tenant || row.community_id != home.community_id
         || primary.tenant_id != tenant || primary.role != "PRIMARY"
         || primary.community_id != row.community_id || !ft_secondary_ready(state, tenant, primary)
@@ -8841,7 +8874,7 @@ fn ft_connection_target(
             if request["expected_version"].as_u64() != Some(project.version) {
                 return Err(ManagementError::version_conflict("FT_CONNECTION_CONFLICT"));
             }
-            if input["resource_type"] != "GROUP" || input.get("provider_chat_id").is_some()
+            if input.get("resource_type").is_some_and(|v| v != "GROUP") || input.get("provider_chat_id").is_some()
                 || mgmt.resources.values().any(|r| r.tenant_id == tenant && r.role == "PRIMARY"
                     && (input["community_id"] != r.community_id
                         || !ft_secondary_ready(state, tenant, r)))

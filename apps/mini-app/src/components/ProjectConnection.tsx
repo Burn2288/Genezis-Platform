@@ -92,7 +92,8 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
       .then(([resources, status, bindings]) => {
         if (!live) return;
         const groups = resources.result.items.filter(
-          (g) => g.community_id === community_id && g.resource_type === "GROUP",
+          (g) => g.community_id === community_id && g.resource_type === "GROUP" &&
+            (!guided || g.role === "PRIMARY"),
         );
         if (
           !groups.every(
@@ -135,6 +136,7 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
     project_id,
     community_id,
     revision,
+    guided,
     project.connection_assurance,
     subjectId,
     sessionId,
@@ -579,7 +581,7 @@ function ConnectionStep({
         input = {
           community_id: project.community_id,
           name: name.trim(),
-          resource_type: "GROUP",
+          ...(deviceMode ? {} : { resource_type: "GROUP" }),
         };
         break;
       case "custody.intake":
@@ -868,7 +870,7 @@ function ConnectionStep({
       <h3>{labels[action]}</h3>
       {phase === "input" && action === "resource.register" && (
         <label>
-          {en ? "Group name" : "Название группы"}
+          {en ? "Group or supergroup name" : "Название группы или супергруппы"}
           <input
             disabled={busy}
             required
