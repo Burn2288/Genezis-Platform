@@ -1,3 +1,4 @@
+import { replySupportTicket } from "../api/portal";
 import { cancelOperation, reconcileOperation } from "../api/entry";
 import { readDiagnostics } from "../api/management";
 import type { DiagnosticsReadResult } from "../api/types";
@@ -220,7 +221,7 @@ const english = {
   "Статус учётной записи —": "Account status —",
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
-  "Введите Telegram ID целиком. Имя и username недоступны в реестре.": "Enter the full Telegram ID. Names and usernames are unavailable in this directory.",
+  "Введите Telegram ID целиком или ищите по доступным публичным именам профилей. Имя и username Telegram не сохраняются в реестре.": "Enter a full Telegram ID or search visible public profile names. The directory does not store Telegram names or usernames.",
   "История обращений": "Ticket history",
   "Действия пользователя в журнале": "User actions in the audit log",
   "Нет доступных обращений.": "No accessible tickets.",
@@ -2280,6 +2281,73 @@ type TicketPage = {
   items: { id: string; project: string; title: string; state: string; updated: number }[];
 };
 
+type StaffNotes = {
+  project: string; ticket: string; version: number; notes: string[]; can_note: boolean;
+};
+
+function TicketNotes({ subject, item }: { subject: string; item: TicketPage["items"][number] }) {
+  const { locale, t } = usePlatformText();
+  const { subjectId } = useSession();
+  const ru = locale === "ru";
+  const [data, set] = useState<StaffNotes>();
+  const [draft, edit] = useState("");
+  const [error, fail] = useState<TextKey>();
+  const [busy, wait] = useState(false);
+  const pending = useRef(false);
+  async function load(save = false) {
+    const body = draft.trim();
+    if (pending.current || (save && (!data?.can_note || !body))) return;
+    pending.current = true;
+    wait(true);
+    set(undefined);
+    fail(undefined);
+    try {
+      if (save && data) {
+        const { result } = await replySupportTicket(item.project, {
+          ticketId: item.id, visibility: "INTERNAL", expectedVersion: data.version, body,
+        });
+        const saved = result.ticket;
+        if (saved.ticket_id !== item.id || saved.tenant_id !== item.project ||
+            saved.version !== data.version + 1 || !result.message_id ||
+            !saved.messages.some(m => m.message_id === result.message_id && m.author_subject_id === subjectId &&
+              m.visibility === "INTERNAL" && m.body === body)) throw Error();
+        edit("");
+      }
+      const result = await request<Page<VerifiedUser>>("users", {
+        q: subject.slice(8), limit: 1, offset: 0, note_ticket: item.id,
+      });
+      const user = result.items[0];
+      const notes = user?.staff_notes;
+      if (result.total !== 1 || result.items.length !== 1 || !validUser(user) || user.subject_id !== subject ||
+          !notes || notes.project !== item.project || notes.ticket !== item.id ||
+          !Number.isSafeInteger(notes.version) || notes.version < 1 || typeof notes.can_note !== "boolean" ||
+          !Array.isArray(notes.notes) || !notes.notes.every(n => typeof n === "string")) throw Error();
+      set(notes);
+    } catch (e) {
+      fail(message(e));
+    } finally {
+      pending.current = false;
+      wait(false);
+    }
+  }
+  if (!subjectId || subjectId === subject) return null;
+  return <section className="stack-sm">
+    <button disabled={busy} onClick={() => void load()}>{ru ? "Служебные заметки обращения" : "Internal ticket notes"}</button>
+    {busy && <p role="status">{t("Загружаем…")}</p>}
+    {error && <p role="alert">{t(error)}</p>}
+    {data && <>
+      {!data.notes.length && <p>{ru ? "Заметок пока нет" : "No notes yet"}</p>}
+      {data.notes.map((note,i) => <p key={i} style={{ whiteSpace: "pre-wrap" }}>{note}</p>)}
+      {data.can_note && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
+        <label>{ru ? "Только для команды поддержки" : "Support staff only"}
+          <textarea rows={3} maxLength={2048} value={draft} onChange={e => edit(e.target.value)} />
+        </label>
+        <button disabled={!draft.trim()}>{ru ? "Добавить заметку" : "Add note"}</button>
+      </form>}
+    </>}
+  </section>;
+}
+
 function TicketHistory({ subject }: { subject: string }) {
   const { t } = usePlatformText();
   const [page, set] = useState<TicketPage>();
@@ -2320,6 +2388,7 @@ function TicketHistory({ subject }: { subject: string }) {
             <strong>{item.title}</strong>
             <p>{item.project} · {item.id} · {t(ticketStates[item.state])}</p>
             {timestamp(item.updated) && <DateLabel seconds={item.updated} />}
+            <TicketNotes subject={subject} item={item} />
           </article>
         ))}
         {page.offset > 0 && <button onClick={() => void load(page.offset - 20)}>{t("Предыдущая страница")}</button>}
@@ -2372,6 +2441,8 @@ function UserActions({ subject }: { subject: string }) {
 }
 
 type VerifiedUser = {
+  display_name?: string;
+  staff_notes?: StaffNotes;
   tickets?: TicketPage;
   plans?: PlanPage;
   links?: UserLinks;
@@ -2431,7 +2502,8 @@ function Directory({
 }) {
   const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
-  const [query, load] = useState({ q: "", offset: 0 });
+  const [byName, mode] = useState(false);
+  const [query, load] = useState({ q: "", offset: 0, name: false });
   const [page, set] = useState<Page<VerifiedUser>>();
   const [error, fail] = useState<TextKey | "">("");
   const [selected, open] = useState<VerifiedUser | undefined>(initial);
@@ -2439,12 +2511,13 @@ function Directory({
   const [roleFilter, filterRole] = useState("");
   const [sort, sortBy] = useState("server");
   const { q, offset } = query;
-  function go(q: string, offset = 0) {
+  function go(q: string, offset = 0, name = query.name) {
     set(undefined);
     fail("");
     open(undefined);
     setSearch(q);
-    load({ q, offset });
+    mode(name);
+    load({ q, offset, name });
   }
   useEffect(() => {
     let current = true;
@@ -2453,7 +2526,7 @@ function Directory({
       ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
     request<Page<VerifiedUser>>("users", {
-      ...(q ? { q: status ?? q } : {}),
+      ...(query.name ? { name_query: q } : q ? { q: status ?? q } : {}),
       offset,
       limit: pageSize,
     })
@@ -2469,6 +2542,8 @@ function Directory({
           data.next_offset !==
             (offset + pageSize < data.total ? offset + pageSize : null) ||
           !data.items.every(validUser) ||
+          (query.name && !data.items.every(u => typeof u.display_name === "string" &&
+            u.display_name.toLowerCase().includes(q.toLowerCase()))) ||
           new Set(data.items.map((u) => u.subject_id)).size !==
             data.items.length
         )
@@ -2522,6 +2597,7 @@ function Directory({
         <section className="at-box">
           <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
+          {query.name && selected.display_name && <p>{selected.display_name}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
@@ -2595,14 +2671,18 @@ function Directory({
             className="at-box"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!busy) go(search.trim());
+              if (!busy && (!byName || search.trim())) go(search.trim(), 0, byName);
             }}
           >
             <label>
-              {t("Весь реестр · ID или статус")}
+              <input type="checkbox" checked={byName} disabled={busy} onChange={e => mode(e.target.checked)} />
+              {locale === "ru" ? "По опубликованному имени" : "Search published names"}
+            </label>
+            <label>
+              {byName ? (locale === "ru" ? "Имя профиля" : "Profile name") : t("Весь реестр · ID или статус")}
               <input
                 className="at-user-search"
-                placeholder={t("Действует, приостановлен, отозван")}
+                placeholder={byName ? undefined : t("Действует, приостановлен, отозван")}
                 type="search"
                 maxLength={128}
                 disabled={busy}
@@ -2610,10 +2690,10 @@ function Directory({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            <p>{t("Введите Telegram ID целиком. Имя и username недоступны в реестре.")}</p>
-            <button disabled={busy}>{t("Найти")}</button>
+            <p>{t("Введите Telegram ID целиком или ищите по доступным публичным именам профилей. Имя и username Telegram не сохраняются в реестре.")}</p>
+            <button disabled={busy || (byName && !search.trim())}>{t("Найти")}</button>
             {q && (
-              <button type="button" disabled={busy} onClick={() => go("")}>
+              <button type="button" disabled={busy} onClick={() => go("", 0, false)}>
                 {t("Сбросить поиск")}
               </button>
             )}
@@ -2688,7 +2768,7 @@ function Directory({
                   onClick={() => open(u)}
                 >
                   <span className="ft-project-name">
-                    {u.subject_id}
+                    {query.name && <strong>{u.display_name} · </strong>}{u.subject_id}
                     <small>
                       {t(role(u))}
                       {u.admin_status && ` · ${t(states[u.admin_status])}`}
