@@ -476,8 +476,8 @@ export function RulePreviewAndHistoryPanel({
             </div>}
             {personal ? <p className="text-xs" role="status" style={{ overflowWrap: "anywhere" }}>
               {activeRule?.rule_id} · v{activeRule?.current_version} · {hasProof
-                ? (locale === "ru" ? "Step-Up получен. Подтвердите действие кнопкой ниже." : "Step-Up obtained. Confirm the action below.")
-                : (locale === "ru" ? "Сначала пройдите Step-Up." : "Complete Step-Up first.")}
+                ? (locale === "ru" ? "Проверьте действие. Кнопка ниже подпишет запрос устройством." : "Review the action. The button below signs the request with this device.")
+                : (locale === "ru" ? "Сначала подготовьте запрос для подписи." : "Prepare the request for signing first.")}
             </p> : <label className="field-group stack-xs" htmlFor="rule-stepup-proof-field">
               <span className="text-xs" style={{ fontWeight: 600 }}>
                 {copy.stepUpProofLabel}
@@ -514,7 +514,7 @@ export function RulePreviewAndHistoryPanel({
                 boxSizing: "border-box",
               }}
             >
-              {copy.mintProofBtn}
+              {personal ? (locale === "ru" ? "Подготовить подпись" : "Prepare signature") : copy.mintProofBtn}
             </button>
           </>
         )}

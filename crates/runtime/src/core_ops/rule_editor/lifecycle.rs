@@ -96,18 +96,24 @@ impl LifecycleOp {
 // Shared Lifecycle Execution Engine
 // ============================================================================
 
-#[allow(clippy::too_many_arguments)]
+enum LifecycleStore<'a> {
+    Standard(&'a AuthorityState, &'a mut ManagementOpsState, &'a mut StepUpState, &'a mut RuleEditorState),
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    Device(&'a mut crate::mfa::MfaState, &'a crate::mfa::shared::VerifiedActor, crate::mfa::step_up::IntentBinding),
+}
+
 fn execute_rule_lifecycle(
     op: LifecycleOp,
-    personal: bool,
-    authority: &AuthorityState,
-    mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
-    rule_editor: &mut RuleEditorState,
+    store: LifecycleStore<'_>,
     ctx: &RuleEditorContext<'_>,
     req_val: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     ensure_not_bootstrap(ctx)?;
+    let (authority, rule_editor, personal) = match &store {
+        LifecycleStore::Standard(authority, _, _, editor) => (*authority, &**editor, false),
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        LifecycleStore::Device(state, _, _) => (&state.authority, &state.rule_editor, true),
+    };
 
     let req: RuleLifecycleEnvelope = serde_json::from_value(req_val.clone())
         .map_err(|_| RuleEditorError::invalid_request("RULE_LIFECYCLE_SCHEMA_INVALID"))?;
@@ -276,33 +282,22 @@ fn execute_rule_lifecycle(
         }
     };
 
-    // Personal targets must match the exact saved version. Rule IDs are
-    // unique and immutable across resources. Keep the CR-14 target <=128 chars.
-    let target = if personal {
-        use sha2::{Digest, Sha256};
-        if op == LifecycleOp::Rollback {
-            // Same ordered JSON tuple as the browser. The source is immutable.
-            let bytes = serde_json::to_vec(&(
-                &tenant_id, &rule_snap.resource_id, &req.input.rule_id,
-                req.expected_version, req.input.rule_version,
-            )).map_err(|_| RuleEditorError::invalid_state("INVALID_ROLLBACK_TARGET"))?;
-            format!("rule-rollback-{:x}", Sha256::digest(bytes))
-        } else {
-            format!("rule-v{}-{:x}", req.expected_version, Sha256::digest(req.input.rule_id.as_bytes()))
+    let rule_editor = match store {
+        LifecycleStore::Standard(_, mgmt, step_up, editor) => {
+            consume_rule_step_up(mgmt, step_up, req.security_references.as_ref(), ctx,
+                &tenant_id, cmd_id, Some(&req.input.rule_id), false)?;
+            editor
         }
-    } else {
-        req.input.rule_id.clone()
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        LifecycleStore::Device(state, actor, intent) => {
+            let denied = || RuleEditorError::step_up_required("FT_RULE_PROOF_REQUIRED");
+            let proof = req.security_references.as_ref()
+                .and_then(|refs| refs.proof_id.as_deref()).ok_or_else(denied)?;
+            crate::core_ops::ft_connection::consume(state, actor, &intent, proof, ctx.now_secs)
+                .map_err(|_| denied())?;
+            &mut state.rule_editor
+        }
     };
-    let _consumed_proof_id = consume_rule_step_up(
-        mgmt,
-        step_up,
-        req.security_references.as_ref(),
-        ctx,
-        &tenant_id,
-        cmd_id,
-        Some(&target),
-        personal,
-    )?;
 
     // Build new monotonic forward immutable version snapshot (`new_ver = current_version + 1 >= 2`).
     let new_ver = rule_snap.current_version.saturating_add(1);
@@ -410,12 +405,95 @@ fn execute_rule_lifecycle(
 // ============================================================================
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_rule_intent(
+    state: &crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    command: &str,
+    request: &Value,
+) -> Result<(crate::mfa::step_up::IntentBinding, String), crate::core_ops::management_ops::ManagementError> {
+    use crate::core_ops::{ft_projects, management_ops::ManagementError};
+    use crate::identity::session::{SessionPurpose, SessionScopeKind};
+    use crate::mfa::step_up::{ActorBinding, IntentBinding};
+    let denied = || ManagementError::forbidden("FT_RULE_DENIED");
+    let op = match command {
+        CMD_RULE_PUBLISH => LifecycleOp::Publish,
+        CMD_RULE_DISABLE => LifecycleOp::Disable,
+        CMD_RULE_ROLLBACK => LifecycleOp::Rollback,
+        _ => return Err(denied()),
+    };
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    let now = clock.value().timestamp();
+    if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != SessionPurpose::Standard || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.bootstrap_nomination_id().is_some() || !tenant.starts_with("ft-project-")
+        || std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+    {
+        return Err(denied());
+    }
+    actor.ensure_current(clock.value()).map_err(|_| denied())?;
+    ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now)
+        .map_err(|_| denied())?;
+    for cap in [RuleEditorCapability::RuleRead, op.capability()].into_iter()
+        .chain((op == LifecycleOp::Rollback).then_some(RuleEditorCapability::RulePublish))
+    {
+        authz::require_rule_capability(&state.authority, &state.rule_editor, tenant,
+            actor.subject_id(), cap, now).map_err(|_| denied())?;
+    }
+    let req: RuleLifecycleEnvelope = serde_json::from_value(request.clone()).map_err(|_| denied())?;
+    let resource = request["scope"]["resource_id"].as_str().ok_or_else(denied)?;
+    let rule = state.rule_editor.rules.get(&req.input.rule_id).ok_or_else(denied)?;
+    let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
+    let group = state.management_ops.resources.get(resource).ok_or_else(denied)?;
+    let source = rule.versions.get(&req.input.rule_version).ok_or_else(denied)?;
+    if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant,"resource_id":resource})
+        || !is_valid_opaque_id(resource) || !is_valid_opaque_id(&req.input.rule_id)
+        || !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.idempotency_key)
+        || !(1..9_007_199_254_740_991).contains(&req.expected_version) || req.input.rule_version == 0
+        || group.resource_id != resource || group.tenant_id != tenant || group.role != "PRIMARY"
+        || group.resource_type != "GROUP" || group.community_id != home.community_id
+        || rule.rule_id != req.input.rule_id || rule.tenant_id != tenant
+        || rule.resource_id != resource || rule.community_id != home.community_id
+        || source.tenant_id != tenant || source.resource_id != resource || source.community_id != home.community_id
+        || source.rule_id != rule.rule_id || source.version != req.input.rule_version
+        || source.spec_json["tenantId"] != tenant || source.spec_json["resourceId"] != resource
+        || source.spec_json["ruleId"] != rule.rule_id || source.spec_json["version"] != req.input.rule_version
+        || match op {
+            LifecycleOp::Rollback => req.input.rule_version >= req.expected_version
+                || source.state != RuleLifecycleState::Published || source.spec_json["enabled"] != true,
+            LifecycleOp::Publish => req.input.rule_version != req.expected_version || source.state != RuleLifecycleState::Draft,
+            LifecycleOp::Disable => req.input.rule_version != req.expected_version || source.state == RuleLifecycleState::Disabled,
+        }
+    {
+        return Err(denied());
+    }
+    // Bind the entire unsigned envelope, including the immutable rollback source.
+    // Dispatch must still allow a receipt lookup before checking the current CAS.
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or_else(denied)?.remove("security_references") {
+        let proof = refs["proof_id"].as_str().ok_or_else(denied)?;
+        if !proof.starts_with("ftc-") || refs != json!({"proof_id":proof}) {
+            return Err(denied());
+        }
+    } else if rule.current_version != req.expected_version {
+        return Err(denied());
+    }
+    let intent = IntentBinding::new(
+        ActorBinding::from_actor(actor).map_err(|_| denied())?, command, resource,
+        req.expected_version.to_string().parse().map_err(|_| denied())?,
+        &serde_json::to_vec(&payload).map_err(|_| denied())?,
+    ).map_err(|_| denied())?;
+    Ok((intent, tenant.into()))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(super) fn handle_personal(
     child_id: &str,
-    authority: &AuthorityState,
-    mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
-    rule_editor: &mut RuleEditorState,
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
     ctx: &RuleEditorContext<'_>,
     request: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
@@ -425,7 +503,9 @@ pub(super) fn handle_personal(
         CMD_RULE_ROLLBACK => LifecycleOp::Rollback,
         _ => return Err(RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED")),
     };
-    execute_rule_lifecycle(op, true, authority, mgmt, step_up, rule_editor, ctx, request)
+    let (intent, _) = ft_rule_intent(state, actor, uow, clock, child_id, request)
+        .map_err(|_| RuleEditorError::forbidden("FT_RULE_DENIED"))?;
+    execute_rule_lifecycle(op, LifecycleStore::Device(state, actor, intent), ctx, request)
 }
 
 /// Handles `CR-09.rule.publish.v1` (`rule.publish`, Step-Up required).
@@ -439,11 +519,7 @@ pub fn handle_rule_publish(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Publish,
-        false,
-        authority,
-        mgmt,
-        step_up,
-        rule_editor,
+        LifecycleStore::Standard(authority, mgmt, step_up, rule_editor),
         ctx,
         req_val,
     )
@@ -460,11 +536,7 @@ pub fn handle_rule_rollback(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Rollback,
-        false,
-        authority,
-        mgmt,
-        step_up,
-        rule_editor,
+        LifecycleStore::Standard(authority, mgmt, step_up, rule_editor),
         ctx,
         req_val,
     )
@@ -481,11 +553,7 @@ pub fn handle_rule_disable(
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     execute_rule_lifecycle(
         LifecycleOp::Disable,
-        false,
-        authority,
-        mgmt,
-        step_up,
-        rule_editor,
+        LifecycleStore::Standard(authority, mgmt, step_up, rule_editor),
         ctx,
         req_val,
     )

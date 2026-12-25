@@ -459,13 +459,8 @@ pub(crate) async fn dispatch_personal(
         )?;
     }
     if matches!(capability, RulePublish | RuleDisable | RuleRollback) {
-        // CR-14 issued this proof to the authenticated parent browser session.
-        // The selected project actor and live group were verified above.
         let browser = RuleEditorContext { now_secs: now, ..ctx.clone() };
-        return lifecycle::handle_personal(
-            child_id, &state.authority, &mut state.management_ops, &mut state.step_up,
-            &mut state.rule_editor, &browser, request,
-        );
+        return lifecycle::handle_personal(child_id, state, actor, uow, clock, &browser, request);
     }
     let mut entry = EntryControlState::default();
     entry.resource_meta.insert(id.into(), ResourceEntryMeta {
