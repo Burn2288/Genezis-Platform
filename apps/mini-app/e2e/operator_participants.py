@@ -20,10 +20,13 @@ tenant = 'ft-project-a'
 mode = 'ok'
 row = dict(tenant_id=tenant, community_id='club', subject_id='subj-tg-123',
            applicant_label='Applicant (private)', created_at='2026-01-01T00:00:00Z',
+           resource_id='private-space', telegram_observation='PRESENT',
+           source_summary='Source: private-answer', history=[dict(action='AUTO_ENQUEUE', from_state=None)],
            kind='JOIN', state='DECLINED', onboarding_state=None)
 rows = [row, dict(row, subject_id='private-id'),
         dict(row, subject_id='subj-tg-999', community_id='other'),
-        dict(row, state='APPROVED', created_at='2026-02-01T00:00:00Z', onboarding_state='SUBMITTED')]
+        dict(row, state='APPROVED', resource_id='private-other', telegram_observation='UNKNOWN',
+             history=[dict(action='MANUAL_REQUEST', from_state=None)], operation=dict(state='CONFIRMED'), created_at='2026-02-01T00:00:00Z', onboarding_state='SUBMITTED')]
 
 
 def serve(route):
@@ -63,6 +66,15 @@ with sync_playwright() as pw:
     main.locator('summary').click()
     expect(main).to_contain_text('Вступление · Одобрена')
     expect(main).to_contain_text('Всего заявок · 2')
+    entries = main.locator('details[open] li')
+    expect(entries).to_have_count(2)
+    expect(entries.first).to_contain_text('Источник · Ручная заявка')
+    expect(entries.first).to_contain_text('Ресурс № 1')
+    expect(entries.last).to_contain_text('Источник · Из анкеты')
+    expect(entries.last).to_contain_text('Отклонена')
+    expect(main).to_contain_text('Ресурс № 1 · Нет подтверждения')
+    expect(main).to_contain_text('Ресурс № 2 · Присутствие подтверждено')
+    expect(main).not_to_contain_text('private')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     for mode, message in [('foreign', 'Не удалось загрузить список'), ('denied', 'Нет доступа к списку')]:
         main.get_by_role('button', name='Обновить').click()

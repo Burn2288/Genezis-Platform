@@ -47,11 +47,22 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
     CANCELLED: ru ? "Отменена" : "Cancelled",
     EXPIRED: ru ? "Срок истёк" : "Expired",
   };
+  const source = {
+    AUTO_ENQUEUE: ru ? "Из анкеты" : "From onboarding form",
+    MANUAL_REQUEST: ru ? "Ручная заявка" : "Manual request",
+    UNKNOWN: ru ? "Не указан" : "Unknown",
+  };
+  const presence = {
+    PRESENT: ru ? "Присутствие подтверждено" : "Presence confirmed",
+    ABSENT: ru ? "Участник отсутствует" : "Participant absent",
+    UNKNOWN: ru ? "Нет подтверждения" : "Unconfirmed",
+  };
+  const resource = (n: number) => (ru ? "Ресурс № " : "Resource #") + n;
   const name = (p: Participant) => p.telegramNumber
     ? "Telegram № " + p.telegramNumber
     : (ru ? "Участник № " : "Participant #") + p.number;
   const visible = rows?.filter(p =>
-    [name(p), status[p.onboarding], decision[p.request]].some(value =>
+    [name(p), status[p.onboarding], decision[p.history[0].request]].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
   return (
@@ -83,11 +94,28 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
               <strong>{name(p)}</strong> · {status[p.onboarding]}
             </summary>
-            <h3>{ru ? "Последняя заявка" : "Latest request"}</h3>
-            <p>{p.kind === "JOIN" ? (ru ? "Вступление" : "Join") :
-              (ru ? "Дополнительный доступ" : "Additional access")} · {decision[p.request]}</p>
-            <time dateTime={new Date(p.created).toISOString()}>{new Date(p.created).toLocaleString(locale)}</time>
-            <p>{ru ? "Всего заявок" : "Total requests"} · {p.count}</p>
+            <h3>{ru ? "Доступы" : "Access"}</h3>
+            <p>{ru ? "Последнее наблюдение в Telegram по ресурсам из заявок. Номера действуют в этом списке."
+              : "Latest Telegram observation for requested resources. Numbers apply to this list only."}</p>
+            {!p.access.size && <p>{presence.UNKNOWN}</p>}
+            {Array.from(p.access, ([number, state]) => (
+              <p key={number}>{resource(number)} · {presence[state]}</p>
+            ))}
+            <h3>{ru ? "История заявок" : "Request history"}</h3>
+            <p>{ru ? "Всего заявок" : "Total requests"} · {p.history.length}</p>
+            <ol>
+              {p.history.map((entry, index) => (
+                <li key={index}>
+                  <strong>{entry.kind === "JOIN" ? (ru ? "Вступление" : "Join") :
+                    (ru ? "Дополнительный доступ" : "Additional access")} · {decision[entry.request]}</strong>
+                  <p>{ru ? "Источник" : "Source"} · {source[entry.source]}</p>
+                  {entry.resource && <p>{resource(entry.resource)}</p>}
+                  <time dateTime={new Date(entry.created).toISOString()}>
+                    {new Date(entry.created).toLocaleString(locale)}
+                  </time>
+                </li>
+              ))}
+            </ol>
           </details>
         ))}
       </>}
