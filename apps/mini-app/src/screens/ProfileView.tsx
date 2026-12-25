@@ -35,6 +35,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { HandleRegistryPanel, PersonalHandlePanel } from "../components/HandleRegistryPanel";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
+import { PublishedProfile } from "../components/PublishedProfile";
 import { ProfilePrivacyPanel, PersonalPrivacyPanel } from "../components/ProfilePrivacyPanel";
 import {
   ErrorState,
@@ -243,6 +244,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
 
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
+  const canView = data?.permitted_actions.includes("portal.profile.visible");
   const canHandle = data?.permitted_actions.includes("portal.handle.self");
   return (
     <section
@@ -274,7 +276,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
             </p>
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
-          {data && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
+          {data && !canView && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
           {data && canProfile && (
             <PersonalPrivacyPanel
               key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
@@ -327,6 +329,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: Port
                 )
               }
             />
+          )}
+          {data && canView && !busy && (
+            <PublishedProfile tenant={tenant} own={profile} ru={locale === "ru"} />
           )}
           {data && canHandle && (
             <PersonalHandlePanel
