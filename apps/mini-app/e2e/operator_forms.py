@@ -5,13 +5,17 @@ from urllib.parse import urlparse
 from playwright.sync_api import expect, sync_playwright
 
 BASE = 'https://local.invalid/app/'
-PROJECT, COMMUNITY, FORM = 'fixture-project', 'fixture-community', 'fixture-form'
-SCOPE = dict(kind='TENANT', tenant_id=PROJECT)
+COMMUNITY, FORM = 'fixture-community', 'fixture-form'
 TEXT = dict(ru=['Книжный клуб', 'Добро пожаловать', 'Как вы нас нашли?', 'Уважайте друг друга.'],
             en=['Book club', 'Welcome', 'How did you find us?', 'Be kind.'])
 
 
 def check(browser, width, height):
+    personal = width == 384
+    PROJECT = 'ft-project-78' if personal else 'fixture-project'
+    SCOPE = dict(kind='TENANT', tenant_id=PROJECT)
+    target = 5 if personal else 3
+    confirmations = []
     page = browser.new_page(locale='ru-RU', viewport=dict(width=width, height=height))
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
@@ -54,6 +58,23 @@ def check(browser, width, height):
                            active_community_id='foreign' if foreign else COMMUNITY))
 
         q = route.request.post_data_json
+        if 'FT.connection' in path:
+            assert personal and q['command_id'] == 'CR-04.form.publish.v1'
+            request = q['request']
+            assert request['scope'] == SCOPE and request['expected_version'] == 4
+            assert request['input']['form_id'] == FORM and request['input']['community_id'] == COMMUNITY
+            assert 'security_references' not in request
+            if q['op'] == 'confirm':
+                confirmations.append(request)
+                if len(confirmations) == 1:
+                    return route.fulfill(status=403, json={})
+                return ok(dict(challenge_id='test', enrolling=True, expires_at=4070908800))
+            assert q['op'] == 'prove' and q['challenge_id'] == 'test' and q['signature']
+            assert request == confirmations[-1]
+            return ok(dict(proof_id='fixture-proof', expires_at=4070908800))
+        if personal and 'assurance.' in path:
+            errors.append(path)
+            return route.fulfill(status=503, json={})
         assert q['scope'] == SCOPE
         data = q['input']
         if 'home.read' in path:
@@ -68,7 +89,7 @@ def check(browser, width, height):
             return ok(dict(view='EDITOR', editor=dict(
                 community_id=COMMUNITY, community_version=1, active_form_id=FORM if drafts else None,
                 active_draft_version=None if published else len(drafts) or None,
-                current_published_version=3 if published else None, current_rules_version=1 if published else None,
+                current_published_version=target if published else None, current_rules_version=1 if published else None,
                 capabilities=dict(can_draft=writable, can_preview=True, can_list_versions=True, can_publish=writable))))
         if 'form.draft.save' in path:
             assert writable and route.request.headers['x-csrf-token'] == 'fixture'
@@ -98,18 +119,21 @@ def check(browser, width, height):
                            binding=dict(intent_id='fixture-intent')))
         if 'form.publish' in path:
             assert writable and not published and q['security_references'] == dict(proof_id='fixture-proof')
-            assert q['expected_version'] == 2 and data['form_id'] == FORM and data['community_id'] == COMMUNITY
+            assert q['expected_version'] == target - 1 and data['form_id'] == FORM and data['community_id'] == COMMUNITY
             assert data['rules_i18n'] == drafts[-1]['rules_i18n'] and data['choices'] == drafts[-1]['choices']
+            if personal:
+                assert q == dict(confirmations[-1], security_references=dict(proof_id='fixture-proof'))
+                assert all(data['rules_i18n'][lang] for lang in ('ru', 'en'))
             published.append(data)
-            return ok(dict(form_id=FORM, version=3))
+            return ok(dict(form_id=FORM, version=target))
         if 'form.versions.list' in path:
             assert drafts and data['form_id'] == FORM
             return ok(dict(form_id=FORM, next_after_version=None,
-                           versions=[dict(version=3 if published else len(drafts),
+                           versions=[dict(version=target if published else len(drafts),
                                           state='PUBLISHED' if published else 'DRAFT', published_at=None)]))
         if 'form.preview' in path:
             assert data['form_id'] == FORM
-            draft = published[0] if data['form_version'] == 3 else drafts[data['form_version'] - 1]
+            draft = published[0] if published and data['form_version'] == target else drafts[data['form_version'] - 1]
             return ok(dict(form_id=FORM, version=data['form_version'], locale='ru', locale_fallback=False,
                            choices=draft['choices'], rules_i18n=draft['rules_i18n'], rules_text=draft['rules_text']))
         errors.append(path)
@@ -222,9 +246,21 @@ def check(browser, width, height):
     test('form-editor-save-btn').click()
     expect(test('form-editor-save-success')).to_contain_text('№2')
     assert len(drafts) == 2
+    if personal:
+        for version, title in [(3, 'Книголюбы'), (4, 'Читатели')]:
+            test('form-editor-heading-ru').fill(title)
+            test('form-editor-save-btn').click()
+            expect(test('form-editor-save-success')).to_contain_text(f'№{version}')
     click('Версии и публикация')
-    expect(test('form-preview-btn-v2')).to_be_visible()
+    expect(test(f'form-preview-btn-v{target - 1}')).to_be_visible()
     test('form-publish-stepup-start-btn').click()
+    if personal:
+        expect(test('form-publish-stepup-panel')).to_contain_text('Не удалось подтвердить')
+        expect(test('form-publish-confirm-btn')).to_be_disabled()
+        assert not published
+        click('Подтвердить публикацию')
+        click('Привязать устройство и подтвердить')
+        assert len(confirmations) == 2
     if width == 320:
         expect(test('form-publish-confirm-btn')).to_be_disabled()
         click('Проверить решение')
@@ -233,9 +269,9 @@ def check(browser, width, height):
     assert 'fixture-proof' not in page.locator('main').inner_text()
     assert not published
     test('form-publish-confirm-btn').click()
-    expect(page.get_by_text('Опубликовано №3', exact=True)).to_be_visible()
+    expect(page.get_by_text(f'Опубликовано №{target}', exact=True)).to_be_visible()
     click('Версии и публикация')
-    expect(test('form-preview-btn-v3')).to_be_visible()
+    expect(test(f'form-preview-btn-v{target}')).to_be_visible()
     assert len(published) == 1
     writable = False
     page.reload()
