@@ -583,6 +583,26 @@ pub fn handle_plan_change(
     };
     let plan_id = plan_snapshot.plan_id.clone();
 
+    // Test assignment uses only the two existing DEV-36 fixtures. A fallback
+    // FREE snapshot, a tenant prefix or a disabled payment flag is insufficient.
+    let test = matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_PLAN_CHANGE");
+    let target = if test {
+        let fixture = match tenant_id.as_str() {
+            "proj-alpha" => super::model::SEED_PLAN_ALPHA_ID,
+            "proj-beta" => super::model::SEED_PLAN_BETA_ID,
+            _ => return Err(PortalError::forbidden("TEST_PLAN_ONLY")),
+        };
+        if plan_snapshot.tenant_id != tenant_id || plan_id != fixture
+            || plan_snapshot.billing_payments_enabled || plan_snapshot.entitlement_grants_admin_rights
+            || req.scope.resource_id.is_some() || req.scope.kind.as_deref() != Some("TENANT")
+        {
+            return Err(PortalError::forbidden("TEST_PLAN_ONLY"));
+        }
+        format!("{plan_id}-{clean_reason}-{}-v{}", req.input.target_plan.as_str(), req.expected_version)
+    } else {
+        plan_id.clone()
+    };
+
     // Consume single-use Step-Up proof BEFORE CAS/mutation.
     let _step_up_ref = consume_portal_step_up(
         mgmt,
@@ -591,13 +611,23 @@ pub fn handle_plan_change(
         ctx,
         &tenant_id,
         CMD_PLAN_CHANGE,
-        Some(&plan_id),
-        false,
+        Some(&target),
+        test,
     )?;
 
     // Enforce optimistic concurrency CAS `expected_version == plan.version`.
     if plan_snapshot.version != req.expected_version {
         return Err(PortalError::version_conflict("PLAN_VERSION_CONFLICT"));
+    }
+
+    if test {
+        let initial = plan_snapshot.last_change_reason.is_none() && plan_snapshot.tier == PlanTier::Free;
+        if (clean_reason == "TEST_PLAN_ASSIGN") != initial
+            || (!initial && req.input.target_plan == plan_snapshot.tier)
+            || plan_snapshot.version == u64::MAX
+        {
+            return Err(PortalError::version_conflict("TEST_PLAN_STATE_CONFLICT"));
+        }
     }
 
     let previous_tier = plan_snapshot.tier;
@@ -800,6 +830,42 @@ mod tests {
                 approval_id: None,
             },
         );
+    }
+
+    #[test]
+    fn test_plan_assignment_and_change_are_bound_to_the_selected_tier() {
+        let (authority, mut mgmt, mut step_up, mut portal) = seeded();
+        let ctx = make_ctx(OWNER_ID, "STANDARD", NOW);
+        let request = |proof: &str, reason: &str, tier: &str, version: u64| json!({
+            "request_id":format!("req-{proof}"), "scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+            "input":{"target_plan":tier,"reason_code":reason}, "expected_version":version,
+            "idempotency_key":format!("idem-{proof}"), "security_references":{"proof_id":proof}
+        });
+        let assign = request("assign", "TEST_PLAN_ASSIGN", "PRO", 1);
+        assert!(handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &assign).is_err());
+        for (proof, reason, tier, version) in [
+            ("assign", "TEST_PLAN_ASSIGN", "PRO", 1),
+            ("change", "TEST_PLAN_CHANGE", "FREE", 2),
+        ] {
+            mint_step_up_proof(&mut mgmt, proof, OWNER_ID, "proj-alpha", NOW);
+            mgmt.proofs.get_mut(proof).unwrap().intent_target_id =
+                Some(format!("{SEED_PLAN_ALPHA_ID}-{reason}-{tier}-v{version}"));
+            let wrong = request(proof, reason, "ENTERPRISE", version);
+            let req = request(proof, reason, tier, version);
+            let before = portal.plans["proj-alpha"].clone();
+            assert!(handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &wrong).is_err());
+            assert_eq!(portal.plans["proj-alpha"], before);
+            let mut billed = portal.clone();
+            billed.plans.get_mut("proj-alpha").unwrap().billing_payments_enabled = true;
+            assert_eq!(handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut billed, &ctx, &req)
+                .unwrap_err().status, 403);
+            let changed = handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req).unwrap();
+            assert!(changed.mutated);
+            assert_eq!(changed.envelope["result"]["plan_tier"], tier);
+            assert_eq!(portal.plans["proj-alpha"].version, version + 1);
+            assert_eq!(portal.plans["proj-alpha"].resources_used, before.resources_used);
+            assert!(!handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req).unwrap().mutated);
+        }
     }
 
     #[test]
