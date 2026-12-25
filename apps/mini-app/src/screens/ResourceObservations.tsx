@@ -1,3 +1,4 @@
+import { SecondaryGroup } from "./SecondaryGroup";
 import { useEffect, useState } from "react";
 import { readResources } from "../api/management";
 import type { ResourcesPanelProps } from "./ResourcesPanel";
@@ -48,7 +49,7 @@ export function ResourceObservations({ resources }: {
   );
 }
 
-export function ProjectResources({ tenantId, communityId }: ResourcesPanelProps) {
+export function ProjectResources({ tenantId, communityId, onResourcesChanged }: ResourcesPanelProps) {
   const ru = useI18n().locale === "ru";
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<readonly ManagedResourceItem[] | null>();
@@ -73,6 +74,14 @@ export function ProjectResources({ tenantId, communityId }: ResourcesPanelProps)
         onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
       </button>
+      {items?.some(item => item.role === "PRIMARY" && item.state === "ACTIVE" &&
+        item.is_administrator === true && item.can_invite_users === true) && (
+        <SecondaryGroup tenantId={tenantId} communityId={communityId} onResourcesChanged={() => {
+          setItems(undefined);
+          setRevision(value => value + 1);
+          return onResourcesChanged?.();
+        }} />
+      )}
       <div aria-live="polite">
         {items === undefined ? (ru ? "Загрузка…" : "Loading…")
           : items === null ? (ru ? "Не удалось загрузить ресурсы" : "Unable to load resources")
