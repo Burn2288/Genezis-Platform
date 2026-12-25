@@ -580,6 +580,8 @@ pub(crate) struct ExternalPrivacyControlState {
     pub(crate) current_restore_generation: u64,
     pub(crate) fence_token: u64,
     pub(crate) restore_horizon_ts: Option<i64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) snapshot_sha256: BTreeMap<String, String>,
     pub(crate) watermarks: Vec<PrivacyWatermark>,
     pub(crate) tombstones: Vec<TombstoneMarker>,
     pub(crate) revoked_session_ids: BTreeSet<String>,

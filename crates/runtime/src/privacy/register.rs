@@ -421,6 +421,16 @@ impl DataRegister {
         }
     }
 
+    pub(crate) fn backup_deadline(captured_at: i64) -> Option<i64> {
+        let policy = Self::check_usage(
+            DataCategory::Backup,
+            RegisterUsage::Restore,
+            "DEPLOYMENT_CUSTODY",
+            DataPurpose::RecoveryBackup,
+        ).ok()?;
+        captured_at.checked_add(i64::from(policy.retention.days) * 86_400)
+    }
+
     pub(crate) fn is_retention_expired(
         category: DataCategory,
         reference_ts: i64,
