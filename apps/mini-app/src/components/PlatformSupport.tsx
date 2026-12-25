@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
+import { escalateSupportTicket, assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
 import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
 type Props = { subjectId: string; locale: "ru" | "en" };
@@ -19,9 +19,10 @@ type Ticket = {
   tenant_id: string; ticket_id: string; project: string; title: string;
   kind: string; state: string; assignment: string; created: number; updated: number;
 };
-type Action = "assign" | "reply" | "note" | "close" | "reopen";
+type Action = "escalate" | "assign" | "reply" | "note" | "close" | "reopen";
 const empty = {reply:"", note:"", close:"", reopen:""};
 type Card = Ticket & {
+  escalation_target?: string; escalated_queue_id?: string;
   notes?: string[]; can_note: boolean; can_close: boolean; can_reopen: boolean;
   version: number; assignees: string[]; can_reply: boolean;
   messages: {body: string; customer: boolean; created?: number}[];
@@ -125,9 +126,14 @@ function Queue({ subjectId, locale }: Props) {
   }
   const page = result && typeof result === "object" && "items" in result ? result : null;
   const card = result && typeof result === "object" && "card" in result ? result.card : null;
-  async function save(t: Card, action: Action, staff = "") {
-    const body = action === "assign" ? "" : texts[action].trim();
-    if (pending.current || (action === "assign" ? !t.assignees.includes(staff)
+  function canEscalate(t: Card) {
+    return t.escalation_target === "ESCALATED" && !t.escalated_queue_id &&
+      ["OPEN","REOPENED","ASSIGNED"].includes(t.state);
+  }
+  async function save(t: Card, action: Action, value = "") {
+    const body = action === "assign" || action === "escalate" ? "" : texts[action].trim();
+    if (pending.current || (action === "assign" ? !t.assignees.includes(value)
+      : action === "escalate" ? !canEscalate(t) || !["COMPLEX_PERMISSION_CHECK", "TIER2_ESCALATION"].includes(value)
       : t[`can_${action}` as const] !== true || !body)) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -138,7 +144,10 @@ function Queue({ subjectId, locale }: Props) {
     try {
       const visibility = action === "note" ? "INTERNAL" : "PUBLIC";
       const result = action === "assign"
-        ? (await assignSupportTicket(t.tenant_id, {...meta, assigneeId:staff, reasonCode:"TRIAGE_ASSIGNED"})).result
+        ? (await assignSupportTicket(t.tenant_id, {...meta, assigneeId:value, reasonCode:"TRIAGE_ASSIGNED"})).result
+        : action === "escalate" ? (await escalateSupportTicket(t.tenant_id, {
+          ...meta, targetQueueId:"ESCALATED", reasonCode:value,
+        })).result
         : action === "close" ? (await closeSupportTicket(t.tenant_id, {...meta, resolutionNote:body})).result
         : action === "reopen" ? (await reopenSupportTicket(t.tenant_id, {...meta, body})).result
         : (await replySupportTicket(t.tenant_id, {...meta, body, visibility})).result;
@@ -148,7 +157,11 @@ function Queue({ subjectId, locale }: Props) {
           saved.version !== t.version + 1) throw new Error();
       switch (action) {
         case "assign":
-          if (saved.assignee_id !== staff || saved.state !== "ASSIGNED") throw new Error();
+          if (saved.assignee_id !== value || saved.state !== "ASSIGNED") throw new Error();
+          break;
+        case "escalate":
+          if (saved.state !== "OPEN" || saved.assignee_id !== null ||
+              saved.escalated_queue_id !== t.escalation_target) throw new Error();
           break;
         case "close":
           if (saved.state !== "CLOSED" || saved.resolution_note !== body) throw new Error();
@@ -166,9 +179,10 @@ function Queue({ subjectId, locale }: Props) {
               !saved.messages.some(m => m.message_id === result.message_id && m.visibility === visibility &&
                 m.author_subject_id === subjectId && m.body === body)) throw new Error();
       }
-      if (action !== "assign") setTexts(prev => ({...prev,[action]:""}));
+      if (action !== "assign" && action !== "escalate") setTexts(prev => ({...prev,[action]:""}));
       navigate({...query});
       setNotice({
+        escalate:ru ? "Обращение передано на вторую линию" : "Ticket transferred to second-line support",
         assign:ru ? "Назначение сохранено" : "Assignment saved",
         reply:ru ? "Ответ отправлен" : "Reply sent",
         note:ru ? "Заметка сохранена" : "Note saved",
@@ -250,6 +264,29 @@ function Queue({ subjectId, locale }: Props) {
           <small>{ru ? "Диагностическая запись OP" : "OP diagnostic record"} · {date(d.created)}</small>
           <p>{ru ? "Статус исполнения неизвестен" : "Execution status unknown"}</p>
         </section>)}
+      {card.escalated_queue_id === "ESCALATED" &&
+        <p>{ru ? "Вторая линия проекта" : "Project second-line support"}</p>}
+      {canEscalate(card) && <form onSubmit={e => {
+        e.preventDefault();
+        const fields = new FormData(e.currentTarget);
+        if (fields.get("target") === card.escalation_target)
+          void save(card, "escalate", String(fields.get("reason")));
+      }}>
+        <label>{ru ? "Очередь для эскалации" : "Escalation queue"}
+          <select name="target" style={field} required disabled={busy} defaultValue="">
+            <option disabled value="">{ru ? "Выберите очередь" : "Choose queue"}</option>
+            <option value={card.escalation_target}>{ru ? "Вторая линия проекта" : "Project second-line support"}</option>
+          </select>
+        </label>
+        <label>{ru ? "Причина передачи" : "Transfer reason"}
+          <select name="reason" style={field} required disabled={busy} defaultValue="">
+            <option disabled value="">{ru ? "Выберите причину" : "Choose reason"}</option>
+            <option value="COMPLEX_PERMISSION_CHECK">{ru ? "Проверка прав" : "Permission check"}</option>
+            <option value="TIER2_ESCALATION">{ru ? "Нужен специалист" : "Specialist required"}</option>
+          </select>
+        </label>
+        <button className="at-link" disabled={busy}>{ru ? "Передать и снять назначение" : "Transfer and unassign"}</button>
+      </form>}
       {card.assignees.length > 0 && <form onSubmit={e => {
         e.preventDefault();
         void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
