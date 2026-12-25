@@ -5578,6 +5578,19 @@ impl BrowserSessionService {
 
         let dispatch_res = match child_id {
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            _ if onboarding::lifecycle::personal_application_command(child_id, req_val)
+                && req_tenant_id.is_some_and(|id| super::ft_projects::editor_owner(
+                    &locked.state, &session.subject_id, id,
+                )) =>
+            {
+                let actor = self.ft_scoped_actor(
+                    &mut uow, &session.session_id, &session.access_token_hash,
+                ).await?;
+                onboarding::lifecycle::dispatch_personal_application(
+                    child_id, &mut locked.state, &actor, &mut ctx, req_val,
+                )
+            }
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             "CR-04.form.publish.v1" if publication.is_some() => {
                 let proof = publication.ok_or(BrowserSessionError::Forbidden("FT_PUBLICATION_DENIED"))?;
                 onboarding::form_publish::publish_personal(&mut locked.state, &mut ctx, req_val, proof)

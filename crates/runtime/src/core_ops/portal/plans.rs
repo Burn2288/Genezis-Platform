@@ -185,7 +185,7 @@ fn validate_security_references(
     Ok(())
 }
 
-fn default_tenant_plan(tenant_id: &str, now_secs: i64) -> TenantPlanRecord {
+pub(super) fn default_tenant_plan(tenant_id: &str, now_secs: i64) -> TenantPlanRecord {
     TenantPlanRecord {
         plan_id: format!("pol-{tenant_id}-plan"),
         tenant_id: tenant_id.to_owned(),

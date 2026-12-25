@@ -140,16 +140,24 @@ fn run(
                 })
                 .map(|h| handle_record_to_wire(h, true))
                 .collect();
-            return Ok(PortalOutcome::read_only(wrap_ok(
-                id,
-                json!({
-                    "tenant_id":tenant,"subject_id":subject,"uid_active":true,
-                    "own_profile":local.filter(|p|!p.deleted).map(profile_to_wire),
-                    "handle_records":handles,"state_version":state.portal.version.max(1),
-                    "permitted_actions":SELF.map(|c|c.as_str())
-                }),
-                ctx.correlation_id,
-            )));
+            let mut view = json!({
+                "tenant_id":tenant,"subject_id":subject,"uid_active":true,
+                "own_profile":local.filter(|p|!p.deleted).map(profile_to_wire),
+                "handle_records":handles,"state_version":state.portal.version.max(1),
+                "permitted_actions":SELF.map(|c|c.as_str())
+            });
+            let read = PortalCapability::PortalPlanRead;
+            if authz::require_session_portal_capability(
+                &state.authority, &state.portal, ctx, tenant, read,
+            ).is_ok() {
+                view["permitted_actions"] = json!([SELF[0].as_str(), SELF[1].as_str(), read.as_str()]);
+                view["entitlements"] = state.portal.plans.get(tenant)
+                    .map(entitlement_snapshot_to_wire)
+                    .unwrap_or_else(|| entitlement_snapshot_to_wire(
+                        &plans::default_tenant_plan(tenant, ctx.now_secs),
+                    ));
+            }
+            return Ok(PortalOutcome::read_only(wrap_ok(id, view, ctx.correlation_id)));
         }
         "CR-15.profile.create.v1"
         | "CR-15.profile.read.v1"
