@@ -25,9 +25,23 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
     { label: ru ? "Ресурсы" : "Resources", used: plan.resources_used, max: limits.max_resources },
     { label: ru ? "Экспорты за сутки" : "Daily exports", used: plan.exports_used, max: limits.max_exports_per_day },
   ];
+  const exhausted = quotas.filter(({ used, max }) => used === max);
+  const exceeded = quotas.filter(({ used, max }) => used > max);
   return (
     <>
       <strong data-testid="profile-plan-tier">{title}</strong>
+      <div role="status" aria-atomic="true" data-testid="profile-plan-status">
+        <span className="muted">{ru ? "Версия тарифа" : "Plan version"} · {plan.version}</span>
+        {exceeded.length > 0 && (
+          <div>{ru ? "Сверх лимита" : "Over limit"} · {exceeded.map(q => q.label).join(", ")}</div>
+        )}
+        {exhausted.length > 0 && (
+          <div>{ru ? "Лимит исчерпан" : "Limit reached"} · {exhausted.map(q => q.label).join(", ")}</div>
+        )}
+        {!exceeded.length && !exhausted.length && (
+          <div>{ru ? "По всем трём квотам есть остаток" : "All three quotas have capacity"}</div>
+        )}
+      </div>
       <details>
         <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
           {ru ? "Использование и лимиты" : "Usage and limits"}
@@ -37,6 +51,15 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
             <div key={label}>
               <dt>{label}</dt>
               <dd style={{ margin: 0 }}>
+                {max > 0 && (
+                  <meter
+                    aria-label={label}
+                    aria-valuetext={ru ? `${used} из ${max}` : `${used} of ${max}`}
+                    max={max}
+                    value={Math.min(used, max)}
+                    style={{ display: "block", width: "100%", height: 12 }}
+                  />
+                )}
                 {used} {ru ? "из" : "of"} {max} · {used > max
                   ? (ru ? `Превышение на ${used - max}` : `${used - max} over limit`)
                   : used === max
@@ -62,7 +85,7 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
 
 export function ProfilePlan({ project, plan, ru }: Props) {
   return (
-    <section className="stack-sm" data-testid="profile-plan">
+    <section className="stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }} data-testid="profile-plan">
       <h3>{ru ? "Тариф проекта" : "Project plan"} · <bdi>{project}</bdi></h3>
       <PlanUsage plan={plan} ru={ru} />
     </section>
