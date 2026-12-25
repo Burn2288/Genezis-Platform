@@ -13,6 +13,7 @@ import {
   newIdempotencyKey,
   newRequestId,
 } from "./client";
+import { fetchPortalProjection } from "./portal";
 import type { ContractEnvelope } from "./types";
 
 export type ModerationSignalKind =
@@ -456,6 +457,14 @@ export async function fetchGroupViolations(
   const restrictions = result.restrictions.filter(item =>
     item.tenant_id === tenantId && item.resource_id === resourceId);
   const effective = result.effective_subjects.filter(item => item.resource_id === resourceId);
+  const byId = new Map(restrictions.map(r => [r.id, r]));
+  if (new Set(effective.map(row => row.subject_id)).size !== effective.length ||
+      effective.some(row => !Array.isArray(row.active_restriction_ids) ||
+        new Set(row.active_restriction_ids).size !== row.active_restriction_ids.length ||
+        row.active_restriction_ids.some(id => {
+          const item = byId.get(id);
+          return !item || item.subject_id !== row.subject_id || item.state !== "IN_FORCE";
+        }))) throw new Error("INVALID_EFFECTIVE_RESTRICTIONS");
   const audit = result.audit_log.filter(item => item.tenant_id === tenantId &&
     item.resource_id === resourceId && (item.command_id === "CR-08.restriction.apply.v1" ||
       item.command_id === "CR-08.restriction.lift.v1"));
@@ -477,4 +486,24 @@ export function canLiftGroupRestriction(
   return data.canRestrict && item.state === "IN_FORCE" && !item.lift_operation_id &&
     subject.length === 1 && Array.isArray(subject[0].active_restriction_ids) &&
     subject[0].active_restriction_ids.includes(item.id);
+}
+
+// Check only the signed-in user's portal. Never request another member's tickets.
+export async function readOwnAppealPath(
+  record: ModerationRestrictionWire, communityId: string, viewer: string, signal: AbortSignal,
+): Promise<"create" | "existing" | "unavailable"> {
+  if (record.subject_id !== viewer || record.state !== "IN_FORCE") return "unavailable";
+  const { result } = await fetchPortalProjection(record.tenant_id, { communityId, signal });
+  if (result.tenant_id !== record.tenant_id || result.community_id !== communityId ||
+      result.subject_id !== viewer || !result.permitted_actions.includes("portal.support.self")) {
+    return "unavailable";
+  }
+  if (result.tickets.some(t => t.author_subject_id === viewer && t.tenant_id === record.tenant_id &&
+      t.community_id === communityId && t.kind === "APPEAL" && t.restriction_id === record.id)) return "existing";
+  const eligible = result.appealable_restrictions.find(item => item.restriction_id === record.id &&
+    item.tenant_id === record.tenant_id && item.community_id === communityId &&
+    item.resource_id === record.resource_id && item.subject_id === viewer &&
+    item.status === "ACTIVE" && item.version === record.version && item.kind === record.cause);
+  if (!eligible) return "unavailable";
+  return eligible.appeal_ticket_id ? "existing" : "create";
 }

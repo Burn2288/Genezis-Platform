@@ -13,6 +13,7 @@ def check(browser, dist):
     page.set_default_timeout(3500)
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
     reads, unexpected, writes, records = [], [], [], []
+    portals = []
     page.on("pageerror", lambda error: unexpected.append(str(error)))
 
     def serve(route):
@@ -20,6 +21,19 @@ def check(browser, dist):
         path = urlparse(request.url).path
         if path.startswith("/app/assets/") or path == "/app/":
             return route.fulfill(path=dist / (path[5:] or "index.html"))
+        if path == "/v2/contracts/CR-19.portal.projection.v1":
+            body = request.post_data_json
+            assert body["scope"] == dict(kind="TENANT", tenant_id="project")
+            assert body["input"] == dict(community_id="community")
+            portals.append(path)
+            identity = dict(subject_id="actor", tenant_id="project", community_id="community")
+            own = dict(**identity, resource_id="group", restriction_id="own", version=1,
+                       kind="MANUAL", status="ACTIVE", appeal_ticket_id=None)
+            if len(portals) == 2:
+                own["resource_id"] = "different"
+            result = dict(**identity, tickets=[], permitted_actions=["portal.support.self"],
+                          appealable_restrictions=[own])
+            return route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
         if path == "/v2/contracts/CR-08.restriction.lift.v1":
             body = request.post_data_json
             writes.append(path)
@@ -73,9 +87,13 @@ def check(browser, dist):
                      target_id="restriction-a", command_id="CR-08.restriction.lift.v1",
                      actor_id="test-reviewer", at="2026-02-01T00:00:00Z", outcome_state="LIFTED")
         events = [audit, dict(audit, id="x", actor_id="foreign-actor", resource_id="foreign")] if len(writes) == 2 else []
+        own_record = dict(id="own", tenant_id="project", resource_id="group", subject_id="actor",
+                          cause="MANUAL", version=1, state="IN_FORCE", reason="Own restriction",
+                          created_at="2026-01-04T00:00:00Z", apply_operation_id="own-op")
+        own_state = dict(effective, subject_id="actor", active_restriction_ids=["own"])
         result = dict(tenant_id="project", community_id="community", resource_id="group",
                       resource_policy_version=7, resources=[group], signals=signals,
-                      permitted_actions=grants, restrictions=records, effective_subjects=[effective],
+                      permitted_actions=grants, restrictions=records + [own_record], effective_subjects=[effective, own_state],
                       external_facts=[], audit_log=events, moderation_version=1)
         route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
 
@@ -107,8 +125,16 @@ def check(browser, dist):
         expect(receipt).to_contain_text(value)
     expect(get("measure-apply")).to_have_count(0)
     history = get("restriction-row")
-    expect(history).to_have_count(2)
-    history.first.click()
+    expect(history).to_have_count(3)
+    history.nth(1).click()
+    expect(get("active-count")).to_contain_text("· 2")
+    expect(get("member-measure")).to_have_count(2)
+    expect(get("member-history")).not_to_contain_text("Own restriction")
+    expect(get("appeal-guidance")).to_be_visible()
+    get("member-measure").last.click()
+    expect(get("restriction-review")).to_contain_text("operation-b")
+    get("member-measure").first.click()
+    assert not portals
     expect(get("lift-review")).to_be_disabled()
     get("lift-reason").fill("Reviewed")
     get("lift-review").click()
@@ -120,8 +146,16 @@ def check(browser, dist):
         expect(review_card).to_contain_text(value)
     expect(review_card).not_to_contain_text("foreign-actor")
     expect(get("lift-confirm")).to_have_count(0)
-    for _ in range(2):
+    expect(get("active-count")).to_contain_text("· 1")
+    expect(get("member-history")).to_contain_text("Снято")
+    for index in range(2):
         get("violations-refresh").click()
+        history.first.click()
+        if index == 0:
+            expect(get("own-appeal").locator("a")).to_have_attribute("href", "/app/support")
+        else:
+            expect(get("restriction-review")).to_contain_text("Обжалование этой меры сейчас недоступно")
+            expect(get("own-appeal")).to_have_count(0)
         history.last.click()
         expect(get("restriction-review")).to_be_visible()
         expect(get("lift-review")).to_have_count(0)
@@ -131,8 +165,8 @@ def check(browser, dist):
     get("violations-refresh").click()
     expect(page.get_by_role("alert")).to_be_visible()
     expect(rows).to_have_count(0)
-    assert len(reads) == 8 and len(writes) == 2 and not unexpected, unexpected
-    print("PASS group moderation, 8 scoped reads, simulated apply and isolated lift with readback")
+    assert len(reads) == 8 and len(writes) == 2 and len(portals) == 2 and not unexpected, unexpected
+    print("PASS simultaneous restrictions, scoped history, self-only appeal path, no tickets created")
 
 
 if __name__ == "__main__":
