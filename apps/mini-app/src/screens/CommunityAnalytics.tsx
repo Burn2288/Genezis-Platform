@@ -65,6 +65,15 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
   const count = (n?: number | null) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : missing;
   const data = snapshot && !snapshot.suppressed ? snapshot : undefined;
   const entries = data?.admissions;
+  const touches = data?.campaign_touches;
+  const floor = Math.max(3, data?.suppression_policy?.min_group_size ?? 3);
+  const verified = touches && typeof touches.suppressed === "boolean" &&
+    Array.isArray(touches.rows) && touches.rows.every(row =>
+      (row.kind === "FIRST" || row.kind === "REENTRY") &&
+      Number.isSafeInteger(row.people) && row.people >= floor &&
+      ((row.campaign_id === null && row.revision === null) ||
+       (typeof row.campaign_id === "string" && /^[a-zA-Z0-9._-]+$/.test(row.campaign_id) &&
+        typeof row.revision === "number" && Number.isSafeInteger(row.revision) && row.revision > 0))) ? touches : null;
   const time = (utc: string) => new Date(utc).toLocaleString(en ? "en-GB" : "ru-RU", { timeZone: "UTC" });
   return <section className="at-box" style={{overflowWrap:"anywhere"}}>
     <h1>{t("Заявки и источники", "Applications and sources")}</h1>
@@ -94,13 +103,37 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
         <dt>{t("Одобрено", "Approved")}</dt><dd>{entries?.approved === null ? hidden : count(entries?.approved)}</dd>
         <dt>{t("Отклонено", "Declined")}</dt><dd>{entries?.declined === null ? hidden : count(entries?.declined)}</dd>
       </dl>
+      <section data-testid="campaign-touches">
+        <h2>{t("Связанные рекламные кампании", "Linked campaigns")}</h2>
+        <p>{t("Первое известное касание сохраняется при смене кампании. Повторный вход учитывается после подтверждённого выхода и возвращения.",
+          "A campaign change preserves the first known touch. Reentry requires a confirmed departure and return.")}</p>
+        <p>{t("В каждой строке человек учитывается один раз. Один человек может входить в несколько строк.",
+          "Each row counts distinct people. The same person may appear in multiple rows.")}</p>
+        {verified?.suppressed && <p>{t("Часть статистики скрыта для защиты малых групп.",
+          "Some statistics are hidden to protect small groups.")}</p>}
+        {!verified || (!verified.rows.length && !verified.suppressed)
+          ? <p>{t("Нет подтверждённых данных за период.", "No confirmed data for this period.")}</p>
+          : (["FIRST", "REENTRY"] as const).map(kind => {
+            const rows = verified.rows.filter(row => row.kind === kind);
+            return rows.length > 0 && <section key={kind}>
+              <h3>{kind === "FIRST" ? t("Первичное касание", "First touch") : t("Повторный вход", "Reentry")}</h3>
+              <ul>{rows.map(row => <li key={JSON.stringify([row.campaign_id, row.revision])}>
+                {row.campaign_id ? <>{row.campaign_id} · {t("Версия", "Version")} {row.revision}</>
+                  : t("Кампания не подтверждена", "Unconfirmed campaign")}
+                {" — "}{row.people}
+              </li>)}</ul>
+            </section>;
+          })}
+      </section>
       <h2>{t("Источники привлечения", "Acquisition sources")}</h2>
       <p>{t("Неизвестный источник", "Unknown source")} · {data.suppressed_groups_count ? hidden : count(data.unknown_count)}</p>
       <p>{t("Ответы разделены по версиям анкет и кампаниям.", "Answers are separated by form version and campaign.")}</p>
       <ul>{data.source_groups.map((g, index) => <li key={index}>
         {g.suppressed !== false ? hidden : <>
           {g.choice_label || t("Без названия", "Unlabelled")} · {t("Версия", "Version")} {g.form_version}
-          {g.campaign_id && <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
+          {g.campaign_id && verified?.rows.some(row =>
+            row.campaign_id === g.campaign_id && row.revision === g.campaign_revision) &&
+            <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
           {" — "}{count(g.completed_count)}
         </>}
       </li>)}</ul>

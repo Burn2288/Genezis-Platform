@@ -37,6 +37,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod touches;
+
 const POPULATION_NAME: &str = "FIRST_ADMISSION_ATTEMPT_COHORT";
 const MEANING_SOURCE: &str = "FROZEN_FORM_VERSION_NO_INFERRED_MERGE";
 const DEFAULT_PAGE_LIMIT: usize = 25;
@@ -1254,6 +1256,9 @@ pub(crate) fn handle_analytics_projection(
         "editor": Value::Null,
         "analytics": {
             "admissions": computed.admissions,
+            "campaign_touches": community_filter.filter(|_| !computed.suppressed).map(|cid|
+                touches::breakdown(onboarding, privacy, &tenant_id, cid,
+                    computed.from_secs, computed.to_secs, computed.as_of_secs)),
             "tenant_id": tenant_id,
             "community_id": community_filter,
             "population": POPULATION_NAME,
