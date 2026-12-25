@@ -2856,7 +2856,82 @@ function RecentEvents() {
   );
 }
 
+const activitySources = {
+  settings_changes: ["Изменение настроек", "Settings changes"],
+  rule_publications: ["Публикация правил", "Rule publications"],
+  operations: ["Выполнение операций", "Operations"],
+  failed_operations: ["Ошибки", "Errors"],
+  ticket_history: ["Обращения", "Support tickets"],
+} as const;
+type ActivitySource = keyof typeof activitySources;
+type Activity = OperationRow | {
+  id: string; project: string; status: string; at_secs: number;
+  actor?: string; version?: number; created?: number;
+};
+
+function validActivity(row: Activity, source: ActivitySource) {
+  if ("event_id" in row) return validOperation(row) &&
+    (source === "operations" || (source === "failed_operations" && row.state === "FAILED"));
+  if (![row.id, row.project, row.status].every(v => typeof v === "string" && v.trim()) ||
+      !timestamp(row.at_secs)) return false;
+  if (source === "ticket_history") return timestamp(row.created) && row.created <= row.at_secs;
+  if (typeof row.actor !== "string" || !row.actor.trim()) return false;
+  return source === "settings_changes" ? row.status === "COMMITTED" :
+    source === "rule_publications" && row.status === "PUBLISHED" &&
+    Number.isSafeInteger(row.version) && (row.version ?? 0) > 0;
+}
+
+function ActivityHistory({ source, offset, move }: {
+  source: ActivitySource; offset: number; move: (offset: number) => void;
+}) {
+  const { t, locale } = usePlatformText();
+  const en = locale === "en";
+  const [page, set] = useState<Pick<Page<Activity>, "items" | "total" | "offset" | "limit">>();
+  const [error, fail] = useState<TextKey>();
+  const [revision, refresh] = useState(0);
+  const limit = source === "ticket_history" ? 20 : 25;
+  useEffect(() => {
+    let current = true;
+    request<NonNullable<typeof page>>(source, { offset }).then(data => {
+      if (!Array.isArray(data.items) || data.offset !== offset || data.limit !== limit ||
+          !Number.isSafeInteger(data.total) || data.total < 0 ||
+          data.items.length !== Math.min(limit, Math.max(0, data.total - offset)) ||
+          !data.items.every(row => validActivity(row, source))) throw Error();
+      if (current) set(data);
+    }).catch(e => { if (current) fail(message(e)); });
+    return () => { current = false; };
+  }, [source, offset, revision, limit]);
+  return <section className="ft-command" data-testid="activity-history" style={{ overflowWrap: "anywhere" }}>
+    <h3>{activitySources[source][en ? 1 : 0]}</h3>
+    {source === "failed_operations" && <p>{en ? "Failed operations by creation time" : "Операции со статусом ошибки по времени создания"}</p>}
+    {error ? <p role="alert">{t(error)}</p> : !page ? <p role="status">{t("Загружаем…")}</p>
+      : !page.items.length && <p>{t("Событий по запросу нет.")}</p>}
+    {page?.items.map((row, index) => (
+      <article className="at-box" key={index}>
+        {"event_id" in row ? <>
+          <OperationSummary row={row} />
+          <Related audit target={{ kind: "operation", id: row.event_id, project: row.project_id }} />
+        </> : <>
+          <strong>{row.id}{row.version && ` · v${row.version}`}</strong>
+          <p>{t("Код проекта —")} {row.project}</p>
+          {row.actor && <p>{t("Автор —")} {row.actor}</p>}
+          {row.created && <p>{en ? "Created" : "Создано"} · <DateLabel seconds={row.created} /></p>}
+          <p>{source === "ticket_history" && (en ? "Updated · " : "Обновлено · ")}<DateLabel seconds={row.at_secs} /></p>
+          <p>{t("Состояние —")} {row.status}</p>
+          {source !== "ticket_history" && <Related audit target={{ kind: "project", id: row.project }} />}
+        </>}
+      </article>
+    ))}
+    {offset > 0 && <button onClick={() => move(offset - limit)}>{t("Предыдущая страница")}</button>}
+    {page && offset + limit < page.total && <button onClick={() => move(offset + limit)}>{t("Следующая страница")}</button>}
+    <button disabled={!page && !error} onClick={() => {
+      set(undefined); fail(undefined); refresh(v => v + 1);
+    }}>{t("Обновить")}</button>
+  </section>;
+}
+
 const historySources = {
+  ...activitySources,
   registrations: ["Регистрация пользователей", "User registrations"],
   project_creations: ["Создание проектов", "Project creation"],
   appointments: ["Назначение сотрудников", "Staff appointments"],
@@ -2986,7 +3061,9 @@ function AuditHistory({
     );
   }
   if (registry && source) return <>{selector}
-    <ObjectHistory key={source + offset} source={source} offset={offset} move={move} open={open} />
+    {Object.hasOwn(activitySources, source)
+      ? <ActivityHistory key={source + offset} source={source as ActivitySource} offset={offset} move={move} />
+      : <ObjectHistory key={source + offset} source={source} offset={offset} move={move} open={open} />}
   </>;
   return (
     <>
