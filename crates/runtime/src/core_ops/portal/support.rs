@@ -35,6 +35,8 @@ use std::collections::BTreeSet;
 mod personal;
 mod appeals;
 mod queue;
+#[cfg(feature = "ft-provisioning")]
+pub(crate) mod platform;
 mod schedule;
 mod window;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]

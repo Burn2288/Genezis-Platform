@@ -66,6 +66,10 @@ impl<'a> Queue<'a> {
             })
     }
 
+    pub(super) fn can_read(&self, subject: &str) -> bool {
+        self.allows(subject, &[Action::TicketRead])
+    }
+
     pub(super) fn can_review(&self, subject: &str, ticket: &SupportTicketRecord) -> bool {
         ticket.author_subject_id != subject && ticket.assignee_id.as_deref() == Some(subject)
             && self.portal.has_capability(self.scope.project_id(), subject, PortalCapability::PortalSupportAppeal)
@@ -110,7 +114,7 @@ impl<'a> Queue<'a> {
     }
 
     pub(super) fn candidates(&self, actor: &str) -> Result<BTreeSet<&str>, PortalError> {
-        if !self.allows(actor, &[Action::TicketRead]) {
+        if !self.can_read(actor) {
             return Err(PortalError::forbidden("PROJECT_QUEUE_REQUIRED"));
         }
         if !self.can_assign(actor) {
