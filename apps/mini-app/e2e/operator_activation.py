@@ -74,7 +74,8 @@ with sync_playwright() as p:
             assert 'project=separate' in r.request.all_headers()['cookie']
             assert fullmatch('[0-9a-f]{64}', q['public_key'])
             assert q['request']['scope'] == dict(kind='TENANT', tenant_id='p')
-            assert q['request']['expected_version'] == (9 if 'resource.register' in q['command_id'] else 1)
+            expected = groups[0]['version'] if 'control.verify' in q['command_id'] else 1
+            assert q['request']['expected_version'] == (9 if 'resource.register' in q['command_id'] else expected)
             assert 'security_references' not in q['request']
             fields = {'op', 'command_id', 'request', 'public_key'}
             operations.append(q['op'])
@@ -150,9 +151,11 @@ with sync_playwright() as p:
         elif 'control.verify' in path:
             assert q['input']['provider_chat_id'] == ('-1001234567890' if device_mode else '-10011')
             if device_mode:
-                groups[0].update(is_administrator=True, can_invite_users=True,
-                                 bot_rights=dict(is_administrator=True, can_invite_users=True))
-            groups[0].update(version=2,state='VERIFIED',evidence_id='verified')
+                # The first signed observation confirms admin status only.
+                invite = groups[0]['version'] > 1
+                groups[0].update(is_administrator=True, can_invite_users=invite,
+                                 bot_rights=dict(is_administrator=True, can_invite_users=invite))
+            groups[0].update(version=groups[0]['version'] + 1,state='VERIFIED',evidence_id='verified')
             result=groups[0]
         else:
             assert 'binding.activate' in path and q['input']['verification_id']=='verified'
@@ -361,7 +364,11 @@ with sync_playwright() as p:
             assert token.get_attribute('type') == 'password'
             hint_text = token.evaluate('(input) => document.getElementById(input.getAttribute("aria-describedby")).innerText')
             assert '/newbot' in hint_text and '@BotFather' in hint_text and 'Не отправляйте токен в чат' in hint_text
+            link = page.get_by_role('link', name='Открыть @BotFather')
+            assert link.get_attribute('href') == 'https://t.me/BotFather'
+            assert link.get_attribute('rel') == 'noopener noreferrer'
             token.fill('local-only-marker')
+            assert link.get_attribute('href') == 'https://t.me/BotFather'
         if i == 2:
             receipts[0]['expires_at'] = int(time()) - 5
             click('Обновить подключения')
@@ -370,6 +377,9 @@ with sync_playwright() as p:
             click('Обновить подключения')
             page.get_by_role('heading', name=action, exact=True).wait_for()
         if i == 3:
+            rights = page.get_by_test_id('bot-permissions')
+            assert 'Добавить администратора' in rights.inner_text()
+            assert 'Пока не проверено' in rights.inner_text() and not rights.locator('li').count()
             field = page.get_by_label('ID чата Telegram или ссылка на сообщение')
             field.fill('https://t.me/c/42/11')
             assert field.input_value() == '-1000000000042'
@@ -389,6 +399,8 @@ with sync_playwright() as p:
                 groups[0][right] = False
                 click('Обновить подключения')
                 page.get_by_role('heading', name='Проверить права бота').wait_for()
+                missing = 'Приглашение участников' if right == 'can_invite_users' else 'Администратор группы'
+                assert rights.locator('li').all_inner_texts() == [missing]
                 groups[0][right] = True
                 click('Обновить подключения')
                 page.get_by_role('heading', name=action, exact=True).wait_for()
@@ -398,10 +410,21 @@ with sync_playwright() as p:
             assert not page.locator('input[name="token"]').count()
             assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
         guided_layout()
-        assert operations == ['confirm', 'prove', 'execute'] * (i + 1) + ['confirm']
+        assert operations == ['confirm', 'prove', 'execute'] * (i + 1 + int(i == 4)) + ['confirm']
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert 'local-only-marker' not in page.locator('body').inner_text()
         click(confirm + action)
+        if i == 3:
+            retry = page.get_by_role('button', name='Проверить права ещё раз')
+            retry.wait_for()
+            assert rights.locator('li').all_inner_texts() == ['Приглашение участников']
+            assert not page.get_by_role('heading', name='Активировать привязку').count()
+            assert field.input_value() == '-1001234567890'
+            retry.click()
+            assert len(operations) == 15 and not page.get_by_role('checkbox').is_checked()
+            page.get_by_role('checkbox').check()
+            retry.click()
+            click(confirm + action)
     page.get_by_text('Группа подключена.', exact=False).wait_for()
     guided_layout()
     click('Перейти к командам')
@@ -415,8 +438,8 @@ with sync_playwright() as p:
     click('Обновить подключения')
     page.get_by_role('button', name='Перейти к командам').wait_for()
     assert 'save' not in navigation
-    assert operations == ['confirm', 'prove', 'execute'] * 6
-    assert writes[:5] == writes[5:] and len(registered) == 1
+    assert operations == ['confirm', 'prove', 'execute'] * 7
+    assert writes[:4] + writes[3:5] == writes[5:] and len(registered) == 1
     assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
     for key, name in [('theatre', 'Театр'), ('photo', 'Фотостудия')]:
         ws['projects'].append(dict(project_id=key, community_id=key, state='STAGED', name=name,

@@ -315,6 +315,54 @@ type Pending = {
 };
 type Result = Record<string, unknown>;
 
+function BotPermissions({ group, en, active = false }: { group: ManagedResourceItem; en: boolean; active?: boolean }) {
+  const rights = [
+    { value: group.is_administrator, label: en ? "Group administrator" : "Администратор группы" },
+    { value: group.can_invite_users, label: en ? "Invite users" : "Приглашение участников" },
+  ];
+  const missing = rights.filter(right => right.value === false);
+  const unknown = rights.filter(right => typeof right.value !== "boolean");
+  return (
+    <div className="stack-sm text-sm" data-testid="bot-permissions">
+      {missing.length > 0 && (
+        <div role="status">
+          <strong>{en ? "Missing bot permissions" : "Каких прав не хватает боту"}</strong>
+          <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+            {missing.map(right => <li key={right.label}>{right.label}</li>)}
+          </ul>
+        </div>
+      )}
+      {unknown.length > 0 && (
+        <p>{en ? "Not yet verified" : "Пока не проверено"} — {unknown.map(right => right.label).join(", ")}.</p>
+      )}
+      <p>
+        {en
+          ? "Open the group in Telegram. Tap its name, then Edit → Administrators → Add Admin. Find your bot by @username. If already listed, select it."
+          : "Откройте группу в Telegram. Нажмите на название → Изменить → Администраторы → Добавить администратора. Найдите бота по @имени или выберите его в списке."}
+      </p>
+      <p>
+        {active ? (en
+          ? "Save the permission to invite users. Refresh connections to see the last recorded status."
+          : "Сохраните право приглашать участников. Обновите подключения, чтобы увидеть последние сохранённые данные.") : en
+          ? "Enable Invite Users and save. Return here to confirm the check."
+          : "Разрешите приглашать участников и сохраните изменения. Вернитесь сюда и подтвердите проверку."}
+      </p>
+    </div>
+  );
+}
+
+// A negative observation can update the resource version. Reload it before
+// another signed request. Only the existing verified projection opens step 5.
+function observedMissingRight(result: Result, group: ManagedResourceItem) {
+  const rights = result.bot_rights;
+  return result.resource_id === group.resource_id && result.state === "VERIFIED" &&
+    valid(result.evidence_id) && version(result.version) && result.version > group.version &&
+    rights !== null && typeof rights === "object" &&
+    "is_administrator" in rights && typeof rights.is_administrator === "boolean" &&
+    "can_invite_users" in rights && typeof rights.can_invite_users === "boolean" &&
+    (!rights.is_administrator || !rights.can_invite_users);
+}
+
 function ConnectionStep({
   project,
   group,
@@ -435,11 +483,14 @@ function ConnectionStep({
           : `Группа подключена. Привязка бота ${binding.bot_id} активна. Перейдите к командам.`}
       </p>
     ) : (
-      <p role="alert">
-        {en
-          ? "The connection is active, but bot permissions are unverified."
-          : "Привязка активна, но права бота не подтверждены."}
-      </p>
+      <>
+        <p role="alert">
+          {en
+            ? "The connection is active, but bot permissions are unverified."
+            : "Привязка активна, но права бота не подтверждены."}
+        </p>
+        {deviceMode && group && <BotPermissions group={group} en={en} active />}
+      </>
     );
   if (project.connection_assurance_unavailable)
     return (
@@ -639,11 +690,14 @@ function ConnectionStep({
           { mutation: true },
         );
         if (!mounted.current) return;
-        if (
-          result.request_id !== current.request.request_id ||
-          !confirmed(result.result)
-        )
-          throw Error();
+        if (result.request_id !== current.request.request_id) throw Error();
+        if (deviceMode && action === "resource.control.verify" && group &&
+            observedMissingRight(result.result, group)) {
+          pending.current = null;
+          refresh();
+          return;
+        }
+        if (!confirmed(result.result)) throw Error();
         pending.current = null;
         if (action === "resource.register") rename("");
         if (action === "resource.control.verify") changeChat("");
@@ -775,9 +829,14 @@ function ConnectionStep({
         <p id={action === "custody.intake" ? tokenHintId : undefined}>
           {action === "custody.intake" && (
             <>
+              <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"
+                referrerPolicy="no-referrer" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, textDecoration: "underline" }}>
+                {en ? "Open @BotFather" : "Открыть @BotFather"} ↗
+              </a>
+              <br />
               {en
-                ? "Create a separate bot with /newbot in @BotFather. Paste its token only in the field below. Never send it in chat."
-                : "Создайте отдельного бота командой /newbot в @BotFather. Вставьте его токен только в поле ниже. Не отправляйте токен в чат."}{" "}
+                ? "Send /newbot, choose a name and a username ending in bot. Copy the token and paste it only below. Never send it in chat."
+                : "Отправьте /newbot, задайте название и имя пользователя с окончанием bot. Скопируйте токен и вставьте только в поле ниже. Не отправляйте токен в чат."}{" "}
             </>
           )}
           {action === "resource.register" && (
@@ -821,6 +880,7 @@ function ConnectionStep({
       )}
       {phase === "input" && action === "resource.control.verify" && (
         <div>
+          {deviceMode && group && <BotPermissions group={group} en={en} />}
           {!deviceMode && (
             <p>{en ? "Make the bot a group admin." : "Назначьте бота администратором группы."}</p>
           )}
@@ -958,7 +1018,10 @@ function ConnectionStep({
               : phase === "sign"
                 ? (en ? "Confirm: " : "Подтвердить: ") + labels[action]
                 : phase === "input"
-                  ? en
+                  ? deviceMode && action === "resource.control.verify" &&
+                    (group?.is_administrator === false || group?.can_invite_users === false)
+                    ? (en ? "Check permissions again" : "Проверить права ещё раз")
+                    : en
                     ? "Request confirmation"
                     : "Запросить подтверждение"
                   : phase === "prove"
