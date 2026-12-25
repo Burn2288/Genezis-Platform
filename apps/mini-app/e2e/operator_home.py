@@ -154,12 +154,20 @@ with sync_playwright() as pw:
                        community_id='community-'+role, presentation_role=role,
                        state=state, default_locale='ru')
                   for role, state in [('ADMIN','ACTIVE'), ('MODERATOR','ACTIVE'),
-                                      ('MEMBER','ACTIVE'), ('OWNER','SUSPENDED')])
+                                      ('MEMBER','ACTIVE'), ('APPLICANT','ACTIVE'),
+                                      ('OWNER','SUSPENDED')])
+    shared.append({**shared[2], 'project_id':'former', 'name':'Бывшее', 'state':'SUSPENDED'})
     page.reload()
     staff = page.get_by_role('region', name='Я в команде')
     expect(staff.get_by_role('button')).to_have_count(2)
     expect(staff).to_contain_text('ADMIN')
     expect(staff).to_contain_text('MODERATOR')
+    communities = page.get_by_role('region', name='Доступные сообщества')
+    expect(communities.get_by_role('button')).to_have_count(2)
+    expect(communities).to_contain_text('MEMBER')
+    expect(communities).to_contain_text('APPLICANT')
+    expect(communities).not_to_contain_text('Бывшее')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
     print('PASS operator home', [q['op'] for q in calls])
     browser.close()

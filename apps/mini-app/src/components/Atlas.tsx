@@ -480,6 +480,9 @@ function AtlasContent({
   const staffProjects = !home.lastError && available?.filter((project) =>
     project.state === "ACTIVE" &&
     (project.presentation_role === "ADMIN" || project.presentation_role === "MODERATOR"));
+  const memberProjects = !home.lastError && available?.filter((item) =>
+    item.state === "ACTIVE" && item.project_id !== active?.project_id &&
+    (item.presentation_role === "MEMBER" || item.presentation_role === "APPLICANT"));
   const projectButtons = (items: NonNullable<typeof available>) =>
         items.map((project) => (
           <button
@@ -577,7 +580,13 @@ function AtlasContent({
       <>
         <h1>{copy.home}</h1>
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
-        {community && participant && link("workspace", active.name)}
+        {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
+          <section aria-label={copy.availableCommunities}>
+            <h2>{copy.availableCommunities}</h2>
+            {community && participant && link("workspace", active.name)}
+            {memberProjects && projectButtons(memberProjects)}
+          </section>
+        )}
         {staffProjects && staffProjects.length > 0 && (
           <section aria-label={copy.staffProjects}>
             <h2>{copy.staffProjects}</h2>
