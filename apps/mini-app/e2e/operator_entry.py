@@ -100,10 +100,12 @@ def check(browser, case, items):
             if 'home.read' in path:
                 if q['scope'].get('tenant_id') != TENANT or q['input'].get('community_id') != COMMUNITY:
                     errors.append('Wrong home context')
+                actions = [dict(command_id='moderation.restrict', resource_id=None)]
+                if case == 'verified':
+                    actions.append(dict(command_id='moderation.read', resource_id=None))
                 return ok(dict(community_id=COMMUNITY, name=PROJECT['name'], description='',
                                publication_state='PUBLISHED', actions=[], grant=dict(state='NONE'),
-                               observation='UNKNOWN', permitted_actions=[
-                                   dict(command_id='moderation.restrict', resource_id=None)]))
+                               observation='UNKNOWN', permitted_actions=actions))
             if path == READ:
                 reads.append(q)
                 if q['input'] == {}:
@@ -133,13 +135,17 @@ def check(browser, case, items):
         expect(main).not_to_contain_text(FOREIGN_NAME)
         values = main.locator('input, select, option, textarea').evaluate_all('els => els.map(e => e.value)')
         assert not any(FALLBACK.search(v) or FOREIGN_NAME in v for v in values), case
+        if case == 'verified':
+            expect(page.get_by_test_id('entry-panel-policy')).to_be_visible()
+            page.goto(BASE + 'workspace')
+            expect(page.get_by_role('button', name='Модерация', exact=True)).to_be_visible()
         if case == 'empty':
             page.get_by_test_id('entry-projects').click()
             expect(page).to_have_url(BASE + 'projects')
             expect(page.locator('.ft-project-name')).to_contain_text(PROJECT['name'])
             page.goto(BASE + 'workspace')
-            expect(page.get_by_text('Контроль доступа', exact=True)).to_be_visible()
-            expect(page.get_by_text('Модерация', exact=True)).to_have_count(0)
+            expect(page.get_by_role('button', name='Контроль доступа', exact=True)).to_be_visible()
+            expect(page.get_by_role('button', name='Модерация', exact=True)).to_have_count(0)
             page.goto(BASE + 'moderation')
             expect(page.locator('main')).to_contain_text('Раздел пока недоступен')
             page.wait_for_load_state('networkidle')
