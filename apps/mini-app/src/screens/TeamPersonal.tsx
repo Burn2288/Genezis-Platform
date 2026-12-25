@@ -187,8 +187,9 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
   }
 
   return (
-    <section className="at-box" style={stack}>
-      <h2>{ru ? "Вступить в проект" : "Join a project"}</h2>
+    <details className="at-profile-details">
+      <summary>{ru ? "Вступить в проект по коду" : "Join a project with a code"}</summary>
+      <div className="at-box" style={stack}>
       {notice === "accepted" || notice === "unknown" ? (
         <>
           <p role="status">{notice === "accepted" ? copy.accepted :
@@ -217,7 +218,8 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
             : "Check the code and make sure the invitation is for you."}</p>}
         </form>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
 
