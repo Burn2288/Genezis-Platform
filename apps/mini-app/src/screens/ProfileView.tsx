@@ -35,6 +35,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { HandleRegistryPanel, PersonalHandlePanel } from "../components/HandleRegistryPanel";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
+import { ProfilePlan } from "../components/ProfilePlan";
 import { PublishedProfile } from "../components/PublishedProfile";
 import { ProfilePrivacyPanel, PersonalPrivacyPanel } from "../components/ProfilePrivacyPanel";
 import {
@@ -111,7 +112,7 @@ type PersonalMessage = keyof typeof personalMessages;
 type PersonalData = Pick<
   PortalProjectionResult,
   "state_version" | "permitted_actions" | "own_profile" | "handle_records"
->;
+> & { entitlements?: PortalProjectionResult["entitlements"] };
 
 export function ProfilePrivacySettings({ locale }: Pick<PortalScreenProps, "locale">) {
   const home = useHome();
@@ -204,6 +205,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           permitted_actions: rights,
           own_profile: profile?.deleted ? null : profile,
           handle_records: own,
+          entitlements: !privacyOnly && rights.includes("portal.plan.read") &&
+            result.entitlements?.tenant_id === tenant ? result.entitlements : undefined,
         });
       } catch (err) {
         if (signal.aborted) return;
@@ -275,6 +278,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
 
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
+  const canPlan = !privacyOnly && data?.permitted_actions.includes("portal.plan.read");
   const canView = !privacyOnly && data?.permitted_actions.includes("portal.profile.visible");
   const canHandle = !privacyOnly && data?.permitted_actions.includes("portal.handle.self");
   return (
@@ -307,7 +311,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             </p>
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
-          {data && !canView && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
+          {data && !canPlan && !canView && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
           {data && canProfile && (
             <PersonalPrivacyPanel
               privacyOnly={privacyOnly}
@@ -428,6 +432,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
                   );
               }}
             />
+          )}
+          {data && canPlan && home.activeProject && (
+            <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
           )}
           {(failure || data) && (
             <button
