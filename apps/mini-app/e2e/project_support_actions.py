@@ -122,6 +122,9 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 writes.append(data['kind'])
                 return ok(dict(ticket=created, state_version=20))
             if path.endswith('.reopen.v1'):
+                if personal:
+                    assert queue_allowed and row['can_reopen']
+                    row['can_reopen'] = False
                 assert q['expected_version'] == row['version'] and q['idempotency_key']
                 assert row['state'] == 'CLOSED' and data == dict(ticket_id='case1', body='Нужна проверка')
                 row['messages'].extend([
@@ -145,13 +148,30 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                     row.update(version=row['version']+1, state='ASSIGNED', assignee_id=target)
                     writes.append(target)
                     return ok(dict(ticket=row, state_version=12))
+                if path.endswith('.escalate.v1'):
+                    assert data == dict(ticket_id='case1', target_queue_id='ESCALATED',
+                                        reason_code='COMPLEX_PERMISSION_CHECK')
+                    row.update(state='OPEN', escalated_queue_id='ESCALATED', escalation_target=None,
+                               version=row['version']+1, assignee_id=None, can_close=True)
+                    writes.append('ESCALATED')
+                    return ok(dict(ticket=row, state_version=15))
+                if path.endswith('.close.v1'):
+                    assert data == dict(ticket_id='case1', resolution_note='Права проверены')
+                    row.update(state='CLOSED', version=row['version']+1, resolution_note=data['resolution_note'],
+                               can_close=False, can_reply=False, can_note=False, can_reopen=True)
+                    writes.append('CLOSE')
+                    return ok(dict(ticket=row, state_version=16))
                 assert path.endswith('.reply.v1')
-                assert data == dict(ticket_id='case1', visibility='PUBLIC', body='Ответ проекта')
-                row['messages'].append(dict(message_id='m', visibility='PUBLIC',
-                    author_subject_id='private-user', body=data['body'], created_at=now))
-                row['version'] += 1
-                writes.append('PUBLIC')
-                return ok(dict(ticket=row, message_id='m', state_version=13))
+                internal = 'PUBLIC' in writes
+                visibility = 'INTERNAL' if internal else 'PUBLIC'
+                body = 'Служебная запись' if internal else 'Ответ проекта'
+                assert data == dict(ticket_id='case1', visibility=visibility, body=body)
+                message_id = 'm-' + visibility
+                row['messages'].append(dict(message_id=message_id, visibility=visibility,
+                    author_subject_id='private-user', body=body, created_at=now))
+                row.update(version=row['version']+1, can_note=True, escalation_target='ESCALATED')
+                writes.append(visibility)
+                return ok(dict(ticket=row, message_id=message_id, state_version=10+row['version']))
             assert 'portal.support.team' in rights
             if path.endswith('.list.v1'):
                 assert data == dict(view='QUEUE', community_id=community)
@@ -218,13 +238,42 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         queue.get_by_role('button', name='Ответить автору').click()
         expect(queue).to_contain_text('Ответ сохранён')
         expect(queue).to_contain_text('Ответ проекта')
+        expect(queue.get_by_role('heading', name='Переписка')).to_be_visible()
+        queue.get_by_label('Внутренняя заметка').fill('Служебная запись')
+        queue.get_by_role('button', name='Сохранить только для команды').click()
+        expect(queue).to_contain_text('Только команде · Служебная запись')
+        queue.get_by_label('Очередь проекта для передачи').select_option('ESCALATED')
+        queue.get_by_label('Причина передачи').select_option('COMPLEX_PERMISSION_CHECK')
+        queue.get_by_role('button', name='Передать и снять назначение').click()
+        expect(queue).to_contain_text('Вторая линия проекта')
+        expect(queue).to_contain_text('Ответственный · Не назначен')
+        queue.get_by_label('Итог для автора обращения').fill('Права проверены')
+        queue.get_by_role('button', name='Сохранить итог и закрыть').click()
+        expect(queue).to_contain_text('Итог · Права проверены')
+        expect(queue.get_by_label('Внутренняя заметка')).to_have_count(0)
+        queue.get_by_label('Почему вопрос ещё не решён?').fill('Нужна проверка')
+        queue.get_by_role('button', name='Открыть снова').click()
+        expect(queue).to_contain_text('Обращение открыто снова')
+        expect(queue).to_contain_text('Видно автору · Права проверены')
+        expect(queue).to_contain_text('Видно автору · Нужна проверка')
+        restrictions.append(dict(restriction_id='own', tenant_id=tenant, community_id=community,
+                                 subject_id='reader', appeal_ticket_id='appeal'))
+        row = dict(ticket('appeal', 'Проверка ограничения', 'ASSIGNED'), kind='APPEAL',
+                   author_subject_id='reader', assignee_id='private-user', restriction_id='own',
+                   version=2, can_review=True)
+        tickets.append(row)
+        queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+        queue.get_by_label('Решение по апелляции').select_option('UPHOLD')
+        queue.get_by_label('Основание решения').fill('Проверено')
+        queue.get_by_role('button', name='Сохранить решение').click()
+        expect(queue).to_contain_text('Решение сохранено')
         queue_allowed = False
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-        expect(page.locator('main')).to_contain_text('Мои обращения')
+        expect(page.locator('body')).to_contain_text('Мои обращения')
         expect(queue).to_have_count(0)
-        expect(page.locator('main')).not_to_contain_text('Вопрос читателя')
-        assert writes == ['private-user', 'second', 'PUBLIC'] and not errors, (writes,errors)
-        print('PASS scoped project queue, self-assignment, reassignment, reply and revocation')
+        expect(page.locator('body')).not_to_contain_text('Вопрос читателя')
+        assert writes == ['private-user', 'second', 'PUBLIC', 'INTERNAL', 'ESCALATED', 'CLOSE', 'REOPEN', 'REVIEW'] and not errors, (writes,errors)
+        print('PASS scoped project queue, self-assignment, reply, note, escalation, closure, reopen, appeal and revocation')
         sys.exit(0)
     open_support()
     queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
