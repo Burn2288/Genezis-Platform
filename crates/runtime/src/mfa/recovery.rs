@@ -186,6 +186,9 @@ pub(crate) struct RecoveryEnrollmentPlan {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RecoveryState {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[serde(default)]
+    workflow: workflow::History,
     pub(crate) cases: BTreeMap<String, RecoveryCase>,
     pub(crate) authorizations: BTreeMap<String, RecoveryAuthorization>,
 }
@@ -369,3 +372,6 @@ impl RecoveryState {
         })
     }
 }
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod workflow;

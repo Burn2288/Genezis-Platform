@@ -1,3 +1,4 @@
+import { RecoveryPanel } from "../components/RecoveryPanel";
 import { useEffect, useState, type FormEvent } from "react";
 import { useI18n, type Locale } from "../i18n";
 import { useSession } from "../state/sessionContext";
@@ -369,6 +370,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </details>
         </div>
       </form>
+      {operatorUI && authenticated && <RecoveryPanel key={sessionKey} ru={locale === "ru"} />}
       {operatorUI && authenticated && <ProfilePrivacySettings locale={locale} />}
       {operatorUI && authenticated && (
         <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
