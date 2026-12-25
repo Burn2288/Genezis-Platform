@@ -18,24 +18,39 @@ def check(browser, dist):
     calls, errors, rules = [], [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
 
+    samples = [dict(id="sample-flood", trigger="MODERATION_FACT", fact_kind="FLOOD_THRESHOLD_EXCEEDED",
+                    fact_count=8, notification_eligible=True),
+               dict(id="sample-join", trigger="JOIN_OBSERVED", is_newcomer=True)]
+    for sample in samples:
+        sample.update(tenant_id=PROJECT, resource_id="group", event_type=sample["trigger"])
+
     def serve(route):
         path = urlparse(route.request.url).path
         if path.startswith("/app/assets/") or path == "/app/":
             return route.fulfill(path=dist / (path[5:] or "index.html"))
         calls.append(path)
-        if path not in ("/v2/contracts/CR-09.rule.projection.v1", "/v2/contracts/CR-09.rule.draft.save.v1"):
+        if path not in ("/v2/contracts/CR-09.rule.projection.v1", "/v2/contracts/CR-09.rule.draft.save.v1",
+                        "/v2/contracts/CR-09.rule.preview.v1"):
             return route.abort()
         q = route.request.post_data_json
         assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
         if path.endswith("projection.v1"):
             result = dict(tenant_id=PROJECT, resource_id="group", community_id="community", state_version=1,
-                          permitted_actions=["rule.read", "rule.draft"], rules=rules,
+                          permitted_actions=["rule.read", "rule.draft", "rule.preview"], rules=rules,
                           resources=[dict(resource_id="group", name="Group", resource_type="SUPERGROUP")],
-                          audit_log=[], sample_events=[], effects_emitted_count=0, durable_quota_used=0)
+                          audit_log=[], sample_events=samples, effects_emitted_count=0, durable_quota_used=0)
+        elif path.endswith("preview.v1"):
+            key = rules[-1]["rule_id"]
+            sample = "sample-join" if key == "newcomer" else "sample-flood"
+            assert q["input"] == dict(rule_id=key, rule_version=1, sample_event_ids=[sample])
+            # Stub the response only. Rule evaluation belongs to the runtime.
+            result = dict(rule_id=key, version=1, state="DRAFT",
+                          evaluation="NO_MATCH" if key == "burst" else "MATCH")
         else:
             assert route.request.headers["x-csrf-token"] == "fixture"
             spec = q["input"]["rule"]
-            assert spec["trigger"] == "MESSAGE" and spec["actions"] == [dict(type="review")]
+            assert spec["actions"] == [dict(type="review")]
+            assert spec["tenantId"] == PROJECT and spec["resourceId"] == "group"
             key = spec["ruleId"]
             result = dict(rule_id=key, version=1, state="DRAFT", evaluation="NOT_EVALUATED")
             version = dict(rule_id=key, version=1, state="DRAFT", spec=spec, updated_by="actor",
@@ -79,9 +94,45 @@ def check(browser, dist):
         dict(op="any", args=[dict(op="contains", field="event.text", value="пример"),
                              dict(op="regex", field="event.text", value="^тест[0-9]+$")]),
         dict(op="not", arg=dict(op="contains", field="event.text", value="цитата"))])
-    assert not errors and calls == ["/v2/contracts/CR-09.rule."+name+".v1"
-                                    for name in ("projection", "draft.save", "projection")], (errors, calls)
-    print("PASS filter settings and draft readback only, no evaluation or publication")
+    kind = dict(op="eq", field="fact.kind", value="FLOOD_THRESHOLD_EXCEEDED")
+    template("warn")
+    expect(get("simple-action-type-select")).to_have_value("warn")
+    expect(get("simple-predicate-field-select-2")).to_have_value("fact.notificationEligible")
+    expect(get("simple-predicate-value-input-2")).to_have_value("true")
+    template("join")
+    expect(get("join-scope")).to_contain_text("отдельно")
+    expect(get("simple-trigger-select")).to_have_value("JOIN_OBSERVED")
+    for name, trigger, predicate in [
+        ("flood", "MODERATION_FACT", dict(op="all", args=[kind, dict(op="gt", field="fact.count", value=5)])),
+        ("newcomer", "JOIN_OBSERVED", dict(op="eq", field="subject.isNewcomer", value=True)),
+        ("burst", "MODERATION_FACT", dict(op="all", args=[kind, dict(op="gte", field="fact.count", value=9)])),
+    ]:
+        get("rules-select").select_option("__new__")
+        get("simple-rule-id-input").fill(name)
+        if name == "burst":
+            get("simple-template").select_option(name)
+            expect(get("surge-scope")).to_contain_text("Общего счётчика группы нет")
+            expect(get("burst-minimum").locator("option")).to_have_count(123)
+            get("burst-minimum").select_option("9")
+            get("apply-template").click()
+        else:
+            template(name)
+        save.click()
+        expect(get("rules-feedback")).to_be_visible()
+        spec = rules[-1]["versions"][0]["spec"]
+        assert spec["ruleId"] == name and spec["trigger"] == trigger and spec["predicate"] == predicate
+        if name == "newcomer":
+            expect(get("join-scope")).to_contain_text("неизвестной истории")
+            get("preview-sample-checkbox-sample-join").check()
+        else:
+            expect(get("flood-scope")).to_contain_text("не меньше " + ("6" if name == "flood" else "9"))
+            get("preview-sample-checkbox-sample-flood").check()
+        get("rule-preview-run-btn").click()
+        outcome = "NO_MATCH" if name == "burst" else "MATCH"
+        expect(get("preview-event-result")).to_contain_text(" · " + outcome)
+    expected = ["projection", "draft.save", "projection"] + ["draft.save", "projection", "preview"] * 3
+    assert not errors and calls == ["/v2/contracts/CR-09.rule."+name+".v1" for name in expected], (errors, calls)
+    print("PASS scoped filters, flood, newcomer, burst draft readback and mocked PREVIEW only")
 
 
 if __name__ == "__main__":
