@@ -8,7 +8,7 @@
  * - `CR-14.assurance.browser.{start,complete}.v1` + `CR-14.assurance.establish.v1`
  *
  * Maintains a single canonical `RuleSpec` across Simple and Advanced JSON modes
- * without overwriting complex predicates (`all` | `any` | `not` | `regex`), resets
+ * without overwriting unsupported predicates, resets
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

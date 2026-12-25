@@ -144,6 +144,7 @@ const labels = {
 } as const;
 type Field = keyof typeof labels;
 const opLabels = {
+  regex: ["Регулярное выражение", "Regular expression"],
   eq: ["Равно", "Equals"], contains: ["Содержит", "Contains"],
   gt: ["Больше", "Greater than"], gte: ["Не меньше", "At least"],
   lt: ["Меньше", "Less than"], lte: ["Не больше", "At most"],
@@ -156,7 +157,7 @@ function fieldsFor(trigger: string) {
 function operators(field: Field): (keyof typeof opLabels)[] {
   if (field === "fact.count") return ["eq", "gt", "gte", "lt", "lte"];
   if (field === "subject.isNewcomer" || field === "fact.notificationEligible") return ["eq"];
-  return ["eq", "contains"];
+  return field === "event.text" ? ["eq", "contains", "regex"] : ["eq", "contains"];
 }
 function initial(field: Field, trigger: string): RulePredicate {
   const value = field === "fact.count" ? 0 : operators(field).length === 1 ? true :
@@ -200,12 +201,26 @@ export function simpleConditions(spec: RuleSpec): RulePredicate[] | null {
 
 export function invalidSimpleText(spec: RuleSpec): boolean {
   return simpleConditions(spec)?.some((row) => {
-    const value = (row.op === "not" ? row.arg : row)?.value;
-    return typeof value === "string" && (!value.length || Array.from(value).length > 256);
+    const leaf = row.op === "not" ? row.arg : row;
+    const value = leaf?.value;
+    return typeof value === "string" && (!value.length || Array.from(value).length > 256 ||
+      (leaf?.op === "regex" && new TextEncoder().encode(value).length > 256) ||
+      (leaf?.field === "event.text" && leaf.op !== "eq" && !value.trim()));
   }) ?? false;
 }
 
+function phrase(value = ""): RulePredicate {
+  return { op: "contains", field: "event.text", value };
+}
+
 function template(key: string): Pick<RuleSpec, "trigger" | "predicate" | "actions"> {
+  if (key === "spam" || key === "language" || key === "expression") return {
+    trigger: "MESSAGE",
+    predicate: key === "spam"
+      ? { op: "any", args: [phrase("http://"), phrase("https://"), phrase("t.me/")] }
+      : key === "expression" ? { op: "regex", field: "event.text", value: "" } : phrase(),
+    actions: [{ type: "review" }],
+  };
   if (key === "join") return {
     trigger: "JOIN_OBSERVED", predicate: initial("event.type", "JOIN_OBSERVED"),
     actions: [{ type: "review" }],
@@ -241,6 +256,9 @@ export function RuleSimpleEditorPanel({
   const count = rows.length - exclusions.length;
   const mode = match.op === "any" ? "any" : "all";
   const nodes = rows.reduce((n, row) => n + (row.op === "not" ? 2 : 1), exclusions.length ? 2 : 1);
+  const textFilter = count > 0 && (count === 1 || mode === "any") &&
+    rows.slice(0, count).every(row => row.field === "event.text" &&
+      (row.op === "contains" || row.op === "regex"));
   const firstActionRaw = (draftSpec.actions[0] ?? { type: "warn" }) as unknown as Record<
     string,
     unknown
@@ -328,6 +346,9 @@ export function RuleSimpleEditorPanel({
             <select className="select" value={preset} disabled={disabled}
               data-testid="simple-template" onChange={(e) => choose(e.target.value)}>
               <option value="">{ru ? "Выберите шаблон" : "Choose a template"}</option>
+              <option value="spam">{ru ? "Антиспам — ссылки на проверку" : "Anti-spam — review links"}</option>
+              <option value="language">{ru ? "Антимат — свой список слов и фраз" : "Profanity filter — custom phrases"}</option>
+              <option value="expression">{ru ? "Фильтр выражений — на проверку" : "Expression filter — review"}</option>
               <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
               <option value="join">{ru ? "Вступление — на проверку" : "Join — review"}</option>
               <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
@@ -492,6 +513,9 @@ export function RuleSimpleEditorPanel({
         {isComplexPredicate ? (
           <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
         ) : <>
+          {textFilter && <p className="text-xs">{ru
+            ? "Совпадение с любым условием учитывает регистр. «Содержит» ищет и внутри слова. Добавьте свои варианты написания и исключения. Встроенного словаря нет."
+            : "Matches any condition, case-sensitive. Contains also matches inside words. Supply your own spellings and exceptions. No built-in dictionary."}</p>}
           {count > 1 && <label className="field-group stack-xs">
             {ru ? "Когда срабатывает правило" : "Match mode"}
             <select className="select" data-testid="condition-mode" value={mode} disabled={disabled}
@@ -538,6 +562,11 @@ export function RuleSimpleEditorPanel({
                     </>}
                   </select>}
               </label>
+              {leaf.op === "regex" && <small data-testid={"regex-help" + suffix}>
+                {ru ? "До 256 байт UTF-8. Поддерживаются ^, $, точка, классы и квантификаторы ?, *, +. Без групп и |. Синтаксис проверит сервер при сохранении."
+                  : "Up to 256 UTF-8 bytes. Supports ^, $, dot, classes and ?, *, +. No groups or |. The server checks syntax on save."}
+                {" · "}{new TextEncoder().encode(String(leaf.value)).length}/256
+              </small>}
               {!excluded && <label><input type="checkbox" checked={negated} disabled={!negated && nodes >= 128}
                 onChange={() => edit(leaf, !negated)} /> {ru ? "Инвертировать условие" : "Negate condition"}</label>}
               {(excluded || count > 1) && <button className="btn" type="button"
@@ -547,9 +576,20 @@ export function RuleSimpleEditorPanel({
             </fieldset>;
           })}
           {invalidSimpleText(draftSpec) && <p role="alert">
-            {ru ? "Введите от 1 до 256 символов в каждое текстовое условие."
-              : "Enter 1 to 256 characters per text condition."}
+            {ru ? "Заполните текстовые условия, до 256 символов каждое. Для регулярного выражения предел 256 байт UTF-8."
+              : "Fill in each text condition, up to 256 characters. Regular expressions allow 256 UTF-8 bytes."}
           </p>}
+          {textFilter && <div className="row-wrap">
+            <button type="button" className="btn" data-testid="add-phrase" disabled={disabled || nodes >= 128}
+              onClick={() => replaceRows([...rows.slice(0, count), phrase(), ...exclusions], "any")}>
+              {ru ? "Добавить слово или фразу" : "Add word or phrase"}
+            </button>
+            <button type="button" className="btn" data-testid="exclude-phrase"
+              disabled={disabled || nodes + (exclusions.length ? 2 : 3) > 128}
+              onClick={() => replaceRows([...rows, { op: "not", arg: phrase() }], mode, exclusions.length + 1)}>
+              {ru ? "Исключить сообщения с фразой" : "Exclude messages containing a phrase"}
+            </button>
+          </div>}
           <button className="btn" type="button" disabled={disabled || nodes >= 128}
             data-testid="add-condition" onClick={() => replaceRows([...rows.slice(0, count), initial("event.type", ""), ...exclusions])}>
             {ru ? "Добавить условие" : "Add condition"}
