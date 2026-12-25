@@ -7,6 +7,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
+import { TeamInvitationEntry } from "../screens/TeamPersonal";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -568,6 +569,7 @@ function AtlasContent({
     content = (
       <>
         <h1>{copy.home}</h1>
+        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {community && participant && link("workspace", active.name)}
         <PersonalProjects
           create={false}
