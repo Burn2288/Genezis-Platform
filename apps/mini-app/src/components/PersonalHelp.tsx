@@ -1,5 +1,38 @@
 import { useI18n } from "../i18n";
 
+type SupportZone = { label: string; timeZone: string; offset: number };
+
+function fixedZone(value: unknown): SupportZone | undefined {
+  if (value === "UTC") return { label: "UTC", timeZone: "UTC", offset: 0 };
+  if (typeof value !== "string") return;
+  const match = /^UTC([+-])(\d{2}):(00|15|30|45)$/.exec(value);
+  if (!match) return;
+  const offset = (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
+  if (offset >= -720 && offset <= 840) return { label: value, timeZone: "UTC", offset };
+}
+
+export function supportZone(personal?: string, platform?: string): SupportZone {
+  if (personal) {
+    const fixed = fixedZone(personal);
+    if (fixed) return fixed;
+    try {
+      const timeZone = new Intl.DateTimeFormat("en", { timeZone: personal }).resolvedOptions().timeZone;
+      return { label: timeZone, timeZone, offset: 0 };
+    } catch { /* Unsupported personal zone. Keep the saved setting intact. */ }
+  }
+  return fixedZone(platform) ?? { label: "UTC", timeZone: "UTC", offset: 0 };
+}
+
+export function formatSupportTime(value: string | number, locale: "ru" | "en", zone: SupportZone) {
+  const instant = typeof value === "number" ? value * 1000 : Date.parse(value);
+  const display = new Date(instant + zone.offset * 60000);
+  if (!Number.isFinite(display.getTime())) return "";
+  const text = display.toLocaleString(locale === "en" ? "en-US" : "ru-RU", {
+    dateStyle: "short", timeStyle: "short", timeZone: zone.timeZone,
+  });
+  return `${text} · ${zone.label}`;
+}
+
 const topics = {
   en: [
     [
@@ -88,11 +121,15 @@ function SupportContacts({ contacts }: { contacts?: unknown }) {
 export function PersonalHelp({
   openProjects,
   contacts,
+  userTimezone,
+  defaultTimezone,
   retry,
 }: {
   openProjects: () => void;
   retry?: () => void;
   contacts?: unknown;
+  userTimezone?: string;
+  defaultTimezone?: string;
 }) {
   const en = useI18n().locale === "en";
   return (
@@ -115,7 +152,7 @@ export function PersonalHelp({
           </button>
         )}
       </section>
-      <ProjectFAQ contacts={contacts} />
+      <ProjectFAQ contacts={contacts} zone={supportZone(userTimezone, defaultTimezone)} />
       <button onClick={openProjects}>
         {en ? "Go to projects" : "К проектам"}
       </button>
@@ -123,7 +160,7 @@ export function PersonalHelp({
   );
 }
 
-export function ProjectFAQ({ contacts }: { contacts?: unknown }) {
+export function ProjectFAQ({ contacts, zone }: { contacts?: unknown; zone: SupportZone }) {
   const { locale } = useI18n();
   return (
     <>
@@ -132,6 +169,14 @@ export function ProjectFAQ({ contacts }: { contacts?: unknown }) {
         <h2>
           {locale === "en" ? "Frequently asked questions" : "Частые вопросы"}
         </h2>
+        <details>
+          <summary style={{ minHeight: 48, paddingBlock: 12, cursor: "pointer" }}>
+            {locale === "en" ? "Which time zone is used?" : "В каком часовом поясе указано время?"}
+          </summary>
+          <p>{locale === "en" ? "Ticket dates and the next opening use" : "Даты обращений и ближайшее открытие показаны в зоне"}{" "}
+            <bdi>{zone.label}</bdi>. {locale === "en" ? "The schedule shows its own time zone."
+              : "Часовой пояс графика указан рядом с ним."}</p>
+        </details>
         {topics[locale].map(([question, answer]) => (
           <details key={question}>
             <summary

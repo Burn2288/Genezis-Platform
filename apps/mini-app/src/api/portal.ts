@@ -256,6 +256,8 @@ export interface PortalAuditWire {
 }
 
 export interface PortalProjectionResult {
+  support_default_timezone?: string;
+  support_contacts?: unknown;
   tenant_id: string;
   community_id: string;
   subject_id: string;

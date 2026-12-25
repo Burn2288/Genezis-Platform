@@ -588,6 +588,7 @@ pub(crate) fn project_projection(
     #[cfg(feature = "ft-provisioning")]
     {
         out.envelope["result"]["support_contacts"] = support_contacts(state);
+        out.envelope["result"]["support_default_timezone"] = json!(state.platform_settings.defaults.timezone());
     }
     Ok(out)
 }
