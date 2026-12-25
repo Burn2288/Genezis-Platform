@@ -355,7 +355,7 @@ pub(crate) fn settle_and_outbox(
 ) -> MfaResult<super::model::Commit> {
     use super::{
         ledger,
-        model::{CommitStatus, OutboxLink, PlanItemState, StopReason},
+        model::{CommitStatus, OutboxLink, StopReason},
     };
     let mut candidate = s.clone();
     let commit = denied(ledger::settle(
@@ -393,6 +393,7 @@ pub(crate) fn settle_and_outbox(
         if saved_plan.item_ids.len() != measured.actions.len() {
             return Err(MfaError::Conflict);
         }
+        let mut links = Vec::with_capacity(saved_plan.item_ids.len());
         for (index, id) in saved_plan.item_ids.iter().enumerate() {
             let item = candidate
                 .causal
@@ -471,16 +472,15 @@ pub(crate) fn settle_and_outbox(
                 .effects
                 .get(&created.effect_id)
                 .ok_or(MfaError::Denied)?;
-            let row = candidate.causal.items.get_mut(id).ok_or(MfaError::Denied)?;
-            row.outbox = Some(OutboxLink {
+            links.push(OutboxLink {
                 action_id: created.action_id,
                 operation_id: created.operation_id,
                 effect_id: created.effect_id,
                 normalized_digest: effect.normalized_digest.clone(),
             });
-            row.state = PlanItemState::Admitted;
         }
-        Ok(())
+        // F-28.05: validate and attach the entire batch before publishing either aggregate.
+        denied(ledger::attach_outbox(&mut candidate.causal, &commit, &links))
     })();
     if stage.is_err() {
         return denied(ledger::settle(
