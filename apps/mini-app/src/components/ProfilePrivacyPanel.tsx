@@ -73,6 +73,7 @@ interface ProfilePrivacyCopy {
   readonly audiencePublic: string;
   readonly fieldDisplayName: string;
   readonly fieldBio: string;
+  readonly selectionHint: string;
   readonly publishBtn: string;
   readonly withdrawBtn: string;
   readonly deleteReasonLabel: string;
@@ -106,6 +107,7 @@ const COPY: Record<"ru" | "en", ProfilePrivacyCopy> = {
     audiencePublic: "Публично (PUBLIC)",
     fieldDisplayName: "Публиковать отображаемое имя",
     fieldBio: "Публиковать описание (bio)",
+    selectionHint: "Выберите хотя бы одно поле. Видны будут только отмеченные поля.",
     publishBtn: "Опубликовать",
     withdrawBtn: "Отозвать публикацию",
     deleteReasonLabel: "Причина удаления профиля",
@@ -137,6 +139,7 @@ const COPY: Record<"ru" | "en", ProfilePrivacyCopy> = {
     audiencePublic: "Public (PUBLIC)",
     fieldDisplayName: "Publish display_name",
     fieldBio: "Publish bio",
+    selectionHint: "Select at least one field. Only checked fields will be visible.",
     publishBtn: "Publish profile",
     withdrawBtn: "Withdraw publication",
     deleteReasonLabel: "Deletion reason code",
@@ -160,7 +163,16 @@ function visibilityTone(visibility: string): StatusTone {
   return "ok";
 }
 
-export function ProfilePrivacyPanel({
+export function ProfilePrivacyPanel(props: ProfilePrivacyPanelProps) {
+  const profile = props.ownProfile;
+  const profileKey = JSON.stringify([
+    props.subjectId, profile?.tenant_id, profile?.subject_id,
+    profile?.profile_id, profile?.generation, profile?.deleted,
+  ]);
+  return <ProfilePrivacyForm key={profileKey} {...props} />;
+}
+
+function ProfilePrivacyForm({
   locale,
   busy,
   subjectId,
@@ -181,8 +193,8 @@ export function ProfilePrivacyPanel({
   const [displayName, setDisplayName] = useState<string>(ownProfile?.display_name ?? "");
   const [bio, setBio] = useState<string>(ownProfile?.bio ?? "");
   const [audience, setAudience] = useState<"COMMUNITY" | "PUBLIC">("COMMUNITY");
-  const [pubName, setPubName] = useState<boolean>(true);
-  const [pubBio, setPubBio] = useState<boolean>(true);
+  const [pubName, setPubName] = useState(false);
+  const [pubBio, setPubBio] = useState(false);
   const [deleteReason, setDeleteReason] = useState<string>("USER_REQUESTED_DELETE");
 
   useEffect(() => {
@@ -315,9 +327,11 @@ export function ProfilePrivacyPanel({
             data-testid="profile-audience-select"
             value={audience}
             disabled={busy}
-            onChange={(e) =>
-              setAudience(e.target.value === "PUBLIC" ? "PUBLIC" : "COMMUNITY")
-            }
+            onChange={(e) => {
+              setAudience(e.target.value === "PUBLIC" ? "PUBLIC" : "COMMUNITY");
+              setPubName(false);
+              setPubBio(false);
+            }}
             style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
           >
             <option value="COMMUNITY">{copy.audienceCommunity}</option>
@@ -325,6 +339,7 @@ export function ProfilePrivacyPanel({
           </select>
         </label>
 
+        <p className="muted" style={{ margin: 0 }}>{copy.selectionHint}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
           <label
             style={{
@@ -367,13 +382,11 @@ export function ProfilePrivacyPanel({
             type="button"
             className="btn btn-primary touch-target"
             data-testid="profile-publish-btn"
-            disabled={busy || !ownProfile || ownProfile.deleted}
-            onClick={() =>
-              onPublishProfile({
-                publishedFields: selectedFields.length > 0 ? selectedFields : ["display_name"],
-                visibility: audience,
-              })
-            }
+            disabled={busy || !ownProfile || ownProfile.deleted || selectedFields.length === 0}
+            onClick={() => {
+              if (!selectedFields.length) return;
+              onPublishProfile({ publishedFields: selectedFields, visibility: audience });
+            }}
             style={{ minHeight: "44px", minWidth: "44px" }}
           >
             {copy.publishBtn}
