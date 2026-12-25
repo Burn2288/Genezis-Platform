@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   isApiError,
   callContract,
@@ -321,6 +321,7 @@ function ConnectionStep({
 }) {
   const en = useI18n().locale === "en";
   const labels = en ? englishActions : russianActions;
+  const tokenHintId = useId();
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
   const [name, rename] = useDraft(`group:${project.project_id}`);
   const [chat, changeChat] = useDraft(
@@ -759,7 +760,14 @@ function ConnectionStep({
         </label>
       )}
       {deviceMode && phase === "input" && (
-        <p>
+        <p id={action === "custody.intake" ? tokenHintId : undefined}>
+          {action === "custody.intake" && (
+            <>
+              {en
+                ? "Create a separate bot with /newbot in @BotFather. Paste its token only in the field below. Never send it in chat."
+                : "Создайте отдельного бота командой /newbot в @BotFather. Вставьте его токен только в поле ниже. Не отправляйте токен в чат."}{" "}
+            </>
+          )}
           {action === "resource.register" && (
             <>
               {en
@@ -793,6 +801,7 @@ function ConnectionStep({
             disabled={busy}
             type="password"
             name="token"
+            aria-describedby={deviceMode ? tokenHintId : undefined}
             required
             autoComplete="new-password"
           />

@@ -355,7 +355,12 @@ with sync_playwright() as p:
             page.get_by_text('Выберите основную группу проекта.').wait_for()
             groups[0]['role'] = 'PRIMARY'
             click('Обновить подключения')
-            page.get_by_label('Токен бота Telegram').fill('local-only-marker')
+            token = page.get_by_label('Токен бота Telegram')
+            token.wait_for()
+            assert token.get_attribute('type') == 'password'
+            hint_text = token.evaluate('(input) => document.getElementById(input.getAttribute("aria-describedby")).innerText')
+            assert '/newbot' in hint_text and '@BotFather' in hint_text and 'Не отправляйте токен в чат' in hint_text
+            token.fill('local-only-marker')
         if i == 2:
             receipts[0]['expires_at'] = int(time()) - 5
             click('Обновить подключения')
@@ -378,6 +383,9 @@ with sync_playwright() as p:
                 page.get_by_role('heading', name=action, exact=True).wait_for()
         click('Запросить подтверждение')
         page.get_by_role('button', name=confirm + action).wait_for()
+        if i == 1:
+            assert not page.locator('input[name="token"]').count()
+            assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
         guided_layout()
         assert operations == ['confirm', 'prove', 'execute'] * (i + 1) + ['confirm']
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
