@@ -66,7 +66,9 @@ export function ConnectedBotCard({ en, binding, bindings, resources }: Props) {
           {linked.map(link => {
             const resource = resources.find(r => r.resource_id === link.primary_resource_id);
             const kind = resource?.resource_type === "CHANNEL"
-              ? (en ? "Channel" : "Канал") : (en ? "Group" : "Группа");
+              ? (en ? "Channel" : "Канал")
+              : resource?.kind === "TELEGRAM_SUPERGROUP" ? (en ? "Supergroup" : "Супергруппа")
+              : (en ? "Group" : "Группа");
             return (
               <li key={link.binding_id}>
                 {resource

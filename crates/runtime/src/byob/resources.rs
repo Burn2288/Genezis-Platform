@@ -64,6 +64,11 @@ pub(crate) enum ResourceError {
     InvalidInput,
 }
 impl VerifiedResourceControl {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn resource_type(&self, primary: bool) -> Result<&'static str, ResourceError> {
+        signed_resource_type(&self.claims, primary)
+    }
+
     pub(crate) fn rights(&self) -> &BotRights {
         &self.claims.rights
     }
@@ -1033,6 +1038,10 @@ pub(crate) fn after_live_activation(
     now: DateTime<Utc>,
 ) -> Result<VerifiedResourceControl, ResourceError> {
     let old = verified.claims.target.clone();
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if old.project_id.starts_with("ft-project-") {
+        verified.resource_type(true)?;
+    }
     verified.ensure_for(actor, uow, &old, now)?;
     let binding = state
         .bindings
@@ -1111,6 +1120,27 @@ pub(crate) fn observed_group_type(
     uow: &IdentityUnitOfWork,
     now: DateTime<Utc>,
 ) -> Result<&'static str, ResourceError> {
+    group_only(observed_resource_type(state, record, evidence_id, provider, actor, uow, now)?)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn group_only(kind: &'static str) -> Result<&'static str, ResourceError> {
+    match kind {
+        "group" | "supergroup" => Ok(kind),
+        _ => Err(ResourceError::Denied),
+    }
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn observed_resource_type(
+    state: &ByobState,
+    record: &ResourceRecord,
+    evidence_id: &str,
+    provider: &LiveResourceProvider,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    now: DateTime<Utc>,
+) -> Result<&'static str, ResourceError> {
     let evidence = state.resources.evidence.get(evidence_id)
         .filter(|e| e.id == evidence_id && e.version == 1)
         .ok_or(ResourceError::Denied)?;
@@ -1133,11 +1163,11 @@ pub(crate) fn observed_group_type(
     {
         return Err(ResourceError::Denied);
     }
-    committed_group_type(record, &verified.claims, primary)
+    committed_resource_type(record, &verified.claims, primary)
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-fn committed_group_type(record: &ResourceRecord, claims: &ControlClaims, primary: bool) -> Result<&'static str, ResourceError> {
+fn committed_resource_type(record: &ResourceRecord, claims: &ControlClaims, primary: bool) -> Result<&'static str, ResourceError> {
     let mut expected = claims.target.clone();
     // Only primary activation advances the binding. Secondary registration
     // and all refreshes use the existing active binding version.
@@ -1154,7 +1184,13 @@ fn committed_group_type(record: &ResourceRecord, claims: &ControlClaims, primary
     {
         return Err(ResourceError::Denied);
     }
+    signed_resource_type(claims, primary)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn signed_resource_type(claims: &ControlClaims, primary: bool) -> Result<&'static str, ResourceError> {
     match claims.chat_type.as_deref() {
+        Some("channel") if !primary => Ok("channel"),
         Some("group") => Ok("group"),
         Some("supergroup") => Ok("supergroup"),
         _ => Err(ResourceError::Denied),
@@ -1178,21 +1214,21 @@ pub(crate) fn check_entry_evidence_fixture(record: &ResourceRecord) {
     let old = serde_json::to_value(&claims).unwrap();
     assert!(old.get("chat_type").is_none());
     let legacy: ControlClaims = serde_json::from_value(old).unwrap();
-    assert!(committed_group_type(record, &legacy, true).is_err());
+    assert!(committed_resource_type(record, &legacy, true).is_err());
     claims.chat_type = Some("channel".into());
-    assert!(committed_group_type(record, &claims, true).is_err());
+    assert!(committed_resource_type(record, &claims, true).is_err());
     claims.chat_type = Some("group".into());
-    assert_eq!(committed_group_type(record, &claims, true).unwrap(), "group");
+    assert_eq!(committed_resource_type(record, &claims, true).unwrap(), "group");
     claims.target.binding_version += 1;
-    assert!(committed_group_type(record, &claims, true).is_err());
+    assert!(committed_resource_type(record, &claims, true).is_err());
     let mut refreshed = record.clone();
     refreshed.version += 1;
     refreshed.target.resource_version = 1;
     claims.target.resource_version = 1;
     claims.chat_type = Some("supergroup".into());
-    assert_eq!(committed_group_type(&refreshed, &claims, true).unwrap(), "supergroup");
+    assert_eq!(committed_resource_type(&refreshed, &claims, true).unwrap(), "supergroup");
     claims.rights.can_invite_users = !claims.rights.can_invite_users;
-    assert!(committed_group_type(&refreshed, &claims, true).is_err());
+    assert!(committed_resource_type(&refreshed, &claims, true).is_err());
 }
 
 #[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
@@ -1216,18 +1252,31 @@ fn secondary_control_pins_active_version_and_own_resource() {
         provider_actor_id: "42".into(), provider_chat_id: "-22".into(), rights,
         observed_at: 10, expires_at: 100, chat_type: Some("supergroup".into()),
     };
-    assert!(committed_group_type(&record, &claims, false).is_ok());
-    assert!(committed_group_type(&record, &claims, true).is_err());
+    assert!(committed_resource_type(&record, &claims, false).is_ok());
+    assert!(committed_resource_type(&record, &claims, true).is_err());
     claims.target.binding_version -= 1;
-    assert!(committed_group_type(&record, &claims, true).is_ok());
-    assert!(committed_group_type(&record, &claims, false).is_err());
+    assert!(committed_resource_type(&record, &claims, true).is_ok());
+    assert!(committed_resource_type(&record, &claims, false).is_err());
     claims.target = record.target.clone();
     claims.target.resource_id = "primary".into();
-    assert!(committed_group_type(&record, &claims, false).is_err());
+    assert!(committed_resource_type(&record, &claims, false).is_err());
     record.version = 2;
     record.target.resource_version = 1;
     claims.target = record.target.clone();
-    assert!(committed_group_type(&record, &claims, false).is_ok());
+    assert!(committed_resource_type(&record, &claims, false).is_ok());
+    assert_eq!(committed_resource_type(&record, &claims, false).unwrap(), "supergroup");
+    claims.chat_type = Some("group".into());
+    assert_eq!(committed_resource_type(&record, &claims, false).unwrap(), "group");
     claims.chat_type = Some("channel".into());
-    assert!(committed_group_type(&record, &claims, false).is_err());
+    let channel = committed_resource_type(&record, &claims, false).unwrap();
+    assert_eq!(channel, "channel");
+    assert!(group_only(channel).is_err());
+    assert!(committed_resource_type(&record, &claims, true).is_err());
+    claims.provider_chat_id = "-23".into();
+    assert!(committed_resource_type(&record, &claims, false).is_err());
+    claims.provider_chat_id = record.provider_chat_id.clone();
+    for unsupported in [None, Some("private".into())] {
+        claims.chat_type = unsupported;
+        assert!(committed_resource_type(&record, &claims, false).is_err());
+    }
 }

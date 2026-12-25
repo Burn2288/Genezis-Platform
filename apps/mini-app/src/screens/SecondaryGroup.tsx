@@ -100,7 +100,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
             initial_space_ids: policy.initial_space_ids,
           } : resource
             ? { resource_id: resource.resource_id, provider_chat_id: value.trim() }
-            : { community_id: communityId, resource_type: "GROUP", name: value.trim() },
+            : { community_id: communityId, name: value.trim() },
         };
         const device = await prepareDevice(subjectId, tenantId);
         if (!mounted.current || !device.saved) throw Error();
@@ -131,7 +131,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
             !result.evidence_id || result.evidence_id === resource.evidence_id ||
             result.bot_rights?.is_administrator !== true) throw Error();
       } else if (!("role" in result) || result.role !== "SECONDARY" || result.state !== "STAGED" ||
-          result.community_id !== communityId || result.resource_type !== "GROUP") throw Error();
+          result.community_id !== communityId || result.kind !== "UNVERIFIED_TELEGRAM") throw Error();
       if (mounted.current) await onResourcesChanged?.();
     } catch {
       if (mounted.current) {
@@ -149,11 +149,11 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
     <form className="stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {policy ? <p>{ru ? "Название изменится только в проекте. Настройки входа сохранятся."
         : "Only the project label changes. Entry settings stay the same."}</p> : resource ? <p>{ru
-        ? "Для проверки вы и бот должны быть администраторами этой группы."
-        : "You and the bot must both be administrators of this group."}</p>
-        : <strong>{ru ? "Дополнительная группа" : "Additional group"}</strong>}
-      <label>{resource && !policy ? (ru ? "ID группы в Telegram" : "Telegram group ID")
-        : (ru ? "Название группы" : "Group name")}
+        ? "Вы и бот должны быть администраторами. Тип ресурса определится при проверке."
+        : "You and the bot must both be administrators. Verification identifies the resource type."}</p>
+        : <strong>{ru ? "Добавить группу, супергруппу или канал" : "Add a group, supergroup or channel"}</strong>}
+      <label>{resource && !policy ? (ru ? "ID группы или канала в Telegram" : "Telegram group or channel ID")
+        : (ru ? "Название ресурса" : "Resource name")}
         <input style={{ width: "100%", boxSizing: "border-box" }} required maxLength={policy ? 120 : resource ? 17 : 80}
           placeholder={resource && !policy ? "-100…" : undefined} readOnly={!policy && !!resource?.provider_chat_id}
           value={value} disabled={busy || !!pending} onChange={event => setValue(event.target.value)} />
@@ -162,7 +162,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
         {policy ? pending ? (ru ? "Подписать и сохранить" : "Sign and save") : (ru ? "Изменить название" : "Rename")
           : resource
           ? pending ? (ru ? "Подписать и проверить" : "Sign and check") : (ru ? "Проверить права бота" : "Check bot permissions")
-          : pending ? (ru ? "Подписать и добавить" : "Sign and add") : (ru ? "Добавить группу" : "Add group")}
+          : pending ? (ru ? "Подписать и добавить" : "Sign and add") : (ru ? "Добавить ресурс" : "Add resource")}
       </button>
       {pending && <button type="button" disabled={busy} onClick={() => setPending(undefined)}>
         {ru ? "Отмена" : "Cancel"}

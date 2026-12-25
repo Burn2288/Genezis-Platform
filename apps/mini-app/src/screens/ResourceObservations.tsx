@@ -24,7 +24,10 @@ export function ResourceObservations({ resources, controls }: {
           item.evidence_id?.trim() && item.provider_chat_id?.trim() &&
           item.reason_code === "LIVE_TELEGRAM_ADMIN_OBSERVED" &&
           (item.state === "VERIFIED" || item.state === "ACTIVE");
-        const kind = item.resource_type === "GROUP" ? (ru ? "Группа" : "Group")
+        const kind = !observed || item.kind === "UNVERIFIED_TELEGRAM"
+          ? (ru ? "Тип не подтверждён" : "Type unconfirmed")
+          : item.kind === "TELEGRAM_SUPERGROUP" ? (ru ? "Супергруппа" : "Supergroup")
+          : item.resource_type === "GROUP" ? (ru ? "Группа" : "Group")
           : item.resource_type === "CHANNEL" ? (ru ? "Канал" : "Channel")
           : (ru ? "Ресурс" : "Resource");
         return (
@@ -43,7 +46,8 @@ export function ResourceObservations({ resources, controls }: {
               : (ru ? "Не подтверждено" : "Unconfirmed")}</div>
             <div>{ru ? "Администратор" : "Administrator"} — {observed ? permission(item.is_administrator) : unknown}</div>
             <div>{ru ? "Приглашение участников" : "Invite members"} — {observed ? permission(item.can_invite_users) : unknown}</div>
-            {controls && item.role === "SECONDARY" && item.resource_type === "GROUP" &&
+            {controls && item.role === "SECONDARY" &&
+              (item.resource_type === "GROUP" || item.resource_type === "CHANNEL") &&
               (item.state === "STAGED" || item.state === "VERIFIED") &&
               <SecondaryGroup {...controls} resource={item} />}
             {controls && item.resource_type === "GROUP" && observed &&
@@ -89,6 +93,9 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
         onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
       </button>
+      {items && !controls && <p>{ru
+        ? "Чтобы добавить ресурс, активируйте основную группу или супергруппу. Бот должен быть администратором с правом приглашать участников."
+        : "To add a resource, activate the primary group or supergroup with the bot as an administrator allowed to invite members."}</p>}
       {controls && <SecondaryGroup {...controls} />}
       <div aria-live="polite">
         {items === undefined ? (ru ? "Загрузка…" : "Loading…")
