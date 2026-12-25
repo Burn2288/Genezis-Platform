@@ -1,0 +1,153 @@
+"""Run after npm run build. FT selection can change before home.context catches up."""
+from shutil import which
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = 'https://local.invalid/app/'
+A, B = 'ft-project-a', 'ft-project-b'
+CLUB, DRAFT = 'Клуб читателей', 'Фотостудия'
+COMMUNITY = 'ft-community-a'
+
+
+def check(browser, width):
+    active = dict(project_id=A, community_id=COMMUNITY, name=CLUB, state='ACTIVE',
+                  version=2, step='resource', resource_id=None, binding_id=None, links_stale=False,
+                  connection_assurance='DEVICE_ED25519_V1', authority_version=9)
+    draft = dict(project_id=B, community_id='ft-community-b', name=DRAFT, state='STAGED',
+                 version=1, step='project', resource_id=None, binding_id=None, links_stale=False)
+    workspace = dict(version=7, selected_project_id=A, projects=[active, draft])
+    writes, reads, errors = [], [], []
+    page = browser.new_page(locale='ru-RU', viewport=dict(width=width, height=740))
+    page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(5000)
+
+    def serve(route):
+        request = route.request
+        url = urlparse(request.url)
+        path = url.path
+        if url.netloc != 'local.invalid':
+            errors.append('external request')
+            return route.abort()
+        if path.startswith('/app/assets/'):
+            return route.fulfill(path='dist/' + path[5:])
+        if path.startswith('/app/vendor'):
+            return route.fulfill(body='', content_type='application/javascript')
+        if path.startswith('/app/'):
+            return route.fulfill(path='dist/index.html')
+        if path == '/v2/runtime':
+            return route.fulfill(json=dict(environment='pilot', ft_operator_profile=True,
+                                           capabilities=dict(synthetic_personas=False)))
+
+        def ok(result):
+            return route.fulfill(json=dict(request_id='fixture', result=result, correlation_id='fixture'))
+
+        if 'session.read' in path:
+            return ok(dict(subject_id='owner', session_id='fixture', role='member',
+                           purpose='STANDARD', version=1, capability_version=1))
+        if 'preferences.read' in path:
+            return ok(dict(locale='ru', reduced_motion=True, version=1))
+        q = request.post_data_json
+        if 'FT.platform.admin' in path:
+            assert q['operation'] == 'context'
+            return ok(dict(subject_id='owner', global_owner=False, rights=[], spaces=[dict(kind='personal')]))
+        if 'FT.projects' in path:
+            if q == dict(op='list'):
+                reads.append(workspace['selected_project_id'])
+                return ok(workspace)
+            assert request.headers['x-csrf-token'] == 'fixture'
+            op, target = q['op'], q['project_id']
+            assert q == dict(op=op, project_id=target, expected_version=workspace['version'])
+            writes.append((op, target))
+            if op == 'switch':
+                assert target in (A, B)
+                workspace.update(selected_project_id=target, version=workspace['version'] + 1)
+                return ok(workspace)
+            assert op == 'activate' and target == workspace['selected_project_id'] == A
+            return ok(dict(workspace, project_id=A, activation_operation_id='fixture'))
+        if 'home.context' in path:
+            # The legacy context still knows only A, even after switching to B.
+            return ok(dict(subject_id='owner', active_project_id=A, active_community_id=COMMUNITY,
+                           projects=[dict(active, presentation_role='OWNER', default_locale='ru')]))
+        if workspace['selected_project_id'] == A and q.get('scope') == dict(kind='TENANT', tenant_id=A):
+            if 'home.read' in path:
+                assert q['input'] == dict(community_id=COMMUNITY)
+                rights = ['portal.profile.self', 'portal.handle.self']
+                return ok(dict(community_id=COMMUNITY, name=CLUB, description='', publication_state='UNCONFIGURED',
+                               actions=[], grant=dict(state='NONE'), observation='UNKNOWN',
+                               permitted_actions=[dict(command_id=r, resource_id=None) for r in rights]))
+            if 'resource.read' in path or 'binding.list' in path:
+                return ok(dict(items=[]))
+            if 'custody.status' in path:
+                return ok(dict(receipts=[]))
+        errors.append((workspace['selected_project_id'], path, q.get('scope')))
+        route.fulfill(status=403, json={})
+
+    main = page.locator('main')
+
+    def navigate(label):
+        page.get_by_role('button', name=label, exact=True).click()
+        expect(main.get_by_role('heading', level=1, name=label, exact=True)).to_be_visible()
+        page.wait_for_load_state('networkidle')
+
+    def row(name):
+        return main.locator('.ft-project-name').filter(has_text=name)
+
+    page.route('**/*', serve)
+    try:
+        page.goto(BASE)
+        row(CLUB).wait_for()
+        navigate('Проекты')
+        assert not writes
+        row(DRAFT).click()
+        expect(main.get_by_role('heading', name=DRAFT, exact=True)).to_be_visible()
+        activate = main.get_by_role('button', name='Активировать проект', exact=True)
+        expect(activate).to_be_visible()
+        expect(activate).to_be_enabled()
+        if main.get_by_role('button', name='Следующий шаг').count():
+            errors.append('B: Следующий шаг')
+        if main.get_by_role('progressbar').count():
+            errors.append('B: progressbar')
+
+        navigate('Профиль')
+        try:
+            expect(main).to_contain_text(DRAFT)
+        except AssertionError:
+            errors.append('B: missing draft name')
+        if CLUB in main.inner_text():
+            errors.append('B: stale A link')
+        controls = '.at-profile-details, [data-testid="profile-resume-project"], [data-testid="profile-view"]'
+        if main.locator(controls).count():
+            errors.append('B: stale profile controls')
+        assert writes == [('switch', B)], writes
+
+        navigate('Проекты')
+        row(CLUB).wait_for()
+        assert writes == [('switch', B)], writes
+        with page.expect_response(lambda r: 'FT.projects' in r.url and r.request.post_data_json['op'] == 'activate'):
+            row(CLUB).click()
+        page.wait_for_load_state('networkidle')
+        assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
+        navigate('Профиль')
+        expect(main.get_by_role('button', name=CLUB, exact=True)).to_be_visible()
+        before = len(reads)
+        navigate('Проекты')
+        expect(row(DRAFT)).to_contain_text('Черновик')
+        assert A in reads[before:], reads
+        assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
+        print(width, writes, errors)
+        return errors
+    finally:
+        page.context.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=which('chromium'))
+        try:
+            failures = {width: check(browser, width) for width in (320, 384)}
+            assert not any(failures.values()), failures
+            print('PASS personal project switching and draft isolation')
+        finally:
+            browser.close()
