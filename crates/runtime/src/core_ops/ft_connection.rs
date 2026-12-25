@@ -127,6 +127,8 @@ fn current(
         "CR-06.migration.plan.v1" | "CR-06.migration.start.v1" | "CR-06.migration.pause.v1"
         | "CR-06.migration.resume.v1" | "CR-06.migration.cancel.v1" => Some(target),
         "CR-01.resource.register.v1" if target == tenant => None,
+        "CR-01.resource.update.v1" | "CR-09.rule.publish.v1"
+        | "CR-09.rule.disable.v1" | "CR-09.rule.rollback.v1" => Some(target),
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
         "CR-01.binding.stage.v1" => {
             let r = m.custody_receipts.get(target).ok_or(DENIED)?;
@@ -308,6 +310,10 @@ pub(crate) fn execute(
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-01.initial_spaces.publish.v1" {
         super::spaces::policy::ft_publication_intent(state, actor, uow, clock, &request)
+    } else if matches!(env.command_id.as_str(),
+        "CR-09.rule.publish.v1" | "CR-09.rule.disable.v1" | "CR-09.rule.rollback.v1")
+    {
+        super::rule_editor::lifecycle::ft_rule_intent(state, actor, uow, clock, &env.command_id, &request)
     } else {
         super::management_ops::native_management_intent(
             state,

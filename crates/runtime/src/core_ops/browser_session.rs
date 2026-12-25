@@ -3034,6 +3034,10 @@ impl BrowserSessionService {
             "CR-02.preferences.update.v1" => {
                 self.handle_preferences_update(&req_val, meta, &corr).await
             }
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            "CR-01.resource.update.v1" if self.environment == "pilot" && matches!(self.ft_operator_profile(), Ok(true)) => {
+                self.handle_management_contract(child_id, &req_val, meta, &corr).await
+            }
             "CR-01.project.create.v1"
             | "CR-14.assurance.read.v1"
             | "CR-14.assurance.establish.v1"
@@ -4982,10 +4986,21 @@ impl BrowserSessionService {
                 "CR-01.binding.activate.v1"
                     | "CR-01.binding.stage.v1"
                     | "CR-01.resource.register.v1"
+                    | "CR-01.resource.update.v1"
             ) {
                 let receipt = fresh_id("live-management-mutation")
                     .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
-                let outcome = if child_id == "CR-01.resource.register.v1" {
+                let group_update = child_id == "CR-01.resource.update.v1";
+                let outcome = if group_update {
+                    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                    {
+                        management_ops::handle_ft_resource_update(
+                            &mut locked.state, &actor, &uow, &clock, req_val, &receipt,
+                        )?
+                    }
+                    #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+                    return Err(ManagementError::forbidden("FT_GROUP_REQUIRED"));
+                } else if child_id == "CR-01.resource.register.v1" {
                     management_ops::handle_live_resource_register(
                         &mut locked.state,
                         &actor,
@@ -5027,7 +5042,9 @@ impl BrowserSessionService {
                     let (completion, _) = mfa_store::write_op(
                         &mut uow,
                         locked,
-                        if child_id == "CR-01.resource.register.v1" {
+                        if group_update {
+                            "live01.resource.update.v1"
+                        } else if child_id == "CR-01.resource.register.v1" {
                             "live01.resource.register.v1"
                         } else if child_id == "CR-01.binding.stage.v1" {
                             "live01.binding.stage.v1"
@@ -5158,6 +5175,7 @@ impl BrowserSessionService {
                 child_id,
                 "CR-01.custody.intake.v1"
                     | "CR-01.resource.register.v1"
+                    | "CR-01.resource.update.v1"
                     | "CR-01.resource.control.verify.v1"
                     | "CR-01.binding.stage.v1"
                     | "CR-01.binding.activate.v1"

@@ -378,9 +378,13 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     use crate::core_ops::portal::model::PortalCapability;
     use crate::core_ops::spaces::model::SpaceCapability;
     state.portal.grant_capabilities(id, owner, &[PortalCapability::PortalPlanRead]);
-    state.access_queue.grant_capabilities(id, owner, &["access.read"]);
+    // Mirror this new project's AccessManage grant in the queue and spaces.
+    // Overrides remain separate. No member receives these rights on invitation.
+    state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide"]);
     state.spaces.grant_capabilities(id, owner, &[
         SpaceCapability::SpaceList,
+        SpaceCapability::GrantRead,
+        SpaceCapability::AccessManage,
         SpaceCapability::CommunityInitialSpacesRead,
         SpaceCapability::CommunityInitialSpacesPublish,
     ]);
@@ -560,7 +564,15 @@ mod tests {
             assert!(state.spaces.has_capability(&id, OWNER, cap));
             assert!(!state.spaces.has_capability(&id, "foreign", cap));
         }
-        assert!(!state.spaces.has_capability(&id, OWNER, Space::AccessManage));
+        for cap in [Space::GrantRead, Space::AccessManage] {
+            assert!(state.spaces.has_capability(&id, OWNER, cap));
+            assert!(!state.spaces.has_capability(&id, "foreign", cap));
+            assert!(!state.spaces.has_capability("other", OWNER, cap));
+            state.spaces.revoke_capability(&id, OWNER, cap);
+        }
+        assert!(state.access_queue.has_capability(&id, OWNER, "request.decide"));
+        assert!(!state.access_queue.has_capability(&id, "foreign", "request.decide"));
+        state.access_queue.revoke_capability(&id, OWNER, "request.decide");
         for cap in Rule::ALL {
             assert!(state.rule_editor.has_capability(&id, OWNER, cap));
             assert!(!state.rule_editor.has_capability(&id, "foreign", cap));
@@ -579,6 +591,9 @@ mod tests {
         }
         activate_personal(&mut state, OWNER, &id, 2, 12).unwrap();
         assert!(!state.spaces.has_capability(&id, OWNER, SpaceList));
+        assert!(!state.spaces.has_capability(&id, OWNER, Space::AccessManage));
+        assert!(!state.spaces.has_capability(&id, OWNER, Space::GrantRead));
+        assert!(!state.access_queue.has_capability(&id, OWNER, "request.decide"));
         assert!(!state.rule_editor.has_capability(&id, OWNER, Rule::RuleRollback));
         assert!(!state.spaces.has_capability(&id, OWNER, Space::CommunityInitialSpacesPublish));
         assert!(!state.access_queue.has_capability(&id, OWNER, "access.read"));
