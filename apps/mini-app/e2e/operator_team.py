@@ -60,7 +60,19 @@ with sync_playwright() as pw:
         if 'FT.connection' in path:
             req = q['request']
             assert req['scope'] == SCOPE and 'security_references' not in req
-            if q['command_id'] == 'CR-12.capability.invite.v1':
+            if mode in ('role', 'limit', 'remove'):
+                if q['command_id'] == 'CR-12.capability.revoke.v1':
+                    assert req['input']['target_kind'] == 'CAPABILITY'
+                    assert req['input']['capability_grant_id'] == 'leaf'
+                    assert req['expected_version'] == 7
+                else:
+                    assert q['command_id'] == 'CR-12.capability.invite.v1'
+                    expected = dict(recipient_selector='subj-tg-555', role_label='MODERATOR',
+                                    capabilities=['project.read'])
+                    if mode == 'limit':
+                        expected.update(role_label='MEMBER', resource_id='group-1')
+                    assert req['input'] == expected
+            elif q['command_id'] == 'CR-12.capability.invite.v1':
                 assert req['input'] == dict(recipient_selector='subj-tg-222', role_label='MODERATOR',
                                             capabilities=['team.read'], resource_id='group-1')
             else:
@@ -71,7 +83,7 @@ with sync_playwright() as pw:
                 return route.fulfill(status=403, json={})
             if q['op'] == 'confirm':
                 confirmed.append(req)
-                return ok(dict(challenge_id='fixture', expires_at=4070908800, enrolling=not invitations))
+                return ok(dict(challenge_id='fixture', expires_at=4070908800, enrolling=len(checks) == 2))
             assert q['op'] == 'prove' and q['signature'] and q['request'] == confirmed[-1]
             return ok(dict(proof_id='fixture-proof', expires_at=4070908800))
         assert q['scope'] == SCOPE
@@ -84,6 +96,15 @@ with sync_playwright() as pw:
                                   dict(resource_id='off', name='Отключена', community_id=COMMUNITY, state='STAGED')]))
         if 'capability.invite' in path or 'capability.revoke' in path:
             assert q == dict(confirmed[-1], security_references=dict(proof_id='fixture-proof'))
+            if mode in ('role', 'limit', 'remove'):
+                if 'capability.revoke' in path:
+                    members.pop()
+                    return ok(dict(id='leaf', version=8, state='REVOKED', target_kind='CAPABILITY'))
+                invitations.append(dict(id='replacement', version=1, recipient_subject_id='subj-tg-555',
+                    inviter_subject_id=actor, role_label=q['input']['role_label'], state='PENDING',
+                    resource_id=q['input'].get('resource_id'), capabilities=['project.read'],
+                    expires_at='2099-04-02T12:00:00Z'))
+                return ok(invitations[0])
             if 'capability.invite' in path:
                 invitations.append(dict(id='pending', version=1, recipient_subject_id='subj-tg-222',
                     inviter_subject_id=actor, role_label='MODERATOR', state='PENDING', resource_id='group-1',
@@ -158,6 +179,30 @@ with sync_playwright() as pw:
     click('Подтвердить отмену')
     expect(main).to_contain_text('Приглашение отменено.')
     assert not invitations and checks == ['confirm', 'confirm', 'prove', 'confirm', 'prove']
+    rights.append('project.read')
+    for mode, action in [('role', 'Сменить роль'), ('limit', 'Ограничить доступ'), ('remove', 'Отозвать доступ')]:
+        members.append(dict(subject_id='subj-tg-555', role_label='MEMBER', state='ACTIVE',
+                            capabilities=['project.read'], grants=[dict(grant_id='leaf', version=7,
+                            resource_id=None, delegable=False)]))
+        click('Обновить')
+        main.get_by_text('Telegram № 555', exact=True).click()
+        click(action)
+        if mode == 'limit':
+            expect(main.get_by_role('button', name='Проверить устройство')).to_be_disabled()
+            main.get_by_label('Ограничить область').select_option('group-1')
+        click('Проверить устройство')
+        expect(main).to_contain_text('сразу потеряет доступ')
+        assert len(members) == 2
+        click('Подтвердить отзыв')
+        expect(main).to_contain_text('Доступ отозван.')
+        assert len(members) == 1
+        if mode != 'remove':
+            expect(main).to_contain_text('Отправить новое приглашение')
+            click('Проверить возможность приглашения')
+            click('Подтвердить и отправить')
+            expect(main).to_contain_text(TENANT + '/replacement')
+            invitations.clear()
+    mode = 'ready'
     for key, who, expires in [('other', 'subj-tg-222', '2099'), ('old', actor, '2020'), ('mine', actor, '2099')]:
         invitations.append(dict(id=key, recipient_subject_id=who, inviter_subject_id=actor if key == 'other' else 'subj-tg-333',
                                 role_label='MEMBER', state='PENDING', version=1, capabilities=['team.read'],

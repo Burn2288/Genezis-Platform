@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { isApiError } from "../api/client";
+import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
 import { readResources, invitationAddress, cancelInvitation, cancelInvitationCommand, cancelInvitationRequest, acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
-import type { ManagedResourceItem, TeamInvitationItem, TeamListResult } from "../api/types";
+import type { TeamMemberItem, CapabilityRevokeResult, ManagedResourceItem, TeamInvitationItem, TeamListResult } from "../api/types";
 import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
@@ -264,6 +264,8 @@ function Roster({
   const [team, setTeam] = useState<TeamListResult>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceError, setResourceError] = useState(false);
+  const [replacement, replace] = useState<Replacement>();
+  const [revoked, setRevoked] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const resourceName = (id: string) => resources.find(r => r.resource_id === id)?.name ??
     (locale === "ru" ? "Ограниченный доступ к ресурсу" : "Resource-only access");
@@ -279,6 +281,8 @@ function Roster({
     setBusy(true);
     setSentInvite(false);
     setCancelled(false);
+    setRevoked(false);
+    replace(undefined);
     setResources([]);
     setResourceError(false);
     const messagesAfterAccept: Notice[] = accepted ? ["accepted"] : [];
@@ -297,6 +301,7 @@ function Roster({
         }).catch(() => { if (request === seq.current) setResourceError(true); });
       }
       setNow(Date.now());
+      return result;
     } catch (err) {
       if (request !== seq.current) return;
       setTeam(undefined);
@@ -528,15 +533,25 @@ function Roster({
                 ) : (
                   !m.grants.some(g => g.resource_id) && <p>{copy.none}</p>
                 )}
+                {!busy && !replacement && <MemberAccess key={JSON.stringify([tenantId, m.grants])}
+                  team={team} subject={subject} member={m} resources={resources}
+                  done={async next => {
+                    const updated = await refresh();
+                    if (updated && !updated.members.some(item => item.subject_id === m.subject_id && item.state === "ACTIVE")) {
+                      setRevoked(true);
+                      replace(next);
+                    }
+                  }} />}
               </details>
             ))}
           </section>
+          {revoked && <p role="status">{locale === "ru" ? "Доступ отозван." : "Access revoked."}</p>}
           {cancelled && <p role="status">{locale === "ru" ? "Приглашение отменено." : "Invitation cancelled."}</p>}
           {sentInvite && <p role="status">{locale === "ru"
             ? "Приглашение отправлено. Права появятся после принятия."
             : "Invitation sent. Permissions take effect after acceptance."}</p>}
           {!busy && teamInviteOptions(team, subject).length > 0 && (
-            <TeamInvite team={team} resources={resources} resourceError={resourceError} subject={subject} lock={value => {
+            <TeamInvite key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceError={resourceError} subject={subject} lock={value => {
               writing.current = value;
             }} sent={async () => {
               await refresh();
@@ -563,7 +578,8 @@ function Roster({
   );
 }
 
-function TeamInvite({ team, resources, resourceError, subject, lock, sent }: {
+function TeamInvite({ team, resources, resourceError, subject, lock, sent, replacement }: {
+  replacement?: Replacement;
   resources: ManagedResourceItem[];
   resourceError: boolean;
   team: TeamListResult;
@@ -573,10 +589,10 @@ function TeamInvite({ team, resources, resourceError, subject, lock, sent }: {
 }) {
   const { locale } = useI18n();
   const ru = locale === "ru";
-  const [number, change] = useState("");
-  const [role, choose] = useState("MEMBER");
-  const [resource, pick] = useState("");
-  const [selected, select] = useState<string[]>([]);
+  const [number, change] = useState(replacement?.recipient.slice(8) ?? "");
+  const [role, choose] = useState(replacement?.role ?? "MEMBER");
+  const [resource, pick] = useState(replacement?.scope ?? "");
+  const [selected, select] = useState<string[]>(replacement?.capabilities ?? []);
   const [message, report] = useState("");
   const [waiting, wait] = useState(false);
   const [unknown, block] = useState(false);
@@ -641,12 +657,13 @@ function TeamInvite({ team, resources, resourceError, subject, lock, sent }: {
     }
   }
   return (
-    <details className="at-box">
-      <summary style={summary}>{ru ? "Роль и права нового участника" : "New member role and permissions"}</summary>
+    <details className="at-box" open={replacement ? true : undefined}>
+      <summary style={summary}>{replacement ? (ru ? "Отправить новое приглашение" : "Send a replacement invitation")
+        : (ru ? "Роль и права нового участника" : "New member role and permissions")}</summary>
       <form style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
         <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
           : "Roles grant no permissions. Selected permissions apply after acceptance."}</p>
-        <fieldset disabled={waiting || unknown || !!pending} style={stack}>
+        <fieldset disabled={!!replacement || waiting || unknown || !!pending} style={stack}>
           <label>{ru ? "Номер пользователя Telegram" : "Telegram user ID"}
             <input required inputMode="numeric" pattern="[1-9][0-9]{0,15}" maxLength={16}
               autoComplete="off" value={number} onChange={e => change(e.target.value)} />
@@ -676,7 +693,8 @@ function TeamInvite({ team, resources, resourceError, subject, lock, sent }: {
         <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
           : "Assigning an administrator or delegating access management requires separate approval."}</p>
         {message && <p role="status">{message}</p>}
-        <button disabled={waiting || unknown || existing || !resource || !selected.length || !number}>
+        <button disabled={waiting || unknown || existing || !resource || !selected.length || !number ||
+          (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
           {pending?.challenge.enrolling
             ? (ru ? "Привязать устройство и отправить" : "Link device and send")
             : pending ? (ru ? "Подтвердить и отправить" : "Confirm and send")
@@ -755,4 +773,135 @@ function CancelInvitation({ tenant, subject, invitation, done }: {
         : (ru ? "Не удалось подтвердить отмену. Обновите команду." : "Cancellation not confirmed. Refresh the team.")}</p>}
     </>
   );
+}
+
+type Replacement = {
+  recipient: string;
+  role: string;
+  scope: string;
+  capabilities: string[];
+};
+
+function MemberAccess({ team, member, subject, resources, done }: {
+  team: TeamListResult;
+  member: TeamMemberItem;
+  subject: string;
+  resources: ManagedResourceItem[];
+  done: (next?: Replacement) => Promise<void>;
+}) {
+  const { locale } = useI18n();
+  const ru = locale === "ru";
+  const [mode, change] = useState<"role" | "limit" | "remove">();
+  const [scope, pick] = useState("*");
+  const [caps, select] = useState([...member.capabilities]);
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState<"unknown" | "denied">();
+  const [pending, review] = useState<{
+    request: ReturnType<typeof revokeRequest>;
+    challenge: Awaited<ReturnType<typeof confirmDevice>>;
+  }>();
+  const live = useRef(false);
+  const writing = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    return () => { live.current = false; };
+  }, []);
+  const grant = member.grants[0];
+  const allowed = teamInviteOptions(team, subject);
+  if (!allowed.length || member.state !== "ACTIVE" || member.subject_id === subject ||
+      !["MEMBER", "MODERATOR"].includes(member.role_label) || member.grants.length !== 1 ||
+      !grant.grant_id || grant.delegable !== false || !Number.isSafeInteger(grant.version) ||
+      grant.version < 1 || member.capabilities.includes("capability.delegate")) return null;
+
+  // A team row only describes the exact project permissions for a single
+  // project grant. Never turn an opaque resource grant into project rights.
+  const replaceable = grant.resource_id === null && /^subj-tg-[1-9][0-9]{0,15}$/.test(member.subject_id) &&
+    member.capabilities.length > 0 && member.capabilities.every(c => allowed.includes(c) && rights[c]);
+  const other = member.role_label === "MEMBER" ? "MODERATOR" : "MEMBER";
+  const valid = mode === "remove" || (replaceable && (mode === "role" ||
+    (mode === "limit" && caps.length > 0 && (scope === "*" ? caps.length < member.capabilities.length :
+      resources.some(r => r.resource_id === scope)))));
+  function revokeRequest() {
+    return {
+      request_id: newRequestId("cap-rev"), idempotency_key: newIdempotencyKey("cap-rev"),
+      scope: { kind: "TENANT", tenant_id: team.project_id }, expected_version: grant.version,
+      input: { target_kind: "CAPABILITY", capability_grant_id: grant.grant_id,
+        reason: mode === "role" ? "Replace role" : mode === "limit" ? "Restrict access" : "Remove access" },
+    };
+  }
+  async function revoke() {
+    if (!valid || writing.current || error === "unknown") return;
+    writing.current = true;
+    wait(true);
+    fail(undefined);
+    let sent = false;
+    try {
+      if (!pending) {
+        const request = revokeRequest();
+        const device = await prepareDevice(subject, team.project_id);
+        if (!device.saved || !live.current) throw Error();
+        const challenge = await confirmDevice(device, cancelInvitationCommand, request);
+        if (challenge.enrolling) throw Error();
+        if (live.current) review({ request, challenge });
+        return;
+      }
+      const { request, challenge } = pending;
+      review(undefined);
+      const proof = await proveDevice(challenge.device, cancelInvitationCommand, request,
+        challenge.challenge, challenge.expires, () => live.current);
+      if (!live.current || !proof || Date.now() >= challenge.expires) throw Error();
+      sent = true;
+      const { result } = await callContract<CapabilityRevokeResult>(cancelInvitationCommand,
+        { ...request, security_references: { proof_id: proof } }, { mutation: true });
+      if (result.target_kind !== "CAPABILITY" || result.state !== "REVOKED" ||
+          result.id !== grant.grant_id || result.version !== grant.version + 1) throw Error();
+      if (live.current) await done(mode === "remove" ? undefined : {
+        recipient: member.subject_id, role: mode === "role" ? other : member.role_label,
+        scope: mode === "role" ? "*" : scope,
+        capabilities: mode === "role" ? [...member.capabilities] : caps,
+      });
+    } catch (err) {
+      if (live.current) fail(sent && (!isApiError(err) || err.offline || err.unknown) ? "unknown" : "denied");
+    } finally {
+      writing.current = false;
+      if (live.current) wait(false);
+    }
+  }
+  return <div style={stack}>
+    {!mode ? <>
+      {replaceable && <button onClick={() => change("role")}>{ru ? "Сменить роль" : "Change role"}</button>}
+      {replaceable && (member.capabilities.length > 1 || resources.length > 0) &&
+        <button onClick={() => change("limit")}>{ru ? "Ограничить доступ" : "Restrict access"}</button>}
+      <button onClick={() => change("remove")}>{ru ? "Отозвать доступ" : "Revoke access"}</button>
+    </> : <>
+      {mode === "role" && <p>{ru ? "Новая роль" : "New role"} · {roles[other][locale]}</p>}
+      {mode === "limit" && <fieldset style={stack} disabled={busy || !!pending || error === "unknown"}>
+        <legend>{ru ? "Оставить права" : "Keep permissions"}</legend>
+        {member.capabilities.map(c => <label key={c}>
+          <input type="checkbox" checked={caps.includes(c)} onChange={e =>
+            select(e.target.checked ? [...caps, c] : caps.filter(v => v !== c))} />
+          {rights[c][locale]}
+        </label>)}
+        <label>{ru ? "Ограничить область" : "Limit scope"}
+          <select value={scope} onChange={e => pick(e.target.value)}>
+            <option value="*">{messages[locale].wholeProject}</option>
+            {resources.map(r => <option key={r.resource_id} value={r.resource_id}>{r.name}</option>)}
+          </select>
+        </label>
+      </fieldset>}
+      <p>{ru ? "После подтверждения участник сразу потеряет доступ к проекту." :
+        "The member will lose project access immediately after confirmation."}</p>
+      {mode !== "remove" && <p>{ru ?
+        "Затем отправьте новое приглашение. Доступ восстановится только после принятия нового кода." :
+        "Then send a new invitation. Access resumes only after the new code is accepted."}</p>}
+      <button disabled={busy || !valid || error === "unknown"} onClick={() => void revoke()}>
+        {pending ? (ru ? "Подтвердить отзыв" : "Confirm revocation") : (ru ? "Проверить устройство" : "Check device")}
+      </button>
+      <button disabled={busy || error === "unknown"} onClick={() => { review(undefined); change(undefined); fail(undefined); }}>
+        {ru ? "Назад" : "Back"}
+      </button>
+      {error && <p role="alert">{error === "unknown" ? messages[locale].unknown :
+        ru ? "Не удалось подтвердить отзыв. Обновите команду." : "Revocation not confirmed. Refresh the team."}</p>}
+    </>}
+  </div>;
 }
