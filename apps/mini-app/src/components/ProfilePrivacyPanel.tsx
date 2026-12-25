@@ -502,3 +502,212 @@ function ProfilePrivacyForm({
 }
 
 export default ProfilePrivacyPanel;
+type PersonalPrivacyProps = Pick<
+  ProfilePrivacyPanelProps,
+  | "locale"
+  | "busy"
+  | "ownProfile"
+  | "onCreateProfile"
+  | "onUpdateProfile"
+  | "onPublishProfile"
+  | "onWithdrawProfile"
+  | "onDeleteProfile"
+>;
+
+export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
+  const { ownProfile: profile, busy, locale } = props;
+  const ru = locale === "ru";
+  const [name, rename] = useState(profile?.display_name ?? "");
+  const [bio, describe] = useState(profile?.bio ?? "");
+  const [audience, setAudience] = useState<"COMMUNITY" | "PUBLIC">("COMMUNITY");
+  const [shareName, setShareName] = useState(false);
+  const [shareBio, setShareBio] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const fields = [...(shareName ? ["display_name"] : []), ...(shareBio ? ["bio"] : [])];
+  const visible = profile && profile.visibility !== "PRIVATE";
+  const changed =
+    name.trim() !== (profile?.display_name ?? "") || bio.trim() !== (profile?.bio ?? "");
+  const nameLabel = ru ? "Отображаемое имя" : "Display name";
+  const bioLabel = ru ? "О себе" : "About me";
+  const community = ru ? "Участники сообщества" : "Community members";
+  const everyone = ru ? "Все" : "Everyone";
+  const shared = profile?.published_fields
+    .map((field) => {
+      if (field === "display_name") return nameLabel;
+      if (field === "bio") return bioLabel;
+      return ru ? "Значок" : "Badge";
+    })
+    .join(", ");
+
+  return (
+    <section className="stack-sm" data-testid="profile-privacy-panel">
+      <h3>{ru ? "Личные данные" : "Profile details"}</h3>
+      <p className="text-sm" data-testid="profile-visibility">
+        {!profile
+          ? ru
+            ? "Профиль необязателен. После создания данные видны только вам."
+            : "A profile is optional. Only you can see it until you choose to share."
+          : visible
+            ? `${profile.visibility === "PUBLIC" ? everyone : community} · ${shared}`
+            : ru
+              ? "Видно только вам"
+              : "Only you can see this profile"}
+      </p>
+      <label>
+        {nameLabel}
+        <input
+          className="field-input"
+          data-testid="profile-name-input"
+          disabled={busy}
+          maxLength={2048}
+          value={name}
+          onChange={(e) => rename(e.target.value)}
+        />
+      </label>
+      <label>
+        {bioLabel}
+        <textarea
+          className="field-input"
+          data-testid="profile-bio-input"
+          disabled={busy}
+          rows={2}
+          maxLength={2048}
+          value={bio}
+          onChange={(e) => describe(e.target.value)}
+        />
+      </label>
+      {visible && changed && (
+        <p className="text-sm">
+          {ru
+            ? "Изменения открытых полей будут видны сразу после сохранения."
+            : "Changes to shared fields will be visible when you save."}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary"
+        data-testid={profile ? "profile-save-btn" : "profile-create-btn"}
+        disabled={busy || !changed}
+        onClick={() => {
+          const save = profile ? props.onUpdateProfile : props.onCreateProfile;
+          save({ displayName: name.trim(), bio: bio.trim() });
+        }}
+      >
+        {profile
+          ? ru
+            ? "Сохранить"
+            : "Save changes"
+          : ru
+            ? "Создать закрытый профиль"
+            : "Create private profile"}
+      </button>
+      {profile && (
+        <>
+          <label>
+            {ru ? "Кому показать" : "Share with"}
+            <select
+              className="field-select"
+              data-testid="profile-audience-select"
+              value={audience}
+              disabled={busy}
+              onChange={(e) => {
+                setAudience(e.target.value === "PUBLIC" ? "PUBLIC" : "COMMUNITY");
+                setShareName(false);
+                setShareBio(false);
+              }}
+            >
+              <option value="COMMUNITY">{community}</option>
+              <option value="PUBLIC">{everyone}</option>
+            </select>
+          </label>
+          <p className="text-sm">
+            {changed
+              ? ru
+                ? "Перед публикацией сохраните изменения."
+                : "Save your changes before sharing."
+              : COPY[locale].selectionHint}
+          </p>
+          <label className="self-choice">
+            <input
+              type="checkbox"
+              data-testid="profile-share-name"
+              checked={shareName}
+              disabled={busy || !profile.display_name}
+              onChange={(e) => setShareName(e.target.checked)}
+            />
+            {nameLabel}
+          </label>
+          <label className="self-choice">
+            <input
+              type="checkbox"
+              data-testid="profile-share-bio"
+              checked={shareBio}
+              disabled={busy || !profile.bio}
+              onChange={(e) => setShareBio(e.target.checked)}
+            />
+            {bioLabel}
+          </label>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="profile-publish-btn"
+            disabled={busy || changed || !fields.length}
+            onClick={() => {
+              if (busy || changed || !fields.length) return;
+              props.onPublishProfile({ publishedFields: fields, visibility: audience });
+            }}
+          >
+            {ru ? "Опубликовать выбранное" : "Share selected fields"}
+          </button>
+          {visible && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              data-testid="profile-withdraw-btn"
+              disabled={busy}
+              onClick={props.onWithdrawProfile}
+            >
+              {ru ? "Скрыть профиль" : "Make private"}
+            </button>
+          )}
+          {deleting ? (
+            <>
+              <p>
+                {ru
+                  ? "Удалить данные профиля? Аккаунт и имя пользователя сохранятся."
+                  : "Delete profile details? Your account and username will stay."}
+              </p>
+              <button
+                type="button"
+                className="btn btn-danger"
+                data-testid="profile-delete-confirm"
+                disabled={busy}
+                onClick={() => props.onDeleteProfile("USER_REQUESTED_DELETE")}
+              >
+                {ru ? "Подтвердить удаление" : "Confirm deletion"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy}
+                onClick={() => setDeleting(false)}
+              >
+                {ru ? "Отмена" : "Cancel"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              data-testid="profile-delete-btn"
+              disabled={busy}
+              onClick={() => setDeleting(true)}
+            >
+              {ru ? "Удалить профиль" : "Delete profile"}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

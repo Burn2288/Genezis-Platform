@@ -31,9 +31,11 @@ import {
   type ProfileLookupResult,
 } from "../api/portal";
 import type { ApiError } from "../api/types";
-import { HandleRegistryPanel } from "../components/HandleRegistryPanel";
+import { useHome } from "../state/homeContext";
+import { useSession } from "../state/sessionContext";
+import { HandleRegistryPanel, PersonalHandlePanel } from "../components/HandleRegistryPanel";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { ProfilePrivacyPanel } from "../components/ProfilePrivacyPanel";
+import { ProfilePrivacyPanel, PersonalPrivacyPanel } from "../components/ProfilePrivacyPanel";
 import {
   ErrorState,
   LoadingState,
@@ -61,6 +63,340 @@ function normalizeHandleKey(handle: string): string {
 }
 
 export function ProfileView(props: PortalScreenProps) {
+  const session = useSession();
+  if (!session.operatorUI) return <LegacyProfileView {...props} />;
+  return (
+    <PersonalProfileView
+      {...props}
+      key={JSON.stringify([session.sessionKey, props.subjectId, props.activeTenantId])}
+    />
+  );
+}
+
+const personalMessages = {
+  loading: ["Загружаем профиль…", "Loading profile…"],
+  denied: ["Данные профиля сейчас недоступны.", "Profile details are unavailable."],
+  failed: [
+    "Не удалось загрузить данные. Попробуйте ещё раз.",
+    "Could not load details. Try again.",
+  ],
+  retry: ["Обновить", "Refresh"],
+  conflict: [
+    "Данные изменились. Проверьте их перед повторной попыткой.",
+    "Details changed. Review them before trying again.",
+  ],
+  unknown: [
+    "Результат неизвестен. Обновите данные перед повторной попыткой.",
+    "The outcome is unknown. Refresh before trying again.",
+  ],
+  unavailable: [
+    "Имя уже занято или временно недоступно.",
+    "This username is taken or temporarily unavailable.",
+  ],
+  limit: ["Слишком много проверок. Попробуйте позже.", "Too many checks. Try again later."],
+  invalid: ["Проверьте введённые данные.", "Check the details you entered."],
+  created: ["Профиль создан. Данные видны только вам.", "Private profile created."],
+  saved: ["Изменения сохранены.", "Changes saved."],
+  shared: ["Выбранные поля опубликованы.", "Selected fields shared."],
+  hidden: ["Профиль скрыт.", "Profile is private."],
+  deleted: ["Данные профиля удалены.", "Profile details deleted."],
+  claimed: ["Имя закреплено за вами.", "Username claimed."],
+  released: ["Имя освобождено.", "Username released."],
+} as const;
+type PersonalMessage = keyof typeof personalMessages;
+type PersonalData = Pick<
+  PortalProjectionResult,
+  "state_version" | "permitted_actions" | "own_profile" | "handle_records"
+>;
+
+function PersonalProfileView({ locale, activeTenantId: tenant, subjectId }: PortalScreenProps) {
+  const home = useHome();
+  const session = useSession();
+  const text = (key: PersonalMessage) => personalMessages[key][locale === "ru" ? 0 : 1];
+  const validContext = Boolean(
+    tenant &&
+      subjectId &&
+      session.subjectId === subjectId &&
+      session.authenticated &&
+      home.viewState === "READY" &&
+      !home.lastError &&
+      !home.isOffline &&
+      home.homeContext?.subject_id === subjectId &&
+      home.homeContext.active_project_id === tenant &&
+      home.activeProject?.project_id === tenant,
+  );
+  const [data, setData] = useState<PersonalData | null>(null);
+  const [availability, setAvailability] = useState<HandleAvailabilityResult | null>(null);
+  const [failure, fail] = useState<PersonalMessage | null>(null);
+  const [feedback, notify] = useState<PersonalMessage | null>(null);
+  const [busy, wait] = useState(false);
+  const active = useRef<AbortController | null>(null);
+
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        const { result } = await fetchPortalProjection(tenant, { signal });
+        if (signal.aborted) return;
+        if (
+          result.tenant_id !== tenant ||
+          result.subject_id !== subjectId ||
+          !Array.isArray(result.permitted_actions) ||
+          !Number.isSafeInteger(result.state_version) ||
+          result.state_version < 0
+        )
+          throw Error();
+        const rights = result.permitted_actions;
+        const profile = rights.includes("portal.profile.self") ? result.own_profile : null;
+        if (
+          profile &&
+          (profile.subject_id !== subjectId ||
+            (profile.tenant_id && profile.tenant_id !== tenant) ||
+            !Array.isArray(profile.published_fields) ||
+            !Number.isSafeInteger(profile.version) ||
+            profile.version < 1 ||
+            !["PRIVATE", "COMMUNITY", "PUBLIC"].includes(profile.visibility))
+        )
+          throw Error();
+        const records = rights.includes("portal.handle.self") ? result.handle_records : [];
+        const own = records.filter(
+          (h) =>
+            h.owner_subject_id === subjectId &&
+            h.state === "CLAIMED" &&
+            Number.isSafeInteger(h.version) &&
+            h.version > 0 &&
+            Number.isSafeInteger(h.generation) &&
+            h.generation > 0,
+        );
+        setData({
+          state_version: result.state_version,
+          permitted_actions: rights,
+          own_profile: profile?.deleted ? null : profile,
+          handle_records: own,
+        });
+      } catch (err) {
+        if (signal.aborted) return;
+        setData(null);
+        fail(isApiError(err) && [403, 404].includes(err.httpStatus ?? 0) ? "denied" : "failed");
+      }
+    },
+    [tenant, subjectId],
+  );
+
+  const refresh = useCallback(() => {
+    if (!validContext || active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    wait(false);
+    setData(null);
+    setAvailability(null);
+    fail(null);
+    notify(null);
+    void load(controller.signal).finally(() => {
+      if (active.current === controller) active.current = null;
+    });
+  }, [validContext, load]);
+
+  useEffect(() => {
+    refresh();
+    return () => {
+      active.current?.abort();
+      active.current = null;
+    };
+  }, [refresh]);
+
+  async function run(action: (signal: AbortSignal) => Promise<unknown>, success?: PersonalMessage) {
+    if (!validContext || !data || active.current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    active.current = controller;
+    wait(true);
+    fail(null);
+    notify(null);
+    setAvailability(null);
+    try {
+      await action(signal);
+      if (signal.aborted || !success) return;
+      notify(success);
+      await load(signal);
+    } catch (err) {
+      if (signal.aborted) return;
+      if (!isApiError(err) || err.unknown || err.offline || (err.httpStatus ?? 0) >= 500) {
+        fail("unknown");
+        setData(null);
+      } else if (err.httpStatus === 403 || err.httpStatus === 401) {
+        fail("denied");
+        setData(null);
+      } else if (err.httpStatus === 429) fail("limit");
+      else if (["HANDLE_ALREADY_CLAIMED", "HANDLE_QUARANTINED"].includes(err.code))
+        fail("unavailable");
+      else if (err.httpStatus === 409 || isVersionConflictCode(err.code)) {
+        fail("conflict");
+        await load(signal);
+      } else fail("invalid");
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        wait(false);
+      }
+    }
+  }
+
+  const profile = data?.own_profile;
+  const canProfile = data?.permitted_actions.includes("portal.profile.self");
+  const canHandle = data?.permitted_actions.includes("portal.handle.self");
+  return (
+    <section
+      data-testid="profile-view"
+      className="stack-md personal-data"
+      style={{ overflowWrap: "anywhere" }}
+    >
+      <style>{`
+      .personal-data :is(input,textarea,select,button) {font:inherit;max-width:100%;width:100%;min-height:46px;white-space:normal}
+      .personal-data .self-choice {display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+      .personal-data .self-choice input {margin:0;padding:0;flex:0 0 22px;width:22px;min-height:22px;height:22px;accent-color:var(--accent-primary)}
+      .personal-data .btn-secondary {background:var(--accent-soft);color:var(--accent-primary)}
+      .personal-data .btn-ghost {background:transparent;color:var(--ink-secondary)}
+      .personal-data .btn-danger {background:#b42318;color:white}
+      .personal-data section + section {border-top:1px solid var(--border-strong);padding-top:16px}
+    `}</style>
+      {!validContext ? (
+        <p role="status">{text("denied")}</p>
+      ) : (
+        <>
+          {failure && (
+            <p role="alert" data-testid="profile-error">
+              {text(failure)}
+            </p>
+          )}
+          {feedback && (
+            <p role="status" data-testid="profile-feedback">
+              {text(feedback)}
+            </p>
+          )}
+          {!data && !failure && <p role="status">{text("loading")}</p>}
+          {data && !canProfile && !canHandle && <p role="status">{text("denied")}</p>}
+          {data && canProfile && (
+            <PersonalPrivacyPanel
+              key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
+              locale={locale}
+              busy={busy}
+              ownProfile={profile ?? null}
+              onCreateProfile={(values) =>
+                !profile &&
+                void run(
+                  (signal) =>
+                    createProfile(tenant, {
+                      ...values,
+                      optIn: true,
+                      expectedVersion: Math.max(1, data.state_version),
+                      signal,
+                    }),
+                  "created",
+                )
+              }
+              onUpdateProfile={(values) =>
+                profile &&
+                void run(
+                  (signal) =>
+                    updateProfile(tenant, { ...values, expectedVersion: profile.version, signal }),
+                  "saved",
+                )
+              }
+              onPublishProfile={(values) =>
+                profile &&
+                values.publishedFields.length > 0 &&
+                void run(
+                  (signal) =>
+                    publishProfile(tenant, { ...values, expectedVersion: profile.version, signal }),
+                  "shared",
+                )
+              }
+              onWithdrawProfile={() =>
+                profile &&
+                void run(
+                  (signal) => withdrawProfile(tenant, { expectedVersion: profile.version, signal }),
+                  "hidden",
+                )
+              }
+              onDeleteProfile={(reasonCode) =>
+                profile &&
+                void run(
+                  (signal) =>
+                    deleteProfile(tenant, { reasonCode, expectedVersion: profile.version, signal }),
+                  "deleted",
+                )
+              }
+            />
+          )}
+          {data && canHandle && (
+            <PersonalHandlePanel
+              key={JSON.stringify(data.handle_records.map((record) => record.reservation_id))}
+              locale={locale}
+              busy={busy}
+              subjectId={subjectId}
+              handleRecords={data.handle_records}
+              availabilityResult={availability}
+              clearAvailability={() => setAvailability(null)}
+              onCheckAvailability={(handle) =>
+                void run(async (signal) => {
+                  const { result } = await checkHandleAvailability(tenant, handle, signal);
+                  if (!signal.aborted && result.normalized_handle === handle)
+                    setAvailability(result);
+                })
+              }
+              onClaimHandle={(handle) => {
+                if (
+                  availability?.normalized_handle !== handle ||
+                  !availability.available ||
+                  availability.status_code !== "AVAILABLE"
+                )
+                  return;
+                void run(
+                  (signal) =>
+                    claimHandle(tenant, {
+                      handle,
+                      expectedVersion: Math.max(1, data.state_version),
+                      signal,
+                    }),
+                  "claimed",
+                );
+              }}
+              onReleaseHandle={(handle, generation) => {
+                const own = data.handle_records.find(
+                  (h) => h.normalized_handle === handle && h.generation === generation,
+                );
+                if (own)
+                  void run(
+                    (signal) =>
+                      releaseHandle(tenant, {
+                        handle,
+                        generation,
+                        expectedVersion: own.version,
+                        signal,
+                      }),
+                    "released",
+                  );
+              }}
+            />
+          )}
+          {(failure || data) && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={busy}
+              data-testid="profile-refresh-btn"
+              onClick={refresh}
+            >
+              {text("retry")}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function LegacyProfileView(props: PortalScreenProps) {
   const { locale, activeTenantId, subjectId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
