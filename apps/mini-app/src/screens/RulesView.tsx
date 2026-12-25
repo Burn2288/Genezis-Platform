@@ -11,13 +11,14 @@
  * without overwriting unsupported predicates, resets
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
+import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
 import { isApiError, newRequestId } from "../api/client";
 import {
   disableRuleVersion,
   fetchRuleProjection,
-  mintRuleStepUpProof,
+  mintRuleStepUpProof, personalRuleRequest, sendPersonalRule,
   previewRuleDryRun,
   publishRuleVersion,
   rollbackRuleVersion,
@@ -159,6 +160,13 @@ export function RulesView(props: RulesViewProps) {
     evaluation: string;
   } | null>(null);
   const [stepUpProofId, setStepUpProofId] = useState<string>("");
+
+  const pending = useRef<{
+    command: RuleStepUpCommandId;
+    request: ReturnType<typeof personalRuleRequest>;
+    challenge: Awaited<ReturnType<typeof confirmDevice>>;
+  } | null>(null);
+  const generation = useRef(0);
 
   // Action feedback & error banners
   const [mutating, setMutating] = useState<boolean>(false);
@@ -491,6 +499,7 @@ export function RulesView(props: RulesViewProps) {
 
   useEffect(() => {
     setStepUpProofId("");
+    return () => { generation.current++; pending.current = null; };
   }, [projection, selectedRuleId, draftSpec, advancedJsonText]);
 
   const handleSelectResource = (nextResourceId: string) => {
@@ -729,16 +738,24 @@ export function RulesView(props: RulesViewProps) {
     setError(null);
 
     try {
-      let targetId = activeRule.rule_id;
       if (pinned) {
-        // Match the version-bound personal target in rule_editor/lifecycle.rs.
-        const binding = rollback ? JSON.stringify([activeTenantId, pinned, targetId,
-          activeRule.current_version, targetVersion]) : targetId;
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(binding));
-        const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-        targetId = rollback ? `rule-rollback-${hex}` : `rule-v${activeRule.current_version}-${hex}`;
+        const epoch = ++generation.current;
+        pending.current = null;
+        const request = personalRuleRequest(activeTenantId, pinned, activeRule.rule_id,
+          activeRule.current_version, rollback ? targetVersion! : activeRule.current_version);
+        const device = await prepareDevice(props.subjectId, activeTenantId);
+        if (generation.current !== epoch) return;
+        const challenge = await confirmDevice(device, commandId, request);
+        if (generation.current !== epoch) return;
+        pending.current = { command: commandId, request, challenge };
+        // The panel holds only the local review handle. Proof is minted on final click.
+        setStepUpProofId(request.request_id);
+        if (challenge.enrolling) setFeedback(locale === "ru"
+          ? "При подтверждении устройство будет привязано к проекту."
+          : "Confirming will link this device to the project.");
+        return;
       }
-      const proofId = await mintRuleStepUpProof(activeTenantId, commandId, targetId);
+      const proofId = await mintRuleStepUpProof(activeTenantId, commandId, activeRule.rule_id);
       setStepUpProofId(proofId);
       setFeedback(copy.feedback.stepUpMinted);
     } catch (err) {
@@ -746,6 +763,25 @@ export function RulesView(props: RulesViewProps) {
     } finally {
       setMutating(false);
     }
+  };
+
+  const signAndSend = async (command: RuleStepUpCommandId, source: number, handle: string) => {
+    const review = pending.current;
+    pending.current = null;
+    if (!pinned || !activeRule || !review || review.command !== command) throw Error();
+    const { request, challenge } = review;
+    const epoch = generation.current;
+    const live = () => generation.current === epoch && Date.now() < challenge.expires;
+    if (!live() || request.request_id !== handle || request.scope.tenant_id !== activeTenantId ||
+        request.scope.resource_id !== pinned || activeRule.resource_id !== pinned ||
+        request.input.rule_id !== activeRule.rule_id || request.input.rule_version !== source ||
+        request.expected_version !== activeRule.current_version) throw Error();
+    if (challenge.enrolling) await bindDevice(challenge.device);
+    if (!live()) throw Error();
+    const proof = await proveDevice(challenge.device, command, request,
+      challenge.challenge, challenge.expires, live);
+    if (!live()) throw Error();
+    return sendPersonalRule(command, request, proof);
   };
 
   const changeLifecycle = async (publish: boolean, proofId: string) => {
@@ -760,7 +796,9 @@ export function RulesView(props: RulesViewProps) {
     setError(null);
     try {
       const change = publish ? publishRuleVersion : disableRuleVersion;
-      const { result } = await change(activeTenantId, {
+      const { result } = pinned
+        ? await signAndSend(publish ? "CR-09.rule.publish.v1" : "CR-09.rule.disable.v1", current, proofId)
+        : await change(activeTenantId, {
         ruleId, ruleVersion: current, expectedVersion: current, stepUpProofId: proofId, resourceId,
       });
       const read = await loadWorkspace({
@@ -802,7 +840,9 @@ export function RulesView(props: RulesViewProps) {
     setError(null);
     try {
       const version = activeRule.current_version + 1;
-      const { result } = await rollbackRuleVersion(activeTenantId, {
+      const { result } = pinned
+        ? await signAndSend("CR-09.rule.rollback.v1", targetVersion, proofId)
+        : await rollbackRuleVersion(activeTenantId, {
         ruleId: activeRule.rule_id, targetVersion, expectedVersion: activeRule.current_version,
         stepUpProofId: proofId, resourceId: activeRule.resource_id,
       });

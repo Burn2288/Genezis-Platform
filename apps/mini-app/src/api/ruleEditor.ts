@@ -308,6 +308,26 @@ export async function previewRuleDryRun(
   );
 }
 
+export function personalRuleRequest(tenant: string, resource: string, rule: string,
+  current: number, source: number) {
+  if (!Number.isSafeInteger(current) || current < 1 || !Number.isSafeInteger(source) ||
+      source < 1 || source > current || !resource || !rule) throw Error();
+  return {
+    request_id: newRequestId("req-rule"),
+    scope: buildTenantScope(tenant, resource),
+    input: { rule_id: rule, rule_version: source },
+    idempotency_key: newIdempotencyKey("idem-rule"),
+    expected_version: current,
+  };
+}
+
+export function sendPersonalRule(command: RuleStepUpCommandId,
+  request: ReturnType<typeof personalRuleRequest>, proof: string) {
+  if (!proof.startsWith("ftc-")) throw Error();
+  return callContract<RuleOutcomeResult>(command,
+    { ...request, security_references: { proof_id: proof } }, { mutation: true });
+}
+
 export async function publishRuleVersion(
   tenantId: string,
   params: {
