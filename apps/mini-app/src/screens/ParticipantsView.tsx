@@ -101,7 +101,7 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
               <strong>{name(p)}</strong> · {status[p.onboarding]}
             </summary>
-            <h3>{ru ? "Доступы" : "Access"}</h3>
+            <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
             <p>{ru ? "Последнее наблюдение в Telegram по ресурсам из заявок. Номера действуют в этом списке."
               : "Latest Telegram observation for requested resources. Numbers apply to this list only."}</p>
             {!p.access.size && <p>{presence.UNKNOWN}</p>}

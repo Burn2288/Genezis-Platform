@@ -2,13 +2,26 @@ import { readEffectiveSubject, type EffectiveState } from "./moderation";
 import { listSupportTickets } from "./portal";
 import { fetchSpacesProjection } from "./spaces";
 
-export async function interests(tenant: string, community: string, subject: string, signal: AbortSignal) {
+export async function participantSpaces(tenant: string, community: string, subject: string, signal: AbortSignal) {
   const { result } = await fetchSpacesProjection(tenant, { communityId: community, subjectId: subject, signal });
   if (result.tenant_id !== tenant || result.community_id !== community || result.target_subject_id !== subject ||
       !Array.isArray(result.selected_interests) || result.selected_interests.some(tag => typeof tag !== "string")) {
     throw Error("Invalid interest projection");
   }
-  return [...new Set(result.selected_interests.map(tag => tag.trim()).filter(Boolean))];
+  const tags = [...new Set(result.selected_interests.map(tag => tag.trim()).filter(Boolean))];
+  if (!Array.isArray(result.spaces) || !Array.isArray(result.grants)) return { tags, assigned: null };
+  const assigned: string[] = [];
+  for (const space of result.spaces) {
+    if (space.tenant_id !== tenant || space.community_id !== community) return { tags, assigned: null };
+    if (space.navigation_only || space.effective_grant_state !== "GRANTED") continue;
+    const confirmed = space.effective_grant_id && result.grants.some(grant =>
+      grant.grant_id === space.effective_grant_id && grant.resource_id === space.resource_id &&
+      grant.tenant_id === tenant && grant.community_id === community &&
+      grant.subject_id === subject && grant.state === "GRANTED");
+    if (!confirmed || !space.name?.trim()) return { tags, assigned: null };
+    assigned.push(space.name.trim());
+  }
+  return { tags, assigned };
 }
 
 export async function restriction(tenant: string, resource: string, subject: string, signal: AbortSignal) {

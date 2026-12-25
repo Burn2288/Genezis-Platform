@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import type { Participant } from "../api/participantProjection";
-import { interests, restriction, tickets, type Restrictions, type TicketSummary } from "../api/participantDetails";
+import { participantSpaces, restriction, tickets, type Restrictions, type TicketSummary } from "../api/participantDetails";
 
 type Props = { person: Participant; tenant: string; community: string; ru: boolean };
 
 export function ParticipantDetails({ person, tenant, community, ru }: Props) {
-  const [tags, setTags] = useState<string[] | null>();
+  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof participantSpaces>> | null>();
   const [limits, setLimits] = useState<Restrictions>(new Map());
   const [cases, setCases] = useState<TicketSummary[] | null>();
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
     const subject = person.subjectId;
-    interests(tenant, community, subject, signal).catch(() => null).then(data => {
-      if (!signal.aborted) setTags(data);
+    setCatalog(undefined);
+    participantSpaces(tenant, community, subject, signal).catch(() => null).then(data => {
+      if (!signal.aborted) setCatalog(data);
     });
     tickets(tenant, community, subject, signal).catch(() => null).then(data => {
       if (!signal.aborted) setCases(data);
@@ -42,9 +43,13 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
     UNKNOWN_EXTERNAL: ru ? "Внешний статус неизвестен" : "External status unknown",
   };
   return <div style={{ overflowWrap: "anywhere" }}>
+    <h3>{ru ? "Выданные доступы" : "Assigned access"}</h3>
+    <p>{catalog === undefined ? loading : !catalog?.assigned
+      ? (ru ? "Не удалось получить назначения" : "Assignments unavailable")
+      : catalog.assigned.join(" · ") || (ru ? "Нет назначений в каталоге" : "No catalog assignments")}</p>
     <h3>{ru ? "Интересы" : "Interests"}</h3>
-    <p>{tags === undefined ? loading : tags === null ? unavailable :
-      tags.join(" · ") || (ru ? "Интересы не выбраны" : "No interests selected")}</p>
+    <p>{catalog === undefined ? loading : catalog === null ? unavailable :
+      catalog.tags.join(" · ") || (ru ? "Интересы не выбраны" : "No interests selected")}</p>
     <h3>{ru ? "Ограничения" : "Restrictions"}</h3>
     {!person.resourceIds.size && <p>{unavailable}</p>}
     {Array.from(person.resourceIds.keys(), n => {

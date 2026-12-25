@@ -44,7 +44,14 @@ def serve(route):
         if req.url.endswith('CR-03.spaces.projection.v1'):
             assert data == dict(community_id='club', subject_id='subj-tg-123')
             result = dict(tenant_id=tenant, community_id='club', target_subject_id='subj-tg-123',
-                          selected_interests=['Книги'], available_interest_tags=['private'])
+                          selected_interests=['Книги'], available_interest_tags=['private'],
+                          spaces=[dict(tenant_id=tenant, community_id='club', resource_id='reading',
+                                       name='Читальный зал', effective_grant_id='g1', effective_grant_state='GRANTED',
+                                       observation_state='ABSENT', navigation_only=False),
+                                  dict(tenant_id=tenant, community_id='club', resource_id='old',
+                                       name='private', effective_grant_state='REVOKED', observation_state='PRESENT')],
+                          grants=[dict(tenant_id=tenant, community_id='club', resource_id='reading',
+                                       subject_id='subj-tg-123', grant_id='g1', state='GRANTED')])
             if mode == 'mismatch':
                 result.update(target_subject_id='other', selected_interests=['private'])
         elif req.url.endswith('CR-08.moderation.effective.read.v1'):
@@ -92,6 +99,7 @@ with sync_playwright() as pw:
     assert not reads
     main.locator('summary').click()
     expect(main).to_contain_text('Книги')
+    expect(main).to_contain_text('Читальный зал')
     expect(main).to_contain_text('Ресурс № 1 · Есть ограничения')
     expect(main).to_contain_text('Ресурс № 2 · Данные недоступны')
     expect(main).to_contain_text('Обращение · Открыто')
@@ -113,6 +121,7 @@ with sync_playwright() as pw:
     expect(main.get_by_text('Книги')).to_have_count(0)
     main.locator('summary').click()
     expect(main.get_by_text('Данные недоступны', exact=True)).to_be_visible()
+    expect(main).not_to_contain_text('Читальный зал')
     expect(main).not_to_contain_text('private')
     for mode, message in [('foreign', 'Не удалось загрузить список'), ('denied', 'Нет доступа к списку')]:
         main.get_by_role('button', name='Обновить').click()
