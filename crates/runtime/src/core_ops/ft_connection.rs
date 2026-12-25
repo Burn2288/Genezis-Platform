@@ -137,6 +137,8 @@ fn current(
             }
             Some(&r.resource_id)
         }
+        // Transfers require independent approval. A personal device cannot authorize either phase.
+        "CR-01.binding.activate.v1" if m.pending_byob_transfers.contains(target) => return Err(DENIED),
         "CR-01.binding.activate.v1" | "CR-01.binding.rotate.v1" | "CR-01.binding.disconnect.v1" => {
             let b = m.bindings.get(target).ok_or(DENIED)?;
             if b.project_id != tenant || b.binding_id != *target {

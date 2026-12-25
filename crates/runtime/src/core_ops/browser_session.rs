@@ -5020,6 +5020,7 @@ impl BrowserSessionService {
             if matches!(
                 child_id,
                 "CR-01.binding.activate.v1"
+                    | "CR-01.binding.transfer.v1"
                     | "CR-01.binding.rotate.v1"
                     | "CR-01.binding.disconnect.v1"
                     | "CR-01.binding.stage.v1"
@@ -5029,7 +5030,16 @@ impl BrowserSessionService {
                 let receipt = fresh_id("live-management-mutation")
                     .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
                 let group_update = child_id == "CR-01.resource.update.v1";
-                let outcome = if group_update {
+                let transfer = child_id == management_ops::byob_transfer::COMMAND
+                    || (child_id == "CR-01.binding.activate.v1" &&
+                        req_val.pointer("/input/binding_id").and_then(Value::as_str)
+                            .is_some_and(|id| management_ops::byob_transfer::pending(&locked.state,id).is_some()));
+                let outcome = if transfer {
+                    management_ops::byob_transfer::handle(
+                        &mut locked.state, &actor, &uow, &clock, &ports.custody, &ports.provider,
+                        child_id, req_val, &receipt,
+                    )?
+                } else if group_update {
                     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
                     {
                         management_ops::handle_ft_resource_update(
@@ -5095,6 +5105,8 @@ impl BrowserSessionService {
                             "live01.binding.rotate.v1"
                         } else if child_id == "CR-01.binding.disconnect.v1" {
                             "live01.binding.disconnect.v1"
+                        } else if child_id == management_ops::byob_transfer::COMMAND {
+                            "live01.binding.transfer.v1"
                         } else {
                             "live01.binding.activate.v1"
                         },
@@ -5226,6 +5238,7 @@ impl BrowserSessionService {
                     | "CR-01.resource.control.verify.v1"
                     | "CR-01.binding.stage.v1"
                     | "CR-01.binding.activate.v1"
+                    | "CR-01.binding.transfer.v1"
                     | "CR-01.binding.rotate.v1"
                     | "CR-01.binding.disconnect.v1"
             )
