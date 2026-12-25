@@ -18,6 +18,7 @@ createRoot(document.querySelector('main')).render(
 base = 'https://local.invalid/'
 tenant = 'ft-project-a'
 mode = 'ok'
+reads = []
 row = dict(tenant_id=tenant, community_id='club', subject_id='subj-tg-123',
            applicant_label='Applicant (private)', created_at='2026-01-01T00:00:00Z',
            resource_id='private-space', telegram_observation='PRESENT',
@@ -35,6 +36,31 @@ def serve(route):
         return route.fulfill(content_type='text/html', body='<main></main><script type="module" src="/app.js"></script>')
     if req.url == base + 'app.js':
         return route.fulfill(content_type='text/javascript', body=bundle)
+    if req.url.startswith(base + 'v2/contracts/') and not req.url.endswith('CR-06.access.projection.v1'):
+        q = req.post_data_json
+        assert q['scope']['tenant_id'] == tenant
+        data = q['input']
+        reads.append(req.url)
+        if req.url.endswith('CR-03.spaces.projection.v1'):
+            assert data == dict(community_id='club', subject_id='subj-tg-123')
+            result = dict(tenant_id=tenant, community_id='club', target_subject_id='subj-tg-123',
+                          selected_interests=['Книги'], available_interest_tags=['private'])
+            if mode == 'mismatch':
+                result.update(target_subject_id='other', selected_interests=['private'])
+        elif req.url.endswith('CR-08.moderation.effective.read.v1'):
+            assert data['subject_id'] == 'subj-tg-123' and data['resource_id'] == q['scope']['resource_id']
+            if data['resource_id'] == 'private-space':
+                return route.fulfill(status=403, json=dict(code='FORBIDDEN'))
+            result = dict(data, effective_state='RESTRICTED', explanation='private')
+        elif req.url.endswith('CR-11.ticket.list.v1'):
+            assert data == dict(view='QUEUE', community_id='club')
+            ticket = dict(tenant_id=tenant, community_id='club', author_subject_id='subj-tg-123',
+                          state='OPEN', kind='GENERAL', created_at=row['created_at'], body='private')
+            result = dict(data, tenant_id=tenant, tickets=[ticket, dict(ticket, author_subject_id='other',
+                          kind='APPEAL'), dict(ticket, community_id='other', kind='APPEAL')])
+        else:
+            raise AssertionError(req.url)
+        return route.fulfill(json=dict(request_id=q['request_id'], result=result))
     if req.url != base + 'v2/contracts/CR-06.access.projection.v1':
         return route.abort()
     q = req.post_data_json
@@ -63,7 +89,13 @@ with sync_playwright() as pw:
     for term in ['отправлена', '123']:
         field.fill(term)
         expect(main.locator('details')).to_have_count(1)
+    assert not reads
     main.locator('summary').click()
+    expect(main).to_contain_text('Книги')
+    expect(main).to_contain_text('Ресурс № 1 · Есть ограничения')
+    expect(main).to_contain_text('Ресурс № 2 · Данные недоступны')
+    expect(main).to_contain_text('Обращение · Открыто')
+    expect(main).not_to_contain_text('Апелляция')
     expect(main).to_contain_text('Вступление · Одобрена')
     expect(main).to_contain_text('Всего заявок · 2')
     entries = main.locator('details[open] li')
@@ -76,6 +108,12 @@ with sync_playwright() as pw:
     expect(main).to_contain_text('Ресурс № 2 · Присутствие подтверждено')
     expect(main).not_to_contain_text('private')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    mode = 'mismatch'
+    main.locator('summary').click()
+    expect(main.get_by_text('Книги')).to_have_count(0)
+    main.locator('summary').click()
+    expect(main.get_by_text('Данные недоступны', exact=True)).to_be_visible()
+    expect(main).not_to_contain_text('private')
     for mode, message in [('foreign', 'Не удалось загрузить список'), ('denied', 'Нет доступа к списку')]:
         main.get_by_role('button', name='Обновить').click()
         expect(main.get_by_role('alert')).to_have_text(message)

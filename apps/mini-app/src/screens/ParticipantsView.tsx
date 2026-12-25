@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
+import { ParticipantDetails } from "./ParticipantDetails";
 import { readParticipants } from "../api/participants";
 import type { Participant } from "../api/participantProjection";
 
@@ -21,6 +22,7 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
   const [rows, setRows] = useState<Participant[]>();
   const [error, setError] = useState<"denied" | "failed">();
   const [query, search] = useState("");
+  const [expanded, expand] = useState<Participant>();
   const [version, refresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -71,6 +73,7 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
       <p>{ru ? "Здесь только люди из доступных заявок сообщества. Заявка не подтверждает участие в Telegram."
         : "Only people from accessible community requests are listed. A request does not confirm Telegram membership."}</p>
       <button type="button" disabled={loading} onClick={() => {
+        expand(undefined);
         setRows(undefined);
         setError(undefined);
         search("");
@@ -85,12 +88,16 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
         <label style={{ display: "grid", gap: 6, marginBlock: 12 }}>
           {ru ? "Поиск по номеру или статусу" : "Search by number or status"}
           <input type="search" value={query} autoComplete="off" style={{ minWidth: 0 }}
-            onChange={e => search(e.currentTarget.value)} />
+            onChange={e => { expand(undefined); search(e.currentTarget.value); }} />
         </label>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
         {visible.map(p => (
-          <details className="at-box" key={p.number}>
+          <details className="at-box" key={p.number} open={expanded === p}
+            onToggle={e => {
+              const open = e.currentTarget.open;
+              expand(current => open ? p : current === p ? undefined : current);
+            }}>
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
               <strong>{name(p)}</strong> · {status[p.onboarding]}
             </summary>
@@ -101,6 +108,8 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>
             ))}
+            {expanded === p && <ParticipantDetails person={p} tenant={tenantId}
+              community={communityId} ru={ru} />}
             <h3>{ru ? "История заявок" : "Request history"}</h3>
             <p>{ru ? "Всего заявок" : "Total requests"} · {p.history.length}</p>
             <ol>
