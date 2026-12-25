@@ -42,6 +42,10 @@ const messages = {
       "Откройте приложение в @GenezisPlatformBot. Вход выполнится автоматически.",
     signInAgain: "Войти снова",
     restricted: "Раздел пока недоступен для вашего аккаунта.",
+    missingPage: "Страница не найдена",
+    oldLink: "Ссылка могла устареть. Откройте нужный раздел с главной.",
+    openFromProject: "Откройте нужный проект и выберите раздел в его меню.",
+    backHome: "На главную",
     loadingProjects: "Загружаем проекты…",
     emptyProjects: "В списке пока нет проектов.",
     projectsError: "Не удалось получить список проектов.",
@@ -111,6 +115,10 @@ const messages = {
     openBot: "Open the app in @GenezisPlatformBot to sign in automatically.",
     signInAgain: "Sign in again",
     restricted: "This section is unavailable for your account.",
+    missingPage: "Page not found",
+    oldLink: "This link may be outdated. Open the section from Home.",
+    openFromProject: "Open your project and choose a section from its menu.",
+    backHome: "Go home",
     loadingProjects: "Loading projects…",
     emptyProjects: "No projects yet.",
     projectsError: "Couldn’t load projects.",
@@ -472,7 +480,12 @@ function AtlasContent({
         : ["profile", "settings", "plans"].includes(kind)
           ? "profile"
           : "projects";
-  const unavailable = <p className="at-box">{copy.restricted}</p>;
+  const unavailable = (
+    <section className="at-box">
+      <h1>{copy.restricted}</h1>
+      {link("entry", copy.backHome)}
+    </section>
+  );
   const projects =
     context?.subject_id === session.subjectId ? context?.projects : null;
   // Personal drafts open through PersonalProjects. They have no community session yet.
@@ -524,7 +537,17 @@ function AtlasContent({
     </>
   );
   let content = children;
-  if (kind === "platform") {
+  if (kind === "unknown" || kind === "unavailable") {
+    const projectLink = route.kind === "unavailable" &&
+      ["project_setup", "team_management", "onboarding_forms", "moderation_console"].includes(route.feature);
+    content = (
+      <section className="at-box">
+        <h1>{copy.missingPage}</h1>
+        <p>{projectLink ? copy.openFromProject : copy.oldLink}</p>
+        {projectLink ? link("projects", copy.goToProjects) : link("entry", copy.backHome)}
+      </section>
+    );
+  } else if (kind === "platform") {
     content =
       platform.allowed && platform.context ? (
         <Platform
