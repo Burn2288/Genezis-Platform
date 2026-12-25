@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
-import { fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
+import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
 import { isApiError } from "../api/client";
 
 type Props = {
@@ -119,13 +119,50 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
       [resource, summary].some(r => r.verified_count !== verified || r.excluded_count !== excluded ||
         r.unverified_count !== unverified)) throw new Error("INCONSISTENT_COVERAGE");
   for (const id of blocked) eligible.delete(id);
-  return { ...summary, participants: eligible.size, choices: [...eligible],
+  const plans = data.plans;
+  const states = ["DRAFT", "RUNNING", "PAUSED", "CANCELLED", "COMPLETED", "EXPIRED"];
+  if (new Set(plans.map(p => p.migration_id)).size !== plans.length || plans.some(p =>
+    p.tenant_id !== tenant || p.community_id !== community || p.resource_id !== id ||
+    !p.migration_id.trim() || p.migration_id.trim() !== p.migration_id ||
+    !states.includes(p.state) || !Array.isArray(p.next_actions) ||
+    !Number.isSafeInteger(p.version) || p.version < 1 ||
+    ![p.known_count, p.completed_count, p.failed_count, p.pending_count].every(n => Number.isSafeInteger(n) && n >= 0)
+  )) throw new Error("INVALID_PLAN");
+  return { ...summary, plans, participants: eligible.size, choices: [...eligible],
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
 function GroupCoverage({ tenant, community, group, ru }: {
   tenant: string; community: string; group: Group; ru: boolean;
 }) {
+  const [revision, reload] = useState(0);
+  const [saving, save] = useState(false);
+  const [uncertain, warn] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  function refresh() {
+    show(null);
+    fail(null);
+    reload(n => n + 1);
+  }
+  const submit: Submit = async operation => {
+    if (pending.current || !summary?.manage) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    save(true);
+    warn(false);
+    try {
+      await operation(controller.signal);
+    } catch {
+      if (!controller.signal.aborted) warn(true);
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) {
+        save(false);
+        refresh();
+      }
+    }
+  };
   const [summary, show] = useState<ReturnType<typeof checkedCoverage> | null>(null);
   const [error, fail] = useState<"denied" | "unknown" | null>(null);
   useEffect(() => {
@@ -138,8 +175,12 @@ function GroupCoverage({ tenant, community, group, ru }: {
         if (!signal.aborted) fail(isApiError(e) && e.code === "FORBIDDEN" ? "denied" : "unknown");
       });
     return () => controller.abort();
-  }, [tenant, community, group.id]);
+  }, [tenant, community, group.id, revision]);
   return <section className="card-subtle stack-xs" aria-live="polite">
+    <button type="button" className="btn" disabled={saving || (!summary && !error)}
+      onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
+    {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
+      : "Action unconfirmed. Check status before retrying."}</p>}
     <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
     {error ? <p role="alert">{error === "denied"
       ? (ru ? "Нет права на чтение охвата." : "Coverage read access denied.")
@@ -155,23 +196,26 @@ function GroupCoverage({ tenant, community, group, ru }: {
         <p>{ru ? "Не проверено" : "Unverified"} · {summary.unverified_count}</p>
         <small>{ru ? "Учитываются только известные наблюдения. Полная численность группы неизвестна. Просмотр не запускает оформление."
           : "Only observed records are counted. Total group membership is unknown. Viewing coverage does not start onboarding."}</small>
-        {summary.manage ? <PlanPreview {...{ tenant, group, ru }} choices={summary.choices} />
+        {saving && <p role="status">{ru ? "Ожидаем ответ…" : "Waiting for confirmation…"}</p>}
+        <fieldset disabled={saving} style={{ minWidth: 0, padding: 0, border: 0 }} className="stack-sm">
+        {summary.plans.map(plan => <PlanStatus key={plan.migration_id}
+          {...{ tenant, plan, ru, submit }} manage={summary.manage} />)}
+        {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit }} choices={summary.choices} />
           : <p>{ru ? "Для подготовки плана нужно право migration.manage."
             : "Preparing a plan requires migration.manage."}</p>}
+        </fieldset>
       </div>}
   </section>;
 }
 
-type PreviewCounts = Pick<MigrationPlanPreviewResult, "eligible_count" | "excluded_count" |
-  "unverified_count" | "coverage_state" | "valid_until">;
-
-function PlanPreview({ tenant, group, ru, choices }: {
+function PlanPreview({ tenant, group, ru, choices, submit }: {
+  submit: Submit;
   tenant: string; group: Group; ru: boolean; choices: [string, string][];
 }) {
   const [subjects, select] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [preview, show] = useState<PreviewCounts | null>(null);
+  const [preview, show] = useState<MigrationPlanPreviewResult | null>(null);
   const [busy, wait] = useState(false);
   const [error, fail] = useState<"expired" | "denied" | "invalid" | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -216,8 +260,8 @@ function PlanPreview({ tenant, group, ru, choices }: {
           !valid_until.endsWith("Z") || !(Date.parse(valid_until) > Date.now())) {
         throw new Error("INVALID_PREVIEW");
       }
-      // Do not retain the commit token in the preview-only screen.
-      show({ eligible_count, excluded_count, unverified_count, coverage_state, valid_until });
+      if (!result.preview_token.trim()) throw new Error("INVALID_PREVIEW");
+      show(result);
     } catch (e) {
       if (!signal.aborted) fail(isApiError(e) && e.code === "FORBIDDEN" ? "denied" : "invalid");
     } finally {
@@ -270,7 +314,90 @@ function PlanPreview({ tenant, group, ru, choices }: {
       <p>{ru ? "Исключено" : "Excluded"} · {preview.excluded_count}</p>
       <p>{ru ? "Не проверено" : "Unverified"} · {preview.unverified_count}</p>
       <p>{ru ? "Уведомление и срок в UTC" : "Notice and deadline in UTC"} · {start.toISOString()} — {end.toISOString()}</p>
+      {preview.eligible_count > 0 && <Confirmation ru={ru} action="COMMIT"
+        run={(proof, instructionRu, instructionEn) => submit(async signal => {
+          if (Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
+            throw new Error("EXPIRED");
+          await commitMigrationPlan(tenant, {
+            resourceId: group.id, subjectSelectors: subjects,
+            noticeAt: start.toISOString().replace(".000Z", "Z"), deadlineAt: end.toISOString().replace(".000Z", "Z"),
+            previewToken: preview.preview_token, expectedVersion: preview.entry_policy_revision,
+            instructionRu, instructionEn, stepUpProofId: proof, signal,
+          });
+        })} />}
       <p>{ru ? "Результат действителен до" : "Result valid until"} · {preview.valid_until}</p>
     </div>}
+  </section>;
+}
+
+type Submit = (operation: (signal: AbortSignal) => Promise<unknown>) => Promise<void>;
+const labels = {
+  COMMIT: ["Создать черновик", "Create draft"],
+  ACTIVATE: ["Запустить оформление", "Start onboarding"],
+  PAUSE: ["Приостановить", "Pause"],
+  RESUME: ["Продолжить", "Resume"],
+  CANCEL: ["Отменить план", "Cancel plan"],
+};
+
+function Confirmation({ ru, action, run }: {
+  ru: boolean; action: keyof typeof labels;
+  run: (proof: string, instructionRu: string, instructionEn: string) => Promise<void>;
+}) {
+  const [proof, setProof] = useState("");
+  const [russian, setRussian] = useState("");
+  const [english, setEnglish] = useState("");
+  const [confirmed, confirm] = useState(false);
+  const draft = action === "COMMIT";
+  const valid = !draft || [russian, english].every(s => s.trim() && !/[<>]/.test(s));
+  return <div className="stack-xs">
+    {draft && <>
+      <label>{ru ? "Инструкция на русском" : "Russian instructions"}
+        <textarea className="input" maxLength={2048} value={russian} onChange={e => setRussian(e.target.value)} />
+      </label>
+      <label>{ru ? "Инструкция на английском" : "English instructions"}
+        <textarea className="input" maxLength={2048} value={english} onChange={e => setEnglish(e.target.value)} />
+      </label>
+    </>}
+    {action === "RESUME" && <small>{ru ? "Продолжение сбросит разрешение на ограничения."
+      : "Resuming clears enforcement authorization."}</small>}
+    {(action === "ACTIVATE" || action === "CANCEL") && <label>
+      <input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />
+      {action === "ACTIVATE" ? (ru ? "Подтверждаю запуск в разрешённой тестовой группе" : "Start in this authorized test group")
+        : (ru ? "Подтверждаю окончательную отмену" : "Confirm permanent cancellation")}
+    </label>}
+    <label>{ru ? "Одноразовый идентификатор Step-Up" : "Single-use Step-Up proof ID"}
+      <input type="password" className="input" autoComplete="off" value={proof} onChange={e => setProof(e.target.value)} />
+    </label>
+    <button type="button" className="btn" data-testid={action}
+      disabled={!proof.trim() || !valid || (["ACTIVATE", "CANCEL"].includes(action) && !confirmed)}
+      onClick={() => { setProof(""); void run(proof, russian, english); }}>
+      {labels[action][ru ? 0 : 1]}
+    </button>
+  </div>;
+}
+
+const statesRu: Record<string, string> = {
+  DRAFT: "Черновик", RUNNING: "В работе", PAUSED: "Приостановлено",
+  CANCELLED: "Отменено", COMPLETED: "Завершено", EXPIRED: "Срок истёк",
+};
+
+function PlanStatus({ tenant, plan, ru, manage, submit }: {
+  tenant: string; plan: MigrationPlanListItem; ru: boolean; manage: boolean; submit: Submit;
+}) {
+  const terminal = ["CANCELLED", "COMPLETED", "EXPIRED"].includes(plan.state);
+  return <section className="card-subtle stack-xs" data-testid="plan-status">
+    <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {ru ? statesRu[plan.state] : plan.state}</h3>
+    <p>{ru ? "Уведомление и срок" : "Notice and deadline"} · {plan.notice_at} — {plan.deadline_at}</p>
+    <p>{ru ? plan.instruction_ru : plan.instruction_en}</p>
+    <p>{ru ? "В плане" : "In plan"} · {plan.known_count}</p>
+    <p>{ru ? "Готово" : "Completed"} · {plan.completed_count}</p>
+    <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
+    <p>{ru ? "Ошибки" : "Failed"} · {plan.failed_count}</p>
+    {manage && !terminal && (["ACTIVATE", "PAUSE", "RESUME", "CANCEL"] as const).map(action => {
+      const allowed = action === "CANCEL" || plan.state ===
+        (action === "ACTIVATE" ? "DRAFT" : action === "PAUSE" ? "RUNNING" : "PAUSED");
+      return allowed && plan.next_actions.includes(action) && <Confirmation key={action} {...{ action, ru }}
+        run={proof => submit(signal => transitionMigration(tenant, plan, action, proof, signal))} />;
+    })}
   </section>;
 }
