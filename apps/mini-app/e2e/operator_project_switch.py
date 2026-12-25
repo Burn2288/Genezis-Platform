@@ -88,7 +88,11 @@ def check(browser, width, club):
                 assert q['input'] == dict(community_id=COMMUNITY)
                 return ok(dict(tenant_id=A, community_id=COMMUNITY, subject_id='owner',
                                permitted_actions=['portal.support.self'], tickets=[
-                                   dict(tenant_id=A, community_id=COMMUNITY, author_subject_id='owner')]))
+                                   dict(tenant_id=A, community_id=COMMUNITY, author_subject_id='owner',
+                                        ticket_id=str(i), state=state, version=version)
+                                   for i, (state, version) in enumerate([
+                                       ('OPEN', 1) if club == CLUB else ('CLOSED', 3),
+                                       ('OPEN', 4), ('ASSIGNED', 2), ('CLOSED', 5)])]))
             if width == 320 and 'access.projection' in path:
                 return ok(dict(tenant_id=A, view='QUEUE', resource_id=None,
                                permitted_actions=['access.read'], counts=dict(pending=3)))
@@ -117,9 +121,12 @@ def check(browser, width, club):
         expect(row(club)).to_contain_text('Бот подключён')
         if width == 320:
             expect(row(club)).to_contain_text('Заявки на рассмотрении · 3')
-            expect(row(club)).to_contain_text('Мои обращения в списке · 1')
+            expect(row(club)).to_contain_text('Мои обращения в списке · 4')
+            expect(row(club)).to_contain_text(f'Из них новые · {1 if club == CLUB else 0}')
         else:
             expect(row(club)).not_to_contain_text('Заявки на рассмотрении')
+            expect(row(club)).not_to_contain_text('Из них новые')
+            expect(row(club)).not_to_contain_text('Мои обращения')
         expect(row(club)).to_be_in_viewport()
         assert not writes
         expect(row(DRAFT)).to_have_count(1)
