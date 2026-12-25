@@ -291,7 +291,7 @@ function FormWorkspace({
           `}</style>
           <div className="row-between">
             <div>
-              <h1 id="form-config-heading" data-route-heading="true" tabIndex={-1}>{ru ? "Формы" : "Forms"}</h1>
+              <h1 id="form-config-heading" data-route-heading="true" tabIndex={-1}>{ru ? "Настройки анкеты" : "Form settings"}</h1>
               <p className="text-muted">{home.activeProject?.name}</p>
             </div>
             <button className="btn btn-secondary" data-testid="form-config-refresh-btn"

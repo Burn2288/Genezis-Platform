@@ -178,7 +178,7 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
           <p>{en ? "The rules haven’t been published yet." : "Правила пока не опубликованы."}</p>
         )}
         {!unpublished && <button onClick={props.onNavigateOnboarding}>{en ? "My application" : "Моя анкета"}</button>}
-        {canEdit && <button onClick={props.onNavigateForms}>{en ? "Forms" : "Формы"}</button>}
+        {canEdit && <button onClick={props.onNavigateForms}>{en ? "Form settings" : "Настройки анкеты"}</button>}
       </section>
     );
   }

@@ -103,7 +103,7 @@ with sync_playwright() as pw:
         return page.get_by_role('button', name=label, exact=True)
 
     def private_only():
-        for label in ('Формы', 'Настройки проекта', 'Команда', 'Проверка проекта', 'Заявки'):
+        for label in ('Настройки анкеты', 'Настройки проекта', 'Команда', 'Проверка проекта', 'Заявки'):
             expect(button(label)).to_have_count(0)
         expect(page.locator('select')).to_have_count(0)
         assert 'comm-' not in page.locator('main').inner_text()
@@ -116,7 +116,7 @@ with sync_playwright() as pw:
                            form_id='form', form_version=3, rules_version=2)
         page.goto(BASE)
         button('Книжный клуб').click()
-        expect(button('Анкета')).to_be_visible()
+        expect(button('Моя анкета')).to_be_visible()
         private_only()
         button('Сообщество').click()
         page.get_by_text('Уважайте друг друга.').wait_for()
@@ -179,7 +179,8 @@ with sync_playwright() as pw:
     mode = 'normal'
     page.goto(BASE + 'workspace')
     expect(button('Настройки проекта')).to_be_visible()
-    expect(button('Формы')).to_be_visible()
+    expect(button('Моя анкета')).to_be_visible()
+    expect(button('Настройки анкеты')).to_be_visible()
     # A mismatched project response must hide previously available actions.
     button('Проекты').click()
     mode = 'wrong-project'
@@ -188,10 +189,10 @@ with sync_playwright() as pw:
     private_only()
     mode = 'normal'
     button('Повторить попытку').click()
-    expect(button('Формы')).to_be_visible()
+    expect(button('Настройки анкеты')).to_be_visible()
     button('Сообщество').click()
     page.get_by_text('Читаем вместе').wait_for()
-    expect(button('Формы')).to_be_visible()
+    expect(button('Настройки анкеты')).to_be_visible()
     actor, role, mode = 'new-member', 'MEMBER', 'empty'
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     button('К проектам').wait_for()
