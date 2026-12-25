@@ -202,17 +202,16 @@ export function RuleSimpleEditorPanel({
 
   const disabled = !canDraft || busy;
   const predicateDisabled = disabled || isComplexPredicate;
+  const fact = draftSpec.trigger === "MODERATION_FACT";
+  const fields = SIMPLE_FIELDS.filter((field) =>
+    field === "event.type" || (field === "event.text" ? draftSpec.trigger === "MESSAGE" : fact));
+  const ops = SIMPLE_OPS.filter((op) => fact || op === "contains" || op === "eq");
 
   const updatePredicate = (nextOp: SimpleOp, nextField: SimpleField, nextRawValue: string) => {
     if (isComplexPredicate) {
       return;
     }
-    const effectiveField: SimpleField =
-      nextOp === "gt" || nextOp === "gte"
-        ? "fact.count"
-        : nextOp === "contains" && nextField === "fact.count"
-          ? "event.text"
-          : nextField;
+    const effectiveField = nextOp === "gt" || nextOp === "gte" ? "fact.count" : nextField;
     const coercedVal = coercePredicateValue(nextOp, effectiveField, nextRawValue);
     onChangeSpec({
       ...draftSpec,
@@ -318,13 +317,15 @@ export function RuleSimpleEditorPanel({
           className="select"
           data-testid="simple-trigger-select"
           value={draftSpec.trigger}
-          onChange={(ev) =>
+          onChange={(ev) => {
+            const trigger = ev.target.value as SimpleTrigger;
             onChangeSpec({
               ...draftSpec,
-              trigger: ev.target.value as RuleSpec["trigger"],
-            })
-          }
-          disabled={disabled}
+              trigger,
+              predicate: { op: "eq", field: "event.type", value: trigger },
+            });
+          }}
+          disabled={predicateDisabled}
           style={{
             width: "100%",
             maxWidth: "100%",
@@ -339,6 +340,9 @@ export function RuleSimpleEditorPanel({
             </option>
           ))}
         </select>
+        <small>{locale === "ru"
+          ? "Смена события заменит условие на проверку типа выбранного события."
+          : "Changing the event resets the condition to match the selected event type."}</small>
       </label>
 
       <div
@@ -428,7 +432,9 @@ export function RuleSimpleEditorPanel({
             data-testid="simple-predicate-op-select"
             value={currentOp}
             onChange={(ev) =>
-              updatePredicate(ev.target.value as SimpleOp, currentField, currentValueText)
+              updatePredicate(ev.target.value as SimpleOp,
+                ev.target.value === "contains" && currentField === "fact.count" ? "fact.kind" : currentField,
+                currentValueText)
             }
             disabled={predicateDisabled}
             style={{
@@ -439,7 +445,7 @@ export function RuleSimpleEditorPanel({
               boxSizing: "border-box",
             }}
           >
-            {SIMPLE_OPS.map((op) => (
+            {ops.map((op) => (
               <option key={op} value={op}>
                 {op}
               </option>
@@ -456,9 +462,13 @@ export function RuleSimpleEditorPanel({
             className="select"
             data-testid="simple-predicate-field-select"
             value={currentField}
-            onChange={(ev) =>
-              updatePredicate(currentOp, ev.target.value as SimpleField, currentValueText)
-            }
+            onChange={(ev) => {
+              const field = ev.target.value as SimpleField;
+              const op = field === "fact.count"
+                ? (currentOp === "contains" ? "eq" : currentOp)
+                : (currentOp === "gt" || currentOp === "gte" ? "eq" : currentOp);
+              updatePredicate(op, field, currentValueText);
+            }}
             disabled={predicateDisabled}
             style={{
               width: "100%",
@@ -468,7 +478,7 @@ export function RuleSimpleEditorPanel({
               boxSizing: "border-box",
             }}
           >
-            {SIMPLE_FIELDS.map((field) => (
+            {fields.map((field) => (
               <option key={field} value={field}>
                 {field}
               </option>

@@ -12,7 +12,7 @@
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isApiError } from "../api/client";
+import { isApiError, newRequestId } from "../api/client";
 import {
   disableRuleVersion,
   fetchRuleProjection,
@@ -51,6 +51,7 @@ export interface RulesViewProps {
   subjectId: string;
   permittedActions: readonly string[];
   onGoModeration?: () => void;
+  personalResourceId?: string;
 }
 
 type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
@@ -60,7 +61,7 @@ const NEW_RULE_SENTINEL = "__new__";
 
 function makeDefaultDraftSpec(tenantId: string, resourceId: string): RuleSpec {
   return {
-    ruleId: "rule-custom-draft-1",
+    ruleId: tenantId.startsWith("ft-project-") ? newRequestId("rule") : "rule-custom-draft-1",
     tenantId,
     resourceId,
     version: 1,
@@ -95,7 +96,9 @@ function computeIsComplexPredicate(spec: RuleSpec): boolean {
   ) {
     return true;
   }
-  if (Array.isArray(spec.actions) && spec.actions.length > 1) {
+  if (!["event.type", "event.text", "fact.kind", "fact.count"].includes(spec.predicate?.field ?? "") ||
+      !["eq", "contains", "gt", "gte"].includes(op) ||
+      spec.actions.length !== 1 || !["warn", "review", "restrict"].includes(spec.actions[0]?.type)) {
     return true;
   }
   return false;
@@ -128,7 +131,19 @@ function ruleStateTone(state: string): StatusTone {
   }
 }
 
+// Mount only for the active personal project. A new actor/resource starts
+// a fresh editor and must obtain its own projection before any write.
+export function PersonalRuleEditor({ locale, projectId, resourceId, subjectId }: {
+  locale: "ru" | "en"; projectId: string; resourceId: string; subjectId: string;
+}) {
+  if (!projectId.startsWith("ft-project-") || !resourceId.trim() || !subjectId) return null;
+  return <RulesView key={JSON.stringify([subjectId, projectId, resourceId])}
+    locale={locale} activeTenantId={projectId} subjectId={subjectId}
+    personalResourceId={resourceId} permittedActions={[]} />;
+}
+
 export function RulesView(props: RulesViewProps) {
+  const pinned = props.personalResourceId;
   const { locale, activeTenantId, permittedActions, onGoModeration } = props;
   const { translateErrorCode } = useI18n();
   const copy = RULE_EDITOR_COPY[locale];
@@ -143,10 +158,10 @@ export function RulesView(props: RulesViewProps) {
   // Canonical single RuleSpec draft + Simple/Advanced view state
   const [editorMode, setEditorMode] = useState<EditorMode>("SIMPLE");
   const [draftSpec, setDraftSpec] = useState<RuleSpec>(() =>
-    makeDefaultDraftSpec(activeTenantId, "res-alpha-1"),
+    makeDefaultDraftSpec(activeTenantId, pinned ?? ""),
   );
   const [advancedJsonText, setAdvancedJsonText] = useState<string>(() =>
-    JSON.stringify(makeDefaultDraftSpec(activeTenantId, "res-alpha-1"), null, 2),
+    JSON.stringify(draftSpec, null, 2),
   );
   const [advancedJsonError, setAdvancedJsonError] = useState<string | null>(null);
 
@@ -188,7 +203,7 @@ export function RulesView(props: RulesViewProps) {
       setFeedback(null);
       setError(null);
       setAdvancedJsonError(null);
-      const fresh = makeDefaultDraftSpec(activeTenantId, "res-alpha-1");
+      const fresh = makeDefaultDraftSpec(activeTenantId, pinned ?? "");
       setDraftSpec(fresh);
       setAdvancedJsonText(JSON.stringify(fresh, null, 2));
     }
@@ -311,13 +326,23 @@ export function RulesView(props: RulesViewProps) {
 
       try {
         const res = await fetchRuleProjection(activeTenantId, {
-          resourceId: reqResourceId || undefined,
+          resourceId: pinned ?? (reqResourceId || undefined),
           signal: opts?.signal,
         });
         if (opts?.signal?.aborted) {
           return;
         }
         const proj = res.result;
+        if (pinned && (proj.tenant_id !== activeTenantId || proj.resource_id !== pinned ||
+            proj.resources.length !== 1 || proj.resources[0].resource_id !== pinned ||
+            !proj.permitted_actions.includes("rule.read") ||
+            proj.rules.some((r) => r.resource_id !== pinned || r.versions.some((v) =>
+              v.spec.tenantId !== activeTenantId || v.spec.resourceId !== pinned ||
+              v.spec.ruleId !== r.rule_id || v.spec.version !== v.version)) ||
+            [...proj.sample_events, ...proj.audit_log].some((e) =>
+              e.tenant_id !== activeTenantId || e.resource_id !== pinned))) {
+          throw new Error("RULE_SCOPE_MISMATCH");
+        }
         setProjection(proj);
         selectedResourceRef.current = proj.resource_id;
         setSelectedResourceId(proj.resource_id);
@@ -370,10 +395,12 @@ export function RulesView(props: RulesViewProps) {
 
         setPhase("READY");
         announce(`${copy.announcements.loadedPrefix} ${proj.rules.length}`);
+        return proj;
       } catch (err) {
         if (opts?.signal?.aborted) {
           return;
         }
+        if (pinned) setProjection(null);
         if (isApiError(err)) {
           setLoadError(err);
           if (err.offline || err.code === "NETWORK_OFFLINE") {
@@ -393,7 +420,7 @@ export function RulesView(props: RulesViewProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce, copy.announcements.loadedPrefix],
+    [activeTenantId, announce, copy.announcements.loadedPrefix, pinned],
   );
 
   useEffect(() => {
@@ -405,6 +432,8 @@ export function RulesView(props: RulesViewProps) {
   }, [loadWorkspace]);
 
   const effectivePermitted = useMemo(() => {
+    if (pinned) return new Set((projection?.permitted_actions ?? [])
+      .filter((a) => a === "rule.read" || a === "rule.draft"));
     const set = new Set<string>(permittedActions);
     if (projection) {
       for (const action of projection.permitted_actions) {
@@ -412,18 +441,18 @@ export function RulesView(props: RulesViewProps) {
       }
     }
     return set;
-  }, [permittedActions, projection]);
+  }, [permittedActions, projection, pinned]);
 
   const canDraft = effectivePermitted.has("rule.draft");
   const canPreview =
-    effectivePermitted.has("rule.preview") || effectivePermitted.has("rule.read");
+    !pinned && (effectivePermitted.has("rule.preview") || effectivePermitted.has("rule.read"));
   const canPublish = effectivePermitted.has("rule.publish");
   const canRollback = effectivePermitted.has("rule.rollback");
   const canDisable = effectivePermitted.has("rule.disable");
   const isOffline = phase === "OFFLINE_LIMITED";
 
   const activeResourceId =
-    selectedResourceId || projection?.resource_id || "res-alpha-1";
+    pinned || selectedResourceId || projection?.resource_id || "";
 
   const activeRule = useMemo<RuleDetailWire | null>(() => {
     if (!projection || selectedRuleId === NEW_RULE_SENTINEL) {
@@ -556,7 +585,8 @@ export function RulesView(props: RulesViewProps) {
     }
 
     const cleanRuleId = specToUse.ruleId.trim();
-    if (!cleanRuleId) {
+    if (!cleanRuleId || (pinned && (specToUse.resourceId !== pinned ||
+        specToUse.tenantId !== activeTenantId || projection?.resource_id !== pinned))) {
       setError(copy.errors.invalidRuleShape);
       return;
     }
@@ -590,14 +620,26 @@ export function RulesView(props: RulesViewProps) {
         resourceId: canonicalSpec.resourceId,
       });
       setPreviewOutcome(null);
-      setFeedback(`${copy.feedback.draftSavedPrefix} v${res.result.version}`);
-      announce(copy.announcements.draftSaved);
-      await loadWorkspace({
+      const read = await loadWorkspace({
         resourceId: activeResourceId,
         preferredRuleId: res.result.rule_id,
         syncDraftFromServer: true,
         silent: true,
       });
+      if (!read?.rules.some((r) => r.rule_id === cleanRuleId &&
+          r.current_version === targetRuleVersion && r.resource_id === activeResourceId &&
+          r.versions.some((v) => v.version === targetRuleVersion && v.state === "DRAFT" &&
+            v.spec.trigger === canonicalSpec.trigger &&
+            v.spec.actions.length === canonicalSpec.actions.length &&
+            v.spec.actions.every((action, i) => action.type === canonicalSpec.actions[i].type &&
+              action.durationSeconds === canonicalSpec.actions[i].durationSeconds &&
+              action.dimension === canonicalSpec.actions[i].dimension)))) {
+        setError(locale === "ru" ? "Сохранение не подтверждено. Обновите список правил." :
+          "Save not confirmed. Refresh the rules list.");
+        return;
+      }
+      setFeedback(`${copy.feedback.draftSavedPrefix} v${res.result.version}`);
+      announce(copy.announcements.draftSaved);
     } catch (err) {
       if (isApiError(err) && err.code === "VERSION_CONFLICT") {
         await loadWorkspace({
