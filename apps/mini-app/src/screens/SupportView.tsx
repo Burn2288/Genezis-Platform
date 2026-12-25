@@ -68,13 +68,91 @@ function isVersionConflictCode(code: string): boolean {
 import { useHome } from "../state/homeContext";
 import { PersonalHelp, ProjectFAQ } from "../components/PersonalHelp";
 
-const ticketStates = new Map([
-  ["OPEN", "Открыто"],
-  ["CLOSED", "Закрыто"],
-  ["ASSIGNED", "В работе"],
-  ["ESCALATED", "Передано специалисту"],
-  ["REOPENED", "Открыто повторно"],
-]);
+const personalCopy = {
+  ru: {
+    states: new Map([
+      ["OPEN", "Открыто"],
+      ["CLOSED", "Закрыто"],
+      ["ASSIGNED", "В работе"],
+      ["ESCALATED", "Передано специалисту"],
+      ["REOPENED", "Открыто повторно"],
+    ]),
+    you: "Вы",
+    support: "Поддержка",
+    loading: "Загружаем обращения…",
+    conflict:
+      "Обращение изменилось. Проверьте историю перед повторной отправкой.",
+    denied: "Нет доступа к этому действию. Обновите историю.",
+    unconfirmed:
+      "Не удалось подтвердить отправку. Проверьте историю перед повторной попыткой.",
+    checking: "Проверяем доступ к обращениям…",
+    mine: "Мои обращения",
+    offline: "Нет связи. Показана последняя загруженная история.",
+    empty: "У вас пока нет обращений.",
+    unknown: "Статус уточняется",
+    create: "Новое обращение",
+    readOnly: "Доступен только просмотр истории.",
+    refresh: "Обновить историю",
+    reason: "Что случилось?",
+    question: "Вопрос в поддержку",
+    appeal: "Обжаловать ограничение от",
+    subject: "Тема",
+    message: "Сообщение",
+    safety: "Не отправляйте пароли, токены и коды подтверждения.",
+    send: "Отправить обращение",
+    cancel: "Отмена",
+    closed: "Обращение закрыто.",
+    whyReopen: "Почему вопрос ещё не решён?",
+    reply: "Ваш ответ",
+    reopen: "Открыть снова",
+    sendReply: "Отправить ответ",
+    sending: "Отправляем…",
+    workspace: "Рабочая панель поддержки",
+    projects: "К проектам",
+  },
+  en: {
+    states: new Map([
+      ["OPEN", "Open"],
+      ["CLOSED", "Closed"],
+      ["ASSIGNED", "In progress"],
+      ["ESCALATED", "Escalated"],
+      ["REOPENED", "Reopened"],
+    ]),
+    you: "You",
+    support: "Support",
+    loading: "Loading requests…",
+    conflict:
+      "This request has changed. Check the history before sending again.",
+    denied: "You don’t have permission to do that. Refresh your history.",
+    unconfirmed:
+      "We couldn’t confirm delivery. Check your history before trying again.",
+    checking: "Checking access to your requests…",
+    mine: "My requests",
+    offline: "You’re offline. This is the last available history.",
+    empty: "You haven’t submitted any requests yet.",
+    unknown: "Status pending",
+    create: "New request",
+    readOnly: "You can only view your request history.",
+    refresh: "Refresh history",
+    reason: "What happened?",
+    question: "Ask support",
+    appeal: "Appeal the restriction dated",
+    subject: "Subject",
+    message: "Message",
+    safety: "Never share passwords, tokens or verification codes.",
+    send: "Submit request",
+    cancel: "Cancel",
+    closed: "This request is closed.",
+    whyReopen: "What still needs to be resolved?",
+    reply: "Your reply",
+    reopen: "Reopen request",
+    sendReply: "Send reply",
+    sending: "Sending…",
+    workspace: "Support workspace",
+    projects: "Go to projects",
+  },
+};
+
 const field = {
   width: "100%",
   minHeight: 48,
@@ -86,10 +164,10 @@ const field = {
   borderRadius: 12,
   boxSizing: "border-box",
 } as const;
-function formatTime(value: string) {
+function formatTime(value: string, locale: PortalScreenProps["locale"]) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
-    ? date.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })
+    ? date.toLocaleString(locale === "en" ? "en-US" : "ru-RU", { dateStyle: "short", timeStyle: "short" })
     : "";
 }
 function Message({
@@ -101,6 +179,8 @@ function Message({
   body: string;
   time: string;
 }) {
+  const { locale } = useI18n();
+  const text = personalCopy[locale];
   return (
     <article
       style={{
@@ -109,8 +189,8 @@ function Message({
         padding: 12,
       }}
     >
-      <strong>{own ? "Вы" : "Поддержка"}</strong>{" "}
-      <small>{formatTime(time)}</small>
+      <strong>{own ? text.you : text.support}</strong>{" "}
+      <small>{formatTime(time, locale)}</small>
       <p style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>{body}</p>
     </article>
   );
@@ -126,10 +206,11 @@ export function SupportView(props: SupportProps) {
 }
 
 function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
+  const text = personalCopy[props.locale];
   const home = useHome();
   const communityId = home.activeCommunityId;
   if (home.viewState === "LOADING")
-    return <p role="status">Загружаем обращения…</p>;
+    return <p role="status">{text.loading}</p>;
   if (
     home.lastError ||
     !communityId ||
@@ -167,6 +248,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const { locale, activeTenantId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
+  const text = personalCopy[locale];
   const { announce } = useLiveAnnouncer();
 
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
@@ -382,17 +464,17 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         setError(
           props.communityId
             ? conflict
-              ? "Обращение изменилось. Проверьте историю перед повторной отправкой."
+              ? text.conflict
               : isApiError(err) && err.httpStatus === 403
-                ? "Нет доступа к этому действию. Обновите историю."
-                : "Не удалось подтвердить отправку. Проверьте историю перед повторной попыткой."
+                ? text.denied
+                : text.unconfirmed
             : mapActionError(err),
         );
       } finally {
         setBusy(false);
       }
     },
-    [busy, props.communityId, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
+    [busy, props.communityId, text, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
   );
 
   const handleSelectTicket = useCallback((ticketId: string) => {
@@ -668,7 +750,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
       retry={phase === "ERROR" ? () => void loadWorkspace() : undefined} />;
   }
   if (props.openProjects && phase === "LOADING") {
-    return <p role="status">Проверяем доступ к обращениям…</p>;
+    return <p role="status">{text.checking}</p>;
   }
   if (props.openProjects && !projection) {
     return <PersonalHelp openProjects={props.openProjects} retry={() => void loadWorkspace()} />;
@@ -724,15 +806,15 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           marginInline: "auto",
         }}
       >
-        <h1>Поддержка</h1>
+        <h1>{text.support}</h1>
         <section className="at-box">
-          <h2>Мои обращения</h2>
+          <h2>{text.mine}</h2>
           {isOffline && (
             <p role="alert">
-              Нет связи. Показана последняя загруженная история.
+              {text.offline}
             </p>
           )}
-          {!mine.length && <p>У вас пока нет обращений.</p>}
+          {!mine.length && <p>{text.empty}</p>}
           {!!mine.length && (
             <div
               style={{
@@ -764,8 +846,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                   {t.subject_title}
                   <br />
                   <small>
-                    {ticketStates.get(t.state) ?? "Статус уточняется"} ·{" "}
-                    {formatTime(t.updated_at)}
+                    {text.states.get(t.state) ?? text.unknown} ·{" "}
+                    {formatTime(t.updated_at, locale)}
                   </small>
                 </button>
               ))}
@@ -779,10 +861,10 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                 setComposing(true);
               }}
             >
-              Новое обращение
+              {text.create}
             </button>
           )}
-          {!replyAllowed && <p>Доступен только просмотр истории.</p>}
+          {!replyAllowed && <p>{text.readOnly}</p>}
           <button
             style={{ background: "transparent", color: "inherit" }}
             disabled={busy}
@@ -791,7 +873,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               void loadWorkspace();
             }}
           >
-            Обновить историю
+            {text.refresh}
           </button>
         </section>
         {composing && writable ? (
@@ -809,27 +891,27 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               });
             }}
           >
-            <h2>Новое обращение</h2>
+            <h2>{text.create}</h2>
             {restrictions.length > 0 && (
               <label>
-                Что случилось?
+                {text.reason}
                 <select
                   style={field}
                   value={appealId}
                   disabled={disabled}
                   onChange={(e) => setRestriction(e.target.value)}
                 >
-                  <option value="">Вопрос в поддержку</option>
+                  <option value="">{text.question}</option>
                   {restrictions.map((r) => (
                     <option key={r.restriction_id} value={r.restriction_id}>
-                      Обжаловать ограничение от {formatTime(r.created_at)}
+                      {text.appeal} {formatTime(r.created_at, locale)}
                     </option>
                   ))}
                 </select>
               </label>
             )}
             <label>
-              Тема
+              {text.subject}
               <input
                 required
                 maxLength={256}
@@ -840,7 +922,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               />
             </label>
             <label>
-              Сообщение
+              {text.message}
               <textarea
                 required
                 rows={4}
@@ -851,9 +933,9 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                 onChange={(e) => setBody(e.target.value)}
               />
             </label>
-            <small>Не отправляйте пароли, токены и коды подтверждения.</small>
+            <small>{text.safety}</small>
             <button disabled={disabled || !title.trim() || !body.trim()}>
-              Отправить обращение
+              {text.send}
             </button>
             <button
               type="button"
@@ -866,7 +948,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                 setRestriction("");
               }}
             >
-              Отмена
+              {text.cancel}
             </button>
           </form>
         ) : (
@@ -884,21 +966,21 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                     time={m.created_at}
                   />
                 ))}
-              {closed && <p>Обращение закрыто. {ticket.resolution_note}</p>}
+              {closed && <p>{text.closed} {ticket.resolution_note}</p>}
               {replyAllowed && (
                 <form
                   className="stack-sm"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const text = reply.trim();
-                    if (!text || disabled) return;
+                    const replyBody = reply.trim();
+                    if (!replyBody || disabled) return;
                     handleSelectTicket(ticket.ticket_id);
-                    if (closed) handleReopenTicket(ticket.ticket_id, text);
-                    else handleReplyTicket(ticket.ticket_id, text, "PUBLIC");
+                    if (closed) handleReopenTicket(ticket.ticket_id, replyBody);
+                    else handleReplyTicket(ticket.ticket_id, replyBody, "PUBLIC");
                   }}
                 >
                   <label>
-                    {closed ? "Почему вопрос ещё не решён?" : "Ваш ответ"}
+                    {closed ? text.whyReopen : text.reply}
                     <textarea
                       style={field}
                       rows={3}
@@ -915,7 +997,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                     />
                   </label>
                   <button disabled={disabled || !reply.trim()}>
-                    {closed ? "Открыть снова" : "Отправить ответ"}
+                    {closed ? text.reopen : text.sendReply}
                   </button>
                 </form>
               )}
@@ -923,7 +1005,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           )
         )}
         {busy ? (
-          <p role="status">Отправляем…</p>
+          <p role="status">{text.sending}</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : (
@@ -939,11 +1021,11 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                 setAdvanced(true);
               }}
             >
-              Рабочая панель поддержки
+              {text.workspace}
             </button>
           )}
           <button disabled={busy} onClick={props.openProjects}>
-            К проектам
+            {text.projects}
           </button>
         </div>
       </section>
@@ -956,7 +1038,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
       aria-label={copy.support.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
-      {props.openProjects && <div className="at-box"><button disabled={busy} onClick={() => setAdvanced(false)}>Мои обращения</button></div>}
+      {props.openProjects && <div className="at-box"><button disabled={busy} onClick={() => setAdvanced(false)}>{text.mine}</button></div>}
       {/* Header */}
       <header
         className="card portal-card stack-sm"
