@@ -1,30 +1,178 @@
+import { useI18n } from "../i18n";
 import { useDraft } from "./sessionDraft";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { useSession } from "../state/sessionContext";
 
+// Only static interface strings are translated. User and project data stay verbatim.
+const english = {
+  "Просмотр реестра": "View registry",
+  "Просмотр истории": "View history",
+  "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.": "View the overview, users, admins, projects and resources. You cannot change permissions.",
+  "Открывает историю назначений. Для журнала проекта нужен также просмотр реестра.": "View admin access history. Project logs also require registry access.",
+  "Действует": "Active",
+  "Приостановлен": "Suspended",
+  "Отозван": "Revoked",
+  "Назначить": "Assign",
+  "Изменить права": "Edit permissions",
+  "Приостановить": "Suspend",
+  "Возобновить": "Resume",
+  "Отозвать": "Revoke",
+  "Срок входа истёк. Откройте приложение снова.": "Your session expired. Reopen the app.",
+  "Доступ не подтверждён. Проверьте свои права и идентификатор пользователя.": "Access denied. Check your permissions and the user ID.",
+  "Запись уже изменилась. Загрузите актуальную версию.": "This record has changed. Refresh to see the latest version.",
+  "Проверьте идентификатор и выбранные права.": "Check the user ID and selected permissions.",
+  "Не удалось подтвердить результат. Обновите данные перед повторной попыткой.": "Could not confirm the result. Refresh before trying again.",
+  "Изменения сохранены.": "Changes saved.",
+  "Управление платформой": "Manage platform",
+  "Аудит платформы": "Platform audit",
+  "← В личное пространство": "← Personal workspace",
+  "Обзор платформы": "Platform overview",
+  "Пользователи платформы": "Platform users",
+  "Проекты платформы": "Platform projects",
+  "Реестр": "Registry",
+  "История": "History",
+  "Обновить данные": "Refresh",
+  "Обновляем данные…": "Refreshing…",
+  "Назначить администратором подтверждённого пользователя": "Grant admin access to verified user",
+  "Выбрать из подтверждённых пользователей": "Choose a verified user",
+  "Идентификатор пользователя": "User ID",
+  "Пользователь уже в реестре. Выберите его запись.": "This user is already in the registry. Select their record.",
+  "Владелец не может назначить себя.": "Owners cannot grant themselves access.",
+  "Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку.": "Enter the internal ID of a user who has signed in via Telegram. The server will verify the link.",
+  "Выберите хотя бы одно право": "Select at least one permission",
+  "Доступ будет отозван. Для возврата потребуется новое назначение.": "Access will be revoked. Restoring it requires a new assignment.",
+  "Доступ будет закрыт до возобновления.": "Access will be suspended until you resume it.",
+  "Пользователь снова получит ранее назначенные права.": "The user will regain their previous permissions.",
+  "Администратор сможет только просматривать выбранные разделы.": "This admin will have read-only access to the selected sections.",
+  "Подтвердить": "Confirm",
+  "Отмена": "Cancel",
+  "Администраторы": "Admins",
+  "Назначить администратора": "Add admin",
+  "В реестре пока нет назначений.": "No admins have been assigned yet.",
+  "Не удалось проверить принадлежность проектов.": "Could not verify project ownership.",
+  "Активен": "Active",
+  "Подготовка": "Draft",
+  "Подтверждено": "Verified",
+  "Отключён": "Disabled",
+  "Ошибка": "Failed",
+  "В ожидании": "Pending",
+  "Завершено": "Completed",
+  "Проекты пользователя": "User projects",
+  "Все проекты": "All projects",
+  "К карточке пользователя": "Back to user details",
+  "Владелец —": "Owner —",
+  "Ресурсы": "Resources",
+  "Журнал": "Activity log",
+  "Поиск по названию, коду или статусу": "Search by name, code or status",
+  "Найти": "Search",
+  "Загружаем…": "Loading…",
+  "Обновить": "Refresh",
+  "Найдено записей — ": "Records found — ",
+  "Записей нет": "No records",
+  "Создан — ": "Created — ",
+  "Дата создания не указана": "Creation date unavailable",
+  "Активирован —": "Activated —",
+  "Открыть проект": "Open project",
+  "Предыдущая страница": "Previous page",
+  "Следующая страница": "Next page",
+  "Подтверждённые пользователи": "Verified users",
+  "Активные администраторы": "Active admins",
+  "Приостановленные назначения": "Suspended assignments",
+  "Отозванные назначения": "Revoked assignments",
+  "Активные проекты": "Active projects",
+  "Черновики проектов": "Project drafts",
+  "Операции": "Operations",
+  "Не удалось загрузить обзор.": "Could not load the overview.",
+  "Данные получены": "Updated",
+  "Загружаем обзор…": "Loading overview…",
+  "Обновить обзор": "Refresh overview",
+  "Владелец платформы": "Platform owner",
+  "Администратор": "Admin",
+  "Пользователь": "User",
+  "К списку пользователей": "Back to users",
+  "Карточка пользователя": "User details",
+  "Вход через Telegram подтверждён": "Telegram sign-in verified",
+  "Роль —": "Role —",
+  "Доступ администратора —": "Admin access —",
+  "не назначен": "not assigned",
+  "Регистрация —": "Registered —",
+  "Проектов во владении —": "Projects owned —",
+  "Назначить администратором": "Make admin",
+  "Поиск по идентификатору или статусу": "Search by ID or status",
+  "Действует, приостановлен, отозван": "Active, suspended, revoked",
+  "Сбросить поиск": "Clear search",
+  "Загружаем пользователей…": "Loading users…",
+  "Повторить": "Retry",
+  "Список изменился. Вернитесь на первую страницу.": "The list has changed. Return to the first page.",
+  "По запросу ничего не найдено.": "No matches found.",
+  "Подтверждённых пользователей пока нет.": "No verified users yet.",
+  "Роль": "Role",
+  "Все роли": "All roles",
+  "Сортировка": "Sort by",
+  "Порядок сервера": "Server order",
+  "По идентификатору": "User ID",
+  "Сначала новые": "Newest first",
+  "Больше проектов": "Most projects",
+  "На этой странице нет пользователей выбранной роли.": "No users with this role on this page.",
+  "Первая страница": "First page",
+  "Обновить список": "Refresh list",
+  "Администратор назначен": "Admin assigned",
+  "Права изменены": "Permissions changed",
+  "Доступ приостановлен": "Access suspended",
+  "Доступ возобновлён": "Access restored",
+  "Доступ отозван": "Access revoked",
+  "История действий": "Activity history",
+  "Действий пока нет.": "No activity yet.",
+  "Автор или получатель": "Changed by or assigned to",
+  "Часть идентификатора": "Part of a user ID",
+  "Тип действия": "Action type",
+  "Все действия": "All actions",
+  "Сбросить фильтры": "Clear filters",
+  "Автор —": "Changed by —",
+  "Получатель —": "Assigned to —",
+  "До изменения —": "Before —",
+  "После изменения —": "After —",
+  "Текущая карточка администратора": "Current admin details",
+  "Показать более ранние": "Show earlier entries",
+  "Не удалось подтвердить текущие права. Обновите карточку.": "Could not verify current permissions. Refresh the admin details.",
+  "← К истории действий": "← Back to activity history",
+  "Проверяем реестр…": "Checking registry…",
+  "Записи в реестре больше нет.": "This record is no longer in the registry.",
+  "Текущий доступ —": "Current access —",
+  "Обновить карточку": "Refresh details",
+} as const;
+type TextKey = keyof typeof english;
+type Translate = (key: TextKey) => string;
+
+function usePlatformText() {
+  const { locale } = useI18n();
+  const t: Translate = (key) => locale === "en" ? english[key] : key;
+  return { locale, t };
+}
+
 const labels = {
   "registry.read": "Просмотр реестра",
   "audit.read": "Просмотр истории",
-};
+} as const;
 const hints = {
   "registry.read":
     "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.",
   "audit.read":
     "Открывает историю назначений. Для журнала проекта нужен также просмотр реестра.",
-};
+} as const;
 const states = {
   active: "Действует",
   suspended: "Приостановлен",
   revoked: "Отозван",
-};
+} as const;
 const actions = {
   grant: "Назначить",
   change: "Изменить права",
   suspend: "Приостановить",
   resume: "Возобновить",
   revoke: "Отозвать",
-};
+} as const;
 type Operation = keyof typeof actions;
 type Admin = {
   subject_id: string;
@@ -57,7 +205,7 @@ const validAdmin = (a: Admin) =>
   a.version > 0 &&
   validRights(a.rights) &&
   a.rights.every((r) => Object.hasOwn(labels, r));
-function message(error: unknown) {
+function message(error: unknown): TextKey {
   switch ((error as { httpStatus?: number })?.httpStatus) {
     case 401:
       return "Срок входа истёк. Откройте приложение снова.";
@@ -85,9 +233,10 @@ async function request<T>(
   ).result;
 }
 export function usePlatform() {
+  const { t } = usePlatformText();
   const session = useSession();
   const [context, set] = useState<Context | null>(null);
-  const [error, fail] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
   const [revision, bump] = useState(0);
   const reload = () => {
     set(null);
@@ -132,7 +281,7 @@ export function usePlatform() {
   const allowed =
     context?.spaces.some((s) => s.kind === "platform") &&
     context.rights.some((r) => Object.hasOwn(labels, r));
-  return { context, allowed, error, reload };
+  return { context, allowed, error: error && t(error), reload };
 }
 
 export function Platform({
@@ -144,6 +293,7 @@ export function Platform({
   leave: () => void;
   refresh: () => void;
 }) {
+  const { t } = usePlatformText();
   const session = useSession();
   const owner =
     context.rights.includes("registry.read") &&
@@ -160,11 +310,11 @@ export function Platform({
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [older, loadingOlder] = useState(false);
-  const [olderError, failOlder] = useState("");
+  const [olderError, failOlder] = useState<TextKey | "">("");
   const paging = useRef(false);
   const [busy, loading] = useState(true);
-  const [error, fail] = useState("");
-  const [notice, notify] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
+  const [notice, notify] = useState<TextKey | "">("");
   const [more, setMore] = useState(false);
   const [edit, select] = useState<{
     op: Operation;
@@ -353,9 +503,9 @@ export function Platform({
     );
   return (
     <>
-      <h1>{registry ? "Управление платформой" : "Аудит платформы"}</h1>
+      <h1>{registry ? t("Управление платформой") : t("Аудит платформы")}</h1>
       <button className="at-link" onClick={leave}>
-        ← В личное пространство
+        {t("← В личное пространство")}
       </button>
 
       {registry && !edit && (
@@ -365,7 +515,7 @@ export function Platform({
             aria-expanded={overview}
             onClick={() => showOverview((v) => !v)}
           >
-            Обзор платформы{" "}
+            {t("Обзор платформы")}{" "}
             <span aria-hidden="true">{overview ? "−" : "+"}</span>
           </button>
           {overview && <Overview />}
@@ -377,14 +527,14 @@ export function Platform({
               showDirectory(true);
             }}
           >
-            Пользователи платформы
+            {t("Пользователи платформы")}
           </button>
           <button
             className="at-link"
             disabled={busy || older}
             onClick={() => showBrowse(true)}
           >
-            Проекты платформы
+            {t("Проекты платформы")}
           </button>
         </>
       )}
@@ -395,7 +545,7 @@ export function Platform({
             aria-pressed={!history}
             onClick={() => void load(false)}
           >
-            Реестр
+            {t("Реестр")}
           </button>
         )}
         {audit && (
@@ -404,18 +554,18 @@ export function Platform({
             aria-pressed={history}
             onClick={() => void load(true)}
           >
-            История
+            {t("История")}
           </button>
         )}
       </div>
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{t(notice)}</p>}
       {error ? (
         <section className="at-box" role="alert">
-          <p>{error}</p>
-          <button onClick={refresh}>Обновить данные</button>
+          <p>{error && t(error)}</p>
+          <button onClick={refresh}>{t("Обновить данные")}</button>
         </section>
       ) : busy ? (
-        <p role="status">Обновляем данные…</p>
+        <p role="status">{t("Обновляем данные…")}</p>
       ) : history && audit ? (
         <AuditHistory
           events={events}
@@ -434,10 +584,10 @@ export function Platform({
             void save();
           }}
         >
-          <h2>{actions[edit.op]}</h2>
+          <h2>{t(actions[edit.op])}</h2>
           {edit.candidate ? (
             <p>
-              Назначить администратором подтверждённого пользователя{" "}
+              {t("Назначить администратором подтверждённого пользователя")}{" "}
               <strong>{edit.candidate.subject_id}</strong>?
             </p>
           ) : (
@@ -450,11 +600,11 @@ export function Platform({
                     showDirectory(true);
                   }}
                 >
-                  Выбрать из подтверждённых пользователей
+                  {t("Выбрать из подтверждённых пользователей")}
                 </button>
               )}
               <label>
-                Идентификатор пользователя
+                {t("Идентификатор пользователя")}
                 <input
                   autoFocus={!!edit.row}
                   maxLength={128}
@@ -467,16 +617,16 @@ export function Platform({
               </label>
               <p id="subject-help">
                 {duplicate
-                  ? "Пользователь уже в реестре. Выберите его запись."
+                  ? t("Пользователь уже в реестре. Выберите его запись.")
                   : id === context.subject_id
-                    ? "Владелец не может назначить себя."
-                    : "Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку."}
+                    ? t("Владелец не может назначить себя.")
+                    : t("Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку.")}
               </p>
             </>
           )}
           {permissions && (
             <fieldset>
-              <legend>Выберите хотя бы одно право</legend>
+              <legend>{t("Выберите хотя бы одно право")}</legend>
               {Object.entries(labels).map(([r, label]) => (
                 <div key={r}>
                   <label>
@@ -492,10 +642,10 @@ export function Platform({
                         )
                       }
                     />
-                    {label}
+                    {t(label)}
                   </label>
                   <small id={`hint-${r}`}>
-                    {hints[r as keyof typeof hints]}
+                    {t(hints[r as keyof typeof hints])}
                   </small>
                 </div>
               ))}
@@ -503,12 +653,12 @@ export function Platform({
           )}
           <p>
             {edit.op === "revoke"
-              ? "Доступ будет отозван. Для возврата потребуется новое назначение."
+              ? t("Доступ будет отозван. Для возврата потребуется новое назначение.")
               : edit.op === "suspend"
-                ? "Доступ будет закрыт до возобновления."
+                ? t("Доступ будет закрыт до возобновления.")
                 : edit.op === "resume"
-                  ? "Пользователь снова получит ранее назначенные права."
-                  : "Администратор сможет только просматривать выбранные разделы."}
+                  ? t("Пользователь снова получит ранее назначенные права.")
+                  : t("Администратор сможет только просматривать выбранные разделы.")}
           </p>
           <button
             disabled={
@@ -518,7 +668,7 @@ export function Platform({
               (permissions && !rights.length)
             }
           >
-            Подтвердить
+            {t("Подтвердить")}
           </button>
           <button
             type="button"
@@ -528,25 +678,25 @@ export function Platform({
               select(null);
             }}
           >
-            Отмена
+            {t("Отмена")}
           </button>
         </form>
       ) : (
         <>
-          <h2>Администраторы</h2>
+          <h2>{t("Администраторы")}</h2>
           {owner && (
             <button onClick={() => start("grant")}>
-              Назначить администратора
+              {t("Назначить администратора")}
             </button>
           )}
-          {!admins.length && <p>В реестре пока нет назначений.</p>}
+          {!admins.length && <p>{t("В реестре пока нет назначений.")}</p>}
           {admins.map((a) => (
             <section className="at-box" key={a.subject_id}>
               <strong>{a.subject_id}</strong>
-              <p>{states[a.status]}</p>
+              <p>{t(states[a.status])}</p>
               <p>
                 {a.rights
-                  .map((r) => labels[r as keyof typeof labels])
+                  .map((r) => t(labels[r as keyof typeof labels]))
                   .join(", ")}
               </p>
               {owner &&
@@ -558,7 +708,7 @@ export function Platform({
                     : ["grant"]
                 ).map((op) => (
                   <button key={op} onClick={() => start(op as Operation, a)}>
-                    {actions[op as Operation]}
+                    {t(actions[op as Operation])}
                   </button>
                 ))}
             </section>
@@ -599,9 +749,10 @@ function timestamp(value: unknown): value is number {
   );
 }
 function DateLabel({ seconds }: { seconds: number }) {
+  const { locale } = usePlatformText();
   const date = new Date(seconds * 1000);
   return (
-    <time dateTime={date.toISOString()}>{date.toLocaleString("ru-RU")}</time>
+    <time dateTime={date.toISOString()}>{date.toLocaleString(locale === "en" ? "en-US" : "ru-RU")}</time>
   );
 }
 function Browse({
@@ -613,6 +764,7 @@ function Browse({
   back: () => void;
   owner?: string;
 }) {
+  const { t } = usePlatformText();
   const [project, setProject] = useState<Item | null>(null);
   const [mode, setMode] = useState<BrowseMode>("projects");
   const [page, setPage] = useState<Page | null>(null);
@@ -638,7 +790,7 @@ function Browse({
     setSearch(prior?.search ?? "");
     void load(next, row, prior?.q, prior?.offset);
   }
-  const [error, fail] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
   const [busy, wait] = useState(true);
   async function load(
     operation: BrowseMode,
@@ -718,13 +870,13 @@ function Browse({
     void load("projects", null);
   }, []);
   const captions: Record<string, string> = {
-    ACTIVE: "Активен",
-    STAGED: "Подготовка",
-    VERIFIED: "Подтверждено",
-    DISABLED: "Отключён",
-    FAILED: "Ошибка",
-    PENDING: "В ожидании",
-    COMPLETED: "Завершено",
+    ACTIVE: t("Активен"),
+    STAGED: t("Подготовка"),
+    VERIFIED: t("Подтверждено"),
+    DISABLED: t("Отключён"),
+    FAILED: t("Ошибка"),
+    PENDING: t("В ожидании"),
+    COMPLETED: t("Завершено"),
   };
   return (
     <>
@@ -736,17 +888,17 @@ function Browse({
         ←{" "}
         {project
           ? owner
-            ? "Проекты пользователя"
-            : "Все проекты"
+            ? t("Проекты пользователя")
+            : t("Все проекты")
           : owner
-            ? "К карточке пользователя"
-            : "Управление платформой"}
+            ? t("К карточке пользователя")
+            : t("Управление платформой")}
       </button>
       <h1>
         {project?.name ??
-          (owner ? "Проекты пользователя" : "Проекты платформы")}
+          (owner ? t("Проекты пользователя") : t("Проекты платформы"))}
       </h1>
-      {owner && <p>Владелец — {owner}</p>}
+      {owner && <p>{t("Владелец —")} {owner}</p>}
       {project && (
         <div className="at-tabs">
           <button
@@ -754,7 +906,7 @@ function Browse({
             aria-pressed={mode === "resources"}
             onClick={() => navigate("resources", project)}
           >
-            Ресурсы
+            {t("Ресурсы")}
           </button>
           {audit && (
             <button
@@ -762,7 +914,7 @@ function Browse({
               aria-pressed={mode === "timeline"}
               onClick={() => navigate("timeline", project)}
             >
-              Журнал
+              {t("Журнал")}
             </button>
           )}
         </div>
@@ -781,7 +933,7 @@ function Browse({
         }}
       >
         <label>
-          Поиск по названию, коду или статусу
+          {t("Поиск по названию, коду или статусу")}
           <input
             value={search}
             onChange={(e) => {
@@ -793,21 +945,21 @@ function Browse({
             maxLength={128}
           />
         </label>
-        <button disabled={busy}>Найти</button>
+        <button disabled={busy}>{t("Найти")}</button>
       </form>
-      {busy && <p role="status">Загружаем…</p>}
+      {busy && <p role="status">{t("Загружаем…")}</p>}
       {error && (
         <section className="at-box" role="alert">
-          <p>{error}</p>
+          <p>{error && t(error)}</p>
           <button onClick={() => void load(mode, project, query)}>
-            Обновить
+            {t("Обновить")}
           </button>
         </section>
       )}
       {page && (
         <>
           <p role="status">
-            {page.total ? "Найдено записей — " + page.total : "Записей нет"}
+            {page.total ? t("Найдено записей — ") + page.total : t("Записей нет")}
           </p>
           {page.items.map((i) => (
             <article
@@ -818,20 +970,20 @@ function Browse({
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
               {i.created_at !== null ? (
                 <p>
-                  {mode === "projects" ? "Создан — " : ""}
+                  {mode === "projects" ? t("Создан — ") : ""}
                   <DateLabel seconds={i.created_at} />
                 </p>
               ) : (
-                <p>Дата создания не указана</p>
+                <p>{t("Дата создания не указана")}</p>
               )}
               {mode === "projects" && i.activated_at != null && (
                 <p>
-                  Активирован — <DateLabel seconds={i.activated_at} />
+                  {t("Активирован —")} <DateLabel seconds={i.activated_at} />
                 </p>
               )}
               {mode === "projects" && (
                 <button onClick={() => navigate("resources", i)}>
-                  Открыть проект
+                  {t("Открыть проект")}
                 </button>
               )}
             </article>
@@ -842,14 +994,14 @@ function Browse({
                 void load(mode, project, query, Math.max(0, page.offset - 25))
               }
             >
-              Предыдущая страница
+              {t("Предыдущая страница")}
             </button>
           )}
           {page.next_offset !== null && (
             <button
               onClick={() => void load(mode, project, query, page.next_offset!)}
             >
-              Следующая страница
+              {t("Следующая страница")}
             </button>
           )}
         </>
@@ -867,13 +1019,14 @@ const metrics = {
   staged_projects: "Черновики проектов",
   resources: "Ресурсы",
   operations: "Операции",
-};
+} as const;
 type Counts = Record<keyof typeof metrics, number>;
 const countKeys = Object.keys(metrics) as (keyof Counts)[];
 function Overview() {
+  const { t, locale } = usePlatformText();
   const [revision, bump] = useState(0);
   const [snapshot, set] = useState<{ counts: Counts; received: Date }>();
-  const [error, fail] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
   useEffect(() => {
     let current = true;
     request<Counts>("overview")
@@ -894,13 +1047,13 @@ function Overview() {
     };
   }, [revision]);
   return (
-    <section className="at-box" aria-label="Обзор платформы">
+    <section className="at-box" aria-label={t("Обзор платформы")}>
       {snapshot ? (
         <>
           <small>
-            Данные получены{" "}
+            {t("Данные получены")}{" "}
             <time dateTime={snapshot.received.toISOString()}>
-              {snapshot.received.toLocaleString("ru-RU")}
+              {snapshot.received.toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
             </time>
           </small>
           <dl
@@ -913,7 +1066,7 @@ function Overview() {
           >
             {countKeys.map((k) => (
               <div style={{ display: "contents" }} key={k}>
-                <dt>{metrics[k]}</dt>
+                <dt>{t(metrics[k])}</dt>
                 <dd
                   style={{
                     margin: 0,
@@ -922,16 +1075,16 @@ function Overview() {
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
-                  {snapshot.counts[k].toLocaleString("ru-RU")}
+                  {snapshot.counts[k].toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
                 </dd>
               </div>
             ))}
           </dl>
         </>
       ) : error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{error && t(error)}</p>
       ) : (
-        <p role="status">Загружаем обзор…</p>
+        <p role="status">{t("Загружаем обзор…")}</p>
       )}
       <button
         disabled={!snapshot && !error}
@@ -941,7 +1094,7 @@ function Overview() {
           bump((n) => n + 1);
         }}
       >
-        Обновить обзор
+        {t("Обновить обзор")}
       </button>
     </section>
   );
@@ -991,10 +1144,11 @@ function Directory({
   canGrant: (user: VerifiedUser) => boolean;
   grant: (user: VerifiedUser) => void;
 }) {
+  const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
   const [query, load] = useState({ q: "", offset: 0 });
   const [page, set] = useState<Page<VerifiedUser>>();
-  const [error, fail] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
   const [selected, open] = useState<VerifiedUser>();
   const [projects, showProjects] = useState(false);
   const [roleFilter, filterRole] = useState("");
@@ -1010,7 +1164,7 @@ function Directory({
   useEffect(() => {
     let current = true;
     const status = Object.entries(states).find(
-      ([, label]) => label.toLowerCase() === q.toLowerCase(),
+      ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
     request<Page<VerifiedUser>>("users", {
       ...(q ? { q: status ?? q } : {}),
@@ -1064,7 +1218,7 @@ function Directory({
   );
   if (sort === "id")
     visible.sort((a, b) =>
-      a.subject_id.localeCompare(b.subject_id, "ru", { numeric: true }),
+      a.subject_id.localeCompare(b.subject_id, locale, { numeric: true }),
     );
   if (extended && (sort === "new" || sort === "projects")) {
     const key = sort === "new" ? "registered_at" : "owned_projects";
@@ -1076,42 +1230,42 @@ function Directory({
         className="at-link"
         onClick={selected ? () => open(undefined) : back}
       >
-        ← {selected ? "К списку пользователей" : "Управление платформой"}
+        ← {selected ? t("К списку пользователей") : t("Управление платформой")}
       </button>
       {selected ? (
         <section className="at-box">
-          <h1>Карточка пользователя</h1>
+          <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
-          <p>Вход через Telegram подтверждён</p>
-          <p>Роль — {role(selected)}</p>
+          <p>{t("Вход через Telegram подтверждён")}</p>
+          <p>{t("Роль —")} {t(role(selected))}</p>
           {!selected.global_owner && (
             <p>
-              Доступ администратора —{" "}
+              {t("Доступ администратора —")}{" "}
               {selected.admin_status
-                ? states[selected.admin_status]
-                : "не назначен"}
+                ? t(states[selected.admin_status])
+                : t("не назначен")}
             </p>
           )}
           {hasProfile(selected) && (
             <>
               <p>
-                Регистрация — <DateLabel seconds={selected.registered_at} />
+                {t("Регистрация —")} <DateLabel seconds={selected.registered_at} />
               </p>
-              <p>Проектов во владении — {selected.owned_projects}</p>
+              <p>{t("Проектов во владении —")} {selected.owned_projects}</p>
               <button onClick={() => showProjects(true)}>
-                Проекты пользователя
+                {t("Проекты пользователя")}
               </button>
             </>
           )}
           {canGrant(selected) && (
             <button onClick={() => grant(selected)}>
-              Назначить администратором
+              {t("Назначить администратором")}
             </button>
           )}
         </section>
       ) : (
         <>
-          <h1>Подтверждённые пользователи</h1>
+          <h1>{t("Подтверждённые пользователи")}</h1>
           <form
             className="at-box"
             onSubmit={(e) => {
@@ -1120,10 +1274,10 @@ function Directory({
             }}
           >
             <label>
-              Поиск по идентификатору или статусу
+              {t("Поиск по идентификатору или статусу")}
               <input
                 className="at-user-search"
-                placeholder="Действует, приостановлен, отозван"
+                placeholder={t("Действует, приостановлен, отозван")}
                 type="search"
                 maxLength={128}
                 disabled={busy}
@@ -1131,71 +1285,73 @@ function Directory({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            <button disabled={busy}>Найти</button>
+            <button disabled={busy}>{t("Найти")}</button>
             {q && (
               <button type="button" disabled={busy} onClick={() => go("")}>
-                Сбросить поиск
+                {t("Сбросить поиск")}
               </button>
             )}
           </form>
-          {busy && <p role="status">Загружаем пользователей…</p>}
+          {busy && <p role="status">{t("Загружаем пользователей…")}</p>}
           {error && (
             <section className="at-box" role="alert">
-              <p>{error}</p>
-              <button onClick={() => go(q)}>Повторить</button>
+              <p>{error && t(error)}</p>
+              <button onClick={() => go(q)}>{t("Повторить")}</button>
             </section>
           )}
           {page && (
             <>
               <p role="status">
                 {page.items.length
-                  ? `Показаны ${offset + 1}–${offset + page.items.length} из ${page.total}`
+                  ? locale === "en" ? `Showing ${offset + 1}–${offset + page.items.length} of ${page.total}` : `Показаны ${offset + 1}–${offset + page.items.length} из ${page.total}`
                   : offset
-                    ? "Список изменился. Вернитесь на первую страницу."
+                    ? t("Список изменился. Вернитесь на первую страницу.")
                     : q
-                      ? "По запросу ничего не найдено."
-                      : "Подтверждённых пользователей пока нет."}
+                      ? t("По запросу ничего не найдено.")
+                      : t("Подтверждённых пользователей пока нет.")}
               </p>
               {page.items.length > 0 && (
                 <section className="at-box ft-command">
                   <p>
-                    Фильтр и сортировка действуют только на текущей странице.
-                    Видно {visible.length} из {page.items.length}.
+                    {locale === "en"
+                      ? `Filters and sorting apply to this page only. Showing ${visible.length} of ${page.items.length}.`
+                      : `Фильтр и сортировка действуют только на текущей странице. Видно ${visible.length} из ${page.items.length}.`}
+
                   </p>
                   <label>
-                    Роль
+                    {t("Роль")}
                     <select
                       value={roleFilter}
                       onChange={(e) => filterRole(e.target.value)}
                     >
-                      <option value="">Все роли</option>
-                      {[
+                      <option value="">{t("Все роли")}</option>
+                      {([
                         "Владелец платформы",
                         "Администратор",
                         "Пользователь",
-                      ].map((r) => (
-                        <option key={r}>{r}</option>
+                      ] as const).map((r) => (
+                        <option key={r} value={r}>{t(r)}</option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    Сортировка
+                    {t("Сортировка")}
                     <select
                       value={extended || sort === "id" ? sort : "server"}
                       onChange={(e) => sortBy(e.target.value)}
                     >
-                      <option value="server">Порядок сервера</option>
-                      <option value="id">По идентификатору</option>
+                      <option value="server">{t("Порядок сервера")}</option>
+                      <option value="id">{t("По идентификатору")}</option>
                       {extended && (
                         <>
-                          <option value="new">Сначала новые</option>
-                          <option value="projects">Больше проектов</option>
+                          <option value="new">{t("Сначала новые")}</option>
+                          <option value="projects">{t("Больше проектов")}</option>
                         </>
                       )}
                     </select>
                   </label>
                   {!visible.length && (
-                    <p>На этой странице нет пользователей выбранной роли.</p>
+                    <p>{t("На этой странице нет пользователей выбранной роли.")}</p>
                   )}
                 </section>
               )}
@@ -1208,9 +1364,9 @@ function Directory({
                   <span className="ft-project-name">
                     {u.subject_id}
                     <small>
-                      {role(u)}
-                      {u.admin_status && ` · ${states[u.admin_status]}`}
-                      {hasProfile(u) && ` · Проектов: ${u.owned_projects}`}
+                      {t(role(u))}
+                      {u.admin_status && ` · ${t(states[u.admin_status])}`}
+                      {hasProfile(u) && (locale === "en" ? ` · Projects: ${u.owned_projects}` : ` · Проектов: ${u.owned_projects}`)}
                     </small>
                   </span>
                   <span aria-hidden="true">›</span>
@@ -1223,16 +1379,16 @@ function Directory({
                   }
                 >
                   {page.items.length
-                    ? "Предыдущая страница"
-                    : "Первая страница"}
+                    ? t("Предыдущая страница")
+                    : t("Первая страница")}
                 </button>
               )}
               {page.next_offset !== null && (
                 <button onClick={() => go(q, page.next_offset!)}>
-                  Следующая страница
+                  {t("Следующая страница")}
                 </button>
               )}
-              <button onClick={() => go(q)}>Обновить список</button>
+              <button onClick={() => go(q)}>{t("Обновить список")}</button>
             </>
           )}
         </>
@@ -1241,18 +1397,18 @@ function Directory({
   );
 }
 
-const eventTitles: Record<Operation, string> = {
+const eventTitles: Record<Operation, TextKey> = {
   grant: "Администратор назначен",
   change: "Права изменены",
   suspend: "Доступ приостановлен",
   resume: "Доступ возобновлён",
   revoke: "Доступ отозван",
-};
-function accessSummary(row: Admin) {
-  if (row.status !== "active") return states[row.status];
+} as const;
+function accessSummary(row: Admin, t: Translate) {
+  if (row.status !== "active") return t(states[row.status]);
   return (
-    "Действует · " +
-    row.rights.map((r) => labels[r as keyof typeof labels]).join(", ")
+    t(states.active) + " · " +
+    row.rights.map((r) => t(labels[r as keyof typeof labels])).join(", ")
   );
 }
 
@@ -1270,9 +1426,10 @@ function AuditHistory({
   admins: Admin[];
   more: boolean;
   busy: boolean;
-  error: string;
+  error: TextKey | "";
   loadMore: () => void;
 }) {
+  const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
   const [operation, filter] = useState("");
   const [target, open] = useState("");
@@ -1303,35 +1460,37 @@ function AuditHistory({
   }
   return (
     <>
-      <h2>История действий</h2>
+      <h2>{t("История действий")}</h2>
       {!events.length ? (
-        <p>Действий пока нет.</p>
+        <p>{t("Действий пока нет.")}</p>
       ) : (
         <section className="at-box ft-command">
           <label>
-            Автор или получатель
+            {t("Автор или получатель")}
             <input
               type="search"
               maxLength={128}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Часть идентификатора"
+              placeholder={t("Часть идентификатора")}
             />
           </label>
           <label>
-            Тип действия
+            {t("Тип действия")}
             <select value={operation} onChange={(e) => filter(e.target.value)}>
-              <option value="">Все действия</option>
+              <option value="">{t("Все действия")}</option>
               {Object.entries(eventTitles).map(([op, title]) => (
                 <option key={op} value={op}>
-                  {title}
+                  {t(title)}
                 </option>
               ))}
             </select>
           </label>
           <small role="status">
-            Среди загруженных записей найдено {visible.length} из{" "}
-            {events.length}.
+            {locale === "en"
+              ? `Matches: ${visible.length} of ${events.length} loaded entries.`
+              : `Среди загруженных записей найдено ${visible.length} из ${events.length}.`}
+
           </small>
           {(search || operation) && (
             <button
@@ -1340,32 +1499,32 @@ function AuditHistory({
                 filter("");
               }}
             >
-              Сбросить фильтры
+              {t("Сбросить фильтры")}
             </button>
           )}
         </section>
       )}
       {visible.map((e) => (
         <article className="at-box" key={e.seq}>
-          <strong>{eventTitles[e.operation]}</strong>
+          <strong>{t(eventTitles[e.operation])}</strong>
           <time dateTime={e.occurred_at}>
-            {new Date(e.occurred_at).toLocaleString("ru-RU")}
+            {new Date(e.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
           </time>
-          <p>Автор — {e.actor}</p>
-          <p>Получатель — {e.target}</p>
-          {e.previous && <p>До изменения — {accessSummary(e.previous)}</p>}
-          <p>После изменения — {accessSummary(e.result)}</p>
+          <p>{t("Автор —")} {e.actor}</p>
+          <p>{t("Получатель —")} {e.target}</p>
+          {e.previous && <p>{t("До изменения —")} {accessSummary(e.previous, t)}</p>}
+          <p>{t("После изменения —")} {accessSummary(e.result, t)}</p>
           {registry && (
             <button disabled={busy} onClick={() => open(e.target)}>
-              Текущая карточка администратора
+              {t("Текущая карточка администратора")}
             </button>
           )}
         </article>
       ))}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error && t(error)}</p>}
       {more && (
         <button disabled={busy} onClick={loadMore}>
-          {busy ? "Загружаем…" : "Показать более ранние"}
+          {busy ? t("Загружаем…") : t("Показать более ранние")}
         </button>
       )}
     </>
@@ -1383,9 +1542,10 @@ function CurrentAdmin({
   versions: Map<string, number>;
   back: () => void;
 }) {
+  const { t } = usePlatformText();
   const [revision, reload] = useState(0);
   const [row, set] = useState<Admin | null>();
-  const [error, fail] = useState("");
+  const [error, fail] = useState<TextKey | "">("");
   useEffect(() => {
     let current = true;
     request<{ admins: Admin[] }>("list")
@@ -1414,19 +1574,19 @@ function CurrentAdmin({
   return (
     <>
       <button className="at-link" onClick={back}>
-        ← К истории действий
+        {t("← К истории действий")}
       </button>
       <section className="at-box">
-        <h2>Текущая карточка администратора</h2>
+        <h2>{t("Текущая карточка администратора")}</h2>
         <strong>{subject}</strong>
         {error ? (
-          <p role="alert">{error}</p>
+          <p role="alert">{error && t(error)}</p>
         ) : row === undefined ? (
-          <p role="status">Проверяем реестр…</p>
+          <p role="status">{t("Проверяем реестр…")}</p>
         ) : row === null ? (
-          <p>Записи в реестре больше нет.</p>
+          <p>{t("Записи в реестре больше нет.")}</p>
         ) : (
-          <p>Текущий доступ — {accessSummary(row)}</p>
+          <p>{t("Текущий доступ —")} {accessSummary(row, t)}</p>
         )}
         <button
           disabled={row === undefined && !error}
@@ -1436,7 +1596,7 @@ function CurrentAdmin({
             reload((n) => n + 1);
           }}
         >
-          Обновить карточку
+          {t("Обновить карточку")}
         </button>
       </section>
     </>
