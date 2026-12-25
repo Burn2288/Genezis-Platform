@@ -270,7 +270,7 @@ function SupportSchedule({tenant, community, disabled}: {
       setState(result);
     } catch (err) {
       if (!controller.signal.aborted) {
-        setState(isApiError(err) && err.httpStatus === 404 && err.code === "COMMUNITY_NOT_FOUND"
+        setState(isApiError(err) && err.httpStatus === 404 && err.code === "NOT_FOUND"
           ? "missing" : "failed");
       }
     } finally {

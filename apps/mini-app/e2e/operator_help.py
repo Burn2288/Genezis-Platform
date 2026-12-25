@@ -98,7 +98,9 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
             assert q['input'] == dict(community_id=community)
             if schedule_mode == 'missing':
-                return route.fulfill(status=404, json=dict(code='COMMUNITY_NOT_FOUND', retryable=False))
+                return route.fulfill(status=404, json=dict(code='NOT_FOUND', retryable=False))
+            if schedule_mode == 'offline':
+                return route.fulfill(status=503, json=dict(code='TEMPORARILY_UNAVAILABLE', retryable=True))
             foreign = schedule_mode == 'foreign'
             return ok(dict(community_id='outside' if foreign else community, timezone='UTC',
                            schedule_label=foreign_label if foreign else live_label, available_now=True,
@@ -304,7 +306,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         expect(opener).to_have_count(0)
 
         rights = ['portal.support.read']
-        for schedule_mode in ('foreign', 'missing'):
+        for schedule_mode in ('foreign', 'offline', 'missing'):
             open_help()
             expect(schedule).to_be_visible()
             expect(schedule.get_by_test_id('support-schedule-open')).to_be_visible()
@@ -315,7 +317,9 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             page.wait_for_load_state('networkidle')
             assert availability == [schedule_mode], availability
             check_source()
-            if schedule_mode == 'foreign':
+            if schedule_mode in ('foreign', 'offline'):
+                first = schedule_mode
+                expect(schedule).not_to_contain_text('График не указан')
                 expect(main).not_to_contain_text('outside')
                 retry = schedule.get_by_role('button', name=re.compile('повтор', re.I))
                 expect(retry).to_be_visible()
@@ -323,7 +327,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 retry.click()
                 expect(schedule).to_contain_text(live_label)
                 expect(schedule).to_contain_text(re.compile(r'\b37\b'))
-                assert availability == ['foreign', 'ready'], availability
+                assert availability == [first, 'ready'], availability
             else:
                 expect(schedule).to_contain_text('График не указан')
                 expect(schedule).not_to_contain_text(live_label)
