@@ -52,7 +52,37 @@ export function PlansView(props: PortalScreenProps) {
   return <ScopedPlans key={JSON.stringify([props.activeTenantId, props.subjectId])} {...props} />;
 }
 
-function ScopedPlans(props: PortalScreenProps) {
+type CardPlanProps = PortalScreenProps & {
+  readonly cardSubjectId: string;
+  readonly ownedProjectId: string;
+};
+
+// The actor stays in subjectId. Only the selected owner's active test project
+// can be opened here. The server verifies ownership again against the proof.
+export function UserCardTestPlan(props: CardPlanProps) {
+  const { locale, activeTenantId, ownedProjectId, subjectId, cardSubjectId } = props;
+  const [opened, setOpened] = useState<string | null>(null);
+  const scope = JSON.stringify([subjectId, activeTenantId, cardSubjectId]);
+  if (!subjectId || !cardSubjectId?.trim() || cardSubjectId.trim() !== cardSubjectId ||
+      ownedProjectId !== activeTenantId || !["proj-alpha", "proj-beta"].includes(activeTenantId) ||
+      !props.permittedActions.includes("portal.plan.read") ||
+      !props.permittedActions.includes("portal.plan.manage")) {
+    return null;
+  }
+  return (
+    <section className="stack-sm" data-testid="user-card-test-plan">
+      <button type="button" className="btn touch-target" aria-expanded={opened === scope}
+        onClick={() => setOpened(opened === scope ? null : scope)}>
+        {locale === "ru" ? "Тестовый тариф проекта" : "Test project plan"}
+      </button>
+      {opened === scope && (
+        <ScopedPlans key={scope} {...props} />
+      )}
+    </section>
+  );
+}
+
+function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: string }) {
   const { locale, activeTenantId, subjectId } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
@@ -175,12 +205,15 @@ function ScopedPlans(props: PortalScreenProps) {
   const fixture = activeTenantId === "proj-alpha" ? "pol-alpha-plan" :
     activeTenantId === "proj-beta" ? "pol-beta-plan" : null;
   const initial = plan?.last_change_reason === null && plan.plan_tier === "FREE";
-  const reason = initial ? "TEST_PLAN_ASSIGN" : "TEST_PLAN_CHANGE";
-  const canManagePlan = !!fixture && !!plan && plan.tenant_id === activeTenantId &&
+  const owner = props.cardSubjectId;
+  const reason = owner ? (initial ? "TEST_CARD_ASSIGN" : "TEST_CARD_CHANGE")
+    : initial ? "TEST_PLAN_ASSIGN" : "TEST_PLAN_CHANGE";
+  const intent = (tier: PlanTier) =>
+    `${fixture}-${reason}-${tier}-v${plan?.version}` + (owner ? `-owner-${owner}` : "");
+  const canManagePlan = (!owner || intent("ENTERPRISE").length <= 128) && !!fixture && !!plan && plan.tenant_id === activeTenantId &&
     plan.plan_id === fixture && plan.billing_payments_enabled === false &&
     plan.entitlement_grants_admin_rights === false && Number.isSafeInteger(plan.version) &&
     plan.version > 0 && projection?.permitted_actions.includes("portal.plan.manage") === true;
-  const intent = (tier: PlanTier) => `${fixture}-${reason}-${tier}-v${plan?.version}`;
   const isOffline = phase === "OFFLINE_LIMITED";
 
   const runAction = useCallback(
@@ -451,6 +484,13 @@ function ScopedPlans(props: PortalScreenProps) {
       {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
         projection?.tenant_id === activeTenantId && projection.subject_id === subjectId && (
           <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
+            {owner && (
+              <p style={{ overflowWrap: "anywhere" }}>
+                {locale === "ru" ? "Владелец проекта" : "Project owner"} · <bdi>{owner}</bdi>
+                {" · "}<bdi>{activeTenantId}</bdi>
+                {!canManagePlan && (locale === "ru" ? " · Назначение недоступно" : " · Assignment unavailable")}
+              </p>
+            )}
             <PlansEntitlementsPanel
               locale={locale}
               busy={busy || isOffline}

@@ -585,7 +585,8 @@ pub fn handle_plan_change(
 
     // Test assignment uses only the two existing DEV-36 fixtures. A fallback
     // FREE snapshot, a tenant prefix or a disabled payment flag is insufficient.
-    let test = matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_PLAN_CHANGE");
+    let card = matches!(clean_reason.as_str(), "TEST_CARD_ASSIGN" | "TEST_CARD_CHANGE");
+    let test = card || matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_PLAN_CHANGE");
     let target = if test {
         let fixture = match tenant_id.as_str() {
             "proj-alpha" => super::model::SEED_PLAN_ALPHA_ID,
@@ -598,7 +599,16 @@ pub fn handle_plan_change(
         {
             return Err(PortalError::forbidden("TEST_PLAN_ONLY"));
         }
-        format!("{plan_id}-{clean_reason}-{}-v{}", req.input.target_plan.as_str(), req.expected_version)
+        let intent = format!("{plan_id}-{clean_reason}-{}-v{}", req.input.target_plan.as_str(), req.expected_version);
+        if card {
+            // Resolve ownership at consumption, never from a client-provided user id.
+            let project = authority.projects.get(&tenant_id)
+                .filter(|p| p.id == tenant_id && !p.owner_subject_id.is_empty())
+                .ok_or_else(|| PortalError::forbidden("TEST_PLAN_ONLY"))?;
+            format!("{intent}-owner-{}", project.owner_subject_id)
+        } else {
+            intent
+        }
     } else {
         plan_id.clone()
     };
@@ -622,7 +632,7 @@ pub fn handle_plan_change(
 
     if test {
         let initial = plan_snapshot.last_change_reason.is_none() && plan_snapshot.tier == PlanTier::Free;
-        if (clean_reason == "TEST_PLAN_ASSIGN") != initial
+        if matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_CARD_ASSIGN") != initial
             || (!initial && req.input.target_plan == plan_snapshot.tier)
             || plan_snapshot.version == u64::MAX
         {
@@ -830,6 +840,37 @@ mod tests {
                 approval_id: None,
             },
         );
+    }
+
+    #[test]
+    fn card_plan_requires_proof_for_current_owner() {
+        let (authority, mut mgmt, mut step_up, mut portal) = seeded();
+        let ctx = make_ctx(OWNER_ID, "STANDARD", NOW);
+        for (id, owner, reason, tier, version) in [
+            ("wrong-owner", "subj-other", "TEST_CARD_ASSIGN", "PRO", 1),
+            ("assign-card", OWNER_ID, "TEST_CARD_ASSIGN", "PRO", 1),
+            ("change-card", OWNER_ID, "TEST_CARD_CHANGE", "FREE", 2),
+        ] {
+            mint_step_up_proof(&mut mgmt, id, OWNER_ID, "proj-alpha", NOW);
+            mgmt.proofs.get_mut(id).unwrap().intent_target_id = Some(format!(
+                "{SEED_PLAN_ALPHA_ID}-{reason}-{tier}-v{version}-owner-{owner}"
+            ));
+            let req = json!({
+                "request_id":format!("req-{id}"), "scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+                "input":{"target_plan":tier,"reason_code":reason}, "expected_version":version,
+                "idempotency_key":format!("idem-{id}"), "security_references":{"proof_id":id}
+            });
+            let before = portal.plans["proj-alpha"].clone();
+            let result = handle_plan_change(&authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req);
+            if owner != OWNER_ID {
+                assert_eq!(result.unwrap_err().status, 403);
+                assert_eq!(portal.plans["proj-alpha"], before);
+            } else {
+                assert!(result.unwrap().mutated);
+                assert_eq!(portal.plans["proj-alpha"].tier.as_str(), tier);
+                assert_eq!(portal.plans["proj-alpha"].version, version + 1);
+            }
+        }
     }
 
     #[test]
