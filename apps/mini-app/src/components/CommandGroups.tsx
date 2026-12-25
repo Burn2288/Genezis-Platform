@@ -13,6 +13,9 @@ import { readResources, listBindings } from "../api/management";
 import type { PersonalProject } from "../api/ftProjects";
 import { useCommandWatch } from "./useCommandWatch";
 import { useSession } from "../state/sessionContext";
+import { useI18n } from "../i18n";
+import { PersonalRuleEditor } from "../screens/RulesView";
+import { PersonalModerationView } from "../screens/ModerationView";
 import { useDraft } from "./sessionDraft";
 
 type Group = {
@@ -22,7 +25,9 @@ type Group = {
   observable: boolean;
 };
 export function CommandGroups({ project }: { project: PersonalProject }) {
-  const { sessionKey, operatorUI, authenticated, loading } = useSession();
+  const { sessionKey, subjectId, operatorUI, authenticated, loading } = useSession();
+  const { locale } = useI18n();
+  const [panel, show] = useState<"commands" | "rules" | "moderation">("commands");
   const [groups, set] = useState<Group[]>([]);
   const [selected, pick] = useState("");
   const [revision, refresh] = useState(0);
@@ -33,6 +38,7 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
     report("Загружаем группы…");
     set([]);
     pick("");
+    show("commands");
     Promise.all([readResources(project_id), listBindings(project_id)])
       .then(([resources, bindings]) => {
         if (!active) return;
@@ -84,8 +90,9 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
     return () => {
       active = false;
     };
-  }, [project_id, community_id, revision]);
+  }, [project_id, community_id, revision, sessionKey]);
   const group = groups.find((g) => g.target.binding_id === selected);
+  const connected = group?.observable && !loading && project.state === "ACTIVE" && !project.links_stale;
   return (
     <>
       <section className="at-box ft-command">
@@ -95,7 +102,7 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
         ) : (
           <label>
             Привязанная группа
-            <select value={selected} onChange={(e) => pick(e.target.value)}>
+            <select value={selected} onChange={(e) => { show("commands"); pick(e.target.value); }}>
               <option value="">Выберите группу</option>
               {groups.map((g) => (
                 <option key={g.target.binding_id} value={g.target.binding_id}>
@@ -107,7 +114,23 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
         )}
         <button onClick={() => refresh((x) => x + 1)}>Обновить группы</button>
       </section>
-      {group && sessionKey && authenticated && operatorUI && (
+      {group && connected && sessionKey && subjectId && authenticated && operatorUI && (
+        <section className="at-box ft-command" key={JSON.stringify([sessionKey, group.target])}>
+          <label>
+            {locale === "ru" ? "Управление группой" : "Group tools"}
+            <select value={panel} onChange={(e) => show(e.target.value as typeof panel)}>
+              <option value="commands">{locale === "ru" ? "Команды" : "Commands"}</option>
+              <option value="rules">{locale === "ru" ? "Правила" : "Rules"}</option>
+              <option value="moderation">{locale === "ru" ? "Модерация" : "Moderation"}</option>
+            </select>
+          </label>
+          {panel === "rules" && <PersonalRuleEditor locale={locale} subjectId={subjectId}
+            projectId={project_id} resourceId={group.target.resource_id} />}
+          {panel === "moderation" && <PersonalModerationView locale={locale} subjectId={subjectId}
+            projectId={project_id} communityId={community_id} resourceId={group.target.resource_id} />}
+        </section>
+      )}
+      {group && sessionKey && authenticated && operatorUI && (panel === "commands" || !connected) && (
         <Editor
           key={JSON.stringify([sessionKey, group.target])}
           target={group.target}

@@ -6469,8 +6469,26 @@ impl BrowserSessionService {
             security_references,
         };
 
-        let dispatch_res =
-            rule_editor::dispatch_rule_editor_contract(child_id, &mut locked.state, &ctx, req_val);
+        let dispatch_res = match req_tenant_id {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            Some(id) if self.environment == "pilot"
+                && super::ft_projects::is_personal_project(&locked.state, id)
+                && self.ft_operator_profile()? =>
+            {
+                let actor = self.ft_scoped_actor(
+                    &mut uow, &session.session_id, &session.access_token_hash,
+                ).await?;
+                let clock = uow.db_utc().await
+                    .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                let ports = self.live_management.as_ref()
+                    .ok_or(BrowserSessionError::Unavailable("LIVE_MANAGEMENT_PORTS_UNAVAILABLE"))?;
+                rule_editor::dispatch_personal(
+                    child_id, &mut locked.state, &actor, &mut uow, &clock,
+                    &ports.provider, &ctx, req_val,
+                ).await
+            }
+            _ => rule_editor::dispatch_rule_editor_contract(child_id, &mut locked.state, &ctx, req_val),
+        };
 
         match dispatch_res {
             Ok(outcome) => {
