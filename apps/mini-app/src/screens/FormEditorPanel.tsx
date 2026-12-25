@@ -988,8 +988,15 @@ export function FormEditorPanel({
         <div className="stack-sm">
           <h2 ref={editorHeading} id={headingId}>{copy.title}</h2>
           <p className="text-sm text-muted">{effectiveCanDraft ? copy.subtitle : copy.noDraftCapabilityNotice}</p>
-          <div className="row-between">
-            {isUnsaved && <StatusBadge tone="warn" label={copy.unsavedBadge} testId="form-editor-unsaved-badge" />}
+          <div className="row-between ft-draft-state">
+            <span role="status">
+              {isUnsaved
+                ? <StatusBadge tone="warn" label={ru ? "Не сохранено" : "Unsaved"} testId="form-editor-unsaved-badge" />
+                : loadPhase !== "READY" || reloading ? null
+                : <span className="text-sm text-muted">{serverFormId
+                    ? (ru ? "Сохранено" : "Saved")
+                    : (ru ? "Новая анкета" : "New form")}</span>}
+            </span>
             {(serverFormId || isUnsaved) && <button type="button" className="btn btn-ghost"
               data-testid="form-editor-reload-top-btn" disabled={reloading || saving}
               onClick={() => {

@@ -206,6 +206,7 @@
   --ink-primary: #f3f5ff;
   --ink-secondary: #c2cbe0;
   --accent-primary: #bebaff;
+  --accent-primary-hover: #d3d0ff;
   --accent-ink: #201967;
   --accent-soft: #34335c;
   --border-hairline: #384461;
@@ -223,6 +224,7 @@
     --ink-primary: #f3f5ff;
     --ink-secondary: #c2cbe0;
     --accent-primary: #bebaff;
+    --accent-primary-hover: #d3d0ff;
     --accent-ink: #201967;
     --accent-soft: #34335c;
     --border-hairline: #384461;
@@ -241,6 +243,10 @@
   padding-left: max(12px, env(safe-area-inset-left), var(--safe-left, 0px));
   padding-right: max(12px, env(safe-area-inset-right), var(--safe-right, 0px));
 }
+.atlas .state-panel--ok { color: #065f46; }
+.atlas .state-panel--warn { color: #78350f; }
+.atlas .state-panel--danger { color: #991b1b; }
+.atlas .state-panel:is(.state-panel--warn,.state-panel--danger,.state-panel--ok) .text-muted { color: inherit; }
 .atlas .at-hero {
   padding: 18px;
   gap: 12px;

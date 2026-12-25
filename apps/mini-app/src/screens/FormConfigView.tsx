@@ -260,7 +260,11 @@ function FormWorkspace({
             .ft-forms .card-subtle .row-wrap button {padding-inline:10px}
             .ft-forms .ft-switch {scroll-margin-top:12px}
             .ft-forms .field-input::placeholder {font-size:14px}
-            .ft-forms [data-testid="form-preview-locale-switch"] {display:flex;gap:6px}
+            .ft-forms [data-testid="form-preview-locale-switch"] {display:flex;gap:6px;flex-wrap:nowrap}
+            .ft-forms [data-testid="form-preview-locale-switch"] button {width:auto;min-width:48px}
+            .ft-forms .ft-draft-state {min-height:46px}
+            .ft-forms .ft-draft-state .btn {padding-inline:8px}
+            .ft-forms [data-testid^="form-editor-choice-row-"] {overflow-anchor:none}
             .ft-forms .field-label {font-size:14px}
             .ft-forms fieldset {min-inline-size:0}
             .ft-forms legend {max-width:100%}
