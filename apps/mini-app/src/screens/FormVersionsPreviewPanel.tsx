@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { readAssurance } from "../api/management";
 import { isApiError } from "../api/client";
 import {
+  establishOnboardingStepUp,
   listFormVersions,
   parseFormText,
   previewFormVersion,
@@ -39,6 +41,7 @@ export interface DraftPublishPayload {
 }
 
 export interface FormVersionsPreviewPanelProps {
+  readonly operator?: boolean;
   readonly tenantId: string;
   readonly communityId: string;
   readonly formId?: string | null;
@@ -287,15 +290,211 @@ function shouldResetStepUp(code: string): boolean {
   );
 }
 
+const operatorVersions: Record<Locale, VersionsCopy> = {
+  ru: {
+    ...COPY.ru,
+    title: "Сохранённые версии",
+    subtitle: "Откройте версию, чтобы проверить тексты и варианты ответа на обоих языках.",
+    previewLatestBtn: "Посмотреть анкету",
+    currentPointerBadge: "Сейчас опубликована",
+    unconfiguredLabel: "Ещё не опубликована",
+    stateDraft: "Черновик",
+    statePublished: "Опубликована",
+    stateRetired: "В архиве",
+    previewDialogTitle: "Предпросмотр анкеты",
+    previewReadOnlyBadge: "Просмотр",
+    previewReadOnlyNotice: "Вы видите сохранённую версию. Ответы не отправляются.",
+    choiceKindKnown: "Готовый ответ",
+    choiceKindOther: "Свободный ответ",
+    choiceKindUnknown: "Затрудняюсь",
+    publishTitle: "Публикация",
+    publishSubtitle: "Участникам будет доступен последний сохранённый черновик.",
+    publishNoCapNotice: "У вас нет права публиковать анкеты.",
+    publishNextVersionLabel: "После публикации",
+    publishImpactTitle: "Что изменится для участников",
+    publishImpactNewStarts: "Новые участники увидят эту анкету и её правила.",
+    publishImpactIsolation: "Если правила прежние, начатые анкеты можно закончить в прежней версии.",
+    publishImpactPolicyReplace:
+      "При существенном изменении правил незавершённые анкеты придётся заполнить заново. Отправленные заявки сохранятся.",
+    publishStepUpHint: "Сначала подтвердите действие, затем опубликуйте анкету.",
+    publishConfirmBtn: "Опубликовать анкету",
+    publishSuccessBody: "Новая анкета доступна участникам.",
+  },
+  en: {
+    ...COPY.en,
+    title: "Saved versions",
+    subtitle: "Preview each saved form in both languages.",
+    currentPointerBadge: "Current form",
+    unconfiguredLabel: "Not published",
+    previewReadOnlyNotice: "You are viewing a saved form. Answers are not submitted.",
+    publishTitle: "Publish form",
+    publishSubtitle: "The latest saved draft will become available to members.",
+    publishNoCapNotice: "You cannot publish forms.",
+    publishNextVersionLabel: "After publishing",
+    publishImpactTitle: "What changes for members",
+    publishImpactNewStarts: "New members will see the new form and rules.",
+    publishImpactIsolation: "If the rules stay the same, members can finish forms they already started.",
+    publishImpactPolicyReplace:
+      "Major rule changes require members to restart unfinished forms. Submitted applications stay intact.",
+    publishStepUpHint: "Confirm the action before publishing.",
+    publishSuccessBody: "Members can now use the new form.",
+  },
+};
+
+// Use the same onboarding assurance service as other form operations. A pending
+// request only enables publication after the server confirms its approval.
+function PublicationConfirmation({
+  scope,
+  form,
+  ready,
+  disabled,
+  onReady,
+  reset,
+}: {
+  scope: ScopeSelector;
+  form: string;
+  ready: boolean;
+  disabled: boolean;
+  onReady: (value: StepUpReadyPayload) => void;
+  reset: () => void;
+}) {
+  const { locale } = useI18n();
+  const ru = locale === "ru";
+  const [pending, setPending] = useState<StepUpReadyPayload>();
+  const [number, setNumber] = useState("");
+  const [busy, wait] = useState(false);
+  const [message, report] = useState("");
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, [live]);
+
+  async function verify() {
+    if (busy || disabled) return;
+    wait(true);
+    report("");
+    try {
+      if (pending) {
+        const id = number.trim();
+        const { result } = await readAssurance(scope, id);
+        if (!live.current) return;
+        if (
+          result.record_kind !== "APPROVAL" ||
+          result.reference_id !== id ||
+          result.binding.intent_id !== pending.intentId
+        )
+          throw Error();
+        if (result.state === "PENDING") {
+          report(ru ? "Решение ещё не принято." : "Still awaiting a decision.");
+          return;
+        }
+        if (result.state !== "APPROVED" || !(Date.parse(pending.expiresAt) > Date.now())) throw Error();
+        onReady({ ...pending, approvalId: id });
+        return;
+      }
+      const { result } = await establishOnboardingStepUp(scope, "CR-04.form.publish.v1", form);
+      if (!live.current) return;
+      if (
+        result.state !== "ACTIVE" ||
+        !result.reference_id ||
+        !result.intent_id ||
+        !(Date.parse(result.expires_at) > Date.now())
+      )
+        throw Error();
+      const confirmation = {
+        proofId: result.reference_id,
+        intentId: result.intent_id,
+        approvalId: result.approval_id,
+        expiresAt: result.expires_at,
+      };
+      if (result.approval_status === "PENDING") {
+        setPending(confirmation);
+        setNumber(result.approval_id ?? "");
+      } else if (
+        result.next_action === "PROCEED" &&
+        ["NOT_REQUIRED", "APPROVED"].includes(result.approval_status)
+      ) {
+        onReady(confirmation);
+      } else throw Error();
+    } catch {
+      report(
+        ru
+          ? "Подтверждение не получено. Проверьте доступ и срок действия запроса."
+          : "Verification failed. Check your access and request expiry.",
+      );
+    } finally {
+      if (live.current) wait(false);
+    }
+  }
+
+  return (
+    <div className="stack-sm" data-testid="form-publish-stepup-panel">
+      {ready ? (
+        <p role="status">
+          {ru
+            ? "Публикация подтверждена. Теперь можно опубликовать анкету."
+            : "Verified. You can now publish the form."}
+        </p>
+      ) : (
+        <>
+          {pending && (
+            <>
+              <p>
+                {ru
+                  ? "Попросите другого проверяющего одобрить действие"
+                  : "Ask another reviewer to approve this action"}{" "}
+                · {pending.intentId}
+              </p>
+              <label>
+                {ru ? "Номер запроса" : "Request number"}
+                <input value={number} disabled={busy} onChange={(e) => setNumber(e.target.value)} />
+              </label>
+            </>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={disabled || busy || (!!pending && !number.trim())}
+            data-testid={
+              pending ? "form-publish-stepup-check-approval-btn" : "form-publish-stepup-start-btn"
+            }
+            onClick={() => void verify()}
+          >
+            {busy
+              ? "…"
+              : pending
+                ? ru
+                  ? "Проверить решение"
+                  : "Check decision"
+                : ru
+                  ? "Подтвердить публикацию"
+                  : "Verify publication"}
+          </button>
+        </>
+      )}
+      {message && <p role="status">{message}</p>}
+      {(pending || ready) && (
+        <button type="button" className="btn btn-ghost" onClick={reset} disabled={busy || disabled}>
+          {ru ? "Получить новое подтверждение" : "Start verification again"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * DEV-27 Stream 4: Form Versions, Read-Only Preview & Step-Up Publication panel (`FC-FORM-CONFIG`).
  *
  * - Lists immutable form version history (`CR-04.form.versions.list.v1`) with cursor pagination.
  * - Opens a strictly read-only RU/EN preview (`CR-04.form.preview.v1`) inside `SafeDialog`.
  * - Gates publication (`CR-04.form.publish.v1`) behind role-free `can_publish`, an explicit
- *   impact summary, and a fresh intent-bound single-use `StepUpPanel` proof.
+ *   impact summary, and a fresh intent-bound single-use proof.
  */
 export function FormVersionsPreviewPanel({
+  operator = false,
   tenantId,
   communityId,
   formId = null,
@@ -312,7 +511,8 @@ export function FormVersionsPreviewPanel({
 }: FormVersionsPreviewPanelProps) {
   const { locale, formatUtcDateTime, translateErrorCode } = useI18n();
   const { announce } = useLiveAnnouncer();
-  const copy = COPY[locale];
+  const copy = (operator ? operatorVersions : COPY)[locale];
+
 
   const scope = useMemo<ScopeSelector>(
     () => ({ kind: "TENANT", tenant_id: tenantId }),
@@ -386,6 +586,7 @@ export function FormVersionsPreviewPanel({
         view: "EDITOR",
       }).catch(() => null);
 
+      if (operator && projEnv?.result.editor?.community_id !== communityId) throw Error();
       if (projEnv?.result.editor) {
         setEditorProj(projEnv.result.editor);
         if (!effectiveFormId) {
@@ -426,7 +627,7 @@ export function FormVersionsPreviewPanel({
         setLoadPhase("ERROR");
       }
     }
-  }, [canListVersions, communityId, formId, scope]);
+  }, [canListVersions, communityId, formId, scope, operator]);
 
   useEffect(() => {
     setStepUp(null);
@@ -436,6 +637,13 @@ export function FormVersionsPreviewPanel({
     setPublishOffline(false);
     setLastPublished(null);
   }, [communityId, resolvedFormId, tenantId]);
+
+  useEffect(() => {
+    if (operator) {
+      setStepUp(null);
+      setStepUpKey(k => k + 1);
+    }
+  }, [operator, resolvedDraftVersion, effectiveCanPublish]);
 
   useEffect(() => {
     void loadVersions();
@@ -497,6 +705,15 @@ export function FormVersionsPreviewPanel({
     setPublishUnknownCorrId(null);
     setPublishOffline(false);
   }, []);
+
+  useEffect(() => {
+    if (!operator || !stepUp) return;
+    const timer = window.setTimeout(() => {
+      setStepUp(null);
+      setStepUpKey(k => k + 1);
+    }, Math.min(2147483647, Math.max(0, Date.parse(stepUp.expiresAt) - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [operator, stepUp]);
 
   const handlePublish = async () => {
     if (
@@ -678,8 +895,8 @@ export function FormVersionsPreviewPanel({
           </div>
         </div>
 
-        <div className="row-wrap">
-          {resolvedPublishedVersion !== null ? (
+        {(!operator || resolvedRulesVersion !== null) && <div className="row-wrap">
+          {!operator && (resolvedPublishedVersion !== null ? (
             <StatusBadge
               tone="ok"
               icon="✓"
@@ -693,7 +910,7 @@ export function FormVersionsPreviewPanel({
               label={copy.unconfiguredLabel}
               testId="form-current-published-badge"
             />
-          )}
+          ))}
           {resolvedRulesVersion !== null && (
             <StatusBadge
               tone="info"
@@ -702,7 +919,7 @@ export function FormVersionsPreviewPanel({
               testId="form-current-rules-badge"
             />
           )}
-        </div>
+        </div>}
 
         {loadPhase === "LOADING" && <LoadingState compact />}
 
@@ -759,7 +976,7 @@ export function FormVersionsPreviewPanel({
                       <div className="row-between">
                         <div className="row-wrap">
                           <strong className="text-sm">
-                            {copy.versionPrefix} v{item.version}
+                            {copy.versionPrefix} {operator ? "" : "v"}{item.version}
                           </strong>
                           <StatusBadge
                             tone={versionStateTone(item.state)}
@@ -785,12 +1002,12 @@ export function FormVersionsPreviewPanel({
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-muted" style={{ margin: 0 }}>
+                      {(!operator || item.published_at) && <p className="text-xs text-muted" style={{ margin: 0 }}>
                         {copy.publishedAtLabel}:{" "}
                         {item.published_at
                           ? formatUtcDateTime(item.published_at)
                           : copy.notPublishedLabel}
-                      </p>
+                      </p>}
                     </article>
                   );
                 })}
@@ -866,6 +1083,11 @@ export function FormVersionsPreviewPanel({
               </p>
             </div>
 
+            {operator ? (
+              <PublicationConfirmation key={stepUpKey} scope={scope} form={resolvedFormId}
+                disabled={publishing} ready={!!stepUp} onReady={handleStepUpReady}
+                reset={() => {setStepUp(null); setStepUpKey(k => k + 1);}} />
+            ) : (
             <StepUpPanel
               key={stepUpKey}
               scope={{ kind: "TENANT", tenant_id: tenantId }}
@@ -875,6 +1097,7 @@ export function FormVersionsPreviewPanel({
               disabled={publishing}
               onReady={handleStepUpReady}
             />
+            )}
 
             {!stepUp && (
               <p className="text-xs text-muted" style={{ margin: 0 }}>
@@ -1020,7 +1243,7 @@ export function FormVersionsPreviewPanel({
               <span>
                 {copy.versionPrefix}: <strong>v{previewData.version}</strong>
               </span>
-              <span>•</span>
+              {(!operator || resolvedPublishedVersion !== null) && <><span>•</span>
               <span>
                 {copy.currentPointerBadge}:{" "}
                 <strong>
@@ -1028,7 +1251,7 @@ export function FormVersionsPreviewPanel({
                     ? `v${resolvedPublishedVersion}`
                     : copy.unconfiguredLabel}
                 </strong>
-              </span>
+              </span></>}
             </div>
 
             {previewResolved.fallbackUsed && (

@@ -126,7 +126,20 @@ function resolveInitialCommunity(initialCommunityId?: string): string {
  * version lists, pointer badges, and draft state synchronized across saves and
  * publications without persisting any form content to browser storage.
  */
-export function FormConfigView({
+export function FormConfigView(props: FormConfigViewProps) {
+  const { operatorUI, subjectId } = useSession();
+  const { activeProject, homeContext, activeCommunityId, homeRead } = useHome();
+  const { locale } = useI18n();
+  if (operatorUI && (!activeProject?.project_id?.trim() || !activeProject.community_id?.trim() ||
+      homeContext?.subject_id !== subjectId || homeContext?.active_project_id !== activeProject.project_id ||
+      activeProject.community_id !== homeContext.active_community_id ||
+      activeProject.community_id !== activeCommunityId || activeProject.community_id !== homeRead?.community_id)) {
+    return <p role="alert">{locale === "ru" ? "Откройте проект, чтобы настроить анкету." : "Open a project to edit its form."}</p>;
+  }
+  return <FormWorkspace key={operatorUI ? JSON.stringify([subjectId, activeProject?.project_id, activeCommunityId]) : "legacy"} {...props} />;
+}
+
+function FormWorkspace({
   initialCommunityId,
   onNavigateCommunity,
   onBackHome,
@@ -136,14 +149,18 @@ export function FormConfigView({
   const home = useHome();
   const session = useSession();
 
-  const tenantId =
+  const operator = session.operatorUI;
+  const [editing, edit] = useState(false);
+  const [history, showHistory] = useState(false);
+  const ru = locale === "ru";
+  const tenantId = operator ? home.activeProject!.project_id :
     home.activeProjectId ??
     home.homeContext?.active_project_id ??
     session.defaultTenantId ??
     "proj-alpha";
 
   const [selectedCommunityId, setSelectedCommunityId] = useState<string>(() =>
-    resolveInitialCommunity(initialCommunityId),
+    operator ? home.activeProject!.community_id! : resolveInitialCommunity(initialCommunityId),
   );
   const [editorProj, setEditorProj] = useState<OnboardingEditorProjection | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -151,10 +168,10 @@ export function FormConfigView({
   const [refreshNonce, setRefreshNonce] = useState<number>(0);
 
   useEffect(() => {
-    if (initialCommunityId && initialCommunityId.trim().length > 0) {
+    if (!operator && initialCommunityId && initialCommunityId.trim().length > 0) {
       setSelectedCommunityId(initialCommunityId.trim());
     }
-  }, [initialCommunityId]);
+  }, [initialCommunityId, operator]);
 
   const loadEditorProjection = useCallback(async () => {
     setLoading(true);
@@ -165,6 +182,8 @@ export function FormConfigView({
         community_id: selectedCommunityId,
         view: "EDITOR",
       });
+      if (operator && (env.result.editor?.community_id !== selectedCommunityId ||
+          !env.result.editor.capabilities)) throw Error();
       setEditorProj(env.result.editor ?? null);
     } catch (err: unknown) {
       if (isApiError(err)) {
@@ -176,7 +195,7 @@ export function FormConfigView({
     } finally {
       setLoading(false);
     }
-  }, [selectedCommunityId, tenantId]);
+  }, [selectedCommunityId, tenantId, operator]);
 
   useEffect(() => {
     void loadEditorProjection();
@@ -213,14 +232,73 @@ export function FormConfigView({
   }, [loadEditorProjection]);
 
   const caps = editorProj?.capabilities;
+  const exists = Boolean(editorProj?.active_form_id);
+  const workspace = !operator || (!!editorProj && (exists || (editing && caps?.can_draft)));
+  const versions = history || (!caps?.can_draft && !caps?.can_preview);
+  const editorVisible = !operator || !exists || !versions;
 
   return (
     <section
-      className="stack-md dev27-workspace"
+      className={operator ? "stack-md dev27-workspace ft-forms" : "stack-md dev27-workspace"}
       data-testid="form-config-view"
       aria-labelledby="form-config-heading"
     >
-      <header className="card dev27-editorial-card stack-sm">
+      {operator ? (
+        <>
+          <style>{`
+            .ft-forms {overflow-wrap:anywhere}
+            .ft-forms :is(.card, .card-subtle) {border-radius:16px;box-shadow:none}
+            .ft-forms :is(button,summary,input,select,textarea) {min-height:46px;max-width:100%;white-space:normal}
+            .ft-forms :is(input,select,textarea) {width:100%;font-size:16px}
+            .ft-forms summary {cursor:pointer;color:var(--accent-primary);padding:12px 0;font-weight:600}
+            .ft-forms .ft-switch {display:flex;gap:4px;background:var(--bg-surface);padding:4px;border-radius:16px}
+            .ft-forms .ft-switch button {flex:1;min-width:0;padding:6px;border:0;border-radius:12px;font:inherit;font-weight:600;background:transparent;color:inherit;cursor:pointer}
+            .ft-forms .ft-switch [aria-pressed=true] {color:var(--accent-primary);background:var(--accent-soft)}
+            .ft-forms [hidden] {display:none}
+            .ft-forms .btn {height:auto;line-height:1.3}
+            .ft-forms .btn-primary {width:100%}
+            .ft-forms .card-subtle .row-wrap button {padding-inline:10px}
+            .ft-forms .ft-switch {scroll-margin-top:12px}
+            .ft-forms .field-input::placeholder {font-size:14px}
+            .ft-forms [data-testid="form-preview-locale-switch"] {display:flex;gap:6px}
+            .ft-forms .field-label {font-size:14px}
+            .ft-forms fieldset {min-inline-size:0}
+            .ft-forms legend {max-width:100%}
+          `}</style>
+          <div className="row-between">
+            <div>
+              <h1 id="form-config-heading" data-route-heading="true" tabIndex={-1}>{ru ? "Формы" : "Forms"}</h1>
+              <p className="text-muted">{home.activeProject?.name}</p>
+            </div>
+            <button className="btn btn-secondary" data-testid="form-config-refresh-btn"
+              disabled={loading} onClick={() => void triggerFullSync()}>{ru ? "Обновить" : "Refresh"}</button>
+          </div>
+          {editorProj && !exists && !workspace && (
+            <section className="at-box" data-testid="form-config-empty">
+              <h2>{ru ? "Анкеты пока нет" : "No form yet"}</h2>
+              <p>{caps?.can_draft
+                ? ru ? "Подготовьте приветствие, вопрос и правила для новых участников на русском и английском. Участники увидят анкету после публикации." : "Write a welcome, question and rules in Russian and English. Members will see the form only after publication."
+                : ru ? "Создать анкету может участник команды с правом редактирования." : "A team member with editing permission can create a form."}</p>
+              {caps?.can_draft && <button onClick={() => edit(true)}>{ru ? "Создать анкету" : "Create form"}</button>}
+            </section>
+          )}
+          {exists && (
+            <>
+              <div className="row-wrap" role="status">
+                {editorProj?.active_draft_version && <StatusBadge tone="info" label={`${ru ? "Черновик" : "Draft"} №${editorProj.active_draft_version}`} />}
+                <StatusBadge tone={editorProj?.current_published_version ? "ok" : "neutral"}
+                  label={editorProj?.current_published_version ? `${copy.publishedPrefix} №${editorProj.current_published_version}` : ru ? "Не опубликована" : "Not published"} />
+              </div>
+              {(caps?.can_draft || caps?.can_preview) && (
+                <div className="ft-switch">
+                  <button aria-pressed={!versions} onClick={() => showHistory(false)}>{ru ? "Анкета" : "Form"}</button>
+                  <button aria-pressed={versions} onClick={() => showHistory(true)}>{ru ? "Версии и публикация" : "Versions and publishing"}</button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      ) : <header className="card dev27-editorial-card stack-sm">
         <div className="row-between">
           <div className="stack-xs">
             <h1
@@ -351,11 +429,17 @@ export function FormConfigView({
         <p className="text-muted text-xs" style={{ margin: 0 }}>
           {copy.boundaryNote}
         </p>
-      </header>
+      </header>}
 
-      {loading && <LoadingState compact message={copy.loadingProjection} />}
+      {loading && <LoadingState compact message={operator ? (ru ? "Загружаем анкету…" : "Loading form…") : copy.loadingProjection} />}
 
-      {loadError && (
+      {operator && loadError && (
+        <section className="at-box" role="alert" data-testid="form-config-error">
+          <p>{ru ? "Не удалось загрузить анкету этого сообщества. Проверьте доступ и повторите попытку." : "Unable to load the form for this community. Check your access and try again."}</p>
+          <button onClick={() => void loadEditorProjection()}>{ru ? "Повторить" : "Retry"}</button>
+        </section>
+      )}
+      {!operator && loadError && (
         <ErrorState
           code={loadError.code}
           message={translateErrorCode(loadError.code)}
@@ -365,9 +449,10 @@ export function FormConfigView({
         />
       )}
 
-      <div className="dev27-workspace-grid">
-        <div className="stack-md" style={{ minWidth: 0 }}>
+      {workspace && <div className={operator ? "stack-md" : "dev27-workspace-grid"}>
+        <div hidden={!editorVisible} className="stack-md" style={{ minWidth: 0 }}>
           <FormEditorPanel
+            operator={operator}
             tenantId={tenantId}
             communityId={selectedCommunityId}
             initialFormId={editorProj?.active_form_id ?? null}
@@ -380,8 +465,9 @@ export function FormConfigView({
           />
         </div>
 
-        <div className="stack-md" style={{ minWidth: 0 }}>
+        {(!operator || exists) && <div hidden={operator && editorVisible} className="stack-md" style={{ minWidth: 0 }}>
           <FormVersionsPreviewPanel
+            operator={operator}
             tenantId={tenantId}
             communityId={selectedCommunityId}
             formId={editorProj?.active_form_id ?? null}
@@ -395,8 +481,12 @@ export function FormConfigView({
             onPublished={handlePublished}
             onRefreshEditor={handleRefreshEditor}
           />
-        </div>
-      </div>
+        </div>}
+      </div>}
+      {operator && <div className="row-wrap">
+        {onNavigateCommunity && <button className="btn btn-secondary" onClick={() => onNavigateCommunity(selectedCommunityId)}>{ru ? "К сообществу" : "Community"}</button>}
+        {onBackHome && <button className="btn btn-ghost" onClick={onBackHome}>{copy.backHomeBtn}</button>}
+      </div>}
     </section>
   );
 }
