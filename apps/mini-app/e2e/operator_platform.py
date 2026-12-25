@@ -38,6 +38,8 @@ with sync_playwright() as p:
         if op == 'context':
             rights = ['registry.read', 'registry.manage', 'audit.read'] if owner else (
                 ['audit.read'] if role == 'audit' else ['registry.read','audit.read'] if role=='both' else ['registry.read'])
+            if role == 'audit' and review_enabled:
+                rights.append('audit.review')
             result = dict(subject_id=subject, global_owner=owner, rights=rights,
                           spaces=[dict(kind='personal'), dict(kind='platform')])
         elif op == 'list':
@@ -67,11 +69,20 @@ with sync_playwright() as p:
                           total=len(users), next_offset=end if end < len(users) else None)
             if invalid:
                 result['items'][0]['version'] = -1
-        elif op == 'grant':
+        elif op == 'review':
+            assert role == 'audit' and set(body) == {'event_seq'}
+            if not review_enabled:
+                return r.fulfill(status=403, json={'code':'DENIED'})
+            event_row = next(ev for ev in events if ev['seq']==body['event_seq'])
+            assert subject not in (event_row['actor'], event_row['target'])
+            event_row['reviewer'] = subject
+            result = dict(event_seq=event_row['seq'], reviewer=subject)
+        elif op in ('grant', 'change'):
             target = body['target_id']
             assert owner and target in ('user-09','revoked')
             assert body == dict(target_id=target, expected_version=admins.get(target, {}).get('version', 0),
-                                rights=['registry.read'])
+                                rights=['registry.read','audit.read','audit.review']
+                                if op=='change' or target=='user-09' else ['registry.read'])
             writes.append(target)
             if conflict:
                 return r.fulfill(status=409, json={'code':'CONFLICT'})
@@ -164,6 +175,7 @@ with sync_playwright() as p:
         shown('Карточка пользователя')
         fits()
 
+    review_enabled = False
     role = 'owner'
     enter()
     click('Обзор платформы')
@@ -277,6 +289,9 @@ with sync_playwright() as p:
     assert button('Подтвердить').is_disabled() and not writes
     assert not page.locator('.at-admin input:not([type=checkbox])').count()
     page.get_by_label('Просмотр реестра').check()
+    assert page.get_by_label('Проверка назначений').is_disabled()
+    page.get_by_label('Просмотр истории').check()
+    page.get_by_label('Проверка назначений').check()
     fits()
     assert not writes
     page.locator('form.at-admin').evaluate('(f)=>{f.requestSubmit();f.requestSubmit()}')
@@ -303,9 +318,12 @@ with sync_playwright() as p:
     click('Пользователи платформы')
     card('revoked')
     assert not button(assign).count()
-    click('← К списку пользователей')
-    click('← Управление платформой')
-    shown('Администраторы')
+    click('Изменить права')
+    page.get_by_label('Просмотр истории').check()
+    page.get_by_label('Проверка назначений').check()
+    click('Подтвердить')
+    shown('Изменения сохранены')
+    assert admins['revoked']['version']==9
     button('Изменить права').first.click()
     hints()
     click('Отмена')
@@ -408,6 +426,19 @@ with sync_playwright() as p:
     fits()
     assert set(calls)=={'context','audit'}, calls
     print('PASS audit: 102 events, earlier cursor, filters, permission hints, current vs revoked vs stale, four roles')
-    assert not errors and writes==['user-09','revoked','revoked'], (errors,writes)
+    review = 'Отметить проверенным'
+    assert not button(review).count()
+    review_enabled = True
+    enter()
+    shown('100 из 100')
+    assert not page.locator('article').first.get_by_role('button', name=review).count()
+    button(review).first.click()
+    shown('Проверил сотрудник — reader')
+    review_enabled = False
+    button(review).first.click()
+    shown('Доступ не подтверждён')
+    assert sum('reviewer' in ev for ev in events)==1
+    print('PASS card grant/change, independent review, denied after revocation')
+    assert not errors and writes==['user-09','revoked','revoked','revoked'], (errors,writes)
     print('PASS owner isolation, legacy contract, null dates, role filter, sort, back navigation')
     print('PASS 320px: 8 counts, 14 users, search, pagination, empty/error, owner, reader, audit, grant, 409')

@@ -12,9 +12,9 @@
 //! subject_id, global_owner, rights and spaces (personal, platform if entitled,
 //! active member/owner projects). Project resources still require native CR-03.
 //! list => {owner_id,admins:[{subject_id,status,rights,version}]}, audit => newest
-//! 100 events with optional exclusive before seq. Only owner can mutate.
+//! 100 events with optional exclusive before seq. Only the owner manages grants. Reviewers can record audit checks.
 //! grant/change require target_id (existing subject), expected_version (0 for new)
-//! and unique nonempty rights from registry.read/audit.read. suspend/resume/revoke
+//! and unique nonempty rights from registry.read/audit.read/audit.review. suspend/resume/revoke
 //! use same target/version without rights. Regrant revoked with current version.
 //! Success returns updated row. Replayed mutation or stale version => 409.
 //! No project selector, actor, role, owner UID or authority accepted from client.
@@ -64,6 +64,7 @@ struct Request {
     expected_version: Option<i64>,
     rights: Option<Vec<String>>,
     before: Option<i64>,
+    event_seq: Option<i64>,
     project_id: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
@@ -91,7 +92,7 @@ impl Request {
         let mutation = match op {
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" => false,
-            "grant" | "change" | "suspend" | "resume" | "revoke" => true,
+            "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
             _ => return Err(invalid),
         };
         if self.browse() {
@@ -107,9 +108,11 @@ impl Request {
             return Err(invalid);
         }
         if !is_valid_opaque_id(&self.request_id)
+            || (op == "review") != self.event_seq.is_some()
+            || self.event_seq.is_some_and(|seq| seq <= 0)
             || self.before.is_some_and(|v| op != "audit" || v <= 0)
-            || mutation != self.target_id.is_some()
-            || mutation != self.expected_version.is_some()
+            || (mutation && op != "review") != self.target_id.is_some()
+            || (mutation && op != "review") != self.expected_version.is_some()
             || self.expected_version.is_some_and(|v| v < 0 || v == i64::MAX)
             || self.target_id.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
             || matches!(op, "grant" | "change") != self.rights.is_some()
@@ -117,8 +120,9 @@ impl Request {
             return Err(invalid);
         }
         if let Some(r) = &self.rights {
-            if !(1..=2).contains(&r.len()) || (r.len()==2 && r[0]==r[1])
-                || !r.iter().all(|v| matches!(v.as_str(),"registry.read"|"audit.read"))
+            if !(1..=3).contains(&r.len()) || r.iter().enumerate().any(|(i,v)| r[..i].contains(v))
+                || (r.iter().any(|v| v == "audit.review") && !r.iter().any(|v| v == "audit.read"))
+                || !r.iter().all(|v| matches!(v.as_str(),"registry.read"|"audit.read"|"audit.review"))
             {
                 return Err(invalid);
             }
@@ -144,7 +148,7 @@ impl BrowserSessionService {
         let result = async {
             let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
             if session.purpose != "STANDARD" || session.telegram_user_id.is_none()
-                || (mutation && !session.telegram_owner)
+                || (mutation && req.operation != "review" && !session.telegram_owner)
             {
                 return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
             }

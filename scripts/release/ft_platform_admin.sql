@@ -58,6 +58,21 @@ $$;
 REVOKE ALL ON FUNCTION ft_platform.project_rows(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ft_platform.project_rows(jsonb) TO genezis_runtime;
 
+-- Keep the original registry shape for existing installations and ft_update_db.
+CREATE TABLE IF NOT EXISTS ft_platform.review_access (
+ subject_id varchar(128) PRIMARY KEY REFERENCES ft_platform.admin(subject_id),
+ enabled boolean NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ft_platform.audit_review (
+ event_seq bigint PRIMARY KEY REFERENCES ft_platform.audit(seq),
+ reviewer text NOT NULL, request_id text NOT NULL,
+ reviewed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ UNIQUE(reviewer,request_id)
+);
+REVOKE ALL ON ft_platform.review_access, ft_platform.audit_review FROM PUBLIC;
+GRANT SELECT,INSERT,UPDATE ON ft_platform.review_access TO genezis_runtime;
+GRANT SELECT,INSERT ON ft_platform.audit_review TO genezis_runtime;
+
 CREATE OR REPLACE FUNCTION ft_platform.dispatch(sid text, owner_pin text, req jsonb)
 RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
 DECLARE
@@ -90,16 +105,19 @@ BEGIN
     OR NOT EXISTS(SELECT FROM ft_platform.verified_users(bot) WHERE subject_id=owner_id AND external_id=owner_pin)
  THEN RETURN 'denied'; END IF;
  IF actor_id=owner_id THEN
-   caps:=ARRAY['registry.read','audit.read','registry.manage'];
+   caps:=ARRAY['registry.read','audit.read','audit.review','registry.manage'];
  ELSE
    SELECT rights INTO caps FROM ft_platform.admin WHERE subject_id=actor_id AND status='active' FOR SHARE;
+   IF 'audit.read'=ANY(caps) AND EXISTS(SELECT FROM ft_platform.review_access WHERE subject_id=actor_id AND enabled) THEN
+     caps:=array_append(caps,'audit.review');
+   END IF;
  END IF;
  IF op='context' THEN
    RETURN jsonb_build_object('subject_id',actor_id,'global_owner',actor_id=owner_id,
      'rights',coalesce(caps,ARRAY[]::text[]))::text;
  ELSIF op='permissions' AND cardinality(caps)>0 THEN
    answer:=jsonb_build_object('effective',caps,'owner_only',ARRAY['registry.manage'],
-     'assignable',CASE WHEN actor_id=owner_id THEN ARRAY['registry.read','audit.read'] ELSE ARRAY[]::text[] END);
+     'assignable',CASE WHEN actor_id=owner_id THEN ARRAY['registry.read','audit.read','audit.review'] ELSE ARRAY[]::text[] END);
  ELSIF op='overview' AND 'registry.read'=ANY(caps) THEN
    SELECT jsonb_build_object(
     'verified_users',(SELECT count(*) FROM ft_platform.verified_users(bot)),
@@ -112,11 +130,20 @@ BEGIN
     'operations',(SELECT count(*) FROM jsonb_each(payload#>'{management_ops,operations}'))
    ) INTO STRICT answer FROM dev11_mfa.state WHERE id='isolated-functional';
  ELSIF op='list' AND 'registry.read'=ANY(caps) THEN
-   SELECT jsonb_build_object('owner_id',owner_id,'admins',coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.subject_id),'[]'))
-   INTO answer FROM ft_platform.admin d;
+   SELECT jsonb_build_object('owner_id',owner_id,'admins',coalesce(jsonb_agg(to_jsonb(d) ||
+     CASE WHEN x.enabled THEN jsonb_build_object('rights',array_append(d.rights,'audit.review')) ELSE '{}'::jsonb END
+     ORDER BY d.subject_id),'[]'))
+   INTO answer FROM ft_platform.admin d LEFT JOIN ft_platform.review_access x USING(subject_id);
+ ELSIF op='review' AND 'audit.read'=ANY(caps) AND 'audit.review'=ANY(caps) THEN
+   INSERT INTO ft_platform.audit_review(event_seq,reviewer,request_id)
+   SELECT seq,actor_id,rid FROM ft_platform.audit
+   WHERE seq=(req->>'event_seq')::bigint AND actor<>actor_id AND target<>actor_id
+   ON CONFLICT DO NOTHING RETURNING jsonb_build_object('event_seq',event_seq,'reviewer',reviewer) INTO answer;
+   IF NOT FOUND THEN RETURN 'conflict'; END IF;
  ELSIF op='audit' AND 'audit.read'=ANY(caps) THEN
    SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY seq DESC),'[]') INTO answer
    FROM (SELECT seq,actor,request_id,operation,target,
+           (SELECT reviewer FROM ft_platform.audit_review WHERE event_seq=seq) AS reviewer,
            -- Old first grants stored a row of nulls after SELECT INTO found no admin.
            CASE WHEN operation='grant' AND result->>'version'='1'
                      AND previous='{"subject_id":null,"rights":null,"status":null,"version":null}'::jsonb
@@ -143,12 +170,25 @@ BEGIN
       OR (op IN ('change','suspend') AND prior.status IS DISTINCT FROM 'active')
       OR (op='resume' AND prior.status IS DISTINCT FROM 'suspended')
       OR (op='revoke' AND (prior.status IS NULL OR prior.status='revoked')) THEN RETURN 'conflict'; END IF;
+   IF EXISTS(SELECT FROM ft_platform.review_access WHERE subject_id=target_id AND enabled) THEN
+     prior.rights:=array_append(prior.rights,'audit.review');
+   END IF;
+   IF op IN ('grant','change') THEN
+     IF req->'rights' ? 'audit.review' AND NOT (req->'rights' ? 'audit.read') THEN RETURN 'denied'; END IF;
+   END IF;
    INSERT INTO ft_platform.admin VALUES(target_id,
-     CASE WHEN op IN ('grant','change') THEN ARRAY(SELECT jsonb_array_elements_text(req->'rights')) ELSE prior.rights END,
+     array_remove(CASE WHEN op IN ('grant','change') THEN ARRAY(SELECT jsonb_array_elements_text(req->'rights')) ELSE prior.rights END,'audit.review'),
      CASE op WHEN 'suspend' THEN 'suspended' WHEN 'revoke' THEN 'revoked' ELSE 'active' END,
      coalesce(prior.version,0)+1)
    ON CONFLICT(subject_id) DO UPDATE SET rights=excluded.rights,status=excluded.status,version=excluded.version
    RETURNING * INTO updated;
+   IF op IN ('grant','change') THEN
+     INSERT INTO ft_platform.review_access VALUES(target_id,req->'rights' ? 'audit.review')
+     ON CONFLICT(subject_id) DO UPDATE SET enabled=excluded.enabled;
+   END IF;
+   IF EXISTS(SELECT FROM ft_platform.review_access WHERE subject_id=target_id AND enabled) THEN
+     updated.rights:=array_append(updated.rights,'audit.review');
+   END IF;
    answer:=to_jsonb(updated);
    INSERT INTO ft_platform.audit(actor,request_id,operation,target,previous,result)
    VALUES(actor_id,rid,op,target_id,CASE WHEN prior.subject_id IS NOT NULL THEN to_jsonb(prior) END,answer);
