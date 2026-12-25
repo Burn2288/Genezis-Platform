@@ -455,8 +455,8 @@
 .atlas .ft-open-project,
 .atlas .ft-open-project + .ft-command {
   grid-template-columns: minmax(0, 1fr);
-  padding: 14px 16px;
-  gap: 10px;
+  padding: 12px 16px;
+  gap: 8px;
 }
 .atlas .ft-open-project h2,
 .atlas .ft-open-project + .ft-command > h2,
