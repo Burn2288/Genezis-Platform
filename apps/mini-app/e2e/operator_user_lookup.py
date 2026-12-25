@@ -38,11 +38,18 @@ def serve(route):
     calls.append(op)
     matches = rows if not body.get('q') else [
         row for row in rows if row['subject_id'] == 'subj-tg-' + body['q']]
+    if 'links_offset' in body:
+        assert op == 'users' and body['q'] == telegram_id and body['links_offset'] == 0
+        assert body['limit'] == 1 and body['offset'] == 0
+        links = dict(offset=0, next_offset=None, items=[
+            dict(kind='BOT', id='123456', project='Дом', project_id='own', owner=True),
+            dict(kind='GROUP', id='group1', name='Чат', project='Клуб', project_id='other', owner=False)])
+        matches = [dict(matches[0], links=links)]
     result = {
         'context': dict(subject_id='reader', global_owner=False, rights=['registry.read'],
                         spaces=[dict(kind='personal'), dict(kind='platform')]),
         'list': dict(owner_id='owner', admins=[]),
-        'users': dict(items=matches, total=len(matches), offset=0, limit=10, next_offset=None),
+        'users': dict(items=matches, total=len(matches), offset=0, limit=body.get("limit", 10), next_offset=None),
     }[op]
     return route.fulfill(json=dict(request_id=body['request_id'], result=result))
 
@@ -66,7 +73,13 @@ with sync_playwright() as pw:
     page.locator('button.at-link').filter(has_text=telegram_id).first.click()
     expect(page.get_by_text('Telegram ID · ' + telegram_id)).to_be_visible()
     expect(page.get_by_text('Клуб · other · Модератор')).to_be_visible()
+    page.get_by_role('button', name='Связанные боты и группы').click()
+    links = page.get_by_role('region', name='Связанные боты и группы')
+    expect(links.get_by_text('Бот · 123456')).to_be_visible()
+    expect(links.get_by_text('Дом · own · Владелец')).to_be_visible()
+    expect(links.get_by_text('Группа · Чат · group1')).to_be_visible()
+    expect(links.get_by_text('Клуб · other · Участник')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert set(calls) == {'context', 'list', 'users'}
     browser.close()
-    print('PASS Telegram ID, membership, missing data, 320px')
+    print('PASS linked bot and group, Telegram ID, membership, missing data, 320px')

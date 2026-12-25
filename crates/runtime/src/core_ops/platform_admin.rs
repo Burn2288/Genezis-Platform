@@ -76,6 +76,7 @@ struct Request {
     until_secs: Option<i64>,
     project_id: Option<String>,
     team_offset: Option<u32>,
+    links_offset: Option<u32>,
     binding_id: Option<String>,
     resource_type: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
@@ -99,6 +100,12 @@ impl Request {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
         if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
+            return Err(invalid);
+        }
+        if self.links_offset.is_some() && (op != "users" || self.limit != Some(1)
+            || self.offset != Some(0) || !self.q.as_deref().is_some_and(|q|
+                (1..=20).contains(&q.len()) && q.bytes().all(|b| b.is_ascii_digit())))
+        {
             return Err(invalid);
         }
         if self.team_offset.is_some() && (op != "projects" || self.project_id.is_none()
@@ -403,6 +410,45 @@ fn registry_binding_status(
     if aligned { status } else { "UNKNOWN" }
 }
 
+// Project membership describes the target. Only the viewer authorizes binding reads.
+fn user_links(state: &crate::mfa::MfaState, viewer: &str, target: &str, now: i64, offset: u32) -> Value {
+    let authority = &state.authority;
+    let joined: std::collections::BTreeSet<_> = authority.memberships.values()
+        .filter(|m| m.subject_id == target && m.status == Status::Active && m.role != Role::Owner)
+        .map(|m| m.project_id.as_str()).collect();
+    let relation = |id: &str| {
+        let project = authority.projects.get(id)?;
+        let record = state.project_team.projects.get(id)?;
+        if project.id != id || record.id != id || project.owner_subject_id.is_empty()
+            || project.status != ProjectStatus::Active
+            || record.status != crate::project_team::model::ProjectStatus::Active {
+            return None;
+        }
+        let owner = project.owner_subject_id == target;
+        (owner || joined.contains(id)).then_some((record, owner))
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let bots = registry_bindings(state, viewer, now, None).filter_map(|(binding, mirror)| {
+        let (project, owner) = relation(&binding.project_id)?;
+        if registry_binding_status(state, binding, mirror) != "ACTIVE"
+            || !seen.insert((&binding.project_id, &binding.bot_id)) {
+            return None;
+        }
+        Some(json!({"kind":"BOT","id":binding.bot_id,"project":project.name,
+            "project_id":project.id,"owner":owner}))
+    });
+    let groups = registry_resources(state).filter_map(|(resource, project)| {
+        if resource.resource_type != "GROUP" { return None; }
+        let (_, owner) = relation(&project.id)?;
+        Some(json!({"kind":"GROUP","id":resource.resource_id,"name":resource.name,
+            "project":project.name,"project_id":project.id,"owner":owner}))
+    });
+    let mut links = bots.chain(groups).skip(offset as usize);
+    let items: Vec<_> = links.by_ref().take(25).collect();
+    let next = links.next().and_then(|_| offset.checked_add(25));
+    json!({"items":items,"offset":offset,"next_offset":next})
+}
+
 fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value) {
     use crate::core_ops::portal::support::platform;
     use crate::core_ops::rule_editor::{authz, model::{RuleEditorCapability, RuleLifecycleState}};
@@ -541,6 +587,12 @@ impl BrowserSessionService {
                     let found = value["items"][0]["subject_id"].as_str() == Some(id.as_str());
                     if !found || offset != 0 {
                         value["items"] = json!([]);
+                    }
+                    if let Some(start) = req.links_offset.filter(|_| found && offset == 0) {
+                        let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                        value["items"][0]["links"] = user_links(
+                            &locked.state, &session.subject_id, &id, now, start,
+                        );
                     }
                     value["total"] = json!(u32::from(found));
                     value["offset"] = json!(offset);

@@ -191,6 +191,10 @@ const english = {
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
   "Введите Telegram ID целиком. Имя и username недоступны в реестре.": "Enter the full Telegram ID. Names and usernames are unavailable in this directory.",
+  "Связанные боты и группы": "Linked bots and groups",
+  "Активные привязки ботов и группы в действующих проектах пользователя.": "Active bot bindings and groups in the user’s active projects.",
+  "Доступных связей нет.": "No accessible links.",
+  "Бот": "Bot",
   "Участие в других проектах": "Membership in other projects",
   "Нет доступных сведений об участии": "No membership information available",
   "Показаны первые 25 проектов": "Showing the first 25 projects",
@@ -1772,7 +1776,65 @@ const participationRoles: Record<string, TextKey> = {
   ADMIN: "Администратор", MODERATOR: "Модератор", MEMBER: "Участник",
 };
 
+type UserLinks = {
+  offset: number;
+  next_offset: number | null;
+  items: { kind: "BOT" | "GROUP"; id: string; name?: string; project: string; project_id: string; owner: boolean }[];
+};
+
+function LinkedResources({ subject }: { subject: string }) {
+  const { t } = usePlatformText();
+  const [links, set] = useState<UserLinks>();
+  const [busy, loading] = useState(false);
+  const [error, fail] = useState<TextKey>();
+  async function load(offset: number) {
+    loading(true);
+    set(undefined);
+    fail(undefined);
+    try {
+      const page = await request<Page<VerifiedUser>>("users", {
+        q: subject.slice(8), limit: 1, offset: 0, links_offset: offset,
+      });
+      const user = page.items[0];
+      const data = user?.links;
+      if (!validUser(user) || user.subject_id !== subject || !data || data.offset !== offset ||
+          !Array.isArray(data.items) || data.items.length > 25 ||
+          (data.next_offset !== null && (data.next_offset !== offset + 25 || data.items.length !== 25)) ||
+          !data.items.every((item) => typeof item.owner === "boolean" &&
+            typeof item.project === "string" && typeof item.project_id === "string" &&
+            typeof item.id === "string" && (item.kind === "BOT" ? /^[0-9]{1,20}$/.test(item.id)
+              : item.kind === "GROUP" && typeof item.name === "string"))) {
+        fail("нет данных");
+      } else set(data);
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      loading(false);
+    }
+  }
+  return (
+    <section className="stack-sm" aria-label={t("Связанные боты и группы")}>
+      <button disabled={busy} onClick={() => void load(0)}>{t("Связанные боты и группы")}</button>
+      {busy && <p role="status">{t("Загружаем…")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {links && <>
+        <small>{t("Активные привязки ботов и группы в действующих проектах пользователя.")}</small>
+        {!links.items.length && <p>{t("Доступных связей нет.")}</p>}
+        {links.items.map((item) => (
+          <article key={JSON.stringify([item.kind, item.project_id, item.id])} style={{ overflowWrap: "anywhere" }}>
+            <strong>{item.kind === "BOT" ? t("Бот") : t("Группа") + " · " + item.name} · {item.id}</strong>
+            <p>{item.project} · {item.project_id} · {t(item.owner ? "Владелец" : "Участник")}</p>
+          </article>
+        ))}
+        {links.offset > 0 && <button onClick={() => void load(links.offset - 25)}>{t("Предыдущая страница")}</button>}
+        {links.next_offset !== null && <button onClick={() => void load(links.next_offset!)}>{t("Следующая страница")}</button>}
+      </>}
+    </section>
+  );
+}
+
 type VerifiedUser = {
+  links?: UserLinks;
   participation?: { items: { id: string; name: string; role: string }[]; more: boolean };
   registered_at?: number | null;
   last_activity_at?: number | null;
@@ -1917,6 +1979,8 @@ function Directory({
           <strong>{selected.subject_id}</strong>
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
+          {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
+            <LinkedResources key={selected.subject_id} subject={selected.subject_id} />}
           <h2>{t("Участие в других проектах")}</h2>
           {selected.participation?.items.length
             ? selected.participation.items.map((project) => (
