@@ -56,6 +56,7 @@ const messages = {
     refreshAccess: "Обновить доступ",
     newProject: "Новый проект",
     availableCommunities: "Доступные сообщества",
+    staffProjects: "Я в команде",
     loadingCommunity: "Загружаем сообщество…",
     community: "Сообщество",
     openCommunity: "Открыть сообщество",
@@ -124,6 +125,7 @@ const messages = {
     refreshAccess: "Check access again",
     newProject: "New project",
     availableCommunities: "Available communities",
+    staffProjects: "Projects I help manage",
     loadingCommunity: "Loading community…",
     community: "Community",
     openCommunity: "Open community",
@@ -475,12 +477,11 @@ function AtlasContent({
   const available = projects?.filter((item) =>
     !item.project_id.startsWith("ft-project-") ||
     (item.state === "ACTIVE" && (draftName === null || item.presentation_role !== "OWNER")));
-  const projectList = (
-    <>
-      {home.lastError ? (
-        retry(() => void home.refreshHome())
-      ) : available?.length ? (
-        available.map((project) => (
+  const staffProjects = !home.lastError && available?.filter((project) =>
+    project.state === "ACTIVE" &&
+    (project.presentation_role === "ADMIN" || project.presentation_role === "MODERATOR"));
+  const projectButtons = (items: NonNullable<typeof available>) =>
+        items.map((project) => (
           <button
             key={project.project_id}
             className="at-link"
@@ -499,7 +500,13 @@ function AtlasContent({
             </span>
             <span aria-hidden="true">›</span>
           </button>
-        ))
+        ));
+  const projectList = (
+    <>
+      {home.lastError ? (
+        retry(() => void home.refreshHome())
+      ) : available?.length ? (
+        projectButtons(available)
       ) : (
         <p className="at-box">
           {home.viewState === "LOADING"
@@ -571,6 +578,12 @@ function AtlasContent({
         <h1>{copy.home}</h1>
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {community && participant && link("workspace", active.name)}
+        {staffProjects && staffProjects.length > 0 && (
+          <section aria-label={copy.staffProjects}>
+            <h2>{copy.staffProjects}</h2>
+            {projectButtons(staffProjects)}
+          </section>
+        )}
         <PersonalProjects
           create={false}
           onDraftSelection={setDraftName}

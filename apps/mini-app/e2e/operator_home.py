@@ -22,6 +22,7 @@ with sync_playwright() as pw:
     ws = dict(version=0, selected_project_id=None, projects=[])
     fault = None
 
+    shared = []
     def serve(route):
         path = urlparse(route.request.url).path
         if path.startswith('/app/assets/'):
@@ -43,7 +44,7 @@ with sync_playwright() as pw:
         if 'preferences.read' in path:
             return route.fulfill(status=403, json={})
         if 'home.context' in path:
-            return ok(dict(subject_id=actor, projects=[]))
+            return ok(dict(subject_id=actor, projects=shared))
         if 'FT.platform.admin' in path:
             return ok(dict(subject_id=actor, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
         if 'FT.projects' in path:
@@ -149,6 +150,16 @@ with sync_playwright() as pw:
     expect(last).to_have_count(1)
     expect(page.locator('main')).not_to_contain_text('Клуб 2')
     assert calls[-2:] == [dict(op='list'), dict(op='list')]
+    shared.extend(dict(project_id='team-'+role, name=role, version=1,
+                       community_id='community-'+role, presentation_role=role,
+                       state=state, default_locale='ru')
+                  for role, state in [('ADMIN','ACTIVE'), ('MODERATOR','ACTIVE'),
+                                      ('MEMBER','ACTIVE'), ('OWNER','SUSPENDED')])
+    page.reload()
+    staff = page.get_by_role('region', name='Я в команде')
+    expect(staff.get_by_role('button')).to_have_count(2)
+    expect(staff).to_contain_text('ADMIN')
+    expect(staff).to_contain_text('MODERATOR')
     assert not errors, errors
     print('PASS operator home', [q['op'] for q in calls])
     browser.close()
