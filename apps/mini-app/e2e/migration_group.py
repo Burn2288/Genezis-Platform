@@ -120,15 +120,17 @@ def check(browser, dist):
             candidates = [dict(**common, candidate_id=str(i), subject_id="private-fixture-"+str(i),
                                display_label=f"Member {i}", verification=state, eligible=state == "VERIFIED_ELIGIBLE")
                           for i, state in enumerate(states)]
-            if "two" in calls[:-1]:
+            if group == "two" and calls.count("two") > 1:
+                candidates, states = [], []
+            elif "two" in calls[:-1]:
                 candidates[0]["resource_id"] = "foreign"
-            counts = dict(verified_count=states.count("VERIFIED_ELIGIBLE"), unverified_count=1,
+            counts = dict(verified_count=states.count("VERIFIED_ELIGIBLE"), unverified_count=states.count("UNVERIFIED_UNKNOWN"),
                           excluded_count=states.count("EXCLUDED_OR_EXEMPT"))
             resource = dict(**common, resource_kind="SUPERGROUP", candidate_count=len(states), **counts)
             summary = dict(**counts, total_candidates=len(states),
                            coverage_state="PARTIAL" if group == "one" else "UNKNOWN")
             result = dict(tenant_id=project, community_id="community", candidates=candidates,
-                          resources=[resource], coverage_summary=summary, plans=plans if group == "one" else [], active_plan=None,
+                          resources=[resource] if states else [], coverage_summary=summary, plans=plans if group == "one" else [], active_plan=None,
                           cohort_items=[], permitted_actions=["migration.read", "migration.manage"] if group == "one" else ["migration.read"])
         else:
             errors.append(path)
@@ -187,11 +189,15 @@ def check(browser, dist):
     expect(coverage).to_contain_text("Охват неизвестен")
     expect(page.get_by_test_id("migration-plan")).to_have_count(0)
     expect(coverage).to_contain_text("Допущено · 0")
+    page.get_by_role("button", name="Обновить состояние").click()
+    expect(page.get_by_text("Пока нет данных об участниках", exact=False)).to_be_visible()
+    expect(coverage).to_have_count(0)
+    expect(page.get_by_test_id("migration-plan")).to_have_count(0)
     select.select_option("one")
     expect(page.get_by_role("alert")).to_be_visible()
     expect(coverage).to_have_count(0)
     assert len(previews) == 2
-    assert calls == ["one"] * 6 + ["two", "one"] and not errors, (calls, errors)
+    assert calls == ["one"] * 6 + ["two", "two", "one"] and not errors, (calls, errors)
     print("PASS signed device requests, verified group selection, partial/unknown coverage, rejected foreign record, mock draft, activate, pause, resume, cancel, result")
 
 

@@ -171,15 +171,27 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
     }
   };
   const [summary, show] = useState<ReturnType<typeof checkedCoverage> | null>(null);
-  const [error, fail] = useState<"denied" | "unknown" | null>(null);
+  const [error, fail] = useState<"denied" | "unknown" | "unobserved" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     void fetchMigrationProjection(tenant, { communityId: community, resourceId: group.id, signal })
       .then(({ result }) => {
-        if (!signal.aborted) show(checkedCoverage(result, tenant, community, group.id));
+        if (signal.aborted) return;
+        // A verified binding may exist before the first membership observation.
+        const counts = result.coverage_summary;
+        if (result.tenant_id === tenant && result.community_id === community &&
+            Array.isArray(result.permitted_actions) && result.permitted_actions.includes("migration.read") &&
+            result.resources.length === 0 && result.candidates.length === 0 &&
+            result.plans.length === 0 && result.active_plan === null && result.cohort_items.length === 0 &&
+            counts.total_candidates === 0 && counts.verified_count === 0 &&
+            counts.excluded_count === 0 && counts.unverified_count === 0) {
+          fail("unobserved");
+          return;
+        }
+        show(checkedCoverage(result, tenant, community, group.id));
       }).catch(e => {
-        if (!signal.aborted) fail(isApiError(e) && e.code === "FORBIDDEN" ? "denied" : "unknown");
+        if (!signal.aborted) fail(isApiError(e) && (e.httpStatus === 403 || e.code === "FORBIDDEN") ? "denied" : "unknown");
       });
     return () => controller.abort();
   }, [tenant, community, group.id, revision]);
@@ -189,7 +201,10 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
       : "Action unconfirmed. Check status before retrying."}</p>}
     <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
-    {error ? <p role="alert">{error === "denied"
+    {error === "unobserved" ? <p role="status">{ru
+      ? "Пока нет данных об участниках этой группы. Когда появятся подтверждённые участники, обновите состояние."
+      : "No members have been observed in this group yet. Refresh once membership has been confirmed."}</p>
+      : error ? <p role="alert">{error === "denied"
       ? (ru ? "Нет права на чтение охвата." : "Coverage read access denied.")
       : (ru ? "Охват группы не подтверждён. Обновите данные." : "Coverage unavailable. Refresh the data.")}</p>
       : !summary ? <p>{ru ? "Загружаем охват…" : "Loading coverage…"}</p>
@@ -208,8 +223,8 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         {summary.plans.map(plan => <PlanStatus key={plan.migration_id}
           {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />)}
         {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit, device }} choices={summary.choices} />
-          : <p>{ru ? "Для подготовки плана нужно право migration.manage."
-            : "Preparing a plan requires migration.manage."}</p>}
+          : <p>{ru ? "Можно только просматривать охват. Для запуска нужен доступ к управлению оформлением."
+            : "You can view coverage. Starting a plan requires permission to manage onboarding."}</p>}
         </fieldset>
       </div>}
   </section>;
