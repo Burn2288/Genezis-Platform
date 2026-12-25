@@ -2856,6 +2856,64 @@ function RecentEvents() {
   );
 }
 
+const historySources = {
+  registrations: ["Регистрация пользователей", "User registrations"],
+  project_creations: ["Создание проектов", "Project creation"],
+  appointments: ["Назначение сотрудников", "Staff appointments"],
+  rights_changes: ["Изменение полномочий", "Permission changes"],
+  connections: ["Подключение ресурсов", "Resource connections"],
+} as const;
+type HistorySource = keyof typeof historySources;
+type HistoryFact = {
+  id: string; at_secs: number; project?: string;
+  action?: Operation; seq?: number; actor?: string;
+};
+
+function ObjectHistory({ source, offset, move, open }: {
+  source: HistorySource; offset: number; move: (offset: number) => void;
+  open: (subject: string) => void;
+}) {
+  const { t, locale } = usePlatformText();
+  const [rows, set] = useState<HistoryFact[]>();
+  const [error, fail] = useState<TextKey>();
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    let current = true;
+    const staff = source === "appointments" || source === "rights_changes";
+    request<HistoryFact[]>(source, { offset }).then(data => {
+      if (!Array.isArray(data) || data.length > 26 || !data.every(row =>
+        typeof row.id === "string" && row.id.length > 0 && timestamp(row.at_secs) &&
+        (source !== "connections" || (typeof row.project === "string" && row.project.length > 0)) &&
+        (!staff || (typeof row.actor === "string" && typeof row.seq === "number" && Number.isSafeInteger(row.seq) &&
+          row.seq > 0 && typeof row.action === "string" && Object.hasOwn(actions, row.action) &&
+          (source === "appointments") === (row.action === "grant"))))) throw Error();
+      if (current) set(data);
+    }).catch(e => { if (current) fail(message(e)); });
+    return () => { current = false; };
+  }, [source, offset, revision]);
+  return <section className="ft-command" style={{ overflowWrap: "anywhere" }}>
+    {error ? <p role="alert">{t(error)}</p> : !rows ? <p role="status">{t("Загружаем…")}</p>
+      : !rows.length && <p>{t("Событий по запросу нет.")}</p>}
+    {rows?.slice(0, 25).map((row, index) => (
+      <article className="at-box" key={index}>
+        <strong>{row.action ? t(eventTitles[row.action]) : historySources[source][locale === "en" ? 1 : 0]}</strong>
+        <p><DateLabel seconds={row.at_secs} /></p>
+        {row.actor && <p>{t("Автор —")} {row.actor} · #{row.seq}</p>}
+        <p>{row.project && row.project + " / "}{row.id}</p>
+        {source === "registrations" && <Related audit target={{ kind: "user", id: row.id, label: "Карточка пользователя" }} />}
+        {source === "project_creations" && <Related audit target={{ kind: "project", id: row.id }} />}
+        {source === "connections" && row.project && <Related audit target={{ kind: "resource", project: row.project, id: row.id }} />}
+        {row.action && <button onClick={() => open(row.id)}>{t("Текущая карточка администратора")}</button>}
+      </article>
+    ))}
+    {offset > 0 && <button onClick={() => move(offset - 25)}>{t("Предыдущая страница")}</button>}
+    {rows?.length === 26 && <button onClick={() => move(offset + 25)}>{t("Следующая страница")}</button>}
+    <button disabled={!rows && !error} onClick={() => {
+      set(undefined); fail(undefined); refresh(v => v + 1);
+    }}>{t("Обновить")}</button>
+  </section>;
+}
+
 function AuditHistory({
   criteria,
   apply,
@@ -2887,6 +2945,16 @@ function AuditHistory({
   const [target, open] = useState("");
   const [draft, setDraft] = useState(criteria);
   const [detail, showDetail] = useState<number>();
+  const [source, choose] = useState<HistorySource | "">("");
+  const [offset, move] = useState(0);
+  const selector = registry && <label className="at-box ft-command">
+    {locale === "en" ? "History section" : "Раздел журнала"}
+    <select value={source} onChange={e => { choose(e.target.value as HistorySource | ""); move(0); }}>
+      <option value="">{t("История действий")}</option>
+      {Object.entries(historySources).map(([key, labels]) =>
+        <option key={key} value={key}>{labels[locale === "en" ? 1 : 0]}</option>)}
+    </select>
+  </label>;
   const filtered = Object.values(criteria).some(Boolean);
   // Retain version floors across card visits, never a cached permission snapshot.
   const versions = useRef(new Map<string, number>());
@@ -2917,9 +2985,13 @@ function AuditHistory({
       />
     );
   }
+  if (registry && source) return <>{selector}
+    <ObjectHistory key={source + offset} source={source} offset={offset} move={move} open={open} />
+  </>;
   return (
     <>
       <h2>{t("История действий")}</h2>
+      {selector}
       <form className="at-box ft-command" onSubmit={(event) => {
         event.preventDefault();
         apply({ ...draft, actor: draft.actor.trim(), recipient: draft.recipient.trim() });
