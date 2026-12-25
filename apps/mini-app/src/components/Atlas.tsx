@@ -304,6 +304,12 @@ function AtlasContent({
   const [personal, enter] = useState(false);
   const kind = route.kind;
   const [resumeTarget, setResumeTarget] = useState<string | null>(null);
+  // selectProject clears the home snapshot while renewing project permissions.
+  // Keep only the user's destination across that remount, never the old rights.
+  const [connectionTarget, setConnectionTarget] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (kind !== "setup" || home.lastError || home.isOffline) setConnectionTarget(null);
+  }, [kind, home.lastError, home.isOffline]);
   useLayoutEffect(() => {
     if (kind !== "profile" || profile || home.lastError) setResumeTarget(null);
   }, [kind, profile, home.lastError]);
@@ -562,14 +568,20 @@ function AtlasContent({
         />
       </>
     );
+  else if (kind === "setup" && connectionTarget && home.viewState === "LOADING")
+    content = <p role="status">{copy.checkingAccess}</p>;
   else if (kind === "setup" && active?.state === "ACTIVE" &&
     active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-"))
     content = (
       <PersonalProjects
         key={JSON.stringify([active.project_id, active.community_id])}
         setup={{project: active.project_id, community: active.community_id,
+          resume: connectionTarget === JSON.stringify([active.project_id, active.community_id]),
           heading: copy.projectSettings, advanced: copy.advancedSettings}}
-        onActivated={home.selectProject}
+        onActivated={(project, community) => {
+          setConnectionTarget(JSON.stringify([project, community]));
+          void home.selectProject(project, community);
+        }}
         create={false}
         open={() => go({kind: "create"})}
         list={() => go({kind: "projects"})}

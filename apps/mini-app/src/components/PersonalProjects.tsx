@@ -140,7 +140,7 @@ export function PersonalProjects({
 }: {
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string };
-  setup?: { project: string; community: string; heading: string; advanced: string };
+  setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -337,7 +337,7 @@ export function PersonalProjects({
       <>
         <h1>{setup.heading}</h1>
         <strong style={{overflowWrap: "anywhere"}}>{target.name}</strong>
-        {ready ? <ProjectConnection key={target.project_id} project={target} /> : (
+        {setup.resume ? <ProjectConnection key={target.project_id} project={target} /> : (
           <section className="at-box">
             <p>{locale === "ru" ? "Проверьте подключение или продолжите с последнего шага." :
               "Check the connection or pick up where you left off."}</p>
