@@ -144,6 +144,7 @@ const labels = {
 } as const;
 type Field = keyof typeof labels;
 const opLabels = {
+  in: ["Одно из значений", "One of"],
   regex: ["Регулярное выражение", "Regular expression"],
   eq: ["Равно", "Equals"], contains: ["Содержит", "Contains"],
   gt: ["Больше", "Greater than"], gte: ["Не меньше", "At least"],
@@ -157,7 +158,7 @@ function fieldsFor(trigger: string) {
 function operators(field: Field): (keyof typeof opLabels)[] {
   if (field === "fact.count") return ["eq", "gt", "gte", "lt", "lte"];
   if (field === "subject.isNewcomer" || field === "fact.notificationEligible") return ["eq"];
-  return field === "event.text" ? ["eq", "contains", "regex"] : ["eq", "contains"];
+  return field === "event.text" ? ["eq", "contains", "in", "regex"] : ["eq", "contains", "in"];
 }
 function initial(field: Field, trigger: string): RulePredicate {
   const value = field === "fact.count" ? 0 : operators(field).length === 1 ? true :
@@ -194,7 +195,9 @@ export function simpleConditions(spec: RuleSpec): RulePredicate[] | null {
     if (!leaf || !fieldsFor(spec.trigger).includes(field) ||
         !operators(field).some((op) => op === leaf.op) ||
         Object.keys(leaf).some((k) => !["op", "field", "value"].includes(k)) ||
-        typeof leaf.value !== typeof initial(field, spec.trigger).value) return null;
+        (leaf.op === "in"
+          ? !Array.isArray(leaf.value) || leaf.value.some(v => typeof v !== "string" || /[\r\n]/.test(v))
+          : typeof leaf.value !== typeof initial(field, spec.trigger).value)) return null;
   }
   return [...rows, ...exclusions];
 }
@@ -203,6 +206,8 @@ export function invalidSimpleText(spec: RuleSpec): boolean {
   return simpleConditions(spec)?.some((row) => {
     const leaf = row.op === "not" ? row.arg : row;
     const value = leaf?.value;
+    if (Array.isArray(value)) return !value.length || value.length > 32 || new Set(value).size !== value.length ||
+      value.some(v => !v.trim() || Array.from(v).length > 128);
     return typeof value === "string" && (!value.length || Array.from(value).length > 256 ||
       (leaf?.op === "regex" && new TextEncoder().encode(value).length > 256) ||
       (leaf?.field === "event.text" && leaf.op !== "eq" && !value.trim()));
@@ -277,11 +282,8 @@ export function RuleSimpleEditorPanel({
   const minimum = mode === "all" && typeof threshold?.value === "number"
     ? Math.max(6, threshold.value + (threshold.op === "gt" ? 1 : 0)) : null;
   const newcomer = rows.some(row => row.field === "subject.isNewcomer" && row.value === true);
-  const currentRestrictSeconds =
-    typeof firstActionRaw.durationSeconds === "number" &&
-    Number.isFinite(firstActionRaw.durationSeconds)
-      ? firstActionRaw.durationSeconds
-      : 3600;
+  const seconds = firstActionRaw.durationSeconds;
+  const validDuration = typeof seconds === "number" && Number.isInteger(seconds) && seconds >= 1 && seconds <= 2592000;
 
   const disabled = !canDraft || busy;
   const predicateDisabled = disabled || isComplexPredicate;
@@ -295,18 +297,17 @@ export function RuleSimpleEditorPanel({
     onChangeSpec({ ...draftSpec, predicate });
   };
 
-  const updateAction = (nextType: SimpleActionType, nextDurationSecs: number) => {
+  const updateAction = (nextType: SimpleActionType, nextDurationSecs?: number) => {
     if (isComplexPredicate) {
       return;
     }
-    const safeSecs = Math.max(1, Math.min(2_592_000, Math.floor(nextDurationSecs) || 3600));
     const nextAction =
       nextType === "restrict"
-        ? { type: "restrict", durationSeconds: safeSecs, dimension: "sendMessages" }
+        ? { type: "restrict", durationSeconds: nextDurationSecs, dimension: "sendMessages" }
         : { type: nextType };
     onChangeSpec({
       ...draftSpec,
-      actions: [nextAction] as unknown as RuleSpec["actions"],
+      actions: [nextAction],
     });
   };
 
@@ -590,12 +591,22 @@ export function RuleSimpleEditorPanel({
               </label>
               <label className="field-group stack-xs">{copy.opLabel}
                 <select className="select" data-testid={"simple-predicate-op-select" + suffix}
-                  value={leaf.op} onChange={(e) => edit({ ...leaf, op: e.target.value })}>
+                  value={leaf.op} onChange={(e) => {
+                    const op = e.target.value;
+                    const value = op === "in" ? [String(leaf.value)] :
+                      Array.isArray(leaf.value) ? leaf.value[0] ?? "" : leaf.value;
+                    edit({ ...leaf, op, value });
+                  }}>
                   {ops.map((op) => <option key={op} value={op}>{opLabels[op][language]}</option>)}
                 </select>
               </label>
               <label className="field-group stack-xs">{copy.valueLabel}
-                {typeof leaf.value === "string" ? <input className="input"
+                {Array.isArray(leaf.value) ? <>
+                  <textarea className="input" rows={4} data-testid={"condition-list" + suffix}
+                    value={leaf.value.join("\n")} onChange={e => edit({ ...leaf, value: e.target.value.split("\n") })} />
+                  <small>{ru ? "Точное совпадение с учётом регистра. По одному значению в строке, до 32 разных строк по 128 символов. Пробелы сохраняются."
+                    : "Exact, case-sensitive match. Up to 32 unique lines of 128 characters each. Spaces are preserved."}</small>
+                </> : typeof leaf.value === "string" ? <input className="input"
                   data-testid={"simple-predicate-value-input" + suffix} value={leaf.value}
                   onChange={(e) => edit({ ...leaf, value: e.target.value })} /> :
                   <select className="select" data-testid={"simple-predicate-value-input" + suffix}
@@ -622,8 +633,8 @@ export function RuleSimpleEditorPanel({
             </fieldset>;
           })}
           {invalidSimpleText(draftSpec) && <p role="alert">
-            {ru ? "Заполните текстовые условия, до 256 символов каждое. Для регулярного выражения предел 256 байт UTF-8."
-              : "Fill in each text condition, up to 256 characters. Regular expressions allow 256 UTF-8 bytes."}
+            {ru ? "Проверьте текстовые условия (до 256 символов) и списки (1–32 строки до 128 символов без повторов и пустых строк). Для регулярного выражения предел 256 байт UTF-8."
+              : "Check text conditions (up to 256 characters) and lists (1–32 distinct nonblank lines of up to 128 characters). Regular expressions allow 256 UTF-8 bytes."}
           </p>}
           {textFilter && <div className="row-wrap">
             <button type="button" className="btn" data-testid="add-phrase" disabled={disabled || nodes >= 128}
@@ -670,7 +681,7 @@ export function RuleSimpleEditorPanel({
             data-testid="simple-action-type-select"
             value={currentActionType}
             onChange={(ev) =>
-              updateAction(ev.target.value as SimpleActionType, currentRestrictSeconds)
+              updateAction(ev.target.value as SimpleActionType)
             }
             disabled={predicateDisabled}
             style={{
@@ -689,7 +700,19 @@ export function RuleSimpleEditorPanel({
           </select>
         </label>
 
-        {currentActionType === "restrict" && (
+        <p data-testid="reaction-scope">{currentActionType === "restrict"
+          ? (ru ? "Срок относится к запрету отправки сообщений. У самого правила нет даты окончания."
+            : "Duration applies to the sending restriction. The rule itself has no expiry date.")
+          : currentActionType === "review"
+            ? (ru ? "Передать на проверку без автоматического ограничения." : "Queue for review without an automatic restriction.")
+            : (ru ? "Предупредить участника без ограничения отправки сообщений." : "Warn the member without restricting messages.")}</p>
+        {currentActionType === "restrict" && <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {([ [600, "10 мин", "10 min"], [3600, "1 час", "1 hour"], [86400, "1 день", "1 day"] ] as const)
+              .map(([duration, labelRu, labelEn]) => <button key={duration} type="button" className="btn"
+                data-testid={"restrict-" + duration} disabled={predicateDisabled} aria-pressed={seconds === duration}
+                onClick={() => updateAction("restrict", duration)}>{ru ? labelRu : labelEn}</button>)}
+          </div>
           <label className="field-group stack-xs" htmlFor="simple-restrict-seconds-field">
             <span className="text-xs" style={{ fontWeight: 600 }}>
               {copy.restrictSecondsLabel}
@@ -701,9 +724,12 @@ export function RuleSimpleEditorPanel({
               max={2592000}
               className="input"
               data-testid="simple-restrict-seconds-input"
-              value={currentRestrictSeconds}
+              step={1}
+              required
+              aria-invalid={!validDuration}
+              value={typeof seconds === "number" ? seconds : ""}
               onChange={(ev) =>
-                updateAction("restrict", Number.parseInt(ev.target.value, 10) || 3600)
+                updateAction("restrict", ev.target.value === "" ? undefined : ev.target.valueAsNumber)
               }
               disabled={predicateDisabled}
               style={{
@@ -715,7 +741,10 @@ export function RuleSimpleEditorPanel({
               }}
             />
           </label>
-        )}
+          {!validDuration && <small role="alert">{ru
+            ? "Укажите целое число секунд от 1 до 2 592 000 (30 дней)."
+            : "Enter whole seconds from 1 to 2,592,000 (30 days)."}</small>}
+        </>}
       </div>}
     </section>
   );

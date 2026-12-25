@@ -317,6 +317,7 @@ export function RulesView(props: RulesViewProps) {
         const proj = res.result;
         if (pinned && (proj.tenant_id !== activeTenantId || proj.resource_id !== pinned ||
             proj.resources.length !== 1 || proj.resources[0].resource_id !== pinned ||
+            !["SUPERGROUP", "BASIC_GROUP", "DISCUSSION_GROUP"].includes(proj.resources[0].resource_type) ||
             !proj.permitted_actions.includes("rule.read") ||
             new Set(proj.rules.map(r => r.rule_id)).size !== proj.rules.length ||
             new Set(proj.sample_events.map(e => e.id)).size !== proj.sample_events.length ||
@@ -882,7 +883,14 @@ export function RulesView(props: RulesViewProps) {
                 minWidth: 0,
               }}
             >
-              {projection.resources.length > 0 && (
+              {pinned && projection.resources[0] ? (
+                <div className="stack-xs" data-testid="rule-group" style={{ overflowWrap: "anywhere" }}>
+                  <strong>{locale === "ru" ? "Выбранная группа" : "Selected group"} · {projection.resources[0].name}</strong>
+                  <span>{pinned}</span>
+                  <small>{locale === "ru" ? "Чтобы сменить группу, сохраните черновик и выберите другую группу в разделе «Команды группы»."
+                    : "To switch groups, save the draft and choose another group in Group commands."}</small>
+                </div>
+              ) : projection.resources.length > 0 && (
                 <div className="stack-xs" style={{ minWidth: 0 }}>
                   <label className="field-label" htmlFor="rules-resource-select">
                     {copy.resourceLabel}

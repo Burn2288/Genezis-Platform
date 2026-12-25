@@ -33,6 +33,13 @@ def check(browser, dist):
                         "/v2/contracts/CR-09.rule.preview.v1"):
             return route.abort()
         q = route.request.post_data_json
+        if q["scope"].get("resource_id") == "second":
+            assert path.endswith("projection.v1") and q["scope"]["tenant_id"] == PROJECT
+            result = dict(tenant_id=PROJECT, resource_id="second", community_id="community", state_version=1,
+                          permitted_actions=["rule.read"], rules=[], sample_events=[], audit_log=[],
+                          resources=[dict(resource_id="second", name="Second group", resource_type="BASIC_GROUP")],
+                          effects_emitted_count=0, durable_quota_used=0)
+            return route.fulfill(json=dict(result=result, request_id=q["request_id"], correlation_id="fixture"))
         assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
         if path.endswith("projection.v1"):
             result = dict(tenant_id=PROJECT, resource_id="group", community_id="community", state_version=1,
@@ -49,7 +56,10 @@ def check(browser, dist):
         else:
             assert route.request.headers["x-csrf-token"] == "fixture"
             spec = q["input"]["rule"]
-            assert spec["actions"] == [dict(type="review")]
+            if spec["ruleId"] == "media":
+                assert spec["actions"] == [dict(type="restrict", durationSeconds=600, dimension="sendMessages")]
+            else:
+                assert spec["actions"] == [dict(type="review")]
             assert spec["tenantId"] == PROJECT and spec["resourceId"] == "group"
             key = spec["ruleId"]
             result = dict(rule_id=key, version=1, state="DRAFT", evaluation="NOT_EVALUATED")
@@ -130,9 +140,51 @@ def check(browser, dist):
         get("rule-preview-run-btn").click()
         outcome = "NO_MATCH" if name == "burst" else "MATCH"
         expect(get("preview-event-result")).to_contain_text(" · " + outcome)
+    expect(get("rule-group")).to_contain_text("Group")
+    expect(get("rules-resource-select")).to_have_count(0)
+    get("rules-select").select_option("__new__")
+    get("simple-rule-id-input").fill("media")
+    get("simple-predicate-field-select").select_option("event.contentType")
+    get("simple-predicate-op-select").select_option("in")
+    values = get("condition-list")
+    for invalid in ["photo\nphoto", "a"*129, "photo\n", "\n".join(map(str, range(33)))]:
+        values.fill(invalid)
+        expect(save).to_be_disabled()
+    values.fill("photo\nvideo")
+    get("add-exception").click()
+    get("simple-predicate-field-select-1").select_option("event.text")
+    get("simple-predicate-op-select-1").select_option("in")
+    get("condition-list-1").fill("пример\nобразец")
+    action = get("simple-action-type-select")
+    action.select_option("restrict")
+    duration = get("simple-restrict-seconds-input")
+    expect(save).to_be_disabled()
+    for invalid in ["0", "1.5", "2592001", ""]:
+        duration.fill(invalid)
+        expect(save).to_be_disabled()
+    for valid in ["1", "2592000"]:
+        duration.fill(valid)
+        expect(save).to_be_enabled()
+    get("restrict-600").click()
+    save.click()
+    expect(get("rules-feedback")).to_be_visible()
+    expect(duration).to_have_value("600")
+    expect(get("condition-list-1")).to_have_value("пример\nобразец")
+    assert rules[-1]["versions"][0]["spec"]["predicate"] == dict(op="all", args=[
+        dict(op="all", args=[dict(op="in", field="event.contentType", value=["photo", "video"])]),
+        dict(op="not", arg=dict(op="in", field="event.text", value=["пример", "образец"]))])
+    action.select_option("warn")
+    expect(duration).to_have_count(0)
+    expect(get("reaction-scope")).to_contain_text("Предупредить")
+    get("switch-group").click()
+    expect(get("rule-group")).to_contain_text("Second group")
+    expect(get("group-rule-row")).to_have_count(0)
+    expect(get("condition-list")).to_have_count(0)
+    expect(get("rules-readonly-notice")).to_be_visible()
     expected = ["projection", "draft.save", "projection"] + ["draft.save", "projection", "preview"] * 3
+    expected += ["draft.save", "projection", "projection"]
     assert not errors and calls == ["/v2/contracts/CR-09.rule."+name+".v1" for name in expected], (errors, calls)
-    print("PASS scoped filters, flood, newcomer, burst draft readback and mocked PREVIEW only")
+    print("PASS groups, exact lists, exceptions, reactions, duration, scoped filters, flood, newcomer, burst draft readback and mocked PREVIEW only")
 
 
 if __name__ == "__main__":
@@ -145,8 +197,13 @@ if __name__ == "__main__":
         (app / "src/check.tsx").write_text("""
 import {createRoot} from "react-dom/client";
 import {PersonalRuleEditor} from "./screens/RulesView";
-createRoot(document.getElementById("root")!).render(<PersonalRuleEditor
-  locale="ru" subjectId="actor" projectId="ft-project-fixture" resourceId="group"/>);
+import {useState} from "react";
+function Harness() {
+  const [group, setGroup] = useState("group");
+  return <><button data-testid="switch-group" onClick={() => setGroup("second")}>Switch</button>
+    <PersonalRuleEditor locale="ru" subjectId="actor" projectId="ft-project-fixture" resourceId={group}/></>;
+}
+createRoot(document.getElementById("root")!).render(<Harness/>);
 """)
         run([which("npm") or "npm", "run", "build"], cwd=app, check=True)
         with sync_playwright() as api:
