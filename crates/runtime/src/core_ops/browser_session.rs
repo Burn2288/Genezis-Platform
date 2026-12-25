@@ -6218,6 +6218,8 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(feature = "ft-provisioning")]
+        self.check_ft_module(&locked.state.platform_settings, child_id)?;
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6602,6 +6604,8 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(feature = "ft-provisioning")]
+        self.check_ft_module(&locked.state.platform_settings, child_id)?;
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -7001,6 +7005,8 @@ impl BrowserSessionService {
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(feature = "ft-provisioning")]
+        self.check_ft_module(&locked.state.platform_settings, command_id)?;
         let outcome = match home_projection::handle_guarded_action_preflight(
             command_id,
             &locked.state.authority,

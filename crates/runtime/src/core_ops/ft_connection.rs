@@ -150,7 +150,8 @@ fn current(
     };
     if let Some(id) = resource {
         let r = m.resources.get(id).ok_or(DENIED)?;
-        if r.resource_id != *id || r.tenant_id != tenant || r.resource_type != "GROUP" {
+        if r.resource_id != *id || r.tenant_id != tenant ||
+            !super::management_ops::ft_resource_proof_target(r, intent.action.as_str()) {
             return Err(DENIED);
         }
     }
@@ -285,6 +286,7 @@ pub(crate) fn execute(
     body: &[u8],
 ) -> Check<Value> {
     let env: Envelope<'_> = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    state.platform_settings.defaults.check_module(&env.command_id)?;
     let key = decode(&env.public_key)?;
     if VerifyingKey::from_bytes(&key)
         .map_err(|_| INVALID)?

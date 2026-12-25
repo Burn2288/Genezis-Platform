@@ -1373,6 +1373,8 @@ impl BrowserSessionService {
                 }
             }
             if req.operation == "context" {
+                value["support_contacts"] = crate::core_ops::portal::support::support_contacts(&locked.state);
+                value["support_default_timezone"] = json!(locked.state.platform_settings.defaults.timezone());
                 let mut spaces = vec![json!({"kind":"personal"})];
                 if value["rights"].as_array().is_some_and(|r| !r.is_empty()) {
                     spaces.push(json!({"kind":"platform"}));

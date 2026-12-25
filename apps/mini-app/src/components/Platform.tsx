@@ -366,6 +366,8 @@ type Event = {
   result: Admin;
 };
 type Context = {
+  support_contacts?: unknown;
+  support_default_timezone?: string;
   support_available?: boolean;
   subject_id: string;
   global_owner: boolean;

@@ -835,6 +835,8 @@ function AtlasContent({
   )
     content = (
       <PersonalHelp
+        contacts={platform.context?.subject_id === session.subjectId ? platform.context?.support_contacts : undefined}
+        defaultTimezone={platform.context?.subject_id === session.subjectId ? platform.context?.support_default_timezone : undefined}
         openProjects={() => go({ kind: "projects" })}
         retry={home.lastError ? () => void home.refreshHome() : undefined}
       />
