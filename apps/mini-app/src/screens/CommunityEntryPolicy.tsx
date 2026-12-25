@@ -1,3 +1,4 @@
+import { EntryModeSettings } from "./EntryModeSettings";
 import { useEffect, useState } from "react";
 import { readEntryProjection, type EntryProjectionResult } from "../api/entry";
 import { readResources } from "../api/management";
@@ -16,7 +17,7 @@ export function CommunityEntryPolicy(props: Scope) {
       <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
         {en ? "Entry mode and application deadline" : "Режим вступления и срок оформления"}
       </summary>
-      {open && <Groups {...props} />}
+      {open && <Groups key={JSON.stringify([props.project, props.community])} {...props} />}
     </details>
   );
 }
@@ -55,9 +56,11 @@ function Groups({ project, community }: Scope) {
 function Policy({ project, community, resource }: Scope & { resource: string }) {
   const { locale, formatUtcDateTime } = useI18n();
   const en = locale === "en";
-  const { subjectId } = useSession();
+  const { subjectId, sessionId } = useSession();
+  const [revision, reload] = useState(0);
   const [data, set] = useState<EntryProjectionResult | null>();
   useEffect(() => {
+    set(undefined);
     const controller = new AbortController();
     const { signal } = controller;
     readEntryProjection({ tenantId: project, resourceId: resource, view: "ADMIN", signal })
@@ -72,7 +75,7 @@ function Policy({ project, community, resource }: Scope & { resource: string }) 
         set(p);
       }).catch(() => { if (!signal.aborted) set(null); });
     return () => controller.abort();
-  }, [project, community, resource]);
+  }, [project, community, resource, revision, subjectId, sessionId]);
   if (data === undefined) return <p role="status">{en ? "Checking entry mode…" : "Проверяем режим…"}</p>;
   if (!data) return <p role="alert">{en ? "Cannot verify this group’s policy. Refresh the page."
     : "Не удалось проверить правила вступления этой группы. Обновите страницу."}</p>;
@@ -93,9 +96,11 @@ function Policy({ project, community, resource }: Scope & { resource: string }) 
     {data.resource.degraded && <p role="alert">{en ? "Enforcement is not confirmed." : "Применение ограничений не подтверждено."}</p>}
     <p>{timed ? (en ? "Latest application deadline" : "Срок оформления последней попытки") + " · " + formatUtcDateTime(deadline)
       : (en ? "No confirmed deadline for the latest attempt." : "Срок последней попытки не подтверждён.")}</p>
-    <small>{en ? "The server sets each deadline when the application starts."
-      : "Сервер назначает срок отдельно при начале оформления. Изменить его здесь нельзя."}</small>
-    {!manage ? <p>{en ? "View only" : "Доступен только просмотр"}</p>
+    {timed && <p>{Date.parse(deadline) <= Date.parse(data.metadata.as_of)
+      ? (en ? "Deadline passed." : "Срок истёк.")
+      : (en ? "Application in progress." : "Оформление продолжается.")}</p>}
+    {data.entry_settings ? <EntryModeSettings data={data} refresh={() => reload(n => n + 1)} />
+      : !manage ? <p>{en ? "View only" : "Доступен только просмотр"}</p>
       : !subjectId || subjectId.startsWith("subj-tg-") ?
         <p>{en ? "This session cannot verify a mode change." : "В этой сессии недоступно подтверждение смены режима."}</p>
       : active && <a className="btn btn-secondary" href={routeToPath({ kind: "entryControl" })}>

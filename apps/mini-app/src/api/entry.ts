@@ -176,6 +176,17 @@ export interface EntryOperationProjection {
 }
 
 export interface EntryProjectionResult {
+  readonly entry_settings?: {
+    readonly draft_ttl_seconds: number;
+    readonly strict_available: boolean;
+    readonly blocked?: string;
+    readonly configure?: {
+      readonly name: string;
+      readonly resource_version: number;
+      readonly expected_policy_revision: number;
+      readonly initial_space_ids: readonly string[];
+    };
+  };
   readonly view: "ADMIN" | "SELF";
   readonly policy: EntryPolicyProjection | null;
   readonly resource: EntryResourceMetaProjection;
