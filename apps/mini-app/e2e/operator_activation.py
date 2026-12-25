@@ -84,7 +84,7 @@ with sync_playwright() as p:
                     return r.fulfill(status=403, json={})
                 pending.update(command=q['command_id'], request=q['request'],
                                challenge='fixture-' + str(len(operations)), public=q['public_key'])
-                return ok(dict(challenge_id=pending['challenge'], expires_at=int(time())+90,
+                return ok(dict(challenge_id=pending['challenge'], expires_at=int(time())+challenge_seconds,
                                enrolling=not registered))
             assert q['op'] == 'prove' and set(q) == fields | {'challenge_id', 'signature'}
             assert pending['command'] == q['command_id'] and pending['request'] == q['request']
@@ -163,6 +163,7 @@ with sync_playwright() as p:
                  step='project',resource_id=None,binding_id=None,links_stale=False)
     ws=dict(version=12,projects=[project],selected_project_id='p')
     device_mode = reject = False
+    challenge_seconds = 90
     registered, operations = [], []
     navigation, mutations = [], []
     attempts, groups, receipts, bindings, writes, pending = [], [], [], [], [], {}
@@ -285,15 +286,34 @@ with sync_playwright() as p:
     page.locator('.ft-project-name').click()
     assert group_name.input_value() == 'Клуб'
     assert navigation[-2:] == ['activate', 'activate'] and not operations
+    # The local device can be saved before the user approves a first command.
+    # Expiring that request must neither enrol on the server nor auto-submit.
+    challenge_seconds = 4
     click('Запросить подтверждение')
     click('Привязать устройство')
     confirm = 'Подтвердить: '
     register = 'Зарегистрировать группу'
     page.get_by_role('button', name=confirm + register).wait_for()
     assert operations == ['confirm'] and not registered
+    first_public = pending['public']
+    first_challenge = pending['challenge']
+    page.get_by_text('Время подтверждения истекло.', exact=False).wait_for(timeout=8000)
+    assert not page.get_by_role('button', name=confirm + register).count()
+    assert operations == ['confirm'] and not registered and not groups
+    challenge_seconds = 90
+    click('Обновить подключения')
+    group_name.wait_for()
+    assert group_name.input_value() == 'Клуб'
+    click('Запросить подтверждение')
+    page.get_by_role('button', name='Привязать устройство').wait_for()
+    assert pending['public'] == first_public and pending['challenge'] != first_challenge
+    assert operations == ['confirm', 'confirm'] and not registered and not groups
+    click('Привязать устройство')
+    page.get_by_role('button', name=confirm + register).wait_for()
+    assert operations == ['confirm', 'confirm'] and not registered and not groups
     click(confirm + register)
     page.get_by_text('Операция отклонена.', exact=False).wait_for()
-    assert operations == ['confirm', 'prove', 'execute'] and not groups
+    assert operations == ['confirm', 'confirm', 'prove', 'execute'] and not groups
     assert not page.get_by_role('button', name=confirm + register).count()
     assert page.evaluate("""async () => {
         const db = await new Promise(resolve => {
@@ -311,7 +331,7 @@ with sync_playwright() as p:
     page.get_by_label('Название группы').fill('Клуб')
     click('Запросить подтверждение')
     page.get_by_text('Ключ не заменён.', exact=False).wait_for()
-    assert operations == ['confirm', 'prove', 'execute', 'confirm']
+    assert operations == ['confirm', 'confirm', 'prove', 'execute', 'confirm']
     registered[0] = original
     operations.clear()
     reject = 'unknown'
