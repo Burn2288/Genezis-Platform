@@ -18,6 +18,8 @@
  *   transfer.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useSession } from "../state/sessionContext";
+import { TeamPersonal } from "./TeamPersonal";
 import { isApiError } from "../api/client";
 import {
   acceptCapability,
@@ -621,7 +623,20 @@ function toMutationErrorFeedback(
   };
 }
 
-export function TeamView({
+export function TeamView(props: TeamViewProps) {
+  const session = useSession();
+  if (session.operatorUI && props.tenantId.startsWith("ft-project-")) {
+    return (
+      <TeamPersonal
+        key={JSON.stringify([session.sessionKey, props.tenantId, props.currentSubjectId])}
+        {...props}
+      />
+    );
+  }
+  return <StandardTeam {...props} />;
+}
+
+function StandardTeam({
   tenantId,
   communityId,
   locale: localeProp,
