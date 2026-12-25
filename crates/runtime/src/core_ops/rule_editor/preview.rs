@@ -355,6 +355,16 @@ pub fn handle_rule_preview(
     ctx: &RuleEditorContext<'_>,
     req_val: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
+    with_samples(authority, rule_editor, ctx, req_val, &rule_editor.sample_events)
+}
+
+pub(super) fn with_samples(
+    authority: &AuthorityState,
+    rule_editor: &RuleEditorState,
+    ctx: &RuleEditorContext<'_>,
+    req_val: &Value,
+    events: &std::collections::BTreeMap<String, RuleSampleEvent>,
+) -> Result<RuleEditorOutcome, RuleEditorError> {
     ensure_not_bootstrap(ctx)?;
     if ctx.subject_id.is_empty() {
         return Err(RuleEditorError::unauthenticated("SUBJECT_REQUIRED"));
@@ -463,7 +473,7 @@ pub fn handle_rule_preview(
         .input
         .sample_event_ids
         .iter()
-        .filter_map(|sid| rule_editor.sample_events.get(sid))
+        .filter_map(|sid| events.get(sid))
         .filter(|s| s.tenant_id == tenant_id && s.resource_id == rule.resource_id)
         .collect();
 

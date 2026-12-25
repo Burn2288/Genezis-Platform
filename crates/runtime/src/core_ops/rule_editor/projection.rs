@@ -241,6 +241,18 @@ pub fn handle_rule_projection(
     ctx: &RuleEditorContext<'_>,
     req_val: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
+    with_samples(authority, mgmt, entry, rule_editor, ctx, req_val, &rule_editor.sample_events)
+}
+
+pub(super) fn with_samples(
+    authority: &AuthorityState,
+    mgmt: &ManagementOpsState,
+    entry: &EntryControlState,
+    rule_editor: &RuleEditorState,
+    ctx: &RuleEditorContext<'_>,
+    req_val: &Value,
+    events: &std::collections::BTreeMap<String, RuleSampleEvent>,
+) -> Result<RuleEditorOutcome, RuleEditorError> {
     ensure_not_bootstrap(ctx)?;
 
     let req: RuleProjectionRequest = serde_json::from_value(req_val.clone())
@@ -383,9 +395,7 @@ pub fn handle_rule_projection(
         .collect();
 
     // Sample events strictly filtered to `(tenant_id, resource_id)`, ordered by `id`.
-    let mut matching_samples: Vec<&RuleSampleEvent> = rule_editor
-        .sample_events
-        .values()
+    let mut matching_samples: Vec<&RuleSampleEvent> = events.values()
         .filter(|s| s.tenant_id == tenant_id && s.resource_id == resource_id)
         .collect();
     matching_samples.sort_by(|a, b| a.id.cmp(&b.id));
