@@ -82,6 +82,7 @@ struct Request {
     binding_id: Option<String>,
     bot_id: Option<String>,
     resource_type: Option<String>,
+    resource_id: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
     q: Option<String>,
@@ -133,6 +134,10 @@ impl Request {
             return Err(invalid);
         }
         if (op == "support") != self.input.is_some() {
+            return Err(invalid);
+        }
+        if self.resource_id.as_deref().is_some_and(|id| op != "resource_registry"
+            || !is_valid_opaque_id(id) || self.offset != Some(0)) {
             return Err(invalid);
         }
         if self.resource_type.as_deref().is_some_and(|kind|
@@ -387,6 +392,7 @@ fn resource_registry(
     let mut items = Vec::new();
     let mut total = 0usize;
     for (r, project) in registry_resources(state) {
+        if req.resource_id.as_ref().is_some_and(|id| id != &r.resource_id) { continue; }
         if req.resource_type.as_ref().is_some_and(|kind| kind != &r.resource_type) { continue; }
         let id = &r.resource_id;
         total += 1;
@@ -448,6 +454,7 @@ fn user_links(state: &crate::mfa::MfaState, viewer: &str, target: &str, now: i64
             return None;
         }
         Some(json!({"kind":"BOT","id":binding.bot_id,"project":project.name,
+            "binding_id":binding.id,"resource_id":binding.primary_resource_id,"version":binding.version,
             "project_id":project.id,"owner":owner}))
     });
     let groups = registry_resources(state).filter_map(|(resource, project)| {

@@ -9,6 +9,13 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Назад": "Back",
+  "← Назад": "← Back",
+  "Открыть владельца": "Open owner",
+  "Открыть ресурс": "Open resource",
+  "Открыть автора": "Open actor",
+  "Открыть получателя": "Open recipient",
+  "Объект недоступен.": "Object unavailable.",
   "Боты": "Bots",
   "Привязки": "Bindings",
   "Группы": "Groups",
@@ -1036,7 +1043,7 @@ const botObservations: Record<string, TextKey> = {
   UNVERIFIED: "Не проверено", UNKNOWN: "нет данных",
 };
 
-function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void; linked?: BotRow }) {
+function BotRegistry({ audit, back, linked, nested }: { nested?: boolean; audit: boolean; back: () => void; linked?: BotRow }) {
   const { t } = usePlatformText();
   const [search, typeId] = useState("");
   const [query, setQuery] = useState<{ offset: number; selected?: BotRow; botId?: string }>({ offset: 0, selected: linked });
@@ -1079,7 +1086,7 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
   return (
     <>
       <button className="at-link" onClick={() => selected && !linked ? open({ offset, botId }) : back()}>
-        ← {linked ? t("К группам и каналам") : selected ? t("К списку ботов") : t("Управление платформой")}
+        ← {nested ? t("Назад") : linked ? t("К группам и каналам") : selected ? t("К списку ботов") : t("Управление платформой")}
       </button>
       <h1>{selected ? t("Карточка бота") : t("Доступные привязки ботов")}</h1>
       {!selected && <form className="at-box" onSubmit={(event) => {
@@ -1110,6 +1117,8 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
             )}</p>
             {!linked && <button onClick={() => filter(b.bot_id)}>{t("Все доступные привязки этого бота")}</button>}
             <p>{t("Ресурс —")} {b.resource_id}</p>
+            <Related audit={audit} target={{ kind: "project", id: b.project_id }} />
+            <Related audit={audit} target={{ kind: "resource", id: b.resource_id, project: b.project_id }} />
             <p>{t("Версия записи —")} {b.version}</p>
             <small>{t("Статус в системе не подтверждает доступность бота.")}</small>
             {audit && b.history && <>
@@ -1281,6 +1290,95 @@ function ProjectDiagnostics({ projectId, events }: { projectId: string; events: 
 
 type RegistryResource = Item & { project_name: string; resource_id: string; name: string };
 
+type Destination =
+  | { kind: "project"; id: string }
+  | { kind: "resource"; project: string; id: string; group?: boolean }
+  | { kind: "bot"; bot: BotRow }
+  | { kind: "user"; id: string; label: TextKey }
+  | { kind: "event"; event: Event };
+
+// Keep the source mounted. Only identifiers cross into a new authorization check.
+function Related({ target, audit }: { target: Destination; audit: boolean }) {
+  const { t } = usePlatformText();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, show] = useState<Destination>();
+  if (target.kind === "user" && !/^subj-tg-[1-9][0-9]{0,19}$/.test(target.id)) return null;
+  if (target.kind === "event" && !audit) return null;
+  const label = t(target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
+    : target.kind === "resource" ? "Открыть ресурс" : target.kind === "project" ? "Открыть проект" : "Карточка события");
+  return <>
+    <button type="button" onClick={() => { show(target); dialog.current?.showModal(); }}>{label}</button>
+    <dialog ref={dialog} aria-label={label} onClose={() => show(undefined)}
+      style={{ width: "min(92vw, 36rem)", maxHeight: "88dvh", padding: 12, boxSizing: "border-box",
+        color: "inherit", background: "var(--tg-theme-bg-color, Canvas)", border: 0, borderRadius: 14, overflowWrap: "anywhere" }}>
+      {opened && <DestinationCard key={String(audit)} target={opened} audit={audit} back={() => dialog.current?.close()} />}
+    </dialog>
+  </>;
+}
+
+function DestinationCard({ target, audit, back }: { target: Destination; audit: boolean; back: () => void }) {
+  const { t } = usePlatformText();
+  const [card, set] = useState<React.ReactNode>();
+  const [error, fail] = useState<TextKey>();
+  useEffect(() => {
+    let current = true;
+    async function read() {
+      if (target.kind === "bot") {
+        return <BotRegistry nested audit={audit} linked={target.bot} back={back} />;
+      }
+      if (target.kind === "event") {
+        const { actor, seq } = target.event;
+        if (!audit || !Number.isSafeInteger(seq + 1)) return;
+        const [event] = await readAudit({ ...allEvents, actor }, seq + 1);
+        if (event?.seq !== seq || event.target !== target.event.target) return;
+        return <EventCard registry event={event} back={back} backLabel="← Назад" />;
+      }
+      if (target.kind === "project") {
+        const data = await request<Page>("projects", { project_id: target.id, limit: 1, offset: 0 });
+        const row = data.items[0];
+        if (data.total !== 1 || data.items.length !== 1 || row.project_id !== target.id ||
+            typeof row.name !== "string" || typeof row.status !== "string" ||
+            (row.owner_subject_id != null && typeof row.owner_subject_id !== "string")) return;
+        return <Browse nested initial={row} audit={audit} back={back} />;
+      }
+      if (target.kind === "user") {
+        const data = await request<Page<VerifiedUser>>("users", { q: target.id.slice(8), limit: 1, offset: 0 });
+        const user = data.items[0];
+        if (data.total !== 1 || data.items.length !== 1 || !validUser(user) || user.subject_id !== target.id) return;
+        const context = await request<Context>("context");
+        if (!validRights(context.rights) || !context.rights.includes("registry.read")) return;
+        return <Directory initial={user} audit={audit && context.rights.includes("audit.read")}
+          support={context.support_available === true} back={back} />;
+      }
+      const data = await request<Page<RegistryResource>>("resource_registry", {
+        resource_id: target.id, offset: 0, ...(target.group && { resource_type: "GROUP" }),
+      });
+      const row = data.items[0];
+      if (data.total !== 1 || data.items.length !== 1 || row.resource_id !== target.id ||
+          row.project_id !== target.project || typeof row.name !== "string" ||
+          !(row.resource_type === "GROUP" || (!target.group && row.resource_type === "CHANNEL"))) return;
+      const bot = row.facts?.bot;
+      return <>
+        <button onClick={back}>{t("← Назад")}</button>
+        <h2>{row.name}</h2>
+        <ResourceFacts item={row} />
+        <Related audit={audit} target={{ kind: "project", id: row.project_id }} />
+        {bot && bot.project_id === row.project_id && bot.resource_id === row.resource_id &&
+          bot.status === row.facts?.binding && (bot.status === "ACTIVE" || bot.status === "STAGED") &&
+          <Related audit={audit} target={{ kind: "bot", bot }} />}
+      </>;
+    }
+    read().then((result) => {
+      if (current) result ? set(result) : fail("Объект недоступен.");
+    }).catch((err) => { if (current) fail(message(err)); });
+    return () => { current = false; };
+  }, [target, audit]);
+  return card ?? <>
+    <button onClick={back}>{t("← Назад")}</button>
+    {error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем…")}</p>}
+  </>;
+}
+
 function ResourceRegistry({ audit, back, initialKind }: {
   audit: boolean;
   back: () => void;
@@ -1372,6 +1470,7 @@ function ResourceRegistry({ audit, back, initialKind }: {
 }
 
 function Browse({
+  nested,
   initial,
   audit,
   back,
@@ -1381,6 +1480,7 @@ function Browse({
   back: () => void;
   owner?: string;
   initial?: Item;
+  nested?: boolean;
 }) {
   const { t } = usePlatformText();
   const [project, setProject] = useState<Item | null>(null);
@@ -1513,7 +1613,7 @@ function Browse({
         disabled={busy}
       >
         ←{" "}
-        {initial ? t("К группам и каналам") : project
+        {nested ? t("Назад") : initial ? t("К группам и каналам") : project
           ? owner
             ? t("Проекты пользователя")
             : t("Все проекты")
@@ -1536,6 +1636,9 @@ function Browse({
             : <p>{t("Дата создания не указана")}</p>}
           {timestamp(project.activated_at) && <p>{t("Активирован —")} <DateLabel seconds={project.activated_at} /></p>}
           {Number.isSafeInteger(project.version) && <p>{t("Версия записи —")} {project.version}</p>}
+          {project.owner_subject_id && <Related audit={audit} target={{
+            kind: "user", id: project.owner_subject_id, label: "Открыть владельца",
+          }} />}
           <ProjectTeam project={project} />
         </section>
       )}
@@ -1624,6 +1727,8 @@ function Browse({
                 {i.resource_id && <p>{t("Ресурс —")} {i.resource_id}</p>}
               </>}
               {mode === "resources" && <ResourceFacts item={i} />}
+              {mode !== "projects" && i.resource_id && <Related audit={audit}
+                target={{ kind: "resource", project: i.project_id, id: i.resource_id }} />}
               {i.created_at !== null ? (
                 <p>
                   {mode === "projects" ? t("Создан — ") : ""}
@@ -1831,10 +1936,10 @@ const participationRoles: Record<string, TextKey> = {
 type UserLinks = {
   offset: number;
   next_offset: number | null;
-  items: { kind: "BOT" | "GROUP"; id: string; name?: string; project: string; project_id: string; owner: boolean }[];
+  items: { binding_id?: string; resource_id?: string; version?: number; kind: "BOT" | "GROUP"; id: string; name?: string; project: string; project_id: string; owner: boolean }[];
 };
 
-function LinkedResources({ subject }: { subject: string }) {
+function LinkedResources({ subject, audit }: { subject: string; audit: boolean }) {
   const { t } = usePlatformText();
   const [links, set] = useState<UserLinks>();
   const [busy, loading] = useState(false);
@@ -1876,6 +1981,15 @@ function LinkedResources({ subject }: { subject: string }) {
           <article key={JSON.stringify([item.kind, item.project_id, item.id])} style={{ overflowWrap: "anywhere" }}>
             <strong>{item.kind === "BOT" ? t("Бот") : t("Группа") + " · " + item.name} · {item.id}</strong>
             <p>{item.project} · {item.project_id} · {t(item.owner ? "Владелец" : "Участник")}</p>
+            <Related audit={audit} target={{ kind: "project", id: item.project_id }} />
+            {item.kind === "GROUP" && <Related audit={audit}
+              target={{ kind: "resource", id: item.id, project: item.project_id, group: true }} />}
+            {item.kind === "BOT" && item.binding_id && item.resource_id && item.version && (
+              <Related audit={audit} target={{ kind: "bot", bot: {
+                binding_id: item.binding_id, resource_id: item.resource_id, version: item.version,
+                status: "ACTIVE", project_id: item.project_id, bot_id: item.id,
+              } }} />
+            )}
           </article>
         ))}
         {links.offset > 0 && <button onClick={() => void load(links.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -2047,6 +2161,7 @@ function UserActions({ subject }: { subject: string }) {
           <strong>{t(eventTitles[event.operation])} · #{event.seq}</strong>
           <p>{t("Получатель —")} {event.target}</p>
           <DateLabel seconds={Math.floor(Date.parse(event.occurred_at) / 1000)} />
+          <Related audit target={{ kind: "event", event }} />
         </article>
       ))}
       {hasMore && <button disabled={busy} onClick={() => void load(rows?.at(-1)?.seq)}>
@@ -2096,6 +2211,7 @@ function validUser(u: VerifiedUser) {
 }
 const pageSize = 10;
 function Directory({
+  initial,
   support,
   audit,
   back,
@@ -2106,18 +2222,19 @@ function Directory({
 }: {
   back: () => void;
   audit: boolean;
+  initial?: VerifiedUser;
   support: boolean;
-  changeRow: (user: VerifiedUser) => Admin | undefined;
-  change: (row: Admin) => void;
-  canGrant: (user: VerifiedUser) => boolean;
-  grant: (user: VerifiedUser) => void;
+  changeRow?: (user: VerifiedUser) => Admin | undefined;
+  change?: (row: Admin) => void;
+  canGrant?: (user: VerifiedUser) => boolean;
+  grant?: (user: VerifiedUser) => void;
 }) {
   const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
   const [query, load] = useState({ q: "", offset: 0 });
   const [page, set] = useState<Page<VerifiedUser>>();
   const [error, fail] = useState<TextKey | "">("");
-  const [selected, open] = useState<VerifiedUser>();
+  const [selected, open] = useState<VerifiedUser | undefined>(initial);
   const [projects, showProjects] = useState(false);
   const [roleFilter, filterRole] = useState("");
   const [sort, sortBy] = useState("server");
@@ -2131,6 +2248,7 @@ function Directory({
   }
   useEffect(() => {
     let current = true;
+    if (initial) return;
     const status = Object.entries(states).find(
       ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
@@ -2196,9 +2314,9 @@ function Directory({
     <>
       <button
         className="at-link"
-        onClick={selected ? () => open(undefined) : back}
+        onClick={selected && !initial ? () => open(undefined) : back}
       >
-        ← {selected ? t("К списку пользователей") : t("Управление платформой")}
+        ← {initial ? t("Назад") : selected ? t("К списку пользователей") : t("Управление платформой")}
       </button>
       {selected ? (
         <section className="at-box">
@@ -2211,13 +2329,15 @@ function Directory({
               {support && <TicketHistory subject={selected.subject_id} />}
               {audit && <UserActions subject={selected.subject_id} />}
               <UserPlans subject={selected.subject_id} />
-              <LinkedResources subject={selected.subject_id} />
+              <LinkedResources audit={audit} subject={selected.subject_id} />
             </div>}
           <h2>{t("Участие в других проектах")}</h2>
           {selected.participation?.items.length
             ? selected.participation.items.map((project) => (
-                <p key={project.id}>{project.name} · {project.id} · {Object.hasOwn(participationRoles, project.role)
+                <div key={project.id}><p>{project.name} · {project.id} · {Object.hasOwn(participationRoles, project.role)
                   ? t(participationRoles[project.role]) : t("нет данных")}</p>
+                  <Related audit={audit} target={{ kind: "project", id: project.id }} />
+                </div>
               ))
             : <p>{t("Нет доступных сведений об участии")}</p>}
           {selected.participation?.more && <p>{t("Показаны первые 25 проектов")}</p>}
@@ -2256,14 +2376,14 @@ function Directory({
               </button>
             </>
           )}
-          {changeRow(selected) && (
+          {changeRow?.(selected) && (
             <button onClick={() => {
-              const row = changeRow(selected);
-              if (row) change(row);
+              const row = changeRow?.(selected);
+              if (row) change?.(row);
             }}>{t("Изменить права")}</button>
           )}
-          {canGrant(selected) && (
-            <button onClick={() => grant(selected)}>
+          {canGrant?.(selected) && (
+            <button onClick={() => grant?.(selected)}>
               {t("Назначить администратором")}
             </button>
           )}
@@ -2476,7 +2596,8 @@ async function readAudit(criteria: AuditFilter, before?: number) {
   return rows;
 }
 
-function EventCard({ event, back, backLabel }: {
+function EventCard({ event, back, backLabel, registry }: {
+  registry: boolean;
   event: Event;
   back: () => void;
   backLabel: TextKey;
@@ -2490,6 +2611,8 @@ function EventCard({ event, back, backLabel }: {
       <strong>{t(eventTitles[event.operation])}</strong>
       <p><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toISOString()}</time></p>
       <p>{t("Автор —")} {event.actor}</p>
+      {registry && <Related audit target={{ kind: "user", id: event.actor, label: "Открыть автора" }} />}
+      {registry && <Related audit target={{ kind: "user", id: event.target, label: "Открыть получателя" }} />}
       <p>{t("Получатель —")} {event.target}</p>
       <p>{t("До изменения —")} {event.previous ? accessSummary(event.previous, t) : t("нет данных")}</p>
       <p>{t("После изменения —")} {accessSummary(event.result, t)}</p>
@@ -2512,7 +2635,7 @@ function RecentEvents() {
     return () => { current = false; };
   }, []);
   if (selected) {
-    return <EventCard event={selected} back={() => select(undefined)} backLabel="← К последним событиям" />;
+    return <EventCard registry event={selected} back={() => select(undefined)} backLabel="← К последним событиям" />;
   }
   return (
     <section className="stack-sm" aria-label={t("Последние события")}>
@@ -2577,7 +2700,7 @@ function AuditHistory({
   );
   const event = events.find((row) => row.seq === detail);
   if (event) {
-    return <EventCard event={event} back={() => showDetail(undefined)} backLabel="← К истории действий" />;
+    return <EventCard registry={registry} event={event} back={() => showDetail(undefined)} backLabel="← К истории действий" />;
   }
   if (registry && target) {
     const known = admins.find((a) => a.subject_id === target)?.version ?? 0;
