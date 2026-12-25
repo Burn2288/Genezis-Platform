@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
 import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, type MigrationDevice, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
+import { MigrationCohortList } from "../components/MigrationCohortList";
 import { isApiError } from "../api/client";
 
 type Props = {
@@ -126,9 +127,30 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
     !p.migration_id.trim() || p.migration_id.trim() !== p.migration_id ||
     !states.includes(p.state) || !Array.isArray(p.next_actions) ||
     !Number.isSafeInteger(p.version) || p.version < 1 ||
+    (p.last_committed_ordinal != null && (!Number.isSafeInteger(p.last_committed_ordinal) ||
+      p.last_committed_ordinal < 0 || p.last_committed_ordinal > p.known_count)) ||
+    (p.progress_watermark != null && (!Number.isSafeInteger(p.progress_watermark) || p.progress_watermark < 1)) ||
+    p.completed_count + p.failed_count + p.pending_count > p.known_count ||
     ![p.known_count, p.completed_count, p.failed_count, p.pending_count].every(n => Number.isSafeInteger(n) && n >= 0)
   )) throw new Error("INVALID_PLAN");
-  return { ...summary, plans, participants: eligible.size, choices: [...eligible],
+  const active = data.active_plan;
+  const plan = plans.find(row => row.migration_id === active?.migration_id);
+  const items = data.cohort_items;
+  if (active && (!plan || active.resource_id !== id || active.version !== plan.version ||
+      active.state !== plan.state || active.progress_watermark !== plan.progress_watermark ||
+      active.last_committed_ordinal !== plan.last_committed_ordinal ||
+      active.pending_count !== plan.pending_count || active.completed_count !== plan.completed_count ||
+      active.failed_count !== plan.failed_count || active.known_count !== plan.known_count)) {
+    throw new Error("INCONSISTENT_PLAN");
+  }
+  if (items.length !== (plan?.known_count ?? 0) ||
+      new Set(items.map(item => item.cohort_id)).size !== items.length ||
+      items.some((item, index) => item.snapshot_ordinal !== index + 1 || !item.cohort_id.trim() ||
+        !item.subject_id.trim() || !["PENDING", "QUEUED", "CONFIRMED", "UNKNOWN", "FAILED",
+          "SKIPPED", "CANCELLED"].includes(item.state) || typeof item.external_observation !== "string")) {
+    throw new Error("INCONSISTENT_COHORT");
+  }
+  return { ...summary, plans, active, items, participants: eligible.size, choices: [...eligible],
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
@@ -145,6 +167,8 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   };
   const [saving, save] = useState(false);
   const [uncertain, warn] = useState(false);
+  const [selectedPlan, selectPlan] = useState<string>();
+  const expected = useRef<PlanReceipt | null>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   function refresh() {
@@ -159,7 +183,12 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
     save(true);
     warn(false);
     try {
-      await operation(controller.signal);
+      const { result } = await operation(controller.signal);
+      if (controller.signal.aborted) return;
+      if (!result.migration_id?.trim() || !Number.isSafeInteger(result.version) || result.version < 1)
+        throw new Error("INVALID_RECEIPT");
+      expected.current = result;
+      selectPlan(result.migration_id);
     } catch {
       if (!controller.signal.aborted) warn(true);
     } finally {
@@ -175,7 +204,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    void fetchMigrationProjection(tenant, { communityId: community, resourceId: group.id, signal })
+    void fetchMigrationProjection(tenant, { communityId: community, resourceId: group.id, migrationId: selectedPlan, signal })
       .then(({ result }) => {
         if (signal.aborted) return;
         // A verified binding may exist before the first membership observation.
@@ -189,15 +218,27 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
           fail("unobserved");
           return;
         }
-        show(checkedCoverage(result, tenant, community, group.id));
+        const coverage = checkedCoverage(result, tenant, community, group.id);
+        if (selectedPlan && coverage.active && coverage.active.migration_id !== selectedPlan)
+          throw new Error("WRONG_MIGRATION");
+        const receipt = expected.current;
+        if (receipt) {
+          const saved = coverage.plans.find(plan => plan.migration_id === receipt.migration_id);
+          warn(!saved || saved.version !== receipt.version || saved.state !== receipt.state ||
+            (receipt.last_committed_ordinal != null && receipt.last_committed_ordinal !== saved.last_committed_ordinal) ||
+            (receipt.progress_watermark != null && receipt.progress_watermark !== saved.progress_watermark) ||
+            saved.enforcement_authorized === true);
+          expected.current = null;
+        }
+        show(coverage);
       }).catch(e => {
         if (!signal.aborted) fail(isApiError(e) && (e.httpStatus === 403 || e.code === "FORBIDDEN") ? "denied" : "unknown");
       });
     return () => controller.abort();
-  }, [tenant, community, group.id, revision]);
+  }, [tenant, community, group.id, revision, selectedPlan]);
   return <section className="card-subtle stack-xs" aria-live="polite">
     <button type="button" className="btn" disabled={saving || (!summary && !error)}
-      onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
+      onClick={() => { selectPlan(undefined); refresh(); }}>{ru ? "Обновить состояние" : "Refresh status"}</button>
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
       : "Action unconfirmed. Check status before retrying."}</p>}
     <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
@@ -220,8 +261,20 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
           : "Only observed records are counted. Total group membership is unknown. Viewing coverage does not start onboarding."}</small>
         {saving && <p role="status">{ru ? "Ожидаем ответ…" : "Waiting for confirmation…"}</p>}
         <fieldset disabled={saving} style={{ minWidth: 0, padding: 0, border: 0 }} className="stack-sm">
-        {summary.plans.map(plan => <PlanStatus key={plan.migration_id}
-          {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />)}
+        {summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
+          <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />
+          {summary.active?.migration_id === plan.migration_id ?
+            <details>
+              <summary>{ru ? "Результаты по участникам" : "Member outcomes"} · {
+                ru ? "Неизвестный исход" : "Unknown outcomes"} · {
+                summary.items.filter(item => item.state === "UNKNOWN" || item.operation_state === "UNKNOWN").length}
+              </summary>
+              <MigrationCohortList locale={ru ? "ru" : "en"} planState={plan.state} items={summary.items} />
+            </details> :
+            <button type="button" className="btn" onClick={() => { selectPlan(plan.migration_id); refresh(); }}>
+              {ru ? "Проверить результаты плана" : "Check plan outcomes"}
+            </button>}
+        </div>)}
         {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit, device }} choices={summary.choices} />
           : <p>{ru ? "Можно только просматривать охват. Для запуска нужен доступ к управлению оформлением."
             : "You can view coverage. Starting a plan requires permission to manage onboarding."}</p>}
@@ -341,7 +394,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
         run={(instructionRu, instructionEn) => submit(async signal => {
           if (Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
             throw new Error("EXPIRED");
-          await commitMigrationPlan(tenant, {
+          return commitMigrationPlan(tenant, {
             resourceId: group.id, subjectSelectors: subjects,
             noticeAt: start.toISOString().replace(".000Z", "Z"), deadlineAt: end.toISOString().replace(".000Z", "Z"),
             previewToken: preview.preview_token, expectedVersion: preview.entry_policy_revision,
@@ -353,7 +406,9 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   </section>;
 }
 
-type Submit = (operation: (signal: AbortSignal) => Promise<unknown>) => Promise<void>;
+type PlanReceipt = Pick<MigrationPlanListItem, "migration_id" | "version" | "state"> &
+  Partial<Pick<MigrationPlanListItem, "last_committed_ordinal" | "progress_watermark">>;
+type Submit = (operation: (signal: AbortSignal) => Promise<{ result: PlanReceipt }>) => Promise<void>;
 const labels = {
   COMMIT: ["Создать черновик", "Create draft"],
   ACTIVATE: ["Запустить оформление", "Start onboarding"],
@@ -409,7 +464,14 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
     <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {ru ? statesRu[plan.state] : plan.state}</h3>
     <p>{ru ? "Уведомление и срок" : "Notice and deadline"} · {plan.notice_at} — {plan.deadline_at}</p>
     <p>{ru ? plan.instruction_ru : plan.instruction_en}</p>
+    <p>{plan.migration_id} · v{plan.version} · {plan.phase ?? "—"}</p>
     <p>{ru ? "В плане" : "In plan"} · {plan.known_count}</p>
+    <p>{ru ? "Последняя сохранённая позиция" : "Last committed position"} · {plan.last_committed_ordinal ?? "—"}
+      {" · "}{ru ? "Метка прогресса" : "Progress watermark"} · {plan.progress_watermark ?? "—"}</p>
+    <p>{ru ? "Неизвестная численность" : "Unknown membership"} · {plan.unknown_count ?? (ru ? "нет оценки" : "not estimated")}</p>
+    {plan.finish_reason && <p>{ru ? "Причина завершения" : "End reason"} · {plan.finish_reason}</p>}
+    <small>{ru ? "Позиция отражает обработку записей. Доставка и результат каждой операции проверяются отдельно."
+      : "Position tracks processed records. Check delivery and operation outcomes separately."}</small>
     <p>{ru ? "Готово" : "Completed"} · {plan.completed_count}</p>
     <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
     <p>{ru ? "Ошибки" : "Failed"} · {plan.failed_count}</p>
@@ -417,7 +479,14 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
       const allowed = action === "CANCEL" || plan.state ===
         (action === "ACTIVATE" ? "DRAFT" : action === "PAUSE" ? "RUNNING" : "PAUSED");
       return allowed && plan.next_actions.includes(action) && <Confirmation key={action} {...{ action, ru }}
-        run={() => submit(signal => transitionMigration(tenant, plan, action, device, signal))} />;
+        run={() => submit(async signal => {
+          const receipt = await transitionMigration(tenant, plan, action, device, signal);
+          const target = action === "PAUSE" ? "PAUSED" : action === "CANCEL" ? "CANCELLED" : "RUNNING";
+          if (receipt.result.migration_id !== plan.migration_id || receipt.result.state !== target ||
+              receipt.result.version !== plan.version + 1) throw new Error("UNVERIFIED_TRANSITION");
+          return { result: { ...receipt.result, last_committed_ordinal: plan.last_committed_ordinal,
+            progress_watermark: plan.progress_watermark } };
+        })} />;
     })}
   </section>;
 }

@@ -188,10 +188,14 @@ fn validate_preview_token_readonly(
             "PREVIEW_TOKEN_ALREADY_CONSUMED",
         ));
     }
-    if now_secs > preview.valid_until_secs {
+    if now_secs >= preview.valid_until_secs {
         return Err(MigrationError::preview_expired("PREVIEW_TOKEN_EXPIRED"));
     }
     if preview.tenant_id != plan.tenant_id
+        || preview.resource_id != plan.resource_id
+        || preview.community_id != plan.community_id
+        || preview.binding_epoch != plan.binding_epoch
+        || preview.entry_policy_revision != plan.entry_policy_revision
         || preview.purpose != expected_purpose
         || preview.migration_id.as_deref() != Some(plan.migration_id.as_str())
     {
@@ -333,6 +337,9 @@ pub fn handle_migration_start<'proof>(
                     "MIGRATION_START_REQUIRES_DRAFT",
                 ));
             }
+            if ctx.now_secs >= plan_snap.deadline_at {
+                return Err(MigrationError::invalid_state("MIGRATION_DEADLINE_REACHED"));
+            }
             validate_preview_token_readonly(
                 migration,
                 &plan_snap,
@@ -352,7 +359,9 @@ pub fn handle_migration_start<'proof>(
                     "MIGRATION_ENFORCEMENT_ALREADY_AUTHORIZED",
                 ));
             }
-            if plan_snap.last_committed_ordinal < 1 {
+            if ctx.now_secs >= plan_snap.deadline_at || ctx.now_secs < plan_snap.grace_until
+                || plan_snap.last_committed_ordinal < 1
+            {
                 return Err(MigrationError::grace_not_complete(
                     "MIGRATION_GRACE_NOT_COMPLETE",
                 ));
@@ -561,7 +570,12 @@ pub fn handle_migration_pause<'proof>(
 
     let next_version = plan_snap.version.saturating_add(1);
     if let Some(plan) = migration.plans.get_mut(&plan_snap.migration_id) {
-        // Strictly preserve `last_committed_ordinal`, `phase`, enforcement state & all cohorts.
+        // Keep the snapshot and cursor, revoke authority for future enforcement.
+        plan.enforcement_authorized = false;
+        plan.enforcement_receipt_id = None;
+        if plan.phase == Some(MigrationPhase::Enforcing) {
+            plan.phase = Some(MigrationPhase::ReadyForReview);
+        }
         plan.state = MigrationPlanState::Paused;
         plan.version = next_version;
         plan.updated_at_secs = ctx.now_secs;
@@ -677,6 +691,9 @@ pub fn handle_migration_resume<'proof>(
         ));
     }
 
+    if ctx.now_secs >= plan_snap.deadline_at {
+        return Err(MigrationError::invalid_state("MIGRATION_DEADLINE_REACHED"));
+    }
     validate_preview_token_readonly(
         migration,
         &plan_snap,
@@ -701,7 +718,12 @@ pub fn handle_migration_resume<'proof>(
 
     let next_version = plan_snap.version.saturating_add(1);
     if let Some(plan) = migration.plans.get_mut(&plan_snap.migration_id) {
-        // Strictly preserve `last_committed_ordinal`, `phase`, enforcement fields & cohort ops.
+        // Never restore stale authority from a previously paused plan.
+        plan.enforcement_authorized = false;
+        plan.enforcement_receipt_id = None;
+        if plan.phase == Some(MigrationPhase::Enforcing) {
+            plan.phase = Some(MigrationPhase::ReadyForReview);
+        }
         plan.state = MigrationPlanState::Running;
         plan.version = next_version;
         plan.updated_at_secs = ctx.now_secs;
@@ -729,8 +751,8 @@ pub fn handle_migration_resume<'proof>(
         "migration_id": plan_snap.migration_id,
         "version": next_version,
         "state": MigrationPlanState::Running.as_str(),
-        "enforcement_authorized": plan_snap.enforcement_authorized,
-        "enforcement_receipt_id": plan_snap.enforcement_receipt_id,
+        "enforcement_authorized": false,
+        "enforcement_receipt_id": null,
     });
 
     store_idempotency(
@@ -846,6 +868,11 @@ pub fn handle_migration_cancel<'proof>(
 
     let next_version = plan_snap.version.saturating_add(1);
     if let Some(plan) = migration.plans.get_mut(&plan_snap.migration_id) {
+        plan.enforcement_authorized = false;
+        plan.enforcement_receipt_id = None;
+        if plan.phase == Some(MigrationPhase::Enforcing) {
+            plan.phase = Some(MigrationPhase::ReadyForReview);
+        }
         plan.state = MigrationPlanState::Cancelled;
         plan.version = next_version;
         plan.pending_count = 0;
@@ -967,6 +994,15 @@ pub fn handle_migration_finish(
         return Err(MigrationError::invalid_state(
             "MIGRATION_FINISH_INVALID_STATE",
         ));
+    }
+
+    let snapshot = migration.cohorts_for_plan(&plan_snap.migration_id);
+    if plan_snap.pending_count != 0 || plan_snap.last_committed_ordinal != plan_snap.known_count
+        || snapshot.len() as u64 != plan_snap.known_count
+        || snapshot.iter().any(|c| c.tenant_id != tenant_id
+            || matches!(c.state, CohortItemState::Pending | CohortItemState::Queued))
+    {
+        return Err(MigrationError::invalid_state("MIGRATION_WORK_REMAINING"));
     }
 
     let _ = require_and_consume_step_up(
@@ -1222,6 +1258,75 @@ mod tests {
     }
 
     #[test]
+    fn ft18_checkpoint_survives_reload_and_resume_without_replaying_unknown() {
+        use crate::core_ops::migration::{executor::handle_migration_step, reader::handle_migration_read};
+        let now = DEV32_SEED_TS_SECS + 100;
+        let (auth, mut mgmt, mut proofs, mut entry, mut state) = seeded_fixture(now);
+        let owner = "subj-dev25-owner";
+        let ctx = make_ctx(owner, now);
+        let plan = state.plans.get_mut(TEST_PLAN_ID).unwrap();
+        plan.preview_digest = "a".repeat(64);
+        plan.progress_watermark = "1".into();
+        let request = |key: &str, version: u64, input: Value| json!({
+            "request_id":format!("req-{key}"),"scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+            "input":input,"expected_version":version,"idempotency_key":key,
+            "security_references":{"proof_id":key}
+        });
+        let preview = |state: &mut MigrationState, entry: &EntryControlState, ctx: &MigrationContext<'_>, intent: &str| {
+            handle_migration_read(&auth, entry, state, ctx, &json!({
+                "request_id":"read-preview","scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+                "input":{"migration_id":TEST_PLAN_ID,"preview_for":intent}
+            })).unwrap().envelope["result"].clone()
+        };
+        let start = preview(&mut state, &entry, &ctx, "ACTIVATE");
+        seed_step_up_proof(&mut mgmt, "start", owner, CMD_MIGRATION_START, TEST_PLAN_ID, now);
+        handle_migration_start(&auth, &mut mgmt, &mut proofs, &mut entry, &mut state, &ctx,
+            &request("start", 1, json!({"migration_id":TEST_PLAN_ID,"intent":"ACTIVATE",
+                "preview_token":start["preview"]["preview_token"]}))).unwrap();
+        let now = now + 61;
+        let ctx = make_ctx(owner, now);
+        let step = |version: u64| json!({
+            "request_id":format!("batch-{version}"),"scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+            "input":{"migration_id":TEST_PLAN_ID,"batch_size":1},
+            "expected_version":version,"idempotency_key":format!("step-{version}")
+        });
+        handle_migration_step(&auth, &mut entry, &mut state, &ctx, &step(2)).unwrap();
+        let first = state.cohorts["coh-1"].clone();
+        assert_eq!(first.state, CohortItemState::Unknown);
+        assert!(first.operation_id.is_some());
+        seed_step_up_proof(&mut mgmt, "pause", owner, CMD_MIGRATION_PAUSE, TEST_PLAN_ID, now);
+        handle_migration_pause(&auth, &mut mgmt, &mut proofs, &mut state, &ctx,
+            &request("pause", 3, json!({"migration_id":TEST_PLAN_ID}))).unwrap();
+        let bytes = serde_json::to_vec(&(state, entry)).unwrap();
+        let (mut state, mut entry): (MigrationState, EntryControlState) = serde_json::from_slice(&bytes).unwrap();
+        assert!(state.checkpoints.values().any(|c| c.plan_id == TEST_PLAN_ID
+            && c.last_committed_ordinal == 1 && c.pending_count == 2 && c.version == 3));
+        assert!(handle_migration_step(&auth, &mut entry, &mut state, &ctx, &step(4)).is_err());
+        let paused = preview(&mut state, &entry, &ctx, "RESUME");
+        assert_eq!(paused["last_committed_ordinal"], 1);
+        assert_eq!(paused["progress_watermark"], 2);
+        seed_step_up_proof(&mut mgmt, "resume", owner, CMD_MIGRATION_RESUME, TEST_PLAN_ID, now);
+        handle_migration_resume(&auth, &mut mgmt, &mut proofs, &mut state, &ctx,
+            &request("resume", 4, json!({"migration_id":TEST_PLAN_ID,
+                "preview_token":paused["preview"]["preview_token"]}))).unwrap();
+        let batch = handle_migration_step(&auth, &mut entry, &mut state, &ctx, &step(5)).unwrap();
+        assert_eq!(batch.envelope["result"]["processed_cohort_ids"], json!(["coh-2"]));
+        assert_eq!(entry.operations.len(), 2);
+        assert_eq!(state.cohorts["coh-1"], first);
+        let early = handle_migration_finish(&auth, &mut mgmt, &mut proofs, &entry, &mut state, &ctx,
+            &request("finish", 6, json!({"migration_id":TEST_PLAN_ID,"reason_code":"COHORT_REVIEW_COMPLETE"})))
+            .expect_err("one pending row must block finish");
+        assert_eq!(early.detail_code, "MIGRATION_WORK_REMAINING");
+        seed_step_up_proof(&mut mgmt, "cancel", owner, CMD_MIGRATION_CANCEL, TEST_PLAN_ID, now);
+        handle_migration_cancel(&auth, &mut mgmt, &mut proofs, &mut state, &ctx,
+            &request("cancel", 6, json!({"migration_id":TEST_PLAN_ID,"reason_code":"OPERATOR_ABORT"}))).unwrap();
+        assert_eq!(state.cohorts["coh-3"].state, CohortItemState::Cancelled);
+        assert_eq!(state.cohorts["coh-1"], first);
+        assert_eq!(state.plans[TEST_PLAN_ID].last_committed_ordinal, 2);
+        assert!(handle_migration_step(&auth, &mut entry, &mut state, &ctx, &step(7)).is_err());
+    }
+
+    #[test]
     fn full_lifecycle_activate_pause_resume_enforce_and_finish_preserves_unknown_operations() {
         let t0 = DEV32_SEED_TS_SECS + 100;
         let (authority, mut mgmt, mut step_up, mut entry, mut migration) = seeded_fixture(t0);
@@ -1393,6 +1498,7 @@ mod tests {
             Some("op-coh-2-unknown")
         );
 
+        migration.plans.get_mut(TEST_PLAN_ID).unwrap().grace_until = t0;
         // 4. AUTHORIZE_ENFORCEMENT (Running v4 -> Running v5, Enforcing, receipt + entry op)
         seed_preview(
             &mut migration,
@@ -1447,6 +1553,10 @@ mod tests {
                     && op.local_decision_ref.as_deref() == Some(receipt_id))
         );
 
+        migration.cohorts.get_mut("coh-3").unwrap().state = CohortItemState::Skipped;
+        let plan = migration.plans.get_mut(TEST_PLAN_ID).unwrap();
+        plan.last_committed_ordinal = 3;
+        plan.pending_count = 0;
         // 5. FINISH (Running v5 -> Completed v6; MUST preserve UNKNOWN cohort untouched!)
         seed_step_up_proof(
             &mut mgmt,
@@ -1646,6 +1756,8 @@ mod tests {
         )
         .expect("ACTIVATE succeeds");
 
+        // Reach the authorization window so the replay guard is exercised.
+        migration.plans.get_mut(TEST_PLAN_ID).unwrap().grace_until = t0;
         // Attempt to replay already-consumed proof-cas-1 on AUTHORIZE_ENFORCEMENT -> 409 STEP_UP_PROOF_ALREADY_CONSUMED
         migration.plans.get_mut(TEST_PLAN_ID).unwrap().last_committed_ordinal = 1;
         seed_preview(

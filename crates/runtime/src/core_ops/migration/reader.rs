@@ -529,6 +529,11 @@ pub fn handle_migration_projection(
             ));
         }
     }
+    if let (Some(scope), Some(input)) = (&scope_resource_id, &req.input.resource_id) {
+        if scope != input {
+            return Err(MigrationError::not_found("MIGRATION_NOT_FOUND"));
+        }
+    }
     let resource_filter = req
         .input
         .resource_id
@@ -661,6 +666,7 @@ pub fn handle_migration_projection(
         .plans
         .values()
         .filter(|p| p.tenant_id == tenant_id)
+        .filter(|p| req.input.community_id.as_ref().is_none_or(|id| id == &p.community_id))
         .filter(|p| match resource_filter {
             Some(rf) => p.resource_id == rf,
             None => true,
@@ -715,7 +721,7 @@ pub fn handle_migration_projection(
     // Select active_plan: explicit input.migration_id (404 if foreign/missing), else newest active/overall.
     let selected_plan: Option<&MigrationPlanRecord> = match req.input.migration_id.as_deref() {
         Some(mid) => {
-            let Some(p) = migration.plans.get(mid) else {
+            let Some(p) = tenant_plans.iter().copied().find(|p| &p.migration_id == mid) else {
                 return Err(MigrationError::not_found("MIGRATION_NOT_FOUND"));
             };
             if p.tenant_id != tenant_id {
@@ -741,6 +747,8 @@ pub fn handle_migration_projection(
                         .operation_id
                         .as_deref()
                         .and_then(|oid| entry.operations.get(oid))
+                        .filter(|op| op.tenant_id == tenant_id && op.resource_id == plan.resource_id
+                            && op.intent_id == plan.migration_id && op.cause_root_id.as_ref() == Some(&c.cohort_id))
                         .map(|op| op.state.as_str());
                     json!({
                         "cohort_id": c.cohort_id,
