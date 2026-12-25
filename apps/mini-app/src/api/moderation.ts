@@ -455,5 +455,26 @@ export async function fetchGroupViolations(
   }
   const restrictions = result.restrictions.filter(item =>
     item.tenant_id === tenantId && item.resource_id === resourceId);
-  return { group, violations, canRestrict, restrictions };
+  const effective = result.effective_subjects.filter(item => item.resource_id === resourceId);
+  const audit = result.audit_log.filter(item => item.tenant_id === tenantId &&
+    item.resource_id === resourceId && (item.command_id === "CR-08.restriction.apply.v1" ||
+      item.command_id === "CR-08.restriction.lift.v1"));
+  const restrictionIds = new Set<string>();
+  for (const item of restrictions) {
+    if (!item.id || item.id !== item.id.trim() || restrictionIds.has(item.id) ||
+        !item.subject_id || !Number.isSafeInteger(item.version) || item.version < 1) {
+      throw new Error("INVALID_RESTRICTION");
+    }
+    restrictionIds.add(item.id);
+  }
+  return { group, violations, canRestrict, restrictions, effective, audit };
+}
+
+export function canLiftGroupRestriction(
+  data: Awaited<ReturnType<typeof fetchGroupViolations>>, item: ModerationRestrictionWire,
+) {
+  const subject = data.effective.filter(row => row.subject_id === item.subject_id);
+  return data.canRestrict && item.state === "IN_FORCE" && !item.lift_operation_id &&
+    subject.length === 1 && Array.isArray(subject[0].active_restriction_ids) &&
+    subject[0].active_restriction_ids.includes(item.id);
 }
