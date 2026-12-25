@@ -33,6 +33,7 @@ use std::collections::BTreeSet;
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod personal;
+mod appeals;
 mod queue;
 mod schedule;
 mod window;
@@ -565,6 +566,24 @@ pub fn handle_ticket_get_availability(
     )))
 }
 
+/// Standard project adapters for the portal dispatcher. Use the same locked
+/// aggregate for entry facts, ticket projection and creation.
+pub(crate) fn project_projection(
+    state: &crate::mfa::MfaState, ctx: &PortalContext<'_>, req: &Value,
+) -> Result<PortalOutcome, PortalError> {
+    let mut out = super::handle_portal_projection(&state.authority, &state.portal, ctx, req)?;
+    appeals::project(&state.entry, &state.portal, ctx, &mut out.envelope["result"]);
+    Ok(out)
+}
+
+pub(crate) fn project_create(
+    state: &mut crate::mfa::MfaState, ctx: &PortalContext<'_>, req: &Value,
+) -> Result<PortalOutcome, PortalError> {
+    let authority = &state.authority;
+    appeals::create(&state.entry, &mut state.portal, ctx, req,
+        |p| handle_ticket_create(authority, p, ctx, req))
+}
+
 /// `CR-11.ticket.create.v1` handler (`GENERAL` or `APPEAL` with valid `restriction_id`).
 pub fn handle_ticket_create(
     authority: &AuthorityState,
@@ -581,7 +600,12 @@ fn ticket_create(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
-    let req = serde_json::from_value::<WireTicketCreateRequest>(req_val.clone())
+    let mut input = req_val.clone();
+    let complaint = input["input"]["kind"] == "COMPLAINT";
+    if complaint {
+        input["input"]["kind"] = json!("GENERAL");
+    }
+    let req = serde_json::from_value::<WireTicketCreateRequest>(input)
         .map_err(|_| PortalError::invalid_request("TICKET_CREATE_SCHEMA_INVALID"))?;
     let (idem_key, expected_version) = require_mutation_meta(
         &req.request_id,
@@ -639,38 +663,25 @@ fn ticket_create(
             let Some(restr) = portal.appealable_restrictions.get(trimmed) else {
                 return Err(PortalError::not_found("RESTRICTION_NOT_FOUND"));
             };
-            if restr.tenant_id != tenant_id {
+            if restr.restriction_id != trimmed || restr.tenant_id != tenant_id
+                || restr.community_id != req.input.community_id || restr.subject_id != ctx.subject_id
+                || req.input.topic_resource_id.is_some() || _scope_res_id.is_some()
+            {
                 return Err(PortalError::not_found("RESTRICTION_NOT_FOUND"));
-            }
-            if !is_team && restr.subject_id != ctx.subject_id {
-                return Err(PortalError::forbidden("RESTRICTION_OWNER_MISMATCH"));
             }
             Some(trimmed.to_owned())
         }
-        TicketKind::General => match req.input.restriction_id {
-            Some(ref raw_rid) => {
-                let trimmed = raw_rid.trim();
-                if trimmed.is_empty() {
-                    None
-                } else {
-                    if !is_valid_opaque_id(trimmed) {
-                        return Err(PortalError::invalid_request_field(
-                            "RESTRICTION_ID_INVALID",
-                            "input.restriction_id",
-                            "FORMAT",
-                        ));
-                    }
-                    Some(trimmed.to_owned())
-                }
-            }
-            None => None,
-        },
+        TicketKind::General if req.input.restriction_id.is_some() => {
+            return Err(PortalError::invalid_request("UNEXPECTED_RESTRICTION"));
+        }
+        TicketKind::General => None,
     };
+    let category = if complaint { "COMPLAINT" } else { req.input.kind.as_str() };
 
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "community_id": req.input.community_id,
-        "kind": req.input.kind.as_str(),
+        "kind": category,
         "subject_title": subject_title,
         "body": body,
         "restriction_id": normalized_restriction_id,
@@ -690,6 +701,16 @@ fn ticket_create(
             stored,
             ctx.correlation_id,
         )));
+    }
+
+    if let Some(id) = &normalized_restriction_id {
+        let r = &portal.appealable_restrictions[id];
+        if r.status != RestrictionStatus::Active {
+            return Err(PortalError::not_found("RESTRICTION_NOT_FOUND"));
+        }
+        if r.appeal_ticket_id.is_some() {
+            return Err(PortalError::version_conflict("APPEAL_ALREADY_REGISTERED"));
+        }
     }
 
     let ticket_id = fresh_id(portal, "tkt");
@@ -725,7 +746,12 @@ fn ticket_create(
         }
     }
 
-    let ticket_wire = support_ticket_to_wire(&ticket, is_team);
+    let mut ticket_wire = support_ticket_to_wire(&ticket, is_team);
+    if complaint {
+        push_audit_entry(portal, ctx, &tenant_id, appeals::CATEGORY, &ticket_id,
+            category, false, "Complaint registered".into());
+        ticket_wire["kind"] = json!(category);
+    }
     portal.tickets.insert(ticket_id.clone(), ticket);
     let state_version = portal.bump_version();
 
@@ -737,7 +763,7 @@ fn ticket_create(
         &ticket_id,
         TicketState::Open.as_str(),
         false,
-        format!("Created {} ticket {}", req.input.kind.as_str(), ticket_id),
+        format!("Created {} ticket {}", category, ticket_id),
     );
     let _receipt_id = record_commit_receipt(portal, CMD_TICKET_CREATE, ctx, &tenant_id, &ticket_id, 1);
 
@@ -847,6 +873,7 @@ fn ticket_list(
     for t in matching {
         let staff = queue.is_some() && t.author_subject_id != ctx.subject_id;
         let mut wire = support_ticket_to_wire(t, staff);
+        appeals::category(portal, &mut wire);
         if t.state == TicketState::Closed {
             let permitted = if staff {
                 queue.as_ref().is_some_and(|q| q.can_reopen(ctx.subject_id))
@@ -857,6 +884,9 @@ fn ticket_list(
         }
         if let Some(q) = &queue {
             if staff && matches!(t.state, TicketState::Open | TicketState::Assigned | TicketState::Reopened) {
+                if t.kind == TicketKind::Appeal && t.appeal_decision.is_none() {
+                    wire["can_review"] = json!(q.can_review(ctx.subject_id, t));
+                }
                 wire["can_close"] = json!(q.can_close(ctx.subject_id, t) && has_review(t));
                 wire["can_reply"] = json!(q.can_reply(ctx.subject_id, false));
                 wire["can_note"] = json!(q.can_reply(ctx.subject_id, true));
@@ -919,12 +949,10 @@ fn ticket_read(
         return Err(PortalError::forbidden("TICKET_ACCESS_DENIED"));
     }
 
+    let mut wire = support_ticket_to_wire(ticket, has_team && ticket.author_subject_id != ctx.subject_id);
+    appeals::category(portal, &mut wire);
     Ok(PortalOutcome::read_only(wrap_ok(
-        &req.request_id,
-        json!({
-            "ticket": support_ticket_to_wire(ticket, has_team && ticket.author_subject_id != ctx.subject_id),
-        }),
-        ctx.correlation_id,
+        &req.request_id, json!({"ticket": wire}), ctx.correlation_id,
     )))
 }
 
@@ -1791,6 +1819,14 @@ pub fn handle_appeal_review(
         PortalCapability::PortalSupportAppeal,
     )?;
 
+    let current = portal.tickets.get(&req.input.ticket_id)
+        .filter(|t| t.tenant_id == tenant_id)
+        .ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
+    if _scope_res_id.is_some() || !queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs)
+        .can_review(ctx.subject_id, current) {
+        return Err(PortalError::forbidden("ASSIGNED_REVIEWER_REQUIRED"));
+    }
+
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -1829,6 +1865,9 @@ pub fn handle_appeal_review(
         if expected_version != ticket.version {
             return Err(PortalError::version_conflict("TICKET_VERSION_CONFLICT"));
         }
+        if ticket.appeal_decision.is_some() || ticket.state == TicketState::Closed {
+            return Err(PortalError::invalid_state("APPEAL_REVIEW_UNAVAILABLE"));
+        }
         rid.clone()
     };
 
@@ -1843,9 +1882,13 @@ pub fn handle_appeal_review(
         let Some(restr) = portal.appealable_restrictions.get_mut(&target_restriction_id) else {
             return Err(PortalError::not_found("RESTRICTION_NOT_FOUND"));
         };
-        if restr.tenant_id != tenant_id {
+        if restr.tenant_id != tenant_id || restr.community_id != current.community_id
+            || restr.subject_id != current.author_subject_id || restr.restriction_id != target_restriction_id
+            || restr.appeal_ticket_id.as_deref() != Some(req.input.ticket_id.as_str())
+        {
             return Err(PortalError::not_found("RESTRICTION_NOT_FOUND"));
         }
+        // Review records the decision only. The live moderation measure remains unchanged.
         restr.status = new_status;
         restr.appeal_ticket_id = Some(req.input.ticket_id.clone());
         restr.version = restr.version.saturating_add(1);
@@ -2481,6 +2524,16 @@ mod tests {
             .expect("appeal ticket id")
             .to_owned();
 
+        let mut duplicate = appeal_create_req.clone();
+        duplicate["idempotency_key"] = json!("another-appeal");
+        let err = handle_ticket_create(&state.authority, &mut state.portal, &member_ctx, &duplicate)
+            .expect_err("the same measure cannot acquire a second appeal link");
+        assert_eq!(err.status, 409);
+        duplicate["input"]["kind"] = json!("GENERAL");
+        assert!(handle_ticket_create(&state.authority, &mut state.portal, &member_ctx, &duplicate).is_err());
+        assert_eq!(state.portal.appealable_restrictions[SEED_RESTRICTION_APPEAL_ID]
+            .appeal_ticket_id.as_deref(), Some(appeal_ticket_id.as_str()));
+
         // 3. Member CANNOT review own appeal -> 403 FORBIDDEN.
         let review_req = json!({
             "request_id": "req-app-review",
@@ -2503,6 +2556,10 @@ mod tests {
         assert_eq!(mem_rev_err.status, 403);
 
         // 4. Mod reviews appeal (OVERTURN) -> target restriction OVERTURNED, sibling remains ACTIVE v1!
+        use crate::authority::model::Action;
+        state.authority.grants.get_mut("grant-dev25-alpha-mod").unwrap().actions.insert(Action::TicketReview);
+        assert!(handle_appeal_review(&state.authority, &mut state.portal, &mod_ctx, &review_req).is_err());
+        state.portal.tickets.get_mut(&appeal_ticket_id).unwrap().assignee_id = Some(mod_ctx.subject_id.into());
         let sibling_before = state.portal.appealable_restrictions[SEED_RESTRICTION_SIBLING_ID].clone();
         let review_out =
             handle_appeal_review(&state.authority, &mut state.portal, &mod_ctx, &review_req)

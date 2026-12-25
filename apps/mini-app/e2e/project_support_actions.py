@@ -42,6 +42,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                assignee_id="private-user", escalated_queue_id=None, can_reply=True, can_note=True,
                escalation_target="ESCALATED")
     tickets = [row]
+    restrictions = []
 
     def serve(route):
         path = urlparse(route.request.url).path
@@ -91,11 +92,32 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                            tenant_id=tenant, community_id=community, state_version=9,
                            hours=dict(community_id=community, available_now=False, schedule_label=projection_label,
                                       timezone='UTC', response_sla_minutes=83),
-                           tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
+                           tickets=tickets, appealable_restrictions=restrictions, op_cases=[], jit_grants=[]))
+        if path == '/v2/contracts/CR-11.appeal.review.v1':
+            q = route.request.post_data_json
+            assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
+            assert q['input'] == dict(ticket_id='appeal', decision='UPHOLD', reason_code='Проверено')
+            assert q['expected_version'] == 2 and q['idempotency_key']
+            row.update(version=3, appeal_decision='UPHOLD', appeal_reason_code='Проверено', can_review=False)
+            writes.append('REVIEW')
+            return ok(dict(ticket=row, restriction=restrictions[0], state_version=21))
         if path.startswith('/v2/contracts/CR-11.ticket.'):
             q = route.request.post_data_json
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
             data = q['input']
+            if path.endswith('.create.v1'):
+                assert q['idempotency_key'] and q['expected_version'] == 9
+                assert data['community_id'] == community
+                if data['kind'] == 'COMPLAINT':
+                    assert 'restriction_id' not in data
+                else:
+                    assert data['kind'] == 'APPEAL' and data['restriction_id'] == 'own'
+                    restrictions[0]['appeal_ticket_id'] = 'appeal'
+                created = dict(ticket(data['kind'].lower(), data['subject_title']), kind=data['kind'],
+                               body=data['body'], restriction_id=data.get('restriction_id'))
+                tickets.append(created)
+                writes.append(data['kind'])
+                return ok(dict(ticket=created, state_version=20))
             if path.endswith('.reopen.v1'):
                 assert q['expected_version'] == row['version'] and q['idempotency_key']
                 assert row['state'] == 'CLOSED' and data == dict(ticket_id='case1', body='Нужна проверка')
@@ -194,3 +216,51 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     expect(page.locator('main')).not_to_contain_text('Служебная запись')
     assert writes == ['PUBLIC', 'INTERNAL', 'ESCALATED', 'CLOSE', 'REOPEN'] and not calls and not errors, (writes, calls, errors)
     print('PASS project reply, internal note, escalation, close, reopen, history and author isolation at 320px')
+
+    tickets.clear()
+    open_support()
+    main = page.locator('main')
+
+    def compose(category):
+        main.get_by_role('button', name='Новое обращение', exact=True).click()
+        main.get_by_label('Что случилось?').select_option(category)
+
+    def submit(title):
+        main.get_by_label('Тема', exact=True).fill(title)
+        main.get_by_label('Сообщение', exact=True).fill('Прошу проверить')
+        main.get_by_role('button', name='Отправить обращение').click()
+        expect(main.get_by_role('heading', name=title, exact=True)).to_be_visible()
+
+    compose('APPEAL')
+    expect(main).to_contain_text('Нет доступных ограничений')
+    expect(main.get_by_role('button', name='Отправить обращение')).to_be_disabled()
+    main.get_by_label('Что случилось?').select_option('COMPLAINT')
+    submit('Нарушение правил')
+    expect(main).to_contain_text('Жалоба · Нарушение правил')
+    own = dict(restriction_id='own', tenant_id=tenant, community_id=community, subject_id='private-user',
+               kind='MANUAL', resource_id='group', status='ACTIVE', appeal_ticket_id=None, created_at=now)
+    restrictions.extend([own, dict(own, restriction_id='other', subject_id='other'),
+                         dict(own, restriction_id='foreign', community_id='other'),
+                         dict(own, restriction_id='lifted', status='LIFTED')])
+    open_support()
+    compose('APPEAL')
+    picker = main.get_by_label('Ваше ограничение')
+    expect(picker.locator('option')).to_have_count(2)
+    picker.select_option('own')
+    submit('Проверка ограничения')
+    compose('APPEAL')
+    main.get_by_role('button', name=re.compile('Дополнить апелляцию')).click()
+    expect(main).to_contain_text('Ожидает решения')
+    row = tickets[-1]
+    row.update(author_subject_id='reader', assignee_id='private-user', can_review=True,
+               version=2, state='ASSIGNED')
+    rights = ['portal.support.read', 'portal.support.team', 'portal.support.appeal']
+    open_support()
+    queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+    queue.get_by_label('Решение по апелляции').select_option('UPHOLD')
+    queue.get_by_label('Основание решения').fill('Проверено')
+    queue.get_by_role('button', name='Сохранить решение').click()
+    expect(queue).to_contain_text('Решение сохранено')
+    expect(queue).to_contain_text('Исполнение меры проверяется отдельно')
+    assert writes[-3:] == ['COMPLAINT', 'APPEAL', 'REVIEW'] and not calls and not errors, (writes, calls, errors)
+    print('PASS complaint, no invented measures, scoped appeal, duplicate prevention and review')

@@ -66,6 +66,12 @@ impl<'a> Queue<'a> {
             })
     }
 
+    pub(super) fn can_review(&self, subject: &str, ticket: &SupportTicketRecord) -> bool {
+        ticket.author_subject_id != subject && ticket.assignee_id.as_deref() == Some(subject)
+            && self.portal.has_capability(self.scope.project_id(), subject, PortalCapability::PortalSupportAppeal)
+            && self.allows(subject, &[Action::TicketRead, Action::TicketReview, Action::AppealReview])
+    }
+
     pub(super) fn can_close(&self, subject: &str, ticket: &SupportTicketRecord) -> bool {
         ticket.author_subject_id != subject
             && self.allows(subject, &[Action::TicketRead, Action::TicketResolve, Action::TicketClose])

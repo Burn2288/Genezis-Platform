@@ -244,6 +244,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
 type QueueTicket = SupportTicketWire & {
   can_reply?: boolean;
   can_note?: boolean;
+  can_review?: boolean;
   can_close?: boolean;
   can_reopen?: boolean;
   escalation_target?: string;
@@ -252,6 +253,7 @@ type QueueTicket = SupportTicketWire & {
 type QueueAction =
   | {kind: "close"; note: string}
   | {kind: "reopen"; body: string}
+  | {kind: "review"; decision: AppealDecision; reason: string}
   | {kind: "assign"; subject: string}
   | {kind: "reply"; visibility: "PUBLIC" | "INTERNAL"; body: string}
   | {kind: "escalate"; target: string; reason: string};
@@ -273,6 +275,16 @@ function reopened(t: SupportTicketWire, before: SupportTicketWire, viewer: strin
     !before.messages.some(m => m.message_id === last.message_id) &&
     (!before.resolution_note || t.messages.slice(0, -1).some(m =>
       m.visibility === "PUBLIC" && m.body === before.resolution_note));
+}
+
+function appealResult(ticket: SupportTicketWire, ru: boolean) {
+  if (ticket.kind !== "APPEAL") return null;
+  const label = ticket.appeal_decision === "UPHOLD" ? (ru ? "Оставить меру в силе" : "Uphold")
+    : ticket.appeal_decision === "REDUCE" ? (ru ? "Смягчить меру" : "Reduce")
+    : ticket.appeal_decision === "OVERTURN" ? (ru ? "Отменить меру" : "Overturn") : null;
+  return <p>{ru ? "Апелляция" : "Appeal"} · {label ?? (ru ? "Ожидает решения" : "Pending review")}
+    {label && <small> · {ru ? "Исполнение меры проверяется отдельно" : "Enforcement is verified separately"}</small>}
+  </p>;
 }
 
 function ProjectQueue({tenant, community, locale, disabled, viewer}: {
@@ -306,6 +318,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       const matches = (t: SupportTicketWire) => {
         if (!ticket || !action || t.ticket_id !== ticket.ticket_id || t.tenant_id !== tenant ||
             t.community_id !== community || t.version !== ticket.version + 1) return false;
+        if (action.kind === "review") return t.kind === "APPEAL" && t.restriction_id === ticket.restriction_id &&
+          t.appeal_decision === action.decision && t.appeal_reason_code === action.reason;
         if (action.kind === "close") return t.state === "CLOSED" && t.resolution_note === action.note;
         if (action.kind === "reopen") return reopened(t, ticket, viewer, action.body);
         if (action.kind === "assign") return t.assignee_id === action.subject && t.state === "ASSIGNED";
@@ -318,7 +332,13 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       if (ticket && action) {
         const meta = {ticketId: ticket.ticket_id, expectedVersion: ticket.version, signal};
         let saved: SupportTicketWire;
-        if (action.kind === "close") {
+        if (action.kind === "review") {
+          const {result} = await reviewSupportAppeal(tenant, {...meta, decision:action.decision, reasonCode:action.reason});
+          if (result.restriction.restriction_id !== ticket.restriction_id ||
+              result.restriction.tenant_id !== tenant || result.restriction.community_id !== community ||
+              result.restriction.appeal_ticket_id !== ticket.ticket_id) throw new Error();
+          saved = result.ticket;
+        } else if (action.kind === "close") {
           saved = (await closeSupportTicket(tenant, {...meta, resolutionNote: action.note})).result.ticket;
         } else if (action.kind === "reopen") {
           saved = (await reopenSupportTicket(tenant, {...meta, body: action.body})).result.ticket;
@@ -353,7 +373,8 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           setAssigned("");
           setMessage(action.kind === "close" ? (ru ? "Обращение закрыто" : "Ticket closed")
             : (ru ? "Обращение открыто снова" : "Ticket reopened"));
-        } else if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
+        } else if (action.kind === "review") setMessage(ru ? "Решение сохранено" : "Decision saved");
+        else if (action.kind === "assign") setMessage(ru ? "Назначение сохранено" : "Assignment saved");
         else if (action.kind === "escalate") {
           setAssigned("");
           setState("");
@@ -387,6 +408,7 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
       <select style={field} aria-label={ru ? "Категория" : "Category"} value={kind} onChange={e => setKind(e.target.value)}>
         <option value="">{ru ? "Все категории" : "All categories"}</option>
         <option value="GENERAL">{ru ? "Общие" : "General"}</option>
+        <option value="COMPLAINT">{ru ? "Жалобы" : "Complaints"}</option>
         <option value="APPEAL">{ru ? "Апелляции" : "Appeals"}</option>
       </select>
       <select style={field} aria-label={ru ? "Статус" : "State"} value={state} onChange={e => setState(e.target.value)}>
@@ -403,7 +425,31 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
         const age = Math.max(0, Math.floor((Date.now() - Date.parse(t.created_at)) / 60000));
         const options = page.assignees.filter(id => id !== t.assignee_id);
         return <article key={t.ticket_id} style={{minWidth:0}}>
-          <h3>{t.subject_title}</h3>
+          <h3>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</h3>
+          {appealResult(t, ru)}
+          {t.can_review === true && t.kind === "APPEAL" && t.restriction_id && !t.appeal_decision &&
+            t.assignee_id === viewer && t.author_subject_id !== viewer &&
+            <form onSubmit={event => {
+              event.preventDefault();
+              const fields = new FormData(event.currentTarget);
+              const decision = fields.get("decision");
+              const reason = String(fields.get("reason") ?? "").trim();
+              if (reason && (decision === "UPHOLD" || decision === "REDUCE" || decision === "OVERTURN"))
+                void refresh(t, {kind:"review", decision, reason});
+            }}>
+              <label>{ru ? "Решение по апелляции" : "Appeal decision"}
+                <select name="decision" style={field} required defaultValue="" disabled={disabled}>
+                  <option value="" disabled>{ru ? "Выберите решение" : "Select a decision"}</option>
+                  <option value="UPHOLD">{ru ? "Оставить меру в силе" : "Uphold"}</option>
+                  <option value="REDUCE">{ru ? "Смягчить меру" : "Reduce"}</option>
+                  <option value="OVERTURN">{ru ? "Отменить меру" : "Overturn"}</option>
+                </select>
+              </label>
+              <label>{ru ? "Основание решения" : "Decision reason"}
+                <input name="reason" required maxLength={64} style={field} disabled={disabled} />
+              </label>
+              <button className="at-link" disabled={disabled}>{ru ? "Сохранить решение" : "Save decision"}</button>
+            </form>}
           <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale)}
             {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
           <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id || (ru ? "Не назначен" : "Unassigned")}</p>
@@ -668,6 +714,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [restriction, setRestriction] = useState("");
+  const [category, setCategory] = useState<TicketKind | "COMPLAINT">("GENERAL");
+  const createIntent = useRef<{payload:string; key:string} | null>(null);
   const [replies, setReplies] = useState<Record<string, string>>({});
   const { locale, activeTenantId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
@@ -909,20 +957,33 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const handleCreateTicket = useCallback(
     (p: {
       communityId: string;
-      kind: TicketKind;
+      kind: TicketKind | "COMPLAINT";
       subjectTitle: string;
       body: string;
       restrictionId?: string | null;
     }) => {
       void runAction(async () => {
-        const res = await createSupportTicket(activeTenantId, {
-          communityId: props.communityId || p.communityId || projection?.community_id || "comm-alpha",
-          kind: p.kind,
-          subjectTitle: p.subjectTitle,
-          body: p.body,
-          restrictionId: p.restrictionId,
-          expectedVersion: Math.max(1, projection?.state_version ?? 1),
-        });
+        const communityId = props.communityId || p.communityId;
+        if (!projection || communityId !== projection.community_id || !communityId) throw new Error();
+        const expectedVersion = Math.max(1, projection.state_version);
+        const payload = JSON.stringify([activeTenantId, communityId, p, expectedVersion]);
+        if (createIntent.current?.payload !== payload)
+          createIntent.current = {payload, key:newIdempotencyKey("idem-tkt-create")};
+        const idempotencyKey = createIntent.current.key;
+        const res = p.kind === "COMPLAINT"
+          ? await callContract<{ticket:SupportTicketWire}>("CR-11.ticket.create.v1", {
+              request_id:newRequestId("req-tkt-create"), scope:{kind:"TENANT", tenant_id:activeTenantId},
+              expected_version:expectedVersion, idempotency_key:idempotencyKey,
+              input:{community_id:communityId, kind:p.kind, subject_title:p.subjectTitle, body:p.body},
+            }, {mutation:true})
+          : await createSupportTicket(activeTenantId, {...p, communityId, kind:p.kind, expectedVersion, idempotencyKey});
+        const created = res.result.ticket;
+        if (!created.ticket_id || created.author_subject_id !== props.subjectId ||
+            created.tenant_id !== activeTenantId || created.community_id !== communityId ||
+            created.kind !== p.kind || created.state !== "OPEN" ||
+            (created.restriction_id ?? null) !== (p.restrictionId ?? null)) throw new Error();
+        createIntent.current = null;
+        setCategory("GENERAL");
         setComposing(false);
         setBody("");
         setTitle("");
@@ -936,7 +997,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         };
       });
     },
-    [activeTenantId, props.communityId, copy.support.ticketCreated, projection, runAction],
+    [activeTenantId, props.communityId, props.subjectId, copy.support.ticketCreated, projection, runAction],
   );
 
   const handleReplyTicket = useCallback(
@@ -1174,7 +1235,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         r.tenant_id === activeTenantId &&
         r.community_id === projection.community_id &&
         r.subject_id === props.subjectId &&
-        !r.appeal_ticket_id,
+        r.status === "ACTIVE" && Boolean(r.restriction_id) && !r.appeal_ticket_id &&
+        !mine.some(t => t.kind === "APPEAL" && t.restriction_id === r.restriction_id),
     );
     const appealId =
       restrictions.find((r) => r.restriction_id === restriction)
@@ -1244,6 +1306,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                     handleSelectTicket(t.ticket_id);
                   }}
                 >
+                  {t.kind === "COMPLAINT" && (locale === "ru" ? "Жалоба · " : "Complaint · ")}
+                  {t.kind === "APPEAL" && (locale === "ru" ? "Апелляция · " : "Appeal · ")}
                   {t.subject_title}
                   <br />
                   <small>
@@ -1259,6 +1323,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               disabled={disabled}
               onClick={() => {
                 reset();
+                setCategory("GENERAL");
+                setRestriction("");
                 setComposing(true);
               }}
             >
@@ -1282,10 +1348,10 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             className="at-box"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!title.trim() || !body.trim() || disabled) return;
+              if (!title.trim() || !body.trim() || disabled || (category === "APPEAL" && !appealId)) return;
               handleCreateTicket({
                 communityId: projection.community_id,
-                kind: appealId ? "APPEAL" : "GENERAL",
+                kind: category,
                 restrictionId: appealId || null,
                 subjectTitle: title.trim(),
                 body: body.trim(),
@@ -1293,24 +1359,34 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             }}
           >
             <h2>{text.create}</h2>
-            {restrictions.length > 0 && (
-              <label>
-                {text.reason}
-                <select
-                  style={field}
-                  value={appealId}
-                  disabled={disabled}
-                  onChange={(e) => setRestriction(e.target.value)}
-                >
-                  <option value="">{text.question}</option>
-                  {restrictions.map((r) => (
-                    <option key={r.restriction_id} value={r.restriction_id}>
-                      {text.appeal} {formatTime(r.created_at, locale)}
-                    </option>
-                  ))}
+            <label>{text.reason}
+              <select style={field} value={category} disabled={disabled} onChange={e => {
+                const choice = e.target.value;
+                setCategory(choice === "COMPLAINT" || choice === "APPEAL" ? choice : "GENERAL");
+                setRestriction("");
+              }}>
+                <option value="GENERAL">{text.question}</option>
+                <option value="COMPLAINT">{locale === "ru" ? "Жалоба" : "Complaint"}</option>
+                <option value="APPEAL">{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</option>
+              </select>
+            </label>
+            {category === "APPEAL" && <>
+              {mine.filter(t => t.kind === "APPEAL" && t.state !== "CLOSED").map(t =>
+                <button key={t.ticket_id} type="button" disabled={disabled} onClick={() => {
+                  reset();
+                  handleSelectTicket(t.ticket_id);
+                }}>{locale === "ru" ? "Дополнить апелляцию" : "Add to appeal"} · {t.subject_title}</button>)}
+              {restrictions.length ? <label>{locale === "ru" ? "Ваше ограничение" : "Your restriction"}
+                <select style={field} required value={appealId} disabled={disabled}
+                  onChange={e => setRestriction(e.target.value)}>
+                  <option value="" disabled>{locale === "ru" ? "Выберите меру" : "Choose a restriction"}</option>
+                  {restrictions.map(r => <option key={r.restriction_id} value={r.restriction_id}>
+                    {text.appeal} {formatTime(r.created_at, locale)} · {r.kind} · {r.resource_id}
+                  </option>)}
                 </select>
-              </label>
-            )}
+              </label> : <p role="status">{locale === "ru" ? "Нет доступных ограничений для обжалования" :
+                "No restrictions available to appeal"}</p>}
+            </>}
             <label>
               {text.subject}
               <input
@@ -1335,7 +1411,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               />
             </label>
             <small>{text.safety}</small>
-            <button disabled={disabled || !title.trim() || !body.trim()}>
+            <button disabled={disabled || !title.trim() || !body.trim() || (category === "APPEAL" && !appealId)}>
               {text.send}
             </button>
             <button
@@ -1356,6 +1432,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           ticket && (
             <section className="at-box">
               <h2>{ticket.subject_title}</h2>
+              {appealResult(ticket, locale === "ru")}
               <Message own body={ticket.body} time={ticket.created_at} />
               {ticket.messages
                 .filter((m) => m.visibility === "PUBLIC")
