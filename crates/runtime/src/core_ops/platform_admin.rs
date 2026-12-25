@@ -80,6 +80,7 @@ struct Request {
     plans_offset: Option<u32>,
     tickets_offset: Option<u32>,
     binding_id: Option<String>,
+    bot_id: Option<String>,
     resource_type: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
@@ -117,6 +118,11 @@ impl Request {
         }
         if self.team_offset.is_some() && (op != "projects" || self.project_id.is_none()
             || self.limit != Some(1) || self.offset != Some(0) || self.q.is_some())
+        {
+            return Err(invalid);
+        }
+        if self.bot_id.as_deref().is_some_and(|id| op != "bots" || self.binding_id.is_some()
+            || !(1..=20).contains(&id.len()) || !id.bytes().all(|c| c.is_ascii_digit()))
         {
             return Err(invalid);
         }
@@ -575,6 +581,7 @@ fn bot_registry(
     let mut items = Vec::new();
     let mut total = 0usize;
     for (b, mirror) in registry_bindings(state, subject, now, req.binding_id.as_deref()) {
+        if req.bot_id.as_ref().is_some_and(|id| id != &b.bot_id) { continue; }
         let id = &b.id;
         total += 1;
         if total <= offset || items.len() >= 25 { continue; }
@@ -585,10 +592,25 @@ fn bot_registry(
             "resource_id":b.primary_resource_id, "status":status,
             "version":b.version
         });
+        // Never forward raw provider strings or custody fields.
+        if req.binding_id.is_some() && aligned {
+            row["observation"] = json!(match mirror.external_state.as_str() {
+                "OBSERVED_ONLY" => "OBSERVED_ONLY",
+                "CONFIRMED" => "CONFIRMED",
+                "UNVERIFIED" => "UNVERIFIED",
+                _ => "UNKNOWN",
+            });
+        }
         if history {
+            let valid = |time: i64| b.created_at > 0 && time >= b.created_at && time <= now;
+            let checked = mirror.checked_at.as_deref()
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .map(|date| date.timestamp()).filter(|t| aligned && valid(*t));
             row["history"] = json!({
-                "created_at":b.created_at, "activated_at":b.activated_at,
-                "updated_at":aligned.then_some(mirror.updated_at_secs)
+                "created_at":valid(b.created_at).then_some(b.created_at),
+                "activated_at":b.activated_at.filter(|t| valid(*t)),
+                "checked_at":checked,
+                "updated_at":(aligned && valid(mirror.updated_at_secs)).then_some(mirror.updated_at_secs)
             });
         }
         items.push(row);

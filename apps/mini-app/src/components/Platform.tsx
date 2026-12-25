@@ -25,6 +25,12 @@ const english = {
   "Открыть карточку бота": "Open bot details",
   "Карточка бота": "Bot details",
   "К списку ботов": "Back to bots",
+  "Поиск по точному ID бота": "Exact bot ID",
+  "Все доступные привязки этого бота": "All accessible bindings for this bot",
+  "Сохранённый результат проверки —": "Stored check result —",
+  "Только наблюдение": "Observation only",
+  "Не проверено": "Unverified",
+  "Последняя проверка —": "Last check —",
   "Код бота —": "Bot ID —",
   "Код привязки —": "Binding ID —",
   "История привязки": "Binding history",
@@ -1018,26 +1024,37 @@ type BotRow = {
   resource_id: string;
   version: number;
   status: "ACTIVE" | "STAGED" | "DISABLED" | "UNKNOWN";
-  history?: { created_at: number; activated_at: number | null; updated_at: number | null };
+  observation?: "OBSERVED_ONLY" | "CONFIRMED" | "UNVERIFIED" | "UNKNOWN";
+  history?: { checked_at?: number | null; created_at: number | null; activated_at: number | null; updated_at: number | null };
 };
 const bindingStates = {
   ACTIVE: "Активен", STAGED: "Подготовка", DISABLED: "Отключён", UNKNOWN: "нет данных",
 } as const;
 
+const botObservations: Record<string, TextKey> = {
+  OBSERVED_ONLY: "Только наблюдение", CONFIRMED: "Подтверждено",
+  UNVERIFIED: "Не проверено", UNKNOWN: "нет данных",
+};
+
 function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void; linked?: BotRow }) {
   const { t } = usePlatformText();
-  const [query, setQuery] = useState<{ offset: number; selected?: BotRow }>({ offset: 0, selected: linked });
+  const [search, typeId] = useState("");
+  const [query, setQuery] = useState<{ offset: number; selected?: BotRow; botId?: string }>({ offset: 0, selected: linked });
   const [page, setPage] = useState<Page<BotRow>>();
   const [error, fail] = useState<TextKey | "">("");
-  const { selected, offset } = query;
+  const { selected, offset, botId } = query;
   function open(next: typeof query) {
     setPage(undefined);
     fail("");
     setQuery(next);
   }
+  function filter(id: string) {
+    typeId(id);
+    open({ offset: 0, botId: id || undefined });
+  }
   useEffect(() => {
     let current = true;
-    request<Page<BotRow>>("bots", selected ? { binding_id: selected.binding_id } : { offset })
+    request<Page<BotRow>>("bots", selected ? { binding_id: selected.binding_id } : { offset, ...(botId && { bot_id: botId }) })
       .then((data) => {
         const start = selected ? 0 : offset;
         if (!Array.isArray(data.items) || data.offset !== start ||
@@ -1045,6 +1062,8 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
             data.items.length !== Math.min(25, Math.max(0, data.total - start)) ||
             data.next_offset !== (start + 25 < data.total ? start + 25 : null) ||
             (selected && data.total !== 1) ||
+            new Set(data.items.map((b) => b.binding_id)).size !== data.items.length ||
+            (botId && !data.items.every((b) => b.bot_id === botId)) ||
             !data.items.every((b) => typeof b.bot_id === "string" && /^[0-9]{1,20}$/.test(b.bot_id) &&
               [b.binding_id, b.project_id, b.resource_id].every((id) =>
                 typeof id === "string" && id.length > 0 && id.length <= 128 && !id.includes(":")) &&
@@ -1059,10 +1078,21 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
   }, [query]);
   return (
     <>
-      <button className="at-link" onClick={() => selected && !linked ? open({ offset }) : back()}>
+      <button className="at-link" onClick={() => selected && !linked ? open({ offset, botId }) : back()}>
         ← {linked ? t("К группам и каналам") : selected ? t("К списку ботов") : t("Управление платформой")}
       </button>
       <h1>{selected ? t("Карточка бота") : t("Доступные привязки ботов")}</h1>
+      {!selected && <form className="at-box" onSubmit={(event) => {
+        event.preventDefault();
+        if (/^[0-9]{1,20}$/.test(search)) filter(search);
+      }}>
+        <label>{t("Поиск по точному ID бота")}
+          <input className="at-user-search" inputMode="numeric" pattern="[0-9]{1,20}"
+            required value={search} onChange={(event) => typeId(event.target.value)} />
+        </label>
+        <button disabled={!/^[0-9]{1,20}$/.test(search)}>{t("Найти")}</button>
+        {botId && <button type="button" onClick={() => filter("")}>{t("Сбросить поиск")}</button>}
+      </form>}
       {error ? <p role="alert">{t(error)}</p> : !page && <p role="status">{t("Загружаем…")}</p>}
       {page?.total === 0 && <p>{t("Нет доступных привязок.")}</p>}
       {page?.items.map((b) => (
@@ -1070,10 +1100,15 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
           <strong>{t("Код бота —")} {b.bot_id}</strong>
           <p>{t("Код проекта —")} {b.project_id}</p>
           <p>{t("Статус привязки бота —")} {t(bindingStates[b.status])}</p>
+          <p>{t("Код привязки —")} {b.binding_id}</p>
           {!selected ? (
-            <button onClick={() => open({ offset, selected: b })}>{t("Открыть карточку бота")}</button>
+            <button onClick={() => open({ offset, botId, selected: b })}>{t("Открыть карточку бота")}</button>
           ) : <>
-            <p>{t("Код привязки —")} {b.binding_id}</p>
+            <p>{t("Сохранённый результат проверки —")} {t(
+              b.status !== "UNKNOWN" && b.observation && Object.hasOwn(botObservations, b.observation)
+                ? botObservations[b.observation] : "нет данных",
+            )}</p>
+            {!linked && <button onClick={() => filter(b.bot_id)}>{t("Все доступные привязки этого бота")}</button>}
             <p>{t("Ресурс —")} {b.resource_id}</p>
             <p>{t("Версия записи —")} {b.version}</p>
             <small>{t("Статус в системе не подтверждает доступность бота.")}</small>
@@ -1082,6 +1117,7 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
               {([
                 ["Привязка создана —", b.history.created_at],
                 ["Активация —", b.history.activated_at],
+                ["Последняя проверка —", b.history.checked_at],
                 ["Последнее обновление —", b.history.updated_at],
               ] as const).map(([label, time]) => (
                 <p key={label}>{t(label)} {timestamp(time) ? <DateLabel seconds={time} /> : t("нет данных")}</p>
@@ -1090,9 +1126,9 @@ function BotRegistry({ audit, back, linked }: { audit: boolean; back: () => void
           </>}
         </article>
       ))}
-      {!selected && offset > 0 && <button onClick={() => open({ offset: offset - 25 })}>{t("Предыдущая страница")}</button>}
+      {!selected && offset > 0 && <button onClick={() => open({ botId, offset: offset - 25 })}>{t("Предыдущая страница")}</button>}
       {!selected && page?.next_offset != null &&
-        <button onClick={() => open({ offset: page.next_offset! })}>{t("Следующая страница")}</button>}
+        <button onClick={() => open({ botId, offset: page.next_offset! })}>{t("Следующая страница")}</button>}
       <button disabled={!page && !error} onClick={() => open({ ...query })}>{t("Обновить")}</button>
     </>
   );
