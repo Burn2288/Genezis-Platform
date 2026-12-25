@@ -269,6 +269,13 @@ pub fn handle_rule_draft_save(
         RuleEditorError::invalid_request_field("INVALID_RULE_SPEC", "input.rule", "FORMAT")
     })?;
 
+    // Reserve the group template for review only. No individual subject exists.
+    use crate::core_ops::detectors::group_burst;
+    if group_burst::references_group(&req.input.rule["predicate"])
+        && group_burst::minimum(&req.input.rule).is_none()
+    {
+        return Err(RuleEditorError::invalid_request("INVALID_GROUP_BURST_RULE"));
+    }
     let spec = validated.spec();
     if spec.tenant_id != tenant_id || spec.rule_id != req.input.rule_id {
         return Err(RuleEditorError::invalid_request_field(

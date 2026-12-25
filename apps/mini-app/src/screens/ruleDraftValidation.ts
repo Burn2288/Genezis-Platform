@@ -13,9 +13,12 @@ export function validDraft(spec: RuleSpec): boolean {
         : Object.keys(a).length === 1 && (a.type === "warn" || a.type === "review")))) return false;
 
   let nodes = 0;
+  let group = false;
   function visit(node: RulePredicate, depth: number): boolean {
     if (!node || depth > 8 || ++nodes > 128) return false;
     const { op, args, arg, field, value } = node;
+    if (field === "fact.kind" && (value === "GROUP_MESSAGE_BURST" ||
+        (Array.isArray(value) && value.includes("GROUP_MESSAGE_BURST")))) group = true;
     const keys = Object.keys(node).length;
     if (op === "all" || op === "any") return keys === 2 && Array.isArray(args) &&
       args.length > 0 && args.every(child => visit(child, depth + 1));
@@ -36,7 +39,16 @@ export function validDraft(spec: RuleSpec): boolean {
     return typeof value === "string" && Array.from(value).length <= 256 &&
       (op === "eq" || op === "contains" || (op === "regex" && new TextEncoder().encode(value).length <= 256));
   }
-  return visit(spec.predicate, 1) && new TextEncoder().encode(JSON.stringify(spec)).length <= 32768;
+  if (!visit(spec.predicate, 1)) return false;
+  if (group) {
+    const { op, args } = spec.predicate;
+    if (op !== "all" || args?.length !== 2 || args[0].op !== "eq" ||
+        args[0].field !== "fact.kind" || args[0].value !== "GROUP_MESSAGE_BURST" ||
+        args[1].field !== "fact.count" || args[1].op !== "gte" ||
+        typeof args[1].value !== "number" || args[1].value < 6 ||
+        spec.actions.length !== 1 || spec.actions[0].type !== "review") return false;
+  }
+  return new TextEncoder().encode(JSON.stringify(spec)).length <= 32768;
 }
 
 // JSONB may reorder keys. Compare every property while retaining array order.

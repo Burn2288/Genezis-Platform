@@ -689,7 +689,9 @@ export function AntiSpamProfanityPanel({
                     }}
                   >
                     <strong className="text-xs" style={{ overflowWrap: "anywhere" }}>
-                      {item.source_kind} · {item.subject_id}
+                      {item.source_kind === "GROUP_MESSAGE_BURST"
+                        ? (locale === "ru" ? "Всплеск сообщений группы · 10 секунд" : "Group message burst · 10 seconds")
+                        : item.source_kind + " · " + item.subject_id}
                     </strong>
                     <StatusBadge
                       tone={decMeta.tone}

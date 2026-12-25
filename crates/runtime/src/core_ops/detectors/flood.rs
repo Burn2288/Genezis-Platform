@@ -36,7 +36,7 @@ use std::collections::BTreeSet;
 
 const CMD_FLOOD_OBSERVE: &str = "CR-18.flood.observe.v1";
 const NOTICE_KIND_FLOOD: &str = "FLOOD";
-const FLOOD_BINDING_EPOCH: u64 = 1;
+pub(super) const FLOOD_BINDING_EPOCH: u64 = 1;
 
 // ============================================================================
 // Strict Wire Request Deserializers (`deny_unknown_fields`)

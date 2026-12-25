@@ -12,6 +12,7 @@
 
 pub mod authz;
 pub mod flood;
+pub(crate) mod group_burst;
 pub mod model;
 pub mod projection;
 pub mod protection;
@@ -440,13 +441,18 @@ pub(crate) fn dispatch_detectors_contract(
             ctx,
             req_val,
         ),
-        "CR-18.flood.observe.v1" => flood::handle_flood_observe(
-            &state.authority,
-            &state.entry,
-            &mut state.detectors,
-            ctx,
-            req_val,
-        ),
+        "CR-18.flood.observe.v1" => {
+            let before = state.detectors.message_dedup.len();
+            let outcome = flood::handle_flood_observe(
+                &state.authority, &state.entry, &mut state.detectors, ctx, req_val,
+            )?;
+            // Edits, transport duplicates and idempotent replays add no observation.
+            if outcome.mutated && state.detectors.message_dedup.len() > before {
+                group_burst::observe(&mut state.detectors, &state.rule_editor, ctx,
+                    req_val, &outcome.envelope["result"]);
+            }
+            Ok(outcome)
+        }
         "CR-18.protection.start.v1" => protection::handle_protection_start(
             &state.authority,
             &mut state.management_ops,

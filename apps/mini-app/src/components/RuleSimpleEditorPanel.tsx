@@ -240,7 +240,7 @@ function template(key: string, burstMinimum: number): Pick<RuleSpec, "trigger" |
     actions: [{ type: "review" }],
   };
   const args: RulePredicate[] = [
-    { op: "eq", field: "fact.kind", value: "FLOOD_THRESHOLD_EXCEEDED" },
+    { op: "eq", field: "fact.kind", value: key === "burst" ? "GROUP_MESSAGE_BURST" : "FLOOD_THRESHOLD_EXCEEDED" },
     key === "burst" ? { op: "gte", field: "fact.count", value: burstMinimum }
       : { op: "gt", field: "fact.count", value: 5 },
   ];
@@ -276,6 +276,8 @@ export function RuleSimpleEditorPanel({
     unknown
   >;
   const currentActionType = parseSimpleAction(firstActionRaw.type);
+  const groupBurst = draftSpec.trigger === "MODERATION_FACT" && rows.some(row =>
+    row.field === "fact.kind" && row.op === "eq" && row.value === "GROUP_MESSAGE_BURST");
   const flood = draftSpec.trigger === "MODERATION_FACT" && rows.some(row =>
     row.field === "fact.kind" && row.op === "eq" && row.value === "FLOOD_THRESHOLD_EXCEEDED");
   const threshold = rows.find(row => row.field === "fact.count" && (row.op === "gt" || row.op === "gte"));
@@ -366,21 +368,23 @@ export function RuleSimpleEditorPanel({
               <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
               <option value="newcomer">{ru ? "Защита новичков — проверить вступление" : "Newcomer protection — review join"}</option>
               <option value="join">{ru ? "Всплеск вступлений — проверить каждый вход" : "Join surge — review each join"}</option>
-              <option value="burst">{ru ? "Всплеск сообщений — проверка по порогу" : "Message burst — review by count"}</option>
+              <option value="burst">{ru ? "Всплеск сообщений всей группы" : "Group message burst"}</option>
               <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
               <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
             </select>
           </label>
           {preset === "burst" && <label className="field-group stack-xs">
-            {ru ? "Минимум сообщений одного автора за 10 секунд" : "Minimum messages from one sender in 10 seconds"}
+            {ru ? "Минимум сообщений всей группы за 10 секунд" : "Minimum messages across the group in 10 seconds"}
             <select className="select" disabled={disabled} data-testid="burst-minimum" value={burstMinimum}
               onChange={e => setBurstMinimum(Number(e.target.value))}>
               {Array.from({ length: 123 }, (_, i) => <option key={i} value={i + 6}>{i + 6}</option>)}
             </select>
           </label>}
           {(preset === "burst" || preset === "join") && <small data-testid="surge-scope">
-            {ru ? "Общего счётчика группы нет. Правило проверяет отдельные события и не определяет массовую атаку."
-              : "There is no group-wide counter. The rule checks individual events and cannot detect a coordinated attack."}
+            {preset === "burst"
+              ? (ru ? "Все авторы выбранной группы за 10 секунд. Повторы и правки не учитываются."
+                : "All senders in the selected group over 10 seconds. Duplicates and edits are excluded.")
+              : (ru ? "Вступления проверяются по отдельности." : "Each join is checked separately.")}
           </small>}
           {preset && <>
             <small>{ru ? "Шаблон заменит событие, условия и действие в черновике. Сохранение отдельно."
@@ -393,6 +397,13 @@ export function RuleSimpleEditorPanel({
         </div>
       )}
 
+      {groupBurst && <div className="card-subtle stack-xs" data-testid="group-burst-scope">
+        <strong>{ru ? "Всплеск всей группы · 10 секунд" : "Group burst · 10 seconds"}</strong>
+        <p>{ru ? "Все авторы вместе. При достижении порога создаётся проверка группы без санкций участникам."
+          : "All senders combined. Reaching the threshold creates a group review without member sanctions."}</p>
+        <p>{ru ? "Оставьте оба условия шаблона и действие «На проверку». Минимум сообщений "
+          : "Keep both template conditions and the review action. Minimum messages "}{minimum ?? "—"}</p>
+      </div>}
       {!isComplexPredicate && flood && <div className="card-subtle stack-xs" data-testid="flood-scope">
         <strong>{ru ? "Антифлуд · один автор в этой группе" : "Flood control · one sender in this group"}</strong>
         <p>{ru ? "Сервер считает новые сообщения за последние 10 секунд. Факт превышения появляется с шестого сообщения. Условия фильтруют готовые факты."
