@@ -7,7 +7,7 @@
  * `CR-10.operation.{reconcile,cancel}.v1`, `CR-04.entry.action.v1`) with strict
  * System Decision vs Operation State vs Telegram Observation separation.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import { readResource } from "../api/management";
 import {
@@ -47,6 +47,11 @@ import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 import { EntryFallbackBanner } from "./EntryFallbackBanner";
 
 export interface EntryControlViewProps {
+  readonly managed?: {
+    tenantId: string;
+    communityId: string;
+    resource: import("../api/types").ManagedResourceItem;
+  };
   readonly onBack?: () => void;
 }
 
@@ -98,7 +103,7 @@ function defaultResourceName(resourceId: string): string {
   }
 }
 
-export function EntryControlView({ onBack }: EntryControlViewProps) {
+function LegacyEntryControl({ onBack }: EntryControlViewProps) {
   const { locale, translateErrorCode, formatUtcDateTime } = useI18n();
   const copy = ENTRY_COPY[locale];
   const home = useHome();
@@ -1462,6 +1467,678 @@ export function EntryControlView({ onBack }: EntryControlViewProps) {
         </>
       )}
     </section>
+  );
+}
+
+type Managed = NonNullable<EntryControlViewProps["managed"]>;
+
+function usableId(id: unknown): id is string {
+  return (
+    typeof id === "string" &&
+    !!id &&
+    id.trim() === id &&
+    !/^(?:subj-dev\d+|(?:proj|comm|res)-alpha)(?:-|$)/.test(id)
+  );
+}
+const versioned = (version: number) =>
+  Number.isSafeInteger(version) && version > 0;
+
+export function EntryControlView(props: EntryControlViewProps) {
+  const session = useSession();
+  const { locale } = useI18n();
+  if (!session.operatorUI) return <LegacyEntryControl {...props} />;
+  const m = props.managed;
+  if (
+    !m ||
+    !session.authenticated ||
+    !usableId(session.subjectId) ||
+    !usableId(m.tenantId) ||
+    !usableId(m.communityId) ||
+    !usableId(m.resource?.resource_id) ||
+    m.resource.community_id !== m.communityId ||
+    !m.resource.name?.trim() ||
+    !versioned(m.resource.version)
+  ) {
+    return (
+      <p role="status">
+        {locale === "ru"
+          ? "Сначала выберите подключённую группу."
+          : "Select a connected group first."}
+      </p>
+    );
+  }
+  return (
+    <ManagedEntry
+      key={JSON.stringify([
+        session.sessionKey,
+        session.subjectId,
+        m.tenantId,
+        m.communityId,
+        m.resource.resource_id,
+        m.resource.version,
+      ])}
+      {...m}
+      actor={session.subjectId}
+    />
+  );
+}
+
+function matchesManaged(
+  p: EntryProjectionResult,
+  tenant: string,
+  community: string,
+  id: string,
+) {
+  const matches = (
+    row: EntryProjectionResult["metadata"] | EntryProjectionResult["resource"],
+  ) =>
+    row?.tenant_id === tenant &&
+    row.resource_id === id &&
+    row.community_id === community;
+  return (
+    p?.view === "ADMIN" &&
+    matches(p.metadata) &&
+    matches(p.resource) &&
+    Array.isArray(p.permitted_actions) &&
+    [p.recent_episodes, p.restrictions, p.reminders?.items, p.operations].every(
+      (rows) => rows == null || (Array.isArray(rows) && rows.every((r) => r && typeof r === "object")),
+    ) &&
+    (p.policy === null ||
+      (p.policy?.community_id === community &&
+        versioned(p.policy.version) &&
+        versioned(p.policy.policy_revision) &&
+        (p.policy.mode === "STRICT" || p.policy.mode === "FLEXIBLE")))
+  );
+}
+
+// Read the full resource once, then filter locally. No subject selector is sent
+// with an ADMIN projection, and no action accepts a free-form subject.
+function ManagedEntry({
+  tenantId,
+  communityId,
+  resource,
+  actor,
+}: Managed & { actor: string }) {
+  const { locale, formatUtcDateTime } = useI18n();
+  const t = (ru: string, en: string) => (locale === "ru" ? ru : en);
+  const copy = ENTRY_COPY[locale];
+  const resourceId = resource.resource_id;
+  const scope = { tenantId, resourceId };
+  const [data, setData] = useState<EntryProjectionResult | null>(null);
+  const [savedVersion, setSavedVersion] = useState(resource.version);
+  const [subject, setSubject] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [notice, setNotice] = useState<
+    "missing" | "denied" | "failed" | "uncertain" | "done" | "rejected" | null
+  >(null);
+  const request = useRef(0);
+  const writing = useRef(false);
+  const refresh = useCallback(
+    async (done = false) => {
+      const seq = ++request.current;
+      setBusy(true);
+      setNotice(null);
+      setData(null);
+      setSubject("");
+      try {
+        const { result } = await readEntryProjection({
+          tenantId,
+          resourceId,
+          view: "ADMIN",
+        });
+        if (seq !== request.current) return;
+        if (!matchesManaged(result, tenantId, communityId, resourceId))
+          throw new Error();
+        setData(result);
+        if (done) setNotice("done");
+      } catch (error) {
+        if (seq !== request.current) return;
+        setNotice(
+          isApiError(error) && error.httpStatus === 403
+            ? "denied"
+            : isApiError(error) && error.httpStatus === 404
+              ? "missing"
+              : "failed",
+        );
+      } finally {
+        if (seq === request.current) setBusy(false);
+      }
+    },
+    [tenantId, communityId, resourceId],
+  );
+  useEffect(() => {
+    void refresh();
+    return () => {
+      request.current++;
+    };
+  }, [refresh]);
+
+  async function run(send: () => Promise<unknown>) {
+    if (busy || writing.current || !data) return;
+    const seq = request.current;
+    writing.current = true;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await send();
+    } catch (error) {
+      if (seq === request.current) {
+        setData(null);
+        setSubject("");
+        setNotice(
+          !isApiError(error) || error.unknown || error.offline
+            ? "uncertain"
+            : "rejected",
+        );
+        setBusy(false);
+      }
+      return;
+    } finally {
+      writing.current = false;
+    }
+    if (seq === request.current) await refresh(true);
+  }
+  const notices = {
+    missing: t(
+      "Для этой группы пока нет данных о входе.",
+      "Entry details aren’t available for this group yet.",
+    ),
+    denied: t(
+      "Нет доступа к настройкам входа.",
+      "You don’t have access to entry settings.",
+    ),
+    failed: t(
+      "Не удалось проверить настройки группы.",
+      "Couldn’t verify this group’s settings.",
+    ),
+    uncertain: t(
+      "Результат неизвестен. Обновите данные перед повтором.",
+      "The result is unknown. Refresh before trying again.",
+    ),
+    rejected: t(
+      "Действие не выполнено. Обновите данные.",
+      "The action failed. Refresh to check the current settings.",
+    ),
+    done: t("Данные обновлены.", "Details updated."),
+  };
+  const header = (
+    <section className="at-box">
+      <strong>{resource.name}</strong>
+      {notice && <p role="status">{notices[notice]}</p>}
+      <button disabled={busy} onClick={() => void refresh()}>
+        {busy ? t("Подождите…", "Please wait…") : t("Обновить", "Refresh")}
+      </button>
+    </section>
+  );
+  if (!data) return header;
+  const p = data;
+  const { policy, resource: meta } = p;
+  const allowed = (key: string) => p.permitted_actions.includes(key);
+  const manage = allowed("entry.manage"),
+    restrict = allowed("moderation.restrict"),
+    ops = allowed("operation.manage");
+  const reminders = manage || ops;
+  const scoped = (row: { resource_id: string; subject_id: string }) =>
+    row.resource_id === resourceId && usableId(row.subject_id);
+  const episodes = [p.local_decision, ...(p.recent_episodes ?? [])].filter(
+    (row): row is NonNullable<typeof row> =>
+      !!row &&
+      scoped(row) &&
+      (row.frozen_entry_mode === "STRICT" ||
+        row.frozen_entry_mode === "FLEXIBLE") &&
+      row.community_id === communityId &&
+      usableId(row.episode_id),
+  );
+  const restrictions = (p.restrictions ?? []).filter(
+    (r) => scoped(r) && r.tenant_id === tenantId && usableId(r.id),
+  );
+  const items = (p.reminders?.items ?? []).filter(
+    (r) => scoped(r) && r.community_id === communityId && usableId(r.id),
+  );
+  const query =
+    p.guard_query && scoped(p.guard_query) && usableId(p.guard_query.query_id)
+      ? p.guard_query
+      : null;
+  const subjects = [
+    ...new Set(
+      [...episodes, ...restrictions, ...items, ...(query ? [query] : [])].map(
+        (r) => r.subject_id,
+      ),
+    ),
+  ];
+  const target = subjects.includes(subject) ? subject : "";
+  const episode = episodes.find((e) => e.subject_id === target);
+  const self = target === actor && allowed("entry.read");
+  const q =
+    episode &&
+    versioned(episode.entry_generation) &&
+    query?.subject_id === target &&
+    query.episode_id === episode?.episode_id &&
+    query.entry_generation === episode?.entry_generation
+      ? query
+      : null;
+  const gate = p.reminders?.suppression_gate;
+  const mode = (m: EntryMode) =>
+    m === "STRICT" ? copy.policy.modeStrict : copy.policy.modeFlexible;
+  const decision: Record<string, string> = {
+    PENDING: t("На рассмотрении", "Pending"),
+    APPROVED: t("Одобрено", "Approved"),
+    DECLINED: t("Отклонено", "Declined"),
+    FALLBACK_REQUIRED: t("Требуется восстановление", "Recovery required"),
+    ENTRY_UNAVAILABLE: t("Вход недоступен", "Entry unavailable"),
+  };
+  const recovery = {
+    COMPLETE: t("Завершите анкету", "Complete the application"),
+    REENTER: t("Войдите по актуальной ссылке", "Rejoin using the current link"),
+    SUPPORT: t("Обратитесь в поддержку", "Contact support"),
+    UNAVAILABLE: copy.fallback.unavailableWarningTitle,
+  };
+  const causes: Record<RestrictionCause, string> = {
+    ONBOARDING: copy.flexible.onboardingCauseBadge,
+    MANUAL: copy.flexible.manualCauseBadge,
+    SPAM: copy.flexible.spamCauseBadge,
+    ABUSE: copy.flexible.abuseCauseBadge,
+  };
+  const presence = {
+    PRESENT: t("В группе", "In the group"),
+    ABSENT: t("Вне группы", "Not in the group"),
+    UNKNOWN: t("Нет данных", "Unknown"),
+  };
+  const action = (title: string, send: () => Promise<unknown>) => (
+    <button type="button" disabled={busy} onClick={() => void run(send)}>
+      {title}
+    </button>
+  );
+  return (
+    <>
+      {header}
+      <section className="at-box" data-testid="entry-panel-policy">
+        <h2>{copy.policy.currentModeLabel}</h2>
+        <p>
+          {policy
+            ? mode(policy.mode)
+            : t("Режим входа пока не настроен.", "No entry policy is set yet.")}
+        </p>
+        {policy && (
+          <p>
+            {t("Версия правил", "Rules version")} · {policy.rules_version}
+          </p>
+        )}
+        {meta.degraded && (
+          <p role="alert">{copy.fallback.unavailableWarningTitle}</p>
+        )}
+        {/* CR-14 browser proofs are unavailable for Telegram identities. Never use the connection proof for policy edits. */}
+        {manage &&
+        policy &&
+        !actor.startsWith("subj-tg-") &&
+        Array.isArray(policy.initial_space_ids) &&
+        policy.initial_space_ids.every(usableId) ? (
+          <PolicyChange
+            tenantId={tenantId}
+            resource={resource}
+            policy={policy}
+            busy={busy}
+            save={(entryMode, proofId) =>
+              void run(async () => {
+                const { result } = await updateEntryPolicy({
+                  ...scope,
+                  name: resource.name,
+                  entryMode,
+                  initialSpaceIds: policy.initial_space_ids,
+                  expectedVersion: savedVersion,
+                  expectedPolicyRevision: policy.policy_revision,
+                  proofId,
+                });
+                if (result.id !== resourceId || !versioned(result.version))
+                  throw new Error();
+                setSavedVersion(result.version);
+              })
+            }
+          />
+        ) : (
+          manage &&
+          policy && (
+            <p>
+              {t(
+                "Для смены режима требуется дополнительное подтверждение.",
+                "Changing the entry mode requires additional verification.",
+              )}
+            </p>
+          )
+        )}
+        <p>
+          {t("Защитный бот", "Guard bot")} ·{" "}
+          {meta.guard_assigned === "TRUE"
+            ? t("Назначен", "Assigned")
+            : meta.guard_assigned === "FALSE"
+              ? copy.guard.notAssigned
+              : t("Нет данных", "Unknown")}
+        </p>
+        {manage &&
+          usableId(meta.guard_bot_id) &&
+          action(copy.guard.verifyBtn, () =>
+            verifyGuardConfig({ ...scope, botId: meta.guard_bot_id }),
+          )}
+      </section>
+      {subjects.length > 0 && (
+        <section className="at-box">
+          <label>
+            {t("Участник", "Member")}
+            <select
+              style={{ display: "block", width: "100%", minHeight: 44 }}
+              disabled={busy}
+              value={target}
+              onChange={(e) => setSubject(e.target.value)}
+            >
+              <option value="">
+                {t("Выберите участника", "Select a member")}
+              </option>
+              {subjects.map((id) => (
+                <option key={id} value={id}>
+                  {id === actor
+                    ? t("Вы", "You")
+                    : id.replace(/^subj-tg-(\d+)$/, "Telegram $1")}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+      )}
+      {target && (
+        <fieldset
+          key={target}
+          className="at-box"
+          disabled={busy}
+          style={{ minWidth: 0, margin: 0, border: 0 }}
+        >
+          {episode && (
+            <>
+              <h2>{copy.operations.axisDecisionTitle}</h2>
+              <p>
+                {decision[episode.local_decision] ?? t("Нет данных", "Unknown")}
+              </p>
+              <p>{mode(episode.frozen_entry_mode)}</p>
+              {p.local_decision === episode && p.telegram_observation && (
+                <p>
+                  {copy.operations.axisObservationTitle} ·{" "}
+                  {presence[p.telegram_observation.member_presence]}
+                </p>
+              )}
+              {episode.recovery_action && (
+                <p>{recovery[episode.recovery_action]}</p>
+              )}
+              {episode.recovery_action &&
+                (manage || restrict || self) &&
+                action(copy.fallback.requestBtn, () =>
+                  requestFallbackRecovery({
+                    ...scope,
+                    subjectId: target,
+                    episodeId: episode.episode_id,
+                  }),
+                )}
+              {(episode.frozen_entry_mode === "FLEXIBLE" ||
+                episode.recovery_action === "COMPLETE") &&
+                (manage || restrict || self) &&
+                action(copy.flexible.completeBtn, () =>
+                  completeFlexibleOnboarding({
+                    ...scope,
+                    communityId,
+                    subjectId: target,
+                  }),
+                )}
+            </>
+          )}
+          {q &&
+            q.state === "ACTIVE" &&
+            Date.parse(q.query_expires_at) > Date.now() &&
+            (manage || self) && (
+              <>
+                <h2>{copy.guard.queryHeading}</h2>
+                {(["APPROVE", "DECLINE", "QUEUE"] as const).map((answer) => (
+                  <button
+                    type="button"
+                    key={answer}
+                    onClick={() => {
+                      if (Date.parse(q.query_expires_at) <= Date.now()) {
+                        void refresh();
+                        return;
+                      }
+                      void run(() =>
+                        answerGuardQuery({
+                          ...scope,
+                          queryId: q.query_id,
+                          action: answer,
+                        }),
+                      );
+                    }}
+                  >
+                    {
+                      {
+                        APPROVE: copy.guard.approveBtn,
+                        DECLINE: copy.guard.declineBtn,
+                        QUEUE: copy.guard.queueBtn,
+                      }[answer]
+                    }
+                  </button>
+                ))}
+              </>
+            )}
+          {restrictions
+            .filter((r) => r.subject_id === target)
+            .map((r) => (
+              <div key={r.id}>
+                <p>
+                  {causes[r.cause]} · {copy.restrictionStates[r.state]}
+                </p>
+                <p>{r.reason}</p>
+                {restrict &&
+                  r.state === "IN_FORCE" &&
+                  versioned(r.version) &&
+                  action(copy.flexible.liftBtn, () =>
+                    liftRestriction({
+                      ...scope,
+                      restrictionId: r.id,
+                      expectedVersion: r.version,
+                      reason: "Operator lifted restriction",
+                    }),
+                  )}
+              </div>
+            ))}
+          {restrict &&
+            policy &&
+            meta.bot_is_admin &&
+            meta.can_restrict_members &&
+            meta.resource_kind !== "BASIC_GROUP" && (
+              <details>
+                <summary>{copy.flexible.applyHeading}</summary>
+                <form
+                  style={{ display: "grid", gap: 12, minWidth: 0 }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const fields = new FormData(e.currentTarget);
+                    const until = new Date(String(fields.get("until")));
+                    const reason = String(fields.get("reason") ?? "").trim();
+                    const cause = String(
+                      fields.get("cause"),
+                    ) as RestrictionCause;
+                    if (
+                      !reason ||
+                      !Object.hasOwn(causes, cause) ||
+                      !(until.getTime() > Date.now())
+                    )
+                      return;
+                    void run(() =>
+                      applyRestriction({
+                        ...scope,
+                        subjectSelector: target,
+                        cause,
+                        reason,
+                        until: until.toISOString(),
+                        expectedVersion: policy.version,
+                      }),
+                    );
+                  }}
+                >
+                  <label>
+                    {copy.flexible.causeLabel}
+                    <select name="cause" required>
+                      {Object.entries(causes).map(([key, value]) => (
+                        <option key={key} value={key}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {copy.flexible.reasonLabel}
+                    <input required name="reason" pattern=".*\S.*" />
+                  </label>
+                  <label>
+                    {t("Ограничить до", "Restrict until")}
+                    <input
+                      required
+                      name="until"
+                      type="datetime-local"
+                      min={new Date(
+                        Date.now() -
+                          new Date().getTimezoneOffset() * 60000 +
+                          60000,
+                      )
+                        .toISOString()
+                        .slice(0, 16)}
+                    />
+                  </label>
+                  <button>{copy.flexible.applyBtn}</button>
+                </form>
+              </details>
+            )}
+          <h2>{copy.tabs.reminders}</h2>
+          {gate?.subject_id === target && gate.suppressed_now && (
+            <p>
+              {t(
+                "Повторное напоминание пока недоступно.",
+                "Another reminder isn’t available yet.",
+              )}
+            </p>
+          )}
+          {items
+            .filter((r) => r.subject_id === target)
+            .map((r) => (
+              <div key={r.id}>
+                <p>
+                  {copy.reminderStates[r.state]} ·{" "}
+                  {formatUtcDateTime(r.next_due_at)}
+                </p>
+                {r.state === "SCHEDULED" &&
+                  (reminders ||
+                    (target === actor && allowed("operation.self"))) &&
+                  action(copy.reminders.cancelBtn, () =>
+                    cancelReminder({
+                      ...scope,
+                      reminderId: r.id,
+                      reason: "OPERATOR_CANCELLED",
+                    }),
+                  )}
+              </div>
+            ))}
+          {reminders &&
+            policy &&
+            !(gate?.subject_id === target && gate.suppressed_now) &&
+            episode &&
+            action(copy.reminders.scheduleBtn, () =>
+              scheduleReminder({
+                ...scope,
+                communityId,
+                subjectId: target,
+                episodeId: episode.episode_id,
+                expectedVersion: policy.version,
+              }),
+            )}
+          {reminders &&
+            items.some(
+              (r) => r.subject_id === target && r.state === "SCHEDULED",
+            ) &&
+            action(copy.reminders.evaluateBtn, () =>
+              evaluateReminders({ ...scope, subjectId: target }),
+            )}
+        </fieldset>
+      )}
+      {!!p.operations?.length && (
+        <section className="at-box">
+          <h2>{copy.operations.listHeading}</h2>
+          {p.operations.map((op) => (
+            <div key={op.operation_id}>
+              <p>
+                {copy.opStates[op.state]} · {formatUtcDateTime(op.observed_at)}
+              </p>
+              <p>
+                {copy.operations.axisObservationTitle} ·{" "}
+                {presence[op.telegram_observation]}
+              </p>
+              {ops && usableId(op.operation_id) && versioned(op.version) && (
+                <>
+                  {(op.state === "UNKNOWN" || op.state === "RUNNING") &&
+                    action(copy.operations.reconcileBtn, () =>
+                      reconcileOperation({
+                        ...scope,
+                        operationId: op.operation_id,
+                        expectedVersion: op.version,
+                      }),
+                    )}
+                  {(op.state === "QUEUED" ||
+                    op.state === "RUNNING" ||
+                    op.state === "UNKNOWN") &&
+                    action(copy.operations.cancelBtn, () =>
+                      cancelOperation({
+                        ...scope,
+                        operationId: op.operation_id,
+                        expectedVersion: op.version,
+                      }),
+                    )}
+                </>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
+// A mode change always requires a fresh resource-bound proof. Keep an empty
+// initial space list empty and preserve both independent version checks.
+function PolicyChange({
+  tenantId,
+  resource,
+  policy,
+  busy,
+  save,
+}: Pick<Managed, "resource" | "tenantId"> & {
+  policy: NonNullable<EntryProjectionResult["policy"]>;
+  busy: boolean;
+  save: (mode: EntryMode, proof: string) => void;
+}) {
+  const { locale } = useI18n();
+  const copy = ENTRY_COPY[locale].policy;
+  const [proof, setProof] = useState<StepUpReadyPayload | null>(null);
+  const mode = policy.mode === "STRICT" ? "FLEXIBLE" : "STRICT";
+  return (
+    <details>
+      <summary>{copy.targetModeLabel}</summary>
+      <p>{mode === "STRICT" ? copy.modeStrict : copy.modeFlexible}</p>
+      <StepUpPanel
+        scope={{ kind: "TENANT", tenant_id: tenantId }}
+        intentCommandId="CR-01.resource.update.v1"
+        intentTargetId={resource.resource_id}
+        disabled={busy}
+        onReady={setProof}
+      />
+      {proof?.proofId && (
+        <button disabled={busy} onClick={() => save(mode, proof.proofId)}>
+          {copy.saveBtn}
+        </button>
+      )}
+    </details>
   );
 }
 
