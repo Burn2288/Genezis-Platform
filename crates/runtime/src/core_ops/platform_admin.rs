@@ -76,6 +76,7 @@ struct Request {
     project_id: Option<String>,
     team_offset: Option<u32>,
     binding_id: Option<String>,
+    resource_type: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
     q: Option<String>,
@@ -110,9 +111,14 @@ impl Request {
         {
             return Err(invalid);
         }
+        if self.resource_type.as_deref().is_some_and(|kind|
+            op != "resource_registry" || !matches!(kind, "GROUP" | "CHANNEL"))
+        {
+            return Err(invalid);
+        }
         let mutation = match op {
             "projects" | "resources" | "timeline" | "users" => false,
-            "context" | "list" | "audit" | "permissions" | "overview" | "bots" => false,
+            "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
             _ => return Err(invalid),
         };
@@ -125,7 +131,7 @@ impl Request {
             {
                 return Err(invalid);
             }
-        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (op != "bots" && self.offset.is_some()) {
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry") && self.offset.is_some()) {
             return Err(invalid);
         }
         for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
@@ -229,7 +235,7 @@ FROM access_check
 
 // Registry projection only. A stored binding does not prove provider availability.
 // Never return bot/chat identifiers, custody references or raw policy records.
-fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i64) -> Value {
+fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i64, link_bot: bool) -> Value {
     use crate::byob::model::BindingStatus;
     let Some(resource) = state.management_ops.resources.get(id)
         .filter(|r| r.resource_id == id && r.tenant_id == project)
@@ -265,6 +271,14 @@ fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i6
         || mirror.binding_epoch != current.epoch || mirror.credential_epoch != current.credential_epoch
     { return facts; }
     facts["binding"] = json!(status);
+    if link_bot && current.status != BindingStatus::Disabled
+        && !current.bot_id.is_empty() && current.bot_id.len() <= 20
+        && current.bot_id.bytes().all(|c| c.is_ascii_digit())
+        && state.byob.bindings.get(&current.id) == Some(current)
+    {
+        facts["bot"] = json!({"binding_id":current.id,"bot_id":current.bot_id,
+            "resource_id":id,"project_id":project,"version":current.version,"status":status});
+    }
     if current.status != BindingStatus::Active { return facts; }
     let Some(record) = state.byob.resources.records.get(id) else { return facts };
     let target = &record.target;
@@ -281,10 +295,51 @@ fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i6
     }
     let rights = &record.rights;
     facts["rights"] = json!({
-        "invite":rights.can_invite_users, "restrict":rights.can_restrict_members,
+        "admin":rights.is_administrator, "invite":rights.can_invite_users, "restrict":rights.can_restrict_members,
         "delete":rights.can_delete_messages, "post":rights.can_post_messages
     });
     facts
+}
+
+fn can_read_bot(state: &crate::mfa::MfaState, subject: &str, project: &str, now: i64) -> bool {
+    ["binding.read", "binding.manage"].iter().any(|cap|
+        crate::core_ops::management_ops::subject_has_capability(
+            &state.authority, &state.management_ops, subject, project, None, cap, now,
+        )
+    )
+}
+
+// Same resource visibility as ft_platform.browse: verified registry reader,
+// native project row, matching resource key and tenant. No provider selectors.
+fn resource_registry(
+    state: &crate::mfa::MfaState, subject: &str, now: i64, req: &Request, context: &Value,
+) -> Result<Value, BrowserSessionError> {
+    if context["subject_id"].as_str() != Some(subject)
+        || !context["rights"].as_array().is_some_and(|rights| rights.iter().any(|v| v == "registry.read"))
+    {
+        return Err(BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED"));
+    }
+    let offset = req.offset.unwrap_or(0) as usize;
+    let mut items = Vec::new();
+    let mut total = 0usize;
+    for (id, r) in &state.management_ops.resources {
+        if id != &r.resource_id || !matches!(r.resource_type.as_str(), "GROUP" | "CHANNEL")
+            || req.resource_type.as_ref().is_some_and(|kind| kind != &r.resource_type)
+        { continue; }
+        let Some(project) = state.project_team.projects.get(&r.tenant_id)
+            .filter(|p| p.id == r.tenant_id) else { continue };
+        total += 1;
+        if total <= offset || items.len() == 25 { continue; }
+        let link = can_read_bot(state, subject, &project.id, now);
+        items.push(json!({
+            "project_id":project.id, "project_name":project.name,
+            "resource_id":id, "resource_type":r.resource_type, "name":r.name,
+            "state":r.state, "created_at":r.created_at_secs,
+            "facts":resource_facts(state, &project.id, id, now, link)
+        }));
+    }
+    let next = (offset + items.len() < total).then_some(offset + items.len());
+    Ok(json!({"items":items,"offset":offset,"limit":25,"next_offset":next,"total":total}))
 }
 
 // One row per binding. Use the CR-01 binding-list permission check in addition
@@ -309,13 +364,8 @@ fn bot_registry(
             || b.bot_id.is_empty() || b.bot_id.len() > 20
             || !b.bot_id.bytes().all(|c| c.is_ascii_digit())
         { continue; }
-        let allowed = permissions.entry(&b.project_id).or_insert_with(|| {
-            ["binding.read", "binding.manage"].iter().any(|cap|
-                crate::core_ops::management_ops::subject_has_capability(
-                    &state.authority, &state.management_ops, subject, &b.project_id, None, cap, now,
-                )
-            )
-        });
+        let allowed = permissions.entry(&b.project_id)
+            .or_insert_with(|| can_read_bot(state, subject, &b.project_id, now));
         if !*allowed { continue; }
         let Some(mirror) = state.management_ops.bindings.get(id) else { continue };
         if mirror.binding_id != b.id || mirror.project_id != b.project_id ||
@@ -373,7 +423,7 @@ impl BrowserSessionService {
             }
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
-            let payload = if req.operation == "bots" {
+            let payload = if matches!(req.operation.as_str(), "bots" | "resource_registry") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -399,9 +449,13 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
-            if req.operation == "bots" {
+            if matches!(req.operation.as_str(), "bots" | "resource_registry") {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
-                value = bot_registry(&locked.state, &session.subject_id, now, &req, &value)?;
+                value = if req.operation == "bots" {
+                    bot_registry(&locked.state, &session.subject_id, now, &req, &value)?
+                } else {
+                    resource_registry(&locked.state, &session.subject_id, now, &req, &value)?
+                };
             }
             if matches!(req.operation.as_str(), "resources" | "timeline") {
                 let project = req.project_id.as_deref().ok_or(E::InvalidRequest("PROJECT_REQUIRED"))?;
@@ -418,7 +472,7 @@ impl BrowserSessionService {
                         for row in rows {
                             if row["project_id"].as_str() != Some(project) { continue; }
                             if let Some(id) = row["resource_id"].as_str() {
-                                let facts = resource_facts(&locked.state, project, id, now);
+                                let facts = resource_facts(&locked.state, project, id, now, false);
                                 row["facts"] = facts;
                             }
                         }
