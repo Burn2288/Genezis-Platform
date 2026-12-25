@@ -153,6 +153,13 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
   )
     return <p>Сначала выберите доступное сообщество.</p>;
 
+  const canEdit = props.onNavigateForms && (
+    home.hasPermittedAction("CR-04.form.versions.list.v1") ||
+    home.hasPermittedAction("CR-04.form.draft.save.v1") ||
+    home.hasPermittedAction("CR-04.form.publish.v1")
+  );
+  const unpublished = community.publication_state === "UNCONFIGURED" &&
+    community.onboarding?.state === "NOT_STARTED" && !community.onboarding.submission_id;
   if (props.initialStep === "home") {
     const rules = community.rules?.rules_text;
     return (
@@ -169,14 +176,19 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
         ) : (
           <p>Правила пока не опубликованы.</p>
         )}
-        <button onClick={props.onNavigateOnboarding}>Моя анкета</button>
-        {props.onNavigateForms &&
-          home.hasPermittedAction("CR-04.form.versions.list.v1") && (
-            <button onClick={props.onNavigateForms}>Формы</button>
-          )}
+        {!unpublished && <button onClick={props.onNavigateOnboarding}>Моя анкета</button>}
+        {canEdit && <button onClick={props.onNavigateForms}>Формы</button>}
       </section>
     );
   }
+  if (unpublished) return (
+    <section className="at-box">
+      <h1>Моя анкета</h1>
+      <p>В сообществе «{community.name}» анкета пока не опубликована.</p>
+      {canEdit && <button onClick={props.onNavigateForms}>Настроить форму</button>}
+      <button onClick={() => void home.refreshHome()}>Обновить</button>
+    </section>
+  );
   return (
     <PersonalApplication tenant={project.project_id} community={community} />
   );

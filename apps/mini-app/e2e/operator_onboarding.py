@@ -63,7 +63,8 @@ with sync_playwright() as pw:
             if mode == 'decision-only':
                 rights = ['CR-07.request.decide.v1']
             return ok(dict(community_id='unrelated' if mode == 'mismatch' else COMMUNITY,
-                           name='Читатели', description='Читаем вместе', publication_state='PUBLISHED',
+                           name='Читатели', description='Читаем вместе',
+                           publication_state='UNCONFIGURED' if mode == 'unpublished' else 'PUBLISHED',
                            rules=dict(rules_text=RULES, rules_version=2), rules_version=2,
                            actions=[] if mode == 'denied' else ['RESUME' if attempt['submission_id'] else 'START'],
                            onboarding=attempt, grant=dict(state='NONE'), observation='UNKNOWN',
@@ -165,8 +166,14 @@ with sync_playwright() as pw:
     expect(button('Настройки проекта')).to_be_visible()
     expect(button('Проверка проекта')).to_have_count(0)
     expect(button('Заявки')).to_have_count(0)
+    expect(button('Пространства')).to_have_count(0)
+    mode = 'unpublished'
+    prior = calls.copy()
+    page.goto(BASE + 'onboarding')
+    expect(button('Настроить форму')).to_be_visible()
+    assert calls == prior
     mode = 'diagnostics'
-    page.reload()
+    page.goto(BASE + 'workspace')
     expect(button('Проверка проекта')).to_be_visible()
     expect(button('Заявки')).to_be_visible()
     mode = 'normal'

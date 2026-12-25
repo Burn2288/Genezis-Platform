@@ -180,6 +180,7 @@ function AtlasContent({
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
   const diagnostics = manage && context?.diagnostics_permitted === true;
+  const spaces = active && home.hasPermittedAction("space.list");
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
@@ -408,7 +409,7 @@ function AtlasContent({
           <h1>{active.name}</h1>
           {community && link("community", "Сообщество")}
           {community && link("onboarding", "Анкета")}
-          {link("spaces", "Пространства")}
+          {spaces && link("spaces", "Пространства")}
           {manage && (
             <>
               <h2>Управление</h2>
@@ -490,7 +491,7 @@ function AtlasContent({
     );
   else if (
     kind === "bootstrap" ||
-    (kind === "spaces" && !active) ||
+    (kind === "spaces" && !spaces) ||
     (["setup", "team", "forms", "diagnostics"].includes(kind) && !manage) ||
     (kind === "diagnostics" && !diagnostics) ||
     (kind === "forms" && !canReadForm) ||
