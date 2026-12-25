@@ -1,6 +1,6 @@
 """Run from mini-app after npm ci. Build the real screen in an isolated copy."""
 from pathlib import Path
-from shutil import copytree, which
+from shutil import copytree, copy2, which
 from subprocess import run
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
@@ -84,11 +84,11 @@ def check(browser, dist):
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as tmp:
+    with TemporaryDirectory(dir=Path.cwd()) as tmp:
         app = Path(tmp)
         copytree("src", app / "src")
-        for name in ("node_modules", "tsconfig.json", "vite.config.ts", "package.json"):
-            (app / name).symlink_to(Path(name).resolve())
+        for name in ("tsconfig.json", "vite.config.ts", "package.json"):
+            copy2(name, app / name)
         (app / "index.html").write_text('<div id="root"></div><script type="module" src="/src/check.tsx"></script>')
         (app / "src/check.tsx").write_text("""
 import {createRoot} from "react-dom/client";
@@ -96,7 +96,7 @@ import {PersonalRuleEditor} from "./screens/RulesView";
 createRoot(document.getElementById("root")!).render(<PersonalRuleEditor
   locale="ru" subjectId="actor" projectId="ft-project-fixture" resourceId="group"/>);
 """)
-        run(["npm", "run", "build"], cwd=app, check=True)
+        run([which("npm") or "npm", "run", "build"], cwd=app, check=True)
         with sync_playwright() as api:
             chromium = api.chromium.launch(executable_path=which("chromium"))
             check(chromium, app / "dist")
