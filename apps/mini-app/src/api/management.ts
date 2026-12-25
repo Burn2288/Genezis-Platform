@@ -899,7 +899,7 @@ export function teamInviteOptions(team: TeamListResult, actor: string) {
 export const teamInviteCommand = "CR-12.capability.invite.v1";
 
 export function teamInviteRequest(team: TeamListResult, actor: string, recipient: string,
-  role: string, selected: string[]) {
+  role: string, selected: string[], resource?: string) {
   const allowed = teamInviteOptions(team, actor);
   const parent = inviteParent(team, actor);
   if (!/^subj-tg-[1-9][0-9]{0,15}$/.test(recipient) || actor === recipient ||
@@ -914,7 +914,8 @@ export function teamInviteRequest(team: TeamListResult, actor: string, recipient
     idempotency_key: newIdempotencyKey("cap-inv"),
     expected_version: parent.version,
     scope: { kind: "TENANT", tenant_id: team.project_id },
-    input: { recipient_selector: recipient, role_label: role, capabilities: [...selected].sort() },
+    input: { recipient_selector: recipient, role_label: role, capabilities: [...selected].sort(),
+      ...(resource ? { resource_id: resource } : {}) },
   };
 }
 
@@ -926,5 +927,26 @@ export async function submitTeamInvite(request: ReturnType<typeof teamInviteRequ
   if (result.state !== "PENDING" || !result.id || result.version !== 1 ||
       result.recipient_subject_id !== input.recipient_selector || result.role_label !== input.role_label ||
       JSON.stringify([...result.capabilities].sort()) !== JSON.stringify(input.capabilities))
+    throw Error();
+}
+
+export const cancelInvitationCommand = "CR-12.capability.revoke.v1";
+
+export function cancelInvitationRequest(tenant: string, id: string, version: number) {
+  return {
+    request_id: newRequestId("cap-rev"),
+    idempotency_key: newIdempotencyKey("cap-rev"),
+    expected_version: version,
+    scope: { kind: "TENANT", tenant_id: tenant },
+    input: { target_kind: "INVITATION", invitation_id: id, reason: "Cancelled by project owner" },
+  };
+}
+
+export async function cancelInvitation(request: ReturnType<typeof cancelInvitationRequest>, proof: string) {
+  if (!proof.trim()) throw Error();
+  const { result } = await callContract<CapabilityRevokeResult>(cancelInvitationCommand,
+    { ...request, security_references: { proof_id: proof } }, { mutation: true });
+  if (result.id !== request.input.invitation_id || result.state !== "REVOKED" ||
+      result.target_kind !== "INVITATION" || result.version !== request.expected_version + 1)
     throw Error();
 }
