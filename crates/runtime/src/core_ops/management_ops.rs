@@ -304,6 +304,9 @@ pub struct ManagementOpsState {
     /// Safe custody receipt metadata ONLY (never stores raw bot tokens).
     pub custody_receipts: BTreeMap<String, CustodyReceiptRecord>,
     pub resources: BTreeMap<String, ManagedResourceRecord>,
+    /// Local edits advance management CAS independently of signed BYOB observations.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub group_config_edits: BTreeMap<String, u64>,
     pub bindings: BTreeMap<String, BotBindingRecord>,
     pub operations: BTreeMap<String, OperationLogRecord>,
     pub idempotency: BTreeMap<String, StoredIdempotencyRecord>,
@@ -8052,7 +8055,9 @@ pub(crate) fn complete_live_wizard(
                 if state.management_ops.resources[&p.resource].role == "SECONDARY" {
                     let record = state.byob.resources.records.get(&p.resource)
                         .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
-                    if record.target != target || record.version != p.resource_version {
+                    if record.target != target || record.version.checked_add(
+                        state.management_ops.group_config_edits.get(&p.resource).copied().unwrap_or(0)
+                    ) != Some(p.resource_version) {
                         return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
                     }
                     live_error(crate::byob::resources::observed_group_type(
@@ -8742,7 +8747,9 @@ fn ft_secondary_binding<'a>(
             && row.provider_chat_id.is_none() && row.evidence_id.is_none() => Some(binding),
         Some(old) if row.state == "VERIFIED" && old.target.binding_id == binding.id
             && old.target.resource_id == resource && old.target.project_id == tenant
-            && old.version.checked_add(1) == Some(row.version)
+            && old.version.checked_add(1).and_then(|v| v.checked_add(
+                state.management_ops.group_config_edits.get(resource).copied().unwrap_or(0)
+            )) == Some(row.version)
             && old.provider_chat_id == chat && row.provider_chat_id.as_deref() == Some(chat)
             && row.evidence_id.is_some() && row.evidence_id != primary.evidence_id => Some(binding),
         _ => None,
@@ -8764,6 +8771,8 @@ fn ft_connection_target(
     let mgmt = &state.management_ops;
     // The caller already parsed the command-specific deny_unknown_fields DTO.
     let resource = match command {
+        // The typed CONFIGURE validator already pinned both revisions and the group.
+        "CR-01.resource.update.v1" if input["intent"] == "CONFIGURE" => return Ok(()),
         "CR-01.resource.register.v1" => {
             let project = state.authority.projects.get(tenant).ok_or_else(denied)?;
             if request["expected_version"].as_u64() != Some(project.version) {
@@ -9231,6 +9240,8 @@ pub(crate) fn native_management_intent(
     { return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED")); }
     live_error(actor.ensure_current(clock.value()))?;
     let (tenant, target, version) = match command {
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        "CR-01.resource.update.v1" => ft_group_settings::target(state, actor, clock.value().timestamp(), request)?,
         "CR-01.resource.register.v1" => {
             let req: ResourceRegisterRequest = serde_json::from_value(request.clone())
                 .map_err(|_|ManagementError::invalid_request("INVALID_RESOURCE_REGISTER_REQUEST"))?;
@@ -9748,3 +9759,313 @@ mod native_first_owner_tests {
         );
     }
 }
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod ft_group_settings {
+    use super::*;
+    use crate::core_ops::{
+        entry::model::{EntryMode, EntryPolicyState, ResourceKind, TriState},
+        spaces::{
+            authz,
+            model::{PolicyRevisionState, SpaceCapability, SpaceKind},
+        },
+    };
+    const CMD: &str = "CR-01.resource.update.v1";
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Configure {
+        request_id: String,
+        idempotency_key: String,
+        expected_version: u64,
+        scope: WireScope,
+        input: Settings,
+        #[serde(default, rename = "security_references")]
+        _refs: Option<WireSecurityReferences>,
+    }
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Settings {
+        intent: String,
+        resource_id: String,
+        name: String,
+        entry_mode: String,
+        initial_space_ids: Vec<String>,
+        expected_policy_revision: u64,
+    }
+    fn denied() -> ManagementError {
+        ManagementError::forbidden("FT_RESOURCE_CONFIGURE_DENIED")
+    }
+    fn conflict() -> ManagementError {
+        ManagementError::version_conflict("FT_RESOURCE_CONFIGURE_CONFLICT")
+    }
+    fn parse(request: &Value) -> Result<Configure, ManagementError> {
+        let req: Configure = serde_json::from_value(request.clone())
+            .map_err(|_| ManagementError::invalid_request("INVALID_RESOURCE_UPDATE_REQUEST"))?;
+        let i = &req.input;
+        if i.intent != "CONFIGURE"
+            || !is_valid_name(&i.name)
+            || i.name.chars().count() > 120
+            || !is_valid_opaque_id(&req.request_id)
+            || !is_valid_opaque_id(&req.idempotency_key)
+            || !is_valid_opaque_id(&i.resource_id)
+            || req.expected_version == 0
+            || i.expected_policy_revision == 0
+            || !matches!(i.entry_mode.as_str(), "STRICT" | "FLEXIBLE")
+            || i.initial_space_ids.len() > 100
+            || i.initial_space_ids.iter().collect::<BTreeSet<_>>().len()
+                != i.initial_space_ids.len()
+            || i.initial_space_ids.iter().any(|id| !is_valid_opaque_id(id))
+        {
+            return Err(denied());
+        }
+        Ok(req)
+    }
+    pub(super) fn target(
+        state: &crate::mfa::MfaState,
+        actor: &crate::mfa::shared::VerifiedActor,
+        now: i64,
+        request: &Value,
+    ) -> Result<(String, String, u64), ManagementError> {
+        let req = parse(request)?;
+        let (tenant, _, _) = req.scope.require_tenant_scope()?;
+        ft_connection_actor(state, actor, &tenant, now)?;
+        authz::require_space_capability(
+            &state.authority,
+            &state.spaces,
+            &tenant,
+            actor.subject_id(),
+            SpaceCapability::CommunityInitialSpacesPublish,
+            now,
+        )
+        .map_err(|_| denied())?;
+        let i = req.input;
+        let row = state
+            .management_ops
+            .resources
+            .get(&i.resource_id)
+            .ok_or_else(denied)?;
+        let cid = &state
+            .ux_home
+            .projects
+            .get(&tenant)
+            .ok_or_else(denied)?
+            .community_id;
+        let comm = state.onboarding.communities.get(cid).ok_or_else(denied)?;
+        let policy = state.spaces.current_policy(cid).ok_or_else(denied)?;
+        let entry = state
+            .entry
+            .policies
+            .get(&i.resource_id)
+            .ok_or_else(denied)?;
+        let meta = state
+            .entry
+            .resource_meta
+            .get(&i.resource_id)
+            .ok_or_else(denied)?;
+        // A local group rename must preserve both the current access mode and the
+        // entire ordered community list. Never infer either from a missing policy.
+        if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+            || row.tenant_id != tenant
+            || row.resource_id != i.resource_id
+            || row.community_id != *cid
+            || row.resource_type != "GROUP"
+            || !matches!(
+                (row.role.as_str(), row.state.as_str()),
+                ("PRIMARY", "ACTIVE") | ("SECONDARY", "VERIFIED")
+            )
+            || comm.tenant_id != tenant
+            || comm.community_id != *cid
+            || policy.tenant_id != tenant
+            || policy.community_id != *cid
+            || policy.state != PolicyRevisionState::Published
+            || comm.initial_space_policy_id != policy.policy_id
+            || comm.initial_space_policy_revision != policy.policy_revision
+            || policy.initial_space_ids != i.initial_space_ids
+            || entry.tenant_id != tenant
+            || entry.community_id != *cid
+            || entry.resource_id != i.resource_id
+            || entry.state != EntryPolicyState::Published
+            || entry.mode.as_str() != i.entry_mode
+            || meta.tenant_id != tenant
+            || meta.resource_id != i.resource_id
+            || meta.community_id.as_ref() != Some(cid)
+            || i.initial_space_ids.iter().any(|id| {
+                state.spaces.resources.get(id).is_none_or(|s| {
+                    s.resource_id != *id
+                        || s.tenant_id != tenant
+                        || s.community_id != *cid
+                        || s.navigation_only
+                        || s.kind.is_navigation_only()
+                        || s.kind == SpaceKind::ForumTopic
+                })
+            })
+            || (entry.mode == EntryMode::Strict
+                && (meta.resource_kind == ResourceKind::BasicGroup
+                    || !meta.bot_is_admin
+                    || !meta.can_invite_users
+                    || meta.guard_capable != TriState::True
+                    || meta.guard_assigned != TriState::True
+                    || meta.degraded))
+        {
+            return Err(denied());
+        }
+        if row.version != req.expected_version || comm.version != i.expected_policy_revision {
+            return Err(conflict());
+        }
+        Ok((tenant, i.resource_id, row.version))
+    }
+    pub(crate) fn handle_ft_resource_update(
+        state: &mut crate::mfa::MfaState,
+        actor: &crate::mfa::shared::VerifiedActor,
+        uow: &crate::identity::store::IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+        request: &Value,
+        receipt: &str,
+    ) -> Result<ManagementOutcome, ManagementError> {
+        let req = parse(request)?;
+        let now = clock.value().timestamp();
+        let refs = &request["security_references"];
+        if !refs["proof_id"]
+            .as_str()
+            .is_some_and(|p| ft_proof_only(refs, p))
+        {
+            return Err(denied());
+        }
+        let (tenant, id, _) = target(state, actor, now, request)?;
+        let digest = sha256_domain_hex(
+            IDEM_PAYLOAD_DOMAIN,
+            serde_json::to_string(&json!([tenant, request["input"], req.expected_version]))
+                .map_err(|_| denied())?
+                .as_bytes(),
+        );
+        if check_idempotency(
+            &state.management_ops,
+            CMD,
+            actor.subject_id(),
+            &req.idempotency_key,
+            &digest,
+        )?
+        .is_some()
+        {
+            return Err(ManagementError::idempotency_conflict(
+                "RESOURCE_UPDATE_ALREADY_COMPLETED",
+            ));
+        }
+        let cid = state.management_ops.resources[&id].community_id.clone();
+        let mut next = state
+            .spaces
+            .current_policy(&cid)
+            .ok_or_else(denied)?
+            .clone();
+        let inc = |v: u64| v.checked_add(1).ok_or_else(conflict);
+        next.policy_revision = inc(next.policy_revision)?;
+        next.policy_id = format!("pol-init-{cid}-v{}", next.policy_revision);
+        if !is_valid_opaque_id(&next.policy_id)
+            || state.spaces.policies.contains_key(&next.policy_id)
+        {
+            return Err(conflict());
+        }
+        next.version = 1;
+        next.published_by = actor.subject_id().into();
+        next.created_at_secs = now;
+        next.updated_at_secs = now;
+        next.superseded_at_secs = None;
+        let version = inc(req.expected_version)?;
+        let community_version = inc(req.input.expected_policy_revision)?;
+        let entry = &state.entry.policies[&id];
+        let entry_revision = inc(entry.policy_revision)?;
+        let entry_version = inc(entry.version)?;
+        let edits = inc(state
+            .management_ops
+            .group_config_edits
+            .get(&id)
+            .copied()
+            .unwrap_or(0))?;
+        consume_native_management_assurance(state, actor, uow, clock, CMD, request, receipt)?;
+        let row = state
+            .management_ops
+            .resources
+            .get_mut(&id)
+            .ok_or_else(denied)?;
+        row.name = req.input.name.trim().into();
+        row.version = version;
+        row.updated_at_secs = now;
+        state
+            .management_ops
+            .group_config_edits
+            .insert(id.clone(), edits);
+        let entry = state.entry.policies.get_mut(&id).ok_or_else(denied)?;
+        entry.policy_revision = entry_revision;
+        entry.version = entry_version;
+        entry.updated_at_secs = now;
+        entry.initial_space_ids = next.initial_space_ids.clone();
+        let comm = state
+            .onboarding
+            .communities
+            .get_mut(&cid)
+            .ok_or_else(denied)?;
+        comm.version = community_version;
+        comm.updated_at_secs = now;
+        comm.initial_space_policy_id = next.policy_id.clone();
+        comm.initial_space_policy_revision = next.policy_revision;
+        let result = json!({"id":id,"version":version,"state":"ACTIVE","initial_space_policy_id":next.policy_id,
+        "initial_space_policy_revision":next.policy_revision,"entry_policy_revision":entry_revision,"protection_mode":null,"intent":"CONFIGURE"});
+        state
+            .spaces
+            .current_policy_by_community
+            .insert(cid, next.policy_id.clone());
+        state.spaces.policies.insert(next.policy_id.clone(), next);
+        sync_native_resource_projection(state, &tenant, &id)?;
+        let ctx = ActorContext {
+            subject_id: actor.subject_id(),
+            session_id: actor.session_id(),
+            purpose: "STANDARD",
+            now_secs: now,
+            session_expires_at_secs: actor.not_after().timestamp(),
+            correlation_id: receipt,
+        };
+        record_operation(
+            &mut state.management_ops,
+            &tenant,
+            Some(&id),
+            CMD,
+            &ctx,
+            "SUCCEEDED",
+            "ACTIVE",
+            "UNCHANGED",
+            None,
+            "Group display name configured.",
+            "RESOURCE_CONFIGURED",
+        );
+        store_idempotency(
+            &mut state.management_ops,
+            CMD,
+            actor.subject_id(),
+            &req.idempotency_key,
+            digest,
+            result.clone(),
+        );
+        Ok(ManagementOutcome {
+            envelope: wrap_ok(&req.request_id, result, receipt),
+            mutated: true,
+            upgrade_bootstrap_session: false,
+        })
+    }
+    #[test]
+    fn group_configure_rejects_disconnect_and_partial_policy() {
+        let mut req = json!({"request_id":"request","idempotency_key":"key","expected_version":2,"scope":{"kind":"TENANT","tenant_id":"tenant"},"input":{"intent":"CONFIGURE","resource_id":"group","name":"Club","entry_mode":"FLEXIBLE","initial_space_ids":["a"],"expected_policy_revision":3}});
+        assert!(parse(&req).is_ok());
+        for intent in ["DISCONNECT", "DISABLE", "PROTECTION_STOP"] {
+            req["input"]["intent"] = json!(intent);
+            assert!(parse(&req).is_err());
+        }
+        req["input"]["intent"] = json!("CONFIGURE");
+        req["input"]
+            .as_object_mut()
+            .unwrap()
+            .remove("expected_policy_revision");
+        assert!(parse(&req).is_err());
+    }
+}
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) use ft_group_settings::handle_ft_resource_update;

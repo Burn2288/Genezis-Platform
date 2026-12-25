@@ -1,4 +1,4 @@
-import { SecondaryGroup } from "./SecondaryGroup";
+import { GroupSettings, SecondaryGroup } from "./SecondaryGroup";
 import { useEffect, useState } from "react";
 import { readResources } from "../api/management";
 import type { ResourcesPanelProps } from "./ResourcesPanel";
@@ -46,6 +46,8 @@ export function ResourceObservations({ resources, controls }: {
             {controls && item.role === "SECONDARY" && item.resource_type === "GROUP" &&
               (item.state === "STAGED" || item.state === "VERIFIED") &&
               <SecondaryGroup {...controls} resource={item} />}
+            {controls && item.resource_type === "GROUP" && observed &&
+              <GroupSettings {...controls} resource={item} />}
           </article>
         );
       })}
