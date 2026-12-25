@@ -330,8 +330,10 @@ function AtlasContent({
   }, [entry]);
   const context = home.homeContext;
   const project = home.activeProject;
-  const draftSelected = draftName !== null && (!project ||
-    (project.presentation_role === "OWNER" && project.project_id.startsWith("ft-project-")));
+  const stagedPersonal = context?.subject_id === session.subjectId &&
+    project?.state === "STAGED" && project.project_id.startsWith("ft-project-");
+  const draftSelected = stagedPersonal || (draftName !== null && (!project ||
+    (project.presentation_role === "OWNER" && project.project_id.startsWith("ft-project-"))));
   const active =
     !draftSelected &&
     home.viewState === "READY" &&
@@ -440,8 +442,10 @@ function AtlasContent({
   const unavailable = <p className="at-box">{copy.restricted}</p>;
   const projects =
     context?.subject_id === session.subjectId ? context?.projects : null;
-  const available = draftName === null ? projects : projects?.filter((item) =>
-    item.presentation_role !== "OWNER" || !item.project_id.startsWith("ft-project-"));
+  // Personal drafts open through PersonalProjects. They have no community session yet.
+  const available = projects?.filter((item) =>
+    !item.project_id.startsWith("ft-project-") ||
+    (item.state === "ACTIVE" && (draftName === null || item.presentation_role !== "OWNER")));
   const projectList = (
     <>
       {home.lastError ? (
@@ -632,7 +636,7 @@ function AtlasContent({
         </>
       ) : draftSelected ? (
         <>
-          <p role="status" style={{overflowWrap: "anywhere"}}>{copy.draft} · {draftName}</p>
+          <p role="status" style={{overflowWrap: "anywhere"}}>{copy.draft} · {draftName ?? project?.name}</p>
           {link("projects", copy.goToProjects)}
         </>
       ) : (
@@ -664,7 +668,7 @@ function AtlasContent({
         >
           {copy.personal} <span aria-hidden="true">›</span>
         </button>
-        {draftSelected && <p role="status" style={{overflowWrap:"anywhere"}}>{copy.draft} · {draftName}</p>}
+        {draftSelected && <p role="status" style={{overflowWrap:"anywhere"}}>{copy.draft} · {draftName ?? project?.name}</p>}
         {link("projects", copy.myProjects)}
         {active && link("workspace", active.name)}
         {platform.allowed &&

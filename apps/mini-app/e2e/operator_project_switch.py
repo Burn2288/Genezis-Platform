@@ -69,7 +69,8 @@ def check(browser, width):
         if 'home.context' in path:
             # The legacy context still knows only A, even after switching to B.
             return ok(dict(subject_id='owner', active_project_id=A, active_community_id=COMMUNITY,
-                           projects=[dict(active, presentation_role='OWNER', default_locale='ru')]))
+                           projects=[dict(active, presentation_role='OWNER', default_locale='ru'),
+                                     dict(draft, presentation_role='MEMBER', default_locale='ru')]))
         if workspace['selected_project_id'] == A and q.get('scope') == dict(kind='TENANT', tenant_id=A):
             if 'home.read' in path:
                 assert q['input'] == dict(community_id=COMMUNITY)
@@ -100,6 +101,8 @@ def check(browser, width):
         row(CLUB).wait_for()
         navigate('Проекты')
         assert not writes
+        expect(row(DRAFT)).to_have_count(1)
+        expect(main.locator('button.at-link').filter(has_text=DRAFT)).to_have_count(0)
         row(DRAFT).click()
         expect(main.get_by_role('heading', name=DRAFT, exact=True)).to_be_visible()
         activate = main.get_by_role('button', name='Активировать проект', exact=True)
@@ -124,6 +127,7 @@ def check(browser, width):
 
         navigate('Проекты')
         row(CLUB).wait_for()
+        expect(main.locator('button.at-link').filter(has_text=DRAFT)).to_have_count(0)
         assert writes == [('switch', B)], writes
         with page.expect_response(lambda r: 'FT.projects' in r.url and r.request.post_data_json['op'] == 'activate'):
             row(CLUB).click()
