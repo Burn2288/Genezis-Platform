@@ -1,4 +1,5 @@
-import type { RuleSpec } from "../api/ruleEditor";
+import { useState } from "react";
+import type { RulePredicate, RuleSpec } from "../api/ruleEditor";
 import { StatusBadge } from "./StatusBadge";
 
 export interface RuleSimpleEditorPanelProps {
@@ -10,8 +11,6 @@ export interface RuleSimpleEditorPanelProps {
   onChangeSpec: (next: RuleSpec) => void;
 }
 
-type SimpleOp = "contains" | "eq" | "gt" | "gte";
-type SimpleField = "event.text" | "event.type" | "fact.kind" | "fact.count";
 type SimpleActionType = "warn" | "review" | "restrict";
 type SimpleTrigger = "MESSAGE" | "JOIN_OBSERVED" | "MODERATION_FACT";
 
@@ -19,15 +18,6 @@ const TRIGGERS: readonly SimpleTrigger[] = [
   "MESSAGE",
   "JOIN_OBSERVED",
   "MODERATION_FACT",
-];
-
-const SIMPLE_OPS: readonly SimpleOp[] = ["contains", "eq", "gt", "gte"];
-
-const SIMPLE_FIELDS: readonly SimpleField[] = [
-  "event.text",
-  "event.type",
-  "fact.kind",
-  "fact.count",
 ];
 
 const SIMPLE_ACTIONS: readonly SimpleActionType[] = ["warn", "review", "restrict"];
@@ -61,12 +51,12 @@ const COPY: Record<"ru" | "en", SimpleEditorCopy> = {
   ru: {
     heading: "Простой конструктор правила",
     subtitle:
-      "Настройка триггера, одного условия и действия. Изменения синхронизируются с расширенным JSON-редактором.",
+      "Выберите шаблон или настройте событие, условия и действие. Изменения синхронизируются с расширенным JSON-редактором.",
     readOnlyNotice:
       "Режим просмотра: редактирование и сохранение черновиков правил требуют право rule.draft.",
     complexPreservedTitle: "Сложное условие сохранено без изменений",
     complexPreservedBody:
-      "В этом правиле используется составное условие (all / any / not / regex) или несколько действий. Простой режим не перезаписывает их — редактируйте выражение в расширенном JSON-режиме.",
+      "Здесь есть вложенные группы, неподдерживаемое условие или несколько действий. Простой режим не перезаписывает их — редактируйте выражение в расширенном JSON-режиме.",
     ruleIdLabel: "Идентификатор правила (ruleId)",
     triggerLabel: "Триггер события",
     enabledLabel: "Правило активно (enabled)",
@@ -88,12 +78,12 @@ const COPY: Record<"ru" | "en", SimpleEditorCopy> = {
   en: {
     heading: "Simple Rule Builder",
     subtitle:
-      "Configure trigger, single predicate, and action. Changes stay synchronized with the Advanced JSON editor.",
+      "Choose a template or configure the event, conditions and action. Changes stay synchronized with the Advanced JSON editor.",
     readOnlyNotice:
       "Read-only view: editing and saving rule drafts require the rule.draft capability.",
     complexPreservedTitle: "Complex predicate preserved untouched",
     complexPreservedBody:
-      "This rule uses a composite predicate (all / any / not / regex) or multiple actions. Simple mode keeps them read-only — edit the expression in Advanced JSON mode.",
+      "This rule uses nested groups, an unsupported condition or multiple actions. Simple mode keeps them read-only — edit the expression in Advanced JSON mode.",
     ruleIdLabel: "Rule identifier (ruleId)",
     triggerLabel: "Event trigger",
     enabledLabel: "Rule enabled",
@@ -136,25 +126,6 @@ function actionLabel(action: SimpleActionType, copy: SimpleEditorCopy): string {
   }
 }
 
-function parseSimpleOp(raw: unknown): SimpleOp {
-  if (raw === "contains" || raw === "eq" || raw === "gt" || raw === "gte") {
-    return raw;
-  }
-  return "contains";
-}
-
-function parseSimpleField(raw: unknown): SimpleField {
-  if (
-    raw === "event.text" ||
-    raw === "event.type" ||
-    raw === "fact.kind" ||
-    raw === "fact.count"
-  ) {
-    return raw;
-  }
-  return "event.text";
-}
-
 function parseSimpleAction(raw: unknown): SimpleActionType {
   if (raw === "warn" || raw === "review" || raw === "restrict") {
     return raw;
@@ -162,15 +133,79 @@ function parseSimpleAction(raw: unknown): SimpleActionType {
   return "warn";
 }
 
-function coercePredicateValue(op: SimpleOp, field: SimpleField, rawText: string): string | number {
-  if (op === "gt" || op === "gte" || field === "fact.count") {
-    const parsed = Number.parseInt(rawText, 10);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return 0;
-    }
-    return Math.min(128, parsed);
+const labels = {
+  "event.type": ["Тип события", "Event type"],
+  "event.text": ["Текст сообщения", "Message text"],
+  "event.contentType": ["Тип содержимого", "Content type"],
+  "subject.isNewcomer": ["Новый участник", "New member"],
+  "fact.kind": ["Вид факта", "Fact kind"],
+  "fact.count": ["Количество", "Count"],
+  "fact.notificationEligible": ["Разрешено уведомление", "Notification eligible"],
+} as const;
+type Field = keyof typeof labels;
+const opLabels = {
+  eq: ["Равно", "Equals"], contains: ["Содержит", "Contains"],
+  gt: ["Больше", "Greater than"], gte: ["Не меньше", "At least"],
+  lt: ["Меньше", "Less than"], lte: ["Не больше", "At most"],
+} as const;
+function fieldsFor(trigger: string) {
+  return (Object.keys(labels) as Field[]).filter((field) =>
+    field.startsWith("fact.") ? trigger === "MODERATION_FACT" :
+      field === "event.type" || field === "subject.isNewcomer" || trigger === "MESSAGE");
+}
+function operators(field: Field): (keyof typeof opLabels)[] {
+  if (field === "fact.count") return ["eq", "gt", "gte", "lt", "lte"];
+  if (field === "subject.isNewcomer" || field === "fact.notificationEligible") return ["eq"];
+  return ["eq", "contains"];
+}
+function initial(field: Field, trigger: string): RulePredicate {
+  const value = field === "fact.count" ? 0 : operators(field).length === 1 ? true :
+    field === "event.type" ? trigger : "";
+  return { op: "eq", field, value };
+}
+
+// Only flat all/any and a single negation per leaf can round-trip through SIMPLE.
+export function simpleConditions(spec: RuleSpec): RulePredicate[] | null {
+  const root = spec.predicate;
+  const grouped = root.op === "all" || root.op === "any";
+  const rows = grouped ? root.args : [root];
+  if (!TRIGGERS.some((t) => t === spec.trigger) || !Array.isArray(rows) || !rows.length ||
+      (grouped && Object.keys(root).some((k) => k !== "op" && k !== "args"))) return null;
+  for (const row of rows) {
+    if (!row || (row.op === "not" && Object.keys(row).some((k) => k !== "op" && k !== "arg"))) return null;
+    const leaf = row.op === "not" ? row.arg : row;
+    const field = leaf?.field as Field;
+    if (!leaf || !fieldsFor(spec.trigger).includes(field) ||
+        !operators(field).some((op) => op === leaf.op) ||
+        Object.keys(leaf).some((k) => !["op", "field", "value"].includes(k)) ||
+        typeof leaf.value !== typeof initial(field, spec.trigger).value) return null;
   }
-  return rawText;
+  return rows;
+}
+
+export function invalidSimpleText(spec: RuleSpec): boolean {
+  return simpleConditions(spec)?.some((row) => {
+    const value = (row.op === "not" ? row.arg : row)?.value;
+    return typeof value === "string" && (!value.length || Array.from(value).length > 256);
+  }) ?? false;
+}
+
+function template(key: string): Pick<RuleSpec, "trigger" | "predicate" | "actions"> {
+  if (key === "join") return {
+    trigger: "JOIN_OBSERVED", predicate: initial("event.type", "JOIN_OBSERVED"),
+    actions: [{ type: "review" }],
+  };
+  if (key === "link") return {
+    trigger: "MESSAGE", predicate: { op: "contains", field: "event.text", value: "https://" },
+    actions: [{ type: "review" }],
+  };
+  const args: RulePredicate[] = [
+    { op: "eq", field: "fact.kind", value: "FLOOD_THRESHOLD_EXCEEDED" },
+    { op: "gt", field: "fact.count", value: 5 },
+  ];
+  if (key === "warn") args.push({ op: "eq", field: "fact.notificationEligible", value: true });
+  return { trigger: "MODERATION_FACT", predicate: { op: "all", args },
+    actions: [{ type: key === "warn" ? "warn" : "review" }] };
 }
 
 export function RuleSimpleEditorPanel({
@@ -183,12 +218,12 @@ export function RuleSimpleEditorPanel({
 }: RuleSimpleEditorPanelProps) {
   const copy = COPY[locale];
 
-  const predRaw = (draftSpec.predicate ?? {}) as unknown as Record<string, unknown>;
-  const currentOp = parseSimpleOp(predRaw.op);
-  const currentField = parseSimpleField(predRaw.field);
-  const currentValueText =
-    predRaw.value === undefined || predRaw.value === null ? "" : String(predRaw.value);
-
+  const [preset, choose] = useState("");
+  const ru = locale === "ru";
+  const language = ru ? 0 : 1;
+  const rows = simpleConditions(draftSpec) ?? [];
+  const mode = draftSpec.predicate.op === "any" ? "any" : "all";
+  const nodes = rows.reduce((n, row) => n + (row.op === "not" ? 2 : 1), 1);
   const firstActionRaw = (draftSpec.actions[0] ?? { type: "warn" }) as unknown as Record<
     string,
     unknown
@@ -202,25 +237,9 @@ export function RuleSimpleEditorPanel({
 
   const disabled = !canDraft || busy;
   const predicateDisabled = disabled || isComplexPredicate;
-  const fact = draftSpec.trigger === "MODERATION_FACT";
-  const fields = SIMPLE_FIELDS.filter((field) =>
-    field === "event.type" || (field === "event.text" ? draftSpec.trigger === "MESSAGE" : fact));
-  const ops = SIMPLE_OPS.filter((op) => fact || op === "contains" || op === "eq");
-
-  const updatePredicate = (nextOp: SimpleOp, nextField: SimpleField, nextRawValue: string) => {
-    if (isComplexPredicate) {
-      return;
-    }
-    const effectiveField = nextOp === "gt" || nextOp === "gte" ? "fact.count" : nextField;
-    const coercedVal = coercePredicateValue(nextOp, effectiveField, nextRawValue);
-    onChangeSpec({
-      ...draftSpec,
-      predicate: {
-        op: nextOp,
-        field: effectiveField,
-        value: coercedVal,
-      } as unknown as RuleSpec["predicate"],
-    });
+  const replaceRows = (next: RulePredicate[], join = mode) => {
+    if (predicateDisabled || !next.length) return;
+    onChangeSpec({ ...draftSpec, predicate: next.length === 1 ? next[0] : { op: join, args: next } });
   };
 
   const updateAction = (nextType: SimpleActionType, nextDurationSecs: number) => {
@@ -277,6 +296,30 @@ export function RuleSimpleEditorPanel({
         >
           <StatusBadge tone="warn" icon="!" label={copy.complexPreservedTitle} />
           <p style={{ margin: 0 }}>{copy.complexPreservedBody}</p>
+        </div>
+      )}
+
+      {!isComplexPredicate && (
+        <div className="card-subtle stack-xs">
+          <label className="field-group stack-xs">
+            {ru ? "Шаблон правила" : "Rule template"}
+            <select className="select" value={preset} disabled={disabled}
+              data-testid="simple-template" onChange={(e) => choose(e.target.value)}>
+              <option value="">{ru ? "Выберите шаблон" : "Choose a template"}</option>
+              <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
+              <option value="join">{ru ? "Вступление — на проверку" : "Join — review"}</option>
+              <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
+              <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
+            </select>
+          </label>
+          {preset && <>
+            <small>{ru ? "Шаблон заменит событие, условия и действие в черновике. Сохранение отдельно."
+              : "This replaces the event, conditions and action in the draft. Save separately."}</small>
+            <button type="button" disabled={disabled} className="btn" data-testid="apply-template"
+              onClick={() => { onChangeSpec({ ...draftSpec, ...template(preset) }); choose(""); }}>
+              {ru ? "Применить шаблон" : "Apply template"}
+            </button>
+          </>}
         </div>
       )}
 
@@ -422,95 +465,77 @@ export function RuleSimpleEditorPanel({
       >
         <strong className="text-sm">{copy.predicateHeading}</strong>
 
-        <label className="field-group stack-xs" htmlFor="simple-predicate-op-field">
-          <span className="text-xs" style={{ fontWeight: 600 }}>
-            {copy.opLabel}
-          </span>
-          <select
-            id="simple-predicate-op-field"
-            className="select"
-            data-testid="simple-predicate-op-select"
-            value={currentOp}
-            onChange={(ev) =>
-              updatePredicate(ev.target.value as SimpleOp,
-                ev.target.value === "contains" && currentField === "fact.count" ? "fact.kind" : currentField,
-                currentValueText)
-            }
-            disabled={predicateDisabled}
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              minWidth: 0,
-              minHeight: "44px",
-              boxSizing: "border-box",
-            }}
-          >
-            {ops.map((op) => (
-              <option key={op} value={op}>
-                {op}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field-group stack-xs" htmlFor="simple-predicate-field-select">
-          <span className="text-xs" style={{ fontWeight: 600 }}>
-            {copy.fieldLabel}
-          </span>
-          <select
-            id="simple-predicate-field-select"
-            className="select"
-            data-testid="simple-predicate-field-select"
-            value={currentField}
-            onChange={(ev) => {
-              const field = ev.target.value as SimpleField;
-              const op = field === "fact.count"
-                ? (currentOp === "contains" ? "eq" : currentOp)
-                : (currentOp === "gt" || currentOp === "gte" ? "eq" : currentOp);
-              updatePredicate(op, field, currentValueText);
-            }}
-            disabled={predicateDisabled}
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              minWidth: 0,
-              minHeight: "44px",
-              boxSizing: "border-box",
-            }}
-          >
-            {fields.map((field) => (
-              <option key={field} value={field}>
-                {field}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field-group stack-xs" htmlFor="simple-predicate-value-field">
-          <span className="text-xs" style={{ fontWeight: 600 }}>
-            {copy.valueLabel}
-          </span>
-          <input
-            id="simple-predicate-value-field"
-            type="text"
-            className="input"
-            data-testid="simple-predicate-value-input"
-            value={currentValueText}
-            onChange={(ev) => updatePredicate(currentOp, currentField, ev.target.value)}
-            disabled={predicateDisabled}
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              minWidth: 0,
-              minHeight: "44px",
-              boxSizing: "border-box",
-            }}
-          />
-        </label>
+        {isComplexPredicate ? (
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
+        ) : <>
+          {rows.length > 1 && <label className="field-group stack-xs">
+            {ru ? "Когда срабатывает правило" : "Match mode"}
+            <select className="select" data-testid="condition-mode" value={mode} disabled={disabled}
+              onChange={(e) => replaceRows(rows, e.target.value as "all" | "any")}>
+              <option value="all">{ru ? "Все условия" : "All conditions"}</option>
+              <option value="any">{ru ? "Любое условие" : "Any condition"}</option>
+            </select>
+          </label>}
+          {rows.map((row, index) => {
+            const negated = row.op === "not";
+            const leaf = negated ? row.arg! : row;
+            const field = leaf.field as Field;
+            const ops = operators(field);
+            const edit = (next: RulePredicate, invert = negated) =>
+              replaceRows(rows.map((r, i) => i === index ? (invert ? { op: "not", arg: next } : next) : r));
+            const suffix = index ? "-" + index : "";
+            return <fieldset key={index} className="stack-xs" disabled={disabled} style={{ minWidth: 0 }}>
+              <legend>{ru ? "Условие" : "Condition"} {index + 1}</legend>
+              <label className="field-group stack-xs">{copy.fieldLabel}
+                <select className="select" data-testid={"simple-predicate-field-select" + suffix}
+                  value={field} onChange={(e) => edit(initial(e.target.value as Field, draftSpec.trigger))}>
+                  {fieldsFor(draftSpec.trigger).map((f) =>
+                    <option key={f} value={f}>{labels[f][language]}</option>)}
+                </select>
+              </label>
+              <label className="field-group stack-xs">{copy.opLabel}
+                <select className="select" data-testid={"simple-predicate-op-select" + suffix}
+                  value={leaf.op} onChange={(e) => edit({ ...leaf, op: e.target.value })}>
+                  {ops.map((op) => <option key={op} value={op}>{opLabels[op][language]}</option>)}
+                </select>
+              </label>
+              <label className="field-group stack-xs">{copy.valueLabel}
+                {typeof leaf.value === "string" ? <input className="input"
+                  data-testid={"simple-predicate-value-input" + suffix} value={leaf.value}
+                  onChange={(e) => edit({ ...leaf, value: e.target.value })} /> :
+                  <select className="select" data-testid={"simple-predicate-value-input" + suffix}
+                    value={String(leaf.value)} onChange={(e) => edit({ ...leaf,
+                      value: field === "fact.count" ? Number(e.target.value) : e.target.value === "true" })}>
+                    {field === "fact.count" ? Array.from({ length: 129 }, (_, n) =>
+                      <option key={n} value={n}>{n}</option>) : <>
+                      <option value="true">{ru ? "Да" : "Yes"}</option>
+                      <option value="false">{ru ? "Нет" : "No"}</option>
+                    </>}
+                  </select>}
+              </label>
+              <label><input type="checkbox" checked={negated} disabled={!negated && nodes >= 128}
+                onChange={() => edit(leaf, !negated)} /> {ru ? "Инвертировать условие" : "Negate condition"}</label>
+              {rows.length > 1 && <button className="btn" type="button"
+                onClick={() => replaceRows(rows.filter((_, i) => i !== index))}>
+                {ru ? "Удалить условие" : "Remove condition"}
+              </button>}
+            </fieldset>;
+          })}
+          {invalidSimpleText(draftSpec) && <p role="alert">
+            {ru ? "Введите от 1 до 256 символов в каждое текстовое условие."
+              : "Enter 1 to 256 characters per text condition."}
+          </p>}
+          <button className="btn" type="button" disabled={disabled || nodes >= 128}
+            data-testid="add-condition" onClick={() => replaceRows([...rows, initial("event.type", "")])}>
+            {ru ? "Добавить условие" : "Add condition"}
+          </button>
+        </>}
       </div>
 
       {/* Action Controls */}
-      <div
+      {isComplexPredicate ? <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+        {JSON.stringify(draftSpec.actions, null, 2)}
+      </pre> : <div
         className="card-subtle rules-card stack-xs"
         style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
       >
@@ -572,7 +597,7 @@ export function RuleSimpleEditorPanel({
             />
           </label>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

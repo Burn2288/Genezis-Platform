@@ -41,7 +41,7 @@ import {
   OfflineLimitedBanner,
 } from "../components/StateViews";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { RuleSimpleEditorPanel } from "../components/RuleSimpleEditorPanel";
+import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText } from "../components/RuleSimpleEditorPanel";
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
 import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
 
@@ -83,25 +83,13 @@ function cloneRuleSpec(spec: RuleSpec): RuleSpec {
 }
 
 function computeIsComplexPredicate(spec: RuleSpec): boolean {
-  const op =
-    typeof spec.predicate?.op === "string" ? spec.predicate.op.toLowerCase() : "";
-  if (
-    op === "all" ||
-    op === "any" ||
-    op === "not" ||
-    op === "regex" ||
-    op === "in" ||
-    op === "lt" ||
-    op === "lte"
-  ) {
-    return true;
-  }
-  if (!["event.type", "event.text", "fact.kind", "fact.count"].includes(spec.predicate?.field ?? "") ||
-      !["eq", "contains", "gt", "gte"].includes(op) ||
-      spec.actions.length !== 1 || !["warn", "review", "restrict"].includes(spec.actions[0]?.type)) {
-    return true;
-  }
-  return false;
+  return !simpleConditions(spec) || spec.actions.length !== 1 ||
+    !["warn", "review", "restrict"].includes(spec.actions[0]?.type);
+}
+
+// JSONB may reorder object keys. Keep operand types and argument order intact.
+function predicateKey(spec: RuleSpec): string {
+  return JSON.stringify(spec.predicate, ["op", "field", "value", "arg", "args"]);
 }
 
 function extractLatestSpec(
@@ -630,6 +618,7 @@ export function RulesView(props: RulesViewProps) {
           r.current_version === targetRuleVersion && r.resource_id === activeResourceId &&
           r.versions.some((v) => v.version === targetRuleVersion && v.state === "DRAFT" &&
             v.spec.trigger === canonicalSpec.trigger &&
+            predicateKey(v.spec) === predicateKey(canonicalSpec) &&
             v.spec.actions.length === canonicalSpec.actions.length &&
             v.spec.actions.every((action, i) => action.type === canonicalSpec.actions[i].type &&
               action.durationSeconds === canonicalSpec.actions[i].durationSeconds &&
@@ -1010,7 +999,8 @@ export function RulesView(props: RulesViewProps) {
                     type="button"
                     className="btn btn-primary touch-target"
                     data-testid="rule-draft-save-btn"
-                    disabled={mutating || isOffline}
+                    disabled={mutating || isOffline || (editorMode === "SIMPLE" &&
+                      !isComplexPredicate && invalidSimpleText(draftSpec))}
                     onClick={() => {
                       void handleSaveDraft();
                     }}
