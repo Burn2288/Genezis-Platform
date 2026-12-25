@@ -10,7 +10,7 @@ import type {
   HomeProjectSummary,
   ManagedResourceItem,
 } from "../api/types";
-import { useI18n } from "../i18n";
+import { useI18n, type Locale } from "../i18n";
 import { DEV26_SHELL_COPY_EN } from "../i18n/en";
 import { DEV26_SHELL_COPY_RU } from "../i18n/ru";
 import { useHome } from "../state/homeContext";
@@ -42,19 +42,55 @@ const operatorButton = {
   padding: "8px 12px",
 } as const;
 
-const operatorTabs: Record<SetupTabId, string> = {
-  projects: "Обзор",
-  resources: "Группа",
-  custody: "Токен бота",
-  binding: "Привязка бота",
-  lifecycle: "Управление ботом",
-};
-
-const actions = {
-  resources: "Добавить группу или проверить права бота",
-  custody: "Передать токен или проверить его сохранение",
-  binding: "Подготовить или активировать привязку",
-  lifecycle: "Заменить токен, перенести или отключить бота",
+const operatorCopy: Record<
+  Locale,
+  {
+    title: string;
+    sections: string;
+    tabs: Record<SetupTabId, string>;
+    actions: Record<Exclude<SetupTabId, "projects">, string>;
+    refreshing: string;
+    refresh: string;
+  }
+> = {
+  ru: {
+    title: "Настройки проекта",
+    sections: "Разделы настроек",
+    tabs: {
+      projects: "Обзор",
+      resources: "Группа",
+      custody: "Токен бота",
+      binding: "Привязка бота",
+      lifecycle: "Управление ботом",
+    },
+    actions: {
+      resources: "Добавить группу или проверить права бота",
+      custody: "Передать токен или проверить его сохранение",
+      binding: "Подготовить или активировать привязку",
+      lifecycle: "Заменить токен, перенести или отключить бота",
+    },
+    refreshing: "Обновляем…",
+    refresh: "Обновить данные",
+  },
+  en: {
+    title: "Project settings",
+    sections: DEV26_SHELL_COPY_EN.setupTabsLabel,
+    tabs: {
+      projects: "Overview",
+      resources: "Group",
+      custody: "Bot token",
+      binding: "Bot connection",
+      lifecycle: "Manage bot",
+    },
+    actions: {
+      resources: "Add a group or check bot permissions",
+      custody: "Submit a token or check if it was saved",
+      binding: "Prepare or activate the bot connection",
+      lifecycle: "Replace the token, transfer the bot or disconnect it",
+    },
+    refreshing: "Refreshing…",
+    refresh: "Refresh",
+  },
 };
 
 export interface SetupViewProps {
@@ -269,6 +305,7 @@ export function SetupView({
 
   if (operator) {
     const project = home.activeProject;
+    const copy = operatorCopy[locale];
     return (
       <section
         className="stack-md"
@@ -276,13 +313,13 @@ export function SetupView({
         aria-labelledby="setup-view-heading"
       >
         <h1 id="setup-view-heading" data-route-heading="true" tabIndex={-1}>
-          Настройки проекта
+          {copy.title}
         </h1>
         {project && activeTab !== "projects" && <strong>{project.name}</strong>}
         <div
           className="setup-tabs"
           role="tablist"
-          aria-label="Разделы настроек"
+          aria-label={copy.sections}
           data-testid="setup-tabs"
         >
           {tabs.map(({ id }) => {
@@ -306,7 +343,7 @@ export function SetupView({
                 }}
                 onClick={() => setActiveTab(id)}
               >
-                {operatorTabs[id]}
+                {copy.tabs[id]}
               </button>
             );
           })}
@@ -322,7 +359,7 @@ export function SetupView({
             <summary
               style={{ minHeight: 48, cursor: "pointer", fontWeight: 600 }}
             >
-              {actions[activeTab]}
+              {copy.actions[activeTab]}
             </summary>
             {panel}
           </details>
@@ -334,7 +371,7 @@ export function SetupView({
           disabled={syncing}
           onClick={() => void handleFullRefresh()}
         >
-          {syncing ? "Обновляем…" : "Обновить данные"}
+          {syncing ? copy.refreshing : copy.refresh}
         </button>
         {onBackHome && (
           <button
@@ -343,7 +380,7 @@ export function SetupView({
             data-testid="setup-back-home-btn"
             onClick={onBackHome}
           >
-            На главную
+            {shellCopy.setupBackHome}
           </button>
         )}
       </section>
