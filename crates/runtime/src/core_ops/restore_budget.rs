@@ -1801,6 +1801,9 @@ pub struct LaunchGatesReport {
     pub gates: Vec<LaunchGateEntry>,
     pub all_pilot_gates_ready: bool,
     pub blocking_gates: Vec<String>,
+    /// Includes prerequisites outside the seven authorization gates.
+    #[serde(default)]
+    pub production_blockers: Vec<String>,
     pub functional_runtime_status: String,
     pub pilot_production_status: String,
     pub achieved_level: String,
@@ -1864,8 +1867,17 @@ pub fn evaluate_launch_gates(inputs: &LaunchGateInputs) -> LaunchGatesReport {
     }
 
     let all_pilot_gates_ready = blocking_gates.is_empty();
-    let audits_complete = inputs.independent_audit_1_passed && inputs.independent_audit_2_passed;
-    let production_ready = inputs.functional_checks_passed && all_pilot_gates_ready && audits_complete;
+    let mut production_blockers = blocking_gates.clone();
+    for (name, passed) in [
+        ("functional_checks", inputs.functional_checks_passed),
+        ("independent_audit_1", inputs.independent_audit_1_passed),
+        ("independent_audit_2", inputs.independent_audit_2_passed),
+    ] {
+        if !passed {
+            production_blockers.push(name.to_owned());
+        }
+    }
+    let production_ready = production_blockers.is_empty();
 
     let functional_runtime_status = if inputs.functional_checks_passed {
         "FUNCTIONAL_RUNTIME_READY".to_owned()
@@ -1882,6 +1894,7 @@ pub fn evaluate_launch_gates(inputs: &LaunchGateInputs) -> LaunchGatesReport {
         gates,
         all_pilot_gates_ready,
         blocking_gates,
+        production_blockers,
         functional_runtime_status,
         pilot_production_status,
         achieved_level: "NONE".to_owned(),
@@ -2194,6 +2207,32 @@ mod tests {
         assert!(!over_report.within_cap);
         assert_eq!(over_report.over_cap_by_rub, 1);
         assert_eq!(over_report.status, "OVER_CAP_EXPANSION_PAUSED");
+    }
+
+    #[test]
+    fn ft28c_launch_cli_reports_missing_audit_even_with_all_permissions() {
+        let dir = temp_dir("ft28c");
+        let path = dir.join("gates.json");
+        let input = LaunchGateInputs {
+            functional_checks_passed: true,
+            operator_authorized: true,
+            region_authorized: true,
+            provider_authorized: true,
+            real_spend_authorized: true,
+            real_data_authorized: true,
+            pilot_live_admission_authorized: true,
+            external_effects_authorized: true,
+            independent_audit_1_passed: true,
+            independent_audit_2_passed: false,
+        };
+        fs::write(&path, serde_json::to_vec(&input).unwrap()).unwrap();
+        let out = crate::core_ops::cli_ops_launch_gates(&path);
+        fs::remove_dir_all(dir).unwrap();
+        assert_eq!(out.exit_code, 0);
+        let report: LaunchGatesReport = serde_json::from_str(&out.stdout).unwrap();
+        assert!(report.all_pilot_gates_ready);
+        assert_eq!(report.production_blockers, ["independent_audit_2"]);
+        assert!(!report.production_ready && !report.external_effects_enabled);
     }
 
     #[test]

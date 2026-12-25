@@ -14,7 +14,7 @@ use super::{
         SyntheticGlobalProfile, SyntheticSubmission, WatermarkState,
     },
     quorum,
-    register::{ConsumerLane, RETENTION_BACKUP_SECS},
+    register::{ConsumerLane, DataRegister},
     store::{self, ExternalControlStore, SnapshotStore},
 };
 use crate::authority::model::{AuthorityState, Status};
@@ -45,6 +45,10 @@ pub(crate) fn capture_synthetic_snapshot(
     now: i64,
 ) -> Result<Value, PrivacyError> {
     store::validate_opaque_id(snapshot_id)?;
+    let horizon = DataRegister::backup_deadline(now).ok_or(PrivacyError::InvalidRequest)?;
+    if ext.snapshot_sha256.contains_key(snapshot_id) {
+        return Err(PrivacyError::IdempotencyConflict);
+    }
     let snapshot = SyntheticPgSnapshot {
         snapshot_id: snapshot_id.to_owned(),
         captured_at: now,
@@ -55,12 +59,14 @@ pub(crate) fn capture_synthetic_snapshot(
     let snapshot_sha256 = store::sha256_hex(&bytes);
     SnapshotStore::write_snapshot(storage_root, snapshot_id, &bytes)?;
 
-    let horizon = now.saturating_add(RETENTION_BACKUP_SECS);
-    ext.restore_horizon_ts = Some(
+    let mut next = ext.clone();
+    next.snapshot_sha256.insert(snapshot_id.to_owned(), snapshot_sha256.clone());
+    next.restore_horizon_ts = Some(
         ext.restore_horizon_ts
             .map_or(horizon, |prev| prev.max(horizon)),
     );
-    ExternalControlStore::save(storage_root, ext)?;
+    ExternalControlStore::save(storage_root, &next)?;
+    *ext = next;
 
     Ok(json!({
         "snapshot_id": snapshot_id,
@@ -212,10 +218,24 @@ pub(crate) fn restore_from_snapshot(
     now: i64,
 ) -> Result<(ExternalPrivacyControlState, Value), PrivacyError> {
     store::validate_opaque_id(snapshot_id)?;
+    // Verify against the independent journal before replacing either primary state.
+    lock_barrier(privacy);
+    let mut ext = ExternalControlStore::load_strict(storage_root)?;
     let bytes = SnapshotStore::read_snapshot(storage_root, snapshot_id)?;
+    if ext.snapshot_sha256.get(snapshot_id) != Some(&store::sha256_hex(&bytes)) {
+        return Err(PrivacyError::InvalidState);
+    }
     let snap: SyntheticPgSnapshot =
         serde_json::from_slice(&bytes).map_err(|_| PrivacyError::StorageUnavailable)?;
-    if snap.snapshot_id != snapshot_id {
+    if snap.snapshot_id != snapshot_id || snap.captured_at > now {
+        return Err(PrivacyError::InvalidState);
+    }
+    let deadline = DataRegister::backup_deadline(snap.captured_at)
+        .ok_or(PrivacyError::InvalidState)?;
+    if now >= deadline {
+        return Err(PrivacyError::Expired);
+    }
+    if ext.restore_horizon_ts.is_none_or(|horizon| horizon < deadline) {
         return Err(PrivacyError::InvalidState);
     }
 
@@ -228,9 +248,11 @@ pub(crate) fn restore_from_snapshot(
 
     // Genuinely roll back primary PG state to snapshot contents.
     *authority = snap.authority;
+    let unknown = std::mem::take(&mut privacy.jobs.unknown_effect_ids);
     *privacy = snap.privacy;
+    privacy.jobs.unknown_effect_ids.extend(unknown);
 
-    // Immediately lock barrier before loading external control (ignore any
+    // Reapply the lock after replacing primary state (ignore any
     // snapshot ready_acknowledged: true or Normal status).
     privacy.restore_barrier.status = RestoreBarrierStatus::RestoreLocked;
     privacy.restore_barrier.ready_acknowledged = false;
@@ -238,9 +260,6 @@ pub(crate) fn restore_from_snapshot(
     privacy.restore_barrier.applied_watermark_ids.clear();
     privacy.restore_barrier.required_restore_targets.clear();
     privacy.restore_barrier.last_transition_at = Some(now);
-
-    // Strictly require external control journal; fail closed if absent/corrupt.
-    let mut ext = ExternalControlStore::load_strict(storage_root)?;
 
     let next_restore_gen = ext
         .current_restore_generation
@@ -721,6 +740,42 @@ mod tests {
         ));
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn ft28c_registered_snapshot_is_bound_to_bytes_and_retention() {
+        let root = temp_root("ft28c");
+        let mut privacy = PrivacyState::default();
+        let mut authority = AuthorityState::default();
+        let mut ext = ExternalControlStore::load_or_init(&root, 1).unwrap();
+        let now = 1_700_000_000;
+        let id = "ft28c";
+        let receipt = capture_synthetic_snapshot(&privacy, &authority, &root, id, &mut ext, now)
+            .unwrap();
+        assert_eq!(receipt["snapshot_sha256"], ext.snapshot_sha256[id]);
+        assert_eq!(ext.restore_horizon_ts, Some(now + 30 * 86_400));
+        assert_eq!(
+            capture_synthetic_snapshot(&privacy, &authority, &root, id, &mut ext, now),
+            Err(PrivacyError::IdempotencyConflict)
+        );
+        let mut bytes = SnapshotStore::read_snapshot(&root, id).unwrap();
+        privacy.jobs.unknown_effect_ids.insert("keep".into());
+        let expired = restore_from_snapshot(&mut privacy, &mut authority, &root, id, now + 30 * 86_400);
+        assert_eq!(expired.unwrap_err(), PrivacyError::Expired);
+        bytes.push(b' ');
+        SnapshotStore::write_snapshot(&root, id, &bytes).unwrap();
+        let changed = restore_from_snapshot(&mut privacy, &mut authority, &root, id, now + 1);
+        assert_eq!(changed.unwrap_err(), PrivacyError::InvalidState);
+        assert!(privacy.jobs.unknown_effect_ids.contains("keep"));
+        assert_eq!(privacy.restore_barrier.status, RestoreBarrierStatus::RestoreLocked);
+        assert!(!privacy.restore_barrier.ready_acknowledged);
+        bytes.pop();
+        SnapshotStore::write_snapshot(&root, id, &bytes).unwrap();
+        let (_, report) = restore_from_snapshot(&mut privacy, &mut authority, &root, id, now + 2)
+            .unwrap();
+        assert_eq!(report["status"], "RESTORE_LOCKED");
+        assert!(privacy.jobs.unknown_effect_ids.contains("keep"));
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
