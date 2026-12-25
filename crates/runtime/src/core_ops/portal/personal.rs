@@ -1,0 +1,383 @@
+//! Personal operator self-service. Only the browser resolves the current
+//! project session from its parent cookie, under the same aggregate lock.
+use super::*;
+use crate::{
+    core_ops::ft_projects,
+    identity::{
+        session::{SessionPurpose, SessionScopeKind},
+        store::{DbUtc, IdentityUnitOfWork},
+    },
+    mfa::{MfaState, shared::VerifiedActor},
+};
+
+const SELF: [PortalCapability; 2] = [
+    PortalCapability::PortalProfileSelf,
+    PortalCapability::PortalHandleSelf,
+];
+const PROJECTION: &str = "CR-19.portal.projection.v1";
+
+fn denied() -> PortalError {
+    PortalError::forbidden("PERSONAL_SELF_REQUIRED")
+}
+
+fn verify(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    tenant: &str,
+    subject: &str,
+) -> Result<(), PortalError> {
+    if !actor.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || actor.purpose() != SessionPurpose::Standard
+        || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.ensure_current(clock.value()).is_err()
+        || actor.tenant_id() != Some(tenant)
+        || actor.subject_id() != subject
+        || !ft_projects::is_personal_project(state, tenant)
+    {
+        return Err(denied());
+    }
+    let now = clock.value().timestamp();
+    ft_projects::verify_personal(state, subject, tenant, actor.audience(), now)
+        .map_err(|_| denied())?;
+    authz::ensure_tenant_visible(&state.authority, &state.portal, tenant, subject, now)
+}
+
+// The home projection only consults capabilities and OP eligibility. Preserve
+// existing actions and keep this additional view out of the persisted state.
+pub(crate) fn home(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    req: &Value,
+    subject: &str,
+) -> Option<PortalState> {
+    let tenant = req.pointer("/scope/tenant_id")?.as_str()?;
+    verify(state, actor, uow, clock, tenant, subject).ok()?;
+    if req.pointer("/input/community_id")?.as_str()?
+        != state.ux_home.projects.get(tenant)?.community_id
+    {
+        return None;
+    }
+    Some(home_view(&state.portal, tenant, subject))
+}
+
+fn home_view(portal: &PortalState, tenant: &str, subject: &str) -> PortalState {
+    let mut view = PortalState::default();
+    let key = PortalState::cap_key(tenant, subject);
+    if let Some(existing) = portal.capabilities.get(&key) {
+        view.capabilities.insert(key, existing.clone());
+    }
+    if portal.is_op_actor(subject) {
+        view.op_actors.insert(subject.to_owned());
+    }
+    view.grant_capabilities(tenant, subject, &SELF);
+    view
+}
+
+pub(crate) fn dispatch(
+    command: &str,
+    state: &mut MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    req: &Value,
+    parent: &PortalContext<'_>,
+) -> Result<PortalOutcome, PortalError> {
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    verify(state, actor, uow, clock, tenant, parent.subject_id)?;
+    let ctx = PortalContext {
+        subject_id: actor.subject_id(),
+        session_id: actor.session_id(),
+        session_purpose: "STANDARD",
+        session_expires_at_secs: actor.not_after().timestamp(),
+        audience_bot_id: actor.audience(),
+        now_secs: clock.value().timestamp(),
+        ..parent.clone()
+    };
+    run(command, state, tenant, &ctx, req)
+}
+
+fn run(
+    command: &str,
+    state: &mut MfaState,
+    tenant: &str,
+    ctx: &PortalContext<'_>,
+    req: &Value,
+) -> Result<PortalOutcome, PortalError> {
+    if req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || req.get("security_references").is_some()
+    {
+        return Err(denied());
+    }
+    let subject = ctx.subject_id;
+    let profile = state.portal.profiles.get(subject);
+    let local = profile.filter(|p| p.subject_id == subject && p.tenant_id == tenant);
+    match command {
+        PROJECTION => {
+            let id = req["request_id"]
+                .as_str()
+                .filter(|s| is_valid_opaque_id(s))
+                .ok_or_else(denied)?;
+            let mut expected = json!({"request_id":id,"scope":req["scope"]});
+            if req.get("input").is_some() {
+                expected["input"] = json!({});
+            }
+            if *req != expected {
+                return Err(denied());
+            }
+            let handles: Vec<_> = state
+                .portal
+                .handles
+                .values()
+                .filter(|h| {
+                    h.tenant_id.as_deref() == Some(tenant)
+                        && h.owner_subject_id.as_deref() == Some(subject)
+                        && h.state == HandleState::Claimed
+                })
+                .map(|h| handle_record_to_wire(h, true))
+                .collect();
+            return Ok(PortalOutcome::read_only(wrap_ok(
+                id,
+                json!({
+                    "tenant_id":tenant,"subject_id":subject,"uid_active":true,
+                    "own_profile":local.filter(|p|!p.deleted).map(profile_to_wire),
+                    "handle_records":handles,"state_version":state.portal.version.max(1),
+                    "permitted_actions":SELF.map(|c|c.as_str())
+                }),
+                ctx.correlation_id,
+            )));
+        }
+        "CR-15.profile.create.v1"
+        | "CR-15.profile.read.v1"
+        | "CR-15.profile.update.v1"
+        | "CR-15.profile.publish.v1"
+        | "CR-15.profile.unpublish.v1"
+        | "CR-15.profile.delete.v1" => {
+            if profile.is_some() && local.is_none() {
+                return Err(denied());
+            }
+        }
+        "CR-16.handle.availability.v1" | "CR-16.handle.claim.v1" => {}
+        "CR-16.handle.release.v1" => {
+            let key = model::normalize_global_handle(
+                req["input"]["handle"].as_str().ok_or_else(denied)?,
+            )?;
+            // The handler checks ownership after idempotency (release clears owner).
+            if state.portal.handles.get(&key).is_none_or(|h| {
+                h.tenant_id.as_deref() != Some(tenant) || h.normalized_handle != key
+            }) {
+                return Err(denied());
+            }
+        }
+        _ => return Err(denied()),
+    }
+    // No await or early return between installing and restoring the exact
+    // capability entry. The browser only writes the aggregate after return.
+    let key = PortalState::cap_key(tenant, subject);
+    let previous = state
+        .portal
+        .capabilities
+        .insert(key.clone(), SELF.into_iter().collect());
+    let result = dispatch_portal_contract(command, state, ctx, req);
+    if let Some(caps) = previous {
+        state.portal.capabilities.insert(key, caps);
+    } else {
+        state.portal.capabilities.remove(&key);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const TENANT: &str = "ft-project-test";
+    const OWNER: &str = "owner";
+    fn ctx() -> PortalContext<'static> {
+        PortalContext {
+            subject_id: OWNER,
+            session_id: "session",
+            session_purpose: "STANDARD",
+            session_expires_at_secs: 200,
+            audience_bot_id: "bot",
+            locale: "ru",
+            correlation_id: "corr",
+            now_secs: 100,
+            idempotency_key: None,
+            expected_version: None,
+            security_references: None,
+        }
+    }
+    fn request(input: Value) -> Value {
+        json!({"request_id":"request","scope":{"kind":"TENANT","tenant_id":TENANT},"input":input})
+    }
+    fn call(s: &mut MfaState, cmd: &str, input: Value, version: u64) -> Result<Value, PortalError> {
+        let before = s.portal.capabilities.clone();
+        let mut r = request(input);
+        if version > 0 {
+            r["idempotency_key"] = json!(format!("key-{version}"));
+            r["expected_version"] = json!(version);
+        }
+        let out = run(cmd, s, TENANT, &ctx(), &r);
+        assert_eq!(s.portal.capabilities, before);
+        out.map(|o| o.envelope["result"].clone())
+    }
+    #[test]
+    fn self_lifecycle_keeps_contract_checks_and_restores_grants() {
+        let s = &mut MfaState::default();
+        let create = "CR-15.profile.create.v1";
+        let read = "CR-15.profile.read.v1";
+        assert!(call(s, create, json!({"notice_version":"v1","opt_in":false}), 1).is_err());
+        call(s, create, json!({"notice_version":"v1","opt_in":true}), 1).unwrap();
+        assert_eq!(
+            call(s, read, json!({}), 0).unwrap()["own_profile"]["visibility"],
+            "PRIVATE"
+        );
+        assert!(dispatch_portal_contract(read, s, &ctx(), &request(json!({}))).is_err());
+        s.portal
+            .grant_capabilities(TENANT, OWNER, &[PortalCapability::PortalRead]);
+        let update = "CR-15.profile.update.v1";
+        assert!(call(s, update, json!({"display_name":"Alice"}), 9).is_err());
+        call(s, update, json!({"display_name":"Alice"}), 1).unwrap();
+        call(
+            s,
+            "CR-15.profile.publish.v1",
+            json!({"visibility":"COMMUNITY","published_fields":["display_name"]}),
+            2,
+        )
+        .unwrap();
+        call(s, "CR-15.profile.unpublish.v1", json!({}), 3).unwrap();
+        call(
+            s,
+            "CR-15.profile.delete.v1",
+            json!({"reason_code":"USER_REQUEST","confirmation_ref":"confirm"}),
+            4,
+        )
+        .unwrap();
+        assert!(call(s, read, json!({}), 0).unwrap()["own_profile"].is_null());
+    }
+    #[test]
+    fn own_projection_and_handle_fences() {
+        let s = &mut MfaState::default();
+        let release = "CR-16.handle.release.v1";
+        let handle = json!({"handle":"@Alice"});
+        let input = json!({"handle":"@Alice","generation":1});
+        call(s, "CR-16.handle.availability.v1", handle.clone(), 0).unwrap();
+        call(s, "CR-16.handle.claim.v1", handle, 1).unwrap();
+        let view = call(s, PROJECTION, json!({}), 0).unwrap();
+        assert_eq!(
+            view["permitted_actions"],
+            json!(["portal.profile.self", "portal.handle.self"])
+        );
+        assert_eq!(view["handle_records"].as_array().unwrap().len(), 1);
+        assert!(view.get("audit_log").is_none() && view.get("tickets").is_none());
+        for (owner, tenant) in [(OWNER, "other"), ("other", TENANT)] {
+            let h = s.portal.handles.get_mut("alice").unwrap();
+            h.tenant_id = Some(tenant.into());
+            h.owner_subject_id = Some(owner.into());
+            assert_eq!(
+                call(s, PROJECTION, json!({}), 0).unwrap()["handle_records"],
+                json!([])
+            );
+            assert!(call(s, release, input.clone(), 1).is_err());
+        }
+        s.portal.handles.get_mut("alice").unwrap().owner_subject_id = Some(OWNER.into());
+        call(s, release, input.clone(), 1).unwrap();
+        call(s, release, input, 1).unwrap();
+        assert_eq!(s.portal.handles["alice"].state, HandleState::Quarantined);
+    }
+    #[test]
+    fn reject_foreign_profile_and_privileged_or_ambiguous_requests() {
+        let s = &mut MfaState::default();
+        call(
+            s,
+            "CR-15.profile.create.v1",
+            json!({"notice_version":"v1","opt_in":true}),
+            1,
+        )
+        .unwrap();
+        s.portal.profiles.get_mut(OWNER).unwrap().tenant_id = "other".into();
+        let before = s.portal.clone();
+        assert!(call(s, PROJECTION, json!({}), 0).unwrap()["own_profile"].is_null());
+        for cmd in [
+            "CR-15.profile.read.v1",
+            "CR-15.profile.lookup.v1",
+            "CR-16.handle.reissue.review.v1",
+            "CR-14.op.case.open.v1",
+        ] {
+            assert_eq!(call(s, cmd, json!({}), 0).unwrap_err().status, 403);
+        }
+        for field in [
+            "community_id",
+            "target_subject_id",
+            "handle_query",
+            "now_secs",
+        ] {
+            assert!(call(s, PROJECTION, json!({(field):"other"}), 0).is_err());
+        }
+        let mut req = request(json!({}));
+        req["scope"]["tenant_id"] = json!("other");
+        assert!(run(PROJECTION, s, TENANT, &ctx(), &req).is_err());
+        assert_eq!(s.portal, before);
+    }
+
+    #[test]
+    fn home_adds_only_the_two_self_actions_to_the_verified_pair() {
+        use crate::core_ops::{browser_session, home_projection};
+        let mut s = MfaState::default();
+        browser_session::ensure_synthetic_dev25_fixtures(&mut s);
+        let tenant = "proj-alpha";
+        let subject = "subj-dev25-owner";
+        s.portal = PortalState::default();
+        s.portal
+            .grant_capabilities(tenant, subject, &[PortalCapability::PortalSupportSelf]);
+        let view = home_view(&s.portal, tenant, subject);
+        let actions = |portal: &PortalState| {
+            let out = home_projection::handle_home_read_with_all_domains_and_portal(
+                &s.ux_home,
+                &s.onboarding,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some(portal),
+                &s.authority,
+                Some(subject),
+                Some("ru"),
+                &json!({
+                    "request_id":"home","scope":{"kind":"TENANT","tenant_id":tenant},
+                    "input":{"community_id":"comm-alpha"}
+                }),
+                model::DEV36_SEED_TS_SECS,
+            )
+            .unwrap();
+            out["result"]["permitted_actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|a| a["command_id"].as_str())
+                .filter(|a| a.starts_with("portal."))
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(actions(&s.portal), ["portal.support.self"]);
+        assert_eq!(
+            actions(&view),
+            [
+                "portal.handle.self",
+                "portal.profile.self",
+                "portal.support.self"
+            ]
+        );
+        for cap in SELF {
+            assert!(!view.has_capability("other", subject, cap));
+            assert!(!view.has_capability(tenant, "other", cap));
+        }
+    }
+}
