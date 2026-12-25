@@ -38,55 +38,83 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
   const [name, rename] = useState(project.name);
   const [description, describe] = useState(project.description ?? "");
   if (project.description === undefined) return null;
-  if (!editing || !editable) return (
-    <>
-      <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-        {project.description || (ru ? "Описание пока не добавлено." : "No description yet.")}
-      </p>
-      {project.recent_events && (
-        <details>
-          <summary>{ru ? "Последние события" : "Recent events"}</summary>
-          <ol>
-            {project.recent_events.map(({ at, kind }, index) => (
-              <li key={index}>
-                {eventLabels[kind][ru ? 0 : 1]} · <time dateTime={new Date(at * 1000).toISOString()}>
-                  {new Date(at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}
-                </time>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-      {project.problem_resources && project.state === "ACTIVE" && (
-        <section>
-          <h3>{ru ? "Проблемные ресурсы" : "Resources needing attention"}</h3>
-          {!project.problem_resources.length && <p>{ru ? "Проблем не обнаружено." : "No issues found."}</p>}
-          {project.problem_resources.map(({ name, reason, group }, index) => (
-            <details key={index}>
-              <summary>{name} · {reason === "rights"
-                ? (ru ? "Недостаточно прав" : "Insufficient permissions")
-                : (ru ? "Проверка не подтверждена" : "Check unconfirmed")}</summary>
-              <p>{ru
-                ? "Проверьте, что бот назначен администратором и может приглашать участников."
-                : "Check that the bot is an administrator and can invite members."}</p>
-              {group && editable && <>
-                <p>{ru ? "В подключениях выберите группу" : "In connections, select"} «{name}».</p>
-                <button type="button" disabled={busy} onClick={connection}>
-                  {ru ? "К подключению группы" : "Go to group connection"}
-                </button>
-              </>}
-            </details>
-          ))}
-        </section>
-      )}
-      {editable && (
-        <button className="at-link" type="button" disabled={busy} onClick={() => edit(true)}>
-          {ru ? "Редактировать проект" : "Edit project"}
-        </button>
-      )}
-    </>
-  );
+  const problems = project.problem_resources;
+  const total = "resource_count" in project ? project.resource_count : undefined;
+  const rights = problems?.filter(r => r.reason === "rights").length;
   const unchanged = name.trim() === project.name && description.trim() === project.description;
+  if (!editing || !editable) {
+    const card = (
+      <>
+        {project.state === "ACTIVE" && problems && rights !== undefined && (
+          <section data-testid="project-statistics">
+            <h3>{ru ? "Статистика проекта" : "Project statistics"}</h3>
+            {typeof total === "number" && Number.isSafeInteger(total) && total >= problems.length &&
+              <p>{ru ? "Ресурсы (кроме отключённых)" : "Resources excluding disabled ones"} · {total}</p>}
+            <p>{ru ? "Требуют внимания" : "Need attention"} · {problems.length}</p>
+            <ul>
+              <li>{ru ? "Недостаточно прав" : "Insufficient permissions"} · {rights}</li>
+              <li>{ru ? "Проверка не подтверждена" : "Unconfirmed checks"} · {problems.length - rights}</li>
+            </ul>
+          </section>
+        )}
+        <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {project.description || (ru ? "Описание пока не добавлено." : "No description yet.")}
+        </p>
+        {project.recent_events && (
+          <details>
+            <summary>{ru ? "Последние события" : "Recent events"}</summary>
+            <ol>
+              {project.recent_events.map(({ at, kind }, index) => (
+                <li key={index}>
+                  {eventLabels[kind][ru ? 0 : 1]} · <time dateTime={new Date(at * 1000).toISOString()}>
+                    {new Date(at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+        {project.problem_resources && project.state === "ACTIVE" && (
+          <section>
+            <h3>{ru ? "Проблемные ресурсы" : "Resources needing attention"}</h3>
+            {!project.problem_resources.length && <p>{ru ? "В списке нет отмеченных проблем." : "No issues flagged."}</p>}
+            {project.problem_resources.map(({ name, reason, group }, index) => (
+              <details key={index}>
+                <summary>{name} · {reason === "rights"
+                  ? (ru ? "Недостаточно прав" : "Insufficient permissions")
+                  : (ru ? "Проверка не подтверждена" : "Check unconfirmed")}</summary>
+                <p>{reason === "unconfirmed"
+                  ? (ru ? "Повторите проверку ресурса в подключениях." : "Recheck the resource in connections.")
+                  : ru ? "Проверьте, что бот назначен администратором и может приглашать участников."
+                  : "Check that the bot is an administrator and can invite members."}</p>
+                {group && editable && <>
+                  <p>{ru ? "В подключениях выберите группу" : "In connections, select"} «{name}».</p>
+                  <button type="button" disabled={busy} onClick={connection}>
+                    {ru ? "К подключению группы" : "Go to group connection"}
+                  </button>
+                </>}
+              </details>
+            ))}
+          </section>
+        )}
+        {editable && (
+          <button className="at-link" type="button" disabled={busy} onClick={() => edit(true)}>
+            {ru ? "Редактировать проект" : "Edit project"}
+          </button>
+        )}
+      </>
+    );
+    if (project.state !== "ACTIVE" || !problems) return card;
+    return (
+      <details style={{ overflowWrap: "anywhere" }}>
+        <summary style={{ cursor: "pointer", fontSize: 14 }}>
+          {ru ? "Статистика" : "Statistics and details"}
+          {problems.length > 0 && (ru ? " · Проблемных — " : " · Need attention — ") + problems.length}
+        </summary>
+        {card}
+      </details>
+    );
+  }
   return (
     <form style={{ display: "grid", gap: 12 }} onSubmit={(e) => {
       e.preventDefault();

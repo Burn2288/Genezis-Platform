@@ -640,6 +640,18 @@ pub(crate) async fn execute(
             let Some(id) = item["project_id"].as_str() else { continue };
             if verify_personal(&locked.state, current.subject_id(), id, &current.record().audience, now).is_ok() {
                 let version = locked.state.authority.projects.get(id).ok_or(DENIED)?.version;
+                // Match card::activity's scope, only for an authorized active card.
+                if item["problem_resources"].is_array() {
+                    let count = locked.state.management_ops.resources.iter().filter(|(key, r)| {
+                        r.resource_id == key.as_str() && r.tenant_id == id
+                            && Some(r.community_id.as_str()) == item["community_id"].as_str()
+                            && locked.state.authority.resources.get(*key).is_some_and(|a| {
+                                a.id == key.as_str() && a.project_id == id
+                                    && a.status != crate::authority::model::ResourceStatus::Disabled
+                            })
+                    }).count();
+                    item["resource_count"] = json!(count);
+                }
                 item["authority_version"] = json!(version);
                 item["connection_assurance"] = json!("DEVICE_ED25519_V1");
             }
