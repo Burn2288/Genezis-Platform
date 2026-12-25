@@ -139,6 +139,10 @@ def check(browser, width):
         manage.click()
         expect(main.get_by_role('heading', name=CLUB, exact=True)).to_be_visible()
         expect(main.get_by_role('button', name='Команда', exact=True)).to_be_visible()
+        before = len(reads)
+        page.go_back()
+        expect(manage).to_be_visible()
+        assert reads[before:] == [A], reads
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         navigate('Профиль')
         expect(main.get_by_role('button', name=CLUB, exact=True)).to_be_visible()

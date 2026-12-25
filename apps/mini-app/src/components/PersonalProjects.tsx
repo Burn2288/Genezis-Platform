@@ -134,6 +134,7 @@ export type ProjectEntry = {
 
 export function PersonalProjects({
   managementLink,
+  resumeWizard,
   home,
   onDraftSelection,
   setup,
@@ -147,6 +148,7 @@ export function PersonalProjects({
 }: {
   onDraftSelection?: (name: string | null) => void;
   managementLink?: (projectId: string, communityId: string) => ReactNode;
+  resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string };
   setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
@@ -169,7 +171,7 @@ export function PersonalProjects({
   const [activating, setActivating] = useState(false);
   const [advancedOpened, setAdvancedOpened] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
-  async function run(cmd: Command) {
+  async function run(cmd: Command, restore = false) {
     if (inFlight.current) return;
     const controller = new AbortController();
     inFlight.current = controller;
@@ -255,7 +257,14 @@ export function PersonalProjects({
         rename("");
         list();
       }
-      if (cmd.op === "list") show(false);
+      if (cmd.op === "list") {
+        const current = restore && resumeWizard && next.projects.find((p) =>
+          p.project_id === next.selected_project_id && p.project_id === resumeWizard.id &&
+          p.community_id === resumeWizard.community && p.state === "ACTIVE" &&
+          p.connection_assurance === "DEVICE_ED25519_V1");
+        if (current) setOpened(current.project_id);
+        show(Boolean(current));
+      }
     } catch (e) {
       if (!controller.signal.aborted) {
         set(null);
@@ -275,7 +284,7 @@ export function PersonalProjects({
     let live = true;
     if (!initial)
       queueMicrotask(() => {
-        if (live) void run({ op: "list" });
+        if (live) void run({ op: "list" }, true);
       });
     return () => {
       live = false;

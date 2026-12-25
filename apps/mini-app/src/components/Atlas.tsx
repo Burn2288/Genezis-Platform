@@ -324,6 +324,15 @@ function AtlasContent({
   // Atlas is keyed by subject and session. Consume a snapshot only on the
   // immediate navigation, never when returning via browser history.
   const [entry, setEntry] = useState<ProjectEntry | null>(null);
+  // Only the history entry that opened management can resume this wizard.
+  // Keep identifiers in this session, never in the URL or browser history.
+  const wizard = useRef<{ marker: string; id: string; community: string } | null>(null);
+  const origin = wizard.current;
+  const returning = kind === "projects" && origin && typeof window !== "undefined" &&
+    window.history.state?.ftWizard === origin.marker ? origin : null;
+  useLayoutEffect(() => {
+    if (kind === "projects") wizard.current = null;
+  }, [route]);
   // Selecting a draft does not create a tenant session. The previous personal
   // workspace can still be in the home snapshot until activation completes.
   const [draftName, setDraftName] = useState<string | null>(null);
@@ -572,10 +581,18 @@ function AtlasContent({
           onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
           onActivated={home.selectProject}
+          resumeWizard={manage && active?.state === "ACTIVE" && returning &&
+            returning.id === active.project_id && returning.community === active.community_id
+            ? returning : null}
           managementLink={(id, communityId) =>
             manage && active?.state === "ACTIVE" &&
             active.project_id === id && active.community_id === communityId
-              ? link("workspace", copy.manageProject)
+              ? <button type="button" onClick={() => {
+                  const marker = crypto.randomUUID();
+                  window.history.replaceState({...window.history.state, ftWizard: marker}, "");
+                  wizard.current = {marker, id, community: communityId};
+                  go({kind: "workspace"});
+                }}>{copy.manageProject}</button>
               : null
           }
           create={kind === "create"}
