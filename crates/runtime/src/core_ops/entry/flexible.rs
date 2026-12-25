@@ -376,7 +376,7 @@ pub fn handle_restriction_apply(
         proof_id,
         cause_root_id: Some(restriction_id.clone()),
         deadline_secs: Some(until_secs),
-        reason_code: Some("RESTRICTION_APPLIED".to_owned()),
+        reason_code: Some("RESTRICTION_APPLY_PLANNED".to_owned()),
         // IN_FORCE is the local decision. No external dispatch occurred here.
         state: EntryOperationState::Queued,
         dispatched_at_secs: None,
@@ -541,6 +541,25 @@ pub fn handle_restriction_lift(
         return Err(EntryError::version_conflict("RESTRICTION_VERSION_CONFLICT"));
     }
 
+    // Invalidate only this decision's unsent plan. Preserve dispatched attempts
+    // and independent restrictions, including those for the same member.
+    if let Some(plan) = entry.operations.get_mut(&existing.apply_operation_id) {
+        if plan.tenant_id != tenant_id || plan.resource_id != existing.resource_id
+            || plan.intent_id != existing.id || plan.id != existing.apply_operation_id
+        {
+            return Err(EntryError::invalid_state("RESTRICTION_PLAN_MISMATCH"));
+        }
+        if plan.command_id == "restrictChatMember"
+            && plan.state == EntryOperationState::Queued && plan.dispatched_at_secs.is_none()
+        {
+            plan.state = EntryOperationState::Superseded;
+            plan.reason_code = Some("SUPERSEDED_BY_LIFT".to_owned());
+            plan.version = plan.version.saturating_add(1);
+            plan.updated_at_secs = ctx.now_secs;
+            plan.observed_at_secs = ctx.now_secs;
+        }
+    }
+
     let operation_id = fresh_id(entry, "op-entry");
     let new_version = existing.version.saturating_add(1);
     let proof_id = req
@@ -570,18 +589,13 @@ pub fn handle_restriction_lift(
         proof_id,
         cause_root_id: Some(existing.id.clone()),
         deadline_secs: None,
-        reason_code: Some("RESTRICTION_LIFTED".to_owned()),
-        state: EntryOperationState::Confirmed,
-        dispatched_at_secs: Some(ctx.now_secs),
+        reason_code: Some("RESTRICTION_LIFT_PLANNED".to_owned()),
+        state: EntryOperationState::Queued,
+        dispatched_at_secs: None,
         observed_at_secs: ctx.now_secs,
         telegram_observation: ObservationPresence::Unknown,
         local_decision_ref: Some(existing.id.clone()),
-        summary: format!(
-            "Synthetic lift for restriction {} ({}): {}",
-            existing.id,
-            existing.cause.as_str(),
-            reason
-        ),
+        summary: "Lift recorded locally; recompute effective permissions before dispatch".to_owned(),
     };
     entry.operations.insert(operation_id.clone(), operation);
 
@@ -1119,6 +1133,48 @@ mod tests {
             "idempotency_key": idem,
             "expected_version": expected_version,
         })
+    }
+
+    #[test]
+    fn ft1906_07_09_local_lift_supersedes_only_its_pending_apply() {
+        use crate::core_ops::{entry::operations, moderation::effective::evaluate_effective_subject};
+        let (auth, mgmt, _, mut entry) = seeded();
+        let now = DEV29_SEED_TS_SECS + 100;
+        let ctx = make_ctx("subj-dev25-owner", now);
+        let subject = "subj-dev25-applicant";
+        let mut apply = |cause, key| {
+            let req = apply_req("proj-alpha", RESOURCE_ALPHA_PRIMARY, subject, cause, key, 1);
+            handle_restriction_apply(&auth, &mut entry, &ctx, &req).unwrap().envelope
+        };
+        let first = apply("MANUAL", "ft19-first");
+        let second = apply("SPAM", "ft19-second");
+        let id = first["result"]["restriction_id"].as_str().unwrap();
+        let op = first["result"]["operation_id"].as_str().unwrap();
+        let other = second["result"]["operation_id"].as_str().unwrap();
+        let read = |state: &EntryControlState, key: &str| {
+            let req = json!({"request_id":"ft19-read", "scope":{"kind":"TENANT",
+                "tenant_id":"proj-alpha","resource_id":RESOURCE_ALPHA_PRIMARY},
+                "input":{"operation_id":key}});
+            operations::handle_operation_read_unified(&auth, &mgmt, state, &ctx, &req)
+                .unwrap().envelope["result"]["state"].clone()
+        };
+        assert_eq!(read(&entry, op), "QUEUED");
+        let req = lift_req("proj-alpha", id, "ft19-lift", 1);
+        let lifted = handle_restriction_lift(&auth, &mut entry, &ctx, &req).unwrap();
+        let lift = lifted.envelope["result"]["operation_id"].as_str().unwrap();
+        assert_eq!(read(&entry, op), "SUPERSEDED");
+        for key in [lift, other] {
+            assert_eq!(read(&entry, key), "QUEUED");
+            assert!(entry.operations[key].dispatched_at_secs.is_none());
+            assert_eq!(entry.operations[key].telegram_observation, ObservationPresence::Unknown);
+        }
+        let effective = evaluate_effective_subject(&entry, &Default::default(), "proj-alpha",
+            RESOURCE_ALPHA_PRIMARY, subject, now);
+        assert!(!effective.active_restriction_ids.iter().any(|item| item == id));
+        assert!(effective.active_restriction_ids.contains(&entry.operations[other].intent_id));
+        let before = entry.clone();
+        assert!(!handle_restriction_lift(&auth, &mut entry, &ctx, &req).unwrap().mutated);
+        assert_eq!(entry, before);
     }
 
     #[test]
