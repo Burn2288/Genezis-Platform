@@ -233,7 +233,7 @@ fn route(update: &Value, chat: i64) -> Result<Route> {
     }
     Ok(kind)
 }
-fn confirmed(message: &Value, bot: u64, chat: i64) -> Option<i64> {
+fn confirmed(message: &Value, bot: u64, chat: i64, expected_reply: &str) -> Option<i64> {
     if message["chat"]["id"].as_i64() != Some(chat)
         || !matches!(
             message["chat"]["type"].as_str(),
@@ -242,7 +242,7 @@ fn confirmed(message: &Value, bot: u64, chat: i64) -> Option<i64> {
         || message["from"]["id"].as_u64() != Some(bot)
         || message["from"]["is_bot"] != true
         || !message["date"].as_i64().is_some_and(|d| d > 0)
-        || !message["text"].is_string()
+        || message["text"].as_str() != Some(expected_reply)
     {
         return None;
     }
@@ -286,7 +286,7 @@ fn send(
                 .client
                 .send_message(token, t.chat_id, &t.reply, t.reply_markup.as_ref())
                 .ok()?;
-            confirmed(&result, bot, t.chat_id)
+            confirmed(&result, bot, t.chat_id, &t.reply)
         })
         .ok()
         .flatten()
@@ -464,7 +464,7 @@ mod tests {
         );
     }
     #[test]
-    fn require_bot_identity_and_real_message() {
+    fn ft2712_require_bot_identity_and_real_message() {
         let me = json!({"id":19,"is_bot":true,"username":"DemoBot"});
         assert_eq!(verified_bot(&me, 19), Ok("DemoBot"));
         assert_eq!(verified_bot(&me, 20), Err(DENIED));
@@ -473,11 +473,12 @@ mod tests {
             Err(DENIED)
         );
         let mut m = json!({"chat":{"id":-11,"type":"group"},"message_id":9,"from":me,"date":7,"text":"reply"});
-        assert_eq!(confirmed(&m, 19, -11), Some(9));
-        assert_eq!(confirmed(&m, 19, -22), None);
-        assert_eq!(confirmed(&m, 20, -11), None);
-        assert_eq!(confirmed(&json!(true), 19, -11), None);
+        assert_eq!(confirmed(&m, 19, -11, "reply"), Some(9));
+        assert_eq!(confirmed(&m, 19, -22, "reply"), None);
+        assert_eq!(confirmed(&m, 20, -11, "reply"), None);
+        assert_eq!(confirmed(&json!(true), 19, -11, "reply"), None);
+        assert_eq!(confirmed(&m, 19, -11, "different"), None);
         m["message_id"] = json!(0);
-        assert_eq!(confirmed(&m, 19, -11), None);
+        assert_eq!(confirmed(&m, 19, -11, "reply"), None);
     }
 }
