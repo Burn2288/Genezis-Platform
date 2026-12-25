@@ -9,6 +9,7 @@ import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
 import { WorkspaceChoice } from "./WorkspaceChoice";
+import { ParticipantsView } from "../screens/ParticipantsView";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -397,6 +398,7 @@ function AtlasContent({
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
   const diagnostics = manage && context?.diagnostics_permitted === true;
   const spaces = active && home.hasPermittedAction("space.list");
+  const canListPeople = serviceTools && active?.state === "ACTIVE" && home.hasPermittedAction("access.read");
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
@@ -712,6 +714,7 @@ function AtlasContent({
           {community && link("community", copy.community)}
           {community && link("onboarding", copy.application)}
           {spaces && link("spaces", copy.spaces)}
+          {canListPeople && link("participants", locale === "ru" ? "Участники" : "Participants")}
           {manage && (
             <>
               <h2>{copy.management}</h2>
@@ -738,6 +741,12 @@ function AtlasContent({
       ) : (
         projectList
       );
+  else if (kind === "participants")
+    content = home.viewState === "LOADING" ? <p role="status">{copy.loadingCommunity}</p>
+      : active && canListPeople ? (
+        <ParticipantsView tenantId={active.project_id} communityId={active.community_id}
+          sessionKey={session.sessionKey} locale={locale} />
+      ) : unavailable;
   else if ((kind === "community" || kind === "onboarding") && !community)
     content =
       home.viewState === "LOADING" ? (

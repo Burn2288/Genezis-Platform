@@ -23,6 +23,7 @@ export type AppRoute =
   | { kind: "analytics" }
   | { kind: "entryControl" }
   | { kind: "queue" }
+  | { kind: "participants" }
   | { kind: "spaces" }
   | { kind: "migration" }
   | { kind: "moderation" }
@@ -69,6 +70,8 @@ export function routeToPath(route: AppRoute): string {
       return `${APP_BASE_PATH}/analytics`;
     case "entryControl":
       return `${APP_BASE_PATH}/entry-control`;
+    case "participants":
+      return `${APP_BASE_PATH}/participants`;
     case "queue":
       return `${APP_BASE_PATH}/queue`;
     case "spaces":
@@ -160,6 +163,7 @@ export function parseRoutePath(pathname: string): AppRoute {
   if (sub === "entry-control") {
     return { kind: "entryControl" };
   }
+  if (sub === "participants") return { kind: "participants" };
   if (sub === "queue") {
     return { kind: "queue" };
   }

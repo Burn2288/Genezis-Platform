@@ -1308,7 +1308,10 @@ function Related({ target, audit }: { target: Destination; audit: boolean }) {
     : target.kind === "resource" ? "Открыть ресурс" : target.kind === "project" ? "Открыть проект" : "Карточка события");
   return <>
     <button type="button" onClick={() => { show(target); dialog.current?.showModal(); }}>{label}</button>
-    <dialog ref={dialog} aria-label={label} onClose={() => show(undefined)}
+    <dialog ref={dialog} aria-label={label} onClose={event => {
+      // React forwards nested dialog close events to the parent cards.
+      if (event.target === event.currentTarget) show(undefined);
+    }}
       style={{ width: "min(92vw, 36rem)", maxHeight: "88dvh", padding: 12, boxSizing: "border-box",
         color: "inherit", background: "var(--tg-theme-bg-color, Canvas)", border: 0, borderRadius: 14, overflowWrap: "anywhere" }}>
       {opened && <DestinationCard key={String(audit)} target={opened} audit={audit} back={() => dialog.current?.close()} />}

@@ -759,6 +759,11 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         />
       );
       break;
+    case "participants":
+      screen = session.operatorUI ? null : (
+        <UnavailableView feature="default" onBack={handleBack} onGoHome={handleGoHome} />
+      );
+      break;
     case "unavailable":
       screen = (
         <UnavailableView
