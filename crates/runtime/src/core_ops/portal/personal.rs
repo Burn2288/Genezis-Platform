@@ -152,11 +152,7 @@ fn run(
                 &state.authority, &state.portal, ctx, tenant, read,
             ).is_ok() {
                 view["permitted_actions"] = json!([SELF[0].as_str(), SELF[1].as_str(), read.as_str()]);
-                view["entitlements"] = state.portal.plans.get(tenant)
-                    .map(entitlement_snapshot_to_wire)
-                    .unwrap_or_else(|| entitlement_snapshot_to_wire(
-                        &plans::default_tenant_plan(tenant, ctx.now_secs),
-                    ));
+                view["entitlements"] = plans::ft::snapshot(state, tenant, ctx.now_secs)?;
             }
             return Ok(PortalOutcome::read_only(wrap_ok(id, view, ctx.correlation_id)));
         }
@@ -234,6 +230,46 @@ mod tests {
         assert_eq!(s.portal.capabilities, before);
         out.map(|o| o.envelope["result"].clone())
     }
+    #[test]
+    fn ft_profile_and_growth_share_platform_caps() {
+        use crate::authority::model::{Resource, ResourceStatus};
+        use plans::ft::{check_growth, Growth};
+        let mut s = MfaState::default();
+        let now = ctx().now_secs;
+        s.portal.grant_capabilities(TENANT, OWNER, &[PortalCapability::PortalPlanRead]);
+        s.platform_settings.defaults.max_rules = Some(1);
+        s.platform_settings.defaults.max_resources = Some(1);
+        for (id, live) in [("active", Some(1)), ("draft", None)] {
+            let rule = s.rule_editor.rules.entry(id.into()).or_default();
+            rule.tenant_id = TENANT.into();
+            rule.rule_id = id.into();
+            rule.published_version = live;
+        }
+        s.authority.resources.insert("r".into(), Resource {
+            id: "r".into(), project_id: TENANT.into(), version: 1, status: ResourceStatus::Staged,
+        });
+        let before = s.portal.clone();
+        let view = call(&mut s, PROJECTION, json!({}), 0).unwrap();
+        let plan = &view["entitlements"];
+        for key in ["max_rules", "max_resources"] {
+            assert_eq!(plan["limits"][key], 1);
+        }
+        assert_eq!(plan["rules_used"], 1);
+        assert_eq!(plan["resources_used"], 1);
+        for op in [Growth::Publish("draft"), Growth::RegisterResource] {
+            assert_eq!(check_growth(&s, TENANT, now, op).unwrap_err().code, "QUOTA_EXCEEDED");
+        }
+        check_growth(&s, TENANT, now, Growth::Publish("active")).unwrap();
+        s.platform_settings.defaults.max_resources = Some(100);
+        s.platform_settings.defaults.rules_enabled = false;
+        let plan = plans::ft::snapshot(&s, TENANT, now).unwrap();
+        assert_eq!(plan["limits"]["max_resources"], model::PlanTier::Free.limits().max_resources);
+        assert_eq!(plan["limits"]["max_rules"], 0);
+        check_growth(&s, TENANT, now, Growth::RegisterResource).unwrap();
+        assert!(check_growth(&s, TENANT, now, Growth::Publish("active")).is_err());
+        assert_eq!(s.portal, before);
+    }
+
     #[test]
     fn personal_plan_visible_only_with_current_read_grant() {
         let s = &mut MfaState::default();

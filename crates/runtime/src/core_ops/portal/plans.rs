@@ -18,6 +18,9 @@
 //! - Uses caller-supplied UTC `ctx.now_secs` only; strictly ASCII English;
 //!   Rust 1.85.0 (edition 2024) clean (zero let-chains, zero reserved `gen` identifiers).
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod ft;
+
 use super::{
     PortalContext, PortalOutcome, PortalSecurityReferencesInput, PortalWireScope, authz,
     check_idempotency, consume_portal_step_up, ensure_not_bootstrap, entitlement_snapshot_to_wire,
