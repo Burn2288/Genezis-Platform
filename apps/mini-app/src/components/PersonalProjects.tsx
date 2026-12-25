@@ -37,16 +37,19 @@ export type ProjectEntry = {
   kind: "projects" | "create";
   workspace: Workspace;
   details: boolean;
+  opened?: string;
 };
 
 export function PersonalProjects({
   home,
+  onActivated,
   initial,
   create,
   open,
   list,
   shared,
 }: {
+  onActivated?: (projectId: string, communityId: string) => void;
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -59,7 +62,7 @@ export function PersonalProjects({
     [error, fail] = useState(""),
     [name, rename] = useDraft("projectName");
   const [details, show] = useState(initial?.details ?? false);
-  const [opened, setOpened] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command) {
@@ -71,47 +74,81 @@ export function PersonalProjects({
     setActivating(cmd.op === "activate");
     if (cmd.op !== "save") setOpened(null);
     try {
-      const next = await personalProjects(cmd, controller.signal);
+      let next = await personalProjects(cmd, controller.signal);
       if (controller.signal.aborted) return;
-      if (cmd.op === "switch" && home) {
+      if (cmd.op === "switch" || cmd.op === "activate") {
         const before = data?.projects.find(
           (p) => p.project_id === cmd.project_id,
         );
-        const after = next.projects.find(
-          (p) => p.project_id === cmd.project_id,
-        );
-        if (
-          !before ||
-          !after ||
-          after.state === "DISABLED" ||
-          after.community_id !== before.community_id ||
-          next.version !== cmd.expected_version + 1
-        )
-          throw Error();
-        home({ kind: "projects", workspace: next, details: true });
-        return;
-      }
-      if (cmd.op === "activate") {
-        const active = next.projects.find(
-          (p) => p.project_id === cmd.project_id,
-        );
-        // A first activation advances the workspace once. Reopening only creates a project session.
-        if (
-          !active ||
-          !selected ||
-          active.community_id !== selected.community_id ||
-          next.version !==
-            cmd.expected_version + (selected.state === "STAGED" ? 1 : 0)
-        )
-          throw Error();
-        setOpened(active.project_id);
+        if (!before) throw Error();
+        const guided = before.connection_assurance === "DEVICE_ED25519_V1";
+        let expected = cmd.expected_version;
+        if (cmd.op === "switch") {
+          const after = next.projects.find(
+            (p) => p.project_id === cmd.project_id,
+          );
+          if (
+            !after ||
+            after.state === "DISABLED" ||
+            after.community_id !== before.community_id ||
+            ((home || guided) && next.version !== expected + 1)
+          )
+            throw Error();
+          // Only reopen an existing device session on the user's Continue click.
+          // First activation always requires its own explicit action.
+          if (guided) {
+            if (
+              after.state !== "ACTIVE" ||
+              after.connection_assurance !== before.connection_assurance
+            )
+              throw Error();
+            expected = next.version;
+            next = await personalProjects(
+              {
+                op: "activate",
+                project_id: after.project_id,
+                expected_version: expected,
+              },
+              controller.signal,
+            );
+            if (controller.signal.aborted) return;
+          }
+        }
+        let sessionProject: string | undefined;
+        if (cmd.op === "activate" || guided) {
+          const active = next.projects.find(
+            (p) => p.project_id === cmd.project_id,
+          );
+          if (
+            !active ||
+            active.state !== "ACTIVE" ||
+            active.community_id !== before.community_id ||
+            (guided &&
+              active.connection_assurance !== before.connection_assurance) ||
+            next.version !== expected + (before.state === "STAGED" ? 1 : 0)
+          )
+            throw Error();
+          sessionProject = active.project_id;
+          setOpened(active.project_id);
+          if (active.connection_assurance === "DEVICE_ED25519_V1")
+            onActivated?.(active.project_id, active.community_id);
+        }
+        if (home) {
+          home({
+            kind: "projects",
+            workspace: next,
+            details: true,
+            opened: sessionProject,
+          });
+          return;
+        }
+        show(true);
       }
       set(next);
       if (cmd.op === "create") {
         rename("");
         list();
       }
-      if (cmd.op === "switch") show(true);
       if (cmd.op === "list") show(false);
     } catch (e) {
       if (!controller.signal.aborted) {
@@ -152,7 +189,8 @@ export function PersonalProjects({
         disabled={busy || p.state === "DISABLED"}
         onClick={() =>
           void run({
-            op: "switch",
+            op:
+              p === selected && p.connection_assurance ? "activate" : "switch",
             project_id: p.project_id,
             expected_version: data.version,
           })
@@ -162,12 +200,16 @@ export function PersonalProjects({
           {p.name}
           <small>
             {status[p.state]} ·{" "}
-            {p.links_stale ? "Проверьте подключения" : steps[p.step]}
+            {p.links_stale
+              ? "Проверьте подключения"
+              : p.connection_assurance
+                ? "Группа и бот"
+                : steps[p.step]}
           </small>
         </span>
         {p.state === "DISABLED"
           ? "Недоступен"
-          : home
+          : home || p.connection_assurance
             ? "Продолжить"
             : selected === p
               ? "Выбран"
@@ -263,6 +305,7 @@ export function PersonalProjects({
       </form>
     );
   if (selected && details) {
+    const guided = selected.connection_assurance === "DEVICE_ED25519_V1";
     const order = Object.keys(steps) as Step[];
     const index = order.indexOf(selected.step);
     const jump = (step: Step) =>
@@ -288,15 +331,19 @@ export function PersonalProjects({
         </button>
         <section className="at-box">
           <h2>{selected.name}</h2>
-          <p role="status">
-            {status[selected.state]} · Шаг {index + 1} из 4 ·{" "}
-            {steps[selected.step]}
-          </p>
-          <progress
-            aria-label="Текущий шаг настройки"
-            max={4}
-            value={index + 1}
-          />
+          {!guided && (
+            <>
+              <p role="status">
+                {status[selected.state]} · Шаг {index + 1} из 4 ·{" "}
+                {steps[selected.step]}
+              </p>
+              <progress
+                aria-label="Текущий шаг настройки"
+                max={4}
+                value={index + 1}
+              />
+            </>
+          )}
           {selected.state === "STAGED" && (
             <p>
               Проект ещё не активирован. После активации можно подключить группу
@@ -322,18 +369,18 @@ export function PersonalProjects({
             </button>
           )}
         </section>
-        {ready && selected.step !== "commands" && (
+        {ready && (guided || selected.step !== "commands") && (
           <ProjectConnection key={selected.project_id} project={selected} />
         )}
-        {ready && selected.step === "commands" && (
+        {ready && !guided && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />
         )}
-        {index < 3 && (
+        {!guided && index < 3 && (
           <button disabled={busy} onClick={() => jump(order[index + 1])}>
             Следующий шаг · {steps[order[index + 1]]}
           </button>
         )}
-        {index > 0 && (
+        {!guided && index > 0 && (
           <button
             className="at-link"
             style={{ justifyContent: "center" }}

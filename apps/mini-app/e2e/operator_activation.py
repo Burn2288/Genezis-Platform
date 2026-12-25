@@ -31,13 +31,22 @@ with sync_playwright() as p:
             return ok(dict(subject_id='test', session_id='test', role='member',
                            purpose='STANDARD', version=1, capability_version=1))
         if 'home.context' in path:
-            return ok(dict(projects=[]))
+            projects = [dict(project_id='p', community_id='c', name='Книжный клуб', version=2,
+                             state='ACTIVE', presentation_role='OWNER', default_locale='ru')] if device_mode else []
+            return ok(dict(subject_id='test', projects=projects, active_project_id='p' if projects else None,
+                           active_community_id='c' if projects else None))
+        if 'home.read' in path:
+            return ok(dict(community_id='c', name='Книжный клуб', description='', rules_version=None,
+                           publication_state='UNCONFIGURED', rules=None, actions=[], permitted_actions=[],
+                           onboarding=dict(state='NOT_STARTED', submission_id=None),
+                           grant=dict(state='NONE', version=None), observation='UNKNOWN', observed_at=None))
         if 'FT.platform.admin' in path:
             return ok(dict(subject_id='test', global_owner=False, rights=[], spaces=[dict(kind='personal')]))
         q = r.request.post_data_json
         if 'FT.projects' in path:
             assert r.request.headers['x-csrf-token'] == 'primary'
             op = q['op']
+            navigation.append(op)
             if op != 'list':
                 assert q == dict(op=op, project_id='p', expected_version=ws['version'])
                 if op == 'activate':
@@ -53,6 +62,7 @@ with sync_playwright() as p:
                         project.update(state='ACTIVE',step='resource',version=2)
                 else:
                     assert op == 'switch'
+                    ws['selected_project_id'] = 'p'
                     ws['version'] += 1
             if op == 'activate':
                 return r.fulfill(headers={'set-cookie':'project=separate; HttpOnly; Secure; Path=/'},
@@ -154,7 +164,7 @@ with sync_playwright() as p:
     ws=dict(version=12,projects=[project],selected_project_id='p')
     device_mode = reject = False
     registered, operations = [], []
-    mutations = []
+    navigation, mutations = [], []
     attempts, groups, receipts, bindings, writes, pending = [], [], [], [], [], {}
     page.context.add_cookies([dict(name='genezis_csrf',value='primary',url='https://local.invalid')])
     page.route('**/*',serve)
@@ -242,8 +252,39 @@ with sync_playwright() as p:
     groups.clear()
     bindings.clear()
     receipts.clear()
-    reopen(False)
-    page.get_by_label('Название группы').fill('Клуб')
+    project.pop('connection_assurance_unavailable', None)
+    project['step'] = 'commands'  # A saved step cannot bypass missing server facts.
+    ws['selected_project_id'] = None
+    click('Главная')
+    page.locator('.ft-project-name').click()
+    group_name = page.get_by_label('Название группы')
+    group_name.wait_for()
+    assert navigation[-2:] == ['switch', 'activate'] and not operations
+
+    def guided_layout():
+        assert not page.locator('progress').count()
+        for label in ('Открыть проект', 'Следующий шаг', 'Предыдущий шаг'):
+            assert not page.get_by_role('button', name=label).count()
+        for width, height in [(320, 740), (390, 844), (1366, 900)]:
+            page.set_viewport_size(dict(width=width, height=height))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            assert page.locator('.ft-command button').evaluate_all('''buttons => {
+                const primary = getComputedStyle(document.querySelector('.atlas')).getPropertyValue('--accent-primary');
+                const probe = document.createElement('span');
+                probe.style.color = primary;
+                document.body.append(probe);
+                const color = getComputedStyle(probe).color;
+                probe.remove();
+                return buttons.filter(b => getComputedStyle(b).backgroundColor === color).length === 1;
+            }''')
+        page.set_viewport_size(dict(width=320, height=740))
+
+    guided_layout()
+    group_name.fill('Клуб')
+    click('← Все проекты')
+    page.locator('.ft-project-name').click()
+    assert group_name.input_value() == 'Клуб'
+    assert navigation[-2:] == ['activate', 'activate'] and not operations
     click('Запросить подтверждение')
     click('Привязать устройство')
     confirm = 'Подтвердить: '
@@ -285,6 +326,7 @@ with sync_playwright() as p:
     for i, action in enumerate([register, 'Передать токен бота', 'Подготовить привязку',
                                 'Проверить права бота', 'Активировать привязку']):
         page.get_by_role('heading', name=action, exact=True).wait_for()
+        guided_layout()
         if i == 0:
             page.get_by_label('Название группы').fill('Клуб')
         if i == 1:
@@ -316,11 +358,24 @@ with sync_playwright() as p:
                 page.get_by_role('heading', name=action, exact=True).wait_for()
         click('Запросить подтверждение')
         page.get_by_role('button', name=confirm + action).wait_for()
+        guided_layout()
         assert operations == ['confirm', 'prove', 'execute'] * (i + 1) + ['confirm']
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert 'local-only-marker' not in page.locator('body').inner_text()
         click(confirm + action)
     page.get_by_text('Группа подключена.', exact=False).wait_for()
+    guided_layout()
+    click('Перейти к командам')
+    page.get_by_label('Привязанная группа').wait_for()
+    guided_layout()
+    groups[0]['can_invite_users'] = False
+    click('← К подключению')
+    page.get_by_text('Привязка активна, но права бота не подтверждены.').wait_for()
+    assert not page.get_by_role('button', name='Перейти к командам').count()
+    groups[0]['can_invite_users'] = True
+    click('Обновить подключения')
+    page.get_by_role('button', name='Перейти к командам').wait_for()
+    assert 'save' not in navigation
     assert operations == ['confirm', 'prove', 'execute'] * 6
     assert writes[:5] == writes[5:] and len(registered) == 1
     assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
