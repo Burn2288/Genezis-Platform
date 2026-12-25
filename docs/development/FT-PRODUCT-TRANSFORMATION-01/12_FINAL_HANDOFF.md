@@ -1,6 +1,6 @@
 # Передача аудитору №9 · промежуточный срез
 
-**IN_PROGRESS.** Полная приёмка не заявлена. Срез 25 декабря 2026 года. Установлен [fa15bf221fcf73e4b5eaaf6f15632ef52617b12b](https://github.com/Burn2288/Genezis-Platform/commit/fa15bf221fcf73e4b5eaaf6f15632ef52617b12b), дерево `055be90cb76fe455e170bb6331f2350612d5529e`. [Сборка 51768138134](https://github.com/Burn2288/Genezis-Platform/actions/runs/51768138134).
+**IN_PROGRESS.** Полная приёмка не заявлена. Срез 25 декабря 2026 года. Установлен [937d670a4605c48466c9e84ee8661bdc163129a0](https://github.com/Burn2288/Genezis-Platform/commit/937d670a4605c48466c9e84ee8661bdc163129a0), дерево `63b7f0d8da32d5423c92918eca483a24f5d97481`. [Сборка 51776618013](https://github.com/Burn2288/Genezis-Platform/actions/runs/51776618013).
 
 ## Как открыть
 
