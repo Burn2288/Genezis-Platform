@@ -6,6 +6,11 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Проверка назначений": "Review access changes",
+  "Требует просмотра истории. Можно отмечать проверенные события, кроме своих.": "Requires history access. Mark events as reviewed, except your own.",
+  "Отметить проверенным": "Mark as reviewed",
+  "Проверил сотрудник —": "Reviewed by",
+  "Отметка не меняет права администратора.": "A review does not change admin permissions.",
   "Просмотр реестра": "View registry",
   "Просмотр истории": "View history",
   "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.": "View the overview, users, admins, projects and resources. You cannot change permissions.",
@@ -154,8 +159,10 @@ function usePlatformText() {
 const labels = {
   "registry.read": "Просмотр реестра",
   "audit.read": "Просмотр истории",
+  "audit.review": "Проверка назначений",
 } as const;
 const hints = {
+  "audit.review": "Требует просмотра истории. Можно отмечать проверенные события, кроме своих.",
   "registry.read":
     "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.",
   "audit.read":
@@ -181,6 +188,7 @@ type Admin = {
   version: number;
 };
 type Event = {
+  reviewer?: string | null;
   seq: number;
   actor: string;
   target: string;
@@ -325,6 +333,7 @@ export function Platform({
   const [saved, store] = useDraft("adminRights");
   const [rights, setRights] = useState<string[]>([]);
   function choose(next: string[]) {
+    if (!next.includes("audit.read")) next = next.filter((r) => r !== "audit.review");
     setRights(next);
     store(
       JSON.stringify([
@@ -357,6 +366,7 @@ export function Platform({
               e.seq < (index ? rows[index - 1].seq : (before ?? Infinity)) &&
               typeof e.target === "string" &&
               typeof e.actor === "string" &&
+              (e.reviewer == null || typeof e.reviewer === "string") &&
               Object.hasOwn(actions, e.operation) &&
               Number.isFinite(Date.parse(e.occurred_at)) &&
               validAdmin(e.result) &&
@@ -487,6 +497,10 @@ export function Platform({
           showDirectory(false);
           void load(false);
         }}
+        changeRow={(u) => owner && !u.global_owner && u.subject_id !== context.subject_id &&
+          u.admin_status === "active" ? admins.find((a) => a.subject_id === u.subject_id &&
+            a.status === "active" && a.version === u.version) : undefined}
+        change={(row) => start("change", row)}
         canGrant={(u) => owner && eligible(u)}
         grant={(u) => start("grant", undefined, u)}
       />
@@ -568,6 +582,9 @@ export function Platform({
         <p role="status">{t("Обновляем данные…")}</p>
       ) : history && audit ? (
         <AuditHistory
+          reviewer={context.rights.includes("audit.review") ? context.subject_id : undefined}
+          reviewed={(seq, reviewer) => setEvents((rows) =>
+            rows.map((row) => row.seq === seq ? { ...row, reviewer } : row))}
           events={events}
           registry={registry}
           admins={admins}
@@ -633,6 +650,7 @@ export function Platform({
                     <input
                       type="checkbox"
                       aria-describedby={`hint-${r}`}
+                      disabled={r === "audit.review" && !rights.includes("audit.read")}
                       checked={rights.includes(r)}
                       onChange={(e) =>
                         choose(
@@ -658,6 +676,8 @@ export function Platform({
                 ? t("Доступ будет закрыт до возобновления.")
                 : edit.op === "resume"
                   ? t("Пользователь снова получит ранее назначенные права.")
+                  : rights.includes("audit.review")
+                  ? t("Отметка не меняет права администратора.")
                   : t("Администратор сможет только просматривать выбранные разделы.")}
           </p>
           <button
@@ -1136,11 +1156,15 @@ const pageSize = 10;
 function Directory({
   audit,
   back,
+  changeRow,
+  change,
   canGrant,
   grant,
 }: {
   back: () => void;
   audit: boolean;
+  changeRow: (user: VerifiedUser) => Admin | undefined;
+  change: (row: Admin) => void;
   canGrant: (user: VerifiedUser) => boolean;
   grant: (user: VerifiedUser) => void;
 }) {
@@ -1256,6 +1280,12 @@ function Directory({
                 {t("Проекты пользователя")}
               </button>
             </>
+          )}
+          {changeRow(selected) && (
+            <button onClick={() => {
+              const row = changeRow(selected);
+              if (row) change(row);
+            }}>{t("Изменить права")}</button>
           )}
           {canGrant(selected) && (
             <button onClick={() => grant(selected)}>
@@ -1412,7 +1442,35 @@ function accessSummary(row: Admin, t: Translate) {
   );
 }
 
+function ReviewButton({ seq, actor, done }: {
+  seq: number;
+  actor: string;
+  done: (seq: number, actor: string) => void;
+}) {
+  const { t } = usePlatformText();
+  const [pending, setPending] = useState(false);
+  const [error, fail] = useState<TextKey | "">("");
+  async function review() {
+    if (pending) return;
+    setPending(true);
+    try {
+      const result = await request<{ event_seq: number; reviewer: string }>(
+        "review", { event_seq: seq },
+      );
+      if (result.event_seq !== seq || result.reviewer !== actor) throw Error();
+      done(seq, actor);
+    } catch (err) {
+      fail(message(err));
+    }
+  }
+  return error ? <p role="alert">{t(error)}</p> : (
+    <button disabled={pending} onClick={review}>{t("Отметить проверенным")}</button>
+  );
+}
+
 function AuditHistory({
+  reviewer,
+  reviewed,
   events,
   registry,
   admins,
@@ -1421,6 +1479,8 @@ function AuditHistory({
   error,
   loadMore,
 }: {
+  reviewer?: string;
+  reviewed: (seq: number, actor: string) => void;
   events: Event[];
   registry: boolean;
   admins: Admin[];
@@ -1514,6 +1574,10 @@ function AuditHistory({
           <p>{t("Получатель —")} {e.target}</p>
           {e.previous && <p>{t("До изменения —")} {accessSummary(e.previous, t)}</p>}
           <p>{t("После изменения —")} {accessSummary(e.result, t)}</p>
+          {e.reviewer ? <p>{t("Проверил сотрудник —")} {e.reviewer}</p> :
+            reviewer && reviewer !== e.actor && reviewer !== e.target && (
+              <ReviewButton seq={e.seq} actor={reviewer} done={reviewed} />
+            )}
           {registry && (
             <button disabled={busy} onClick={() => open(e.target)}>
               {t("Текущая карточка администратора")}
