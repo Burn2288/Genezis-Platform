@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
-import { acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
+import { invitationAddress, acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
 import type { TeamInvitationItem, TeamListResult } from "../api/types";
 import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
@@ -154,6 +154,73 @@ const stack = {
   minWidth: 0,
   gridTemplateColumns: "minmax(0, 1fr)",
 };
+// Mounted on personal home, including sessions with no visible projects.
+export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh: () => Promise<void> }) {
+  const session = useSession();
+  const { locale } = useI18n();
+  const copy = messages[locale];
+  const ru = locale === "ru";
+  const [notice, report] = useState<"accepted" | "unknown" | "failed">();
+  const [busy, wait] = useState(false);
+  const writing = useRef(false);
+  if (!session.authenticated || !session.subjectId || !session.operatorUI) return null;
+
+  async function join(code: string) {
+    if (writing.current || notice === "accepted" || notice === "unknown") return;
+    writing.current = true;
+    wait(true);
+    report(undefined);
+    let sent = false;
+    try {
+      const address = invitationAddress(code);
+      sent = true;
+      const { result } = await acceptCapability(address);
+      if (result.state !== "ACTIVE" || result.invitation_version !== address.expected_version + 1)
+        throw Error();
+      report("accepted");
+    } catch (err) {
+      report(sent && (!isApiError(err) || err.unknown || err.offline) ? "unknown" : "failed");
+    } finally {
+      writing.current = false;
+      wait(false);
+    }
+  }
+
+  return (
+    <section className="at-box" style={stack}>
+      <h2>{ru ? "Вступить в проект" : "Join a project"}</h2>
+      {notice === "accepted" || notice === "unknown" ? (
+        <>
+          <p role="status">{notice === "accepted" ? copy.accepted :
+            ru ? "Результат неизвестен. Проверьте список проектов." : "Result unknown. Check your projects."}</p>
+          <button type="button" disabled={busy} onClick={async () => {
+            wait(true);
+            try {
+              await onAuthorityRefresh();
+              report(undefined);
+            } catch { /* Keep the outcome visible and allow refresh again. */ }
+            finally { wait(false); }
+          }}>{ru ? "Обновить проекты" : "Refresh projects"}</button>
+        </>
+      ) : (
+        <form style={stack} onSubmit={e => {
+          e.preventDefault();
+          void join(String(new FormData(e.currentTarget).get("code") ?? ""));
+        }}>
+          <label>{copy.code}
+            <input name="code" autoComplete="off" required maxLength={257} disabled={busy}
+              autoCapitalize="none" spellCheck={false} style={{width:"100%", minWidth:0}} />
+          </label>
+          <button disabled={busy}>{busy ? copy.accepting : copy.acceptCode}</button>
+          {notice === "failed" && <p role="alert">{ru
+            ? "Проверьте код и убедитесь, что приглашение адресовано вам."
+            : "Check the code and make sure the invitation is for you."}</p>}
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function TeamPersonal(props: TeamViewProps) {
   const { locale } = useI18n();
   const copy = messages[locale];
@@ -259,11 +326,10 @@ function Roster({
     setBusy(true);
     setNotice([]);
     try {
-      const { result } = await acceptCapability({
-        tenant_id: tenantId,
-        invitation_id: typeof i === "string" ? i.trim() : i.id,
-        expected_version: typeof i === "string" ? 1 : i.version,
-      });
+      const { result } = await acceptCapability(
+        typeof i === "string" ? invitationAddress(i, tenantId) :
+          { tenant_id: tenantId, invitation_id: i.id, expected_version: i.version },
+      );
       if (result.state !== "ACTIVE") throw new Error();
     } catch (err) {
       if (request === seq.current) {
@@ -330,7 +396,7 @@ function Roster({
             <p>{i.resource_id ? copy.groupOnly : copy.wholeProject}</p>
             <p>{i.capabilities.map(label).join(" · ")}</p>
             {!recipient && i.inviter_subject_id === subject && (
-              <p style={{ overflowWrap: "anywhere" }}>{copy.code} · {i.id}</p>
+              <p style={{ overflowWrap: "anywhere" }}>{copy.code} · <code style={{ userSelect: "all" }}>{tenantId}/{i.id}</code></p>
             )}
             {recipient && (
               <button disabled={busy} onClick={() => void accept(i)}>
@@ -373,7 +439,7 @@ function Roster({
         >
           <label>
             {copy.code}
-            <input name="code" required maxLength={128} autoComplete="off" />
+            <input name="code" required maxLength={257} autoComplete="off" />
           </label>
           <button>{copy.acceptCode}</button>
         </form>

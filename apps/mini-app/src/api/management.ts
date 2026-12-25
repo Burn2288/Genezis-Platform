@@ -371,6 +371,16 @@ export interface AcceptCapabilityParams {
   readonly idempotency_key?: string;
 }
 
+// Both values are selectors. CR-12 authenticates the recipient and checks the
+// pending invitation version. A bare ID is usable only within an existing team.
+export function invitationAddress(code: string, current?: string): AcceptCapabilityParams {
+  const parts = code.trim().split("/");
+  const [tenant, invitation] = parts.length === 1 ? [current, parts[0]] : parts;
+  if (parts.length > 2 || !tenant || !/^ft-project-[a-zA-Z0-9_-]{1,117}$/.test(tenant) ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(invitation)) throw Error();
+  return { tenant_id: tenant, invitation_id: invitation, expected_version: 1 };
+}
+
 export async function acceptCapability(
   params: AcceptCapabilityParams,
 ): Promise<ContractEnvelope<CapabilityAcceptResult>> {
