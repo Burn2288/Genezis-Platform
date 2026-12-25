@@ -202,6 +202,30 @@ fn terminal_without_reservation(
     state.evaluations.insert(evaluation.id.clone(), evaluation);
     Ok(commit)
 }
+// F-28.04: E1 checks the whole upper hold against the original causal root.
+pub(super) fn root_stop_reason(root: &Root, kill_epoch: u64, now: i64) -> Option<StopReason> {
+    if kill_epoch == 0 {
+        Some(StopReason::KillSwitch)
+    } else if now >= root.expires_at {
+        Some(StopReason::RootExpired)
+    } else if root.depth > ROOT_MAX_DEPTH {
+        Some(StopReason::Depth)
+    } else if root.intents_committed >= ROOT_MAX_INTENTS {
+        Some(StopReason::IntentCapacity)
+    } else if root.events_committed >= ROOT_MAX_EVENTS {
+        Some(StopReason::EventCapacity)
+    } else if root.state != RootState::Open
+        || root
+            .compute_debited
+            .checked_add(EVALUATION_COMPUTE_UPPER_BOUND)
+            .is_none_or(|n| n > ROOT_MAX_COMPUTE_UNITS)
+    {
+        Some(StopReason::ComputeCapacity)
+    } else {
+        None
+    }
+}
+
 /// E1 consumes actual S3 closed current-UOW source. Its getters retain exact
 /// original Inbox, input, rule, initiating grant/session and current kill epoch.
 /// No HTTP root/budget fields; actual existing UOW commits BEFORE computation.
@@ -342,26 +366,7 @@ pub(crate) fn reserve(
     candidate
         .evaluation_keys
         .insert(canonical, evaluation_id.clone());
-    let reason = if kill_epoch == 0 {
-        Some(StopReason::KillSwitch)
-    } else if now >= root.expires_at {
-        Some(StopReason::RootExpired)
-    } else if root.depth > ROOT_MAX_DEPTH {
-        Some(StopReason::Depth)
-    } else if root.intents_committed >= ROOT_MAX_INTENTS {
-        Some(StopReason::IntentCapacity)
-    } else if root.events_committed >= ROOT_MAX_EVENTS {
-        Some(StopReason::EventCapacity)
-    } else if root.state != RootState::Open
-        || root
-            .compute_debited
-            .checked_add(EVALUATION_COMPUTE_UPPER_BOUND)
-            .is_none_or(|n| n > ROOT_MAX_COMPUTE_UNITS)
-    {
-        Some(StopReason::ComputeCapacity)
-    } else {
-        None
-    };
+    let reason = root_stop_reason(root, kill_epoch, now);
     if let Some(reason) = reason {
         if reason == StopReason::RootExpired {
             let root = candidate
@@ -894,14 +899,20 @@ pub(crate) fn attach_outbox(
         .plans
         .get(commit.plan_id.as_ref().ok_or(LedgerError::Conflict)?)
         .ok_or(LedgerError::Conflict)?;
-    if plan.item_ids.len() != links.len() {
+    if plan.state != PlanState::Ready || plan.commit_id != commit.id
+        || plan.root_id != commit.root_id || plan.evaluation_id != commit.evaluation_id
+        || commit.plan_id.as_ref() != Some(&plan.id)
+        || !(1..=ROOT_MAX_INTENTS).contains(&commit.committed_intents)
+        || plan.item_ids.len() != links.len() || links.len() as u64 != commit.committed_intents
+    {
         return Err(LedgerError::Conflict);
     }
     let mut operations = std::collections::BTreeSet::new();
     let mut effects = std::collections::BTreeSet::new();
     let mut actions = std::collections::BTreeSet::new();
     for link in links {
-        if link.normalized_digest.is_empty()
+        if link.operation_id.is_empty() || link.effect_id.is_empty() || link.action_id.is_empty()
+            || link.normalized_digest.is_empty()
             || !operations.insert(&link.operation_id)
             || !effects.insert(&link.effect_id)
             || !actions.insert(&link.action_id)
@@ -910,9 +921,11 @@ pub(crate) fn attach_outbox(
         }
     }
     let mut candidate = state.clone();
-    for (id, link) in plan.item_ids.iter().zip(links) {
+    for (ordinal, (id, link)) in plan.item_ids.iter().zip(links).enumerate() {
         let item = candidate.items.get_mut(id).ok_or(LedgerError::Conflict)?;
-        if item.plan_id != plan.id || item.state != PlanItemState::Ready || item.outbox.is_some() {
+        if item.id != *id || usize::from(item.ordinal) != ordinal || item.plan_id != plan.id
+            || item.state != PlanItemState::Ready || item.outbox.is_some()
+        {
             return Err(LedgerError::Conflict);
         }
         item.outbox = Some(link.clone());

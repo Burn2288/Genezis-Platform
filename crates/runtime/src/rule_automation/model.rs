@@ -379,8 +379,7 @@ mod tests {
             provider_chat_id: "-42".into(),
         }
     }
-    #[test]
-    fn nested_causal_reload_preserves_exact_version_action_and_phase_truth() {
+    fn causal_fixture() -> CausalState {
         use crate::rules::{model::RestrictionDimension, shared::InputFixture};
         let mut state = CausalState::default();
         let rule = identity();
@@ -534,6 +533,79 @@ mod tests {
             outbox: None,
         };
         state.items.insert(item.id.clone(), item);
+        state
+    }
+
+    #[test]
+    fn ft28_root_budget_boundaries() {
+        use crate::rule_automation::ledger::root_stop_reason;
+        let mut root = causal_fixture().roots.remove("root").unwrap();
+        root.depth = ROOT_MAX_DEPTH;
+        root.compute_debited = ROOT_MAX_COMPUTE_UNITS - EVALUATION_COMPUTE_UPPER_BOUND;
+        let now = root.expires_at - 1;
+        assert_eq!(root_stop_reason(&root, 1, now), None);
+        assert_eq!(root_stop_reason(&root, 0, now), Some(StopReason::KillSwitch));
+        assert_eq!(root_stop_reason(&root, 1, root.expires_at), Some(StopReason::RootExpired));
+        root.compute_debited += 1;
+        assert_eq!(root_stop_reason(&root, 1, now), Some(StopReason::ComputeCapacity));
+        root.compute_debited = u64::MAX;
+        assert_eq!(root_stop_reason(&root, 1, now), Some(StopReason::ComputeCapacity));
+        root.compute_debited = 0;
+        root.depth += 1;
+        assert_eq!(root_stop_reason(&root, 1, now), Some(StopReason::Depth));
+        root.depth = 0;
+        root.intents_committed = ROOT_MAX_INTENTS;
+        assert_eq!(root_stop_reason(&root, 1, now), Some(StopReason::IntentCapacity));
+        root.intents_committed = 0;
+        root.events_committed = ROOT_MAX_EVENTS;
+        assert_eq!(root_stop_reason(&root, 1, now), Some(StopReason::EventCapacity));
+    }
+
+    #[test]
+    fn ft28_atomic_plan_links_or_nothing() {
+        use crate::rule_automation::ledger::attach_outbox;
+        let mut state = causal_fixture();
+        let mut second = state.items["item"].clone();
+        second.id = "second".into();
+        second.ordinal = 1;
+        state.plans.get_mut("plan").unwrap().item_ids.push(second.id.clone());
+        state.items.insert(second.id.clone(), second);
+        let commit = Commit {
+            id: "commit".into(), evaluation_id: "evaluation".into(), root_id: "root".into(),
+            reservation_id: Some("reservation".into()), status: CommitStatus::Match, reason: None,
+            actual_units: Some(1), compute_debited: 1, committed_intents: 2, committed_events: 1,
+            plan_id: Some("plan".into()), generated_event_ids: vec!["event".into()],
+            committed_at: 100, retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        state.commits.insert(commit.id.clone(), commit.clone());
+        let links = [1, 2].map(|i| OutboxLink {
+            action_id: format!("action-{i}"), operation_id: format!("op-{i}"),
+            effect_id: format!("effect-{i}"), normalized_digest: format!("digest-{i}"),
+        });
+        let before = state.clone();
+        assert!(attach_outbox(&mut state, &commit, &links[..1]).is_err());
+        let mut duplicate = links.clone();
+        duplicate[1].operation_id = links[0].operation_id.clone();
+        assert!(attach_outbox(&mut state, &commit, &duplicate).is_err());
+        assert_eq!(state, before);
+        state.items.get_mut("second").unwrap().ordinal = 0;
+        let invalid = state.clone();
+        assert!(attach_outbox(&mut state, &commit, &links).is_err());
+        assert_eq!(state, invalid);
+        state = before;
+        attach_outbox(&mut state, &commit, &links).unwrap();
+        for (id, link) in state.plans["plan"].item_ids.iter().zip(&links) {
+            assert_eq!(state.items[id].state, PlanItemState::Admitted);
+            assert_eq!(state.items[id].outbox.as_ref(), Some(link));
+        }
+        let admitted = state.clone();
+        assert!(attach_outbox(&mut state, &commit, &links).is_err());
+        assert_eq!(state, admitted);
+    }
+
+    #[test]
+    fn nested_causal_reload_preserves_exact_version_action_and_phase_truth() {
+        let state = causal_fixture();
         let bytes = serde_json::to_vec(&state).unwrap();
         let restored: CausalState = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(state, restored);

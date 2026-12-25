@@ -659,6 +659,66 @@ mod domain_tests {
             .unwrap()
             .into_snapshot("1".parse().unwrap())
     }
+    // F-28.01–03 / A-58, A-63. Local snapshots only: exercise the compiled
+    // registration factory and functional dispatcher without an HTTP listener.
+    #[tokio::test]
+    async fn ft28_registration_dispatch_and_extension() {
+        use crate::command_dispatch::{
+            dispatcher::{DispatchRequest, Dispatcher, DispatchStage},
+            execution::fixture_registrations,
+        };
+        let compiled = |extended| fixture_registrations(extended, false).unwrap();
+        let first = RegistryCandidate::build(compiled(false)).unwrap();
+        let slot = RegistrySlot::new(first.into_snapshot("1".parse().unwrap()));
+        let old = slot.snapshot().unwrap();
+        assert_eq!(old.len(), 1);
+        let mut duplicate = compiled(true);
+        duplicate.extend(compiled(false));
+        assert!(matches!(RegistryCandidate::build(duplicate), Err(RegistryError::RegistryConflict)));
+        assert!(Arc::ptr_eq(&old, &slot.snapshot().unwrap()));
+
+        let extension = "dev09.fixture.extension.v1";
+        let request = |child: &str, version: &str, scope: &str| DispatchRequest::new(
+            key(child, version),
+            serde_json::to_vec(&serde_json::json!({
+                "request_id":"ft28", "scope_id":scope, "input":{"text":"Я!"}
+            })).unwrap(),
+        );
+        let base = Dispatcher::from_snapshot(old.clone());
+        let echo = base.dispatch_core_ops_functional(
+            request("dev09.fixture.echo.v1", "1", "fixture-tenant-a")
+        ).await.unwrap();
+        assert_eq!(echo.trace().handler_calls(), 1);
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(echo.wire()).unwrap()["result"]["echo"], "Я!");
+
+        slot.activate(&"1".parse().unwrap(), "2".parse().unwrap(),
+            RegistryCandidate::build(compiled(true)).unwrap()).unwrap();
+        let next = slot.snapshot().unwrap();
+        assert_eq!(next.len(), 2);
+        assert_ne!(old.fingerprint().as_hex(), next.fingerprint().as_hex());
+        let active = Dispatcher::from_snapshot(next);
+        for (dispatcher, version, scope) in [
+            (&base, "1", "fixture-tenant-a"),
+            (&active, "2", "fixture-tenant-a"),
+            (&active, "1", "fixture-tenant-b"),
+        ] {
+            let refusal = dispatcher.dispatch_core_ops_functional(
+                request(extension, version, scope)
+            ).await.unwrap_err();
+            assert_eq!(refusal.trace().handler_calls(), 0);
+        }
+        let public = active.dispatch(request(extension, "1", "fixture-tenant-a")).await.unwrap_err();
+        assert_eq!(public.trace().handler_calls(), 0);
+        let result = active.dispatch_core_ops_functional(
+            request(extension, "1", "fixture-tenant-a")
+        ).await.unwrap();
+        assert_eq!(result.trace().handler_calls(), 1);
+        assert_eq!(result.trace().stages().last(), Some(DispatchStage::Released));
+        assert!(result.trace().stages().eq(echo.trace().stages()));
+        let body: serde_json::Value = serde_json::from_slice(result.wire()).unwrap();
+        assert_eq!(body["result"], serde_json::json!({"length":2}));
+    }
+
     #[test]
     fn selector_versions_are_exact_unbounded_and_id_is_not_normalized() {
         assert_eq!(
