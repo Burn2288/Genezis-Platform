@@ -61,14 +61,22 @@ pub(crate) async fn project_actor(
     root: &Path, environment: &str,
 ) -> Result<crate::mfa::shared::VerifiedActor> {
     authorize(parent, root, environment)?;
-    let locked = store::lock_op(uow).await.map_err(|_| STORAGE)?;
+    // This lookup does not mutate the aggregate. Keep the same row lock until
+    // the caller completes its UOW, but leave the write obligation to the
+    // actual mutation. An absent aggregate cannot contain a project session.
+    let payload = uow.mfa_kernel().run(|conn| Box::pin(async move {
+        sqlx::query_scalar::<_, String>(
+            "SELECT payload::text FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE"
+        ).fetch_one(conn).await
+    })).await.map_err(|_| STORAGE)?;
+    let snapshot: MfaState = serde_json::from_str(&payload).map_err(|_| STORAGE)?;
     let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
-    let nav = &locked.state.ft_projects;
+    let nav = &snapshot.ft_projects;
     let link = nav.sessions.get(parent.session_id()).ok_or(DENIED)?;
     if link.expires <= now || nav.owners.get(parent.subject_id()).and_then(|w|w.selected.as_ref()) != Some(&link.project) {
         return Err(DENIED);
     }
-    verify_personal(&locked.state, parent.subject_id(), &link.project, &parent.record().audience, now)?;
+    verify_personal(&snapshot, parent.subject_id(), &link.project, &parent.record().audience, now)?;
     uow.ft_project_actor(parent, &link.project, &link.id).await.map_err(|_| DENIED)
 }
 

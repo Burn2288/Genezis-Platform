@@ -65,7 +65,9 @@ function isVersionConflictCode(code: string): boolean {
   );
 }
 
-export function SupportView(props: PortalScreenProps) {
+import { PersonalHelp } from "../components/PersonalHelp";
+
+export function SupportView(props: PortalScreenProps & { openProjects?: () => void }) {
   const { locale, activeTenantId, permittedActions } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
@@ -537,6 +539,13 @@ export function SupportView(props: PortalScreenProps) {
     [activeTenantId, copy.support.opJitRevoked, runAction],
   );
 
+  if (props.openProjects && (phase === "FORBIDDEN" || phase === "ERROR")) {
+    return <PersonalHelp openProjects={props.openProjects}
+      retry={phase === "ERROR" ? () => void loadWorkspace() : undefined} />;
+  }
+  if (props.openProjects && phase === "LOADING") {
+    return <p role="status">Проверяем доступ к обращениям…</p>;
+  }
   return (
     <section
       className="portal-workspace stack-md"

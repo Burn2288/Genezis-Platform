@@ -692,6 +692,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "support":
       screen = (
         <SupportView
+          openProjects={session.operatorUI ? () => goTo({ kind: "projects" }) : undefined}
           locale={locale}
           activeTenantId={resolvedTenantId}
           subjectId={session.subjectId ?? ""}
