@@ -182,7 +182,7 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
     </section>
   );
   return (
-    <PersonalApplication tenant={project.project_id} community={community} />
+    <PersonalApplication key={JSON.stringify([session.sessionKey, project.project_id, community.community_id])} tenant={project.project_id} community={community} />
   );
 }
 
@@ -662,7 +662,10 @@ function PersonalApplication({
       {error ? (
         <div role="alert">
           <p>{en ? "Couldn’t check your application. Refresh the community details." : "Не удалось проверить анкету. Обновите данные сообщества."}</p>
-          <button onClick={() => void home.refreshHome()}>{en ? "Refresh" : "Обновить"}</button>
+          <button disabled={busy} onClick={() => void run(async () => {
+            await home.refreshHome();
+            if (live.current) setSelf(await read());
+          })}>{en ? "Refresh" : "Обновить"}</button>
         </div>
       ) : content && form ? (
         <>
