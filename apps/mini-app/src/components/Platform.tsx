@@ -1009,8 +1009,11 @@ function Directory({
   }
   useEffect(() => {
     let current = true;
+    const status = Object.entries(states).find(
+      ([, label]) => label.toLowerCase() === q.toLowerCase(),
+    )?.[0];
     request<Page<VerifiedUser>>("users", {
-      ...(q ? { q } : {}),
+      ...(q ? { q: status ?? q } : {}),
       offset,
       limit: pageSize,
     })
@@ -1119,7 +1122,8 @@ function Directory({
             <label>
               Поиск по идентификатору или статусу
               <input
-                placeholder="active, suspended, revoked"
+                className="at-user-search"
+                placeholder="Действует, приостановлен, отозван"
                 type="search"
                 maxLength={128}
                 disabled={busy}

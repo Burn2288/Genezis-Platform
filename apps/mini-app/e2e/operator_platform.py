@@ -1,6 +1,6 @@
 """Run after npm run build with Python Playwright and Chromium. All responses are local fixtures."""
 from shutil import which
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from urllib.parse import urlparse
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=which('chromium'))
@@ -50,6 +50,7 @@ with sync_playwright() as p:
             if invalid:
                 result.pop('operations')
         elif op == 'users':
+            user_queries.append(body.get('q'))
             assert set(body) <= {'q','limit','offset'}
             offset, limit = body['offset'], body['limit']
             assert limit == 10
@@ -123,6 +124,7 @@ with sync_playwright() as p:
     invalid = conflict = False
     legacy = True
     mismatch = missing = False
+    user_queries = []
     calls, writes, events = [], [], []
 
     def event(seq, op, target, version):
@@ -188,6 +190,16 @@ with sync_playwright() as p:
     click('Предыдущая страница')
     shown('Показаны 1–10 из 14')
     search = page.get_by_role('searchbox')
+    assert search.get_attribute('placeholder') == 'Действует, приостановлен, отозван'
+    for value, expected in [('ДЕЙСТВУЕТ', 'active'), ('Приостановлен', 'suspended'),
+                            ('отозван', 'revoked'), ('Действует-42', 'Действует-42')]:
+        search.fill(value)
+        click('Найти')
+        reset_search = button('Сбросить поиск')
+        expect(reset_search).to_be_enabled()
+        assert user_queries[-1] == expected and search.input_value() == value
+        reset_search.click()
+        shown('Показаны 1–10 из 14')
     search.fill('missing')
     click('Найти')
     shown('По запросу ничего не найдено')

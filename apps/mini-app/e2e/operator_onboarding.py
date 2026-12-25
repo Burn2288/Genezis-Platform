@@ -12,7 +12,7 @@ SCOPE = dict(kind='TENANT', tenant_id=TENANT)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
-    page = browser.new_page(locale='ru-RU', viewport=dict(width=360, height=740))
+    page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
     errors, calls = [], []
@@ -77,7 +77,8 @@ with sync_playwright() as pw:
         if 'form.read' in path:
             assert data == dict(submission_id='submission')
             return ok(dict(form_id='form', version=3, rules_text=RULES,
-                           choices=[dict(choice_id='friend', label='От друзей', kind='KNOWN')]))
+                           choices=[dict(choice_id='friend', label='От друзей', kind='KNOWN'),
+                                    dict(choice_id='other', label='Другое', kind='OTHER')]))
         if 'draft.save' in path or 'source.submit' in path:
             assert data['submission_id'] == 'submission' and data['form_version'] == 3
             assert data['answer']['choice_id'] == 'friend' and q['expected_version'] == attempt['version']
@@ -115,7 +116,18 @@ with sync_playwright() as pw:
         private_only()
         button('Моя анкета').click()
         button('Начать анкету' if role == 'APPLICANT' else 'Продолжить анкету').click()
-        page.get_by_label('От друзей').check()
+        page.get_by_label('Другое').check()
+        other = page.get_by_label('Уточните ответ')
+        assert other.bounding_box()['width'] >= 220
+        for label in ('От друзей', 'Другое', 'Принимаю правила сообщества'):
+            control = page.get_by_label(label)
+            box = control.bounding_box()
+            row = control.locator('..').bounding_box()
+            assert box['width'] == box['height'] == 22
+            assert row['height'] >= 48 and 0 <= box['x'] - row['x'] <= 12
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_text('От друзей', exact=True).click()
+        expect(page.get_by_label('От друзей')).to_be_checked()
         button('Сохранить черновик').click()
         page.get_by_text('Черновик сохранён.').wait_for()
         page.get_by_label('Принимаю правила сообщества').check()
