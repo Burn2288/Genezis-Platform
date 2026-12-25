@@ -243,6 +243,30 @@ fn check_saved(state: &InboxState, record: &InboxRecord, consumer: ConsumerId) -
         _ => Err(ConsumerError::Conflict),
     }
 }
+// Only a complete, internally consistent projection can feed live rule execution.
+// Rebuild two bounded projections in memory using the same writer. A progress
+// marker alone cannot substitute for the stored observation and its provenance.
+pub(crate) fn require_facts(state: &InboxState, record: &InboxRecord) -> Result<()> {
+    let event = &record.event_id;
+    if record.quarantined || state.dedup.get(&record.coordinates.bot_id)
+        .and_then(|ids| ids.get(&record.update.update_id())) != Some(event)
+    {
+        return Err(ConsumerError::Conflict);
+    }
+    let mut expected = facts::FactState::default();
+    for consumer in ConsumerId::ALL {
+        check_saved(state, record, consumer)?;
+        let result = state.consumers.completed_result(event, &record.normalized_digest, consumer)?
+            .ok_or(ConsumerError::Conflict)?;
+        facts::apply(&mut expected, record, fact_consumer(consumer), result.applied_at)
+            .map_err(fact_error)?;
+    }
+    if state.facts.events.get(event) != expected.events.get(event) {
+        return Err(ConsumerError::Conflict);
+    }
+    Ok(())
+}
+
 /// S4 calls on the actual locked InboxState AFTER durable receive. At most two
 /// finite domain projections; budget=1 deliberately commits one result+marker.
 /// The same candidate contains BOTH actual S3 facts and progress/results. S4
@@ -299,30 +323,7 @@ pub(crate) fn process(
         if &record.coordinates != context.coordinates() {
             return Err(ConsumerError::Denied);
         }
-        let kind = fact_consumer(consumer);
-        let fact_ids = facts::apply(
-            &mut candidate.facts,
-            &record,
-            kind,
-            clock.value().timestamp(),
-        )
-        .map_err(fact_error)?;
-        let application = candidate
-            .facts
-            .events
-            .get(event_id)
-            .and_then(|event| event.applications.get(&kind))
-            .ok_or(ConsumerError::Conflict)?;
-        let result = ApplicationResult {
-            id: application.result_id.clone(),
-            event_id: event_id.into(),
-            digest: record.normalized_digest.clone(),
-            consumer,
-            fact_ids,
-            applied_at: application.applied_at,
-        };
-        candidate.consumers.record_result(result.clone())?;
-        check_saved(&candidate, &record, consumer)?;
+        let result = project(&mut candidate, &record, consumer, clock.value().timestamp())?;
         applied.push(result);
     }
     let view = candidate
@@ -330,4 +331,40 @@ pub(crate) fn process(
         .result_view(event_id, &record.normalized_digest, applied)?;
     *state = candidate;
     Ok(view)
+}
+
+// The authenticated processor owns admission and commits the candidate as a unit.
+fn project(candidate: &mut InboxState, record: &InboxRecord, consumer: ConsumerId,
+           applied_at: i64) -> Result<ApplicationResult> {
+    let event_id = record.event_id.as_str();
+    let kind = fact_consumer(consumer);
+    let fact_ids = facts::apply(
+        &mut candidate.facts,
+        record,
+        kind,
+        applied_at,
+    )
+    .map_err(fact_error)?;
+    let application = candidate
+        .facts
+        .events
+        .get(event_id)
+        .and_then(|event| event.applications.get(&kind))
+        .ok_or(ConsumerError::Conflict)?;
+    let result = ApplicationResult {
+        id: application.result_id.clone(),
+        event_id: event_id.into(),
+        digest: record.normalized_digest.clone(),
+        consumer,
+        fact_ids,
+        applied_at: application.applied_at,
+    };
+    candidate.consumers.record_result(result.clone())?;
+    check_saved(candidate, record, consumer)?;
+    Ok(result)
+}
+
+#[cfg(test)]
+pub(super) fn project_fixture(state: &mut InboxState, record: &InboxRecord, consumer: ConsumerId) {
+    project(state, record, consumer, record.received_at + 1).unwrap();
 }

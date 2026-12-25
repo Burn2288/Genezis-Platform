@@ -23,6 +23,10 @@ pub(crate) struct KillRecord {
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct KillState {
     pub(crate) records: BTreeMap<String, KillRecord>,
+    // A signed personal disable closes this rule only. Later publication
+    // opens exactly the new immutable version, never its old queued effects.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    rule_fences: BTreeMap<String, Option<String>>,
 }
 /// DATA only. Absent record is initially enabled epoch1 for this isolated profile.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -65,6 +69,34 @@ pub(crate) fn ensure_epoch(
     }
     Ok(())
 }
+fn rule_key(project: &str, resource: &str, rule: &str) -> String {
+    format!("{}:{project}{}:{resource}{rule}", project.len(), resource.len())
+}
+
+#[cfg(any(test, feature = "ft-provisioning"))]
+pub(crate) fn record_transition(
+    state: &mut KillState, project: &str, resource: &str, rule: &str, published: Option<u64>,
+) {
+    let key = rule_key(project, resource, rule);
+    if published.is_none() || state.rule_fences.contains_key(&key) {
+        let version = published.and_then(|n| n.to_string().parse::<genezis_contracts::PositiveInteger>()
+            .ok().map(|value| value.to_string()));
+        state.rule_fences.insert(key, version);
+    }
+}
+
+pub(crate) fn ensure_rule(
+    state: &KillState, project: &str, resource: &str, epoch: u64, rule: &str, version: &str,
+) -> MfaResult<()> {
+    ensure_epoch(state, project, resource, epoch)?;
+    if rule.is_empty() || version.is_empty() || state.rule_fences.get(&rule_key(project, resource, rule))
+        .is_some_and(|allowed| allowed.as_deref() != Some(version))
+    {
+        return Err(MfaError::Denied);
+    }
+    Ok(())
+}
+
 fn authorize(
     authority: &AuthorityState,
     actor: &VerifiedActor,
@@ -145,7 +177,8 @@ pub(crate) fn ensure_effect(
         (None, None) => Ok(()),
         (Some(saved), Some(intent)) if saved == intent => {
             let c = &effect.authority.coordinates;
-            ensure_epoch(state, &c.project_id, &c.resource_id, saved.kill_epoch)
+            ensure_rule(state, &c.project_id, &c.resource_id, saved.kill_epoch,
+                &saved.rule_id, &saved.rule_version)
         }
         _ => Err(MfaError::Denied),
     }
