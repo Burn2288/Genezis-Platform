@@ -246,7 +246,7 @@
 .atlas .state-panel--ok { color: #065f46; }
 .atlas .state-panel--warn { color: #78350f; }
 .atlas .state-panel--danger { color: #991b1b; }
-.atlas .state-panel:is(.state-panel--warn,.state-panel--danger,.state-panel--ok) .text-muted { color: inherit; }
+.atlas :is(.state-panel--warn,.state-panel--danger,.state-panel--ok) .text-muted { color: inherit; }
 .atlas .at-hero {
   padding: 18px;
   gap: 12px;
