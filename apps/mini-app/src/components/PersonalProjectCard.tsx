@@ -189,7 +189,7 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
 function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
   tenant: string; community: string; subject: string; tickets: boolean; requests: boolean; ru: boolean;
 }) {
-  const [mine, setMine] = useState<number>();
+  const [mine, setMine] = useState<{ total: number; fresh: number }>();
   const [pending, setPending] = useState<number>();
   useEffect(() => {
     const controller = new AbortController();
@@ -201,7 +201,14 @@ function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
             p.subject_id === subject && Array.isArray(p.permitted_actions) &&
             p.permitted_actions.includes("portal.support.self") && Array.isArray(p.tickets) &&
             p.tickets.every(t => t.author_subject_id === subject && t.tenant_id === tenant &&
-              t.community_id === community)) setMine(p.tickets.length);
+              t.community_id === community && typeof t.state === "string" && t.state.length > 0 &&
+              Number.isSafeInteger(t.version) && t.version > 0)) {
+          // CR-11 also returns OPEN after escalation or reopening, at a later version.
+          setMine({
+            total: p.tickets.length,
+            fresh: p.tickets.filter(t => t.state === "OPEN" && t.version === 1).length,
+          });
+        }
       }).catch(() => {});
     if (requests) void readAccessProjection({ tenantId: tenant, view: "QUEUE", signal })
       .then(({ result: q }) => {
@@ -213,7 +220,10 @@ function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
     return () => controller.abort();
   }, [tenant, community, subject, tickets, requests]);
   return <>
-    {mine !== undefined && <small>{ru ? "Мои обращения в списке" : "My listed tickets"} · {mine}</small>}
+    {mine && <>
+      <small>{ru ? "Мои обращения в списке" : "My listed tickets"} · {mine.total}</small>
+      <small>{ru ? "Из них новые" : "New among them"} · {mine.fresh}</small>
+    </>}
     {pending !== undefined && <small>{ru ? "Заявки на рассмотрении" : "Pending requests"} · {pending}</small>}
   </>;
 }
