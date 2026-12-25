@@ -22,6 +22,12 @@ def check(browser, allowed, resume=False):
     projected_versions = []
     profile = None
     state_version = 9
+    mine = dict(reservation_id='mine', normalized_handle='my_club', owner_subject_id=OWNER,
+                state='CLAIMED', version=4, generation=2)
+    handles = [mine, dict(mine, reservation_id='foreign', normalized_handle='fixture_foreign',
+                          owner_subject_id='other'),
+               dict(mine, reservation_id='old', normalized_handle='fixture_old', state='QUARANTINED')]
+    releases = []
 
     def serve(route):
         nonlocal profile, state_version
@@ -84,9 +90,22 @@ def check(browser, allowed, resume=False):
             return ok(dict(tenant_id=PROJECT, community_id=COMMUNITY, subject_id=OWNER,
                            uid_active=True, op_eligible=False, state_version=state_version,
                            deleted_watermark=0, cache_ack_generation=0, own_profile=profile,
-                           handle_records=[dict(reservation_id='mine', normalized_handle='my_club',
-                                                owner_subject_id=OWNER, state='CLAIMED', version=1,
-                                                generation=1)], permitted_actions=rights))
+                           handle_records=handles, permitted_actions=rights))
+        if command == 'CR-16.handle.release.v1':
+            assert 'portal.handle.self' in rights and request.headers['x-csrf-token'] == 'fixture'
+            assert data == dict(handle='my_club', generation=mine['generation'])
+            assert q['expected_version'] == mine['version'] and q['idempotency_key']
+            assert q['idempotency_key'] not in releases
+            releases.append(q['idempotency_key'])
+            if len(releases) == 1:
+                mine.update(version=5, generation=3)
+                state_version += 1
+                return route.fulfill(status=409, json=dict(code='STALE_HANDLE_GENERATION'))
+            assert len(releases) == 2
+            mine.update(owner_subject_id=None, state='QUARANTINED', version=6)
+            writes.append(command)
+            state_version += 1
+            return ok(dict(handle=mine, state_version=state_version))
         if command in ('CR-15.profile.create.v1', 'CR-15.profile.update.v1'):
             assert q['idempotency_key']
             if command == 'CR-15.profile.create.v1':
@@ -105,7 +124,7 @@ def check(browser, allowed, resume=False):
             return ok(dict(profile=profile, uid_active=True, state_version=state_version))
         if command == 'CR-16.handle.availability.v1':
             handle = data['handle']
-            status = {'book_club': 'AVAILABLE', 'other_club': 'CLAIMED', 'old_club': 'QUARANTINED'}[handle]
+            status = {'my_club': mine['state'], 'book_club': 'AVAILABLE', 'other_club': 'CLAIMED', 'old_club': 'QUARANTINED'}[handle]
             return ok(dict(normalized_handle=handle, available=status == 'AVAILABLE', status_code=status,
                            lookups_used=portal_calls.count(command), lookups_limit=25))
         errors.append(command)
@@ -250,9 +269,43 @@ def check(browser, allowed, resume=False):
             expect(test('handle-check-btn')).to_be_enabled()
             fits()
 
+            panel = test('handle-registry-panel')
+            release = test('handle-release-btn')
+            confirm = test('handle-release-confirm')
+            expect(release).to_have_count(1)
+            assert 'fixture_foreign' not in panel.inner_text() and 'fixture_old' not in panel.inner_text()
+            release.click()
+            panel.get_by_role('button', name='Отмена', exact=True).click()
+            expect(confirm).to_have_count(0)
+            assert not releases
+            release.click()
+            confirm.click()
+            expect(test('profile-error')).to_contain_text('Данные изменились')
+            expect(release).to_be_enabled()
+            expect(confirm).to_have_count(0)
+            assert len(releases) == 1
+            release.click()
+            fits()
+            confirm.click()
+            expect(test('profile-feedback')).to_contain_text('Имя освобождено')
+            expect(release).to_have_count(0)
+            expect(confirm).to_have_count(0)
+            query.fill('my_club')
+            test('handle-check-btn').click()
+            expect(test('handle-availability-badge')).to_have_text('@my_club · Временно недоступно')
+            expect(test('handle-claim-btn')).to_have_count(0)
+            expect(name).to_have_value('Лиса')
+            assert len(releases) == 2
+            rights.remove('portal.handle.self')
+            test('profile-refresh-btn').click()
+            expect(panel).to_have_count(0)
+            expect(privacy).to_be_visible()
+            fits()
+
     assert not errors, errors
     if allowed:
-        assert writes == ['CR-15.profile.create.v1', 'CR-15.profile.update.v1'], writes
+        assert writes == ['CR-15.profile.create.v1', 'CR-15.profile.update.v1',
+                          'CR-16.handle.release.v1'], writes
         assert 'CR-15.profile.publish.v1' not in portal_calls
         assert profile['visibility'] == 'PRIVATE' and not profile['published_fields']
     else:

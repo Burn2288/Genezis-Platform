@@ -102,7 +102,10 @@ const personalMessages = {
   hidden: ["Профиль скрыт.", "Profile is private."],
   deleted: ["Данные профиля удалены.", "Profile details deleted."],
   claimed: ["Имя закреплено за вами.", "Username claimed."],
-  released: ["Имя освобождено.", "Username released."],
+  released: [
+    "Имя освобождено. Повторно занять его пока нельзя.",
+    "Username released. It cannot be claimed again yet.",
+  ],
 } as const;
 type PersonalMessage = keyof typeof personalMessages;
 type PersonalData = Pick<
@@ -189,6 +192,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           (h) =>
             h.owner_subject_id === subjectId &&
             h.state === "CLAIMED" &&
+            typeof h.reservation_id === "string" && h.reservation_id.trim().length > 0 &&
+            typeof h.normalized_handle === "string" && /^[a-z0-9_]{3,24}$/.test(h.normalized_handle) &&
             Number.isSafeInteger(h.version) &&
             h.version > 0 &&
             Number.isSafeInteger(h.generation) &&
@@ -362,7 +367,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {data && canHandle && (
             <PersonalHandlePanel
-              key={JSON.stringify(data.handle_records.map((record) => record.reservation_id))}
+              key={JSON.stringify(data.handle_records.map(record => [
+                record.reservation_id, record.normalized_handle, record.generation, record.version,
+              ]))}
               locale={locale}
               busy={busy}
               subjectId={subjectId}
@@ -399,13 +406,24 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
                 );
                 if (own)
                   void run(
-                    (signal) =>
-                      releaseHandle(tenant, {
+                    async (signal) => {
+                      const { result } = await releaseHandle(tenant, {
                         handle,
                         generation,
                         expectedVersion: own.version,
                         signal,
-                      }),
+                      });
+                      const released = result.handle;
+                      if (
+                        released.reservation_id !== own.reservation_id ||
+                        released.normalized_handle !== handle ||
+                        released.generation !== generation ||
+                        released.state !== "QUARANTINED" ||
+                        released.owner_subject_id !== null ||
+                        !Number.isSafeInteger(released.version) ||
+                        released.version <= own.version
+                      ) throw Error();
+                    },
                     "released",
                   );
               }}

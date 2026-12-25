@@ -498,7 +498,10 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
                 className="btn btn-danger"
                 disabled={busy}
                 data-testid="handle-release-confirm"
-                onClick={() => props.onReleaseHandle(record.normalized_handle, record.generation)}
+                onClick={() => {
+                  setRelease(null);
+                  props.onReleaseHandle(record.normalized_handle, record.generation);
+                }}
               >
                 {ru ? "Подтвердить освобождение" : "Confirm release"}
               </button>
