@@ -94,6 +94,10 @@ with sync_playwright() as p:
                                 op='reply', at=1740000010+i, status=status,
                                 finished_at=None if not i else 1740000020+i,
                                 message_id=42 if i==2 and fault!='invalid' else None))
+        if '--history' in sys.argv and len(rows)>=3:
+            log.append(dict(name='/hello', version=1, revision_id='0', operation_id='disabled',
+                            op='reply', at=1740000001, status='REFUSED_DISABLED',
+                            finished_at=1740000001, message_id=42 if fault=='bad-refusal' else None))
         if polls and group=='1':
             for i, value in enumerate(polls):
                 if value in ('FT_COMMAND_SENT','FT_COMMAND_UNKNOWN'):
@@ -155,6 +159,27 @@ with sync_playwright() as p:
     assert page.locator('details').count()>=3
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not polls
+    if '--history' in sys.argv:
+        shown('История обработки команд')
+        shown('Отказ · команда отключена')
+        shown('Ответ мог дойти')
+        phases = page.locator('[data-phase]')
+        assert phases.evaluate_all('els => els.map(el => el.dataset.phase)') == [
+            'SUCCESS', 'UNKNOWN', 'PENDING', 'REFUSED_DISABLED']
+        assert '№' not in phases.last.inner_text()
+        select.select_option('b2')
+        shown('Для выбранной группы пока нет записей')
+        assert phases.count() == 0
+        select.select_option('b1')
+        shown('Бот не отправлял ответ')
+        assert phases.count() == 4
+        fault = 'bad-refusal'
+        click(refresh)
+        shown('Не удалось проверить команды')
+        assert not phases.count() and not errors and not polls
+        print('PASS command history, isolation, invalid refusal')
+        b.close()
+        sys.exit(0)
     if '--lifecycle' in sys.argv:
         assert calls == ['list','save','list','save','list','save','list','enable','list'], calls
         click('Изменить ответ')

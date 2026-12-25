@@ -21,7 +21,7 @@ export type Revision = Event & {
 type Delivery = Event & {
   op: "reply";
   revision_id: string;
-  status: "SUCCESS" | "PENDING" | "UNKNOWN";
+  status: "SUCCESS" | "PENDING" | "UNKNOWN" | "REFUSED_DISABLED";
   message_id: number | null;
   finished_at: number | null;
 };
@@ -133,8 +133,10 @@ export async function commands(
     if (e.op === "reply") {
       if (
         versions.has(e.operation_id) ||
-        !r.enabled ||
-        !["SUCCESS", "PENDING", "UNKNOWN"].includes(e.status) ||
+        r.op === "delete" ||
+        (e.status === "REFUSED_DISABLED"
+          ? r.enabled || e.finished_at !== e.at
+          : !r.enabled || !["SUCCESS", "PENDING", "UNKNOWN"].includes(e.status)) ||
         (e.status === "SUCCESS"
           ? !positive(e.message_id)
           : e.message_id !== null) ||

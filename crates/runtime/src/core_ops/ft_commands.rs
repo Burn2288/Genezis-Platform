@@ -77,6 +77,8 @@ struct Request {
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 enum Phase {
+    // Local decision before any send ticket exists, never a provider error.
+    RefusedDisabled,
     Pending,
     Unknown,
     Success,
@@ -630,11 +632,26 @@ impl CommandState {
         if !valid_name(name) {
             return Ok(None);
         }
-        let Some(v) = self.latest(t, name).filter(|v| v.enabled) else {
+        let Some(v) = self.latest(t, name).filter(|v| v.op != Op::Delete) else {
             return Ok(None);
         };
         if v.actor != owner {
             return Err(DENIED);
+        }
+        if !v.enabled {
+            // Save only a matched command and its revision. A replay after
+            // re-enabling must not turn this update into a send.
+            let refusal = Delivery {
+                operation_id: fresh("ft-refused")?,
+                revision_id: v.operation_id.clone(),
+                update_id: id,
+                started_at: now,
+                finished_at: Some(now),
+                status: Phase::RefusedDisabled,
+                message_id: None,
+            };
+            self.deliveries.insert(key, refusal);
+            return Ok(None);
         }
         let operation_id = fresh("ft-send")?;
         let ticket = Pending {
@@ -723,9 +740,12 @@ pub(crate) async fn reserve(
         .get(&t.project_id)
         .ok_or(DENIED)?
         .owner_subject_id;
+    let previous_count = state.ft_commands.deliveries.len();
     let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
     if ticket.is_some() {
         persist(uow, locked, "FT.commands.pending.v1", "ft-command-worker").await?
+    } else if state.ft_commands.deliveries.len() > previous_count {
+        persist(uow, locked, "FT.commands.refused.v1", "ft-command-worker").await?
     } else {
         uow.rollback().await.map_err(|_| STORAGE)?;
     }
@@ -838,7 +858,27 @@ mod tests {
             s.claim(&target_fixture(), "foreign", "DemoBot", &msg(8), 11),
             Err(DENIED)
         ));
-        assert!(s.deliveries.is_empty());
+        assert_eq!(s.deliveries.len(), 1); // Only the disabled invocation from enabled().
+    }
+
+    #[test]
+    fn disabled_invocation_is_local_durable_and_scoped() {
+        let mut s = enabled();
+        let mut t = target_fixture();
+        edit(&mut s, Op::Disable, 2, None).unwrap();
+        assert!(s.claim(&t, "owner", "DemoBot", &msg(77), 20).unwrap().is_none());
+        let mut s: CommandState = serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
+        let view = s.view(&t);
+        let refusal = &view["operations"][0];
+        assert_eq!(refusal["status"], "REFUSED_DISABLED");
+        assert_eq!(refusal["version"], 3);
+        assert_eq!(refusal["finished_at"], 20);
+        assert!(refusal["message_id"].is_null());
+        edit(&mut s, Op::Enable, 3, None).unwrap();
+        assert!(s.claim(&t, "owner", "DemoBot", &msg(77), 21).unwrap().is_none());
+        assert_eq!(s.deliveries.len(), 2);
+        t.resource_id = "other".into();
+        assert_eq!(s.view(&t)["operations"], json!([]));
     }
 
     #[test]
