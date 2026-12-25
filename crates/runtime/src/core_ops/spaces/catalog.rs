@@ -950,7 +950,7 @@ pub fn handle_spaces_projection(
     let mut subject_grants: Vec<_> = spaces
         .grants
         .values()
-        .filter(|g| g.tenant_id == tenant_id && g.subject_id == target_subject_id)
+        .filter(|g| g.tenant_id == tenant_id && g.community_id == community_id && g.subject_id == target_subject_id)
         .collect();
     subject_grants.sort_by(|a, b| {
         b.updated_at_secs
@@ -1002,8 +1002,10 @@ pub fn handle_spaces_projection(
         .values()
         .filter(|r| {
             r.tenant_id == tenant_id
+                && r.community_id == community_id
                 && r.subject_id == target_subject_id
                 && r.state == AccessRequestState::Pending
+                && catalog_rows.iter().any(|space| space["resource_id"] == r.resource_id.as_str())
         })
         .map(|r| {
             json!({
@@ -1045,8 +1047,16 @@ pub fn handle_spaces_projection(
         })
         .unwrap_or(Value::Null);
 
-    let permitted_actions =
+    let mut permitted_actions =
         authz::permitted_actions_for_subject(authority, spaces, &tenant_id, ctx.subject_id, ctx.now_secs);
+    if target_subject_id == ctx.subject_id
+        && crate::core_ops::access_queue::authz::has_access_capability(
+            authority, access_queue, &tenant_id, ctx.subject_id,
+            crate::core_ops::access_queue::model::AccessCapability::AccessSelf, ctx.now_secs,
+        )
+    {
+        permitted_actions.push("access.self");
+    }
 
     let result = json!({
         "tenant_id": tenant_id,

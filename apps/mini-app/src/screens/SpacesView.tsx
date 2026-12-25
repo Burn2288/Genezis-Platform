@@ -11,6 +11,8 @@
  * Telegram observation separation, and responsive 320px/1280px layout.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useHome } from "../state/homeContext";
+import { cancelAccessRequest } from "../api/accessQueue";
 import { isApiError } from "../api/client";
 import {
   expireSpaceAccess,
@@ -113,14 +115,27 @@ function kindBadgeTone(kind: SpaceKind | string): StatusTone {
   }
 }
 
-export function SpacesView({
+export function SpacesView(props: SpacesViewProps) {
+  const home = useHome();
+  const community = home.activeCommunityId;
+  if (!community || !props.subjectId || home.activeProjectId !== props.activeTenantId ||
+      home.homeRead?.community_id !== community || home.isOffline || home.lastError ||
+      home.viewState !== "READY") {
+    return <p role="status">{props.locale === "ru" ? "Данные сообщества недоступны" : "Community unavailable"}</p>;
+  }
+  return <ScopedSpaces key={JSON.stringify([props.subjectId, props.activeTenantId, community])}
+    {...props} community={community}/>;
+}
+
+function ScopedSpaces({
+  community,
   locale,
   activeTenantId,
   subjectId,
   permittedActions,
   onGoOnboarding,
   onGoQueue,
-}: SpacesViewProps) {
+}: SpacesViewProps & {community:string}) {
   const { translateErrorCode } = useI18n();
   const copy = SPACES_COPY[locale];
   const { announce } = useLiveAnnouncer();
@@ -305,12 +320,20 @@ export function SpacesView({
 
       try {
         const res = await fetchSpacesProjection(activeTenantId, {
+          communityId: community,
           signal: opts?.signal,
         });
         if (opts?.signal?.aborted) {
           return;
         }
         const proj = res.result;
+        if (proj.tenant_id !== activeTenantId || proj.community_id !== community ||
+            proj.target_subject_id !== subjectId || !Array.isArray(proj.pending_access_requests) ||
+            !proj.spaces.every(space => space.tenant_id === activeTenantId && space.community_id === community)) {
+          setProjection(null);
+          setPhase("FORBIDDEN");
+          return;
+        }
         setProjection(proj);
         setDraftInterests([...proj.selected_interests]);
 
@@ -345,7 +368,7 @@ export function SpacesView({
       }
     },
     [
-      activeTenantId,
+      activeTenantId, community, subjectId,
       hydrateGrantRows,
       announce,
       copy.announcements.loadedPrefix,
@@ -380,7 +403,7 @@ export function SpacesView({
     effectivePermitted.has("access.manage");
   const canManageGrants = effectivePermitted.has("access.manage");
 
-  const communityId = projection?.community_id ?? "comm-alpha";
+  const communityId = community;
   const isOffline = phase === "OFFLINE_LIMITED";
 
   const availableTags = useMemo(() => {
@@ -500,44 +523,49 @@ export function SpacesView({
     }
   };
 
-  const handleRequestAdditionalSpace = async (space: SpaceCatalogItem) => {
-    if (
-      isOffline ||
-      requestingResourceId !== null ||
-      space.navigation_only ||
-      space.kind === "FORUM_TOPIC" ||
-      !space.eligible_for_request
-    ) {
+  const canAct = projection?.permitted_actions.includes("access.self") === true;
+  function accessAction(space: SpaceCatalogItem) {
+    if (!projection || !canAct || space.navigation_only || space.kind === "FORUM_TOPIC") return;
+    const pending = projection.pending_access_requests.filter(r => r.resource_id === space.resource_id);
+    if (pending.length) {
+      const r = pending[0];
+      if (pending.length === 1 && r.kind === "ADDITIONAL" && r.state === "PENDING" &&
+          r.request_id && Number.isSafeInteger(r.version) && r.version > 0) return r;
       return;
     }
+    if (!projection.has_blocking_sanction && space.eligible_for_request &&
+        !["GRANTED","PENDING"].includes(space.effective_grant_state ?? space.grant_state)) return "request";
+  }
 
+  const handleAccess = async (space: SpaceCatalogItem) => {
+    const action = accessAction(space);
+    if (!action || phase !== "READY" || requestingResourceId !== null) return;
     setRequestingResourceId(space.resource_id);
     setRequestFeedback(null);
     setRequestError(null);
-
     try {
-      await requestAdditionalSpaceAccess(
-        activeTenantId,
-        communityId,
-        space.resource_id,
-        `Additional space access request for ${space.name}`,
-      );
-      setRequestFeedback(copy.catalog.requestCreatedBanner);
-      announce(copy.announcements.requestCreated);
-      await loadWorkspace({ silent: true });
-    } catch (err) {
-      if (isApiError(err)) {
-        if (err.code === "INVALID_STATE") {
-          setRequestError(copy.errors.requestAlreadyPending);
-        } else if (err.code === "NOT_FOUND") {
-          setRequestError(copy.errors.resourceNotFound);
-        } else {
-          setRequestError(translateErrorCode(err.code));
-        }
+      let feedback: string;
+      if (action === "request") {
+        const {result} = await requestAdditionalSpaceAccess(activeTenantId, community, space.resource_id);
+        if (!result.id || result.state !== "PENDING" || result.version !== 1) throw new Error();
+        feedback = copy.catalog.requestCreatedBanner;
       } else {
-        setRequestError(copy.errors.genericActionError);
+        const {result} = await cancelAccessRequest({
+          tenantId:activeTenantId, resourceId:space.resource_id,
+          requestId:action.request_id, expectedVersion:action.version,
+        });
+        if (result.id !== action.request_id || result.state !== "CANCELLED" ||
+            result.version !== action.version + 1) throw new Error();
+        feedback = locale === "ru" ? "Запрос доступа отменён" : "Access request cancelled";
       }
+      setRequestFeedback(feedback);
+      announce(feedback);
+    } catch (err) {
+      setRequestError(isApiError(err) && err.httpStatus === 409
+        ? (locale === "ru" ? "Состояние заявки изменилось. Проверьте статус." : "Request changed. Check its status.")
+        : (locale === "ru" ? "Изменение не подтверждено. Проверьте статус." : "Change unconfirmed. Check the status."));
     } finally {
+      await loadWorkspace();
       setRequestingResourceId(null);
     }
   };
@@ -775,7 +803,7 @@ export function SpacesView({
               type="button"
               className="btn btn-secondary touch-target"
               data-testid="spaces-refresh-btn"
-              disabled={phase === "LOADING"}
+              disabled={phase === "LOADING" || requestingResourceId !== null}
               onClick={() => {
                 void loadWorkspace();
               }}
@@ -1155,11 +1183,7 @@ export function SpacesView({
                     const isTopic = space.navigation_only || space.kind === "FORUM_TOPIC";
                     const displayGrantState: SpaceCatalogGrantState =
                       space.effective_grant_state ?? space.grant_state;
-                    const canRequestAdditional =
-                      !isTopic &&
-                      space.eligible_for_request &&
-                      displayGrantState !== "GRANTED" &&
-                      displayGrantState !== "PENDING";
+                    const action = accessAction(space);
                     const isRequestingThis = requestingResourceId === space.resource_id;
 
                     return (
@@ -1303,21 +1327,22 @@ export function SpacesView({
                         )}
 
                         {/* Request additional space button (strictly eligible non-topic non-granted spaces only) */}
-                        {canRequestAdditional && (
+                        {action && (
                           <div style={{ paddingTop: "4px" }}>
                             <button
                               type="button"
                               className="btn btn-primary touch-target"
-                              data-testid={`space-request-btn-${space.resource_id}`}
+                              data-testid={`space-${action === "request" ? "request" : "cancel"}-btn-${space.resource_id}`}
                               disabled={isOffline || requestingResourceId !== null}
                               onClick={() => {
-                                void handleRequestAdditionalSpace(space);
+                                void handleAccess(space);
                               }}
                               style={{ minHeight: "44px" }}
                             >
                               {isRequestingThis
                                 ? copy.catalog.requestingBtn
-                                : copy.catalog.requestBtn}
+                                : action === "request" ? copy.catalog.requestBtn
+                                : locale === "ru" ? "Отменить запрос" : "Cancel request"}
                             </button>
                           </div>
                         )}
