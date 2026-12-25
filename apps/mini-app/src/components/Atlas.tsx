@@ -250,11 +250,32 @@ export function Atlas(props: Props) {
   );
 }
 
-function ProfileDetails({label, children}: {label: string; children: ReactNode}) {
+function ProfileDetails({label, resume, children}: {label: string; resume: boolean; children: ReactNode}) {
   // Read private fields only on demand. Keep edits when collapsing the section.
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(resume);
+  const [expanded, expand] = useState(resume);
+  const panel = useRef<HTMLDetailsElement>(null);
+  useLayoutEffect(() => {
+    const target = panel.current;
+    if (!expanded || !target) return;
+    // A small loading state may not yet have enough space below the summary.
+    const reveal = () => target.scrollIntoView({ block: "start", behavior: "instant" });
+    if (target.querySelector(".personal-data input")) {
+      reveal();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (target.querySelector("input, [role=alert]")) {
+        observer.disconnect();
+        if (target.open) reveal();
+      }
+    });
+    observer.observe(target, {childList: true, subtree: true});
+    return () => observer.disconnect();
+  }, [expanded]);
   return (
-    <details className="at-profile-details" onToggle={event => {
+    <details className="at-profile-details" ref={panel} open={expanded} onToggle={event => {
+      expand(event.currentTarget.open);
       if (event.currentTarget.open) setOpened(true);
     }}>
       <summary>{label}</summary>
@@ -280,6 +301,10 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  const [resumeTarget, setResumeTarget] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (kind !== "profile" || profile || home.lastError) setResumeTarget(null);
+  }, [kind, profile, home.lastError]);
   useLayoutEffect(() => {
     // A new screen should not inherit the scroll offset of a long form.
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -606,11 +631,15 @@ function AtlasContent({
           active.project_id.startsWith("ft-project-") && (
             <PersonalProjects key={active.project_id} create={false} shared={null}
               resumeProfile={{project: active.project_id, community: active.community_id}}
-              onActivated={home.selectProject}
+              onActivated={(project, community) => {
+                setResumeTarget(JSON.stringify([project, community]));
+                void home.selectProject(project, community);
+              }}
               open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
         )}
         {profile && active && active.state === "ACTIVE" && (
           <ProfileDetails key={JSON.stringify([active.project_id, active.community_id])}
+            resume={resumeTarget === JSON.stringify([active.project_id, active.community_id])}
             label={copy.profileData}>{children}</ProfileDetails>
         )}
         {link("settings", copy.settings)}

@@ -131,9 +131,14 @@ def check(browser, allowed, resume=False):
         assert not activations
         if resume:
             expect(summary).to_have_count(0)
-            test('profile-resume-project').click()
+            assert not portal_calls
+            with page.expect_response(lambda r: r.url.endswith('/CR-19.portal.projection.v1')):
+                test('profile-resume-project').click()
             expect(summary).to_be_visible()
-            assert len(activations) == 1 and not portal_calls
+            expect(summary.locator('..')).to_have_js_property('open', True)
+            expect(test('profile-privacy-panel')).to_be_visible()
+            expect(test('handle-registry-panel')).to_be_visible()
+            assert len(activations) == 1 and portal_calls == ['CR-19.portal.projection.v1']
         else:
             expect(test('profile-resume-project')).to_have_count(0)
 
@@ -154,7 +159,9 @@ def check(browser, allowed, resume=False):
                 expect(test(panel)).to_have_count(0)
             fits()
         else:
-            open_editor([])
+            if not resume:
+                open_editor([])
+            expect(test('profile-name-input')).to_be_in_viewport(ratio=1)
             assert projected_versions == [None]
             privacy = test('profile-privacy-panel')
             fits()
