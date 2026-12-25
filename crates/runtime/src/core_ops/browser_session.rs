@@ -5058,6 +5058,20 @@ impl BrowserSessionService {
         {
             return Err(BrowserSessionError::Forbidden("CONFIGURED_OWNER_REQUIRED"));
         }
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let custody_actor = if child_id == "CR-01.custody.status.v1"
+            && self.environment == "pilot"
+            && session.telegram_user_id.is_some()
+            && self.ft_access_policy()?.is_some()
+            && req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                .is_some_and(|id| id.starts_with("ft-project-"))
+        {
+            let scoped = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            if scoped.tenant_id() != req_val.pointer("/scope/tenant_id").and_then(Value::as_str) {
+                return Err(BrowserSessionError::Forbidden("FT_PROJECT_SESSION_REQUIRED"));
+            }
+            Some(scoped)
+        } else { None };
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -5141,6 +5155,11 @@ impl BrowserSessionService {
                 &mac_key,
                 req_val,
             ),
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            "CR-01.custody.status.v1" if custody_actor.is_some() =>
+                management_ops::handle_ft_custody_status(
+                    state, &actor, req_val, custody_actor.as_ref().map(|a| a.session_id()),
+                ),
             "CR-01.custody.status.v1" => management_ops::handle_custody_status(
                 &state.authority,
                 &state.management_ops,
