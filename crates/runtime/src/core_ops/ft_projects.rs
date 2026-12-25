@@ -37,6 +37,8 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "super::ft_connection::State::is_empty")]
+    pub(crate) connection: super::ft_connection::State,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     sessions: BTreeMap<String, ProjectSession>,
     owners: BTreeMap<String, Workspace>,
@@ -462,7 +464,7 @@ pub(crate) async fn execute(
     let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
     current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
     let now = clock.value().timestamp();
-    let (result, op) = if let Command::Activate { project_id, expected_version } = cmd {
+    let (mut result, op) = if let Command::Activate { project_id, expected_version } = cmd {
         let owner = current.subject_id();
         let result = activate_personal(&mut locked.state, owner, &project_id, expected_version, now)?;
         verify_personal(&locked.state, owner, &project_id, &current.record().audience, now)?;
@@ -487,6 +489,18 @@ pub(crate) async fn execute(
         }
         applied
     };
+    // Advertise the FT device flow only for this authenticated user's own
+    // activated projects. A navigation response never grants a capability.
+    if let Some(projects) = result.get_mut("projects").and_then(Value::as_array_mut) {
+        for item in projects {
+            let Some(id) = item["project_id"].as_str() else { continue };
+            if verify_personal(&locked.state, current.subject_id(), id, &current.record().audience, now).is_ok() {
+                let version = locked.state.authority.projects.get(id).ok_or(DENIED)?.version;
+                item["authority_version"] = json!(version);
+                item["connection_assurance"] = json!("DEVICE_ED25519_V1");
+            }
+        }
+    }
     if let Some(operation) = op {
         authorize(&current, secrets_root, environment)?;
         if operation == "ft.projects.create.v1" {

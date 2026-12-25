@@ -259,7 +259,7 @@ mod platform_admin;
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     #[cfg(feature = "ft-provisioning")]
-    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1") { return true; }
+    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
@@ -2868,6 +2868,38 @@ impl BrowserSessionService {
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
+        if child_id == "FT.connection.v1" {
+            if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                || session.telegram_user_id.is_none() || self.live_management.is_none()
+            {
+                return Err(E::Forbidden("FT_CONNECTION_DENIED"));
+            }
+            if body.len() > 16384 { return Err(E::InvalidRequest("FT_CONNECTION_INVALID")); }
+            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| E::Unavailable("MFA_LOCK_FAILED"))?;
+            let clock = uow.db_utc().await.map_err(|_| E::Unavailable("DB_CLOCK_FAILED"))?;
+            let result = match super::ft_connection::execute(&mut locked.state, &actor, &uow, &clock, body) {
+                Ok(value) => value,
+                Err(code) => {
+                    let _ = uow.rollback().await;
+                    return Err(match code {
+                        "FT_CONNECTION_INVALID" => E::InvalidRequest(code),
+                        "FT_CONNECTION_CONFLICT" => E::VersionConflict(code),
+                        _ => E::Forbidden("FT_CONNECTION_DENIED"),
+                    });
+                }
+            };
+            let operation = if result.get("proof_id").is_some() {
+                "ft.connection.prove.v1"
+            } else {
+                "ft.connection.confirm.v1"
+            };
+            let (completion, _) = mfa_store::write_op(
+                &mut uow, locked, operation, fresh_id("ft-connection")?, actor.session_id(),
+            ).await.map_err(|_| E::Unavailable("FT_CONNECTION_STORAGE"))?;
+            uow.commit_mfa(completion).await.map_err(|_| E::Unavailable("FT_CONNECTION_COMMIT_UNCERTAIN"))?;
+            return Ok(BrowserHttpOutcome::ok(json!({"result":result,"correlation_id":corr})));
+        }
         let mut value = if child_id == "FT.commands.v1" {
             let actor = if session.telegram_user_id.is_some() {
                 self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?
@@ -2903,7 +2935,10 @@ impl BrowserSessionService {
             if let Some(projects) = value.get_mut("projects").and_then(Value::as_array_mut) {
                 for project in projects {
                     if let Some(fields) = project.as_object_mut() {
-                        fields.insert("connection_assurance_unavailable".into(), Value::Bool(true));
+                        if self.live_management.is_none() || !fields.contains_key("connection_assurance") {
+                            fields.remove("connection_assurance");
+                            fields.insert("connection_assurance_unavailable".into(), Value::Bool(true));
+                        }
                     }
                 }
             }
@@ -2925,7 +2960,7 @@ impl BrowserSessionService {
             return self.platform_admin(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-        if matches!(child_id, "FT.projects.v1" | "FT.commands.v1") {
+        if matches!(child_id, "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") {
             return self.personal_workspace(child_id, body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         if self.environment != "synthetic"

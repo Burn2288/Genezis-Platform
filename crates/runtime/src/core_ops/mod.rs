@@ -24,6 +24,8 @@ pub mod home_projection;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod ft_projects;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod ft_connection;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod ft_commands;
 pub mod http_server;
 pub mod install;
