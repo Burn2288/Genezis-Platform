@@ -1,6 +1,6 @@
 """Run from mini-app after npm ci. Build the real screen in an isolated copy."""
 from hashlib import sha256
-from json import dumps
+from json import dumps, loads
 from pathlib import Path
 from shutil import copytree, copy2, which
 from subprocess import run
@@ -52,17 +52,25 @@ def check(browser, dist):
         q = route.request.post_data_json
         command = path.split("/")[-1]
         if command == "CR-09.rule.draft.save.v1":
-            assert q["expected_version"] == 4 and q["input"]["write_mode"] == "UPDATE"
+            base = second["current_version"]
+            assert base in (4, 5)
+            assert q["expected_version"] == base and q["input"]["write_mode"] == "UPDATE"
             assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
             assert route.request.headers["x-csrf-token"] == "fixture" and q["idempotency_key"]
             prior = second["versions"][-1]
-            condition = dict(op="all", args=[prior["spec"]["predicate"],
+            if base == 4:
+                condition = dict(op="all", args=[prior["spec"]["predicate"],
                               dict(op="not", arg=dict(op="eq", field="fact.kind", value=kind))])
-            spec = dict(prior["spec"], version=5, predicate=condition)
+                spec = dict(prior["spec"], version=base+1, predicate=condition)
+            else:
+                condition = dict(op="all", args=[*prior["spec"]["predicate"]["args"],
+                                 dict(op="eq", field="fact.notificationEligible", value=True)])
+                spec = dict(prior["spec"], version=6, predicate=condition, priority=75,
+                            actions=[dict(type="review"), dict(type="warn")])
             assert q["input"]["rule"] == spec and second["published_version"] == 4
-            second["versions"].append(dict(prior, state="DRAFT", version=5, spec=spec, rolled_back_from_version=None))
-            second.update(current_version=5, latest_state="DRAFT")
-            result = dict(rule_id="second", version=5, state="DRAFT", evaluation="NOT_EVALUATED")
+            second["versions"].append(dict(prior, state="DRAFT", version=base+1, spec=spec, rolled_back_from_version=None))
+            second.update(current_version=base+1, latest_state="DRAFT")
+            result = dict(rule_id="second", version=base+1, state="DRAFT", evaluation="NOT_EVALUATED")
             return route.fulfill(json=dict(result=result, request_id=q["request_id"], correlation_id="fixture"))
         if command.startswith("CR-14.") or command in targets:
             intent = disable if second["current_version"] == 2 else rollback
@@ -107,11 +115,11 @@ def check(browser, dist):
             grants = ["rule.read", "rule.preview", "rule.disable"]
             if second["current_version"] >= 3:
                 grants += ["rule.publish", "rule.rollback", "rule.draft"]
-            if len(calls) >= 15:
+            if len(calls) >= 18:
                 grants = ["rule.read"]
             common = dict(tenant_id=PROJECT, resource_id="group")
             samples = [dict(**common, id=key, trigger="MODERATION_FACT", event_type="MODERATION_FACT",
-                            fact_kind="FLOOD_THRESHOLD_EXCEEDED", fact_count=n)
+                            fact_kind="FLOOD_THRESHOLD_EXCEEDED", fact_count=n, notification_eligible=True)
                        for key, n in (("other", 6), ("link", 8))]
             audit = [dict(**common, id=key, rule_id=key, version=2, actor_id="actor", at="2026-01-01",
                           command_id="CR-09.rule.draft.save.v1", outcome_state="DRAFT", summary="audit-"+key)
@@ -121,9 +129,10 @@ def check(browser, dist):
                           rules=[first, second], audit_log=audit, sample_events=samples,
                           effects_emitted_count=0, durable_quota_used=0)
         else:
-            assert q["input"] == dict(rule_id="second", rule_version=1, sample_event_ids=["link"])
+            version = 6 if second["current_version"] == 6 else 1
+            assert q["input"] == dict(rule_id="second", rule_version=version, sample_event_ids=["link"])
             assert "idempotency_key" not in q
-            result = dict(rule_id="second", version=1, state="PUBLISHED", evaluation="MATCH")
+            result = dict(rule_id="second", version=version, state="DRAFT" if version == 6 else "PUBLISHED", evaluation="MATCH")
         route.fulfill(json=dict(result=result, request_id=q["request_id"], correlation_id="fixture"))
 
     page.route("**/*", serve)
@@ -152,6 +161,7 @@ def check(browser, dist):
     expect(get("match-entry")).to_have_count(1)
     expect(get("disable-impact")).to_contain_text("версия v1")
     expect(get("rule-disable-btn")).to_be_disabled()
+    expect(get("rule-stepup-proof-input")).to_have_count(0)
     get("rule-stepup-proof-btn").click()
     expect(get("confirm-disable")).to_be_visible()
     expect(get("rule-disable-btn")).to_be_disabled()
@@ -184,17 +194,47 @@ def check(browser, dist):
     expect(get("rule-history-row-second-v5")).to_be_visible()
     expect(get("rule-published-version")).to_contain_text("v4")
     expect(get("match-entry")).to_have_count(1)
+    get("editor-mode-advanced-btn").click()
+    editor = get("advanced-json-textarea")
+    original = loads(editor.input_value())
+    editor.fill("{")
+    expect(get("advanced-json-error")).to_be_visible()
+    expect(get("rule-draft-save-btn")).to_be_disabled()
+    get("advanced-reset").click()
+    assert loads(editor.input_value()) == original
+    editor.fill(dumps(dict(original, resourceId="foreign")))
+    expect(get("rule-draft-save-btn")).to_be_disabled()
+    editor.fill(dumps(dict(original, priority=75)))
+    get("editor-mode-advanced-btn").click()
+    assert loads(editor.input_value())["priority"] == 75
+    get("toggle-warning").click()
+    get("require-eligibility").click()
+    expect(get("eligibility-present")).to_be_visible()
+    get("toggle-warning").click()
+    assert loads(editor.input_value())["actions"] == [dict(type="review")]
+    get("toggle-warning").click()
+    get("advanced-apply-json-btn").click()
+    get("rule-draft-save-btn").click()
+    expect(get("rule-history-row-second-v6")).to_be_visible()
+    assert loads(editor.input_value()) == second["versions"][-1]["spec"]
+    expect(get("rule-published-version")).to_contain_text("v4")
+    get("preview-sample-checkbox-link").check()
+    get("rule-preview-run-btn").click()
+    expect(get("preview-event-result")).to_contain_text("second · v6 · link · MATCH")
+    expect(get("preview-warning")).to_contain_text("ничего не отправляет")
     get("rules-refresh-btn").click()
     expect(get("rule-validation")).to_contain_text("Нет права")
     expect(get("rule-preview-run-btn")).to_be_disabled()
+    expect(get("toggle-warning")).to_be_disabled()
     expected = ["CR-09.rule.projection.v1", "CR-09.rule.preview.v1", "CR-14.assurance.browser.start.v1",
                 "CR-14.assurance.browser.complete.v1", "CR-14.assurance.establish.v1", disable,
                 "CR-09.rule.projection.v1", "CR-14.assurance.browser.start.v1",
                 "CR-14.assurance.browser.complete.v1", "CR-14.assurance.establish.v1", rollback,
                 "CR-09.rule.projection.v1", "CR-09.rule.draft.save.v1",
-                "CR-09.rule.projection.v1", "CR-09.rule.projection.v1"]
+                "CR-09.rule.projection.v1", "CR-09.rule.draft.save.v1", "CR-09.rule.projection.v1",
+                "CR-09.rule.preview.v1", "CR-09.rule.projection.v1"]
     assert not errors and calls == ["/v2/contracts/"+name for name in expected], (errors, calls)
-    print("PASS scoped history, preview isolation, version-bound Step-Up, disable, rollback, false-positive correction and readback (mock API)")
+    print("PASS scoped history, preview isolation, version-bound Step-Up, disable, rollback, false-positive correction and advanced warning readback without sends (mock API)")
 
 
 if __name__ == "__main__":

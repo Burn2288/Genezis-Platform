@@ -277,8 +277,8 @@ export function RulesView(props: RulesViewProps) {
         version: obj.version,
         enabled: obj.enabled,
         trigger,
-        predicate: JSON.parse(JSON.stringify(predicate)) as RuleSpec["predicate"],
-        actions: JSON.parse(JSON.stringify(actions)) as RuleSpec["actions"],
+        predicate: predicate as RuleSpec["predicate"],
+        actions: actions as RuleSpec["actions"],
         limitsVersion: 2,
         priority,
       };
@@ -531,6 +531,7 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleSwitchToAdvanced = () => {
+    if (editorMode === "ADVANCED") return;
     setAdvancedJsonText(JSON.stringify(draftSpec, null, 2));
     setAdvancedJsonError(null);
     setEditorMode("ADVANCED");
@@ -657,6 +658,7 @@ export function RulesView(props: RulesViewProps) {
           "Save not confirmed. Refresh the rules list.");
         return;
       }
+      setPreviewVersion(null);
       setFeedback(`${copy.feedback.draftSavedPrefix} v${res.result.version}`);
       announce(copy.announcements.draftSaved);
     } catch (err) {
@@ -1188,7 +1190,10 @@ export function RulesView(props: RulesViewProps) {
                   <RuleAdvancedEditorPanel
                     locale={locale}
                     jsonText={advancedJsonText}
-                    parseError={advancedJsonError}
+                    spec={correctId ? candidate : null}
+                    onReset={() => handleAdvancedTextChange(JSON.stringify(draftSpec, null, 2))}
+                    parseError={advancedJsonError ?? (parsedDraft && !parsedDraft.ok ? parsedDraft.message :
+                      !correctId ? copy.errors.invalidRuleShape : null)}
                     canDraft={canDraft && !isOffline}
                     busy={mutating}
                     onChangeJsonText={handleAdvancedTextChange}

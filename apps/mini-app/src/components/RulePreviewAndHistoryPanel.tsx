@@ -375,6 +375,12 @@ export function RulePreviewAndHistoryPanel({
           {personal && previewOutcome && <strong data-testid="preview-event-result">
             {previewOutcome.rule_id} · v{previewOutcome.version} · {selectedSampleIds[0]} · {previewOutcome.evaluation}
           </strong>}
+          {personal && previewOutcome && <p data-testid="preview-warning">
+            {sortedVersions.find(v => v.version === previewOutcome.version)?.spec.actions.some(a => a.type === "warn")
+              ? (locale === "ru" ? "В этой версии есть предупреждение." : "This version includes a warning.")
+              : (locale === "ru" ? "В этой версии нет предупреждения." : "This version has no warning.")}
+            {locale === "ru" ? " Предпросмотр ничего не отправляет." : " Preview sends nothing."}
+          </p>}
           <span className="text-xs text-muted">{copy.previewResultLabel}</span>
           <StatusBadge
             tone={evalBadgeStyle.tone}
