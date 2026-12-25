@@ -1,5 +1,23 @@
 # FUNCTIONAL_TEST · история подготовки
 
+## 25 декабря 2026 · переход с 89bca58e на 5474651c
+
+[Код 5474651c013195c4c3c22fcedc28ae41d360473f](https://github.com/Burn2288/Genezis-Platform/commit/5474651c013195c4c3c22fcedc28ae41d360473f), дерево `a2dba13eafc9f9cb186c0f7af0aeb12ff9b6b62b`, [сборка 51731385678](https://github.com/Burn2288/Genezis-Platform/actions/runs/51731385678). SHA256 `0754af9399304b4f8491544799851915c50671c851f0f42117e50bf4ce4e2a71`. Разрешение до 01.01.2027 05:28:17 UTC. Промежуточная сборка 66d778ce отменена, на VDS не ставилась.
+
+До переключения проверены подпись, изолированные переходы и откаты (по два, systemd имитирован), контрольные суммы, список разделов резервной копии. В 05:29 UTC readiness после refresh и HTTPS для HTML, CSS, JS, Telegram SDK и /v2/runtime успешны. Память Core около 51 МиБ в момент замера. Запуски соседних служб не изменились. Повторный вход в Telegram сохранил проект и анкету.
+
+## 25 декабря 2026 · переход с 70abaf46 на 89bca58e
+
+[Код 89bca58ef3f5be0fefa208918bdfa6731f7d6d0e](https://github.com/Burn2288/Genezis-Platform/commit/89bca58ef3f5be0fefa208918bdfa6731f7d6d0e), дерево `eaade189a95cf524a42a80cb16b9450d48fc8a80`, [сборка 51729596550](https://github.com/Burn2288/Genezis-Platform/actions/runs/51729596550). SHA256 `0574cbaffb31649f43753fb9f5828db70bc5e2b68436b52d640277b4b6fc4908`. Разрешение до 01.01.2027 05:13:59 UTC.
+
+Подпись проверена Core. В изолированном тесте с имитацией systemd успешны два переключения и два отката. Резервная копия проверена до переключения. На VDS в 05:15 UTC пройдены readiness после обновления контекста и HTTPS-проверка HTML, стилей, JS и /v2/runtime. Память Core около 42 МиБ. Проверенные соседние службы сохранили прежние запуски.
+
+## 25 декабря 2026 · переход с c3b21ca3 на 70abaf46
+
+[Код 70abaf460b9dc43f21bfe5b80a6b04aa7835d90d](https://github.com/Burn2288/Genezis-Platform/commit/70abaf460b9dc43f21bfe5b80a6b04aa7835d90d), дерево `de5b7020d8cd0e52c9720f834cc0a79dbfc8e704`, [сборка 51728029885](https://github.com/Burn2288/Genezis-Platform/actions/runs/51728029885). SHA256 `0004ef8cdafe5a8767455593151efc09941576272ce91725d9ad179cd037ff8e`. Разрешение до 01.01.2027 05:00:34 UTC.
+
+Переход в 05:02 UTC. Проверен список разделов резервной копии (27), readiness после обновления контекста, публичные HTML, CSS и оба JS, ответ /v2/runtime. Соседние службы не перезапускались. Память Core около 46 МиБ на момент замера. В изолированном Chromium прошли пять сценариев оператора. В Telegram найден дефект FT-FORM-01.
+
 ## 25 декабря 2026 · переход с dc94e1b9 на c3b21ca3
 
 [Код c3b21ca37a77473d72eaba807444334fbfb33f59](https://github.com/Burn2288/Genezis-Platform/commit/c3b21ca37a77473d72eaba807444334fbfb33f59), дерево `653a3589574d7bf8607b01d08cab23561713d225`, [сборка 51725838599](https://github.com/Burn2288/Genezis-Platform/actions/runs/51725838599). SHA256 `a0c41f7232e3be79911101400f19a1d7d9206557f4a6f63e63b54dc6f632faaf`. Разрешение до 01.01.2027 04:42:58 UTC.
