@@ -1970,7 +1970,7 @@ impl DurableWorkerService {
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INPUT_COMMIT").await?;receipts.push(receipt);(input,count)
         };
         // Actual E1 (original source root + exact immutable rule/input/grant).
-        let (reservation,terminal)={
+        let (reservation,terminal,replay)={
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
@@ -1979,16 +1979,25 @@ impl DurableWorkerService {
             match ledger::reserve(&mut locked.state.causal,&source,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_RESERVATION_DENIED"))? {
                 ledger::ReserveOutcome::Admitted(pending)=>{
                     let(commit,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E1_RESERVE").await?;receipts.push(receipt);
-                    (Some(pending.release(&commit).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_E1_COMMIT_MISMATCH"))?),None)
+                    (Some(pending.release(&commit).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_E1_COMMIT_MISMATCH"))?),None,false)
                 },
-                ledger::ReserveOutcome::Terminal(commit)=>{uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;(None,Some(commit))},
+                ledger::ReserveOutcome::Terminal(commit)=>{
+                    // A budget stop or expired lease creates a permanent E1 receipt.
+                    let (_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E1_STOP").await?;
+                    receipts.push(receipt);
+                    (None,Some(commit),false)
+                },
+                ledger::ReserveOutcome::Replay(commit)=>{
+                    uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;
+                    (None,Some(commit),true)
+                },
                 ledger::ReserveOutcome::Active(handle)=>{
                     uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;
                     let mut out=live_policy_outcome("EVALUATION_ACTIVE",receipts,self.external_effects_enabled);out.evaluation_id=Some(handle.evaluation_id);out.root_id=Some(handle.root_id);out.inbox_event_id=Some(received.event_id);out.provider_update_id=update_id;out.input_id=Some(input.id);return Ok(out)
                 },
             }
         };
-        let replay=terminal.is_some();
+        let needs_e2=reservation.is_some();
         // Fresh actual current source + existing evaluator/Budget + atomic E2
         // whole-plan/outbox. Active/terminal E1 cannot create compute admission.
         let (causal,operations)={
@@ -2005,11 +2014,16 @@ impl DurableWorkerService {
             if let Some(plan)=causal.plan_id.as_ref().and_then(|id|locked.state.causal.plans.get(id)) {
                 for id in &plan.item_ids {let item=locked.state.causal.items.get(id).ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_PLAN_ITEM_MISSING"))?;let link=item.outbox.as_ref().ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_ATOMIC_LINK_MISSING"))?;operations.push(link.operation_id.clone());}
             }
-            if replay {uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;} else {let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E2_ATOMIC_OUTBOX").await?;receipts.push(receipt);}
+            if needs_e2 {
+                let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_E2_ATOMIC_OUTBOX").await?;
+                receipts.push(receipt);
+            } else {
+                uow.rollback().await.map_err(|_|WorkerBridgeError::Unavailable("LIVE_POLICY_ROLLBACK_FAILED"))?;
+            }
             (causal,operations)
         };
         let mut out=live_policy_outcome(if replay{"EVALUATION_REPLAY"}else{"POLICY_EVALUATED"},receipts,self.external_effects_enabled);
-        if !replay {for operation in &operations {
+        if needs_e2 {for operation in &operations {
             let executed=self.run_effect_lifecycle(cookie,0,operation,Some("PROVIDER_MEMBERSHIP".into()),Some(received.event_id.clone()),consumer_count,Vec::new()).await?;
             out.adapter_calls=out.adapter_calls.saturating_add(executed.adapter_calls);out.audit_receipts.extend(executed.audit_receipts);out.operation_id=executed.operation_id;out.effect_id=executed.effect_id;out.effect_status=executed.effect_status;out.unknown_effect_id=executed.unknown_effect_id;
         }}

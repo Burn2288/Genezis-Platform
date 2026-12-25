@@ -112,6 +112,8 @@ use sha2::{Digest, Sha256};
 pub(crate) enum ReserveOutcome {
     Admitted(PendingReservation),
     Active(ReservationHandle),
+    /// Already durable. Unlike a fresh Terminal, this needs no write.
+    Replay(Commit),
     Terminal(Commit),
 }
 fn encoded<T: Serialize>(value: &T) -> Result<String> {
@@ -275,7 +277,7 @@ pub(crate) fn reserve(
             return Err(LedgerError::Conflict);
         }
         if let Some(id) = &evaluation.commit_id {
-            return Ok(ReserveOutcome::Terminal(
+            return Ok(ReserveOutcome::Replay(
                 state.commits.get(id).ok_or(LedgerError::Conflict)?.clone(),
             ));
         }

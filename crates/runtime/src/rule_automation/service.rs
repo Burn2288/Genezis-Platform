@@ -271,7 +271,7 @@ pub(crate) async fn apply(
                     id
                 }
                 ledger::ReserveOutcome::Active(handle) => handle.evaluation_id,
-                ledger::ReserveOutcome::Terminal(commit) => commit.evaluation_id,
+                ledger::ReserveOutcome::Terminal(commit) | ledger::ReserveOutcome::Replay(commit) => commit.evaluation_id,
             };
             detail(s, &id)?
         }
