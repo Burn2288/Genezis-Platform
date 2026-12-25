@@ -43,6 +43,15 @@ with sync_playwright() as pw:
         if 'FT.projects' in path:
             return ok(dict(version=0, selected_project_id=None, projects=[]))
         q = route.request.post_data_json
+        if mode == 'empty':
+            if 'home.context' in path:
+                return ok(dict(subject_id=actor, projects=[], active_project_id=None, active_community_id=None))
+            assert 'capability.accept' in path, path
+            assert q['scope'] == SCOPE and q['input'] == dict(invitation_id='other')
+            assert q['expected_version'] == 1 and actor == 'subj-tg-222'
+            calls.append(path.split('/')[-1])
+            return ok(dict(id='grant', state='ACTIVE', version=1, invitation_version=2,
+                           capabilities=['team.read'], role_label='MEMBER'))
         if 'home.context' in path:
             project = dict(project_id=TENANT, name='Читатели', version=1, state='ACTIVE',
                            community_id=COMMUNITY, presentation_role='OWNER', default_locale='ru')
@@ -117,12 +126,15 @@ with sync_playwright() as pw:
     expect(form).to_contain_text('Приглашение не отправлено')
     assert checks == ['confirm'] and not calls
     for key, who, expires in [('other', 'subj-tg-222', '2099'), ('old', actor, '2020'), ('mine', actor, '2099')]:
-        invitations.append(dict(id=key, recipient_subject_id=who, inviter_subject_id='subj-tg-333',
+        invitations.append(dict(id=key, recipient_subject_id=who, inviter_subject_id=actor if key == 'other' else 'subj-tg-333',
                                 role_label='MEMBER', state='PENDING', version=1, capabilities=['team.read'],
                                 expires_at=expires+'-04-02T12:00:00Z'))
     rights.remove('capability.delegate')
     click('Обновить')
     expect(main.get_by_text('Принять приглашение', exact=True)).to_have_count(1)
+    code = main.get_by_text(TENANT + '/other', exact=True)
+    expect(code).to_be_visible()
+    copied = code.inner_text()
     expect(invite).to_have_count(0)
     expect(main.get_by_text('История приглашений · 1')).to_be_visible()
     fits()
@@ -139,6 +151,20 @@ with sync_playwright() as pw:
     expect(main).to_contain_text('Telegram № 222')
     fits()
     assert calls == ['CR-12.capability.accept.v1'] * 2
+    actor, mode = 'subj-tg-222', 'empty'
+    page.goto(BASE)
+    field = main.get_by_label('Код приглашения')
+    field.fill('other')
+    click('Принять по коду')
+    expect(main).to_contain_text('Проверьте код')
+    assert len(calls) == 2
+    field.fill(copied)
+    click('Принять по коду')
+    expect(main).to_contain_text('Приглашение принято.')
+    expect(field).to_have_count(0)
+    click('Обновить проекты')
+    expect(field).to_be_visible()
+    assert calls == ['CR-12.capability.accept.v1'] * 3
     assert not errors, errors
     browser.close()
     print('OPERATOR_TEAM_OK')
