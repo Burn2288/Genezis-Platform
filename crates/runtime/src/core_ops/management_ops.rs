@@ -3761,8 +3761,13 @@ pub(crate) fn handle_ft_custody_status(
         let usable = item["custody_receipt_id"].as_str().is_some_and(|id| {
             let Some(saved) = state.byob.custody_receipts.get(id) else { return false };
             let view = &saved.view;
-            item["receipt_usable"] == true && item["purpose"] == "STAGE"
-                && item["receipt_state"] == "STORED" && item["binding_id"] == ""
+            let stage = item["purpose"] == "STAGE" && item["binding_id"] == "";
+            let rotate = item["purpose"] == "ROTATE" && item["binding_id"].as_str()
+                .and_then(|bid| state.management_ops.bindings.get(bid)).is_some_and(|b|
+                    b.project_id == view.tenant_id && b.binding_state == "ACTIVE" && b.bot_id == view.bot_id
+                    && item["resource_id"] == b.primary_resource_id && item["credential_version"] == b.credential_epoch);
+            item["receipt_usable"] == true && (stage || rotate)
+                && item["receipt_state"] == "STORED"
                 && saved.binding_id.is_none() && Some(saved.version) == item["receipt_version"].as_u64()
                 && view.receipt_id == id && item["bot_id"].as_str() == Some(view.bot_id.as_str())
                 && req_val.pointer("/scope/tenant_id").and_then(Value::as_str) == Some(view.tenant_id.as_str())
@@ -5490,6 +5495,9 @@ pub(crate) fn handle_binding_rotate(
     }
     let (tenant_id, _scope_res_id, target_scope) = req.scope.require_tenant_scope()?;
 
+    if tenant_id.starts_with("ft-project-") {
+        return Err(ManagementError::forbidden("NATIVE_BYOB_LIFECYCLE_REQUIRED"));
+    }
     let payload_sha = sha256_domain_hex(
         IDEM_PAYLOAD_DOMAIN,
         format!(
@@ -5952,6 +5960,9 @@ pub(crate) fn handle_binding_disconnect(
     }
     let (tenant_id, _scope_res_id, target_scope) = req.scope.require_tenant_scope()?;
 
+    if tenant_id.starts_with("ft-project-") {
+        return Err(ManagementError::forbidden("NATIVE_BYOB_LIFECYCLE_REQUIRED"));
+    }
     let payload_sha = sha256_domain_hex(
         IDEM_PAYLOAD_DOMAIN,
         format!(
@@ -7621,7 +7632,10 @@ mod tests {
 // Live wizard stages are called by the existing authenticated browser dispatcher.
 // Prepare and finish run in separate ordinary UOWs; observe accepts committed work
 // only. No raw credential is persisted in MfaState or returned in an envelope.
+pub(crate) mod byob_lifecycle;
+
 struct LiveWizardPin {
+    rotation: Option<BotBindingRecord>,
     command: &'static str,
     request_id: String,
     key: String,
@@ -7704,8 +7718,7 @@ fn prepare_live_wizard_inner(
     live_error(actor.ensure_current(clock.value()))?;
     let (cmd, rid, key, tenant, resource, version, _refs, digest, work) = match command {
         "CR-01.custody.intake.v1" => {
-            let mut req: LiveStageCustodyRequest = serde_json::from_value(request.clone())
-                .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
+            let mut req = byob_lifecycle::intake(state, request)?;
             let token_hash = sha256_domain_hex(CUSTODY_MAC_DOMAIN, req.input.token.as_bytes());
             let bytes = std::mem::take(&mut req.input.token).into_bytes();
             let token = live_error(crate::byob::custody::LiveToken::parse(bytes))?;
@@ -7717,11 +7730,6 @@ fn prepare_live_wizard_inner(
                 &tenant,
                 clock.value(),
             ))?;
-            if req.input.purpose != "STAGE" {
-                return Err(ManagementError::invalid_request(
-                    "LIVE_INTAKE_REQUIRES_STAGE",
-                ));
-            }
             let digest = sha256_domain_hex(
                 IDEM_PAYLOAD_DOMAIN,
                 format!(
@@ -7863,6 +7871,11 @@ fn prepare_live_wizard_inner(
     let _native = consume_native_management_assurance(state, actor, uow, clock, cmd, request, mutation_receipt)?;
     Ok(PendingLiveWizard {
         pin: LiveWizardPin {
+            rotation: if cmd == "CR-01.custody.intake.v1" && request["input"]["purpose"] == "ROTATE" {
+                Some(state.management_ops.bindings.get(request["input"]["binding_id"].as_str()
+                    .ok_or(ManagementError::invalid_request("BINDING_ID_REQUIRED"))?)
+                    .ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?.clone())
+            } else { None },
             command: cmd,
             request_id: rid,
             key,
@@ -7954,6 +7967,12 @@ pub(crate) fn complete_live_wizard(
     }
     let result = match observed.work {
         ObservedWizardWork::Intake(observation) => {
+            if let Some(b) = &p.rotation {
+                if state.management_ops.bindings.get(&b.binding_id) != Some(b)
+                    || !observation.matches_bot(&b.bot_id) {
+                    return Err(ManagementError::invalid_state("ROTATE_BOT_OR_BINDING_CHANGED"));
+                }
+            }
             let seal = live_error(custody.store_live_observation(
                 observation,
                 actor,
@@ -7979,15 +7998,15 @@ pub(crate) fn complete_live_wizard(
                     intake_request_id: p.request_id.clone(),
                     tenant_id: p.tenant.clone(),
                     resource_id: p.resource.clone(),
-                    binding_id: String::new(),
+                    binding_id: p.rotation.as_ref().map(|b| b.binding_id.clone()).unwrap_or_default(),
                     intent_id: p.request_id.clone(),
                     control_evidence_id: String::new(),
-                    purpose: "STAGE".into(),
+                    purpose: if p.rotation.is_some() { "ROTATE" } else { "STAGE" }.into(),
                     bot_id: view.bot_id.clone(),
                     bot_identity: "TELEGRAM_GET_ME".into(),
                     token_fingerprint_sha256: String::new(),
                     sealed_file_name: String::new(),
-                    credential_version: 1,
+                    credential_version: p.rotation.as_ref().map_or(1, |b| b.credential_epoch),
                     receipt_version: 1,
                     intake_version: 1,
                     receipt_state: "STORED".into(),
@@ -8787,6 +8806,11 @@ fn ft_connection_target(
             }
             return Ok(());
         }
+        byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT => {
+            let id = input["binding_id"].as_str().ok_or_else(denied)?;
+            Some(mgmt.bindings.get(id).ok_or_else(denied)?.primary_resource_id.as_str())
+        }
+        "CR-01.custody.intake.v1" if input["purpose"] == "ROTATE" => input["resource_id"].as_str(),
         "CR-01.custody.intake.v1" if input["purpose"] == "STAGE" => input["resource_id"].as_str(),
         "CR-01.binding.stage.v1" => input["resource_id"].as_str(),
         "CR-01.resource.control.verify.v1" if input.get("source").is_none() => input["resource_id"].as_str(),
@@ -8818,7 +8842,7 @@ fn ft_connection_target(
     {
         return Err(denied());
     }
-    if matches!(command, "CR-01.custody.intake.v1" | "CR-01.binding.stage.v1")
+    if (command == "CR-01.binding.stage.v1" || (command == "CR-01.custody.intake.v1" && input["purpose"] == "STAGE"))
         && (row.state != "STAGED" || state.byob.bindings.values().any(|b| b.project_id == tenant
             && b.primary_resource_id == resource
             && matches!(b.status, ByobBindingStatus::Staged | ByobBindingStatus::Active)))
@@ -9241,6 +9265,9 @@ pub(crate) fn native_management_intent(
     live_error(actor.ensure_current(clock.value()))?;
     let (tenant, target, version) = match command {
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT =>
+            byob_lifecycle::target(state, command, request, clock.value().timestamp())?,
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         "CR-01.resource.update.v1" => ft_group_settings::target(state, actor, clock.value().timestamp(), request)?,
         "CR-01.resource.register.v1" => {
             let req: ResourceRegisterRequest = serde_json::from_value(request.clone())
@@ -9256,12 +9283,10 @@ pub(crate) fn native_management_intent(
         }
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => {
             let (tenant, resource, version) = if command == "CR-01.custody.intake.v1" {
-                let mut req: LiveStageCustodyRequest = serde_json::from_value(request.clone())
-                    .map_err(|_|ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
+                let mut req = byob_lifecycle::intake(state, request)?;
                 // This copy is not persisted; the intended token is represented
                 // only by the canonical payload digest in the native intent.
                 zeroize_string(&mut req.input.token);
-                if req.input.purpose != "STAGE" { return Err(ManagementError::invalid_request("LIVE_INTAKE_REQUIRES_STAGE")); }
                 (req.scope.require_tenant_scope()?.0, req.input.resource_id, req.expected_version)
             } else {
                 let req: ResourceControlVerifyRequest = serde_json::from_value(request.clone())
@@ -9331,6 +9356,7 @@ fn ensure_native_management_target(
                 && r.view.session_epoch==actor.epochs().session.to_string()
                 && clock.value().timestamp() >= r.view.issued_at && clock.value().timestamp() < r.view.expires_at)
             .map(|r|r.version),
+        byob_lifecycle::ROTATE | byob_lifecycle::DISCONNECT |
         "CR-01.binding.activate.v1" => state.management_ops.bindings.get(&intent.target_id).filter(|r|r.project_id==tenant).map(|r|r.version),
         _ => None,
     }.ok_or(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"))?;

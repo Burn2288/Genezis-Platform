@@ -99,6 +99,11 @@ pub(crate) struct LiveIntakeObservation {
     bot_id: String,
     pin: LiveIntakePin,
 }
+impl LiveIntakeObservation {
+    pub(crate) fn matches_bot(&self, bot: &str) -> bool {
+        self.bot_id == bot
+    }
+}
 struct LiveIntakePin {
     subject: String,
     session: String,
