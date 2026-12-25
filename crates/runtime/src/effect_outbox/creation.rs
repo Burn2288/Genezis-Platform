@@ -218,6 +218,36 @@ fn store_created(
     })
 }
 
+/// Read the operation only through the original authorized warning and its
+/// persisted links. An operation status is never a provider delivery receipt.
+pub(crate) fn warning_operation(
+    state: &OutboxState,
+    request: &CreateRequest,
+    authority: &AuthoritySnapshot,
+    link: &crate::rule_automation::model::OutboxLink,
+) -> Option<OperationStatus> {
+    let EffectIntent::AutomaticRule {
+        action: crate::rules::model::RuleAction::Warn, attribution, ..
+    } = &request.intent else { return None };
+    let key = creation_key(request, authority).ok()?;
+    let op = state.operations.get(&link.operation_id)?;
+    let effect = state.effects.get(&link.effect_id)?;
+    let action = state.actions.get(&link.action_id)?;
+    if request.causation.is_none() || request.request_key != attribution.item_id
+        || state.creation_keys.get(&key) != Some(&link.operation_id)
+        || op.id != link.operation_id || op.action_id != link.action_id || op.effect_id != link.effect_id
+        || effect.id != op.effect_id || effect.action_id != op.action_id || effect.operation_id != op.id
+        || action.id != op.action_id || action.operation_id != op.id || action.effect_id != effect.id
+        || effect.automation.as_ref() != Some(attribution) || &effect.authority != authority
+        || effect.intent != request.intent || effect.causation != request.causation
+        || effect.normalized_digest != link.normalized_digest || action.normalized_digest != link.normalized_digest
+        || normalized_digest(request).ok()? != link.normalized_digest
+    {
+        return None;
+    }
+    Some(op.status)
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
@@ -282,6 +312,42 @@ pub(super) mod tests {
         let result = store_created(&mut state, &request, &snapshot(&request), 100).unwrap();
         (state, result)
     }
+    #[test]
+    fn ft2012_warning_links_one_scoped_operation_without_sending() {
+        let req = CreateRequest {
+            request_key: "item".into(),
+            intent: EffectIntent::AutomaticRule {
+                provider_user_id: "10".into(),
+                action: crate::rules::model::RuleAction::Warn,
+                attribution: AutomationCorrelation {
+                    root_id: "root".into(), evaluation_id: "eval".into(), plan_id: "plan".into(),
+                    item_id: "item".into(), rule_id: "rule".into(), rule_version: "1e0".into(),
+                    input_id: "input".into(), kill_epoch: 1,
+                },
+            },
+            causation: Some(Causation { event_id: "event".into(), normalized_digest: "a".repeat(64) }),
+        };
+        let authority = snapshot(&req);
+        let mut state = OutboxState::default();
+        let ids = store_created(&mut state, &req, &authority, 100).unwrap();
+        assert!(store_created(&mut state, &req, &authority, 101).unwrap().replayed);
+        let link = crate::rule_automation::model::OutboxLink {
+            action_id: ids.action_id, operation_id: ids.operation_id, effect_id: ids.effect_id,
+            normalized_digest: normalized_digest(&req).unwrap(),
+        };
+        let mut restored: OutboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(restored.operations.len(), 1);
+        assert_eq!(warning_operation(&restored, &req, &authority, &link), Some(OperationStatus::Queued));
+        let mut foreign = authority.clone();
+        foreign.coordinates.resource_id = "other".into();
+        assert_eq!(warning_operation(&restored, &req, &foreign, &link), None);
+        restored.operations.get_mut(&link.operation_id).unwrap().status = OperationStatus::Unknown;
+        assert_eq!(warning_operation(&restored, &req, &authority, &link), Some(OperationStatus::Unknown));
+        restored.effects.get_mut(&link.effect_id).unwrap().automation = None;
+        assert_eq!(warning_operation(&restored, &req, &authority, &link), None);
+        assert!(restored.attempts.is_empty() && restored.live_evidence.is_empty());
+    }
+
     #[test]
     fn bounded_normalization_and_closed_request() {
         let a = parse_request(br#"{"request_key":"explicit-1","intent":{"kind":"SYNTHETIC_MODERATION","provider_user_id":"10"},"causation":null}"#).unwrap();

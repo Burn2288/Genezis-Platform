@@ -121,6 +121,37 @@ use crate::{
     rules::{evaluator, limits::Budget, plan, shared as rules_service, syntax},
 };
 use sha2::{Digest, Sha256};
+/// Reconstruct the same typed intent for admission and read-only outbox lookup.
+pub(crate) fn plan_request(
+    evaluation: &super::model::Evaluation,
+    item: &super::model::PlanItem,
+) -> creation::CreateRequest {
+    let correlation = AutomationCorrelation {
+        root_id: evaluation.root_id.clone(),
+        evaluation_id: evaluation.id.clone(),
+        plan_id: item.plan_id.clone(),
+        item_id: item.id.clone(),
+        rule_id: evaluation.rule.rule_id.clone(),
+        rule_version: evaluation.rule.version.canonical(),
+        input_id: evaluation.input.id.clone(),
+        kill_epoch: evaluation.kill_epoch,
+    };
+    let intent = EffectIntent::AutomaticRule {
+        provider_user_id: item.subject_id.clone(),
+        action: item.action.clone(),
+        attribution: correlation,
+    };
+    let cause = Causation {
+        event_id: evaluation.input.source_event_id.clone(),
+        normalized_digest: evaluation.input.source_digest.clone(),
+    };
+    creation::CreateRequest {
+        request_key: item.id.clone(),
+        intent,
+        causation: Some(cause),
+    }
+}
+
 fn denied<T, E>(v: Result<T, E>) -> MfaResult<T> {
     v.map_err(|_| MfaError::Denied)
 }
@@ -404,7 +435,8 @@ pub(crate) fn settle_and_outbox(
                 .get(id)
                 .ok_or(MfaError::Denied)?
                 .clone();
-            if item.plan_id != *plan_id
+            if item.id != *id || evaluation.root_id != commit.root_id
+                || item.plan_id != *plan_id
                 || item.action != measured.actions[index]
                 || item.subject_id != evaluation.input.subject_id
                 || item.resource_id != evaluation.input.coordinates.resource_id
@@ -412,30 +444,8 @@ pub(crate) fn settle_and_outbox(
             {
                 return Err(MfaError::Denied);
             }
-            let correlation = AutomationCorrelation {
-                root_id: commit.root_id.clone(),
-                evaluation_id: evaluation.id.clone(),
-                plan_id: plan_id.clone(),
-                item_id: item.id.clone(),
-                rule_id: evaluation.rule.rule_id.clone(),
-                rule_version: evaluation.rule.version.canonical(),
-                input_id: evaluation.input.id.clone(),
-                kill_epoch: evaluation.kill_epoch,
-            };
-            let intent = EffectIntent::AutomaticRule {
-                provider_user_id: item.subject_id.clone(),
-                action: item.action.clone(),
-                attribution: correlation.clone(),
-            };
-            let cause = Causation {
-                event_id: evaluation.input.source_event_id.clone(),
-                normalized_digest: evaluation.input.source_digest.clone(),
-            };
-            let request = creation::CreateRequest {
-                request_key: item.id.clone(),
-                intent: intent.clone(),
-                causation: Some(cause.clone()),
-            };
+            let request = plan_request(&evaluation, &item);
+            let correlation = request.intent.automation().ok_or(MfaError::Denied)?.clone();
             let digest = creation::normalized_digest(&request)?;
             let admission = CausalAdmission {
                 correlation,
@@ -450,9 +460,9 @@ pub(crate) fn settle_and_outbox(
                 u,
                 &evaluation.initiator.grant.id,
                 &item.resource_id,
-                &intent,
+                &request.intent,
                 &digest,
-                Some(&cause),
+                request.causation.as_ref(),
                 &admission,
                 c,
             ))?;
@@ -475,12 +485,19 @@ pub(crate) fn settle_and_outbox(
                 .effects
                 .get(&created.effect_id)
                 .ok_or(MfaError::Denied)?;
-            links.push(OutboxLink {
+            let link = OutboxLink {
                 action_id: created.action_id,
                 operation_id: created.operation_id,
                 effect_id: created.effect_id,
                 normalized_digest: effect.normalized_digest.clone(),
-            });
+            };
+            if matches!(item.action, RuleAction::Warn)
+                && creation::warning_operation(&candidate.effect_outbox, &request, &evaluation.initiator, &link)
+                    != Some(crate::effect_outbox::model::OperationStatus::Queued)
+            {
+                return Err(MfaError::Conflict);
+            }
+            links.push(link);
         }
         // F-28.05: validate and attach the entire batch before publishing either aggregate.
         denied(ledger::attach_outbox(&mut candidate.causal, &commit, &links))

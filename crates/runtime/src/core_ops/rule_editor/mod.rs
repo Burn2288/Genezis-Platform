@@ -488,7 +488,7 @@ pub(crate) async fn dispatch_personal(
             &state.authority, &state.management_ops, &entry, &state.rule_editor, &scoped, request,
             &events,
         )?;
-        projection::attach_matches(&mut outcome, &state.causal, tenant, id, now);
+        projection::attach_matches(&mut outcome, &state.causal, &state.effect_outbox, tenant, id, now);
         Ok(outcome)
     }
 }
