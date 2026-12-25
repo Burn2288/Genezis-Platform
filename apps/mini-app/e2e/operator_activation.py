@@ -1,5 +1,7 @@
 """Run after npm run build with Python Playwright and Chromium. All responses are local fixtures."""
 from time import time
+from re import fullmatch
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pathlib import Path
 from os import getenv
 from shutil import which
@@ -56,6 +58,35 @@ with sync_playwright() as p:
                 return r.fulfill(headers={'set-cookie':'project=separate; HttpOnly; Secure; Path=/'},
                                  json=dict(result=dict(**ws,project_id='p',activation_operation_id='op'), correlation_id='fixture'))
             return ok(ws)
+        if path == '/v2/contracts/FT.connection.v1':
+            assert device_mode and r.request.method == 'POST'
+            assert r.request.headers['x-csrf-token'] == 'primary'
+            assert 'project=separate' in r.request.all_headers()['cookie']
+            assert fullmatch('[0-9a-f]{64}', q['public_key'])
+            assert q['request']['scope'] == dict(kind='TENANT', tenant_id='p')
+            assert q['request']['expected_version'] == (9 if 'resource.register' in q['command_id'] else 1)
+            assert 'security_references' not in q['request']
+            fields = {'op', 'command_id', 'request', 'public_key'}
+            operations.append(q['op'])
+            if q['op'] == 'confirm':
+                assert set(q) == fields
+                if registered and registered[0] != q['public_key']:
+                    return r.fulfill(status=403, json={})
+                pending.update(command=q['command_id'], request=q['request'],
+                               challenge='fixture-' + str(len(operations)), public=q['public_key'])
+                return ok(dict(challenge_id=pending['challenge'], expires_at=int(time())+90,
+                               enrolling=not registered))
+            assert q['op'] == 'prove' and set(q) == fields | {'challenge_id', 'signature'}
+            assert pending['command'] == q['command_id'] and pending['request'] == q['request']
+            assert pending['challenge'] == q['challenge_id'] and pending['public'] == q['public_key']
+            assert fullmatch('[0-9a-f]{128}', q['signature'])
+            verifier = Ed25519PublicKey.from_public_bytes(bytes.fromhex(q['public_key']))
+            verifier.verify(bytes.fromhex(q['signature']),
+                            ('GENEZIS-FT-CONNECTION-V1\n' + q['challenge_id']).encode('utf-8'))
+            if not registered:
+                registered.append(q['public_key'])
+            pending['proof'] = 'proof-' + pending['challenge']
+            return ok(dict(proof_id=pending['proof'], expires_at=int(time())+60))
         if not any(marker in path for marker in ('CR-01.', 'CR-14.')):
             return r.fulfill(status=403,json={})
         assert not fault and q['scope']==dict(kind='TENANT', tenant_id='p')
@@ -69,6 +100,7 @@ with sync_playwright() as p:
         mutations.append(path)
         assert r.request.headers['x-csrf-token']=='primary'
         if 'assurance.establish' in path:
+            assert not device_mode
             data = q['input']
             if data['op']=='confirm':
                 pending.update(command=data['command_id'],request=data['request'])
@@ -77,7 +109,17 @@ with sync_playwright() as p:
             return ok(dict(expires_at=int(time())+300,next_action='APPROVE',approval_status='PENDING',approval_id='approval',
                            reference_id='proof',proof_id='proof'))
         assert path.endswith(pending['command'])
-        assert q.pop('security_references')==dict(proof_id='proof',approval_ids=['approval'])
+        if device_mode:
+            assert q.pop('security_references') == dict(proof_id=pending.pop('proof'))
+            operations.append('execute')
+            if reject:
+                assert q == pending['request']
+                pending.clear()
+                if reject == 'unknown':
+                    return r.abort('failed')
+                return r.fulfill(status=403, json={})
+        else:
+            assert q.pop('security_references')==dict(proof_id='proof',approval_ids=['approval'])
         assert q==pending['request']
         writes.append(pending.pop('command'))
         pending.clear()
@@ -89,11 +131,16 @@ with sync_playwright() as p:
         elif 'custody.intake' in path:
             assert set(q['input'])=={'token','resource_id','purpose'}
             result=dict(custody_receipt_id='receipt',bot_id='bot',receipt_version=1,state='STORED',receipt_usable=True)
+            if device_mode:
+                result['expires_at'] = int(time()) + 90
             receipts.append(dict(**result,receipt_state='STORED',resource_id='g',purpose='STAGE'))
         elif 'binding.stage' in path:
             result=dict(binding_id='b',resource_id='g',bot_id='bot',state='STAGED',version=1,custody_receipt_id='receipt')
             bindings.append(dict(**result,project_id='p',primary_resource_id='g',binding_state='STAGED'))
         elif 'control.verify' in path:
+            if device_mode:
+                groups[0].update(is_administrator=True, can_invite_users=True,
+                                 bot_rights=dict(is_administrator=True, can_invite_users=True))
             groups[0].update(version=2,state='VERIFIED',evidence_id='verified')
             result=groups[0]
         else:
@@ -105,6 +152,8 @@ with sync_playwright() as p:
     project=dict(project_id='p',community_id='c',state='STAGED',name='Книжный клуб',version=1,
                  step='project',resource_id=None,binding_id=None,links_stale=False)
     ws=dict(version=12,projects=[project],selected_project_id='p')
+    device_mode = reject = False
+    registered, operations = [], []
     mutations = []
     attempts, groups, receipts, bindings, writes, pending = [], [], [], [], [], {}
     page.context.add_cookies([dict(name='genezis_csrf',value='primary',url='https://local.invalid')])
@@ -188,6 +237,93 @@ with sync_playwright() as p:
     assert len(mutations)==15 and not errors, errors
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
+    device_mode = reject = True
+    project.update(connection_assurance='DEVICE_ED25519_V1', authority_version=9)
+    groups.clear()
+    bindings.clear()
+    receipts.clear()
+    reopen(False)
+    page.get_by_label('Название группы').fill('Клуб')
+    click('Запросить подтверждение')
+    click('Привязать устройство')
+    confirm = 'Подтвердить: '
+    register = 'Зарегистрировать группу'
+    page.get_by_role('button', name=confirm + register).wait_for()
+    assert operations == ['confirm'] and not registered
+    click(confirm + register)
+    page.get_by_text('Операция отклонена.', exact=False).wait_for()
+    assert operations == ['confirm', 'prove', 'execute'] and not groups
+    assert not page.get_by_role('button', name=confirm + register).count()
+    assert page.evaluate("""async () => {
+        const db = await new Promise(resolve => {
+            const req = indexedDB.open('genezis.ft.connection.v1');
+            req.onsuccess = () => resolve(req.result);
+        });
+        const read = db.transaction('devices').objectStore('devices').getAll();
+        const rows = await new Promise(resolve => read.onsuccess = () => resolve(read.result));
+        db.close();
+        return rows.length === 1 && rows[0].privateKey.extractable === false;
+    }""")
+    original = registered[0]
+    registered[0] = 'other-device'
+    click('Обновить подключения')
+    page.get_by_label('Название группы').fill('Клуб')
+    click('Запросить подтверждение')
+    page.get_by_text('Ключ не заменён.', exact=False).wait_for()
+    assert operations == ['confirm', 'prove', 'execute', 'confirm']
+    registered[0] = original
+    operations.clear()
+    reject = 'unknown'
+    click('Обновить подключения')
+    page.get_by_label('Название группы').fill('Клуб')
+    click('Запросить подтверждение')
+    click(confirm + register)
+    page.get_by_text('Результат операции не подтверждён.', exact=False).wait_for()
+    assert operations == ['confirm', 'prove', 'execute'] and not groups
+    reject = False
+    click('Обновить подключения')
+    for i, action in enumerate([register, 'Передать токен бота', 'Подготовить привязку',
+                                'Проверить права бота', 'Активировать привязку']):
+        page.get_by_role('heading', name=action, exact=True).wait_for()
+        if i == 0:
+            page.get_by_label('Название группы').fill('Клуб')
+        if i == 1:
+            groups[0]['role'] = 'SECONDARY'
+            click('Обновить подключения')
+            page.get_by_text('Выберите основную группу проекта.').wait_for()
+            groups[0]['role'] = 'PRIMARY'
+            click('Обновить подключения')
+            page.get_by_label('Токен бота Telegram').fill('local-only-marker')
+        if i == 2:
+            receipts[0]['expires_at'] = int(time()) - 5
+            click('Обновить подключения')
+            page.get_by_label('Токен бота Telegram').wait_for()
+            receipts[0]['expires_at'] = int(time()) + 90
+            click('Обновить подключения')
+            page.get_by_role('heading', name=action, exact=True).wait_for()
+        if i == 3:
+            page.locator('input[pattern]').fill('-10011')
+            click('Запросить подтверждение')
+            assert len(operations) == 3 * (i + 1)
+            page.get_by_role('checkbox').check()
+        if i == 4:
+            for right in ('can_invite_users', 'is_administrator'):
+                groups[0][right] = False
+                click('Обновить подключения')
+                page.get_by_role('heading', name='Проверить права бота').wait_for()
+                groups[0][right] = True
+                click('Обновить подключения')
+                page.get_by_role('heading', name=action, exact=True).wait_for()
+        click('Запросить подтверждение')
+        page.get_by_role('button', name=confirm + action).wait_for()
+        assert operations == ['confirm', 'prove', 'execute'] * (i + 1) + ['confirm']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert 'local-only-marker' not in page.locator('body').inner_text()
+        click(confirm + action)
+    page.get_by_text('Группа подключена.', exact=False).wait_for()
+    assert operations == ['confirm', 'prove', 'execute'] * 6
+    assert writes[:5] == writes[5:] and len(registered) == 1
+    assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
     for key, name in [('theatre', 'Театр'), ('photo', 'Фотостудия')]:
         ws['projects'].append(dict(project_id=key, community_id=key, state='STAGED', name=name,
                                    version=1, step='project', resource_id=None, binding_id=None, links_stale=False))
@@ -196,4 +332,4 @@ with sync_playwright() as p:
     page.get_by_text('Фотостудия', exact=False).wait_for()
     check_mobile('01-home')
     assert not errors, errors
-    print('PASS activation, reopen, project scope, assurance, CR-01', writes)
+    print('PASS activation, reopen, project scope, CR-14, FT device signatures, rejection, five CR-01 operations')

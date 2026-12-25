@@ -4,7 +4,7 @@ import { getCsrfToken } from "./client";
 export class ExternalEffectsDisabled extends Error {}
 
 export async function ftRequest<T>(
-  endpoint: "projects" | "commands",
+  endpoint: "projects" | "commands" | "connection",
   command: object,
   signal?: AbortSignal,
 ): Promise<T> {
