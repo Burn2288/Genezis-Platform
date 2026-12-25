@@ -36,7 +36,6 @@ use super::model::{
 use crate::{
     authority::model::AuthorityState,
     core_ops::{entry::model::EntryControlState, management_ops::ManagementOpsState},
-    mfa::step_up::StepUpState,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -519,10 +518,10 @@ fn compute_eligibility_watermark(
 
 /// Handles `CR-06.migration.plan.v1` (`PREVIEW` and `COMMIT`).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_plan(
+pub fn handle_migration_plan<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     entry: &EntryControlState,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
@@ -738,10 +737,10 @@ fn handle_plan_preview(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn handle_plan_commit(
+fn handle_plan_commit<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     entry: &EntryControlState,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,

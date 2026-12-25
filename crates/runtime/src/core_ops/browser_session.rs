@@ -6273,8 +6273,34 @@ impl BrowserSessionService {
             security_references,
         };
 
-        let dispatch_res =
-            migration::dispatch_migration_contract(child_id, &mut locked.state, &ctx, req_val);
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let device = if req_val.pointer("/security_references/proof_id")
+            .and_then(Value::as_str).is_some_and(|id| id.starts_with("ftc-"))
+            && req_tenant_id.is_some_and(|id| super::ft_projects::is_personal_project(&locked.state, id))
+        {
+            if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                || session.telegram_user_id.is_none() || self.live_management.is_none()
+            {
+                return Err(BrowserSessionError::Forbidden("FT_MIGRATION_DENIED"));
+            }
+            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            if actor.tenant_id() != req_tenant_id || actor.subject_id() != session.subject_id
+            {
+                return Err(BrowserSessionError::Forbidden("FT_MIGRATION_DENIED"));
+            }
+            let clock = uow.db_utc().await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            Some(super::ft_connection::Migration::bind(
+                &locked.state, &actor, &uow, &clock, child_id, req_val,
+            ).map_err(|_| BrowserSessionError::Forbidden("FT_MIGRATION_DENIED"))?)
+        } else {
+            None
+        };
+        let dispatch_res = migration::dispatch_with_device(
+            child_id, &mut locked.state, &ctx, req_val,
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            device,
+        );
 
         match dispatch_res {
             Ok(outcome) => {

@@ -19,6 +19,7 @@ import {
   newIdempotencyKey,
   newRequestId,
 } from "./client";
+import { prepareDevice, bindDevice, confirmDevice, proveDevice } from "./ftConnection";
 import type { ContractEnvelope } from "./types";
 
 export type MigrationPlanState =
@@ -383,6 +384,33 @@ export async function previewMigrationPlan(
   );
 }
 
+export type MigrationDevice = { subjectId: string; confirmEnrollment: () => boolean };
+
+// Freeze the request once, including request_id and idempotency_key. Only
+// security_references is added between the signed challenge and submission.
+async function authorizeMigration(
+  tenant: string, command: string, body: Record<string, unknown>,
+  source: string | MigrationDevice, signal?: AbortSignal,
+) {
+  if (typeof source === "string") {
+    attachStepUpProof(body, source);
+    return;
+  }
+  const device = await prepareDevice(source.subjectId, tenant);
+  signal?.throwIfAborted();
+  const { challenge, expires, enrolling } = await confirmDevice(device, command, body);
+  signal?.throwIfAborted();
+  if (enrolling) {
+    if (!source.confirmEnrollment() || Date.now() >= expires) throw new Error("DEVICE_NOT_BOUND");
+    await bindDevice(device);
+    signal?.throwIfAborted();
+  }
+  const proof = await proveDevice(device, command, body, challenge, expires, () => !signal?.aborted);
+  signal?.throwIfAborted();
+  if (!proof.startsWith("ftc-") || Date.now() >= expires) throw new Error("INVALID_DEVICE_PROOF");
+  attachStepUpProof(body, proof);
+}
+
 export async function commitMigrationPlan(
   tenantId: string,
   params: {
@@ -394,7 +422,7 @@ export async function commitMigrationPlan(
     readonly instructionRu: string;
     readonly instructionEn: string;
     readonly expectedVersion: number;
-    readonly stepUpProofId: string;
+    readonly stepUpProofId: string | MigrationDevice;
     readonly idempotencyKey?: string;
     readonly signal?: AbortSignal;
   },
@@ -417,7 +445,7 @@ export async function commitMigrationPlan(
     idempotency_key: params.idempotencyKey ?? newIdempotencyKey("idem-mig-commit"),
     expected_version: normalizePositiveVersion(params.expectedVersion),
   };
-  attachStepUpProof(body, params.stepUpProofId);
+  await authorizeMigration(tenantId, "CR-06.migration.plan.v1", body, params.stepUpProofId, params.signal);
 
   return callContract<MigrationPlanCommitResult>(
     "CR-06.migration.plan.v1",
@@ -433,7 +461,7 @@ export async function startMigration(
     readonly intent: MigrationStartIntent;
     readonly previewToken: string;
     readonly expectedVersion: number;
-    readonly stepUpProofId: string;
+    readonly stepUpProofId: string | MigrationDevice;
     readonly idempotencyKey?: string;
     readonly signal?: AbortSignal;
   },
@@ -449,7 +477,7 @@ export async function startMigration(
     idempotency_key: params.idempotencyKey ?? newIdempotencyKey("idem-mig-start"),
     expected_version: normalizePositiveVersion(params.expectedVersion),
   };
-  attachStepUpProof(body, params.stepUpProofId);
+  await authorizeMigration(tenantId, "CR-06.migration.start.v1", body, params.stepUpProofId, params.signal);
 
   return callContract<MigrationStartResult>(
     "CR-06.migration.start.v1",
@@ -463,7 +491,7 @@ export async function pauseMigration(
   params: {
     readonly migrationId: string;
     readonly expectedVersion: number;
-    readonly stepUpProofId: string;
+    readonly stepUpProofId: string | MigrationDevice;
     readonly idempotencyKey?: string;
     readonly signal?: AbortSignal;
   },
@@ -477,7 +505,7 @@ export async function pauseMigration(
     idempotency_key: params.idempotencyKey ?? newIdempotencyKey("idem-mig-pause"),
     expected_version: normalizePositiveVersion(params.expectedVersion),
   };
-  attachStepUpProof(body, params.stepUpProofId);
+  await authorizeMigration(tenantId, "CR-06.migration.pause.v1", body, params.stepUpProofId, params.signal);
 
   return callContract<MigrationPauseResult>(
     "CR-06.migration.pause.v1",
@@ -492,7 +520,7 @@ export async function resumeMigration(
     readonly migrationId: string;
     readonly previewToken: string;
     readonly expectedVersion: number;
-    readonly stepUpProofId: string;
+    readonly stepUpProofId: string | MigrationDevice;
     readonly idempotencyKey?: string;
     readonly signal?: AbortSignal;
   },
@@ -507,7 +535,7 @@ export async function resumeMigration(
     idempotency_key: params.idempotencyKey ?? newIdempotencyKey("idem-mig-resume"),
     expected_version: normalizePositiveVersion(params.expectedVersion),
   };
-  attachStepUpProof(body, params.stepUpProofId);
+  await authorizeMigration(tenantId, "CR-06.migration.resume.v1", body, params.stepUpProofId, params.signal);
 
   return callContract<MigrationResumeResult>(
     "CR-06.migration.resume.v1",
@@ -522,7 +550,7 @@ export async function cancelMigration(
     readonly migrationId: string;
     readonly reasonCode: string;
     readonly expectedVersion: number;
-    readonly stepUpProofId: string;
+    readonly stepUpProofId: string | MigrationDevice;
     readonly idempotencyKey?: string;
     readonly signal?: AbortSignal;
   },
@@ -537,7 +565,7 @@ export async function cancelMigration(
     idempotency_key: params.idempotencyKey ?? newIdempotencyKey("idem-mig-cancel"),
     expected_version: normalizePositiveVersion(params.expectedVersion),
   };
-  attachStepUpProof(body, params.stepUpProofId);
+  await authorizeMigration(tenantId, "CR-06.migration.cancel.v1", body, params.stepUpProofId, params.signal);
 
   return callContract<MigrationTerminalResult>(
     "CR-06.migration.cancel.v1",
@@ -617,10 +645,10 @@ export async function stepMigration(
 /** Bind activation/resumption to the exact plan the operator reviewed. */
 export async function transitionMigration(
   tenant: string, plan: MigrationPlanListItem, action: "ACTIVATE" | "PAUSE" | "RESUME" | "CANCEL",
-  stepUpProofId: string, signal: AbortSignal,
+  stepUpProofId: MigrationDevice, signal: AbortSignal,
 ) {
   const params = { migrationId: plan.migration_id, expectedVersion: plan.version, stepUpProofId, signal };
-  if (!stepUpProofId.trim() || !plan.next_actions.includes(action) || tenant !== plan.tenant_id)
+  if (!stepUpProofId.subjectId.trim() || !plan.next_actions.includes(action) || tenant !== plan.tenant_id)
     throw new Error("INVALID_ACTION");
   if (action === "PAUSE") return pauseMigration(tenant, params);
   if (action === "CANCEL") return cancelMigration(tenant, { ...params, reasonCode: "OPERATOR_ABORT" });

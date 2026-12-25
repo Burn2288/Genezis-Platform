@@ -309,13 +309,29 @@ pub fn push_audit_event(
     });
 }
 
+// Both sources reach the same proof-consumption point after replay, CAS and
+// preview checks. Only the locked browser dispatcher can construct Device.
+pub struct ProofSource<'a>(Source<'a>);
+
+enum Source<'a> {
+    Native(&'a mut StepUpState),
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    Device(super::ft_connection::Migration, &'a mut super::ft_connection::State, &'a Value),
+}
+
+impl<'a> From<&'a mut StepUpState> for ProofSource<'a> {
+    fn from(state: &'a mut StepUpState) -> Self {
+        Self(Source::Native(state))
+    }
+}
+
 /// Verifies and consumes a single-use intent-bound Step-Up proof reusing accepted
 /// `management_ops::consume_step_up_proof_shared` so both `ManagementOpsState::proofs`
 /// and `StepUpState::proofs` remain atomically synchronized.
 #[allow(clippy::too_many_arguments)]
-pub fn verify_and_consume_migration_step_up(
+pub fn verify_and_consume_migration_step_up<'proof>(
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<ProofSource<'proof>>,
     sec_refs: Option<&MigrationSecurityReferencesInput>,
     ctx: &MigrationContext<'_>,
     expected_tenant_id: &str,
@@ -326,6 +342,17 @@ pub fn verify_and_consume_migration_step_up(
     let proof_id_opt = sec_refs
         .or(ctx.security_references.as_ref())
         .and_then(|s| s.proof_id.as_deref());
+    let step_up = match step_up.into().0 {
+        Source::Native(state) => state,
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        Source::Device(bound, connection, request) => {
+            let denied = || MigrationError::step_up_required("FT_MIGRATION_PROOF_REQUIRED");
+            let proof = proof_id_opt.ok_or_else(denied)?;
+            bound.consume(connection, ctx.subject_id, expected_tenant_id,
+                          expected_command_id, proof, request).map_err(|_| denied())?;
+            return Ok(proof.to_owned());
+        }
+    };
     consume_step_up_proof_shared(
         mgmt,
         step_up,
@@ -401,13 +428,34 @@ pub(crate) fn dispatch_migration_contract(
     ctx: &MigrationContext<'_>,
     req_val: &Value,
 ) -> Result<MigrationOutcome, MigrationError> {
+    dispatch_with_device(child_id, state, ctx, req_val,
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        None,
+    )
+}
+
+pub(crate) fn dispatch_with_device(
+    child_id: &str,
+    state: &mut crate::mfa::MfaState,
+    ctx: &MigrationContext<'_>,
+    req_val: &Value,
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    device: Option<super::ft_connection::Migration>,
+) -> Result<MigrationOutcome, MigrationError> {
     ensure_not_bootstrap(ctx)?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    let source = match device {
+        Some(bound) => ProofSource(Source::Device(bound, &mut state.ft_projects.connection, req_val)),
+        None => ProofSource::from(&mut state.step_up),
+    };
+    #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+    let source = ProofSource::from(&mut state.step_up);
 
     match child_id {
         "CR-06.migration.plan.v1" => planner::handle_migration_plan(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &state.entry,
             &mut state.migration,
             ctx,
@@ -416,7 +464,7 @@ pub(crate) fn dispatch_migration_contract(
         "CR-06.migration.start.v1" => lifecycle::handle_migration_start(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &mut state.entry,
             &mut state.migration,
             ctx,
@@ -425,7 +473,7 @@ pub(crate) fn dispatch_migration_contract(
         "CR-06.migration.pause.v1" => lifecycle::handle_migration_pause(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &mut state.migration,
             ctx,
             req_val,
@@ -433,7 +481,7 @@ pub(crate) fn dispatch_migration_contract(
         "CR-06.migration.resume.v1" => lifecycle::handle_migration_resume(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &mut state.migration,
             ctx,
             req_val,
@@ -441,7 +489,7 @@ pub(crate) fn dispatch_migration_contract(
         "CR-06.migration.cancel.v1" => lifecycle::handle_migration_cancel(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &mut state.migration,
             ctx,
             req_val,
