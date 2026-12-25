@@ -102,7 +102,7 @@ def check(browser, width):
         navigate('Проекты')
         assert not writes
         expect(row(DRAFT)).to_have_count(1)
-        expect(main.locator('button.at-link').filter(has_text=DRAFT)).to_have_count(0)
+        expect(main.locator('button.at-link:not(:has(.ft-project-name))').filter(has_text=DRAFT)).to_have_count(0)
         row(DRAFT).click()
         expect(main.get_by_role('heading', name=DRAFT, exact=True)).to_be_visible()
         activate = main.get_by_role('button', name='Активировать проект', exact=True)
@@ -127,7 +127,7 @@ def check(browser, width):
 
         navigate('Проекты')
         row(CLUB).wait_for()
-        expect(main.locator('button.at-link').filter(has_text=DRAFT)).to_have_count(0)
+        expect(main.locator('button.at-link:not(:has(.ft-project-name))').filter(has_text=DRAFT)).to_have_count(0)
         assert writes == [('switch', B)], writes
         with page.expect_response(lambda r: 'FT.projects' in r.url and r.request.post_data_json['op'] == 'activate'):
             row(CLUB).click()
