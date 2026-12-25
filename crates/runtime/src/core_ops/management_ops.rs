@@ -398,6 +398,10 @@ pub struct ApprovalRecord {
 #[serde(deny_unknown_fields)]
 pub struct TeamInvitationRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_at_secs: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revoked_at_secs: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revoked_grant_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaces_invitation_id: Option<String>,
@@ -2377,16 +2381,41 @@ pub fn handle_team_list(
         }));
     }
 
+    let show_activity = tenant_id.starts_with("ft-project-") && resource_id.is_none();
+    let mut activity = Vec::new();
     let invitations_json: Vec<Value> = mgmt
         .invitations
         .values()
-        .filter(|inv| inv.project_id == tenant_id)
+        .filter(|inv| inv.project_id == tenant_id && (resource_id.is_none() || inv.resource_id == resource_id))
         .map(|inv| {
             let eff_state = if inv.state == "PENDING" && actor.now_secs >= inv.expires_at_secs {
                 "EXPIRED"
             } else {
                 inv.state.as_str()
             };
+            if show_activity {
+                let mut push = |action: &str, seconds: Option<i64>| {
+                    let at = seconds.filter(|s| *s > 0).and_then(|s| DateTime::<Utc>::from_timestamp(s, 0));
+                    activity.push((at, json!({
+                        "action": action,
+                        "at": at.map(|d| d.to_rfc3339_opts(SecondsFormat::Secs, true)),
+                        "recipient_subject_id": inv.recipient_subject_id,
+                        "role_label": inv.role_label,
+                        "resource_id": inv.resource_id,
+                    })));
+                };
+                push(if inv.replaces_invitation_id.is_some() { "REINVITED" } else { "INVITED" },
+                    Some(inv.created_at_secs));
+                match eff_state {
+                    "ACCEPTED" => push("ACCEPTED", inv.accepted_at_secs),
+                    "REVOKED" => push("CANCELLED", inv.revoked_at_secs),
+                    "EXPIRED" => push("EXPIRED", Some(inv.expires_at_secs)),
+                    _ => {}
+                }
+                if inv.revoked_grant_id.is_some() {
+                    push("ACCESS_REVOKED", inv.revoked_at_secs);
+                }
+            }
             json!({
                 "id": inv.id,
                 "version": inv.version,
@@ -2413,13 +2442,17 @@ pub fn handle_team_list(
     .into_iter()
     .collect();
 
-    let result = json!({
+    let mut result = json!({
         "project_id": tenant_id,
         "members": members_json,
         "invitations": invitations_json,
         "available_capabilities": available_capabilities,
         "next_cursor": Value::Null,
     });
+    if show_activity {
+        activity.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
+        result["team_activity"] = Value::Array(activity.into_iter().map(|(_, row)| row).collect());
+    }
 
     Ok(ManagementOutcome {
         envelope: wrap_ok(&req.request_id, result, actor.correlation_id),
@@ -2651,6 +2684,8 @@ fn invite(
     mgmt.invitations.insert(
         invite_id.clone(),
         TeamInvitationRecord {
+            accepted_at_secs: None,
+            revoked_at_secs: None,
             revoked_grant_id: None,
             replaces_invitation_id,
             resource_version: effective_res_id.as_ref().and_then(|id| authority.resources.get(id)).map(|r| r.version),
@@ -2979,6 +3014,7 @@ pub(crate) fn handle_capability_accept(
 
     let inv_new_ver = if let Some(inv) = mgmt.invitations.get_mut(&req.input.invitation_id) {
         inv.state = "ACCEPTED".to_owned();
+        inv.accepted_at_secs = Some(actor.now_secs);
         inv.version = inv.version.saturating_add(1);
         inv.version
     } else {
@@ -3277,6 +3313,16 @@ fn finish_revocation(
     mgmt: &mut ManagementOpsState, actor: &ActorContext<'_>, req: &CapabilityRevokeRequest,
     tenant_id: &str, revoked_id: String, new_ver: u64, payload_sha: String,
 ) -> Result<ManagementOutcome, ManagementError> {
+    let source = if req.input.target_kind == "INVITATION" {
+        mgmt.invitations.get_mut(&revoked_id)
+    } else {
+        mgmt.invitations.values_mut().find(|inv| {
+            inv.project_id == tenant_id && inv.revoked_grant_id.as_deref() == Some(revoked_id.as_str())
+        })
+    };
+    if let Some(inv) = source {
+        inv.revoked_at_secs = Some(actor.now_secs);
+    }
     let _op_id = record_operation(
         mgmt,
         &tenant_id,
@@ -6506,6 +6552,16 @@ mod tests {
                 "scope":scope,"input":{"target_kind":"INVITATION","invitation_id":id,"reason":"Cancelled"},
                 "security_references":{"proof_id":proof}})).unwrap();
         assert!(handle_capability_accept(auth, &mut cancelled_team, &mut cancelled, &member, &acceptance).is_err());
+        let query = json!({"request_id":"history","scope":scope,"input":{}});
+        assert!(handle_team_list(auth, &cancelled, &member, &query).is_err());
+        let list = handle_team_list(auth, &cancelled, &owner, &query).unwrap();
+        let events = &list.envelope["result"]["team_activity"];
+        assert_eq!(events[0]["action"], "INVITED");
+        assert_eq!(events[1]["action"], "CANCELLED");
+        assert_eq!(events[1]["at"], format_utc_rfc3339(owner.now_secs));
+        cancelled.invitations.get_mut(id).unwrap().revoked_at_secs = None;
+        let legacy = handle_team_list(auth, &cancelled, &owner, &query).unwrap();
+        assert!(legacy.envelope["result"]["team_activity"][1]["at"].is_null());
         auth.resources.get_mut("group").unwrap().version += 1;
         assert!(handle_capability_accept(auth, team, mgmt, &member, &acceptance).is_err());
         auth.resources.get_mut("group").unwrap().version = 4;

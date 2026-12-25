@@ -116,7 +116,7 @@ with sync_playwright() as pw:
             if mode == 'denied':
                 return route.fulfill(status=403, json={})
             return ok(dict(project_id='other' if mode == 'foreign' else TENANT, members=members,
-                           invitations=invitations, available_capabilities=rights, next_cursor=None))
+                           invitations=invitations, team_activity=activity, available_capabilities=rights, next_cursor=None))
         calls.append(path.split('/')[-1])
         if 'capability.accept' in path:
             assert q['input']['invitation_id'] == ('code' if mode == 'denied' else 'mine')
@@ -144,6 +144,7 @@ with sync_playwright() as pw:
     members = [dict(subject_id=actor, role_label='OWNER', capabilities=rights, state='ACTIVE',
                     grants=[dict(grant_id='ft-root-protected', version=1, resource_id=None, delegable=True)])]
     invitations, confirmed = [], []
+    activity = []
     page.route('**/*', serve)
     page.goto(BASE + 'team')
     main = page.locator('main')
@@ -207,6 +208,8 @@ with sync_playwright() as pw:
         invitations.append(dict(id=key, recipient_subject_id=who, inviter_subject_id=actor if key == 'other' else 'subj-tg-333',
                                 role_label='MEMBER', state='PENDING', version=1, capabilities=['team.read'],
                                 expires_at=expires+'-04-02T12:00:00Z'))
+    activity.extend(dict(action=action, at=at, recipient_subject_id='subj-tg-555', role_label='MEMBER')
+                    for action, at in [('INVITED', '2025-04-02T12:00:00Z'), ('ACCESS_REVOKED', None)])
     rights.remove('capability.delegate')
     click('Обновить')
     expect(main.get_by_text('Принять приглашение', exact=True)).to_have_count(1)
@@ -215,6 +218,11 @@ with sync_playwright() as pw:
     copied = code.inner_text()
     expect(invite).to_have_count(0)
     expect(main.get_by_text('История приглашений · 1')).to_be_visible()
+    log = main.locator('details').filter(has_text='История действий · 2')
+    log.locator('summary').click()
+    expect(log.get_by_text('Приглашение создано', exact=True)).to_be_visible()
+    expect(log.locator('time')).to_have_attribute('datetime', '2025-04-02T12:00:00Z')
+    expect(log.locator('article').filter(has_text='Доступ отозван')).to_contain_text('Дата не записана')
     fits()
     assert not calls
     click('Принять приглашение')

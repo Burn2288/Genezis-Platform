@@ -250,6 +250,23 @@ export function TeamPersonal(props: TeamViewProps) {
 }
 
 
+const activityLabels = {
+  INVITED: { ru: "Приглашение создано", en: "Invitation created" },
+  REINVITED: { ru: "Повторное приглашение создано", en: "New invitation created" },
+  ACCEPTED: { ru: "Приглашение принято", en: "Invitation accepted" },
+  CANCELLED: { ru: "Приглашение отменено", en: "Invitation cancelled" },
+  EXPIRED: { ru: "Срок приглашения истёк", en: "Invitation expired" },
+  ACCESS_REVOKED: { ru: "Доступ отозван", en: "Access revoked" },
+};
+
+type TeamActivity = {
+  action: keyof typeof activityLabels;
+  at: string | null;
+  recipient_subject_id: string;
+  role_label: string;
+  resource_id?: string | null;
+};
+
 function Roster({
   tenantId,
   communityId,
@@ -261,7 +278,7 @@ function Roster({
   const copy = messages[locale];
   const role = (key: string) => roles[key]?.[locale] ?? roles.MEMBER[locale];
   const label = (cap: string) => rights[cap]?.[locale] ?? copy.otherPermission;
-  const [team, setTeam] = useState<TeamListResult>();
+  const [team, setTeam] = useState<TeamListResult & { team_activity?: TeamActivity[] }>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceError, setResourceError] = useState(false);
   const [replacement, replace] = useState<Replacement>();
@@ -570,6 +587,30 @@ function Roster({
                 {copy.history} · {history.length}
               </summary>
               {history.map(invitation)}
+            </details>
+          )}
+          {!busy && Array.isArray(team.team_activity) && (
+            <details className="at-box">
+              <summary style={summary}>
+                {locale === "ru" ? "История действий" : "Team activity"} · {team.team_activity.length}
+              </summary>
+              {team.team_activity.length === 0 && (
+                <p>{locale === "ru" ? "Действий пока нет" : "No activity yet"}</p>
+              )}
+              {team.team_activity.map((event, index) => (
+                <article key={index} style={{ ...stack, paddingBlock: 8 }}>
+                  <strong>{activityLabels[event.action]?.[locale]}</strong>
+                  <span>{person(event.recipient_subject_id)} · {role(event.role_label)}</span>
+                  {event.resource_id && <span>{resourceName(event.resource_id)}</span>}
+                  {event.at && Number.isFinite(Date.parse(event.at)) ? (
+                    <time dateTime={event.at}>
+                      {new Date(event.at).toLocaleString(locale === "ru" ? "ru-RU" : "en-US")}
+                    </time>
+                  ) : (
+                    <span>{locale === "ru" ? "Дата не записана" : "Date not recorded"}</span>
+                  )}
+                </article>
+              ))}
             </details>
           )}
         </>
