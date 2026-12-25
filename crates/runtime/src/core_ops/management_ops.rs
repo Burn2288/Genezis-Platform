@@ -293,6 +293,8 @@ pub fn server_requires_dual_approval(cmd: &str) -> bool {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ManagementOpsState {
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) team_transfers: BTreeMap<String, team_transfer::Transfer>,
     pub counter: u64,
     pub bootstrap_permits: BTreeMap<String, BootstrapPermitRecord>,
     pub browser_handoffs: BTreeMap<String, CompletedBrowserHandoffRecord>,
@@ -2307,6 +2309,8 @@ struct TeamListRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
+pub(crate) mod team_transfer;
+
 pub fn handle_team_list(
     authority: &AuthorityState,
     mgmt: &ManagementOpsState,
@@ -2454,6 +2458,9 @@ pub fn handle_team_list(
     });
     if show_activity {
         activity.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
+        if let Some(view) = team_transfer::view(authority, mgmt, actor, &tenant_id) {
+            result["owner_transfer"] = view;
+        }
         result["team_activity"] = Value::Array(activity.into_iter().map(|(_, row)| row).collect());
     }
 

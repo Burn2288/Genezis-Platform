@@ -1,3 +1,4 @@
+import { TeamOwnership } from "./TeamOwnership";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
@@ -246,7 +247,7 @@ export function TeamPersonal(props: TeamViewProps) {
   ) {
     return <p role="status">{copy.selectProject}</p>;
   }
-  return <Roster {...props} subject={session.subjectId} name={project.name} />;
+  return <Roster key={JSON.stringify([props.tenantId, session.subjectId])} {...props} subject={session.subjectId} name={project.name} />;
 }
 
 
@@ -282,6 +283,7 @@ function Roster({
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceError, setResourceError] = useState(false);
   const [replacement, replace] = useState<Replacement>();
+  const [ownershipAccepted, setOwnershipAccepted] = useState(false);
   const [revoked, setRevoked] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const resourceName = (id: string) => resources.find(r => r.resource_id === id)?.name ??
@@ -463,6 +465,9 @@ function Roster({
         </div>
       </div>
       <p>{name}</p>
+      {ownershipAccepted && <p role="status">{locale === "ru"
+        ? "Передача завершена. Вы приняли владение проектом."
+        : "Transfer complete. You accepted project ownership."}</p>}
       {notice.length > 0 && (
         <p role="status">{notice.map((key) => copy[key]).join(" ")}</p>
       )}
@@ -490,6 +495,18 @@ function Roster({
       )}
       {team && (
         <>
+          {!busy && <TeamOwnership team={team} subject={subject} done={async accepted => {
+            setOwnershipAccepted(accepted);
+            if (accepted) {
+              setTeam(undefined);
+              try {
+                await onAuthorityRefresh?.();
+              } catch {
+                // The host reports authority refresh failures.
+              }
+            }
+            await refresh();
+          }} />}
           {mine.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.incoming}</h2>
