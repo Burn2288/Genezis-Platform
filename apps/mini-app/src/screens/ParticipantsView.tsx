@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { isApiError } from "../api/client";
+import { readParticipants } from "../api/participants";
+import type { Participant } from "../api/participantProjection";
+
+type Props = {
+  tenantId: string;
+  communityId: string;
+  sessionKey: string | null;
+  locale: "ru" | "en";
+};
+
+export function ParticipantsView({ tenantId, communityId, sessionKey, locale }: Props) {
+  if (!tenantId || !communityId || !sessionKey) return null;
+  return <Directory key={JSON.stringify([sessionKey, tenantId, communityId])}
+    tenantId={tenantId} communityId={communityId} locale={locale} />;
+}
+
+function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">) {
+  const ru = locale === "ru";
+  const [rows, setRows] = useState<Participant[]>();
+  const [error, setError] = useState<"denied" | "failed">();
+  const [query, search] = useState("");
+  const [version, refresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    readParticipants(tenantId, communityId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setRows(result);
+    }).catch(reason => {
+      if (!controller.signal.aborted) {
+        setError(isApiError(reason) && reason.httpStatus === 403 ? "denied" : "failed");
+      }
+    });
+    return () => controller.abort();
+  }, [tenantId, communityId, version]);
+
+  const status = {
+    IN_PROGRESS: ru ? "Анкета заполняется" : "Form in progress",
+    SUBMITTED: ru ? "Анкета отправлена" : "Form submitted",
+    EXPIRED: ru ? "Срок анкеты истёк" : "Form expired",
+    UNKNOWN: ru ? "Нет данных об оформлении" : "Form status unknown",
+  };
+  const decision = {
+    PENDING: ru ? "На рассмотрении" : "Pending",
+    APPROVED: ru ? "Одобрена" : "Approved",
+    DECLINED: ru ? "Отклонена" : "Declined",
+    CANCELLED: ru ? "Отменена" : "Cancelled",
+    EXPIRED: ru ? "Срок истёк" : "Expired",
+  };
+  const name = (p: Participant) => p.telegramNumber
+    ? "Telegram № " + p.telegramNumber
+    : (ru ? "Участник № " : "Participant #") + p.number;
+  const visible = rows?.filter(p =>
+    [name(p), status[p.onboarding], decision[p.request]].some(value =>
+      value.toLowerCase().includes(query.trim().toLowerCase())));
+  const loading = !rows && !error;
+  return (
+    <section className="at-box" aria-busy={loading}>
+      <h2>{ru ? "Известные участники" : "Known participants"}</h2>
+      <p>{ru ? "Здесь только люди из доступных заявок сообщества. Заявка не подтверждает участие в Telegram."
+        : "Only people from accessible community requests are listed. A request does not confirm Telegram membership."}</p>
+      <button type="button" disabled={loading} onClick={() => {
+        setRows(undefined);
+        setError(undefined);
+        search("");
+        refresh(v => v + 1);
+      }}>{ru ? "Обновить" : "Refresh"}</button>
+      {loading && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
+      {error && <p role="alert">{error === "denied"
+        ? (ru ? "Нет доступа к списку" : "Access denied")
+        : (ru ? "Не удалось загрузить список" : "Could not load participants")}</p>}
+      {rows?.length === 0 && <p>{ru ? "Нет доступных заявок" : "No accessible requests"}</p>}
+      {rows && rows.length > 0 && visible && <>
+        <label style={{ display: "grid", gap: 6, marginBlock: 12 }}>
+          {ru ? "Поиск по номеру или статусу" : "Search by number or status"}
+          <input type="search" value={query} autoComplete="off" style={{ minWidth: 0 }}
+            onChange={e => search(e.currentTarget.value)} />
+        </label>
+        <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
+          : (ru ? "Ничего не найдено" : "No matches")}</p>
+        {visible.map(p => (
+          <details className="at-box" key={p.number}>
+            <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
+              <strong>{name(p)}</strong> · {status[p.onboarding]}
+            </summary>
+            <h3>{ru ? "Последняя заявка" : "Latest request"}</h3>
+            <p>{p.kind === "JOIN" ? (ru ? "Вступление" : "Join") :
+              (ru ? "Дополнительный доступ" : "Additional access")} · {decision[p.request]}</p>
+            <time dateTime={new Date(p.created).toISOString()}>{new Date(p.created).toLocaleString(locale)}</time>
+            <p>{ru ? "Всего заявок" : "Total requests"} · {p.count}</p>
+          </details>
+        ))}
+      </>}
+    </section>
+  );
+}
