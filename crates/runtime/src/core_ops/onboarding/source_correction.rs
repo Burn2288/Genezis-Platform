@@ -390,7 +390,9 @@ pub(crate) fn handle_submission_correct(
     let Some(sub_snap) = onboarding.submissions.get(&req.input.submission_id).cloned() else {
         return Err(OnboardingError::not_found("SUBMISSION_NOT_FOUND"));
     };
-    if sub_snap.tenant_id != tenant_id {
+    if sub_snap.tenant_id != tenant_id
+        || req.scope.community_id.as_ref().is_some_and(|cid| cid != &sub_snap.community_id)
+    {
         return Err(OnboardingError::not_found("SUBMISSION_NOT_FOUND"));
     }
 

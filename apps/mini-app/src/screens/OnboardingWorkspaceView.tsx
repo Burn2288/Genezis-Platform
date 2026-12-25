@@ -1,3 +1,4 @@
+import { ApplicationSourceControls, type SourceControls } from "./ApplicationSourceControls";
 import {
   useCallback,
   useEffect,
@@ -515,7 +516,7 @@ type JoinStatus = {
   operation: string | null;
   observation: "PRESENT" | "ABSENT" | "UNKNOWN";
 };
-type PersonalSubmission = OnboardingSelfProjection & { join_status?: JoinStatus };
+type PersonalSubmission = OnboardingSelfProjection & { join_status?: JoinStatus; source_controls?: SourceControls };
 
 function JoinResult({ status, en }: { status?: JoinStatus; en: boolean }) {
   const state = status?.state;
@@ -832,11 +833,33 @@ function PersonalApplication({
         </>
       ) : !self ? (
         <p role="status">{en ? "Checking your application…" : "Проверяем анкету…"}</p>
+      ) : self.deletion_state === "DELETION_PENDING" || self.deletion_state === "DELETED" ? (
+        <>
+          <p role="status">{self.deletion_state === "DELETED" ? (en ? "Answer deleted." : "Ответ удалён.")
+            : (en ? "Deletion requested. Answer hidden." : "Удаление запрошено. Ответ скрыт.")}</p>
+          {self.source_controls && self.submission_id && <ApplicationSourceControls
+            controls={{...self.source_controls, can_correct:false, can_delete:false, choices:[]}}
+            id={self.submission_id} tenant={tenant} community={community_id} en={en} busy={busy} execute={() => {}} />}
+          <button disabled={busy} onClick={() => void run(async () => setSelf(await read()))}>
+            {en ? "Refresh status" : "Обновить статус"}</button>
+        </>
       ) : self.state === "SUBMITTED" ? (
         <>
           <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
           <SubmittedSource key={JSON.stringify([self.submission_id, self.version, self.answer?.choice_id])}
             tenant={tenant} self={self} en={en} />
+          {self.source_controls && self.submission_id && self.version === self.source_controls.version &&
+            <ApplicationSourceControls key={self.version} controls={self.source_controls}
+              id={self.submission_id} tenant={tenant} community={community_id} en={en} busy={busy}
+              execute={(mutate, deleting) => void run(async () => {
+                setSelf(null);
+                await mutate();
+                const updated = await read();
+                if (updated.submission_id !== self.submission_id || !updated.version ||
+                    updated.version <= (self.version ?? 0) || (deleting &&
+                    !["DELETED", "DELETION_PENDING"].includes(updated.deletion_state ?? ""))) throw Error();
+                if (live.current) setSelf(updated);
+              })} />}
           <h2>{en ? "Join request" : "Заявка на вступление"}</h2>
           {busy ? <p role="status">{en ? "Checking status…" : "Проверяем статус…"}</p>
             : <JoinResult status={self.join_status} en={en} />}
@@ -877,6 +900,7 @@ type ApplicationDecision = {
 };
 
 type ApplicationCard = ApplicationRow & {
+  source_controls?: SourceControls;
   acquisition?: {
     category: "telegram_channel" | "member_referral" | "youtube" | "partner" | null;
     conflict?: boolean;
@@ -1036,6 +1060,21 @@ function ApplicationReview({ tenant, community, en }: {
             {card.answer.other && <p>{card.answer.other}</p>}
           </>
         ) : <p>{en ? "Answer unavailable." : "Ответ недоступен."}</p>}
+        {card.source_controls && <ApplicationSourceControls controls={card.source_controls}
+          tenant={tenant} community={community} id={card.id} en={en} busy={busy}
+          execute={async (mutate, deleting) => {
+            if (writing.current || busy) return;
+            writing.current = true;
+            const token = ++sequence.current;
+            wait(true);
+            show(undefined);
+            try {
+              await mutate();
+              if (token === sequence.current) await load(deleting ? undefined : card.id);
+            } catch {
+              if (token === sequence.current) { fail(true); wait(false); }
+            } finally { writing.current = false; }
+          }} />}
         {card.decision ? (
           <DecisionPanel data={card.decision} en={en} busy={busy} decide={decide} />
         ) : <p>{en ? "No accessible decision record." : "Нет доступной записи о решении."}</p>}
