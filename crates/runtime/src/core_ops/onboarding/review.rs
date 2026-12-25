@@ -155,6 +155,9 @@ fn project(
             continue;
         }
         card["acquisition"] = acquisition_source(ob, sub);
+        if let Some(controls) = source_controls(state, ctx, sub) {
+            card["source_controls"] = controls;
+        }
         let Some(form) = ob
             .get_form_version(&sub.form_id, sub.form_version)
             .filter(|f| {
@@ -270,6 +273,50 @@ fn linked_join<'a>(
     Some(r)
 }
 
+// Only metadata leaves the correction journal. Prior answers, reasons, actor
+// identifiers and privacy job references remain internal even after deletion.
+fn source_controls(
+    state: &MfaState,
+    ctx: &OnboardingContext<'_>,
+    sub: &OnboardingSubmissionRecord,
+) -> Option<Value> {
+    let ob = &state.onboarding;
+    let has = |cap| has_capability(ob, ctx.subject_id, &sub.tenant_id, &sub.community_id, cap);
+    let own = sub.subject_id == ctx.subject_id && has(OnboardingCapability::SubmissionSelf);
+    let agent = has(OnboardingCapability::SubmissionPrivacyAgent)
+        && has(OnboardingCapability::SourceAnswerRead);
+    if (!own && !agent) || ctx.session_expires_at_secs <= ctx.now_secs
+        || sub.state != SubmissionState::Submitted || sub.version == 0 {
+        return None;
+    }
+    let mut history = ob.correction_records.values().filter(|item| {
+        item.tenant_id == sub.tenant_id && item.community_id == sub.community_id
+            && item.subject_id == sub.subject_id && item.submission_id == sub.submission_id
+            && item.version <= sub.version && item.recorded_at_secs <= ctx.now_secs
+            && matches!(item.action_kind.as_str(), "CORRECT" | "DELETE")
+    }).collect::<Vec<_>>();
+    history.sort_by_key(|item| std::cmp::Reverse(item.version));
+    let events = history.iter().map(|item| json!({
+        "action":item.action_kind, "version":item.version,
+        "at":format_utc_rfc3339(item.recorded_at_secs)
+    })).collect::<Vec<_>>();
+    let hidden = is_submission_hidden_by_privacy(ob, &state.privacy, &sub.submission_id);
+    let reused = ob.sub_ext(&sub.submission_id).is_some_and(|e| e.reused_from_submission_id.is_some());
+    let mut choices = Vec::new();
+    if !hidden && !reused {
+        if let Some(form) = ob.get_form_version(&sub.form_id, sub.form_version).filter(|f|
+            f.tenant_id == sub.tenant_id && f.community_id == sub.community_id
+            && f.form_id == sub.form_id && f.version == sub.form_version && f.state != FormVersionState::Draft)
+        {
+            choices = form.choices.iter().map(|c| json!({
+                "choice_id":c.choice_id, "label":resolve_choice_label(c, ctx.locale), "kind":c.kind.as_str()
+            })).collect();
+        }
+    }
+    Some(json!({"version":sub.version, "choices":choices, "history":events,
+        "can_delete": !hidden && sub.answer.is_some(), "can_correct": !choices.is_empty() && sub.answer.is_some()}))
+}
+
 // The generic decision hook may fall back to a previous request. Only this
 // exact, privacy-checked JOIN is suitable for the current application.
 pub(super) fn attach_join_status(
@@ -278,6 +325,13 @@ pub(super) fn attach_join_status(
     mut outcome: OnboardingOutcome,
 ) -> OnboardingOutcome {
     let own = &mut outcome.envelope["result"]["self"];
+    if let Some(controls) = own["submission_id"].as_str()
+        .and_then(|id| state.onboarding.submissions.get(id).filter(|sub|
+            sub.submission_id == id && sub.subject_id == ctx.subject_id))
+        .and_then(|sub| source_controls(state, ctx, sub))
+    {
+        own["source_controls"] = controls;
+    }
     if own["state"] == "SUBMITTED" && ctx.session_expires_at_secs > ctx.now_secs {
         if let Some(status) = own["submission_id"]
             .as_str()

@@ -54,6 +54,25 @@ with sync_playwright() as pw:
                            diagnostics_permitted=mode == 'diagnostics',
                            active_project_id=TENANT if projects else None,
                            active_community_id=COMMUNITY if projects else None))
+        if 'CR-13.submission.' in path:
+            assert role == 'MEMBER' and q['scope'] == dict(SCOPE, community_id=COMMUNITY)
+            assert q['idempotency_key'] and q['expected_version'] == attempt['version']
+            assert q['input']['submission_id'] == attempt['submission_id']
+            deleting = path.endswith('submission.delete.v1')
+            assert deleting or path.endswith('submission.correct.v1')
+            if deleting:
+                assert 'answer' not in q['input']
+                attempt.update(answer=None, deletion_state='DELETION_PENDING', state='DELETION_PENDING')
+            else:
+                assert q['input']['answer'] == dict(choice_id='other', other_text='Книжная ярмарка')
+                attempt.update(answer=q['input']['answer'])
+            attempt['version'] += 1
+            controls = attempt['source_controls']
+            controls.update(version=attempt['version'], can_delete=not deleting, can_correct=not deleting)
+            controls['history'].insert(0, dict(action='DELETE' if deleting else 'CORRECT',
+                                              version=attempt['version'], at='2026-02-01T12:00:00Z'))
+            return ok(dict(submission_id=attempt['submission_id'], correction_id='fixture',
+                           version=attempt['version'], state='DELETION_PENDING' if deleting else 'CORRECTED'))
         assert q['scope'] == SCOPE, q
         data = q['input']
         if 'home.read' in path:
@@ -74,6 +93,11 @@ with sync_playwright() as pw:
             assert data == dict(view='SELF', community_id=COMMUNITY)
             if mode == 'forbidden':
                 return route.fulfill(status=403, json={})
+            if role == 'MEMBER' and attempt['state'] == 'SUBMITTED':
+                attempt.setdefault('source_controls', dict(version=attempt['version'], history=[],
+                    can_correct=True, can_delete=True, choices=[
+                        dict(choice_id='friend', kind='KNOWN', label='От друзей'),
+                        dict(choice_id='other', kind='OTHER', label='Другое')]))
             return ok(dict(view='SELF', self=attempt))
         if 'onboarding.start' in path or 'onboarding.resume' in path:
             assert data == dict(community_id=COMMUNITY)
@@ -164,6 +188,26 @@ with sync_playwright() as pw:
         for hidden in ('private-note', 'reviewer-id', 'Уточните данные', 'Заявка одобрена.'):
             assert hidden not in page.locator('main').inner_text()
         private_only()
+        if role == 'MEMBER':
+            button('Исправить источник').click()
+            page.get_by_label('Другое', exact=True).check()
+            expect(button('Сохранить исправление')).to_be_disabled()
+            page.get_by_label('Уточните ответ').fill('Книжная ярмарка')
+            button('Сохранить исправление').click()
+            expect(page.get_by_text('Ваш ответ · Другое', exact=True)).to_be_visible()
+            button('Удалить ответ').click()
+            button('Отмена').click()
+            assert attempt['answer']['other_text'] == 'Книжная ярмарка'
+            button('Удалить ответ').click()
+            button('Подтвердить удаление').click()
+            expect(page.get_by_text('Удаление запрошено. Ответ скрыт.')).to_be_visible()
+            page.get_by_text('История корректировок').click()
+            expect(page.get_by_text('Ответ исправлен · v', exact=False)).to_be_visible()
+            expect(page.get_by_text('Запрошено удаление · v', exact=False)).to_be_visible()
+            assert len(attempt['source_controls']['history']) == 2
+            assert 'Книжная ярмарка' not in page.content()
+        else:
+            expect(button('Удалить ответ')).to_have_count(0)
         for path in ('forms', 'setup', 'team', 'diagnostics'):
             page.goto(BASE + path)
             page.get_by_text('Раздел пока недоступен', exact=False).wait_for()
