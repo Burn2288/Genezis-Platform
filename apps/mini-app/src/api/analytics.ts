@@ -78,6 +78,15 @@ export interface AnalyticsSuppressionPolicy {
 }
 
 export interface AnalyticsProjectionPayload {
+  readonly campaign_touches?: {
+    readonly suppressed: boolean;
+    readonly rows: readonly {
+      readonly kind: "FIRST" | "REENTRY";
+      readonly campaign_id: string | null;
+      readonly revision: number | null;
+      readonly people: number;
+    }[];
+  } | null;
   readonly admissions?: {
     readonly new_members: number | null;
     readonly approved: number | null;
