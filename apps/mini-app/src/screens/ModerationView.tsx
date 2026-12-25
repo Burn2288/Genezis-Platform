@@ -23,6 +23,7 @@ import {
   type EffectiveSubjectWire,
   type ModerationProjectionResult,
   type ModerationSignalKind,
+  type ModerationRestrictionApplyResult,
   type RestrictionCause,
   type SignalEvidenceBasis,
 } from "../api/moderation";
@@ -761,6 +762,17 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
   const [failed, setFailed] = useState(false);
   const [selected, select] = useState("");
   const [choice, choose] = useState("");
+  const [reason, setReason] = useState("");
+  const [until, setUntil] = useState("");
+  const [confirming, confirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState<ModerationRestrictionApplyResult | null>(null);
+  const [issue, setIssue] = useState<"changed" | "unknown" | "rejected" | "unverified" | null>(null);
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => () => running.current?.abort(), []);
+  function resetForm() {
+    setReason(""); setUntil(""); confirm(false); setReceipt(null); setIssue(null);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -776,13 +788,74 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
   const card = data?.violations.find(item => item.signal_id === selected);
   const causes: RestrictionCause[] = card && data?.canRestrict
     ? [card.evidence_basis === "CONFIRMED_SPAM_EVENT" ? "SPAM" : "ABUSE", "MANUAL"] : [];
+  const cause = causes.find(value => value === choice);
+  const validReason = !!reason.trim() && Array.from(reason.trim()).length <= 2048 &&
+    !/[<>\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(reason);
+  const expiry = new Date(until);
+  const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999;
+  const locked = busy || !!receipt || !!issue;
+  async function apply() {
+    if (!data || !card || !cause || !validReason || !validUntil ||
+        !confirming || locked || running.current) return;
+    if (expiry.getTime() <= Date.now()) { confirm(false); return; }
+    const controller = new AbortController();
+    running.current = controller;
+    const { signal } = controller;
+    setBusy(true);
+    let sent = false;
+    let accepted = false;
+    try {
+      const fresh = await fetchGroupViolations(projectId, communityId, resourceId, signal);
+      if (signal.aborted) return;
+      const current = fresh.violations.find(item => item.signal_id === card.signal_id);
+      if (!fresh.canRestrict || fresh.group.policy_version !== data.group.policy_version ||
+          !current || current.version !== card.version || current.subject_id !== card.subject_id ||
+          current.subject_id.trim() !== current.subject_id || current.source_event_id !== card.source_event_id ||
+          current.evidence_basis !== card.evidence_basis || expiry.getTime() <= Date.now()) {
+        setIssue("changed");
+        return;
+      }
+      const utc = expiry.toISOString().replace(/\.000Z$/, "Z");
+      sent = true;
+      const { result } = await applyModerationRestriction(projectId, {
+        resourceId, subjectSelector: current.subject_id, cause, reason: reason.trim(), until: utc,
+        expectedVersion: fresh.group.policy_version, signal,
+      });
+      if (signal.aborted) return;
+      if (result.state !== "IN_FORCE" || !Number.isSafeInteger(result.version) || result.version < 1 ||
+          typeof result.restriction_id !== "string" || !result.restriction_id.trim() ||
+          typeof result.operation_id !== "string" || !result.operation_id.trim()) {
+        setIssue("unknown");
+        return;
+      }
+      accepted = true;
+      setReceipt(result);
+      const read = await fetchGroupViolations(projectId, communityId, resourceId, signal);
+      if (signal.aborted) return;
+      if (!read.restrictions.some(item => item.id === result.restriction_id &&
+          item.apply_operation_id === result.operation_id && item.version === result.version &&
+          item.state === result.state && item.subject_id === current.subject_id && item.cause === cause &&
+          item.reason === reason.trim() && item.expires_at && Date.parse(item.expires_at) === expiry.getTime())) {
+        setIssue("unverified");
+      }
+    } catch (error) {
+      if (signal.aborted) return;
+      const rejected = isApiError(error) && ["FORBIDDEN", "INVALID_REQUEST", "VERSION_CONFLICT",
+        "INVALID_STATE", "NOT_FOUND", "UNAUTHENTICATED"].includes(error.code);
+      setIssue(accepted ? "unverified" : !sent ? "changed" : rejected ? "rejected" : "unknown");
+    } finally {
+      running.current = null;
+      if (!signal.aborted) { setBusy(false); confirm(false); }
+    }
+  }
+
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}
     data-testid="group-violations">
     <div className="row-wrap">
       <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
-      <button type="button" className="btn touch-target" disabled={!data && !failed}
+      <button type="button" className="btn touch-target" disabled={busy || (!data && !failed)}
         data-testid="violations-refresh" onClick={() => {
-          select(""); choose(""); setFailed(false); setData(null); reload(n => n + 1);
+          resetForm(); select(""); choose(""); setFailed(false); setData(null); reload(n => n + 1);
         }}>{ru ? "Обновить" : "Refresh"}</button>
     </div>
     {failed ? <p role="alert">{ru ? "Не удалось прочитать нарушения этой группы. Проверьте доступ."
@@ -792,9 +865,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
         {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
           : "No confirmed violations."}</p>}
         {data.violations.map(item => <button key={item.signal_id} className="btn touch-target"
-          type="button" aria-pressed={selected === item.signal_id} data-testid="violation-row"
+          type="button" disabled={locked} aria-pressed={selected === item.signal_id} data-testid="violation-row"
           style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
-          onClick={() => { select(item.signal_id); choose(""); }}>
+          onClick={() => { resetForm(); select(item.signal_id); choose(""); }}>
           {formatEvidenceBasisLabel(item.evidence_basis, copy)} · {item.subject_id} · {item.observed_at}
         </button>)}
         {card && <article className="card-subtle stack-sm" data-testid="violation-card">
@@ -804,20 +877,62 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
           <p>{ru ? "Сигнал" : "Signal"} · {card.signal_id} · v{card.version}</p>
           <p>{ru ? "Источник" : "Source"} · {card.provenance} · {card.source_event_id}</p>
           <time dateTime={card.observed_at}>{card.observed_at}</time>
+          {data.restrictions.filter(item => item.subject_id === card.subject_id).map(item =>
+            <p key={item.id} className="text-xs">
+              {ru ? "Запись CR-08" : "CR-08 record"} · {item.id} · {item.state} · {formatCauseLabel(item.cause, copy)}
+              {" · "}{item.expires_at} · {item.apply_operation_id}
+            </p>)}
           {causes.length ? <>
             <label className="field-group stack-xs">
               {ru ? "Ограничение участника — основание" : "Member restriction — cause"}
               <select className="select" data-testid="violation-measure" value={choice}
-                onChange={event => choose(event.target.value)}>
+                disabled={locked || confirming} onChange={event => { resetForm(); choose(event.target.value); }}>
                 <option value="">{ru ? "Выберите меру" : "Choose a measure"}</option>
                 {causes.map(cause => <option key={cause} value={cause}>
                   {formatCauseLabel(cause, copy)}
                 </option>)}
               </select>
             </label>
-            {choice && <p role="status">{ru
-              ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
-              : "Message, media and join restriction selected. No action taken."}</p>}
+            {cause && <>
+              <label className="field-group stack-xs">{ru ? "Причина ограничения" : "Reason for restriction"}
+                <textarea className="input" required data-testid="measure-reason" value={reason}
+                  disabled={locked || confirming} onChange={e => setReason(e.target.value)} />
+              </label>
+              {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
+                : "Enter 1–2048 characters without angle brackets."}</small>}
+              <label className="field-group stack-xs">{ru ? "До (местное время)" : "Until (local time)"}
+                <input className="input" required type="datetime-local" data-testid="measure-until"
+                  style={{ minWidth: 0, maxWidth: "100%" }} value={until} disabled={locked || confirming}
+                  onChange={e => setUntil(e.target.value)} />
+              </label>
+              {!validUntil && !locked && <small>{ru ? "Укажите будущую дату и время." : "Choose a future date and time."}</small>}
+              {!locked && <p role="status">{ru
+                ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
+                : "Message, media and join restriction selected. No action taken."}</p>}
+              {!locked && (!confirming ?
+                <button type="button" className="btn" data-testid="measure-review"
+                  disabled={!validReason || !validUntil} onClick={() => confirm(true)}>
+                  {ru ? "Проверить перед применением" : "Review restriction"}
+                </button> : <>
+                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {expiry.toISOString()}</strong>
+                  <button type="button" className="btn btn-danger" data-testid="measure-apply"
+                    onClick={() => void apply()}>{ru ? "Подтвердить и применить" : "Confirm and apply"}</button>
+                  <button type="button" className="btn" onClick={() => confirm(false)}>{ru ? "Изменить" : "Edit"}</button>
+                </>)}
+              {busy && <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>}
+              {receipt && <div role="status" data-testid="measure-result">
+                <p>CR-08 · {receipt.state} · {receipt.restriction_id} · v{receipt.version}</p>
+                <p>{ru ? "Операция" : "Operation"} · {receipt.operation_id}</p>
+                {!busy && !issue && <p>{ru ? "Запись ограничения проверена." : "Restriction record verified."}</p>}
+                <p>{ru ? "Исполнение в Telegram не подтверждено." : "Telegram execution is unconfirmed."}</p>
+              </div>}
+              {issue && <p role="alert">{({
+                changed: ru ? "Не удалось подтвердить актуальность данных. Запрос не отправлен." : "Could not verify current data. Request not sent.",
+                rejected: ru ? "Сервер отклонил запрос." : "Server rejected the request.",
+                unknown: ru ? "Результат неизвестен. Проверьте ограничения перед повтором." : "Outcome unknown. Check restrictions before retrying.",
+                unverified: ru ? "Повторное чтение не подтвердило запись." : "Readback could not confirm the record.",
+              })[issue]} {ru ? "Обновите список." : "Refresh the list."}</p>}
+            </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
             : "Restriction unavailable for this group or your permissions."}</p>}
         </article>}
