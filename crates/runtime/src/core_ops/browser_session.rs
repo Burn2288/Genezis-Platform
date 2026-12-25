@@ -6650,6 +6650,16 @@ impl BrowserSessionService {
             } else {
                 portal::personal::dispatch(child_id, &mut locked.state, actor, &uow, clock, req_val, &ctx)
             }
+        } else if self.environment == "pilot" && session.telegram_user_id.is_some()
+            && matches!(child_id, "CR-19.portal.projection.v1" | "CR-11.ticket.create.v1")
+            && self.ft_access_policy()?.is_some()
+        {
+            // Live appeal eligibility comes from the entry state locked in this transaction.
+            portal::ensure_not_bootstrap(&ctx).and_then(|_| match child_id {
+                "CR-19.portal.projection.v1" =>
+                    portal::support::project_projection(&locked.state, &ctx, req_val),
+                _ => portal::support::project_create(&mut locked.state, &ctx, req_val),
+            })
         } else {
             portal::dispatch_portal_contract(child_id, &mut locked.state, &ctx, req_val)
         };
