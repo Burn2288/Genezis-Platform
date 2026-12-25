@@ -420,17 +420,22 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     schedule.locator('select').select_option('UTC+03:00')
     schedule.get_by_label('Я дежурю в эти часы').check()
     schedule.get_by_text('Сохранить график').click()
-    expect(schedule).to_contain_text('Следующее открытие')
+    expect(schedule).to_contain_text('Следующее открытие (местное время)')
+    expect(schedule).to_contain_text('Пн–Пт 08:30–15:00 · UTC+03:00')
+    expect(schedule).not_to_contain_text('Mo,Tu,We,Th,Fr')
     assert len(availability) == 2
     availability.clear()
     rights.remove('portal.support.schedule')
     open_help()
     opener.click()
-    expect(schedule).to_contain_text('08:30–15:00 · UTC+03:00')
+    expect(schedule).to_contain_text('Пн–Пт 08:30–15:00 · UTC+03:00')
     expect(schedule).to_contain_text('Сейчас вне рабочего времени')
     expect(schedule.locator('form')).to_have_count(0)
     check_source()
-    print('PASS owner write, readback and read-only schedule')
+    saved.update(days=69, schedule_label='Mo,We,Su 08:30–15:00')
+    opener.click()
+    expect(schedule).to_contain_text('Пн, Ср, Вс 08:30–15:00 · UTC+03:00')
+    print('PASS owner write, readback and localized read-only schedule')
 
 assert not calls, calls
 assert not errors, errors
