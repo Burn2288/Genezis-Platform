@@ -271,6 +271,83 @@ mod tests {
     }
 
     #[test]
+    fn activated_owner_plan_projection() {
+        use crate::authority::model::{Project, ProjectStatus};
+        use crate::core_ops::home_projection::{
+            CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
+        };
+        let state = &mut MfaState::default();
+        let id = "ft-project-0123456789abcdef0123456789abcdef".to_owned();
+        let community = "ft-community-42".to_owned();
+        let owner = "subj-tg-42";
+        let name = "Test";
+        let description = "";
+        let locale = state.platform_settings.presentation.default_locale.clone();
+        state.authority.version += 1;
+        state.authority.projects.insert(
+            id.clone(),
+            Project {
+                id: id.clone(),
+                owner_subject_id: owner.into(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Staged,
+            },
+        );
+        state.ux_home.projects.insert(
+            id.clone(),
+            HomeProjectRecord {
+                project_id: id.clone(),
+                name: name.into(),
+                version: 1,
+                state: HomeProjectState::Staged,
+                community_id: community.clone(),
+                default_locale: locale.clone(),
+                resource_setup: None,
+            },
+        );
+        state.ux_home.communities.insert(
+            community.clone(),
+            CommunityHomeConfig {
+                community_id: community,
+                tenant_id: id.clone(),
+                name: name.into(),
+                description: description.into(),
+                publication_state: PublicationState::Unconfigured,
+                default_locale: locale,
+                rules: None,
+                primary_resource_id: None,
+            },
+        );
+        state.ft_projects = serde_json::from_value(json!({
+            "owners": {(owner): {"version":1,"selected":id,"progress":{
+                (id.clone()): {"ownership_epoch":1,"step":"project"}
+            }}},
+            "personal": {(id.clone()): {"owner":owner,"session":"session","audience":"bot","created_at":10}}
+        })).unwrap();
+        ft_projects::activate_personal(state, owner, &id, 1, 20).unwrap();
+        let context = PortalContext { subject_id: owner, ..ctx() };
+        let req = json!({"request_id":"req-portal-proj-42","scope":{"kind":"TENANT","tenant_id":id},"input":{}});
+        let project = |s: &mut MfaState| {
+            ft_projects::verify_personal(s, owner, &id, "bot", 100).unwrap();
+            run(PROJECTION, s, &id, &context, &req).unwrap().envelope["result"].clone()
+        };
+        let view = project(state);
+        assert_eq!(view["entitlements"]["tenant_id"], id);
+        assert_eq!(view["entitlements"]["plan_tier"], "FREE");
+        assert!(view["permitted_actions"].as_array().unwrap().contains(&json!("portal.plan.read")));
+        assert!(run(PROJECTION, state, TENANT, &context, &req).is_err());
+
+        let read = PortalCapability::PortalPlanRead;
+        state.portal.grant_capabilities(TENANT, owner, &[read]);
+        state.portal.revoke_capability(&id, owner, read);
+        ft_projects::activate_personal(state, owner, &id, 2, 90).unwrap();
+        let denied = project(state);
+        assert!(denied.get("entitlements").is_none());
+        assert!(!denied["permitted_actions"].as_array().unwrap().contains(&json!("portal.plan.read")));
+    }
+
+    #[test]
     fn personal_plan_visible_only_with_current_read_grant() {
         let s = &mut MfaState::default();
         let read = PortalCapability::PortalPlanRead;
