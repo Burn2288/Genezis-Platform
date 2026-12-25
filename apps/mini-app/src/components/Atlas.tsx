@@ -2,6 +2,7 @@ import { observeSession } from "../api/sessionBoundary";
 import { discardDrafts } from "./sessionDraft";
 import { Platform, usePlatform } from "./Platform";
 import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
+import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
@@ -10,21 +11,139 @@ import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
 
+const messages = {
+  ru: {
+    home: "Главная",
+    projects: "Проекты",
+    support: "Поддержка",
+    profile: "Профиль",
+    checkingSession: "Проверяем сессию…",
+    unavailable: "Сервис временно недоступен",
+    checkSession:
+      "Проверьте сессию, чтобы продолжить. Если вы отправляли изменения, проверьте результат перед повторной отправкой.",
+    retry: "Повторить попытку",
+    wait: "Подождите немного и попробуйте ещё раз.",
+    signingIn: "Входим в аккаунт…",
+    denied: "Нет доступа",
+    expired: "Сессия истекла",
+    telegramLogin: "Вход через Telegram",
+    askOwner: "Уточните у владельца, какой аккаунт добавлен в список доступа.",
+    openBot:
+      "Откройте приложение в @GenezisPlatformBot. Вход выполнится автоматически.",
+    signInAgain: "Войти снова",
+    restricted: "Раздел пока недоступен для вашего аккаунта.",
+    loadingProjects: "Загружаем проекты…",
+    emptyProjects: "В списке пока нет проектов.",
+    projectsError: "Не удалось получить список проектов.",
+    checkingAccess: "Проверяем доступ…",
+    chooseSpace: "Выберите пространство",
+    switchSpace: "Переключиться можно с главной страницы.",
+    personal: "Личное пространство",
+    owner: "Платформа владельца",
+    admin: "Платформа администратора",
+    loadingSpaces: "Загружаем пространства…",
+    managePlatform: "Управление платформой",
+    spacesError: "Не удалось загрузить доступные пространства.",
+    refreshAccess: "Обновить доступ",
+    newProject: "Новый проект",
+    availableCommunities: "Доступные сообщества",
+    loadingCommunity: "Загружаем сообщество…",
+    community: "Сообщество",
+    application: "Анкета",
+    spaces: "Пространства",
+    management: "Управление",
+    projectSettings: "Настройки проекта",
+    team: "Команда",
+    forms: "Формы",
+    diagnostics: "Проверка проекта",
+    details: "Подробнее о проекте",
+    chooseCommunity: "Выберите сообщество",
+    openProject: "Откройте доступный проект, чтобы перейти к анкете.",
+    goToProjects: "К проектам",
+    signedIn: "Вы вошли через Telegram.",
+    yourSpaces: "Ваши пространства",
+    myProjects: "Мои проекты",
+    account: "Аккаунт",
+    settings: "Настройки",
+    plans: "Тарифы",
+    logout: "Выйти",
+    back: "Назад",
+    navigation: "Основные разделы",
+  },
+  en: {
+    home: "Home",
+    projects: "Projects",
+    support: "Support",
+    profile: "Profile",
+    checkingSession: "Checking your session…",
+    unavailable: "Service temporarily unavailable",
+    checkSession:
+      "Check your session to continue. If you submitted changes, check whether they went through before trying again.",
+    retry: "Try again",
+    wait: "Please wait a moment and try again.",
+    signingIn: "Signing in…",
+    denied: "Access denied",
+    expired: "Session expired",
+    telegramLogin: "Sign in with Telegram",
+    askOwner: "Ask the owner which account has access.",
+    openBot: "Open the app in @GenezisPlatformBot to sign in automatically.",
+    signInAgain: "Sign in again",
+    restricted: "This section is unavailable for your account.",
+    loadingProjects: "Loading projects…",
+    emptyProjects: "No projects yet.",
+    projectsError: "Couldn’t load projects.",
+    checkingAccess: "Checking access…",
+    chooseSpace: "Choose a workspace",
+    switchSpace: "You can switch workspaces from Home.",
+    personal: "Personal workspace",
+    owner: "Owner dashboard",
+    admin: "Admin dashboard",
+    loadingSpaces: "Loading workspaces…",
+    managePlatform: "Manage platform",
+    spacesError: "Couldn’t load your workspaces.",
+    refreshAccess: "Check access again",
+    newProject: "New project",
+    availableCommunities: "Available communities",
+    loadingCommunity: "Loading community…",
+    community: "Community",
+    application: "Application",
+    spaces: "Workspaces",
+    management: "Management",
+    projectSettings: "Project settings",
+    team: "Team",
+    forms: "Forms",
+    diagnostics: "Project health",
+    details: "Project details",
+    chooseCommunity: "Choose a community",
+    openProject: "Open a project to view the application.",
+    goToProjects: "Go to projects",
+    signedIn: "You’re signed in with Telegram.",
+    yourSpaces: "Your workspaces",
+    myProjects: "My projects",
+    account: "Account",
+    settings: "Settings",
+    plans: "Plans",
+    logout: "Sign out",
+    back: "Back",
+    navigation: "Main navigation",
+  },
+} as const;
+
 const tabs = [
-  ["entry", "Главная", "M3 10 12 3 21 10V21H15V14H9V21H3Z"],
+  ["entry", "home", "M3 10 12 3 21 10V21H15V14H9V21H3Z"],
   [
     "projects",
-    "Проекты",
+    "projects",
     "M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z",
   ],
   [
     "support",
-    "Поддержка",
+    "support",
     "M3 14V12A9 9 0 0 1 21 12V17Q21 21 15 21H12M3 12H7V18H5Q3 18 3 16ZM21 12H17V18H20",
   ],
   [
     "profile",
-    "Профиль",
+    "profile",
     "M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21Q4 14 12 14T20 21",
   ],
 ] as const;
@@ -42,6 +161,7 @@ type Props = {
 };
 
 export function Atlas(props: Props) {
+  const copy = messages[useI18n().locale];
   const session = useSession();
   const home = useHome();
   const [blocked, block] = useState(false);
@@ -98,19 +218,16 @@ export function Atlas(props: Props) {
         <div className="atlas at-entry">
           <main>
             {checking ? (
-              <p role="status">Проверяем сессию…</p>
+              <p role="status">{copy.checkingSession}</p>
             ) : (
               <section className="at-box" role="alert">
-                <h1>Сервис временно недоступен</h1>
-                <p>
-                  Проверьте сессию, чтобы продолжить. Если вы отправляли
-                  изменения, проверьте результат перед повторной отправкой.
-                </p>
+                <h1>{copy.unavailable}</h1>
+                <p>{copy.checkSession}</p>
                 <button
                   disabled={session.loading}
                   onClick={() => void verify()}
                 >
-                  Повторить попытку
+                  {copy.retry}
                 </button>
               </section>
             )}
@@ -137,6 +254,7 @@ function AtlasContent({
   tools,
   children,
 }: Props) {
+  const copy = messages[useI18n().locale];
   const session = useSession(),
     home = useHome();
   const platform = usePlatform();
@@ -184,9 +302,9 @@ function AtlasContent({
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
-      <h2>Сервис временно недоступен</h2>
-      <p>Подождите немного и попробуйте ещё раз.</p>
-      <button onClick={fn}>Повторить попытку</button>
+      <h2>{copy.unavailable}</h2>
+      <p>{copy.wait}</p>
+      <button onClick={fn}>{copy.retry}</button>
     </section>
   );
   const brand = (
@@ -202,7 +320,7 @@ function AtlasContent({
         {brand}
         <main>
           {wait ? (
-            <p role="status">Входим в аккаунт…</p>
+            <p role="status">{copy.signingIn}</p>
           ) : !session.runtimeEnvironment ||
             session.lastError?.httpStatus === 503 ? (
             retry(() =>
@@ -214,21 +332,17 @@ function AtlasContent({
             <section className="at-box">
               <h1>
                 {denied
-                  ? "Нет доступа"
+                  ? copy.denied
                   : session.sessionExpiredNotice
-                    ? "Сессия истекла"
-                    : "Вход через Telegram"}
+                    ? copy.expired
+                    : copy.telegramLogin}
               </h1>
-              <p>
-                {denied
-                  ? "Уточните у владельца, какой аккаунт добавлен в список доступа."
-                  : "Откройте приложение в @GenezisPlatformBot. Вход выполнится автоматически."}
-              </p>
+              <p>{denied ? copy.askOwner : copy.openBot}</p>
               <button
                 disabled={session.loading}
                 onClick={() => void session.retryEntry()}
               >
-                Войти снова
+                {copy.signInAgain}
               </button>
             </section>
           )}
@@ -255,9 +369,7 @@ function AtlasContent({
         : ["profile", "settings", "plans"].includes(kind)
           ? "profile"
           : "projects";
-  const unavailable = (
-    <p className="at-box">Раздел пока недоступен для вашего аккаунта.</p>
-  );
+  const unavailable = <p className="at-box">{copy.restricted}</p>;
   const projects =
     context?.subject_id === session.subjectId ? context?.projects : null;
   const projectList = (
@@ -285,10 +397,10 @@ function AtlasContent({
       ) : (
         <p className="at-box">
           {home.viewState === "LOADING"
-            ? "Загружаем проекты…"
+            ? copy.loadingProjects
             : home.homeContext
-              ? "В списке пока нет проектов."
-              : "Не удалось получить список проектов."}
+              ? copy.emptyProjects
+              : copy.projectsError}
         </p>
       )}
     </>
@@ -310,21 +422,19 @@ function AtlasContent({
       ) : platform.context ? (
         unavailable
       ) : (
-        <p role="status">Проверяем доступ…</p>
+        <p role="status">{copy.checkingAccess}</p>
       );
   } else if (main && platform.allowed && !personal) {
     content = (
       <>
-        <h1>Выберите пространство</h1>
-        <p>Переключиться можно с главной страницы.</p>
+        <h1>{copy.chooseSpace}</h1>
+        <p>{copy.switchSpace}</p>
         <button className="at-link" onClick={() => enter(true)}>
-          Личное пространство <span aria-hidden="true">›</span>
+          {copy.personal} <span aria-hidden="true">›</span>
         </button>
         {link(
           "platform",
-          platform.context?.global_owner
-            ? "Платформа владельца"
-            : "Платформа администратора",
+          platform.context?.global_owner ? copy.owner : copy.admin,
         )}
         {projects
           ?.filter((p) =>
@@ -348,11 +458,11 @@ function AtlasContent({
       </>
     );
   } else if (main && !platform.context && !platform.error)
-    content = <p role="status">Загружаем пространства…</p>;
+    content = <p role="status">{copy.loadingSpaces}</p>;
   else if (main)
     content = (
       <>
-        <h1>Главная</h1>
+        <h1>{copy.home}</h1>
         {community && participant && link("workspace", active.name)}
         <PersonalProjects
           create={false}
@@ -365,11 +475,11 @@ function AtlasContent({
             go({ kind: next.kind });
           }}
         />
-        {platform.allowed && link("platform", "Управление платформой")}
+        {platform.allowed && link("platform", copy.managePlatform)}
         {platform.error && (
           <section className="at-box" role="alert">
-            <p>Не удалось загрузить доступные пространства.</p>
-            <button onClick={platform.reload}>Обновить доступ</button>
+            <p>{copy.spacesError}</p>
+            <button onClick={platform.reload}>{copy.refreshAccess}</button>
           </section>
         )}
         {home.lastError?.httpStatus === 503 &&
@@ -379,7 +489,7 @@ function AtlasContent({
   else if (kind === "projects" || kind === "create")
     content = (
       <>
-        <h1>{kind === "create" ? "Новый проект" : "Проекты"}</h1>
+        <h1>{kind === "create" ? copy.newProject : copy.projects}</h1>
         <PersonalProjects
           key={kind}
           initial={entry?.kind === kind ? entry : null}
@@ -390,7 +500,7 @@ function AtlasContent({
           shared={
             projects?.length ? (
               <>
-                <h2>Доступные сообщества</h2>
+                <h2>{copy.availableCommunities}</h2>
                 {projectList}
               </>
             ) : null
@@ -401,29 +511,29 @@ function AtlasContent({
   else if (kind === "workspace")
     content =
       home.viewState === "LOADING" ? (
-        <p role="status">Загружаем сообщество…</p>
+        <p role="status">{copy.loadingCommunity}</p>
       ) : home.lastError ? (
         retry(() => void home.refreshHome())
       ) : active ? (
         <>
           <h1>{active.name}</h1>
-          {community && link("community", "Сообщество")}
-          {community && link("onboarding", "Анкета")}
-          {spaces && link("spaces", "Пространства")}
+          {community && link("community", copy.community)}
+          {community && link("onboarding", copy.application)}
+          {spaces && link("spaces", copy.spaces)}
           {manage && (
             <>
-              <h2>Управление</h2>
-              {link("setup", "Настройки проекта")}
-              {link("team", "Команда")}
-              {canReadForm && link("forms", "Формы")}
-              {diagnostics && link("diagnostics", "Проверка проекта")}
+              <h2>{copy.management}</h2>
+              {link("setup", copy.projectSettings)}
+              {link("team", copy.team)}
+              {canReadForm && link("forms", copy.forms)}
+              {diagnostics && link("diagnostics", copy.diagnostics)}
             </>
           )}
           {serviceTools &&
             tools.map(([to, label, allowed]) => allowed && link(to, label))}
           {serviceTools && (
             <details className="at-box">
-              <summary>Подробнее о проекте</summary>
+              <summary>{copy.details}</summary>
               {children}
             </details>
           )}
@@ -434,20 +544,20 @@ function AtlasContent({
   else if ((kind === "community" || kind === "onboarding") && !community)
     content =
       home.viewState === "LOADING" ? (
-        <p role="status">Загружаем сообщество…</p>
+        <p role="status">{copy.loadingCommunity}</p>
       ) : (
         <>
-          <h1>Выберите сообщество</h1>
-          <p>Откройте доступный проект, чтобы перейти к анкете.</p>
-          {link("projects", "К проектам")}
+          <h1>{copy.chooseCommunity}</h1>
+          <p>{copy.openProject}</p>
+          {link("projects", copy.goToProjects)}
         </>
       );
   else if (kind === "profile")
     content = (
       <>
-        <h1>Профиль</h1>
-        <p className="at-box">Вы вошли через Telegram.</p>
-        <h2>Ваши пространства</h2>
+        <h1>{copy.profile}</h1>
+        <p className="at-box">{copy.signedIn}</p>
+        <h2>{copy.yourSpaces}</h2>
         <button
           className="at-link"
           onClick={() => {
@@ -455,20 +565,18 @@ function AtlasContent({
             go({ kind: "entry" });
           }}
         >
-          Личное пространство <span aria-hidden="true">›</span>
+          {copy.personal} <span aria-hidden="true">›</span>
         </button>
-        {link("projects", "Мои проекты")}
+        {link("projects", copy.myProjects)}
         {active && link("workspace", active.name)}
         {platform.allowed &&
           link(
             "platform",
-            platform.context?.global_owner
-              ? "Платформа владельца"
-              : "Платформа администратора",
+            platform.context?.global_owner ? copy.owner : copy.admin,
           )}
-        <h2>Аккаунт</h2>
-        {link("settings", "Настройки")}
-        {plans && link("plans", "Тарифы")}
+        <h2>{copy.account}</h2>
+        {link("settings", copy.settings)}
+        {plans && link("plans", copy.plans)}
         {profile && children}
         <button
           className="at-link"
@@ -477,12 +585,18 @@ function AtlasContent({
             logout();
           }}
         >
-          Выйти
+          {copy.logout}
         </button>
       </>
     );
-  else if (kind === "support" && !support &&
-    !(active?.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-")))
+  else if (
+    kind === "support" &&
+    !support &&
+    !(
+      active?.presentation_role === "OWNER" &&
+      active.project_id.startsWith("ft-project-")
+    )
+  )
     content = (
       <PersonalHelp
         openProjects={() => go({ kind: "projects" })}
@@ -505,7 +619,7 @@ function AtlasContent({
     <div className="atlas">
       <header>
         {!main && (
-          <button className="at-back" aria-label="Назад" onClick={back}>
+          <button className="at-back" aria-label={copy.back} onClick={back}>
             ←
           </button>
         )}
@@ -514,7 +628,7 @@ function AtlasContent({
       <main id="main-content" key={kind}>
         {content}
       </main>
-      <nav aria-label="Основные разделы">
+      <nav aria-label={copy.navigation}>
         {tabs.map(([id, label, d]) => (
           <button
             key={id}
@@ -527,7 +641,7 @@ function AtlasContent({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={d} />
             </svg>
-            {label}
+            {copy[label]}
           </button>
         ))}
       </nav>
