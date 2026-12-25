@@ -1311,6 +1311,7 @@ mod tests {
             },
         );
 
+        let submitted_before = mfa.onboarding.submissions["sub-done"].clone();
         // Publish v4 with NEW choice & heading, SAME rules body -> rules_version stays 1,
         // IN_PROGRESS submission stays IN_PROGRESS on frozen (v2, r1).
         let rules_same_body = sample_rules_i18n("Базовые правила.", "Base rules.", "v3");
@@ -1435,6 +1436,7 @@ mod tests {
             SubmissionState::Submitted
         );
         assert_eq!(mfa.onboarding.submissions["sub-done"].expiry_reason, None);
+        assert_eq!(mfa.onboarding.submissions["sub-done"], submitted_before);
 
         // Check CR-04.form.versions.list.v1 pagination (admin has FormConfigure).
         let admin_ctx = make_ctx("subj-dev25-admin", now + 30);
