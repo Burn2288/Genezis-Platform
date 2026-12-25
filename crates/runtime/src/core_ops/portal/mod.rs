@@ -16,6 +16,8 @@ pub mod model;
 pub mod op_handoff;
 pub mod plans;
 pub mod profile_handle;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod personal;
 pub mod support;
 
 pub use model::PortalError;

@@ -4207,13 +4207,13 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let (mut uow, mac_key) = self.open_uow_and_mac_key().await?;
-        let (subject_opt, now_secs) = match meta.session_cookie.as_deref() {
+        let (session, now_secs) = match meta.session_cookie.as_deref() {
             Some(raw_cookie) => {
                 match self
                     .authenticate_cookie_in_uow(&mut uow, &mac_key, raw_cookie)
                     .await
                 {
-                    Ok((sess, now)) => (Some(sess.subject_id), now),
+                    Ok((sess, now)) => (Some(sess), now),
                     Err(err) => {
                         let _ = uow.rollback().await;
                         return Err(err);
@@ -4236,6 +4236,23 @@ impl BrowserSessionService {
             }
         };
 
+        let subject_opt = session.as_ref().map(|s| s.subject_id.as_str());
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let personal = match session.as_ref() {
+            Some(s) if self.environment == "pilot" && s.telegram_user_id.is_some()
+                && req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                    .is_some_and(|id| id.starts_with("ft-project-"))
+                && self.ft_access_policy()?.is_some() => {
+                match self.ft_scoped_actor(&mut uow, &s.session_id, &s.access_token_hash).await {
+                    Ok(actor) => Some((actor, uow.db_utc().await
+                        .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?)),
+                    // The ordinary home remains available without any additional actions.
+                    Err(BrowserSessionError::Forbidden(_)) => None,
+                    Err(err) => return Err(err),
+                }
+            }
+            _ => None,
+        };
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
@@ -4244,7 +4261,7 @@ impl BrowserSessionService {
             .get("scope")
             .and_then(|s| s.get("tenant_id"))
             .and_then(Value::as_str);
-        let preferred_locale = subject_opt.as_deref().and_then(|sid| {
+        let preferred_locale = subject_opt.and_then(|sid| {
             locked
                 .state
                 .preferences
@@ -4258,6 +4275,13 @@ impl BrowserSessionService {
                 })
                 .map(|r| r.locale.clone())
         });
+        let home_portal = &locked.state.portal;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let self_view = personal.as_ref().and_then(|(actor, clock)| {
+            portal::personal::home(&locked.state, actor, &uow, clock, req_val, subject_opt?)
+        });
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let home_portal = self_view.as_ref().unwrap_or(home_portal);
         let outcome = match home_projection::handle_home_read_with_all_domains_and_portal(
             &locked.state.ux_home,
             &locked.state.onboarding,
@@ -4268,9 +4292,9 @@ impl BrowserSessionService {
             Some(&locked.state.moderation),
             Some(&locked.state.rule_editor),
             Some(&locked.state.detectors),
-            Some(&locked.state.portal),
+            Some(home_portal),
             &locked.state.authority,
-            subject_opt.as_deref(),
+            subject_opt,
             preferred_locale.as_deref(),
             req_val,
             now_secs,
@@ -6444,7 +6468,8 @@ impl BrowserSessionService {
             && req_tenant_id.is_some_and(|id| id.starts_with("ft-project-"))
             && (matches!(child_id, "CR-11.ticket.create.v1" | "CR-11.ticket.reply.v1"
                     | "CR-11.ticket.list.v1" | "CR-11.ticket.read.v1" | "CR-11.ticket.reopen.v1")
-                || (child_id == "CR-19.portal.projection.v1" && req_val.pointer("/input/community_id").is_some()))
+                || child_id == "CR-19.portal.projection.v1"
+                || child_id.starts_with("CR-15.") || child_id.starts_with("CR-16."))
             && self.ft_access_policy()?.is_some()
         {
             let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
@@ -6497,7 +6522,13 @@ impl BrowserSessionService {
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         let dispatch_res = if let Some((actor, clock)) = &personal {
             audit_session = actor.session_id();
-            portal::support::dispatch_personal(child_id, &mut locked.state, actor, &uow, clock, req_val, corr)
+            if child_id.starts_with("CR-11.")
+                || (child_id == "CR-19.portal.projection.v1" && req_val.pointer("/input/community_id").is_some())
+            {
+                portal::support::dispatch_personal(child_id, &mut locked.state, actor, &uow, clock, req_val, corr)
+            } else {
+                portal::personal::dispatch(child_id, &mut locked.state, actor, &uow, clock, req_val, &ctx)
+            }
         } else {
             portal::dispatch_portal_contract(child_id, &mut locked.state, &ctx, req_val)
         };
