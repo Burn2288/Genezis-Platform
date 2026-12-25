@@ -453,5 +453,7 @@ export async function fetchGroupViolations(
     }
     ids.add(item.signal_id);
   }
-  return { group, violations, canRestrict };
+  const restrictions = result.restrictions.filter(item =>
+    item.tenant_id === tenantId && item.resource_id === resourceId);
+  return { group, violations, canRestrict, restrictions };
 }
