@@ -6,6 +6,24 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Группа": "Group",
+  "Канал": "Channel",
+  "Ресурс —": "Resource —",
+  "Статус привязки бота —": "Bot binding in the system —",
+  "Политика входа —": "Entry policy —",
+  "Строгий режим": "Strict mode",
+  "Гибкий режим": "Flexible mode",
+  "опубликована": "published",
+  "черновик": "draft",
+  "снята с публикации": "retired",
+  "Проверка прав —": "Permissions checked —",
+  "Срок проверки истёк": "Verification expired",
+  "Права при проверке —": "Permissions when checked —",
+  "приглашение участников": "invite members",
+  "ограничение участников": "restrict members",
+  "удаление сообщений": "delete messages",
+  "публикация сообщений": "post messages",
+  "из перечисленных нет": "none of the listed permissions",
   "Владелец проекта (точный идентификатор)": "Project owner (exact ID)",
   "Карточка проекта": "Project details",
   "Код проекта —": "Project ID —",
@@ -806,6 +824,13 @@ type Item = {
   state?: string;
   resource_id?: string;
   resource_type?: string;
+  facts?: {
+    binding?: string;
+    entry?: { mode: string; state: string };
+    observed_at?: number;
+    expired?: boolean;
+    rights?: Record<string, boolean>;
+  } | null;
   command_id?: string;
   event_id?: string;
   created_at: number | null;
@@ -835,6 +860,45 @@ function DateLabel({ seconds }: { seconds: number }) {
     <time dateTime={date.toISOString()}>{date.toLocaleString(locale === "en" ? "en-US" : "ru-RU")}</time>
   );
 }
+const resourceLabels: Record<string, TextKey> = {
+  GROUP: "Группа", CHANNEL: "Канал",
+  ACTIVE: "Активен", STAGED: "Подготовка", DISABLED: "Отключён",
+  STRICT: "Строгий режим", FLEXIBLE: "Гибкий режим",
+  PUBLISHED: "опубликована", DRAFT: "черновик", RETIRED: "снята с публикации",
+};
+const botFunctions: Record<string, TextKey> = {
+  invite: "приглашение участников", restrict: "ограничение участников",
+  delete: "удаление сообщений", post: "публикация сообщений",
+};
+
+function ResourceFacts({ item }: { item: Item }) {
+  const { t } = usePlatformText();
+  const facts = item.facts;
+  const entry = facts?.entry;
+  const unknown = t("нет данных");
+  const label = (key?: string) =>
+    typeof key === "string" && Object.hasOwn(resourceLabels, key)
+      ? t(resourceLabels[key]) : unknown;
+  const keys = Object.keys(botFunctions);
+  const checked = facts?.binding === "ACTIVE" && timestamp(facts.observed_at);
+  const permissions = checked && !facts?.expired && facts?.rights &&
+    keys.every((key) => typeof facts.rights?.[key] === "boolean")
+    ? keys.filter((key) => facts.rights?.[key]).map((key) => t(botFunctions[key]))
+    : null;
+  return (
+    <>
+      <p>{t("Ресурс —")} {label(item.resource_type)} · {item.resource_id}</p>
+      <p>{t("Статус привязки бота —")} {label(facts?.binding)}</p>
+      <p>{t("Политика входа —")} {entry
+        ? <>{label(entry.mode)} · {label(entry.state)}</> : unknown}</p>
+      {checked && <p>{t("Проверка прав —")} <DateLabel seconds={facts.observed_at!} /></p>}
+      <p>{t("Права при проверке —")} {checked && facts?.expired
+        ? t("Срок проверки истёк")
+        : permissions ? permissions.join(", ") || t("из перечисленных нет") : unknown}</p>
+    </>
+  );
+}
+
 function ProjectTeam({ project }: { project: Item }) {
   const { t } = usePlatformText();
   const [offset, go] = useState<number | null>(null);
@@ -1125,6 +1189,7 @@ function Browse({
             >
               <strong>{i.name ?? i.command_id}</strong>
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
+              {mode === "resources" && <ResourceFacts item={i} />}
               {i.created_at !== null ? (
                 <p>
                   {mode === "projects" ? t("Создан — ") : ""}
