@@ -41,7 +41,7 @@ import {
   OfflineLimitedBanner,
 } from "../components/StateViews";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText } from "../components/RuleSimpleEditorPanel";
+import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText, validPriority } from "../components/RuleSimpleEditorPanel";
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
 import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
 
@@ -265,6 +265,8 @@ export function RulesView(props: RulesViewProps) {
         return { ok: false, message: copy.errors.invalidRuleShape };
       }
 
+      const priority = obj.priority === undefined ? 0 : obj.priority;
+      if (!validPriority(priority)) return { ok: false, message: copy.errors.invalidRuleShape };
       const normalized: RuleSpec = {
         ruleId,
         tenantId:
@@ -284,10 +286,7 @@ export function RulesView(props: RulesViewProps) {
         predicate: JSON.parse(JSON.stringify(predicate)) as RuleSpec["predicate"],
         actions: JSON.parse(JSON.stringify(actions)) as RuleSpec["actions"],
         limitsVersion: 2,
-        priority:
-          typeof obj.priority === "number" && Number.isFinite(obj.priority)
-            ? Math.floor(obj.priority)
-            : 50,
+        priority,
       };
       return { ok: true, spec: normalized };
     },
@@ -618,6 +617,7 @@ export function RulesView(props: RulesViewProps) {
           r.current_version === targetRuleVersion && r.resource_id === activeResourceId &&
           r.versions.some((v) => v.version === targetRuleVersion && v.state === "DRAFT" &&
             v.spec.trigger === canonicalSpec.trigger &&
+            (v.spec.priority ?? 0) === (canonicalSpec.priority ?? 0) &&
             predicateKey(v.spec) === predicateKey(canonicalSpec) &&
             v.spec.actions.length === canonicalSpec.actions.length &&
             v.spec.actions.every((action, i) => action.type === canonicalSpec.actions[i].type &&
@@ -1000,7 +1000,7 @@ export function RulesView(props: RulesViewProps) {
                     className="btn btn-primary touch-target"
                     data-testid="rule-draft-save-btn"
                     disabled={mutating || isOffline || (editorMode === "SIMPLE" &&
-                      !isComplexPredicate && invalidSimpleText(draftSpec))}
+                      (!validPriority(draftSpec.priority ?? 0) || (!isComplexPredicate && invalidSimpleText(draftSpec))))}
                     onClick={() => {
                       void handleSaveDraft();
                     }}
