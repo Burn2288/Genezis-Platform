@@ -107,6 +107,9 @@ fn project(
             continue;
         }
         card = row;
+        if let Some(decision) = decision_detail(state, ctx, sub) {
+            card["decision"] = decision;
+        }
         card["rules_version"] = json!(sub.rules_version);
         card["accepted_rules"] = json!(sub.accepted_rules);
         if !own && !can_read {
@@ -148,3 +151,59 @@ fn project(
 
 #[cfg(test)]
 mod tests;
+
+// CR-07 acts on the linked join request, never on the submission version.
+// Do not guess a target if the durable link is ambiguous.
+fn decision_detail(
+    state: &MfaState,
+    ctx: &OnboardingContext<'_>,
+    sub: &OnboardingSubmissionRecord,
+) -> Option<Value> {
+    use crate::core_ops::access_queue::model::{AccessRequestKind, DecisionActionKind};
+    let queue = &state.access_queue;
+    let mut linked = queue.requests.iter().filter(|(_, r)| {
+        r.tenant_id == sub.tenant_id
+            && r.community_id == sub.community_id
+            && r.subject_id == sub.subject_id
+            && r.kind == AccessRequestKind::Join
+            && r.submission_id.as_ref() == Some(&sub.submission_id)
+    });
+    let (key, r) = linked.next()?;
+    if linked.next().is_some()
+        || key != &r.id
+        || r.version == 0
+        || !is_valid_opaque_id(key)
+        || !authz::can_view_request_detail(&state.authority, queue, r, ctx.subject_id, ctx.now_secs)
+    {
+        return None;
+    }
+    let can_decide = authz::allowed_actions_for_request(
+        &state.authority,
+        queue,
+        r,
+        ctx.subject_id,
+        ctx.now_secs,
+    )
+    .contains(&authz::CMD_REQUEST_DECIDE);
+    let history: Vec<_> = r
+        .history
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.action,
+                DecisionActionKind::InitialDecide | DecisionActionKind::OwnerOverride
+            )
+        })
+        .map(|e| {
+            json!({
+                "seq": e.seq, "state": e.to_state.as_str(), "reason": e.reason,
+                "at": format_utc_rfc3339(e.created_at_secs),
+                "override": e.action == DecisionActionKind::OwnerOverride,
+            })
+        })
+        .collect();
+    Some(json!({
+        "request_id": r.id, "version": r.version, "state": r.state.as_str(),
+        "can_decide": can_decide, "history": history, "reason": r.decision_reason,
+    }))
+}

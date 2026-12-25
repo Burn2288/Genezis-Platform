@@ -129,3 +129,117 @@ fn owner_application_review_v5() {
         .revoke_capability(tenant, ctx.subject_id, "access.read");
     assert!(read(&state, Some("other")).is_err());
 }
+
+#[test]
+fn linked_application_decisions() {
+    use crate::core_ops::access_queue::{
+        AccessContext, decide::handle_request_decide, queue::enqueue_from_onboarding_submission,
+    };
+    let now = DEV27_SEED_TS_SECS;
+    let ctx = OnboardingContext {
+        subject_id: "reviewer",
+        provider_subject: "fixture",
+        audience_bot_id: "bot",
+        session_id: "session",
+        session_purpose: "STANDARD",
+        session_expires_at_secs: now + 100,
+        locale: "ru",
+        correlation_id: "test",
+        now_secs: now,
+        idempotency_key: None,
+        expected_version: None,
+        security_references: None,
+        audit_events: vec![],
+    };
+    let actor = AccessContext {
+        subject_id: ctx.subject_id,
+        session_id: ctx.session_id,
+        session_purpose: ctx.session_purpose,
+        session_expires_at_secs: ctx.session_expires_at_secs,
+        audience_bot_id: ctx.audience_bot_id,
+        locale: ctx.locale,
+        correlation_id: ctx.correlation_id,
+        now_secs: now,
+        idempotency_key: None,
+        expected_version: None,
+        security_references: None,
+    };
+    for (decision, expected) in [("APPROVE", "APPROVED"), ("DECLINE", "DECLINED")] {
+        let mut state = MfaState::default();
+        ensure_synthetic_dev27_fixtures(&mut state);
+        let tenant = "proj-alpha";
+        let cid = "comm-alpha";
+        let sub = OnboardingSubmissionRecord {
+            submission_id: "sent".into(),
+            tenant_id: tenant.into(),
+            community_id: cid.into(),
+            subject_id: "member".into(),
+            form_id: "form-alpha-v1".into(),
+            form_version: 5,
+            rules_version: 1,
+            entry_generation: 1,
+            state: SubmissionState::Submitted,
+            version: 7,
+            answer: None,
+            accepted_rules: true,
+            rules_accepted_at_secs: Some(now),
+            initial_space_policy_id: "policy".into(),
+            initial_space_policy_revision: 1,
+            expiry_reason: None,
+            created_at_secs: now,
+            last_activity_at_secs: now,
+            expires_at_secs: now + 500,
+            submitted_at_secs: Some(now),
+        };
+        state.onboarding.submissions.insert("sent".into(), sub);
+        let id = enqueue_from_onboarding_submission(
+            &mut state.access_queue,
+            &state.onboarding,
+            &state.entry,
+            "member",
+            &json!({"input":{"submission_id":"sent"}}),
+            &json!({"result":{"submission_id":"sent"}}),
+            now,
+        )
+        .unwrap();
+        let read = |s: &MfaState| {
+            project(s, &ctx, tenant, cid, Some("sent")).unwrap()["card"]["decision"].clone()
+        };
+        state
+            .access_queue
+            .grant_capabilities(tenant, "reviewer", &["access.read"]);
+        assert_eq!(read(&state)["can_decide"], false);
+        let decide = |s: &mut MfaState, reason: &str, idem: &str| {
+            handle_request_decide(
+                &s.authority,
+                &mut s.onboarding,
+                &mut s.entry,
+                &mut s.access_queue,
+                &actor,
+                &json!({"scope":{"kind":"TENANT","tenant_id":tenant},
+            "request_id":"test","expected_version":1,"idempotency_key":idem,
+            "input":{"request_id":id,"decision":decision,"reason":reason}}),
+            )
+        };
+        assert!(decide(&mut state, "reason", "denied").is_err());
+        state
+            .access_queue
+            .grant_capabilities(tenant, "reviewer", &["request.decide"]);
+        let before = read(&state);
+        assert_eq!(before["request_id"], id);
+        assert_eq!(before["version"], 1);
+        assert_eq!(before["can_decide"], true);
+        if decision == "DECLINE" {
+            assert!(decide(&mut state, "  ", "empty").is_err());
+        }
+        decide(&mut state, "  reason  ", "apply").unwrap();
+        assert!(decide(&mut state, "reason", "stale").is_err());
+        let restored: MfaState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let after = read(&restored);
+        assert_eq!(after["state"], expected);
+        assert_eq!(after["can_decide"], false);
+        assert_eq!(after["history"].as_array().unwrap().len(), 1);
+        assert_eq!(after["history"][0]["reason"], "reason");
+    }
+}
