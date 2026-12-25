@@ -511,10 +511,16 @@ fn op_workspace(
     }).collect();
     let grants: Vec<_> = portal.jit_grants.iter().filter_map(|(id,g)| {
         (g.jit_id == *id && g.tenant_id == *tenant && cases.contains_key(&g.case_id))
-            .then(|| op_jit_grant_to_wire(g, viewer.now_secs))
+            .then(|| {
+                let mut row = op_jit_grant_to_wire(g, viewer.now_secs);
+                let permitted = if g.requester_id == viewer.subject_id { can_request } else { can_review };
+                row["can_revoke"] = json!(permitted && matches!(row["state"].as_str(),
+                    Some("PENDING" | "ACTIVE" | "EXPIRED")));
+                row
+            })
     }).collect();
     Ok(json!({"subject":viewer.subject_id,"project":tenant,"resource":resource,
-        "version":portal.version.max(1),"can_request":can_request,"can_review":can_review,
+        "server_secs":viewer.now_secs,"version":portal.version.max(1),"can_request":can_request,"can_review":can_review,
         "tickets":tickets,"cases":cases.into_values().collect::<Vec<_>>(),"grants":grants}))
 }
 

@@ -1,16 +1,19 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import {
-  decideOpJit, openOpCase, requestOpJit,
+  decideOpJit, openOpCase, requestOpJit, revokeOpJit,
   type OpCaseWire, type OpJitDecision, type OpJitGrantWire,
 } from "../api/portal";
 import { useI18n } from "../i18n";
 import { useSession } from "../state/sessionContext";
 
+type Grant = OpJitGrantWire & { can_revoke?: boolean };
+type Termination = { grant: Grant; close: boolean };
 type Workspace = {
+  server_secs?: number;
   subject: string; project: string; resource: string; version: number;
   can_request: boolean; can_review: boolean; tickets: string[];
-  cases: OpCaseWire[]; grants: OpJitGrantWire[];
+  cases: OpCaseWire[]; grants: Grant[];
 };
 const action = "diagnostics.read";
 const seconds = 300;
@@ -33,6 +36,39 @@ function valid(w: Workspace, subject: string, project: string, resource: string)
       ["PENDING","ACTIVE","EXPIRED","REVOKED","DENIED"].includes(g.state));
 }
 
+function canEnd(w: Workspace, g: Grant, close: boolean) {
+  if (g.can_revoke !== true || !(g.requester_id === w.subject ? w.can_request : w.can_review) ||
+      !["ACTIVE", "PENDING", "EXPIRED"].includes(g.state)) return false;
+  if (!close) return g.state !== "EXPIRED";
+  return !w.grants.some(other => other.case_id === g.case_id && other.jit_id !== g.jit_id &&
+    ["PENDING", "ACTIVE"].includes(other.state));
+}
+
+function Lifetime({ grant, server, received, ru }: {
+  grant: Grant; server?: number; received: number; ru: boolean;
+}) {
+  const [elapsed, tick] = useState(0);
+  const expiry = Date.parse(grant.expires_at ?? "");
+  const remaining = server && positive(server) && Number.isFinite(expiry)
+    ? Math.max(0, Math.ceil(expiry / 1000 - server - elapsed)) : undefined;
+  const running = grant.state === "ACTIVE" && remaining !== undefined && remaining > 0;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => tick((performance.now() - received) / 1000), 1000);
+    return () => window.clearInterval(timer);
+  }, [running, received]);
+  const ended = grant.state === "EXPIRED" || (grant.state === "ACTIVE" && remaining === 0);
+  return <>
+    <p>{grant.jit_id} · {grant.requester_id} · {ended ? (ru ? "Срок истёк" : "Expired") : grant.state}</p>
+    {grant.approved_at && <p>{ru ? "Одобрено" : "Approved"} · {grant.approved_at}</p>}
+    {Number.isFinite(expiry) && <p>{ru ? "Срок до" : "Valid until"} · <time dateTime={grant.expires_at!}>{new Date(expiry).toISOString()}</time></p>}
+    {grant.state === "ACTIVE" && <p>{remaining === undefined || ended
+      ? (ru ? "Обновите случаи для проверки статуса" : "Refresh cases to verify status")
+      : (ru ? "Осталось около " : "Approx. remaining ") + Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0")}</p>}
+    {grant.revoked_at && <p>{ru ? "Отозвано" : "Revoked"} · {grant.revoked_at}</p>}
+  </>;
+}
+
 export function PlatformOp({ project, resource }: { project: string; resource: string }) {
   const { subjectId } = useSession();
   return subjectId ? <Panel key={subjectId} subject={subjectId} project={project} resource={resource} /> : null;
@@ -47,10 +83,15 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
   const [ticket, select] = useState("");
   const [reason, edit] = useState("");
   const [review, confirm] = useState<{ id: string; decision: OpJitDecision }>();
+  const [ending, choose] = useState<Termination>();
+  const [received, mark] = useState(0);
+  const [notice, notify] = useState("");
   const pending = useRef(false);
-  async function run(write?: () => Promise<void>) {
+  async function run(write?: () => Promise<void>, check?: (fresh: Workspace) => string) {
     if (pending.current) return;
     pending.current = true;
+    choose(undefined);
+    notify("");
     wait(true);
     set(undefined);
     fail(false);
@@ -63,6 +104,8 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
       if (!valid(result, subject, project, resource)) throw Error();
       select("");
       edit("");
+      if (check) notify(check(result));
+      mark(performance.now());
       set(result);
     } catch {
       fail(true);
@@ -103,12 +146,38 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
           saved.state !== (decision === "APPROVE" ? "ACTIVE" : "DENIED")) throw Error();
     });
   }
+  function end({ grant: g, close }: Termination, code: string) {
+    if (!data || !canEnd(data, g, close) || !["USER_REQUEST","COMPROMISE","POLICY_CHANGED"].includes(code)) return;
+    void run(async () => {
+      const { result } = await revokeOpJit(project, {
+        jitId: g.jit_id, expectedVersion: g.version, closeCase: close, reason: code,
+      });
+      // FT returns "case" and "case_closed" alongside the grant.
+      const response = result as typeof result & { case?: OpCaseWire | null; case_closed: boolean };
+      const saved = response.jit_grant;
+      const closed = response.case;
+      if (saved.jit_id !== g.jit_id || saved.case_id !== g.case_id || saved.tenant_id !== project ||
+          saved.version !== g.version + 1 || saved.state !== "REVOKED" || saved.requester_id !== g.requester_id ||
+          !saved.revoked_at || response.case_closed !== close ||
+          (close && (!closed || closed.case_id !== g.case_id || closed.tenant_id !== project ||
+            closed.target_resource_id !== resource || closed.state !== "CLOSED" || !closed.closed_at))) throw Error();
+    }, fresh => {
+      if (close) {
+        if (fresh.cases.some(c => c.case_id === g.case_id)) throw Error();
+        return (ru ? "Доступ отозван, случай закрыт · " : "Access revoked, case closed · ") + g.case_id;
+      }
+      if (!fresh.grants.some(row => row.jit_id === g.jit_id && row.state === "REVOKED" &&
+          row.version === g.version + 1 && row.case_id === g.case_id)) throw Error();
+      return (ru ? "Доступ отозван · " : "Access revoked · ") + g.jit_id;
+    });
+  }
   return <section className="ft-command" style={{ overflowWrap: "anywhere" }}>
     <button type="button" disabled={busy} onClick={() => void run()}>
       {data ? (ru ? "Обновить случаи OP" : "Refresh OP cases") : (ru ? "Диагностические случаи OP" : "OP diagnostic cases")}
     </button>
     {busy && <p role="status">{ru ? "Проверяем доступ…" : "Checking access…"}</p>}
     {error && <p role="alert">{ru ? "Данные OP не подтверждены. Проверьте права и обновите список перед повторным действием." : "OP data unavailable. Check permissions and reload before retrying."}</p>}
+    {data && notice && <p role="status">{notice}</p>}
     {data && <>
       <button type="button" onClick={() => { set(undefined); confirm(undefined); edit(""); }}>{ru ? "Скрыть случаи" : "Hide cases"}</button>
       {data.can_request && (data.tickets.length ? <form className="ft-command" onSubmit={e => { e.preventDefault(); open(data); }}>
@@ -136,12 +205,36 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
               {ru ? "Запросить временный доступ" : "Request temporary access"} · {action} · {Math.min(seconds,c.duration_seconds)} s
             </button>}
           {grants.map(g => <div key={g.jit_id}>
-            <p>{g.jit_id} · {g.requester_id} · {g.state}</p>
+            <Lifetime grant={g} server={data.server_secs} received={received} ru={ru} />
             <p>{g.actions.join(", ")} · {g.duration_seconds} s</p>
-            {g.expires_at && <p>{ru ? "Истекает" : "Expires"} · {g.expires_at}</p>}
+            {ending?.grant.jit_id === g.jit_id ? <form className="ft-command" onSubmit={e => {
+              e.preventDefault();
+              end(ending, String(new FormData(e.currentTarget).get("reason")));
+            }}>
+              <p>{project} / {resource} · {c.case_id} · {g.jit_id}</p>
+              <p>{ending.close ? (ru ? "Случай закроется вместе с доступом." : "The case will also close.")
+                : (ru ? "Случай останется открыт. Повторный отзыв этого запроса невозможен." : "The case stays open. This grant cannot be revoked twice.")}</p>
+              <label>{ru ? "Причина отзыва" : "Revocation reason"}
+                <select name="reason" required defaultValue="">
+                  <option value="">—</option>
+                  <option value="USER_REQUEST">{ru ? "По запросу пользователя" : "User request"}</option>
+                  <option value="COMPROMISE">{ru ? "Компрометация" : "Compromise"}</option>
+                  <option value="POLICY_CHANGED">{ru ? "Изменение политики" : "Policy change"}</option>
+                </select>
+              </label>
+              <button>{ending.close ? (ru ? "Подтвердить закрытие" : "Confirm closure") : (ru ? "Подтвердить отзыв" : "Confirm revocation")}</button>
+              <button type="button" onClick={() => choose(undefined)}>{ru ? "Отмена" : "Cancel"}</button>
+            </form> : !review && !ending && <>
+              {canEnd(data, g, false) && <button type="button" onClick={() => choose({ grant:g, close:false })}>
+                {ru ? "Отозвать доступ" : "Revoke access"}
+              </button>}
+              {canEnd(data, g, true) && <button type="button" onClick={() => choose({ grant:g, close:true })}>
+                {ru ? "Отозвать и закрыть случай" : "Revoke and close case"}
+              </button>}
+            </>}
             {g.state === "PENDING" && g.requester_id === subject &&
               <p>{ru ? "Решение принимает другой сотрудник" : "Another operator must decide"}</p>}
-            {data.can_review && g.state === "PENDING" && g.requester_id !== subject &&
+            {!ending && data.can_review && g.state === "PENDING" && g.requester_id !== subject &&
               diagnostic(g) && g.duration_seconds >= 60 && g.duration_seconds <= Math.min(seconds,c.duration_seconds) &&
               (review?.id === g.jit_id ? <>
                 <p>{project} / {resource} · {g.requester_id} · {action} · {g.duration_seconds} s</p>
