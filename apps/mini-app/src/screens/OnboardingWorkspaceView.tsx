@@ -836,11 +836,39 @@ type ApplicationDecision = {
 };
 
 type ApplicationCard = ApplicationRow & {
+  acquisition?: {
+    category: "telegram_channel" | "member_referral" | null;
+    invite: boolean;
+    campaign: boolean;
+    reported: boolean;
+  };
   decision?: ApplicationDecision;
   rules_version: number;
   accepted_rules: boolean;
   answer?: { question: string; label: string; other: string | null };
 };
+
+function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean }) {
+  const source = card.acquisition;
+  if (!source) return null;
+  const observed = [
+    source.category === "telegram_channel" && (en ? "Telegram channel" : "Канал Telegram"),
+    source.category === "member_referral" && (en ? "Member referral" : "Рекомендация участника"),
+    source.invite === true && (en ? "Invite link" : "Пригласительная ссылка"),
+    source.campaign === true && (en ? "Campaign" : "Кампания"),
+  ].filter(Boolean);
+  return (
+    <section>
+      <h4>{en ? "Acquisition source" : "Источник привлечения"}</h4>
+      <p>{observed.length
+        ? (en ? "Recorded · " : "Зафиксировано · ") + observed.join(" · ")
+        : (en ? "No observed source recorded." : "Источник перехода не зафиксирован.")}</p>
+      {source.reported === true && card.answer && (
+        <p>{en ? "Reported by applicant" : "Со слов заявителя"} · {card.answer.label}</p>
+      )}
+    </section>
+  );
+}
 
 function ApplicationReview({ tenant, community, en }: {
   tenant: string;
@@ -952,6 +980,7 @@ function ApplicationReview({ tenant, community, en }: {
         )}
         <p>{en ? "Submitted" : "Отправлена"} · {en ? "Rules" : "Правила"} v{card.rules_version}
           {card.accepted_rules && (en ? " · Accepted" : " · Приняты")}</p>
+        <AcquisitionSource card={card} en={en} />
         {card.answer ? (
           <>
             <h4>{card.answer.question}</h4>
