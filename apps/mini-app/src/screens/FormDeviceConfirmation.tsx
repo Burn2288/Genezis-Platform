@@ -5,6 +5,8 @@ import { previewFormVersion } from "../api/onboarding";
 import type { ScopeSelector } from "../api/types";
 import type { StepUpReadyPayload } from "../components/StepUpPanel";
 import { useI18n } from "../i18n";
+import { FtDeviceConfirmation } from "../components/FtDeviceConfirmation";
+import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 
 export const publishCommand = "CR-04.form.publish.v1";
@@ -44,6 +46,9 @@ export function FormDeviceConfirmation({ scope, project, community, form, versio
   reset: () => void;
 }) {
   const { subjectId } = useSession();
+  const { activeProject } = useHome();
+  const name = activeProject?.project_id === project && activeProject.community_id === community
+    ? activeProject.name : undefined;
   const ru = useI18n().locale === "ru";
   const [pending, enroll] = useState<Challenge>();
   const [busy, wait] = useState(false);
@@ -98,20 +103,16 @@ export function FormDeviceConfirmation({ scope, project, community, form, versio
 
   return (
     <div className="stack-sm" data-testid="form-publish-stepup-panel">
-      {ready ? <p role="status">{ru ? "Публикация подтверждена. Теперь можно опубликовать анкету."
-        : "Verified. You can now publish the form."}</p> : (
-        <button className="btn btn-primary touch-target" type="button" disabled={busy || disabled || !subjectId}
-          data-testid="form-publish-stepup-start-btn" onClick={() => void verify()}>
-          {busy ? "…" : pending
-            ? (ru ? "Привязать устройство и подтвердить" : "Link device and verify")
-            : (ru ? "Подтвердить публикацию" : "Verify publication")}
-        </button>
-      )}
-      {failed && <p role="alert">{ru ? "Не удалось подтвердить публикацию. Черновик сохранён. Проверьте доступ и повторите попытку."
-        : "Verification failed. Your draft is saved. Check your access and try again."}</p>}
-      {(pending || ready) && <button className="btn btn-ghost" type="button" onClick={reset} disabled={busy || disabled}>
-        {ru ? "Отменить подтверждение" : "Cancel verification"}
-      </button>}
+      <FtDeviceConfirmation
+        operation={ru ? "Публикация анкеты" : "Publish form"}
+        target={[name, ru ? `Черновик №${version}` : `Draft #${version}`].filter(Boolean).join(" · ")}
+        enrolling={!!pending} ready={ready} busy={busy} disabled={disabled || !subjectId}
+        failed={failed} onConfirm={() => void verify()} onCancel={reset}
+        confirmTestId="form-publish-stepup-start-btn"
+        confirmLabel={ru ? "Подтвердить публикацию" : "Verify publication"}
+        nextStep={ru ? "Устройство подтвердило действие. Анкета ещё не опубликована. Чтобы завершить, нажмите кнопку публикации."
+          : "Device verified. The form is still a draft. Press the publish button to finish."}
+      />
     </div>
   );
 }
