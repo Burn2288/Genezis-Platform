@@ -4,22 +4,14 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { newIdempotencyKey } from "../api/client";
 import {
   personalProjects,
-  steps,
+  steps as projectSteps,
   type Command,
   type Step,
   type Workspace,
 } from "../api/ftProjects";
 import { ProjectConnection } from "./ProjectConnection";
 
-const instructions = {
-  project:
-    "Проверьте название проекта. Дальше подключите свою группу Telegram.",
-  resource:
-    "Зарегистрируйте группу, затем подключите бота и подтвердите его права администратора. Сохранение шага не подтверждает права.",
-  bot: "Добавьте бота в выбранный чат с нужными правами. Передайте токен только в защищённой форме подключения. Проверьте привязку к ресурсу.",
-  commands:
-    "Для команд нужен активный проект и привязанный бот с правами администратора группы. Проверяйте ответы в самом чате.",
-};
+const steps = { ...projectSteps, resource: "Группа" };
 const status = {
   ACTIVE: "Активен",
   STAGED: "Черновик",
@@ -201,7 +193,7 @@ export function PersonalProjects({
           <h2>{projects.length ? "Ваши проекты" : "Ваше сообщество"}</h2>
           <p>
             {projects.length
-              ? "Продолжите настройку проекта или создайте новый."
+              ? "Настройте группы и ботов Telegram для своих проектов."
               : "В GENEZIS можно подключить группу Telegram, настроить ответы бота и управлять доступом участников."}
           </p>
           <button
@@ -296,20 +288,19 @@ export function PersonalProjects({
         </button>
         <section className="at-box">
           <h2>{selected.name}</h2>
-          <p>{status[selected.state]}</p>
           <p role="status">
-            Шаг {index + 1} из 4 · {steps[selected.step]}
+            {status[selected.state]} · Шаг {index + 1} из 4 ·{" "}
+            {steps[selected.step]}
           </p>
           <progress
             aria-label="Текущий шаг настройки"
             max={4}
             value={index + 1}
           />
-          <p>{instructions[selected.step]}</p>
           {selected.state === "STAGED" && (
             <p>
-              Активация не подтверждена. Активируйте проект, чтобы подключить
-              группу и бота.
+              Проект ещё не активирован. После активации можно подключить группу
+              и бота.
             </p>
           )}
           {selected.state !== "DISABLED" && !ready && (
@@ -330,28 +321,27 @@ export function PersonalProjects({
                   : "Открыть проект"}
             </button>
           )}
-          {ready && (
-            <p role="status">
-              Проект открыт. Активация завершена. Подключение группы и бота
-              проверяется отдельно.
-            </p>
-          )}
-          {index < 3 && (
-            <button disabled={busy} onClick={() => jump(order[index + 1])}>
-              Далее · {steps[order[index + 1]]}
-            </button>
-          )}
-          {index > 0 && (
-            <button disabled={busy} onClick={() => jump(order[index - 1])}>
-              Предыдущий шаг
-            </button>
-          )}
         </section>
         {ready && selected.step !== "commands" && (
           <ProjectConnection key={selected.project_id} project={selected} />
         )}
         {ready && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />
+        )}
+        {index < 3 && (
+          <button disabled={busy} onClick={() => jump(order[index + 1])}>
+            Следующий шаг · {steps[order[index + 1]]}
+          </button>
+        )}
+        {index > 0 && (
+          <button
+            className="at-link"
+            style={{ justifyContent: "center" }}
+            disabled={busy}
+            onClick={() => jump(order[index - 1])}
+          >
+            Предыдущий шаг
+          </button>
         )}
       </>
     );
