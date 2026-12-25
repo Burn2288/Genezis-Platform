@@ -12,6 +12,7 @@ import { callContract, isApiError, newRequestId } from "../api/client";
 import { createProject } from "../api/management";
 import type {
   ApiError,
+  HomeProjectSummary,
   ProjectCreateResult,
   ProjectListItem,
   ProjectListResult,
@@ -588,3 +589,166 @@ export function ProjectsSetupPanel({
 }
 
 export default ProjectsSetupPanel;
+
+const projectStates: Record<HomeProjectSummary["state"], string> = {
+  ACTIVE: "Активен",
+  STAGED: "Ожидает активации",
+  DISABLED: "Отключён",
+  SUSPENDED: "Приостановлен",
+  ARCHIVED: "В архиве",
+};
+
+const groupStates = new Map([
+  ["ACTIVE", "Активна"],
+  ["VERIFIED", "Права подтверждены"],
+  ["STAGED", "Ожидает проверки"],
+  ["DISABLED", "Отключена"],
+  ["SUSPENDED", "Приостановлена"],
+  ["ARCHIVED", "В архиве"],
+]);
+
+// Use the current account's project context. The global owner list can omit
+// the selected project and must never determine which tenant to inspect.
+export function OperatorProjectPanel({
+  project,
+  projects,
+  select,
+}: {
+  project: HomeProjectSummary;
+  projects: readonly HomeProjectSummary[];
+  select: (id: string) => void;
+}) {
+  const [detail, setDetail] = useState<ProjectReadResult | null>(null);
+  const [failure, setFailure] = useState("");
+  const [attempt, retry] = useState(0);
+  const { project_id, community_id } = project;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailure("");
+    setDetail(null);
+    void callContract<ProjectReadResult>(
+      "CR-01.project.read.v1",
+      {
+        request_id: newRequestId("proj-read"),
+        scope: { kind: "TENANT", tenant_id: project_id },
+        input: {},
+      },
+      { signal: controller.signal },
+    )
+      .then(({ result }) => {
+        if (controller.signal.aborted) return;
+        if (
+          result.project_id !== project_id ||
+          (result.resource_setup &&
+            result.resource_setup.community_id !== community_id)
+        ) {
+          setFailure("Не удалось подтвердить выбранный проект.");
+          return;
+        }
+        setDetail(result);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setFailure(
+            isApiError(error) && error.httpStatus === 403
+              ? "Нет доступа к подробностям проекта."
+              : "Не удалось загрузить сведения о проекте.",
+          );
+      });
+    return () => controller.abort();
+  }, [project_id, community_id, attempt]);
+
+  const others = projects.filter(
+    (p) =>
+      p.project_id !== project_id &&
+      (p.presentation_role === "OWNER" || p.presentation_role === "ADMIN"),
+  );
+  const group = detail?.resource_setup;
+  const state = detail?.state ?? project.state;
+  return (
+    <section className="at-box" data-testid="projects-setup-panel">
+      <h2>Выбранный проект</h2>
+      <div data-testid="project-detail-card">
+        <strong>{detail?.name ?? project.name}</strong>
+        <div data-testid="project-detail-state-badge">
+          {Object.hasOwn(projectStates, state)
+            ? projectStates[state as HomeProjectSummary["state"]]
+            : "Статус уточняется"}
+        </div>
+      </div>
+      {failure ? (
+        <>
+          <p role="alert">{failure}</p>
+          <button onClick={() => retry((n) => n + 1)}>
+            Повторить загрузку
+          </button>
+        </>
+      ) : !detail ? (
+        <p role="status">Загружаем сведения…</p>
+      ) : (
+        <>
+          <div>
+            <strong>Группа</strong>
+            <div>
+              {group
+                ? (groupStates.get(group.state) ?? "Статус уточняется")
+                : "Пока не настроена"}
+            </div>
+          </div>
+          <details>
+            <summary
+              style={{ minHeight: 48, paddingBlock: 12, cursor: "pointer" }}
+            >
+              Технические сведения
+            </summary>
+            <dl>
+              <dt>Проект</dt>
+              <dd>
+                {project_id} · версия {detail.version}
+              </dd>
+              {group && (
+                <>
+                  <dt>Сообщество</dt>
+                  <dd>
+                    {community_id} · версия {group.community_version}
+                  </dd>
+                  <dt>Основной ресурс</dt>
+                  <dd>
+                    {group.primary_resource_id} · версия{" "}
+                    {group.resource_version}
+                  </dd>
+                  <dt>Тип и состояние</dt>
+                  <dd>
+                    {group.kind} · {group.state}
+                  </dd>
+                </>
+              )}
+            </dl>
+          </details>
+        </>
+      )}
+      {others.length > 0 && (
+        <div className="stack-sm" data-testid="projects-list">
+          <h3>Сменить проект</h3>
+          {others.map((p) => (
+            <button
+              key={p.project_id}
+              type="button"
+              data-testid={`project-item-${p.project_id}`}
+              style={{
+                width: "100%",
+                background: "var(--accent-soft)",
+                color: "var(--ink-primary)",
+                overflowWrap: "anywhere",
+              }}
+              onClick={() => select(p.project_id)}
+            >
+              {p.name} · {projectStates[p.state]}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
