@@ -35,6 +35,7 @@ import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 export interface AccessRequestDetailCardProps {
   readonly tenantId: string;
   readonly item: AccessRequestProjectionItem;
+  readonly checkedAt?: string;
   readonly loadingDetail?: boolean;
   readonly offline?: boolean;
   readonly onMutated: (requestId: string) => Promise<void> | void;
@@ -118,6 +119,7 @@ function defaultOppositeDecision(state: AccessRequestState): AccessDecision {
 export function AccessRequestDetailCard({
   tenantId,
   item,
+  checkedAt,
   loadingDetail = false,
   offline = false,
   onMutated,
@@ -145,6 +147,7 @@ export function AccessRequestDetailCard({
   const [refreshingOp, setRefreshingOp] = useState<boolean>(false);
   const [opRefreshError, setOpRefreshError] = useState<string | null>(null);
 
+  const previousVersion = useRef(item.version);
   const prevRequestIdRef = useRef<string>(item.request_id);
   const prevOperationIdRef = useRef<string | null>(item.operation?.operation_id ?? null);
 
@@ -161,8 +164,15 @@ export function AccessRequestDetailCard({
       setLiveOperation(null);
       setOpRefreshError(null);
     }
+    if (previousVersion.current !== item.version) {
+      previousVersion.current = item.version;
+      setActiveDialog(null);
+      setApproveReason("");
+      setDeclineReason("");
+      setOverrideReason("");
+    }
     setOverrideTarget(defaultOppositeDecision(item.state));
-  }, [item.request_id, item.state]);
+  }, [item.request_id, item.state, item.version]);
 
   useEffect(() => {
     const nextOpId = item.operation?.operation_id ?? null;
@@ -173,7 +183,8 @@ export function AccessRequestDetailCard({
     }
   }, [item.operation?.operation_id]);
 
-  const effectiveOperation: LinkedOperationSummary | null = liveOperation ?? item.operation;
+  const effectiveOperation = liveOperation && liveOperation.operation_id === item.operation?.operation_id
+    ? liveOperation : item.operation;
 
   const canDecide =
     item.state === "PENDING" &&
@@ -198,7 +209,7 @@ export function AccessRequestDetailCard({
   };
 
   const handleConfirmDecision = async (decision: AccessDecision) => {
-    if (offline || submitting) {
+    if (!canDecide || offline || submitting || activeDialog !== decision) {
       return;
     }
 
@@ -220,7 +231,7 @@ export function AccessRequestDetailCard({
     setConflictDetected(false);
 
     try {
-      await decideAccessRequest({
+      const { result } = await decideAccessRequest({
         tenantId,
         resourceId: item.resource_id,
         requestId: item.request_id,
@@ -228,6 +239,12 @@ export function AccessRequestDetailCard({
         reason: trimmed,
         expectedVersion: item.version,
       });
+      if (result.request_id !== item.request_id || result.version !== item.version + 1 ||
+          result.decision !== decision || !result.operation_id) {
+        setActionError(locale === "ru" ? "Решение не подтверждено." : "Decision not confirmed.");
+        await onReloadLatest(item.request_id);
+        return;
+      }
 
       setActiveDialog(null);
       setApproveReason("");
@@ -259,7 +276,7 @@ export function AccessRequestDetailCard({
   };
 
   const handleConfirmOverride = async () => {
-    if (offline || submitting) {
+    if (!canOverride || offline || submitting) {
       return;
     }
 
@@ -285,7 +302,7 @@ export function AccessRequestDetailCard({
     setConflictDetected(false);
 
     try {
-      await overrideAccessRequest({
+      const { result } = await overrideAccessRequest({
         tenantId,
         resourceId: item.resource_id,
         requestId: item.request_id,
@@ -293,6 +310,12 @@ export function AccessRequestDetailCard({
         reason: trimmed,
         expectedVersion: item.version,
       });
+      if (result.request_id !== item.request_id || result.version !== item.version + 1 ||
+          result.decision !== overrideTarget || !result.operation_id) {
+        setActionError(locale === "ru" ? "Решение не подтверждено." : "Decision not confirmed.");
+        await onReloadLatest(item.request_id);
+        return;
+      }
 
       setOverrideReason("");
       setActionSuccess(copy.override.successBanner);
@@ -324,6 +347,7 @@ export function AccessRequestDetailCard({
         resourceId: item.resource_id,
         operationId: effectiveOperation.operation_id,
       });
+      if (res.result.operation_id !== effectiveOperation.operation_id) throw Error();
       setLiveOperation({
         operation_id: res.result.operation_id,
         state: res.result.state,
@@ -568,6 +592,20 @@ export function AccessRequestDetailCard({
             )}
           </div>
         </div>
+      </section>
+
+      <section className="card-subtle stack-xs" data-testid="admission-result">
+        <strong>{locale === "ru" ? "Результат допуска" : "Admission result"}</strong>
+        <p role="status">{item.telegram_observation === "PRESENT"
+          ? (locale === "ru" ? "Присутствие в Telegram подтверждено." : "Telegram presence confirmed.")
+          : item.telegram_observation === "ABSENT"
+            ? (locale === "ru" ? "По последнему наблюдению участник отсутствует." : "Last observed absent.")
+            : (locale === "ru" ? "Нет данных о присутствии в Telegram." : "Telegram presence unknown.")}</p>
+        {checkedAt && <small>{locale === "ru" ? "Данные запрошены" : "Status checked"} · {formatUtcDateTime(checkedAt)}</small>}
+        <button type="button" className="btn touch-target" disabled={offline || submitting || loadingDetail}
+          onClick={() => { setLiveOperation(null); void onReloadLatest(item.request_id); }}>
+          {locale === "ru" ? "Проверить результат допуска" : "Check admission result"}
+        </button>
       </section>
 
       {/* Next step guidance */}
@@ -921,9 +959,12 @@ export function AccessRequestDetailCard({
               type="button"
               className="btn btn-primary touch-target"
               data-testid="queue-override-confirm"
-              disabled={submitting || offline}
+              disabled={submitting || offline || !overrideReason.trim() || overrideTarget !== defaultOppositeDecision(item.state)}
               onClick={() => {
-                void handleConfirmOverride();
+                const target = overrideTarget === "APPROVE" ? copy.override.optionApprove : copy.override.optionDecline;
+                if (window.confirm([copy.override.heading, item.applicant_label, target, overrideReason.trim()].join("\n"))) {
+                  void handleConfirmOverride();
+                }
               }}
               style={{ minHeight: "44px" }}
             >

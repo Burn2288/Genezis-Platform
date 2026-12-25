@@ -221,6 +221,18 @@ fn resolve_live_entry_mode(entry: &EntryControlState, rec: &AccessRequestRecord)
         .or_else(|| rec.entry_mode.clone())
 }
 
+// An earlier decision may still have a running operation after an override.
+fn decision_operation(entry: &EntryControlState, rec: &AccessRequestRecord) -> Option<Value> {
+    let id = rec.last_operation_id.as_ref()?;
+    let op = entry.operations.get(id)?;
+    if op.id != *id || op.tenant_id != rec.tenant_id || op.resource_id != rec.resource_id
+        || op.local_decision_ref.as_ref() != Some(&rec.id) || op.decision_version != rec.version
+    {
+        return None;
+    }
+    entry_bridge::lookup_linked_operation_summary(entry, Some(id))
+}
+
 fn project_access_request(
     authority: &AuthorityState,
     onboarding: &OnboardingState,
@@ -247,7 +259,7 @@ fn project_access_request(
     let allowed_actions =
         authz::allowed_actions_for_request(authority, queue, rec, viewer_subject_id, now_secs);
     let operation =
-        entry_bridge::lookup_linked_operation_summary(entry, rec.last_operation_id.as_deref());
+        decision_operation(entry, rec);
     let telegram_observation = entry_bridge::observe_telegram_presence(
         entry,
         &rec.tenant_id,
@@ -648,7 +660,7 @@ pub fn attach_decision_status_to_self_projection(
         &rec.subject_id,
     );
     let op_summary =
-        entry_bridge::lookup_linked_operation_summary(entry, rec.last_operation_id.as_deref());
+        decision_operation(entry, rec);
     let op_state = op_summary
         .as_ref()
         .and_then(|v| v.get("state"))
@@ -668,11 +680,8 @@ pub fn attach_decision_status_to_self_projection(
         .unwrap_or(Value::Null);
     let decision_overridden = Value::Bool(rec.overridden);
     let decision_next_step = Value::String(next_step.to_owned());
-    let decision_operation_id = rec
-        .last_operation_id
-        .as_ref()
-        .map(|s| Value::String(s.clone()))
-        .unwrap_or(Value::Null);
+    let decision_operation_id = op_summary.as_ref()
+        .map(|op| op["operation_id"].clone()).unwrap_or(Value::Null);
     let decision_operation_state = op_state
         .as_ref()
         .map(|s| Value::String(s.clone()))
@@ -918,6 +927,13 @@ mod tests {
         assert_eq!(items[1]["onboarding_state"], "SUBMITTED");
         assert_eq!(items[1]["entry_mode"], "STRICT");
         assert_eq!(items[1]["next_step"], "AWAITING_REVIEWER_DECISION");
+
+        let mut stale = mfa.access_queue.requests["areq-dev30-alpha-approved"].clone();
+        stale.version += 1;
+        assert!(decision_operation(&mfa.entry, &stale).is_none());
+        stale.version -= 1;
+        stale.resource_id = "another-resource".into();
+        assert!(decision_operation(&mfa.entry, &stale).is_none());
 
         // 2. Admin PROCESSED view: strictly NO CR-07.request.override.v1 in allowed_actions!
         let admin_ctx = make_ctx("subj-dev25-admin", now);

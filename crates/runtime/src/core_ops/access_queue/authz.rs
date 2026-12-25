@@ -84,6 +84,16 @@ pub fn has_access_capability(
     if is_membership_revoked(authority, tenant_id, subject_id) {
         return false;
     }
+    // FT ownership may have changed since capabilities were issued.
+    if cap == AccessCapability::RequestOverride && tenant_id.starts_with("ft-project-") {
+        let current_owner = authority.projects.get(tenant_id).is_some_and(|p| {
+            p.id == tenant_id && p.owner_subject_id == subject_id && p.ownership_epoch > 0
+                && p.status == crate::authority::model::ProjectStatus::Active
+        });
+        if !current_owner || !has_active_authority_membership(authority, tenant_id, subject_id) {
+            return false;
+        }
+    }
     queue.has_access_capability(tenant_id, subject_id, cap)
 }
 
@@ -333,6 +343,27 @@ mod tests {
                 status,
             },
         );
+    }
+
+    #[test]
+    fn personal_override_requires_current_owner_and_explicit_capability() {
+        use crate::authority::model::{Project, ProjectStatus};
+        let tenant = "ft-project-test";
+        let mut auth = AuthorityState::default();
+        let mut queue = AccessQueueState::default();
+        add_membership(&mut auth, "m", tenant, "owner", Role::Owner, Status::Active);
+        auth.projects.insert(tenant.into(), Project {
+            id: tenant.into(), owner_subject_id: "owner".into(), ownership_epoch: 1,
+            status: ProjectStatus::Active, version: 1,
+        });
+        let check = |a: &AuthorityState, q: &AccessQueueState| has_access_capability(
+            a, q, tenant, "owner", AccessCapability::RequestOverride, DEV30_SEED_TS_SECS,
+        );
+        assert!(!check(&auth, &queue));
+        queue.grant_capabilities(tenant, "owner", &["request.override"]);
+        assert!(check(&auth, &queue));
+        auth.projects.get_mut(tenant).unwrap().owner_subject_id = "successor".into();
+        assert!(!check(&auth, &queue));
     }
 
     fn seeded_fixture_env() -> (AuthorityState, AccessQueueState) {

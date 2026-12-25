@@ -73,7 +73,7 @@ export function DecisionQueueView({
   const session = useSession();
   const { announce } = useLiveAnnouncer();
 
-  const tenantId =
+  const tenantId = session.operatorUI ? home.activeProjectId ?? "" :
     home.activeProjectId ??
     home.homeContext?.active_project_id ??
     session.defaultTenantId ??
@@ -82,6 +82,11 @@ export function DecisionQueueView({
   const [selectedResourceId, setSelectedResourceId] = useState<string>("ALL");
   const [stateFilter, setStateFilter] = useState<QueueFilterTab>("ALL");
 
+  const [manual, setManual] = useState(false);
+  const [checkedAt, checked] = useState<string>();
+  const [failed, fail] = useState(false);
+  const selected = useRef<string | null>(null);
+  const queueSeq = useRef(0);
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
   const [projection, setProjection] = useState<AccessProjectionResult | null>(null);
   const [hasNextPage, setHasNextPage] = useState<boolean>(false);
@@ -123,6 +128,12 @@ export function DecisionQueueView({
 
   const loadQueue = useCallback(
     async (opts?: { readonly silent?: boolean; readonly signal?: AbortSignal }) => {
+      const seq = ++queueSeq.current;
+      if (!tenantId) {
+        setProjection(null);
+        setPhase("FORBIDDEN");
+        return;
+      }
       if (!opts?.silent) {
         setPhase("LOADING");
       }
@@ -149,17 +160,22 @@ export function DecisionQueueView({
           }).catch(() => null),
         ]);
 
-        if (opts?.signal?.aborted) {
+        if (opts?.signal?.aborted || seq !== queueSeq.current) {
           return;
         }
 
-        setProjection(projRes.result);
+        const page = projRes.result;
+        if (page.view !== "QUEUE" || page.tenant_id !== tenantId ||
+            page.resource_id !== (resourceFilter ?? null) || page.state_filter !== apiFilter ||
+            !page.items.every(row => row.tenant_id === tenantId &&
+              (!resourceFilter || row.resource_id === resourceFilter))) throw Error();
+        setProjection(page);
         setCachedAt(projRes.result.metadata.observed_at);
         setHasNextPage(Boolean(listRes?.result.next_cursor));
         setPhase("READY");
         announce(`${copy.announcements.loadedPrefix} ${projRes.result.items.length}`);
       } catch (err) {
-        if (opts?.signal?.aborted) {
+        if (opts?.signal?.aborted || seq !== queueSeq.current) {
           return;
         }
         if (isApiError(err)) {
@@ -191,6 +207,12 @@ export function DecisionQueueView({
   );
 
   useEffect(() => {
+    selected.current = null;
+    detailReqSeqRef.current++;
+    setSelectedRequestId(null);
+    setSelectedItem(null);
+    fail(false);
+    setLoadingDetail(false);
     const controller = new AbortController();
     void loadQueue({ signal: controller.signal });
     return () => {
@@ -202,15 +224,15 @@ export function DecisionQueueView({
     async (
       requestId: string,
       resourceId?: string,
-      fallbackItem?: AccessRequestProjectionItem,
     ) => {
       const seq = detailReqSeqRef.current + 1;
       detailReqSeqRef.current = seq;
 
+      if (selected.current !== requestId) setSelectedItem(null);
+      selected.current = requestId;
       setSelectedRequestId(requestId);
-      if (fallbackItem) {
-        setSelectedItem(fallbackItem);
-      }
+      checked(undefined);
+      fail(false);
       setLoadingDetail(true);
 
       try {
@@ -223,12 +245,21 @@ export function DecisionQueueView({
         if (detailReqSeqRef.current !== seq) {
           return;
         }
-        const resolved = res.result.selected ?? res.result.items[0] ?? fallbackItem ?? null;
+        const resolved = res.result.selected;
+        if (res.result.view !== "DETAIL" || res.result.tenant_id !== tenantId ||
+            !resolved || resolved.request_id !== requestId || resolved.tenant_id !== tenantId ||
+            resolved.resource_id !== resourceId || !Number.isSafeInteger(resolved.version) ||
+            resolved.version < 1) throw Error();
+        checked(res.result.metadata.observed_at);
         setSelectedItem(resolved);
       } catch (err) {
         if (detailReqSeqRef.current !== seq) {
           return;
         }
+        setSelectedItem(null);
+        fail(true);
+        selected.current = null;
+        setSelectedRequestId(null);
         if (isApiError(err) && (err.offline || err.code === "NETWORK_OFFLINE")) {
           setPhase("OFFLINE_LIMITED");
         }
@@ -243,29 +274,33 @@ export function DecisionQueueView({
 
   const handleRefreshAfterMutation = useCallback(
     async (requestId: string) => {
-      const currentResource = selectedItem?.resource_id;
+      if (selected.current !== requestId || selectedItem?.request_id !== requestId) return;
+      const currentResource = selectedItem.resource_id;
       await Promise.all([
         loadQueue({ silent: true }),
         loadDetailForRequest(requestId, currentResource),
       ]);
     },
-    [loadQueue, loadDetailForRequest, selectedItem?.resource_id],
+    [loadQueue, loadDetailForRequest, selectedItem?.request_id, selectedItem?.resource_id],
   );
 
   const handleManualRefresh = () => {
     void loadQueue();
-    if (selectedRequestId) {
+    if (selectedRequestId && selectedItem) {
       void loadDetailForRequest(selectedRequestId, selectedItem?.resource_id);
     }
   };
 
   const handleResetFilters = () => {
+    setManual(false);
     setSelectedResourceId("ALL");
     setStateFilter("ALL");
   };
 
   const isOffline = phase === "OFFLINE_LIMITED";
-  const items = projection?.items ?? [];
+  const rows = projection?.items ?? [];
+  const items = manual ? rows.filter(row => row.state === "PENDING" &&
+    row.allowed_actions.includes("CR-07.request.decide.v1")) : rows;
   const counts = projection?.counts ?? {
     total: 0,
     pending: 0,
@@ -275,7 +310,7 @@ export function DecisionQueueView({
     expired: 0,
     processed: 0,
   };
-  const isFiltered = selectedResourceId !== "ALL" || stateFilter !== "ALL";
+  const isFiltered = manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
 
   return (
     <section
@@ -368,8 +403,17 @@ export function DecisionQueueView({
             aria-label={copy.filters.groupLabel}
             style={{ gap: "8px", minWidth: 0 }}
           >
+            {projection?.permitted_actions.includes("request.decide") && (
+              <button type="button" className="btn touch-target" aria-pressed={manual}
+                onClick={() => {
+                  setStateFilter(manual ? "ALL" : "PENDING");
+                  setManual(!manual);
+                }}>
+                {locale === "ru" ? "Ручное рассмотрение" : "Manual review"}
+              </button>
+            )}
             {FILTER_TABS.map((tab) => {
-              const active = stateFilter === tab;
+              const active = !manual && stateFilter === tab;
               return (
                 <button
                   key={tab}
@@ -381,7 +425,7 @@ export function DecisionQueueView({
                   }
                   data-testid={`queue-filter-${tab.toLowerCase()}`}
                   aria-pressed={active}
-                  onClick={() => setStateFilter(tab)}
+                  onClick={() => { setManual(false); setStateFilter(tab); }}
                   style={{ minHeight: "44px" }}
                 >
                   {copy.filters[tab]}
@@ -581,7 +625,6 @@ export function DecisionQueueView({
                             void loadDetailForRequest(
                               item.request_id,
                               item.resource_id,
-                              item,
                             );
                           }}
                           style={{ minHeight: "44px" }}
@@ -604,12 +647,17 @@ export function DecisionQueueView({
 
           {/* Right column: Detail card */}
           <div style={{ minWidth: 0 }}>
+            {loadingDetail && !selectedItem && <p role="status">{copy.detail.loadingDetail}</p>}
+            {failed && <p role="alert">{locale === "ru"
+              ? "Не удалось проверить заявку. Выберите её снова." : "Could not verify the request. Select it again."}</p>}
             {selectedItem ? (
               <AccessRequestDetailCard
+                key={selectedItem.request_id}
+                checkedAt={checkedAt}
                 tenantId={tenantId}
                 item={selectedItem}
                 loadingDetail={loadingDetail}
-                offline={isOffline}
+                offline={isOffline || loadingDetail}
                 onMutated={handleRefreshAfterMutation}
                 onReloadLatest={handleRefreshAfterMutation}
                 onOpenEntryControl={onOpenEntryControl}
