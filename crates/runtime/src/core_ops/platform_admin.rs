@@ -69,6 +69,10 @@ struct Request {
     before: Option<i64>,
     event_seq: Option<i64>,
     period_days: Option<u8>,
+    audit_actor: Option<String>,
+    audit_target: Option<String>,
+    from_secs: Option<i64>,
+    until_secs: Option<i64>,
     project_id: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
@@ -111,7 +115,18 @@ impl Request {
         } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || self.offset.is_some() {
             return Err(invalid);
         }
+        for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
+            if op != "audit" || !is_valid_opaque_id(id) {
+                return Err(invalid);
+            }
+        }
+        for bound in [self.from_secs, self.until_secs].into_iter().flatten() {
+            if op != "audit" || !(0..=253402300800).contains(&bound) {
+                return Err(invalid);
+            }
+        }
         if !is_valid_opaque_id(&self.request_id)
+            || matches!((self.from_secs, self.until_secs), (Some(a), Some(b)) if a >= b)
             || self.period_days.is_some_and(|d| op != "overview" || !matches!(d, 1 | 7 | 30))
             || (op == "review") != self.event_seq.is_some()
             || self.event_seq.is_some_and(|seq| seq <= 0)
@@ -135,6 +150,36 @@ impl Request {
         Ok(mutation)
     }
 }
+
+// Audit predicates select records only. Authority comes from the same locked
+// platform context as browse. Apply the half-open UTC window before pagination.
+const FILTERED_AUDIT_SQL: &str = r#"
+WITH access_check AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx,
+           $3::text::jsonb AS req
+)
+SELECT CASE WHEN ctx = 'denied' THEN 'denied'
+    WHEN (ctx::jsonb->'rights' ? 'audit.read') IS NOT TRUE THEN 'denied'
+    ELSE (
+        SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.seq DESC),'[]'::jsonb)::text
+        FROM (
+            SELECT a.seq,a.actor,a.request_id,a.operation,a.target,r.reviewer,
+                CASE WHEN a.operation='grant' AND a.result->>'version'='1'
+                     AND a.previous='{"subject_id":null,"rights":null,"status":null,"version":null}'::jsonb
+                     THEN NULL ELSE a.previous END AS previous,
+                a.result,a.occurred_at
+            FROM ft_platform.audit a
+            LEFT JOIN ft_platform.audit_review r ON r.event_seq=a.seq
+            WHERE a.seq < coalesce((req->>'before')::bigint,9223372036854775807)
+              AND (req->>'audit_actor' IS NULL OR a.actor=req->>'audit_actor')
+              AND (req->>'audit_target' IS NULL OR a.target=req->>'audit_target')
+              AND (req->>'from_secs' IS NULL OR a.occurred_at >= to_timestamp((req->>'from_secs')::double precision))
+              AND (req->>'until_secs' IS NULL OR a.occurred_at < to_timestamp((req->>'until_secs')::double precision))
+            ORDER BY a.seq DESC LIMIT 100
+        ) e
+    ) END
+FROM access_check
+"#;
 
 // Keep the existing registry.read decision and totals. Only the authorized
 // branch computes aggregates. Windows end at DB statement time, in exact hours.
@@ -195,6 +240,9 @@ impl BrowserSessionService {
             let payload = String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?;
             let query = if req.operation == "overview" {
                 OVERVIEW_SQL
+            } else if req.operation == "audit" && (req.audit_actor.is_some() || req.audit_target.is_some()
+                || req.from_secs.is_some() || req.until_secs.is_some()) {
+                FILTERED_AUDIT_SQL
             } else if req.browse() {
                 "SELECT ft_platform.browse($1,$2,$3::text::jsonb)"
             } else {

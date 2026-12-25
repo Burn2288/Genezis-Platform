@@ -6,6 +6,18 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Поиск по всей истории": "Search all history",
+  "С даты (UTC)": "From date (UTC)",
+  "По дату включительно (UTC)": "Through date (UTC)",
+  "Автор (точный идентификатор)": "Actor (exact ID)",
+  "Получатель (точный идентификатор)": "Recipient (exact ID)",
+  "Применить фильтры": "Apply filters",
+  "Сбросить поиск по истории": "Clear history search",
+  "Событий по запросу нет.": "No matching events.",
+  "Карточка события": "Event details",
+  "Номер события —": "Event number —",
+  "Версия записи —": "Record version —",
+  "По загруженным записям": "Within loaded entries",
   "Проверка назначений": "Review access changes",
   "Требует просмотра истории. Можно отмечать проверенные события, кроме своих.": "Requires history access. Mark events as reviewed, except your own.",
   "Отметить проверенным": "Mark as reviewed",
@@ -201,6 +213,17 @@ type Admin = {
   status: keyof typeof states;
   version: number;
 };
+type AuditFilter = { actor: string; recipient: string; from: string; through: string };
+const allEvents: AuditFilter = { actor: "", recipient: "", from: "", through: "" };
+function auditParams(f: AuditFilter) {
+  return {
+    ...(f.actor && { audit_actor: f.actor }),
+    ...(f.recipient && { audit_target: f.recipient }),
+    ...(f.from && { from_secs: Date.parse(f.from + "T00:00:00Z") / 1000 }),
+    ...(f.through && { until_secs: Date.parse(f.through + "T00:00:00Z") / 1000 + 86400 }),
+  };
+}
+
 type Event = {
   reviewer?: string | null;
   seq: number;
@@ -330,6 +353,7 @@ export function Platform({
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
+  const [query, setQuery] = useState(allEvents);
   const [events, setEvents] = useState<Event[]>([]);
   const [older, loadingOlder] = useState(false);
   const [olderError, failOlder] = useState<TextKey | "">("");
@@ -357,7 +381,7 @@ export function Platform({
       ]),
     );
   }
-  async function load(log: boolean, before?: number) {
+  async function load(log: boolean, before?: number, criteria = allEvents) {
     if (paging.current || (log ? !audit : !registry)) return;
     paging.current = true;
     if (before) loadingOlder(true);
@@ -369,7 +393,8 @@ export function Platform({
     showHistory(log);
     try {
       if (log && audit) {
-        const rows = await request<Event[]>("audit", before ? { before } : {});
+        const params = auditParams(criteria);
+        const rows = await request<Event[]>("audit", { ...params, ...(before && { before }) });
         if (
           !Array.isArray(rows) ||
           rows.length > 100 ||
@@ -383,6 +408,10 @@ export function Platform({
               (e.reviewer == null || typeof e.reviewer === "string") &&
               Object.hasOwn(actions, e.operation) &&
               Number.isFinite(Date.parse(e.occurred_at)) &&
+              (!criteria.actor || e.actor === criteria.actor) &&
+              (!criteria.recipient || e.target === criteria.recipient) &&
+              (params.from_secs == null || Date.parse(e.occurred_at) >= params.from_secs * 1000) &&
+              (params.until_secs == null || Date.parse(e.occurred_at) < params.until_secs * 1000) &&
               validAdmin(e.result) &&
               e.result.subject_id === e.target &&
               (e.previous == null ||
@@ -392,6 +421,7 @@ export function Platform({
           )
         )
           throw Error();
+        setQuery(criteria);
         setEvents((old) => (before ? [...old, ...rows] : rows));
         setMore(rows.length === 100);
       } else if (!log && registry) {
@@ -605,7 +635,9 @@ export function Platform({
           more={more}
           busy={older}
           error={olderError}
-          loadMore={() => void load(true, events.at(-1)?.seq)}
+          criteria={query}
+          apply={(next) => void load(true, undefined, next)}
+          loadMore={() => void load(true, events.at(-1)?.seq, query)}
         />
       ) : !registry ? null : edit && owner ? (
         <form
@@ -1531,6 +1563,8 @@ function ReviewButton({ seq, actor, done }: {
 }
 
 function AuditHistory({
+  criteria,
+  apply,
   reviewer,
   reviewed,
   events,
@@ -1541,6 +1575,8 @@ function AuditHistory({
   error,
   loadMore,
 }: {
+  criteria: AuditFilter;
+  apply: (next: AuditFilter) => void;
   reviewer?: string;
   reviewed: (seq: number, actor: string) => void;
   events: Event[];
@@ -1555,6 +1591,9 @@ function AuditHistory({
   const [search, setSearch] = useState("");
   const [operation, filter] = useState("");
   const [target, open] = useState("");
+  const [draft, setDraft] = useState(criteria);
+  const [detail, showDetail] = useState<number>();
+  const filtered = Object.values(criteria).some(Boolean);
   // Retain version floors across card visits, never a cached permission snapshot.
   const versions = useRef(new Map<string, number>());
   const needle = search.trim().toLowerCase();
@@ -1565,6 +1604,24 @@ function AuditHistory({
         e.actor.toLowerCase().includes(needle) ||
         e.target.toLowerCase().includes(needle)),
   );
+  const event = events.find((row) => row.seq === detail);
+  if (event) {
+    return (
+      <article className="at-box">
+        <button onClick={() => showDetail(undefined)}>{t("← К истории действий")}</button>
+        <h2>{t("Карточка события")}</h2>
+        <p>{t("Номер события —")} {event.seq}</p>
+        <strong>{t(eventTitles[event.operation])}</strong>
+        <p><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toISOString()}</time></p>
+        <p>{t("Автор —")} {event.actor}</p>
+        <p>{t("Получатель —")} {event.target}</p>
+        <p>{t("До изменения —")} {event.previous ? accessSummary(event.previous, t) : t("нет данных")}</p>
+        <p>{t("После изменения —")} {accessSummary(event.result, t)}</p>
+        <p>{t("Версия записи —")} {event.result.version}</p>
+        {event.reviewer && <p>{t("Проверил сотрудник —")} {event.reviewer}</p>}
+      </article>
+    );
+  }
   if (registry && target) {
     const known = admins.find((a) => a.subject_id === target)?.version ?? 0;
     const minimum = events.reduce(
@@ -1583,10 +1640,37 @@ function AuditHistory({
   return (
     <>
       <h2>{t("История действий")}</h2>
+      <form className="at-box ft-command" onSubmit={(event) => {
+        event.preventDefault();
+        apply({ ...draft, actor: draft.actor.trim(), recipient: draft.recipient.trim() });
+      }}>
+        <h3>{t("Поиск по всей истории")}</h3>
+        <label>{t("С даты (UTC)")}
+          <input type="date" min="1970-01-01" max={draft.through || "9999-12-31"}
+            value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
+        </label>
+        <label>{t("По дату включительно (UTC)")}
+          <input type="date" min={draft.from || "1970-01-01"} max="9999-12-31"
+            value={draft.through} onChange={(e) => setDraft({ ...draft, through: e.target.value })} />
+        </label>
+        <label>{t("Автор (точный идентификатор)")}
+          <input maxLength={128} value={draft.actor}
+            onChange={(e) => setDraft({ ...draft, actor: e.target.value })} />
+        </label>
+        <label>{t("Получатель (точный идентификатор)")}
+          <input maxLength={128} value={draft.recipient}
+            onChange={(e) => setDraft({ ...draft, recipient: e.target.value })} />
+        </label>
+        <button disabled={busy} type="submit">{t("Применить фильтры")}</button>
+        {filtered && <button disabled={busy} type="button" onClick={() => apply(allEvents)}>
+          {t("Сбросить поиск по истории")}
+        </button>}
+      </form>
       {!events.length ? (
-        <p>{t("Действий пока нет.")}</p>
+        <p>{filtered ? t("Событий по запросу нет.") : t("Действий пока нет.")}</p>
       ) : (
         <section className="at-box ft-command">
+          <h3>{t("По загруженным записям")}</h3>
           <label>
             {t("Автор или получатель")}
             <input
@@ -1636,6 +1720,7 @@ function AuditHistory({
           <p>{t("Получатель —")} {e.target}</p>
           {e.previous && <p>{t("До изменения —")} {accessSummary(e.previous, t)}</p>}
           <p>{t("После изменения —")} {accessSummary(e.result, t)}</p>
+          <button disabled={busy} onClick={() => showDetail(e.seq)}>{t("Карточка события")}</button>
           {e.reviewer ? <p>{t("Проверил сотрудник —")} {e.reviewer}</p> :
             reviewer && reviewer !== e.actor && reviewer !== e.target && (
               <ReviewButton seq={e.seq} actor={reviewer} done={reviewed} />
