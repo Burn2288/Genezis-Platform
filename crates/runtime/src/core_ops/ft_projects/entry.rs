@@ -106,7 +106,7 @@ pub(crate) fn read(
     let kind =
         resources::observed_group_type(&state.byob, record, evidence, provider, actor, uow, now)
             .map_err(|_| denied())?;
-    let meta = metadata(record, community, kind)?;
+    let meta = verified_metadata(state, record, community, kind, ctx.now_secs)?;
     operations::personal_projection(OwnerRead {
         state,
         ctx: &ctx,
@@ -115,7 +115,7 @@ pub(crate) fn read(
     })
 }
 
-fn current<'a>(
+pub(crate) fn current<'a>(
     s: &'a MfaState,
     ctx: &EntryContext<'_>,
     tenant: &str,
@@ -253,6 +253,29 @@ fn current<'a>(
         return Err(denied());
     }
     Ok((r, evidence, cid))
+}
+
+pub(crate) fn verified_metadata(
+    state: &MfaState, record: &ResourceRecord, community: &str, kind: &str, now: i64,
+) -> Result<ResourceEntryMeta, EntryError> {
+    let mut meta = metadata(record, community, kind)?;
+    // Telegram admin rights alone do not establish a guard assignment.
+    if let Some(existing) = state.entry.resource_meta.get(&meta.resource_id) {
+        meta.degraded = existing.degraded;
+        meta.degraded_reason = existing.degraded_reason.clone();
+        if let Some(binding) = state.management_ops.bindings.get(&record.target.binding_id) {
+            if binding.guard_capable && binding.guard_assigned
+                && existing.guard_bot_id.as_ref() == Some(&binding.bot_id)
+                && existing.guard_last_verified_at.is_some_and(|at| at >= record.observed_at && at <= now)
+            {
+                meta.guard_capable = existing.guard_capable;
+                meta.guard_assigned = existing.guard_assigned;
+                meta.guard_bot_id = existing.guard_bot_id.clone();
+                meta.guard_last_verified_at = existing.guard_last_verified_at;
+            }
+        }
+    }
+    Ok(meta)
 }
 
 fn metadata(

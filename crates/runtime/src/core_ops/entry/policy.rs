@@ -468,6 +468,21 @@ pub(crate) fn handle_resource_update_unified(
         .map(|b| b.binding_epoch)
         .unwrap_or(1);
 
+    finish_update(entry, ctx, req, tenant_id, target_mode, policy_id.clone(), new_policy_revision,
+        new_res_version, schema_state, binding_epoch, consumed_proof_id, payload_sha256,
+        policy_id, new_policy_revision)
+}
+
+#[cfg(all(feature="ft-provisioning",target_os="linux"))]
+pub(crate) mod personal;
+
+#[allow(clippy::too_many_arguments)]
+fn finish_update(
+    entry: &mut EntryControlState, ctx: &EntryContext<'_>, req: WireDev29ResourceUpdateRequest,
+    tenant_id: String, target_mode: EntryMode, policy_id: String, new_policy_revision: u64,
+    new_res_version: u64, schema_state: &str, binding_epoch: u64, consumed_proof_id: String,
+    payload_sha256: String, initial_id: String, initial_revision: u64,
+) -> Result<EntryOutcome, EntryError> {
     let op_id = fresh_id(entry, "op-entry-pol");
     entry.operations.insert(
         op_id.clone(),
@@ -542,8 +557,8 @@ pub(crate) fn handle_resource_update_unified(
         "id": req.input.resource_id,
         "version": new_res_version,
         "state": schema_state,
-        "initial_space_policy_id": policy_id,
-        "initial_space_policy_revision": new_policy_revision,
+        "initial_space_policy_id": initial_id,
+        "initial_space_policy_revision": initial_revision,
         "entry_policy_revision": new_policy_revision,
         "protection_mode": Value::Null,
         "intent": "CONFIGURE",
@@ -1251,6 +1266,13 @@ mod tests {
         assert_eq!(ep_before.frozen_policy_revision, 1);
         assert_eq!(ep_before.frozen_entry_mode, EntryMode::Strict);
         assert_eq!(ep_before.submission_id.as_deref(), Some("sub-freeze-1"));
+
+        // A later draft save renews the submission deadline, not the frozen mode.
+        let renewed = now + 604_860;
+        state.onboarding.submissions.get_mut("sub-freeze-1").unwrap().expires_at_secs = renewed;
+        let shown = super::super::operations::episode_to_json(&ep_before, &state.onboarding);
+        assert_eq!(shown["submission_ttl_expires_at"], super::super::format_utc_rfc3339(renewed));
+        assert_eq!(shown["frozen_entry_mode"], "STRICT");
 
         // Switch resource policy from STRICT (rev 1) -> FLEXIBLE (rev 2)
         let owner_ctx = make_ctx("subj-dev25-owner", now + 30);

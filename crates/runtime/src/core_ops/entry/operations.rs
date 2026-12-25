@@ -254,13 +254,13 @@ fn entry_operation_to_projection_json(op: &EntryOperationRecord) -> Value {
     })
 }
 
-fn episode_to_json(ep: &EntryEpisodeRecord, onboarding: &OnboardingState) -> Value {
-    let resolved_sub_state = ep.submission_state.clone().or_else(|| {
-        ep.submission_id
-            .as_deref()
-            .and_then(|sid| onboarding.submissions.get(sid))
-            .map(|sub| sub.state.as_str().to_owned())
-    });
+pub(super) fn episode_to_json(ep: &EntryEpisodeRecord, onboarding: &OnboardingState) -> Value {
+    // Draft saves renew the submission deadline without rewriting the frozen episode.
+    let current = ep.submission_id.as_deref().and_then(|id| onboarding.submissions.get(id))
+        .filter(|s| s.tenant_id == ep.tenant_id && s.community_id == ep.community_id
+            && s.subject_id == ep.subject_id && s.entry_generation == ep.entry_generation);
+    let resolved_sub_state = current.map(|s| s.state.as_str()).or(ep.submission_state.as_deref());
+    let deadline = current.map(|s| s.expires_at_secs).or(ep.submission_ttl_expires_at_secs);
     json!({
         "episode_id": ep.episode_id,
         "subject_id": ep.subject_id,
@@ -277,7 +277,7 @@ fn episode_to_json(ep: &EntryEpisodeRecord, onboarding: &OnboardingState) -> Val
         "submission_state": resolved_sub_state,
         "reminder_window_end": format_utc_rfc3339(super::reminder::reminder_window(ep).1),
         "reminder_due_at": format_utc_rfc3339(super::reminder::reminder_window(ep).0),
-        "submission_ttl_expires_at": ep.submission_ttl_expires_at_secs.map(format_utc_rfc3339),
+        "submission_ttl_expires_at": deadline.map(format_utc_rfc3339),
         "created_at": format_utc_rfc3339(ep.created_at_secs),
         "updated_at": format_utc_rfc3339(ep.updated_at_secs),
     })
@@ -1152,8 +1152,10 @@ pub(crate) fn personal_projection(
     read: crate::core_ops::ft_projects::entry::OwnerRead<'_>,
 ) -> Result<EntryOutcome, EntryError> {
     let (state, ctx, request, meta) = read.into_parts();
-    projection(&state.authority, &state.management_ops, &state.onboarding,
-        &state.entry, ctx, request, Some(&meta))
+    let mut out = projection(&state.authority, &state.management_ops, &state.onboarding,
+        &state.entry, ctx, request, Some(&meta))?;
+    out.envelope["result"]["entry_settings"] = super::policy::personal::settings(state, ctx, &meta);
+    Ok(out)
 }
 
 fn projection(

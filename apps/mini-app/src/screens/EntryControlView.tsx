@@ -1,3 +1,4 @@
+import { EntryModeSettings } from "./EntryModeSettings";
 /**
  * DEV-29 S9 Entry Control Workspace (`/app/entry-control`).
  *
@@ -1779,8 +1780,9 @@ function ManagedEntry({
         {meta.degraded && (
           <p role="alert">{copy.fallback.unavailableWarningTitle}</p>
         )}
-        {/* CR-14 browser proofs are unavailable for Telegram identities. Never use the connection proof for policy edits. */}
-        {manage &&
+        {p.entry_settings ? (
+          <EntryModeSettings data={p} disabled={busy} refresh={() => void refresh()} />
+        ) : manage &&
         policy &&
         !actor.startsWith("subj-tg-") &&
         Array.isArray(policy.initial_space_ids) &&
@@ -2025,6 +2027,7 @@ function ManagedEntry({
               </details>
             )}
           <h2>{copy.tabs.reminders}</h2>
+          {episode && <p>{t("Режим этой попытки", "Mode for this attempt")} · {mode(episode.frozen_entry_mode)}</p>}
           {ttl && <p>{t("Срок оформления", "Completion deadline")} · {formatUtcDateTime(ttl)}</p>}
           {expired ? (
             <p role="status">{t(
