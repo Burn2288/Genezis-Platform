@@ -21,7 +21,12 @@ type Ticket = {
 };
 type Action = "escalate" | "assign" | "reply" | "note" | "close" | "reopen";
 const empty = {reply:"", note:"", close:"", reopen:""};
+type Hours = {
+  policy_version: number; window_state: "OPEN" | "CLOSED"; days: number;
+  start: string; end: string; time_zone: string; next_window_start: number | null; checked_at: number;
+};
 type Card = Ticket & {
+  hours?: Hours | null;
   escalation_target?: string; escalated_queue_id?: string;
   notes?: string[]; can_note: boolean; can_close: boolean; can_reopen: boolean;
   version: number; assignees: string[]; can_reply: boolean;
@@ -33,6 +38,30 @@ type Filters = { q: string; kind?: string; state?: string; assignment?: string }
 type Query = { filters: Filters; offset: number; ticket?: Ticket };
 type Result = { subject_id: string } & (Page | { card: Card });
 const field = { width: "100%", minWidth: 0, minHeight: 44, font: "inherit", boxSizing: "border-box" } as const;
+
+function ProjectHours({hours:h, ru}: {hours:Card["hours"]; ru:boolean}) {
+  const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const timestamp = (n: unknown): n is number =>
+    typeof n === "number" && Number.isSafeInteger(n) && n > 0 && n < 253402300800;
+  const utc = (seconds:number) => new Date(seconds * 1000).toLocaleString(ru ? "ru" : "en",
+    {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"}) + " UTC";
+  const days = ru ? ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] : ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const confirmed = h && Number.isSafeInteger(h.policy_version) && h.policy_version > 0 &&
+    Number.isInteger(h.days) && h.days > 0 && h.days < 128 &&
+    clock.test(h.start) && clock.test(h.end) && h.start < h.end &&
+    /^UTC[+-]\d{2}:(00|15|30|45)$/.test(h.time_zone) && timestamp(h.checked_at) &&
+    ((h.window_state === "OPEN" && h.next_window_start === null) ||
+     (h.window_state === "CLOSED" && timestamp(h.next_window_start) && h.next_window_start > h.checked_at));
+  return <section>
+    <h3>{ru ? "Часы поддержки проекта" : "Project support hours"}</h3>
+    {confirmed ? <>
+      <p>{days.filter((_,i) => h.days & (1 << i)).join(", ")} · {h.start}–{h.end} · {h.time_zone}</p>
+      <small>{h.window_state === "OPEN" ? (ru ? "В рабочее время" : "Within scheduled hours")
+        : (ru ? "Вне рабочего времени" : "Outside scheduled hours")} · {utc(h.checked_at)}</small>
+      {h.next_window_start !== null && <p>{ru ? "Следующее окно" : "Next window"} · {utc(h.next_window_start)}</p>}
+    </> : <p>{ru ? "Часы поддержки уточняются" : "Support hours are being confirmed"}</p>}
+  </section>;
+}
 
 function valid(t: Ticket) {
   return t && [t.ticket_id, t.tenant_id, t.project, t.title].every(x => typeof x === "string" && x.trim()) &&
@@ -244,6 +273,7 @@ function Queue({ subjectId, locale }: Props) {
       {details(card)}
       <p>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</p>
       <small>№ {card.ticket_id} · {ru ? "Создано" : "Created"} · {date(card.created)}</small>
+      <ProjectHours hours={card.hours} ru={ru}/>
       <h3>{ru ? "История переписки" : "Conversation history"}</h3>
       <strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
       <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
