@@ -176,6 +176,37 @@
   margin-top: 10px;
   border: 1px solid var(--border-strong);
 }
+.atlas details.at-box > form > fieldset:has(input[inputmode="numeric"]) {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.atlas details.at-box > form > fieldset select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  font: inherit;
+}
+.atlas details.at-box > form > fieldset label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.atlas details.at-box > form > fieldset input[type="checkbox"] {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent-primary);
+}
 .atlas nav {
   position: fixed;
   bottom: 0;
