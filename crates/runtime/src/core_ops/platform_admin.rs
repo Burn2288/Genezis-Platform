@@ -314,6 +314,44 @@ fn can_read_bot(state: &crate::mfa::MfaState, subject: &str, project: &str, now:
     )
 }
 
+// Apply the same visibility rules before either counting or paginating.
+fn registry_resources(state: &crate::mfa::MfaState) -> impl Iterator<Item = (
+    &crate::core_ops::management_ops::ManagedResourceRecord,
+    &crate::project_team::model::ProjectRecord,
+)> {
+    state.management_ops.resources.iter().filter_map(move |(id, r)| {
+        if id != &r.resource_id || !matches!(r.resource_type.as_str(), "GROUP" | "CHANNEL") {
+            return None;
+        }
+        let project = state.project_team.projects.get(&r.tenant_id).filter(|p| p.id == r.tenant_id)?;
+        Some((r, project))
+    })
+}
+
+fn registry_bindings<'a>(
+    state: &'a crate::mfa::MfaState, subject: &'a str, now: i64, selected: Option<&'a str>,
+) -> impl Iterator<Item = (
+    &'a crate::byob::model::BotBinding,
+    &'a crate::core_ops::management_ops::BotBindingRecord,
+)> + 'a {
+    let mut permissions = std::collections::BTreeMap::new();
+    state.byob.bindings.iter().filter_map(move |(id, b)| {
+        if selected.is_some_and(|wanted| wanted != id.as_str()) || id != &b.id
+            || [id, &b.project_id, &b.primary_resource_id].iter().any(|v| !is_valid_opaque_id(v) || v.contains(':'))
+            || b.bot_id.is_empty() || b.bot_id.len() > 20
+            || !b.bot_id.bytes().all(|c| c.is_ascii_digit())
+        { return None; }
+        let allowed = permissions.entry(&b.project_id)
+            .or_insert_with(|| can_read_bot(state, subject, &b.project_id, now));
+        if !*allowed { return None; }
+        let mirror = state.management_ops.bindings.get(id)?;
+        if mirror.binding_id != b.id || mirror.project_id != b.project_id ||
+            mirror.primary_resource_id != b.primary_resource_id || mirror.bot_id != b.bot_id
+        { return None; }
+        Some((b, mirror))
+    })
+}
+
 // Same resource visibility as ft_platform.browse: verified registry reader,
 // native project row, matching resource key and tenant. No provider selectors.
 fn resource_registry(
@@ -327,12 +365,9 @@ fn resource_registry(
     let offset = req.offset.unwrap_or(0) as usize;
     let mut items = Vec::new();
     let mut total = 0usize;
-    for (id, r) in &state.management_ops.resources {
-        if id != &r.resource_id || !matches!(r.resource_type.as_str(), "GROUP" | "CHANNEL")
-            || req.resource_type.as_ref().is_some_and(|kind| kind != &r.resource_type)
-        { continue; }
-        let Some(project) = state.project_team.projects.get(&r.tenant_id)
-            .filter(|p| p.id == r.tenant_id) else { continue };
+    for (r, project) in registry_resources(state) {
+        if req.resource_type.as_ref().is_some_and(|kind| kind != &r.resource_type) { continue; }
+        let id = &r.resource_id;
         total += 1;
         if total <= offset || items.len() == 25 { continue; }
         let link = can_read_bot(state, subject, &project.id, now);
@@ -362,20 +397,8 @@ fn bot_registry(
     let offset = req.offset.unwrap_or(0) as usize;
     let mut items = Vec::new();
     let mut total = 0usize;
-    let mut permissions = std::collections::BTreeMap::new();
-    for (id, b) in &state.byob.bindings {
-        if req.binding_id.as_ref().is_some_and(|wanted| wanted != id) || id != &b.id
-            || [id, &b.project_id, &b.primary_resource_id].iter().any(|v| !is_valid_opaque_id(v) || v.contains(':'))
-            || b.bot_id.is_empty() || b.bot_id.len() > 20
-            || !b.bot_id.bytes().all(|c| c.is_ascii_digit())
-        { continue; }
-        let allowed = permissions.entry(&b.project_id)
-            .or_insert_with(|| can_read_bot(state, subject, &b.project_id, now));
-        if !*allowed { continue; }
-        let Some(mirror) = state.management_ops.bindings.get(id) else { continue };
-        if mirror.binding_id != b.id || mirror.project_id != b.project_id ||
-            mirror.primary_resource_id != b.primary_resource_id || mirror.bot_id != b.bot_id
-        { continue; }
+    for (b, mirror) in registry_bindings(state, subject, now, req.binding_id.as_deref()) {
+        let id = &b.id;
         total += 1;
         if total <= offset || items.len() >= 25 { continue; }
         let status = match b.status {
@@ -456,6 +479,31 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            // dispatch("overview") already checked registry.read. Binding access
+            // additionally depends on the live grant for each individual project.
+            if req.operation == "overview" {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                let mut bots = std::collections::BTreeSet::new();
+                let mut bindings = 0usize;
+                for (binding, _) in registry_bindings(&locked.state, &session.subject_id, now, None) {
+                    bots.insert(binding.bot_id.as_str());
+                    bindings += 1;
+                }
+                let mut groups = 0usize;
+                let mut channels = 0usize;
+                for (resource, _) in registry_resources(&locked.state) {
+                    match resource.resource_type.as_str() {
+                        "GROUP" => groups += 1,
+                        "CHANNEL" => channels += 1,
+                        _ => continue,
+                    }
+                }
+                value["bots"] = json!(bots.len());
+                value["bot_bindings"] = json!(bindings);
+                value["groups"] = json!(groups);
+                value["channels"] = json!(channels);
+                value["resources"] = json!(groups + channels);
+            }
             if matches!(req.operation.as_str(), "context" | "support") {
                 use crate::core_ops::portal::support::platform;
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
