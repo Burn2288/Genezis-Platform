@@ -19,7 +19,7 @@
     "admin_panel_verified": false,
     "device_binding_verified": true,
     "internal_group_registered": true,
-    "telegram_group_created": false,
+    "telegram_group_created": true,
     "bot_connected": false,
     "group_delivery_verified": false
   },
