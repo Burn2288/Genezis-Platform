@@ -455,6 +455,9 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
           <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id || (ru ? "Не назначен" : "Unassigned")}</p>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
           <p>{t.body}</p>
+          {t.messages.some(m => m.visibility === "PUBLIC" ||
+            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)) &&
+            <h4>{ru ? "Переписка" : "Conversation"}</h4>}
           {t.messages.filter(m => m.visibility === "PUBLIC" ||
             (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
             <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>

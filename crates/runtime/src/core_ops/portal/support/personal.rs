@@ -231,15 +231,20 @@ pub(crate) fn dispatch_personal(
     let target = req["input"]["ticket_id"].as_str()
         .and_then(|id| state.portal.tickets.get(id).filter(|t| t.ticket_id == id
             && t.tenant_id == tenant && t.community_id == home.community_id));
-    let staff_reply = command == CMD_TICKET_REPLY
-        && target.is_some_and(|t| t.author_subject_id != ctx.subject_id);
-    let queue_read = matches!(command, PROJECTION | CMD_TICKET_ASSIGN) || list_queue || staff_reply;
+    // Own replies and reopens retain the author-only path and replay namespace.
+    let staff_write = match command {
+        CMD_TICKET_ASSIGN | CMD_TICKET_ESCALATE | CMD_TICKET_CLOSE | CMD_APPEAL_REVIEW => true,
+        CMD_TICKET_REPLY | CMD_TICKET_REOPEN =>
+            target.is_some_and(|t| t.author_subject_id != ctx.subject_id),
+        _ => false,
+    };
+    let queue_read = command == PROJECTION || list_queue || staff_write;
     let allowed = |action| policy::authorize(&state.authority, actor, uow, action,
         &Scope::Project { project_id: tenant.to_owned() }, clock.value()).is_ok();
     let available = queue_read && allowed(Action::TicketRead)
         && queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(ctx.subject_id)
         && ensure_community_in_tenant(&state.portal, tenant, &home.community_id).is_ok();
-    if list_queue || command == CMD_TICKET_ASSIGN || staff_reply {
+    if list_queue || staff_write {
         if !available || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
             || req.get("security_references").is_some() {
             return Err(denied());
@@ -253,25 +258,51 @@ pub(crate) fn dispatch_personal(
             if !allowed(Action::TicketAssign) {
                 result["assignees"] = json!([]);
             }
+            // The list handler already checks per-ticket eligibility, assignment,
+            // appeal review, closure receipt and the seven-day reopen window.
+            // Intersect these flags with the current scoped actor's permissions.
+            let resolve = allowed(Action::TicketResolve);
             let reply = allowed(Action::TicketReply);
+            let flags = [
+                ("can_reply", reply),
+                ("can_note", reply && resolve),
+                ("can_close", resolve && allowed(Action::TicketClose)),
+                ("can_reopen", allowed(Action::TicketReopen)),
+                ("can_review", allowed(Action::TicketReview) && allowed(Action::AppealReview)),
+            ];
+            let escalate = allowed(Action::TicketEscalate);
             for ticket in result["tickets"].as_array_mut().ok_or_else(denied)? {
-                // Only expose actions wired for this personal session.
                 ticket["linked_diagnostics"] = json!([]);
-                ticket["can_reply"] = json!(reply && ticket["can_reply"] == true);
-                for key in ["can_review", "can_note", "can_close", "can_reopen", "escalation_target"] {
-                    ticket.as_object_mut().ok_or_else(denied)?.remove(key);
+                for (key, permitted) in flags {
+                    if !permitted {
+                        ticket[key] = json!(false);
+                    }
+                }
+                if !escalate {
+                    ticket.as_object_mut().ok_or_else(denied)?.remove("escalation_target");
                 }
             }
             return Ok(out);
         }
         let current = target.ok_or_else(|| PortalError::not_found("TICKET_NOT_FOUND"))?;
         let id = current.ticket_id.clone();
-        let mut out = if command == CMD_TICKET_ASSIGN && allowed(Action::TicketAssign) {
-            handle_ticket_assign(&state.authority, &mut state.portal, &ctx, req)?
-        } else if staff_reply && allowed(Action::TicketReply) && req["input"]["visibility"] == "PUBLIC" {
-            handle_ticket_reply(&state.authority, &mut state.portal, &ctx, req)?
-        } else {
-            return Err(denied());
+        // Dispatch through CR-11 so its permission checks also run on replays.
+        let mut out = match command {
+            CMD_TICKET_ASSIGN if allowed(Action::TicketAssign) =>
+                handle_ticket_assign(&state.authority, &mut state.portal, &ctx, req)?,
+            CMD_TICKET_REPLY if allowed(Action::TicketReply)
+                && (req["input"]["visibility"] == "PUBLIC"
+                    || (req["input"]["visibility"] == "INTERNAL" && allowed(Action::TicketResolve))) =>
+                handle_ticket_reply(&state.authority, &mut state.portal, &ctx, req)?,
+            CMD_TICKET_ESCALATE if allowed(Action::TicketEscalate) =>
+                handle_ticket_escalate(&state.authority, &mut state.portal, &ctx, req)?,
+            CMD_TICKET_CLOSE if allowed(Action::TicketResolve) && allowed(Action::TicketClose) =>
+                handle_ticket_close(&state.authority, &mut state.portal, &ctx, req)?,
+            CMD_TICKET_REOPEN if allowed(Action::TicketAssign) && allowed(Action::TicketResolve) =>
+                handle_ticket_reopen(&state.authority, &mut state.portal, &ctx, req)?,
+            CMD_APPEAL_REVIEW if allowed(Action::TicketReview) && allowed(Action::AppealReview) =>
+                handle_appeal_review(&state.authority, &mut state.portal, &ctx, req)?,
+            _ => return Err(denied()),
         };
         let saved = &mut out.envelope["result"]["ticket"];
         if saved["ticket_id"] != id || saved["tenant_id"] != tenant
