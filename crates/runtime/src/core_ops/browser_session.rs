@@ -5258,8 +5258,7 @@ impl BrowserSessionService {
         let dispatch_res = match child_id {
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             "CR-12.capability.revoke.v1"
-                if req_val["input"]["target_kind"] == "INVITATION"
-                    && req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                if req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
                         .is_some_and(|id| super::ft_projects::is_personal_project(state, id)) =>
             {
                 if self.environment != "pilot" || self.ft_access_policy()?.is_none()
@@ -5273,7 +5272,7 @@ impl BrowserSessionService {
                 ).await?;
                 let clock = uow.db_utc().await
                     .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
-                management_ops::cancel_personal_invitation(
+                management_ops::revoke_personal(
                     state, &actor, &scoped, &uow, &clock, req_val,
                 )
             }

@@ -398,6 +398,10 @@ pub struct ApprovalRecord {
 #[serde(deny_unknown_fields)]
 pub struct TeamInvitationRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revoked_grant_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces_invitation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resource_version: Option<u64>,
     pub id: String,
     pub project_id: String,
@@ -2586,11 +2590,13 @@ fn invite(
         }
     }
 
-    if audience.is_some() && (authority.membership(&tenant_id, &recipient_subject_id).is_some()
-        || project_team.members.values().any(|m| m.project_id == tenant_id && m.subject_id == recipient_subject_id)
-        || mgmt.invitations.values().any(|inv| inv.project_id == tenant_id
-            && inv.recipient_subject_id == recipient_subject_id && inv.state == "PENDING"
-            && inv.expires_at_secs > actor.now_secs))
+    let replaces_invitation_id = if let Some(aud) = audience {
+        ft_recipient_slot(authority, project_team, mgmt, &tenant_id,
+            &recipient_subject_id, actor.subject_id, aud)?
+    } else { None };
+    if audience.is_some() && mgmt.invitations.values().any(|inv| inv.project_id == tenant_id
+        && inv.recipient_subject_id == recipient_subject_id && inv.state == "PENDING"
+        && inv.expires_at_secs > actor.now_secs)
     {
         return Err(ManagementError::invalid_state("TEAM_RECIPIENT_ALREADY_PRESENT"));
     }
@@ -2645,6 +2651,8 @@ fn invite(
     mgmt.invitations.insert(
         invite_id.clone(),
         TeamInvitationRecord {
+            revoked_grant_id: None,
+            replaces_invitation_id,
             resource_version: effective_res_id.as_ref().and_then(|id| authority.resources.get(id)).map(|r| r.version),
             id: invite_id.clone(),
             project_id: tenant_id.clone(),
@@ -2872,8 +2880,8 @@ pub(crate) fn handle_capability_accept(
             || stored.role != parsed_role || !matches!(parsed_role, Role::Member | Role::Moderator)
             || stored.delegable || stored.actions != actions || actions.contains(&Action::CapabilityDelegate)
             || inv_snapshot.capabilities.iter().any(|c| action_for_capability_name(c).is_none())
-            || authority.membership(&tenant_id, actor.subject_id).is_some()
-            || project_team.members.values().any(|m| m.project_id == tenant_id && m.subject_id == actor.subject_id)
+            || ft_recipient_slot(authority, project_team, mgmt, &tenant_id, actor.subject_id,
+                &stored.issuer_subject_id, &stored.audience)? != inv_snapshot.replaces_invitation_id
         {
             return Err(denied());
         }
@@ -2883,6 +2891,9 @@ pub(crate) fn handle_capability_accept(
         .values_mut()
         .find(|m| m.project_id == tenant_id && m.subject_id == actor.subject_id)
     {
+        if inv_snapshot.replaces_invitation_id.is_some() {
+            existing_mem.role = parsed_role;
+        }
         existing_mem.status = Status::Active;
         existing_mem.version = existing_mem.version.saturating_add(1);
         (existing_mem.id.clone(), existing_mem.epoch)
@@ -2905,6 +2916,11 @@ pub(crate) fn handle_capability_accept(
     };
 
     if let Some(pt_mem) = project_team.members.get_mut(&membership_id) {
+        if inv_snapshot.replaces_invitation_id.is_some() {
+            pt_mem.role = parsed_role;
+            pt_mem.source_invitation_id = Some(req.input.invitation_id.clone());
+            pt_mem.joined_at = actor.now_secs;
+        }
         pt_mem.status = PtMemberStatus::Active;
         pt_mem.version = pt_mem.version.saturating_add(1);
     } else {
@@ -6499,6 +6515,65 @@ mod tests {
             assert_eq!(effective_subject_capabilities(&restored.authority, &restored.management_ops,
                 member.subject_id, tenant, resource, NOW).contains("team.read"), allowed);
         }
+        let mut state = restored;
+        let grant = state.authority.grants.values().find(|g| g.subject_id == member.subject_id).unwrap().clone();
+        let gid = grant.id.clone();
+        let mid = state.authority.membership(tenant,member.subject_id).unwrap().id.clone();
+        let mut revoke = json!({"request_id":"revoke","scope":scope,"expected_version":grant.version,
+            "idempotency_key":"remove-member","input":{"target_kind":"CAPABILITY",
+            "capability_grant_id":gid,"reason":"Replace role"}});
+        let binding = StepUpActorBinding {
+            subject_id:owner.subject_id.into(), session_id:"project-session".into(),
+            audience:"dev26-browser-session".into(), scope:StepUpIntentScope::Tenant{tenant_id:tenant.into()},
+            epochs:StepUpEpochBinding {identity:"1".parse().unwrap(),session:"1".parse().unwrap(),
+                membership:Some("1".parse().unwrap()),binding:None},
+        };
+        let intent = |s:&crate::mfa::MfaState, r:&Value| ft_leaf_binding(s,binding.clone(),tenant,r,NOW);
+        let initial = intent(&state,&revoke).unwrap();
+        for (path,value) in [("/expected_version",json!(2)),("/scope/tenant_id",json!("foreign")),
+            ("/input/target_kind",json!("INVITATION")),("/input/capability_grant_id",json!("grant"))] {
+            let mut invalid = revoke.clone();
+            *invalid.pointer_mut(path).unwrap() = value;
+            assert!(intent(&state,&invalid).is_err());
+        }
+        state.authority.resources.get_mut("group").unwrap().version += 1;
+        let drifted = intent(&state,&revoke).unwrap();
+        state.authority.resources.get_mut("group").unwrap().version -= 1;
+        let mut extra = grant.clone();
+        extra.id = "independent".into();
+        state.authority.grants.insert(extra.id.clone(),extra);
+        assert!(intent(&state,&revoke).is_err());
+        state.authority.grants.remove("independent");
+        state.project_team.members.get_mut(&mid).unwrap().subject_id = "other".into();
+        assert!(intent(&state,&revoke).is_err());
+        state.project_team.members.get_mut(&mid).unwrap().subject_id = member.subject_id.into();
+        let proof = crate::core_ops::ft_connection::tests::exercise_leaf_proof(
+            &mut state.ft_projects.connection,tenant,&initial,&drifted,&revoke,NOW);
+        revoke["security_references"]=json!({"proof_id":proof});
+        assert_eq!(intent(&state,&revoke).unwrap(),initial);
+        let root = state.authority.grants["grant"].clone();
+        revoke_personal_leaf(&mut state,tenant,&gid).unwrap();
+        assert!(intent(&state,&revoke).is_err());
+        assert_eq!(state.authority.memberships[&mid].status,Status::Revoked);
+        assert_eq!(state.authority.grants["grant"],root);
+        assert_eq!(state.authority.grants[&gid].status,Status::Revoked);
+        let request=json!({"request_id":"replace","idempotency_key":"new","scope":scope,"expected_version":1,
+            "input":{"role_label":"MODERATOR","recipient_selector":member.subject_id,
+                "capabilities":["team.read"],"resource_id":"group"}});
+        let renewed = invite(&state.authority,&mut state.project_team,&mut state.management_ops,
+            &owner,&request,Some(&binding.audience),|_,_,_| Ok(())).unwrap();
+        assert_eq!(state.authority.memberships[&mid].status,Status::Revoked);
+        assert!(!has_any_valid_grant_in_project(&state.authority,member.subject_id,tenant,NOW));
+        let next=json!({"request_id":"join2","idempotency_key":"accept2","scope":scope,"expected_version":1,
+            "input":{"invitation_id":renewed.envelope["result"]["id"]}});
+        handle_capability_accept(&mut state.authority,&mut state.project_team,&mut state.management_ops,&member,&next).unwrap();
+        assert_eq!(state.authority.memberships[&mid].role,Role::Moderator);
+        assert_eq!(state.project_team.members[&mid].role,Role::Moderator);
+        assert_eq!(state.authority.memberships[&mid].epoch,grant.subject_epoch+1);
+        assert_eq!(state.authority.grants[&gid].status,Status::Revoked);
+        assert_eq!(state.authority.grants["grant"],root);
+        assert!(!effective_subject_capabilities(&state.authority,&state.management_ops,member.subject_id,tenant,None,NOW).contains("team.read"));
+        assert!(effective_subject_capabilities(&state.authority,&state.management_ops,member.subject_id,tenant,Some("group"),NOW).contains("team.read"));
     }
 
     #[test]
@@ -8613,8 +8688,145 @@ fn ft_connection_target(
     Ok(())
 }
 
+// A removed team row alone is not permission to reactivate a membership.
+// Require the matching tombstone left by a personal leaf revocation.
+fn ft_recipient_slot(
+    authority: &AuthorityState, team: &ProjectTeamState, mgmt: &ManagementOpsState,
+    tenant: &str, recipient: &str, issuer: &str, audience: &str,
+) -> Result<Option<String>, ManagementError> {
+    let denied = || ManagementError::invalid_state("TEAM_RECIPIENT_ALREADY_PRESENT");
+    if issuer == recipient || authority.grants.values().any(|g|
+        g.scope.project_id() == tenant && g.subject_id == recipient && g.status == Status::Active)
+        || mgmt.member_capabilities.get(&ManagementOpsState::member_cap_key(tenant, recipient))
+            .is_some_and(|caps| !caps.is_empty())
+    { return Err(denied()); }
+    let mut members = authority.memberships.values().filter(|m| m.project_id == tenant && m.subject_id == recipient);
+    let mut locals = team.members.values().filter(|m| m.project_id == tenant && m.subject_id == recipient);
+    let (mem, local) = match (members.next(), locals.next()) {
+        (None, None) => return Ok(None),
+        (Some(m), Some(l)) if members.next().is_none() && locals.next().is_none() => (m,l),
+        _ => return Err(denied()),
+    };
+    let source = local.source_invitation_id.as_ref().ok_or_else(denied)?;
+    let invitation = team.invitations.get(source).ok_or_else(denied)?;
+    let prior = mgmt.invitations.get(source).ok_or_else(denied)?;
+    let gid = prior.revoked_grant_id.as_ref().ok_or_else(denied)?;
+    let old = authority.grants.get(gid).ok_or_else(denied)?;
+    if mem.status != Status::Revoked || local.status != PtMemberStatus::Removed
+        || !matches!(mem.role, Role::Member | Role::Moderator) || local.role != mem.role
+        || local.id != mem.id || local.epoch != mem.epoch || local.version != mem.version
+        || mem.version == u64::MAX || invitation.membership_id.as_ref() != Some(&mem.id)
+        || invitation.status != PtInvitationStatus::Accepted || invitation.issuer_subject_id != issuer
+        || invitation.audience != audience || invitation.recipient_subject_id != recipient
+        || invitation.project_id != tenant || invitation.role != mem.role
+        || prior.state != "ACCEPTED" || prior.project_id != tenant || prior.recipient_subject_id != recipient
+        || old.status != Status::Revoked || old.scope != invitation.scope || old.subject_id != recipient
+        || old.subject_epoch.checked_add(1) != Some(mem.epoch) || old.issuer_subject_id != issuer
+    { return Err(denied()); }
+    Ok(Some(source.clone()))
+}
+
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-pub(crate) fn ft_cancel_invitation_intent(
+fn ft_leaf_binding(
+    state: &crate::mfa::MfaState, binding: StepUpActorBinding, tenant: &str, request: &Value, now: i64,
+) -> Result<StepUpIntentBinding, ManagementError> {
+    let denied = || ManagementError::forbidden("FT_GRANT_REVOKE_DENIED");
+    let req: CapabilityRevokeRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
+    let id = req.input.capability_grant_id.as_deref().ok_or_else(denied)?;
+    let owner = binding.subject_id.as_str();
+    let auth = &state.authority;
+    let grant = auth.grants.get(id).ok_or_else(denied)?;
+    let subject = grant.subject_id.as_str();
+    let member = auth.membership(tenant, subject).ok_or_else(denied)?;
+    let local = state.project_team.members.get(&member.id).ok_or_else(denied)?;
+    let source = local.source_invitation_id.as_ref().ok_or_else(denied)?;
+    let inv = state.project_team.invitations.get(source).ok_or_else(denied)?;
+    let record = state.management_ops.invitations.get(source).ok_or_else(denied)?;
+    let parent = auth.grants.get(&inv.parent_grant_id).ok_or_else(denied)?;
+    if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || request["input"] != json!({"target_kind":"CAPABILITY","capability_grant_id":id,"reason":req.input.reason})
+        || !is_valid_opaque_id(id) || !is_valid_opaque_id(&req.request_id)
+        || !is_valid_opaque_id(&req.idempotency_key) || !is_valid_reason(&req.input.reason)
+        || req.expected_version == 0 || req.expected_version != grant.version || grant.version == u64::MAX
+        || grant.id != id || grant.scope.project_id() != tenant || owner == subject
+        || grant.issuer_subject_id != owner || grant.delegable || grant.actions.contains(&Action::CapabilityDelegate)
+        || grant.parent_grant_id.as_ref() != Some(&parent.id) || parent.parent_grant_id.is_some()
+        || parent.subject_id != owner || !parent.actions.contains(&Action::CapabilityDelegate)
+        || current_grant(auth, grant, now).is_err()
+        || !matches!(member.role, Role::Member | Role::Moderator) || member.epoch == u64::MAX
+        || member.version == u64::MAX || local.status != PtMemberStatus::Active
+        || local.id != member.id || local.subject_id != subject || local.project_id != tenant
+        || local.role != member.role || local.epoch != member.epoch || local.version != member.version
+        || inv.status != PtInvitationStatus::Accepted || inv.membership_id.as_ref() != Some(&member.id)
+        || inv.accepted_at != Some(local.joined_at) || inv.role != member.role || inv.id != *source
+        || inv.project_id != tenant || inv.issuer_subject_id != owner || inv.audience != binding.audience
+        || inv.recipient_subject_id != subject || inv.delegable || inv.scope != grant.scope
+        || inv.actions != grant.actions || inv.issuer_epoch != grant.issuer_epoch
+        || inv.ownership_epoch != grant.ownership_epoch || inv.version != record.version
+        || record.id != *source || record.state != "ACCEPTED" || record.revoked_grant_id.is_some()
+        || record.project_id != tenant || record.recipient_subject_id != subject
+        || record.inviter_subject_id != owner || record.resource_id.as_deref() != grant.scope.resource_id()
+        || record.role_label != role_to_label(member.role)
+        || record.capabilities.iter().map(|c| action_for_capability_name(c)).collect::<Option<BTreeSet<_>>>().as_ref() != Some(&grant.actions)
+    { return Err(denied()); }
+    // This path only manages a single, non-delegable team assignment.
+    if auth.grants.values().any(|g| g.status == Status::Active && g.scope.project_id() == tenant
+        && ((g.subject_id == subject && g.id != id) || g.issuer_subject_id == subject
+            || g.parent_grant_id.as_deref() == Some(id)))
+        || state.project_team.members.values().any(|m| m.project_id == tenant && m.subject_id == subject && m.id != member.id)
+        || state.project_team.invitations.values().any(|i| i.project_id == tenant && i.status == PtInvitationStatus::Invited
+            && (i.parent_grant_id == id || i.issuer_subject_id == subject))
+    { return Err(denied()); }
+    let metadata = state.management_ops.member_capabilities.get(&ManagementOpsState::member_cap_key(tenant,subject));
+    if metadata.is_some_and(|extra| extra.iter().any(|c| record.resource_id.is_some() || !record.capabilities.contains(c))) {
+        return Err(denied());
+    }
+    let resource = if let Some(rid) = grant.scope.resource_id() {
+        let r = state.management_ops.resources.get(rid).ok_or_else(denied)?;
+        let a = auth.resources.get(rid).ok_or_else(denied)?;
+        if r.tenant_id != tenant || r.resource_id != rid || a.project_id != tenant || a.id != rid {
+            return Err(denied());
+        }
+        Some((&r.community_id, &r.state, r.version, a.version))
+    } else { None };
+    let mut payload = request.clone();
+    if let Some(refs) = payload.as_object_mut().ok_or_else(denied)?.remove("security_references") {
+        if !ft_proof_only(&refs, refs["proof_id"].as_str().ok_or_else(denied)?) { return Err(denied()); }
+    }
+    let bytes = serde_json::to_vec(&(payload, grant, member, local, inv, record, parent.version, resource, metadata))
+        .map_err(|_| denied())?;
+    live_error(StepUpIntentBinding::new(binding, "CR-12.capability.revoke.v1", id, positive_u64(req.expected_version), &bytes))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn revoke_personal_leaf(state: &mut crate::mfa::MfaState, tenant: &str, id: &str) -> Result<(String,u64),ManagementError> {
+    let denied = || ManagementError::forbidden("FT_GRANT_REVOKE_DENIED");
+    let auth = &mut state.authority;
+    let grant = auth.grants.get(id).ok_or_else(denied)?;
+    let subject = grant.subject_id.clone();
+    let mid = auth.membership(tenant,&subject).ok_or_else(denied)?.id.clone();
+    let mem = auth.memberships.get_mut(&mid).ok_or_else(denied)?;
+    let local = state.project_team.members.get_mut(&mid).ok_or_else(denied)?;
+    let source = local.source_invitation_id.as_ref().ok_or_else(denied)?;
+    let record = state.management_ops.invitations.get_mut(source).ok_or_else(denied)?;
+    let grant = auth.grants.get_mut(id).ok_or_else(denied)?;
+    grant.status = Status::Revoked;
+    grant.version += 1;
+    record.revoked_grant_id = Some(id.into());
+    mem.status = Status::Revoked;
+    mem.version += 1;
+    mem.epoch += 1;
+    local.status = PtMemberStatus::Removed;
+    local.version = mem.version;
+    local.epoch = mem.epoch;
+    state.management_ops.member_capabilities.remove(&ManagementOpsState::member_cap_key(tenant,&subject));
+    state.project_team.version = state.project_team.version.saturating_add(1);
+    auth.version = auth.version.saturating_add(1);
+    Ok((id.into(),grant.version))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_revoke_intent(
     state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
     uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
     request: &Value,
@@ -8635,6 +8847,11 @@ pub(crate) fn ft_cancel_invitation_intent(
         &state.authority, actor, uow, Action::CapabilityDelegate, &scope, clock.value(),
     ).map_err(|_| denied())?;
     let req: CapabilityRevokeRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
+    if decision.role != Role::Owner { return Err(denied()); }
+    if req.input.target_kind == "CAPABILITY" {
+        let binding = live_error(StepUpActorBinding::from_actor(actor))?;
+        return Ok((ft_leaf_binding(state, binding, tenant, request, now)?, tenant.into()));
+    }
     let id = req.input.invitation_id.as_deref().ok_or_else(denied)?;
     if decision.role != Role::Owner || request["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
         || !is_valid_opaque_id(&req.request_id) || !is_valid_opaque_id(&req.idempotency_key)
@@ -8677,7 +8894,7 @@ pub(crate) fn ft_cancel_invitation_intent(
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-pub(crate) fn cancel_personal_invitation(
+pub(crate) fn revoke_personal(
     state: &mut crate::mfa::MfaState, actor: &ActorContext<'_>, scoped: &crate::mfa::shared::VerifiedActor,
     uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc, request: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -8687,7 +8904,14 @@ pub(crate) fn cancel_personal_invitation(
     if actor.subject_id != scoped.subject_id() || actor.session_expires_at_secs <= now {
         return Err(denied());
     }
-    let (intent, tenant) = ft_cancel_invitation_intent(state, scoped, uow, clock, request)?;
+    let tenant = scoped.tenant_id().ok_or_else(denied)?;
+    ft_connection_actor(state, scoped, tenant, now)?;
+    if !scoped.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || scoped.purpose() != crate::identity::session::SessionPurpose::Standard
+        || request["scope"] != json!({"kind":"TENANT","tenant_id":tenant}) {
+        return Err(denied());
+    }
+    live_error(scoped.ensure_current(clock.value()))?;
     let req: CapabilityRevokeRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
     let proof = request["security_references"]["proof_id"].as_str().ok_or_else(denied)?;
     let mut domain = request.clone();
@@ -8695,16 +8919,23 @@ pub(crate) fn cancel_personal_invitation(
     body.remove("security_references");
     body.remove("request_id");
     let digest = sha256_domain_hex(IDEM_PAYLOAD_DOMAIN, json!([scoped.audience(), domain]).to_string().as_bytes());
-    if let Some(prev) = check_idempotency(&state.management_ops, &intent.action, actor.subject_id,
+    if !ft_proof_only(&request["security_references"], proof) { return Err(denied()); }
+    if let Some(prev) = check_idempotency(&state.management_ops, "CR-12.capability.revoke.v1", actor.subject_id,
         &req.idempotency_key, &digest)? {
         return Ok(ManagementOutcome { envelope: wrap_ok(&req.request_id, prev, actor.correlation_id),
             mutated: false, upgrade_bootstrap_session: false });
     }
-    if state.management_ops.invitations[&intent.target_id].state != "PENDING" {
+    let (intent, tenant) = ft_revoke_intent(state, scoped, uow, clock, request)?;
+    let capability = req.input.target_kind == "CAPABILITY";
+    if !capability && state.management_ops.invitations[&intent.target_id].state != "PENDING" {
         return Err(denied());
     }
     super::ft_connection::consume(state, scoped, &intent, proof, now).map_err(|_| denied())?;
-    let (id, version) = revoke_pending(&mut state.project_team, &mut state.management_ops, &intent.target_id)?;
+    let (id, version) = if capability {
+        revoke_personal_leaf(state, &tenant, &intent.target_id)?
+    } else {
+        revoke_pending(&mut state.project_team, &mut state.management_ops, &intent.target_id)?
+    };
     finish_revocation(&mut state.management_ops, actor, &req, &tenant, id, version, digest)
 }
 

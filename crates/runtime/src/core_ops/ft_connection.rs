@@ -287,7 +287,7 @@ pub(crate) fn execute(
     let result = if env.command_id == "CR-12.capability.invite.v1" {
         super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-12.capability.revoke.v1" {
-        super::management_ops::ft_cancel_invitation_intent(state, actor, uow, clock, &request)
+        super::management_ops::ft_revoke_intent(state, actor, uow, clock, &request)
     } else if env.command_id == "CR-04.form.publish.v1" {
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
     } else {
@@ -464,6 +464,29 @@ pub(crate) mod tests {
             .map(|b| format!("{b:02x}"))
             .collect()
     }
+    pub(crate) fn exercise_leaf_proof(
+        state: &mut State, tenant: &str, intent: &IntentBinding, drifted: &IntentBinding,
+        request: &Value, now: i64,
+    ) -> String {
+        let (key, mut pin) = device();
+        pin.scope.owner = intent.actor.subject_id.clone();
+        pin.scope.audience = intent.actor.audience.clone();
+        pin.scope.project = tenant.into();
+        let session = &intent.actor.session_id;
+        let digest = hash(&serde_json::to_vec(intent).unwrap());
+        let changed = hash(&serde_json::to_vec(drifted).unwrap());
+        let raw = hash(&serde_json::to_vec(request).unwrap());
+        let challenge = state.confirm(session, pin.clone(), digest, raw, now, now + 300).unwrap();
+        let id = challenge["challenge_id"].as_str().unwrap();
+        let result = state.prove(session, pin.clone(), digest, raw, now, id, &sign(&key, id)).unwrap();
+        let proof = result["proof_id"].as_str().unwrap();
+        assert!(state.take(session, &pin.scope, changed, proof, now).is_err());
+        assert!(state.take("other", &pin.scope, digest, proof, now).is_err());
+        state.take(session, &pin.scope, digest, proof, now).unwrap();
+        assert!(state.take(session, &pin.scope, digest, proof, now).is_err());
+        proof.into()
+    }
+
     pub(crate) fn signed_publication(
         state: &mut State,
         request: &mut Value,
