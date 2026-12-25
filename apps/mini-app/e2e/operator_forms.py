@@ -78,11 +78,19 @@ def check(browser, width, height):
         assert q['scope'] == SCOPE
         data = q['input']
         if 'home.read' in path:
-            return ok(dict(community_id=COMMUNITY, name='Клуб', description='', publication_state='UNCONFIGURED',
+            rights = ['CR-04.form.versions.list.v1']
+            if published and writable:
+                rights.append('CR-04.form.publish.v1')
+            return ok(dict(community_id=COMMUNITY, name='Клуб', description='', publication_state='PUBLISHED' if published else 'UNCONFIGURED',
                            grant=dict(state='NONE'), actions=[], observation='UNKNOWN',
-                           permitted_actions=[dict(command_id='CR-04.form.versions.list.v1', resource_id=None)]))
+                           permitted_actions=[dict(command_id=r, resource_id=None) for r in rights]))
         if 'onboarding.projection' in path:
-            assert data == dict(community_id=COMMUNITY, view='EDITOR')
+            selected = data.get('submission_id')
+            assert selected is None or (selected == 'previous' and published and writable)
+            assert data == dict(community_id=COMMUNITY, view='EDITOR', **({'submission_id': selected} if selected else {}))
+            old = dict(id='previous', form_version=1, submitted_at='2026-12-12T08:00:00Z', own=True)
+            card = dict(old, rules_version=1, accepted_rules=True, answer=dict(
+                question='Откуда вы узнали о клубе?', label='От друзей', other=None)) if selected else None
             reads.append(data)
             if missing:
                 return route.fulfill(status=404, json=dict(code='NOT_FOUND'))
@@ -90,6 +98,7 @@ def check(browser, width, height):
                 community_id=COMMUNITY, community_version=1, active_form_id=FORM if drafts else None,
                 active_draft_version=None if published else len(drafts) or None,
                 current_published_version=target if published else None, current_rules_version=1 if published else None,
+                applications=dict(items=[old] if published and writable else [], card=card),
                 capabilities=dict(can_draft=writable, can_preview=True, can_list_versions=True, can_publish=writable))))
         if 'form.draft.save' in path:
             assert writable and route.request.headers['x-csrf-token'] == 'fixture'
@@ -284,6 +293,13 @@ def check(browser, width, height):
     archive.uncheck()
     expect(test(f'form-preview-btn-v{target}')).to_be_visible()
     assert len(published) == 1
+    if personal:
+        page.goto(BASE + 'community')
+        click('Открыть очередь')
+        page.get_by_role('button', name='Моя анкета · v1', exact=False).click()
+        expect(page.get_by_text('Ответ сохранён в исходном виде.', exact=False)).to_be_visible()
+        expect(page.get_by_text('От друзей', exact=True)).to_be_visible()
+        page.goto(BASE + 'forms')
     writable = False
     page.reload()
     expect(test('form-editor-heading-ru')).to_have_value('Читатели')

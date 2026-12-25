@@ -849,6 +849,7 @@ function ApplicationReview({ tenant, community, en }: {
 }) {
   const [items, list] = useState<ApplicationRow[]>();
   const [card, show] = useState<ApplicationCard>();
+  const [publishedVersion, setPublishedVersion] = useState<number | null>(null);
   const [busy, wait] = useState(false);
   const [failed, fail] = useState(false);
   const sequence = useRef(0);
@@ -901,6 +902,7 @@ function ApplicationReview({ tenant, community, en }: {
           !editor.capabilities.can_publish || !data || !Array.isArray(data.items)) throw Error();
       if (id) {
         if (data.card?.id !== id) throw Error();
+        setPublishedVersion(editor.current_published_version);
         show(data.card);
       } else {
         if (data.card || data.items.some(item => !item.id || !item.form_version ||
@@ -942,6 +944,12 @@ function ApplicationReview({ tenant, community, en }: {
       ))}
       {card && <article style={{ overflowWrap: "anywhere" }}>
         <h3>{title(card)}</h3>
+        {card.answer && publishedVersion != null && publishedVersion > card.form_version && (
+          <p className="text-sm text-muted">
+            {en ? "Answer as submitted. The form has since changed."
+              : "Ответ сохранён в исходном виде. Анкета с тех пор изменилась."}
+          </p>
+        )}
         <p>{en ? "Submitted" : "Отправлена"} · {en ? "Rules" : "Правила"} v{card.rules_version}
           {card.accepted_rules && (en ? " · Accepted" : " · Приняты")}</p>
         {card.answer ? (
