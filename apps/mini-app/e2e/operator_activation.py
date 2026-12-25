@@ -1,5 +1,7 @@
 """Run after npm run build with Python Playwright and Chromium. All responses are local fixtures."""
 from time import time
+from pathlib import Path
+from os import getenv
 from shutil import which
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
@@ -100,7 +102,7 @@ with sync_playwright() as p:
             result=dict(binding_id='b',intent='BINDING',state='ACTIVE',version=2)
         return r.fulfill(json=dict(request_id=q['request_id'],result=result))
 
-    project=dict(project_id='p',community_id='c',state='STAGED',name='Проект',version=1,
+    project=dict(project_id='p',community_id='c',state='STAGED',name='Книжный клуб',version=1,
                  step='project',resource_id=None,binding_id=None,links_stale=False)
     ws=dict(version=12,projects=[project],selected_project_id='p')
     mutations = []
@@ -123,10 +125,31 @@ with sync_playwright() as p:
         click('Открыть проект')
 
     hint = page.get_by_text('попросите администратора платформы', exact=False)
+    def check_mobile(screen):
+        for width, height in [(320, 740), (390, 844)]:
+            page.set_viewport_size(dict(width=width, height=height))
+            for theme in ('dark', 'light'):
+                page.emulate_media(color_scheme=theme)
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                if screen == '08-confirmation':
+                    previous = page.get_by_role('button', name='Предыдущий шаг')
+                    following = page.get_by_role('button', name='Следующий шаг · Бот')
+                    assert hint.bounding_box()['y'] < following.bounding_box()['y']
+                    assert previous.bounding_box()['height'] >= 48
+                    background = 'el => getComputedStyle(el).backgroundColor'
+                    assert previous.evaluate(background) != following.evaluate(background)
+                    previous.scroll_into_view_if_needed()
+            if output := getenv('FT_SCREENSHOTS'):
+                page.screenshot(path=Path(output) / f'{screen}-{width}.png', animations='disabled')
+        page.set_viewport_size(dict(width=320, height=740))
+
     def blocked():
         before = mutations.copy()
         reopen(True)
         hint.wait_for()
+        page.get_by_text('Активен · Шаг 2 из 4 · Группа').wait_for()
+        if not groups:
+            check_mobile('08-confirmation')
         assert not page.locator('input[name=token]').count()
         assert not page.get_by_role('button', name='Запросить подтверждение').count()
         assert not page.get_by_text('Группа подключена.', exact=False).count()
@@ -136,6 +159,8 @@ with sync_playwright() as p:
     click('Проекты')
     for fault in (403,409,dict(state='STAGED'),dict(project_id='other'),dict(community_id='other'),None):
         page.locator('.ft-project-name').click()
+        page.get_by_text('Проект ещё не активирован.', exact=False).wait_for()
+        assert not hint.count() and not page.get_by_label('Название группы').count()
         click('Активировать проект')
         if fault:
             click('Проверить список')
@@ -163,4 +188,12 @@ with sync_playwright() as p:
     assert len(mutations)==15 and not errors, errors
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert 'local-only-marker' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
+    for key, name in [('theatre', 'Театр'), ('photo', 'Фотостудия')]:
+        ws['projects'].append(dict(project_id=key, community_id=key, state='STAGED', name=name,
+                                   version=1, step='project', resource_id=None, binding_id=None, links_stale=False))
+    click('Главная')
+    page.get_by_text('Настройте группы и ботов Telegram для своих проектов.').wait_for()
+    page.get_by_text('Фотостудия', exact=False).wait_for()
+    check_mobile('01-home')
+    assert not errors, errors
     print('PASS activation, reopen, project scope, assurance, CR-01', writes)
