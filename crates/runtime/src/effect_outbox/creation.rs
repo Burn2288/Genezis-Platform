@@ -52,7 +52,8 @@ pub(crate) fn parse_request(bytes: &[u8]) -> MfaResult<CreateRequest> {
     let request: CreateRequest =
         serde_json::from_slice(bytes).map_err(|_| MfaError::InvalidInput)?;
     request.validate()?;
-    if request.intent.automation().is_some() {
+    if request.intent.automation().is_some() || matches!(&request.intent,
+        EffectIntent::Live { action: LiveAction::EntryMute { .. } | LiveAction::EntryLiftRead { .. }, .. }) {
         return Err(MfaError::Denied);
     }
     Ok(request)

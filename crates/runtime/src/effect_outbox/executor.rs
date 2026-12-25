@@ -156,6 +156,13 @@ mod isolated {
                     action: LiveAction::RestrictChatMember { duration_seconds },
                     ..
                 } if *duration_seconds >= 30 => ("restrict_chat_member", *duration_seconds, None),
+                EffectIntent::Live { action: LiveAction::EntryMute { until, .. }, .. } => {
+                    let seconds = until.checked_sub(now).filter(|n| (60..=2592000).contains(n))
+                        .ok_or(MfaError::Denied)?;
+                    ("entry_mute", seconds as u32, None)
+                }
+                EffectIntent::Live { action: LiveAction::EntryLiftRead { .. }, .. } =>
+                    ("entry_lift_read", 0, None),
                 EffectIntent::Live {
                     action: LiveAction::ApproveJoinRequest,
                     ..
@@ -224,6 +231,53 @@ mod isolated {
                 .map(|calls| calls.get(effect_id).copied().unwrap_or(0))
                 .unwrap_or(0)
         }
+        // The only representable CR-08 write is a bounded mute of a plain
+        // member. Never overwrite an existing administrator's restriction.
+        fn entry_permissions(&self, req: &LiveDispatch, token: &str, now: &dyn Fn() -> i64,
+                             effect_id: &str) -> MfaResult<AdapterOutcome> {
+            use AdapterOutcome::{AmbiguousPossibleExecution as Unknown, Confirmed};
+            use serde_json::json;
+            let read = || {
+                let reply = self.client.get_chat_member(token, req.chat_id, req.user_id).ok()?;
+                let member = reply;
+                (member["user"]["id"].as_u64() == Some(req.user_id))
+                    .then_some(member)
+            };
+            let Some(before) = read() else { return Ok(Unknown) };
+            if before["status"] != "member" {
+                return Ok(Unknown);
+            }
+            if req.action_kind == "entry_lift_read" {
+                // Plain membership from getChatMember has no individual override.
+                // This is an observation, not an assertion that we lifted a mute.
+                return Ok(Confirmed);
+            }
+            if !req.until_date.checked_sub(now()).is_some_and(|s| (60..=2592000).contains(&s)) {
+                return Ok(Unknown);
+            }
+            let fields = ["can_send_messages", "can_send_audios", "can_send_documents",
+                "can_send_photos", "can_send_videos", "can_send_video_notes",
+                "can_send_voice_notes", "can_send_polls", "can_send_other_messages",
+                "can_add_web_page_previews"];
+            let mut permissions = json!({});
+            for field in fields { permissions[field] = json!(false); }
+            {
+                let mut calls = self.calls.lock().map_err(|_| MfaError::Conflict)?;
+                let count = calls.entry(effect_id.to_owned()).or_default();
+                *count = count.checked_add(1).ok_or(MfaError::Conflict)?;
+            }
+            let reply = self.client.restrict_chat_member(token, req.chat_id, req.user_id,
+                &permissions, Some(req.until_date));
+            if !reply.is_ok_and(|v| v == true) {
+                return Ok(Unknown);
+            }
+            let Some(after) = read() else { return Ok(Unknown) };
+            Ok(if after["status"] == "restricted" && after["is_member"] == true
+                && after["until_date"].as_i64() == Some(req.until_date)
+                && now() < req.until_date && fields.iter().all(|field| after[*field] == false) {
+                Confirmed
+            } else { Unknown })
+        }
         /// Consume only matching committed work, outside SQL. Complete the
         /// returned receipt with runner::complete in the normal fresh UOW.
         /// Caller resolves THIS binding's active BYOB credential; never the
@@ -243,7 +297,9 @@ mod isolated {
                 let value = value.get("result").unwrap_or(value);
                 value.get("id").and_then(serde_json::Value::as_u64) == Some(request.bot_id)
             });
-            let outcome = if matches_bot
+            let outcome = if matches_bot && matches!(request.action_kind, "entry_mute" | "entry_lift_read") {
+                self.entry_permissions(&request, byob_token, now_seconds, &work.identity.effect_id)?
+            } else if matches_bot
                 && (request.action_kind != "restrict_chat_member"
                     || request
                         .until_date
@@ -385,6 +441,46 @@ mod isolated {
         }
 
         #[test]
+        fn ft1937_committed_mute_and_lift_require_member_readback() {
+            use AdapterOutcome::{Confirmed, AmbiguousPossibleExecution as Unknown};
+            let member = json!({"ok":true,"result":{"user":{"id":42},"status":"member"}});
+            for (kind, blocked, mismatch, expected) in [
+                ("entry_mute", false, false, Confirmed),
+                ("entry_mute", false, true, Unknown),
+                ("entry_mute", true, false, Unknown),
+                ("entry_lift_read", true, false, Unknown),
+                ("entry_lift_read", false, false, Confirmed),
+            ] {
+                let mut before = member.clone();
+                if blocked { before["result"]["status"] = json!("restricted"); }
+                let mut replies = vec![("getMe",json!({"ok":true,"result":{"id":900001,"is_bot":true}})),
+                    ("getChatMember",before)];
+                let send = kind == "entry_mute" && !blocked;
+                if send {
+                    replies.push(("restrictChatMember",json!({"ok":true,"result":true})));
+                    replies.push(("getChatMember",json!({"ok":true,"result":{
+                        "user":{"id":42},"status":"restricted","is_member":true,"until_date":1800000120,
+                        "can_send_messages":false,"can_send_audios":false,"can_send_documents":false,
+                        "can_send_photos":mismatch,"can_send_videos":false,"can_send_video_notes":false,
+                        "can_send_voice_notes":false,"can_send_polls":false,"can_send_other_messages":false,
+                        "can_add_web_page_previews":false}})));
+                }
+                let (client, server) = mock_api(replies);
+                let mut committed = work(true);
+                committed.live.as_mut().unwrap().action_kind = kind;
+                let executor = LiveExecutor::new(client);
+                let receipt = executor.execute(committed, "isolated-mock-credential", &|| 1_800_000_000).unwrap();
+                let requests = server.join().unwrap();
+                assert_eq!(requests.len(), if send {4} else {2});
+                if send {
+                    assert_eq!(requests[2]["until_date"], 1_800_000_120);
+                    assert_eq!(requests[2]["permissions"]["can_send_messages"], false);
+                }
+                assert_eq!(executor.calls("e"), u64::from(send));
+                assert_eq!(receipt.outcome(), expected);
+            }
+        }
+        #[test]
         fn live_receipts_keep_confirmed_refused_and_unknown_distinct() {
             for (reply, outcome) in [
                 (json!({"ok":true,"result":true}), AdapterOutcome::Confirmed),
@@ -491,7 +587,7 @@ pub(crate) fn live_rights_allow(intent:&super::model::EffectIntent,rights:&crate
     match intent {
         EffectIntent::Live{action:LiveAction::ApproveJoinRequest|LiveAction::DeclineJoinRequest,..}=>rights.can_invite_users,
         EffectIntent::Live{action:LiveAction::DeleteMessage{..},..}=>rights.can_delete_messages,
-        EffectIntent::Live{action:LiveAction::RestrictChatMember{..},..}|EffectIntent::AutomaticRule{action:crate::rules::model::RuleAction::Restrict{..},..}=>rights.can_restrict_members,
+        EffectIntent::Live{action:LiveAction::RestrictChatMember{..}|LiveAction::EntryMute{..}|LiveAction::EntryLiftRead{..},..}|EffectIntent::AutomaticRule{action:crate::rules::model::RuleAction::Restrict{..},..}=>rights.can_restrict_members,
         _=>false,
     }
 }

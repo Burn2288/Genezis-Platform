@@ -6,6 +6,8 @@
 //! external work is commit-gated, outside SQL, with UNKNOWN preserved.
 #![allow(dead_code)]
 
+pub(crate) mod restrictions;
+
 use crate::{
     byob::{
         custody::PrivateCustody,
@@ -1373,7 +1375,8 @@ impl DurableWorkerService {
                 crate::rule_automation::kill::ensure_effect(&locked.state.automation_kill, &effect);
 
             match (permit, kill) {
-                (Ok(permit), Ok(())) => {
+                (Ok(permit), Ok(())) if restrictions::current(&locked.state, &effect,
+                    clock.value().timestamp(), self.executor.is_pilot()) => {
                     let live_credential = if self.executor.is_pilot() {
                         let coordinates = &effect.authority.coordinates;
                         let expected = ActiveCredentialExpectation {
@@ -1433,6 +1436,7 @@ impl DurableWorkerService {
                     } else {
                         pending
                     };
+                    restrictions::project(&mut locked.state, &effect.id, OperationStatus::Running, clock.value().timestamp());
                     let receipt_id = fresh_worker_receipt_id("dev24-worker-start")?;
                     let (completion, saved_receipt) = mfa_store::write(
                         &mut uow,
@@ -1470,6 +1474,7 @@ impl DurableWorkerService {
                         &clock,
                     )
                     .map_err(map_runner_error)?;
+                    restrictions::project(&mut locked.state, &effect.id, OperationStatus::Cancelled, clock.value().timestamp());
                     let receipt_id = fresh_worker_receipt_id("dev24-worker-cancel")?;
                     let (completion, saved_receipt) = mfa_store::write(
                         &mut uow,
@@ -1564,6 +1569,7 @@ impl DurableWorkerService {
                 &clock,
             )
             .map_err(map_runner_error)?;
+            restrictions::project(&mut locked.state, &completed_op.effect_id, completed_op.status, clock.value().timestamp());
             let receipt_id = fresh_worker_receipt_id("dev24-worker-done")?;
             let (completion, saved_receipt) = mfa_store::write(
                 &mut uow,
