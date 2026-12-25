@@ -565,10 +565,12 @@ export function Platform({
     )
       return;
     showDirectory(false);
+    allow(undefined);
+    policyFailed(false);
     select({ op, row, candidate });
     const [subject, version, draft] = saved ? JSON.parse(saved) : [];
     setRights(
-      draft &&
+      validRights(draft) && draft.every(r => Object.hasOwn(labels, r)) &&
         subject === (row?.subject_id ?? candidate?.subject_id ?? null) &&
         version === (row?.version ?? candidate?.version ?? null)
         ? draft
@@ -577,6 +579,29 @@ export function Platform({
     notify("");
   }
   const permissions = edit?.op === "grant" || edit?.op === "change";
+  const [allowed, allow] = useState<string[]>();
+  const [policyError, policyFailed] = useState(false);
+  useEffect(() => {
+    if (!owner || !permissions) return;
+    let current = true;
+    void request<{ effective: string[]; assignable: string[]; owner_only: string[] }>("permissions")
+      .then(({ effective, assignable, owner_only }) => {
+        if (!validRights(effective) || !effective.includes("registry.manage") ||
+            !validRights(assignable) || !validRights(owner_only)) throw Error();
+        const available = Object.keys(labels).filter(r => assignable.includes(r) && !owner_only.includes(r));
+        if (current) allow(available.filter(r => r !== "audit.review" || available.includes("audit.read")));
+      })
+      .catch(() => { if (current) policyFailed(true); });
+    return () => { current = false; };
+  }, [edit, owner, permissions]);
+  const prior = edit?.op === "change" ? edit.row?.rights ?? [] : [];
+  const added = rights.filter(r => !prior.includes(r));
+  const removed = prior.filter(r => !rights.includes(r));
+  const invalidSelection = permissions && (!allowed || !rights.length ||
+    !rights.every(r => allowed.includes(r)) || new Set(rights).size !== rights.length ||
+    (rights.includes("audit.review") && !rights.includes("audit.read")) ||
+    (!added.length && !removed.length));
+  const describe = (items: string[]) => items.map(r => t(labels[r as keyof typeof labels])).join(", ");
   function eligible(user: VerifiedUser) {
     if (user.global_owner || user.subject_id === context.subject_id)
       return false;
@@ -601,7 +626,7 @@ export function Platform({
       !id ||
       duplicate ||
       id === context.subject_id ||
-      (permissions && !rights.length)
+      invalidSelection
     )
       return;
     writing.current = true;
@@ -820,13 +845,17 @@ export function Platform({
           {permissions && (
             <fieldset>
               <legend>{t("Выберите хотя бы одно право")}</legend>
-              {Object.entries(labels).map(([r, label]) => (
+              {policyError ? <p role="alert">{t("Не удалось подтвердить текущие права. Обновите карточку.")}</p>
+                : !allowed ? <p role="status">{t("Обновляем данные…")}</p>
+                : !allowed.length && <p>{t("из перечисленных нет")}</p>}
+              {Object.entries(labels).filter(([r]) => allowed?.includes(r) || rights.includes(r)).map(([r, label]) => (
                 <div key={r}>
                   <label>
                     <input
                       type="checkbox"
                       aria-describedby={`hint-${r}`}
-                      disabled={r === "audit.review" && !rights.includes("audit.read")}
+                      disabled={!allowed || (!rights.includes(r) && (!allowed.includes(r) ||
+                        (r === "audit.review" && !rights.includes("audit.read"))))}
                       checked={rights.includes(r)}
                       onChange={(e) =>
                         choose(
@@ -843,6 +872,17 @@ export function Platform({
                   </small>
                 </div>
               ))}
+              <p>{locale === "ru"
+                ? "Владелец платформы не изменится. Назначать сотрудников может только владелец."
+                : "Platform ownership stays unchanged. Only the owner can appoint staff."}</p>
+              {allowed && <div aria-live="polite">
+                {rights.some(r => !allowed.includes(r)) &&
+                  <p role="alert">{locale === "ru" ? "Снимите недоступные права" : "Remove unavailable permissions"} · {describe(rights.filter(r => !allowed.includes(r)))}</p>}
+                {added.length > 0 && <p>{locale === "ru" ? "Получит" : "Will gain"} · {describe(added)}</p>}
+                {removed.length > 0 && <p>{locale === "ru" ? "Потеряет" : "Will lose"} · {describe(removed)}</p>}
+                {!added.length && !removed.length && edit.op === "change" &&
+                  <p>{locale === "ru" ? "Права не изменились" : "Permissions unchanged"}</p>}
+              </div>}
             </fieldset>
           )}
           <p>
@@ -861,7 +901,7 @@ export function Platform({
               !id ||
               duplicate ||
               id === context.subject_id ||
-              (permissions && !rights.length)
+              invalidSelection
             }
           >
             {t("Подтвердить")}
