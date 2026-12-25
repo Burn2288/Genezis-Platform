@@ -225,6 +225,11 @@ fn linked_application_decisions() {
         state
             .access_queue
             .grant_capabilities(tenant, "reviewer", &["request.decide"]);
+        assert_eq!(
+            join_status(&state, "member", now, "sent").unwrap()["state"],
+            "PENDING"
+        );
+        assert!(join_status(&state, "reviewer", now, "sent").is_none());
         let before = read(&state);
         assert_eq!(before["request_id"], id);
         assert_eq!(before["version"], 1);
@@ -236,6 +241,32 @@ fn linked_application_decisions() {
         assert!(decide(&mut state, "reason", "stale").is_err());
         let restored: MfaState =
             serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let status = join_status(&restored, "member", now, "sent").unwrap();
+        assert_eq!(status["state"], expected);
+        assert_eq!(status["operation"], "QUEUED");
+        assert_ne!(status["observation"], "PRESENT");
+        assert_eq!(
+            status["reason"].as_str(),
+            (expected == "DECLINED").then_some("reason")
+        );
+        assert_eq!(status.as_object().unwrap().len(), 4);
+        state
+            .access_queue
+            .requests
+            .get_mut(&id)
+            .unwrap()
+            .submission_id = Some("previous".into());
+        assert!(join_status(&state, "member", now, "sent").is_none());
+        state
+            .access_queue
+            .requests
+            .get_mut(&id)
+            .unwrap()
+            .submission_id = Some("sent".into());
+        state
+            .access_queue
+            .revoke_capability(tenant, "member", "access.self");
+        assert!(join_status(&state, "member", now, "sent").is_none());
         let after = read(&restored);
         assert_eq!(after["state"], expected);
         assert_eq!(after["can_decide"], false);

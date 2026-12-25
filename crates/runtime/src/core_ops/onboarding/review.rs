@@ -159,22 +159,10 @@ fn decision_detail(
     ctx: &OnboardingContext<'_>,
     sub: &OnboardingSubmissionRecord,
 ) -> Option<Value> {
-    use crate::core_ops::access_queue::model::{AccessRequestKind, DecisionActionKind};
+    use crate::core_ops::access_queue::model::DecisionActionKind;
     let queue = &state.access_queue;
-    let mut linked = queue.requests.iter().filter(|(_, r)| {
-        r.tenant_id == sub.tenant_id
-            && r.community_id == sub.community_id
-            && r.subject_id == sub.subject_id
-            && r.kind == AccessRequestKind::Join
-            && r.submission_id.as_ref() == Some(&sub.submission_id)
-    });
-    let (key, r) = linked.next()?;
-    if linked.next().is_some()
-        || key != &r.id
-        || r.version == 0
-        || !is_valid_opaque_id(key)
-        || !authz::can_view_request_detail(&state.authority, queue, r, ctx.subject_id, ctx.now_secs)
-    {
+    let r = linked_join(queue, sub)?;
+    if !authz::can_view_request_detail(&state.authority, queue, r, ctx.subject_id, ctx.now_secs) {
         return None;
     }
     let can_decide = authz::allowed_actions_for_request(
@@ -205,5 +193,86 @@ fn decision_detail(
     Some(json!({
         "request_id": r.id, "version": r.version, "state": r.state.as_str(),
         "can_decide": can_decide, "history": history, "reason": r.decision_reason,
+    }))
+}
+
+use crate::core_ops::access_queue::{
+    entry_bridge,
+    model::{AccessQueueState, AccessRequestKind, AccessRequestRecord, AccessRequestState},
+};
+
+fn linked_join<'a>(
+    queue: &'a AccessQueueState,
+    sub: &OnboardingSubmissionRecord,
+) -> Option<&'a AccessRequestRecord> {
+    let mut linked = queue.requests.iter().filter(|(_, r)| {
+        r.tenant_id == sub.tenant_id
+            && r.community_id == sub.community_id
+            && r.subject_id == sub.subject_id
+            && r.kind == AccessRequestKind::Join
+            && r.submission_id.as_ref() == Some(&sub.submission_id)
+    });
+    let (key, r) = linked.next()?;
+    if linked.next().is_some() || key != &r.id || r.version == 0 || !is_valid_opaque_id(key) {
+        return None;
+    }
+    Some(r)
+}
+
+// The generic decision hook may fall back to a previous request. Only this
+// exact, privacy-checked JOIN is suitable for the current application.
+pub(super) fn attach_join_status(
+    state: &MfaState,
+    ctx: &OnboardingContext<'_>,
+    mut outcome: OnboardingOutcome,
+) -> OnboardingOutcome {
+    let own = &mut outcome.envelope["result"]["self"];
+    if own["state"] == "SUBMITTED" && ctx.session_expires_at_secs > ctx.now_secs {
+        if let Some(status) = own["submission_id"]
+            .as_str()
+            .and_then(|id| join_status(state, ctx.subject_id, ctx.now_secs, id))
+        {
+            own["join_status"] = status;
+        }
+    }
+    outcome
+}
+
+fn join_status(state: &MfaState, subject: &str, now: i64, id: &str) -> Option<Value> {
+    let sub = state.onboarding.submissions.get(id)?;
+    if sub.submission_id != id
+        || sub.subject_id != subject
+        || sub.state != SubmissionState::Submitted
+        || is_submission_hidden_by_privacy(&state.onboarding, &state.privacy, id)
+        || !authz::has_access_capability(
+            &state.authority,
+            &state.access_queue,
+            &sub.tenant_id,
+            subject,
+            AccessCapability::AccessSelf,
+            now,
+        )
+    {
+        return None;
+    }
+    let request = linked_join(&state.access_queue, sub)?;
+    let operation = request
+        .last_operation_id
+        .as_ref()
+        .and_then(|key| {
+            state.entry.operations.get(key).filter(|op| {
+                op.id == *key
+                    && op.tenant_id == request.tenant_id
+                    && op.resource_id == request.resource_id
+                    && op.local_decision_ref.as_ref() == Some(&request.id)
+                    && op.decision_version == request.version
+            })
+        })
+        .map(|op| op.state.as_str());
+    Some(json!({
+        "state": request.state.as_str(),
+        "reason": if request.state == AccessRequestState::Declined {request.decision_reason.as_deref()} else {None},
+        "operation": operation,
+        "observation": entry_bridge::observe_telegram_presence(&state.entry,&request.tenant_id,&request.resource_id,subject),
     }))
 }

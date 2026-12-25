@@ -586,6 +586,10 @@ pub(crate) fn dispatch_onboarding_contract(
                 if view == Some("EDITOR") {
                     return review::attach(state, ctx, req_val, outcome);
                 }
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                if view == Some("SELF") {
+                    return Ok(review::attach_join_status(state, ctx, outcome));
+                }
                 Ok(outcome)
             }
         }
