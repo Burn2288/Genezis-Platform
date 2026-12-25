@@ -48,11 +48,29 @@ function isVersionConflictCode(code: string): boolean {
   );
 }
 
-export function PlansView(props: PortalScreenProps) {
-  return <ScopedPlans key={JSON.stringify([props.activeTenantId, props.subjectId])} {...props} />;
+type PlansProps = PortalScreenProps & {
+  // Display hint from trusted server policy only. Mutation rechecks live admission.
+  readonly ftTestAdmission?: { readonly tenantId: string; readonly ownershipEpoch: number };
+};
+
+function testPlanId({ activeTenantId: id, ftTestAdmission: admission }: PlansProps) {
+  if (id === "proj-alpha") return "pol-alpha-plan";
+  if (id === "proj-beta") return "pol-beta-plan";
+  if (admission?.tenantId !== id || !Number.isSafeInteger(admission.ownershipEpoch) ||
+      admission.ownershipEpoch < 1 || !/^ft-project-[0-9a-f]{32}$/.test(id)) return null;
+  return `pol-${id}-plan`;
 }
 
-type CardPlanProps = PortalScreenProps & {
+function planScope(props: PlansProps, owner?: string) {
+  return JSON.stringify([props.activeTenantId, props.subjectId, owner,
+    props.ftTestAdmission?.tenantId, props.ftTestAdmission?.ownershipEpoch]);
+}
+
+export function PlansView(props: PlansProps) {
+  return <ScopedPlans key={planScope(props)} {...props} />;
+}
+
+type CardPlanProps = PlansProps & {
   readonly cardSubjectId: string;
   readonly ownedProjectId: string;
 };
@@ -62,9 +80,9 @@ type CardPlanProps = PortalScreenProps & {
 export function UserCardTestPlan(props: CardPlanProps) {
   const { locale, activeTenantId, ownedProjectId, subjectId, cardSubjectId } = props;
   const [opened, setOpened] = useState<string | null>(null);
-  const scope = JSON.stringify([subjectId, activeTenantId, cardSubjectId]);
+  const scope = planScope(props, cardSubjectId);
   if (!subjectId || !cardSubjectId?.trim() || cardSubjectId.trim() !== cardSubjectId ||
-      ownedProjectId !== activeTenantId || !["proj-alpha", "proj-beta"].includes(activeTenantId) ||
+      ownedProjectId !== activeTenantId || !testPlanId(props) ||
       !props.permittedActions.includes("portal.plan.read") ||
       !props.permittedActions.includes("portal.plan.manage")) {
     return null;
@@ -82,7 +100,7 @@ export function UserCardTestPlan(props: CardPlanProps) {
   );
 }
 
-function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: string }) {
+function ScopedPlans(props: PlansProps & { readonly cardSubjectId?: string }) {
   const { locale, activeTenantId, subjectId } = props;
   const { translateErrorCode } = useI18n();
   const copy = PORTAL_COPY[locale];
@@ -202,8 +220,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
   }, [loadWorkspace]);
 
   const plan = projection?.entitlements;
-  const fixture = activeTenantId === "proj-alpha" ? "pol-alpha-plan" :
-    activeTenantId === "proj-beta" ? "pol-beta-plan" : null;
+  const fixture = testPlanId(props);
   const initial = plan?.last_change_reason === null && plan.plan_tier === "FREE";
   const owner = props.cardSubjectId;
   const reason = owner ? (initial ? "TEST_CARD_ASSIGN" : "TEST_CARD_CHANGE")

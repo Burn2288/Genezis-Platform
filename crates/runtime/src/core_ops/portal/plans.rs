@@ -584,6 +584,20 @@ pub fn handle_plan_change(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    handle_plan_change_with_ft_admission(authority, mgmt, step_up, portal, ctx, req_val, None)
+}
+
+/// Trusted dispatch only. Resolve the exact test tenant and ownership epoch
+/// from current server policy on every request, never from request fields.
+pub(crate) fn handle_plan_change_with_ft_admission(
+    authority: &AuthorityState,
+    mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
+    portal: &mut PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+    admitted: Option<(&str, u64)>,
+) -> Result<PortalOutcome, PortalError> {
     ensure_not_bootstrap(ctx)?;
     let req: PlanChangeRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| PortalError::invalid_request("INVALID_PLAN_CHANGE_REQUEST"))?;
@@ -621,6 +635,26 @@ pub fn handle_plan_change(
         PortalCapability::PortalPlanManage,
     )?;
 
+    let card = matches!(clean_reason.as_str(), "TEST_CARD_ASSIGN" | "TEST_CARD_CHANGE");
+    let test = card || matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_PLAN_CHANGE");
+    let ft = tenant_id.starts_with("ft-project-");
+    if ft && test {
+        let suffix = &tenant_id["ft-project-".len()..];
+        let active = authority.projects.get(&tenant_id).is_some_and(|project| {
+            project.id == tenant_id && project.ownership_epoch > 0
+                && project.status == crate::authority::model::ProjectStatus::Active
+                && admitted == Some((tenant_id.as_str(), project.ownership_epoch))
+        });
+        if !active || suffix.len() != 32
+            || !suffix.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        {
+            return Err(PortalError::forbidden("TEST_PLAN_ONLY"));
+        }
+        authz::require_session_portal_capability(
+            authority, portal, ctx, &tenant_id, PortalCapability::PortalPlanRead,
+        )?;
+    }
+
     // Pre-mutation idempotency replay check (before consuming Step-Up proof).
     let canonical_payload = json!({
         "tenant_id": tenant_id,
@@ -648,12 +682,10 @@ pub fn handle_plan_change(
     };
     let plan_id = plan_snapshot.plan_id.clone();
 
-    // Test assignment uses only the two existing DEV-36 fixtures. A fallback
-    // FREE snapshot, a tenant prefix or a disabled payment flag is insufficient.
-    let card = matches!(clean_reason.as_str(), "TEST_CARD_ASSIGN" | "TEST_CARD_CHANGE");
-    let test = card || matches!(clean_reason.as_str(), "TEST_PLAN_ASSIGN" | "TEST_PLAN_CHANGE");
     let target = if test {
+        let ft_plan_id = format!("pol-{tenant_id}-plan");
         let fixture = match tenant_id.as_str() {
+            _ if ft => ft_plan_id.as_str(),
             "proj-alpha" => super::model::SEED_PLAN_ALPHA_ID,
             "proj-beta" => super::model::SEED_PLAN_BETA_ID,
             _ => return Err(PortalError::forbidden("TEST_PLAN_ONLY")),
@@ -905,6 +937,52 @@ mod tests {
                 approval_id: None,
             },
         );
+    }
+
+    #[test]
+    fn ft_test_plan_requires_live_admission_and_existing_grants() {
+        let (mut authority, mut mgmt, mut step_up, mut portal) = seeded();
+        let id = "ft-project-0123456789abcdef0123456789abcdef";
+        init_new_ft_plan(&mut portal, &authority, id, NOW).unwrap();
+        let mut project = authority.projects["proj-alpha"].clone();
+        project.id = id.into();
+        authority.projects.insert(id.into(), project);
+        let ctx = make_ctx(OWNER_ID, "STANDARD", NOW);
+        // Reuse the synthetic manager's fixture permissions in the test only.
+        let caps = portal.capabilities[&PortalState::cap_key("proj-alpha", OWNER_ID)].clone();
+        portal.capabilities.insert(PortalState::cap_key(id, OWNER_ID), caps);
+        for (proof, reason, tier, version) in [
+            ("ft-assign", "TEST_PLAN_ASSIGN", "PRO", 1),
+            ("ft-change", "TEST_CARD_CHANGE", "FREE", 2),
+        ] {
+            mint_step_up_proof(&mut mgmt, proof, OWNER_ID, id, NOW);
+            let owner = if version == 2 { format!("-owner-{OWNER_ID}") } else { String::new() };
+            mgmt.proofs.get_mut(proof).unwrap().intent_target_id =
+                Some(format!("pol-{id}-plan-{reason}-{tier}-v{version}{owner}"));
+            let req = json!({
+                "request_id":format!("req-{proof}"), "scope":{"kind":"TENANT","tenant_id":id},
+                "input":{"target_plan":tier,"reason_code":reason}, "expected_version":version,
+                "idempotency_key":format!("idem-{proof}"), "security_references":{"proof_id":proof}
+            });
+            let before = portal.clone();
+            for admission in [None, Some(("proj-alpha", 1)), Some((id, 2))] {
+                let err = handle_plan_change_with_ft_admission(
+                    &authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req, admission,
+                ).unwrap_err();
+                assert_eq!(err.status, 403);
+                assert_eq!(portal, before);
+            }
+            let mut denied = portal.clone();
+            denied.capabilities.get_mut(&PortalState::cap_key(id, OWNER_ID)).unwrap()
+                .remove(&PortalCapability::PortalPlanManage);
+            assert_eq!(handle_plan_change_with_ft_admission(
+                &authority, &mut mgmt, &mut step_up, &mut denied, &ctx, &req, Some((id, 1)),
+            ).unwrap_err().status, 403);
+            assert!(handle_plan_change_with_ft_admission(
+                &authority, &mut mgmt, &mut step_up, &mut portal, &ctx, &req, Some((id, 1)),
+            ).unwrap().mutated);
+            assert_eq!(portal.plans[id].tier.as_str(), tier);
+        }
     }
 
     #[test]
