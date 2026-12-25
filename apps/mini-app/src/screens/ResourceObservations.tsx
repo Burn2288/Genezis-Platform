@@ -22,13 +22,15 @@ export function ResourceObservations({ resources }: {
           item.evidence_id?.trim() && item.provider_chat_id?.trim() &&
           item.reason_code === "LIVE_TELEGRAM_ADMIN_OBSERVED" &&
           (item.state === "VERIFIED" || item.state === "ACTIVE");
-        const group = item.resource_type === "GROUP";
+        const kind = item.resource_type === "GROUP" ? (ru ? "Группа" : "Group")
+          : item.resource_type === "CHANNEL" ? (ru ? "Канал" : "Channel")
+          : (ru ? "Ресурс" : "Resource");
         return (
           <article key={item.resource_id} className="at-box stack-sm"
             style={{ padding: 12, overflowWrap: "anywhere" }}>
             <strong>{item.name}</strong>
             <span>
-              {group ? (ru ? "Группа" : "Group") : (ru ? "Канал" : "Channel")}
+              {kind}
               {item.role === "PRIMARY" && (ru ? " · Основной ресурс" : " · Primary")}
             </span>
             <small>{observed
@@ -65,8 +67,8 @@ export function ProjectResources({ tenantId, communityId }: ResourcesPanelProps)
     <section className="stack-md" data-testid="resources-panel">
       <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
       <p>{ru
-        ? "Здесь показаны сохранённые сведения. Для подключения и проверки основной группы используйте мастер выше."
-        : "These are saved results. Use the wizard above to connect and check the primary group."}</p>
+        ? "Здесь видны последние сохранённые проверки. Обновление списка не запрашивает права у Telegram."
+        : "These are saved checks. Refreshing the list does not query Telegram for permissions."}</p>
       <button type="button" className="setup-tab" disabled={items === undefined}
         onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
