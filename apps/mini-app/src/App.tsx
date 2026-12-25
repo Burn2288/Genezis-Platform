@@ -739,7 +739,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       screen = <MemberApplicantHome {...sharedRoleProps} mode="applicant" />;
       break;
     case "settings":
-      screen = <SettingsView onBack={handleBack} />;
+      screen = <SettingsView onBack={session.operatorUI ? undefined : handleBack} />;
       break;
     case "reentry":
       screen = (

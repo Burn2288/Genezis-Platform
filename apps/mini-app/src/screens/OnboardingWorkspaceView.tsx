@@ -129,6 +129,7 @@ function resolveInitialCommunity(initialCommunityId?: string): string {
  * choice IDs, `other_text`, or `accepted_rules` to `localStorage`/`sessionStorage`.
  */
 export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
+  const en = useI18n().locale === "en";
   const session = useSession();
   const home = useHome();
   if (!session.operatorUI) return <LegacyWorkspace {...props} />;
@@ -151,7 +152,7 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
     project.community_id !== community.community_id ||
     project.community_id !== props.initialCommunityId
   )
-    return <p>Сначала выберите доступное сообщество.</p>;
+    return <p>{en ? "Choose an available community first." : "Сначала выберите доступное сообщество."}</p>;
 
   const canEdit = props.onNavigateForms && (
     home.hasPermittedAction("CR-04.form.versions.list.v1") ||
@@ -165,28 +166,28 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
     return (
       <section className="at-box">
         <h1>{community.name}</h1>
-        <p>{community.description}</p>
+        {community.description && <p>{community.description}</p>}
         {community.publication_state === "PUBLISHED" && rules ? (
           <>
-            <h2>Правила сообщества</h2>
+            <h2>{en ? "Community rules" : "Правила сообщества"}</h2>
             <p style={{ whiteSpace: "pre-wrap" }}>
               {parseFormText(rules)?.rules_body ?? rules}
             </p>
           </>
         ) : (
-          <p>Правила пока не опубликованы.</p>
+          <p>{en ? "The rules haven’t been published yet." : "Правила пока не опубликованы."}</p>
         )}
-        {!unpublished && <button onClick={props.onNavigateOnboarding}>Моя анкета</button>}
-        {canEdit && <button onClick={props.onNavigateForms}>Формы</button>}
+        {!unpublished && <button onClick={props.onNavigateOnboarding}>{en ? "My application" : "Моя анкета"}</button>}
+        {canEdit && <button onClick={props.onNavigateForms}>{en ? "Forms" : "Формы"}</button>}
       </section>
     );
   }
   if (unpublished) return (
     <section className="at-box">
-      <h1>Моя анкета</h1>
-      <p>В сообществе «{community.name}» анкета пока не опубликована.</p>
-      {canEdit && <button onClick={props.onNavigateForms}>Настроить форму</button>}
-      <button onClick={() => void home.refreshHome()}>Обновить</button>
+      <h1>{en ? "My application" : "Моя анкета"}</h1>
+      <p>{en ? `The application form for ${community.name} hasn’t been published yet.` : `В сообществе «${community.name}» анкета пока не опубликована.`}</p>
+      {canEdit && <button onClick={props.onNavigateForms}>{en ? "Set up form" : "Настроить форму"}</button>}
+      <button onClick={() => void home.refreshHome()}>{en ? "Refresh" : "Обновить"}</button>
     </section>
   );
   return (
@@ -515,6 +516,7 @@ function PersonalApplication({
   community: HomeReadResult;
 }) {
   const home = useHome();
+  const en = useI18n().locale === "en";
   const scope = { kind: "TENANT" as const, tenant_id: tenant };
   const community_id = community.community_id;
   const [self, setSelf] = useState<OnboardingSelfProjection | null>(null);
@@ -658,18 +660,18 @@ function PersonalApplication({
       throw Error();
     setSelf({ ...self, version: result.version, state: result.state });
     if (submit) setForm(null);
-    else notify("Черновик сохранён.");
+    else notify("saved");
   }
 
   const content = form && parseFormText(form.rules_text);
   return (
     <section className="at-box">
-      <h1>Моя анкета</h1>
+      <h1>{en ? "My application" : "Моя анкета"}</h1>
       <p>{community.name}</p>
       {error ? (
         <div role="alert">
-          <p>Не удалось проверить анкету. Обновите данные сообщества.</p>
-          <button onClick={() => void home.refreshHome()}>Обновить</button>
+          <p>{en ? "Couldn’t check your application. Refresh the community details." : "Не удалось проверить анкету. Обновите данные сообщества."}</p>
+          <button onClick={() => void home.refreshHome()}>{en ? "Refresh" : "Обновить"}</button>
         </div>
       ) : content && form ? (
         <>
@@ -693,7 +695,7 @@ function PersonalApplication({
             ))}
             {selected?.kind === "OTHER" && (
               <label>
-                Уточните ответ
+                {en ? "Tell us more" : "Уточните ответ"}
                 <input
                   value={other}
                   onChange={(e) => {
@@ -704,7 +706,7 @@ function PersonalApplication({
               </label>
             )}
             {invalid && (
-              <p role="alert">Введите обычный текст до 120 символов.</p>
+              <p role="alert">{en ? "Use plain text, up to 120 characters." : "Введите обычный текст до 120 символов."}</p>
             )}
             <p style={{ whiteSpace: "pre-wrap" }}>{content.rules_body}</p>
             <label className="at-choice">
@@ -716,37 +718,37 @@ function PersonalApplication({
                   notify("");
                 }}
               />
-              Принимаю правила сообщества
+              {en ? "I accept the community rules" : "Принимаю правила сообщества"}
             </label>
           </fieldset>
           <button
             disabled={busy || invalid || !selected}
             onClick={() => void run(() => save(false))}
           >
-            Сохранить черновик
+            {en ? "Save draft" : "Сохранить черновик"}
           </button>
           <button
             disabled={busy || invalid || !selected || !accepted}
             onClick={() => void run(() => save(true))}
           >
-            Отправить анкету
+            {en ? "Submit application" : "Отправить анкету"}
           </button>
-          {notice && <p role="status">{notice}</p>}
+          {notice && <p role="status">{en ? "Draft saved." : "Черновик сохранён."}</p>}
         </>
       ) : !self ? (
-        <p role="status">Проверяем анкету…</p>
+        <p role="status">{en ? "Checking your application…" : "Проверяем анкету…"}</p>
       ) : self.state === "SUBMITTED" ? (
-        <p role="status">Анкета отправлена.</p>
+        <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
       ) : community.publication_state === "PUBLISHED" &&
         community.rules &&
         (start || resume) ? (
         <button disabled={busy} onClick={() => void run(open)}>
-          {resume ? "Продолжить анкету" : "Начать анкету"}
+          {en ? (resume ? "Resume application" : "Start application") : (resume ? "Продолжить анкету" : "Начать анкету")}
         </button>
       ) : (
         <>
-          <p>Сейчас заполнение анкеты недоступно.</p>
-          <button onClick={() => void home.refreshHome()}>Обновить</button>
+          <p>{en ? "Applications are currently unavailable." : "Сейчас заполнение анкеты недоступно."}</p>
+          <button onClick={() => void home.refreshHome()}>{en ? "Refresh" : "Обновить"}</button>
         </>
       )}
     </section>
