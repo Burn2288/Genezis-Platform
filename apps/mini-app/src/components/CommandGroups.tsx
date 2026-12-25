@@ -109,6 +109,7 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
         <Editor
           key={JSON.stringify([sessionKey, group.target])}
           target={group.target}
+          groupLabel={group.label}
           bot={group.bot}
           scope={sessionKey}
           observable={
@@ -132,12 +133,14 @@ const actions = {
 };
 const date = (n: number) => new Date(n * 1000).toLocaleString("ru-RU");
 function Editor({
+  groupLabel,
   target,
   bot,
   scope,
   observable,
 }: {
   target: Target;
+  groupLabel: string;
   bot: string;
   scope: string;
   observable: boolean;
@@ -217,7 +220,9 @@ function Editor({
       flight.current = null;
     };
   }, []);
-  const deliveries = data?.operations.filter((e) => e.op === "reply") ?? [];
+  const deliveries = data?.operations
+    .filter((e) => e.op === "reply")
+    .sort((a, b) => b.at - a.at) ?? [];
   return (
     <>
       <section className="at-box ft-command">
@@ -402,10 +407,12 @@ function Editor({
       )}
       {data && (
         <section className="at-box ft-command">
-          <h2>Доставка ответов</h2>
+          <h2>История обработки команд</h2>
+          <p>{groupLabel}</p>
+          <small>Сначала новые вызовы. Журнал показывает только зарегистрированные события.</small>
           {!deliveries.length && (
             <p>
-              Данных о доставке пока нет. После вызова команды проверьте журнал.
+              Для выбранной группы пока нет записей об обработке команд.
             </p>
           )}
           {deliveries.map((e) => (
@@ -416,11 +423,20 @@ function Editor({
               <b data-phase={e.status}>
                 {e.status === "SUCCESS"
                   ? `Доставлено · сообщение №${e.message_id}`
-                  : e.status === "PENDING"
-                    ? "Ожидаем подтверждения"
-                    : "Доставка не подтверждена"}
+                  : e.status === "REFUSED_DISABLED"
+                    ? "Отказ · команда отключена"
+                    : e.status === "PENDING"
+                      ? "Ожидаем подтверждения"
+                      : "Доставка не подтверждена · UNKNOWN"}
               </b>
-              <small>{date(e.finished_at ?? e.at)}</small>
+              {e.status === "REFUSED_DISABLED" && <p>Бот не отправлял ответ на этот вызов.</p>}
+              {e.status === "UNKNOWN" && (
+                <p>Ответ мог дойти. Проверьте группу перед повторным вызовом.</p>
+              )}
+              <small>Начало обработки · {date(e.at)}</small>
+              {e.finished_at !== null && e.status !== "REFUSED_DISABLED" && (
+                <small>Результат записан · {date(e.finished_at)}</small>
+              )}
             </article>
           ))}
           <h2>История изменений</h2>
