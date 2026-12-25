@@ -298,6 +298,10 @@ pub fn handle_migration_step(
         return Err(MigrationError::invalid_state("MIGRATION_PLAN_NOT_RUNNING"));
     }
 
+    if ctx.now_secs < plan_snapshot.notice_at || ctx.now_secs >= plan_snapshot.deadline_at {
+        return Err(MigrationError::invalid_state("MIGRATION_OUTSIDE_DISPATCH_WINDOW"));
+    }
+
     // Explicit enforcement authorization guard: Enforcing phase is blocked unless authorized.
     if req.input.advance_phase == Some(MigrationPhase::Enforcing)
         && !plan_snapshot.enforcement_authorized
@@ -338,23 +342,33 @@ pub fn handle_migration_step(
 
     // Collect deterministic cohort items strictly from this plan's committed snapshot
     // (ordinal > last_committed_ordinal, state == Pending, never UnverifiedUnknown).
-    let selected_cohort_ids: Vec<String> = migration
-        .cohorts_for_plan(&plan_snapshot.migration_id)
-        .into_iter()
-        .filter(|c| {
-            c.tenant_id == tenant_id
-                && c.snapshot_ordinal > plan_snapshot.last_committed_ordinal
-                && c.state == CohortItemState::Pending
-                && !is_unverified_candidate(
-                    migration,
-                    &tenant_id,
-                    &plan_snapshot.resource_id,
-                    &c.subject_id,
-                )
+    let snapshot = migration.cohorts_for_plan(&plan_snapshot.migration_id);
+    if snapshot.len() as u64 != plan_snapshot.known_count
+        || plan_snapshot.last_committed_ordinal > plan_snapshot.known_count
+        || snapshot.iter().enumerate().any(|(i, c)| {
+            c.tenant_id != tenant_id || c.snapshot_ordinal != i as u64 + 1
+                || (c.state == CohortItemState::Pending &&
+                    (c.snapshot_ordinal <= plan_snapshot.last_committed_ordinal || c.operation_id.is_some()))
         })
+    {
+        return Err(MigrationError::invalid_state("MIGRATION_CURSOR_MISMATCH"));
+    }
+    let selected_cohort_ids: Vec<String> = snapshot.into_iter()
+        .filter(|c| c.snapshot_ordinal > plan_snapshot.last_committed_ordinal
+            && c.state == CohortItemState::Pending)
         .take(batch_size)
         .map(|c| c.cohort_id.clone())
         .collect();
+
+    if selected_cohort_ids.is_empty() && req.input.advance_phase.is_none() {
+        return Err(MigrationError::invalid_state("MIGRATION_NO_PENDING_WORK"));
+    }
+    // Never advance past a temporarily ineligible row and lose it on resume.
+    if selected_cohort_ids.iter().any(|id| is_unverified_candidate(
+        migration, &tenant_id, &plan_snapshot.resource_id, &migration.cohorts[id].subject_id,
+    )) {
+        return Err(MigrationError::invalid_state("MIGRATION_CANDIDATE_UNVERIFIED"));
+    }
 
     let mut processed_cohort_ids: Vec<String> = Vec::with_capacity(selected_cohort_ids.len());
     let mut created_operation_ids: Vec<String> = Vec::with_capacity(selected_cohort_ids.len());
