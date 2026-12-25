@@ -12,7 +12,7 @@
  * `FORBIDDEN` / `OFFLINE_LIMITED` handling, and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isApiError } from "../api/client";
+import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import {
   assignSupportTicket,
   closeSupportTicket,
@@ -240,13 +240,68 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
   );
 }
 
-function SupportSchedule({tenant, community, disabled}: {
+type ProjectHours = SupportHoursWire & {
+  days?: number;
+  start?: string;
+  end?: string;
+  policy_version?: number;
+  window_state?: "OPEN" | "CLOSED" | "UNAVAILABLE";
+  next_window_start?: number | null;
+};
+
+const zones = Array.from({length: 105}, (_, i) => {
+  const n = (i - 48) * 15;
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `UTC${n < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(n) / 60))}:${pad(Math.abs(n) % 60)}`;
+});
+
+function HoursEditor({hours, ru, disabled, save}: {
+  hours?: ProjectHours;
+  ru: boolean;
+  disabled: boolean;
+  save: (input: Record<string, unknown>) => void;
+}) {
+  const [days, setDays] = useState(hours?.days ?? 31);
+  const [start, setStart] = useState(hours?.start ?? "07:00");
+  const [end, setEnd] = useState(hours?.end ?? "15:00");
+  const labels = ru ? "Пн Вт Ср Чт Пт Сб Вс" : "Mon Tue Wed Thu Fri Sat Sun";
+  return <form onSubmit={event => {
+    event.preventDefault();
+    const timezone = new FormData(event.currentTarget).get("zone");
+    save({days, start, end, timezone, owner_on_duty: true});
+  }}>
+    <fieldset disabled={disabled} style={{minWidth: 0, display: "grid", gap: 10}}>
+      <legend>{ru ? "Часы поддержки проекта" : "Project support hours"}</legend>
+      <div style={{display:"flex", flexWrap:"wrap", gap:10}}>
+        {labels.split(" ").map((label, i) => <label key={i}>
+          <input type="checkbox" checked={Boolean(days & (1 << i))}
+            onChange={() => setDays(days ^ (1 << i))} /> {label}
+        </label>)}
+      </div>
+      <label>{ru ? "Начало" : "Start"} <input required type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
+      <label>{ru ? "Конец" : "End"} <input required type="time" value={end} onChange={e => setEnd(e.target.value)} /></label>
+      <label>{ru ? "Часовой пояс (фиксированный)" : "Time zone (fixed)"}
+        <select name="zone" defaultValue={hours && zones.includes(hours.timezone) ? hours.timezone : "UTC+00:00"}>
+          {zones.map(zone => <option key={zone}>{zone}</option>)}
+        </select>
+      </label>
+      <label><input required type="checkbox" /> {ru ? "Я дежурю в эти часы" : "I cover these hours"}</label>
+      {(!days || start >= end) && <span>{ru ? "Выберите дни и интервал в пределах суток" : "Choose days and a same-day interval"}</span>}
+      <button className="at-link" disabled={!days || !start || start >= end}>{ru ? "Сохранить график" : "Save hours"}</button>
+    </fieldset>
+  </form>;
+}
+
+function SupportSchedule({tenant, community, disabled, editable}: {
+  editable: boolean;
   tenant: string;
   community: string;
   disabled: boolean;
 }) {
   const ru = useI18n().locale === "ru";
-  const [state, setState] = useState<"idle" | "loading" | "missing" | "failed" | SupportHoursWire>("idle");
+  const [state, setState] = useState<"idle" | "loading" | "missing" | "failed" | ProjectHours>("idle");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
@@ -254,6 +309,7 @@ function SupportSchedule({tenant, community, disabled}: {
     if (disabled || request.current) return;
     const controller = new AbortController();
     request.current = controller;
+    setError(false);
     setState("loading");
     try {
       // The portal summary may contain defaults. Only use an explicit schedule.
@@ -278,11 +334,36 @@ function SupportSchedule({tenant, community, disabled}: {
     }
   }
 
+  const hours = typeof state === "object" ? state : undefined;
+  async function save(input: Record<string, unknown>) {
+    if (request.current || disabled || !editable) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setSaving(true);
+    try {
+      const {result} = await callContract<{community_id:string; policy_version:number}>(
+        "FT.support.schedule.v1", {
+          request_id: newRequestId("req-hours"), scope: {kind:"TENANT", tenant_id:tenant},
+          idempotency_key: newIdempotencyKey("idem-hours"), expected_version: hours?.policy_version ?? 0,
+          input: {...input, community_id:community},
+        }, {mutation:true, signal:controller.signal});
+      if (result.community_id !== community || !Number.isSafeInteger(result.policy_version) ||
+          result.policy_version <= (hours?.policy_version ?? 0)) throw new Error();
+    } catch {
+      setError(true);
+      return;
+    } finally {
+      request.current = null;
+      setSaving(false);
+    }
+    if (!controller.signal.aborted) await read();
+  }
+
   const label = ru ? "График поддержки" : "Support hours";
   return (
     <section className="at-schedule" data-testid="support-schedule" aria-label={label}>
       <button className="at-link" data-testid="support-schedule-open"
-        type="button" disabled={disabled || state === "loading"} onClick={() => void read()}>
+        type="button" disabled={disabled || saving || state === "loading"} onClick={() => void read()}>
         {state === "failed" ? (ru ? "Повторить загрузку графика" : "Retry loading hours") : label}
         <span aria-hidden="true">{state === "idle" ? "›" : state === "loading" ? "…" : "↻"}</span>
       </button>
@@ -294,15 +375,22 @@ function SupportSchedule({tenant, community, disabled}: {
         )}
         {typeof state === "object" && (
           <div className="at-hours">
-            <strong>{state.available_now
+            <strong>{state.window_state === "UNAVAILABLE" ? (ru ? "Часы поддержки уточняются" : "Hours unconfirmed")
+              : state.window_state === "OPEN" ? (ru ? "Сейчас рабочее время" : "Within support hours")
+              : state.available_now
               ? (ru ? "Сейчас на связи" : "Available now")
               : (ru ? "Сейчас вне рабочего времени" : "Outside support hours")}</strong>
             <p>{state.schedule_label} · {state.timezone}</p>
-            <p>{ru ? "Срок ответа" : "Response time"} · {state.response_sla_minutes} {ru ? "мин" : "min"}</p>
+            {state.window_state === "CLOSED" && typeof state.next_window_start === "number" &&
+              <p>{ru ? "Следующее открытие" : "Next opening"} · {new Date(state.next_window_start * 1000).toLocaleString(ru ? "ru" : "en", {timeZoneName:"short"})}</p>}
+            {state.response_sla_minutes > 0 && <p>{ru ? "Срок ответа" : "Response time"} · {state.response_sla_minutes} {ru ? "мин" : "min"}</p>}
             {state.non_urgent_notice && <p>{state.non_urgent_notice}</p>}
           </div>
         )}
       </div>
+      {error && <p role="alert">{ru ? "Сохранение не подтверждено. Обновите график." : "Save unconfirmed. Reload hours."}</p>}
+      {editable && (state === "missing" || hours) &&
+        <HoursEditor hours={hours} ru={ru} disabled={disabled || saving || error} save={save} />}
     </section>
   );
 }
@@ -1081,7 +1169,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           feedback && <p role="status">{feedback}</p>
         )}
         {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
-          <SupportSchedule tenant={activeTenantId} community={props.communityId} disabled={disabled} />
+          <SupportSchedule editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
         {activeTenantId.startsWith("ft-project-") && <ProjectFAQ />}
         <div className="at-box">

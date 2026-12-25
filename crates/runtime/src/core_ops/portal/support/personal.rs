@@ -195,7 +195,7 @@ pub(crate) fn dispatch_personal(
     )?;
     let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
     // verify_personal checks the home project and its community in this UOW.
-    let can_read_hours = matches!(command, PROJECTION | AVAILABILITY)
+    let can_read_hours = matches!(command, PROJECTION | AVAILABILITY | schedule::SAVE)
         && policy::authorize(
             &state.authority,
             actor,
@@ -222,7 +222,21 @@ pub(crate) fn dispatch_personal(
         expected_version: None,
         security_references: None,
     };
-    author.dispatch(command, &mut state.portal, &ctx, req)
+    if command == schedule::SAVE {
+        if !can_read_hours {
+            return Err(denied());
+        }
+        return schedule::save(&mut state.portal, &ctx, req, tenant, &home.community_id);
+    }
+    let mut out = author.dispatch(command, &mut state.portal, &ctx, req)?;
+    if command == PROJECTION && can_read_hours {
+        out.envelope["result"]["permitted_actions"] =
+            json!(["portal.support.self", "portal.support.read", "portal.support.schedule"]);
+    } else if command == AVAILABILITY {
+        let hours = state.portal.support_hours.get(&home.community_id).ok_or_else(denied)?;
+        out.envelope["result"] = schedule::project(&state.authority, &state.portal, hours, now);
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

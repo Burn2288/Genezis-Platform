@@ -32,6 +32,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     mode = 'ready'
     writes = []
     availability = []
+    saved = {}
     schedule_mode = None
     projection_label = 'Архивный график'
     live_label = 'Вт–Чт 09:15–16:45'
@@ -91,12 +92,24 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                            hours=dict(community_id=community, available_now=False, schedule_label=projection_label,
                                       timezone='UTC', response_sla_minutes=83),
                            tickets=tickets, appealable_restrictions=[], op_cases=[], jit_grants=[]))
+        if path == '/v2/contracts/FT.support.schedule.v1':
+            q = route.request.post_data_json
+            assert 'portal.support.schedule' in rights and q['idempotency_key']
+            assert q['expected_version'] == 0 and q['scope'] == dict(kind='TENANT', tenant_id=tenant)
+            assert q['input'] == dict(community_id=community, start='08:30', end='15:00', days=31,
+                                      owner_on_duty=True, timezone='UTC+03:00')
+            saved.update(q['input'], policy_version=10, window_state='CLOSED', available_now=False,
+                         schedule_label='Mo,Tu,We,Th,Fr 08:30–15:00', next_window_start=1800000000,
+                         response_sla_minutes=0, non_urgent_notice='')
+            return ok(dict(community_id=community, policy_version=10))
         if path == '/v2/contracts/CR-11.ticket.get_availability.v1':
             availability.append(schedule_mode)
             q = route.request.post_data_json
             assert personal and 'portal.support.read' in rights
             assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
             assert q['input'] == dict(community_id=community)
+            if saved:
+                return ok(saved)
             if schedule_mode == 'missing':
                 return route.fulfill(status=404, json=dict(code='NOT_FOUND', retryable=False))
             if schedule_mode == 'offline':
@@ -344,6 +357,25 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             check_source()
             availability.clear()
         print('PASS personal support schedule', width)
+
+    rights.append('portal.support.schedule')
+    open_help()
+    opener.click()
+    schedule.get_by_label('Начало').fill('08:30')
+    schedule.locator('select').select_option('UTC+03:00')
+    schedule.get_by_label('Я дежурю в эти часы').check()
+    schedule.get_by_text('Сохранить график').click()
+    expect(schedule).to_contain_text('Следующее открытие')
+    assert len(availability) == 2
+    availability.clear()
+    rights.remove('portal.support.schedule')
+    open_help()
+    opener.click()
+    expect(schedule).to_contain_text('08:30–15:00 · UTC+03:00')
+    expect(schedule).to_contain_text('Сейчас вне рабочего времени')
+    expect(schedule.locator('form')).to_have_count(0)
+    check_source()
+    print('PASS owner write, readback and read-only schedule')
 
 assert not calls, calls
 assert not errors, errors
