@@ -133,6 +133,7 @@ export type ProjectEntry = {
 };
 
 export function PersonalProjects({
+  managementLink,
   home,
   onDraftSelection,
   setup,
@@ -145,6 +146,7 @@ export function PersonalProjects({
   shared,
 }: {
   onDraftSelection?: (name: string | null) => void;
+  managementLink?: (projectId: string, communityId: string) => ReactNode;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string };
   setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
@@ -486,6 +488,7 @@ export function PersonalProjects({
         </button>
         <section className="at-box">
           <h2>{selected.name}</h2>
+          {ready && guided && !busy && managementLink?.(selected.project_id, selected.community_id)}
           {!guided && selected.state === "ACTIVE" && (
             <>
               <p role="status">

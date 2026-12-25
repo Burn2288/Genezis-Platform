@@ -67,7 +67,7 @@ def check(browser, width):
             assert op == 'activate' and target == workspace['selected_project_id'] == A
             return ok(dict(workspace, project_id=A, activation_operation_id='fixture'))
         if 'home.context' in path:
-            # The legacy context still knows only A, even after switching to B.
+            # The tenant session remains on A even when the personal selection is B.
             return ok(dict(subject_id='owner', active_project_id=A, active_community_id=COMMUNITY,
                            projects=[dict(active, presentation_role='OWNER', default_locale='ru'),
                                      dict(draft, presentation_role='MEMBER', default_locale='ru')]))
@@ -108,6 +108,8 @@ def check(browser, width):
         activate = main.get_by_role('button', name='Активировать проект', exact=True)
         expect(activate).to_be_visible()
         expect(activate).to_be_enabled()
+        manage = main.get_by_role('button', name='Управление проектом', exact=True)
+        expect(manage).to_have_count(0)
         if main.get_by_role('button', name='Следующий шаг').count():
             errors.append('B: Следующий шаг')
         if main.get_by_role('progressbar').count():
@@ -132,6 +134,11 @@ def check(browser, width):
         with page.expect_response(lambda r: 'FT.projects' in r.url and r.request.post_data_json['op'] == 'activate'):
             row(CLUB).click()
         page.wait_for_load_state('networkidle')
+        assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
+        expect(manage).to_be_visible()
+        manage.click()
+        expect(main.get_by_role('heading', name=CLUB, exact=True)).to_be_visible()
+        expect(main.get_by_role('button', name='Команда', exact=True)).to_be_visible()
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         navigate('Профиль')
         expect(main.get_by_role('button', name=CLUB, exact=True)).to_be_visible()

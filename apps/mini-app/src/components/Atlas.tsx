@@ -56,6 +56,7 @@ const messages = {
     application: "Анкета",
     spaces: "Пространства",
     management: "Управление",
+    manageProject: "Управление проектом",
     projectSettings: "Настройки проекта",
     advancedSettings: "Дополнительные настройки",
     team: "Команда",
@@ -118,6 +119,7 @@ const messages = {
     application: "Application",
     spaces: "Workspaces",
     management: "Management",
+    manageProject: "Manage project",
     projectSettings: "Project settings",
     advancedSettings: "Advanced settings",
     team: "Team",
@@ -570,6 +572,12 @@ function AtlasContent({
           onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
           onActivated={home.selectProject}
+          managementLink={(id, communityId) =>
+            manage && active?.state === "ACTIVE" &&
+            active.project_id === id && active.community_id === communityId
+              ? link("workspace", copy.manageProject)
+              : null
+          }
           create={kind === "create"}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
