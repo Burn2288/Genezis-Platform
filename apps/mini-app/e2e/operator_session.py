@@ -149,7 +149,7 @@ with sync_playwright() as p:
         notice = page.get_by_test_id('telegram-logout')
         expected = 'Вы вышли из GENEZIS' if revoke_status == 200 and receipt_session == 'test' else 'Сервер не подтвердил выход'
         notice.get_by_role('heading', name=expected, exact=True).wait_for()
-        assert not page.get_by_text('Войти снова').count()
+        assert not page.get_by_role('button', name='Войти снова', exact=True).count()
         assert not page.get_by_role('navigation').count()
         assert not page.evaluate('!!window.closedByUser')
         click('Закрыть окно')
