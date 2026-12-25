@@ -156,7 +156,9 @@ fn current(
         ownership_epoch: p.ownership_epoch,
     };
     // A registration challenge must not cross activation, rotation or disconnect.
-    let digest = if intent.action == "CR-01.resource.register.v1" {
+    let secondary_check = intent.action == "CR-01.resource.control.verify.v1"
+        && m.resources.get(target).is_some_and(|r| r.role == "SECONDARY");
+    let digest = if intent.action == "CR-01.resource.register.v1" || secondary_check {
         let binding = state.byob.bindings.values().find(|b| b.project_id == tenant
             && b.status == crate::byob::model::BindingStatus::Active);
         if binding.is_some_and(|b| b.audience != actor.audience()) {

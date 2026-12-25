@@ -5,7 +5,8 @@ import type { ResourcesPanelProps } from "./ResourcesPanel";
 import type { ManagedResourceItem } from "../api/types";
 import { useI18n } from "../i18n";
 
-export function ResourceObservations({ resources }: {
+export function ResourceObservations({ resources, controls }: {
+  controls?: ResourcesPanelProps;
   resources: readonly ManagedResourceItem[];
 }) {
   const { locale, formatUtcDateTime } = useI18n();
@@ -42,6 +43,9 @@ export function ResourceObservations({ resources }: {
               : (ru ? "Не подтверждено" : "Unconfirmed")}</div>
             <div>{ru ? "Администратор" : "Administrator"} — {observed ? permission(item.is_administrator) : unknown}</div>
             <div>{ru ? "Приглашение участников" : "Invite members"} — {observed ? permission(item.can_invite_users) : unknown}</div>
+            {controls && item.role === "SECONDARY" && item.resource_type === "GROUP" &&
+              (item.state === "STAGED" || item.state === "VERIFIED") &&
+              <SecondaryGroup {...controls} resource={item} />}
           </article>
         );
       })}
@@ -64,6 +68,15 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
     return () => { current = false; };
   }, [tenantId, communityId, revision]);
 
+  const controls = items?.some(item => item.role === "PRIMARY" && item.state === "ACTIVE" &&
+    item.is_administrator === true && item.can_invite_users === true) ? {
+      tenantId, communityId, onResourcesChanged: () => {
+        setItems(undefined);
+        setRevision(value => value + 1);
+        return onResourcesChanged?.();
+      },
+    } : undefined;
+
   return (
     <section className="stack-md" data-testid="resources-panel">
       <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
@@ -74,19 +87,12 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
         onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
       </button>
-      {items?.some(item => item.role === "PRIMARY" && item.state === "ACTIVE" &&
-        item.is_administrator === true && item.can_invite_users === true) && (
-        <SecondaryGroup tenantId={tenantId} communityId={communityId} onResourcesChanged={() => {
-          setItems(undefined);
-          setRevision(value => value + 1);
-          return onResourcesChanged?.();
-        }} />
-      )}
+      {controls && <SecondaryGroup {...controls} />}
       <div aria-live="polite">
         {items === undefined ? (ru ? "Загрузка…" : "Loading…")
           : items === null ? (ru ? "Не удалось загрузить ресурсы" : "Unable to load resources")
           : items.length === 0 ? (ru ? "Нет ресурсов" : "No resources")
-          : <ResourceObservations resources={items} />}
+          : <ResourceObservations resources={items} controls={controls} />}
       </div>
     </section>
   );

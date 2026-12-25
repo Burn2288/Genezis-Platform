@@ -1124,17 +1124,24 @@ pub(crate) fn observed_group_type(
         actor, uow, &target, now,
     )?;
     let binding = state.bindings.get(&target.binding_id).ok_or(ResourceError::Denied)?;
-    if record.version == 1 && binding.control_evidence_id.as_deref() != Some(evidence_id) {
+    let primary = binding.primary_resource_id == target.resource_id;
+    if binding.status != BindingStatus::Active || binding.project_id != target.project_id
+        || binding.bot_id != target.bot_id || binding.version != record.target.binding_version
+        || binding.epoch != target.binding_epoch
+        || (primary && record.version == 1 && binding.control_evidence_id.as_deref() != Some(evidence_id))
+        || (!primary && binding.control_evidence_id.as_deref().is_none_or(|id| id == evidence_id))
+    {
         return Err(ResourceError::Denied);
     }
-    committed_group_type(record, &verified.claims)
+    committed_group_type(record, &verified.claims, primary)
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-fn committed_group_type(record: &ResourceRecord, claims: &ControlClaims) -> Result<&'static str, ResourceError> {
+fn committed_group_type(record: &ResourceRecord, claims: &ControlClaims, primary: bool) -> Result<&'static str, ResourceError> {
     let mut expected = claims.target.clone();
-    // Mirrors after_live_activation. A refresh advances only the record.
-    if expected.resource_version == 0 {
+    // Only primary activation advances the binding. Secondary registration
+    // and all refreshes use the existing active binding version.
+    if primary && expected.resource_version == 0 {
         expected.binding_version = expected.binding_version.checked_add(1).ok_or(ResourceError::Denied)?;
     }
     if expected != record.target || expected.resource_version.checked_add(1) != Some(record.version)
@@ -1171,19 +1178,56 @@ pub(crate) fn check_entry_evidence_fixture(record: &ResourceRecord) {
     let old = serde_json::to_value(&claims).unwrap();
     assert!(old.get("chat_type").is_none());
     let legacy: ControlClaims = serde_json::from_value(old).unwrap();
-    assert!(committed_group_type(record, &legacy).is_err());
+    assert!(committed_group_type(record, &legacy, true).is_err());
     claims.chat_type = Some("channel".into());
-    assert!(committed_group_type(record, &claims).is_err());
+    assert!(committed_group_type(record, &claims, true).is_err());
     claims.chat_type = Some("group".into());
-    assert_eq!(committed_group_type(record, &claims).unwrap(), "group");
+    assert_eq!(committed_group_type(record, &claims, true).unwrap(), "group");
     claims.target.binding_version += 1;
-    assert!(committed_group_type(record, &claims).is_err());
+    assert!(committed_group_type(record, &claims, true).is_err());
     let mut refreshed = record.clone();
     refreshed.version += 1;
     refreshed.target.resource_version = 1;
     claims.target.resource_version = 1;
     claims.chat_type = Some("supergroup".into());
-    assert_eq!(committed_group_type(&refreshed, &claims).unwrap(), "supergroup");
+    assert_eq!(committed_group_type(&refreshed, &claims, true).unwrap(), "supergroup");
     claims.rights.can_invite_users = !claims.rights.can_invite_users;
-    assert!(committed_group_type(&refreshed, &claims).is_err());
+    assert!(committed_group_type(&refreshed, &claims, true).is_err());
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+#[test]
+fn secondary_control_pins_active_version_and_own_resource() {
+    let target = ControlTarget {
+        project_id: "p".into(), binding_id: "b".into(), binding_version: 3,
+        binding_epoch: 1, bot_id: "bot".into(), resource_id: "second".into(), resource_version: 0,
+    };
+    let rights = BotRights {
+        is_administrator: true, can_invite_users: false, can_delete_messages: false,
+        can_restrict_members: false, can_post_messages: false,
+    };
+    let mut record = ResourceRecord {
+        target: target.clone(), version: 1, provider_chat_id: "-22".into(),
+        provider_actor_id: "42".into(), controller_subject_id: "owner".into(),
+        audience: "a".into(), rights: rights.clone(), observed_at: 10, control_expires_at: 100,
+    };
+    let mut claims = ControlClaims {
+        target, actor_subject: "owner".into(), actor_audience: "a".into(),
+        provider_actor_id: "42".into(), provider_chat_id: "-22".into(), rights,
+        observed_at: 10, expires_at: 100, chat_type: Some("supergroup".into()),
+    };
+    assert!(committed_group_type(&record, &claims, false).is_ok());
+    assert!(committed_group_type(&record, &claims, true).is_err());
+    claims.target.binding_version -= 1;
+    assert!(committed_group_type(&record, &claims, true).is_ok());
+    assert!(committed_group_type(&record, &claims, false).is_err());
+    claims.target = record.target.clone();
+    claims.target.resource_id = "primary".into();
+    assert!(committed_group_type(&record, &claims, false).is_err());
+    record.version = 2;
+    record.target.resource_version = 1;
+    claims.target = record.target.clone();
+    assert!(committed_group_type(&record, &claims, false).is_ok());
+    claims.chat_type = Some("channel".into());
+    assert!(committed_group_type(&record, &claims, false).is_err());
 }
