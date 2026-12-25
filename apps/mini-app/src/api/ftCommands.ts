@@ -36,8 +36,13 @@ export type Change =
   | { op: "save"; name: string; reply: string; expected_version: number }
   | { op: "enable" | "disable" | "delete"; name: string; expected_version: number };
 const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
+export const keywordPrefix = "keyword:";
+export const triggerLabel = (name: string) =>
+  name.startsWith(keywordPrefix) ? `Слово «${name.slice(keywordPrefix.length)}»` : name;
 export const validName = (v: string) =>
-  text(v) && /^\/[a-z0-9_]{1,32}$/.test(v);
+  text(v) && (/^\/[a-z0-9_]{1,32}$/.test(v) ||
+    (v.startsWith(keywordPrefix) &&
+      /^[\p{Alphabetic}\p{Number}]{1,64}$/u.test(v.slice(keywordPrefix.length))));
 export const validReply = (v: string) =>
   text(v) && !v.includes("\0") && Array.from(v).length <= 1024;
 const positive = (n: unknown): n is number =>
