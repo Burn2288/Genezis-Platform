@@ -57,6 +57,7 @@ const messages = {
     spaces: "Пространства",
     management: "Управление",
     projectSettings: "Настройки проекта",
+    advancedSettings: "Дополнительные настройки",
     team: "Команда",
     forms: "Формы",
     diagnostics: "Проверка проекта",
@@ -117,6 +118,7 @@ const messages = {
     spaces: "Workspaces",
     management: "Management",
     projectSettings: "Project settings",
+    advancedSettings: "Advanced settings",
     team: "Team",
     forms: "Forms",
     diagnostics: "Project health",
@@ -559,6 +561,20 @@ function AtlasContent({
           }
         />
       </>
+    );
+  else if (kind === "setup" && active?.state === "ACTIVE" &&
+    active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-"))
+    content = (
+      <PersonalProjects
+        key={JSON.stringify([active.project_id, active.community_id])}
+        setup={{project: active.project_id, community: active.community_id,
+          heading: copy.projectSettings, advanced: copy.advancedSettings}}
+        onActivated={home.selectProject}
+        create={false}
+        open={() => go({kind: "create"})}
+        list={() => go({kind: "projects"})}
+        shared={children}
+      />
     );
   else if (kind === "workspace")
     content =

@@ -129,6 +129,7 @@ export type ProjectEntry = {
 
 export function PersonalProjects({
   home,
+  setup,
   resumeProfile,
   onActivated,
   initial,
@@ -139,6 +140,7 @@ export function PersonalProjects({
 }: {
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string };
+  setup?: { project: string; community: string; heading: string; advanced: string };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -156,6 +158,7 @@ export function PersonalProjects({
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
+  const [advancedOpened, setAdvancedOpened] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command) {
     if (inFlight.current) return;
@@ -316,6 +319,43 @@ export function PersonalProjects({
       </button>
     </section>
   );
+  if (setup) {
+    if (error) return problem;
+    if (!data) return <p role="status">{copy.loading}</p>;
+    const target = data.projects.find((p) =>
+      p.project_id === setup.project && p.community_id === setup.community && p.state === "ACTIVE");
+    if (!target || (target.connection_assurance === "DEVICE_ED25519_V1" && target !== selected))
+      return (
+        <section className="at-box" role="status">
+          <p>{locale === "ru" ? "Выберите этот проект в списке, чтобы открыть его настройки." :
+            "Select this project in the list to open its settings."}</p>
+          <button onClick={list}>{copy.all}</button>
+        </section>
+      );
+    if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}</>;
+    return (
+      <>
+        <h1>{setup.heading}</h1>
+        <strong style={{overflowWrap: "anywhere"}}>{target.name}</strong>
+        {ready ? <ProjectConnection key={target.project_id} project={target} /> : (
+          <section className="at-box">
+            <p>{locale === "ru" ? "Проверьте подключение или продолжите с последнего шага." :
+              "Check the connection or pick up where you left off."}</p>
+            <button data-testid="setup-open-connection" disabled={busy}
+              onClick={() => void run({op: "activate", project_id: target.project_id, expected_version: data.version})}>
+              {busy ? copy.opening : copy.groupBot}
+            </button>
+          </section>
+        )}
+        <details className="at-box" onToggle={(event) => {
+          if (event.currentTarget.open) setAdvancedOpened(true);
+        }}>
+          <summary style={{cursor: "pointer", paddingBlock: 12}}>{setup.advanced}</summary>
+          {advancedOpened && shared}
+        </details>
+      </>
+    );
+  }
   if (resumeProfile) {
     if (error) return problem;
     // Only resume the already selected, active personal project on explicit input.
