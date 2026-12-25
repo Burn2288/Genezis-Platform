@@ -74,6 +74,7 @@ struct Request {
     from_secs: Option<i64>,
     until_secs: Option<i64>,
     project_id: Option<String>,
+    team_offset: Option<u32>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
     q: Option<String>,
@@ -95,6 +96,11 @@ impl Request {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
         if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
+            return Err(invalid);
+        }
+        if self.team_offset.is_some() && (op != "projects" || self.project_id.is_none()
+            || self.limit != Some(1) || self.offset != Some(0) || self.q.is_some())
+        {
             return Err(invalid);
         }
         let mutation = match op {
@@ -259,6 +265,26 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            // Only enrich the exact row returned by registry.read under this lock.
+            // Project roles are informational and never grant project capabilities.
+            if let (Some(offset), Some(id)) = (req.team_offset, req.project_id.as_deref()) {
+                let authority = &locked.state.authority;
+                if let Some(project) = authority.projects.get(id).filter(|p| p.id == id) {
+                    if let Some(row) = value["items"].as_array_mut().and_then(|items| items.first_mut()) {
+                        if row["project_id"].as_str() == Some(id)
+                            && row["owner_subject_id"].as_str() == Some(project.owner_subject_id.as_str())
+                        {
+                            let mut members = authority.memberships.values()
+                                .filter(|m| m.project_id == id && m.status == Status::Active)
+                                .skip(offset as usize);
+                            let page: Vec<_> = members.by_ref().take(25)
+                                .map(|m| json!({"subject_id":m.subject_id,"role":m.role})).collect();
+                            let next = members.next().and_then(|_| offset.checked_add(25));
+                            row["team"] = json!({"offset":offset,"items":page,"next_offset":next});
+                        }
+                    }
+                }
+            }
             if req.operation == "context" {
                 let mut spaces = vec![json!({"kind":"personal"})];
                 if value["rights"].as_array().is_some_and(|r| !r.is_empty()) {

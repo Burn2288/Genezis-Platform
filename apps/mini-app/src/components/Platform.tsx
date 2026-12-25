@@ -6,6 +6,15 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Владелец проекта (точный идентификатор)": "Project owner (exact ID)",
+  "Карточка проекта": "Project details",
+  "Код проекта —": "Project ID —",
+  "Команда проекта": "Project team",
+  "Действующих участников нет.": "No active members.",
+  "Владелец": "Owner",
+  "Модератор": "Moderator",
+  "Участник": "Member",
+  "Скрыть команду": "Hide team",
   "Поиск по всей истории": "Search all history",
   "С даты (UTC)": "From date (UTC)",
   "По дату включительно (UTC)": "Through date (UTC)",
@@ -783,7 +792,14 @@ export function Platform({
   );
 }
 
+type TeamPage = {
+  offset: number;
+  next_offset: number | null;
+  items: { subject_id: string; role: string }[];
+};
 type Item = {
+  version?: number;
+  team?: TeamPage;
   project_id: string;
   name?: string;
   status?: string;
@@ -819,6 +835,58 @@ function DateLabel({ seconds }: { seconds: number }) {
     <time dateTime={date.toISOString()}>{date.toLocaleString(locale === "en" ? "en-US" : "ru-RU")}</time>
   );
 }
+function ProjectTeam({ project }: { project: Item }) {
+  const { t } = usePlatformText();
+  const [offset, go] = useState<number | null>(null);
+  const [page, setPage] = useState<TeamPage>();
+  const [error, fail] = useState<TextKey | "">("");
+  const roles: Record<string, TextKey> = {
+    OWNER: "Владелец", ADMIN: "Администратор", MODERATOR: "Модератор", MEMBER: "Участник",
+  };
+  function open(next: number | null) {
+    setPage(undefined);
+    fail("");
+    go(next);
+  }
+  useEffect(() => {
+    if (offset === null) return;
+    let current = true;
+    request<Page>("projects", {
+      project_id: project.project_id, offset: 0, limit: 1, team_offset: offset,
+      ...(project.owner_subject_id ? { owner_subject_id: project.owner_subject_id } : {}),
+    }).then((result) => {
+      const row = result.items[0];
+      const team = row?.team;
+      if (result.items.length !== 1 || row.project_id !== project.project_id ||
+          !project.owner_subject_id || row.owner_subject_id !== project.owner_subject_id ||
+          !team || team.offset !== offset || !Array.isArray(team.items) || team.items.length > 25 ||
+          (team.next_offset !== null && (team.next_offset !== offset + 25 || team.items.length !== 25)) ||
+          !team.items.every((m) => typeof m.subject_id === "string" && m.subject_id.trim() &&
+            typeof m.role === "string" && Object.hasOwn(roles, m.role))) {
+        if (current) fail("нет данных");
+        return;
+      }
+      if (current) setPage(team);
+    }).catch((e) => { if (current) fail(message(e)); });
+    return () => { current = false; };
+  }, [offset, project]);
+  return (
+    <div>
+      <button aria-expanded={offset !== null} onClick={() => open(offset === null ? 0 : null)}>
+        {offset === null ? t("Команда проекта") : t("Скрыть команду")}
+      </button>
+      {error && <p role="alert">{t(error)}</p>}
+      {offset !== null && !page && !error && <p role="status">{t("Загружаем…")}</p>}
+      {page && <>
+        {!page.items.length && <p>{t("Действующих участников нет.")}</p>}
+        {page.items.map((m) => <p key={m.subject_id}>{m.subject_id} · {t(roles[m.role])}</p>)}
+        {page.offset > 0 && <button onClick={() => open(page.offset - 25)}>{t("Предыдущая страница")}</button>}
+        {page.next_offset !== null && <button onClick={() => open(page.next_offset)}>{t("Следующая страница")}</button>}
+      </>}
+    </div>
+  );
+}
+
 function Browse({
   audit,
   back,
@@ -835,6 +903,8 @@ function Browse({
   const [query, setQuery] = useState("");
   const [draft, saveDraft] = useDraft("search");
   const [search, setSearch] = useState(owner ? "" : draft);
+  const [ownerInput, setOwnerInput] = useState("");
+  const [ownerFilter, setOwnerFilter] = useState("");
   const positions = useRef(
     new Map<BrowseMode, { q: string; offset: number; search: string }>(),
   );
@@ -861,7 +931,10 @@ function Browse({
     row: Item | null,
     q = "",
     offset = 0,
+    filterOwner = ownerFilter,
   ) {
+    const selectedOwner = owner || filterOwner;
+    if (operation === "projects") setOwnerFilter(filterOwner);
     if (operation === "timeline" && !audit) return;
     if (owner && row && row.owner_subject_id !== owner) return;
     const requestNumber = ++latest.current;
@@ -874,8 +947,8 @@ function Browse({
     try {
       const data = await request<Page>(operation, {
         ...(row ? { project_id: row.project_id } : {}),
-        ...(operation === "projects" && owner
-          ? { owner_subject_id: owner }
+        ...(operation === "projects" && selectedOwner
+          ? { owner_subject_id: selectedOwner }
           : {}),
         ...(q ? { q } : {}),
         offset,
@@ -887,14 +960,15 @@ function Browse({
         data.limit !== 25 ||
         data.items.length > 25 ||
         (operation === "projects" &&
-          owner &&
-          data.items.some((i) => i.owner_subject_id !== owner)) ||
+          selectedOwner &&
+          data.items.some((i) => i.owner_subject_id !== selectedOwner)) ||
         !Number.isSafeInteger(data.total) ||
         data.total < 0 ||
         (data.next_offset !== null && data.next_offset !== offset + 25) ||
         !data.items.every(
           (i) =>
             typeof i.project_id === "string" &&
+            (i.owner_subject_id == null || typeof i.owner_subject_id === "string") &&
             (!row || row.project_id === i.project_id) &&
             i.project_id.trim() !== "" &&
             (timestamp(i.created_at) ||
@@ -962,7 +1036,20 @@ function Browse({
         {project?.name ??
           (owner ? t("Проекты пользователя") : t("Проекты платформы"))}
       </h1>
-      {owner && <p>{t("Владелец —")} {owner}</p>}
+      {owner && !project && <p>{t("Владелец —")} {owner}</p>}
+      {project && (
+        <section className="at-box">
+          <h2>{t("Карточка проекта")}</h2>
+          <p>{t("Код проекта —")} {project.project_id}</p>
+          <p>{t("Владелец —")} {project.owner_subject_id || t("нет данных")}</p>
+          <p>{captions[project.status!] ?? project.status}</p>
+          {timestamp(project.created_at) ? <p>{t("Создан — ")}<DateLabel seconds={project.created_at} /></p>
+            : <p>{t("Дата создания не указана")}</p>}
+          {timestamp(project.activated_at) && <p>{t("Активирован —")} <DateLabel seconds={project.activated_at} /></p>}
+          {Number.isSafeInteger(project.version) && <p>{t("Версия записи —")} {project.version}</p>}
+          <ProjectTeam project={project} />
+        </section>
+      )}
       {project && (
         <div className="at-tabs">
           <button
@@ -993,6 +1080,7 @@ function Browse({
               mode,
               project,
               String(new FormData(e.currentTarget).get("q") ?? "").trim(),
+              0, ownerInput.trim(),
             );
         }}
       >
@@ -1009,6 +1097,11 @@ function Browse({
             maxLength={128}
           />
         </label>
+        {mode === "projects" && !owner && (
+          <label>{t("Владелец проекта (точный идентификатор)")}
+            <input maxLength={128} value={ownerInput} onChange={(e) => setOwnerInput(e.target.value)} />
+          </label>
+        )}
         <button disabled={busy}>{t("Найти")}</button>
       </form>
       {busy && <p role="status">{t("Загружаем…")}</p>}
