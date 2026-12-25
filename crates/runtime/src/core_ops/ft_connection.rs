@@ -122,7 +122,7 @@ fn current(
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
         // The dedicated intent builder validates the community and draft.
-        "CR-04.form.publish.v1" => None,
+        "CR-04.form.publish.v1" | "CR-12.capability.invite.v1" => None,
         "CR-01.resource.register.v1" if target == tenant => None,
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => Some(target),
         "CR-01.binding.stage.v1" => {
@@ -284,7 +284,9 @@ pub(crate) fn execute(
     {
         return Err(INVALID);
     }
-    let result = if env.command_id == "CR-04.form.publish.v1" {
+    let result = if env.command_id == "CR-12.capability.invite.v1" {
+        super::management_ops::ft_invite_intent(state, actor, uow, clock, &request)
+    } else if env.command_id == "CR-04.form.publish.v1" {
         super::management_ops::ft_publication_intent(state, actor, uow, clock, &request)
     } else {
         super::management_ops::native_management_intent(
@@ -374,6 +376,46 @@ impl Publication {
             .as_str()
             .ok_or(DENIED)?;
         connection.take(&self.session, &self.scope, self.intent, proof, self.now)
+    }
+}
+
+// Keep invitation and publication selectors non-interchangeable.
+pub(crate) struct Invitation(Publication);
+
+impl Invitation {
+    pub(crate) fn bind(
+        state: &MfaState,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+        request: &Value,
+    ) -> Check<Self> {
+        let (intent, _) =
+            super::management_ops::ft_invite_intent(state, actor, uow, clock, request)
+                .map_err(|_| DENIED)?;
+        let now = clock.value().timestamp();
+        let (scope, intent) = current(state, actor, &intent, now)?;
+        Ok(Self(Publication {
+            scope,
+            session: actor.session_id().into(),
+            intent,
+            request: hash(&serde_json::to_vec(request).map_err(|_| INVALID)?),
+            now,
+        }))
+    }
+
+    pub(crate) fn audience(&self) -> &str {
+        &self.0.scope.audience
+    }
+
+    pub(crate) fn consume(
+        self,
+        connection: &mut State,
+        subject: &str,
+        tenant: &str,
+        request: &Value,
+    ) -> Check<()> {
+        self.0.consume(connection, subject, tenant, request)
     }
 }
 
@@ -484,6 +526,187 @@ pub(crate) mod tests {
         assert!(decode::<32>(id).is_ok());
         id.into()
     }
+    #[test]
+    fn personal_invite_device_scoped_one_shot() {
+        use crate::{
+            authority::model::{
+                Action, CapabilityGrant, Membership, Project, ProjectStatus, Role,
+                Scope as GrantScope, Status,
+            },
+            core_ops::management_ops::{
+                ActorContext, ft_invite_binding, handle_capability_accept, invite_personal,
+            },
+            mfa::step_up::{EpochBinding, IntentScope},
+        };
+        const PROJECT: &str = "ft-project-7";
+        const OWNER: &str = "subj-tg-111";
+        const RECIPIENT: &str = "subj-tg-222";
+        const SESSION: &str = "project-session";
+        let mut state = MfaState::default();
+        state.authority.projects.insert(
+            PROJECT.into(),
+            Project {
+                id: PROJECT.into(),
+                owner_subject_id: OWNER.into(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Active,
+            },
+        );
+        state.authority.memberships.insert(
+            "owner".into(),
+            Membership {
+                id: "owner".into(),
+                subject_id: OWNER.into(),
+                project_id: PROJECT.into(),
+                role: Role::Owner,
+                epoch: 1,
+                version: 1,
+                status: Status::Active,
+            },
+        );
+        state.authority.grants.insert(
+            "parent".into(),
+            CapabilityGrant {
+                id: "parent".into(),
+                subject_id: OWNER.into(),
+                scope: GrantScope::Project {
+                    project_id: PROJECT.into(),
+                },
+                actions: [
+                    Action::TeamRead,
+                    Action::CapabilityDelegate,
+                    Action::ProjectRead,
+                ]
+                .into_iter()
+                .collect(),
+                delegable: true,
+                issuer_subject_id: OWNER.into(),
+                parent_grant_id: None,
+                issuer_epoch: 1,
+                subject_epoch: 1,
+                ownership_epoch: 1,
+                version: 2,
+                status: Status::Active,
+                expires_at: None,
+            },
+        );
+        let actor = ActorContext {
+            subject_id: OWNER,
+            session_id: "parent-session",
+            purpose: "STANDARD",
+            now_secs: 100,
+            session_expires_at_secs: 300,
+            correlation_id: "test",
+        };
+        let mut req = json!({"request_id":"req","idempotency_key":"one","expected_version":2,
+            "scope":{"kind":"TENANT","tenant_id":PROJECT},
+            "input":{"recipient_selector":RECIPIENT,"role_label":"MODERATOR","capabilities":["team.read"]}});
+        let digest = |state: &MfaState, r: &Value, session: &str| {
+            let actor = ActorBinding {
+                subject_id: OWNER.into(),
+                session_id: session.into(),
+                audience: "bot".into(),
+                scope: IntentScope::Tenant {
+                    tenant_id: PROJECT.into(),
+                },
+                epochs: EpochBinding {
+                    identity: "1".parse().unwrap(),
+                    session: "1".parse().unwrap(),
+                    membership: Some("1".parse().unwrap()),
+                    binding: None,
+                },
+            };
+            ft_invite_binding(&state.authority, actor, PROJECT, r, 100)
+                .map(|intent| hash(&serde_json::to_vec(&intent).unwrap()))
+        };
+        for (path, value) in [
+            ("/expected_version", json!(1)),
+            ("/scope/tenant_id", json!("other")),
+            ("/input/recipient_selector", json!(OWNER)),
+            ("/input/role_label", json!("OWNER")),
+            ("/input/role_label", json!("ADMIN")),
+            ("/input/capabilities", json!(["binding.read"])),
+            ("/input/capabilities", json!(["capability.delegate"])),
+            ("/input/capabilities", json!(["access.manage"])),
+        ] {
+            let mut bad = req.clone();
+            *bad.pointer_mut(path).unwrap() = value;
+            assert!(digest(&state, &bad, SESSION).is_err());
+        }
+        let (key, mut pin) = device();
+        pin.scope.owner = OWNER.into();
+        pin.scope.project = PROJECT.into();
+        let intent = digest(&state, &req, SESSION).unwrap();
+        let raw = hash(&serde_json::to_vec(&req).unwrap());
+        let device = &mut state.ft_projects.connection;
+        let challenge = device
+            .confirm(SESSION, pin.clone(), intent, raw, 100, 300)
+            .unwrap();
+        let id = challenge["challenge_id"].as_str().unwrap();
+        let proof = device
+            .prove(SESSION, pin.clone(), intent, raw, 100, id, &sign(&key, id))
+            .unwrap();
+        req["security_references"] = json!({"proof_id":proof["proof_id"]});
+        let bind = |s: &MfaState, r: &Value, session: &str, now| {
+            Invitation(Publication {
+                scope: pin.scope.clone(),
+                session: session.into(),
+                intent: digest(s, r, session).unwrap(),
+                request: hash(&serde_json::to_vec(r).unwrap()),
+                now,
+            })
+        };
+        let issue = |s: &mut MfaState, r: &Value, session: &str, now| {
+            let proof = bind(s, r, session, now);
+            invite_personal(s, &actor, r, proof)
+        };
+        let mut changed = req.clone();
+        changed["input"]["capabilities"] = json!(["project.read"]);
+        assert!(issue(&mut state, &changed, SESSION, 101).is_err());
+        assert!(issue(&mut state, &req, "other", 101).is_err());
+        assert!(issue(&mut state, &req, SESSION, 220).is_err());
+        let issued = issue(&mut state, &req, SESSION, 101).unwrap();
+        assert_eq!(issued.envelope["result"]["state"], "PENDING");
+        assert!(state.authority.membership(PROJECT, RECIPIENT).is_none());
+        assert!(!issue(&mut state, &req, SESSION, 102).unwrap().mutated);
+        assert!(
+            bind(&state, &req, SESSION, 102)
+                .consume(&mut state.ft_projects.connection, OWNER, PROJECT, &req)
+                .is_err()
+        );
+        let invitation = &issued.envelope["result"]["id"];
+        let accept = json!({"request_id":"accept","idempotency_key":"accept-1","expected_version":1,
+            "scope":req["scope"],"input":{"invitation_id":invitation}});
+        let recipient = ActorContext {
+            subject_id: RECIPIENT,
+            session_id: "recipient-session",
+            ..actor.clone()
+        };
+        let apply = |s: &mut MfaState, by: &ActorContext<'_>| {
+            handle_capability_accept(
+                &mut s.authority,
+                &mut s.project_team,
+                &mut s.management_ops,
+                by,
+                &accept,
+            )
+        };
+        assert!(apply(&mut state, &actor).is_err());
+        let grants = std::mem::take(&mut state.authority.grants);
+        assert!(apply(&mut state, &recipient).is_err());
+        state.authority.grants = grants;
+        let accepted = apply(&mut state, &recipient).unwrap();
+        assert_eq!(
+            state.authority.membership(PROJECT, RECIPIENT).unwrap().role,
+            Role::Moderator
+        );
+        let grant = &state.authority.grants[accepted.envelope["result"]["id"].as_str().unwrap()];
+        assert_eq!(grant.actions, [Action::TeamRead].into_iter().collect());
+        assert!(!grant.delegable);
+        assert!(!apply(&mut state, &recipient).unwrap().mutated);
+    }
+
     #[test]
     fn exact_one_shot_and_durable_pin() {
         let mut s = State::default();

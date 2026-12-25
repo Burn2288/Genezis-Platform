@@ -5213,6 +5213,48 @@ impl BrowserSessionService {
 
         let secrets_dir_ref = Some(self.config.secrets_dir.as_path());
         let state = &mut locked.state;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let mut invitation = None;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if matches!(child_id, "CR-12.capability.invite.v1" | "CR-12.capability.accept.v1") {
+            if let Some(tenant) = req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                .filter(|id| super::ft_projects::is_personal_project(state, id))
+            {
+                let denied = || BrowserSessionError::Forbidden("FT_INVITE_DENIED");
+                if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                    || session.telegram_user_id.is_none() || session.purpose != "STANDARD"
+                    || req_val["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+                {
+                    return Err(denied());
+                }
+                if child_id == "CR-12.capability.invite.v1" {
+                    let scoped = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                    if self.live_management.is_none() || scoped.subject_id() != session.subject_id
+                        || scoped.tenant_id() != Some(tenant)
+                    {
+                        return Err(denied());
+                    }
+                    let clock = uow.db_utc().await.map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                    invitation = Some(super::ft_connection::Invitation::bind(
+                        state, &scoped, &uow, &clock, req_val,
+                    ).map_err(|_| denied())?);
+                } else {
+                    // Recipients do not yet have a project session. Use their
+                    // current authenticated parent, never a caller-supplied audience.
+                    let current = uow.current_telegram_session(&session.session_id, &session.access_token_hash)
+                        .await.map_err(|_| denied())?;
+                    let id = req_val.pointer("/input/invitation_id").and_then(Value::as_str).ok_or_else(denied)?;
+                    let stored = state.project_team.invitations.get(id).ok_or_else(denied)?;
+                    if stored.project_id != tenant || stored.audience != current.record().audience
+                        || stored.recipient_subject_id != current.subject_id()
+                    {
+                        return Err(denied());
+                    }
+                    super::ft_projects::verify_personal(state, &stored.issuer_subject_id, tenant,
+                        &stored.audience, now_secs).map_err(|_| denied())?;
+                }
+            }
+        }
         let dispatch_res = match child_id {
             "CR-01.project.create.v1" => management_ops::handle_project_create(
                 &mut state.authority,
@@ -5247,6 +5289,11 @@ impl BrowserSessionService {
                 &actor,
                 req_val,
             ),
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            "CR-12.capability.invite.v1" if invitation.is_some() => {
+                let proof = invitation.ok_or(BrowserSessionError::Forbidden("FT_INVITE_DENIED"))?;
+                management_ops::invite_personal(state, &actor, req_val, proof)
+            }
             "CR-12.capability.invite.v1" => management_ops::handle_capability_invite(
                 &state.authority,
                 &mut state.project_team,
