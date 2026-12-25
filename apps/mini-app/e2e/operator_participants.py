@@ -1,0 +1,72 @@
+"""Run from apps/mini-app. Isolated screen with local CR-06 fixtures."""
+from shutil import which
+from subprocess import check_output
+
+from playwright.sync_api import expect, sync_playwright
+
+bundle = check_output([
+    'node_modules/.bin/esbuild', '--bundle', '--loader=tsx', '--jsx=automatic',
+    '--format=esm', '--define:process.env.NODE_ENV="production"',
+], input=b"""
+import { createRoot } from 'react-dom/client';
+import { ParticipantsView } from './src/screens/ParticipantsView';
+createRoot(document.querySelector('main')).render(
+  <ParticipantsView tenantId="ft-project-a" communityId="club" sessionKey="test" locale="ru" />
+);
+""")
+
+base = 'https://local.invalid/'
+tenant = 'ft-project-a'
+mode = 'ok'
+row = dict(tenant_id=tenant, community_id='club', subject_id='subj-tg-123',
+           applicant_label='Applicant (private)', created_at='2026-01-01T00:00:00Z',
+           kind='JOIN', state='DECLINED', onboarding_state=None)
+rows = [row, dict(row, subject_id='private-id'),
+        dict(row, subject_id='subj-tg-999', community_id='other'),
+        dict(row, state='APPROVED', created_at='2026-02-01T00:00:00Z', onboarding_state='SUBMITTED')]
+
+
+def serve(route):
+    req = route.request
+    if req.url == base:
+        return route.fulfill(content_type='text/html', body='<main></main><script type="module" src="/app.js"></script>')
+    if req.url == base + 'app.js':
+        return route.fulfill(content_type='text/javascript', body=bundle)
+    if req.url != base + 'v2/contracts/CR-06.access.projection.v1':
+        return route.abort()
+    q = req.post_data_json
+    assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
+    assert q['input'] == dict(view='QUEUE', state_filter='ALL')
+    if mode == 'denied':
+        return route.fulfill(status=403, json=dict(code='FORBIDDEN'))
+    data = dict(tenant_id=tenant, resource_id=None, view='QUEUE', state_filter='ALL',
+                items=rows if mode == 'ok' else [dict(row, tenant_id='foreign')])
+    route.fulfill(json=dict(request_id=q['request_id'], result=data))
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(viewport=dict(width=320, height=640))
+    page.route('**/*', serve)
+    page.goto(base)
+    main = page.locator('main')
+    expect(main.locator('details')).to_have_count(2)
+    expect(main).to_contain_text('Нет данных об оформлении')
+    for term in ['private', '999', 'subj-', 'APPROVED']:
+        expect(main).not_to_contain_text(term)
+    field = main.get_by_role('searchbox')
+    field.fill('999')
+    expect(main).to_contain_text('Ничего не найдено')
+    for term in ['отправлена', '123']:
+        field.fill(term)
+        expect(main.locator('details')).to_have_count(1)
+    main.locator('summary').click()
+    expect(main).to_contain_text('Вступление · Одобрена')
+    expect(main).to_contain_text('Всего заявок · 2')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for mode, message in [('foreign', 'Не удалось загрузить список'), ('denied', 'Нет доступа к списку')]:
+        main.get_by_role('button', name='Обновить').click()
+        expect(main.get_by_role('alert')).to_have_text(message)
+        expect(main.locator('details')).to_have_count(0)
+    browser.close()
+    print('OPERATOR_PARTICIPANTS_OK')
