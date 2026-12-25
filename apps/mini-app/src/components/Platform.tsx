@@ -8,6 +8,19 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Боты платформы": "Platform bots",
+  "Доступные привязки ботов": "Accessible bot bindings",
+  "Нет доступных привязок.": "No accessible bindings.",
+  "Открыть карточку бота": "Open bot details",
+  "Карточка бота": "Bot details",
+  "К списку ботов": "Back to bots",
+  "Код бота —": "Bot ID —",
+  "Код привязки —": "Binding ID —",
+  "История привязки": "Binding history",
+  "Привязка создана —": "Binding created —",
+  "Активация —": "Activation —",
+  "Последнее обновление —": "Last update —",
+  "Статус в системе не подтверждает доступность бота.": "The stored status does not confirm bot availability.",
   "История операций проекта": "Project operation history",
   "Код операции —": "Operation ID —",
   "Диагностика проекта": "Project diagnostics",
@@ -389,6 +402,7 @@ export function Platform({
   const [overview, showOverview] = useState(false);
   const [directory, showDirectory] = useState(false);
   const writing = useRef(false);
+  const [bots, showBots] = useState(false);
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
@@ -588,6 +602,8 @@ export function Platform({
         grant={(u) => start("grant", undefined, u)}
       />
     );
+  if (registry && bots)
+    return <BotRegistry audit={audit} back={() => { showBots(false); void load(false); }} />;
   if (registry && browse)
     return (
       <Browse
@@ -632,6 +648,9 @@ export function Platform({
             onClick={() => showBrowse(true)}
           >
             {t("Проекты платформы")}
+          </button>
+          <button className="at-link" disabled={busy || older || !!error} onClick={() => showBots(true)}>
+            {t("Боты платформы")}
           </button>
         </>
       )}
@@ -885,6 +904,93 @@ const botFunctions: Record<string, TextKey> = {
   invite: "приглашение участников", restrict: "ограничение участников",
   delete: "удаление сообщений", post: "публикация сообщений",
 };
+
+type BotRow = {
+  bot_id: string;
+  binding_id: string;
+  project_id: string;
+  resource_id: string;
+  version: number;
+  status: "ACTIVE" | "STAGED" | "DISABLED" | "UNKNOWN";
+  history?: { created_at: number; activated_at: number | null; updated_at: number | null };
+};
+const bindingStates = {
+  ACTIVE: "Активен", STAGED: "Подготовка", DISABLED: "Отключён", UNKNOWN: "нет данных",
+} as const;
+
+function BotRegistry({ audit, back }: { audit: boolean; back: () => void }) {
+  const { t } = usePlatformText();
+  const [query, setQuery] = useState<{ offset: number; selected?: BotRow }>({ offset: 0 });
+  const [page, setPage] = useState<Page<BotRow>>();
+  const [error, fail] = useState<TextKey | "">("");
+  const { selected, offset } = query;
+  function open(next: typeof query) {
+    setPage(undefined);
+    fail("");
+    setQuery(next);
+  }
+  useEffect(() => {
+    let current = true;
+    request<Page<BotRow>>("bots", selected ? { binding_id: selected.binding_id } : { offset })
+      .then((data) => {
+        const start = selected ? 0 : offset;
+        if (!Array.isArray(data.items) || data.offset !== start ||
+            !Number.isSafeInteger(data.total) || data.total < 0 ||
+            data.items.length !== Math.min(25, Math.max(0, data.total - start)) ||
+            data.next_offset !== (start + 25 < data.total ? start + 25 : null) ||
+            (selected && data.total !== 1) ||
+            !data.items.every((b) => typeof b.bot_id === "string" && /^[0-9]{1,20}$/.test(b.bot_id) &&
+              [b.binding_id, b.project_id, b.resource_id].every((id) =>
+                typeof id === "string" && id.length > 0 && id.length <= 128 && !id.includes(":")) &&
+              typeof b.status === "string" && Object.hasOwn(bindingStates, b.status) &&
+              Number.isSafeInteger(b.version) && b.version > 0 &&
+              (!selected || (b.binding_id === selected.binding_id && b.bot_id === selected.bot_id &&
+                b.project_id === selected.project_id && b.resource_id === selected.resource_id &&
+                b.version >= selected.version)))) throw Error();
+        if (current) setPage(data);
+      }).catch((e) => { if (current) fail(message(e)); });
+    return () => { current = false; };
+  }, [query]);
+  return (
+    <>
+      <button className="at-link" onClick={() => selected ? open({ offset }) : back()}>
+        ← {selected ? t("К списку ботов") : t("Управление платформой")}
+      </button>
+      <h1>{selected ? t("Карточка бота") : t("Доступные привязки ботов")}</h1>
+      {error ? <p role="alert">{t(error)}</p> : !page && <p role="status">{t("Загружаем…")}</p>}
+      {page?.total === 0 && <p>{t("Нет доступных привязок.")}</p>}
+      {page?.items.map((b) => (
+        <article className="at-box" key={b.binding_id}>
+          <strong>{t("Код бота —")} {b.bot_id}</strong>
+          <p>{t("Код проекта —")} {b.project_id}</p>
+          <p>{t("Статус привязки бота —")} {t(bindingStates[b.status])}</p>
+          {!selected ? (
+            <button onClick={() => open({ offset, selected: b })}>{t("Открыть карточку бота")}</button>
+          ) : <>
+            <p>{t("Код привязки —")} {b.binding_id}</p>
+            <p>{t("Ресурс —")} {b.resource_id}</p>
+            <p>{t("Версия записи —")} {b.version}</p>
+            <small>{t("Статус в системе не подтверждает доступность бота.")}</small>
+            {audit && b.history && <>
+              <h2>{t("История привязки")}</h2>
+              {([
+                ["Привязка создана —", b.history.created_at],
+                ["Активация —", b.history.activated_at],
+                ["Последнее обновление —", b.history.updated_at],
+              ] as const).map(([label, time]) => (
+                <p key={label}>{t(label)} {timestamp(time) ? <DateLabel seconds={time} /> : t("нет данных")}</p>
+              ))}
+            </>}
+          </>}
+        </article>
+      ))}
+      {!selected && offset > 0 && <button onClick={() => open({ offset: offset - 25 })}>{t("Предыдущая страница")}</button>}
+      {!selected && page?.next_offset != null &&
+        <button onClick={() => open({ offset: page.next_offset! })}>{t("Следующая страница")}</button>}
+      <button disabled={!page && !error} onClick={() => open({ ...query })}>{t("Обновить")}</button>
+    </>
+  );
+}
 
 function ResourceFacts({ item }: { item: Item }) {
   const { t } = usePlatformText();
