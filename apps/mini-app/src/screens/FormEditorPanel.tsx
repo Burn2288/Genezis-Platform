@@ -109,14 +109,20 @@ const DEFAULT_EN_PARTS: ParsedFormText = {
   rules_body: "",
 };
 
+// Stable IDs shared with the server's source classification.
+const sourceOptions = [
+  { choice_id: "ch-telegram-channel", ru: "Telegram-канал", en: "Telegram Channel" },
+  { choice_id: "ch-friend-referral", ru: "Рекомендация участника", en: "Member referral" },
+  { choice_id: "ch-yt", ru: "YouTube", en: "YouTube" },
+  { choice_id: "ch-partner", ru: "Партнёры", en: "Partners" },
+] as const;
+
 function createStarterChoices(): readonly EditableChoice[] {
   return [
     {
       key: "starter-1",
-      choice_id: "ch-telegram-channel",
+      ...sourceOptions[0],
       kind: "KNOWN",
-      ru: "Telegram-канал",
-      en: "Telegram Channel",
       locked: false,
     },
     {
@@ -1500,6 +1506,26 @@ export function FormEditorPanel({
             <p className="text-xs text-muted" style={{ margin: 0 }}>
               {copy.choicesSectionHint}
             </p>
+
+            {operator && <section className="stack-sm">
+              <h3>{ru ? "Источники привлечения" : "Acquisition sources"}</h3>
+              <p>{ru ? "Добавьте готовый вариант на двух языках или создайте свой. Ответ участника хранится отдельно от сведений о приглашении."
+                : "Add a bilingual option or create your own. The answer is saved separately from invitation details."}</p>
+              <div className="row-wrap">
+                {sourceOptions.map(option => {
+                  const included = choices.some(c => c.choice_id === option.choice_id ||
+                    (option === sourceOptions[0] && c.choice_id === "ch-tg"));
+                  return <button key={option.choice_id} type="button"
+                    data-testid={`source-option-${option.choice_id}`}
+                    disabled={saving || included || choices.length >= MAX_CHOICES_COUNT}
+                    onClick={() => setChoices(prev => [...prev, {
+                      ...option, key: option.choice_id, kind: "KNOWN", locked: false,
+                    }])}>
+                    {included ? "✓ " : "+ "}{ru ? option.ru : option.en}
+                  </button>;
+                })}
+              </div>
+            </section>}
 
             <div className="stack-sm">
               {choices.map((choice, idx) => (

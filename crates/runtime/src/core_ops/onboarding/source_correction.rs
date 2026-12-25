@@ -149,7 +149,7 @@ fn latest_touch_history_index(
     best.map(|(idx, _, _)| idx)
 }
 
-fn lookup_mapping_category_tag<'a>(
+pub(super) fn lookup_mapping_category_tag<'a>(
     onboarding: &'a OnboardingState,
     tenant_id: &str,
     community_id: &str,
@@ -182,7 +182,7 @@ fn lookup_mapping_category_tag<'a>(
     None
 }
 
-fn derive_self_report_category_tag(choice_id: &str, kind: ChoiceKind) -> Option<&str> {
+pub(super) fn derive_self_report_category_tag(choice_id: &str, kind: ChoiceKind) -> Option<&str> {
     if kind != ChoiceKind::Known {
         return None;
     }

@@ -55,7 +55,7 @@ fn acquisition_source(ob: &OnboardingState, sub: &OnboardingSubmissionRecord) ->
             && h.tenant_id == sub.tenant_id
             && h.community_id == sub.community_id
             && h.subject_id == sub.subject_id
-    }).max_by_key(|h| h.accepted_at_secs);
+    }).max_by_key(|h| (h.accepted_at_secs, &h.evidence_id));
     let touch = ob.attribution_touches.get(&sub.submission_id).filter(|t| {
         t.submission_id == sub.submission_id && t.tenant_id == sub.tenant_id
             && t.community_id == sub.community_id && t.subject_id == sub.subject_id
@@ -66,7 +66,16 @@ fn acquisition_source(ob: &OnboardingState, sub: &OnboardingSubmissionRecord) ->
     let current = touch.filter(|t| !t.observed_synthetic);
     let present = |value: &Option<String>| value.as_ref().is_some_and(|v| !v.trim().is_empty());
     let category = observed.and_then(|h| h.observed_category_tag.as_deref())
-        .filter(|tag| matches!(*tag, "telegram_channel" | "member_referral"));
+        .or_else(|| {
+            let (invite, campaign, revision) = observed
+                .map(|h| (&h.observed_invite, &h.campaign_id, h.campaign_revision))
+                .or_else(|| current.map(|t| (&t.observed_invite, &t.campaign_id, t.campaign_revision)))?;
+            super::source_correction::lookup_mapping_category_tag(
+                ob, &sub.tenant_id, &sub.community_id, invite.as_deref(),
+                campaign.as_deref(), Some(revision?),
+            )
+        })
+        .filter(|tag| matches!(*tag, "telegram_channel" | "member_referral" | "partner" | "youtube"));
     json!({
         "category": category,
         "invite": current.is_some_and(|t| present(&t.observed_invite))
@@ -170,6 +179,17 @@ fn project(
         let Ok(parsed) = parse_single_locale_form_text(&text, "rules_text") else {
             continue;
         };
+        if card["acquisition"]["reported"] == true {
+            let reported = super::source_correction::derive_self_report_category_tag(
+                &choice.choice_id, choice.kind,
+            );
+            let observed = card["acquisition"]["category"].as_str();
+            if super::campaign_mapping::classify_evidence_quality(
+                None, None, observed, Some(choice.kind), reported,
+            ) == "CONFLICT" {
+                card["acquisition"]["conflict"] = json!(true);
+            }
+        }
         card["answer"] = json!({"question":parsed.question, "label":resolve_choice_label(choice, ctx.locale),
             "other":if choice.kind == ChoiceKind::Other { answer.other_text.as_deref() } else { None }});
     }

@@ -91,6 +91,9 @@ with sync_playwright() as pw:
             assert data['answer']['choice_id'] == 'friend' and q['expected_version'] == attempt['version']
             if 'source.submit' in path:
                 assert data['accepted_rules'] and data['rules_version'] == 2
+                assert data['answer'] == dict(choice_id='friend', other_text=None)
+                attempt.update(attribution=dict(observed_synthetic=role == 'MEMBER',
+                               observed_invite='private-route', campaign_id='private-campaign'))
                 attempt.update(state='SUBMITTED', join_status=dict(state='PENDING'),
                                decision_reason='private-note', decision_history=[dict(actor_subject_id='reviewer-id')])
             attempt.update(version=attempt['version'] + 1, answer=data['answer'])
@@ -142,6 +145,11 @@ with sync_playwright() as pw:
         button('Отправить анкету').click()
         page.get_by_text('Анкета отправлена.').wait_for()
         page.get_by_text('Заявка на рассмотрении.').wait_for()
+        source = page.get_by_test_id('submitted-source')
+        expect(source).to_contain_text('Ваш ответ · От друзей')
+        expect(source).to_contain_text('Сведений о приглашении нет.' if role == 'MEMBER'
+                                       else 'Зафиксирован переход по приглашению.')
+        assert 'private-route' not in page.content() and 'private-campaign' not in page.content()
         attempt['join_status'] = dict(state='APPROVED', operation='QUEUED', observation='UNKNOWN')
         button('Обновить статус').click()
         page.get_by_text('Заявка одобрена.').wait_for()
