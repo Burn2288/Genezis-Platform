@@ -51,6 +51,8 @@ struct Revision {
     op: Op,
     name: String,
     reply: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    buttons: Vec<String>,
     enabled: bool,
     version: u64,
 }
@@ -73,6 +75,7 @@ struct Request {
     resource_id: String,
     name: Option<String>,
     reply: Option<String>,
+    buttons: Option<Vec<String>>,
     expected_version: Option<u64>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -216,7 +219,12 @@ fn valid_keyword(word: &str) -> bool {
         && word.chars().all(char::is_alphanumeric)
 }
 
+const WELCOME: &str = "event:new_chat_members";
+
 fn valid_name(name: &str) -> bool {
+    if name == WELCOME {
+        return true;
+    }
     if let Some(word) = name.strip_prefix(KEYWORD) {
         return valid_keyword(word);
     }
@@ -243,6 +251,20 @@ impl CommandState {
         if q.expected_version.ok_or(INVALID)? != version {
             return Err(CONFLICT);
         }
+        let buttons = match (q.op, q.buttons) {
+            (Op::Save, buttons) => {
+                let names = buttons.unwrap_or_default();
+                if names.len() > 4 || names.iter().enumerate().any(|(i, key)| {
+                    names[..i].contains(key) || !self.active_button(&t, actor, key)
+                }) {
+                    return Err(INVALID);
+                }
+                names
+            }
+            (Op::Delete, None) => Vec::new(),
+            (Op::Enable | Op::Disable, None) => old.ok_or(CONFLICT)?.buttons.clone(),
+            _ => return Err(INVALID),
+        };
         let (reply, enabled) = match (q.op, q.reply) {
             (Op::Save, Some(text))
                 if !text.trim().is_empty()
@@ -273,11 +295,16 @@ impl CommandState {
             operation_id: fresh("ft-cmd")?,
             op: q.op,
             name,
+            buttons,
             reply,
             enabled,
             version: version.checked_add(1).ok_or(CONFLICT)?,
         });
         Ok(())
+    }
+    fn active_button(&self, t: &Target, owner: &str, key: &str) -> bool {
+        key.starts_with('/') && valid_name(key) && self.latest(t, key)
+            .is_some_and(|v| v.actor == owner && v.enabled && v.op != Op::Delete)
     }
     fn view(&self, t: &Target) -> Value {
         let mut commands = BTreeMap::new();
@@ -285,7 +312,7 @@ impl CommandState {
         let mut log = Vec::new();
         let mut versions = BTreeMap::new();
         for v in self.revisions.iter().filter(|v| &v.target == t) {
-            let row = json!({"name":v.name,"version":v.version,"reply":v.reply,"enabled":v.enabled,"actor":v.actor,"at":v.at,"op":v.op,"operation_id":v.operation_id});
+            let row = json!({"name":v.name,"version":v.version,"reply":v.reply,"buttons":v.buttons,"enabled":v.enabled,"actor":v.actor,"at":v.at,"op":v.op,"operation_id":v.operation_id});
             if v.op == Op::Delete {
                 commands.remove(&v.name);
             } else {
@@ -550,7 +577,7 @@ pub(crate) async fn execute_tenant(
         return Err(DENIED);
     }
     if q.op == Op::List {
-        if q.name.is_some() || q.reply.is_some() || q.expected_version.is_some() {
+        if q.name.is_some() || q.reply.is_some() || q.buttons.is_some() || q.expected_version.is_some() {
             return Err(INVALID);
         }
         let result = locked.state.ft_commands.view(&t);
@@ -598,6 +625,7 @@ pub(crate) struct Pending {
     pub(crate) bot_id: String,
     pub(crate) chat_id: i64,
     pub(crate) reply: String,
+    pub(crate) reply_markup: Option<Value>,
     pub(crate) binding_id: String,
     pub(crate) binding_version: u64,
     pub(crate) binding_epoch: u64,
@@ -635,28 +663,38 @@ impl CommandState {
         {
             return Ok(None);
         }
-        let Some(text) = m["text"].as_str() else {
-            return Ok(None);
-        };
-        // Match the original whole text before command argument parsing.
-        // Never trim, case-fold, or interpret a keyword as a bot mention.
+        // Service messages only. A batch of joins creates one ticket. Never
+        // interpret text, chat_member transitions or bot-only joins as greetings.
         let keyword;
-        let name = if valid_keyword(text) {
-            keyword = format!("{KEYWORD}{text}");
-            keyword.as_str()
-        } else {
-            let Some(token) = text.split_whitespace().next().filter(|s| s.starts_with('/')) else {
-                return Ok(None);
-            };
-            let command = match token.split_once('@') {
-                Some((name, who)) if !username.is_empty() && who.eq_ignore_ascii_case(username) => name,
-                Some(_) => return Ok(None),
-                None => token,
-            };
-            if !valid_name(command) {
+        let name = if let Some(members) = m.get("new_chat_members") {
+            let Some(users) = members.as_array() else { return Ok(None); };
+            if m.get("text").is_some() || m.get("sender_chat").is_some() || m.get("via_bot").is_some()
+                || !users.iter().any(|u| u["is_bot"] == false && u["id"].as_u64().is_some_and(|id| id > 0))
+            {
                 return Ok(None);
             }
-            command
+            WELCOME
+        } else {
+            let Some(text) = m["text"].as_str() else { return Ok(None); };
+            // Match the original whole text before command argument parsing.
+            // Never trim, case-fold, or interpret a keyword as a bot mention.
+            if valid_keyword(text) {
+                keyword = format!("{KEYWORD}{text}");
+                keyword.as_str()
+            } else {
+                let Some(token) = text.split_whitespace().next().filter(|s| s.starts_with('/')) else {
+                    return Ok(None);
+                };
+                let command = match token.split_once('@') {
+                    Some((name, who)) if !username.is_empty() && who.eq_ignore_ascii_case(username) => name,
+                    Some(_) => return Ok(None),
+                    None => token,
+                };
+                if !valid_name(command) {
+                    return Ok(None);
+                }
+                command
+            }
         };
         let Some(v) = self.latest(t, name).filter(|v| v.op != Op::Delete) else {
             return Ok(None);
@@ -680,7 +718,15 @@ impl CommandState {
             return Ok(None);
         }
         let operation_id = fresh("ft-send")?;
+        // Recheck command availability on reserve. No arbitrary URLs, callback
+        // data or cross-group targets can be placed on the reply keyboard.
+        let rows: Vec<_> = v.buttons.iter().take(4)
+            .filter(|key| self.active_button(t, owner, key))
+            .map(|key| json!([{"text":key}])).collect();
         let ticket = Pending {
+            reply_markup: (!rows.is_empty()).then(|| json!({
+                "keyboard":rows, "resize_keyboard":true, "one_time_keyboard":true
+            })),
             bot_id: t.bot_id.clone(),
             chat_id: t.chat_id,
             reply: v.reply.clone(),
@@ -858,7 +904,7 @@ mod tests {
             binding_id: t.binding_id.clone(),
             resource_id: t.resource_id.clone(),
             name: Some("/hello".into()),
-            reply: text.map(str::to_owned),
+            buttons: None, reply: text.map(str::to_owned),
             expected_version: Some(version),
         };
         s.change(t, "owner", q, 10)
@@ -877,6 +923,37 @@ mod tests {
         edit(&mut s, Op::Enable, 1, None).unwrap();
         s
     }
+    #[test]
+    fn welcome_requires_human_join_and_scoped_live_buttons() {
+        let mut s = enabled();
+        let t = target_fixture();
+        let request = |op, version, reply, buttons| Request {
+            op, project_id: t.project_id.clone(), binding_id: t.binding_id.clone(),
+            resource_id: t.resource_id.clone(), name: Some(WELCOME.into()),
+            reply, buttons, expected_version: Some(version),
+        };
+        for keys in [vec!["/missing"], vec!["/hello", "/hello"], vec!["keyword:hi"]] {
+            let q = request(Op::Save, 0, Some("Welcome".into()),
+                Some(keys.into_iter().map(String::from).collect()));
+            assert_eq!(s.change(t.clone(), "owner", q, 11), Err(INVALID));
+        }
+        s.change(t.clone(), "owner", request(Op::Save, 0, Some("Welcome".into()),
+            Some(vec!["/hello".into()])), 11).unwrap();
+        s.change(t.clone(), "owner", request(Op::Enable, 1, None, None), 12).unwrap();
+        let mut join = msg(31);
+        join["message"].as_object_mut().unwrap().remove("text");
+        join["message"]["new_chat_members"] = json!([{"id":7,"is_bot":true}]);
+        assert!(s.claim(&t, "owner", "DemoBot", &join, 13).unwrap().is_none());
+        join["message"]["new_chat_members"] = json!([{"id":8,"is_bot":false},{"id":9,"is_bot":false}]);
+        let ticket = s.claim(&t, "owner", "DemoBot", &join, 14).unwrap().unwrap();
+        assert_eq!(ticket.reply, "Welcome");
+        assert_eq!(ticket.reply_markup.unwrap()["keyboard"], json!([[{"text":"/hello"}]]));
+        assert!(s.claim(&t, "owner", "DemoBot", &join, 15).unwrap().is_none());
+        edit(&mut s, Op::Disable, 2, None).unwrap();
+        join["update_id"] = json!(32);
+        assert!(s.claim(&t, "owner", "DemoBot", &join, 16).unwrap().unwrap().reply_markup.is_none());
+    }
+
     #[test]
     fn foreign_revision_cannot_reserve_delivery() {
         let mut s = enabled();
@@ -949,7 +1026,7 @@ mod tests {
         let foreign = Request {
             op: Op::Delete, project_id: t.project_id.clone(),
             binding_id: t.binding_id.clone(), resource_id: t.resource_id.clone(),
-            name: Some("/hello".into()), reply: None, expected_version: Some(2),
+            name: Some("/hello".into()), buttons: None, reply: None, expected_version: Some(2),
         };
         assert_eq!(s.change(t.clone(), "other", foreign, 11), Err(DENIED));
         edit(&mut s, Op::Delete, 2, None).unwrap();
@@ -1008,7 +1085,7 @@ mod tests {
         let request = |op, version, reply| Request {
             op, project_id: target.project_id.clone(), resource_id: target.resource_id.clone(),
             binding_id: target.binding_id.clone(), name: Some("keyword:Привет".into()),
-            expected_version: Some(version), reply,
+            expected_version: Some(version), buttons: None, reply,
         };
         let update = |id, text: &str| {
             let mut value = msg(id);
