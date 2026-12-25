@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
-import { fetchMigrationProjection, type MigrationProjectionResult } from "../api/migration";
+import { fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
 import { isApiError } from "../api/client";
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
   resourceId?: string;
 };
 
-type Group = { id: string; label: string };
+type Group = { id: string; label: string; epoch: number };
 
 export function PersonalMigrationView(props: Props) {
   const { project, subjectId, resourceId, locale } = props;
@@ -36,18 +36,22 @@ function MigrationGroups({ project, resourceId, locale }: Props) {
     let current = true;
     Promise.all([readResources(tenant), listBindings(tenant)]).then(([resources, bindings]) => {
       if (!current) return;
-      const connected = new Set(bindings.result.items.filter(b =>
+      const connected = new Map<string, number>();
+      for (const binding of bindings.result.items.filter(b =>
         b.project_id === tenant && b.binding_state === "ACTIVE" && b.binding_id?.trim() &&
         b.bot_id?.trim() && b.custody_receipt_id?.trim() &&
         Number.isSafeInteger(b.binding_epoch) && b.binding_epoch > 0 &&
         Number.isSafeInteger(b.credential_epoch) && b.credential_epoch > 0
-      ).map(b => b.primary_resource_id));
+      )) {
+        const id = binding.primary_resource_id;
+        connected.set(id, Math.max(binding.binding_epoch, connected.get(id) ?? 0));
+      }
       const available = resources.result.items.filter(r =>
         r.community_id === community && r.resource_type === "GROUP" &&
         (r.state === "VERIFIED" || r.state === "ACTIVE") && r.is_administrator === true &&
         /^-[1-9][0-9]*$/.test(r.provider_chat_id ?? "") && r.resource_id?.trim() &&
         connected.has(r.resource_id) && (!resourceId || r.resource_id === resourceId)
-      ).map(r => ({ id: r.resource_id, label: r.name || r.resource_id }));
+      ).map(r => ({ id: r.resource_id, label: r.name || r.resource_id, epoch: connected.get(r.resource_id)! }));
       if (new Set(available.map(g => g.id)).size !== available.length) throw new Error("AMBIGUOUS_GROUP");
       setGroups(available);
     }).catch(() => { if (current) fail(true); });
@@ -88,17 +92,22 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
       !["PARTIAL", "UNKNOWN"].includes(summary.coverage_state)) throw new Error("INVALID_SCOPE");
 
   const ids = new Set<string>();
-  const eligible = new Set<string>();
+  const eligible = new Map<string, string>();
+  const blocked = new Set<string>();
   let verified = 0, excluded = 0, unverified = 0;
   for (const row of data.candidates) {
     if (row.tenant_id !== tenant || row.community_id !== community || row.resource_id !== id ||
         !row.candidate_id.trim() || ids.has(row.candidate_id) ||
         row.eligible !== (row.verification === "VERIFIED_ELIGIBLE")) throw new Error("INVALID_CANDIDATE");
     ids.add(row.candidate_id);
+    if (!row.eligible) blocked.add(row.subject_id);
     switch (row.verification) {
       case "VERIFIED_ELIGIBLE":
         if (!row.subject_id.trim() || row.exempt_reason || row.excluded_reason) throw new Error("INVALID_ELIGIBILITY");
-        eligible.add(row.subject_id);
+        if (Array.from(row.subject_id).length > 128 || /[<>\x00-\x1f\x7f-\x9f]/.test(row.subject_id)) {
+          throw new Error("INVALID_SELECTOR");
+        }
+        eligible.set(row.subject_id, row.display_label?.trim() || "");
         verified++;
         break;
       case "EXCLUDED_OR_EXEMPT": excluded++; break;
@@ -109,7 +118,9 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
   if (summary.total_candidates !== ids.size || resource.candidate_count !== ids.size ||
       [resource, summary].some(r => r.verified_count !== verified || r.excluded_count !== excluded ||
         r.unverified_count !== unverified)) throw new Error("INCONSISTENT_COVERAGE");
-  return { ...summary, participants: eligible.size };
+  for (const id of blocked) eligible.delete(id);
+  return { ...summary, participants: eligible.size, choices: [...eligible],
+    manage: data.permitted_actions.includes("migration.manage") };
 }
 
 function GroupCoverage({ tenant, community, group, ru }: {
@@ -144,6 +155,122 @@ function GroupCoverage({ tenant, community, group, ru }: {
         <p>{ru ? "Не проверено" : "Unverified"} · {summary.unverified_count}</p>
         <small>{ru ? "Учитываются только известные наблюдения. Полная численность группы неизвестна. Просмотр не запускает оформление."
           : "Only observed records are counted. Total group membership is unknown. Viewing coverage does not start onboarding."}</small>
+        {summary.manage ? <PlanPreview {...{ tenant, group, ru }} choices={summary.choices} />
+          : <p>{ru ? "Для подготовки плана нужно право migration.manage."
+            : "Preparing a plan requires migration.manage."}</p>}
       </div>}
+  </section>;
+}
+
+type PreviewCounts = Pick<MigrationPlanPreviewResult, "eligible_count" | "excluded_count" |
+  "unverified_count" | "coverage_state" | "valid_until">;
+
+function PlanPreview({ tenant, group, ru, choices }: {
+  tenant: string; group: Group; ru: boolean; choices: [string, string][];
+}) {
+  const [subjects, select] = useState<string[]>([]);
+  const [notice, setNotice] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [preview, show] = useState<PreviewCounts | null>(null);
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState<"expired" | "denied" | "invalid" | null>(null);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (!preview) return;
+    const timer = window.setTimeout(() => {
+      show(null);
+      fail("expired");
+    }, Date.parse(preview.valid_until) - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [preview]);
+  function reset() {
+    show(null);
+    fail(null);
+  }
+  const start = new Date(notice);
+  const end = new Date(deadline);
+  const validWindow = start.getTime() > Date.now() && end > start && end.getUTCFullYear() <= 9999;
+  const ready = subjects.length > 0 && subjects.length <= 100 && validWindow;
+  async function runPreview() {
+    if (!ready || request.current) return;
+    reset();
+    if (start.getTime() <= Date.now()) { fail("invalid"); return; }
+    const controller = new AbortController();
+    request.current = controller;
+    wait(true);
+    const { signal } = controller;
+    try {
+      const { result } = await previewMigrationPlan(tenant, {
+        resourceId: group.id, subjectSelectors: subjects,
+        noticeAt: start.toISOString().replace(".000Z", "Z"),
+        deadlineAt: end.toISOString().replace(".000Z", "Z"), signal,
+      });
+      if (signal.aborted) return;
+      const { eligible_count, excluded_count, unverified_count, coverage_state, valid_until } = result;
+      if (result.intent !== "PREVIEW" || result.binding_epoch !== group.epoch ||
+          !Number.isSafeInteger(result.entry_policy_revision) || result.entry_policy_revision < 1 ||
+          !["PARTIAL", "UNKNOWN"].includes(coverage_state) ||
+          ![eligible_count, excluded_count, unverified_count].every(n => Number.isSafeInteger(n) && n >= 0) ||
+          eligible_count + excluded_count + unverified_count !== subjects.length ||
+          !valid_until.endsWith("Z") || !(Date.parse(valid_until) > Date.now())) {
+        throw new Error("INVALID_PREVIEW");
+      }
+      // Do not retain the commit token in the preview-only screen.
+      show({ eligible_count, excluded_count, unverified_count, coverage_state, valid_until });
+    } catch (e) {
+      if (!signal.aborted) fail(isApiError(e) && e.code === "FORBIDDEN" ? "denied" : "invalid");
+    } finally {
+      request.current = null;
+      if (!signal.aborted) wait(false);
+    }
+  }
+
+  if (!choices.length) return <p>{ru ? "Нет подтверждённых участников для плана." : "No eligible members for a plan."}</p>;
+  return <section className="stack-sm" data-testid="migration-plan">
+    <h3>{ru ? "Подготовка плана" : "Prepare a plan"}</h3>
+    <fieldset disabled={busy} className="stack-xs" style={{ minWidth: 0 }}>
+      <legend>{ru ? "Выбрано участников" : "Selected members"} · {subjects.length}/100</legend>
+      {choices.length <= 100 && <button type="button" className="btn" onClick={() => {
+        reset(); select(subjects.length === choices.length ? [] : choices.map(([id]) => id));
+      }}>{subjects.length === choices.length ? (ru ? "Снять выбор" : "Clear selection")
+        : (ru ? "Выбрать всех допущенных" : "Select all eligible")}</button>}
+      <div className="stack-xs" style={{ maxHeight: "16rem", overflowY: "auto" }}>
+        {choices.map(([id, label], index) => <label key={id} className="touch-target">
+          <input type="checkbox" data-testid="plan-member" checked={subjects.includes(id)}
+            disabled={subjects.length >= 100 && !subjects.includes(id)}
+            onChange={e => {
+              reset(); select(e.target.checked ? [...subjects, id] : subjects.filter(value => value !== id));
+            }} /> {index + 1} · {label || (ru ? "Участник без имени" : "Unnamed member")}
+        </label>)}
+      </div>
+      <label className="field-group stack-xs">{ru ? "Уведомление (местное время)" : "Notice (local time)"}
+        <input type="datetime-local" className="input" data-testid="plan-notice" value={notice}
+          onChange={e => { reset(); setNotice(e.target.value); }} />
+      </label>
+      <label className="field-group stack-xs">{ru ? "Срок оформления (местное время)" : "Deadline (local time)"}
+        <input type="datetime-local" className="input" data-testid="plan-deadline" value={deadline}
+          onChange={e => { reset(); setDeadline(e.target.value); }} />
+      </label>
+      {!validWindow && <small>{ru ? "Укажите будущее время уведомления и более поздний срок оформления."
+        : "Choose a future notice time and a later deadline."}</small>}
+      <button type="button" className="btn" data-testid="plan-preview" disabled={!ready || busy}
+        onClick={() => void runPreview()}>{ru ? "Предпросмотр последствий" : "Preview impact"}</button>
+    </fieldset>
+    <small>{ru ? "Предпросмотр не создаёт план, не отправляет уведомления и не ограничивает участников."
+      : "Preview creates no plan, sends no notices and imposes no restrictions."}</small>
+    {busy && <p role="status">{ru ? "Проверяем выбор…" : "Checking selection…"}</p>}
+    {error && <p role="alert">{error === "expired" ? (ru ? "Срок предпросмотра истёк. Повторите проверку." : "Preview expired. Run it again.")
+      : error === "denied" ? (ru ? "Недостаточно прав." : "Access denied.")
+      : (ru ? "Предпросмотр не подтверждён. Проверьте сроки и обновите охват." : "Preview unavailable. Check dates and refresh coverage.")}</p>}
+    {preview && <div className="card-subtle stack-xs" data-testid="plan-result">
+      <strong>{group.label} · {preview.coverage_state === "UNKNOWN"
+        ? (ru ? "Охват неизвестен" : "Unknown coverage") : (ru ? "Частичный охват" : "Partial coverage")}</strong>
+      <p>{ru ? "Из выбранных могут войти в план" : "Eligible among selected"} · {preview.eligible_count}</p>
+      <p>{ru ? "Исключено" : "Excluded"} · {preview.excluded_count}</p>
+      <p>{ru ? "Не проверено" : "Unverified"} · {preview.unverified_count}</p>
+      <p>{ru ? "Уведомление и срок в UTC" : "Notice and deadline in UTC"} · {start.toISOString()} — {end.toISOString()}</p>
+      <p>{ru ? "Результат действителен до" : "Result valid until"} · {preview.valid_until}</p>
+    </div>}
   </section>;
 }
