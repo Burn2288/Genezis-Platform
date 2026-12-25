@@ -851,6 +851,10 @@ pub fn handle_operation_reconcile(
             return Err(EntryError::invalid_state("OPERATION_NOT_RECONCILABLE"));
         }
 
+        // Membership presence cannot attest to a member's effective permissions (TG-M04).
+        if matches!(op.command_id.as_str(), "restrictChatMember" | "restrictChatMember.lift") {
+            return Err(EntryError::invalid_state("RESTRICTION_PERMISSION_READBACK_REQUIRED"));
+        }
         let obs = match explicit_obs {
             Some(o) => o,
             None => resolve_linked_episode_observation(entry, op),

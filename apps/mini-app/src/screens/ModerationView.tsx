@@ -31,6 +31,7 @@ import {
   type RestrictionCause,
   type SignalEvidenceBasis,
 } from "../api/moderation";
+import { readLinkedOperation, type LinkedOperationReadResult } from "../api/accessQueue";
 import { routeToPath } from "../router";
 import type { ApiError } from "../api/types";
 import { useI18n } from "../i18n";
@@ -759,6 +760,54 @@ export function PersonalModerationView(props: PersonalModerationProps) {
     {...props} />;
 }
 
+function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
+  tenantId: string; resourceId: string; operationId: string; ru: boolean;
+}) {
+  const [result, show] = useState<LinkedOperationReadResult | "loading" | "unavailable" | null>(null);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const labels = {
+    QUEUED: ru ? "В очереди" : "Queued",
+    RUNNING: ru ? "В работе" : "Running",
+    CONFIRMED: ru ? "Операция подтверждена в журнале" : "Operation confirmed in log",
+    FAILED: ru ? "Ошибка операции" : "Operation failed",
+    UNKNOWN: ru ? "Исход неизвестен" : "Unknown outcome",
+    EXPIRED: ru ? "Срок истёк" : "Expired",
+    CANCELLED: ru ? "Отменена" : "Cancelled",
+    SUPERSEDED: ru ? "Заменена новым решением" : "Superseded",
+  };
+  async function refresh() {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    show("loading");
+    try {
+      const { result: op } = await readLinkedOperation({
+        tenantId, resourceId, operationId, signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (op.operation_id !== operationId || typeof op.state !== "string" ||
+          !Object.prototype.hasOwnProperty.call(labels, op.state) ||
+          typeof op.observed_at !== "string" || !Number.isFinite(Date.parse(op.observed_at))) {
+        show("unavailable");
+      } else show(op);
+    } catch {
+      if (!controller.signal.aborted) show("unavailable");
+    } finally {
+      request.current = null;
+    }
+  }
+  return <div className="stack-xs">
+    <button type="button" className="btn" disabled={result === "loading"}
+      onClick={() => void refresh()}>{ru ? "Проверить операцию" : "Check operation"}</button>
+    <small role="status">
+      {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
+        : result === "unavailable" ? (ru ? "Статус операции недоступен." : "Operation status unavailable.")
+        : result && <>{labels[result.state]} · {result.observed_at}</>}
+    </small>
+  </div>;
+}
+
 function localDeadline(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
     .toISOString().slice(0, 19);
@@ -854,6 +903,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
       const after = read.restrictions.find(item => item.id === current.id);
       const subject = read.effective.find(item => item.subject_id === current.subject_id);
       if (!after || after.version !== result.version || after.state !== result.state ||
+          result.operation_id === current.apply_operation_id ||
           after.lift_operation_id !== result.operation_id || after.subject_id !== current.subject_id ||
           after.cause !== current.cause || after.apply_operation_id !== current.apply_operation_id ||
           !Array.isArray(subject?.active_restriction_ids) || subject.active_restriction_ids.includes(current.id)) {
@@ -910,7 +960,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
       const read = await fetchGroupViolations(projectId, communityId, resourceId, signal);
       if (signal.aborted) return;
       setData(read);
-      if (!read.restrictions.some(item => item.id === result.restriction_id &&
+      const effect = read.effective.find(row => row.subject_id === current.subject_id);
+      if (!effect?.active_restriction_ids.includes(result.restriction_id) ||
+          !read.restrictions.some(item => item.id === result.restriction_id &&
           item.apply_operation_id === result.operation_id && item.version === result.version &&
           item.state === result.state && item.subject_id === current.subject_id && item.cause === cause &&
           item.reason === reason.trim() && item.expires_at && Date.parse(item.expires_at) === expiry.getTime())) {
@@ -1014,6 +1066,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                 {!busy && !issue && <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
                   <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
                 </p>}
+                {!busy && !issue && <RestrictionOperation key={receipt.operation_id}
+                  tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />}
                 <p>{ru ? "Исполнение в Telegram не подтверждено." : "Telegram execution is unconfirmed."}</p>
               </div>}
             </>}
@@ -1035,7 +1089,11 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           <p>{formatCauseLabel(record.cause, copy)} · {record.reason}</p>
           <p>{record.created_at} — {record.expires_at ?? (ru ? "без срока" : "no expiry")}</p>
           <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p>
+          <RestrictionOperation key={record.apply_operation_id + record.version}
+            tenantId={projectId} resourceId={resourceId} operationId={record.apply_operation_id} ru={ru} />
           {record.lift_operation_id && <p>{ru ? "Операция снятия" : "Lift operation"} · {record.lift_operation_id} · {record.updated_at}</p>}
+          {record.lift_operation_id && <RestrictionOperation key={record.lift_operation_id}
+            tenantId={projectId} resourceId={resourceId} operationId={record.lift_operation_id} ru={ru} />}
           <section className="stack-xs" data-testid="member-history">
             <h4>{ru ? "История участника" : "Member history"} · {record.subject_id}</h4>
             <strong data-testid="active-count">{ru ? "Действуют одновременно" : "Active together"} · {effective ? activeIds.size : "—"}</strong>
@@ -1066,8 +1124,16 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           {effective && <>
             <p>{ru ? "Действующие ограничения CR-08" : "Active CR-08 restrictions"} · {effective.active_restriction_ids.join(", ") || "—"}</p>
             <p>{ru ? "Внешнее наблюдение" : "External observation"} · {effective.external_readback_state}</p>
+            <p data-testid="moderation-readback">{effective.external_readback_state === "CONFIRMED"
+              ? (ru ? "Зафиксирован отдельный внешний запрет." : "A separate external restriction was recorded.")
+              : effective.external_readback_state === "ABSENT"
+                ? (ru ? "Внешний запрет не обнаружен." : "No external restriction observed.")
+                : (ru ? "Нет подтверждённых данных о внешнем запрете." : "No verified external restriction data.")}
+              {" "}{ru ? "Расчёт прав" : "Permissions evaluated"} · {effective.evaluated_at}
+            </p>
             {effective.raise_rights_deferred && <p>{ru ? "Восстановление прав отложено." : "Restoration of rights deferred."}</p>}
           </>}
+          {!effective && <p role="status">{ru ? "Расчёт прав недоступен." : "Permissions unavailable."}</p>}
           <p>{ru ? "Статус CR-08 относится к записи в базе. Исполнение в Telegram не подтверждено."
             : "CR-08 shows the database state. Telegram execution is unconfirmed."}</p>
           {lifted && <p role="status" data-testid="lift-result">
