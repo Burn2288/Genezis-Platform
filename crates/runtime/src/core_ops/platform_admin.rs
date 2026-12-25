@@ -68,6 +68,7 @@ struct Request {
     rights: Option<Vec<String>>,
     before: Option<i64>,
     event_seq: Option<i64>,
+    period_days: Option<u8>,
     project_id: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
@@ -111,6 +112,7 @@ impl Request {
             return Err(invalid);
         }
         if !is_valid_opaque_id(&self.request_id)
+            || self.period_days.is_some_and(|d| op != "overview" || !matches!(d, 1 | 7 | 30))
             || (op == "review") != self.event_seq.is_some()
             || self.event_seq.is_some_and(|seq| seq <= 0)
             || self.before.is_some_and(|v| op != "audit" || v <= 0)
@@ -133,6 +135,39 @@ impl Request {
         Ok(mutation)
     }
 }
+
+// Keep the existing registry.read decision and totals. Only the authorized
+// branch computes aggregates. Windows end at DB statement time, in exact hours.
+const OVERVIEW_SQL: &str = r#"
+WITH access_check AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,$3::text::jsonb) AS totals,
+           coalesce(($3::text::jsonb->>'period_days')::integer, 7) AS days,
+           statement_timestamp() AS as_of
+)
+SELECT CASE WHEN totals IN ('denied','conflict') THEN totals ELSE (
+    SELECT (totals::jsonb || jsonb_build_object(
+        'period_days', days,
+        'new_users', CASE WHEN count(users.created_at) = count(*) THEN
+            count(*) FILTER (WHERE users.created_at BETWEEN as_of - days * interval '24 hours' AND as_of)
+        END,
+        'active_users', CASE WHEN count(users.last_seen) > 0 THEN
+            count(*) FILTER (WHERE users.last_seen >= as_of - days * interval '24 hours')
+        END
+    ))::text
+    FROM (
+        SELECT i.id, i.created_at, max(s.last_activity_at) AS last_seen
+        FROM dev10_identity.session caller
+        CROSS JOIN LATERAL ft_platform.verified_users(caller.audience) u
+        JOIN dev10_identity.internal_identity i ON i.id = u.subject_id
+        LEFT JOIN dev10_identity.session s ON s.subject_id = i.id
+            AND s.audience = caller.audience AND s.audience_binding_id = caller.audience_binding_id
+            AND s.purpose = 'STANDARD' AND s.last_activity_at BETWEEN i.created_at AND as_of
+        WHERE caller.id = $1
+        GROUP BY i.id, i.created_at
+    ) users
+) END
+FROM access_check
+"#;
 
 impl BrowserSessionService {
     pub(super) async fn platform_admin(
@@ -158,7 +193,9 @@ impl BrowserSessionService {
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
             let payload = String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?;
-            let query = if req.browse() {
+            let query = if req.operation == "overview" {
+                OVERVIEW_SQL
+            } else if req.browse() {
                 "SELECT ft_platform.browse($1,$2,$3::text::jsonb)"
             } else {
                 "SELECT ft_platform.dispatch($1,$2,$3::text::jsonb)"
