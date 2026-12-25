@@ -2,48 +2,143 @@ import { useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import { acceptCapability, listTeam } from "../api/management";
 import type { TeamInvitationItem, TeamListResult } from "../api/types";
+import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import type { TeamViewProps } from "./TeamView";
 
-const rights: Record<string, string> = {
-  "project.read": "Смотреть проект",
-  "team.read": "Смотреть команду",
-  "capability.delegate": "Выдавать и отзывать права",
-  "binding.read": "Смотреть подключение бота",
-  "binding.manage": "Управлять подключением бота",
-  "binding.custody.status.read": "Проверять статус ключа бота",
-  "operation.read": "Смотреть операции",
-  "operation.self": "Смотреть свои операции",
-  "form.publish": "Публиковать анкеты",
-  "access.manage": "Управлять доступом",
-  "moderation.restrict": "Ограничивать участников",
-  "ticket.read": "Читать обращения",
-  "ticket.self": "Работать со своими обращениями",
-  "appeal.review": "Рассматривать жалобы",
-  "data.export": "Выгружать данные",
-  "diagnostics.read": "Проверять работу проекта",
-  "ticket.assign": "Назначать исполнителя",
-  "ticket.review": "Проверять обращения",
-  "ticket.reply": "Отвечать на обращения",
-  "ticket.escalate": "Передавать обращения",
-  "ticket.resolve": "Решать обращения",
-  "ticket.close": "Закрывать обращения",
-  "ticket.reopen": "Открывать обращения повторно",
-  "support.availability": "Смотреть график поддержки",
-  "submission.self_or_privacy_agent": "Работать с личными данными заявок",
+const rights: Record<string, Record<Locale, string>> = {
+  "project.read": { ru: "Смотреть проект", en: "View project" },
+  "team.read": { ru: "Смотреть команду", en: "View team" },
+  "capability.delegate": {
+    ru: "Выдавать и отзывать права",
+    en: "Grant and revoke permissions",
+  },
+  "binding.read": {
+    ru: "Смотреть подключение бота",
+    en: "View bot connection",
+  },
+  "binding.manage": {
+    ru: "Управлять подключением бота",
+    en: "Manage bot connection",
+  },
+  "binding.custody.status.read": {
+    ru: "Проверять статус ключа бота",
+    en: "Check bot key status",
+  },
+  "operation.read": { ru: "Смотреть операции", en: "View activity" },
+  "operation.self": { ru: "Смотреть свои операции", en: "View your activity" },
+  "form.publish": { ru: "Публиковать анкеты", en: "Publish forms" },
+  "access.manage": { ru: "Управлять доступом", en: "Manage access" },
+  "moderation.restrict": {
+    ru: "Ограничивать участников",
+    en: "Restrict members",
+  },
+  "ticket.read": { ru: "Читать обращения", en: "Read support tickets" },
+  "ticket.self": {
+    ru: "Работать со своими обращениями",
+    en: "Manage your tickets",
+  },
+  "appeal.review": { ru: "Рассматривать жалобы", en: "Review appeals" },
+  "data.export": { ru: "Выгружать данные", en: "Export data" },
+  "diagnostics.read": {
+    ru: "Проверять работу проекта",
+    en: "Check project health",
+  },
+  "ticket.assign": { ru: "Назначать исполнителя", en: "Assign tickets" },
+  "ticket.review": { ru: "Проверять обращения", en: "Review tickets" },
+  "ticket.reply": { ru: "Отвечать на обращения", en: "Reply to tickets" },
+  "ticket.escalate": { ru: "Передавать обращения", en: "Escalate tickets" },
+  "ticket.resolve": { ru: "Решать обращения", en: "Resolve tickets" },
+  "ticket.close": { ru: "Закрывать обращения", en: "Close tickets" },
+  "ticket.reopen": { ru: "Открывать обращения повторно", en: "Reopen tickets" },
+  "support.availability": {
+    ru: "Смотреть график поддержки",
+    en: "View support hours",
+  },
+  "submission.self_or_privacy_agent": {
+    ru: "Работать с личными данными заявок",
+    en: "Handle personal data in applications",
+  },
 };
-const roles: Record<string, string> = {
-  OWNER: "Владелец",
-  ADMIN: "Администратор",
-  MODERATOR: "Модератор",
-  MEMBER: "Участник",
+const roles: Record<string, Record<Locale, string>> = {
+  OWNER: { ru: "Владелец", en: "Owner" },
+  ADMIN: { ru: "Администратор", en: "Admin" },
+  MODERATOR: { ru: "Модератор", en: "Moderator" },
+  MEMBER: { ru: "Участник", en: "Member" },
 };
-const states: Record<string, string> = {
-  ACCEPTED: "Принято",
-  REVOKED: "Отозвано",
-  EXPIRED: "Срок истёк",
+const states: Record<string, Record<Locale, string>> = {
+  ACCEPTED: { ru: "Принято", en: "Accepted" },
+  REVOKED: { ru: "Отозвано", en: "Revoked" },
+  EXPIRED: { ru: "Срок истёк", en: "Expired" },
 };
+type Notice = "accepted" | "denied" | "loadFailed" | "unknown" | "acceptFailed";
+const messages = {
+  ru: {
+    selectProject: "Выберите активный проект, чтобы увидеть команду.",
+    projectMember: "Участник проекта",
+    telegram: "Telegram № ",
+    otherPermission: "Другое право проекта",
+    denied: "Нет доступа к команде.",
+    loadFailed: "Не удалось загрузить команду.",
+    unknown: "Результат неизвестен. Обновите команду перед повтором.",
+    acceptFailed: "Не удалось принять приглашение. Обновите команду.",
+    accepted: "Приглашение принято.",
+    you: "Вы",
+    invitedBy: "Вас приглашает ",
+    sender: "Отправитель · ",
+    until: "До ",
+    groupOnly: "Только для группы",
+    wholeProject: "Весь проект",
+    accept: "Принять приглашение",
+    title: "Команда",
+    refresh: "Обновить",
+    accepting: "Принимаем приглашение…",
+    loading: "Загружаем команду…",
+    code: "Код приглашения",
+    acceptCode: "Принять по коду",
+    incoming: "Входящие приглашения",
+    members: "Участники",
+    empty: "В команде пока никого нет.",
+    permissions: "Права",
+    none: "Нет активных прав",
+    pending: "Ожидают ответа",
+    history: "История приглашений",
+  },
+  en: {
+    selectProject: "Select an active project to view its team.",
+    projectMember: "Project member",
+    telegram: "Telegram #",
+    otherPermission: "Other project permission",
+    denied: "You don’t have access to this team.",
+    loadFailed: "Couldn’t load the team.",
+    unknown:
+      "We couldn’t confirm the result. Refresh the team before trying again.",
+    acceptFailed: "Couldn’t accept the invitation. Refresh the team.",
+    accepted: "Invitation accepted.",
+    you: "You",
+    invitedBy: "Invited by ",
+    sender: "From · ",
+    until: "Expires ",
+    groupOnly: "Group only",
+    wholeProject: "Entire project",
+    accept: "Accept invitation",
+    title: "Team",
+    refresh: "Refresh",
+    accepting: "Accepting invitation…",
+    loading: "Loading team…",
+    code: "Invitation code",
+    acceptCode: "Accept with code",
+    incoming: "Invitations for you",
+    members: "Members",
+    empty: "No team members yet.",
+    permissions: "Permissions",
+    none: "No active permissions",
+    pending: "Awaiting a response",
+    history: "Invitation history",
+  },
+} as const;
+
 const row = {
   display: "flex",
   alignItems: "center",
@@ -58,10 +153,9 @@ const stack = {
   minWidth: 0,
   gridTemplateColumns: "minmax(0, 1fr)",
 };
-const identity = (id: string) =>
-  /^subj-tg-\d+$/.test(id) ? "Telegram № " + id.slice(8) : "Участник проекта";
-const label = (cap: string) => rights[cap] ?? "Другое право проекта";
 export function TeamPersonal(props: TeamViewProps) {
+  const { locale } = useI18n();
+  const copy = messages[locale];
   const home = useHome();
   const session = useSession();
   const project = home.activeProject;
@@ -80,9 +174,7 @@ export function TeamPersonal(props: TeamViewProps) {
     project.community_id !== props.communityId ||
     project.community_id !== home.homeRead?.community_id
   ) {
-    return (
-      <p role="status">Выберите активный проект, чтобы увидеть команду.</p>
-    );
+    return <p role="status">{copy.selectProject}</p>;
   }
   return <Roster {...props} subject={session.subjectId} name={project.name} />;
 }
@@ -95,17 +187,22 @@ function Roster({
   name,
   onAuthorityRefresh,
 }: TeamViewProps & { subject: string; name: string }) {
+  const { locale } = useI18n();
+  const copy = messages[locale];
+  const role = (key: string) => roles[key]?.[locale] ?? roles.MEMBER[locale];
+  const label = (cap: string) => rights[cap]?.[locale] ?? copy.otherPermission;
   const [team, setTeam] = useState<TeamListResult>();
   const [byCode, setByCode] = useState(false);
   const [busy, setBusy] = useState(true);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Notice[]>([]);
   const [now, setNow] = useState(Date.now);
   const seq = useRef(0);
   const writing = useRef(false);
-  async function refresh(message = "") {
+  async function refresh(accepted = false) {
     const request = ++seq.current;
     setBusy(true);
-    setNotice(message);
+    const messagesAfterAccept: Notice[] = accepted ? ["accepted"] : [];
+    setNotice(messagesAfterAccept);
     setByCode(false);
     try {
       const { result } = await listTeam(tenantId);
@@ -116,14 +213,9 @@ function Roster({
     } catch (err) {
       if (request !== seq.current) return;
       setTeam(undefined);
-      setByCode(!message && isApiError(err) && err.httpStatus === 403);
-      setNotice(
-        message +
-          " " +
-          (isApiError(err) && err.httpStatus === 403
-            ? "Нет доступа к команде."
-            : "Не удалось загрузить команду."),
-      );
+      const denied = isApiError(err) && err.httpStatus === 403;
+      setByCode(!accepted && denied);
+      setNotice([...messagesAfterAccept, denied ? "denied" : "loadFailed"]);
     } finally {
       if (request === seq.current) setBusy(false);
     }
@@ -163,7 +255,7 @@ function Roster({
     writing.current = true;
     const request = seq.current;
     setBusy(true);
-    setNotice("");
+    setNotice([]);
     try {
       const { result } = await acceptCapability({
         tenant_id: tenantId,
@@ -174,11 +266,11 @@ function Roster({
     } catch (err) {
       if (request === seq.current) {
         setTeam(undefined);
-        setNotice(
+        setNotice([
           !isApiError(err) || err.unknown || err.offline
-            ? "Результат неизвестен. Обновите команду перед повтором."
-            : "Не удалось принять приглашение. Обновите команду.",
-        );
+            ? "unknown"
+            : "acceptFailed",
+        ]);
         setBusy(false);
       }
       return;
@@ -186,7 +278,7 @@ function Roster({
       writing.current = false;
     }
     if (request !== seq.current) return;
-    await refresh("Приглашение принято.");
+    await refresh(true);
     if (seq.current === request + 1) {
       try {
         await onAuthorityRefresh?.();
@@ -196,7 +288,12 @@ function Roster({
     }
   }
 
-  const person = (id: string) => (id === subject ? "Вы" : identity(id));
+  const person = (id: string) => {
+    if (id === subject) return copy.you;
+    return /^subj-tg-\d+$/.test(id)
+      ? copy.telegram + id.slice(8)
+      : copy.projectMember;
+  };
   const active = (i: TeamInvitationItem) =>
     i.state === "PENDING" && Date.parse(i.expires_at) > now;
   const pending = team?.invitations.filter(active) ?? [];
@@ -209,27 +306,30 @@ function Roster({
       <article key={i.id} style={{ ...stack, paddingBlock: 8 }}>
         <strong>
           {recipient
-            ? (active(i) ? "Вас приглашает " : "Отправитель · ") +
+            ? (active(i) ? copy.invitedBy : copy.sender) +
               person(i.inviter_subject_id)
             : person(i.recipient_subject_id)}
         </strong>
         <p>
-          {roles[i.role_label] ?? "Участник"} ·{" "}
+          {role(i.role_label)} ·{" "}
           {active(i)
-            ? "До " +
-              new Date(i.expires_at).toLocaleString("ru-RU", {
-                dateStyle: "short",
-                timeStyle: "short",
-              })
-            : (states[i.state] ?? "Срок истёк")}
+            ? copy.until +
+              new Date(i.expires_at).toLocaleString(
+                locale === "ru" ? "ru-RU" : "en-US",
+                {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                },
+              )
+            : (states[i.state]?.[locale] ?? states.EXPIRED[locale])}
         </p>
         {active(i) && (
           <>
-            <p>{i.resource_id ? "Только для группы" : "Весь проект"}</p>
+            <p>{i.resource_id ? copy.groupOnly : copy.wholeProject}</p>
             <p>{i.capabilities.map(label).join(" · ")}</p>
             {recipient && (
               <button disabled={busy} onClick={() => void accept(i)}>
-                Принять приглашение
+                {copy.accept}
               </button>
             )}
           </>
@@ -240,19 +340,19 @@ function Roster({
   return (
     <>
       <div style={row}>
-        <h1>Команда</h1>
+        <h1>{copy.title}</h1>
         <div className="at-tabs">
           <button disabled={busy} onClick={() => void refresh()}>
-            Обновить
+            {copy.refresh}
           </button>
         </div>
       </div>
       <p>{name}</p>
-      {notice && <p role="status">{notice}</p>}
+      {notice.length > 0 && (
+        <p role="status">{notice.map((key) => copy[key]).join(" ")}</p>
+      )}
       {busy && !team && (
-        <p role="status">
-          {writing.current ? "Принимаем приглашение…" : "Загружаем команду…"}
-        </p>
+        <p role="status">{writing.current ? copy.accepting : copy.loading}</p>
       )}
       {byCode && (
         <form
@@ -267,23 +367,25 @@ function Roster({
           }}
         >
           <label>
-            Код приглашения
+            {copy.code}
             <input name="code" required maxLength={128} autoComplete="off" />
           </label>
-          <button>Принять по коду</button>
+          <button>{copy.acceptCode}</button>
         </form>
       )}
       {team && (
         <>
           {mine.length > 0 && (
             <section className="at-box" style={stack}>
-              <h2>Входящие приглашения</h2>
+              <h2>{copy.incoming}</h2>
               {mine.map(invitation)}
             </section>
           )}
           <section className="at-box" style={stack}>
-            <h2 style={{ margin: 0 }}>Участники · {team.members.length}</h2>
-            {!team.members.length && <p>В команде пока никого нет.</p>}
+            <h2 style={{ margin: 0 }}>
+              {copy.members} · {team.members.length}
+            </h2>
+            {!team.members.length && <p>{copy.empty}</p>}
             {team.members.map((m) => (
               <details key={m.subject_id}>
                 <summary
@@ -308,16 +410,18 @@ function Roster({
                       fontWeight: 700,
                     }}
                   >
-                    {(roles[m.role_label] ?? "У")[0]}
+                    {role(m.role_label)[0]}
                   </span>
                   <span style={{ flex: 1 }}>
                     <strong>{person(m.subject_id)}</strong>
                     <br />
                     <span style={{ color: "var(--ink-secondary)" }}>
-                      {roles[m.role_label] ?? "Участник"}
+                      {role(m.role_label)}
                     </span>
                   </span>
-                  <span style={{ color: "var(--accent-primary)" }}>Права</span>
+                  <span style={{ color: "var(--accent-primary)" }}>
+                    {copy.permissions}
+                  </span>
                 </summary>
                 {m.capabilities.length ? (
                   <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
@@ -326,21 +430,21 @@ function Roster({
                     ))}
                   </ul>
                 ) : (
-                  <p>Нет активных прав</p>
+                  <p>{copy.none}</p>
                 )}
               </details>
             ))}
           </section>
           {sent.length > 0 && (
             <section className="at-box" style={stack}>
-              <h2>Ожидают ответа</h2>
+              <h2>{copy.pending}</h2>
               {sent.map(invitation)}
             </section>
           )}
           {history.length > 0 && (
             <details className="at-box">
               <summary style={summary}>
-                История приглашений · {history.length}
+                {copy.history} · {history.length}
               </summary>
               {history.map(invitation)}
             </details>
