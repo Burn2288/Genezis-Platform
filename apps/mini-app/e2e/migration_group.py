@@ -1,4 +1,5 @@
 """Run from mini-app after npm ci. Build the real screen in an isolated copy."""
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from shutil import copytree, copy2, which
 from subprocess import run
@@ -9,8 +10,10 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, dist):
-    page = browser.new_page(viewport=dict(width=320, height=700))
+    page = browser.new_page(timezone_id="Europe/Moscow", viewport=dict(width=320, height=700))
     page.set_default_timeout(3500)
+    page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
+    previews = []
     calls, errors = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     project = "ft-project-test"
@@ -31,6 +34,18 @@ def check(browser, dist):
             result = dict(items=[dict(project_id=project, primary_resource_id=g, binding_state="ACTIVE",
                                       bot_id="bot", binding_id=g, custody_receipt_id="fixture",
                                       binding_epoch=1, credential_epoch=1) for g in groups if g != "unbound"])
+        elif path == "/v2/contracts/CR-06.migration.plan.v1":
+            previews.append(body["input"])
+            assert route.request.headers.get("x-csrf-token") == "fixture"
+            assert not {"expected_version", "security_references"}.intersection(body)
+            assert body["input"] == dict(intent="PREVIEW", resource_id="one",
+                                         subject_selectors=["private-fixture-1", "private-fixture-2"],
+                                         notice_at="2090-01-01T10:00:00Z", deadline_at="2090-01-02T10:00:00Z")
+            expiry = datetime.now(timezone.utc) + timedelta(minutes=10)
+            result = dict(intent="PREVIEW", preview_token="fixture-preview", eligibility_watermark="a"*64,
+                          valid_until=expiry.strftime("%Y-%m-%dT%H:%M:%SZ"), coverage_state="PARTIAL",
+                          eligible_count=1, excluded_count=0, unverified_count=1, unknown_count=1,
+                          binding_epoch=1, entry_policy_revision=1)
         elif path == "/v2/contracts/CR-06.migration.projection.v1":
             group = body["input"]["resource_id"]
             calls.append(group)
@@ -41,7 +56,7 @@ def check(browser, dist):
             if group == "one":
                 states += ["VERIFIED_ELIGIBLE", "VERIFIED_ELIGIBLE", "EXCLUDED_OR_EXEMPT"]
             candidates = [dict(**common, candidate_id=str(i), subject_id="private-fixture-"+str(i),
-                               verification=state, eligible=state == "VERIFIED_ELIGIBLE")
+                               display_label=f"Member {i}", verification=state, eligible=state == "VERIFIED_ELIGIBLE")
                           for i, state in enumerate(states)]
             if len(calls) == 3:
                 candidates[0]["resource_id"] = "foreign"
@@ -52,7 +67,7 @@ def check(browser, dist):
                            coverage_state="PARTIAL" if group == "one" else "UNKNOWN")
             result = dict(tenant_id=project, community_id="community", candidates=candidates,
                           resources=[resource], coverage_summary=summary, plans=[], active_plan=None,
-                          cohort_items=[], permitted_actions=["migration.read"])
+                          cohort_items=[], permitted_actions=["migration.read", "migration.manage"] if group == "one" else ["migration.read"])
         else:
             errors.append(path)
             return route.abort()
@@ -70,14 +85,33 @@ def check(browser, dist):
                  "Исключено · 1", "Не проверено · 1"]:
         expect(coverage).to_contain_text(text)
     expect(coverage).not_to_contain_text("private-fixture")
+    members = page.get_by_test_id("plan-member")
+    expect(members).to_have_count(2)
+    members.first.check()
+    members.last.check()
+    page.get_by_test_id("plan-notice").fill("2090-01-01T13:00")
+    deadline = page.get_by_test_id("plan-deadline")
+    deadline.fill("2090-01-01T13:00")
+    preview = page.get_by_test_id("plan-preview")
+    expect(preview).to_be_disabled()
+    deadline.fill("2090-01-02T13:00")
+    preview.click()
+    result = page.get_by_test_id("plan-result")
+    expect(result).to_contain_text("Из выбранных могут войти в план · 1")
+    expect(result).to_contain_text("Не проверено · 1")
+    expect(coverage).not_to_contain_text("fixture-preview")
+    members.first.uncheck()
+    expect(result).to_have_count(0)
     select.select_option("two")
     expect(coverage).to_contain_text("Охват неизвестен")
+    expect(page.get_by_test_id("migration-plan")).to_have_count(0)
     expect(coverage).to_contain_text("Допущено · 0")
     select.select_option("one")
     expect(page.get_by_role("alert")).to_be_visible()
     expect(coverage).to_have_count(0)
+    assert len(previews) == 1
     assert calls == ["one", "two", "one"] and not errors, (calls, errors)
-    print("PASS verified group selection, partial/unknown coverage, rejected foreign record, no writes")
+    print("PASS verified group selection, partial/unknown coverage, rejected foreign record, only PREVIEW, no commit or start")
 
 
 if __name__ == "__main__":
