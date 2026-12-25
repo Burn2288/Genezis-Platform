@@ -139,19 +139,48 @@ def check(browser, width, height):
     expect(test('form-editor-heading-ru')).to_be_visible()
     expect(test('form-editor-validation-errors')).to_have_count(0)
     fits()
-    test('form-editor-save-btn').click()
-    expect(test('form-editor-validation-errors')).to_be_visible()
-    assert not drafts
+
+    def invalid(field, message):
+        test('form-editor-save-btn').click()
+        control = test('form-editor-' + field)
+        hint = test('form-editor-validation-errors')
+        expect(control).to_be_focused()
+        expect(control).to_be_in_viewport()
+        expect(hint).to_have_count(1)
+        expect(hint).to_be_in_viewport()
+        expect(hint).to_contain_text(message)
+        expect(control).to_have_attribute('aria-describedby', hint.get_attribute('id'))
+        assert hint.bounding_box()['height'] < 80
+        assert not drafts
+        fits()
+
+    before = test('form-editor-form').bounding_box()['height']
+    invalid('heading-ru', 'Введите заголовок')
+    after = test('form-editor-form').bounding_box()['height']
+    assert after - before < 80
+    print('Validation height', width, before, after)
+    test('form-editor-heading-ru').fill('я' * 101)
+    invalid('heading-ru', '100')
     for language in ('ru', 'en'):
         if language == 'en':
-            click('English')
+            invalid('heading-en', 'Введите заголовок')
         for field, value in zip(('heading', 'intro', 'question', 'rules'), TEXT[language]):
             test(f'form-editor-{field}-{language}').fill(value)
         fits()
+    click('Русский')
+    test('form-editor-question-ru').fill('')
+    click('English')
+    invalid('question-ru', 'Введите вопрос')
+    test('form-editor-question-ru').fill(TEXT['ru'][2])
+    click('English')
+    expect(test('form-editor-rules-en')).to_have_value(TEXT['en'][3])
     click('Ответы')
     test('form-editor-add-choice').click()
     test('form-editor-choice-ru-3').fill('От друзей')
+    click('Русский')
+    invalid('choice-en-3', 'английский перевод')
     test('form-editor-choice-en-3').fill('Friends')
+    expect(test('form-editor-validation-errors')).to_have_count(0)
     test('form-editor-choice-up-3').click()
     expect(test('form-editor-choice-ru-2')).to_have_value('От друзей')
     test('form-editor-choice-remove-2').click()
