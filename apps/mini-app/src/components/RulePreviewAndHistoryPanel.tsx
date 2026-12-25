@@ -33,6 +33,8 @@ export interface RulePreviewAndHistoryPanelProps {
   personal?: boolean;
   canPublish: boolean;
   canRollback: boolean;
+  rollbackTargets?: RuleDetailWire["versions"];
+  onCorrect?: (kind: string) => void;
   canDisable: boolean;
   busy: boolean;
   stepUpProofId: string;
@@ -42,6 +44,7 @@ export interface RulePreviewAndHistoryPanelProps {
       | "CR-09.rule.publish.v1"
       | "CR-09.rule.rollback.v1"
       | "CR-09.rule.disable.v1",
+    targetVersion?: number,
   ) => Promise<void> | void;
   onToggleSampleId: (id: string) => void;
   onRunPreview: () => Promise<void> | void;
@@ -212,6 +215,8 @@ export function RulePreviewAndHistoryPanel({
   personal,
   canPublish,
   canRollback,
+  rollbackTargets,
+  onCorrect,
   canDisable,
   busy,
   stepUpProofId,
@@ -243,9 +248,13 @@ export function RulePreviewAndHistoryPanel({
     return [...activeRule.versions].sort((a, b) => b.version - a.version);
   }, [activeRule]);
 
+  const [restore, selectRestore] = useState(0);
+  const target = rollbackTargets?.find(v => v.version === restore);
+  const restoring = personal && stepUpIntent === "CR-09.rule.rollback.v1";
+  useEffect(() => selectRestore(0), [activeRule, stepUpIntent]);
   const hasProof = stepUpProofId.trim().length > 0;
-  const [confirmed, confirmDisable] = useState(false);
-  useEffect(() => confirmDisable(false), [activeRule, stepUpIntent, stepUpProofId]);
+  const [confirmed, setConfirmed] = useState(false);
+  useEffect(() => setConfirmed(false), [activeRule, stepUpIntent, stepUpProofId, restore]);
   const needsConfirmation = personal && stepUpIntent === "CR-09.rule.disable.v1";
   const evalStr = previewOutcome?.evaluation ?? "NOT_EVALUATED";
   const evalBadgeStyle = evaluationTone(evalStr);
@@ -390,7 +399,7 @@ export function RulePreviewAndHistoryPanel({
         </p>
       </div>
 
-      {personal && activeRule && <RuleMatches key={activeRule.rule_id} rule={activeRule} ru={locale === "ru"} />}
+      {personal && activeRule && <RuleMatches key={activeRule.rule_id} rule={activeRule} ru={locale === "ru"} onCorrect={busy ? undefined : onCorrect} />}
 
       {/* 2. Step-Up & Lifecycle Actions */}
       <div
@@ -429,6 +438,24 @@ export function RulePreviewAndHistoryPanel({
               </select>
             </label>
 
+            {restoring && activeRule && <div className="stack-xs" data-testid="rollback-impact">
+              <label>{locale === "ru" ? "Восстановить опубликованную версию" : "Restore published version"}
+                <select className="select" data-testid="rollback-source" disabled={busy} value={target?.version ?? 0}
+                  onChange={e => { onChangeStepUpProofId(""); selectRestore(Number(e.target.value)); }}>
+                  <option value={0}>{locale === "ru" ? "Выберите версию" : "Select version"}</option>
+                  {rollbackTargets?.map(v => <option key={v.version} value={v.version}>v{v.version} · {v.saved_at}</option>)}
+                </select>
+              </label>
+              {target && <>
+                <p>{locale === "ru"
+                  ? `Версия v${target.version} будет опубликована как v${activeRule.current_version + 1}. Правило станет активным. История сохранится.`
+                  : `Version v${target.version} will be published as v${activeRule.current_version + 1}. The rule will be active. History is retained.`}</p>
+                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(target.spec, null, 2)}</pre>
+                {hasProof && <label><input type="checkbox" disabled={busy} checked={confirmed}
+                  data-testid="confirm-rollback" onChange={e => setConfirmed(e.target.checked)} />
+                  {locale === "ru" ? " Подтверждаю повторную публикацию" : " Confirm republication"}</label>}
+              </>}
+            </div>}
             {needsConfirmation && activeRule && <div className="stack-xs" data-testid="disable-impact">
               <p>{locale === "ru"
                 ? `Отключение создаст версию v${activeRule.current_version + 1}. История сохранится. Уже выполненные действия останутся в силе.`
@@ -437,7 +464,7 @@ export function RulePreviewAndHistoryPanel({
                 ? "Будет снята с публикации версия " : "Version to unpublish "}v{activeRule.published_version}</strong>}
               {hasProof && <label>
                 <input type="checkbox" disabled={busy} checked={confirmed} data-testid="confirm-disable"
-                  onChange={e => confirmDisable(e.target.checked)} />
+                  onChange={e => setConfirmed(e.target.checked)} />
                 {locale === "ru" ? " Подтверждаю отключение правила " : " Confirm disabling rule "}{activeRule.rule_id}
               </label>}
             </div>}
@@ -472,8 +499,8 @@ export function RulePreviewAndHistoryPanel({
               type="button"
               className="btn btn-secondary touch-target"
               data-testid="rule-stepup-proof-btn"
-              disabled={busy || !activeRule}
-              onClick={() => void onMintStepUpProof(stepUpIntent)}
+              disabled={busy || !activeRule || (restoring && !target)}
+              onClick={() => void onMintStepUpProof(stepUpIntent, restoring ? target?.version : undefined)}
               style={{
                 minHeight: "44px",
                 width: "100%",
@@ -507,6 +534,12 @@ export function RulePreviewAndHistoryPanel({
               {copy.publishBtn}
             </button>
           )}
+          {restoring && target && activeRule && <button type="button" className="btn"
+            data-testid={`rule-rollback-btn-${activeRule.rule_id}-v${target.version}`}
+            disabled={busy || !hasProof || !confirmed}
+            onClick={() => void onRollback(target.version, stepUpProofId.trim())}>
+            {copy.rollbackBtn}{target.version}
+          </button>}
           {canDisable && (
             <button
               type="button"
@@ -546,7 +579,7 @@ export function RulePreviewAndHistoryPanel({
                 ? formatRuleStateLabel(v.state, sharedCopy)
                 : v.state;
               const isRollbackTarget =
-                canRollback &&
+                !personal && canRollback &&
                 v.state.toUpperCase() === "PUBLISHED" &&
                 v.version < activeRule.current_version;
 
@@ -675,7 +708,7 @@ export function RulePreviewAndHistoryPanel({
 
 export default RulePreviewAndHistoryPanel;
 
-function RuleMatches({ rule, ru }: { rule: RuleDetailWire; ru: boolean }) {
+function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolean; onCorrect?: (kind: string) => void }) {
   const [version, choose] = useState("");
   const history = rule.matches;
   const published = rule.versions.filter(v => v.state === "PUBLISHED" && v.spec.enabled);
@@ -702,6 +735,30 @@ function RuleMatches({ rule, ru }: { rule: RuleDetailWire; ru: boolean }) {
           {rows.map((item, index) => <li key={index} data-testid="match-entry">
             <strong>v{item.version}</strong> · <time dateTime={item.at}>{item.at}</time>
             <div>{ru ? "Запланировано действий" : "Planned actions"} · {item.planned_actions}</div>
+            <details data-testid="review-match">
+              <summary>{ru ? "Пересмотреть возможное ложное срабатывание" : "Review a possible false positive"}</summary>
+              {(() => {
+                const original = published.find(v => v.version === item.version)!;
+                const kind = item.fact_kind;
+                const known = original.spec.trigger === "MODERATION_FACT" &&
+                  (kind === "TELEGRAM_MEMBERSHIP_PRESENT" || kind === "TELEGRAM_MEMBERSHIP_ABSENT");
+                return <>
+                  <p>{ru ? "Условия и реакции на момент срабатывания" : "Conditions and actions at match time"}</p>
+                  <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify({
+                    trigger: original.spec.trigger, predicate: original.spec.predicate, actions: original.spec.actions,
+                  }, null, 2)}</pre>
+                  {known ? <p>{kind} · fact.count = 1</p> : <p>{ru ? "Тип факта недоступен." : "Fact type unavailable."}</p>}
+                  <p>{ru ? "Пересмотр не отменяет прошлые меры и не изменяет историю."
+                    : "Review leaves past measures and history unchanged."}</p>
+                  {known && onCorrect && <>
+                    <p>{ru ? `Исключение затронет все факты этого типа для текущей версии v${rule.current_version}. Проверьте черновик до публикации.`
+                      : `This exception covers all facts of this type in current v${rule.current_version}. Review the draft before publishing.`}</p>
+                    <button type="button" className="btn" data-testid="prepare-exception"
+                      onClick={() => onCorrect(kind)}>{ru ? "Подготовить исключение в редакторе" : "Prepare an exception in the editor"}</button>
+                  </>}
+                </>;
+              })()}
+            </details>
           </li>)}
         </ol>}
     </>}

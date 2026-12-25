@@ -396,7 +396,7 @@ pub(crate) async fn dispatch_personal(
     request: &Value,
 ) -> Result<RuleEditorOutcome, RuleEditorError> {
     use super::{entry::model::{EntryControlState, ResourceEntryMeta, ResourceKind}, ft_commands, ft_projects};
-    use model::{RuleEditorCapability::{RuleDisable, RuleDraft, RulePreview, RulePublish, RuleRead}, RuleSampleEvent};
+    use model::{RuleEditorCapability::{RuleDisable, RuleDraft, RulePreview, RulePublish, RuleRead, RuleRollback}, RuleSampleEvent};
     let denied = || RuleEditorError::forbidden("PERSONAL_RULE_SCOPE_REQUIRED");
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     let scope = &request["scope"];
@@ -408,6 +408,7 @@ pub(crate) async fn dispatch_personal(
         "CR-09.rule.preview.v1" => RulePreview,
         "CR-09.rule.publish.v1" => RulePublish,
         "CR-09.rule.disable.v1" => RuleDisable,
+        "CR-09.rule.rollback.v1" => RuleRollback,
         _ => return Err(denied()),
     };
     if !ft_projects::is_personal_project(state, tenant)
@@ -451,7 +452,13 @@ pub(crate) async fn dispatch_personal(
         &state.byob, record, managed.evidence_id.as_deref().ok_or_else(denied)?,
         provider, actor, uow, clock.value(),
     ).map_err(|_| denied())?;
-    if matches!(capability, RulePublish | RuleDisable) {
+    if capability == RuleRollback {
+        // Rollback also publishes a new immutable version (D2 UX § Rules).
+        authz::require_rule_capability(
+            &state.authority, &state.rule_editor, tenant, ctx.subject_id, RulePublish, now,
+        )?;
+    }
+    if matches!(capability, RulePublish | RuleDisable | RuleRollback) {
         // CR-14 issued this proof to the authenticated parent browser session.
         // The selected project actor and live group were verified above.
         let browser = RuleEditorContext { now_secs: now, ..ctx.clone() };

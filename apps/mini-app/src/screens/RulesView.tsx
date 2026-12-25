@@ -424,7 +424,7 @@ export function RulesView(props: RulesViewProps) {
   const effectivePermitted = useMemo(() => {
     if (pinned) return new Set((projection?.permitted_actions ?? [])
       .filter((a) => a === "rule.read" || a === "rule.draft" || a === "rule.preview" ||
-        a === "rule.publish" || a === "rule.disable"));
+        a === "rule.publish" || a === "rule.disable" || a === "rule.rollback"));
     const set = new Set<string>(permittedActions);
     if (projection) {
       for (const action of projection.permitted_actions) {
@@ -481,6 +481,10 @@ export function RulesView(props: RulesViewProps) {
     (pinned ? selectedSampleIds.length === 1 : selectedSampleIds.length > 0) &&
     selectedSampleIds.every(id => projection?.sample_events.some(event => event.id === id));
 
+  const rollbackTargets = activeRule?.versions.filter(v => v.state === "PUBLISHED" && v.spec.enabled &&
+    v.version < activeRule.current_version && validDraft(v.spec)) ?? [];
+  const rollbackReady = canRollback && (!pinned || (canPublish && savedMatches && rollbackTargets.length > 0 &&
+    Number.isSafeInteger((activeRule?.current_version ?? 0) + 1)));
   const publishReady = canPublish && savedMatches && saved?.state === "DRAFT";
   const disableReady = canDisable && !!saved && saved.state !== "DISABLED" &&
     !!candidate && sameDraft(saved.spec, candidate);
@@ -711,10 +715,12 @@ export function RulesView(props: RulesViewProps) {
     }
   };
 
-  const handleMintStepUpProof = async (commandId: RuleStepUpCommandId) => {
+  const handleMintStepUpProof = async (commandId: RuleStepUpCommandId, targetVersion?: number) => {
     if (isOffline || mutating || !activeRule) return;
     if (commandId === "CR-09.rule.publish.v1" ? !publishReady :
-        commandId === "CR-09.rule.disable.v1" ? !disableReady : !canRollback) return;
+        commandId === "CR-09.rule.disable.v1" ? !disableReady : !rollbackReady) return;
+    const rollback = commandId === "CR-09.rule.rollback.v1";
+    if (pinned && rollback && !rollbackTargets.some(v => v.version === targetVersion)) return;
     setMutating(true);
     setStepUpProofId("");
     setFeedback(null);
@@ -724,9 +730,11 @@ export function RulesView(props: RulesViewProps) {
       let targetId = activeRule.rule_id;
       if (pinned) {
         // Match the version-bound personal target in rule_editor/lifecycle.rs.
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(targetId));
+        const binding = rollback ? JSON.stringify([activeTenantId, pinned, targetId,
+          activeRule.current_version, targetVersion]) : targetId;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(binding));
         const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-        targetId = `rule-v${activeRule.current_version}-${hex}`;
+        targetId = rollback ? `rule-rollback-${hex}` : `rule-v${activeRule.current_version}-${hex}`;
       }
       const proofId = await mintRuleStepUpProof(activeTenantId, commandId, targetId);
       setStepUpProofId(proofId);
@@ -780,30 +788,43 @@ export function RulesView(props: RulesViewProps) {
   };
 
   const handleRollback = async (targetVersion: number, proofId: string) => {
-    if (isOffline || mutating || !canRollback || !activeRule) {
+    const source = activeRule?.versions.find(v => v.version === targetVersion && v.state === "PUBLISHED");
+    if (isOffline || mutating || !rollbackReady || !activeRule || !source || !proofId ||
+        proofId !== stepUpProofId.trim() || targetVersion >= activeRule.current_version ||
+        (pinned && !rollbackTargets.includes(source))) {
       return;
     }
     setMutating(true);
+    setStepUpProofId("");
     setFeedback(null);
     setError(null);
-
     try {
-      const res = await rollbackRuleVersion(activeTenantId, {
-        ruleId: activeRule.rule_id,
-        targetVersion: Math.max(1, targetVersion),
-        expectedVersion: Math.max(1, activeRule.current_version),
-        stepUpProofId: proofId,
-        resourceId: activeRule.resource_id,
+      const version = activeRule.current_version + 1;
+      const { result } = await rollbackRuleVersion(activeTenantId, {
+        ruleId: activeRule.rule_id, targetVersion, expectedVersion: activeRule.current_version,
+        stepUpProofId: proofId, resourceId: activeRule.resource_id,
       });
-      setStepUpProofId("");
-      setFeedback(`${copy.feedback.rolledBackPrefix} v${res.result.version}`);
+      const read = await loadWorkspace({
+        resourceId: activeResourceId, preferredRuleId: activeRule.rule_id,
+        syncDraftFromServer: true, silent: true,
+      });
+      const updated = read?.rules.find(r => r.rule_id === activeRule.rule_id && r.resource_id === activeResourceId);
+      const snapshot = updated?.versions.find(v => v.version === version);
+      if (result.rule_id !== activeRule.rule_id || result.version !== version || result.state !== "PUBLISHED" ||
+          result.evaluation !== "NOT_EVALUATED" || updated?.current_version !== version ||
+          updated.published_version !== version || updated.latest_state !== "PUBLISHED" ||
+          snapshot?.state !== "PUBLISHED" || snapshot.rolled_back_from_version !== targetVersion ||
+          !sameDraft(snapshot.spec, { ...source.spec, version }) ||
+          !activeRule.versions.every(old => updated.versions.some(v => v.version === old.version &&
+            v.state === old.state && sameDraft(v.spec, old.spec)))) {
+        setError(locale === "ru" ? "Возврат версии не подтверждён. Обновите правила."
+          : "Rollback unconfirmed. Refresh the rules.");
+        return;
+      }
+      setPreviewVersion(null);
+      setPreviewOutcome(null);
+      setFeedback(`${copy.feedback.rolledBackPrefix} v${version}`);
       announce(copy.announcements.rolledBack);
-      await loadWorkspace({
-        resourceId: activeResourceId,
-        preferredRuleId: activeRule.rule_id,
-        syncDraftFromServer: true,
-        silent: true,
-      });
     } catch (err) {
       if (isApiError(err) && err.code === "VERSION_CONFLICT") {
         await loadWorkspace({
@@ -1215,7 +1236,25 @@ export function RulesView(props: RulesViewProps) {
                   canPreview={previewReady}
                   personal={!!pinned}
                   canPublish={publishReady && !isOffline}
-                  canRollback={canRollback && !isOffline}
+                  canRollback={rollbackReady && !isOffline}
+                  rollbackTargets={pinned ? rollbackTargets : undefined}
+                  onCorrect={pinned && canDraft && !isOffline && savedMatches && saved?.spec.enabled &&
+                    saved.spec.trigger === "MODERATION_FACT" ? kind => {
+                      if (mutating || !activeRule?.matches?.some(item => item.fact_kind === kind)) return;
+                      const next = cloneRuleSpec(saved.spec);
+                      next.predicate = { op: "all", args: [next.predicate,
+                        { op: "not", arg: { op: "eq", field: "fact.kind", value: kind } }] };
+                      if (!validDraft(next)) {
+                        setError(locale === "ru" ? "Исключение превышает лимиты правила." : "Exception exceeds rule limits.");
+                        return;
+                      }
+                      setStepUpProofId("");
+                      setPreviewVersion(null);
+                      setEditorMode(computeIsComplexPredicate(next) ? "ADVANCED" : "SIMPLE");
+                      handleSimpleSpecChange(next);
+                      setFeedback(locale === "ru" ? "Исключение подготовлено. Проверьте и сохраните черновик."
+                        : "Exception prepared. Review and save the draft.");
+                    } : undefined}
                   canDisable={disableReady && !isOffline}
                   busy={mutating}
                   stepUpProofId={stepUpProofId}

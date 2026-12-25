@@ -1,5 +1,6 @@
 """Run from mini-app after npm ci. Build the real screen in an isolated copy."""
 from hashlib import sha256
+from json import dumps
 from pathlib import Path
 from shutil import copytree, copy2, which
 from subprocess import run
@@ -31,9 +32,15 @@ def check(browser, dist):
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
     calls, errors = [], []
     first, second = rule("first"), rule("second")
-    second["matches"] = [dict(version=1, at="2026-01-02T01:02:03Z", planned_actions=2)]
+    kind = "TELEGRAM_MEMBERSHIP_PRESENT"
+    for v in second["versions"]:
+        v["spec"].update(trigger="MODERATION_FACT", predicate=dict(op="gte", field="fact.count", value=1))
+    second["matches"] = [dict(version=1, fact_kind=kind, at="2026-01-02T01:02:03Z", planned_actions=2)]
     disable = "CR-09.rule.disable.v1"
-    target = "rule-v2-" + sha256(b"second").hexdigest()
+    rollback = "CR-09.rule.rollback.v1"
+    binding = dumps([PROJECT, "group", "second", 3, 1], separators=(",", ":")).encode()
+    targets = {disable: "rule-v2-" + sha256(b"second").hexdigest(),
+               rollback: "rule-rollback-" + sha256(binding).hexdigest()}
     challenge = []
     page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -44,26 +51,50 @@ def check(browser, dist):
         calls.append(path)
         q = route.request.post_data_json
         command = path.split("/")[-1]
-        if command.startswith("CR-14.") or command == disable:
+        if command == "CR-09.rule.draft.save.v1":
+            assert q["expected_version"] == 4 and q["input"]["write_mode"] == "UPDATE"
+            assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
             assert route.request.headers["x-csrf-token"] == "fixture" and q["idempotency_key"]
-            if command != disable:
+            prior = second["versions"][-1]
+            condition = dict(op="all", args=[prior["spec"]["predicate"],
+                              dict(op="not", arg=dict(op="eq", field="fact.kind", value=kind))])
+            spec = dict(prior["spec"], version=5, predicate=condition)
+            assert q["input"]["rule"] == spec and second["published_version"] == 4
+            second["versions"].append(dict(prior, state="DRAFT", version=5, spec=spec, rolled_back_from_version=None))
+            second.update(current_version=5, latest_state="DRAFT")
+            result = dict(rule_id="second", version=5, state="DRAFT", evaluation="NOT_EVALUATED")
+            return route.fulfill(json=dict(result=result, request_id=q["request_id"], correlation_id="fixture"))
+        if command.startswith("CR-14.") or command in targets:
+            intent = disable if second["current_version"] == 2 else rollback
+            target = targets[intent]
+            assert route.request.headers["x-csrf-token"] == "fixture" and q["idempotency_key"]
+            if command not in targets:
                 assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT)
             if command == "CR-14.assurance.browser.start.v1":
-                assert q["input"]["intent_command_id"] == disable and q["input"]["intent_target_id"] == target
+                assert q["input"]["intent_command_id"] == intent and q["input"]["intent_target_id"] == target
                 challenge.append(q["input"]["challenge_id"])
                 result = dict(version=1, authorization_url="https://local.invalid/?handoff_id=h&state_nonce=n&browser_receipt_id=b")
             elif command == "CR-14.assurance.browser.complete.v1":
                 assert q["input"] == dict(handoff_id="h", state_nonce="n", browser_receipt_id="b")
-                result = dict(challenge_id=challenge[0], factor_receipt_id="fixture")
+                result = dict(challenge_id=challenge[-1], factor_receipt_id="fixture")
             elif command == "CR-14.assurance.establish.v1":
-                assert q["input"] == dict(challenge_id=challenge[0], factor_receipt_id="fixture",
-                                          intent_command_id=disable, intent_target_id=target)
-                result = dict(reference_id="fixture-proof")
+                assert q["input"] == dict(challenge_id=challenge[-1], factor_receipt_id="fixture",
+                                          intent_command_id=intent, intent_target_id=target)
+                result = dict(reference_id="fixture-"+intent)
+            elif command == rollback:
+                assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
+                assert q["expected_version"] == 3 and q["security_references"] == dict(proof_id="fixture-"+rollback)
+                assert q["input"] == dict(rule_id="second", rule_version=1)
+                previous = second["versions"][0]
+                second["versions"].append(dict(previous, version=4, rolled_back_from_version=1,
+                                               spec=dict(previous["spec"], version=4)))
+                second.update(current_version=4, published_version=4, latest_state="PUBLISHED")
+                result = dict(rule_id="second", version=4, state="PUBLISHED", evaluation="NOT_EVALUATED")
             else:
                 assert command == disable and second["current_version"] == 2
                 assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
                 assert q["input"] == dict(rule_id="second", rule_version=2)
-                assert q["expected_version"] == 2 and q["security_references"] == dict(proof_id="fixture-proof")
+                assert q["expected_version"] == 2 and q["security_references"] == dict(proof_id="fixture-"+disable)
                 previous = second["versions"][-1]
                 second["versions"].append(dict(previous, state="DISABLED", version=3,
                                                spec=dict(previous["spec"], enabled=False, version=3)))
@@ -73,10 +104,15 @@ def check(browser, dist):
         assert command in ("CR-09.rule.projection.v1", "CR-09.rule.preview.v1")
         assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
         if path.endswith("projection.v1"):
-            grants = ["rule.read", "rule.preview", "rule.disable"] if len(calls) < 8 else ["rule.read"]
+            grants = ["rule.read", "rule.preview", "rule.disable"]
+            if second["current_version"] >= 3:
+                grants += ["rule.publish", "rule.rollback", "rule.draft"]
+            if len(calls) >= 15:
+                grants = ["rule.read"]
             common = dict(tenant_id=PROJECT, resource_id="group")
-            samples = [dict(**common, id=key, trigger="MESSAGE", event_type="MESSAGE", event_text=key)
-                       for key in ("other", "link")]
+            samples = [dict(**common, id=key, trigger="MODERATION_FACT", event_type="MODERATION_FACT",
+                            fact_kind="FLOOD_THRESHOLD_EXCEEDED", fact_count=n)
+                       for key, n in (("other", 6), ("link", 8))]
             audit = [dict(**common, id=key, rule_id=key, version=2, actor_id="actor", at="2026-01-01",
                           command_id="CR-09.rule.draft.save.v1", outcome_state="DRAFT", summary="audit-"+key)
                      for key in ("first", "second")]
@@ -125,14 +161,40 @@ def check(browser, dist):
     expect(get("rule-published-version")).to_contain_text("—")
     expect(get("rule-disable-btn")).to_have_count(0)
     expect(get("match-entry")).to_have_count(1)
+    get("rule-stepup-intent-select").select_option(rollback)
+    expect(get("rule-stepup-proof-btn")).to_be_disabled()
+    expect(get("rollback-source").locator("option")).to_have_count(2)
+    get("rollback-source").select_option("1")
+    get("rule-stepup-proof-btn").click()
+    restore = get("rule-rollback-btn-second-v1")
+    expect(get("confirm-rollback")).to_be_visible()
+    expect(restore).to_be_disabled()
+    get("confirm-rollback").check()
+    restore.click()
+    expect(get("rule-history-row-second-v4")).to_be_visible()
+    expect(get("rule-published-version")).to_contain_text("v4")
+    expect(get("rule-history-row-second-v3")).to_be_visible()
+    expect(get("simple-priority-input")).to_have_value("10")
+    get("review-match").locator("summary").click()
+    expect(get("review-match")).to_contain_text(kind)
+    get("prepare-exception").click()
+    expect(get("simple-predicate-value-input-1")).to_have_value(kind)
+    expect(get("rule-stepup-proof-btn")).to_have_count(0)
+    get("rule-draft-save-btn").click()
+    expect(get("rule-history-row-second-v5")).to_be_visible()
+    expect(get("rule-published-version")).to_contain_text("v4")
+    expect(get("match-entry")).to_have_count(1)
     get("rules-refresh-btn").click()
     expect(get("rule-validation")).to_contain_text("Нет права")
     expect(get("rule-preview-run-btn")).to_be_disabled()
     expected = ["CR-09.rule.projection.v1", "CR-09.rule.preview.v1", "CR-14.assurance.browser.start.v1",
                 "CR-14.assurance.browser.complete.v1", "CR-14.assurance.establish.v1", disable,
+                "CR-09.rule.projection.v1", "CR-14.assurance.browser.start.v1",
+                "CR-14.assurance.browser.complete.v1", "CR-14.assurance.establish.v1", rollback,
+                "CR-09.rule.projection.v1", "CR-09.rule.draft.save.v1",
                 "CR-09.rule.projection.v1", "CR-09.rule.projection.v1"]
     assert not errors and calls == ["/v2/contracts/"+name for name in expected], (errors, calls)
-    print("PASS scoped history, preview isolation, version-bound Step-Up, confirmed disable and readback (mock API)")
+    print("PASS scoped history, preview isolation, version-bound Step-Up, disable, rollback, false-positive correction and readback (mock API)")
 
 
 if __name__ == "__main__":

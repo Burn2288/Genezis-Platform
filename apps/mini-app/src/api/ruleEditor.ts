@@ -87,6 +87,7 @@ export interface RuleDetailWire {
     readonly version: number;
     readonly at: string;
     readonly planned_actions: number;
+    readonly fact_kind?: "TELEGRAM_MEMBERSHIP_PRESENT" | "TELEGRAM_MEMBERSHIP_ABSENT";
   }[];
   readonly rule_id: string;
   readonly resource_id: string;
