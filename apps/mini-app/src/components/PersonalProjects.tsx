@@ -10,6 +10,7 @@ import {
   type Step,
   type Workspace,
 } from "../api/ftProjects";
+import { PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
 import { ProjectConnection } from "./ProjectConnection";
 
 const messages = {
@@ -166,6 +167,8 @@ export function PersonalProjects({
   const [busy, wait] = useState(!initial),
     [error, fail] = useState<ReturnType<typeof errorKey> | null>(null),
     [name, rename] = useDraft("projectName");
+  const [description, describe] = useState("");
+  const [cardSaved, setCardSaved] = useState(false);
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
@@ -178,7 +181,8 @@ export function PersonalProjects({
     wait(true);
     fail(null);
     setActivating(cmd.op === "activate");
-    if (cmd.op !== "save") setOpened(null);
+    setCardSaved(false);
+    if (cmd.op !== "save" && cmd.op !== "edit") setOpened(null);
     try {
       let next = await personalProjects(cmd, controller.signal);
       if (controller.signal.aborted) return;
@@ -252,8 +256,15 @@ export function PersonalProjects({
         show(true);
       }
       onDraftSelection?.(selectedDraftName(next));
+      if (cmd.op === "edit") {
+        const updated = next.projects.find((p) => p.project_id === cmd.project_id);
+        if (!updated || !selected || updated.community_id !== selected.community_id || updated.state !== selected.state)
+          throw Error();
+        setCardSaved(true);
+      }
       set(next);
       if (cmd.op === "create") {
+        describe("");
         rename("");
         list();
       }
@@ -447,6 +458,7 @@ export function PersonalProjects({
           void run({
             op: "create",
             name: name.trim(),
+            ...(description.trim() ? { description: description.trim() } : {}),
             expected_version: data.version,
             idempotency_key: newIdempotencyKey("project"),
           });
@@ -465,6 +477,7 @@ export function PersonalProjects({
           />
         </label>
         <p id="name-hint">{copy.hint}</p>
+        <ProjectDescription value={description} change={describe} busy={busy} />
         <button disabled={busy || !name.trim()}>
           {busy ? copy.creating : copy.create}
         </button>
@@ -501,6 +514,20 @@ export function PersonalProjects({
               <summary><h2>{selected.name}</h2></summary>
             </details>
           ) : <h2>{selected.name}</h2>}
+          <PersonalProjectCard
+            key={JSON.stringify([selected.project_id, data.version])}
+            project={selected}
+            busy={busy}
+            editable={selected.state === "STAGED" || ready}
+            save={(name, description) => void run({
+              op: "edit",
+              project_id: selected.project_id,
+              expected_version: data.version,
+              name,
+              description,
+            })}
+          />
+          {cardSaved && <p role="status">{locale === "ru" ? "Изменения сохранены." : "Changes saved."}</p>}
           {ready && guided && !busy && managementLink?.(selected.project_id, selected.community_id)}
           {!guided && selected.state === "ACTIVE" && (
             <>

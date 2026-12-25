@@ -312,6 +312,7 @@ mod tests {
             OWNER,
             Command::Create {
                 name: "Test".into(),
+                description: String::new(),
                 expected_version: 0,
                 idempotency_key: "first".into(),
             },

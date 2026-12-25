@@ -116,6 +116,26 @@ fn root(member: &Membership, id: String) -> CapabilityGrant {
     }
 }
 
+pub(super) fn card_home<'a>(
+    state: &'a MfaState, owner: &str, id: &str, audience: &str, now: i64,
+) -> Result<&'a HomeProjectRecord> {
+    let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
+    if !telegram(owner) || origin.owner != owner || origin.audience != audience
+        || origin.created_at <= 0 || origin.created_at > now || origin.session.is_empty()
+        || !is_personal_project(state, id) || state.ft_projects.activated.contains_key(id)
+        || state.authority.projects.get(id).ok_or(DENIED)?.ownership_epoch != 1
+    {
+        return Err(DENIED);
+    }
+    let home = owned(state, owner, id, now)?;
+    match home.state {
+        HomeProjectState::Staged if origin.activation.is_none() && home.version == 1 => {}
+        HomeProjectState::Active => verify_active(state, id, now)?,
+        _ => return Err(DENIED),
+    }
+    Ok(home)
+}
+
 pub(super) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     if origin.owner != owner || origin.audience != audience || !telegram(owner) {
@@ -444,6 +464,7 @@ mod tests {
             OWNER,
             Command::Create {
                 name: "Test".into(),
+                description: String::new(),
                 expected_version: 0,
                 idempotency_key: "first".into(),
             },

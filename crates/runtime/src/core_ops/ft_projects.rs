@@ -5,6 +5,7 @@
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 
 mod activation;
+mod card;
 pub(crate) mod entry;
 pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
     tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
@@ -226,8 +227,16 @@ enum Step {
 enum Command {
     Activate { project_id: String, expected_version: u64 },
     List {},
+    Edit {
+        project_id: String,
+        expected_version: u64,
+        name: String,
+        description: String,
+    },
     Create {
         name: String,
+        #[serde(default)]
+        description: String,
         expected_version: u64,
         idempotency_key: String,
     },
@@ -391,11 +400,8 @@ fn view(state: &MfaState, owner: &str, now: i64) -> Value {
            "version":workspace.map_or(0, |w| w.version)})
 }
 
-fn stage(state: &mut MfaState, owner: &str, name: &str) -> Result<String> {
-    let name = name.trim();
-    if name.is_empty() || name.chars().count() > 120 || name.chars().any(char::is_control) {
-        return Err(INVALID);
-    }
+fn stage(state: &mut MfaState, owner: &str, name: &str, description: &str) -> Result<String> {
+    let (name, description) = card::fields(name, description)?;
     let id = fresh("ft-project")?;
     let community = fresh("ft-community")?;
     if state.authority.projects.contains_key(&id)
@@ -434,7 +440,7 @@ fn stage(state: &mut MfaState, owner: &str, name: &str) -> Result<String> {
             community_id: community,
             tenant_id: id.clone(),
             name: name.into(),
-            description: String::new(),
+            description: description.into(),
             publication_state: PublicationState::Unconfigured,
             default_locale: "ru".into(),
             rules: None,
@@ -453,10 +459,11 @@ fn apply(
     let ws = state.ft_projects.owners.get(owner);
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
-        Command::Activate { .. } => return Err(DENIED),
+        Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
             name,
+            description,
             expected_version,
             idempotency_key,
         } => {
@@ -468,10 +475,13 @@ fn apply(
                 return Err(INVALID);
             }
             let key = format!("ft.projects.create:{owner}:{idempotency_key}");
-            let digest = format!(
-                "{:x}",
-                Sha256::digest(format!("{expected_version}:{}", name.trim()))
-            );
+            // Retain the digest of existing name-only requests for replay.
+            let payload = if description.trim().is_empty() {
+                format!("{expected_version}:{}", name.trim())
+            } else {
+                json!([expected_version, name.trim(), description.trim()]).to_string()
+            };
+            let digest = format!("{:x}", Sha256::digest(payload));
             if let Some(old) = state.management_ops.idempotency.get(&key) {
                 if old.payload_sha256 != digest {
                     return Err(CONFLICT);
@@ -485,7 +495,7 @@ fn apply(
             if version != expected_version {
                 return Err(CONFLICT);
             }
-            let id = stage(state, owner, &name)?;
+            let id = stage(state, owner, &name, &description)?;
             state.management_ops.idempotency.insert(
                 key,
                 super::management_ops::StoredIdempotencyRecord {
@@ -595,6 +605,18 @@ pub(crate) async fn execute(
         crate::byob::binding::authorize_owner(&locked.state.authority, &actor, &uow,
             actor.tenant_id().ok_or(DENIED)?, clock.value()).map_err(|_| DENIED)?;
         (result, Some("ft.projects.activate.v1"))
+    } else if let Command::Edit { project_id, expected_version, name, description } = cmd {
+        let owner = current.subject_id();
+        let audience = &current.record().audience;
+        let home = personal::card_home(&locked.state, owner, &project_id, audience, now)?;
+        if home.state == HomeProjectState::Active {
+            let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
+            if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != owner {
+                return Err(DENIED);
+            }
+        }
+        card::edit(&mut locked.state, owner, audience, now, &project_id, expected_version, &name, &description)?;
+        (view(&locked.state, owner, now), Some("ft.projects.edit.v1"))
     } else {
         let switch = matches!(&cmd, Command::Switch { .. } | Command::Create { .. });
         let applied = apply(&mut locked.state, current.subject_id(), cmd, now)?;
@@ -603,6 +625,14 @@ pub(crate) async fn execute(
         }
         applied
     };
+    if op == Some("ft.projects.create.v1") {
+        personal::remember_creation(
+            &mut locked.state,
+            result["created_project_id"].as_str().ok_or(STORAGE)?,
+            current.subject_id(), current.session_id(), &current.record().audience, now,
+        )?;
+    }
+    card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
     // Advertise the FT device flow only for this authenticated user's own
     // activated projects. A navigation response never grants a capability.
     if let Some(projects) = result.get_mut("projects").and_then(Value::as_array_mut) {
@@ -617,16 +647,6 @@ pub(crate) async fn execute(
     }
     if let Some(operation) = op {
         authorize(&current, secrets_root, environment)?;
-        if operation == "ft.projects.create.v1" {
-            personal::remember_creation(
-                &mut locked.state,
-                result["created_project_id"].as_str().ok_or(STORAGE)?,
-                current.subject_id(),
-                current.session_id(),
-                &current.record().audience,
-                clock.value().timestamp(),
-            )?;
-        }
         let (completion, _) = store::write_op(
             &mut uow,
             locked,
@@ -652,6 +672,7 @@ mod tests {
     fn create() -> Command {
         Command::Create {
             name: " Личный ".into(),
+            description: String::new(),
             expected_version: 0,
             idempotency_key: "k".into(),
         }

@@ -10,6 +10,7 @@ export type PersonalProject = {
   project_id: string;
   community_id: string;
   name: string;
+  description?: string;
   state: "STAGED" | "ACTIVE" | "DISABLED";
   version: number;
   step: Step;
@@ -33,8 +34,16 @@ export type Command =
   | {
       op: "create";
       name: string;
+      description?: string;
       expected_version: number;
       idempotency_key: string;
+    }
+  | {
+      op: "edit";
+      project_id: string;
+      expected_version: number;
+      name: string;
+      description: string;
     }
   | { op: "switch" | "activate"; project_id: string; expected_version: number }
   | {
@@ -53,6 +62,8 @@ function project(p: PersonalProject) {
     id(p.project_id) &&
     id(p.community_id) &&
     id(p.name) &&
+    (p.description === undefined ||
+      (typeof p.description === "string" && Array.from(p.description).length <= 2048)) &&
     version(p.version) &&
     ["STAGED", "ACTIVE", "DISABLED"].includes(p.state) &&
     Object.hasOwn(steps, p.step) &&
@@ -91,6 +102,11 @@ export async function personalProjects(
     (command.op === "create" &&
       (!id(w.created_project_id) ||
         !w.projects.some((p) => p.project_id === w.created_project_id))) ||
+    (command.op === "edit" &&
+      (current?.project_id !== command.project_id ||
+        current.name !== command.name ||
+        current.description !== command.description ||
+        w.version !== command.expected_version + 1)) ||
     (command.op === "activate" &&
       (current?.project_id !== command.project_id ||
         current.state !== "ACTIVE" ||
