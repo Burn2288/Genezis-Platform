@@ -496,7 +496,11 @@ export function PersonalProjects({
           ← {copy.all}
         </button>
         <section className={ready && guided ? "at-box ft-open-project" : "at-box"}>
-          <h2>{selected.name}</h2>
+          {ready && guided && selected.name.length > 18 ? (
+            <details className="ft-project-title">
+              <summary><h2>{selected.name}</h2></summary>
+            </details>
+          ) : <h2>{selected.name}</h2>}
           {ready && guided && !busy && managementLink?.(selected.project_id, selected.community_id)}
           {!guided && selected.state === "ACTIVE" && (
             <>

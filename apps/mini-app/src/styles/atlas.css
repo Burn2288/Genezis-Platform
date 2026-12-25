@@ -386,14 +386,35 @@
   gap: 10px;
 }
 .atlas main:has(> .ft-open-project) > h1 {
-  margin: 8px 0 0;
-  font-size: 24px;
+  /* Keep the section name for screen readers. The project names this view. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.ft-project-title summary {
+  cursor: pointer;
+  padding-block: 10px;
+  min-height: 44px;
+}
+.ft-project-title summary h2 {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: calc(100% - 2em);
+}
+.ft-project-title:not([open]) summary h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .atlas main:has(> .ft-open-project) > .at-link {
   min-height: 44px;
 }
 .atlas .ft-open-project,
 .atlas .ft-open-project + .ft-command {
+  grid-template-columns: minmax(0, 1fr);
   padding: 14px 16px;
   gap: 10px;
 }

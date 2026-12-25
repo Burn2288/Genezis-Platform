@@ -10,8 +10,8 @@ CLUB, DRAFT = 'Клуб читателей', 'Фотостудия'
 COMMUNITY = 'ft-community-a'
 
 
-def check(browser, width):
-    active = dict(project_id=A, community_id=COMMUNITY, name=CLUB, state='ACTIVE',
+def check(browser, width, club):
+    active = dict(project_id=A, community_id=COMMUNITY, name=club, state='ACTIVE',
                   version=2, step='resource', resource_id=None, binding_id=None, links_stale=False,
                   connection_assurance='DEVICE_ED25519_V1', authority_version=9)
     draft = dict(project_id=B, community_id='ft-community-b', name=DRAFT, state='STAGED',
@@ -75,7 +75,7 @@ def check(browser, width):
             if 'home.read' in path:
                 assert q['input'] == dict(community_id=COMMUNITY)
                 rights = ['portal.profile.self', 'portal.handle.self']
-                return ok(dict(community_id=COMMUNITY, name=CLUB, description='', publication_state='UNCONFIGURED',
+                return ok(dict(community_id=COMMUNITY, name=club, description='', publication_state='UNCONFIGURED',
                                actions=[], grant=dict(state='NONE'), observation='UNKNOWN',
                                permitted_actions=[dict(command_id=r, resource_id=None) for r in rights]))
             if 'resource.read' in path or 'binding.list' in path:
@@ -98,7 +98,7 @@ def check(browser, width):
     page.route('**/*', serve)
     try:
         page.goto(BASE)
-        row(CLUB).wait_for()
+        row(club).wait_for()
         navigate('Проекты')
         assert not writes
         expect(row(DRAFT)).to_have_count(1)
@@ -120,7 +120,7 @@ def check(browser, width):
             expect(main).to_contain_text(DRAFT)
         except AssertionError:
             errors.append('B: missing draft name')
-        if CLUB in main.inner_text():
+        if club in main.inner_text():
             errors.append('B: stale A link')
         controls = '.at-profile-details, [data-testid="profile-resume-project"], [data-testid="profile-view"]'
         if main.locator(controls).count():
@@ -128,11 +128,11 @@ def check(browser, width):
         assert writes == [('switch', B)], writes
 
         navigate('Проекты')
-        row(CLUB).wait_for()
+        row(club).wait_for()
         expect(main.locator('button.at-link:not(:has(.ft-project-name))').filter(has_text=DRAFT)).to_have_count(0)
         assert writes == [('switch', B)], writes
         with page.expect_response(lambda r: 'FT.projects' in r.url and r.request.post_data_json['op'] == 'activate'):
-            row(CLUB).click()
+            row(club).click()
         page.wait_for_load_state('networkidle')
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         expect(manage).to_be_visible()
@@ -143,9 +143,18 @@ def check(browser, width):
         nav = page.get_by_role('navigation').bounding_box()
         assert page.evaluate('window.scrollY') == 0
         assert box['y'] + box['height'] <= nav['y'], (width, box, nav)
+        if len(club) > 18:
+            title = main.locator('.ft-project-title summary')
+            expect(title).to_contain_text(club)
+            initial = title.bounding_box()['height']
+            title.click()
+            assert title.bounding_box()['height'] > initial
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            title.click()
+            expect(field).to_be_in_viewport(ratio=1)
         field.fill('Лесной клуб')
         manage.click()
-        expect(main.get_by_role('heading', name=CLUB, exact=True)).to_be_visible()
+        expect(main.get_by_role('heading', name=club, exact=True)).to_be_visible()
         expect(main.get_by_role('button', name='Команда', exact=True)).to_be_visible()
         before = len(reads)
         page.go_back()
@@ -155,13 +164,13 @@ def check(browser, width):
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         before = len(reads)
         navigate('Проекты')
-        expect(row(CLUB)).to_be_visible()
+        expect(row(club)).to_be_visible()
         expect(manage).to_have_count(0)
         assert reads[before:] == [A], reads
         assert page.evaluate('window.scrollY') == 0
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         navigate('Профиль')
-        expect(main.get_by_role('button', name=CLUB, exact=True)).to_be_visible()
+        expect(main.get_by_role('button', name=club, exact=True)).to_be_visible()
         before = len(reads)
         navigate('Проекты')
         expect(row(DRAFT)).to_contain_text('Черновик')
@@ -177,7 +186,8 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         try:
-            failures = {width: check(browser, width) for width in (320, 384)}
+            failures = {(width, name): check(browser, width, name)
+                        for width in (320, 384) for name in (CLUB, CLUB + ' · ' + 'Я' * 90)}
             assert not any(failures.values()), failures
             print('PASS personal project switching and draft isolation')
         finally:
