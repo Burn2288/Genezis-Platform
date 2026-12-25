@@ -75,6 +75,7 @@ struct Request {
     until_secs: Option<i64>,
     project_id: Option<String>,
     team_offset: Option<u32>,
+    binding_id: Option<String>,
     #[serde(default, deserialize_with = "deserialize_owner_filter")]
     owner_subject_id: Option<String>,
     q: Option<String>,
@@ -103,9 +104,15 @@ impl Request {
         {
             return Err(invalid);
         }
+        if self.binding_id.as_deref().is_some_and(|id| op != "bots" || !is_valid_opaque_id(id))
+            || (op == "bots" && (self.q.is_some() || self.project_id.is_some() || self.limit.is_some()
+                || (self.binding_id.is_some() && self.offset.is_some())))
+        {
+            return Err(invalid);
+        }
         let mutation = match op {
             "projects" | "resources" | "timeline" | "users" => false,
-            "context" | "list" | "audit" | "permissions" | "overview" => false,
+            "context" | "list" | "audit" | "permissions" | "overview" | "bots" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
             _ => return Err(invalid),
         };
@@ -118,7 +125,7 @@ impl Request {
             {
                 return Err(invalid);
             }
-        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || self.offset.is_some() {
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (op != "bots" && self.offset.is_some()) {
             return Err(invalid);
         }
         for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
@@ -280,6 +287,69 @@ fn resource_facts(state: &crate::mfa::MfaState, project: &str, id: &str, now: i6
     facts
 }
 
+// One row per binding. Use the CR-01 binding-list permission check in addition
+// to the current platform context. Never serialize a binding or custody record.
+fn bot_registry(
+    state: &crate::mfa::MfaState, subject: &str, now: i64, req: &Request, context: &Value,
+) -> Result<Value, BrowserSessionError> {
+    use crate::byob::model::BindingStatus;
+    let denied = || BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED");
+    let rights = context["rights"].as_array().ok_or_else(denied)?;
+    if context["subject_id"].as_str() != Some(subject) || !rights.iter().any(|v| v == "registry.read") {
+        return Err(denied());
+    }
+    let history = req.binding_id.is_some() && rights.iter().any(|v| v == "audit.read");
+    let offset = req.offset.unwrap_or(0) as usize;
+    let mut items = Vec::new();
+    let mut total = 0usize;
+    let mut permissions = std::collections::BTreeMap::new();
+    for (id, b) in &state.byob.bindings {
+        if req.binding_id.as_ref().is_some_and(|wanted| wanted != id) || id != &b.id
+            || [id, &b.project_id, &b.primary_resource_id].iter().any(|v| !is_valid_opaque_id(v) || v.contains(':'))
+            || b.bot_id.is_empty() || b.bot_id.len() > 20
+            || !b.bot_id.bytes().all(|c| c.is_ascii_digit())
+        { continue; }
+        let allowed = permissions.entry(&b.project_id).or_insert_with(|| {
+            ["binding.read", "binding.manage"].iter().any(|cap|
+                crate::core_ops::management_ops::subject_has_capability(
+                    &state.authority, &state.management_ops, subject, &b.project_id, None, cap, now,
+                )
+            )
+        });
+        if !*allowed { continue; }
+        let Some(mirror) = state.management_ops.bindings.get(id) else { continue };
+        if mirror.binding_id != b.id || mirror.project_id != b.project_id ||
+            mirror.primary_resource_id != b.primary_resource_id || mirror.bot_id != b.bot_id
+        { continue; }
+        total += 1;
+        if total <= offset || items.len() >= 25 { continue; }
+        let status = match b.status {
+            BindingStatus::Active => "ACTIVE",
+            BindingStatus::Staged => "STAGED",
+            BindingStatus::Disabled => "DISABLED",
+        };
+        let aligned = mirror.binding_state == status && mirror.version == b.version
+            && mirror.binding_epoch == b.epoch && mirror.credential_epoch == b.credential_epoch
+            && state.authority.projects.get(&b.project_id)
+                .is_some_and(|p| p.id == b.project_id && p.ownership_epoch == b.ownership_epoch);
+        let mut row = json!({
+            "binding_id":id, "bot_id":b.bot_id, "project_id":b.project_id,
+            "resource_id":b.primary_resource_id, "status":if aligned { status } else { "UNKNOWN" },
+            "version":b.version
+        });
+        if history {
+            row["history"] = json!({
+                "created_at":b.created_at, "activated_at":b.activated_at,
+                "updated_at":aligned.then_some(mirror.updated_at_secs)
+            });
+        }
+        items.push(row);
+    }
+    if req.binding_id.is_some() && items.is_empty() { return Err(denied()); }
+    let next = (offset + items.len() < total).then_some(offset + items.len());
+    Ok(json!({"items":items, "offset":offset, "limit":25, "next_offset":next, "total":total}))
+}
+
 impl BrowserSessionService {
     pub(super) async fn platform_admin(
         &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
@@ -303,7 +373,11 @@ impl BrowserSessionService {
             }
             let locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();
-            let payload = String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?;
+            let payload = if req.operation == "bots" {
+                json!({"operation":"context"}).to_string()
+            } else {
+                String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
+            };
             let query = if req.operation == "overview" {
                 OVERVIEW_SQL
             } else if req.operation == "audit" && (req.audit_actor.is_some() || req.audit_target.is_some()
@@ -325,6 +399,10 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if req.operation == "bots" {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                value = bot_registry(&locked.state, &session.subject_id, now, &req, &value)?;
+            }
             if matches!(req.operation.as_str(), "resources" | "timeline") {
                 let project = req.project_id.as_deref().ok_or(E::InvalidRequest("PROJECT_REQUIRED"))?;
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
