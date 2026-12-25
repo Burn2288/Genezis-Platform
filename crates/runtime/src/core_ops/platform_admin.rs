@@ -32,6 +32,8 @@
 //! Resources expose project_id,resource_id,name,resource_type,
 //! state,version,created_at,updated_at. Timeline exposes project_id,event_id,
 //! resource_id (nullable),command_id,state,created_at from management operations.
+//! "operations" requires both timeline rights. List by optional q and offset
+//! or select an exact operation_id + project_id pair. Fixed 25-row pages.
 //! FT drafts share the projects page and overview counts. Their created_at and
 //! activated_at are null because draft storage has no timestamps. Undated rows
 //! sort last by ID. After attachment only the native project is listed.
@@ -75,6 +77,7 @@ struct Request {
     from_secs: Option<i64>,
     until_secs: Option<i64>,
     project_id: Option<String>,
+    operation_id: Option<String>,
     team_offset: Option<u32>,
     links_offset: Option<u32>,
     plans_offset: Option<u32>,
@@ -145,14 +148,26 @@ impl Request {
         {
             return Err(invalid);
         }
+        if self.operation_id.is_some() && op != "operations" {
+            return Err(invalid);
+        }
         let mutation = match op {
-            "support" => false,
+            "support" | "operations" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
             _ => return Err(invalid),
         };
-        if self.browse() {
+        if op == "operations" {
+            if self.limit.is_some() || self.operation_id.is_some() != self.project_id.is_some()
+                || self.operation_id.as_deref().is_some_and(|id|
+                    !is_valid_opaque_id(id) || self.offset.is_some() || self.q.is_some())
+                || self.project_id.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
+                || self.q.as_deref().is_some_and(|q| q.chars().count() > 128 || q.chars().any(char::is_control))
+            {
+                return Err(invalid);
+            }
+        } else if self.browse() {
             if (matches!(op, "resources" | "timeline") && self.project_id.is_none())
                 || (op == "users" && self.project_id.is_some())
                 || self.project_id.as_deref().is_some_and(|v| !is_valid_opaque_id(v))
@@ -376,6 +391,45 @@ fn registry_bindings<'a>(
         { return None; }
         Some((b, mirror))
     })
+}
+
+// Match the native project join and field allowlist of ft_platform.browse("timeline").
+// Do not serialize OperationLogRecord, including reasons and diagnostic references.
+fn operation_registry(
+    state: &crate::mfa::MfaState, subject: &str, req: &Request, context: &Value,
+) -> Result<Value, BrowserSessionError> {
+    if context["subject_id"].as_str() != Some(subject)
+        || !context["rights"].as_array().is_some_and(|rights|
+            ["registry.read", "audit.read"].iter().all(|cap| rights.iter().any(|r| r == *cap)))
+    {
+        return Err(BrowserSessionError::Forbidden("PLATFORM_ADMIN_DENIED"));
+    }
+    let needle = req.q.as_deref().unwrap_or_default().trim().to_lowercase();
+    let mut rows = Vec::new();
+    for (key, op) in &state.management_ops.operations {
+        if key != &op.operation_id || req.operation_id.as_ref().is_some_and(|id| id != key)
+            || req.project_id.as_ref().is_some_and(|id| id != &op.tenant_id)
+            || !state.project_team.projects.get(&op.tenant_id).is_some_and(|p| p.id == op.tenant_id)
+        {
+            continue;
+        }
+        if !needle.is_empty() && ![key.as_str(), op.tenant_id.as_str(), op.command_id.as_str(),
+            op.resource_id.as_deref().unwrap_or_default(), op.state.as_str()]
+            .iter().any(|field| field.to_lowercase().contains(&needle)) {
+            continue;
+        }
+        rows.push(op);
+    }
+    rows.sort_unstable_by(|a, b| b.created_at_secs.cmp(&a.created_at_secs)
+        .then_with(|| a.operation_id.cmp(&b.operation_id)));
+    let offset = req.offset.unwrap_or(0) as usize;
+    let total = rows.len();
+    let items: Vec<_> = rows.into_iter().skip(offset).take(25).map(|op| json!({
+        "event_id":op.operation_id,"project_id":op.tenant_id,"resource_id":op.resource_id,
+        "command_id":op.command_id,"state":op.state,"created_at":op.created_at_secs
+    })).collect();
+    let next = (offset + items.len() < total).then_some(offset + items.len());
+    Ok(json!({"items":items,"total":total,"offset":offset,"limit":25,"next_offset":next}))
 }
 
 // Same resource visibility as ft_platform.browse: verified registry reader,
@@ -659,7 +713,7 @@ impl BrowserSessionService {
                 .map(|q| format!("subj-tg-{q}"));
             let payload = if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
-            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry") {
+            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
@@ -786,6 +840,9 @@ impl BrowserSessionService {
                     let visible = platform::available(&locked.state, &session.subject_id, now, &value);
                     value["support_available"] = json!(visible);
                 }
+            }
+            if req.operation == "operations" {
+                value = operation_registry(&locked.state, &session.subject_id, &req, &value)?;
             }
             if matches!(req.operation.as_str(), "bots" | "resource_registry") {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();

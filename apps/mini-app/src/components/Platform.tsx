@@ -178,6 +178,12 @@ const english = {
   "Отозванные назначения": "Revoked assignments",
   "Активные проекты": "Active projects",
   "Черновики проектов": "Project drafts",
+  "Операции платформы": "Platform operations",
+  "Карточка операции": "Operation details",
+  "Открыть операцию": "Open operation",
+  "Состояние —": "Status —",
+  "Команда —": "Command —",
+  "Поиск по коду операции, проекту, ресурсу, команде или статусу": "Search by operation ID, project, resource, command or status",
   "Операции": "Operations",
   "Не удалось загрузить обзор.": "Could not load the overview.",
   "Данные получены": "Updated",
@@ -463,6 +469,7 @@ export function Platform({
   const writing = useRef(false);
   const [resources, showResources] = useState<"" | "GROUP" | "CHANNEL" | null>(null);
   const [days, setDays] = useState(7);
+  const [operations, showOperations] = useState(false);
   const [bots, showBots] = useState(false);
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
@@ -639,6 +646,8 @@ export function Platform({
     );
   if (registry && resources !== null)
     return <ResourceRegistry initialKind={resources} audit={audit} back={() => { showResources(null); void load(false); }} />;
+  if (registry && audit && operations)
+    return <Operations key={context.subject_id} back={() => { showOperations(false); void load(false); }} />;
   if (registry && bots)
     return <BotRegistry audit={audit} back={() => { showBots(false); void load(false); }} />;
   if (registry && browse)
@@ -693,6 +702,9 @@ export function Platform({
           <button className="at-link" disabled={busy || older || !!error} onClick={() => showBots(true)}>
             {t("Боты платформы")}
           </button>
+          {audit && <button className="at-link" disabled={busy || older || !!error} onClick={() => showOperations(true)}>
+            {t("Операции платформы")}
+          </button>}
           <button className="at-link" disabled={busy || older || !!error} onClick={() => showResources("")}>
             {t("Группы и каналы")}
           </button>
@@ -1290,7 +1302,89 @@ function ProjectDiagnostics({ projectId, events }: { projectId: string; events: 
 
 type RegistryResource = Item & { project_name: string; resource_id: string; name: string };
 
+type OperationRow = {
+  event_id: string;
+  project_id: string;
+  resource_id: string | null;
+  command_id: string;
+  state: string;
+  created_at: number;
+};
+
+function validOperation(row: OperationRow) {
+  return [row.event_id, row.project_id, row.command_id, row.state].every(
+    (v) => typeof v === "string" && v.trim() !== "",
+  ) && (row.resource_id === null || typeof row.resource_id === "string") && timestamp(row.created_at);
+}
+
+function OperationSummary({ row }: { row: OperationRow }) {
+  const { t } = usePlatformText();
+  const status: Record<string, TextKey> = {
+    SUCCEEDED: "Выполнено", COMPLETED: "Завершено", FAILED: "Ошибка", PENDING: "В ожидании",
+  };
+  return <>
+    <strong>{t("Код операции —")} {row.event_id}</strong>
+    <p>{t("Команда —")} {row.command_id}</p>
+    <p>{t("Состояние —")} {Object.hasOwn(status, row.state) ? t(status[row.state]) : row.state}</p>
+    <p>{t("Код проекта —")} {row.project_id}</p>
+    {row.resource_id && <p>{t("Ресурс —")} {row.resource_id}</p>}
+    <DateLabel seconds={row.created_at} />
+  </>;
+}
+
+function Operations({ back }: { back: () => void }) {
+  const { t } = usePlatformText();
+  const [search, edit] = useState("");
+  const [query, setQuery] = useState({ q: "", offset: 0 });
+  const [page, set] = useState<Page<OperationRow>>();
+  const [error, fail] = useState<TextKey>();
+  function load(q: string, offset = 0) {
+    edit(q);
+    set(undefined);
+    fail(undefined);
+    setQuery({ q, offset });
+  }
+  useEffect(() => {
+    let current = true;
+    const { q, offset } = query;
+    request<Page<OperationRow>>("operations", { offset, ...(q && { q }) }).then((data) => {
+      if (!Array.isArray(data.items) || data.offset !== offset || data.limit !== 25 ||
+          !Number.isSafeInteger(data.total) || data.total < 0 ||
+          data.items.length !== Math.min(25, Math.max(0, data.total - offset)) ||
+          data.next_offset !== (offset + 25 < data.total ? offset + 25 : null) ||
+          !data.items.every(validOperation) ||
+          new Set(data.items.map((row) => row.event_id)).size !== data.items.length) throw Error();
+      if (current) set(data);
+    }).catch((err) => { if (current) fail(message(err)); });
+    return () => { current = false; };
+  }, [query]);
+  return <>
+    <button className="at-link" onClick={back}>← {t("Управление платформой")}</button>
+    <h1>{t("Операции платформы")}</h1>
+    <form className="at-box" onSubmit={(event) => { event.preventDefault(); load(search.trim()); }}>
+      <label>{t("Поиск по коду операции, проекту, ресурсу, команде или статусу")}
+        <input type="search" className="at-user-search" maxLength={128} value={search}
+          onChange={(event) => edit(event.target.value)} />
+      </label>
+      <button>{t("Найти")}</button>
+      {query.q && <button type="button" onClick={() => load("")}>{t("Сбросить поиск")}</button>}
+    </form>
+    {error ? <p role="alert">{t(error)}</p> : !page && <p role="status">{t("Загружаем…")}</p>}
+    {page && <p role="status">{page.items.length ? t("Найдено записей — ") + page.total : t("Записей нет")}</p>}
+    {page?.items.map((row) => (
+      <article className="at-box" key={row.event_id} style={{ overflowWrap: "anywhere" }}>
+        <OperationSummary row={row} />
+        <Related audit target={{ kind: "operation", id: row.event_id, project: row.project_id }} />
+      </article>
+    ))}
+    {page && page.offset > 0 && <button onClick={() => load(query.q, page.offset - 25)}>{t("Предыдущая страница")}</button>}
+    {page?.next_offset != null && <button onClick={() => load(query.q, page.next_offset!)}>{t("Следующая страница")}</button>}
+    <button disabled={!page && !error} onClick={() => load(query.q)}>{t("Обновить")}</button>
+  </>;
+}
+
 type Destination =
+  | { kind: "operation"; id: string; project: string }
   | { kind: "project"; id: string }
   | { kind: "resource"; project: string; id: string; group?: boolean }
   | { kind: "bot"; bot: BotRow }
@@ -1303,8 +1397,8 @@ function Related({ target, audit }: { target: Destination; audit: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState<Destination>();
   if (target.kind === "user" && !/^subj-tg-[1-9][0-9]{0,19}$/.test(target.id)) return null;
-  if (target.kind === "event" && !audit) return null;
-  const label = t(target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
+  if ((target.kind === "event" || target.kind === "operation") && !audit) return null;
+  const label = t(target.kind === "operation" ? "Открыть операцию" : target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
     : target.kind === "resource" ? "Открыть ресурс" : target.kind === "project" ? "Открыть проект" : "Карточка события");
   return <>
     <button type="button" onClick={() => { show(target); dialog.current?.showModal(); }}>{label}</button>
@@ -1326,6 +1420,23 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
   useEffect(() => {
     let current = true;
     async function read() {
+      if (target.kind === "operation") {
+        if (!audit) return;
+        const data = await request<Page<OperationRow>>("operations", {
+          operation_id: target.id, project_id: target.project,
+        });
+        const row = data.items[0];
+        if (data.total !== 1 || data.items.length !== 1 || !validOperation(row) ||
+            row.event_id !== target.id || row.project_id !== target.project) return;
+        return <>
+          <button onClick={back}>{t("← Назад")}</button>
+          <h2>{t("Карточка операции")}</h2>
+          <OperationSummary row={row} />
+          <Related audit={audit} target={{ kind: "project", id: row.project_id }} />
+          {row.resource_id && <Related audit={audit}
+            target={{ kind: "resource", id: row.resource_id, project: row.project_id }} />}
+        </>;
+      }
       if (target.kind === "bot") {
         return <BotRegistry nested audit={audit} linked={target.bot} back={back} />;
       }
@@ -1727,6 +1838,7 @@ function Browse({
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
               {mode === "timeline" && <>
                 <p>{t("Код операции —")} {i.event_id}</p>
+                {i.event_id && <Related audit={audit} target={{ kind: "operation", id: i.event_id, project: i.project_id }} />}
                 {i.resource_id && <p>{t("Ресурс —")} {i.resource_id}</p>}
               </>}
               {mode === "resources" && <ResourceFacts item={i} />}
