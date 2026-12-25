@@ -33,6 +33,7 @@ use std::collections::BTreeSet;
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod personal;
+mod queue;
 mod schedule;
 mod window;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
@@ -825,15 +826,25 @@ fn ticket_list(
         .map(|t| support_ticket_to_wire(t, has_team))
         .collect();
 
-    Ok(PortalOutcome::read_only(wrap_ok(
-        &req.request_id,
-        json!({
-            "view": req.input.view.as_str(),
-            "community_id": req.input.community_id,
-            "tickets": tickets,
-        }),
-        ctx.correlation_id,
-    )))
+    let mut result = json!({
+        "view": req.input.view.as_str(),
+        "community_id": req.input.community_id,
+        "tickets": tickets,
+    });
+    if req.input.view == TicketListView::Queue {
+        if _scope_res_id.is_some() {
+            return Err(PortalError::forbidden("PROJECT_QUEUE_REQUIRED"));
+        }
+        let authority = match access {
+            TicketAccess::Portal(a) => a,
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            TicketAccess::Personal(_) => return Err(PortalError::forbidden("SUPPORT_TEAM_REQUIRED")),
+        };
+        let queue = queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs);
+        result["assignees"] = json!(queue.candidates(ctx.subject_id)?);
+        result["tenant_id"] = json!(tenant_id);
+    }
+    Ok(PortalOutcome::read_only(wrap_ok(&req.request_id, result, ctx.correlation_id)))
 }
 
 /// `CR-11.ticket.read.v1` handler (read-only; filters `INTERNAL` messages for non-team authors).
@@ -941,6 +952,14 @@ pub fn handle_ticket_assign(
         PortalCapability::PortalSupportTeam,
     )?;
 
+    let queue = queue::Queue::new(authority, portal, &tenant_id, ctx.now_secs);
+    if _scope_res_id.is_some() || !queue.can_assign(ctx.subject_id) {
+        return Err(PortalError::forbidden("TICKET_ASSIGN_REQUIRED"));
+    }
+    if !queue.eligible(&req.input.assignee_id) {
+        return Err(PortalError::forbidden("ASSIGNEE_NOT_ELIGIBLE"));
+    }
+
     let idem_payload = json!({
         "tenant_id": tenant_id,
         "ticket_id": req.input.ticket_id,
@@ -975,6 +994,9 @@ pub fn handle_ticket_assign(
         }
         if ticket.state == TicketState::Closed {
             return Err(PortalError::invalid_state("TICKET_CLOSED"));
+        }
+        if ticket.state == TicketState::Escalated || ticket.escalated_queue_id.is_some() {
+            return Err(PortalError::invalid_state("TICKET_OUTSIDE_PROJECT_QUEUE"));
         }
         ticket.assignee_id = Some(req.input.assignee_id.clone());
         if matches!(ticket.state, TicketState::Open | TicketState::Reopened) {
@@ -2039,6 +2061,17 @@ mod tests {
                 "reason_code": "TRIAGE_ASSIGNED"
             }
         });
+        use crate::authority::model::Action;
+        // Explicit test grants. The moderator role alone cannot assign.
+        assert!(handle_ticket_assign(&state.authority, &mut state.portal, &mod_ctx, &assign_req).is_err());
+        state.authority.grants.get_mut("grant-dev25-alpha-mod").unwrap()
+            .actions.extend([Action::TicketAssign, Action::TicketReview, Action::TicketReply]);
+        let queue = handle_ticket_list(&state.authority, &state.portal, &mod_ctx, &queue_req).unwrap();
+        assert_eq!(queue.envelope["result"]["assignees"], json!(["subj-dev25-mod"]));
+        let mut forged = assign_req.clone();
+        forged["input"]["assignee_id"] = json!("subj-dev25-member");
+        assert!(handle_ticket_assign(&state.authority, &mut state.portal, &mod_ctx, &forged).is_err());
+        assert_eq!(state.portal.tickets[&ticket_id].version, 1);
         let assign_out =
             handle_ticket_assign(&state.authority, &mut state.portal, &mod_ctx, &assign_req)
                 .expect("mod assigns ticket");

@@ -31,6 +31,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     rights = ['portal.support.self']
     mode = 'ready'
     writes = []
+    queue_rows = []
     availability = []
     saved = {}
     schedule_mode = None
@@ -118,6 +119,24 @@ with sync_playwright() as pw, ExitStack() as cleanup:
             return ok(dict(community_id='outside' if foreign else community, timezone='UTC',
                            schedule_label=foreign_label if foreign else live_label, available_now=True,
                            response_sla_minutes=97 if foreign else 37, non_urgent_notice=''))
+        if path in ('/v2/contracts/CR-11.ticket.list.v1', '/v2/contracts/CR-11.ticket.assign.v1'):
+            q = route.request.post_data_json
+            assert not personal and portal and 'portal.support.team' in rights
+            assert q['scope'] == dict(kind='TENANT', tenant_id=tenant)
+            if path.endswith('list.v1'):
+                assert q['input'] == dict(view='QUEUE', community_id=community)
+                if mode == 'revoked':
+                    return route.fulfill(status=403, json=dict(code='FORBIDDEN', retryable=False))
+                return ok(dict(view='QUEUE', tenant_id=tenant, community_id=community,
+                               assignees=['staff-a', 'staff-b'], tickets=queue_rows))
+            row = queue_rows[0]
+            assert q['expected_version'] == row['version'] and q['idempotency_key']
+            assert q['input'] == dict(ticket_id='project-case', assignee_id='staff-b' if row['version'] == 1 else 'staff-a',
+                                      reason_code='TRIAGE_ASSIGNED')
+            if mode == 'stale':
+                return route.fulfill(status=409, json=dict(code='TICKET_VERSION_CONFLICT', retryable=False))
+            row.update(assignee_id=q['input']['assignee_id'], version=row['version']+1, state='ASSIGNED')
+            return ok(dict(ticket=row, state_version=12))
         if 'CR-11.ticket.' in path:
             q = route.request.post_data_json
             assert q['scope']['tenant_id'] == tenant and q['idempotency_key']
@@ -267,8 +286,42 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         click('Обновить историю')
         expect(main).to_contain_text('У вас пока нет обращений')
         assert not main.locator('textarea').count()
-        rights = ['portal.support.team']
+        expect(main.get_by_test_id('project-queue')).to_have_count(0)
+        rights = ['portal.support.team', 'portal.support.read']
         click('Обновить историю')
+        if width == 320:
+            queue_rows = [dict(ticket('project-case', 'Запрос участника'), author_subject_id='other',
+                               assignee_id=None, kind='GENERAL')]
+            queue = main.get_by_test_id('project-queue')
+            refresh = queue.get_by_role('button', name=re.compile('Очередь проекта'))
+            refresh.click()
+            expect(queue).to_contain_text('Запрос участника')
+            picker = queue.get_by_label('Выберите сотрудника')
+            expect(picker.locator('option')).to_have_count(3)
+            picker.select_option('staff-b')
+            queue.get_by_test_id('ticket-assign-btn').click()
+            expect(queue).to_contain_text('Назначение сохранено')
+            expect(queue).to_contain_text('Ответственный · staff-b')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            queue.get_by_label('Назначение', exact=True).select_option('no')
+            expect(queue).not_to_contain_text('Запрос участника')
+            queue.get_by_label('Назначение', exact=True).select_option('yes')
+            mode = 'stale'
+            picker.select_option('staff-a')
+            queue.get_by_test_id('ticket-assign-btn').click()
+            expect(queue).to_contain_text('Обращение изменилось')
+            expect(queue).not_to_contain_text('Назначение сохранено')
+            mode = 'ready'
+            refresh.click()
+            picker.select_option('staff-a')
+            queue.get_by_test_id('ticket-assign-btn').click()
+            expect(queue).to_contain_text('Ответственный · staff-a')
+            mode = 'revoked'
+            refresh.click()
+            expect(queue).to_contain_text('Доступ к очереди')
+            expect(queue).not_to_contain_text('Запрос участника')
+            mode = 'ready'
+            print('PASS corporate queue, assignment, CAS conflict, reassignment and revocation')
         click('Рабочая панель поддержки')
         page.get_by_test_id('ticket-kind-select').wait_for()
         click('Мои обращения')

@@ -87,11 +87,6 @@ export interface SupportTicketsPanelProps {
     body: string;
     restrictionId?: string | null;
   }) => void;
-  readonly onAssignTicket: (
-    ticketId: string,
-    assigneeId: string,
-    reasonCode: string,
-  ) => void;
   readonly onReplyTicket: (
     ticketId: string,
     body: string,
@@ -134,8 +129,6 @@ interface SupportTicketsCopy {
   readonly selectedHeading: string;
   readonly noneSelected: string;
   readonly versionPrefix: string;
-  readonly assigneeLabel: string;
-  readonly assignBtn: string;
   readonly replyLabel: string;
   readonly replyVisLabel: string;
   readonly visPublic: string;
@@ -191,8 +184,6 @@ const COPY: Record<"ru" | "en", SupportTicketsCopy> = {
     selectedHeading: "Управление выбранным обращением",
     noneSelected: "Выберите обращение из списка выше.",
     versionPrefix: "версия",
-    assigneeLabel: "Исполнитель (subject_id)",
-    assignBtn: "Назначить",
     replyLabel: "Текст ответа / переоткрытия",
     replyVisLabel: "Видимость ответа",
     visPublic: "Публичный (PUBLIC)",
@@ -246,8 +237,6 @@ const COPY: Record<"ru" | "en", SupportTicketsCopy> = {
     selectedHeading: "Selected Ticket Actions",
     noneSelected: "Select a ticket from the list above.",
     versionPrefix: "v",
-    assigneeLabel: "Assignee subject ID",
-    assignBtn: "Assign ticket",
     replyLabel: "Reply / reopen message",
     replyVisLabel: "Reply visibility",
     visPublic: "Public (PUBLIC)",
@@ -323,7 +312,6 @@ export function SupportTicketsPanel({
   selectedTicketId,
   onSelectTicket,
   onCreateTicket,
-  onAssignTicket,
   onReplyTicket,
   onEscalateTicket,
   onCloseTicket,
@@ -340,7 +328,6 @@ export function SupportTicketsPanel({
     restrictions[0]?.restriction_id ?? "",
   );
 
-  const [assigneeId, setAssigneeId] = useState<string>("subj-dev25-mod");
   const [replyBody, setReplyBody] = useState<string>("");
   const [replyVisibility, setReplyVisibility] = useState<"PUBLIC" | "INTERNAL">("PUBLIC");
   const [escalateQueueId, setEscalateQueueId] = useState<string>("L2_REVIEW");
@@ -610,36 +597,6 @@ export function SupportTicketsPanel({
             {copy.teamOnlyHint}
           </p>
         ) : null}
-
-        <div className="stack-xs">
-          <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <span className="field-label">{copy.assigneeLabel}</span>
-            <input
-              type="text"
-              className="field-input"
-              value={assigneeId}
-              disabled={busy}
-              onChange={(e) => setAssigneeId(e.target.value)}
-              style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-            />
-          </label>
-          <button
-            type="button"
-            className="btn touch-target"
-            data-testid="ticket-assign-btn"
-            disabled={busy || !activeTicketId || !isTeam}
-            onClick={() =>
-              onAssignTicket(
-                activeTicketId,
-                assigneeId.trim() || "subj-dev25-mod",
-                "TRIAGE_ASSIGNED",
-              )
-            }
-            style={{ minHeight: "44px", minWidth: "44px" }}
-          >
-            {copy.assignBtn}
-          </button>
-        </div>
 
         <div className="stack-xs">
           <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
