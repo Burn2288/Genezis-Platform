@@ -1142,6 +1142,27 @@ pub fn handle_entry_projection(
     ctx: &EntryContext<'_>,
     req_val: &Value,
 ) -> Result<EntryOutcome, EntryError> {
+    projection(authority, mgmt, onboarding, entry, ctx, req_val, None)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn personal_projection(
+    read: crate::core_ops::ft_projects::entry::OwnerRead<'_>,
+) -> Result<EntryOutcome, EntryError> {
+    let (state, ctx, request, meta) = read.into_parts();
+    projection(&state.authority, &state.management_ops, &state.onboarding,
+        &state.entry, ctx, request, Some(&meta))
+}
+
+fn projection(
+    authority: &AuthorityState,
+    mgmt: &ManagementOpsState,
+    onboarding: &OnboardingState,
+    entry: &EntryControlState,
+    ctx: &EntryContext<'_>,
+    req_val: &Value,
+    owner_meta: Option<&super::model::ResourceEntryMeta>,
+) -> Result<EntryOutcome, EntryError> {
     ensure_not_bootstrap(ctx)?;
     if ctx.subject_id.is_empty() {
         return Err(EntryError::unauthenticated("SUBJECT_REQUIRED"));
@@ -1197,11 +1218,17 @@ pub fn handle_entry_projection(
         }
     }
 
-    let Some(res_meta) = entry.resource_meta.get(resource_id) else {
+    let Some(res_meta) = owner_meta.or_else(|| entry.resource_meta.get(resource_id)) else {
         return Err(EntryError::not_found("RESOURCE_NOT_FOUND"));
     };
     if res_meta.tenant_id != tenant_id {
         return Err(EntryError::not_found("RESOURCE_TENANT_MISMATCH"));
+    }
+
+    if let Some(meta) = owner_meta {
+        if meta.resource_id != resource_id || req.input.view.as_deref() != Some("ADMIN") {
+            return Err(EntryError::forbidden("ENTRY_ADMIN_VIEW_FORBIDDEN"));
+        }
     }
 
     let has_entry_read = entry.has_entry_capability(&tenant_id, ctx.subject_id, EntryCapability::EntryRead);
@@ -1218,7 +1245,7 @@ pub fn handle_entry_projection(
     let has_op_self = entry.has_entry_capability(&tenant_id, ctx.subject_id, EntryCapability::OperationSelf);
     let has_op_manage = entry.has_entry_capability(&tenant_id, ctx.subject_id, EntryCapability::OperationManage);
 
-    let has_admin_cap = has_entry_manage || has_mod_restrict || has_op_read || has_op_manage;
+    let has_admin_cap = owner_meta.is_some() || has_entry_manage || has_mod_restrict || has_op_read || has_op_manage;
     let has_any_read = has_entry_read || has_op_self || has_admin_cap;
     if !has_any_read {
         return Err(EntryError::forbidden("ENTRY_PROJECTION_FORBIDDEN"));
@@ -1349,7 +1376,9 @@ pub fn handle_entry_projection(
 
     // 4. Guard Query projection
     let selected_guard_query: Option<&GuardQueryRecord> = match selected_episode {
-        Some(ep) => entry.active_guard_query_for_episode(&ep.episode_id),
+        Some(ep) => entry.active_guard_query_for_episode(&ep.episode_id)
+            .filter(|q| owner_meta.is_none() || (q.tenant_id == tenant_id && q.resource_id == resource_id
+                && q.community_id == ep.community_id && q.subject_id == ep.subject_id)),
         None => entry
             .guard_queries
             .values()
@@ -1492,6 +1521,10 @@ pub fn handle_entry_projection(
         permitted_actions.push(EntryCapability::OperationManage.as_str());
     }
 
+    // The scoped FT read never advertises mutation capabilities.
+    if owner_meta.is_some() {
+        permitted_actions.clear();
+    }
     let result = json!({
         "view": view,
         "policy": policy_json,

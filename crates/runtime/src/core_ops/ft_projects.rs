@@ -5,6 +5,10 @@
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 
 mod activation;
+pub(crate) mod entry;
+pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
+    tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
+}
 mod personal;
 pub(crate) use personal::{editor_owner, editor_allowed};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};

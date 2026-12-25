@@ -34,6 +34,8 @@ pub(crate) struct ControlTarget {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ControlClaims {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    chat_type: Option<String>,
     target: ControlTarget,
     actor_subject: String,
     actor_audience: String,
@@ -334,6 +336,7 @@ impl LiveResourceProvider {
             return Err(ResourceError::Denied);
         }
         let claims = ControlClaims {
+            chat_type: Some(observation.chat_type),
             target: probe.target,
             actor_subject: probe.subject,
             actor_audience: probe.audience,
@@ -770,6 +773,7 @@ pub(crate) mod synthetic {
                 return Err(ResourceError::Denied);
             }
             let claims = ControlClaims {
+                chat_type: None,
                 target: target.clone(),
                 actor_subject: subject.into(),
                 actor_audience: audience.into(),
@@ -1007,6 +1011,7 @@ pub(crate) mod live_tests {
                 .unwrap();
             let claims: ControlClaims = serde_json::from_slice(&observation.payload).unwrap();
             assert_eq!(claims.target, probe().target);
+            assert_eq!(claims.chat_type.as_deref(), Some("supergroup"));
             assert_eq!(claims.provider_actor_id, "42");
             assert!(claims.rights.can_restrict_members);
             assert!(!claims.rights.can_invite_users);
@@ -1092,4 +1097,93 @@ pub(crate) fn refresh_live_resource(
     state.resources.records.insert(target.resource_id, record);
     state.version = next;
     Ok(result)
+}
+
+/// Reverify the original signed observation, then pin it to the committed
+/// resource. load_control is a pre-write check and expects the old versions.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn observed_group_type(
+    state: &ByobState,
+    record: &ResourceRecord,
+    evidence_id: &str,
+    provider: &LiveResourceProvider,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    now: DateTime<Utc>,
+) -> Result<&'static str, ResourceError> {
+    let evidence = state.resources.evidence.get(evidence_id)
+        .filter(|e| e.id == evidence_id && e.version == 1)
+        .ok_or(ResourceError::Denied)?;
+    let target = evidence_target(state, evidence_id, 1)?;
+    let verified = verify_control(
+        &provider.verifying_key(),
+        SignedControlObservation {
+            payload: evidence.payload.clone(),
+            signature: evidence.signature.as_slice().try_into().map_err(|_| ResourceError::Denied)?,
+        },
+        actor, uow, &target, now,
+    )?;
+    let binding = state.bindings.get(&target.binding_id).ok_or(ResourceError::Denied)?;
+    if record.version == 1 && binding.control_evidence_id.as_deref() != Some(evidence_id) {
+        return Err(ResourceError::Denied);
+    }
+    committed_group_type(record, &verified.claims)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn committed_group_type(record: &ResourceRecord, claims: &ControlClaims) -> Result<&'static str, ResourceError> {
+    let mut expected = claims.target.clone();
+    // Mirrors after_live_activation. A refresh advances only the record.
+    if expected.resource_version == 0 {
+        expected.binding_version = expected.binding_version.checked_add(1).ok_or(ResourceError::Denied)?;
+    }
+    if expected != record.target || expected.resource_version.checked_add(1) != Some(record.version)
+        || claims.provider_chat_id != record.provider_chat_id
+        || claims.provider_actor_id != record.provider_actor_id
+        || claims.actor_subject != record.controller_subject_id
+        || claims.actor_audience != record.audience
+        || claims.rights != record.rights || claims.observed_at != record.observed_at
+        || claims.expires_at != record.control_expires_at
+    {
+        return Err(ResourceError::Denied);
+    }
+    match claims.chat_type.as_deref() {
+        Some("group") => Ok("group"),
+        Some("supergroup") => Ok("supergroup"),
+        _ => Err(ResourceError::Denied),
+    }
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn check_entry_evidence_fixture(record: &ResourceRecord) {
+    let mut claims = ControlClaims {
+        target: record.target.clone(),
+        actor_subject: record.controller_subject_id.clone(),
+        actor_audience: record.audience.clone(),
+        provider_actor_id: record.provider_actor_id.clone(),
+        provider_chat_id: record.provider_chat_id.clone(),
+        rights: record.rights.clone(),
+        observed_at: record.observed_at,
+        expires_at: record.control_expires_at,
+        chat_type: None,
+    };
+    claims.target.binding_version -= 1;
+    let old = serde_json::to_value(&claims).unwrap();
+    assert!(old.get("chat_type").is_none());
+    let legacy: ControlClaims = serde_json::from_value(old).unwrap();
+    assert!(committed_group_type(record, &legacy).is_err());
+    claims.chat_type = Some("channel".into());
+    assert!(committed_group_type(record, &claims).is_err());
+    claims.chat_type = Some("group".into());
+    assert_eq!(committed_group_type(record, &claims).unwrap(), "group");
+    claims.target.binding_version += 1;
+    assert!(committed_group_type(record, &claims).is_err());
+    let mut refreshed = record.clone();
+    refreshed.version += 1;
+    refreshed.target.resource_version = 1;
+    claims.target.resource_version = 1;
+    claims.chat_type = Some("supergroup".into());
+    assert_eq!(committed_group_type(&refreshed, &claims).unwrap(), "supergroup");
+    claims.rights.can_invite_users = !claims.rights.can_invite_users;
+    assert!(committed_group_type(&refreshed, &claims).is_err());
 }
