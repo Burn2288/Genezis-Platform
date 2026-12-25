@@ -103,7 +103,7 @@ def check(browser, case, items):
                 return ok(dict(community_id=COMMUNITY, name=PROJECT['name'], description='',
                                publication_state='PUBLISHED', actions=[], grant=dict(state='NONE'),
                                observation='UNKNOWN', permitted_actions=[
-                                   dict(command_id='entry.manage', resource_id=None)]))
+                                   dict(command_id='moderation.restrict', resource_id=None)]))
             if path == READ:
                 reads.append(q)
                 if q['input'] == {}:
@@ -137,6 +137,12 @@ def check(browser, case, items):
             page.get_by_test_id('entry-projects').click()
             expect(page).to_have_url(BASE + 'projects')
             expect(page.locator('.ft-project-name')).to_contain_text(PROJECT['name'])
+            page.goto(BASE + 'workspace')
+            expect(page.get_by_text('Контроль доступа', exact=True)).to_be_visible()
+            expect(page.get_by_text('Модерация', exact=True)).to_have_count(0)
+            page.goto(BASE + 'moderation')
+            expect(page.locator('main')).to_contain_text('Раздел пока недоступен')
+            page.wait_for_load_state('networkidle')
 
     assert not errors, (case, errors)
     assert reads and reads[0]['input'] == {}, (case, reads)

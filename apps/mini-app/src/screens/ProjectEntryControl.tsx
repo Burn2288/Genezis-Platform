@@ -86,7 +86,7 @@ function ProjectResources({ tenantId, communityId, projectName, openProjects }: 
           </button>
         </div>
       : <>
-          {verified.length === 1 ? <h2>{resource.name}</h2> :
+          {verified.length > 1 &&
             <label className="stack-xs">{en ? "Group" : "Группа"}
               <select className="field-input" value={resource.resource_id} onChange={e => select(e.target.value)}>
                 {verified.map(g => <option key={g.resource_id} value={g.resource_id}>{g.name}</option>)}

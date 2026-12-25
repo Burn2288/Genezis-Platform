@@ -441,10 +441,11 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     permittedActionIds.includes("migration.read") ||
     permittedActionIds.includes("migration.manage");
 
-  const moderationPermitted =
-    home.hasPermittedAction("moderation.read") ||
-    home.hasPermittedAction("moderation.signals.read") ||
-    home.hasPermittedAction("moderation.restrict");
+  // The moderation projection requires its own read capability. A scoped
+  // restriction action on an entry episode does not authorize the dashboard.
+  const moderationPermitted = home.hasPermittedAction("moderation.read") ||
+    (!session.operatorUI && (home.hasPermittedAction("moderation.signals.read") ||
+      home.hasPermittedAction("moderation.restrict")));
 
   const rulesPermitted =
     home.hasPermittedAction("rule.read") ||
@@ -664,6 +665,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "moderation":
       screen = (
         <ModerationView
+          key={JSON.stringify([resolvedTenantId, resolvedCommunityId])}
+          operatorCommunityId={session.operatorUI ? resolvedCommunityId : undefined}
           locale={locale}
           activeTenantId={resolvedTenantId}
           subjectId={session.subjectId ?? ""}

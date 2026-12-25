@@ -40,6 +40,7 @@ import { ModerationMeasuresPanel } from "../components/ModerationMeasuresPanel";
 import { ModerationEffectivePanel } from "../components/ModerationEffectivePanel";
 
 export interface ModerationViewProps {
+  operatorCommunityId?: string;
   locale: "ru" | "en";
   activeTenantId: string;
   subjectId: string;
@@ -54,7 +55,7 @@ function currentUtcRfc3339Z(): string {
 }
 
 export function ModerationView(props: ModerationViewProps) {
-  const { locale, activeTenantId, permittedActions, onGoEntryControl } = props;
+  const { locale, activeTenantId, permittedActions, onGoEntryControl, operatorCommunityId } = props;
   const { translateErrorCode } = useI18n();
   const copy = MODERATION_COPY[locale];
   const { announce } = useLiveAnnouncer();
@@ -146,6 +147,19 @@ export function ModerationView(props: ModerationViewProps) {
           return;
         }
         const proj = res.result;
+        if (operatorCommunityId !== undefined && (
+          !operatorCommunityId || proj.community_id !== operatorCommunityId ||
+          proj.tenant_id !== activeTenantId || !proj.resource_id ||
+          (requestedResourceId && requestedResourceId !== proj.resource_id) ||
+          !proj.resources.some(item => item.resource_id === proj.resource_id)
+        )) {
+          setProjection(null);
+          setSelectedResourceId("");
+          selectedResourceRef.current = "";
+          setLoadError({ code: "FORBIDDEN", retryable: false });
+          setPhase("FORBIDDEN");
+          return;
+        }
         setProjection(proj);
         selectedResourceRef.current = proj.resource_id;
         setSelectedResourceId(proj.resource_id);
@@ -171,6 +185,10 @@ export function ModerationView(props: ModerationViewProps) {
         if (opts?.signal?.aborted) {
           return;
         }
+        if (operatorCommunityId !== undefined) {
+          setProjection(null);
+          setExplicitEffective(null);
+        }
         if (isApiError(err)) {
           setLoadError(err);
           if (err.offline || err.code === "NETWORK_OFFLINE") {
@@ -190,7 +208,7 @@ export function ModerationView(props: ModerationViewProps) {
         setPhase("ERROR");
       }
     },
-    [activeTenantId, announce, copy.announcements.loadedPrefix],
+    [activeTenantId, operatorCommunityId, announce, copy.announcements.loadedPrefix],
   );
 
   useEffect(() => {
@@ -211,11 +229,13 @@ export function ModerationView(props: ModerationViewProps) {
     return set;
   }, [permittedActions, projection]);
 
-  const canRestrict = effectivePermitted.has("moderation.restrict");
+  const canRestrict = operatorCommunityId === undefined
+    ? effectivePermitted.has("moderation.restrict")
+    : projection?.permitted_actions.includes("moderation.restrict") === true;
   const isOffline = phase === "OFFLINE_LIMITED";
 
   const activeResourceId =
-    selectedResourceId || projection?.resource_id || "res-alpha-1";
+    selectedResourceId || projection?.resource_id || (operatorCommunityId === undefined ? "res-alpha-1" : "");
 
   const activeResource = useMemo(() => {
     if (!projection) {
