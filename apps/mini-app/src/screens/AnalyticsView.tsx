@@ -1,3 +1,4 @@
+import { CommunityAnalytics } from "./CommunityAnalytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildAnalyticsWindow,
@@ -331,7 +332,26 @@ function classifyGroupChoiceKind(
  * privacy suppression, zero-denominator honesty ("Нет данных" / "No data"), and cursor
  * snapshot conflict recovery (`409 VERSION_CONFLICT`).
  */
-export function AnalyticsView({ onBack }: AnalyticsViewProps) {
+export function AnalyticsView(props: AnalyticsViewProps) {
+  const home = useHome();
+  const session = useSession();
+  const en = useI18n().locale === "en";
+  if (!session.operatorUI) return <LegacyAnalytics {...props} />;
+  const project = home.activeProject;
+  if (!session.authenticated || !session.subjectId || home.homeContext?.subject_id !== session.subjectId ||
+      home.isOffline || home.lastError || home.viewState !== "READY" || project?.state !== "ACTIVE" ||
+      !project.project_id || project.project_id !== home.activeProjectId ||
+      !project.community_id || project.community_id !== home.activeCommunityId ||
+      project.community_id !== home.homeRead?.community_id ||
+      !(home.hasPermittedAction("source.aggregate.read") || home.hasPermittedAction("CR-05.analytics.read.v1"))) {
+    return <p role="status">{en ? "Analytics unavailable for this community." : "Аналитика сообщества недоступна."}</p>;
+  }
+  return <CommunityAnalytics key={JSON.stringify([session.sessionKey, project.project_id, project.community_id, en])}
+    tenantId={project.project_id} communityId={project.community_id} name={home.homeRead.name}
+    en={en} onBack={props.onBack} />;
+}
+
+function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
   const home = useHome();
   const session = useSession();
   const preferences = usePreferences();

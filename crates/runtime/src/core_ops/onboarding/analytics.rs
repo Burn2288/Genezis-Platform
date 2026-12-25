@@ -29,6 +29,7 @@ use super::{
     privacy_bridge, reentry, touch_history, wrap_ok,
 };
 use crate::privacy::model::PrivacyState;
+use crate::core_ops::access_queue::model::{AccessQueueState, AccessRequestKind, AccessRequestState};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::DateTime;
 use serde::Deserialize;
@@ -325,6 +326,7 @@ impl DiscrepancyMetric {
 
 #[derive(Clone, Debug)]
 struct ComputedAnalytics {
+    admissions: Value,
     eligible_count: u64,
     answered_count: u64,
     unknown_count: u64,
@@ -586,6 +588,7 @@ fn resolve_allowed_communities(
 
 #[allow(clippy::too_many_arguments)]
 fn compute_cohort_analytics(
+    queue: Option<&AccessQueueState>,
     onboarding: &OnboardingState,
     privacy: &PrivacyState,
     ctx: &OnboardingContext<'_>,
@@ -660,6 +663,7 @@ fn compute_cohort_analytics(
     let mut episodes: BTreeMap<(String, String, u64), Vec<&OnboardingSubmissionRecord>> =
         BTreeMap::new();
     let mut deleted_excluded_count: u64 = 0;
+    let mut hidden_entries = BTreeSet::new();
 
     for sub in onboarding.submissions.values() {
         if sub.tenant_id != tenant_id || !allowed_communities.contains(&sub.community_id) {
@@ -668,6 +672,9 @@ fn compute_cohort_analytics(
         let is_deleted =
             privacy_bridge::is_submission_hidden_by_privacy(onboarding, privacy, &sub.submission_id);
         let in_window = sub.created_at_secs >= from_secs && sub.created_at_secs < to_secs;
+        if is_deleted && sub.entry_generation == 1 {
+            hidden_entries.insert((&sub.community_id, &sub.subject_id));
+        }
         if is_deleted && in_window {
             deleted_excluded_count = deleted_excluded_count.saturating_add(1);
         }
@@ -1004,7 +1011,64 @@ fn compute_cohort_analytics(
         onboarding.last_recalc_reason.clone()
     };
 
+    // Decisions belong to the same effective submissions as the source breakdown.
+    // Never infer a Telegram join from approval or an opened application.
+    let admissions = queue.filter(|_| !top_suppressed).map(|queue| {
+        let small = |n: u64| n > 0 && n < min_k;
+        let mut first = BTreeSet::new();
+        let mut observed = false;
+        for entry in onboarding.entry_generations.values().flatten() {
+            if entry.tenant_id != tenant_id || !allowed_communities.contains(&entry.community_id)
+                || hidden_entries.contains(&(&entry.community_id, &entry.subject_id))
+                || entry.synthetic_adapter || !entry.confirmed_present || entry.entry_generation != 1 {
+                continue;
+            }
+            let Some(at) = entry.entered_at_secs.filter(|at| *at <= as_of_secs) else { continue };
+            observed = true;
+            if at >= from_secs && at < to_secs {
+                first.insert((&entry.community_id, &entry.subject_id));
+            }
+        }
+        let members = first.len() as u64;
+        let mut requests = BTreeMap::new();
+        for (id, r) in &queue.requests {
+            if r.tenant_id != tenant_id || !allowed_communities.contains(&r.community_id)
+                || r.kind != AccessRequestKind::Join || r.created_at_secs > as_of_secs {
+                continue;
+            }
+            let Some(sub) = r.submission_id.as_deref() else { continue };
+            let key = (r.community_id.as_str(), r.subject_id.as_str(), sub);
+            requests.entry(key).and_modify(|slot| *slot = None)
+                .or_insert((id == &r.id && r.version > 0).then_some(r));
+        }
+        let (mut approved, mut declined) = (0u64, 0u64);
+        for sub in &active_answered_subs {
+            let key = (sub.community_id.as_str(), sub.subject_id.as_str(), sub.submission_id.as_str());
+            let Some(Some(r)) = requests.get(&key) else { continue };
+            let decision = if r.updated_at_secs <= as_of_secs {
+                Some(r.state)
+            } else {
+                r.history.iter().filter(|h| h.created_at_secs <= as_of_secs)
+                    .max_by_key(|h| h.version_after).map(|h| h.to_state)
+            };
+            match decision {
+                Some(AccessRequestState::Approved) => approved += 1,
+                Some(AccessRequestState::Declined) => declined += 1,
+                _ => {}
+            }
+        }
+        // Hide both outcomes if either one or their complement could identify a small group.
+        let visible = !small(approved) && !small(declined)
+            && !small(raw_answered_count.saturating_sub(approved + declined));
+        json!({
+            "new_members": (observed && !small(members)).then_some(members),
+            "approved": visible.then_some(approved),
+            "declined": visible.then_some(declined),
+        })
+    }).unwrap_or(Value::Null);
+
     Ok(ComputedAnalytics {
+        admissions,
         eligible_count,
         answered_count,
         unknown_count,
@@ -1069,6 +1133,7 @@ pub(crate) fn handle_analytics_read(
     };
 
     let computed = compute_cohort_analytics(
+        None,
         onboarding,
         privacy,
         ctx,
@@ -1113,6 +1178,7 @@ pub(crate) fn handle_analytics_read(
 /// Runs the exact same `compute_cohort_analytics` pass and exposes extended coverage & discrepancy
 /// metrics with zero PII.
 pub(crate) fn handle_analytics_projection(
+    queue: &AccessQueueState,
     onboarding: &OnboardingState,
     privacy: &PrivacyState,
     ctx: &OnboardingContext<'_>,
@@ -1164,6 +1230,7 @@ pub(crate) fn handle_analytics_projection(
     };
 
     let computed = compute_cohort_analytics(
+        Some(queue),
         onboarding,
         privacy,
         ctx,
@@ -1186,6 +1253,7 @@ pub(crate) fn handle_analytics_projection(
         "self": Value::Null,
         "editor": Value::Null,
         "analytics": {
+            "admissions": computed.admissions,
             "tenant_id": tenant_id,
             "community_id": community_filter,
             "population": POPULATION_NAME,
@@ -2259,7 +2327,7 @@ mod tests {
                 "as_of": format_utc_rfc3339(T1)
             }
         });
-        let proj_out = handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &proj_req)
+        let proj_out = handle_analytics_projection(&mfa.access_queue, &mfa.onboarding, &mfa.privacy, &ctx, &proj_req)
             .expect("analytics projection must succeed");
         let an = &proj_out.envelope["result"]["analytics"];
         assert_eq!(an["eligible_count"], 12);
@@ -2379,7 +2447,7 @@ mod tests {
             }
         });
         let empty_out =
-            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &empty_req)
+            handle_analytics_projection(&mfa.access_queue, &mfa.onboarding, &mfa.privacy, &ctx, &empty_req)
                 .expect("comm-empty");
         let empty_an = &empty_out.envelope["result"]["analytics"];
         assert_eq!(empty_an["eligible_count"], 0);
@@ -2477,7 +2545,7 @@ mod tests {
             }
         });
         let after_corr_out =
-            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &after_corr_proj)
+            handle_analytics_projection(&mfa.access_queue, &mfa.onboarding, &mfa.privacy, &ctx, &after_corr_proj)
                 .expect("post-correction analytics");
         let after_corr_an = &after_corr_out.envelope["result"]["analytics"];
         assert_eq!(after_corr_an["discrepancy_rate"]["numerator"], 0);
@@ -2598,7 +2666,7 @@ mod tests {
             }
         });
         let small_proj =
-            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &small_proj_req)
+            handle_analytics_projection(&mfa.access_queue, &mfa.onboarding, &mfa.privacy, &ctx, &small_proj_req)
                 .expect("comm-small projection");
         let small_an = &small_proj.envelope["result"]["analytics"];
         assert_eq!(small_an["suppressed"], true);
@@ -2630,7 +2698,7 @@ mod tests {
             }
         });
         let post_del =
-            handle_analytics_projection(&mfa.onboarding, &mfa.privacy, &ctx, &post_del_req)
+            handle_analytics_projection(&mfa.access_queue, &mfa.onboarding, &mfa.privacy, &ctx, &post_del_req)
                 .expect("post-del projection");
         let post_del_an = &post_del.envelope["result"]["analytics"];
         assert_eq!(post_del_an["suppressed"], false);

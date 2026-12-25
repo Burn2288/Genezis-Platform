@@ -78,6 +78,11 @@ export interface AnalyticsSuppressionPolicy {
 }
 
 export interface AnalyticsProjectionPayload {
+  readonly admissions?: {
+    readonly new_members: number | null;
+    readonly approved: number | null;
+    readonly declined: number | null;
+  } | null;
   readonly tenant_id: string;
   readonly community_id: string | null;
   readonly population: string;
