@@ -492,6 +492,21 @@ function ProjectQueue({tenant, community, locale, disabled, viewer}: {
   </section>;
 }
 
+const russianWeekdays = new Map([
+  ["Mo", "Пн"], ["Tu", "Вт"], ["We", "Ср"], ["Th", "Чт"],
+  ["Fr", "Пт"], ["Sa", "Сб"], ["Su", "Вс"],
+]);
+
+function scheduleLabel(label: string, ru: boolean) {
+  if (!ru) return label;
+  const match = /^([A-Za-z,]+) (\d{2}:\d{2}–\d{2}:\d{2})$/.exec(label);
+  if (!match) return label;
+  const days = match[1].split(",").map(day => russianWeekdays.get(day));
+  if (days.includes(undefined)) return label;
+  const names = match[1] === "Mo,Tu,We,Th,Fr" ? "Пн–Пт" : days.join(", ");
+  return `${names} ${match[2]}`;
+}
+
 type ProjectHours = SupportHoursWire & {
   days?: number;
   start?: string;
@@ -632,9 +647,9 @@ function SupportSchedule({tenant, community, disabled, editable}: {
               : state.available_now
               ? (ru ? "Сейчас на связи" : "Available now")
               : (ru ? "Сейчас вне рабочего времени" : "Outside support hours")}</strong>
-            <p>{state.schedule_label} · {state.timezone}</p>
+            <p>{scheduleLabel(state.schedule_label, ru)} · {state.timezone}</p>
             {state.window_state === "CLOSED" && typeof state.next_window_start === "number" &&
-              <p>{ru ? "Следующее открытие" : "Next opening"} · {new Date(state.next_window_start * 1000).toLocaleString(ru ? "ru" : "en", {timeZoneName:"short"})}</p>}
+              <p>{ru ? "Следующее открытие (местное время)" : "Next opening (local time)"} · {new Date(state.next_window_start * 1000).toLocaleString(ru ? "ru" : "en", {timeZoneName:"short"})}</p>}
             {state.response_sla_minutes > 0 && <p>{ru ? "Срок ответа" : "Response time"} · {state.response_sla_minutes} {ru ? "мин" : "min"}</p>}
             {state.non_urgent_notice && <p>{state.non_urgent_notice}</p>}
           </div>
@@ -1479,7 +1494,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               />
             </div>
             <p className="text-sm text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
-              {projection.hours.schedule_label} ({projection.hours.timezone}) ·{" "}
+              {scheduleLabel(projection.hours.schedule_label, locale === "ru")} ({projection.hours.timezone}) ·{" "}
               {copy.support.slaPrefix} {projection.hours.response_sla_minutes}{" "}
               {copy.support.slaMinutesSuffix}
             </p>
