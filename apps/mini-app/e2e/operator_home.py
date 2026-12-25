@@ -43,13 +43,15 @@ with sync_playwright() as pw:
         if 'preferences.read' in path:
             return route.fulfill(status=403, json={})
         if 'home.context' in path:
-            return ok(dict(projects=[]))
+            return ok(dict(subject_id=actor, projects=[]))
         if 'FT.platform.admin' in path:
             return ok(dict(subject_id=actor, global_owner=False, rights=[], spaces=[dict(kind='personal')]))
         if 'FT.projects' in path:
             cmd = route.request.post_data_json
             calls.append(cmd)
             if cmd == dict(op='list'):
+                if fault == 'temporary':
+                    return route.fulfill(status=503, json={})
                 if fault == 'read':
                     return route.fulfill(status=403, json={})
                 return ok(ws)
@@ -116,16 +118,20 @@ with sync_playwright() as pw:
     with page.expect_request(lambda r: 'FT.projects' in r.url and r.post_data_json['op'] == 'switch'):
         rows.first.click()
     old = {**ws, 'version': ws['version'] + 1}
+    fault = 'temporary'
     actor = 'bob'
     ws = dict(version=0, selected_project_id=None, projects=[])
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.get_by_role('button', name='＋ Создать проект')).to_be_enabled()
+    expect(page.get_by_role('heading', name='Сервис временно недоступен')).to_be_visible()
+    fault = None
+    click('Повторить попытку')
+    expect(page.get_by_test_id('personal-roles')).to_contain_text('пока нет ролей')
     assert len(pending) == 1
     pending[0].fulfill(json=dict(result=old, correlation_id='fixture'))
     expect(rows).to_have_count(0)
     expect(page.get_by_role('heading', name='Главная')).to_be_visible()
     assert not page.get_by_text('Клуб 2', exact=False).count()
-    assert [q['op'] for q in calls[-2:]] == ['switch', 'list']
+    assert [q['op'] for q in calls[-3:]] == ['switch', 'list', 'list']
     assert not errors, errors
     print('PASS operator home', [q['op'] for q in calls])
     browser.close()
