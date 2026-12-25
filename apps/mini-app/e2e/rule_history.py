@@ -1,0 +1,103 @@
+"""Run from mini-app after npm ci. Build the real screen in an isolated copy."""
+from pathlib import Path
+from shutil import copytree, which
+from subprocess import run
+from tempfile import TemporaryDirectory
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+
+PROJECT = "ft-project-fixture"
+
+
+def rule(key):
+    versions = []
+    for version, state in [(1, "PUBLISHED"), (2, "DRAFT")]:
+        spec = dict(ruleId=key, tenantId=PROJECT, resourceId="group", version=version,
+                    enabled=True, trigger="MESSAGE", limitsVersion=2, priority=version * 10,
+                    predicate=dict(op="contains", field="event.text", value="link" if version == 1 else "other"),
+                    actions=[dict(type="review")])
+        versions.append(dict(rule_id=key, version=version, state=state, spec=spec,
+                             saved_at="2026-01-01T00:00:00Z", updated_by="actor", rolled_back_from_version=None))
+    return dict(rule_id=key, resource_id="group", current_version=2, published_version=1,
+                latest_state="DRAFT", versions=versions)
+
+
+def check(browser, dist):
+    page = browser.new_page(viewport=dict(width=320, height=720))
+    page.set_default_timeout(3500)
+    calls, errors = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def serve(route):
+        path = urlparse(route.request.url).path
+        if path.startswith("/app/assets/") or path == "/app/":
+            return route.fulfill(path=dist / (path[5:] or "index.html"))
+        calls.append(path)
+        if path not in ("/v2/contracts/CR-09.rule.projection.v1", "/v2/contracts/CR-09.rule.preview.v1"):
+            return route.abort()
+        q = route.request.post_data_json
+        assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
+        if path.endswith("projection.v1"):
+            grants = ["rule.read", "rule.preview"] if len(calls) == 1 else ["rule.read"]
+            common = dict(tenant_id=PROJECT, resource_id="group")
+            samples = [dict(**common, id=key, trigger="MESSAGE", event_type="MESSAGE", event_text=key)
+                       for key in ("other", "link")]
+            audit = [dict(**common, id=key, rule_id=key, version=2, actor_id="actor", at="2026-01-01",
+                          command_id="CR-09.rule.draft.save.v1", outcome_state="DRAFT", summary="audit-"+key)
+                     for key in ("first", "second")]
+            result = dict(**common, community_id="community", state_version=2, permitted_actions=grants,
+                          resources=[dict(resource_id="group", name="Group", resource_type="SUPERGROUP")],
+                          rules=[rule("first"), rule("second")], audit_log=audit, sample_events=samples,
+                          effects_emitted_count=0, durable_quota_used=0)
+        else:
+            assert q["input"] == dict(rule_id="second", rule_version=1, sample_event_ids=["link"])
+            assert "idempotency_key" not in q
+            result = dict(rule_id="second", version=1, state="PUBLISHED", evaluation="MATCH")
+        route.fulfill(json=dict(result=result, request_id=q["request_id"], correlation_id="fixture"))
+
+    page.route("**/*", serve)
+    page.goto("https://local.invalid/app/")
+    get = page.get_by_test_id
+    expect(get("group-rule-row")).to_have_count(2)
+    get("group-rule-row").last.click()
+    expect(page.get_by_text("audit-first")).to_have_count(0)
+    expect(page.get_by_text("audit-second")).to_be_visible()
+    old = get("rule-history-row-second-v1")
+    old.locator("summary").click()
+    expect(old.locator("pre")).to_contain_text('"priority": 10')
+    get("preview-version").select_option("1")
+    get("preview-sample-checkbox-link").check()
+    expect(get("preview-sample-checkbox-other")).not_to_be_checked()
+    get("rule-preview-run-btn").click()
+    expect(get("preview-event-result")).to_contain_text("second · v1 · link · MATCH")
+    expect(get("simple-priority-input")).to_have_value("20")
+    get("preview-sample-checkbox-other").check()
+    expect(get("preview-event-result")).to_have_count(0)
+    get("rules-refresh-btn").click()
+    expect(get("rule-validation")).to_contain_text("Нет права")
+    expect(get("rule-preview-run-btn")).to_be_disabled()
+    assert not errors and calls == ["/v2/contracts/CR-09.rule."+name+".v1"
+                                    for name in ("projection", "preview", "projection")], (errors, calls)
+    print("PASS scoped rules, history, single-event preview, permission loss, no writes")
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        app = Path(tmp)
+        copytree("src", app / "src")
+        for name in ("node_modules", "tsconfig.json", "vite.config.ts", "package.json"):
+            (app / name).symlink_to(Path(name).resolve())
+        (app / "index.html").write_text('<div id="root"></div><script type="module" src="/src/check.tsx"></script>')
+        (app / "src/check.tsx").write_text("""
+import {createRoot} from "react-dom/client";
+import {PersonalRuleEditor} from "./screens/RulesView";
+createRoot(document.getElementById("root")!).render(<PersonalRuleEditor
+  locale="ru" subjectId="actor" projectId="ft-project-fixture" resourceId="group"/>);
+""")
+        run(["npm", "run", "build"], cwd=app, check=True)
+        with sync_playwright() as api:
+            chromium = api.chromium.launch(executable_path=which("chromium"))
+            check(chromium, app / "dist")
+            chromium.close()
