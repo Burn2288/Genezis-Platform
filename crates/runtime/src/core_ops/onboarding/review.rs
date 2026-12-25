@@ -1,0 +1,150 @@
+//! Read-only extension of the authenticated FT editor projection.
+use super::{
+    OnboardingContext, OnboardingOutcome, format_utc_rfc3339, model::*,
+    privacy_bridge::is_submission_hidden_by_privacy,
+};
+use crate::{
+    core_ops::{
+        access_queue::{authz, model::AccessCapability},
+        ft_projects,
+    },
+    mfa::MfaState,
+};
+use serde_json::{Value, json};
+
+pub(super) fn attach(
+    state: &MfaState,
+    ctx: &OnboardingContext<'_>,
+    req: &Value,
+    mut outcome: OnboardingOutcome,
+) -> Result<OnboardingOutcome, OnboardingError> {
+    let tenant = req["scope"]["tenant_id"].as_str().unwrap_or_default();
+    let cid = req["input"]["community_id"].as_str().unwrap_or_default();
+    if !ft_projects::is_personal_project(state, tenant)
+        || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || outcome.envelope["result"]["editor"]["capabilities"]["can_publish"] != true
+        || ctx.session_expires_at_secs <= ctx.now_secs
+        || !ft_projects::editor_allowed(state, ctx.subject_id, tenant, ctx.now_secs)
+        || ft_projects::verify_personal(
+            state,
+            ctx.subject_id,
+            tenant,
+            ctx.audience_bot_id,
+            ctx.now_secs,
+        )
+        .is_err()
+        || !state
+            .ux_home
+            .projects
+            .get(tenant)
+            .is_some_and(|p| p.community_id == cid)
+    {
+        return Ok(outcome);
+    }
+    let selected = req["input"]["submission_id"].as_str();
+    let review = project(state, ctx, tenant, cid, selected)?;
+    outcome.envelope["result"]["editor"]["applications"] = review;
+    Ok(outcome)
+}
+
+fn project(
+    state: &MfaState,
+    ctx: &OnboardingContext<'_>,
+    tenant: &str,
+    cid: &str,
+    selected: Option<&str>,
+) -> Result<Value, OnboardingError> {
+    let ob = &state.onboarding;
+    let queue = &state.access_queue;
+    let subject = ctx.subject_id;
+    let can_list = authz::has_access_capability(
+        &state.authority,
+        queue,
+        tenant,
+        subject,
+        AccessCapability::AccessRead,
+        ctx.now_secs,
+    );
+    // An editor may inspect their own submission. Other subjects require both
+    // the access queue record and the same two explicit rights as CR-05.
+    let can_read = [
+        OnboardingCapability::SourceAnswerRead,
+        OnboardingCapability::SubmissionPrivacyAgent,
+    ]
+    .into_iter()
+    .all(|cap| has_capability(ob, subject, tenant, cid, cap));
+    let mut rows = Vec::new();
+    let mut card = Value::Null;
+    for (id, sub) in &ob.submissions {
+        if sub.tenant_id != tenant
+            || sub.community_id != cid
+            || sub.submission_id != *id
+            || sub.state != SubmissionState::Submitted
+            || is_submission_hidden_by_privacy(ob, &state.privacy, id)
+            || selected.is_some_and(|wanted| wanted != id)
+        {
+            continue;
+        }
+        let own = sub.subject_id == subject;
+        if !own
+            && !(can_list
+                && queue.requests.values().any(|r| {
+                    r.tenant_id == tenant
+                        && r.community_id == cid
+                        && r.subject_id == sub.subject_id
+                        && r.submission_id.as_ref() == Some(id)
+                }))
+        {
+            continue;
+        }
+        let Some(at) = sub.submitted_at_secs else {
+            continue;
+        };
+        let row = json!({"id":id, "own":own, "submitted_at":format_utc_rfc3339(at),
+            "form_version":sub.form_version});
+        if selected.is_none() {
+            rows.push((at, row));
+            continue;
+        }
+        card = row;
+        card["rules_version"] = json!(sub.rules_version);
+        card["accepted_rules"] = json!(sub.accepted_rules);
+        if !own && !can_read {
+            continue;
+        }
+        let Some(form) = ob
+            .get_form_version(&sub.form_id, sub.form_version)
+            .filter(|f| {
+                f.tenant_id == tenant
+                    && f.community_id == cid
+                    && f.form_id == sub.form_id
+                    && f.version == sub.form_version
+                    && f.state != FormVersionState::Draft
+            })
+        else {
+            continue;
+        };
+        let Some(answer) = &sub.answer else { continue };
+        let Some(choice) = form
+            .choices
+            .iter()
+            .find(|c| c.choice_id == answer.choice_id)
+        else {
+            continue;
+        };
+        let (text, _, _) = resolve_localized_text(&form.rules_i18n, ctx.locale);
+        let Ok(parsed) = parse_single_locale_form_text(&text, "rules_text") else {
+            continue;
+        };
+        card["answer"] = json!({"question":parsed.question, "label":resolve_choice_label(choice, ctx.locale),
+            "other":if choice.kind == ChoiceKind::Other { answer.other_text.as_deref() } else { None }});
+    }
+    if selected.is_some() && card.is_null() {
+        return Err(OnboardingError::not_found("SUBMISSION_NOT_FOUND"));
+    }
+    rows.sort_by_key(|(time, _)| std::cmp::Reverse(*time));
+    Ok(json!({"items":rows.into_iter().map(|(_, item)| item).collect::<Vec<_>>(), "card":card}))
+}
+
+#[cfg(test)]
+mod tests;

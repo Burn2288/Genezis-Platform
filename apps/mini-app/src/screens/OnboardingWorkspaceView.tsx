@@ -164,6 +164,7 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
     community.onboarding?.state === "NOT_STARTED" && !community.onboarding.submission_id;
   if (props.initialStep === "home") {
     return (
+      <>
       <CommunityPage
         key={JSON.stringify([session.sessionKey, project.project_id, community.community_id, en])}
         project={project.project_id}
@@ -171,6 +172,14 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
         application={props.onNavigateOnboarding}
         settings={props.onNavigateForms}
       />
+      {project.presentation_role === "OWNER" && project.project_id.startsWith("ft-project-") &&
+        home.hasPermittedAction("CR-04.form.publish.v1") && (
+          <ApplicationReview
+            key={JSON.stringify([session.sessionKey, project.project_id, community.community_id, en])}
+            tenant={project.project_id} community={community.community_id} en={en}
+          />
+        )}
+      </>
     );
   }
   if (unpublished) return (
@@ -745,6 +754,104 @@ function PersonalApplication({
           <button onClick={() => void home.refreshHome()}>{en ? "Refresh" : "Обновить"}</button>
         </>
       )}
+    </section>
+  );
+}
+
+type ApplicationRow = {
+  id: string;
+  own: boolean;
+  submitted_at: string;
+  form_version: number;
+};
+type ApplicationCard = ApplicationRow & {
+  rules_version: number;
+  accepted_rules: boolean;
+  answer?: { question: string; label: string; other: string | null };
+};
+
+function ApplicationReview({ tenant, community, en }: {
+  tenant: string;
+  community: string;
+  en: boolean;
+}) {
+  const [items, list] = useState<ApplicationRow[]>();
+  const [card, show] = useState<ApplicationCard>();
+  const [busy, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  const sequence = useRef(0);
+  useLayoutEffect(() => () => { sequence.current++; }, []);
+
+  async function load(id?: string) {
+    const request = ++sequence.current;
+    wait(true);
+    fail(false);
+    show(undefined);
+    list(undefined);
+    try {
+      const { result } = await readOnboardingProjection({
+        scope: { kind: "TENANT", tenant_id: tenant },
+        community_id: community,
+        view: "EDITOR",
+        submission_id: id,
+      });
+      if (request !== sequence.current) return;
+      const editor = result.editor as (typeof result.editor & {
+        applications?: { items: ApplicationRow[]; card: ApplicationCard | null };
+      });
+      const data = editor?.applications;
+      if (result.view !== "EDITOR" || result.self || editor?.community_id !== community ||
+          !editor.capabilities.can_publish || !data || !Array.isArray(data.items)) throw Error();
+      if (id) {
+        if (data.card?.id !== id) throw Error();
+        show(data.card);
+      } else {
+        if (data.card || data.items.some(item => !item.id || !item.form_version ||
+          !Number.isFinite(Date.parse(item.submitted_at)))) throw Error();
+        list(data.items);
+      }
+    } catch {
+      if (request === sequence.current) fail(true);
+    } finally {
+      if (request === sequence.current) wait(false);
+    }
+  }
+
+  function title(row: ApplicationRow) {
+    const date = new Date(row.submitted_at).toLocaleString(en ? "en-GB" : "ru-RU");
+    const name = row.own ? (en ? "My application" : "Моя анкета") : (en ? "Application" : "Анкета");
+    return name + " · v" + row.form_version + " · " + date;
+  }
+
+  return (
+    <section className="at-box" aria-busy={busy}>
+      <h2>{en ? "Submitted applications" : "Отправленные анкеты"}</h2>
+      <button disabled={busy} onClick={() => void load()}>
+        {card ? (en ? "Back to queue" : "К очереди") :
+          items || failed ? (en ? "Refresh queue" : "Обновить очередь") :
+          (en ? "Open queue" : "Открыть очередь")}
+      </button>
+      {busy && <p role="status">{en ? "Loading…" : "Загрузка…"}</p>}
+      {failed && <p role="alert">{en ? "Applications unavailable. Refresh the queue." :
+        "Анкеты недоступны. Обновите очередь."}</p>}
+      {items && !items.length && <p>{en ? "No submissions visible to you." : "Нет доступных вам анкет."}</p>}
+      {items?.map(row => (
+        <button className="at-link" key={row.id} onClick={() => void load(row.id)}>
+          {title(row)}
+        </button>
+      ))}
+      {card && <article style={{ overflowWrap: "anywhere" }}>
+        <h3>{title(card)}</h3>
+        <p>{en ? "Submitted" : "Отправлена"} · {en ? "Rules" : "Правила"} v{card.rules_version}
+          {card.accepted_rules && (en ? " · Accepted" : " · Приняты")}</p>
+        {card.answer ? (
+          <>
+            <h4>{card.answer.question}</h4>
+            <p>{card.answer.label}</p>
+            {card.answer.other && <p>{card.answer.other}</p>}
+          </>
+        ) : <p>{en ? "Answer unavailable." : "Ответ недоступен."}</p>}
+      </article>}
     </section>
   );
 }

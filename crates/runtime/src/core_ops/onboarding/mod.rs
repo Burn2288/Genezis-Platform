@@ -13,6 +13,8 @@
 
 pub mod analytics;
 pub mod attribution;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod review;
 pub mod campaign_mapping;
 pub mod community_settings;
 pub mod draft_save;
@@ -574,12 +576,17 @@ pub(crate) fn dispatch_onboarding_contract(
                     req_val,
                 )
             } else {
-                attribution::handle_onboarding_projection(
+                let outcome = attribution::handle_onboarding_projection(
                     &state.onboarding,
                     &state.authority,
                     ctx,
                     req_val,
-                )
+                )?;
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                if view == Some("EDITOR") {
+                    return review::attach(state, ctx, req_val, outcome);
+                }
+                Ok(outcome)
             }
         }
         _ => Err(OnboardingError::not_found("UNKNOWN_ONBOARDING_COMMAND")),
