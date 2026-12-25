@@ -465,6 +465,31 @@ pub fn handle_migration_read(
     }
 }
 
+// A local checkpoint proves a committed position only. It cannot attest
+// delivery or an external outcome, even if a cohort row says CONFIRMED.
+fn committed_position(migration: &MigrationState, plan: &MigrationPlanRecord) -> Option<Value> {
+    let (key, checkpoint) = migration.checkpoints.iter()
+        .filter(|(_, c)| c.tenant_id == plan.tenant_id && c.plan_id == plan.migration_id)
+        .max_by_key(|(_, c)| c.version)?;
+    if key != &checkpoint.checkpoint_id || checkpoint.version == 0
+        || checkpoint.version > plan.version || checkpoint.commit_id.is_empty()
+        || checkpoint.last_committed_ordinal != plan.last_committed_ordinal
+        || checkpoint.last_committed_ordinal > plan.known_count
+        || !migration.commit_receipts.iter().any(|r| {
+            r.receipt_id == checkpoint.commit_id && r.command_id == "CR-06.migration.step.v1"
+                && r.tenant_id == plan.tenant_id && r.target_id == plan.migration_id
+                && r.version == checkpoint.version && r.recorded_at_secs == checkpoint.created_at_secs
+        })
+    {
+        return None;
+    }
+    Some(json!({
+        "migration_id":plan.migration_id, "version":checkpoint.version,
+        "ordinal":checkpoint.last_committed_ordinal,
+        "recorded_at":format_utc_rfc3339(checkpoint.created_at_secs),
+    }))
+}
+
 /// Handles `CR-06.migration.projection.v1` (`migration.read`, read-only UI workspace snapshot).
 pub fn handle_migration_projection(
     authority: &AuthorityState,
@@ -747,7 +772,10 @@ pub fn handle_migration_projection(
                         .operation_id
                         .as_deref()
                         .and_then(|oid| entry.operations.get(oid))
-                        .filter(|op| op.tenant_id == tenant_id && op.resource_id == plan.resource_id
+                        .filter(|op| c.operation_id.as_ref() == Some(&op.id)
+                            && op.binding_epoch == plan.binding_epoch
+                            && matches!(op.command_id.as_str(), "CR-06.migration.notice" | "CR-06.migration.enforce")
+                            && op.tenant_id == tenant_id && op.resource_id == plan.resource_id
                             && op.intent_id == plan.migration_id && op.cause_root_id.as_ref() == Some(&c.cohort_id))
                         .map(|op| op.state.as_str());
                     json!({
@@ -800,6 +828,7 @@ pub fn handle_migration_projection(
         "candidates": candidates_json,
         "plans": plans_json,
         "active_plan": active_plan_json,
+        "committed_position": selected_plan.and_then(|p| committed_position(migration, p)),
         "cohort_items": cohort_items_json,
         "coverage_summary": coverage_summary,
         "permitted_actions": permitted_actions,
@@ -1057,6 +1086,44 @@ mod tests {
             running.envelope["result"]["next_actions"],
             json!(["PAUSE", "AUTHORIZE_ENFORCEMENT", "FINISH", "CANCEL"])
         );
+    }
+
+    #[test]
+    fn ft_read_requires_scoped_checkpoint_and_rejects_simulated_steps() {
+        use crate::core_ops::migration::{executor, model::MigrationCheckpointRecord, record_commit_receipt};
+        let (auth, mut entry, mut migration) = seeded();
+        let now = DEV32_SEED_TS_SECS + 200;
+        let ctx = make_ctx("subj-dev25-owner", now);
+        let tenant = "ft-project-test";
+        migration.grant_capabilities(tenant, ctx.subject_id, &[MigrationCapability::MigrationManage]);
+        for outcome in [json!({}), json!({"simulate_outcome":"CONFIRMED"})] {
+            let mut input = outcome;
+            input["migration_id"] = json!("mig-alpha-1");
+            let err = executor::handle_migration_step(&auth, &mut entry, &mut migration, &ctx, &json!({
+                "request_id":"req-ft", "scope":{"kind":"TENANT","tenant_id":tenant},
+                "expected_version":1, "idempotency_key":"idem-ft", "input":input,
+            })).unwrap_err();
+            assert_eq!(err.detail_code, "FT_MIGRATION_EXECUTOR_UNAVAILABLE");
+        }
+        insert_sample_plan(&mut migration, now);
+        let id = "mig-alpha-1";
+        let receipt = record_commit_receipt(&mut migration, "CR-06.migration.step.v1", &ctx, "proj-alpha", id, 1);
+        migration.checkpoints.insert("cp".into(), MigrationCheckpointRecord {
+            checkpoint_id:"cp".into(), tenant_id:"proj-alpha".into(), plan_id:id.into(),
+            version:1, last_committed_ordinal:1, commit_id:receipt, created_at_secs:now,
+            ..Default::default()
+        });
+        let read = |state: &MigrationState| {
+            let out = handle_migration_projection(&auth, &entry, state, &ctx, &json!({
+                "request_id":"req-read", "scope":{"kind":"TENANT","tenant_id":"proj-alpha"},
+                "input":{"migration_id":id}
+            })).unwrap();
+            assert!(!out.mutated);
+            out.envelope["result"]["committed_position"].clone()
+        };
+        assert_eq!(read(&migration)["ordinal"], 1);
+        migration.commit_receipts.last_mut().unwrap().tenant_id = "foreign".into();
+        assert!(read(&migration).is_null());
     }
 
     #[test]

@@ -81,9 +81,18 @@ function MigrationGroups({ project, subjectId, resourceId, locale }: Props) {
   </section>;
 }
 
+type ProgressProjection = MigrationProjectionResult & {
+  committed_position?: {
+    migration_id: string;
+    version: number;
+    ordinal: number;
+    recorded_at: string;
+  } | null;
+};
+
 // Only report observations belonging to the selected group. A missing resource
 // or inconsistent snapshot cannot establish even a zero count.
-function checkedCoverage(data: MigrationProjectionResult, tenant: string, community: string, id: string) {
+function checkedCoverage(data: ProgressProjection, tenant: string, community: string, id: string) {
   const resource = data.resources[0];
   const summary = data.coverage_summary;
   if (data.tenant_id !== tenant || data.community_id !== community ||
@@ -150,7 +159,17 @@ function checkedCoverage(data: MigrationProjectionResult, tenant: string, commun
           "SKIPPED", "CANCELLED"].includes(item.state) || typeof item.external_observation !== "string")) {
     throw new Error("INCONSISTENT_COHORT");
   }
-  return { ...summary, plans, active, items, participants: eligible.size, choices: [...eligible],
+  const checkpoint = data.committed_position;
+  if (checkpoint != null && (!plan || checkpoint.migration_id !== plan.migration_id ||
+      !Number.isSafeInteger(checkpoint.version) || checkpoint.version < 1 || checkpoint.version > plan.version ||
+      !Number.isSafeInteger(checkpoint.ordinal) || checkpoint.ordinal !== plan.last_committed_ordinal ||
+      typeof checkpoint.recorded_at !== "string" || !Number.isFinite(Date.parse(checkpoint.recorded_at)))) {
+    throw new Error("INCONSISTENT_CHECKPOINT");
+  }
+  const unresolved = items.filter(item => item.state === "UNKNOWN" ||
+    (item.operation_id != null && (!item.operation_state || item.operation_state === "UNKNOWN" ||
+      item.external_observation === "UNKNOWN"))).length;
+  return { ...summary, plans, active, items, checkpoint, unresolved, participants: eligible.size, choices: [...eligible],
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
@@ -219,7 +238,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
           return;
         }
         const coverage = checkedCoverage(result, tenant, community, group.id);
-        if (selectedPlan && coverage.active && coverage.active.migration_id !== selectedPlan)
+        if (selectedPlan && coverage.active?.migration_id !== selectedPlan)
           throw new Error("WRONG_MIGRATION");
         const receipt = expected.current;
         if (receipt) {
@@ -238,7 +257,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   }, [tenant, community, group.id, revision, selectedPlan]);
   return <section className="card-subtle stack-xs" aria-live="polite">
     <button type="button" className="btn" disabled={saving || (!summary && !error)}
-      onClick={() => { selectPlan(undefined); refresh(); }}>{ru ? "Обновить состояние" : "Refresh status"}</button>
+      onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
       : "Action unconfirmed. Check status before retrying."}</p>}
     <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
@@ -264,13 +283,24 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         {summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
           <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />
           {summary.active?.migration_id === plan.migration_id ?
-            <details>
-              <summary>{ru ? "Результаты по участникам" : "Member outcomes"} · {
-                ru ? "Неизвестный исход" : "Unknown outcomes"} · {
-                summary.items.filter(item => item.state === "UNKNOWN" || item.operation_state === "UNKNOWN").length}
-              </summary>
-              <MigrationCohortList locale={ru ? "ru" : "en"} planState={plan.state} items={summary.items} />
-            </details> :
+            <>
+              <div data-testid="migration-progress" role="status">
+                {summary.checkpoint ? <>
+                  <p>{ru ? "Сохранено записей" : "Committed records"} · {summary.checkpoint.ordinal} / {plan.known_count}</p>
+                  {plan.known_count > 0 && <progress value={summary.checkpoint.ordinal} max={plan.known_count}
+                    aria-label={ru ? "Позиция обработки" : "Processing position"} />}
+                  <p>{ru ? "Контрольная точка" : "Checkpoint"} · v{summary.checkpoint.version} · {summary.checkpoint.recorded_at}</p>
+                </> : <p>{ru ? "Нет подтверждённой контрольной точки." : "No verified checkpoint."}</p>}
+                <p>{ru ? "Связанные операции" : "Linked operations"} · {summary.items.filter(item => item.operation_id && item.operation_state).length}</p>
+                <p>{ru ? "Требуют сверки" : "Need reconciliation"} · {summary.unresolved}</p>
+                <small>{ru ? "В пилотном режиме выполнение не подтверждено. Записи плана не подтверждают доставку уведомлений."
+                  : "Pilot execution is unverified. Plan records do not establish notice delivery."}</small>
+              </div>
+              <details>
+                <summary>{ru ? "Результаты по участникам" : "Member outcomes"}</summary>
+                <MigrationCohortList locale={ru ? "ru" : "en"} planState={plan.state} items={summary.items} />
+              </details>
+            </> :
             <button type="button" className="btn" onClick={() => { selectPlan(plan.migration_id); refresh(); }}>
               {ru ? "Проверить результаты плана" : "Check plan outcomes"}
             </button>}
@@ -472,7 +502,7 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
     {plan.finish_reason && <p>{ru ? "Причина завершения" : "End reason"} · {plan.finish_reason}</p>}
     <small>{ru ? "Позиция отражает обработку записей. Доставка и результат каждой операции проверяются отдельно."
       : "Position tracks processed records. Check delivery and operation outcomes separately."}</small>
-    <p>{ru ? "Готово" : "Completed"} · {plan.completed_count}</p>
+    <p>{ru ? "Завершено по данным плана" : "Completed in plan records"} · {plan.completed_count}</p>
     <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
     <p>{ru ? "Ошибки" : "Failed"} · {plan.failed_count}</p>
     {manage && !terminal && (["ACTIVATE", "PAUSE", "RESUME", "CANCEL"] as const).map(action => {

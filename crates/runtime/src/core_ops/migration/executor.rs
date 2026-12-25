@@ -238,6 +238,12 @@ pub fn handle_migration_step(
         ctx.now_secs,
     )?;
 
+    // DEV-32 accepts caller-selected outcomes, including a default UNKNOWN
+    // that still advances the cursor. Never use it to drive FT projects.
+    if tenant_id.starts_with("ft-project-") {
+        return Err(MigrationError::forbidden("FT_MIGRATION_EXECUTOR_UNAVAILABLE"));
+    }
+
     let batch_size = req.input.batch_size.unwrap_or(DEFAULT_BATCH_SIZE);
     if batch_size == 0 || batch_size > MAX_BATCH_SIZE {
         return Err(MigrationError::invalid_request_field(
