@@ -772,33 +772,86 @@ export function FormEditorPanel({
   const ruTotalScalars = useMemo(() => scalarLength(serializeFormText(ruParts)), [ruParts]);
   const enTotalScalars = useMemo(() => scalarLength(serializeFormText(enParts)), [enParts]);
 
-  const clientValidationErrors = useMemo<readonly string[]>(() => {
+  const validation = useMemo(() => {
     const messages: string[] = [];
+    const issues: { section: number; id: string; message: string }[] = [];
+    const forbidden = ru ? "Уберите <, > и управляющие символы." : "Remove <, > and control characters.";
+    const required = ru
+      ? { heading: "Введите заголовок.", intro: "Добавьте вступление.", question: "Введите вопрос.", rules_body: "Добавьте правила." }
+      : { heading: "Enter a title.", intro: "Add an introduction.", question: "Enter a question.", rules_body: "Add rules." };
 
-    for (const errCode of validateFormTextClient(ruParts)) {
-      messages.push(formatClientValidationError(errCode, copy, copy.fieldErrorPrefixRu));
-    }
-    for (const errCode of validateFormTextClient(enParts)) {
-      messages.push(formatClientValidationError(errCode, copy, copy.fieldErrorPrefixEn));
-    }
-
-    const choiceInputs = toChoiceInputs(choices);
-    for (const errCode of validateChoicesClient(choiceInputs)) {
-      if (operator && errCode.startsWith("choice:")) {
-        const index = choices.findIndex(c => c.choice_id.trim() === errCode.slice(7, errCode.lastIndexOf(":")));
-        const reason = errCode.slice(errCode.lastIndexOf(":") + 1);
-        messages.push(`${ru ? "Вариант" : "Answer"} №${index + 1} · ${copy.validationMessages[reason] ?? copy.validationHeading}`);
-      } else messages.push(formatClientValidationError(errCode, copy));
-    }
-    for (const ch of choices) {
-      const enNorm = normalizeNfcTrim(ch.en);
-      if (!enNorm && !containsHtmlOrForbiddenControl(ch.en)) {
-        messages.push(operator ? (ru ? "Добавьте перевод каждого ответа на английский." : "Translate every answer into English.") : copy.choiceEnRequiredMsg(ch.choice_id));
+    for (const [index, parts] of [ruParts, enParts].entries()) {
+      const fields: Record<string, string> = index === 0
+        ? { heading: ruHeadingFieldId, intro: ruIntroFieldId, question: ruQuestionFieldId, rules_body: ruRulesFieldId }
+        : { heading: enHeadingFieldId, intro: enIntroFieldId, question: enQuestionFieldId, rules_body: enRulesFieldId };
+      for (const code of validateFormTextClient(parts)) {
+        if (!operator) {
+          messages.push(formatClientValidationError(code, copy, index === 0 ? copy.fieldErrorPrefixRu : copy.fieldErrorPrefixEn));
+          continue;
+        }
+        const [field, reason] = code.split(":");
+        const limit = reason.split("_").pop();
+        const message = field === "rules_text"
+          ? (ru ? "Сократите весь текст до 2048 символов." : "Keep the whole text within 2048 characters.")
+          : reason === "REQUIRED" ? required[field as keyof typeof required]
+          : reason.startsWith("MAX_LENGTH_") ? (ru ? `Не более ${limit} символов.` : `Use at most ${limit} characters.`)
+          : forbidden;
+        issues.push({ section: index, id: fields[field] ?? fields.rules_body, message });
       }
     }
 
-    return operator ? [...new Set(messages)] : messages;
-  }, [ruParts, enParts, choices, copy, operator, ru]);
+    const inputs = toChoiceInputs(choices);
+    for (const code of validateChoicesClient(inputs)) {
+      if (!operator) {
+        messages.push(formatClientValidationError(code, copy));
+        continue;
+      }
+      if (code.startsWith("choices:")) {
+        const kind = code.includes("UNKNOWN") ? "UNKNOWN" : "OTHER";
+        const matches = choices.filter(c => c.kind === kind && !c.locked);
+        const target = matches.at(-1) ?? choices.find(c => !c.locked);
+        const id = target && !code.includes("COUNT") ? `choice-kind-${target.key}` : headingId + "-add";
+        issues.push({ section: 2, id, message: copy.validationMessages[code] });
+        continue;
+      }
+      const reason = code.slice(code.lastIndexOf(":") + 1);
+      const id = code.slice(7, code.lastIndexOf(":"));
+      const matches = choices.filter(c => c.choice_id.trim() === id);
+      const target = matches.find(c => !c.locked && reason === "DUPLICATE_ID" && c !== matches[0])
+        ?? matches.find(c => !c.locked) ?? matches[0];
+      const field = reason.startsWith("RU_") ? "ru" : reason.startsWith("EN_") ? "en" : "id";
+      const message = reason.endsWith("FORBIDDEN_CHARS") ? forbidden
+        : reason.endsWith("LENGTH_1_TO_100") ? (ru ? "Введите от 1 до 100 символов." : "Enter 1 to 100 characters.")
+        : copy.validationMessages[reason];
+      issues.push({ section: 2, id: `choice-${field}-${target.key}`, message });
+    }
+    for (const ch of choices) {
+      if (!normalizeNfcTrim(ch.en) && !containsHtmlOrForbiddenControl(ch.en)) {
+        if (operator) issues.push({ section: 2, id: `choice-en-${ch.key}`,
+          message: ru ? "Добавьте английский перевод." : "Add the English translation." });
+        else messages.push(copy.choiceEnRequiredMsg(ch.choice_id));
+      }
+    }
+    // Missing English labels are checked separately. Keep focus in visual order.
+    if (issues.some(item => item.section === 2)) {
+      const order = [headingId + "-add", ...choices.flatMap(c =>
+        ["id", "kind", "ru", "en"].map(field => `choice-${field}-${c.key}`)
+      )];
+      issues.sort((a, b) => a.section - b.section || order.indexOf(a.id) - order.indexOf(b.id));
+    }
+    return { messages, issues };
+  }, [ruParts, enParts, choices, copy, operator, ru, headingId,
+    ruHeadingFieldId, ruIntroFieldId, ruQuestionFieldId, ruRulesFieldId,
+    enHeadingFieldId, enIntroFieldId, enQuestionFieldId, enRulesFieldId]);
+
+  const clientValidationErrors = validation.messages;
+  const issue = attempted && validation.issues.find(item => item.section === section);
+  const invalidProps = (id: string) => issue && issue.id === id
+    ? { "aria-invalid": true, "aria-describedby": id + "-error" } : {};
+  const hint = (id: string) => issue && issue.id === id && (
+    <p id={id + "-error"} role="alert" data-testid="form-editor-validation-errors"
+      className="text-sm" style={{ margin: "4px 0 0", fontWeight: 600 }}>{issue.message}</p>
+  );
 
   const effectiveCanDraft =
     operator ? canDraftProp === true && editorProjection?.capabilities.can_draft === true :
@@ -871,7 +924,20 @@ export function FormEditorPanel({
 
     if (operator) {
       attempt(true);
-      if (clientValidationErrors.length) return;
+      const first = validation.issues[0];
+      if (first) {
+        selectSection(first.section);
+        const form = ev.currentTarget;
+        requestAnimationFrame(() => {
+          const field = document.getElementById(first.id);
+          if (!field || !form.contains(field)) return;
+          const details = field.closest("details");
+          if (details) details.open = true;
+          field.focus({ preventScroll: true });
+          field.scrollIntoView({ block: "center" });
+        });
+        return;
+      }
     }
     const writeMode = hasExistingForm ? "UPDATE" : "CREATE";
     const expectedVersion = hasExistingForm ? Math.max(1, serverVersion) : 1;
@@ -1219,6 +1285,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <input
+                {...invalidProps(ruHeadingFieldId)}
                 id={ruHeadingFieldId}
                 type="text"
                 className="field-input"
@@ -1230,6 +1297,7 @@ export function FormEditorPanel({
                   setRuParts((prev) => ({ ...prev, heading: ev.target.value }))
                 }
               />
+              {hint(ruHeadingFieldId)}
             </div>
 
             <div>
@@ -1242,6 +1310,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <textarea
+                {...invalidProps(ruIntroFieldId)}
                 id={ruIntroFieldId}
                 rows={3}
                 className="field-input"
@@ -1253,6 +1322,7 @@ export function FormEditorPanel({
                   setRuParts((prev) => ({ ...prev, intro: ev.target.value }))
                 }
               />
+              {hint(ruIntroFieldId)}
             </div>
 
             <div>
@@ -1265,6 +1335,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <input
+                {...invalidProps(ruQuestionFieldId)}
                 id={ruQuestionFieldId}
                 type="text"
                 className="field-input"
@@ -1276,6 +1347,7 @@ export function FormEditorPanel({
                   setRuParts((prev) => ({ ...prev, question: ev.target.value }))
                 }
               />
+              {hint(ruQuestionFieldId)}
             </div>
 
             <div>
@@ -1283,6 +1355,7 @@ export function FormEditorPanel({
                 {copy.rulesLabel}
               </label>
               <textarea
+                {...invalidProps(ruRulesFieldId)}
                 id={ruRulesFieldId}
                 rows={4}
                 className="field-input"
@@ -1294,6 +1367,7 @@ export function FormEditorPanel({
                   setRuParts((prev) => ({ ...prev, rules_body: ev.target.value }))
                 }
               />
+              {hint(ruRulesFieldId)}
               <p className="text-xs text-muted" style={{ margin: "4px 0 0" }}>
                 {copy.totalLengthLabel(ruTotalScalars, MAX_FORM_TEXT_SCALARS)}
               </p>
@@ -1314,6 +1388,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <input
+                {...invalidProps(enHeadingFieldId)}
                 id={enHeadingFieldId}
                 type="text"
                 className="field-input"
@@ -1325,6 +1400,7 @@ export function FormEditorPanel({
                   setEnParts((prev) => ({ ...prev, heading: ev.target.value }))
                 }
               />
+              {hint(enHeadingFieldId)}
             </div>
 
             <div>
@@ -1337,6 +1413,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <textarea
+                {...invalidProps(enIntroFieldId)}
                 id={enIntroFieldId}
                 rows={3}
                 className="field-input"
@@ -1348,6 +1425,7 @@ export function FormEditorPanel({
                   setEnParts((prev) => ({ ...prev, intro: ev.target.value }))
                 }
               />
+              {hint(enIntroFieldId)}
             </div>
 
             <div>
@@ -1360,6 +1438,7 @@ export function FormEditorPanel({
                 </span>
               </div>
               <input
+                {...invalidProps(enQuestionFieldId)}
                 id={enQuestionFieldId}
                 type="text"
                 className="field-input"
@@ -1371,6 +1450,7 @@ export function FormEditorPanel({
                   setEnParts((prev) => ({ ...prev, question: ev.target.value }))
                 }
               />
+              {hint(enQuestionFieldId)}
             </div>
 
             <div>
@@ -1378,6 +1458,7 @@ export function FormEditorPanel({
                 {copy.rulesLabel}
               </label>
               <textarea
+                {...invalidProps(enRulesFieldId)}
                 id={enRulesFieldId}
                 rows={4}
                 className="field-input"
@@ -1389,6 +1470,7 @@ export function FormEditorPanel({
                   setEnParts((prev) => ({ ...prev, rules_body: ev.target.value }))
                 }
               />
+              {hint(enRulesFieldId)}
               <p className="text-xs text-muted" style={{ margin: "4px 0 0" }}>
                 {copy.totalLengthLabel(enTotalScalars, MAX_FORM_TEXT_SCALARS)}
               </p>
@@ -1404,12 +1486,15 @@ export function FormEditorPanel({
               <button
                 type="button"
                 className="btn btn-secondary touch-target"
+                {...invalidProps(headingId + "-add")}
+                id={headingId + "-add"}
                 data-testid="form-editor-add-choice"
                 disabled={saving || choices.length >= MAX_CHOICES_COUNT}
                 onClick={addChoice}
               >
                 + {copy.addChoiceBtn}
               </button>
+              {hint(headingId + "-add")}
             </div>
 
             <p className="text-xs text-muted" style={{ margin: 0 }}>
@@ -1474,6 +1559,7 @@ export function FormEditorPanel({
                       {copy.choiceIdLabel}
                     </label>
                     <input
+                      {...invalidProps(`choice-id-${choice.key}`)}
                       id={`choice-id-${choice.key}`}
                       type="text"
                       className="field-input"
@@ -1482,6 +1568,7 @@ export function FormEditorPanel({
                       disabled={saving || choice.locked}
                       onChange={(ev) => updateChoice(idx, { choice_id: ev.target.value })}
                     />
+                    {hint(`choice-id-${choice.key}`)}
                   </ChoiceOptions>
 
                   <div>
@@ -1492,6 +1579,7 @@ export function FormEditorPanel({
                       {copy.choiceKindLabel}
                     </label>
                     <select
+                      {...invalidProps(`choice-kind-${choice.key}`)}
                       id={`choice-kind-${choice.key}`}
                       className="field-select"
                       data-testid={`form-editor-choice-kind-${idx}`}
@@ -1507,6 +1595,7 @@ export function FormEditorPanel({
                         </option>
                       ))}
                     </select>
+                    {hint(`choice-kind-${choice.key}`)}
                   </div>
 
                   <div>
@@ -1522,6 +1611,7 @@ export function FormEditorPanel({
                       </span>
                     </div>
                     <input
+                      {...invalidProps(`choice-ru-${choice.key}`)}
                       id={`choice-ru-${choice.key}`}
                       type="text"
                       className="field-input"
@@ -1530,6 +1620,7 @@ export function FormEditorPanel({
                       disabled={saving}
                       onChange={(ev) => updateChoice(idx, { ru: ev.target.value })}
                     />
+                    {hint(`choice-ru-${choice.key}`)}
                   </div>
 
                   <div>
@@ -1545,6 +1636,7 @@ export function FormEditorPanel({
                       </span>
                     </div>
                     <input
+                      {...invalidProps(`choice-en-${choice.key}`)}
                       id={`choice-en-${choice.key}`}
                       type="text"
                       className="field-input"
@@ -1553,6 +1645,7 @@ export function FormEditorPanel({
                       disabled={saving}
                       onChange={(ev) => updateChoice(idx, { en: ev.target.value })}
                     />
+                    {hint(`choice-en-${choice.key}`)}
                   </div>
                 </div>
               ))}
@@ -1560,7 +1653,7 @@ export function FormEditorPanel({
           </fieldset>
 
           {/* Inline Validation Errors */}
-          {(!operator || attempted) && combinedValidationMessages.length > 0 && (
+          {!operator && combinedValidationMessages.length > 0 && (
             <div
               className="card state-panel state-panel--danger stack-xs"
               data-testid="form-editor-validation-errors"
