@@ -82,6 +82,8 @@ struct Request {
     links_offset: Option<u32>,
     plans_offset: Option<u32>,
     tickets_offset: Option<u32>,
+    note_ticket: Option<String>,
+    name_query: Option<String>,
     binding_id: Option<String>,
     bot_id: Option<String>,
     resource_type: Option<String>,
@@ -115,6 +117,14 @@ impl Request {
         }
         let details = [self.links_offset, self.plans_offset, self.tickets_offset]
             .into_iter().flatten().count();
+        let details = details + usize::from(self.note_ticket.is_some());
+        if self.note_ticket.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
+            || self.name_query.as_deref().is_some_and(|q| op != "users" || self.q.is_some()
+                || details != 0 || q.trim().is_empty() || q.chars().count() > 128
+                || q.chars().any(char::is_control) || self.limit != Some(10))
+        {
+            return Err(invalid);
+        }
         if details > 1 {
             return Err(invalid);
         }
@@ -219,6 +229,60 @@ impl Request {
         }
         Ok(mutation)
     }
+}
+
+// The match set is derived exclusively from the locked portal snapshot.
+// Intersect with verified identities for this audience BEFORE counting/paging.
+const NAME_SEARCH_SQL: &str = r#"
+WITH gate AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx,
+           $3::text::jsonb AS req
+)
+SELECT CASE WHEN ctx='denied' THEN 'denied'
+    WHEN (ctx::jsonb->'rights' ? 'registry.read') IS NOT TRUE THEN 'denied'
+    ELSE (
+        WITH matched AS MATERIALIZED (
+            SELECT u.subject_id
+            FROM dev10_identity.session caller
+            CROSS JOIN LATERAL ft_platform.verified_users(caller.audience) u
+            WHERE caller.id=$1 AND (req->'ids') ? u.subject_id
+        ), page AS (
+            SELECT subject_id FROM matched ORDER BY subject_id COLLATE "C"
+            LIMIT 10 OFFSET (req->>'offset')::bigint
+        ), rows AS MATERIALIZED (
+            SELECT subject_id,ft_platform.browse($1,$2,jsonb_build_object(
+                'operation','users','q',subject_id,'offset',0,'limit',1
+            ))::jsonb #> '{items,0}' AS item FROM page
+        )
+        SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY subject_id COLLATE "C")
+            FROM rows WHERE item->>'subject_id'=subject_id),'[]'::jsonb),
+            'offset',(req->>'offset')::bigint,'limit',10,'total',count(*),
+            'next_offset',CASE WHEN (req->>'offset')::bigint+10<count(*) THEN (req->>'offset')::bigint+10 END)::text
+        FROM matched
+    ) END
+FROM gate
+"#;
+
+// Only public, opted-in display names with CR-15 visibility. A Telegram
+// username is not persisted. CR-16 reservations do not grant owner lookup.
+fn published_names(
+    state: &crate::mfa::MfaState, subject: &str, query: &str, now: i64,
+) -> std::collections::BTreeMap<String, String> {
+    use crate::core_ops::portal::{authz, model::{PortalCapability, ProfileVisibility}};
+    let needle = query.trim().to_lowercase();
+    let mut allowed = std::collections::BTreeMap::new();
+    state.portal.profiles.iter().filter_map(|(id, profile)| {
+        if id != &profile.subject_id || !profile.opt_in || profile.deleted
+            || profile.visibility != ProfileVisibility::Public
+            || !profile.published_fields.iter().any(|v| v == "display_name")
+        { return None; }
+        let visible = allowed.entry(&profile.tenant_id).or_insert_with(||
+            authz::require_portal_capability(&state.authority, &state.portal, &profile.tenant_id,
+                subject, PortalCapability::PortalProfileVisible, now).is_ok());
+        if !*visible { return None; }
+        let name = profile.display_name.as_deref()?.trim();
+        name.to_lowercase().contains(&needle).then(|| (id.clone(), name.to_owned()))
+    }).collect()
 }
 
 // Object history carries only verified identifiers and recorded timestamps.
@@ -860,20 +924,35 @@ impl BrowserSessionService {
             let exact = req.q.as_deref().filter(|q| req.operation == "users"
                 && (1..=20).contains(&q.len()) && q.bytes().all(|b| b.is_ascii_digit()))
                 .map(|q| format!("subj-tg-{q}"));
-            let payload = if let Some(id) = &exact {
+            let names = if let Some(q) = req.name_query.as_deref() {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                Some(published_names(&locked.state, &session.subject_id, q, now))
+            } else { None };
+            let payload = if let Some(matches) = &names {
+                json!({"ids":matches.keys().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
+            } else if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
             } else if req.history() || matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
-            let query = if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
+            let query = if names.is_some() {
+                NAME_SEARCH_SQL
+            } else if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
                 OBJECT_HISTORY_SQL
             } else if req.operation == "overview" {
                 OVERVIEW_SQL
             } else if req.operation == "audit" && (req.audit_actor.is_some() || req.audit_target.is_some()
                 || req.from_secs.is_some() || req.until_secs.is_some()) {
                 FILTERED_AUDIT_SQL
+            } else if req.note_ticket.is_some() {
+                r#"WITH gate AS MATERIALIZED (
+                    SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx,
+                           ft_platform.browse($1,$2,$3::text::jsonb) AS page
+                )
+                SELECT CASE WHEN ctx='denied' OR page='denied' THEN 'denied'
+                    ELSE (page::jsonb || jsonb_build_object('queue_context',ctx::jsonb))::text END FROM gate"#
             } else if req.browse() {
                 "SELECT ft_platform.browse($1,$2,$3::text::jsonb)"
             } else {
@@ -891,11 +970,29 @@ impl BrowserSessionService {
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
             if req.operation == "users" {
+                let queue_context = value.as_object_mut().and_then(|map| map.remove("queue_context"));
                 if let Some(id) = exact {
                     let offset = req.offset.unwrap_or(0);
                     let found = value["items"][0]["subject_id"].as_str() == Some(id.as_str());
                     if !found || offset != 0 {
                         value["items"] = json!([]);
+                    }
+                    if let Some(key) = req.note_ticket.as_ref().filter(|_| found && offset == 0) {
+                        let denied = || E::Forbidden("PLATFORM_SUPPORT_DENIED");
+                        let ticket = locked.state.portal.tickets.get(key)
+                            .filter(|t| t.ticket_id == *key && t.author_subject_id == id && id != session.subject_id)
+                            .ok_or_else(denied)?;
+                        let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                        let context = queue_context.ok_or_else(denied)?;
+                        let input = json!({"view":"CARD","tenant_id":ticket.tenant_id,"ticket_id":key});
+                        let detail = crate::core_ops::portal::support::platform::read(
+                            &locked.state, &session.subject_id, now, &context, &input,
+                        ).map_err(|_| denied())?;
+                        let card = &detail["card"];
+                        value["items"][0]["staff_notes"] = json!({
+                            "ticket":key, "project":ticket.tenant_id, "version":card["version"],
+                            "notes":card["notes"], "can_note":card["can_note"]
+                        });
                     }
                     if let Some(start) = req.links_offset.filter(|_| found && offset == 0) {
                         let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
@@ -931,6 +1028,7 @@ impl BrowserSessionService {
                 let authority = &locked.state.authority;
                 for row in value["items"].as_array_mut().into_iter().flatten() {
                     let Some(subject) = row["subject_id"].as_str() else { continue };
+                    let name = names.as_ref().and_then(|m| m.get(subject));
                     let mut projects = authority.memberships.values()
                         .filter(|m| m.subject_id == subject && m.status == Status::Active && m.role != Role::Owner)
                         .filter_map(|m| {
@@ -946,6 +1044,7 @@ impl BrowserSessionService {
                         });
                     let items: Vec<_> = projects.by_ref().take(25).collect();
                     let more = projects.next().is_some();
+                    if let Some(name) = name { row["display_name"] = json!(name); }
                     row["participation"] = json!({"items":items,"more":more});
                 }
             }
