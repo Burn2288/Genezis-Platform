@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   commands,
+  keywordPrefix,
+  triggerLabel,
   validName,
   validReply,
   type Target,
@@ -157,6 +159,7 @@ function Editor({
   }: { name: string; reply: string; version: number } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
+  const keyword = name.startsWith(keywordPrefix);
   const [deleting, confirmDelete] = useState("");
   const current = data?.commands.find((r) => r.name === name);
   const deleted = !current && data?.history.slice().reverse().find((r) => r.name === name);
@@ -183,7 +186,13 @@ function Editor({
       if (q.op === "list" && !initial) watch.refreshed();
       if (q.op !== "list") {
         if (q.op === "save") write("");
-        notify(
+        if (q.name.startsWith(keywordPrefix)) {
+          const labels = {
+            save: "Ответ сохранён.", enable: "Автоответ включён.",
+            disable: "Автоответ отключён.", delete: "Автоответ удалён.",
+          };
+          notify(labels[q.op]);
+        } else notify(
           q.op === "save"
             ? "Команда сохранена."
             : q.op === "enable"
@@ -230,7 +239,7 @@ function Editor({
         {enabled && observable && (
           <>
             <p>
-              Бот может ответить на включённые команды в выбранной группе.
+              Бот может ответить на включённые команды и ключевые слова в выбранной группе.
               Проверка каждые 5 секунд, пока экран открыт.
             </p>
             {watch.running ? (
@@ -268,8 +277,10 @@ function Editor({
           <p>Команд пока нет. Новую команду нужно включить после сохранения.</p>
         )}
         {data?.commands.map((r) => (
-          <article key={r.name}>
-            <strong>{r.name}</strong> · {r.enabled ? "Включена" : "Отключена"} ·
+          <article key={triggerLabel(r.name)}>
+            <strong>{triggerLabel(r.name)}</strong> · {r.name.startsWith(keywordPrefix)
+              ? (r.enabled ? "Автоответ включён" : "Автоответ отключён")
+              : (r.enabled ? "Включена" : "Отключена")} ·
             v{r.version}
             <p className="ft-reply">{r.reply}</p>
             <button
@@ -303,7 +314,7 @@ function Editor({
             </button>
             {deleting === r.operation_id ? (
               <div>
-                <p>Удалить {r.name}? История изменений и доставок сохранится.</p>
+                <p>Удалить {triggerLabel(r.name)}? История изменений и доставок сохранится.</p>
                 <button disabled={locked || name === r.name}
                   onClick={() => void run({ op: "delete", name: r.name, expected_version: r.version }, r)}>
                   Подтвердить удаление
@@ -312,7 +323,9 @@ function Editor({
               </div>
             ) : (
               <button disabled={locked || name === r.name}
-                onClick={() => confirmDelete(r.operation_id)}>Удалить команду</button>
+                onClick={() => confirmDelete(r.operation_id)}>
+                {r.name.startsWith(keywordPrefix) ? "Удалить автоответ" : "Удалить команду"}
+              </button>
             )}
           </article>
         ))}
@@ -335,21 +348,44 @@ function Editor({
               );
           }}
         >
-          <h2>{version ? "Изменить ответ" : "Новая команда"}</h2>
+          <h2>{version ? "Изменить ответ" : keyword ? "Новый автоответ" : "Новая команда"}</h2>
+          {!version && (
+            <label>
+              Условие ответа
+              <select
+                disabled={locked}
+                value={keyword ? "keyword" : "command"}
+                onChange={(e) => write(JSON.stringify({
+                  name: e.target.value === "keyword" ? keywordPrefix : "", reply, version,
+                }))}
+              >
+                <option value="command">Команда со знаком /</option>
+                <option value="keyword">Ключевое слово целиком</option>
+              </select>
+            </label>
+          )}
           <label>
-            Команда
+            {keyword ? "Ключевое слово" : "Команда"}
             <input
               disabled={busy}
               readOnly={!!version}
-              value={name}
-              placeholder="/help"
-              maxLength={33}
-              onChange={(e) =>
-                write(JSON.stringify({ name: e.target.value, reply, version }))
-              }
+              value={keyword ? name.slice(keywordPrefix.length) : name}
+              placeholder={keyword ? "Привет" : "/help"}
+              maxLength={keyword ? 128 : 33}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (!keyword && value.startsWith(keywordPrefix)) return;
+                write(JSON.stringify({ name: keyword ? keywordPrefix + value : value, reply, version }));
+              }}
             />
           </label>
-          <small>После / допустимы от 1 до 32 символов — a–z, цифры и _.</small>
+          {keyword ? (
+            <small>
+              От 1 до 64 букв или цифр. Сообщение должно совпасть целиком, включая регистр.
+              Пробелы и знаки препинания отменяют совпадение. После сохранения включите
+              автоответ и запустите наблюдение в выбранной группе.
+            </small>
+          ) : <small>После / допустимы от 1 до 32 символов — a–z, цифры и _.</small>}
           <label>
             Ответ бота
             <textarea
@@ -396,7 +432,7 @@ function Editor({
               current?.reply === reply
             }
           >
-            Сохранить команду
+            {keyword ? "Сохранить автоответ" : "Сохранить команду"}
           </button>
           {draft && (
             <button type="button" disabled={busy} onClick={() => write("")}>
@@ -418,13 +454,13 @@ function Editor({
           {deliveries.map((e) => (
             <article key={e.operation_id}>
               <strong>
-                {e.name} · v{e.version}
+                {triggerLabel(e.name)} · v{e.version}
               </strong>
               <b data-phase={e.status}>
                 {e.status === "SUCCESS"
                   ? `Доставлено · сообщение №${e.message_id}`
                   : e.status === "REFUSED_DISABLED"
-                    ? "Отказ · команда отключена"
+                    ? (e.name.startsWith(keywordPrefix) ? "Отказ · автоответ отключён" : "Отказ · команда отключена")
                     : e.status === "PENDING"
                       ? "Ожидаем подтверждения"
                       : "Доставка не подтверждена · UNKNOWN"}
@@ -447,7 +483,7 @@ function Editor({
             .map((r) => (
               <details key={r.operation_id}>
                 <summary>
-                  {r.name} · v{r.version} · {actions[r.op]}
+                  {triggerLabel(r.name)} · v{r.version} · {actions[r.op]}
                 </summary>
                 <p>
                   {date(r.at)} · {r.actor}

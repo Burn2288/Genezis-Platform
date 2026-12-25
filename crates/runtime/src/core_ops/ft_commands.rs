@@ -205,7 +205,20 @@ fn tenant_session(
         && nomination == (!expected.is_empty()).then_some(expected)
 }
 
+// FT-only namespace. A stored keyword can never collide with a slash command.
+const KEYWORD: &str = "keyword:";
+
+fn valid_keyword(word: &str) -> bool {
+    !word.is_empty()
+        && word.len() <= 64 * 4
+        && word.chars().count() <= 64
+        && word.chars().all(char::is_alphanumeric)
+}
+
 fn valid_name(name: &str) -> bool {
+    if let Some(word) = name.strip_prefix(KEYWORD) {
+        return valid_keyword(word);
+    }
     name.strip_prefix('/').is_some_and(|s| {
         (1..=32).contains(&s.len())
             && s.bytes()
@@ -621,17 +634,29 @@ impl CommandState {
         {
             return Ok(None);
         }
-        let Some(token) = m["text"].as_str().and_then(|s| s.split_whitespace().next()) else {
+        let Some(text) = m["text"].as_str() else {
             return Ok(None);
         };
-        let name = match token.split_once('@') {
-            Some((name, who)) if !username.is_empty() && who.eq_ignore_ascii_case(username) => name,
-            Some(_) => return Ok(None),
-            None => token,
+        // Match the original whole text before command argument parsing.
+        // Never trim, case-fold, or interpret a keyword as a bot mention.
+        let keyword;
+        let name = if valid_keyword(text) {
+            keyword = format!("{KEYWORD}{text}");
+            keyword.as_str()
+        } else {
+            let Some(token) = text.split_whitespace().next().filter(|s| s.starts_with('/')) else {
+                return Ok(None);
+            };
+            let command = match token.split_once('@') {
+                Some((name, who)) if !username.is_empty() && who.eq_ignore_ascii_case(username) => name,
+                Some(_) => return Ok(None),
+                None => token,
+            };
+            if !valid_name(command) {
+                return Ok(None);
+            }
+            command
         };
-        if !valid_name(name) {
-            return Ok(None);
-        }
         let Some(v) = self.latest(t, name).filter(|v| v.op != Op::Delete) else {
             return Ok(None);
         };
@@ -975,6 +1000,39 @@ mod tests {
         );
         assert_eq!(s.view(&t)["operations"][0]["status"], "SUCCESS");
     }
+    #[test]
+    fn keyword_exact_scoped_disabled_and_deduplicated() {
+        let mut state = CommandState::default();
+        let target = target_fixture();
+        let request = |op, version, reply| Request {
+            op, project_id: target.project_id.clone(), resource_id: target.resource_id.clone(),
+            binding_id: target.binding_id.clone(), name: Some("keyword:Привет".into()),
+            expected_version: Some(version), reply,
+        };
+        let update = |id, text: &str| {
+            let mut value = msg(id);
+            value["message"]["text"] = json!(text);
+            value
+        };
+        state.change(target.clone(), "owner", request(Op::Save, 0, Some("Ответ".into())), 1).unwrap();
+        state.change(target.clone(), "owner", request(Op::Enable, 1, None), 2).unwrap();
+        for text in ["привет", " Привет", "Привет ", "Привет!", "Привет всем",
+                     "Привет@DemoBot", "keyword:Привет", "/Привет", "Привет\n"] {
+            assert!(state.claim(&target, "owner", "DemoBot", &update(1, text), 3).unwrap().is_none());
+        }
+        let mut other = update(1, "Привет");
+        other["message"]["chat"]["id"] = json!(-101);
+        assert!(state.claim(&target, "owner", "DemoBot", &other, 3).unwrap().is_none());
+        assert!(state.deliveries.is_empty());
+        let exact = update(2, "Привет");
+        let ticket = state.claim(&target, "owner", "DemoBot", &exact, 4).unwrap().unwrap();
+        assert_eq!(ticket.reply, "Ответ");
+        assert!(state.claim(&target, "owner", "DemoBot", &exact, 5).unwrap().is_none());
+        state.change(target.clone(), "owner", request(Op::Disable, 2, None), 6).unwrap();
+        assert!(state.claim(&target, "owner", "DemoBot", &update(3, "Привет"), 7).unwrap().is_none());
+        assert_eq!(state.view(&target)["operations"][0]["status"], "REFUSED_DISABLED");
+    }
+
     #[test]
     fn rejects_unverified_and_forged_inputs() {
         assert!(target(&MfaState::default(), "p", "b", "r", 1).is_err());
