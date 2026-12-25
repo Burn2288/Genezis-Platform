@@ -225,6 +225,9 @@ const english = {
   "Доступ приостановлен": "Access suspended",
   "Доступ возобновлён": "Access restored",
   "Доступ отозван": "Access revoked",
+  "Даты сотрудника": "Staff dates",
+  "Дата назначения —": "Assignment date —",
+  "Действия сотрудника": "Staff activity",
   "История действий": "Activity history",
   "Действий пока нет.": "No activity yet.",
   "Автор или получатель": "Changed by or assigned to",
@@ -855,6 +858,12 @@ export function Platform({
                   .map((r) => t(labels[r as keyof typeof labels]))
                   .join(", ")}
               </p>
+              {owner && <StaffDates admin={a} audit={audit} />}
+              {owner && audit && (
+                <button onClick={() => void load(true, undefined, { ...allEvents, actor: a.subject_id })}>
+                  {t("Действия сотрудника")}
+                </button>
+              )}
               {owner &&
                 a.subject_id !== context.subject_id &&
                 (a.status === "active"
@@ -872,6 +881,74 @@ export function Platform({
         </>
       )}
     </>
+  );
+}
+
+// The audit feed is newest first. Never substitute a change or resume for a grant.
+async function assignmentDate(admin: Admin, cancelled: () => boolean) {
+  let before: number | undefined;
+  let version = admin.version;
+  while (!cancelled()) {
+    const rows: Event[] = await request("audit", {
+      audit_target: admin.subject_id, ...(before && { before }),
+    });
+    if (!Array.isArray(rows) || rows.length > 100) return;
+    for (const row of rows) {
+      if (row.target !== admin.subject_id || !Number.isSafeInteger(row.seq) ||
+          row.seq <= 0 || row.seq >= (before ?? Infinity) ||
+          !validAdmin(row.result) || row.result.subject_id !== admin.subject_id ||
+          row.result.version !== version || !Object.hasOwn(actions, row.operation)) return;
+      if (row.operation === "grant") {
+        if (row.result.status !== "active" || typeof row.occurred_at !== "string") return;
+        return Math.floor(Date.parse(row.occurred_at) / 1000);
+      }
+      before = row.seq;
+      version -= 1;
+    }
+    if (rows.length < 100 || version < 1) return;
+  }
+}
+
+function StaffDates({ admin, audit }: { admin: Admin; audit: boolean }) {
+  const { t } = usePlatformText();
+  const [expanded, show] = useState(false);
+  const [assigned, setAssigned] = useState<number | null>();
+  const [activity, setActivity] = useState<number | null>();
+  useEffect(() => {
+    if (!expanded) return;
+    let cancelled = false;
+    setAssigned(undefined);
+    setActivity(undefined);
+    if (audit) {
+      void assignmentDate(admin, () => cancelled).catch(() => null).then((date) => {
+        if (!cancelled) setAssigned(date ?? null);
+      });
+    }
+    void request<Page<VerifiedUser>>("users", { q: admin.subject_id, offset: 0, limit: 1 })
+      .then(({ items }) => {
+        const user = items[0];
+        if (!validUser(user) || user.subject_id !== admin.subject_id ||
+            user.version !== admin.version || user.admin_status !== admin.status ||
+            !timestamp(user.last_activity_at) ||
+            (timestamp(user.registered_at) && user.last_activity_at < user.registered_at)) return null;
+        return user.last_activity_at;
+      }).catch(() => null).then((date) => {
+        if (!cancelled) setActivity(date);
+      });
+    return () => { cancelled = true; };
+  }, [admin, audit, expanded]);
+  function date(value: number | null | undefined) {
+    return value === undefined ? t("Загружаем…") :
+      timestamp(value) ? <DateLabel seconds={value} /> : t("нет данных");
+  }
+  return (
+    <details onToggle={(event) => show(event.currentTarget.open)}>
+      <summary>{t("Даты сотрудника")}</summary>
+      {expanded && <>
+        {audit && <p>{t("Дата назначения —")} {date(assigned)}</p>}
+        <p>{t("Последняя активность в приложении —")} {date(activity)}</p>
+      </>}
+    </details>
   );
 }
 
