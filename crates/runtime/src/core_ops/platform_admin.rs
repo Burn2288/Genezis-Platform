@@ -368,7 +368,9 @@ impl BrowserSessionService {
         let mutation = req.validate()?;
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
-        let unavailable = |_| E::Unavailable("PLATFORM_ADMIN_STORAGE");
+        fn unavailable<T>(_: T) -> E {
+            E::Unavailable("PLATFORM_ADMIN_STORAGE")
+        }
         let result = async {
             let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
             if session.purpose != "STANDARD" || session.telegram_user_id.is_none()
