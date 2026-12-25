@@ -53,6 +53,23 @@
   line-height: 1.5;
   margin: 0;
 }
+.at-profile-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.at-profile-details > summary {
+  background: var(--bg-surface);
+  border-radius: 14px;
+  padding: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.at-profile-details[open] > summary {
+  margin-bottom: 12px;
+}
+.at-profile-details > summary::marker {
+  color: var(--accent-primary);
+}
 .at-box,
 .at-hero {
   display: grid;

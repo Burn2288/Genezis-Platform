@@ -17,6 +17,7 @@ const messages = {
     projects: "Проекты",
     support: "Поддержка",
     profile: "Профиль",
+    profileData: "Данные профиля и имя",
     checkingSession: "Проверяем сессию…",
     unavailable: "Сервис временно недоступен",
     checkSession:
@@ -75,6 +76,7 @@ const messages = {
     projects: "Projects",
     support: "Support",
     profile: "Profile",
+    profileData: "Profile details and handle",
     checkingSession: "Checking your session…",
     unavailable: "Service temporarily unavailable",
     checkSession:
@@ -240,6 +242,19 @@ export function Atlas(props: Props) {
         </div>
       )}
     </>
+  );
+}
+
+function ProfileDetails({label, children}: {label: string; children: ReactNode}) {
+  // Read private fields only on demand. Keep edits when collapsing the section.
+  const [opened, setOpened] = useState(false);
+  return (
+    <details className="at-profile-details" onToggle={event => {
+      if (event.currentTarget.open) setOpened(true);
+    }}>
+      <summary>{label}</summary>
+      {opened && children}
+    </details>
   );
 }
 
@@ -575,9 +590,12 @@ function AtlasContent({
             platform.context?.global_owner ? copy.owner : copy.admin,
           )}
         <h2>{copy.account}</h2>
+        {profile && active && active.state === "ACTIVE" && (
+          <ProfileDetails key={JSON.stringify([active.project_id, active.community_id])}
+            label={copy.profileData}>{children}</ProfileDetails>
+        )}
         {link("settings", copy.settings)}
         {plans && link("plans", copy.plans)}
-        {profile && children}
         <button
           className="at-link"
           onClick={() => {
