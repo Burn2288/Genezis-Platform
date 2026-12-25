@@ -1,6 +1,8 @@
 import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
-import { replySupportTicket } from "../api/portal";
+import { useHome } from "../state/homeContext";
+import { UserCardTestPlan } from "../screens/PlansView";
+import { fetchPortalProjection, replySupportTicket } from "../api/portal";
 import { cancelOperation, reconcileOperation } from "../api/entry";
 import { readDiagnostics } from "../api/management";
 import type { DiagnosticsReadResult } from "../api/types";
@@ -2262,9 +2264,47 @@ type PlanPage = {
   }[];
 };
 
+// The directory identifies the owner. Only the actor's live portal projection
+// can authorize plan management for the selected project.
+function CardPlanAccess({ actor, subject, project, fixture }: {
+  actor: string; subject: string; project: string; fixture: string;
+}) {
+  const { locale, t } = usePlatformText();
+  const [actions, setActions] = useState<string[]>();
+  const [error, fail] = useState<TextKey>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetchPortalProjection(project, { signal }).then(({ result }) => {
+      const plan = result.entitlements;
+      const rights = result.permitted_actions;
+      if (signal.aborted || result.subject_id !== actor || result.tenant_id !== project ||
+          plan?.tenant_id !== project || plan.plan_id !== fixture ||
+          plan.billing_payments_enabled !== false || plan.entitlement_grants_admin_rights !== false ||
+          !Number.isSafeInteger(plan.version) || plan.version < 1 || !validRights(rights) ||
+          !rights.includes("portal.plan.read") || !rights.includes("portal.plan.manage")) return;
+      setActions(rights);
+    }).catch(err => { if (!signal.aborted) fail(message(err)); });
+    return () => controller.abort();
+  }, [actor, project, fixture]);
+  if (error) return <p role="alert">{t(error)}</p>;
+  return actions ? <UserCardTestPlan locale={locale} activeTenantId={project}
+    ownedProjectId={project} subjectId={actor} cardSubjectId={subject} permittedActions={actions} /> : null;
+}
+
 function UserPlans({ subject }: { subject: string }) {
   const { t } = usePlatformText();
   const [page, set] = useState<PlanPage>();
+  const home = useHome();
+  const session = useSession();
+  const actor = session.subjectId;
+  const selected = home.activeProject;
+  const active = session.authenticated && session.operatorUI && actor &&
+    home.viewState === "READY" && !home.isOffline && !home.lastError &&
+    home.homeContext?.subject_id === actor && selected?.state === "ACTIVE" &&
+    selected.project_id === home.activeProjectId && selected.project_id === home.homeContext.active_project_id
+    ? selected.project_id : null;
+  const fixture = active === "proj-alpha" ? "pol-alpha-plan" : active === "proj-beta" ? "pol-beta-plan" : null;
   const [busy, loading] = useState(false);
   const [error, fail] = useState<TextKey>();
   async function load(offset: number) {
@@ -2279,6 +2319,7 @@ function UserPlans({ subject }: { subject: string }) {
       const plans = user?.plans;
       if (!validUser(user) || user.subject_id !== subject || !plans || plans.offset !== offset ||
           !Array.isArray(plans.items) || plans.items.length > 25 ||
+          new Set(plans.items.map(item => item.project_id)).size !== plans.items.length ||
           (plans.next_offset !== null && (plans.next_offset !== offset + 25 || plans.items.length !== 25)) ||
           !plans.items.every((item) => typeof item.project_id === "string" && typeof item.name === "string" &&
             typeof item.default_plan === "boolean" && ["FREE", "PRO", "ENTERPRISE"].includes(item.tier))) {
@@ -2309,6 +2350,9 @@ function UserPlans({ subject }: { subject: string }) {
             <p>{t("Правила")} — {usage(plan.rules)}</p>
             <p>{t("Ресурсы")} — {usage(plan.resources)}</p>
             <p>{t("Экспорт за сутки")} — {usage(plan.exports)}</p>
+            {actor && fixture && active === plan.project_id && !plan.default_plan &&
+              <CardPlanAccess key={JSON.stringify([session.sessionId, actor, subject, active])}
+                actor={actor} subject={subject} project={plan.project_id} fixture={fixture} />}
           </article>
         ))}
         {page.offset > 0 && <button onClick={() => void load(page.offset - 25)}>{t("Предыдущая страница")}</button>}
