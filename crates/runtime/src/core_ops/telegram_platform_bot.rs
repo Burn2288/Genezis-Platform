@@ -120,11 +120,15 @@ pub fn verify_webhook_secret(expected: &str, provided: Option<&str>) -> bool {
 
 /// Builds Telegram `InlineKeyboardMarkup` with a single `web_app` button opening `mini_app_url`.
 pub fn build_start_reply_markup(mini_app_url: &str) -> Value {
+    start_markup(mini_app_url, DEFAULT_MINI_APP_BUTTON_TEXT)
+}
+
+fn start_markup(mini_app_url: &str, label: &str) -> Value {
     json!({
         "inline_keyboard": [
             [
                 {
-                    "text": DEFAULT_MINI_APP_BUTTON_TEXT,
+                    "text": label,
                     "web_app": {
                         "url": mini_app_url
                     }
@@ -234,6 +238,16 @@ pub fn handle_webhook_request(
     provided_secret: Option<&str>,
     body: &[u8],
 ) -> Result<(u16, Value), PlatformBotError> {
+    handle_webhook_with_copy(secrets_dir, config, provided_secret, body, || None)
+}
+
+pub(crate) fn handle_webhook_with_copy(
+    secrets_dir: &Path,
+    config: &PlatformBotConfig,
+    provided_secret: Option<&str>,
+    body: &[u8],
+    read_copy: impl FnOnce() -> Option<(String, String)>,
+) -> Result<(u16, Value), PlatformBotError> {
     let expected_secret = load_non_empty_secret(
         secrets_dir,
         PLATFORM_WEBHOOK_SECRET_REF,
@@ -287,12 +301,16 @@ pub fn handle_webhook_request(
             let client = TelegramBotApiClient::new(config.api_config.clone())
                 .map_err(|err| map_bot_api_error("BOT_API_CLIENT_ERROR", err, &secrets))?;
             let mini_app_url = config.mini_app_url();
-            let reply_markup = build_start_reply_markup(&mini_app_url);
+            let copy = read_copy();
+            let (greeting, label) = copy.as_ref()
+                .map(|(text, button)| (text.as_str(), button.as_str()))
+                .unwrap_or((DEFAULT_START_GREETING, DEFAULT_MINI_APP_BUTTON_TEXT));
+            let reply_markup = start_markup(&mini_app_url, label);
             client
                 .send_message(
                     &bot_token,
                     chat_id,
-                    DEFAULT_START_GREETING,
+                    greeting,
                     Some(&reply_markup),
                 )
                 .map_err(|err| map_bot_api_error("BOT_API_SEND_FAILED", err, &secrets))?;

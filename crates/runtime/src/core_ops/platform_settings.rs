@@ -65,6 +65,16 @@ pub(super) fn handles(body: &[u8]) -> bool {
 }
 
 impl BrowserSessionService {
+    pub(crate) async fn start_copy(&self) -> Option<(String, String)> {
+        self.ft_access_policy().ok()??;
+        let (mut uow, _) = self.open_uow_and_mac_key().await.ok()?;
+        let locked = mfa_store::lock_op(&mut uow).await.ok()?;
+        let copy = locked.state.platform_settings.presentation.clone();
+        drop(locked);
+        uow.rollback().await.ok()?;
+        copy.valid().then_some((copy.greeting, copy.launch_label))
+    }
+
     pub(super) async fn platform_settings(
         &self, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {

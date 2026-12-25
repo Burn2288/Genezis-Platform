@@ -12,6 +12,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct MfaState {
+    #[cfg(feature = "ft-provisioning")]
+    #[serde(default)]
+    pub(crate) platform_settings: crate::core_ops::browser_session::platform_settings::Settings,
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     #[serde(default)]
     pub(crate) ft_projects: crate::core_ops::ft_projects::Navigation,

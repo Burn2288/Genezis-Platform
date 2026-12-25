@@ -1780,13 +1780,20 @@ fn handle_telegram_endpoint(
                 && live_state.session_adapter.is_some()
                 && svc.allow_host_secret_fallback(),
         };
-        return match super::telegram_platform_bot::handle_webhook_request(
+        return match super::telegram_platform_bot::handle_webhook_with_copy(
             svc.secrets_dir(),
             &bot,
             req.headers
                 .get("x-telegram-bot-api-secret-token")
                 .map(String::as_str),
             &req.body,
+            || {
+                #[cfg(feature = "ft-provisioning")]
+                if config.environment == "pilot" {
+                    return rt_handle.block_on(svc.start_copy());
+                }
+                None
+            },
         ) {
             Ok((status, body)) => HttpResponse::json(status, &body),
             Err(error) => HttpResponse::json(error.status_code, &json!({"error":error.code})),

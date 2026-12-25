@@ -255,6 +255,17 @@ impl Error for BrowserSessionError {}
 #[cfg(feature = "ft-provisioning")]
 #[path = "platform_admin.rs"]
 mod platform_admin;
+#[cfg(feature = "ft-provisioning")]
+#[path = "platform_settings.rs"]
+pub(crate) mod platform_settings;
+
+fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
+    #[cfg(feature = "ft-provisioning")]
+    if _state.platform_settings.presentation.default_locale == "en" {
+        return "en".to_owned();
+    }
+    "ru".to_owned()
+}
 
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
@@ -2957,6 +2968,9 @@ impl BrowserSessionService {
         let corr = fresh_correlation_id();
         #[cfg(feature = "ft-provisioning")]
         if child_id == "FT.platform.admin.v1" {
+            if platform_settings::handles(body) {
+                return self.platform_settings(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
+            }
             return self.platform_admin(body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
@@ -5656,7 +5670,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -5823,7 +5837,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -5972,7 +5986,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6181,7 +6195,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6323,7 +6337,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6457,7 +6471,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6565,7 +6579,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6691,7 +6705,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
@@ -6828,7 +6842,7 @@ impl BrowserSessionService {
                     .and_then(|tid| locked.state.onboarding.tenant_presentation.get(tid))
                     .map(|tp| tp.locale.clone())
             })
-            .unwrap_or_else(|| "ru".to_owned());
+            .unwrap_or_else(|| fallback_locale(&locked.state));
 
         let idempotency_key = req_val.get("idempotency_key").and_then(Value::as_str);
         let expected_version = req_val.get("expected_version").and_then(Value::as_u64);
