@@ -73,9 +73,13 @@ with sync_playwright() as pw:
                            publication_state='UNCONFIGURED' if mode == 'empty' else 'PUBLISHED',
                            rules_version=version, rules=dict(form_id='public-form', rules_text=content,
                            rules_version=1 if mode == 'mixed' else version, locale='ru', locale_fallback=False),
-                           actions=['START'], onboarding=dict(state='NOT_STARTED', submission_id=None),
-                           grant=dict(state='NONE'), observation='UNKNOWN',
-                           permitted_actions=[dict(command_id='CR-04.form.versions.list.v1', resource_id=None)]))
+                           actions=['UNAVAILABLE', 'SUPPORT'] if mode == 'empty' else ['START'],
+                           observed_at='2026-01-01T10:00:00Z' if mode in ('present', 'absent') else None,
+                           onboarding=dict(state='NOT_STARTED', submission_id=None),
+                           grant=dict(state='GRANTED' if mode == 'absent' else 'NONE'),
+                           observation=mode.upper() if mode in ('present', 'absent') else 'UNKNOWN',
+                           permitted_actions=[dict(command_id=cmd, resource_id=None) for cmd in
+                               (['CR-04.form.versions.list.v1', 'portal.support.self'] if role == 'OWNER' else [])]))
         errors.append(path)
         route.fulfill(status=403, json={})
 
@@ -89,6 +93,11 @@ with sync_playwright() as pw:
     for label in ('Читатели', 'Читаем вместе', 'Добро пожаловать', 'Версия правил 2 · RU', 'Уважайте друг друга.'):
         expect(card).to_contain_text(label)
     expect(card).not_to_contain_text('Как вы нас нашли?')
+    status = page.get_by_test_id('community-publication')
+    expect(status).to_contain_text('опубликованы в Mini App')
+    expect(status).to_contain_text('участие в чате Telegram не подтверждено')
+    expect(status).to_contain_text('не подтверждает отправку')
+    expect(status.get_by_role('link')).to_have_count(0)
     edit = button('Изменить название и описание')
     save = button('Сохранить изменения')
     name = page.get_by_role('textbox', name='Название сообщества', exact=True)
@@ -137,9 +146,20 @@ with sync_playwright() as pw:
     button('Повторить').click()
     expect(card).to_contain_text('Правила пока не опубликованы.')
     expect(card).not_to_contain_text('Черновик')
+    expect(status).to_contain_text('Анкета не опубликована')
+    expect(status).to_contain_text('Попросите администратора')
+    expect(status.get_by_role('link')).to_have_attribute('href', '/app/support')
+    expect(button('Моя анкета')).to_have_count(0)
+    for mode, observation, grant in [('present', 'вы состояли', 'не выдан'), ('absent', 'вы не состояли', 'выдан')]:
+        button('Обновить').click()
+        expect(status).to_contain_text(observation)
+        expect(status).to_contain_text('UTC')
+        expect(status).to_contain_text('допуск в сообщество · ' + grant)
     actor, role, mode, content = 'participant', 'MEMBER', 'active', RULES
     page.reload()
     expect(card).to_contain_text('Добро пожаловать')
+    expect(status).to_contain_text('откройте «Моя анкета»')
+    expect(button('Моя анкета')).to_be_visible()
     expect(button('Предпросмотр сообщества')).to_have_count(0)
     expect(button('Настройки анкеты')).to_have_count(0)
     expect(edit).to_have_count(0)

@@ -3,6 +3,7 @@ import { useHome } from "../state/homeContext";
 import { useEffect, useRef, useState } from "react";
 import { parseFormText, readCommunityHome } from "../api/onboarding";
 import type { HomeReadResult } from "../api/types";
+import { routeToPath } from "../router";
 import { SafeDialog } from "../components/SafeDialog";
 import { useI18n } from "../i18n";
 
@@ -56,6 +57,54 @@ function CommunityText({ home }: { home: HomeReadResult }) {
   );
 }
 
+function PublicationStatus({ home, manager, formSettings, application }: {
+  home: HomeReadResult; manager: boolean; formSettings: boolean; application: boolean;
+}) {
+  const { locale, formatUtcDateTime } = useI18n();
+  const en = locale === "en";
+  const published = home.publication_state === "PUBLISHED";
+  const canPublish = formSettings && home.permitted_actions.some(a => a.command_id === "CR-04.form.publish.v1");
+  const actions = Array.isArray(home.actions) ? home.actions : [];
+  const support = actions.includes("SUPPORT") && home.permitted_actions.some(a =>
+    ["portal.support.self", "CR-11.ticket.create.v1"].includes(a.command_id));
+  const observed = typeof home.observed_at === "string" && Number.isFinite(Date.parse(home.observed_at))
+    && (home.observation === "PRESENT" || home.observation === "ABSENT");
+  const grant = {
+    NONE: ["не выдан", "not granted"], PENDING: ["ожидает решения", "pending"],
+    GRANTED: ["выдан", "granted"], REVOKED: ["отозван", "revoked"], EXPIRED: ["истёк", "expired"],
+  }[home.grant?.state]?.[en ? 1 : 0];
+
+  return (
+    <section className="stack-sm" data-testid="community-publication">
+      <h2>{published
+        ? (en ? "Form and rules published in the Mini App" : "Анкета и правила опубликованы в Mini App")
+        : (en ? "Form not published" : "Анкета не опубликована")}</h2>
+      {manager && canPublish && <p>{en
+        ? "Open Form settings, save the draft, then review and confirm it under Versions and publication."
+        : "Откройте «Настройки анкеты», сохраните черновик и перейдите в «Версии и публикация». Проверьте версию, подтвердите действие и нажмите кнопку публикации."}</p>}
+      {!published && !canPublish && <p>{en
+        ? "Ask a project manager with publishing access to publish the form, then refresh this page."
+        : "Попросите администратора с правом публикации опубликовать анкету, затем обновите страницу."}</p>}
+      {manager && <p>{en
+        ? "Publishing does not confirm a Telegram message was sent or access was granted."
+        : "Публикация не подтверждает отправку сообщения в Telegram или выдачу допуска."}</p>}
+      {grant && <p>{en ? "Your community access" : "Ваш допуск в сообщество"} · {grant}</p>}
+      <p>{observed ? <>
+        {home.observation === "PRESENT"
+          ? (en ? "You were a Telegram chat member at the last check." : "На момент проверки вы состояли в чате Telegram.")
+          : (en ? "You were not a Telegram chat member at the last check." : "На момент проверки вы не состояли в чате Telegram.")}
+        {" "}{formatUtcDateTime(home.observed_at)}
+      </> : (en ? "Your Telegram membership is unconfirmed." : "Ваше участие в чате Telegram не подтверждено.")}</p>
+      {published && application && actions.some(a => ["START", "RESUME", "REENTER"].includes(a)) &&
+        <p>{en ? "If the Telegram link is unavailable, open My application here in the Mini App."
+          : "Если ссылка в Telegram недоступна, откройте «Моя анкета» здесь, в Mini App."}</p>}
+      {support && <a className="btn btn-secondary" href={routeToPath({ kind: "support" })}>
+        {en ? "Open support" : "Открыть поддержку"}
+      </a>}
+    </section>
+  );
+}
+
 // The shared home snapshot may predate a publication. Read the selected
 // community on entry and again before preview, without starting an application.
 export function CommunityPage({ project, community, application, settings }: Props) {
@@ -103,6 +152,8 @@ export function CommunityPage({ project, community, application, settings }: Pro
   return (
     <section className="at-box">
       <CommunityText home={home} />
+      {!editing && <PublicationStatus home={home} manager={!!settings}
+        formSettings={!!canEdit} application={!!application} />}
       {settings && context.activeProject?.presentation_role === "OWNER" && project.startsWith("ft-project-") && (
         <CommunityEditor project={project} community={community} home={home} en={en}
           editing={editing} edit={edit} saved={() => void context.refreshHome()} />
