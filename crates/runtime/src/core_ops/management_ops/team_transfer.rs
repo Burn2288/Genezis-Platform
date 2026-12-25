@@ -72,7 +72,7 @@ pub(super) fn view(
             return None;
         }
         return Some(
-            json!({"state":"PENDING_ACCEPTANCE","transfer_id":t.id,"version":t.version,
+            json!({"coordinator_available":false,"state":"PENDING_ACCEPTANCE","transfer_id":t.id,"version":t.version,
             "source_owner_id":t.source_owner_id,"target_subject_id":t.target_subject_id,
             "expires_at":format_utc_rfc3339(t.expires_at_secs)}),
         );
@@ -91,10 +91,13 @@ pub(super) fn view(
             })
         })
         .collect();
-    Some(json!({"state":"OWNER","source_owner_id":p.owner_subject_id,
-        "version":p.version,"choices":choices}))
+    Some(
+        json!({"coordinator_available":false,"state":"OWNER","source_owner_id":p.owner_subject_id,
+        "version":p.version,"choices":choices}),
+    )
 }
 
+#[cfg(test)]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -105,6 +108,7 @@ struct Request {
     input: Input,
 }
 
+#[cfg(test)]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Input {
@@ -114,10 +118,24 @@ struct Input {
     transfer_id: Option<String>,
 }
 
+// D2 MOD-02 COORD-owner-transfer.v1 -> IP-owner-transfer.write.v1 is missing.
+// Both commands require the same trusted transaction boundary. A returned Project
+// cannot prove a locked owner CAS, epoch rotation and invalidation of old grants.
+// Reject before consuming proofs or approvals, including at staging.
+pub(crate) fn handle(command: &str) -> Result<ManagementOutcome, ManagementError> {
+    match command {
+        START | ACCEPT => Err(ManagementError::unavailable(
+            "OWNER_TRANSFER_COORDINATOR_UNAVAILABLE",
+        )),
+        _ => Err(ManagementError::invalid_request("INVALID_OWNER_TRANSFER")),
+    }
+}
+
+#[cfg(test)]
 /// Gateway must authorize the exact command/intent against current authority.
 /// For ACCEPT the finalizer must rotate ownership in the same transaction and
 /// return the resulting authoritative project. No default or local role fallback.
-pub(crate) fn handle(
+fn simulate_with_finalizer(
     auth: &AuthorityState,
     mgmt: &mut ManagementOpsState,
     step: &mut StepUpState,
@@ -241,7 +259,9 @@ pub(crate) fn handle(
                 project_version: p.version,
                 intent_id: proof.intent_id,
                 approval_id: aid,
-                expires_at_secs: approval.expires_at_secs,
+                expires_at_secs: approval
+                    .expires_at_secs
+                    .min(actor.now_secs.saturating_add(900)),
                 created_at_secs: actor.now_secs,
                 accepted_at_secs: None,
                 version: 1,
@@ -376,7 +396,20 @@ mod tests {
         );
         let mut req = json!({"scope":{"kind":"TENANT","tenant_id":tenant},"request_id":"req","idempotency_key":"key",
             "expected_version":5,"input":{"recipient_selector":"recipient","approval_id":"aid","proof_id":"owner"}});
-        let out = handle(
+        let before = m.clone();
+        let projection = view(&auth, &m, &actor("owner"), tenant).unwrap();
+        assert_eq!(projection["coordinator_available"], false);
+        assert!(view(&auth, &m, &actor("other"), tenant).is_none());
+        for command in [START, ACCEPT] {
+            assert_eq!(
+                handle(command).err(),
+                Some(ManagementError::unavailable(
+                    "OWNER_TRANSFER_COORDINATOR_UNAVAILABLE"
+                ))
+            );
+        }
+        assert_eq!(before, m);
+        let out = simulate_with_finalizer(
             &auth,
             &mut m,
             &mut su,
@@ -395,7 +428,7 @@ mod tests {
             req["input"] = json!({"transfer_id":id,"proof_id":who});
             let before = m.clone();
             assert!(
-                handle(&auth, &mut m, &mut su, &actor(who), ACCEPT, &req, |_| {
+                simulate_with_finalizer(&auth, &mut m, &mut su, &actor(who), ACCEPT, &req, |_| {
                     assert_eq!(who, "recipient");
                     Ok(p.clone())
                 })
@@ -403,7 +436,7 @@ mod tests {
             );
             assert_eq!(before, m);
         }
-        let out = handle(
+        let out = simulate_with_finalizer(
             &auth,
             &mut m,
             &mut su,
@@ -422,7 +455,7 @@ mod tests {
         .unwrap();
         assert_eq!(out.envelope["result"]["ownership_epoch"], 4);
         assert!(
-            !handle(
+            !simulate_with_finalizer(
                 &auth,
                 &mut m,
                 &mut su,

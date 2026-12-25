@@ -5,7 +5,7 @@ import type { TeamListResult } from "../api/types";
 import { useI18n } from "../i18n";
 
 type Choice = { target_subject_id: string; approval_id: string; expires_at: string };
-type Transfer = { source_owner_id: string; version: number } & (
+type Transfer = { coordinator_available?: boolean; source_owner_id: string; version: number } & (
   | { state: "OWNER"; choices: Choice[] }
   | { state: "PENDING_ACCEPTANCE"; target_subject_id: string; transfer_id: string; expires_at: string }
 );
@@ -27,13 +27,21 @@ export function TeamOwnership({ team, subject, done }: Props) {
   if (!active(owner) || !active(subject)) return null;
   const pending = view.state === "PENDING_ACCEPTANCE";
   if (subject !== owner && (!pending || view.target_subject_id !== subject)) return null;
+  if (view.coordinator_available !== true) return <section className="at-box">
+    <h2>{t("Передача владения проектом", "Project ownership transfer")}</h2>
+    <p role="status">{t(
+      "Передача недоступна. Сервер пока не может одновременно сменить владельца и отозвать прежние права доступа.",
+      "Transfer unavailable. The server cannot yet change ownership and revoke previous access in one transaction.",
+    )}</p>
+    {pending && <p>{t("Заявка сохранена. Передача не завершена.", "The request is saved. Ownership has not changed.")}</p>}
+  </section>;
   const choices = view.state === "OWNER" && Array.isArray(view.choices)
     ? view.choices.filter(c => c.approval_id && active(c.target_subject_id) &&
         owner !== c.target_subject_id && Date.parse(c.expires_at) > Date.now()) : [];
   return <section className="at-box">
     <h2>{t("Передача владения проектом", "Project ownership transfer")}</h2>
-    <p>{t("Владелец остаётся прежним до подтверждения получателем. Привязка бота не меняется.",
-      "The owner stays in place until the recipient confirms. The bot binding stays unchanged.")}</p>
+    <p>{t("Для передачи нужны независимое согласование, подтверждение получателя и завершение операции на сервере.",
+      "Transfer requires independent approval, recipient confirmation and a successful server commit.")}</p>
     {pending ? (
       active(view.target_subject_id) && view.target_subject_id !== owner && view.transfer_id &&
       <Confirmation key={view.transfer_id} tenant={team.project_id} subject={subject}
