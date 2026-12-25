@@ -381,6 +381,36 @@
   accent-color: var(--accent-primary);
 }
 
+/* Keep the first field above the fixed tabs in Telegram's short viewport. */
+.atlas main:has(> .ft-open-project) {
+  gap: 10px;
+}
+.atlas main:has(> .ft-open-project) > h1 {
+  margin: 8px 0 0;
+  font-size: 24px;
+}
+.atlas main:has(> .ft-open-project) > .at-link {
+  min-height: 44px;
+}
+.atlas .ft-open-project,
+.atlas .ft-open-project + .ft-command {
+  padding: 14px 16px;
+  gap: 10px;
+}
+.atlas .ft-open-project h2,
+.atlas .ft-open-project + .ft-command > h2,
+.atlas .ft-open-project + .ft-command > form > h3 {
+  margin: 0;
+}
+.atlas .ft-open-project + .ft-command > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.atlas .ft-open-project + .ft-command > form > label > input {
+  margin-top: 6px;
+}
+
 .ft-command,
 .ft-command article {
   grid-template-columns: minmax(0, 1fr);

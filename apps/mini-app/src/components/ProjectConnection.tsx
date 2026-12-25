@@ -745,13 +745,26 @@ function ConnectionStep({
         </div>
       )}
       <h3>{labels[action]}</h3>
+      {phase === "input" && action === "resource.register" && (
+        <label>
+          {en ? "Group name" : "Название группы"}
+          <input
+            disabled={busy}
+            required
+            maxLength={120}
+            placeholder={en ? "For example, Book club" : "Например, Книжный клуб"}
+            value={name}
+            onChange={(e) => rename(e.target.value)}
+          />
+        </label>
+      )}
       {deviceMode && phase === "input" && (
         <p>
           {action === "resource.register" && (
             <>
               {en
-                ? "Enter the group name, for example “Book club”. You’ll need the chat ID at step 4."
-                : "Введите название группы, например «Книжный клуб». ID чата понадобится на шаге 4."}{" "}
+                ? "You’ll need the chat ID at step 4."
+                : "ID чата понадобится на шаге 4."}{" "}
             </>
           )}
           {action === "binding.stage" && (
@@ -772,18 +785,6 @@ function ConnectionStep({
             ? "Confirm this action on your device."
             : "Подтвердите действие на своём устройстве."}
         </p>
-      )}
-      {phase === "input" && action === "resource.register" && (
-        <label>
-          {en ? "Group name" : "Название группы"}
-          <input
-            disabled={busy}
-            required
-            maxLength={120}
-            value={name}
-            onChange={(e) => rename(e.target.value)}
-          />
-        </label>
       )}
       {phase === "input" && action === "custody.intake" && (
         <label>

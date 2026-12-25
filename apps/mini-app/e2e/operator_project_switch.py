@@ -136,13 +136,29 @@ def check(browser, width):
         page.wait_for_load_state('networkidle')
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         expect(manage).to_be_visible()
+        page.set_viewport_size(dict(width=width, height=590))
+        field = main.get_by_label('Название группы', exact=True)
+        expect(field).to_be_visible()
+        box = field.bounding_box()
+        nav = page.get_by_role('navigation').bounding_box()
+        assert page.evaluate('window.scrollY') == 0
+        assert box['y'] + box['height'] <= nav['y'], (width, box, nav)
+        field.fill('Лесной клуб')
         manage.click()
         expect(main.get_by_role('heading', name=CLUB, exact=True)).to_be_visible()
         expect(main.get_by_role('button', name='Команда', exact=True)).to_be_visible()
         before = len(reads)
         page.go_back()
         expect(manage).to_be_visible()
+        expect(field).to_have_value('Лесной клуб')
         assert reads[before:] == [A], reads
+        assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
+        before = len(reads)
+        navigate('Проекты')
+        expect(row(CLUB)).to_be_visible()
+        expect(manage).to_have_count(0)
+        assert reads[before:] == [A], reads
+        assert page.evaluate('window.scrollY') == 0
         assert writes == [('switch', B), ('switch', A), ('activate', A)], writes
         navigate('Профиль')
         expect(main.get_by_role('button', name=CLUB, exact=True)).to_be_visible()

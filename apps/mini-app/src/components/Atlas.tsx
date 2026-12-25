@@ -324,6 +324,7 @@ function AtlasContent({
   // Atlas is keyed by subject and session. Consume a snapshot only on the
   // immediate navigation, never when returning via browser history.
   const [entry, setEntry] = useState<ProjectEntry | null>(null);
+  const [projectListVisit, setProjectListVisit] = useState(0);
   // Only the history entry that opened management can resume this wizard.
   // Keep identifiers in this session, never in the URL or browser history.
   const wizard = useRef<{ marker: string; id: string; community: string } | null>(null);
@@ -577,7 +578,7 @@ function AtlasContent({
       <>
         <h1>{kind === "create" ? copy.newProject : copy.projects}</h1>
         <PersonalProjects
-          key={kind}
+          key={kind + projectListVisit}
           onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
           onActivated={home.selectProject}
@@ -777,6 +778,13 @@ function AtlasContent({
             aria-current={tab === id ? "page" : undefined}
             onClick={() => {
               if (id === "entry") enter(true);
+              if (id === "projects" && kind === "projects") {
+                // A detail and its list share the same URL. Reopen the list
+                // without adding an identical browser history entry.
+                setProjectListVisit(n => n + 1);
+                window.scrollTo({top: 0, behavior: "instant"});
+                return;
+              }
               go({ kind: id });
             }}
           >
