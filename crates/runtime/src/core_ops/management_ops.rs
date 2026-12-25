@@ -3596,6 +3596,39 @@ pub fn handle_custody_status(
     })
 }
 
+/// Use the existing read authorization first. The browser supplies the selected
+/// child session from its authenticated parent, never a request parameter.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn handle_ft_custody_status(
+    state: &crate::mfa::MfaState,
+    actor: &ActorContext<'_>,
+    req_val: &Value,
+    project_session: Option<&str>,
+) -> Result<ManagementOutcome, ManagementError> {
+    let mut outcome = handle_custody_status(&state.authority, &state.management_ops, actor, req_val)?;
+    let result = &mut outcome.envelope["result"];
+    let receipts = result["receipts"].as_array_mut()
+        .ok_or(ManagementError::invalid_state("CUSTODY_STATUS_INVALID"))?;
+    for item in receipts.iter_mut() {
+        let usable = item["custody_receipt_id"].as_str().is_some_and(|id| {
+            let Some(saved) = state.byob.custody_receipts.get(id) else { return false };
+            let view = &saved.view;
+            item["receipt_usable"] == true && item["purpose"] == "STAGE"
+                && item["receipt_state"] == "STORED" && item["binding_id"] == ""
+                && saved.binding_id.is_none() && Some(saved.version) == item["receipt_version"].as_u64()
+                && view.receipt_id == id && item["bot_id"].as_str() == Some(view.bot_id.as_str())
+                && req_val.pointer("/scope/tenant_id").and_then(Value::as_str) == Some(view.tenant_id.as_str())
+                && view.actor_subject_id == actor.subject_id
+                && project_session == Some(view.actor_session_id.as_str())
+                && view.issued_at <= actor.now_secs && actor.now_secs < view.expires_at
+        });
+        item["receipt_usable"] = Value::Bool(usable);
+    }
+    let latest = receipts.first().cloned().unwrap_or(Value::Null);
+    result["latest"] = latest;
+    Ok(outcome)
+}
+
 // ============================================================================
 // 2.5 Resource Registration, Control Verification, Read & Update (`CR-01.resource.*`)
 // ============================================================================
@@ -7721,6 +7754,27 @@ pub(crate) fn complete_live_wizard(
                     ))?;
                 }
             }
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+                && p.tenant.starts_with("ft-project-")
+            {
+                let binding = state.management_ops.bindings.get_mut(&target.binding_id)
+                    .ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?;
+                if binding.project_id != p.tenant || binding.primary_resource_id != p.resource
+                    || binding.bot_id != target.bot_id
+                {
+                    return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                }
+                // Only project the signed observation. No grant or guard assignment.
+                binding.rights = [
+                    ("is_administrator", rights.is_administrator),
+                    ("can_invite_users", rights.can_invite_users),
+                    ("can_restrict_members", rights.can_restrict_members),
+                    ("can_delete_messages", rights.can_delete_messages),
+                    ("can_post_messages", rights.can_post_messages),
+                ].into_iter().filter(|(_, present)| *present).map(|(name, _)| name.to_owned()).collect();
+                binding.checked_at = Some(format_utc_rfc3339(clock.value().timestamp()));
+            }
             let record = state
                 .management_ops
                 .resources
@@ -8310,9 +8364,110 @@ pub(crate) enum NativeStandardAssuranceCommand {
     Approve { approval_id: String, credential: FirstOwnerCredential },
 }
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_proof_only(refs: &Value, proof: &str) -> bool {
+    proof.starts_with("ftc-") && proof.len() > 4 && is_valid_opaque_id(proof)
+        && refs == &json!({"proof_id": proof})
+}
+
+// The browser boundary must resolve the current Telegram parent through
+// ft_scoped_actor in this UOW. Never accept a project/session ID as authority.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_connection_actor(
+    state: &crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    tenant: &str,
+    now: i64,
+) -> Result<(), ManagementError> {
+    if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+        || !tenant.starts_with("ft-project-")
+        || actor.scope_kind() != crate::identity::session::SessionScopeKind::Tenant
+        || actor.tenant_id() != Some(tenant)
+        || actor.bootstrap_nomination_id().is_some()
+    {
+        return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+    }
+    super::ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now)
+        .map_err(|_| ManagementError::forbidden("FT_CONNECTION_DENIED"))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_connection_target(
+    state: &crate::mfa::MfaState,
+    command: &str,
+    tenant: &str,
+    request: &Value,
+) -> Result<(), ManagementError> {
+    let denied = || ManagementError::forbidden("FT_CONNECTION_DENIED");
+    if request["scope"] != json!({"kind":"TENANT", "tenant_id":tenant}) {
+        return Err(denied());
+    }
+    let input = &request["input"];
+    let mgmt = &state.management_ops;
+    // The caller already parsed the command-specific deny_unknown_fields DTO.
+    let resource = match command {
+        "CR-01.resource.register.v1" => {
+            let project = state.authority.projects.get(tenant).ok_or_else(denied)?;
+            if request["expected_version"].as_u64() != Some(project.version) {
+                return Err(ManagementError::version_conflict("FT_CONNECTION_CONFLICT"));
+            }
+            if input["resource_type"] != "GROUP" || input.get("provider_chat_id").is_some()
+                || mgmt.resources.values().any(|r| r.tenant_id == tenant && r.role == "PRIMARY")
+            {
+                return Err(denied());
+            }
+            return Ok(());
+        }
+        "CR-01.custody.intake.v1" if input["purpose"] == "STAGE" => input["resource_id"].as_str(),
+        "CR-01.binding.stage.v1" => input["resource_id"].as_str(),
+        "CR-01.resource.control.verify.v1" if input.get("source").is_none() => input["resource_id"].as_str(),
+        "CR-01.binding.activate.v1" if input["intent"] == "BINDING"
+            && input.as_object().is_some_and(|obj| obj.len() == 3) => {
+            let id = input["binding_id"].as_str().ok_or_else(denied)?;
+            let binding = mgmt.bindings.get(id).ok_or_else(denied)?;
+            if binding.project_id != tenant || binding.binding_state != "STAGED" {
+                return Err(denied());
+            }
+            let row = mgmt.resources.get(&binding.primary_resource_id).ok_or_else(denied)?;
+            let evidence = input["verification_id"].as_str().ok_or_else(denied)?;
+            if row.evidence_id.as_deref() != Some(evidence) || row.state != "VERIFIED"
+                || row.can_invite_users != Some(true) || row.is_administrator != Some(true)
+            {
+                return Err(denied());
+            }
+            Some(binding.primary_resource_id.as_str())
+        }
+        _ => return Err(denied()),
+    }.ok_or_else(denied)?;
+    let row = mgmt.resources.get(resource).ok_or_else(denied)?;
+    if row.tenant_id != tenant || row.resource_type != "GROUP" || row.role != "PRIMARY"
+        || row.resource_id != resource
+    {
+        return Err(denied());
+    }
+    if matches!(command, "CR-01.custody.intake.v1" | "CR-01.binding.stage.v1")
+        && (row.state != "STAGED" || state.byob.bindings.values().any(|b| b.project_id == tenant
+            && b.primary_resource_id == resource
+            && matches!(b.status, ByobBindingStatus::Staged | ByobBindingStatus::Active)))
+    {
+        return Err(denied());
+    }
+    if command == "CR-01.resource.control.verify.v1" {
+        let mut bindings = state.byob.bindings.values().filter(|b| b.project_id == tenant
+            && b.primary_resource_id == resource
+            && matches!(b.status, ByobBindingStatus::Staged | ByobBindingStatus::Active));
+        if !bindings.next().is_some_and(|b| b.status == ByobBindingStatus::Staged)
+            || bindings.next().is_some()
+        {
+            return Err(denied());
+        }
+    }
+    Ok(())
+}
+
 /// Reconstructed both at confirmation and consumption from current authority,
 /// current target version and the SAME mutation bytes, excluding proof selectors.
-fn native_management_intent(
+pub(crate) fn native_management_intent(
     state: &crate::mfa::MfaState, actor: &crate::mfa::shared::VerifiedActor,
     uow: &crate::identity::store::IdentityUnitOfWork, clock: &crate::identity::store::DbUtc,
     command: &str, request: &Value,
@@ -8372,6 +8527,13 @@ fn native_management_intent(
     };
     if actor.tenant_id() != Some(tenant.as_str()) { return Err(ManagementError::forbidden("CURRENT_TENANT_SESSION_REQUIRED")); }
     live_error(crate::byob::binding::authorize_owner(&state.authority, actor, uow, &tenant, clock.value()))?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if request.get("security_references").is_none() && tenant.starts_with("ft-project-")
+        && std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+    {
+        ft_connection_actor(state, actor, &tenant, clock.value().timestamp())?;
+        ft_connection_target(state, command, &tenant, request)?;
+    }
     let mut payload = request.clone();
     payload.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?.remove("security_references");
     let mut bytes = serde_json::to_vec(&payload).map_err(|_|ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?;
@@ -8477,6 +8639,25 @@ fn consume_native_management_assurance(
     let (intent, tenant) = native_management_intent(state, actor, uow, clock, command, request)?;
     let refs: WireSecurityReferences = serde_json::from_value(request.get("security_references").cloned().unwrap_or(Value::Null))
         .map_err(|_|ManagementError::forbidden("NATIVE_SECURITY_REFERENCES_REQUIRED"))?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if let Some(proof) = refs.proof_id.as_deref().filter(|id| id.starts_with("ftc-")) {
+        // Check wire shape too: Option alone treats an explicit null as absent.
+        if !ft_proof_only(&request["security_references"], proof) || !is_valid_opaque_id(receipt) {
+            return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+        }
+        let now = clock.value().timestamp();
+        ft_connection_actor(state, actor, &tenant, now)?;
+        ft_connection_target(state, command, &tenant, request)?;
+        super::ft_connection::consume(state, actor, &intent, proof, now).map_err(|code| match code {
+            "FT_CONNECTION_CONFLICT" => ManagementError::version_conflict("FT_CONNECTION_CONFLICT"),
+            "FT_CONNECTION_INVALID" => ManagementError::invalid_request("FT_CONNECTION_INVALID"),
+            _ => ManagementError::forbidden("FT_CONNECTION_DENIED"),
+        })?;
+        return Ok(NativeManagementConsumption {
+            subject: actor.subject_id().into(), session: actor.session_id().into(),
+            tenant, command: command.into(), receipt: receipt.into(),
+        });
+    }
     let approval = refs.approval_ids.as_ref().filter(|v|v.len()==1).and_then(|v|v.first()).map(String::as_str)
         .ok_or(ManagementError::forbidden("ONE_NATIVE_APPROVAL_REQUIRED"))?;
     live_error(state.step_up.consume_for_mutation(actor, &intent, &state.factors, refs.proof_id.as_deref(), Some(approval), receipt, clock.value()))?;
@@ -8624,6 +8805,51 @@ fn sync_native_resource_projection(state: &mut crate::mfa::MfaState, tenant: &st
             primary_resource_id:resource_id.into(), resource_version:resource.version });
     }
     Ok(())
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+mod ft_connection_tests {
+    use super::*;
+
+    #[test]
+    fn proof_wire_is_exclusive() {
+        let proof = "ftc-specific";
+        assert!(ft_proof_only(&json!({"proof_id": proof}), proof));
+        for refs in [
+            json!({"proof_id": proof, "approval_ids": null}),
+            json!({"proof_id": proof, "approval_ids": []}),
+            json!({"proof_id": proof, "approval_ids": ["other"]}),
+            json!({"proof_id": proof, "jit_id": null}),
+            json!({"proof_id": "step-proof"}),
+        ] {
+            assert!(!ft_proof_only(&refs, proof));
+        }
+    }
+
+    #[test]
+    fn group_registration_pins_current_authority_version_and_scope() {
+        let mut state = crate::mfa::MfaState::default();
+        let tenant = "ft-project-test";
+        state.authority.projects.insert(tenant.into(), Project {
+            id: tenant.into(), owner_subject_id: "owner".into(), ownership_epoch: 1,
+            version: 2, status: ProjectStatus::Active,
+        });
+        let request = json!({"scope":{"kind":"TENANT","tenant_id":tenant},
+                             "expected_version":2,"input":{"resource_type":"GROUP"}});
+        let check = |q: &Value| ft_connection_target(&state, "CR-01.resource.register.v1", tenant, q);
+        assert!(check(&request).is_ok());
+        for (field, value) in [
+            ("/expected_version", json!(1)), ("/input/resource_type", json!("CHANNEL")),
+            ("/scope/tenant_id", json!("ft-project-other")),
+        ] {
+            let mut invalid = request.clone();
+            *invalid.pointer_mut(field).unwrap() = value;
+            assert!(check(&invalid).is_err());
+        }
+        for command in ["CR-01.binding.transfer.v1", "CR-01.binding.rotate.v1", "CR-01.binding.disconnect.v1"] {
+            assert!(ft_connection_target(&state, command, tenant, &request).is_err());
+        }
+    }
 }
 
 #[cfg(test)]
