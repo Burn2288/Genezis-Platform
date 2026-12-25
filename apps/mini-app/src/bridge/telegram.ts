@@ -45,6 +45,7 @@ export interface TelegramBackButton {
 }
 
 export interface TelegramWebAppLike {
+  close?: () => void;
   initData?: string;
   version?: string;
   platform?: string;
@@ -85,6 +86,15 @@ function getWebApp(): TelegramWebAppLike | null {
   }
   const win = window as WindowWithTelegram;
   return win.Telegram?.WebApp ?? null;
+}
+
+export function closeMiniApp(): void {
+  // Clients without close support still have the Telegram window control.
+  try { getWebApp()?.close?.(); } catch { /* use the visible instructions */ }
+}
+
+export function canCloseMiniApp(): boolean {
+  return typeof getWebApp()?.close === "function";
 }
 
 function isLoopbackHost(): boolean {

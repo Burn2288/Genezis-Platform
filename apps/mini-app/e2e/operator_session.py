@@ -119,3 +119,15 @@ with sync_playwright() as p:
     assert page.locator('input[required]').input_value() == 'fixture-user'
     assert calls.count('grant') == 1 and (not errors), (calls, errors)
     print('PASS return, account switch, grant', calls)
+    role = 'member'
+    page.add_init_script("window.Telegram = {WebApp:{initData:'fixture',close(){window.closedByUser=true}}}")
+    page.goto('https://local.invalid/app/')
+    page.get_by_role('button', name='Профиль', exact=True).wait_for()
+    role = 'out'
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    page.get_by_test_id('telegram-reopen').wait_for()
+    assert not page.get_by_text('Войти снова').count()
+    assert not page.evaluate('!!window.closedByUser')
+    click('Закрыть окно')
+    assert page.evaluate('window.closedByUser') and not errors, errors
+    print('PASS expired Telegram session')

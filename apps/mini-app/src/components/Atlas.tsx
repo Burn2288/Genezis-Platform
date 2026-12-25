@@ -10,6 +10,7 @@ import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
+import { canCloseMiniApp, closeMiniApp } from "../bridge/telegram";
 
 const messages = {
   ru: {
@@ -27,6 +28,8 @@ const messages = {
     signingIn: "Входим в аккаунт…",
     denied: "Нет доступа",
     expired: "Сессия истекла",
+    reopen: "Закройте это окно и снова нажмите GENEZIS в чате с @GenezisPlatformBot. Вход выполнится автоматически.",
+    closeWindow: "Закрыть окно",
     telegramLogin: "Вход через Telegram",
     askOwner: "Уточните у владельца, какой аккаунт добавлен в список доступа.",
     openBot:
@@ -86,6 +89,8 @@ const messages = {
     signingIn: "Signing in…",
     denied: "Access denied",
     expired: "Session expired",
+    reopen: "Close this window and tap GENEZIS in the chat with @GenezisPlatformBot to sign in again.",
+    closeWindow: "Close window",
     telegramLogin: "Sign in with Telegram",
     askOwner: "Ask the owner which account has access.",
     openBot: "Open the app in @GenezisPlatformBot to sign in automatically.",
@@ -330,6 +335,7 @@ function AtlasContent({
   if (!session.authenticated || !session.operatorUI) {
     const wait = session.loading && !session.lastError;
     const denied = session.lastError?.httpStatus === 403;
+    const reopen = session.sessionExpiredNotice && session.bridgeInfo.isTelegram && !denied;
     return (
       <div className="atlas at-entry">
         {brand}
@@ -343,6 +349,12 @@ function AtlasContent({
                 ? void session.retryEntry()
                 : location.reload(),
             )
+          ) : reopen ? (
+            <section className="at-box" data-testid="telegram-reopen">
+              <h1>{copy.expired}</h1>
+              <p>{copy.reopen}</p>
+              {canCloseMiniApp() && <button onClick={closeMiniApp}>{copy.closeWindow}</button>}
+            </section>
           ) : (
             <section className="at-box">
               <h1>
