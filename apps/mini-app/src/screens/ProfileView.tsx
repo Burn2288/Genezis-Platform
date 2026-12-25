@@ -292,6 +292,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
       .personal-data .self-choice {display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
       .personal-data .self-choice input {margin:0;padding:0;flex:0 0 22px;width:22px;min-height:22px;height:22px;accent-color:var(--accent-primary)}
       .personal-data .btn-secondary {background:var(--accent-soft);color:var(--accent-primary)}
+      .personal-data .self-action:enabled {background:var(--accent-primary);color:var(--accent-soft);cursor:pointer}
+      .personal-data .self-action:disabled {background:var(--accent-soft);color:var(--ink-secondary);cursor:not-allowed}
       .personal-data .btn-ghost {background:transparent;color:var(--ink-secondary)}
       .personal-data .btn-danger {background:#b42318;color:white}
       .personal-data section + section {border-top:1px solid var(--border-strong);padding-top:16px}

@@ -515,15 +515,23 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={busy}
-              data-testid="handle-release-btn"
-              onClick={() => setRelease(record.reservation_id)}
-            >
-              {ru ? "Освободить имя" : "Release username"}
-            </button>
+            <>
+              <p className="text-sm" data-testid="release-hint">
+                {busy
+                  ? (ru ? "Дождитесь завершения запроса." : "Wait for the request to finish.")
+                  : (ru ? "Нажмите «Освободить имя», затем подтвердите действие. Вводить имя повторно не нужно."
+                        : "Choose “Release username”, then confirm. You don’t need to retype the name.")}
+              </p>
+              <button
+                type="button"
+                className="btn self-action"
+                disabled={busy}
+                data-testid="handle-release-btn"
+                onClick={() => setRelease(record.reservation_id)}
+              >
+                {ru ? "Освободить имя" : "Release username"}
+              </button>
+            </>
           )}
         </div>
       ))}
