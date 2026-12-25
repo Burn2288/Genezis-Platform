@@ -728,8 +728,8 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
             <>
               <p>
                 {ru
-                  ? "Удалить данные профиля? Аккаунт и имя пользователя сохранятся."
-                  : "Delete profile details? Your account and username will stay."}
+                  ? "Профиль сразу скроется. Связанное имя пользователя будет освобождено с периодом ожидания. Аккаунт сохранится. Удалить профиль?"
+                  : "The profile will be hidden immediately. Its linked username will enter a cooldown. Your account will remain. Delete profile?"}
               </p>
               <button
                 type="button"
