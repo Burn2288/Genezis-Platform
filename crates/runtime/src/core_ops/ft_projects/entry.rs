@@ -1,0 +1,477 @@
+//! Request-local FT owner read. Never populate the persisted entry ACL or metadata.
+use crate::{
+    authority::{
+        model::{Action, ResourceStatus, Scope},
+        policy,
+    },
+    byob::{
+        model::BindingStatus,
+        resources::{self, LiveResourceProvider, ResourceRecord},
+    },
+    core_ops::{
+        entry::{
+            EntryContext, EntryOutcome,
+            model::{EntryError, ResourceEntryMeta, ResourceKind, TriState},
+            operations,
+        },
+        home_projection,
+    },
+    identity::store::{DbUtc, IdentityUnitOfWork},
+    mfa::{MfaState, shared::VerifiedActor},
+};
+use serde_json::Value;
+
+fn denied() -> EntryError {
+    EntryError::forbidden("ENTRY_ADMIN_VIEW_FORBIDDEN")
+}
+
+// Private fields bind the proof to exactly one state, request and caller.
+pub(crate) struct OwnerRead<'a> {
+    state: &'a MfaState,
+    ctx: &'a EntryContext<'a>,
+    request: &'a Value,
+    meta: ResourceEntryMeta,
+}
+impl<'a> OwnerRead<'a> {
+    pub(crate) fn into_parts(
+        self,
+    ) -> (
+        &'a MfaState,
+        &'a EntryContext<'a>,
+        &'a Value,
+        ResourceEntryMeta,
+    ) {
+        (self.state, self.ctx, self.request, self.meta)
+    }
+}
+
+fn coordinates(request: &Value, tenant: &str) -> Result<String, EntryError> {
+    let scope = &request["scope"];
+    let input = &request["input"];
+    if !tenant.starts_with("ft-project-")
+        || scope["kind"] != "TENANT"
+        || scope["tenant_id"] != tenant
+        || input["view"] != "ADMIN"
+    {
+        return Err(denied());
+    }
+    let id = input["resource_id"]
+        .as_str()
+        .or_else(|| scope["resource_id"].as_str())
+        .ok_or_else(denied)?;
+    if id.is_empty() || scope["resource_id"].as_str().is_some_and(|r| r != id) {
+        return Err(denied());
+    }
+    Ok(id.into())
+}
+
+pub(crate) fn read(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    provider: &LiveResourceProvider,
+    ctx: &EntryContext<'_>,
+    request: &Value,
+) -> Result<EntryOutcome, EntryError> {
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    let id = coordinates(request, tenant)?;
+    let now = clock.value();
+    if !uow.matches_binding(clock.binding())
+        || actor.subject_id() != ctx.subject_id
+        || actor.audience() != ctx.audience_bot_id
+        || actor.bootstrap_nomination_id().is_some()
+        || ctx.session_expires_at_secs <= now.timestamp()
+    {
+        return Err(denied());
+    }
+    let scope = Scope::Resource {
+        project_id: tenant.into(),
+        resource_id: id.clone(),
+    };
+    policy::authorize(
+        &state.authority,
+        actor,
+        uow,
+        Action::ModerationRestrict,
+        &scope,
+        now,
+    )
+    .map_err(|_| denied())?;
+    let ctx = EntryContext {
+        now_secs: now.timestamp(),
+        ..ctx.clone()
+    };
+    let (record, evidence, community) = current(state, &ctx, tenant, &id)?;
+    let kind =
+        resources::observed_group_type(&state.byob, record, evidence, provider, actor, uow, now)
+            .map_err(|_| denied())?;
+    let meta = metadata(record, community, kind)?;
+    operations::personal_projection(OwnerRead {
+        state,
+        ctx: &ctx,
+        request,
+        meta,
+    })
+}
+
+fn current<'a>(
+    s: &'a MfaState,
+    ctx: &EntryContext<'_>,
+    tenant: &str,
+    id: &str,
+) -> Result<(&'a ResourceRecord, &'a str, &'a str), EntryError> {
+    let now = ctx.now_secs;
+    super::verify_personal(s, ctx.subject_id, tenant, ctx.audience_bot_id, now)
+        .map_err(|_| denied())?;
+    let scope = Scope::Resource {
+        project_id: tenant.into(),
+        resource_id: id.into(),
+    };
+    if !home_projection::subject_has_action(
+        &s.authority,
+        ctx.subject_id,
+        &scope,
+        Action::ModerationRestrict,
+        now,
+    ) {
+        return Err(denied());
+    }
+    let home = &s.ux_home.projects[tenant];
+    let setup = home.resource_setup.as_ref().ok_or_else(denied)?;
+    let cid = &home.community_id;
+    let a = s.authority.resources.get(id).ok_or_else(denied)?;
+    let m = s.management_ops.resources.get(id).ok_or_else(denied)?;
+    let evidence = m.evidence_id.as_deref().ok_or_else(denied)?;
+    if setup.primary_resource_id != id
+        || setup.community_id != *cid
+        || setup.resource_version != m.version
+        || s.ux_home.communities[cid].primary_resource_id.as_deref() != Some(id)
+        || a.id != id
+        || a.project_id != tenant
+        || a.status != ResourceStatus::Active
+        || m.tenant_id != tenant
+        || m.resource_id != id
+        || m.community_id != *cid
+        || m.role != "PRIMARY"
+        || m.resource_type != "GROUP"
+        || !matches!(m.state.as_str(), "ACTIVE" | "VERIFIED")
+        || s.management_ops
+            .resources
+            .values()
+            .filter(|r| r.tenant_id == tenant && r.role == "PRIMARY")
+            .count()
+            != 1
+    {
+        return Err(denied());
+    }
+    s.byob.validate_bindings().map_err(|_| denied())?;
+    let r = s.byob.resources.records.get(id).ok_or_else(denied)?;
+    let t = &r.target;
+    let b = s.byob.bindings.get(&t.binding_id).ok_or_else(denied)?;
+    let mirror = s
+        .management_ops
+        .bindings
+        .get(&t.binding_id)
+        .ok_or_else(denied)?;
+    if r.observed_at > now
+        || now >= r.control_expires_at
+        || !r.rights.is_administrator
+        || r.controller_subject_id != ctx.subject_id
+        || r.audience != ctx.audience_bot_id
+        || ctx.subject_id.strip_prefix("subj-tg-") != Some(r.provider_actor_id.as_str())
+        || r.provider_chat_id
+            .parse::<i64>()
+            .ok()
+            .is_none_or(|i| i >= 0 || i.to_string() != r.provider_chat_id)
+        || m.provider_chat_id.as_ref() != Some(&r.provider_chat_id)
+        || m.is_administrator != Some(true)
+        || m.can_invite_users != Some(r.rights.can_invite_users)
+        || t.resource_id != id
+        || t.project_id != tenant
+        || t.bot_id != b.bot_id
+        || t.binding_version != b.version
+        || t.binding_epoch != b.epoch
+        || b.status != BindingStatus::Active
+        || b.project_id != tenant
+        || b.primary_resource_id != id
+        || b.ownership_epoch != s.authority.projects[tenant].ownership_epoch
+        || b.audience != r.audience
+        || mirror.binding_id != b.id
+        || mirror.project_id != tenant
+        || mirror.primary_resource_id != id
+        || mirror.binding_state != "ACTIVE"
+        || mirror.bot_id != b.bot_id
+        || mirror.version != b.version
+        || mirror.binding_epoch != b.epoch
+        || mirror.credential_epoch != b.credential_epoch
+        || mirror.custody_receipt_id != b.custody_receipt_id
+    {
+        return Err(denied());
+    }
+    if s.entry
+        .policies
+        .get(id)
+        .is_some_and(|p| p.tenant_id != tenant || p.community_id != *cid || p.resource_id != id)
+        || s.entry.resource_meta.get(id).is_some_and(|p| {
+            p.tenant_id != tenant || p.resource_id != id || p.community_id.as_ref() != Some(cid)
+        })
+    {
+        return Err(denied());
+    }
+    // Episode and submission references are independently keyed. Reject
+    // inconsistent links before the shared reader follows any of them.
+    for ep in s
+        .entry
+        .episodes
+        .values()
+        .filter(|ep| ep.tenant_id == tenant && ep.resource_id == id)
+    {
+        if ep.community_id != *cid
+            || ep
+                .submission_id
+                .as_ref()
+                .and_then(|key| s.onboarding.submissions.get(key))
+                .is_some_and(|sub| {
+                    sub.tenant_id != tenant
+                        || sub.community_id != *cid
+                        || sub.subject_id != ep.subject_id
+                })
+        {
+            return Err(denied());
+        }
+    }
+    if s.entry
+        .guard_queries
+        .values()
+        .any(|q| q.tenant_id == tenant && q.resource_id == id && q.community_id != *cid)
+        || s.entry
+            .reminders
+            .values()
+            .any(|r| r.tenant_id == tenant && r.resource_id == id && r.community_id != *cid)
+    {
+        return Err(denied());
+    }
+    Ok((r, evidence, cid))
+}
+
+fn metadata(
+    r: &ResourceRecord,
+    community: &str,
+    kind: &str,
+) -> Result<ResourceEntryMeta, EntryError> {
+    let resource_kind = match kind {
+        "group" => ResourceKind::BasicGroup,
+        "supergroup" => ResourceKind::Supergroup,
+        _ => return Err(denied()),
+    };
+    Ok(ResourceEntryMeta {
+        resource_id: r.target.resource_id.clone(),
+        tenant_id: r.target.project_id.clone(),
+        community_id: Some(community.into()),
+        resource_kind,
+        bot_is_admin: r.rights.is_administrator,
+        can_invite_users: r.rights.can_invite_users,
+        can_restrict_members: r.rights.can_restrict_members,
+        guard_capable: TriState::Unknown,
+        guard_assigned: TriState::Unknown,
+        ..Default::default()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::authority::model::Resource;
+    use crate::core_ops::{
+        ft_projects::{Command, apply, personal},
+        home_projection::ResourceSetupRecord,
+    };
+    use serde_json::json;
+    const OWNER: &str = "subj-tg-42";
+    const RID: &str = "primary";
+    fn ctx() -> EntryContext<'static> {
+        EntryContext {
+            subject_id: OWNER,
+            session_id: "parent",
+            session_purpose: "STANDARD",
+            session_expires_at_secs: 400,
+            audience_bot_id: "bot-1",
+            locale: "ru",
+            correlation_id: "test",
+            now_secs: 20,
+            idempotency_key: None,
+            expected_version: None,
+            security_references: None,
+        }
+    }
+    fn fixture() -> (MfaState, String) {
+        let mut s = MfaState::default();
+        let (v, _) = apply(
+            &mut s,
+            OWNER,
+            Command::Create {
+                name: "Test".into(),
+                expected_version: 0,
+                idempotency_key: "first".into(),
+            },
+            10,
+        )
+        .unwrap();
+        let id = v["created_project_id"].as_str().unwrap().to_owned();
+        personal::remember_creation(&mut s, &id, OWNER, "session-42", "bot-1", 10).unwrap();
+        personal::activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        assert!(current(&s, &ctx(), &id, RID).is_err());
+        let h = s.ux_home.projects.get_mut(&id).unwrap();
+        let cid = h.community_id.clone();
+        h.resource_setup = Some(ResourceSetupRecord {
+            community_id: cid.clone(),
+            community_version: 1,
+            primary_resource_id: RID.into(),
+            resource_version: 2,
+        });
+        s.ux_home
+            .communities
+            .get_mut(&cid)
+            .unwrap()
+            .primary_resource_id = Some(RID.into());
+        s.authority.resources.insert(
+            RID.into(),
+            Resource {
+                id: RID.into(),
+                project_id: id.clone(),
+                version: 2,
+                status: ResourceStatus::Active,
+            },
+        );
+        s.management_ops.resources.insert(RID.into(),serde_json::from_value(json!({
+            "resource_id":RID,"tenant_id":id,"community_id":cid,"name":"Test","resource_type":"GROUP","kind":"UNVERIFIED_TELEGRAM",
+            "role":"PRIMARY","state":"ACTIVE","provider_chat_id":"-123","can_invite_users":true,"is_administrator":true,
+            "evidence_id":"evidence","guard_capability":"CAPABLE","guard_assignment":"UNASSIGNED",
+            "version":2,"created_at_secs":12,"updated_at_secs":15
+        })).unwrap());
+        s.byob.bindings.insert("binding".into(),serde_json::from_value(json!({
+            "id":"binding","project_id":id,"bot_id":"bot","primary_resource_id":RID,"version":2,"epoch":1,
+            "status":"ACTIVE","custody_receipt_id":"receipt","staged_by":OWNER,"audience":"bot-1",
+            "ownership_epoch":1,"created_at":13,"activated_at":15,"control_evidence_id":"evidence"
+        })).unwrap());
+        s.management_ops.bindings.insert("binding".into(),serde_json::from_value(json!({
+            "binding_id":"binding","project_id":id,"bot_id":"bot","primary_resource_id":RID,
+            "custody_receipt_id":"receipt","binding_state":"ACTIVE","binding_epoch":1,"credential_epoch":1,
+            "version":2,"rights":["is_administrator","can_invite_users"],"guard_capable":true,"guard_assigned":false,
+            "external_state":"OBSERVED_ONLY","created_at_secs":13,"updated_at_secs":15
+        })).unwrap());
+        s.byob.resources.records.insert(RID.into(),serde_json::from_value(json!({
+            "target":{"project_id":id,"binding_id":"binding","binding_version":2,"binding_epoch":1,
+                "bot_id":"bot","resource_id":RID,"resource_version":0},
+            "version":1,"provider_chat_id":"-123","provider_actor_id":"42","controller_subject_id":OWNER,
+            "audience":"bot-1","rights":{"is_administrator":true,"can_invite_users":true,
+                "can_restrict_members":false,"can_delete_messages":false,"can_post_messages":false},
+            "observed_at":14,"control_expires_at":314
+        })).unwrap());
+        (s, id)
+    }
+    #[test]
+    fn owner_projection_is_read_only_and_scoped() {
+        let (s, id) = fixture();
+        let ctx = ctx();
+        let before = serde_json::to_vec(&s).unwrap();
+        let (r, _, cid) = current(&s, &ctx, &id, RID).unwrap();
+        assert!(metadata(r, cid, "channel").is_err());
+        let request = json!({"request_id":"read","scope":{"kind":"TENANT","tenant_id":id},"input":{"resource_id":RID,"view":"ADMIN"}});
+        assert_eq!(coordinates(&request, &id).unwrap(), RID);
+        let meta = metadata(r, cid, "group").unwrap();
+        let out = operations::personal_projection(OwnerRead {
+            state: &s,
+            ctx: &ctx,
+            request: &request,
+            meta,
+        })
+        .unwrap();
+        assert!(!out.mutated);
+        let result = &out.envelope["result"];
+        assert_eq!(result["view"], "ADMIN");
+        assert_eq!(result["resource"]["resource_kind"], "BASIC_GROUP");
+        assert_eq!(result["resource"]["guard_assigned"], "UNKNOWN");
+        assert_eq!(result["permitted_actions"], json!([]));
+        assert!(result["policy"].is_null());
+        assert!(
+            operations::handle_entry_projection(
+                &s.authority,
+                &s.management_ops,
+                &s.onboarding,
+                &s.entry,
+                &ctx,
+                &request
+            )
+            .is_err()
+        );
+        assert_eq!(before, serde_json::to_vec(&s).unwrap());
+    }
+    #[test]
+    fn require_current_owner_resource_and_grant() {
+        let (mut s, id) = fixture();
+        let ctx = ctx();
+        assert!(
+            current(
+                &s,
+                &EntryContext {
+                    subject_id: "subj-tg-43",
+                    ..ctx.clone()
+                },
+                &id,
+                RID
+            )
+            .is_err()
+        );
+        assert!(current(&s, &ctx, &id, "other").is_err());
+        for now_secs in [13, 314] {
+            assert!(
+                current(
+                    &s,
+                    &EntryContext {
+                        now_secs,
+                        ..ctx.clone()
+                    },
+                    &id,
+                    RID
+                )
+                .is_err()
+            );
+        }
+        let request = json!({"scope":{"kind":"TENANT","tenant_id":id,"resource_id":"other"},"input":{"resource_id":RID,"view":"ADMIN"}});
+        assert!(coordinates(&request, &id).is_err());
+        assert!(coordinates(&request, "ft-project-other").is_err());
+        s.authority
+            .grants
+            .values_mut()
+            .next()
+            .unwrap()
+            .actions
+            .remove(&Action::ModerationRestrict);
+        assert!(current(&s, &ctx, &id, RID).is_err());
+    }
+    #[test]
+    fn group_evidence_and_legacy_claims() {
+        let (s, id) = fixture();
+        let (record, _, _) = current(&s, &ctx(), &id, RID).unwrap();
+        resources::check_entry_evidence_fixture(record);
+    }
+
+    #[test]
+    fn reject_mismatched_links() {
+        let (mut s, id) = fixture();
+        s.byob.bindings.get_mut("binding").unwrap().epoch += 1;
+        assert!(current(&s, &ctx(), &id, RID).is_err());
+        let (mut s, id) = fixture();
+        s.management_ops
+            .resources
+            .get_mut(RID)
+            .unwrap()
+            .community_id = "other".into();
+        assert!(current(&s, &ctx(), &id, RID).is_err());
+        let (mut s, id) = fixture();
+        s.management_ops.resources.get_mut(RID).unwrap().role = "SECONDARY".into();
+        assert!(current(&s, &ctx(), &id, RID).is_err());
+    }
+}

@@ -5583,6 +5583,32 @@ impl BrowserSessionService {
             security_references,
         };
 
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if self.environment == "pilot"
+            && child_id == "CR-04.entry.projection.v1"
+            && req_val.pointer("/input/view").and_then(Value::as_str) == Some("ADMIN")
+            && req_tenant_id.is_some_and(|id| super::ft_projects::is_personal_project(&locked.state, id))
+            && self.ft_operator_profile()?
+        {
+            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            let clock = uow.db_utc().await
+                .map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+            let ports = self.live_management.as_ref()
+                .ok_or(BrowserSessionError::Unavailable("LIVE_MANAGEMENT_PORTS_UNAVAILABLE"))?;
+            let result = super::ft_projects::entry::read(
+                &locked.state, &actor, &uow, &clock, &ports.provider, &ctx, req_val,
+            );
+            let _ = uow.rollback().await;
+            return Ok(match result {
+                Ok(outcome) => BrowserHttpOutcome::ok(outcome.envelope),
+                Err(err) => BrowserHttpOutcome {
+                    status: err.status,
+                    body: err.to_error_envelope(corr),
+                    set_cookies: Vec::new(),
+                },
+            });
+        }
+
         let dispatch_res =
             entry::dispatch_entry_contract(child_id, &mut locked.state, &ctx, req_val);
 
