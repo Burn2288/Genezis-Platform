@@ -223,7 +223,7 @@ const english = {
   "Статус учётной записи —": "Account status —",
   "подтверждена": "verified",
   "Последняя активность в приложении —": "Last activity in this app —",
-  "Введите имя из публичного профиля GENEZIS. Поиск по @username Telegram недоступен.": "Enter a public GENEZIS profile name. Telegram @username search is unavailable.",
+  "Введите имя или @адрес, указанный в публичном имени GENEZIS. Поиск по Telegram @username недоступен.": "Enter a name or @handle listed in a public GENEZIS name. Telegram @username search is unavailable.",
   "Введите Telegram ID целиком или укажите статус.": "Enter the full Telegram ID or a status.",
   "История обращений": "Ticket history",
   "Действия пользователя в журнале": "User actions in the audit log",
@@ -2488,6 +2488,7 @@ function UserActions({ subject }: { subject: string }) {
 
 type VerifiedUser = {
   display_name?: string;
+  public_handle?: string;
   staff_notes?: StaffNotes;
   tickets?: TicketPage;
   plans?: PlanPage;
@@ -2607,6 +2608,8 @@ function Directory({
   const { t, locale } = usePlatformText();
   const [search, setSearch] = useState("");
   const [byName, mode] = useState(false);
+  const invalidHandle = byName && search.trim().startsWith("@") &&
+    !/^@[a-zA-Z0-9_]{3,24}$/.test(search.trim());
   const [query, load] = useState({ q: "", offset: 0, name: false });
   const [page, set] = useState<Page<VerifiedUser>>();
   const [error, fail] = useState<TextKey | "">("");
@@ -2647,7 +2650,10 @@ function Directory({
             (offset + pageSize < data.total ? offset + pageSize : null) ||
           !data.items.every(validUser) ||
           (query.name && !data.items.every(u => typeof u.display_name === "string" &&
-            u.display_name.toLowerCase().includes(q.toLowerCase()))) ||
+            (q.startsWith("@")
+              ? u.public_handle === q.toLowerCase() && u.display_name.split(/\s+/).some(
+                  token => token.toLowerCase() === q.toLowerCase())
+              : u.display_name.toLowerCase().includes(q.toLowerCase())))) ||
           new Set(data.items.map((u) => u.subject_id)).size !==
             data.items.length
         )
@@ -2702,6 +2708,8 @@ function Directory({
           <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
           {query.name && selected.display_name && <p>{selected.display_name}</p>}
+          {query.name && q.startsWith("@") && selected.public_handle &&
+            <p>GENEZIS · {selected.public_handle}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
@@ -2777,15 +2785,15 @@ function Directory({
             className="at-box"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!busy && (!byName || search.trim())) go(search.trim(), 0, byName);
+              if (!busy && !invalidHandle && (!byName || search.trim())) go(search.trim(), 0, byName);
             }}
           >
             <label>
               <input type="checkbox" checked={byName} disabled={busy} onChange={e => mode(e.target.checked)} />
-              {locale === "ru" ? "По опубликованному имени" : "Search published names"}
+              {locale === "ru" ? "По опубликованному имени или @username GENEZIS" : "Search published names or GENEZIS @username"}
             </label>
             <label>
-              {byName ? (locale === "ru" ? "Имя профиля" : "Profile name") : t("Весь реестр · ID или статус")}
+              {byName ? (locale === "ru" ? "Имя профиля или точный @username" : "Profile name or exact @username") : t("Весь реестр · ID или статус")}
               <input
                 className="at-user-search"
                 placeholder={byName ? undefined : t("Действует, приостановлен, отозван")}
@@ -2797,9 +2805,12 @@ function Directory({
               />
             </label>
             <p>{byName
-              ? t("Введите имя из публичного профиля GENEZIS. Поиск по @username Telegram недоступен.")
+              ? t("Введите имя или @адрес, указанный в публичном имени GENEZIS. Поиск по Telegram @username недоступен.")
               : t("Введите Telegram ID целиком или укажите статус.")}</p>
-            <button disabled={busy || (byName && !search.trim())}>{t("Найти")}</button>
+            {invalidHandle && <p role="alert">{locale === "ru"
+              ? "После @ укажите от 3 до 24 латинских букв, цифр или знаков подчёркивания."
+              : "Use 3–24 letters (A–Z), digits or underscores after @."}</p>}
+            <button disabled={busy || invalidHandle || (byName && !search.trim())}>{t("Найти")}</button>
             {q && (
               <button type="button" disabled={busy} onClick={() => go("", 0, false)}>
                 {t("Сбросить поиск")}
