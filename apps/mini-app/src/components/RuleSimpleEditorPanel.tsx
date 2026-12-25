@@ -213,12 +213,17 @@ function phrase(value = ""): RulePredicate {
   return { op: "contains", field: "event.text", value };
 }
 
-function template(key: string): Pick<RuleSpec, "trigger" | "predicate" | "actions"> {
+function template(key: string, burstMinimum: number): Pick<RuleSpec, "trigger" | "predicate" | "actions"> {
   if (key === "spam" || key === "language" || key === "expression") return {
     trigger: "MESSAGE",
     predicate: key === "spam"
       ? { op: "any", args: [phrase("http://"), phrase("https://"), phrase("t.me/")] }
       : key === "expression" ? { op: "regex", field: "event.text", value: "" } : phrase(),
+    actions: [{ type: "review" }],
+  };
+  if (key === "newcomer") return {
+    trigger: "JOIN_OBSERVED",
+    predicate: { op: "eq", field: "subject.isNewcomer", value: true },
     actions: [{ type: "review" }],
   };
   if (key === "join") return {
@@ -231,7 +236,8 @@ function template(key: string): Pick<RuleSpec, "trigger" | "predicate" | "action
   };
   const args: RulePredicate[] = [
     { op: "eq", field: "fact.kind", value: "FLOOD_THRESHOLD_EXCEEDED" },
-    { op: "gt", field: "fact.count", value: 5 },
+    key === "burst" ? { op: "gte", field: "fact.count", value: burstMinimum }
+      : { op: "gt", field: "fact.count", value: 5 },
   ];
   if (key === "warn") args.push({ op: "eq", field: "fact.notificationEligible", value: true });
   return { trigger: "MODERATION_FACT", predicate: { op: "all", args },
@@ -249,6 +255,7 @@ export function RuleSimpleEditorPanel({
   const copy = COPY[locale];
 
   const [preset, choose] = useState("");
+  const [burstMinimum, setBurstMinimum] = useState(8);
   const ru = locale === "ru";
   const language = ru ? 0 : 1;
   const rows = simpleConditions(draftSpec) ?? [];
@@ -264,6 +271,12 @@ export function RuleSimpleEditorPanel({
     unknown
   >;
   const currentActionType = parseSimpleAction(firstActionRaw.type);
+  const flood = draftSpec.trigger === "MODERATION_FACT" && rows.some(row =>
+    row.field === "fact.kind" && row.op === "eq" && row.value === "FLOOD_THRESHOLD_EXCEEDED");
+  const threshold = rows.find(row => row.field === "fact.count" && (row.op === "gt" || row.op === "gte"));
+  const minimum = mode === "all" && typeof threshold?.value === "number"
+    ? Math.max(6, threshold.value + (threshold.op === "gt" ? 1 : 0)) : null;
+  const newcomer = rows.some(row => row.field === "subject.isNewcomer" && row.value === true);
   const currentRestrictSeconds =
     typeof firstActionRaw.durationSeconds === "number" &&
     Number.isFinite(firstActionRaw.durationSeconds)
@@ -350,21 +363,54 @@ export function RuleSimpleEditorPanel({
               <option value="language">{ru ? "Антимат — свой список слов и фраз" : "Profanity filter — custom phrases"}</option>
               <option value="expression">{ru ? "Фильтр выражений — на проверку" : "Expression filter — review"}</option>
               <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
-              <option value="join">{ru ? "Вступление — на проверку" : "Join — review"}</option>
+              <option value="newcomer">{ru ? "Защита новичков — проверить вступление" : "Newcomer protection — review join"}</option>
+              <option value="join">{ru ? "Всплеск вступлений — проверить каждый вход" : "Join surge — review each join"}</option>
+              <option value="burst">{ru ? "Всплеск сообщений — проверка по порогу" : "Message burst — review by count"}</option>
               <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
               <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
             </select>
           </label>
+          {preset === "burst" && <label className="field-group stack-xs">
+            {ru ? "Минимум сообщений одного автора за 10 секунд" : "Minimum messages from one sender in 10 seconds"}
+            <select className="select" disabled={disabled} data-testid="burst-minimum" value={burstMinimum}
+              onChange={e => setBurstMinimum(Number(e.target.value))}>
+              {Array.from({ length: 123 }, (_, i) => <option key={i} value={i + 6}>{i + 6}</option>)}
+            </select>
+          </label>}
+          {(preset === "burst" || preset === "join") && <small data-testid="surge-scope">
+            {ru ? "Общего счётчика группы нет. Правило проверяет отдельные события и не определяет массовую атаку."
+              : "There is no group-wide counter. The rule checks individual events and cannot detect a coordinated attack."}
+          </small>}
           {preset && <>
             <small>{ru ? "Шаблон заменит событие, условия и действие в черновике. Сохранение отдельно."
               : "This replaces the event, conditions and action in the draft. Save separately."}</small>
             <button type="button" disabled={disabled} className="btn" data-testid="apply-template"
-              onClick={() => { onChangeSpec({ ...draftSpec, ...template(preset) }); choose(""); }}>
+              onClick={() => { onChangeSpec({ ...draftSpec, ...template(preset, burstMinimum) }); choose(""); }}>
               {ru ? "Применить шаблон" : "Apply template"}
             </button>
           </>}
         </div>
       )}
+
+      {!isComplexPredicate && flood && <div className="card-subtle stack-xs" data-testid="flood-scope">
+        <strong>{ru ? "Антифлуд · один автор в этой группе" : "Flood control · one sender in this group"}</strong>
+        <p>{ru ? "Сервер считает новые сообщения за последние 10 секунд. Факт превышения появляется с шестого сообщения. Условия фильтруют готовые факты."
+          : "The server counts new messages over the last 10 seconds. A flood fact starts at the sixth message. Conditions filter existing facts."}</p>
+        {minimum !== null && <p>{minimum > 128
+          ? (ru ? "Порог недостижим. Максимум счётчика — 128." : "Threshold unreachable. The counter stops at 128.")
+          : (ru ? "Для этих условий нужно сообщений не меньше " : "Minimum messages required by these conditions: ") + minimum}</p>}
+        {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже без факта флуда."
+          : "Any condition can match on its own, even without a flood fact."}</p>}
+        {currentActionType === "warn" && <p>{ru
+          ? "Для предупреждения выбирайте все условия и разрешение на уведомление. Сервер проверяет лимит повторно перед отправкой."
+          : "For warnings require all conditions and notification eligibility. The server checks the limit again before sending."}</p>}
+      </div>}
+      {!isComplexPredicate && (newcomer || draftSpec.trigger === "JOIN_OBSERVED") &&
+        <small data-testid="join-scope">{newcomer
+          ? (ru ? "Признак новичка задаёт сервер. При неизвестной истории это условие не совпадёт."
+            : "The server supplies newcomer status. Unknown history does not match this condition.")
+          : (ru ? "Каждое наблюдаемое вступление проверяется отдельно. Частота входов группы не вычисляется."
+            : "Each observed join is checked separately. Group join frequency is unavailable.")}</small>}
 
       {/* Core Metadata */}
       <label className="field-group stack-xs" htmlFor="simple-rule-id-field">
