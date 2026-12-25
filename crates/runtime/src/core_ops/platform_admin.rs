@@ -152,6 +152,7 @@ impl Request {
             return Err(invalid);
         }
         let mutation = match op {
+            "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections" => false,
             "support" | "operations" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
@@ -176,7 +177,7 @@ impl Request {
             {
                 return Err(invalid);
             }
-        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry") && self.offset.is_some()) {
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry" | "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections") && self.offset.is_some()) {
             return Err(invalid);
         }
         for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
@@ -214,6 +215,42 @@ impl Request {
         Ok(mutation)
     }
 }
+
+// Object history carries only verified identifiers and recorded timestamps.
+// A 26th row indicates another page. No inferred actor for creation snapshots.
+const OBJECT_HISTORY_SQL: &str = r#"
+WITH access_check AS MATERIALIZED (
+    SELECT ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb) AS ctx,
+           $3::text::jsonb AS req
+)
+SELECT CASE WHEN ctx='denied' THEN 'denied'
+    WHEN (ctx::jsonb->'rights' ?& ARRAY['registry.read','audit.read']) IS NOT TRUE THEN 'denied'
+    ELSE (
+        SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.at_secs DESC,e.id,e.seq DESC),'[]'::jsonb)::text
+        FROM (
+            SELECT * FROM (
+                SELECT u.subject_id AS id, floor(extract(epoch FROM i.created_at))::bigint AS at_secs,
+                       NULL::bigint AS seq, NULL::text AS actor, NULL::text AS action
+                FROM dev10_identity.session caller
+                CROSS JOIN LATERAL ft_platform.verified_users(caller.audience) u
+                JOIN dev10_identity.internal_identity i ON i.id=u.subject_id
+                WHERE caller.id=$1 AND req->>'operation'='registrations'
+                UNION ALL
+                SELECT r.project_id,(r.p->>'created_at')::bigint,NULL,NULL,NULL
+                FROM dev11_mfa.state s CROSS JOIN LATERAL ft_platform.project_rows(s.payload) r
+                WHERE s.id='isolated-functional' AND req->>'operation'='project_creations'
+                UNION ALL
+                SELECT a.target,floor(extract(epoch FROM a.occurred_at))::bigint,a.seq,a.actor,a.operation
+                FROM ft_platform.audit a
+                WHERE (req->>'operation'='appointments' AND a.operation='grant')
+                   OR (req->>'operation'='rights_changes' AND a.operation IN ('change','suspend','resume','revoke'))
+            ) facts
+            WHERE at_secs BETWEEN 1 AND extract(epoch FROM statement_timestamp())
+            ORDER BY at_secs DESC,id,seq DESC LIMIT 26 OFFSET coalesce((req->>'offset')::bigint,0)
+        ) e
+    ) END
+FROM access_check
+"#;
 
 // Audit predicates select records only. Authority comes from the same locked
 // platform context as browse. Apply the half-open UTC window before pagination.
@@ -749,12 +786,14 @@ impl BrowserSessionService {
                 .map(|q| format!("subj-tg-{q}"));
             let payload = if let Some(id) = &exact {
                 json!({"operation":"users","q":id,"offset":0,"limit":1}).to_string()
-            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations") {
+            } else if matches!(req.operation.as_str(), "bots" | "support" | "resource_registry" | "operations" | "connections") {
                 json!({"operation":"context"}).to_string()
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
-            let query = if req.operation == "overview" {
+            let query = if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
+                OBJECT_HISTORY_SQL
+            } else if req.operation == "overview" {
                 OVERVIEW_SQL
             } else if req.operation == "audit" && (req.audit_actor.is_some() || req.audit_target.is_some()
                 || req.from_secs.is_some() || req.until_secs.is_some()) {
@@ -876,6 +915,31 @@ impl BrowserSessionService {
                     let visible = platform::available(&locked.state, &session.subject_id, now, &value);
                     value["support_available"] = json!(visible);
                 }
+            }
+            if req.operation == "connections" {
+                if value["subject_id"].as_str() != Some(session.subject_id.as_str())
+                    || !value["rights"].as_array().is_some_and(|rights|
+                        ["registry.read", "audit.read"].iter().all(|cap| rights.iter().any(|r| r == *cap)))
+                {
+                    return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
+                }
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                let state = &locked.state;
+                let resources: std::collections::BTreeSet<_> = registry_resources(state)
+                    .map(|(r, _)| (&r.tenant_id, &r.resource_id)).collect();
+                let mut rows = Vec::new();
+                for (b, mirror) in registry_bindings(state, &session.subject_id, now, None) {
+                    if !resources.contains(&(&b.project_id, &b.primary_resource_id))
+                        || !matches!(registry_binding_status(state, b, mirror), "ACTIVE" | "DISABLED")
+                    { continue; }
+                    if let Some(at) = b.activated_at.filter(|t| b.created_at > 0 && *t >= b.created_at && *t <= now) {
+                        rows.push((std::cmp::Reverse(at), &b.id, &b.project_id, &b.primary_resource_id));
+                    }
+                }
+                rows.sort_unstable();
+                value = Value::Array(rows.into_iter().skip(req.offset.unwrap_or(0) as usize).take(26)
+                    .map(|(at, _, project, id)| json!({"id":id,"project":project,"at_secs":at.0}))
+                    .collect());
             }
             if req.operation == "operations" {
                 value = operation_registry(&locked.state, &session.subject_id, &req, &value)?;
