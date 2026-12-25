@@ -280,7 +280,7 @@ function SupportSchedule({tenant, community, disabled}: {
 
   const label = ru ? "График поддержки" : "Support hours";
   return (
-    <section data-testid="support-schedule" aria-label={label} style={{overflowWrap:"anywhere"}}>
+    <section className="at-schedule" data-testid="support-schedule" aria-label={label}>
       <button className="at-link" data-testid="support-schedule-open"
         type="button" disabled={disabled || state === "loading"} onClick={() => void read()}>
         {state === "failed" ? (ru ? "Повторить загрузку графика" : "Retry loading hours") : label}
@@ -293,7 +293,7 @@ function SupportSchedule({tenant, community, disabled}: {
           <p>{ru ? "Не удалось получить график. Нажмите ещё раз." : "Could not load hours. Tap again to retry."}</p>
         )}
         {typeof state === "object" && (
-          <div className="at-box">
+          <div className="at-hours">
             <strong>{state.available_now
               ? (ru ? "Сейчас на связи" : "Available now")
               : (ru ? "Сейчас вне рабочего времени" : "Outside support hours")}</strong>

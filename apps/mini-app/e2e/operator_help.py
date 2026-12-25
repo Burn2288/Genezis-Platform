@@ -315,6 +315,9 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 draft.fill('Черновик без отправки')
             expect(schedule).to_be_visible()
             expect(schedule.get_by_test_id('support-schedule-open')).to_be_visible()
+            box = opener.bounding_box()
+            assert box['height'] >= 48 and abs(box['width'] - schedule.bounding_box()['width']) <= 1
+            assert opener.evaluate("el => parseFloat(getComputedStyle(el).columnGap) >= 8")
             expect(schedule).not_to_contain_text(live_label)
             check_source()
             assert not availability

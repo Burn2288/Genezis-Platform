@@ -100,6 +100,7 @@
   color: white;
 }
 .atlas :is(main, header) > button,
+.at-schedule > button,
 .at-box button,
 .at-hero button,
 .atlas nav button {
@@ -118,6 +119,7 @@
   color: #3729b1;
 }
 .atlas main > .at-link,
+.atlas .at-schedule > .at-link,
 .atlas header > .at-back {
   background: var(--bg-surface);
   color: inherit;
@@ -126,6 +128,28 @@
   justify-content: space-between;
   padding: 10px 16px;
   min-height: 56px;
+}
+.at-schedule {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atlas .at-schedule > .at-link {
+  width: 100%;
+  gap: 12px;
+  text-align: start;
+}
+.at-schedule > [role="status"]:not(:empty) {
+  padding: 0 16px 16px;
+  color: var(--ink-secondary);
+}
+.at-schedule p {
+  margin: 0;
+}
+.at-schedule .at-hours {
+  display: grid;
+  gap: 6px;
 }
 .atlas header > .at-back {
   min-height: 44px;
