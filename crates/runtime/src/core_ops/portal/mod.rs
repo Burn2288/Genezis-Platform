@@ -679,7 +679,11 @@ pub fn handle_portal_projection(
             t.tenant_id == tenant_id
                 && (has_support_team || has_op_read || t.author_subject_id == ctx.subject_id)
         })
-        .map(|t| support_ticket_to_wire(t, has_support_team || has_op_read))
+        .map(|t| {
+            let show_notes =
+                (has_support_team || has_op_read) && t.author_subject_id != ctx.subject_id;
+            support_ticket_to_wire(t, show_notes)
+        })
         .collect();
 
     let appealable_restrictions: Vec<Value> = portal
