@@ -1965,6 +1965,25 @@ impl DurableWorkerService {
             let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
             let processed=consumers::process(&mut locked.state.event_inbox,&context,&received.event_id,2,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_CONSUMER_DENIED"))?;
             let count=processed.applied.len();
+            // Restricted membership is an observation, not a Present/Absent rule input.
+            let source = locked.state.event_inbox.records.get(&received.event_id)
+                .ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_EVENT_MISSING"))?;
+            if matches!(&source.update, SyntheticUpdate::MembershipSnapshot {
+                membership: MembershipStatus::Restricted, ..
+            }) {
+                context.ensure_for(&source.coordinates,&uow,&clock).map_err(map_mfa_error)?;
+                if source.quarantined || source.event_id != received.event_id
+                    || Some(source.update.update_id()) != update_id {
+                    return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_OBSERVATION_MISMATCH"));
+                }
+                let (_,receipt) = self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_OBSERVATION_COMMIT").await?;
+                receipts.push(receipt);
+                let mut out=live_policy_outcome("MEMBERSHIP_OBSERVED",receipts,self.external_effects_enabled);
+                out.consumer_applied_count=count;
+                out.provider_update_id=update_id;
+                out.inbox_event_id=Some(received.event_id);
+                return Ok(out)
+            }
             let ad=LiveRulesContext::new(&batch,&self.custody);
             let input=save_live_input(&mut locked.state,&actor,&uow,&ad,&received.event_id,&clock).map_err(map_mfa_error)?;
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INPUT_COMMIT").await?;receipts.push(receipt);(input,count)
