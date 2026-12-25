@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { callContract, newRequestId } from "../api/client";
+import { callContract, isApiError, newRequestId } from "../api/client";
 import {
   decideOpJit, openOpCase, requestOpJit, revokeOpJit,
   type OpCaseWire, type OpJitDecision, type OpJitGrantWire,
@@ -70,8 +70,9 @@ function Lifetime({ grant, server, received, ru }: {
 }
 
 export function PlatformOp({ project, resource }: { project: string; resource: string }) {
-  const { subjectId } = useSession();
-  return subjectId ? <Panel key={subjectId} subject={subjectId} project={project} resource={resource} /> : null;
+  const { authenticated, sessionId, subjectId } = useSession();
+  return authenticated && sessionId && subjectId ?
+    <Panel key={JSON.stringify([sessionId, subjectId, project, resource])} subject={subjectId} project={project} resource={resource} /> : null;
 }
 
 function Panel({ subject, project, resource }: { subject: string; project: string; resource: string }) {
@@ -79,7 +80,7 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
   const ru = locale === "ru";
   const [data, set] = useState<Workspace>();
   const [busy, wait] = useState(false);
-  const [error, fail] = useState(false);
+  const [error, fail] = useState<"denied" | "unknown">();
   const [ticket, select] = useState("");
   const [reason, edit] = useState("");
   const [review, confirm] = useState<{ id: string; decision: OpJitDecision }>();
@@ -94,7 +95,7 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
     notify("");
     wait(true);
     set(undefined);
-    fail(false);
+    fail(undefined);
     confirm(undefined);
     try {
       if (write) await write();
@@ -107,8 +108,10 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
       if (check) notify(check(result));
       mark(performance.now());
       set(result);
-    } catch {
-      fail(true);
+    } catch (err) {
+      select("");
+      edit("");
+      fail(isApiError(err) && (err.httpStatus === 401 || err.httpStatus === 403) ? "denied" : "unknown");
     } finally {
       pending.current = false;
       wait(false);
@@ -176,7 +179,10 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
       {data ? (ru ? "Обновить случаи OP" : "Refresh OP cases") : (ru ? "Диагностические случаи OP" : "OP diagnostic cases")}
     </button>
     {busy && <p role="status">{ru ? "Проверяем доступ…" : "Checking access…"}</p>}
-    {error && <p role="alert">{ru ? "Данные OP не подтверждены. Проверьте права и обновите список перед повторным действием." : "OP data unavailable. Check permissions and reload before retrying."}</p>}
+    {error === "denied" && <p role="alert">{ru
+      ? "Доступ OP не подтверждён. Требуются отдельная сессия OP с FIDO2 и полномочия для проекта. Перед повторным действием проверьте состояние случая."
+      : "OP access could not be verified. A separate OP session with FIDO2 and project permissions are required. Check the case before retrying."}</p>}
+    {error === "unknown" && <p role="alert">{ru ? "Данные OP не подтверждены. Проверьте права и обновите список перед повторным действием." : "OP data unavailable. Check permissions and reload before retrying."}</p>}
     {data && notice && <p role="status">{notice}</p>}
     {data && <>
       <button type="button" onClick={() => { set(undefined); confirm(undefined); edit(""); }}>{ru ? "Скрыть случаи" : "Hide cases"}</button>

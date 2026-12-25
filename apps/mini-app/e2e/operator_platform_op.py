@@ -110,7 +110,10 @@ with sync_playwright() as pw:
     expect(page.get_by_text('j2 · other · DENIED')).to_be_visible()
     denied = True
     click('Обновить случаи OP')
-    expect(page.get_by_role('alert').first).to_be_visible()
+    expect(page.get_by_role('alert').filter(has_text='Доступ OP не подтверждён')).to_be_visible()
+    expect(page.get_by_label('Причина диагностики')).to_have_count(0)
+    expect(page.get_by_role('button', name='Открыть случай')).to_have_count(0)
+    expect(page.get_by_role('button', name='Одобрить')).to_have_count(0)
     expect(page.get_by_text('j2 · other · DENIED')).to_have_count(0)
     assert len(writes) == 3
     browser.close()
