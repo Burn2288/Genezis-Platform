@@ -38,6 +38,14 @@ def serve(route):
     calls.append(op)
     matches = rows if not body.get('q') else [
         row for row in rows if row['subject_id'] == 'subj-tg-' + body['q']]
+    if 'plans_offset' in body:
+        assert body['q'] == telegram_id and body['plans_offset'] == 0
+        assert set(body) == {'request_id', 'operation', 'q', 'offset', 'limit', 'plans_offset'}
+        items = [dict(project_id='own', name='Дом', tier='PRO', default_plan=False,
+                      rules=[3, 20], resources=[0, 10], exports=[1, 20]),
+                 dict(project_id='second', name='Сад', tier='FREE', default_plan=True,
+                      rules=[4, 2], resources=[0, 2], exports=None)] if show_plans else []
+        matches = [dict(matches[0], plans=dict(offset=0, next_offset=None, items=items))]
     if 'links_offset' in body:
         assert op == 'users' and body['q'] == telegram_id and body['links_offset'] == 0
         assert body['limit'] == 1 and body['offset'] == 0
@@ -73,6 +81,18 @@ with sync_playwright() as pw:
     page.locator('button.at-link').filter(has_text=telegram_id).first.click()
     expect(page.get_by_text('Telegram ID · ' + telegram_id)).to_be_visible()
     expect(page.get_by_text('Клуб · other · Модератор')).to_be_visible()
+    show_plans = True
+    plans = page.get_by_role('region', name='Тарифы и лимиты')
+    plans.get_by_role('button').click()
+    for label in ['Действующий тариф — PRO', 'Тариф по умолчанию — FREE', 'Правила — 3 / 20',
+                  'Правила — 4 / 2', 'Ресурсы — 0 / 10', 'Экспорт за сутки — 1 / 20',
+                  'Экспорт за сутки — нет данных']:
+        expect(plans.get_by_text(label, exact=True)).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    show_plans = False
+    plans.get_by_role('button').click()
+    expect(plans.get_by_text('Нет доступных сведений о тарифах.')).to_be_visible()
+    expect(plans.locator('article')).to_have_count(0)
     page.get_by_role('button', name='Связанные боты и группы').click()
     links = page.get_by_role('region', name='Связанные боты и группы')
     expect(links.get_by_text('Бот · 123456')).to_be_visible()
@@ -82,4 +102,4 @@ with sync_playwright() as pw:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert set(calls) == {'context', 'list', 'users'}
     browser.close()
-    print('PASS linked bot and group, Telegram ID, membership, missing data, 320px')
+    print('PASS project plans, quotas, unavailable, linked bot and group, Telegram ID, membership, missing data, 320px')
