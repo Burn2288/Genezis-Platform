@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 
+import { activeFactors } from "../api/personalFactors";
+
 const scope = { kind: "GLOBAL_OWNER" };
 const command_id = "CR-16.handle.reissue.review.v1";
 type Item = {
@@ -33,12 +35,12 @@ type Request = {
   input: { reservation_id: string; generation: number; decision: Decision; reason_code: string };
 };
 type Assurance = {
-  challenge_id?: string; expires_at: string | number; next_action: string; reference_id?: string;
+  intent_id?: string; state?: string; challenge_id?: string; expires_at: string | number; next_action: string; reference_id?: string;
   proof_id?: string; approval_id?: string; approval_status?: string;
 };
-type Pending = { request: Request; challenge: string; expires: number; proof?: string; approval?: string };
+type Pending = { intent: string; factors: string[]; request: Request; challenge: string; expires: number; proof?: string; approval?: string };
 
-function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void }) {
+function Review({ project, item, ru, done }: { project: string; item: Item; ru: boolean; done: () => void }) {
   const [pending, setPending] = useState<Pending>();
   const [busy, wait] = useState(false);
   const [error, fail] = useState(false);
@@ -77,9 +79,13 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
         done();
         return;
       }
+      const factors = (await activeFactors(project, signal)).map(f => f.factor_id);
+      const factor_id = String(form.get("factor") ?? "");
+      if (signal.aborted || !factors.length || (pending && (Date.now() >= pending.expires ||
+          !pending.factors.includes(factor_id) || !factors.includes(factor_id)))) throw Error();
       const input = pending ? {
         command_id, request, op: "prove", challenge_id: pending.challenge,
-        factor_id: String(form.get("factor")).trim(), credential: form.get("credential"),
+        factor_id, credential: form.get("credential"),
       } : { command_id, request, op: "confirm" };
       const request_id = newRequestId("review-auth");
       const response = await callContract<Assurance>("CR-14.assurance.establish.v1",
@@ -88,10 +94,10 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
       const r = response.result;
       const expires = typeof r.expires_at === "number" ? r.expires_at * 1000 : Date.parse(r.expires_at);
       if (response.request_id !== request_id || !(expires > Date.now())) throw Error();
-      if (!pending && r.next_action === "PROVE" && valid(r.challenge_id))
-        setPending({ request, expires, challenge: r.challenge_id });
+      if (!pending && r.next_action === "PROVE" && valid(r.challenge_id) && valid(r.intent_id))
+        setPending({ request, intent: r.intent_id, factors, expires, challenge: r.challenge_id });
       else if (pending && r.next_action === "APPROVE" && r.approval_status === "PENDING" &&
-        valid(r.approval_id) && valid(r.proof_id) && r.reference_id === r.proof_id)
+        r.intent_id === pending.intent && r.state === "ACTIVE" && valid(r.approval_id) && valid(r.proof_id) && r.reference_id === r.proof_id)
         setPending({ ...pending, expires, proof: r.proof_id, approval: r.approval_id });
       else throw Error();
     } catch {
@@ -117,9 +123,15 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
     </> : <>
       <strong>{pending.request.input.decision === "APPROVE" ? (ru ? "Разрешить" : "Approve")
         : (ru ? "Отклонить" : "Reject")} · {pending.request.input.reason_code}</strong>
-      {pending.approval ? <p>{ru ? "Отправьте решение после независимого одобрения." : "Submit after independent approval."}</p>
+      {pending.approval ? <>
+        <span>{ru ? "ID действия" : "Intent ID"} <code>{pending.intent}</code></span>
+        <span>{ru ? "ID запроса" : "Approval ID"} <code>{pending.approval}</code></span>
+        <p>{ru ? "Отправьте решение после независимого одобрения." : "Submit after independent approval."}</p></>
         : <>
-          <label>{ru ? "Идентификатор фактора" : "Factor ID"}<input required name="factor" disabled={busy} /></label>
+          <label>{ru ? "Идентификатор фактора" : "Factor ID"}<select required name="factor" disabled={busy} defaultValue="">
+            <option value="" disabled>{ru ? "Выберите активный фактор" : "Select an active factor"}</option>
+            {pending.factors.map(id => <option key={id} value={id}>{id}</option>)}
+          </select></label>
           <label>{ru ? "Код подтверждения" : "Confirmation code"}
             <input name="credential" required type="password" autoComplete="one-time-code" disabled={busy} />
           </label>
@@ -132,7 +144,9 @@ function Review({ item, ru, done }: { item: Item; ru: boolean; done: () => void 
   </form>;
 }
 
-export function HandleReview({ ru, review = false }: { ru: boolean; review?: boolean }) {
+export function HandleReview({ ru, review = false, project }: { ru: boolean } & (
+  { review?: false; project?: never } | { review: true; project: string }
+)) {
   const view = review ? "REVIEW_QUEUE" : "OWN_STATUS";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<{ cursor?: string }>({});
@@ -165,7 +179,9 @@ export function HandleReview({ ru, review = false }: { ru: boolean; review?: boo
       : (ru ? "Состояние моих имён" : "My username status")}</summary>
     {saved && <p role="status">{ru ? "Решение сохранено." : "Decision saved."}</p>}
     {open && <div className="stack-sm">
-      {page === undefined ? (ru ? "Загрузка…" : "Loading…") : !page ? (ru ? "Список недоступен." : "List unavailable.")
+      {page === undefined ? (ru ? "Загрузка…" : "Loading…") : !page ? (review
+          ? (ru ? "Сервер не подтвердил доступ к очереди. Решение недоступно." : "Queue access unconfirmed. Review unavailable.")
+          : (ru ? "Список недоступен." : "List unavailable."))
         : !page.items.length ? (ru ? "Список пуст." : "No entries.") : page.items.map(h =>
           <article key={h.reservation_id + "/" + h.version} className="stack-sm">
             <strong>@{h.normalized_handle}</strong>
@@ -175,11 +191,52 @@ export function HandleReview({ ru, review = false }: { ru: boolean; review?: boo
               {h.review_state === "REJECTED" ? (ru ? "Отклонено" : "Rejected") :
                 h.review_state === "APPROVED" ? (ru ? "Повторная выдача разрешена" : "Eligible for reissue")
                 : (ru ? "Ожидает решения" : "Awaiting decision")}
-              {review && <Review item={h} ru={ru} done={() => { setSaved(true); setQuery({}); }} />}
+              {review && project && <Review project={project} item={h} ru={ru} done={() => { setSaved(true); setQuery({}); }} />}
             </>}
           </article>)}
       {page?.next_cursor && <button onClick={() => setQuery({ cursor: page.next_cursor! })}>{ru ? "Далее" : "Next"}</button>}
       <button disabled={page === undefined} onClick={() => { setQuery({}); setSaved(false); }}>{ru ? "Обновить список" : "Refresh list"}</button>
     </div>}
   </details>;
+}
+
+// No credential collection, device enrollment or review grant on this path.
+export function ProfileConfirmation({ project, ru, canReview }: {
+  project: string; ru: boolean; canReview: boolean;
+}) {
+  const t = (r: string, e: string) => ru ? r : e;
+  const [count, setCount] = useState<number | null>();
+  const [busy, setBusy] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+  async function check() {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setCount(undefined);
+    try {
+      const rows = await activeFactors(project, controller.signal);
+      if (!controller.signal.aborted) setCount(rows.length);
+    } catch {
+      if (!controller.signal.aborted) setCount(null);
+    } finally {
+      active.current = null;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  return <section className="card stack-sm" data-testid="profile-confirmation">
+    <h2>{t("Подтверждение чувствительных действий", "Sensitive action verification")}</h2>
+    <button type="button" className="btn-secondary" disabled={busy} onClick={() => void check()}>
+      {t("Проверить доступные факторы", "Check available factors")}
+    </button>
+    <p role="status">{busy ? t("Проверяем…", "Checking…") : count === null
+      ? t("Список факторов недоступен. Проверьте доступ к проекту.", "Cannot load factors. Check project access.")
+      : count === 0 ? t("Нет активного фактора. Для первого фактора нужен отдельный допуск.",
+        "No active factor. First enrollment requires separate authorization.")
+      : count === undefined ? t("Для подтверждения нужен ранее подключённый фактор.", "An existing factor is required.")
+      : t("Активных факторов — ", "Active factors — ") + count +
+        t(". Действие подтверждается отдельно.", ". Each action requires separate verification.")}</p>
+    {canReview && !!count && <HandleReview review project={project} ru={ru} />}
+  </section>;
 }

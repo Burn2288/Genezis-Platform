@@ -1,4 +1,4 @@
-import { HandleReview, releaseOwnHandle } from "../components/HandleReview";
+import { HandleReview, ProfileConfirmation, releaseOwnHandle } from "../components/HandleReview";
 import { ProfileExport } from "../components/ProfileExport";
 /**
  * DEV-36 S3 Voluntary Profile & Global Handle Registry Workspace (`/app/profile`).
@@ -299,6 +299,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
   const canExport = !privacyOnly && (home.hasPermittedAction("data.export") || data?.permitted_actions.includes("data.export"));
   const canPlan = !privacyOnly && data?.permitted_actions.includes("portal.plan.read");
   const canView = !privacyOnly && data?.permitted_actions.includes("portal.profile.visible");
+  const canReview = home.hasPermittedAction("portal.handle.reissue") ||
+    data?.permitted_actions.includes("portal.handle.reissue") === true;
   const canHandle = !privacyOnly && data?.permitted_actions.includes("portal.handle.self");
   return (
     <section
@@ -441,9 +443,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             />
           )}
           {data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
-          {data && !privacyOnly && (home.hasPermittedAction("portal.handle.reissue") ||
-            data.permitted_actions.includes("portal.handle.reissue")) &&
-            <HandleReview review ru={locale === "ru"} />}
+          {data && !privacyOnly && (canProfile || canReview) &&
+            <ProfileConfirmation key={JSON.stringify([session.sessionKey, subjectId, tenant, data.state_version])}
+              project={tenant} ru={locale === "ru"} canReview={canReview} />}
           {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
             <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
