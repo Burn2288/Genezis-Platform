@@ -431,6 +431,20 @@ mod tests {
         assert_eq!(result["view"], "ADMIN");
         assert_eq!(result["resource"]["resource_kind"], "BASIC_GROUP");
         assert_eq!(result["resource"]["guard_assigned"], "UNKNOWN");
+        assert_eq!(result["resource"]["can_invite_users"], true);
+        assert_eq!(result["resource"]["can_restrict_members"], false);
+        let settings = &result["entry_settings"];
+        assert_eq!(settings["observation"], json!({
+            "resource_id": RID, "observed_at": 14, "expires_at": 314, "server_time": 20
+        }));
+        assert_eq!(settings["strict_available"], false);
+        assert_eq!(settings["strict_blockers"], json!(["SUPERGROUP", "GUARD_CAPABLE", "GUARD_ASSIGNED"]));
+        let mut mismatched = metadata(r, cid, "supergroup").unwrap();
+        mismatched.can_restrict_members = true;
+        let rejected = operations::personal_projection(OwnerRead {
+            state: &s, ctx: &ctx, request: &request, meta: mismatched,
+        }).unwrap();
+        assert_eq!(rejected.envelope["result"]["entry_settings"]["blocked"], "OBSERVATION");
         assert_eq!(result["permitted_actions"], json!([]));
         assert!(result["policy"].is_null());
         assert!(

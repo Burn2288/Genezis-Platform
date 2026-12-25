@@ -11,10 +11,40 @@ type Props = { data: EntryProjectionResult; refresh: () => void; disabled?: bool
 
 export function EntryModeSettings({ data, refresh, disabled }: Props) {
   const { subjectId, sessionId, operatorUI } = useSession();
-  const en = useI18n().locale === "en";
+  const { locale, formatUtcDateTime } = useI18n();
+  const en = locale === "en";
   const t = (ru: string, english: string) => en ? english : ru;
   const settings = data.entry_settings;
+  const check = settings?.observation;
+  const [expired, expire] = useState<typeof check>();
+  useEffect(() => {
+    if (!check) return;
+    const timer = window.setTimeout(() => expire(check), (check.expires_at - check.server_time) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [check]);
   if (!settings) return null;
+  const resource = data.resource;
+  if (!check || expired === check || check.resource_id !== resource.resource_id ||
+      check.resource_id !== data.metadata.resource_id || resource.tenant_id !== data.metadata.tenant_id ||
+      ![check.observed_at, check.server_time, check.expires_at].every(Number.isSafeInteger) ||
+      check.observed_at > check.server_time || check.server_time >= check.expires_at) {
+    return <div role="status">
+      <p>{t("Для этой группы нет действующей проверки. Повторно проверьте права бота и обновите сведения.",
+        "No current check for this group. Verify bot permissions again and refresh.")}</p>
+      <button type="button" disabled={disabled} onClick={refresh}>{t("Обновить сведения", "Refresh saved results")}</button>
+    </div>;
+  }
+  const status = (value: boolean | string) => value === true || value === "TRUE" ? t("Да", "Yes")
+    : value === false || value === "FALSE" ? t("Нет", "No") : t("Не подтверждено", "Unconfirmed");
+  const date = (seconds: number) => formatUtcDateTime(new Date(seconds * 1000).toISOString());
+  const blockers: Record<string, string> = {
+    SUPERGROUP: t("Нужна супергруппа.", "A supergroup is required."),
+    ADMIN: t("Нужны права администратора.", "Administrator rights are required."),
+    INVITE: t("Разрешите боту приглашать участников.", "Allow the bot to invite members."),
+    DEGRADED: t("Защита группы работает с ограничениями.", "Group protection is degraded."),
+    GUARD_CAPABLE: t("Возможности защитного бота не подтверждены.", "Guard capabilities are unconfirmed."),
+    GUARD_ASSIGNED: t("Назначение защитного бота не подтверждено.", "Guard assignment is unconfirmed."),
+  };
   const reasons: Record<string, string> = {
     COMMUNITY: t("Сначала завершите настройку сообщества.", "Complete community setup first."),
     RULES: t("Сначала опубликуйте правила сообщества.", "Publish the community rules first."),
@@ -27,10 +57,20 @@ export function EntryModeSettings({ data, refresh, disabled }: Props) {
       "На оформление даётся 7 дней. Сохранение черновика заново отсчитывает 7 дней. Срок назначает сервер.",
       "Applications expire after 7 days. Saving a draft restarts the 7-day period. The server sets the deadline.",
     )}</p>}
-    {!settings.strict_available && <p>{data.resource.resource_kind === "BASIC_GROUP"
-      ? t("Строгий режим требует супергруппу.", "Strict entry requires a supergroup.")
-      : t("Для строгого режима подтвердите права администратора и приглашения, а также назначение защитного бота.",
-          "Strict entry requires verified administrator and invite permissions and an assigned guard bot.")}</p>}
+    <strong>{t("Права бота в выбранной группе", "Bot permissions in the selected group")}</strong>
+    <p>{t("Последняя серверная проверка", "Last server check")} · {date(check.observed_at)}.
+      {" "}{t("Действует до", "Valid until")} {date(check.expires_at)}.</p>
+    <ul>
+      <li>{t("Администратор", "Administrator")} — {status(resource.bot_is_admin)}</li>
+      <li>{t("Приглашение участников", "Invite members")} — {status(resource.can_invite_users)}</li>
+      <li>{t("Ограничение участников", "Restrict members")} — {status(resource.can_restrict_members)}</li>
+      <li>{t("Защитный бот назначен", "Guard assigned")} — {status(resource.guard_assigned)}</li>
+    </ul>
+    {!settings.strict_available && <div>
+      <strong>{t("Строгий режим недоступен", "Strict entry unavailable")}</strong>
+      <ul>{settings.strict_blockers?.map(code => <li key={code}>{blockers[code] ??
+        t("Требуется повторная проверка.", "Verify permissions again.")}</li>)}</ul>
+    </div>}
     {settings.blocked || !config || !operatorUI || !subjectId ||
       !version(config.resource_version) || !version(config.expected_policy_revision) ||
       !Array.isArray(config.initial_space_ids) || !config.name?.trim()

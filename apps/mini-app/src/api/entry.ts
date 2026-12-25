@@ -179,6 +179,13 @@ export interface EntryProjectionResult {
   readonly entry_settings?: {
     readonly draft_ttl_seconds: number;
     readonly strict_available: boolean;
+    readonly strict_blockers?: readonly string[];
+    readonly observation?: {
+      readonly resource_id: string;
+      readonly observed_at: number;
+      readonly expires_at: number;
+      readonly server_time: number;
+    };
     readonly blocked?: string;
     readonly configure?: {
       readonly name: string;

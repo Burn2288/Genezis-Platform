@@ -29,13 +29,15 @@ fn inc(n: u64) -> Result<u64, EntryError> {
     n.checked_add(1).ok_or_else(conflict)
 }
 
-fn strict(meta: &ResourceEntryMeta) -> bool {
-    meta.resource_kind == ResourceKind::Supergroup
-        && meta.bot_is_admin
-        && meta.can_invite_users
-        && !meta.degraded
-        && meta.guard_capable == TriState::True
-        && meta.guard_assigned == TriState::True
+fn strict_blockers(meta: &ResourceEntryMeta) -> Vec<&'static str> {
+    [
+        (meta.resource_kind != ResourceKind::Supergroup, "SUPERGROUP"),
+        (!meta.bot_is_admin, "ADMIN"),
+        (!meta.can_invite_users, "INVITE"),
+        (meta.degraded, "DEGRADED"),
+        (meta.guard_capable != TriState::True, "GUARD_CAPABLE"),
+        (meta.guard_assigned != TriState::True, "GUARD_ASSIGNED"),
+    ].into_iter().filter_map(|(missing, code)| missing.then_some(code)).collect()
 }
 
 struct Pins<'a> {
@@ -90,8 +92,25 @@ fn pins<'a>(s: &'a MfaState, tenant: &str, cid: &str, id: &str) -> Result<Pins<'
 }
 
 pub(crate) fn settings(s: &MfaState, ctx: &EntryContext<'_>, meta: &ResourceEntryMeta) -> Value {
-    let mut view =
-        json!({"draft_ttl_seconds":DEFAULT_SUBMISSION_TTL_SECS,"strict_available":strict(meta)});
+    // The owner reader verified the signed observation in this same snapshot.
+    let mut view = json!({"draft_ttl_seconds":DEFAULT_SUBMISSION_TTL_SECS,"strict_available":false});
+    let Some(record) = s.byob.resources.records.get(&meta.resource_id).filter(|r| {
+        r.target.resource_id == meta.resource_id && r.target.project_id == meta.tenant_id
+            && r.observed_at <= ctx.now_secs && ctx.now_secs < r.control_expires_at
+            && r.rights.is_administrator == meta.bot_is_admin
+            && r.rights.can_invite_users == meta.can_invite_users
+            && r.rights.can_restrict_members == meta.can_restrict_members
+    }) else {
+        view["blocked"] = json!("OBSERVATION");
+        return view;
+    };
+    let blockers = strict_blockers(meta);
+    view["strict_available"] = json!(blockers.is_empty());
+    view["strict_blockers"] = json!(blockers);
+    view["observation"] = json!({
+        "resource_id":meta.resource_id, "observed_at":record.observed_at,
+        "expires_at":record.control_expires_at, "server_time":ctx.now_secs
+    });
     let scope = Scope::Project {
         project_id: meta.tenant_id.clone(),
     };
@@ -315,7 +334,7 @@ fn apply(
     .map_err(|_| denied())?;
     let meta = owner::verified_metadata(s, record, cid, kind, now)?;
     let mode = match req.input.entry_mode.as_str() {
-        "STRICT" if strict(&meta) => EntryMode::Strict,
+        "STRICT" if strict_blockers(&meta).is_empty() => EntryMode::Strict,
         "FLEXIBLE" => EntryMode::Flexible,
         _ => return Err(EntryError::invalid_state("STRICT_ENTRY_UNSUPPORTED")),
     };
