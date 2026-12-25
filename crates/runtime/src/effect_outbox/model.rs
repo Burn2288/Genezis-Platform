@@ -22,6 +22,9 @@ pub(crate) enum LiveAction {
     ApproveJoinRequest,
     DeclineJoinRequest,
     RestrictChatMember { duration_seconds: u32 },
+    // Server-only CR-08 correlation. Lift observes, never grants rights.
+    EntryMute { plan_id: String, until: i64 },
+    EntryLiftRead { plan_id: String },
     DeleteMessage { message_id: i64 },
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -139,6 +142,8 @@ impl EffectIntent {
                 action: LiveAction::RestrictChatMember { .. },
                 ..
             } => "telegram.restrict_chat_member",
+            Self::Live { action: LiveAction::EntryMute { .. }, .. } => "entry.mute",
+            Self::Live { action: LiveAction::EntryLiftRead { .. }, .. } => "entry.lift_read",
             Self::Live {
                 action: LiveAction::DeleteMessage { .. },
                 ..
