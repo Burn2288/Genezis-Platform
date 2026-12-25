@@ -332,6 +332,7 @@ mod tests {
             "subj-tg-1",
             Command::Create {
                 name: "Demo".into(),
+                description: String::new(),
                 expected_version: 0,
                 idempotency_key: "k".into(),
             },
@@ -404,6 +405,7 @@ mod tests {
             "subj-tg-1",
             Command::Create {
                 name: "Demo".into(),
+                description: String::new(),
                 expected_version: 0,
                 idempotency_key: "k".into(),
             },
