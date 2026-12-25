@@ -1,8 +1,10 @@
 import { GroupSettings, SecondaryGroup } from "./SecondaryGroup";
 import { useEffect, useState } from "react";
-import { readResources } from "../api/management";
+import { ResourceDisconnect } from "./ResourceDisconnect";
+import { useSession } from "../state/sessionContext";
+import { listBindings, readResources } from "../api/management";
 import type { ResourcesPanelProps } from "./ResourcesPanel";
-import type { ManagedResourceItem } from "../api/types";
+import type { BotBindingItem, ManagedResourceItem } from "../api/types";
 import { useI18n } from "../i18n";
 
 export function ResourceObservations({ resources, controls }: {
@@ -61,27 +63,39 @@ export function ResourceObservations({ resources, controls }: {
 
 export function ProjectResources({ tenantId, communityId, onResourcesChanged }: ResourcesPanelProps) {
   const ru = useI18n().locale === "ru";
+  const { sessionId, subjectId } = useSession();
   const [revision, setRevision] = useState(0);
-  const [items, setItems] = useState<readonly ManagedResourceItem[] | null>();
+  const scope = JSON.stringify([sessionId, subjectId, tenantId, communityId, revision]);
+  const [snapshot, setSnapshot] = useState<{
+    scope: string;
+    resources: readonly ManagedResourceItem[] | null;
+    bindings?: readonly BotBindingItem[];
+  }>();
   useEffect(() => {
     let current = true;
-    readResources(tenantId).then(({ result }) => {
-      if (current) setItems(result.items.filter(item =>
-        communityId && item.community_id === communityId));
-    }).catch(() => {
-      if (current) setItems(null);
-    });
+    Promise.all([readResources(tenantId), listBindings(tenantId).catch(() => undefined)])
+      .then(([resources, bindings]) => {
+        if (current) setSnapshot({ scope, resources: resources.result.items, bindings: bindings?.result.items });
+      }).catch(() => {
+        if (current) setSnapshot({ scope, resources: null });
+      });
     return () => { current = false; };
-  }, [tenantId, communityId, revision]);
+  }, [tenantId, scope]);
 
-  const controls = items?.some(item => item.role === "PRIMARY" && item.state === "ACTIVE" &&
-    item.is_administrator === true && item.can_invite_users === true) ? {
-      tenantId, communityId, onResourcesChanged: () => {
-        setItems(undefined);
-        setRevision(value => value + 1);
-        return onResourcesChanged?.();
-      },
-    } : undefined;
+  const all = snapshot?.scope === scope ? snapshot.resources : undefined;
+  const items = all?.filter(item => communityId && item.community_id === communityId) ?? all;
+  const primary = items?.find(item => item.role === "PRIMARY" && item.state === "ACTIVE");
+  const links = snapshot?.bindings?.filter(b => b.project_id === tenantId &&
+    b.primary_resource_id === primary?.resource_id);
+  const active = links?.filter(b => b.binding_state === "ACTIVE");
+  const disconnected = !!primary && !!links?.length && links.every(b => b.binding_state === "DISABLED");
+  const refresh = () => setRevision(value => value + 1);
+  const changed = () => {
+    refresh();
+    return onResourcesChanged?.();
+  };
+  const controls = !disconnected && primary?.is_administrator && primary.can_invite_users
+    ? { tenantId, communityId, onResourcesChanged: changed } : undefined;
 
   return (
     <section className="stack-md" data-testid="resources-panel">
@@ -90,10 +104,18 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
         ? "Здесь видны последние сохранённые проверки. Обновление списка не запрашивает права у Telegram."
         : "These are saved checks. Refreshing the list does not query Telegram for permissions."}</p>
       <button type="button" className="setup-tab" disabled={items === undefined}
-        onClick={() => { setItems(undefined); setRevision(value => value + 1); }}>
+        onClick={refresh}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
       </button>
-      {items && !controls && <p>{ru
+      {disconnected && <p role="status">{ru
+        ? "Привязка отключена в проекте. Текущий статус в Telegram неизвестен."
+        : "Binding disabled locally. Current Telegram status unknown."}</p>}
+      {primary && !disconnected && all && all.length > 1 && <p>{ru
+        ? "Отдельное отключение группы или канала недоступно. Отключение общей привязки затронет другие ресурсы."
+        : "Individual disconnection is unavailable. Disconnecting the shared binding affects other resources."}</p>}
+      {primary && all?.length === 1 && active?.length === 1 &&
+        <ResourceDisconnect key={scope} resource={primary} binding={active[0]} refresh={changed} />}
+      {items && !controls && !disconnected && <p>{ru
         ? "Чтобы добавить ресурс, активируйте основную группу или супергруппу. Бот должен быть администратором с правом приглашать участников."
         : "To add a resource, activate the primary group or supergroup with the bot as an administrator allowed to invite members."}</p>}
       {controls && <SecondaryGroup {...controls} />}

@@ -9338,6 +9338,34 @@ pub(crate) fn ft_publication_binding(
     ))
 }
 
+// A secondary resource can join without changing the binding version. Pin
+// the complete tenant snapshot at challenge, proof and locked consumption.
+// The binding command still supports explicitly disconnecting a shared bot.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn disconnect_resources(
+    state: &crate::mfa::MfaState, tenant: &str, binding: &str,
+) -> Result<Value, ManagementError> {
+    let denied = || ManagementError::forbidden("DISCONNECT_RESOURCE_MISMATCH");
+    let b = byob_lifecycle::current(state, tenant, binding)?;
+    let rows = &state.management_ops.resources;
+    let mut snapshot = Vec::new();
+    for (id, row) in rows.iter().filter(|(_, r)| r.tenant_id == tenant) {
+        if id != &row.resource_id || row.version == 0 {
+            return Err(denied());
+        }
+        snapshot.push((id, row.version, &row.role, &row.state));
+    }
+    for (id, record) in &state.byob.resources.records {
+        if record.target.binding_id == binding && (record.target.project_id != tenant
+            || record.target.resource_id != *id || record.target.bot_id != b.bot_id
+            || rows.get(id).is_none_or(|row| row.tenant_id != tenant))
+        {
+            return Err(denied());
+        }
+    }
+    Ok(json!([b.primary_resource_id, snapshot]))
+}
+
 /// Reconstructed both at confirmation and consumption from current authority,
 /// current target version and the SAME mutation bytes, excluding proof selectors.
 pub(crate) fn native_management_intent(
@@ -9416,6 +9444,10 @@ pub(crate) fn native_management_intent(
     }
     let mut payload = request.clone();
     payload.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_NATIVE_MUTATION"))?.remove("security_references");
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if command == byob_lifecycle::DISCONNECT {
+        payload["disconnect_resources"] = disconnect_resources(state, &tenant, &target)?;
+    }
     // Bind approval to the resolved staged candidate or the exact saved release.
     if command == byob_transfer::COMMAND {
         let (_,_,_,id) = byob_transfer::release_target(state,request)?;
@@ -9759,6 +9791,18 @@ mod ft_connection_tests {
             checked_at:None, external_state:"OBSERVED_ONLY".into(), created_at_secs:1, updated_at_secs:2,
         });
         assert!(check(&state, &request).is_ok());
+        let original = disconnect_resources(&state, tenant, "b").unwrap();
+        assert!(disconnect_resources(&state, "ft-project-other", "b").is_err());
+        let mut secondary = state.management_ops.resources["r"].clone();
+        secondary.resource_id = "secondary".into();
+        secondary.role = "SECONDARY".into();
+        state.management_ops.resources.insert("secondary".into(), secondary);
+        assert_ne!(disconnect_resources(&state, tenant, "b").unwrap(), original);
+        state.management_ops.resources.remove("secondary");
+        state.management_ops.resources.get_mut("r").unwrap().version += 1;
+        assert_ne!(disconnect_resources(&state, tenant, "b").unwrap(), original);
+        assert_eq!(state.authority.projects[tenant].owner_subject_id, "owner");
+        assert_eq!(state.management_ops.bindings["b"].binding_state, "ACTIVE");
         let mut foreign = request.clone();
         foreign["input"]["community_id"] = json!("other");
         assert!(check(&state, &foreign).is_err());
