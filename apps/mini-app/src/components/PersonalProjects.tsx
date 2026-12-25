@@ -173,6 +173,7 @@ export function PersonalProjects({
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const [advancedOpened, setAdvancedOpened] = useState(false);
+  const connectionPanel = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command, restore = false) {
     if (inFlight.current) return;
@@ -518,6 +519,14 @@ export function PersonalProjects({
             key={JSON.stringify([selected.project_id, data.version])}
             project={selected}
             busy={busy}
+            connection={() => {
+              if (connectionPanel.current) {
+                connectionPanel.current.focus();
+                connectionPanel.current.scrollIntoView({ block: "start" });
+              } else if (ready && !guided && selected.step === "commands") {
+                jump("resource");
+              }
+            }}
             editable={selected.state === "STAGED" || ready}
             save={(name, description) => void run({
               op: "edit",
@@ -559,7 +568,9 @@ export function PersonalProjects({
           )}
         </section>
         {ready && (guided || selected.step !== "commands") && (
-          <ProjectConnection key={selected.project_id} project={selected} />
+          <div ref={connectionPanel} tabIndex={-1}>
+            <ProjectConnection key={selected.project_id} project={selected} />
+          </div>
         )}
         {ready && !guided && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />

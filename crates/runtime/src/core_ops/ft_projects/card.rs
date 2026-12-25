@@ -26,6 +26,7 @@ pub(super) fn project(state: &MfaState, owner: &str, audience: &str, now: i64, r
         };
         if let Ok(home) = personal::card_home(state, owner, id, audience, now) {
             item["description"] = json!(state.ux_home.communities[&home.community_id].description);
+            activity(state, home, now, item);
         }
     }
 }
@@ -88,6 +89,12 @@ pub(super) fn edit(
     home.name = name.into();
     state
         .ft_projects
+        .personal
+        .get_mut(id)
+        .ok_or(DENIED)?
+        .edited_at = Some(now);
+    state
+        .ft_projects
         .owners
         .get_mut(owner)
         .ok_or(DENIED)?
@@ -98,3 +105,74 @@ pub(super) fn edit(
 #[cfg(test)]
 #[path = "card_tests.rs"]
 mod tests;
+
+// Called only after card_home checks ownership, audience and current grants.
+// Project only user-facing facts, never raw audit text or provider identifiers.
+fn activity(state: &MfaState, home: &HomeProjectRecord, now: i64, item: &mut Value) {
+    use crate::authority::model::ResourceStatus;
+    let id = &home.project_id;
+    let origin = &state.ft_projects.personal[id];
+    let mut events = vec![(origin.created_at, "created")];
+    if let Some(at) = origin
+        .edited_at
+        .filter(|at| (origin.created_at..=now).contains(at))
+    {
+        events.push((at, "edited"));
+    }
+    let mut problems = Vec::new();
+    if home.state == HomeProjectState::Active {
+        let management = &state.management_ops;
+        let scoped = |key: &str| {
+            management.resources.get(key).filter(|r| {
+                r.resource_id == key
+                    && r.tenant_id == *id
+                    && r.community_id == home.community_id
+                    && state.authority.resources.get(key).is_some_and(|a| {
+                        a.id == key && a.project_id == *id && a.status != ResourceStatus::Disabled
+                    })
+            })
+        };
+        for (key, op) in &management.operations {
+            if op.operation_id != *key
+                || op.tenant_id != *id
+                || !(origin.created_at..=now).contains(&op.created_at_secs)
+                || op
+                    .resource_id
+                    .as_deref()
+                    .is_some_and(|k| scoped(k).is_none())
+            {
+                continue;
+            }
+            let kind = match (op.command_id.as_str(), op.state.as_str()) {
+                ("FT.projects.activate.v1", "SUCCEEDED") => "activated",
+                ("CR-01.resource.register.v1", "SUCCEEDED") => "registered",
+                ("CR-01.resource.control.verify.v1", "SUCCEEDED") => "verified",
+                ("CR-01.resource.control.verify.v1", "FAILED") => "unconfirmed",
+                ("CR-01.binding.stage.v1", "SUCCEEDED") => "staged",
+                ("CR-01.binding.activate.v1", "SUCCEEDED") => "connected",
+                ("CR-01.binding.disconnect.v1", "SUCCEEDED") => "disconnected",
+                _ => continue,
+            };
+            events.push((op.created_at_secs, kind));
+        }
+        for r in management.resources.keys().filter_map(|key| scoped(key)) {
+            let reason = if r.is_administrator == Some(false) || r.can_invite_users == Some(false) {
+                "rights"
+            } else if matches!(r.state.as_str(), "REJECTED" | "UNKNOWN") {
+                "unconfirmed"
+            } else {
+                continue;
+            };
+            problems.push(json!({"name":r.name,"reason":reason,"group":r.resource_type=="GROUP"}));
+        }
+    }
+    events.sort_by_key(|e| std::cmp::Reverse(e.0));
+    item["recent_events"] = Value::Array(
+        events
+            .into_iter()
+            .take(5)
+            .map(|(at, kind)| json!({"at":at,"kind":kind}))
+            .collect(),
+    );
+    item["problem_resources"] = Value::Array(problems);
+}

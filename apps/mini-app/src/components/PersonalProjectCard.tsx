@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PersonalProject } from "../api/ftProjects";
+import type { PersonalProject, ProjectEventKind } from "../api/ftProjects";
 import { useI18n } from "../i18n";
 
 export function ProjectDescription({ value, change, busy }: {
@@ -26,10 +26,11 @@ export function ProjectDescription({ value, change, busy }: {
   );
 }
 
-export function PersonalProjectCard({ project, busy, editable, save }: {
+export function PersonalProjectCard({ project, busy, editable, connection, save }: {
   project: PersonalProject;
   busy: boolean;
   editable: boolean;
+  connection: () => void;
   save: (name: string, description: string) => void;
 }) {
   const ru = useI18n().locale === "ru";
@@ -42,6 +43,42 @@ export function PersonalProjectCard({ project, busy, editable, save }: {
       <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
         {project.description || (ru ? "Описание пока не добавлено." : "No description yet.")}
       </p>
+      {project.recent_events && (
+        <details>
+          <summary>{ru ? "Последние события" : "Recent events"}</summary>
+          <ol>
+            {project.recent_events.map(({ at, kind }, index) => (
+              <li key={index}>
+                {eventLabels[kind][ru ? 0 : 1]} · <time dateTime={new Date(at * 1000).toISOString()}>
+                  {new Date(at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}
+                </time>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+      {project.problem_resources && project.state === "ACTIVE" && (
+        <section>
+          <h3>{ru ? "Проблемные ресурсы" : "Resources needing attention"}</h3>
+          {!project.problem_resources.length && <p>{ru ? "Проблем не обнаружено." : "No issues found."}</p>}
+          {project.problem_resources.map(({ name, reason, group }, index) => (
+            <details key={index}>
+              <summary>{name} · {reason === "rights"
+                ? (ru ? "Недостаточно прав" : "Insufficient permissions")
+                : (ru ? "Проверка не подтверждена" : "Check unconfirmed")}</summary>
+              <p>{ru
+                ? "Проверьте, что бот назначен администратором и может приглашать участников."
+                : "Check that the bot is an administrator and can invite members."}</p>
+              {group && editable && <>
+                <p>{ru ? "В подключениях выберите группу" : "In connections, select"} «{name}».</p>
+                <button type="button" disabled={busy} onClick={connection}>
+                  {ru ? "К подключению группы" : "Go to group connection"}
+                </button>
+              </>}
+            </details>
+          ))}
+        </section>
+      )}
       {editable && (
         <button className="at-link" type="button" disabled={busy} onClick={() => edit(true)}>
           {ru ? "Редактировать проект" : "Edit project"}
@@ -73,3 +110,15 @@ export function PersonalProjectCard({ project, busy, editable, save }: {
     </form>
   );
 }
+
+const eventLabels: Record<ProjectEventKind, [string, string]> = {
+  created: ["Проект создан", "Project created"],
+  edited: ["Карточка обновлена", "Project details updated"],
+  activated: ["Проект активирован", "Project activated"],
+  registered: ["Ресурс зарегистрирован", "Resource registered"],
+  verified: ["Права бота подтверждены", "Bot permissions verified"],
+  unconfirmed: ["Права бота не подтверждены", "Bot permissions unconfirmed"],
+  staged: ["Привязка подготовлена", "Binding staged"],
+  connected: ["Бот подключён", "Bot connected"],
+  disconnected: ["Бот отключён", "Bot disconnected"],
+};
