@@ -378,9 +378,9 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     use crate::core_ops::portal::model::PortalCapability;
     use crate::core_ops::spaces::model::SpaceCapability;
     state.portal.grant_capabilities(id, owner, &[PortalCapability::PortalPlanRead]);
-    // Mirror this new project's AccessManage grant in the queue and spaces.
-    // Overrides remain separate. No member receives these rights on invitation.
-    state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide"]);
+    // The queue checks the current owner and active membership again on override.
+    // Invitations do not inherit these first-activation capabilities.
+    state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide", "request.override"]);
     state.spaces.grant_capabilities(id, owner, &[
         SpaceCapability::SpaceList,
         SpaceCapability::GrantRead,
@@ -429,6 +429,17 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
     ws.progress.get_mut(id).ok_or(DENIED)?.step = Step::Resource;
+    // Aggregate visibility is local to this new community. Reopening a personal
+    // project must never silently re-grant it, even on legacy workspaces.
+    let cid = state.ux_home.projects[id].community_id.clone();
+    if !state.onboarding.communities.contains_key(&cid) {
+        ensure_editor(state, owner, id, now)?;
+        if state.onboarding.communities.contains_key(&cid) {
+            use crate::core_ops::onboarding::model::{grant_capabilities, OnboardingCapability};
+            grant_capabilities(&mut state.onboarding, id, &cid, owner,
+                &[OnboardingCapability::SourceAggregateRead]);
+        }
+    }
     Ok(())
 }
 
@@ -527,7 +538,7 @@ mod tests {
         revoke_capability(&mut s.onboarding, &id, &cid, OWNER, Cap::FormDraft);
         ensure_editor(&mut s, OWNER, &id, 13).unwrap();
         assert!(!has_capability(&s.onboarding, OWNER, &id, &cid, Cap::FormDraft));
-        assert_eq!(s.onboarding.communities[&cid].updated_at_secs, 12);
+        assert_eq!(s.onboarding.communities[&cid].updated_at_secs, 11);
         s.authority.grants.clear();
         assert!(!editor_allowed(&s, OWNER, &id, 14));
     }
@@ -557,7 +568,14 @@ mod tests {
         assert!(!state.portal.has_capability(&id, "foreign", PortalPlanRead));
         assert!(!state.portal.has_capability("other", OWNER, PortalPlanRead));
         state.portal.revoke_capability(&id, OWNER, PortalPlanRead);
-        assert!(!state.access_queue.has_capability(&id, OWNER, "request.override"));
+        assert!(state.access_queue.has_capability(&id, OWNER, "request.override"));
+        assert!(!state.access_queue.has_capability(&id, "foreign", "request.override"));
+        state.access_queue.revoke_capability(&id, OWNER, "request.override");
+        use crate::core_ops::onboarding::model::{has_capability, revoke_capability, OnboardingCapability::SourceAggregateRead};
+        let cid = state.ux_home.projects[&id].community_id.clone();
+        assert!(has_capability(&state.onboarding, OWNER, &id, &cid, SourceAggregateRead));
+        assert!(!has_capability(&state.onboarding, "foreign", &id, &cid, SourceAggregateRead));
+        revoke_capability(&mut state.onboarding, &id, &cid, OWNER, SourceAggregateRead);
         assert!(!state.access_queue.has_capability(&id, "foreign", "access.read"));
         assert!(state.spaces.has_capability(&id, OWNER, SpaceList));
         for cap in [Space::CommunityInitialSpacesRead, Space::CommunityInitialSpacesPublish] {
@@ -594,6 +612,8 @@ mod tests {
         assert!(!state.spaces.has_capability(&id, OWNER, Space::AccessManage));
         assert!(!state.spaces.has_capability(&id, OWNER, Space::GrantRead));
         assert!(!state.access_queue.has_capability(&id, OWNER, "request.decide"));
+        assert!(!state.access_queue.has_capability(&id, OWNER, "request.override"));
+        assert!(!has_capability(&state.onboarding, OWNER, &id, &cid, SourceAggregateRead));
         assert!(!state.rule_editor.has_capability(&id, OWNER, Rule::RuleRollback));
         assert!(!state.spaces.has_capability(&id, OWNER, Space::CommunityInitialSpacesPublish));
         assert!(!state.access_queue.has_capability(&id, OWNER, "access.read"));

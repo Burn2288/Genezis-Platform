@@ -284,7 +284,7 @@ fn send(
             }
             let result = ctx
                 .client
-                .send_message(token, t.chat_id, &t.reply, None)
+                .send_message(token, t.chat_id, &t.reply, t.reply_markup.as_ref())
                 .ok()?;
             confirmed(&result, bot, t.chat_id)
         })
