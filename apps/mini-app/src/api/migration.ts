@@ -613,3 +613,25 @@ export async function stepMigration(
     { mutation: true, signal: params.signal },
   );
 }
+
+/** Bind activation/resumption to the exact plan the operator reviewed. */
+export async function transitionMigration(
+  tenant: string, plan: MigrationPlanListItem, action: "ACTIVATE" | "PAUSE" | "RESUME" | "CANCEL",
+  stepUpProofId: string, signal: AbortSignal,
+) {
+  const params = { migrationId: plan.migration_id, expectedVersion: plan.version, stepUpProofId, signal };
+  if (!stepUpProofId.trim() || !plan.next_actions.includes(action) || tenant !== plan.tenant_id)
+    throw new Error("INVALID_ACTION");
+  if (action === "PAUSE") return pauseMigration(tenant, params);
+  if (action === "CANCEL") return cancelMigration(tenant, { ...params, reasonCode: "OPERATOR_ABORT" });
+  const { result } = await readMigration(tenant, plan.migration_id, {
+    resourceId: plan.resource_id, previewFor: action, signal,
+  });
+  const preview = result.preview;
+  if (result.migration_id !== plan.migration_id || result.resource_id !== plan.resource_id ||
+      result.version !== plan.version || result.state !== plan.state || !result.next_actions.includes(action) ||
+      preview?.intent !== action || preview.plan_version !== plan.version || !preview.preview_token.trim() ||
+      !(Date.parse(preview.valid_until) > Date.now())) throw new Error("STALE_MIGRATION");
+  const fresh = { ...params, previewToken: preview.preview_token };
+  return action === "ACTIVATE" ? startMigration(tenant, { ...fresh, intent: action }) : resumeMigration(tenant, fresh);
+}
