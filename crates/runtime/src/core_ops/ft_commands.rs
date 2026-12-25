@@ -768,6 +768,9 @@ impl CommandState {
                 Err(CONFLICT)
             };
         }
+        if now < d.started_at {
+            return Err(INVALID);
+        }
         d.status = status;
         d.message_id = message_id;
         d.finished_at = Some(now);
@@ -923,6 +926,35 @@ mod tests {
         edit(&mut s, Op::Enable, 1, None).unwrap();
         s
     }
+    #[test]
+    fn ft2712_receipt_is_per_attempt_and_not_a_revision_or_reservation() {
+        let mut s = enabled();
+        let t = target_fixture();
+        let first = s.claim(&t, "owner", "DemoBot", &msg(8), 12).unwrap().unwrap();
+        let row = |state: &CommandState| {
+            state.view(&t)["operations"].as_array().unwrap().iter()
+                .find(|op| op["operation_id"] == first.operation_id)
+                .unwrap().clone()
+        };
+        assert_eq!(row(&s)["status"], "PENDING");
+        assert!(row(&s)["message_id"].is_null());
+        assert_eq!(s.settle(&first, Outcome::Success { message_id: 7 }, 11), Err(INVALID));
+        assert_eq!(s.settle(&first, Outcome::Success { message_id: 0 }, 13), Err(INVALID));
+        s.settle(&first, Outcome::Unknown, 14).unwrap();
+        let second = s.claim(&t, "owner", "DemoBot", &msg(9), 15).unwrap().unwrap();
+        s.settle(&second, Outcome::Success { message_id: 8 }, 16).unwrap();
+        let restored: CommandState = serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
+        assert_eq!(row(&restored)["status"], "UNKNOWN");
+        assert!(row(&restored)["message_id"].is_null());
+        let log = restored.view(&t);
+        let receipt = &log["operations"][0];
+        assert_eq!(receipt["op"], "reply");
+        assert_eq!(receipt["operation_id"], second.operation_id);
+        assert_eq!(receipt["status"], "SUCCESS");
+        assert_eq!(receipt["message_id"], 8);
+        assert_eq!(receipt["finished_at"], 16);
+    }
+
     #[test]
     fn welcome_requires_human_join_and_scoped_live_buttons() {
         let mut s = enabled();

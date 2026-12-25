@@ -267,6 +267,8 @@ function Editor({
   const deliveries = data?.operations
     .filter((e) => e.op === "reply")
     .sort((a, b) => b.at - a.at) ?? [];
+  const totals = { SUCCESS: 0, PENDING: 0, UNKNOWN: 0, REFUSED_DISABLED: 0 };
+  for (const entry of deliveries) totals[entry.status]++;
   return (
     <>
       <section className="at-box ft-command">
@@ -507,7 +509,22 @@ function Editor({
         <section className="at-box ft-command">
           <h2>История обработки команд</h2>
           <p>{groupLabel}</p>
-          <small>Сначала новые вызовы. Журнал показывает только зарегистрированные события.</small>
+          <p>Проверка читает журнал группы и не отправляет сообщения.</p>
+          <button type="button" disabled={locked} onClick={() => void run({ op: "list" })}>
+            {busy ? "Проверяем журнал…" : "Проверить результат доставки"}
+          </button>
+          {deliveries.length > 0 && (
+            <>
+              <p role="status">
+                Сообщений подтверждено · {totals.SUCCESS} · В обработке · {totals.PENDING}
+                {" · "}Исход неизвестен · {totals.UNKNOWN} · Отказов · {totals.REFUSED_DISABLED}
+              </p>
+              <small>
+                Сначала новые вызовы. Номер сообщения подтверждает его создание в группе.
+                Данных о прочтении нет.
+              </small>
+            </>
+          )}
           {!deliveries.length && (
             <p>
               Для выбранной группы пока нет записей об обработке команд.
@@ -520,18 +537,22 @@ function Editor({
               </strong>
               <b data-phase={e.status}>
                 {e.status === "SUCCESS"
-                  ? `Доставлено · сообщение №${e.message_id}`
+                  ? `Telegram подтвердил сообщение №${e.message_id}`
                   : e.status === "REFUSED_DISABLED"
                     ? (e.name === welcome ? "Отказ · приветствие отключено" : e.name.startsWith(keywordPrefix) ? "Отказ · автоответ отключён" : "Отказ · команда отключена")
                     : e.status === "PENDING"
-                      ? "Ожидаем подтверждения"
-                      : "Доставка не подтверждена · UNKNOWN"}
+                      ? "В обработке · отправка не подтверждена"
+                      : "Исход неизвестен · доставка не подтверждена"}
               </b>
               {e.status === "REFUSED_DISABLED" && <p>Бот не отправлял ответ на этот вызов.</p>}
               {e.status === "UNKNOWN" && (
-                <p>Ответ мог дойти. Проверьте группу перед повторным вызовом.</p>
+                <p>Ответ мог дойти. Проверьте группу, чтобы не отправить его повторно.</p>
               )}
               <small>Начало обработки · {date(e.at)}</small>
+              <details>
+                <summary>Идентификатор операции</summary>
+                <code>{e.operation_id}</code>
+              </details>
               {e.finished_at !== null && e.status !== "REFUSED_DISABLED" && (
                 <small>Результат записан · {date(e.finished_at)}</small>
               )}
