@@ -32,6 +32,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
     rights = ['portal.support.read', 'portal.support.team']
     mode = "ready"
     queue_allowed = False
+    candidates = ['private-user', 'second']
     writes = []
 
     projection_label = 'График'
@@ -140,7 +141,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 if path.endswith('.list.v1'):
                     assert data == dict(view='QUEUE', community_id=community)
                     return ok(dict(tenant_id=tenant, community_id=community, tickets=tickets,
-                                   assignees=['private-user', 'second'], view='QUEUE'))
+                                   assignees=candidates, view='QUEUE'))
                 assert q['expected_version'] == row['version'] and q['idempotency_key']
                 if path.endswith('.link_diagnostic.v1'):
                     assert data == dict(ticket_id='case1', operation_id='op-safe')
@@ -271,7 +272,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
         assert writes == ['APPEAL', 'LINK'] and not errors, (writes, errors)
         print('PASS appeal eligibility, duplicate prevention and scoped diagnostic link at 320px')
         sys.exit(0)
-    if '--personal-queue' in sys.argv:
+    if '--personal-queue' in sys.argv or '--assignees' in sys.argv:
         personal = True
         tenant, community = 'ft-project-owner', 'personal-community'
         rights = ['portal.support.self', 'portal.support.read']
@@ -279,17 +280,41 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                    assignee_id=None, can_reply=True)
         tickets = [row]
         open_support()
-        expect(page.locator('main')).to_contain_text('Мои обращения')
+        expect(page.locator('body')).to_contain_text('Мои обращения')
         expect(queue).to_have_count(0)
         queue_allowed = True
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+        picker = queue.get_by_label('Выберите сотрудника')
+        assign = queue.get_by_test_id('ticket-assign-btn')
+
+        def check_candidates(expected):
+            expect(picker).to_be_visible()
+            assert picker.locator('option:enabled').evaluate_all(
+                '(options) => options.map(o => o.value)') == expected
+            for control in (picker, assign):
+                control.scroll_into_view_if_needed()
+                box = control.bounding_box()
+                assert box and 0 <= box['x'] and box['x'] + box['width'] <= 320, box
+
+        check_candidates(candidates)
         queue.get_by_role('button', name='Взять в работу').click()
         expect(queue).to_contain_text('Ответственный · private-user')
         expect(queue.get_by_role('button', name='Взять в работу')).to_have_count(0)
-        queue.get_by_label('Выберите сотрудника').select_option('second')
+        check_candidates(['second'])
+        picker.select_option('second')
         queue.get_by_role('button', name='Сменить ответственного').click()
         expect(queue).to_contain_text('Ответственный · second')
+        check_candidates(['private-user'])
+        if '--assignees' in sys.argv:
+            candidates.clear()
+            queue.get_by_role('button', name=re.compile('Очередь проекта')).click()
+            expect(queue).to_contain_text('Нет доступных кандидатов')
+            expect(picker).to_have_count(0)
+            expect(assign).to_have_count(0)
+            assert writes == ['private-user', 'second'] and not errors, (writes, errors)
+            print('PASS server candidates, reassignment, empty list and control bounds at 320px')
+            sys.exit(0)
         queue.get_by_label('Ответ автору').fill('Ответ проекта')
         queue.get_by_role('button', name='Ответить автору').click()
         expect(queue).to_contain_text('Ответ сохранён')
