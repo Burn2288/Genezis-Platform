@@ -17,7 +17,10 @@
     "project_created": true,
     "active_session_beyond_900s": true,
     "admin_panel_verified": false,
-    "device_binding_verified": false,
+    "device_binding_verified": true,
+    "internal_group_registered": true,
+    "telegram_group_created": false,
+    "bot_connected": false,
     "group_delivery_verified": false
   },
   "main_merged": false
