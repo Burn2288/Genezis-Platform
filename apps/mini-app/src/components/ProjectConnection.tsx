@@ -66,7 +66,7 @@ const valid = (x: unknown): x is string => typeof x === "string" && !!x.trim();
 const version = (x: unknown): x is number =>
   Number.isSafeInteger(x) && Number(x) > 0;
 
-export function ProjectConnection({ project }: Props) {
+export function ProjectConnection({ project, panelRef }: Props & { panelRef?: React.Ref<HTMLElement> }) {
   const en = useI18n().locale === "en";
   const { subjectId, sessionId, operatorUI } = useSession();
   const [commands, showCommands] = useState(false);
@@ -157,7 +157,7 @@ export function ProjectConnection({ project }: Props) {
       </>
     );
   return (
-    <section className="at-box ft-command">
+    <section className="at-box ft-command" ref={panelRef} tabIndex={panelRef ? -1 : undefined}>
       <h2>{en ? "Connect a group and bot" : "Подключение группы и бота"}</h2>
       {failed ? (
         <p role="alert">

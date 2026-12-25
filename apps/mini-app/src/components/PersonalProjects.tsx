@@ -175,7 +175,7 @@ export function PersonalProjects({
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const [advancedOpened, setAdvancedOpened] = useState(false);
-  const connectionPanel = useRef<HTMLDivElement>(null);
+  const connectionPanel = useRef<HTMLElement>(null);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command, restore = false) {
     if (inFlight.current) return;
@@ -572,9 +572,7 @@ export function PersonalProjects({
           )}
         </section>
         {ready && (guided || selected.step !== "commands") && (
-          <div ref={connectionPanel} tabIndex={-1}>
-            <ProjectConnection key={selected.project_id} project={selected} />
-          </div>
+          <ProjectConnection key={selected.project_id} project={selected} panelRef={connectionPanel} />
         )}
         {ready && !guided && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />
