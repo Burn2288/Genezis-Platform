@@ -935,6 +935,86 @@ pub fn handle_form_read(
     )))
 }
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn personal_application_command(command: &str, req: &Value) -> bool {
+    match command {
+        "CR-04.onboarding.projection.v1" => req["input"]["view"] == "SELF",
+        CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME | "CR-04.form.read.v1"
+        | "CR-04.onboarding.draft.save.v1" | "CR-05.source.submit.v1" => true,
+        _ => false,
+    }
+}
+
+/// The linked tenant actor comes from ft_scoped_actor in the authenticated UOW.
+/// Editor authority and a project selector alone do not establish membership.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn dispatch_personal_application(
+    command: &str,
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    ctx: &mut OnboardingContext<'_>,
+    req: &Value,
+) -> Result<OnboardingOutcome, OnboardingError> {
+    use crate::core_ops::ft_projects;
+    let denied = || OnboardingError::forbidden("FT_PROJECT_SESSION_REQUIRED");
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    if !personal_application_command(command, req)
+        || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
+        || actor.subject_id() != ctx.subject_id
+        || actor.audience() != ctx.audience_bot_id
+        || ctx.session_expires_at_secs <= ctx.now_secs
+        || !ft_projects::is_personal_project(state, tenant)
+        || ft_projects::verify_personal(state, ctx.subject_id, tenant, ctx.audience_bot_id, ctx.now_secs).is_err()
+    {
+        return Err(denied());
+    }
+    let community = state.ux_home.projects.get(tenant).ok_or_else(denied)?.community_id.clone();
+    if !state.onboarding.communities.get(&community)
+        .is_some_and(|c| c.tenant_id == tenant && c.community_id == community)
+    {
+        return Err(denied());
+    }
+    dispatch_member(command, state, ctx, req, tenant, &community)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn dispatch_member(
+    command: &str,
+    state: &mut crate::mfa::MfaState,
+    ctx: &mut OnboardingContext<'_>,
+    req: &Value,
+    tenant: &str,
+    community: &str,
+) -> Result<OnboardingOutcome, OnboardingError> {
+    let input = &req["input"];
+    if input.get("community_id").is_some_and(|cid| cid != community)
+        || input.get("submission_id").is_some_and(|id| {
+            !id.as_str().and_then(|id| state.onboarding.submissions.get(id)).is_some_and(|s| {
+                s.subject_id == ctx.subject_id && s.tenant_id == tenant && s.community_id == community
+            })
+        })
+    {
+        return Err(OnboardingError::not_found("APPLICATION_NOT_FOUND"));
+    }
+    // Map live FT membership only for this call. Restore the exact prior record
+    // before the UOW can persist either the submission or an error.
+    let key = OnboardingState::grant_key(tenant, community, ctx.subject_id);
+    let prior = state.onboarding.grants.get(&key).cloned();
+    let cap = match command {
+        CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME | "CR-04.onboarding.projection.v1" =>
+            OnboardingCapability::OnboardingSelf,
+        _ => OnboardingCapability::SubmissionSelf,
+    };
+    super::model::grant_capabilities(&mut state.onboarding, tenant, community, ctx.subject_id, &[cap]);
+    let result = super::dispatch_onboarding_contract(command, state, ctx, req);
+    if let Some(original) = prior {
+        state.onboarding.grants.insert(key, original);
+    } else {
+        state.onboarding.grants.remove(&key);
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -947,6 +1027,48 @@ mod tests {
         },
         reentry::record_admission_observation,
     };
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn personal_member_application_v5() {
+        let mut state = crate::mfa::MfaState::default();
+        let now = DEV27_SEED_TS_SECS + 100;
+        let tenant = "proj-alpha";
+        let cid = "comm-gamma";
+        let mut ctx = make_ctx("member-ft", "ru", now);
+        let ob = &mut state.onboarding;
+        *ob = seeded_state();
+        publish_gamma_v1(ob, now);
+        let mut form = ob.get_form_version("form-gamma", 1).unwrap().clone();
+        form.version = 5;
+        ob.forms.insert(OnboardingState::form_version_key("form-gamma", 5), form);
+        ob.communities.get_mut(cid).unwrap().current_form_version = Some(5);
+        let grants = ob.grants.clone();
+        let projection = "CR-04.onboarding.projection.v1";
+        let read = json!({"scope":{"kind":"TENANT","tenant_id":tenant},"request_id":"self-read",
+            "input":{"community_id":cid,"view":"SELF"}});
+        assert!(super::super::dispatch_onboarding_contract(projection, &mut state, &mut ctx, &read).is_err());
+        assert!(!personal_application_command(projection, &json!({"input":{"view":"EDITOR"}})));
+        let mut call = |cmd: &str, req: Value| {
+            let out = dispatch_member(cmd, &mut state, &mut ctx, &req, tenant, cid).unwrap();
+            assert_eq!(state.onboarding.grants, grants);
+            out.envelope["result"].clone()
+        };
+        assert_eq!(call(projection, read.clone())["self"]["state"], "NOT_STARTED");
+        let start = call(CMD_ONBOARDING_START, start_req(tenant, cid, "ft-start"));
+        let id = start["submission_id"].as_str().unwrap();
+        let frozen = form_read_req(tenant, id);
+        assert_eq!(call("CR-04.form.read.v1", frozen.clone())["version"], 5);
+        call("CR-04.onboarding.draft.save.v1", json!({
+            "scope":read["scope"],"request_id":"draft","idempotency_key":"ft-save",
+            "expected_version":start["version"],"input":{"submission_id":id,"form_version":5,
+            "answer":{"choice_id":"g-known","other_text":null},"accepted_rules":false}
+        }));
+        assert_eq!(call(projection, read)["self"]["answer"]["choice_id"], "g-known");
+        ctx.subject_id = "different-member";
+        assert!(dispatch_member("CR-04.form.read.v1", &mut state, &mut ctx, &frozen, tenant, cid).is_err());
+        assert_eq!(state.onboarding.grants, grants);
+    }
 
     fn seeded_state() -> OnboardingState {
         let mut mfa = crate::mfa::MfaState::default();
