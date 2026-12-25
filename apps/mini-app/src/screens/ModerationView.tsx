@@ -17,6 +17,8 @@ import {
   fetchModerationProjection,
   fetchGroupViolations,
   canLiftGroupRestriction,
+  readOwnAppealPath,
+  type ModerationRestrictionWire,
   type ModerationRestrictionLiftResult,
   liftModerationRestriction,
   readEffectiveSubject,
@@ -29,6 +31,7 @@ import {
   type RestrictionCause,
   type SignalEvidenceBasis,
 } from "../api/moderation";
+import { routeToPath } from "../router";
 import type { ApiError } from "../api/types";
 import { useI18n } from "../i18n";
 import { MODERATION_COPY, formatCauseLabel, formatEvidenceBasisLabel } from "../i18n/moderationCopy";
@@ -756,7 +759,7 @@ export function PersonalModerationView(props: PersonalModerationProps) {
     {...props} />;
 }
 
-function GroupViolations({ projectId, communityId, resourceId, locale }: PersonalModerationProps) {
+function GroupViolations({ projectId, communityId, resourceId, locale, subjectId }: PersonalModerationProps) {
   const ru = locale === "ru";
   const copy = MODERATION_COPY[locale];
   const [revision, reload] = useState(0);
@@ -800,6 +803,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
   const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999;
   const record = data?.restrictions.find(item => item.id === reviewId);
   const effective = data?.effective.find(item => item.subject_id === record?.subject_id);
+  const memberHistory = data?.restrictions.filter(item => item.subject_id === record?.subject_id).reverse() ?? [];
+  const activeIds = new Set(effective?.active_restriction_ids);
   const locked = busy || !!receipt || !!issue;
   async function lift() {
     if (!record || !data || !canLiftGroupRestriction(data, record) || !validReason ||
@@ -1010,6 +1015,29 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
           <p>{record.created_at} — {record.expires_at ?? (ru ? "без срока" : "no expiry")}</p>
           <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p>
           {record.lift_operation_id && <p>{ru ? "Операция снятия" : "Lift operation"} · {record.lift_operation_id} · {record.updated_at}</p>}
+          <section className="stack-xs" data-testid="member-history">
+            <h4>{ru ? "История участника" : "Member history"} · {record.subject_id}</h4>
+            <strong data-testid="active-count">{ru ? "Действуют одновременно" : "Active together"} · {effective ? activeIds.size : "—"}</strong>
+            {memberHistory.map(item => <button key={item.id} type="button" className="btn touch-target"
+              style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
+              disabled={busy || !!issue || item.id === reviewId} aria-pressed={item.id === reviewId}
+              data-testid="member-measure" onClick={() => { resetForm(); review(item.id); }}>
+              {formatCauseLabel(item.cause, copy)} · {item.id} · v{item.version} · {
+                activeIds.has(item.id) ? (ru ? "Действует" : "Active") :
+                item.state === "LIFTED" ? (ru ? "Снято" : "Lifted") :
+                effective && item.expires_at && Date.parse(item.expires_at) <= Date.parse(effective.evaluated_at)
+                  ? (ru ? "Срок истёк" : "Expired") : (ru ? "Статус не подтверждён" : "Status unconfirmed")}
+              <br />{item.reason} · {item.created_at} — {item.expires_at ?? (ru ? "без срока" : "no expiry")}
+            </button>)}
+          </section>
+          {activeIds.has(record.id) && !lifted && !issue && !busy && (
+            record.subject_id === subjectId ?
+              <OwnAppeal key={record.id} record={record} communityId={communityId} viewer={subjectId} ru={ru} /> :
+              <p data-testid="appeal-guidance">{ru
+                ? "Обжаловать меру может сам участник. В этом проекте откройте «Поддержка» → «Обжаловать ограничение» и выберите меру, если она доступна."
+                : "Only the affected member can appeal. In this project, open Support → Appeal a restriction and select the measure if available."}
+                {" "}{record.resource_id} · {record.cause} · {record.created_at}</p>
+          )}
           {data.audit.filter(event => event.target_id === record.id && event.subject_id === record.subject_id)
             .map(event => <p className="text-xs" key={event.id}>
               {event.at} · {event.actor_id} · {event.outcome_state}
@@ -1051,4 +1079,29 @@ function GroupViolations({ projectId, communityId, resourceId, locale }: Persona
         })[issue]} {ru ? "Обновите список." : "Refresh the list."}</p>}
       </>}
   </section>;
+}
+
+function OwnAppeal({ record, communityId, viewer, ru }: {
+  record: ModerationRestrictionWire; communityId: string; viewer: string; ru: boolean;
+}) {
+  const [path, setPath] = useState<Awaited<ReturnType<typeof readOwnAppealPath>> | "error" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void readOwnAppealPath(record, communityId, viewer, signal).then(value => {
+      if (!signal.aborted) setPath(value);
+    }).catch(() => { if (!signal.aborted) setPath("error"); });
+    return () => controller.abort();
+  }, [record, communityId, viewer]);
+  if (!path) return <p role="status">{ru ? "Проверяем возможность обжалования…" : "Checking appeal availability…"}</p>;
+  if (path === "error" || path === "unavailable") return <p role="status">{path === "error"
+    ? (ru ? "Не удалось проверить доступность апелляции." : "Could not verify appeal availability.")
+    : (ru ? "Обжалование этой меры сейчас недоступно." : "Appeal unavailable for this measure.")}</p>;
+  return <div className="stack-xs" data-testid="own-appeal">
+    <p>{path === "existing" ? (ru ? "Апелляция уже зарегистрирована." : "Appeal already registered.")
+      : (ru ? "В поддержке нажмите «Обжаловать ограничение» и выберите меру по дате, виду и группе."
+        : "In Support, choose Appeal a restriction and select the date, type and group.")}
+      {" "}{record.created_at} · {record.cause} · {record.resource_id}</p>
+    <a href={routeToPath({kind: "support"})}>{ru ? "Открыть поддержку" : "Open Support"}</a>
+  </div>;
 }
