@@ -525,6 +525,20 @@ pub(crate) fn materialize_export_job(
     export_id: &str,
     now: i64,
 ) -> Result<Value, PrivacyError> {
+    materialize_with_onboarding(state, authority, ext, storage_root, export_id, now, None)
+}
+
+// The profile caller supplies the onboarding snapshot from the same locked UOW.
+// No onboarding answer is copied into the privacy ledger.
+pub(crate) fn materialize_with_onboarding(
+    state: &mut PrivacyState,
+    authority: &AuthorityState,
+    ext: &ExternalPrivacyControlState,
+    storage_root: &Path,
+    export_id: &str,
+    now: i64,
+    onboarding: Option<&crate::core_ops::onboarding::model::OnboardingState>,
+) -> Result<Value, PrivacyError> {
     store::validate_opaque_id(export_id)?;
 
     if state.restore_barrier.status != RestoreBarrierStatus::Normal {
@@ -603,6 +617,63 @@ pub(crate) fn materialize_export_job(
 
     let mut data_records: Vec<Value> = Vec::new();
     match &job.scope {
+        // D2 ONB-SELF-DATA only. Never turn a profile export into ONB-RESPONSES.
+        PrivacyScope::Tenant { tenant_id } if onboarding.is_some() => {
+            use crate::core_ops::onboarding::{model as ob, privacy_bridge};
+            let source = onboarding.ok_or(PrivacyError::InvalidState)?;
+            let owner = &job.subject_id;
+            let purged = state.tenant_purged_subjects.contains(&format!("{tenant_id}|{owner}"))
+                || purged_subjects.contains(owner);
+            for (id, sub) in &source.submissions {
+                if purged || sub.tenant_id != *tenant_id || sub.subject_id != *owner
+                    || sub.submission_id != *id || sub.state != ob::SubmissionState::Submitted
+                    || !sub.accepted_rules || sub.version == 0
+                    || !sub.submitted_at_secs.is_some_and(|at| {
+                        sub.created_at_secs <= at && at <= sub.last_activity_at_secs
+                    })
+                    || sub.last_activity_at_secs > now
+                    || sub.created_at_secs < job.from_ts || sub.created_at_secs > job.to_ts
+                    || privacy_bridge::is_submission_hidden_by_privacy(source, state, id)
+                    || deleted_target_ids.contains(id)
+                    || tombstoned_hashes.contains(store::sha256_hex(id.as_bytes()).as_str())
+                    || DataRegister::is_retention_expired(category, sub.created_at_secs, now, ext.restore_horizon_ts)
+                {
+                    continue;
+                }
+                let Some(answer) = &sub.answer else { continue };
+                if !source.communities.get(&sub.community_id).is_some_and(|c| {
+                    c.tenant_id == *tenant_id && c.community_id == sub.community_id
+                }) || !source.get_form_version(&sub.form_id, sub.form_version).is_some_and(|f| {
+                    f.tenant_id == *tenant_id && f.community_id == sub.community_id
+                        && f.form_id == sub.form_id && f.version == sub.form_version
+                        && f.state != ob::FormVersionState::Draft
+                        && f.choices.iter().any(|c| c.choice_id == answer.choice_id)
+                }) {
+                    continue;
+                }
+                // A correction mirror is a privacy fence, never a second answer.
+                let mirror = state.submissions.get(id);
+                let revision = mirror.map_or(0, |m| m.version);
+                if mirror.is_some_and(|m| {
+                    m.id != *id || m.tenant_id != *tenant_id || m.owner_subject_id != *owner
+                        || m.choice_id != answer.choice_id
+                        || DataRegister::is_retention_expired(category, m.retention_anchor_at, now, ext.restore_horizon_ts)
+                }) || state.watermarks.values().chain(ext.watermarks.iter()).any(|w| {
+                    w.scope == job.scope && w.target_id == *id && w.action == CorrectionActionKind::Correct
+                        && w.target_revision > revision
+                }) {
+                    continue;
+                }
+                data_records.push(json!({
+                    "record_kind": "ANSWER_SUBMISSION", "submission_id": id,
+                    "tenant_id": tenant_id, "owner_subject_id": owner, "version": sub.version,
+                    "choice_id": answer.choice_id, "answer_text": null,
+                    "state": mirror.map_or(SubmissionState::Current, |m| m.state),
+                    "created_at": store::format_rfc3339_utc(sub.created_at_secs),
+                    "updated_at": store::format_rfc3339_utc(sub.last_activity_at_secs),
+                }));
+            }
+        }
         PrivacyScope::Tenant { tenant_id } => {
             for sub in state.submissions.values() {
                 if sub.tenant_id != *tenant_id {
