@@ -206,10 +206,22 @@ export async function pollGroup(target: Target) {
     case "FT_COMMAND_IGNORED":
     case "FT_COMMAND_SENT":
     case "FT_COMMAND_UNKNOWN":
+    case "FT_NOTICE_SENT":
+    case "FT_NOTICE_UNKNOWN":
     case "POLICY_EVALUATED":
     case "EVALUATION_REPLAY":
       return result.status;
     default:
       throw Error();
   }
+}
+
+export function noticeMessage(status: "FT_NOTICE_SENT" | "FT_NOTICE_UNKNOWN", ru: boolean) {
+  if (status === "FT_NOTICE_SENT")
+    return ru
+      ? "Одна инструкция отправлена. Неизвестно, прочитал ли её участник."
+      : "One instruction message was sent. It is unknown whether the member read it.";
+  return ru
+    ? "Отправка инструкции не подтверждена. Автоматического повтора не будет."
+    : "Sending the instruction message could not be confirmed. It will not be retried automatically.";
 }

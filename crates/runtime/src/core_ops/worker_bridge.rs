@@ -1868,6 +1868,8 @@ impl DurableWorkerService {
             Tick::Ignored => Ok("FT_COMMAND_IGNORED"),
             Tick::Sent => Ok("FT_COMMAND_SENT"),
             Tick::Unknown => Ok("FT_COMMAND_UNKNOWN"),
+            Tick::NoticeSent => Ok("FT_NOTICE_SENT"),
+            Tick::NoticeUnknown => Ok("FT_NOTICE_UNKNOWN"),
             Tick::Membership(()) => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
         }
     }
@@ -1928,6 +1930,8 @@ impl DurableWorkerService {
             "FT_COMMAND_IGNORED" => Ok("FT_COMMAND_IGNORED"),
             "FT_COMMAND_SENT" => Ok("FT_COMMAND_SENT"),
             "FT_COMMAND_UNKNOWN" => Ok("FT_COMMAND_UNKNOWN"),
+            "FT_NOTICE_SENT" => Ok("FT_NOTICE_SENT"),
+            "FT_NOTICE_UNKNOWN" => Ok("FT_NOTICE_UNKNOWN"),
             "EVALUATION_REPLAY" => Ok("EVALUATION_REPLAY"),
             "POLICY_EVALUATED" => Ok("POLICY_EVALUATED"),
             _ => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
@@ -1965,6 +1969,8 @@ impl DurableWorkerService {
             Tick::Ignored => "FT_COMMAND_IGNORED",
             Tick::Sent => "FT_COMMAND_SENT",
             Tick::Unknown => "FT_COMMAND_UNKNOWN",
+            Tick::NoticeSent => "FT_NOTICE_SENT",
+            Tick::NoticeUnknown => "FT_NOTICE_UNKNOWN",
         };
         return Ok(live_policy_outcome(status, Vec::new(), self.external_effects_enabled));
     }

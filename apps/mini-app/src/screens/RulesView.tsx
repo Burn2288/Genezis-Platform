@@ -46,6 +46,7 @@ import {
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText, validPriority } from "../components/RuleSimpleEditorPanel";
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
+import { noticeMessage } from "../api/ftCommands";
 import { ftRequest } from "../api/ftRequest";
 import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
 
@@ -551,6 +552,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   function pollMessage(status: string) {
     switch (status) {
       case "NO_PROVIDER_UPDATE": return ru ? "Новых обновлений нет." : "No new updates.";
+      case "FT_NOTICE_SENT":
+      case "FT_NOTICE_UNKNOWN": return noticeMessage(status, ru);
       case "FT_COMMAND_SENT": return ru ? "Ответ на команду отправлен." : "Command reply sent.";
       case "FT_COMMAND_UNKNOWN": return ru ? "Доставка ответа не подтверждена." : "Command reply delivery is unconfirmed.";
       case "FT_COMMAND_IGNORED": return ru ? "Команда пропущена." : "Command ignored.";
