@@ -1,4 +1,6 @@
 //! Locked live BYOB transitions. The dispatcher commits proof, audit and binding together.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod reviews;
 use super::*;
 use crate::{
     byob::{
