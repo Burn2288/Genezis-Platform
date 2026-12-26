@@ -865,7 +865,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const copy = MODERATION_COPY[locale];
   const [revision, reload] = useState(0);
   const [data, setData] = useState<Awaited<ReturnType<typeof fetchGroupViolations>> | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"denied" | "network" | "unknown" | null>(null);
   const [selected, select] = useState("");
   const [reviewId, review] = useState("");
   const [lifted, setLifted] = useState<ModerationRestrictionLiftResult | null>(null);
@@ -888,8 +888,15 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
     const { signal } = controller;
     void fetchGroupViolations(projectId, communityId, resourceId, signal).then(result => {
       if (!signal.aborted) setData(result);
-    }).catch(() => {
-      if (!signal.aborted) setFailed(true);
+    }).catch((error: unknown) => {
+      if (signal.aborted) return;
+      if (isApiError(error) && (error.httpStatus === 403 || error.code === "FORBIDDEN")) {
+        setFailed("denied");
+      } else if (isApiError(error) && (error.offline || error.httpStatus === 0)) {
+        setFailed("network");
+      } else {
+        setFailed("unknown");
+      }
     });
     return () => controller.abort();
   }, [projectId, communityId, resourceId, revision]);
@@ -1077,11 +1084,17 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
       <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
       <button type="button" className="btn touch-target" disabled={busy || (!data && !failed)}
         data-testid="violations-refresh" onClick={() => {
-          resetForm(); select(""); choose(""); setFailed(false); setData(null); reload(n => n + 1);
+          resetForm(); select(""); choose(""); setFailed(null); setData(null); reload(n => n + 1);
         }}>{ru ? "Обновить" : "Refresh"}</button>
     </div>
-    {failed ? <p role="alert">{ru ? "Не удалось прочитать нарушения этой группы. Проверьте доступ."
-      : "Cannot read violations for this group. Check access."}</p>
+    {failed ? <p role="alert">{failed === "denied"
+      ? (ru ? "Доступ к нарушениям не подтверждён. Проверьте выбранную группу, права бота в разделе «Группа и бот» и свои права на чтение нарушений."
+        : "Access to violations could not be verified. Check the selected group, bot permissions in Group and bot, and your permission to view violations.")
+      : failed === "network"
+        ? (ru ? "Нет ответа от сервера. Проверьте соединение и нажмите «Обновить»."
+          : "No response from the server. Check your connection and select Refresh.")
+        : (ru ? "Не удалось проверить данные о нарушениях этой группы. Обновите список."
+          : "Could not verify this group’s violation data. Refresh the list.")}</p>
       : !data ? <p role="status">{ru ? "Загрузка…" : "Loading…"}</p> : <>
         <strong>{data.group.name} · {data.violations.length}</strong>
         {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
