@@ -189,6 +189,21 @@ function InvitationCode({ code }: { code: string }) {
   </div>;
 }
 
+function InvitationCodeField({ disabled = false }: { disabled?: boolean }) {
+  const { locale } = useI18n();
+  const [pasted, setPasted] = useState(false);
+  return <>
+    <label>{messages[locale].code}
+      <input type="password" name="code" required maxLength={257} disabled={disabled}
+        autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+        style={{ width: "100%", minWidth: 0 }}
+        onInput={e => setPasted((e.nativeEvent as InputEvent).inputType === "insertFromPaste" &&
+          !!e.currentTarget.value.trim())} />
+    </label>
+    <small role="status">{pasted && (locale === "ru" ? "Код вставлен." : "Code pasted.")}</small>
+  </>;
+}
+
 // Mounted on personal home, including sessions with no visible projects.
 export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh: () => Promise<void> }) {
   const session = useSession();
@@ -239,15 +254,12 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
           }}>{ru ? "Обновить проекты" : "Refresh projects"}</button>
         </>
       ) : (
-        <form style={stack} onSubmit={e => {
+        <form autoComplete="off" style={stack} onSubmit={e => {
           e.preventDefault();
           void join(String(new FormData(e.currentTarget).get("code") ?? ""));
         }}>
           <p>{copy.codeHint}</p>
-          <label>{copy.code}
-            <input name="code" autoComplete="off" required maxLength={257} disabled={busy}
-              autoCapitalize="none" spellCheck={false} style={{width:"100%", minWidth:0}} />
-          </label>
+          <InvitationCodeField disabled={busy} />
           <button disabled={busy}>{busy ? copy.accepting : copy.acceptCode}</button>
           {notice === "failed" && <p role="alert">{ru
             ? "Проверьте код и убедитесь, что приглашение адресовано вам."
@@ -519,7 +531,7 @@ function Roster({
         <p role="status">{writing.current ? copy.accepting : copy.loading}</p>
       )}
       {byCode && (
-        <form
+        <form autoComplete="off"
           className="at-box"
           style={stack}
           onSubmit={(e) => {
@@ -531,10 +543,7 @@ function Roster({
           }}
         >
           <p>{copy.codeHint}</p>
-          <label>
-            {copy.code}
-            <input name="code" required maxLength={257} autoComplete="off" />
-          </label>
+          <InvitationCodeField />
           <button>{copy.acceptCode}</button>
         </form>
       )}
