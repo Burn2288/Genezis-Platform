@@ -639,6 +639,25 @@ function Roster({
   );
 }
 
+function inviteTask(capability: string, ru: boolean) {
+  switch (capability.split(".")[0]) {
+    case "project":
+    case "team": return ru ? "Проект и команда" : "Project and team";
+    case "binding": return ru ? "Подключение бота" : "Bot connection";
+    case "form":
+    case "submission":
+    case "access": return ru ? "Анкеты и доступ" : "Forms and access";
+    case "moderation":
+    case "appeal": return ru ? "Модерация и жалобы" : "Moderation and appeals";
+    case "ticket":
+    case "support": return ru ? "Поддержка" : "Support";
+    case "data":
+    case "operation":
+    case "diagnostics": return ru ? "Данные и диагностика" : "Data and diagnostics";
+    default: return ru ? "Другие права" : "Other permissions";
+  }
+}
+
 function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, replacement }: {
   replacement?: Replacement;
   resources: ManagedResourceItem[];
@@ -669,7 +688,15 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }, []);
   const recipient = "subj-tg-" + number;
   const existing = team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE");
-  const options = teamInviteOptions(team, subject);
+  const groups = new Map<string, string[]>();
+  for (const cap of teamInviteOptions(team, subject)) {
+    if (cap === "capability.delegate") continue;
+    const task = inviteTask(cap, ru);
+    const group = groups.get(task);
+    if (group) group.push(cap);
+    else groups.set(task, [cap]);
+  }
+  const permissionName = (cap: string) => rights[cap]?.[locale] ?? cap;
   async function submit() {
     if (running.current || unknown || existing) return;
     running.current = true;
@@ -725,10 +752,12 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
         <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
           : "Roles grant no permissions. Selected permissions apply after acceptance."}</p>
         <fieldset disabled={!!replacement || waiting || unknown || !!pending} style={stack}>
-          <label>{ru ? "Номер пользователя Telegram" : "Telegram user ID"}
+          <label>{ru ? "Номер пользователя Telegram (ID)" : "Telegram user ID"}
             <input required inputMode="numeric" pattern="[1-9][0-9]{0,15}" maxLength={16}
               autoComplete="off" value={number} onChange={e => change(e.target.value)} />
           </label>
+          <small>{ru ? "Введите цифровой ID аккаунта Telegram. Номер телефона не подходит."
+            : "Enter the numeric Telegram account ID. Phone numbers cannot be used."}</small>
           {existing && <p>{ru ? "Уже в команде" : "Already on the team"}</p>}
           <label>{ru ? "Роль" : "Role"}
             <select value={role} onChange={e => choose(e.target.value)}>
@@ -750,16 +779,27 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
             ? "При выборе «Весь проект» права действуют на все ресурсы проекта."
             : "“Entire project” applies the selected permissions to all project resources."}</p>}
           {resourceStatus === "error" && <p role="status">{ru ? "Не удалось загрузить ресурсы. Обновите команду." : "Could not load resources. Refresh the team."}</p>}
-          {options.map(c => (
-            <label key={c}>
-              <input type="checkbox" disabled={c === "capability.delegate"} checked={selected.includes(c)}
-                onChange={e => select(e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
-              {rights[c][locale]}
-            </label>
+          {[...groups].map(([task, caps], index) => (
+            <details key={task} open={index === 0 || groups.size <= 2}>
+              <summary style={summary}>
+                {task} · {ru ? "выбрано" : "selected"} {caps.filter(c => selected.includes(c)).length}/{caps.length}
+              </summary>
+              {caps.map(c => (
+                <label key={c} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, overflowWrap: "anywhere" }}>
+                  <input type="checkbox" checked={selected.includes(c)}
+                    onChange={e => select(e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
+                  {permissionName(c)}
+                </label>
+              ))}
+            </details>
           ))}
         </fieldset>
         <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
           : "Assigning an administrator or delegating access management requires separate approval."}</p>
+        {selected.length > 0 && <p style={{ overflowWrap: "anywhere" }}>
+          <strong>{ru ? "Выбрано прав" : "Permissions selected"} · {selected.length}</strong>
+          {" — "}{selected.map(permissionName).join(", ")}
+        </p>}
         {message && <p role="status">{message}</p>}
         <button disabled={waiting || unknown || existing || !resource || !selected.length || !number ||
           (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
