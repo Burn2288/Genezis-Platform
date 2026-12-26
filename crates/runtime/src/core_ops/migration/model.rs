@@ -568,6 +568,14 @@ pub(crate) struct FtMigrationChoice {
     pub(crate) opted_in: bool,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FtAcknowledgement {
+    pub(crate) update_id: i64,
+    pub(crate) sent_at: i64,
+    pub(crate) recorded_at: i64,
+}
+
 /// Private delivery record for a single explicit request, separate from list membership.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -582,6 +590,8 @@ pub(crate) struct FtNotice {
     pub(crate) attempted_at: Option<i64>,
     pub(crate) confirmed_at: Option<i64>,
     pub(crate) message_id: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) acknowledgement: Option<FtAcknowledgement>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -856,6 +866,7 @@ mod tests {
             attempted_at: None,
             confirmed_at: None,
             message_id: None,
+            acknowledgement: None,
         };
         for (attempt, confirmation, message) in [
             (None, None, None),

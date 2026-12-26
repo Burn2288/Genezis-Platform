@@ -192,6 +192,14 @@ async fn prepare(
                     );
                 }
                 PrivateCommand::MigrationNotice => return Err(DENIED),
+                PrivateCommand::MigrationAck { bot_id, message_id, text } => {
+                    if bot_id == bot && matches!(&ctx.source, PollSource::Commands(_) | PollSource::GroupWatch(_)) {
+                        let _ = crate::core_ops::migration::notice::acknowledge(
+                            &mut locked.state, &actor, pin, msg.chat_id, msg.update_id,
+                            msg.sent_at, now, message_id, &text,
+                        );
+                    }
+                }
                 PrivateCommand::WarnOnce => {
                     let _ = crate::effect_outbox::creation::warning::remember(
                         &mut locked.state.effect_outbox,
@@ -238,6 +246,7 @@ fn params(offset: Option<i64>) -> Value {
 enum PrivateCommand {
     WarnOnce,
     MigrationNotice,
+    MigrationAck { bot_id: u64, message_id: i64, text: String },
     Migration { join: bool },
 }
 
@@ -279,6 +288,21 @@ fn private_message(row: &Value) -> Option<PrivateMessage> {
     }
     let command = match m["text"].as_str()? {
         "/migration_notice" => PrivateCommand::MigrationNotice,
+        "/migration_ack" => {
+            let reply = m.get("reply_to_message")?;
+            let bot_id = reply["from"]["id"].as_u64()?;
+            let text = reply["text"].as_str()?;
+            let message_id = confirmed_notice(reply, bot_id, chat_id, text)?;
+            if message_id >= m["message_id"].as_i64()? || reply["date"].as_i64()? > sent_at
+                || m.get("external_reply").is_some()
+                || reply.as_object()?.keys().any(|key| key.starts_with("forward_")
+                    || key.starts_with("via_") || key.contains("business")
+                    || matches!(key.as_str(), "sender_chat" | "edit_date" | "is_automatic_forward" | "reply_to_message"))
+            {
+                return None;
+            }
+            PrivateCommand::MigrationAck { bot_id, message_id, text: text.to_owned() }
+        }
         "/warn_once" => PrivateCommand::WarnOnce,
         "/migration_join" => PrivateCommand::Migration { join: true },
         "/migration_leave" => PrivateCommand::Migration { join: false },
@@ -567,6 +591,8 @@ where
     // redelivery without consuming unrelated Telegram updates.
     if once.is_some() { return Ok(result); }
     let consent = match private_message(row) {
+        Some(PrivateMessage { command: PrivateCommand::MigrationAck { .. }, .. })
+            if matches!(&ctx.source, PollSource::Policy(..)) => return Err(HELD),
         Some(msg) if msg.command == PrivateCommand::MigrationNotice => {
             // A policy poll must leave the request at the queue head for Commands.
             if !matches!(&ctx.source, PollSource::Commands(_) | PollSource::GroupWatch(_)) {
@@ -637,6 +663,19 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ft_migration_ack_needs_direct_reply_to_bot_in_same_chat() {
+        let mut row = json!({"update_id":18,"message":{"message_id":9,"date":124,
+            "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false},"text":"/migration_ack"}});
+        assert!(private_message(&row).is_none());
+        row["message"]["reply_to_message"] = json!({"message_id":7,"date":123,
+            "chat":{"type":"private","id":42},"from":{"id":9,"is_bot":true},"text":"instructions"});
+        assert_eq!(private_message(&row).unwrap().command, PrivateCommand::MigrationAck {
+            bot_id: 9, message_id: 7, text: "instructions".into()
+        });
+        row["message"]["reply_to_message"]["chat"]["id"] = json!(43);
+        assert!(private_message(&row).is_none());
+    }
     #[test]
     fn ft_migration_notice_only_exact_private_request() {
         let mut row = json!({"update_id":17,"message":{"message_id":4,"date":123,

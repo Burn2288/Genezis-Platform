@@ -32,8 +32,40 @@ fn eligible(state: &MfaState, actor: &VerifiedActor, pin: &IngressCoordinates, c
         coordinates: pin.clone(), migration_id, subject_id, plan_version,
         update_id: update, sent_at: sent, reserved_at: now,
         attempted_at: None, confirmed_at: None, message_id: None,
+        acknowledgement: None,
     };
     Some(NoticeTicket {chat, text, key, expected})
+}
+
+// Only the participant's reply is recorded. Cohort and entry decisions stay independent.
+pub(crate) fn acknowledge(
+    state: &mut MfaState, actor: &VerifiedActor, pin: &IngressCoordinates,
+    chat: i64, update: i64, sent: i64, now: i64, message: i64, text: &str,
+) -> Option<()> {
+    let ticket = eligible(state, actor, pin, chat, update, sent, now)?;
+    let jobs = &mut state.migration.ft_notices;
+    if ticket.text != text || jobs.values().any(|other| {
+        other.coordinates.bot_id == pin.bot_id && (other.update_id == update
+            || other.acknowledgement.as_ref().is_some_and(|ack| ack.update_id == update))
+    }) {
+        return None;
+    }
+    record_reply(jobs.get_mut(&ticket.key)?, &ticket.expected, message)
+}
+
+fn record_reply(job: &mut FtNotice, reply: &FtNotice, message: i64) -> Option<()> {
+    if job.coordinates != reply.coordinates || job.migration_id != reply.migration_id
+        || job.subject_id != reply.subject_id || job.plan_version != reply.plan_version
+        || job.acknowledgement.is_some() || job.update_id >= reply.update_id
+        || message <= 0 || job.message_id != Some(message)
+        || job.attempted_at? > job.confirmed_at? || job.confirmed_at? > reply.sent_at
+    {
+        return None;
+    }
+    job.acknowledgement = Some(super::model::FtAcknowledgement {
+        update_id: reply.update_id, sent_at: reply.sent_at, recorded_at: reply.reserved_at,
+    });
+    Some(())
 }
 
 async fn save(mut uow: IdentityUnitOfWork, actor: VerifiedActor, locked: store::LockedMfa,
@@ -126,6 +158,7 @@ fn ft_migration_notice_is_single_use_even_without_a_receipt() {
         migration_id:"p".into(), subject_id:"s".into(), plan_version:2,
         update_id:12, sent_at:11, reserved_at:14, attempted_at:None,
         confirmed_at:None, message_id:None,
+        acknowledgement: None,
     };
     let mut job = original.clone();
     assert!(!confirm(&mut job, &original, 9, 15));
@@ -139,4 +172,11 @@ fn ft_migration_notice_is_single_use_even_without_a_receipt() {
     assert!(confirm(&mut job, &original, 9, 16));
     assert!(!confirm(&mut job, &original, 10, 17));
     assert_eq!(job.message_id, Some(9));
+    let mut reply = FtNotice { update_id: 13, sent_at: 17, reserved_at: 18, ..original };
+    assert_eq!(record_reply(&mut job, &reply, 10), None);
+    reply.plan_version += 1;
+    assert_eq!(record_reply(&mut job, &reply, 9), None);
+    reply.plan_version -= 1;
+    assert_eq!(record_reply(&mut job, &reply, 9), Some(()));
+    assert_eq!(record_reply(&mut job, &reply, 9), None);
 }
