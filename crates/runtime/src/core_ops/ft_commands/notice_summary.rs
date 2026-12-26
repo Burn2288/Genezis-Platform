@@ -10,9 +10,14 @@ use crate::core_ops::{
 
 const MAX_SAFE: u64 = (1 << 53) - 1;
 
-fn valid_counts(total: u64, counts: [u64; 4]) -> bool {
-    // All terms are nonnegative, so a safe exact total bounds each count.
-    total <= MAX_SAFE && counts.into_iter().try_fold(0u64, u64::checked_add) == Some(total)
+fn valid_counts(total: u64, counts: [u64; 5]) -> bool {
+    let [not_requested, reserved, sent, unknown, acknowledged] = counts;
+    total <= MAX_SAFE
+        && acknowledged <= sent
+        && [not_requested, reserved, sent, unknown]
+            .into_iter()
+            .try_fold(0u64, u64::checked_add)
+            == Some(total)
 }
 
 // The caller resolved t via tenant_target in this same locked snapshot.
@@ -104,7 +109,7 @@ pub(super) fn read(
     if !valid_counts(plan.known_count, counts) {
         return Err(CONFLICT);
     }
-    let [not_requested, reserved, sent, unknown] = counts;
+    let [not_requested, reserved, sent, unknown, acknowledged] = counts;
     Ok(json!({
         "project_id": project,
         "binding_id": t.binding_id,
@@ -115,15 +120,17 @@ pub(super) fn read(
         "not_requested": not_requested,
         "reserved": reserved,
         "sent": sent,
+        "acknowledged": acknowledged,
         "unknown": unknown,
     }))
 }
 
 #[test]
 fn ft_migration_notice_summary_requires_exact_safe_total() {
-    assert!(valid_counts(10, [1, 2, 3, 4]));
-    assert!(valid_counts(MAX_SAFE, [0, 0, 0, MAX_SAFE]));
-    assert!(!valid_counts(9, [1, 2, 3, 4]));
-    assert!(!valid_counts(MAX_SAFE + 1, [MAX_SAFE, 1, 0, 0]));
-    assert!(!valid_counts(0, [u64::MAX, 1, 0, 0]));
+    assert!(valid_counts(10, [1, 2, 3, 4, 3]));
+    assert!(valid_counts(MAX_SAFE, [0, 0, 0, MAX_SAFE, 0]));
+    assert!(!valid_counts(10, [1, 2, 3, 4, 4]));
+    assert!(!valid_counts(9, [1, 2, 3, 4, 3]));
+    assert!(!valid_counts(MAX_SAFE + 1, [MAX_SAFE, 1, 0, 0, 0]));
+    assert!(!valid_counts(0, [u64::MAX, 1, 0, 0, 0]));
 }

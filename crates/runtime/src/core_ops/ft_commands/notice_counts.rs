@@ -14,13 +14,14 @@ fn notice_key(plan: &MigrationPlanRecord, subject: &str) -> String {
 }
 
 /// One bucket per sealed member: not requested, reserved, sent, unknown.
+/// The fifth count is the acknowledged subset of sent, never another bucket.
 /// Reject an inconsistent snapshot rather than reporting a missing request.
 pub(super) fn counts(
     state: &MigrationState,
     plan: &MigrationPlanRecord,
     t: &Target,
     now: i64,
-) -> Result<[u64; 4]> {
+) -> Result<[u64; 5]> {
     if plan.tenant_id != t.project_id
         || plan.resource_id != t.resource_id
         || plan.binding_epoch == 0
@@ -68,7 +69,7 @@ pub(super) fn counts(
         return Err(CONFLICT);
     }
 
-    let mut totals = [0u64; 4];
+    let mut totals = [0u64; 5];
     let mut updates = BTreeSet::new();
     for (key, job) in &state.ft_notices {
         if job.migration_id != plan.migration_id && !members.contains_key(key) {
@@ -102,6 +103,18 @@ pub(super) fn counts(
         {
             return Err(CONFLICT);
         }
+        if let Some(ack) = &job.acknowledgement {
+            if job.update_id >= ack.update_id
+                || !updates.insert(ack.update_id)
+                || job.confirmed_at.is_none_or(|at| at > ack.sent_at)
+                || ack.sent_at > ack.recorded_at
+                || ack.recorded_at > now
+                || ack.recorded_at >= plan.deadline_at
+                || ack.recorded_at.abs_diff(ack.sent_at) >= 300
+            {
+                return Err(CONFLICT);
+            }
+        }
         let Some(attempt) = job.attempted_at else {
             if job.confirmed_at.is_some() || job.message_id.is_some() {
                 return Err(CONFLICT);
@@ -119,7 +132,8 @@ pub(super) fn counts(
         match (job.confirmed_at, job.message_id) {
             (None, None) => totals[3] += 1,
             (Some(at), Some(message)) if message > 0 && (attempt..=now).contains(&at) => {
-                totals[2] += 1
+                totals[2] += 1;
+                totals[4] += u64::from(job.acknowledgement.is_some());
             }
             _ => return Err(CONFLICT),
         }
@@ -129,7 +143,11 @@ pub(super) fn counts(
     if state.ft_notices.values().any(|other| {
         other.migration_id != plan.migration_id
             && other.coordinates.bot_id == t.bot_id
-            && updates.contains(&other.update_id)
+            && (updates.contains(&other.update_id)
+                || other
+                    .acknowledgement
+                    .as_ref()
+                    .is_some_and(|a| updates.contains(&a.update_id)))
     }) {
         return Err(CONFLICT);
     }
@@ -140,7 +158,7 @@ pub(super) fn counts(
 #[test]
 fn ft_migration_notice_counts_require_bound_receipts() {
     use crate::{
-        core_ops::migration::model::{FtNotice, MigrationCohortRecord},
+        core_ops::migration::model::{FtAcknowledgement, FtNotice, MigrationCohortRecord},
         event_inbox::shared::IngressCoordinates,
     };
     let t = Target {
@@ -211,11 +229,12 @@ fn ft_migration_notice_counts_require_bound_receipts() {
                 attempted_at: (i != 2).then_some(13),
                 confirmed_at: (i == 3).then_some(14),
                 message_id: (i == 3).then_some(1),
+                acknowledgement: None,
             },
         );
     }
     let read = |s: &MigrationState| counts(s, &plan, &t, 30);
-    assert_eq!(read(&state), Ok([1, 1, 1, 1]));
+    assert_eq!(read(&state), Ok([1, 1, 1, 1, 0]));
     let key = notice_key(&plan, "subj-tg-3");
     let original = state.ft_notices[&key].clone();
     for case in 0..6 {
@@ -241,7 +260,58 @@ fn ft_migration_notice_counts_require_bound_receipts() {
     other.migration_id = "other".into();
     other.update_id = 55;
     state.ft_notices.insert("unrelated".into(), other);
-    assert_eq!(read(&state), Ok([1, 1, 1, 1]));
+    assert_eq!(read(&state), Ok([1, 1, 1, 1, 0]));
+    let key = notice_key(&plan, "subj-tg-3");
+    let ack = |update_id, sent_at, recorded_at| {
+        Some(FtAcknowledgement {
+            update_id,
+            sent_at,
+            recorded_at,
+        })
+    };
+    let mut checked = state.clone();
+    checked.ft_notices.get_mut(&key).unwrap().acknowledgement = ack(5, 14, 14);
+    assert_eq!(read(&checked), Ok([1, 1, 1, 1, 1]));
+    for (update, sent, recorded, now) in [
+        (1, 14, 14, 30),
+        (3, 14, 14, 30),
+        (4, 14, 14, 30),
+        (55, 14, 14, 30),
+        (5, 13, 14, 30),
+        (5, 16, 15, 30),
+        (5, 15, 31, 30),
+        (5, 14, 314, 314),
+        (5, plan.deadline_at - 1, plan.deadline_at, plan.deadline_at),
+    ] {
+        checked.ft_notices.get_mut(&key).unwrap().acknowledgement = ack(update, sent, recorded);
+        assert_eq!(counts(&checked, &plan, &t, now), Err(CONFLICT));
+    }
+    checked.ft_notices.get_mut(&key).unwrap().acknowledgement = ack(56, 14, 313);
+    assert_eq!(counts(&checked, &plan, &t, 313), Ok([1, 1, 1, 1, 1]));
+    for update in [3, 56] {
+        checked
+            .ft_notices
+            .get_mut("unrelated")
+            .unwrap()
+            .acknowledgement = ack(update, 14, 15);
+        assert_eq!(counts(&checked, &plan, &t, 313), Err(CONFLICT));
+    }
+    checked
+        .ft_notices
+        .get_mut("unrelated")
+        .unwrap()
+        .coordinates
+        .bot_id = "other-bot".into();
+    assert_eq!(counts(&checked, &plan, &t, 313), Ok([1, 1, 1, 1, 1]));
+    for subject in ["subj-tg-2", "subj-tg-4"] {
+        let mut invalid = state.clone();
+        invalid
+            .ft_notices
+            .get_mut(&notice_key(&plan, subject))
+            .unwrap()
+            .acknowledgement = ack(5, 14, 14);
+        assert_eq!(read(&invalid), Err(CONFLICT));
+    }
     state.cohorts.get_mut("row-4").unwrap().snapshot_ordinal = 1;
     assert!(read(&state).is_err());
 }
