@@ -421,6 +421,157 @@ pub(crate) struct ProofConsumption {
     pub(crate) mutation_receipt_id: String,
     pub(crate) intent: IntentBinding,
 }
+/// ST-068. Server-only fields from the locked PENDING_ACCEPTANCE row.
+/// Resolve stage_intent by the immutable intent_id, never from the approval
+/// selector. At ST-067 its target is the resolved recipient, its version the
+/// stage expected_version. The acceptance target is the new transfer ID.
+pub(crate) struct PendingOwnerTransfer<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) version: &'a PositiveInteger,
+    pub(crate) tenant_id: &'a str,
+    pub(crate) source_owner_id: &'a str,
+    pub(crate) recipient_id: &'a str,
+    pub(crate) source_ownership_epoch: &'a PositiveInteger,
+    pub(crate) stage_intent: &'a IntentBinding,
+    pub(crate) approval_id: &'a str,
+    pub(crate) staged_at: DateTime<Utc>,
+    pub(crate) expires_at: DateTime<Utc>,
+}
+
+impl StepUpState {
+    /// After semantic replay lookup, resolve all three current sessions in the
+    /// same UOW. Caller checks owner authority and independent reviewer policy,
+    /// then commits the transfer CAS, proof binding, audit and receipt together.
+    pub(crate) fn consume_owner_transfer_acceptance(
+        &mut self,
+        recipient: &VerifiedActor,
+        owner: &VerifiedActor,
+        reviewer: &VerifiedActor,
+        current_ownership_epoch: &PositiveInteger,
+        transfer: &PendingOwnerTransfer<'_>,
+        acceptance: &IntentBinding,
+        factors: &FactorState,
+        proof_id: &str,
+        receipt_id: &str,
+        uow: &crate::identity::store::IdentityUnitOfWork,
+        clock: &crate::identity::store::DbUtc,
+    ) -> MfaResult<ProofConsumption> {
+        if !uow.matches_binding(clock.binding())
+            || [recipient, owner, reviewer]
+                .iter()
+                .any(|actor| !actor.matches_uow(uow))
+        {
+            return Err(MfaError::Denied);
+        }
+        let now = clock.value();
+        acceptance.matches_actor(recipient, now)?;
+        transfer.stage_intent.matches_actor(owner, now)?;
+        reviewer.ensure_current(now)?;
+        let by = ActorBinding::from_actor(reviewer)?;
+        self.bind_transfer_acceptance(
+            transfer,
+            current_ownership_epoch,
+            &by,
+            acceptance,
+            factors,
+            proof_id,
+            receipt_id,
+            now,
+        )
+    }
+
+    fn bind_transfer_acceptance(
+        &mut self,
+        transfer: &PendingOwnerTransfer<'_>,
+        current_epoch: &PositiveInteger,
+        reviewer: &ActorBinding,
+        accept: &IntentBinding,
+        factors: &FactorState,
+        proof_id: &str,
+        receipt_id: &str,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ProofConsumption> {
+        let stage = transfer.stage_intent;
+        let recipient = &accept.actor;
+        let owner = &stage.actor;
+        valid_id(transfer.id)?;
+        valid_id(transfer.tenant_id)?;
+        valid_id(transfer.approval_id)?;
+        valid_id(proof_id)?;
+        alive(transfer.expires_at, now)?;
+        if stage.action != "CR-12.owner.transfer.v1"
+            || accept.action != "CR-12.owner.transfer.accept.v1"
+            || [stage, accept].iter().any(|i| {
+                i.restricted_nomination_id.is_some() || i.project_control_nomination_id.is_some()
+            })
+            || stage.target_id != transfer.recipient_id
+            || recipient.subject_id != transfer.recipient_id
+            || owner.subject_id != transfer.source_owner_id
+            || current_epoch != transfer.source_ownership_epoch
+            || owner.subject_id == recipient.subject_id
+            || reviewer.subject_id == recipient.subject_id
+            || owner.audience != recipient.audience
+            || !matches!(&owner.scope, IntentScope::Tenant { tenant_id } if tenant_id == transfer.tenant_id)
+            || recipient.scope != owner.scope
+            || reviewer.scope != owner.scope
+            || accept.target_id != transfer.id
+            || &accept.target_version != transfer.version
+        {
+            return Err(MfaError::Denied);
+        }
+        let approval = self
+            .approvals
+            .get(transfer.approval_id)
+            .ok_or(MfaError::Denied)?;
+        check_approval(approval, stage, now)?;
+        let decided = approval.decided_at.ok_or(MfaError::Denied)?;
+        if approval.id != transfer.approval_id
+            || approval.approved_by.as_ref() != Some(reviewer)
+            || approval.expires_at > capped(approval.issued_at, 900, approval.expires_at)?
+            || approval.issued_at > decided
+            || decided > transfer.staged_at
+            || transfer.expires_at > capped(transfer.staged_at, 900, approval.expires_at)?
+        {
+            return Err(MfaError::Denied);
+        }
+        let proof = self.proofs.get_mut(proof_id).ok_or(MfaError::Denied)?;
+        check_proof(proof, accept, now)?;
+        if proof.id != proof_id
+            || proof.bound_at.is_some()
+            || proof.mutation_receipt_id.is_some()
+            || proof.issued_at < transfer.staged_at
+            || proof.issued_at > now
+            || proof.expires_at > capped(proof.issued_at, 120, proof.expires_at)?
+        {
+            return Err(MfaError::Denied);
+        }
+        let reviewer_factor = approval
+            .approver_factor_id
+            .as_deref()
+            .ok_or(MfaError::Denied)?;
+        for (id, actor) in [
+            (reviewer_factor, reviewer),
+            (proof.factor_id.as_str(), recipient),
+        ] {
+            let factor = factors.factor(id).ok_or(MfaError::Denied)?;
+            if factor.id != id
+                || factor.status != FactorStatus::Active
+                || factor.subject != actor.subject_id
+                || factor.audience != actor.audience
+            {
+                return Err(MfaError::Denied);
+            }
+        }
+        bind_proof(proof, receipt_id, now)?;
+        Ok(ProofConsumption {
+            proof_id: proof_id.into(),
+            approval_id: Some(transfer.approval_id.into()),
+            mutation_receipt_id: receipt_id.into(),
+            intent: accept.clone(),
+        })
+    }
+}
+
 impl StepUpState {
     fn reviewer_is_independent(
         subject: &str,
@@ -853,6 +1004,111 @@ mod tests {
             decided_at: Some(now()),
         }
     }
+    #[test]
+    fn transfer_acceptance_requires_original_approval_and_fresh_recipient_proof() {
+        let mut stage = intent();
+        stage.action = "CR-12.owner.transfer.v1".into();
+        stage.target_id = "carol".into();
+        stage.actor.scope = IntentScope::Tenant {
+            tenant_id: "club".into(),
+        };
+        let mut accept = stage.clone();
+        accept.action = "CR-12.owner.transfer.accept.v1".into();
+        accept.actor.subject_id = "carol".into();
+        accept.actor.session_id = "carol-session".into();
+        accept.target_id = "transfer-1".into();
+        accept.payload_digest = [5; 32];
+        let mut a = approval();
+        a.intent = stage.clone();
+        let mut reviewer = a.approved_by.clone().unwrap();
+        reviewer.scope = stage.actor.scope.clone();
+        a.approved_by = Some(reviewer.clone());
+        let mut factors = FactorState::default();
+        let mut enroll = |actor: &ActorBinding| {
+            let who = actor.factor_actor().unwrap();
+            let witness = stage.actor.factor_actor().unwrap();
+            let permit = factors
+                .issue_first(&who, &witness, "fixture", 1000, 100)
+                .unwrap();
+            let start = factors.begin(&who, &permit, None, 101).unwrap();
+            factors
+                .complete(
+                    &who,
+                    &start.enrollment_id,
+                    &start.challenge,
+                    "synthetic-possession-key-one",
+                    None,
+                    102,
+                )
+                .unwrap()
+        };
+        a.approver_factor_id = Some(enroll(&reviewer));
+        let mut p = proof();
+        p.factor_id = enroll(&accept.actor);
+        p.intent = accept.clone();
+        let epoch = "2".parse().unwrap();
+        let version = accept.target_version.clone();
+        let transfer = PendingOwnerTransfer {
+            id: "transfer-1",
+            version: &version,
+            tenant_id: "club",
+            source_owner_id: "alice",
+            recipient_id: "carol",
+            source_ownership_epoch: &epoch,
+            stage_intent: &stage,
+            approval_id: "approval-1",
+            staged_at: now(),
+            expires_at: a.expires_at,
+        };
+        let mut state = StepUpState::default();
+        state.approvals.insert(a.id.clone(), a);
+        state.proofs.insert(p.id.clone(), p);
+        let consume =
+            |s: &mut StepUpState, i: &IntentBinding, by: &ActorBinding, e: &PositiveInteger, t| {
+                s.bind_transfer_acceptance(&transfer, e, by, i, &factors, "proof-1", "receipt-1", t)
+            };
+        let mut wrong = accept.clone();
+        wrong.payload_digest[0] ^= 1;
+        assert!(consume(&mut state, &wrong, &reviewer, &epoch, now()).is_err());
+        assert!(consume(&mut state, &accept, &reviewer, &version, now()).is_err());
+        let mut other = reviewer.clone();
+        other.epochs.session = epoch.clone();
+        assert!(consume(&mut state, &accept, &other, &epoch, now()).is_err());
+        for change in 0..9 {
+            let mut bad = state.clone();
+            let a = bad.approvals.get_mut("approval-1").unwrap();
+            let p = bad.proofs.get_mut("proof-1").unwrap();
+            match change {
+                0 => a.intent.payload_digest[0] ^= 1,
+                1 => a.state = ApprovalStatus::Revoked,
+                2 => a.expires_at = now(),
+                3 => p.intent = stage.clone(),
+                4 => p.issued_at -= chrono::Duration::seconds(1),
+                5 => p.expires_at = now(),
+                6 => p.intent.target_version = epoch.clone(),
+                7 => {
+                    p.intent.actor.scope = IntentScope::Tenant {
+                        tenant_id: "other".into(),
+                    }
+                }
+                _ => {
+                    a.approved_by = Some(accept.actor.clone());
+                    a.approver_subject_id = Some(accept.actor.subject_id.clone());
+                    a.approver_factor_id = Some(p.factor_id.clone());
+                    assert!(consume(&mut bad, &accept, &accept.actor, &epoch, now()).is_err());
+                    continue;
+                }
+            }
+            assert!(consume(&mut bad, &accept, &reviewer, &epoch, now()).is_err());
+            assert_eq!(bad.proofs["proof-1"].state, ProofStatus::Active);
+        }
+        let receipt = consume(&mut state, &accept, &reviewer, &epoch, now()).unwrap();
+        assert_eq!(receipt.intent, accept);
+        assert_eq!(receipt.approval_id.as_deref(), Some("approval-1"));
+        assert_eq!(state.proofs["proof-1"].state, ProofStatus::Bound);
+        assert!(consume(&mut state, &accept, &reviewer, &epoch, now()).is_err());
+    }
+
     #[test]
     fn exact_proof_binding_and_single_consumption() {
         let mut p = proof();
