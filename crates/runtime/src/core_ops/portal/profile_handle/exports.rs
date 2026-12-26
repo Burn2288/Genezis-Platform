@@ -227,6 +227,31 @@ fn period(p: Period) -> Result<(i64, i64), Error> {
     Ok((from, to))
 }
 
+pub(super) fn privacy_epochs(epochs: crate::identity::session::SessionEpochs) -> Option<[i64; 3]> {
+    use crate::identity::principal::positive_to_pg_i64;
+    Some([
+        positive_to_pg_i64(&epochs.session).ok()?,
+        positive_to_pg_i64(&epochs.identity).ok()?,
+        positive_to_pg_i64(&epochs.privacy).ok()?,
+    ])
+}
+
+#[test]
+fn profile_epochs_accept_canonical_integers_and_reject_overflow() {
+    let epochs = |values: [&str; 3]| crate::identity::session::SessionEpochs {
+        session: values[0].parse().unwrap(),
+        identity: values[1].parse().unwrap(),
+        binding: None,
+        privacy: values[2].parse().unwrap(),
+    };
+    assert_eq!(privacy_epochs(epochs(["1", "10", "2"])), Some([1, 10, 2]));
+    for index in 0..3 {
+        let mut values = ["1", "10", "2"];
+        values[index] = "9223372036854775808";
+        assert_eq!(privacy_epochs(epochs(values)), None);
+    }
+}
+
 fn current(
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
@@ -241,14 +266,13 @@ fn current(
     {
         return Err(Error::Forbidden);
     }
-    let epochs = actor.epochs();
-    let epoch = |s: String| s.parse::<i64>().map_err(|_| Error::Unauthenticated);
+    let [session, identity, privacy] = privacy_epochs(actor.epochs()).ok_or(Error::Unauthenticated)?;
     Ok(VerifiedPrivacyActor::from_subject_session(
         actor.subject_id(),
         actor.session_id(),
-        epoch(epochs.session.to_string())?,
-        epoch(epochs.identity.to_string())?,
-        epoch(epochs.privacy.to_string())?,
+        session,
+        identity,
+        privacy,
         "TENANT",
         actor.tenant_id().ok_or(Error::Forbidden)?,
     ))

@@ -102,14 +102,13 @@ pub(crate) async fn run(
     {
         return Err(denied());
     }
-    let epochs = actor.epochs();
-    let epoch = |s: String| s.parse::<i64>().map_err(|_| denied());
+    let [session, identity, privacy] = super::exports::privacy_epochs(actor.epochs()).ok_or_else(denied)?;
     let owner = VerifiedPrivacyActor::from_subject_session(
         actor.subject_id(),
         actor.session_id(),
-        epoch(epochs.session.to_string())?,
-        epoch(epochs.identity.to_string())?,
-        epoch(epochs.privacy.to_string())?,
+        session,
+        identity,
+        privacy,
         "GLOBAL_OWNER",
         actor.subject_id(),
     );
