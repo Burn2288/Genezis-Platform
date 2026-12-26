@@ -404,8 +404,11 @@ export function ModerationView(props: ModerationViewProps) {
         expectedVersion: Math.max(1, input.version),
         resourceId: targetRec?.resource_id ?? activeResourceId,
       });
-      setFeedback(copy.feedback.restrictionLifted);
-      announce(copy.announcements.restrictionLifted);
+      const message = locale === "ru"
+        ? "Мера снята в GENEZIS. Отсутствие ограничения в Telegram пока не подтверждено."
+        : "Measure lifted in GENEZIS. Telegram has not confirmed that the restriction is absent.";
+      setFeedback(message);
+      announce(message);
       await loadWorkspace({
         resourceId: activeResourceId,
         preferredSubjectId: targetRec?.subject_id,
@@ -706,6 +709,9 @@ export function ModerationView(props: ModerationViewProps) {
                   onRecordSignal={handleRecordSignal}
                 />
 
+                <p>{locale === "ru"
+                  ? "Статусы мер относятся к GENEZIS. Ограничения в Telegram могут сохраняться."
+                  : "Measure statuses apply to GENEZIS. Telegram restrictions may still be in effect."}</p>
                 <ModerationMeasuresPanel
                   locale={locale}
                   resourceId={activeResourceId}
@@ -760,7 +766,8 @@ export function PersonalModerationView(props: PersonalModerationProps) {
     {...props} />;
 }
 
-function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
+function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = false }: {
+  lift?: boolean;
   tenantId: string; resourceId: string; operationId: string; ru: boolean;
 }) {
   const [result, show] = useState<LinkedOperationReadResult | "loading" | "unavailable" | null>(null);
@@ -791,13 +798,19 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
     return () => controller.abort();
   }, [tenantId, resourceId, operationId, revision]);
 
+  const noConfirmation = ru
+    ? "Отсутствие индивидуального ограничения в Telegram не подтверждено."
+    : "Telegram has not confirmed the absence of an individual restriction.";
   function outcome(op: LinkedOperationReadResult) {
+    if (lift && op.state === "CONFIRMED") {
+      return op.reason_code === "TG_M04_NO_OVERRIDE_OBSERVED"
+        ? (ru ? "При проверке Telegram подтвердил отсутствие индивидуального ограничения. Другие ограничения могут действовать."
+          : "Telegram confirmed no individual restriction at the time of the check. Other restrictions may apply.")
+        : noConfirmation;
+    }
     switch (op.state + "/" + op.reason_code) {
       case "CONFIRMED/TG_M04_MUTE_OBSERVED":
         return ru ? "Проверка в Telegram подтвердила ограничение" : "Telegram readback confirmed the restriction";
-      case "CONFIRMED/TG_M04_NO_OVERRIDE_OBSERVED":
-        return ru ? "В Telegram нет индивидуального запрета. Другие ограничения могут действовать"
-          : "No individual Telegram override observed. Other restrictions may apply";
       case "UNKNOWN/TG_M04_READBACK_PENDING":
         return ru ? "Исход неизвестен. Ожидается проверка в Telegram" : "Unknown outcome. Telegram readback pending";
       case "UNKNOWN/TG_M04_UNVERIFIED":
@@ -816,6 +829,7 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
     <button type="button" className="btn" disabled={result === "loading"}
       onClick={() => reload(n => n + 1)}>{ru ? "Проверить операцию" : "Check operation"}</button>
     <small role="status">
+      {lift && (!result || typeof result === "string" || result.state !== "CONFIRMED") && noConfirmation + " "}
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
         : result === "unavailable" ? (ru ? "Статус операции недоступен." : "Operation status unavailable.")
         : result && <>
@@ -878,6 +892,10 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
     (preset || localDeadline(expiry) === (until.length === 16 ? until + ":00" : until));
   const deadlineUtc = validUntil ? expiry.toISOString().replace(".000Z", "Z") : "";
   const record = data?.restrictions.find(item => item.id === reviewId);
+  const localState = (state: string) => state === "LIFTED"
+    ? (ru ? "Снято в GENEZIS" : "Lifted in GENEZIS") : state;
+  const liftId = record?.state === "LIFTED" && record.lift_operation_id !== record.apply_operation_id
+    ? record.lift_operation_id : null;
   const effective = data?.effective.find(item => item.subject_id === record?.subject_id);
   const memberHistory = data?.restrictions.filter(item => item.subject_id === record?.subject_id).reverse() ?? [];
   const activeIds = new Set(effective?.active_restriction_ids);
@@ -1026,7 +1044,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           <time dateTime={card.observed_at}>{card.observed_at}</time>
           {data.restrictions.filter(item => item.subject_id === card.subject_id).map(item =>
             <p key={item.id} className="text-xs">
-              {ru ? "Запись CR-08" : "CR-08 record"} · {item.id} · {item.state} · {formatCauseLabel(item.cause, copy)}
+              {ru ? "Запись CR-08" : "CR-08 record"} · {item.id} · {localState(item.state)} · {formatCauseLabel(item.cause, copy)}
               {" · "}{item.expires_at} · {item.apply_operation_id}
             </p>)}
           {causes.length ? <>
@@ -1099,19 +1117,21 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
             style={{ whiteSpace: "normal", textAlign: "start" }}
             aria-pressed={reviewId === item.id} disabled={busy || !!issue}
             onClick={() => { resetForm(); select(""); choose(""); review(item.id); }}>
-            {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {item.state} · {item.id} · {item.created_at}
+            {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {localState(item.state)} · {item.id} · {item.created_at}
           </button>)}
         {record && <article className="card-subtle stack-sm" data-testid="restriction-review">
           <h3>{ru ? "Пересмотр ограничения" : "Restriction review"}</h3>
-          <strong>{record.subject_id} · {record.id} · v{record.version} · {record.state}</strong>
+          <strong>{record.subject_id} · {record.id} · v{record.version} · {localState(record.state)}</strong>
           <p>{formatCauseLabel(record.cause, copy)} · {record.reason}</p>
           <p>{record.created_at} — {record.expires_at ?? (ru ? "без срока" : "no expiry")}</p>
           <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p>
           <RestrictionOperation key={record.apply_operation_id + record.version}
             tenantId={projectId} resourceId={resourceId} operationId={record.apply_operation_id} ru={ru} />
-          {record.lift_operation_id && <p>{ru ? "Операция снятия" : "Lift operation"} · {record.lift_operation_id} · {record.updated_at}</p>}
-          {record.lift_operation_id && <RestrictionOperation key={record.lift_operation_id}
-            tenantId={projectId} resourceId={resourceId} operationId={record.lift_operation_id} ru={ru} />}
+          {record.state === "LIFTED" && (liftId ? <>
+            <p>{ru ? "Проверка после снятия меры" : "Check after local lift"} · {liftId} · {record.updated_at}</p>
+            <RestrictionOperation key={liftId} lift
+              tenantId={projectId} resourceId={resourceId} operationId={liftId} ru={ru} />
+          </> : <p role="status">{ru ? "Нет данных о проверке в Telegram." : "No Telegram check available."}</p>)}
           <section className="stack-xs" data-testid="member-history">
             <h4>{ru ? "История участника" : "Member history"} · {record.subject_id}</h4>
             <strong data-testid="active-count">{ru ? "Действуют одновременно" : "Active together"} · {effective ? activeIds.size : "—"}</strong>
@@ -1121,7 +1141,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               data-testid="member-measure" onClick={() => { resetForm(); review(item.id); }}>
               {formatCauseLabel(item.cause, copy)} · {item.id} · v{item.version} · {
                 activeIds.has(item.id) ? (ru ? "Действует" : "Active") :
-                item.state === "LIFTED" ? (ru ? "Снято" : "Lifted") :
+                item.state === "LIFTED" ? localState(item.state) :
                 effective && item.expires_at && Date.parse(item.expires_at) <= Date.parse(effective.evaluated_at)
                   ? (ru ? "Срок истёк" : "Expired") : (ru ? "Статус не подтверждён" : "Status unconfirmed")}
               <br />{item.reason} · {item.created_at} — {item.expires_at ?? (ru ? "без срока" : "no expiry")}
@@ -1137,7 +1157,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           )}
           {data.audit.filter(event => event.target_id === record.id && event.subject_id === record.subject_id)
             .map(event => <p className="text-xs" key={event.id}>
-              {event.at} · {event.actor_id} · {event.outcome_state}
+              {event.at} · {event.actor_id} · {localState(event.outcome_state)}
             </p>)}
           {effective && <>
             <p>{ru ? "Действующие ограничения CR-08" : "Active CR-08 restrictions"} · {effective.active_restriction_ids.join(", ") || "—"}</p>
@@ -1155,8 +1175,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           <p>{ru ? "Здесь показаны записи GENEZIS. Результат в Telegram проверяется отдельно."
             : "These records are from GENEZIS. The Telegram result is checked separately."}</p>
           {lifted && <p role="status" data-testid="lift-result">
-            CR-08 · {lifted.state} · v{lifted.version} · {lifted.operation_id}
-            {!busy && !issue && (ru ? " · Снятие проверено в базе." : " · Lift verified in database.")}
+            {!busy && !issue ? localState(lifted.state)
+              : (ru ? "Проверка записи в GENEZIS не завершена" : "GENEZIS record check incomplete")}
+            {" · "}CR-08 · v{lifted.version} · {lifted.operation_id}
           </p>}
           {canLiftGroupRestriction(data, record) && !lifted && !issue && <>
             <label className="field-group stack-xs">{ru ? "Причина снятия" : "Reason for lifting"}
@@ -1169,7 +1190,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               disabled={!validReason || busy} onClick={() => confirm(true)}>
               {ru ? "Снять ограничение" : "Lift restriction"}
             </button> : <>
-              <strong>{ru ? "Снять только эту запись?" : "Lift only this record?"} · {data.group.name} · {record.subject_id} · {record.id}</strong>
+              <strong>{ru ? "Снять только эту меру в GENEZIS? Ограничения в Telegram могут сохраниться."
+                : "Lift only this measure in GENEZIS? Telegram restrictions may remain."} · {data.group.name} · {record.subject_id} · {record.id}</strong>
               <button className="btn btn-danger" type="button" data-testid="lift-confirm"
                 disabled={busy} onClick={() => void lift()}>{ru ? "Подтвердить снятие" : "Confirm lift"}</button>
               <button className="btn" type="button" disabled={busy} onClick={() => confirm(false)}>{ru ? "Отмена" : "Cancel"}</button>
