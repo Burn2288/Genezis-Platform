@@ -91,9 +91,22 @@ def check(browser, case, items):
             if 'preferences.read' in path:
                 return ok(dict(locale='ru', reduced_motion=True, version=1))
             q = request.post_data_json
-            if 'FT.projects' in path and q == dict(op='list'):
+            if 'FT.projects' in path:
                 project = dict(PROJECT, step='resource', resource_id=None, binding_id=None, links_stale=False)
+                if case == 'staged':
+                    project.update(connection_assurance='DEVICE_ED25519_V1', authority_version=5)
+                    other = dict(project, project_id='ft-project-other', community_id='ft-community-other', name='Театр')
+                    if q != dict(op='list'):
+                        assert q == dict(op='activate', project_id=TENANT, expected_version=2)
+                    return ok(dict(version=2, selected_project_id=TENANT, projects=[other, project]))
+                assert q == dict(op='list')
                 return ok(dict(version=2, selected_project_id=TENANT, projects=[project]))
+            if case == 'staged' and 'project.read' in path:
+                return ok(dict(PROJECT, resource_setup=None))
+            if case == 'staged' and 'binding.list' in path:
+                return ok(dict(items=[]))
+            if case == 'staged' and 'custody.status' in path:
+                return ok(dict(receipts=[]))
             if 'home.context' in path:
                 return ok(dict(subject_id=ACTOR, active_project_id=TENANT, active_community_id=COMMUNITY,
                                projects=[dict(PROJECT, presentation_role='OWNER', default_locale='ru')]))
@@ -139,6 +152,14 @@ def check(browser, case, items):
             expect(page.get_by_test_id('entry-panel-policy')).to_be_visible()
             page.goto(BASE + 'workspace')
             expect(page.get_by_role('button', name='Модерация', exact=True)).to_be_visible()
+        if case == 'staged':
+            pending = page.get_by_test_id('entry-pending')
+            expect(pending).to_contain_text('Нажмите «Продолжить подключение»')
+            pending.get_by_role('button', name='Продолжить подключение', exact=True).click()
+            expect(page).to_have_url(BASE + 'setup')
+            expect(main.get_by_test_id('connection-step')).to_be_visible()
+            expect(main).to_contain_text(PROJECT['name'])
+            expect(main).not_to_contain_text('Театр')
         if case == 'empty':
             page.get_by_test_id('entry-projects').click()
             expect(page).to_have_url(BASE + 'projects')
