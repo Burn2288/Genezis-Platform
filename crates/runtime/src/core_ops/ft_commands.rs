@@ -868,7 +868,8 @@ impl Once {
             !m.is_file() || m.uid()!=0 || m.gid()!=10001 || m.mode() & 0o7777 != 0o640 ||
             m.nlink()!=1 || m.len()>4096 { return None; }
         let v: Self = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
-        let now = chrono::Utc::now().timestamp();
+        let now = i64::try_from(std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH).ok()?.as_secs()).ok()?;
         (v.issued <= now && now < v.expires && v.expires.checked_sub(v.issued)? <= 900
             && v.message_id > 0 && v.target.project_id.starts_with("ft-project-")).then_some(v)
     }
