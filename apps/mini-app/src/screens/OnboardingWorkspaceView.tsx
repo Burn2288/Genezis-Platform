@@ -571,7 +571,10 @@ function SubmittedSource({ tenant, self, en }: {
   const observed = attribution?.observed_synthetic === false;
   return <section data-testid="submitted-source">
     <h2>{en ? "Acquisition source" : "Источник привлечения"}</h2>
-    {label && <p>{en ? "Your answer" : "Ваш ответ"} · {label}</p>}
+    {label && <>
+      <p>{en ? "Your answer" : "Ваш ответ"} · {label}</p>
+      <small>{en ? "Form at submission" : "Анкета на момент отправки"} №{form_version}</small>
+    </>}
     <p>{observed && attribution.observed_invite?.trim()
       ? (en ? "An invitation link was recorded." : "Зафиксирован переход по приглашению.")
       : (en ? "No invitation details available." : "Сведений о приглашении нет.")}</p>
@@ -846,7 +849,7 @@ function PersonalApplication({
       ) : self.state === "SUBMITTED" ? (
         <>
           <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
-          <SubmittedSource key={JSON.stringify([self.submission_id, self.version, self.answer?.choice_id])}
+          <SubmittedSource key={JSON.stringify([tenant, self.submission_id, self.version, self.form_id, self.form_version, self.answer?.choice_id])}
             tenant={tenant} self={self} en={en} />
           {self.source_controls && self.submission_id && self.version === self.source_controls.version &&
             <ApplicationSourceControls key={self.version} controls={self.source_controls}

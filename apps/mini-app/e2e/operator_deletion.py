@@ -12,7 +12,7 @@ PROFILE, OP = "fixture-profile", "fixture-deletion"
 NOW = "2026-01-02T10:00:00Z"
 
 
-def check(browser):
+def check(browser, journal=True, factor_selector=False):
     context = browser.new_context(locale="ru-RU", offline=True, service_workers="block")
     # The client checks navigator.onLine before making even intercepted requests.
     context.add_init_script("Object.defineProperty(navigator, 'onLine', {get: () => true})")
@@ -52,6 +52,11 @@ def check(browser):
             return ok(dict(subject_id=OWNER, global_owner=False, rights=[], spaces=[dict(kind="personal")]))
         if "preferences.read" in path:
             return ok(dict(locale="ru", reduced_motion=True, version=1))
+        if factor_selector and path == "/v2/contracts/FT.commands.v1":
+            assert q == dict(op="factor_list", project_id=PROJECT)
+            reads.append("list")
+            return ok(dict(project_id=PROJECT, factors=[
+                dict(factor_id=name, version=1) for name in ("first", "second")[:len(reads)-1]]))
         if "FT.projects" in path:
             assert q == dict(op="list")
             return ok(dict(version=2, selected_project_id=PROJECT, projects=[
@@ -68,10 +73,19 @@ def check(browser):
             return ok(dict(tenant_id=PROJECT, community_id=COMMUNITY, subject_id=OWNER, uid_active=True,
                            state_version=10 if writes else 9, own_profile=None if writes else profile,
                            handle_records=[], permitted_actions=["portal.profile.self"],
-                           profile_deletion_journal=True, profile_deletion_operation_id=OP if writes else None))
+                           profile_deletion_journal=journal, profile_deletion_operation_id=OP if journal and writes else None))
         if path.startswith("/v2/contracts/CR-15.profile."):
             assert req.method == "POST" and req.headers["x-csrf-token"] == "fixture"
-            assert q["request_id"] and q["scope"] == dict(kind="GLOBAL_OWNER")
+            assert q["request_id"]
+            if not journal:
+                assert path.endswith(".delete.v1") and not writes
+                assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT)
+                assert q["expected_version"] == 4 and q["idempotency_key"]
+                assert q["input"]["reason_code"] == "USER_REQUESTED_DELETE" and q["input"]["confirmation_ref"]
+                writes.append(q)
+                return ok(dict(deleted=True, uid_active=True, deleted_watermark=5,
+                               cache_ack_generation=1, state_version=10))
+            assert q["scope"] == dict(kind="GLOBAL_OWNER")
             if path.endswith(".delete.v1"):
                 assert not writes and q["expected_version"] == 4 and q["idempotency_key"]
                 assert q["input"] == dict(confirmation="DELETE_PROFILE", confirmation_ref=PROFILE,
@@ -90,11 +104,37 @@ def check(browser):
     page.goto(BASE)
     page.locator(".ft-project-name").wait_for()
     page.get_by_role("button", name="Профиль", exact=True).click()
+    if factor_selector:
+        page.get_by_role("button", name="Настройки", exact=True).click()
+        page.locator("summary").filter(has_text="Факторы подтверждения").click()
+        load = page.get_by_role("button", name="Показать действующие факторы", exact=True)
+        load.click()
+        expect(page.get_by_text("Действующих факторов нет.", exact=False)).to_be_visible()
+        load.click()
+        expect(page.get_by_text("Последний фактор отозвать нельзя.")).to_be_visible()
+        target = page.locator('select[name="target"]')
+        expect(target.locator("option")).to_have_count(1)
+        load.click()
+        expect(target.locator("option")).to_have_count(3)
+        target.select_option("first")
+        confirming = page.locator('select[name="confirming"]')
+        expect(confirming.locator("option")).to_have_count(1)
+        expect(confirming).to_have_value("second")
+        assert reads == ["list"] * 3 and not writes and not errors
+        context.close()
+        return
     page.locator("main summary").filter(has_text="Данные профиля и имя").click()
     page.get_by_test_id("profile-delete-btn").click()
     assert not writes
     page.get_by_test_id("profile-delete-confirm").click()
     status = page.get_by_test_id("profile-deletion-status")
+    if not journal:
+        expect(page.get_by_test_id("profile-feedback")).to_contain_text("Завершение не подтверждено.")
+        expect(status).to_have_count(0)
+        expect(page.get_by_text("Данные профиля удалены.")).to_have_count(0)
+        assert len(writes) == 1 and not reads and not errors
+        context.close()
+        return
     refresh = status.get_by_role("button", name="Проверить состояние удаления")
     expect(status).to_contain_text("Профиль скрыт. Запрос в очереди.")
     expect(page.get_by_test_id("profile-feedback")).to_contain_text("Запрос на удаление принят")
@@ -117,5 +157,7 @@ if __name__ == "__main__":
         browser = playwright.chromium.launch(executable_path=os.environ["FT_BROWSER"])
         try:
             check(browser)
+            check(browser, journal=False)
+            check(browser, factor_selector=True)
         finally:
             browser.close()

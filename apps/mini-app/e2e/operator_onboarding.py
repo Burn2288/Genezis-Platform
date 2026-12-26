@@ -171,6 +171,7 @@ with sync_playwright() as pw:
         page.get_by_text('Заявка на рассмотрении.').wait_for()
         source = page.get_by_test_id('submitted-source')
         expect(source).to_contain_text('Ваш ответ · От друзей')
+        expect(source).to_contain_text('Анкета на момент отправки №3')
         expect(source).to_contain_text('Сведений о приглашении нет.' if role == 'MEMBER'
                                        else 'Зафиксирован переход по приглашению.')
         assert 'private-route' not in page.content() and 'private-campaign' not in page.content()
