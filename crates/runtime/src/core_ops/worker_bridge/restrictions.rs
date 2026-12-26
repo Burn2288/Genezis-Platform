@@ -3,7 +3,7 @@ use super::*;
 use crate::{
     core_ops::{entry::model::{EntryOperationState as State, ResourceKind, RestrictionState},
         moderation::effective::evaluate_effective_subject},
-    effect_outbox::model::{CreationResult, Effect, LiveAction},
+    effect_outbox::model::{Effect, LiveAction},
     identity::store::DbUtc,
     mfa::MfaState,
 };
@@ -45,24 +45,147 @@ fn action(state: &MfaState, id: &str, now: i64) -> Option<LiveAction> {
     }
 }
 
-/// ROOT calls only on a fresh CR-08 mutation before write_op. Supply a server-resolved
-/// (subject, provider user) pair for this resource, never the browser selector as a UID.
-/// Roll back the UOW on error. The returned operation ID is the durable worker key.
+use crate::{
+    authority::{model::{Action, Scope}, policy},
+    event_inbox::{model::InboxRecord, shared::IngressCoordinates},
+    identity::store::UowBinding,
+    postgres::unit_of_work::CommitReceipt,
+    rules::shared::InputFixture,
+};
+
+const UNBOUND: WorkerBridgeError =
+    WorkerBridgeError::Forbidden("RESTRICTION_MEMBER_BINDING_UNVERIFIED");
+
+// Select by exact server-side subject. Never turn a client selector into a UID.
+// A newer absence, quarantine, incomplete projection or timestamp tie must
+// suppress an older positive observation, not trigger a fallback to it.
+fn latest_member<'a>(state: &'a MfaState, subject: &str, coords: &IngressCoordinates,
+    now: i64) -> Option<(&'a InboxRecord, u64)> {
+    use sha2::{Digest, Sha256};
+    let mut latest: Option<&InboxRecord> = None;
+    let mut tied = false;
+    for row in state.event_inbox.records.values() {
+        let SyntheticUpdate::MembershipSnapshot {provider_user_id, ..} = &row.update;
+        if row.coordinates.project_id != coords.project_id
+            || row.coordinates.resource_id != coords.resource_id || provider_user_id != subject {
+            continue;
+        }
+        if latest.is_none_or(|prev| row.received_at > prev.received_at) {
+            latest = Some(row);
+            tied = false;
+        } else if latest.is_some_and(|prev| row.received_at == prev.received_at) {
+            tied = true;
+        }
+    }
+    let row = latest?;
+    let SyntheticUpdate::MembershipSnapshot {provider_chat_id, provider_user_id, membership, ..} = &row.update;
+    if tied || row.received_at > now || row.quarantined || row.coordinates != *coords
+        || provider_chat_id != &coords.provider_chat_id || *membership != MembershipStatus::Present
+        || ingress::normalized_digest(&row.update).ok()? != row.normalized_digest {
+        return None;
+    }
+    // Same content key and provider-only variant as rules::shared::save_live_input.
+    let bytes = serde_json::to_vec(&(&row.event_id, &row.normalized_digest, coords)).ok()?;
+    let key = format!("provider-input-{:x}", Sha256::digest(bytes));
+    let input = state.rules_inputs.records.get(&key)?;
+    if input.id != key || input.source_event_id != row.event_id || input.coordinates != *coords
+        || input.source_digest != row.normalized_digest || input.observed_at != row.received_at
+        || input.fixture != InputFixture::ProviderMembershipPresent || input.subject_id != subject
+        || state.event_inbox.records.get(&row.event_id) != Some(row) {
+        return None;
+    }
+    let uid = provider_user_id.parse::<u64>().ok()?;
+    (uid > 0 && uid <= 9_007_199_254_740_991 && uid.to_string() == *provider_user_id)
+        .then_some((row, uid))
+}
+
+fn evidence(state: &MfaState, subject: &str, coords: &IngressCoordinates,
+    now: i64) -> Option<(Causation, u64)> {
+    let (row, uid) = latest_member(state, subject, coords, now)?;
+    consumers::require_facts(&state.event_inbox, row).ok()?;
+    Some((Causation {event_id: row.event_id.clone(), normalized_digest: row.normalized_digest.clone()}, uid))
+}
+
+// Opaque same-UOW handoff. No serde, client UID, actor provider lookup or caller grant.
+pub(crate) struct ResolvedTarget {
+    binding: UowBinding,
+    plan: String,
+    subject: String,
+    uid: u64,
+    grant: String,
+    cause: Causation,
+}
+
+pub(crate) fn resolve_target(state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork,
+    clock: &DbUtc, id: &str) -> Result<ResolvedTarget, WorkerBridgeError> {
+    let op = state.entry.operations.get(id).ok_or(DENIED)?;
+    let now = clock.value().timestamp();
+    if !uow.matches_binding(clock.binding()) || !actor.matches_uow(uow)
+        || actor.ensure_current(clock.value()).is_err() || actor.subject_id() != op.actor_id
+        || actor.tenant_id() != Some(op.tenant_id.as_str()) || action(state,id,now).is_none() {
+        return Err(DENIED);
+    }
+    let scope = Scope::Resource {project_id: op.tenant_id.clone(), resource_id: op.resource_id.clone()};
+    let grant = policy::authorize(&state.authority,actor,uow,Action::ModerationRestrict,
+        &scope,clock.value()).map_err(|_| DENIED)?.grant_id;
+    let resource = state.byob.resources.records.get(&op.resource_id).ok_or(UNBOUND)?;
+    let b = state.byob.bindings.get(&resource.target.binding_id).ok_or(UNBOUND)?;
+    if resource.target.project_id != op.tenant_id || b.project_id != op.tenant_id
+        || resource.target.binding_version != b.version || resource.target.binding_epoch != b.epoch
+        || resource.audience != actor.audience() || now < resource.observed_at
+        || now >= resource.control_expires_at { return Err(UNBOUND); }
+    let coords = IngressCoordinates {
+        project_id: op.tenant_id.clone(), resource_id: op.resource_id.clone(),
+        resource_version: resource.version, provider_chat_id: resource.provider_chat_id.clone(),
+        bot_id: resource.target.bot_id.clone(), binding_id: b.id.clone(), binding_version: b.version,
+        binding_epoch: b.epoch, credential_epoch: b.credential_epoch,
+        custody_receipt_id: b.custody_receipt_id.clone(),
+    };
+    let subject = &state.entry.restrictions.get(&op.intent_id).ok_or(DENIED)?.subject_id;
+    let (cause, uid) = evidence(state, subject, &coords, now).ok_or(UNBOUND)?;
+    Ok(ResolvedTarget {binding: uow.binding(), plan: id.into(), subject: subject.clone(), uid, grant, cause})
+}
+
+pub(crate) struct PendingRestriction {
+    binding: UowBinding,
+    operation_id: String,
+}
+
+impl PendingRestriction {
+    // Consume only the ID minted by enqueue and its matching successful commit.
+    // execute reauthenticates the cookie and enforces pilot ports and external effects.
+    pub(crate) async fn run_after_commit(self, worker: &DurableWorkerService,
+        commit: &CommitReceipt, cookie: &str) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        if !self.binding.matches_commit(commit) || !worker.executor.is_pilot() {
+            return Err(DENIED);
+        }
+        worker.execute(cookie, &DurableWorkerRequest {
+            op: Some("run_effect".into()), operation_id: Some(self.operation_id),
+            actor_slot: None, update_id: None, provider_chat_id: None, provider_user_id: None,
+            binding_id: None, custody_receipt_id: None, binding_epoch: None, credential_epoch: None,
+            grant_id: None, resource_id: None, request_key: None, create_effect: None,
+        }).await
+    }
+}
+
+/// Call on a fresh CR-08 mutation before write_op. Roll back on error.
 pub(crate) fn enqueue(state: &mut MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork,
-    clock: &DbUtc, custody: &PrivateCustody, grant: &str, id: &str,
-    resolved: (&str, u64)) -> Result<CreationResult, WorkerBridgeError> {
+    clock: &DbUtc, custody: &PrivateCustody, resolved: ResolvedTarget)
+    -> Result<PendingRestriction, WorkerBridgeError> {
+    if !uow.matches_binding(&resolved.binding) { return Err(DENIED); }
+    let id = resolved.plan.as_str();
     let op = state.entry.operations.get(id).ok_or(DENIED)?;
     let r = state.entry.restrictions.get(&op.intent_id).ok_or(DENIED)?;
-    if op.actor_id != actor.subject_id() || r.subject_id != resolved.0 || resolved.1 == 0
+    if op.actor_id != actor.subject_id() || r.subject_id != resolved.subject || resolved.uid == 0
         || !matches!(op.reason_code.as_deref(), Some("RESTRICTION_APPLY_PLANNED" | "RESTRICTION_LIFT_PLANNED")) {
         return Err(DENIED);
     }
-    let req = CreateRequest { request_key: format!("cr08-{id}"), causation: None,
-        intent: EffectIntent::Live { provider_user_id: resolved.1.to_string(),
+    let req = CreateRequest { request_key: format!("cr08-{id}"), causation: Some(resolved.cause),
+        intent: EffectIntent::Live { provider_user_id: resolved.uid.to_string(),
             action: action(state,id,clock.value().timestamp()).ok_or(DENIED)? }};
     let digest = creation::normalized_digest(&req).map_err(map_mfa_error)?;
     let permit = authorization::for_creation(&state.authority, &state.byob, &state.event_inbox,
-        custody, actor, uow, grant, &op.resource_id, &req.intent, &digest, None, clock).map_err(|_| DENIED)?;
+        custody, actor, uow, &resolved.grant, &op.resource_id, &req.intent, &digest, req.causation.as_ref(), clock).map_err(|_| DENIED)?;
     let coords = &permit.snapshot().coordinates;
     if coords.project_id != op.tenant_id || coords.resource_id != op.resource_id
         || !state.byob.resources.records.get(&op.resource_id).is_some_and(|r|
@@ -75,7 +198,7 @@ pub(crate) fn enqueue(state: &mut MfaState, actor: &VerifiedActor, uow: &Identit
     let plan = state.entry.operations.get_mut(id).ok_or(DENIED)?;
     plan.binding_epoch = coords.binding_epoch;
     plan.reason_code = Some(QUEUED.into());
-    Ok(created)
+    Ok(PendingRestriction { binding: resolved.binding, operation_id: created.operation_id })
 }
 
 fn linked(effect: &Effect) -> Option<(&str, &LiveAction)> {
@@ -89,7 +212,11 @@ fn linked(effect: &Effect) -> Option<(&str, &LiveAction)> {
 pub(super) fn current(state: &MfaState, effect: &Effect, now: i64, pilot: bool) -> bool {
     let Some((id, expected)) = linked(effect) else { return true };
     let coords = &effect.authority.coordinates;
-    pilot && action(state,id,now).as_ref() == Some(expected)
+    let Some(op) = state.entry.operations.get(id) else { return false };
+    let Some(r) = state.entry.restrictions.get(&op.intent_id) else { return false };
+    let Some((cause, uid)) = evidence(state, &r.subject_id, coords, now) else { return false };
+    pilot && effect.causation.as_ref() == Some(&cause)
+        && effect.intent.provider_user_id() == uid.to_string() && action(state,id,now).as_ref() == Some(expected)
         && state.entry.operations.get(id).is_some_and(|op| op.actor_id == effect.authority.subject_id
             && op.tenant_id == coords.project_id && op.resource_id == coords.resource_id
             && op.binding_epoch == coords.binding_epoch && op.reason_code.as_deref() == Some(QUEUED))
@@ -115,4 +242,59 @@ pub(super) fn project(state: &mut MfaState, effect_id: &str, status: OperationSt
     op.reason_code = Some(reason.into());
     op.updated_at_secs = now;
     op.observed_at_secs = now;
+}
+
+#[test]
+fn ft1938_only_verified_resource_member_can_supply_target() {
+    use crate::event_inbox::{consumers::{ApplicationResult, ConsumerId, ConsumerProgress},
+        facts::{self, FactConsumer}};
+    use crate::rules::shared::SavedInput;
+    use sha2::{Digest, Sha256};
+    let mut state = MfaState::default();
+    let coords = IngressCoordinates {
+        bot_id: "7".into(), project_id: "p".into(), binding_id: "b".into(),
+        binding_version: 1, binding_epoch: 1, credential_epoch: 2,
+        custody_receipt_id: "receipt".into(), resource_id: "group".into(),
+        resource_version: 3, provider_chat_id: "-101".into(),
+    };
+    let update = SyntheticUpdate::MembershipSnapshot {update_id: 9,
+        provider_chat_id: "-101".into(), provider_user_id: "42".into(),
+        membership: MembershipStatus::Present};
+    let digest = ingress::normalized_digest(&update).unwrap();
+    let event = "observed".to_owned();
+    let row = InboxRecord {event_id: event.clone(), normalized_digest: digest.clone(),
+        coordinates: coords.clone(), update, received_at: 100, quarantined: false};
+    state.event_inbox.records.insert(event.clone(),row.clone());
+    state.event_inbox.dedup.entry("7".into()).or_default().insert(9,event.clone());
+    let bytes = serde_json::to_vec(&(&event,&digest,&coords)).unwrap();
+    let key = format!("provider-input-{:x}",Sha256::digest(bytes));
+    state.rules_inputs.records.insert(key.clone(), SavedInput {id:key.clone(),
+        source_event_id:event.clone(), source_digest:digest.clone(), coordinates:coords.clone(),
+        subject_id:"42".into(), fixture:InputFixture::ProviderMembershipPresent, observed_at:100});
+    assert!(evidence(&state,"42",&coords,102).is_none());
+    let inbox = &mut state.event_inbox;
+    for (consumer, kind) in [(ConsumerId::ObservationProjection,FactConsumer::Observations),
+        (ConsumerId::LocalReviewProjection,FactConsumer::LocalReview)] {
+        let fact_ids = facts::apply(&mut inbox.facts,&row,kind,101).unwrap();
+        let id = inbox.facts.events[&event].applications[&kind].result_id.clone();
+        inbox.consumers.results.insert(id.clone(),ApplicationResult {id:id.clone(),event_id:event.clone(),
+            digest:digest.clone(),consumer,fact_ids,applied_at:101});
+        inbox.consumers.progress.entry(event.clone()).or_default().insert(consumer,ConsumerProgress {
+            event_id:event.clone(),digest:digest.clone(),consumer,result_id:id,applied_at:101});
+    }
+    assert_eq!(evidence(&state,"42",&coords,102).unwrap().1,42);
+    assert!(evidence(&state,"subj-tg-42",&coords,102).is_none());
+    assert!(evidence(&state,"43",&coords,102).is_none());
+    let mut rotated = coords.clone();
+    rotated.credential_epoch += 1;
+    assert!(evidence(&state,"42",&rotated,102).is_none());
+    let mut other = coords.clone();
+    other.resource_id = "other".into();
+    assert!(evidence(&state,"42",&other,102).is_none());
+    let mut changed = row;
+    changed.received_at = 102;
+    changed.event_id = "later".into();
+    changed.quarantined = true;
+    state.event_inbox.records.insert(changed.event_id.clone(),changed);
+    assert!(evidence(&state,"42",&coords,103).is_none());
 }
