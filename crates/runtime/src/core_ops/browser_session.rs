@@ -3082,6 +3082,16 @@ impl BrowserSessionService {
         body: &[u8],
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
+        self.dispatch_with_worker(child_id, body, meta, None).await
+    }
+
+    pub(crate) async fn dispatch_with_worker(
+        &self,
+        child_id: &str,
+        body: &[u8],
+        meta: &BrowserRequestMeta,
+        worker: Option<&super::worker_bridge::DurableWorkerService>,
+    ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if is_ft_export(child_id) {
@@ -3219,7 +3229,7 @@ impl BrowserSessionService {
                     .await
             }
             cid if entry::is_dev29_unified_contract(cid) => {
-                self.handle_entry_contract(cid, &req_val, meta, &corr).await
+                self.handle_entry_contract(cid, &req_val, meta, &corr, worker).await
             }
             cid if access_queue::is_dev30_access_contract(cid) => {
                 self.handle_access_queue_contract(cid, &req_val, meta, &corr)
@@ -5946,6 +5956,7 @@ impl BrowserSessionService {
         req_val: &Value,
         meta: &BrowserRequestMeta,
         corr: &str,
+        _worker: Option<&super::worker_bridge::DurableWorkerService>,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let Some(ref raw_cookie) = meta.session_cookie else {
             return Err(BrowserSessionError::Unauthenticated(
@@ -6064,15 +6075,42 @@ impl BrowserSessionService {
                     );
                 }
                 if outcome.mutated || seeded {
+                    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                    let pending = if outcome.mutated && self.environment == "pilot"
+                        && matches!(child_id, "CR-08.restriction.apply.v1" | "CR-08.restriction.lift.v1")
+                        && req_tenant_id.is_some_and(|id| super::ft_projects::is_personal_project(&locked.state, id))
+                        && self.ft_operator_profile()?
+                    {
+                        use super::worker_bridge::restrictions;
+                        if let Some(worker) = _worker.filter(|w| w.allows_live_restrictions()) {
+                            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                            let clock = uow.db_utc().await.map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
+                            let ports = self.live_management.as_ref()
+                                .ok_or(BrowserSessionError::Unavailable("LIVE_MANAGEMENT_PORTS_UNAVAILABLE"))?;
+                            let id = outcome.envelope.pointer("/result/operation_id").and_then(Value::as_str)
+                                .ok_or(BrowserSessionError::InvalidState("RESTRICTION_OPERATION_MISSING"))?;
+                            let target = restrictions::resolve_target(&locked.state, &actor, &uow, &clock, id)
+                                .map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
+                            let work = restrictions::enqueue(&mut locked.state, &actor, &uow, &clock, &ports.custody, target)
+                                .map_err(|e| BrowserSessionError::Forbidden(e.code()))?;
+                            Some((worker, work))
+                        } else { None }
+                    } else { None };
                     let rcpt = fresh_id("dev29-entry")?;
                     let op_name = entry::dev29_audit_operation_name(child_id);
                     let (completion, _) =
                         mfa_store::write_op(&mut uow, locked, op_name, rcpt, &session.session_id)
                             .await
                             .map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
-                    uow.commit_mfa(completion)
+                    let _commit = uow.commit_mfa(completion)
                         .await
                         .map_err(|_| BrowserSessionError::Unavailable("ENTRY_COMMIT_FAILED"))?;
+                    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                    if let Some((worker, work)) = pending {
+                        // The local plan is committed. CR-10 reports the observed result.
+                        // A failed handoff must not invite a second application.
+                        let _ = work.run_after_commit(worker, &_commit, raw_cookie).await;
+                    }
                 } else {
                     let _ = uow.rollback().await;
                 }

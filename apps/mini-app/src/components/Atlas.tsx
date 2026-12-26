@@ -7,6 +7,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
+import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
 import { WorkspaceChoice } from "./WorkspaceChoice";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -853,6 +854,15 @@ function AtlasContent({
     (kind === "plans" && !plans)
   )
     content = unavailable;
+  else if (kind === "entryControl")
+    content = <ProjectEntryControl
+      openProjects={() => go({ kind: "projects" })}
+      openConnection={(project, community) => {
+        setConnectionTarget(JSON.stringify([project, community]));
+        go({ kind: "setup" });
+        void home.selectProject(project, community);
+      }}
+    />;
   return (
     <div className="atlas">
       <header>

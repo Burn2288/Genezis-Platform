@@ -551,6 +551,11 @@ impl fmt::Debug for DurableWorkerService {
 }
 
 impl DurableWorkerService {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn allows_live_restrictions(&self) -> bool {
+        self.external_effects_enabled && self.executor.is_pilot() && self.pilot_ports.is_some()
+    }
+
     /// Legacy startup must never silently select the synthetic executor.
     /// S1 supplies validated config.environment()/external_effects_enabled()
     /// through new_with_profile, then installs existing Session/Custody ports.

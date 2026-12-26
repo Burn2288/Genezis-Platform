@@ -1112,6 +1112,9 @@ fn handle_contract_dispatch(
                 }
             }
         }
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let outcome = rt_handle.block_on(svc.dispatch_with_worker(child_id, &req.body, &meta, worker_service));
+        #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
         let outcome = rt_handle.block_on(svc.dispatch_contract(child_id, &req.body, &meta));
         return HttpResponse::from_browser_outcome(outcome);
     }
