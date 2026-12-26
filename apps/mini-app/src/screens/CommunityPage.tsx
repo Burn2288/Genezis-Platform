@@ -81,15 +81,15 @@ function PublicationStatus({ home, manager, formSettings, application }: {
       <h2>{published
         ? (en ? "Form and rules published in the Mini App" : "Анкета и правила опубликованы в Mini App")
         : (en ? "Form not published" : "Анкета не опубликована")}</h2>
-      {manager && canPublish && <p>{en
-        ? "Open Form settings, save the draft, then review and confirm it under Versions and publication."
-        : "Откройте «Настройки анкеты», сохраните черновик и перейдите в «Версии и публикация». Проверьте версию, подтвердите действие и нажмите кнопку публикации."}</p>}
+      {!published && manager && canPublish && <p>{en
+        ? "Save a draft in Form settings, then confirm publication under Versions and publication."
+        : "Сохраните черновик в «Настройках анкеты» и подтвердите публикацию в разделе «Версии и публикация»."}</p>}
       {!published && !canPublish && <p>{en
         ? "Ask a project manager with publishing access to publish the form, then refresh this page."
         : "Попросите администратора с правом публикации опубликовать анкету, затем обновите страницу."}</p>}
-      {manager && <p>{en
-        ? "Publishing does not confirm a Telegram message was sent or access was granted."
-        : "Публикация не подтверждает отправку сообщения в Telegram или выдачу допуска."}</p>}
+      {manager && <small>{en
+        ? "Telegram delivery and group access are checked separately."
+        : "Доставка в Telegram и допуск в группу проверяются отдельно."}</small>}
       {grant && <p>{en ? "Your community access" : "Ваш допуск в сообщество"} · {grant}</p>}
       <p>{observed ? <>
         {home.observation === "PRESENT"
