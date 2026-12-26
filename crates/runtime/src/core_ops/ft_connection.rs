@@ -401,6 +401,14 @@ pub(crate) struct Publication {
 struct AccessRequest {
     project_id: String,
     expected_version: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    purpose: Option<SupportPurpose>,
+}
+
+#[derive(Deserialize, Serialize)]
+pub(crate) enum SupportPurpose {
+    #[serde(rename = "SUPPORT_QUEUE")]
+    Queue,
 }
 
 fn access_binding(
@@ -434,6 +442,15 @@ fn access_intent(
     }
     actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
     let project = state.authority.projects.get(tenant).ok_or(DENIED)?;
+    if request.get("purpose").is_some() {
+        if request["purpose"] != "SUPPORT_QUEUE"
+            || !super::ft_projects::support_project_selected(tenant)
+        {
+            return Err(DENIED);
+        }
+        policy::authorize(&state.authority, actor, uow, Action::TicketRead,
+            &GrantScope::Project { project_id: tenant.into() }, clock.value()).map_err(|_| DENIED)?;
+    }
     let pin = state.ft_projects.connection.pins.get(tenant).ok_or(DENIED)?;
     if pin.scope.project != tenant || pin.scope.owner != actor.subject_id()
         || pin.scope.ownership_epoch != project.ownership_epoch || pin.scope.audience != actor.audience()
@@ -1026,6 +1043,10 @@ pub(crate) mod tests {
         let intent = bind(7, &req).unwrap();
         assert_eq!(intent.action, ACCESS);
         let digest = hash(&serde_json::to_vec(&intent).unwrap());
+        let support = bind(7, &json!({"project_id":"personal","expected_version":7,
+            "purpose":"SUPPORT_QUEUE"})).unwrap();
+        assert_ne!(digest, hash(&serde_json::to_vec(&support).unwrap()));
+        assert!(bind(7, &json!({"project_id":"personal","expected_version":7,"purpose":"OTHER"})).is_err());
         let updated = bind(8, &json!({"project_id":"personal","expected_version":8})).unwrap();
         let changed = hash(&serde_json::to_vec(&updated).unwrap());
         let (key, pin) = device();

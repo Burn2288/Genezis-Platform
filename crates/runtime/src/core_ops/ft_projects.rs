@@ -282,9 +282,30 @@ enum Step {
     Commands,
 }
 
+// Operator selects one project on this pilot. The selector grants no rights.
+pub(crate) fn support_project_selected(project: &str) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let selected = || -> Option<bool> {
+        let path = Path::new("/etc/genezis/ft-support-project.sha256");
+        let dir = std::fs::symlink_metadata(path.parent()?).ok()?;
+        let meta = std::fs::symlink_metadata(path).ok()?;
+        if !dir.is_dir() || dir.uid() != 0 || dir.mode() & 0o022 != 0
+            || !meta.is_file() || meta.uid() != 0 || meta.gid() != 10001
+            || meta.mode() & 0o7777 != 0o640 || meta.nlink() != 1 || meta.len() != 65 {
+            return None;
+        }
+        let expected = format!("{:x}\n", Sha256::digest(project.as_bytes()));
+        Some(std::fs::read_to_string(path).ok()? == expected)
+    };
+    project.starts_with("ft-project-") && selected() == Some(true)
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    SupportOffer { project_id: String },
+    UpgradeSupport { project_id: String, expected_version: u64, proof_id: String,
+        purpose: super::ft_connection::SupportPurpose },
     AccessOffer { project_id: String },
     UpgradeAccess { project_id: String, expected_version: u64, proof_id: String },
     InviteApplicant { project_id: String, target_telegram_id: String },
@@ -544,7 +565,8 @@ fn apply(
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
         | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. } | Command::AccessOffer { .. }
-        | Command::UpgradeAccess { .. } => return Err(DENIED),
+        | Command::UpgradeAccess { .. } | Command::SupportOffer { .. }
+        | Command::UpgradeSupport { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
@@ -677,9 +699,12 @@ pub(crate) async fn execute(
         | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. });
     let (mut result, op) = if let Command::AccessOffer { ref project_id }
-        | Command::UpgradeAccess { ref project_id, .. } = cmd {
+        | Command::UpgradeAccess { ref project_id, .. }
+        | Command::SupportOffer { ref project_id }
+        | Command::UpgradeSupport { ref project_id, .. } = cmd {
         use crate::authority::{model::{Action, Scope}, policy};
-        if environment != "pilot" || !locked.state.platform_settings.defaults.spaces_enabled {
+        let support = matches!(&cmd, Command::SupportOffer { .. } | Command::UpgradeSupport { .. });
+        if environment != "pilot" || (!support && !locked.state.platform_settings.defaults.spaces_enabled) {
             return Err(DENIED);
         }
         let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
@@ -693,17 +718,32 @@ pub(crate) async fn execute(
         }
         policy::authorize(&locked.state.authority, &actor, &uow, Action::AccessManage,
             &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
-        let offer = personal::legacy_access_version(&locked.state, project_id, actor.subject_id(), now);
-        if let Command::UpgradeAccess { expected_version, ref proof_id, .. } = cmd {
+        let offer = if support {
+            policy::authorize(&locked.state.authority, &actor, &uow, Action::TicketRead,
+                &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
+            if support_project_selected(project_id) {
+                personal::legacy_support_version(&locked.state, project_id, actor.subject_id(), now)
+            } else { None }
+        } else {
+            personal::legacy_access_version(&locked.state, project_id, actor.subject_id(), now)
+        };
+        if let Command::UpgradeAccess { expected_version, ref proof_id, .. }
+            | Command::UpgradeSupport { expected_version, ref proof_id, .. } = cmd {
             if offer != Some(expected_version) { return Err(CONFLICT); }
-            let request = json!({"project_id":project_id, "expected_version":expected_version,
+            let mut request = json!({"project_id":project_id, "expected_version":expected_version,
                 "security_references":{"proof_id":proof_id}});
+            if support { request["purpose"] = json!("SUPPORT_QUEUE"); }
             let proof = super::ft_connection::Publication::bind_access(
                 &locked.state, &actor, &uow, &clock, &request).map_err(|_| DENIED)?;
             proof.consume(&mut locked.state.ft_projects.connection, actor.subject_id(), project_id, &request)
                 .map_err(|_| DENIED)?;
-            personal::upgrade_access(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
-            (json!({"updated":true}), Some("ft.projects.access.v1"))
+            if support {
+                personal::upgrade_support(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
+                (json!({"updated":true}), Some("ft.projects.support.v1"))
+            } else {
+                personal::upgrade_access(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
+                (json!({"updated":true}), Some("ft.projects.access.v1"))
+            }
         } else {
             (json!({"available":offer.is_some(),"version":offer}), None)
         }
