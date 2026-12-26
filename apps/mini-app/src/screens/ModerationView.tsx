@@ -828,14 +828,22 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = fa
         return labels[op.state];
     }
   }
+  const manual = recheck && recheck.expires > Date.now();
   return <div className="stack-xs">
     <button type="button" className="btn" disabled={result === "loading" || recheck?.busy}
       onClick={() => { show("loading"); reload(n => n + 1); }}>{ru ? "Проверить операцию" : "Check operation"}</button>
-    {lift && recheck && recheck.expires <= Date.now() && result && typeof result !== "string" &&
-      result.state === "UNKNOWN" && result.reason_code === "TG_M04_UNVERIFIED" &&
-      <button type="button" className="btn" data-testid="recheck-lift" disabled={recheck.busy}
-        onClick={recheck.run}>{recheck.busy ? (ru ? "Запрашиваем сверку…" : "Requesting check…")
-          : (ru ? "Сверить с Telegram" : "Recheck with Telegram")}</button>}
+    {lift && recheck && result && typeof result !== "string" &&
+      result.state === "UNKNOWN" && result.reason_code === "TG_M04_UNVERIFIED" && <>
+        {manual && <p>{ru
+          ? "До истечения срока администратор может снять ограничение вручную в Telegram. Сначала проверьте другие действующие меры."
+          : "Before expiry, an admin can lift the restriction manually in Telegram. Check other active measures first."}</p>}
+        <button type="button" className="btn" data-testid={manual ? "recheck-manual-lift" : "recheck-lift"}
+          disabled={recheck.busy} onClick={recheck.run}>
+          {recheck.busy ? (ru ? "Запрашиваем сверку…" : "Requesting check…")
+            : manual ? (ru ? "Проверить после ручного снятия" : "Check after manual removal")
+            : (ru ? "Сверить с Telegram" : "Recheck with Telegram")}
+        </button>
+      </>}
     <small role="status">
       {lift && (!result || typeof result === "string" || result.state !== "CONFIRMED") && noConfirmation + " "}
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
@@ -917,14 +925,14 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
     liftId?.trim() && Number.isFinite(liftExpiry);
 
   async function requestLiftCheck() {
-    if (!canRecheck || !record || !liftId || liftExpiry > Date.now() || busy || running.current) return;
+    if (!canRecheck || !record || !liftId || busy || running.current) return;
     const controller = new AbortController();
     running.current = controller;
     const { signal } = controller;
     setBusy(true);
     try {
       const result = await recheckLift({ projectId, resourceId, restrictionId: record.id,
-        operationId: liftId, expectedVersion: record.version, signal });
+        operationId: liftId, expectedVersion: record.version, manual: liftExpiry > Date.now(), signal });
       if (signal.aborted) return;
       if (result.restriction_id !== record.id || result.version !== record.version ||
           !result.operation_id?.trim() || result.operation_id === liftId ||
