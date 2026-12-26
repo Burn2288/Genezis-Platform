@@ -54,6 +54,7 @@ pub(crate) fn visible(
     let user = current(actor, uow, clock)?;
     let tenant_id = actor.tenant_id().ok_or(Error::Forbidden)?.to_owned();
     let root = PilotRoot::configured()?;
+    let _journal_guard = store::lock_exports(root.path()?)?;
     let ext = ExternalControlStore::load_strict(root.path()?)?;
     if ext.control_epoch == 0 || ext.current_restore_generation == 0 {
         return Err(Error::ControlUnavailable);
@@ -97,6 +98,7 @@ pub(crate) async fn run(
         .await
         .map_err(|_| Error::StorageUnavailable)?;
     let storage = PilotRoot::configured()?;
+    let _journal_guard = store::lock_exports(storage.path()?)?;
     let ext = ExternalControlStore::load_strict(storage.path()?)?;
     if ext.control_epoch == 0 || ext.current_restore_generation == 0 {
         return Err(Error::ControlUnavailable);

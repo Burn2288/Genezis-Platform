@@ -1,8 +1,7 @@
+import { HomeCounts } from "./HomeCounts";
+import { useState } from "react";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
-import { readAccessProjection } from "../api/accessQueue";
-import { fetchPortalProjection } from "../api/portal";
-import { useEffect, useState } from "react";
 import type { PersonalProject, ProjectEventKind } from "../api/ftProjects";
 import { useI18n } from "../i18n";
 
@@ -186,6 +185,7 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
     home.activeCommunityId === project.community_id && home.activeProject.community_id === project.community_id;
   const tickets = home.hasPermittedAction("portal.support.self") ||
     home.hasPermittedAction("CR-11.ticket.create.v1");
+  const queue = home.hasPermittedAction("CR-11.ticket.list.v1");
   const requests = home.hasPermittedAction("access.read");
   const eventLine = (event: typeof latest) => (
     <small>{eventLabels[event.kind][ru ? 0 : 1]} · {new Date(event.at * 1000).toLocaleString(
@@ -200,65 +200,9 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
     {!!project.problem_resources?.length && (
       <small>{ru ? "Проблемные ресурсы" : "Resources needing attention"} · {project.problem_resources.length}</small>
     )}
-    {current && (tickets || requests) && <HomeCounts
-      key={JSON.stringify([sessionKey, subjectId, project.project_id, project.community_id, tickets, requests, home.lastCorrelationId])}
+    {current && (tickets || queue || requests) && <HomeCounts
+      key={JSON.stringify([sessionKey, subjectId, project.project_id, project.community_id, tickets, queue, requests, home.lastCorrelationId])}
       tenant={project.project_id} community={project.community_id} subject={subjectId}
-      tickets={tickets} requests={requests} ru={ru} />}
-  </>;
-}
-
-function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
-  tenant: string; community: string; subject: string; tickets: boolean; requests: boolean; ru: boolean;
-}) {
-  const [mine, setMine] = useState<{ total: number; fresh: number } | null>();
-  const [pending, setPending] = useState<number | null>();
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    // Optional reads may be denied independently. Never substitute zero on failure.
-    if (tickets) void fetchPortalProjection(tenant, { communityId: community, signal })
-      .then(({ result: p }) => {
-        if (!signal.aborted && p.tenant_id === tenant && p.community_id === community &&
-            p.subject_id === subject && Array.isArray(p.permitted_actions) &&
-            p.permitted_actions.includes("portal.support.self") && Array.isArray(p.tickets) &&
-            p.tickets.every(t => t.author_subject_id === subject && t.tenant_id === tenant &&
-              t.community_id === community && typeof t.state === "string" && t.state.length > 0 &&
-              Number.isSafeInteger(t.version) && t.version > 0)) {
-          // CR-11 also returns OPEN after escalation or reopening, at a later version.
-          setMine({
-            total: p.tickets.length,
-            fresh: p.tickets.filter(t => t.state === "OPEN" && t.version === 1).length,
-          });
-        } else if (!signal.aborted) setMine(null);
-      }).catch(() => { if (!signal.aborted) setMine(null); });
-    if (requests) void readAccessProjection({ tenantId: tenant, view: "QUEUE", signal })
-      .then(({ result: q }) => {
-        if (!signal.aborted && q.tenant_id === tenant && q.view === "QUEUE" &&
-            q.resource_id === null && Array.isArray(q.permitted_actions) &&
-            q.permitted_actions.includes("access.read") && Number.isSafeInteger(q.counts?.pending) &&
-            q.counts.pending >= 0) setPending(q.counts.pending);
-        else if (!signal.aborted) setPending(null);
-      }).catch(() => { if (!signal.aborted) setPending(null); });
-    return () => controller.abort();
-  }, [tenant, community, subject, tickets, requests]);
-  // Keep the same rows and wrapping while independent reads settle. The
-  // label may wrap on narrow screens, but the value always has the same slot.
-  const count = (label: string, value: number | null | undefined) => {
-    const loading = value === undefined;
-    const text = value == null
-      ? loading ? (ru ? "Загрузка" : "Loading") : (ru ? "Нет данных" : "Unavailable")
-      : String(value);
-    return <small aria-busy={loading}>
-      {label} <bdi style={{ display: "inline-block", width: "6ch", whiteSpace: "nowrap",
-        fontVariantNumeric: "tabular-nums", verticalAlign: "bottom", overflow: "hidden", textOverflow: "ellipsis" }}
-        title={text} aria-label={text}>· {value ?? (loading ? "…" : "—")}</bdi>
-    </small>;
-  };
-  return <>
-    {tickets && <>
-      {count(ru ? "Мои обращения в списке" : "My listed tickets", mine && mine.total)}
-      {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
-    </>}
-    {requests && count(ru ? "Заявки на рассмотрении" : "Pending requests", pending)}
+      tickets={tickets} queue={queue} requests={requests} ru={ru} />}
   </>;
 }

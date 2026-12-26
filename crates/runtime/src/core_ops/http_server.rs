@@ -1059,7 +1059,9 @@ fn handle_contract_dispatch(
         }
     }
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-    if super::browser_session::is_ft_export(child_id) {
+    if super::browser_session::is_ft_export(child_id)
+        || super::portal::profile_handle::deletion::handles(child_id)
+    {
         if manifest_hdr != "2" || req.headers.get("x-contract-version").map(String::as_str) != Some("1") {
             return HttpResponse::json(400, &json!({"error":"INVALID_CONTRACT_VERSION"}));
         }

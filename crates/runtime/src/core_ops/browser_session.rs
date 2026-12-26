@@ -276,7 +276,7 @@ fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-    if is_ft_export(child_id) { return true; }
+    if is_ft_export(child_id) || super::portal::profile_handle::deletion::handles(child_id) { return true; }
     #[cfg(feature = "ft-provisioning")]
     if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
@@ -3041,6 +3041,32 @@ impl BrowserSessionService {
         Ok(BrowserHttpOutcome::ok(json!({"result":value,"correlation_id":corr})))
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    async fn ft_profile_deletion(
+        &self, command: &str, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
+    ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
+        use BrowserSessionError as E;
+        verify_browser_origin_and_csrf(meta, true)?;
+        if self.environment != "pilot" || self.ft_access_policy()?.is_none() || self.live_management.is_none() {
+            return Err(E::Forbidden("PROFILE_OWNER_REQUIRED"));
+        }
+        let cookie = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
+        let (mut uow, key) = self.open_uow_and_mac_key().await?;
+        let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, cookie).await?;
+        if session.telegram_user_id.is_none() { return Err(E::Forbidden("PROFILE_OWNER_REQUIRED")); }
+        let actor = uow.current_telegram_session(&session.session_id, &session.access_token_hash)
+            .await.map_err(|_| E::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED"))?
+            .into_verified_actor(&mut uow).await.map_err(|_| E::Unauthenticated("CURRENT_ACTOR_REQUIRED"))?;
+        Ok(match super::portal::profile_handle::deletion::run(
+            uow, &actor, &self.environment, command, body, corr,
+        ).await {
+            Ok(value) => BrowserHttpOutcome::ok(value),
+            Err(e) => BrowserHttpOutcome {
+                status: e.status, body: e.to_error_envelope(corr), set_cookies: vec![],
+            },
+        })
+    }
+
     /// Every phase, including materialization, uses a fresh authenticated transaction.
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     pub(crate) async fn ft_export(
@@ -3093,6 +3119,11 @@ impl BrowserSessionService {
         worker: Option<&super::worker_bridge::DurableWorkerService>,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::portal::profile_handle::deletion::handles(child_id) {
+            return self.ft_profile_deletion(child_id, body, meta, &corr)
+                .await.unwrap_or_else(|e| e.to_outcome(&corr));
+        }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if is_ft_export(child_id) {
             use super::portal::profile_handle::exports as ex;
