@@ -1316,6 +1316,52 @@ pub fn handle_home_read_with_all_domains_and_portal(
         .filter(|c| c.tenant_id == req.scope.tenant_id)
     else {
         let mut envelope = handle_home_read_at(home_state, authority, subject_id, req_val, now_secs)?;
+        // An older owner home can predate the onboarding community. Keep the
+        // dashboard's read selectors independent of form setup. The portal
+        // and access projections remain the only sources of actual counts.
+        let tenant = &req.scope.tenant_id;
+        let owner = subject_id.filter(|sid| {
+            req.scope.resource_id.is_none()
+                && !onboarding_state.communities.contains_key(&req.input.community_id)
+                && home_state.projects.get(tenant).is_some_and(|p| {
+                    p.project_id == *tenant && p.state == HomeProjectState::Active
+                        && p.community_id == req.input.community_id
+                })
+                && authority.projects.get(tenant).is_some_and(|p| {
+                    p.id == *tenant && p.status == ProjectStatus::Active && p.owner_subject_id == *sid
+                })
+                && authority.membership(tenant, sid).is_some_and(|m| m.status == Status::Active)
+                && subject_has_action(authority, sid, &Scope::Project {
+                    project_id: tenant.clone(),
+                }, Action::ProjectRead, now_secs)
+        });
+        if let Some(sid) = owner {
+            use super::portal::model::PortalCapability::*;
+            let actions = envelope["result"]["permitted_actions"].as_array_mut()
+                .ok_or_else(HomeProjectionError::not_found)?;
+            let mut add = |cmd: &str| {
+                if actions.len() < MAX_PERMITTED_ACTIONS {
+                    actions.push(json!({"command_id":cmd,"resource_id":null}));
+                }
+            };
+            if let Some(queue) = access_queue_state {
+                if super::access_queue::authz::require_access_capability(
+                    authority, queue, tenant, sid,
+                    super::access_queue::model::AccessCapability::AccessRead, now_secs,
+                ).is_ok() {
+                    add("access.read");
+                }
+            }
+            if let Some(portal) = portal_state {
+                for cap in [PortalSupportSelf, PortalSupportRead, PortalSupportTeam] {
+                    if super::portal::authz::has_portal_capability(
+                        authority, portal, tenant, sid, cap, now_secs,
+                    ) {
+                        add(cap.as_str());
+                    }
+                }
+            }
+        }
         own_restrictions::attach(&mut envelope["result"], entry_state, authority, subject_id, &req, now_secs);
         return Ok(envelope);
     };
@@ -2397,6 +2443,34 @@ mod tests {
             }],
         );
         (home, authority)
+    }
+
+    #[test]
+    fn legacy_owner_dashboard_reads_only_current_capabilities() {
+        use crate::core_ops::portal::model::PortalCapability::PortalSupportSelf;
+        let (home, authority) = seed_home_and_authority();
+        let mut state = crate::mfa::MfaState::default();
+        let req = json!({"request_id":"legacy-home",
+            "scope":{"kind":"TENANT","tenant_id":TENANT_ID},
+            "input":{"community_id":COMMUNITY_ID}});
+        let reads = |s: &crate::mfa::MfaState, sid: &str| {
+            let out = handle_home_read_with_all_domains_and_portal(
+                &home, &s.onboarding, None, Some(&s.access_queue), None, None, None,
+                None, None, Some(&s.portal), &authority, Some(sid), None, &req, NOW,
+            ).unwrap();
+            let actions = out["result"]["permitted_actions"].as_array().unwrap();
+            ["access.read", "portal.support.self"].map(|cmd|
+                actions.iter().any(|v| v["command_id"] == cmd && v["resource_id"].is_null()))
+        };
+        assert_eq!(reads(&state, OWNER_ID), [false, false]);
+        state.access_queue.grant_capabilities(TENANT_ID, OWNER_ID, &["access.read"]);
+        state.portal.grant_capabilities(TENANT_ID, OWNER_ID, &[PortalSupportSelf]);
+        assert_eq!(reads(&state, OWNER_ID), [true, true]);
+        assert_eq!(reads(&state, OUTSIDER_ID), [false, false]);
+        state.access_queue.revoke_capability(TENANT_ID, OWNER_ID, "access.read");
+        assert_eq!(reads(&state, OWNER_ID), [false, true]);
+        state.portal.revoke_capability(TENANT_ID, OWNER_ID, PortalSupportSelf);
+        assert_eq!(reads(&state, OWNER_ID), [false, false]);
     }
 
     #[test]
