@@ -9382,6 +9382,26 @@ pub(crate) fn native_management_intent(
         || actor.purpose() != crate::identity::session::SessionPurpose::Standard
     { return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED")); }
     live_error(actor.ensure_current(clock.value()))?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if matches!(command, owner_transfer::STAGE | owner_transfer::ACCEPT) {
+        // Proof and approval references are issued after confirmation. Only
+        // accept the selector, exact version and idempotency key at this stage.
+        let invalid = || ManagementError::invalid_request("INVALID_OWNER_TRANSFER_INTENT");
+        let tenant = actor.tenant_id().ok_or_else(invalid)?;
+        let field = if command == owner_transfer::STAGE { "recipient_selector" } else { "transfer_id" };
+        let selector = request["input"][field].as_str().ok_or_else(invalid)?;
+        let version = request["expected_version"].as_u64().ok_or_else(invalid)?;
+        let key = request["idempotency_key"].as_str().ok_or_else(invalid)?;
+        if !super::ft_projects::is_personal_project(state, tenant)
+            || request != &json!({
+                "scope": {"kind":"TENANT","tenant_id":tenant},
+                "input": {(field): selector}, "expected_version":version, "idempotency_key":key
+            }) {
+            return Err(invalid());
+        }
+        let intent = owner_transfer::intent(state, actor, uow, clock, command, tenant, selector, version, key)?;
+        return Ok((intent, tenant.to_owned()));
+    }
     let (tenant, target, version) = match command {
         byob_transfer::COMMAND => {
             let (tenant,id,version,_) = byob_transfer::release_target(state,request)?;
@@ -9483,6 +9503,19 @@ fn ensure_native_management_target(
     let tenant = actor.tenant_id().ok_or(ManagementError::forbidden("CURRENT_TENANT_SESSION_REQUIRED"))?;
     live_error(crate::byob::binding::authorize_owner(&state.authority, actor, uow, tenant, clock.value()))?;
     let version = match intent.action.as_str() {
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        owner_transfer::STAGE if super::ft_projects::is_personal_project(state, tenant) => {
+            let revision = state.authority.projects.get(tenant).map(|p| p.version)
+                .ok_or(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"))?;
+            // Consumption rederives the full intent including the member epoch.
+            if !state.authority.membership(tenant, &intent.target_id).is_some_and(|member|
+                member.status == crate::authority::model::Status::Active
+                    && member.role != crate::authority::model::Role::Owner)
+            {
+                return Err(ManagementError::forbidden("APPROVAL_TARGET_CHANGED"));
+            }
+            Some(revision)
+        }
         "CR-01.resource.register.v1" if intent.target_id == tenant => state.authority.projects.get(tenant).map(|p|p.version),
         "CR-01.custody.intake.v1" | "CR-01.resource.control.verify.v1" => state.management_ops.resources.get(&intent.target_id).filter(|r|r.tenant_id==tenant).map(|r|r.version),
         "CR-01.binding.stage.v1" => state.byob.custody_receipts.get(&intent.target_id)
@@ -9530,6 +9563,14 @@ pub(crate) fn apply_native_standard_assurance(
         NativeStandardAssuranceCommand::Prove { command_id, request, challenge_id, factor_id, credential } => {
             let (intent, _) = native_management_intent(state, actor, uow, clock, &command_id, &request)?;
             let proof = live_error(state.step_up.issue_proof(actor, &intent, &state.factors, &challenge_id, &factor_id, &credential.0, expires, now))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if command_id == owner_transfer::ACCEPT {
+                // Acceptance consumes the owner's already approved offer and
+                // the recipient's own fresh proof, never a second owner approval.
+                return Ok(json!({"reference_id":proof.id,"proof_id":proof.id,
+                    "intent_id":proof.confirmation_id,"expires_at":proof.expires_at,
+                    "state":"ACTIVE","next_action":"PROCEED"}));
+            }
             let approval = live_error(state.step_up.request_approval(actor, reviewer, &intent, expires, now))?;
             Ok(json!({"reference_id":proof.id,"proof_id":proof.id,"intent_id":proof.confirmation_id,"approval_id":approval.id,"expires_at":proof.expires_at,"state":"ACTIVE","approval_status":"PENDING","next_action":"APPROVE"}))
         }
