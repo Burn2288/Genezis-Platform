@@ -98,7 +98,7 @@ const messages = {
     accepting: "Принимаем приглашение…",
     loading: "Загружаем команду…",
     code: "Код приглашения",
-    codeHint: "Вставьте код от владельца проекта. Используйте аккаунт, который пригласили.",
+    codeHint: "Код приглашает в команду проекта. Он не даёт доступа к группе. Войдите с приглашённого аккаунта и вставьте код от владельца проекта.",
     acceptCode: "Принять по коду",
     incoming: "Входящие приглашения",
     members: "Участники",
@@ -131,7 +131,7 @@ const messages = {
     accepting: "Accepting invitation…",
     loading: "Loading team…",
     code: "Invitation code",
-    codeHint: "Paste the project owner’s code. Use the account that was invited.",
+    codeHint: "This code invites you to the project team. It does not grant access to the group. Sign in with the invited account and paste the project owner’s code.",
     acceptCode: "Accept with code",
     incoming: "Invitations for you",
     members: "Members",
@@ -238,7 +238,7 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
 
   return (
     <details className="at-profile-details">
-      <summary>{ru ? "Вступить в проект по коду" : "Join a project with a code"}</summary>
+      <summary>{ru ? "Вступить в команду проекта по коду" : "Join a project team with a code"}</summary>
       <div className="at-box" style={stack}>
       {notice === "accepted" || notice === "unknown" ? (
         <>
