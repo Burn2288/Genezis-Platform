@@ -341,6 +341,34 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn ft2012_membership_warn_requires_fresh_matching_consent() {
+        use crate::effect_outbox::runner::warning_blocker;
+        for (chat, now, expected) in [
+            (10, 101, None),
+            (11, 101, Some("WARN_DELIVERY_INTENT_MISSING")),
+            (10, 100 + 366 * 86400, Some("WARN_DELIVERY_INTENT_MISSING")),
+        ] {
+            let (req, authority, mut state, link) = warning_fixture();
+            assert!(warning::remember(&mut state, &authority.coordinates, chat, 71, 100, 100));
+            assert_eq!(warning_blocker(&state, &link.operation_id).unwrap(),
+                Some("WARN_DELIVERY_INTENT_MISSING"));
+            warning::try_membership_at(&mut state, &req, &authority, &link, "community", now);
+            assert_eq!(warning_blocker(&state, &link.operation_id).unwrap(), expected,
+                "chat={chat} now={now}");
+            assert!(state.attempts.is_empty() && state.live_evidence.is_empty());
+        }
+    }
+
+    #[test]
+    fn ft2012_membership_warn_duplicate_update_cannot_refresh_consent() {
+        let (_, authority, mut state, _) = warning_fixture();
+        assert!(warning::remember(&mut state, &authority.coordinates, 10, 71, 100, 100));
+        let original = state.clone();
+        assert!(!warning::remember(&mut state, &authority.coordinates, 10, 71, 101, 101));
+        assert_eq!(state, original);
+    }
+
+    #[test]
     fn ft2012_warning_links_one_scoped_operation_without_sending() {
         let (req, authority, state, link) = warning_fixture();
         let mut restored: OutboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
