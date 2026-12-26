@@ -11,7 +11,7 @@
  * Resets transient banners on locale switch (`ru <-> en`), enforces fail-closed
  * `FORBIDDEN` / `OFFLINE_LIMITED` handling, and stays overflow-safe at 320px.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import {
   assignSupportTicket,
@@ -814,11 +814,24 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const [lastDiagnostics, setLastDiagnostics] =
     useState<OpDiagnosticsReadResult | null>(null);
 
-  const [busy, setBusy] = useState<boolean>(false);
+  const [writing, setWriting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const busy = writing || refreshing;
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const selectedTicketRef = useRef<string>("");
+  const selectedRow = useRef<HTMLButtonElement>(null);
+  const conversation = useRef<HTMLHeadingElement>(null);
+  const [revealTicket, setRevealTicket] = useState("");
+  // Only explicit navigation requests focus, including reselecting the same row.
+  useLayoutEffect(() => {
+    if (!revealTicket) return;
+    setRevealTicket("");
+    if (conversation.current?.dataset.ticketId !== revealTicket) return;
+    conversation.current.focus({ preventScroll: true });
+    conversation.current.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [revealTicket]);
   const prevTenantRef = useRef<string>(activeTenantId);
   const loadedAnnouncementRef = useRef(copy.announcements.supportLoaded);
   loadedAnnouncementRef.current = copy.announcements.supportLoaded;
@@ -857,6 +870,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
   const loadWorkspace = useCallback(
     async (opts?: {
       readonly preferredTicketId?: string | null;
+      readonly revealOnRefresh?: boolean;
       readonly silent?: boolean;
       readonly signal?: AbortSignal;
     }) => {
@@ -893,9 +907,10 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           : props.communityId ? "" : (data.tickets[0]?.ticket_id ?? "");
         selectedTicketRef.current = nextTicketId;
         setSelectedTicketId(nextTicketId);
+        if (opts?.revealOnRefresh && found) setRevealTicket(nextTicketId);
 
         setPhase("READY");
-        if (!opts?.silent) {
+        if (!opts?.silent || opts?.revealOnRefresh) {
           announce(loadedAnnouncementRef.current);
         }
       } catch (err) {
@@ -1019,7 +1034,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
       if (busy) {
         return;
       }
-      setBusy(true);
+      setWriting(true);
       setFeedback(null);
       setError(null);
       try {
@@ -1051,7 +1066,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             : mapActionError(err),
         );
       } finally {
-        setBusy(false);
+        setWriting(false);
       }
     },
     [busy, props.communityId, text, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
@@ -1368,6 +1383,32 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
       setError(null);
       setComposing(false);
     };
+    const openConversation = (id: string) => {
+      reset();
+      handleSelectTicket(id);
+      setRevealTicket(id);
+    };
+    const refreshHistory = (
+      <button type="button" disabled={busy} onClick={async () => {
+        reset();
+        const reading = !!ticket && !composing;
+        // Keep the personal thread mounted while loading. A staff refresh
+        // still discards the previous queue before checking access again.
+        const keepThread = reading && !queueAllowed;
+        if (keepThread) setRefreshing(true);
+        try {
+          await loadWorkspace({
+            preferredTicketId: ticket?.ticket_id,
+            revealOnRefresh: reading,
+            silent: keepThread,
+          });
+        } finally {
+          if (keepThread) setRefreshing(false);
+        }
+      }}>
+        {text.refresh}
+      </button>
+    );
     return (
       <section
         className="stack-md"
@@ -1401,6 +1442,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
               {mine.map((t) => (
                 <button
                   key={t.ticket_id}
+                  ref={ticket === t ? selectedRow : null}
                   data-testid={`ticket-row-${t.ticket_id}`}
                   disabled={busy}
                   aria-pressed={!composing && ticket === t}
@@ -1412,10 +1454,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
                         : "var(--bg-subtle, var(--bg-canvas))",
                     color: "inherit",
                   }}
-                  onClick={() => {
-                    reset();
-                    handleSelectTicket(t.ticket_id);
-                  }}
+                  onClick={() => openConversation(t.ticket_id)}
                 >
                   {t.kind === "COMPLAINT" && (locale === "ru" ? "Жалоба · " : "Complaint · ")}
                   {t.kind === "APPEAL" && (locale === "ru" ? "Апелляция · " : "Appeal · ")}
@@ -1451,16 +1490,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             setComposing(true);
           }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
           {!replyAllowed && <p>{text.readOnly}</p>}
-          <button
-            style={{ background: "transparent", color: "inherit" }}
-            disabled={busy}
-            onClick={() => {
-              reset();
-              void loadWorkspace();
-            }}
-          >
-            {text.refresh}
-          </button>
+          {(!ticket || composing) && refreshHistory}
         </section>
         {composing && writable ? (
           <form
@@ -1491,10 +1521,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
             </label>
             {category === "APPEAL" && <>
               {mine.filter(t => t.kind === "APPEAL" && t.state !== "CLOSED").map(t =>
-                <button key={t.ticket_id} type="button" disabled={disabled} onClick={() => {
-                  reset();
-                  handleSelectTicket(t.ticket_id);
-                }}>{locale === "ru" ? "Дополнить апелляцию" : "Add to appeal"} · {t.subject_title}</button>)}
+                <button key={t.ticket_id} type="button" disabled={disabled} onClick={() => openConversation(t.ticket_id)}>{locale === "ru" ? "Дополнить апелляцию" : "Add to appeal"} · {t.subject_title}</button>)}
               {restrictions.length ? <label>{locale === "ru" ? "Ваше ограничение" : "Your restriction"}
                 <select style={field} required value={appealId} disabled={disabled}
                   onChange={e => setRestriction(e.target.value)}>
@@ -1550,7 +1577,17 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         ) : (
           ticket && (
             <section className="at-box">
-              <h2>{ticket.subject_title}</h2>
+              <h2 ref={conversation} tabIndex={-1} data-ticket-id={ticket.ticket_id}
+                style={{ scrollMarginTop: 24 }}>{ticket.subject_title}</h2>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <button type="button" disabled={busy} onClick={() => {
+                  selectedRow.current?.focus({ preventScroll: true });
+                  selectedRow.current?.scrollIntoView({ block: "center", behavior: "instant" });
+                }}>
+                  {locale === "ru" ? "К списку обращений" : "Back to requests"}
+                </button>
+                {refreshHistory}
+              </div>
               {appealResult(ticket, locale === "ru")}
               <Message zone={zone} own body={ticket.body} time={ticket.created_at} />
               {ticket.messages
@@ -1605,7 +1642,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
           )
         )}
         {busy ? (
-          <p role="status">{text.sending}</p>
+          <p role="status">{refreshing ? text.checking : text.sending}</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : (
