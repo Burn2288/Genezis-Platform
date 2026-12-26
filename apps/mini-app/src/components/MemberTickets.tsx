@@ -153,11 +153,15 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
             ? "Черновик останется на этом экране до выхода. Обновите список здесь, не закрывая страницу."
             : "Your draft stays on this screen until you leave. Refresh the list without closing the page."}</small>}
           <form className="stack-sm" onSubmit={e => { e.preventDefault(); void run("create"); }}>
-            <label>{ru ? "Тема" : "Subject"}
-              <input required maxLength={256} disabled={busy} value={title} onChange={e => setTitle(e.target.value)} />
+            <label style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
+              <span>{ru ? "Тема" : "Subject"}</span>
+              <input style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }}
+                required maxLength={256} disabled={busy} value={title} onChange={e => setTitle(e.target.value)} />
             </label>
-            <label>{ru ? "Сообщение" : "Message"}
-              <textarea required maxLength={2048} disabled={busy} value={body} onChange={e => setBody(e.target.value)} />
+            <label style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
+              <span>{ru ? "Сообщение" : "Message"}</span>
+              <textarea style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }}
+                required maxLength={2048} disabled={busy} value={body} onChange={e => setBody(e.target.value)} />
             </label>
             <button disabled={busy || !rows || !title.trim() || !body.trim()}>{ru ? "Отправить" : "Submit"}</button>
           </form>
