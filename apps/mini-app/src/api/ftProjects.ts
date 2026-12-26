@@ -11,6 +11,9 @@ const eventKinds = ["created", "edited", "activated", "registered", "verified",
 export type ProjectEventKind = typeof eventKinds[number];
 export type PersonalProject = {
   recent_events?: { at: number; kind: ProjectEventKind }[];
+  resource_count?: number;
+  pending_connection_count?: number;
+  primary_connection_pending?: boolean;
   problem_resources?: { name: string; reason: "rights" | "unconfirmed"; group: boolean }[];
   project_id: string;
   community_id: string;
@@ -71,6 +74,13 @@ function project(p: PersonalProject) {
     (p.recent_events === undefined || (Array.isArray(p.recent_events) &&
       p.recent_events.length <= 5 && p.recent_events.every(e => e && eventKinds.includes(e.kind) &&
         version(e.at) && e.at > 0 && e.at <= 8640000000000))) &&
+    (p.resource_count === undefined || version(p.resource_count)) &&
+    (p.pending_connection_count === undefined
+      ? p.primary_connection_pending === undefined
+      : p.state === "ACTIVE" && version(p.pending_connection_count) &&
+        typeof p.primary_connection_pending === "boolean" &&
+        (!p.primary_connection_pending || p.pending_connection_count > 0) &&
+        (p.resource_count === undefined || p.pending_connection_count <= p.resource_count)) &&
     (p.problem_resources === undefined || (Array.isArray(p.problem_resources) &&
       p.problem_resources.every(r => r && id(r.name) && typeof r.group === "boolean" &&
         (r.reason === "rights" || r.reason === "unconfirmed")))) &&

@@ -87,6 +87,8 @@ fn personal_card_activity_scope_and_recovery() {
         ("one", cid.as_str(), "REJECTED"),
         ("other", "foreign", "UNKNOWN"),
         ("pending", cid.as_str(), "STAGED"),
+        ("outside", "foreign", "STAGED"),
+        ("disabled", cid.as_str(), "STAGED"),
     ] {
         s.authority.resources.insert(
             key.into(),
@@ -103,6 +105,7 @@ fn personal_card_activity_scope_and_recovery() {
         "version":1,"created_at_secs":14,"updated_at_secs":15,"provider_chat_id":"private"
         })).unwrap());
     }
+    s.authority.resources.get_mut("disabled").unwrap().status = ResourceStatus::Disabled;
     let mut foreign = s.management_ops.operations.values().next().unwrap().clone();
     foreign.operation_id = "foreign".into();
     foreign.tenant_id = "foreign".into();
@@ -122,6 +125,17 @@ fn personal_card_activity_scope_and_recovery() {
     );
     s.management_ops.resources.get_mut("one").unwrap().state = "VERIFIED".into();
     assert_eq!(read(&s)["projects"][0]["problem_resources"], json!([]));
+    let pending = &read(&s)["projects"][0];
+    assert_eq!(pending["pending_connection_count"], 1);
+    assert_eq!(pending["primary_connection_pending"], true);
+    assert!(!pending.to_string().contains("private"));
+    s.management_ops.resources.get_mut("pending").unwrap().role = "SECONDARY".into();
+    let secondary = &read(&s)["projects"][0];
+    assert_eq!(secondary["pending_connection_count"], 1);
+    assert_eq!(secondary["primary_connection_pending"], false);
+    s.management_ops.resources.get_mut("pending").unwrap().state = "VERIFIED".into();
+    assert_eq!(read(&s)["projects"][0]["pending_connection_count"], 0);
     s.authority.grants.clear();
+    assert!(read(&s)["projects"][0].get("pending_connection_count").is_none());
     assert!(read(&s)["projects"][0].get("recent_events").is_none());
 }
