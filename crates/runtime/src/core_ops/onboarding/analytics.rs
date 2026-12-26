@@ -1041,9 +1041,9 @@ fn compute_cohort_analytics(
             let Some(sub) = r.submission_id.as_deref() else { continue };
             let key = (r.community_id.as_str(), r.subject_id.as_str(), sub);
             requests.entry(key).and_modify(|slot| *slot = None)
-                .or_insert((id == &r.id && r.version > 0).then_some(r));
+                .or_insert((id == &r.id && r.version > 0 && is_valid_opaque_id(id)).then_some(r));
         }
-        let (mut approved, mut declined) = (0u64, 0u64);
+        let (mut linked, mut approved, mut declined) = (0u64, 0u64, 0u64);
         for sub in &active_answered_subs {
             let key = (sub.community_id.as_str(), sub.subject_id.as_str(), sub.submission_id.as_str());
             let Some(Some(r)) = requests.get(&key) else { continue };
@@ -1053,6 +1053,7 @@ fn compute_cohort_analytics(
                 r.history.iter().filter(|h| h.created_at_secs <= as_of_secs)
                     .max_by_key(|h| h.version_after).map(|h| h.to_state)
             };
+            if decision.is_some() { linked += 1; }
             match decision {
                 Some(AccessRequestState::Approved) => approved += 1,
                 Some(AccessRequestState::Declined) => declined += 1,
@@ -1060,7 +1061,11 @@ fn compute_cohort_analytics(
             }
         }
         // Hide both outcomes if either one or their complement could identify a small group.
-        let visible = !small(approved) && !small(declined)
+        // A form (including policy reuse) need not have a join request.
+        // Only a known queue state at the snapshot can establish a zero.
+        let visible = linked > 0 && !small(linked)
+            && !small(approved) && !small(declined)
+            && !small(linked.saturating_sub(approved + declined))
             && !small(raw_answered_count.saturating_sub(approved + declined));
         json!({
             "new_members": (observed && !small(members)).then_some(members),
@@ -2231,6 +2236,44 @@ mod tests {
         }
 
         ob.bump_analytics_watermark(T1, "TEST_SEED");
+    }
+
+    #[test]
+    fn admissions_require_linked_queue_evidence_in_the_project_cohort() {
+        use crate::core_ops::access_queue::queue::enqueue_from_onboarding_submission;
+        let mut mfa = MfaState::default();
+        seed_control_domain_records(&mut mfa);
+        let ctx = make_ctx(SUBJECT_ANALYTICS_ADMIN, T1);
+        let read = |state: &MfaState, from| {
+            let req = json!({
+                "request_id": "req-linked",
+                "scope": {"kind":"TENANT", "tenant_id":"proj-alpha"},
+                "input": {"view":"ANALYTICS", "community_id":"comm-analytics",
+                    "from":format_utc_rfc3339(from), "to":format_utc_rfc3339(T1),
+                    "as_of":format_utc_rfc3339(T1)}
+            });
+            let out = handle_analytics_projection(&state.access_queue, &state.onboarding,
+                &state.privacy, &ctx, &req).unwrap();
+            out.envelope["result"]["analytics"]["admissions"].clone()
+        };
+        assert_eq!(read(&mfa, T0), json!({"approved":null,"declined":null,"new_members":null}));
+        for i in 1..=6 {
+            let sid = format!("sub-c{i}");
+            let sub = &mfa.onboarding.submissions[&sid];
+            enqueue_from_onboarding_submission(&mut mfa.access_queue, &mfa.onboarding,
+                &mfa.entry, &sub.subject_id, &json!({"input":{"submission_id":sid}}),
+                &json!({"result":{"submission_id":sid}}), sub.submitted_at_secs.unwrap()).unwrap();
+        }
+        assert_eq!(read(&mfa, T0)["approved"], 0);
+        for r in mfa.access_queue.requests.values_mut() {
+            r.state = if matches!(r.submission_id.as_deref(), Some("sub-c1" | "sub-c2" | "sub-c3")) {
+                AccessRequestState::Approved
+            } else {
+                AccessRequestState::Declined
+            };
+        }
+        assert_eq!(read(&mfa, T0), json!({"approved":3,"declined":3,"new_members":null}));
+        assert!(read(&mfa, T0 + 361)["approved"].is_null());
     }
 
     #[test]
