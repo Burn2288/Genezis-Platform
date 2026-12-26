@@ -6,6 +6,7 @@
  * reviewer Approve/Decline confirmation dialogs, Owner-only Override panel,
  * stale VERSION_CONFLICT recovery, and immutable Decision History.
  */
+import { MemberCatalogControl } from "../components/MemberCatalogControl";
 import { useEffect, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -576,6 +577,11 @@ export function AccessRequestDetailCard({
           </div>
         </div>
       </section>
+
+      {!offline && !loadingDetail && !submitting && item.kind === "JOIN" && item.state === "APPROVED" &&
+        tenantId.startsWith("ft-project-") && item.tenant_id === tenantId && (
+          <MemberCatalogControl projectId={tenantId} joinId={item.request_id} locale={locale} />
+        )}
 
       {/* Reviewer Initial Decision Actions (PENDING + CR-07.request.decide.v1) */}
       {canDecide && (

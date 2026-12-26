@@ -403,12 +403,23 @@ struct AccessRequest {
     expected_version: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     purpose: Option<SupportPurpose>,
+    #[serde(default, deserialize_with = "present_field", skip_serializing_if = "Option::is_none")]
+    join_id: Option<String>,
+    #[serde(default, deserialize_with = "present_field", skip_serializing_if = "Option::is_none")]
+    enable: Option<bool>,
+}
+
+// Missing fields are optional for legacy requests, explicit nulls are invalid.
+fn present_field<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
 }
 
 #[derive(Deserialize, Serialize)]
 pub(crate) enum SupportPurpose {
     #[serde(rename = "SUPPORT_QUEUE")]
     Queue,
+    #[serde(rename = "MEMBER_CATALOG")]
+    MemberCatalog,
 }
 
 fn access_binding(
@@ -416,6 +427,12 @@ fn access_binding(
 ) -> Check<IntentBinding> {
     if !request.is_object() { return Err(INVALID); }
     let body: AccessRequest = serde_json::from_value(request.clone()).map_err(|_| INVALID)?;
+    match (&body.purpose, body.join_id.as_deref(), body.enable) {
+        (Some(SupportPurpose::MemberCatalog), Some(id), Some(_))
+            if super::access_queue::model::is_valid_opaque_id(id) => {}
+        (None | Some(SupportPurpose::Queue), None, None) => {}
+        _ => return Err(INVALID),
+    }
     if body.project_id != tenant || version == 0 || body.expected_version != version {
         return Err(DENIED);
     }
@@ -442,7 +459,18 @@ fn access_intent(
     }
     actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
     let project = state.authority.projects.get(tenant).ok_or(DENIED)?;
-    if request.get("purpose").is_some() {
+    if request["purpose"] == "MEMBER_CATALOG" {
+        use super::access_queue::model::{AccessRequestKind, AccessRequestState};
+        let id = request["join_id"].as_str().ok_or(INVALID)?;
+        let enable = request["enable"].as_bool().ok_or(INVALID)?;
+        let join = state.access_queue.requests.get(id).ok_or(DENIED)?;
+        if join.id != id || join.tenant_id != tenant || join.kind != AccessRequestKind::Join
+            || join.subject_id.is_empty() || join.subject_id == actor.subject_id()
+            || (enable && join.state != AccessRequestState::Approved)
+        {
+            return Err(DENIED);
+        }
+    } else if request.get("purpose").is_some() {
         if request["purpose"] != "SUPPORT_QUEUE"
             || !super::ft_projects::support_project_selected(tenant)
         {
@@ -1047,6 +1075,29 @@ pub(crate) mod tests {
             "purpose":"SUPPORT_QUEUE"})).unwrap();
         assert_ne!(digest, hash(&serde_json::to_vec(&support).unwrap()));
         assert!(bind(7, &json!({"project_id":"personal","expected_version":7,"purpose":"OTHER"})).is_err());
+        let mut catalog = json!({"project_id":"personal","expected_version":7,
+            "purpose":"MEMBER_CATALOG","join_id":"join-12345678","enable":true});
+        let signed = |r: &Value| hash(&serde_json::to_vec(&bind(7, r).unwrap()).unwrap());
+        let original = signed(&catalog);
+        catalog["enable"] = json!(false);
+        assert_ne!(original, signed(&catalog));
+        catalog["enable"] = json!(true);
+        catalog["join_id"] = json!("join-12345679");
+        assert_ne!(original, signed(&catalog));
+        for key in ["join_id", "enable"] {
+            let mut missing = catalog.clone();
+            missing.as_object_mut().unwrap().remove(key);
+            assert!(bind(7, &missing).is_err());
+            let mut legacy = req.clone();
+            legacy[key] = catalog[key].clone();
+            assert!(bind(7, &legacy).is_err());
+            legacy["purpose"] = json!("SUPPORT_QUEUE");
+            assert!(bind(7, &legacy).is_err());
+            legacy[key] = Value::Null;
+            assert!(bind(7, &legacy).is_err());
+        }
+        catalog["join_id"] = json!("");
+        assert!(bind(7, &catalog).is_err());
         let updated = bind(8, &json!({"project_id":"personal","expected_version":8})).unwrap();
         let changed = hash(&serde_json::to_vec(&updated).unwrap());
         let (key, pin) = device();
