@@ -164,6 +164,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const { localOnly } = props;
   const { drafts, setDrafts } = usePreparedRules(props.activeTenantId);
   const pinned = props.personalResourceId;
+  const ruleName = (id: string, index: number) =>
+    pinned && /^rule-[0-9a-f-]{36}$/i.test(id)
+      ? (props.locale === "ru" ? "Правило " : "Rule ") + (index + 1)
+      : id;
   const { locale, activeTenantId, permittedActions, onGoModeration } = props;
   const { translateErrorCode } = useI18n();
   const copy = RULE_EDITOR_COPY[locale];
@@ -1142,9 +1146,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
               {pinned && projection.resources[0] ? (
                 <div className="stack-xs" data-testid="rule-group" style={{ overflowWrap: "anywhere" }}>
                   <strong>{locale === "ru" ? "Выбранная группа" : "Selected group"} · {projection.resources[0].name}</strong>
-                  <span>{pinned}</span>
-                  <small>{locale === "ru" ? "Чтобы сменить группу, сохраните черновик и выберите другую группу в разделе «Команды группы»."
-                    : "To switch groups, save the draft and choose another group in Group commands."}</small>
+                  <small>{locale === "ru" ? "Перед сменой группы сохраните черновик."
+                    : "Save your draft before switching groups."}</small>
                 </div>
               ) : projection.resources.length > 0 && (
                 <div className="stack-xs" style={{ minWidth: 0 }}>
@@ -1192,9 +1195,9 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     boxSizing: "border-box",
                   }}
                 >
-                  {projection.rules.map((r) => (
+                  {projection.rules.map((r, index) => (
                     <option key={r.rule_id} value={r.rule_id}>
-                      {r.rule_id} (v{r.current_version} ·{" "}
+                      {ruleName(r.rule_id, index)} (v{r.current_version} ·{" "}
                       {formatRuleStateLabel(r.latest_state, copy)})
                     </option>
                   ))}
@@ -1206,14 +1209,17 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
             {pinned && <section className="stack-xs" data-testid="group-rule-list">
               <h3>{locale === "ru" ? "Правила группы" : "Group rules"} · {projection.rules.length}</h3>
               {!projection.rules.length && <p>{locale === "ru" ? "В группе пока нет правил." : "No rules in this group yet."}</p>}
-              {projection.rules.map(rule => {
+              {projection.rules.map((rule, index) => {
                 const current = rule.versions.find(v => v.version === rule.current_version);
                 return <button type="button" className="btn touch-target" key={rule.rule_id}
                   data-testid="group-rule-row" disabled={mutating} aria-pressed={selectedRuleId === rule.rule_id}
                   style={{ textAlign: "start", whiteSpace: "normal", overflowWrap: "anywhere" }}
                   onClick={() => { if (selectedRuleId !== rule.rule_id) handleSelectRule(rule.rule_id); }}>
-                  {rule.rule_id} · v{rule.current_version} · {formatRuleStateLabel(rule.latest_state, copy)}
-                  {" · "}{current?.spec.trigger} · {locale === "ru" ? "Приоритет" : "Priority"} {current?.spec.priority ?? 0}
+                  {ruleName(rule.rule_id, index)} · v{rule.current_version} · {formatRuleStateLabel(rule.latest_state, copy)}
+                  {" · "}{current?.spec.trigger === "MESSAGE" ? (locale === "ru" ? "Сообщение" : "Message")
+                    : current?.spec.trigger === "JOIN_OBSERVED" ? (locale === "ru" ? "Вступление" : "Join")
+                    : current?.spec.trigger === "MODERATION_FACT" ? (locale === "ru" ? "Модерация" : "Moderation")
+                    : current?.spec.trigger} · {locale === "ru" ? "Приоритет" : "Priority"} {current?.spec.priority ?? 0}
                   {rule.published_version != null && (locale === "ru" ? " · Опубликована v" : " · Published v") + rule.published_version}
                 </button>;
               })}
@@ -1321,7 +1327,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       {phase === "FORBIDDEN" && pinned && (
         <div role="alert" className="at-box">
           <strong>{locale === "ru" ? "Правила группы недоступны" : "Group rules unavailable"}</strong>
-          <p>{locale === "ru" ? "Проверьте права бота в настройках проекта и свой доступ к правилам."
+          <p>{locale === "ru" ? "Откройте проект → «Повторно проверить права», затем вернитесь к правилам. Если это не помогло, уточните у владельца проекта, есть ли у вас доступ к правилам."
             : "Check bot permissions in project settings and your access to rules."}</p>
         </div>
       )}
@@ -1448,12 +1454,18 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     : !selectedSampleIds.length ? (locale === "ru" ? "Выберите тестовое событие." : "Select a sample event.")
                     : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + previewTarget?.version}
                 </p>
+                {pinned && canDraft && !savedMatches && valid && (
+                  <button type="button" className="btn btn-primary touch-target"
+                    disabled={mutating || isOffline} onClick={() => void handleSaveDraft()}>
+                    {mutating ? copy.savingDraftBtn : copy.saveDraftBtn}
+                  </button>
+                )}
                 {pinned && activeRule && <p className="text-xs" data-testid="rule-published-version">
                   {locale === "ru" ? "Опубликованная версия " : "Published version "}
                   {activeRule.published_version == null ? "—" : "v" + activeRule.published_version}
                   {canDraft && (locale === "ru"
-                    ? ". Сохранение изменений создаёт черновик. Для публикации нужен отдельный Step-Up."
-                    : ". Saving changes creates a draft. Publishing requires a separate Step-Up.")}
+                    ? ". Сохранение изменений создаёт черновик. Публикацию нужно подтвердить на устройстве."
+                    : ". Saving changes creates a draft. Confirm publication on your device.")}
                 </p>}
                 {warningReady && saved && <section className="card-subtle stack-xs">
                   <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
