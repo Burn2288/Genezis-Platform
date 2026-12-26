@@ -373,7 +373,7 @@ export function RuleSimpleEditorPanel({
               <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
               <option value="newcomer">{ru ? "Защита новичков — проверить вступление" : "Newcomer protection — review join"}</option>
               <option value="join">{ru ? "Всплеск вступлений — проверить каждый вход" : "Join surge — review each join"}</option>
-              <option value="joinWarn">{ru ? "Вступление · личное предупреждение по запросу" : "Join · private warning on request"}</option>
+              <option value="joinWarn">{ru ? "Предупредить при входе" : "Warn on join"}</option>
               <option value="burst">{ru ? "Всплеск сообщений всей группы" : "Group message burst"}</option>
               <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
               <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
@@ -598,7 +598,7 @@ export function RuleSimpleEditorPanel({
             const namedValues = field === "event.type"
               ? TRIGGERS.map(value => [value, triggerLabel(value, copy)] as const)
               : field === "fact.kind" ? [
-                ["TELEGRAM_MEMBERSHIP_PRESENT", ru ? "Подтверждено участие в группе" : "Group membership confirmed"],
+                ["TELEGRAM_MEMBERSHIP_PRESENT", ru ? "Участник в группе" : "Member present"],
                 ["GROUP_MESSAGE_BURST", ru ? "Всплеск сообщений в группе" : "Group message burst"],
                 ["FLOOD_THRESHOLD_EXCEEDED", ru ? "Флуд одного автора" : "Flood from one sender"],
               ] : [];
@@ -739,8 +739,8 @@ export function RuleSimpleEditorPanel({
             : draftSpec.trigger === "MODERATION_FACT" && rows.some(row =>
                 row.field === "fact.kind" && row.op === "eq" && row.value === "TELEGRAM_MEMBERSHIP_PRESENT")
               ? (ru
-                ? "Перед вступлением в группу участник должен отправить /warn_once в личном чате с подключённым ботом группы. Разовое разрешение действует 5 минут. Не более одного предупреждения за 24 часа. Доставка не гарантирована."
-                : "Before joining, the member must send /warn_once in a private chat with the group’s connected bot. This one-time permission lasts 5 minutes. At most one warning per 24 hours. Delivery is not guaranteed.")
+                ? "До вступления участник отправляет /warn_once в личку боту группы. Разрешение действует 5 минут. Не больше одного предупреждения в сутки."
+                : "Before joining, the member sends /warn_once privately to the group bot. Permission lasts 5 minutes. At most one warning per 24 hours.")
               : (ru ? "Для этого события отправка личного предупреждения не предусмотрена."
                 : "Private warnings are unavailable for this event.")}</p>
         {currentActionType === "restrict" && <>
