@@ -9,7 +9,7 @@ use crate::{
     privacy::{
         authority::{self, VerifiedPrivacyActor},
         export_build, export_delivery,
-        model::{DownloadReceiptState, PrivacyError as Error, PrivacyScope, PrivacyScopeInput},
+        model::{DownloadReceiptState, ExportJobState, PrivacyError as Error, PrivacyScope, PrivacyScopeInput},
         store::{self, ExternalControlStore},
     },
 };
@@ -134,8 +134,8 @@ pub(crate) async fn run(
                 (Reply::Json(json), audit)
             }
             Operation::Build(id) => {
-                materialize(state, &storage, &actor, &uow, &clock, id)?;
-                (Reply::Built, Some("ft.export.materialize.v1"))
+                let built = materialize(state, &storage, &actor, &uow, &clock, id)?;
+                (Reply::Built, built.then_some("ft.export.materialize.v1"))
             }
             Operation::Download(raw) => {
                 let zip = redeem(state, &actor, &uow, &clock, &storage, &parse(raw)?)?;
@@ -437,7 +437,7 @@ fn materialize(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
     export_id: &str,
-) -> Result<Value, Error> {
+) -> Result<bool, Error> {
     let user = current(actor, uow, clock)?;
     build(state, storage, &user, export_id, clock.value().timestamp())
 }
@@ -448,7 +448,7 @@ fn build(
     user: &VerifiedPrivacyActor,
     export_id: &str,
     now: i64,
-) -> Result<Value, Error> {
+) -> Result<bool, Error> {
     let scope = PrivacyScope::Tenant {
         tenant_id: user.session_scope_id.clone(),
     };
@@ -464,6 +464,18 @@ fn build(
         false,
         now,
     )?;
+    // A replay returns the original QUEUED receipt even after the worker
+    // committed READY. Do not overwrite the archive or commit a second build.
+    let job = state.privacy.export_jobs.get(export_id).ok_or(Error::NotFound)?;
+    if job.state == ExportJobState::Ready {
+        if !job.expires_at.is_some_and(|end| now < end)
+            || job.privacy_epoch_at_build != store::scope_epoch(&state.privacy, &scope)
+            || job.artifact_rel_path.is_none() || job.artifact_sha256.is_none()
+        {
+            return Err(Error::InvalidState);
+        }
+        return Ok(false);
+    }
     export_build::materialize_export_job(
         &mut state.privacy,
         &state.authority,
@@ -471,7 +483,8 @@ fn build(
         root,
         export_id,
         now,
-    )
+    )?;
+    Ok(true)
 }
 
 /// Only for POST /v2/exports/download. Commit the consumed gate before streaming.
@@ -579,10 +592,22 @@ fn isolated_profile_export_roundtrip() {
     ExternalControlStore::load_or_init(&dir.0, 1).unwrap();
     let configured = store::configured_root(Some(dir.0.clone()), None).unwrap();
     let root = PilotRoot::checked(&configured).unwrap();
+    let _journal_guard = store::lock_exports(root.path().unwrap()).unwrap();
     let mut state = MfaState::default();
     let user =
         VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", "club");
-    let now = 1_780_000_000;
+    let now = store::parse_rfc3339_utc("2026-01-02T01:00:00Z").unwrap();
+    use crate::privacy::model::{SubmissionState, SyntheticSubmission};
+    for tenant in ["club", "other"] {
+        let row = SyntheticSubmission {
+            id: format!("sample-{tenant}"), tenant_id: tenant.into(),
+            owner_subject_id: "owner".into(), version: 1, choice_id: "sample".into(),
+            answer_text: None, state: SubmissionState::Current, created_at: now - 7200,
+            updated_at: now - 7200, retention_anchor_at: now - 7200,
+            internal_custody_note: None,
+        };
+        state.privacy.submissions.insert(row.id.clone(), row);
+    }
     let scope = json!({"kind":"TENANT","tenant_id":"club"});
     let req = json!({"request_id":"req","scope":scope,"input":{"from":"2026-01-01T00:00:00Z","to":"2026-01-02T00:00:00Z"},"expected_version":1,"idempotency_key":"request-key"});
     let run = |state: &mut MfaState, cmd: &str, body: &Value| {
@@ -642,15 +667,28 @@ fn isolated_profile_export_roundtrip() {
     );
     let issue = json!({"request_id":"issue","scope":scope,"input":{"export_id":id},"expected_version":2,"idempotency_key":"issue-key"});
     assert!(run(&mut state, ISSUE, &issue).is_err());
-    build(&mut state, &root, &user, id, now).unwrap();
+    assert!(build(&mut state, &root, &user, id, now).unwrap());
+    let ready = run(&mut state, READ, &read).unwrap();
+    assert_eq!(ready["result"]["state"], "READY");
+    assert_eq!(ready["result"]["version"], 2);
+    let audits = state.privacy.export_audits.len();
+    assert_eq!(run(&mut state, REQUEST, &req).unwrap(), queued);
+    assert!(!build(&mut state, &root, &user, id, now + 1).unwrap());
+    assert_eq!(state.privacy.export_audits.len(), audits);
+    assert_eq!(run(&mut state, READ, &read).unwrap(), ready);
     assert_eq!(
         run(&mut state, READ, &read).unwrap()["result"]["download_available"],
         true
     );
     let issued = run(&mut state, ISSUE, &issue).unwrap();
+    assert_eq!(run(&mut state, ISSUE, &issue).unwrap(), issued);
     let body = json!({"download_receipt_id":issued["result"]["download_receipt_id"]});
     let zip = download(&mut state, &user, &root, &body, now).unwrap();
     assert_eq!(zip.content_type, "application/zip");
     assert!(export_build::extract_stored_zip_entry(&zip.zip_bytes, "manifest.json").is_ok());
+    let bytes = export_build::extract_stored_zip_entry(&zip.zip_bytes, "data.json").unwrap();
+    let data: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(data["records"].as_array().unwrap().len(), 1);
+    assert_eq!(data["records"][0]["submission_id"], "sample-club");
     assert!(download(&mut state, &user, &root, &body, now).is_err());
 }
