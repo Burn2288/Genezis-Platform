@@ -204,10 +204,10 @@ fn current<'a>(
 }
 
 impl Review<'_> {
-    fn pending(&self) -> Value {
+    fn row(&self) -> Value {
         let i = &self.approval.intent;
         // Team member IDs are the existing team labels. Do not join private profiles.
-        json!({"command":STAGE,"state":"PENDING","permitted":true,"tenant":self.tenant,
+        json!({"command":STAGE,"state":self.approval.state,"permitted":true,"tenant":self.tenant,
             "reviewer":self.reviewer,"owner":i.actor.subject_id,"recipient":i.target_id,
             "projectName":self.project_name,"ownerName":i.actor.subject_id,"recipientName":i.target_id,
             "version":self.version,"approvalId":self.approval.id,"intentId":self.intent_id,
@@ -242,10 +242,39 @@ pub(crate) fn pending_reviews(
                 && a.approver_subject_id.as_deref() == Some(actor.subject_id())
                 && a.intent.action == STAGE
         })
+        .filter_map(|(id, a)| current(state, actor, clock, id, a).ok().map(|r| r.row()))
+        .collect())
+}
+
+fn revocable_by(step: &StepUpState, a: &StepUpApprovalRow, by: &StepUpActorBinding) -> bool {
+    a.state == StepUpApprovalStatus::Approved
+        && a.approver_factor_id
+            .as_deref()
+            .is_some_and(|factor| is_valid_opaque_id(factor) && own_decision(a, by, factor))
+        && !step
+            .transfer_revocations
+            .values()
+            .any(|event| event.intent.target_id == a.id)
+}
+
+// Same registry gate as pending_reviews. current() also rejects staged transfers,
+// bound proofs and inactive factors. Apply rechecks the live deployment selector.
+pub(crate) fn revocable_reviews(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> R<Vec<Value>> {
+    let by = context(state, actor, uow, clock)?;
+    Ok(state
+        .step_up
+        .approvals
+        .iter()
+        .filter(|(_, a)| revocable_by(&state.step_up, a, &by))
         .filter_map(|(id, a)| {
             current(state, actor, clock, id, a)
                 .ok()
-                .map(|r| r.pending())
+                .map(|review| review.row())
         })
         .collect())
 }
@@ -290,6 +319,25 @@ mod tests {
         approved.approver_factor_id = Some("factor".into());
         approved.decided_at = Some(now);
         approved.state = StepUpApprovalStatus::Approved;
+        assert!(revocable_by(step, &approved, &by));
+        assert!(!revocable_by(step, a, &by));
+        let mut stale = by.clone();
+        stale.session_id = "other".into();
+        assert!(!revocable_by(step, &approved, &stale));
+        let row = Review {
+            approval: &approved,
+            intent_id: "intent",
+            reviewer: "reviewer",
+            tenant: "project",
+            project_name: "Project",
+            version: 3,
+            expires: a.expires_at,
+        }
+        .row();
+        assert_eq!(row["state"], "APPROVED");
+        assert_eq!(row["approvalId"], a.id);
+        assert_eq!(row["version"], 3);
+        assert!(!row.to_string().contains("reviewer-session"));
         assert!(own_decision(&approved, &by, "factor"));
         assert!(!own_decision(&approved, &a.intent.actor, "factor"));
         assert!(!own_decision(&approved, &by, "other"));
@@ -317,6 +365,26 @@ mod tests {
                 .is_err()
         );
         assert!(paired(step, &approved, now).is_ok());
+        let saved = TransferRevocation {
+            intent,
+            event_id: "receipt".into(),
+            correlation_id: "corr".into(),
+            reason_code: "WITHDRAWN".into(),
+            version: 3,
+            revoked_at: now,
+        };
+        let event = saved.approval_revoked_event().unwrap();
+        assert_eq!(event["event_type"], "ApprovalRevoked.v1");
+        assert_eq!(event["payload"]["aggregate_id"], a.id);
+        assert_eq!(event["payload"]["state"], "REVOKED");
+        assert_eq!(event["scope"]["tenant_id"], "project");
+        assert!(!event.to_string().contains("reviewer-session"));
+        step.transfer_revocations.insert("slot".into(), saved);
+        assert!(!revocable_by(
+            step,
+            &approved,
+            approved.approved_by.as_ref().unwrap()
+        ));
     }
 
     #[test]
@@ -400,7 +468,7 @@ mod tests {
             version: 3,
             expires: until,
         };
-        let pending = review.pending();
+        let pending = review.row();
         let status = review.status("intent").unwrap();
         assert_eq!(pending["intentId"], "intent");
         assert_eq!(pending["expiresAtMs"], 1_800_000_100_000_i64);
@@ -438,6 +506,37 @@ fn own_decision(a: &StepUpApprovalRow, by: &StepUpActorBinding, factor: &str) ->
         && a.intent.action == STAGE
         && a.intent.actor.scope == by.scope
         && a.intent.actor.audience == by.audience
+}
+
+impl TransferRevocation {
+    // Internal D2 projection of the committed ST-071 record. Replay uses
+    // the same event ID and database timestamp. Never expose the intent.
+    pub(crate) fn approval_revoked_event(&self) -> R<Value> {
+        let StepUpIntentScope::Tenant { tenant_id } = &self.intent.actor.scope else {
+            return Err(denied());
+        };
+        let id = &self.intent.target_id;
+        if self.intent.action != REVOKE
+            || self.intent.target_version != positive_u64(2)
+            || self.version != 3
+            || self.reason_code.is_empty()
+            || self.reason_code.len() > 64
+            || ![id, tenant_id, &self.event_id, &self.correlation_id]
+                .iter()
+                .all(|v| is_valid_opaque_id(v) && v.chars().count() <= 128)
+        {
+            return Err(denied());
+        }
+        let at = self.revoked_at.to_rfc3339_opts(SecondsFormat::AutoSi, true);
+        Ok(json!({
+            "event_id":self.event_id,"event_type":"ApprovalRevoked.v1","schema_version":1,
+            "aggregate_id":id,"aggregate_version":self.version,"tenant_id":tenant_id,
+            "resource_id":null,"correlation_id":self.correlation_id,"causation_id":null,
+            "occurred_at":at,"recorded_at":at,"scope":{"kind":"TENANT","tenant_id":tenant_id},
+            "payload":{"aggregate_id":id,"previous_state":"APPROVED","state":"REVOKED",
+                "reason_code":self.reason_code}
+        }))
+    }
 }
 
 impl StepUpState {
