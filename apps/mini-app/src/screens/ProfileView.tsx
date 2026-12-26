@@ -105,7 +105,7 @@ const personalMessages = {
   shared: ["Выбранные поля опубликованы.", "Selected fields shared."],
   hidden: ["Профиль скрыт.", "Profile is private."],
   deletionRequested: ["Профиль скрыт. Запрос на удаление принят.", "Profile hidden. Deletion requested."],
-  deleted: ["Данные профиля удалены.", "Profile details deleted."],
+  deletionUnverified: ["Запрос на удаление принят. Завершение не подтверждено.", "Deletion request accepted. Completion is unconfirmed."],
   claimed: ["Имя закреплено за вами.", "Username claimed."],
   released: [
     "Имя освобождено. Повторно занять его пока нельзя.",
@@ -450,7 +450,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
                     deletionAttempt.current = null;
                     setData({ ...data, own_profile: null, handle_records: [], operation });
                   },
-                  data.journal ? "deletionRequested" : "deleted",
+                  data.journal ? "deletionRequested" : "deletionUnverified",
                 )
               }
             />
