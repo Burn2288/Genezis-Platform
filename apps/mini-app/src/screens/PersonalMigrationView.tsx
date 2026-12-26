@@ -604,6 +604,7 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
 }) {
   const terminal = ["CANCELLED", "COMPLETED", "EXPIRED"].includes(plan.state);
   const reconciled = progress?.reconciled === true;
+  const finalCounts = plan.state === "COMPLETED" && reconciled;
   const checkpoint = progress?.checkpoint;
   const phase = phases.get(plan.phase ?? "");
   const linked = progress?.linked;
@@ -613,6 +614,14 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
     ? (ru ? "Итог не подтверждён" : "Outcome unverified") : states[plan.state][ru ? 0 : 1];
   return <section className="card-subtle stack-xs" data-testid="plan-status">
     <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {title}</h3>
+    {finalCounts && <div data-testid="migration-final-summary">
+      <p>{ru ? "В плане" : "In plan"} · {plan.known_count}
+        {" · "}{ru ? "Подтверждено операций" : "Confirmed operations"} · {plan.completed_count}
+        {" · "}{ru ? "Ошибки" : "Failures"} · {plan.failed_count}
+        {" · "}{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
+      <small>{ru ? "Завершение плана не подтверждает вручение инструкций или применение мер."
+        : "Plan completion does not confirm instruction delivery or enforcement."}</small>
+    </div>}
     {!terminal && phase && <strong>{phase[ru ? 0 : 1]}</strong>}
     <p>{ru ? "Дата уведомления" : "Notice time"} · {date(plan.notice_at)}
       {Number.isFinite(Date.parse(plan.grace_until)) && <>
@@ -640,23 +649,23 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
         ? "Идентификаторы операций повторяются. Завершение недоступно."
         : "Duplicate operation IDs. Finishing is unavailable."}</p>}
       {progress.skipped > 0 && <p>{ru ? "Пропущено" : "Skipped"} · {progress.skipped}</p>}
-      <p>{ru ? "Подтверждено операций" : "Confirmed operations"} · {progress.confirmed}
-        {" · "}{ru ? "Ошибки" : "Failures"} · {progress.failed}</p>
+      {!finalCounts && <p>{ru ? "Подтверждено операций" : "Confirmed operations"} · {progress.confirmed}
+        {" · "}{ru ? "Ошибки" : "Failures"} · {progress.failed}</p>}
       {progress.unresolved > 0 && <p>{ru ? "Требуют сверки" : "Need reconciliation"} · {progress.unresolved}</p>}
       {["RUNNING", "PAUSED"].includes(plan.state) && !reconciled &&
         <small>{ru ? "Для завершения нужны сохранённая позиция в конце списка и подтверждение каждой операции."
           : "Finishing requires a saved position at the end of the list and a receipt for every operation."}</small>}
     </div>}
-    <p>{ru ? "В плане" : "In plan"} · {plan.known_count}</p>
-    <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
+    {!finalCounts && <p>{ru ? "В плане" : "In plan"} · {plan.known_count}</p>}
+    {!finalCounts && <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>}
     {progress && reconciled && ["RUNNING", "PAUSED"].includes(plan.state) && !plan.next_actions.includes("FINISH") &&
       <small>{ru ? "Сервер пока не разрешил завершение. Обновите состояние." : "Finishing is not yet available. Refresh the status."}</small>}
     {plan.finish_reason === "OPERATOR_ABORT" && <p>{ru ? "План отменён оператором." : "Cancelled by the operator."}</p>}
     <details style={{ overflowWrap: "anywhere" }}>
       <summary>{ru ? "Инструкция и сведения о плане" : "Instructions and plan details"}</summary>
       <p>{ru ? plan.instruction_ru : plan.instruction_en}</p>
-      <p>{ru ? "Счётчики плана до сверки" : "Plan counts before verification"} · {ru ? "обработано" : "processed"} {plan.completed_count}
-        {" · "}{ru ? "ошибки" : "failures"} {plan.failed_count}</p>
+      {!finalCounts && <p>{ru ? "Счётчики плана до сверки" : "Plan counts before verification"} · {ru ? "обработано" : "processed"} {plan.completed_count}
+        {" · "}{ru ? "ошибки" : "failures"} {plan.failed_count}</p>}
       <p>{plan.migration_id} · {ru ? "Версия" : "Version"} {plan.version}</p>
       <p>{ru ? "Последняя позиция в плане" : "Last plan position"} · {plan.last_committed_ordinal ?? "—"}
         {" · "}{ru ? "Версия прогресса" : "Progress revision"} · {plan.progress_watermark ?? "—"}</p>
