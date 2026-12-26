@@ -720,7 +720,7 @@ export function Platform({
 
       {registry && !edit && (
         <>
-          <PlatformSettings key={context.subject_id} subject={context.subject_id} owner={owner} locale={locale} />
+          <PlatformSettings key={`PlatformSettings:${context.subject_id}`} subject={context.subject_id} owner={owner} locale={locale} />
           <button
             className="at-link"
             aria-expanded={overview}
@@ -729,10 +729,10 @@ export function Platform({
             {t("Обзор платформы")}{" "}
             <span aria-hidden="true">{overview ? "−" : "+"}</span>
           </button>
-          {overview && <Overview key={context.subject_id} audit={audit} days={days} setDays={setDays}
+          {overview && <Overview key={`Overview:${context.subject_id}`} audit={audit} days={days} setDays={setDays}
             openBots={() => showBots(true)} openResources={showResources} />}
           {context.support_available === true && (
-            <PlatformSupport key={context.subject_id} locale={locale} subjectId={context.subject_id} />
+            <PlatformSupport key={`PlatformSupport:${context.subject_id}`} locale={locale} subjectId={context.subject_id} />
           )}
           <button
             className="at-link"
@@ -936,6 +936,9 @@ export function Platform({
       ) : (
         <>
           <h2>{t("Администраторы")}</h2>
+          {!owner && <p>{locale === "ru"
+            ? "Только владелец платформы может назначать администраторов, менять их права и отзывать доступ."
+            : "Only the platform owner can appoint administrators, change their permissions or revoke access."}</p>}
           {owner && (
             <button onClick={() => start("grant")}>
               {t("Назначить администратора")}

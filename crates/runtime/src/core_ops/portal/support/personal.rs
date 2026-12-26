@@ -174,6 +174,110 @@ impl Author<'_> {
     }
 }
 
+/// S1 verifies the admission before calling this in the locked project UOW.
+/// An invitation is never a substitute for a current member and TicketSelf.
+pub(crate) fn member_action(
+    state: &mut MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+    community: &str, command: &str, request: &Value,
+) -> std::result::Result<Value, ()> {
+    use crate::authority::model::Role;
+
+    let tenant = actor.tenant_id().ok_or(())?;
+    let subject = actor.subject_id();
+    let now = clock.value().timestamp();
+    if !uow.matches_binding(clock.binding()) || actor.bootstrap_nomination_id().is_some()
+        || state.platform_restrictions.check_entry(subject).is_err()
+        || crate::core_ops::spaces::authz::has_blocking_entry_sanction_at(&state.entry, tenant, subject, now)
+    {
+        return Err(());
+    }
+    // authorize checks the bound UOW, current STANDARD tenant session, active
+    // membership, project status and the entire scoped capability chain.
+    let scope = Scope::Project { project_id: tenant.to_owned() };
+    let decision = policy::authorize(&state.authority, actor, uow, Action::TicketSelf, &scope, clock.value())
+        .map_err(|_| ())?;
+    let project = state.authority.projects.get(tenant).ok_or(())?;
+    if decision.role != Role::Member || project.owner_subject_id == subject {
+        return Err(());
+    }
+    ft_projects::verify_personal(state, &project.owner_subject_id, tenant, actor.audience(), now)
+        .map_err(|_| ())?;
+    let home = state.ux_home.projects.get(tenant).ok_or(())?;
+    if home.community_id != community || !state.ux_home.communities.get(community)
+        .is_some_and(|c| c.community_id == community && c.tenant_id == tenant)
+    {
+        return Err(());
+    }
+    // Project membership alone does not establish admission to this community.
+    use crate::core_ops::access_queue::model::{AccessRequestKind, AccessRequestState};
+    use crate::core_ops::entry::model::{EntryLocalDecision, ObservationPresence};
+    let primary = state.ux_home.communities[community].primary_resource_id.as_deref()
+        .filter(|id| is_valid_opaque_id(id)).ok_or(())?;
+    let admission = state.access_queue.requests.values().filter(|r|
+        r.tenant_id == tenant && r.community_id == community && r.subject_id == subject
+            && r.resource_id == primary && r.kind == AccessRequestKind::Join
+    ).max_by_key(|r| (r.created_at_secs, r.updated_at_secs, r.id.as_str())).ok_or(())?;
+    if admission.state != AccessRequestState::Approved || admission.updated_at_secs > now
+        || admission.decided_at_secs.is_none_or(|t| t < admission.created_at_secs || t > now)
+        || state.entry.latest_episode_for_subject(tenant, primary, subject).is_some_and(|ep|
+            ep.community_id != community || ep.local_decision != EntryLocalDecision::Approved
+                || ep.telegram_observation == ObservationPresence::Absent
+                || admission.episode_id.as_ref().is_some_and(|id| id != &ep.episode_id))
+    {
+        return Err(());
+    }
+    let ctx = PortalContext {
+        subject_id: subject, session_id: actor.session_id(), session_purpose: "STANDARD",
+        session_expires_at_secs: actor.not_after().timestamp(), audience_bot_id: actor.audience(),
+        locale: &home.default_locale, correlation_id: request["request_id"].as_str().ok_or(())?,
+        now_secs: now, idempotency_key: None, expected_version: None, security_references: None,
+    };
+    let author = Author { tenant, community_id: community, can_read_hours: false };
+    member_ticket(author, &mut state.portal, &ctx, command, request)
+}
+
+fn member_ticket(
+    author: Author<'_>, portal: &mut PortalState, ctx: &PortalContext<'_>, command: &str, request: &Value,
+) -> std::result::Result<Value, ()> {
+    let scope = json!({"kind":"TENANT","tenant_id":author.tenant});
+    if request.get("scope").is_some_and(|v| v != &scope) || !request["input"].is_object() {
+        return Err(());
+    }
+    let mut req = request.clone();
+    req["scope"] = scope;
+    let input = &mut req["input"];
+    match command {
+        CMD_TICKET_CREATE if input["kind"] == "GENERAL" => {}
+        "CR-11.ticket.list.v1" if input["view"] == "MY" => {}
+        "CR-11.ticket.read.v1" => {}
+        _ => return Err(()),
+    }
+    if command != "CR-11.ticket.read.v1" {
+        if input.get("community_id").is_some_and(|id| id != author.community_id) {
+            return Err(());
+        }
+        input["community_id"] = json!(author.community_id);
+    }
+    let mut out = author.dispatch(command, portal, ctx, &req).map_err(|_| ())?;
+    let result = out.envelope.get_mut("result").ok_or(())?;
+    let public = |ticket: &mut Value| -> std::result::Result<(), ()> {
+        author.require_ticket(portal, ctx.subject_id, ticket["ticket_id"].as_str().ok_or(())?)
+            .map_err(|_| ())?;
+        ticket["messages"].as_array_mut().ok_or(())?.retain(|m| m["visibility"] == "PUBLIC");
+        ticket["resolution_note"] = Value::Null;
+        ticket.as_object_mut().ok_or(())?.remove("can_reopen");
+        Ok(())
+    };
+    if command == "CR-11.ticket.list.v1" {
+        for ticket in result["tickets"].as_array_mut().ok_or(())? {
+            public(ticket)?;
+        }
+    } else {
+        public(&mut result["ticket"])?;
+    }
+    Ok(result.take())
+}
+
 // CR-11 resolves both operation IDs and ref aliases. Reject ambiguous matches
 // before dispatch (including replays), and never copy diagnostic content.
 fn diagnostic_choices(
@@ -680,6 +784,42 @@ mod tests {
         record_commit_receipt(&mut p, CMD_TICKET_CLOSE, &c, AUTHOR.tenant, id, 1);
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &foreign, &reopen).is_err());
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &c, &reopen).unwrap().mutated);
+    }
+
+    #[test]
+    fn member_ticket_keeps_only_own_public_messages() {
+        let mut p = PortalState::default();
+        let c = ctx();
+        let run = |p: &mut PortalState, cmd: &str, req: Value| member_ticket(AUTHOR, p, &c, cmd, &req);
+        let mut bad = create();
+        bad["input"]["kind"] = json!("COMPLAINT");
+        assert!(run(&mut p, CMD_TICKET_CREATE, bad).is_err());
+        let mut foreign = create();
+        foreign["scope"]["tenant_id"] = json!("other");
+        assert!(run(&mut p, CMD_TICKET_CREATE, foreign).is_err());
+        let created = run(&mut p, CMD_TICKET_CREATE, create()).unwrap();
+        let id = created["ticket"]["ticket_id"].as_str().unwrap();
+        let t = p.tickets.get_mut(id).unwrap();
+        for (visibility, text) in [(TicketMessageVisibility::Internal, "private"),
+            (TicketMessageVisibility::Public, "answer")] {
+            t.messages.push(TicketMessageRecord {
+                message_id: text.into(), author_subject_id: "team".into(), visibility,
+                body: text.into(), created_at_secs: 100,
+            });
+        }
+        let mut other = t.clone();
+        other.ticket_id = "other".into();
+        other.author_subject_id = "another".into();
+        p.tickets.insert("other".into(), other);
+        assert!(run(&mut p, READ, request(json!({"ticket_id":"other"}))).is_err());
+        assert!(run(&mut p, LIST, request(json!({"view":"QUEUE"}))).is_err());
+        assert!(run(&mut p, CMD_TICKET_REPLY, create()).is_err());
+        let list = run(&mut p, LIST, request(json!({"view":"MY"}))).unwrap();
+        let read = run(&mut p, READ, request(json!({"ticket_id":id}))).unwrap();
+        assert_eq!(list["tickets"], json!([read["ticket"]]));
+        assert_eq!(read["ticket"]["messages"][0]["body"], "answer");
+        assert!(!list.to_string().contains("private"));
+        assert!(p.capabilities.is_empty());
     }
 
     #[test]
