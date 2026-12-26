@@ -37,8 +37,7 @@ import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { HandleRegistryPanel, PersonalHandlePanel } from "../components/HandleRegistryPanel";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { routeToPath } from "../router";
-import { ProfilePlan } from "../components/ProfilePlan";
+import { ProfilePlan, ProfilePlanAccess } from "../components/ProfilePlan";
 import { PublishedProfile } from "../components/PublishedProfile";
 import { ProfilePrivacyPanel, PersonalPrivacyPanel } from "../components/ProfilePrivacyPanel";
 import {
@@ -279,20 +278,23 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
     }
   }
 
+  const project = validContext ? home.activeProject : null;
+  const canOpenTeam = Boolean(
+    project?.state === "ACTIVE" &&
+    ["OWNER", "ADMIN"].includes(project.presentation_role) &&
+    project.community_id &&
+    project.community_id === home.homeContext?.active_community_id &&
+    project.community_id === home.activeCommunityId &&
+    project.community_id === home.homeRead?.community_id &&
+    home.hasPermittedAction("CR-12.team.list.v1"),
+  );
   const chooseProject = !privacyOnly && (
-    <section className="stack-sm" data-testid="profile-plan-access">
-      <h3>{locale === "ru" ? "Тариф и лимиты" : "Plan and limits"}</h3>
-      <p role="status">{validContext && data
-        ? (locale === "ru"
-          ? "В этом проекте у вас нет доступа к тарифу и лимитам. Выберите проект, где вам разрешён их просмотр."
-          : "You don’t have access to this project’s plan and limits. Choose a project where you can view them.")
-        : (locale === "ru"
-          ? "Откройте проект, чтобы проверить доступ к тарифу и лимитам."
-          : "Open a project to check access to its plan and limits.")}</p>
-      <a className="btn btn-secondary" href={routeToPath({ kind: "projects" })}>
-        {locale === "ru" ? "Выбрать проект" : "Choose a project"}
-      </a>
-    </section>
+    <ProfilePlanAccess
+      ru={locale === "ru"}
+      project={project?.name}
+      access={!project ? "unselected" : data ? "denied" : "unavailable"}
+      canOpenTeam={canOpenTeam}
+    />
   );
   const profile = data?.own_profile;
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
