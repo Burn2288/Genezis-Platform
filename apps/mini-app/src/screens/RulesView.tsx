@@ -863,6 +863,16 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
     return sendPersonalRule(command, request, proof);
   };
 
+  function mapPublicationError(err: unknown): string {
+    if (isApiError(err) && err.httpStatus === 403 && err.code === "QUOTA_EXCEEDED" &&
+        !err.offline && !err.unknown) {
+      return ru
+        ? "Версия не опубликована. Проверьте лимит правил и доступность модуля «Правила»."
+        : "The version was not published. Check the rule limit and whether the Rules module is available.";
+    }
+    return mapActionError(err);
+  }
+
   const changeLifecycle = async (publish: boolean, proofId: string) => {
     if (isOffline || mutating || !activeRule || !saved || !proofId ||
         proofId !== stepUpProofId.trim() || !(publish ? publishReady : disableReady)) return;
@@ -900,7 +910,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       if (isApiError(err) && err.code === "VERSION_CONFLICT") {
         await loadWorkspace({ resourceId, preferredRuleId: ruleId, syncDraftFromServer: true, silent: true });
       }
-      setError(mapActionError(err));
+      setError(publish ? mapPublicationError(err) : mapActionError(err));
     } finally {
       setMutating(false);
     }
@@ -955,7 +965,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
           silent: true,
         });
       }
-      setError(mapActionError(err));
+      setError(mapPublicationError(err));
     } finally {
       setMutating(false);
     }
