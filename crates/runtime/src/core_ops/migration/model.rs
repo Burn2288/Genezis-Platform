@@ -557,9 +557,22 @@ pub struct MigrationAuditEvent {
 // Authoritative Persisted Aggregate (`MfaState::migration`)
 // ============================================================================
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FtMigrationChoice {
+    pub(crate) coordinates: crate::event_inbox::shared::IngressCoordinates,
+    pub(crate) subject_id: String,
+    pub(crate) event_id: String,
+    pub(crate) update_id: i64,
+    pub(crate) sent_at: i64,
+    pub(crate) opted_in: bool,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct MigrationState {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) ft_choices: BTreeMap<String, FtMigrationChoice>,
     /// Keyed by `candidate_id`.
     pub candidates: BTreeMap<String, MigrationCandidateRecord>,
     /// Keyed by `preview_token`.
@@ -796,6 +809,42 @@ pub fn seed_dev32_fixtures(migration: &mut MigrationState, now_secs: i64) -> boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ft_migration_choices_roundtrip() {
+        let mut state: MigrationState = serde_json::from_str("{}").unwrap();
+        assert!(state.ft_choices.is_empty());
+        assert!(serde_json::to_value(&state).unwrap().get("ft_choices").is_none());
+
+        let choice = FtMigrationChoice {
+            coordinates: crate::event_inbox::shared::IngressCoordinates {
+                bot_id: "101".into(),
+                project_id: "ft-project-1".into(),
+                binding_id: "binding-1".into(),
+                binding_version: 2,
+                binding_epoch: 3,
+                credential_epoch: 4,
+                custody_receipt_id: "receipt-1".into(),
+                resource_id: "resource-1".into(),
+                resource_version: 5,
+                provider_chat_id: "-100123".into(),
+            },
+            subject_id: "subj-tg-42".into(),
+            event_id: "event-1".into(),
+            update_id: 17,
+            sent_at: 1_700_000_000,
+            opted_in: true,
+        };
+        state.ft_choices.insert("choice".into(), choice);
+        for opted_in in [true, false] {
+            state.ft_choices.get_mut("choice").unwrap().opted_in = opted_in;
+            let bytes = serde_json::to_vec(&state).unwrap();
+            assert_eq!(serde_json::from_slice::<MigrationState>(&bytes).unwrap(), state);
+        }
+        let mut invalid = serde_json::to_value(&state).unwrap();
+        invalid["ft_choices"]["choice"]["extra"] = true.into();
+        assert!(serde_json::from_value::<MigrationState>(invalid).is_err());
+    }
 
     #[test]
     fn seed_dev32_fixtures_is_idempotent_with_honest_candidates_and_role_free_caps() {
