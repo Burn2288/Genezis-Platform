@@ -1,9 +1,11 @@
+import type { Ref } from "react";
 import { routeToPath } from "../router";
 import type { EntitlementSnapshotWire } from "../api/portal";
 
 type Props = {
   project: string;
   plan?: EntitlementSnapshotWire;
+  usageRef?: Ref<HTMLDetailsElement>;
   ru: boolean;
 };
 
@@ -48,7 +50,7 @@ export function ProfilePlanAccess({ ru, project, access, canOpenTeam }: AccessPr
 
 const count = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
-function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
+function PlanUsage({ plan, ru, usageRef }: Omit<Props, "project">) {
   const tier = plan?.plan_tier;
   const title = tier === "FREE" ? "Free" : tier === "PRO" ? "Pro" : tier === "ENTERPRISE" ? "Enterprise" : null;
   const limits = plan?.limits;
@@ -87,7 +89,7 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
           <div>{ru ? "По всем трём квотам есть остаток" : "All three quotas have capacity"}</div>
         )}
       </div>
-      <details>
+      <details ref={usageRef}>
         <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
           {ru ? "Использование и лимиты" : "Usage and limits"}
         </summary>
@@ -128,11 +130,11 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
   );
 }
 
-export function ProfilePlan({ project, plan, ru }: Props) {
+export function ProfilePlan({ project, plan, ru, usageRef }: Props) {
   return (
     <section className="stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }} data-testid="profile-plan">
       <h3>{ru ? "Тариф проекта" : "Project plan"} · <bdi>{project}</bdi></h3>
-      <PlanUsage plan={plan} ru={ru} />
+      <PlanUsage usageRef={usageRef} plan={plan} ru={ru} />
     </section>
   );
 }

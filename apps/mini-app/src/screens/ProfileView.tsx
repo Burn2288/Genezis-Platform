@@ -13,7 +13,7 @@ import { ProfileExport } from "../components/ProfileExport";
  * Demonstrates operational UID independence from profile lifecycle, resets
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError, newIdempotencyKey } from "../api/client";
 import {
   checkHandleAvailability,
@@ -173,8 +173,28 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
   const [busy, wait] = useState(false);
   const active = useRef<AbortController | null>(null);
 
+  // The parent key scopes these refs to this session, subject and project.
+  const usage = useRef<HTMLDetailsElement>(null);
+  const anchor = useRef<{ node: HTMLDetailsElement; top: number } | null>(null);
+  const [refreshingPlan, setRefreshingPlan] = useState(false);
+
+  useLayoutEffect(() => {
+    const saved = anchor.current;
+    anchor.current = null;
+    if (!validContext || !saved || usage.current !== saved.node || !saved.node.open) return;
+    const delta = saved.node.getBoundingClientRect().top - saved.top;
+    if (Math.abs(delta) < 1) return;
+    for (let el = saved.node.parentElement; el; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)) {
+        el.scrollTop += delta;
+        return;
+      }
+    }
+    window.scrollBy({ top: delta, behavior: "instant" });
+  }, [data, validContext]);
+
   const load = useCallback(
-    async (signal: AbortSignal) => {
+    async (signal: AbortSignal, manualRefresh = false) => {
       try {
         const { result } = await fetchPortalProjection(tenant, { signal });
         if (signal.aborted) return;
@@ -218,6 +238,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
         const operation = ownerView.profile_deletion_operation_id ?? undefined;
         if (operation !== undefined && (!journal || (profile && !profile.deleted) ||
             typeof operation !== "string" || !/^[a-zA-Z0-9_.:-]{1,128}$/.test(operation))) throw Error();
+        // Measure just before replacing data so scrolling during the request is respected.
+        const node = usage.current;
+        if (node?.open && manualRefresh) anchor.current = { node, top: node.getBoundingClientRect().top };
         setData({
           journal, operation,
           state_version: result.state_version,
@@ -236,23 +259,29 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
     [tenant, subjectId, privacyOnly],
   );
 
-  const refresh = useCallback(() => {
+  const refresh = useCallback((manual = false) => {
     if (!validContext || active.current) return;
     const controller = new AbortController();
     active.current = controller;
     wait(false);
-    setData(null);
+    const preservePlan = manual && usage.current !== null;
+    setRefreshingPlan(preservePlan);
+    if (!preservePlan) setData(null);
     setAvailability(null);
     fail(null);
     notify(null);
-    void load(controller.signal).finally(() => {
-      if (active.current === controller) active.current = null;
+    void load(controller.signal, preservePlan).finally(() => {
+      if (active.current === controller) {
+        active.current = null;
+        setRefreshingPlan(false);
+      }
     });
   }, [validContext, load]);
 
   useEffect(() => {
     refresh();
     return () => {
+      anchor.current = null;
       active.current?.abort();
       active.current = null;
     };
@@ -482,17 +511,18 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               project={tenant} ru={locale === "ru"} canReview={canReview} />}
           {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
-            <ProfilePlan project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
+            <ProfilePlan usageRef={usage} project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
           )}
           {(failure || data) && (
             <button
               type="button"
               className="btn btn-ghost"
-              disabled={busy}
+              disabled={busy || refreshingPlan}
+              aria-busy={refreshingPlan}
               data-testid="profile-refresh-btn"
-              onClick={refresh}
+              onClick={() => refresh(true)}
             >
-              {text("retry")}
+              {text(refreshingPlan ? "loading" : "retry")}
             </button>
           )}
         </>
