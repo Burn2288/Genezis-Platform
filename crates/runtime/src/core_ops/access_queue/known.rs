@@ -106,7 +106,7 @@ fn observations(state: &MfaState, tenant: &str, community: &str, audience: &str,
     )).collect();
     if state.byob.validate_bindings().is_ok() {
         let pins = current_resources(state, tenant, community, audience, now);
-        merge_inbox(&mut rows, &state.event_inbox, &pins, now);
+        merge_inbox(&mut rows, &state.event_inbox, &pins, now, |_, _| {});
     }
     rows.into_iter().map(|((subject, resource), (_, presence))| json!({
         "subject_id": subject, "resource_id": resource, "presence": presence,
@@ -154,11 +154,53 @@ fn current_resources(s: &MfaState, tenant: &str, community: &str, audience: &str
     pins
 }
 
-fn merge_inbox(rows: &mut Rows, inbox: &InboxState, pins: &Pins, now: i64) {
+// Internal evidence only. Presence neither establishes consent nor grants access.
+pub(crate) fn migration_presence(
+    state: &MfaState, tenant: &str, community: &str, audience: &str, now: i64,
+) -> Vec<(String, String, String, u64, i64)> {
+    if now <= 0 || tenant.is_empty() || community.is_empty() || audience.is_empty()
+        || state.byob.validate_bindings().is_err()
+        || !state.authority.projects.get(tenant).is_some_and(|p| {
+            p.id == tenant && p.status == crate::authority::model::ProjectStatus::Active
+        })
+    {
+        return Vec::new();
+    }
+    let pins = current_resources(state, tenant, community, audience, now);
+    migration_rows(state, tenant, community, &pins, now)
+}
+
+fn migration_rows(
+    state: &MfaState, tenant: &str, community: &str, pins: &Pins, now: i64,
+) -> Vec<(String, String, String, u64, i64)> {
+    // Episodes can veto an older or simultaneous fact, never supply evidence.
+    let mut rows = Rows::new();
+    for e in state.entry.episodes.values() {
+        if e.tenant_id == tenant && e.community_id == community && pins.contains_key(&e.resource_id) {
+            let row = rows.entry((e.subject_id.clone(), e.resource_id.clone())).or_insert((0, "UNKNOWN"));
+            row.0 = row.0.max(e.updated_at_secs);
+        }
+    }
+    let mut result = Vec::new();
+    merge_inbox(&mut rows, &state.event_inbox, pins, now, |key, row| {
+        let update = row.update.update_id();
+        if row.received_at > 0 && update > 0 && !row.event_id.is_empty()
+            && row.update.provider_chat_id() == row.coordinates.provider_chat_id
+        {
+            result.push((key.0.clone(), key.1.clone(), row.event_id.clone(), update, row.received_at));
+        }
+    });
+    result
+}
+
+fn merge_inbox(
+    rows: &mut Rows, inbox: &InboxState, pins: &Pins, now: i64,
+    mut on_present: impl FnMut(&(String, String), &InboxRecord),
+) {
     if pins.is_empty() { return; }
     // Select before validating the projection. An incomplete or quarantined latest
     // update must not resurrect an earlier positive result.
-    let mut latest: BTreeMap<_, (&InboxRecord, bool, u64)> = BTreeMap::new();
+    let mut latest: BTreeMap<_, (&InboxRecord, bool, u64, bool)> = BTreeMap::new();
     for row in inbox.records.values() {
         let c = &row.coordinates;
         let Some((pin, start)) = pins.get(&c.resource_id) else { continue };
@@ -166,17 +208,20 @@ fn merge_inbox(rows: &mut Rows, inbox: &InboxState, pins: &Pins, now: i64) {
         let SyntheticUpdate::MembershipSnapshot { provider_user_id, .. } = &row.update;
         let key = (provider_user_id, &c.resource_id);
         let seq = row.update.update_id();
-        latest.entry(key).and_modify(|(prev, tied, high)| {
-            *high = (*high).max(seq);
+        latest.entry(key).and_modify(|(prev, tied, high, duplicate)| {
+            if seq >= *high {
+                *duplicate = seq == *high;
+                *high = seq;
+            }
             if row.received_at > prev.received_at {
                 *prev = row;
                 *tied = false;
             } else if row.received_at == prev.received_at {
                 *tied = true;
             }
-        }).or_insert((row, false, seq));
+        }).or_insert((row, false, seq, false));
     }
-    for ((user, resource), (row, tied, high)) in latest {
+    for ((user, resource), (row, tied, high, duplicate)) in latest {
         let Ok(uid) = user.parse::<u64>() else { continue };
         if tied || uid == 0 || uid > 9_007_199_254_740_991 || uid.to_string() != *user
             || row.received_at > now || row.update.update_id() != high
@@ -202,6 +247,11 @@ fn merge_inbox(rows: &mut Rows, inbox: &InboxState, pins: &Pins, now: i64) {
         // Provider date is not persisted. Compare server timestamps, never the
         // consumer replay time. Keep the episode on a tie.
         if rows.get(&key).is_none_or(|(at, _)| *at < row.received_at) {
+            if presence == "PRESENT" && !duplicate
+                && fact.applications.values().all(|a| a.applied_at >= row.received_at)
+            {
+                on_present(&key, row);
+            }
             rows.insert(key, (row.received_at, presence));
         }
     }
@@ -244,11 +294,11 @@ fn known_latest_without_application_is_scoped_and_minimal() {
     assert!(observations(&s, "p", "c", "aud", 10).is_empty());
 }
 
-#[test]
-fn known_inbox_requires_complete_current_target_and_newer_observation() {
+#[cfg(test)]
+fn known_inbox_fixture(membership: crate::event_inbox::model::MembershipStatus) -> (InboxState, Pins, String) {
     use crate::event_inbox::{
         consumers::{ApplicationResult, ConsumerId, ConsumerProgress},
-        facts::{self, FactConsumer}, model::MembershipStatus,
+        facts::{self, FactConsumer},
     };
     let pin = IngressCoordinates {
         bot_id: "9".into(), project_id: "p".into(), binding_id: "b".into(),
@@ -256,11 +306,11 @@ fn known_inbox_requires_complete_current_target_and_newer_observation() {
         custody_receipt_id: "receipt".into(), resource_id: "r".into(),
         resource_version: 5, provider_chat_id: "-42".into(),
     };
-    let mut pins = Pins::from([("r".into(), (pin.clone(), 1))]);
+    let pins = Pins::from([("r".into(), (pin.clone(), 1))]);
     let mut inbox = InboxState::default();
     let update = SyntheticUpdate::MembershipSnapshot {
         update_id: 7, provider_chat_id: "-42".into(), provider_user_id: "123".into(),
-        membership: MembershipStatus::Present,
+        membership,
     };
     let digest = ingress::normalized_digest(&update).unwrap();
     let event = "event-7".to_owned();
@@ -275,7 +325,7 @@ fn known_inbox_requires_complete_current_target_and_newer_observation() {
         (ConsumerId::ObservationProjection, FactConsumer::Observations),
         (ConsumerId::LocalReviewProjection, FactConsumer::LocalReview),
     ] {
-        merge_inbox(&mut rows, &inbox, &pins, 20);
+        merge_inbox(&mut rows, &inbox, &pins, 20, |_, _| {});
         assert!(rows.is_empty());
         let fact_ids = facts::apply(&mut inbox.facts, &record, kind, 15).unwrap();
         let id = inbox.facts.events[&event].applications[&kind].result_id.clone();
@@ -286,18 +336,58 @@ fn known_inbox_requires_complete_current_target_and_newer_observation() {
             id, event_id: event.clone(), digest: digest.clone(), consumer, fact_ids, applied_at: 15,
         });
     }
-    merge_inbox(&mut rows, &inbox, &pins, 20);
+    (inbox, pins, event)
+}
+
+#[test]
+fn ft_migration_presence_requires_unique_current_evidence() {
+    let (inbox, mut pins, event) = known_inbox_fixture(crate::event_inbox::model::MembershipStatus::Present);
+    let mut state = MfaState::default();
+    state.event_inbox = inbox;
+    let read = |state: &MfaState, pins: &Pins| migration_rows(state, "p", "c", pins, 20);
+    assert_eq!(read(&state, &pins), vec![("subj-tg-123".into(), "r".into(), event.clone(), 7, 10)]);
+    pins.get_mut("r").unwrap().0.credential_epoch += 1;
+    assert!(read(&state, &pins).is_empty());
+    pins.get_mut("r").unwrap().0.credential_epoch -= 1;
+    let mut other = state.event_inbox.records[&event].clone();
+    other.event_id = "other".into();
+    state.event_inbox.records.insert(other.event_id.clone(), other);
+    assert!(read(&state, &pins).is_empty());
+    state.event_inbox.records.get_mut("other").unwrap().received_at = 11;
+    assert!(read(&state, &pins).is_empty());
+    state.event_inbox.records.get_mut("other").unwrap().received_at = 9;
+    assert!(read(&state, &pins).is_empty());
+    state.event_inbox.records.remove("other");
+    state.entry.episodes.insert("ep".into(), EntryEpisodeRecord {
+        episode_id: "ep".into(), tenant_id: "p".into(), community_id: "c".into(),
+        resource_id: "r".into(), subject_id: "subj-tg-123".into(), updated_at_secs: 10,
+        telegram_observation: crate::core_ops::entry::model::ObservationPresence::Absent,
+        ..Default::default()
+    });
+    assert!(read(&state, &pins).is_empty());
+    state.entry.episodes.clear();
+    state.event_inbox.consumers.progress.clear();
+    assert!(read(&state, &pins).is_empty());
+    state.event_inbox = known_inbox_fixture(crate::event_inbox::model::MembershipStatus::Absent).0;
+    assert!(read(&state, &pins).is_empty());
+}
+
+#[test]
+fn known_inbox_requires_complete_current_target_and_newer_observation() {
+    let (mut inbox, mut pins, event) = known_inbox_fixture(crate::event_inbox::model::MembershipStatus::Present);
+    let mut rows = Rows::new();
+    merge_inbox(&mut rows, &inbox, &pins, 20, |_, _| {});
     let key = ("subj-tg-123".to_owned(), "r".to_owned());
     assert_eq!(rows, Rows::from([(key.clone(), (10, "PRESENT"))]));
     rows.insert(key.clone(), (11, "ABSENT"));
-    merge_inbox(&mut rows, &inbox, &pins, 20);
+    merge_inbox(&mut rows, &inbox, &pins, 20, |_, _| {});
     assert_eq!(rows[&key], (11, "ABSENT"));
     rows.clear();
     pins.get_mut("r").unwrap().0.credential_epoch += 1;
-    merge_inbox(&mut rows, &inbox, &pins, 20);
+    merge_inbox(&mut rows, &inbox, &pins, 20, |_, _| {});
     assert!(rows.is_empty());
     pins.get_mut("r").unwrap().0.credential_epoch -= 1;
     inbox.records.get_mut(&event).unwrap().quarantined = true;
-    merge_inbox(&mut rows, &inbox, &pins, 20);
+    merge_inbox(&mut rows, &inbox, &pins, 20, |_, _| {});
     assert!(rows.is_empty());
 }

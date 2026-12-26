@@ -12,6 +12,8 @@ pub mod decide;
 pub mod entry_bridge;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod known;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) use known::migration_presence;
 pub mod model;
 pub mod override_flow;
 pub mod queue;
