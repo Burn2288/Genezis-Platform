@@ -40,6 +40,9 @@ interface ResourcesCopy {
   readonly title: string;
   readonly subtitle: string;
   readonly boundaryNotice: string;
+  readonly steps: readonly string[];
+  readonly missingRights: string;
+  readonly retryHint: string;
   readonly guardDisclaimer: string;
   readonly refreshBtn: string;
   readonly registerSectionTitle: string;
@@ -109,12 +112,16 @@ interface ResourcesCopy {
 const COPY: Record<Locale, ResourcesCopy> = {
   ru: {
     title: "Ресурсы и проверка прав бота",
-    subtitle:
-      "Регистрация целевых групп/каналов сообщества, проверка прав контроля и обновление метаданных с CAS-версией.",
-    boundaryNotice:
-      "Проверка ресурса подтверждает ТОЛЬКО права управления в целевом чате и никогда не читает и не раскрывает секреты хранения (custody).",
-    guardDisclaimer:
-      "Поля guard_capability и guard_assignment отражают серверную проекцию готовности в синтетическом контуре и не заявляют о реальном назначении охранного бота в Telegram.",
+    subtitle: "Как добавить бота и проверить права",
+    boundaryNotice: "Тестовый режим. Используйте только синтетические ID чатов. Токены и пароли не нужны.",
+    steps: [
+      "В настройках группы или канала откройте список администраторов. Добавьте бота проекта в администраторы и разрешите ему приглашать участников. В тестовом режиме этот шаг можно пропустить.",
+      "Для нового ресурса подтвердите регистрацию через Step-Up, выберите тип и укажите название и тестовый ID чата.",
+      "В Step-Up выберите проверку прав и нужный ресурс. Подтвердите действие, сверьте ID в карточке и нажмите «Проверить права».",
+    ],
+    missingRights: "Недостающие права по данным теста",
+    retryHint: "Перед каждой новой проверкой подтвердите действие для этого ресурса в Step-Up. Обновление списка только загружает сохранённый результат.",
+    guardDisclaimer: "Панель не обращается к Telegram. Результаты не подтверждают присутствие бота в чате, его реальные права или назначение для защиты.",
     refreshBtn: "Обновить список",
     registerSectionTitle: "Зарегистрировать новый ресурс",
     nameLabel: "Название ресурса",
@@ -122,7 +129,7 @@ const COPY: Record<Locale, ResourcesCopy> = {
     typeLabel: "Тип ресурса",
     typeGroup: "Группа (GROUP)",
     typeChannel: "Канал (CHANNEL)",
-    chatIdLabel: "Синтетический ID чата (provider_chat_id)",
+    chatIdLabel: "Синтетический ID чата",
     chatIdPlaceholder: "-1002601001",
     chatIdHint:
       "Синтетические правила проверки: -1002601001 -> VERIFIED; -100999... (или insufficient) -> REJECTED (недостаточно прав); -100888... (или unknown) -> UNKNOWN (наблюдение не подтверждено).",
@@ -131,7 +138,7 @@ const COPY: Record<Locale, ResourcesCopy> = {
     stepUpActiveHint: "Одноразовое доказательство Step-Up готово к использованию.",
     stepUpActionLabel: "Действие для подтверждения Step-Up",
     stepUpActionRegister: "Регистрация ресурса (CR-01.resource.register.v1)",
-    stepUpActionVerify: "Проверка контроля ресурса (CR-01.resource.control.verify.v1)",
+    stepUpActionVerify: "Проверка прав",
     stepUpActionUpdate: "Обновление названия ресурса (CR-01.resource.update.v1)",
     stepUpTargetLabel: "Целевой ресурс для Step-Up",
     stepUpNoTargetsOption: "Нет зарегистрированных ресурсов",
@@ -151,24 +158,23 @@ const COPY: Record<Locale, ResourcesCopy> = {
     reasonCodeLabel: "Код причины",
     observedAtLabel: "Время наблюдения (UTC)",
     neverObserved: "Наблюдение ещё не зафиксировано",
-    botRightsHeading: "Права бота в целевом чате (bot_rights)",
-    botRightsHint:
-      "Отсутствие наблюдения (Не наблюдалось) отделено от подтверждённого отказа (Отклонено).",
-    rightAdmin: "Администратор (is_administrator)",
-    rightInvite: "Приглашение участников (can_invite_users)",
-    rightRestrict: "Ограничение участников (can_restrict_members)",
-    rightDelete: "Удаление сообщений (can_delete_messages)",
-    rightPost: "Публикация сообщений (can_post_messages)",
+    botRightsHeading: "Права бота по данным теста",
+    botRightsHint: "«Нет данных» означает, что право не проверено. Это не отказ.",
+    rightAdmin: "Администратор",
+    rightInvite: "Приглашение участников",
+    rightRestrict: "Ограничение участников",
+    rightDelete: "Удаление сообщений",
+    rightPost: "Публикация сообщений",
     triTrue: "Подтверждено",
-    triFalse: "Отклонено",
-    triUnknown: "Не наблюдалось",
-    guardCapabilityLabel: "Готовность защиты (guard_capability)",
-    guardAssignmentLabel: "Назначение защиты (guard_assignment)",
-    verifySectionLabel: "Проверка контроля (CR-01.resource.control.verify.v1)",
+    triFalse: "Нет права",
+    triUnknown: "Нет данных",
+    guardCapabilityLabel: "Готовность к защите",
+    guardAssignmentLabel: "Назначение для защиты",
+    verifySectionLabel: "Тестовый ID чата для проверки",
     verifyChatPlaceholder: "-1002601001 / -1009990001 / -1008880001",
     verifyBtn: "Проверить права",
     verifyingBtn: "Проверка…",
-    renameSectionLabel: "Переименование / настройка (CAS expected_version)",
+    renameSectionLabel: "Название этой группы или канала",
     renamePlaceholder: "Новое название ресурса",
     updateBtn: "Сохранить название",
     updatingBtn: "Сохранение…",
@@ -187,24 +193,28 @@ const COPY: Record<Locale, ResourcesCopy> = {
       ACTIVE: "Активен (ACTIVE)",
     },
     guardCapabilityLabels: {
-      CAPABLE: "Достаточно прав (CAPABLE)",
-      INSUFFICIENT: "Недостаточно прав (INSUFFICIENT)",
-      UNKNOWN: "Не подтверждено (UNKNOWN)",
+      CAPABLE: "Достаточно прав",
+      INSUFFICIENT: "Недостаточно прав",
+      UNKNOWN: "Нет данных",
     },
     guardAssignmentLabels: {
-      ASSIGNED: "Готов к назначению (ASSIGNED)",
-      UNASSIGNED: "Не назначен (UNASSIGNED)",
-      UNKNOWN: "Неизвестно (UNKNOWN)",
+      ASSIGNED: "Назначен в тесте",
+      UNASSIGNED: "Не назначен",
+      UNKNOWN: "Нет данных",
     },
   },
   en: {
     title: "Resources & Bot Control Verification",
-    subtitle:
-      "Register target community groups/channels, verify chat control rights, and configure metadata with CAS versioning.",
-    boundaryNotice:
-      "Resource verification confirms target chat control rights ONLY and never reads or exposes secret custody credentials.",
-    guardDisclaimer:
-      "guard_capability and guard_assignment reflect synthetic server policy readiness only and never claim a live Telegram guard appointment.",
+    subtitle: "How to add the bot and check its rights",
+    boundaryNotice: "Test mode. Use synthetic chat IDs only. No tokens or passwords are needed.",
+    steps: [
+      "Open the administrator list in the group or channel settings. Add your project bot as an administrator and allow it to invite users. Skip this step in test mode.",
+      "For a new resource, confirm registration with Step-Up, choose a type and enter a name and synthetic chat ID.",
+      "In Step-Up, select Verify rights and the resource. Confirm the action, check the ID on the resource card and select Verify rights.",
+    ],
+    missingRights: "Missing rights reported by the test",
+    retryHint: "Each retry requires a new Step-Up confirmation for this resource and action. Refresh List only loads the saved result.",
+    guardDisclaimer: "This panel does not contact Telegram. Test results cannot confirm bot presence, actual permissions or a live guard assignment.",
     refreshBtn: "Refresh List",
     registerSectionTitle: "Register New Resource",
     nameLabel: "Resource Name",
@@ -212,7 +222,7 @@ const COPY: Record<Locale, ResourcesCopy> = {
     typeLabel: "Resource Type",
     typeGroup: "Group (GROUP)",
     typeChannel: "Channel (CHANNEL)",
-    chatIdLabel: "Synthetic Provider Chat ID (provider_chat_id)",
+    chatIdLabel: "Synthetic Provider Chat ID",
     chatIdPlaceholder: "-1002601001",
     chatIdHint:
       "Synthetic verification rules: -1002601001 -> VERIFIED; -100999... (or insufficient) -> REJECTED (insufficient bot rights); -100888... (or unknown) -> UNKNOWN (observation unconfirmed).",
@@ -221,7 +231,7 @@ const COPY: Record<Locale, ResourcesCopy> = {
     stepUpActiveHint: "Single-use Step-Up proof is active and ready for one mutation.",
     stepUpActionLabel: "Step-Up Target Action",
     stepUpActionRegister: "Register resource (CR-01.resource.register.v1)",
-    stepUpActionVerify: "Verify resource control (CR-01.resource.control.verify.v1)",
+    stepUpActionVerify: "Verify rights",
     stepUpActionUpdate: "Update resource name (CR-01.resource.update.v1)",
     stepUpTargetLabel: "Step-Up Target Resource",
     stepUpNoTargetsOption: "No registered resources",
@@ -241,24 +251,23 @@ const COPY: Record<Locale, ResourcesCopy> = {
     reasonCodeLabel: "Reason Code",
     observedAtLabel: "Observed At (UTC)",
     neverObserved: "Not yet observed",
-    botRightsHeading: "Bot Rights in Target Chat (bot_rights)",
-    botRightsHint:
-      "Missing observation (Not observed) is strictly separated from confirmed denial (Denied).",
-    rightAdmin: "Administrator (is_administrator)",
-    rightInvite: "Invite Users (can_invite_users)",
-    rightRestrict: "Restrict Members (can_restrict_members)",
-    rightDelete: "Delete Messages (can_delete_messages)",
-    rightPost: "Post Messages (can_post_messages)",
+    botRightsHeading: "Bot rights in the test",
+    botRightsHint: "No data means the right was not observed. It does not mean access was denied.",
+    rightAdmin: "Administrator",
+    rightInvite: "Invite Users",
+    rightRestrict: "Restrict Members",
+    rightDelete: "Delete Messages",
+    rightPost: "Post Messages",
     triTrue: "Confirmed",
     triFalse: "Denied",
-    triUnknown: "Not observed",
-    guardCapabilityLabel: "Guard Capability (guard_capability)",
-    guardAssignmentLabel: "Guard Assignment (guard_assignment)",
-    verifySectionLabel: "Verify Control (CR-01.resource.control.verify.v1)",
+    triUnknown: "No data",
+    guardCapabilityLabel: "Ready for protection",
+    guardAssignmentLabel: "Guard assignment",
+    verifySectionLabel: "Synthetic chat ID to verify",
     verifyChatPlaceholder: "-1002601001 / -1009990001 / -1008880001",
-    verifyBtn: "Verify Control",
+    verifyBtn: "Verify rights",
     verifyingBtn: "Verifying…",
-    renameSectionLabel: "Rename / Configure (CAS expected_version)",
+    renameSectionLabel: "Name of this group or channel",
     renamePlaceholder: "New resource name",
     updateBtn: "Save Name",
     updatingBtn: "Saving…",
@@ -277,14 +286,14 @@ const COPY: Record<Locale, ResourcesCopy> = {
       ACTIVE: "Active (ACTIVE)",
     },
     guardCapabilityLabels: {
-      CAPABLE: "Capable (CAPABLE)",
-      INSUFFICIENT: "Insufficient (INSUFFICIENT)",
-      UNKNOWN: "Unknown (UNKNOWN)",
+      CAPABLE: "Sufficient rights",
+      INSUFFICIENT: "Insufficient rights",
+      UNKNOWN: "No data",
     },
     guardAssignmentLabels: {
-      ASSIGNED: "Policy Assigned (ASSIGNED)",
-      UNASSIGNED: "Unassigned (UNASSIGNED)",
-      UNKNOWN: "Unknown (UNKNOWN)",
+      ASSIGNED: "Assigned in test",
+      UNASSIGNED: "Unassigned",
+      UNKNOWN: "No data",
     },
   },
 };
@@ -689,6 +698,9 @@ function ManagementResources({
           <p className="text-xs text-muted" style={{ margin: 0 }}>
             {copy.guardDisclaimer}
           </p>
+          <ol className="text-sm stack-xs">
+            {copy.steps.map((step) => <li key={step}>{step}</li>)}
+          </ol>
         </div>
       </div>
 
@@ -949,6 +961,10 @@ function ManagementResources({
               const restrictRight = triStateMeta(null, copy);
               const deleteRight = triStateMeta(null, copy);
               const postRight = triStateMeta(null, copy);
+              const missingRights = [
+                ...(resource.is_administrator === false ? [copy.rightAdmin] : []),
+                ...(resource.can_invite_users === false ? [copy.rightInvite] : []),
+              ];
               const guardCap = guardCapabilityMeta(resource.guard_capability, copy);
               const guardAssign = guardAssignmentMeta(resource.guard_assignment, copy);
               const currentVerifyChat =
@@ -1051,6 +1067,12 @@ function ManagementResources({
                     <p className="text-xs text-muted" style={{ margin: 0 }}>
                       {copy.botRightsHint}
                     </p>
+                    {missingRights.length > 0 && (
+                      <div className="text-sm">
+                        <strong>{copy.missingRights}</strong>
+                        <ul>{missingRights.map((right) => <li key={right}>{right}</li>)}</ul>
+                      </div>
+                    )}
                     <dl className="status-dl">
                       <div className="status-dl-row">
                         <dt>{copy.rightAdmin}</dt>
@@ -1140,6 +1162,7 @@ function ManagementResources({
                     >
                       {copy.verifySectionLabel}
                     </label>
+                    <p className="text-xs text-muted">{copy.retryHint}</p>
                     <div className="row-wrap">
                       <input
                         id={`verify-chat-${resource.resource_id}`}
