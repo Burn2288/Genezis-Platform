@@ -6,6 +6,7 @@
 
 mod activation;
 mod card;
+mod create_space;
 pub(crate) mod entry;
 pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
     tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
@@ -281,6 +282,12 @@ enum Step {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    CreateSpace {
+        project_id: String,
+        name: String,
+        interest_tags: Vec<String>,
+        operation_id: String,
+    },
     Activate { project_id: String, expected_version: u64 },
     List {},
     Edit {
@@ -524,7 +531,7 @@ fn apply(
     let ws = state.ft_projects.owners.get(owner);
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
-        Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
+        Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
             name,
@@ -670,6 +677,23 @@ pub(crate) async fn execute(
         crate::byob::binding::authorize_owner(&locked.state.authority, &actor, &uow,
             actor.tenant_id().ok_or(DENIED)?, clock.value()).map_err(|_| DENIED)?;
         (result, Some("ft.projects.activate.v1"))
+    } else if let Command::CreateSpace { project_id, name, interest_tags, operation_id } = cmd {
+        use crate::authority::{model::{Action, Scope}, policy};
+        let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
+        if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != current.subject_id()
+            || actor.audience() != current.record().audience || actor.purpose() != SessionPurpose::Standard
+        {
+            return Err(DENIED);
+        }
+        policy::authorize(&locked.state.authority, &actor, &uow, Action::AccessManage,
+            &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
+        let ctx = super::spaces::SpaceContext {
+            subject_id: actor.subject_id(), session_id: actor.session_id(), session_purpose: "STANDARD",
+            session_expires_at_secs: actor.not_after().timestamp(), audience_bot_id: actor.audience(),
+            locale: "ru", correlation_id: &operation_id, now_secs: now,
+            idempotency_key: Some(&operation_id), expected_version: None, security_references: None,
+        };
+        create_space::insert(&mut locked.state, &ctx, &project_id, &name, interest_tags)?
     } else if let Command::Edit { project_id, expected_version, name, description } = cmd {
         let owner = current.subject_id();
         let audience = &current.record().audience;
@@ -697,7 +721,9 @@ pub(crate) async fn execute(
             current.subject_id(), current.session_id(), &current.record().audience, now,
         )?;
     }
-    card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
+    if result.get("projects").is_some() {
+        card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
+    }
     // Navigation hint only. Selection survives a fresh login, the child session does not.
     let linked_project = match refresh_link(
         &locked.state, current.session_id(), current.subject_id(), &current.record().audience,
