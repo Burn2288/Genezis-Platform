@@ -7932,6 +7932,14 @@ fn prepare_live_wizard_inner(
                         )
                 })
                 .ok_or(ManagementError::invalid_state("LIVE_BINDING_REQUIRED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if binding.status == ByobBindingStatus::Active && binding.primary_resource_id == req.input.resource_id
+                && super::ft_projects::is_personal_project(state, &tenant)
+                && (subject.is_none() || !request.pointer("/security_references/proof_id")
+                    .and_then(Value::as_str).is_some_and(|id| id.starts_with("ftc-")))
+            {
+                return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+            }
             let credential = if binding.status == ByobBindingStatus::Active {
                 let expected = crate::byob::rotation::ActiveCredentialExpectation {
                     binding_id: binding.id.clone(),
@@ -8219,6 +8227,22 @@ pub(crate) fn complete_live_wizard(
             } else {
                 None
             };
+            #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+            let control_state = "VERIFIED";
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            let mut control_state = "VERIFIED";
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if classification.is_some() {
+                let b = &state.byob.bindings[&target.binding_id];
+                if b.status == ByobBindingStatus::Active && b.primary_resource_id == p.resource {
+                    ft_active_primary(state, &state.management_ops.resources[&p.resource], b, &chat)?;
+                    let old = &state.byob.resources.records[&p.resource];
+                    if !rights.can_invite_users || !verified.same_controller(old) {
+                        return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                    }
+                    control_state = "ACTIVE";
+                }
+            }
             // Registration uses the existing domain guard, only on ACTIVE bindings.
             if state.byob.bindings[&target.binding_id].status == ByobBindingStatus::Active {
                 if target.resource_version == 0 {
@@ -8247,6 +8271,12 @@ pub(crate) fn complete_live_wizard(
             {
                 if target.project_id != p.tenant || target.resource_id != p.resource {
                     return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                }
+                if control_state == "ACTIVE" {
+                    live_error(crate::byob::resources::observed_group_type(
+                        &state.byob, &state.byob.resources.records[&p.resource], &id,
+                        provider, actor, uow, clock.value(),
+                    ))?;
                 }
                 if state.management_ops.resources[&p.resource].role == "SECONDARY" {
                     let record = state.byob.resources.records.get(&p.resource)
@@ -8289,7 +8319,7 @@ pub(crate) fn complete_live_wizard(
                 record.kind = kind.into();
             }
             record.provider_chat_id = Some(chat);
-            record.state = "VERIFIED".into();
+            record.state = control_state.into();
             record.reason_code = Some("LIVE_TELEGRAM_ADMIN_OBSERVED".into());
             record.is_administrator = Some(rights.is_administrator);
             record.can_invite_users = Some(rights.can_invite_users);
@@ -8301,10 +8331,10 @@ pub(crate) fn complete_live_wizard(
                 "UNAVAILABLE"
             }
             .into();
-            record.guard_assignment = "UNASSIGNED".into();
+            if control_state != "ACTIVE" { record.guard_assignment = "UNASSIGNED".into(); }
             record.version += 1;
             record.updated_at_secs = clock.value().timestamp();
-            json!({"resource_id":p.resource,"evidence_id":id,"state":"VERIFIED","bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":"UNASSIGNED"})
+            json!({"resource_id":p.resource,"evidence_id":id,"state":control_state,"bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":record.guard_assignment})
         }
     };
     sync_native_resource_projection(state, &p.tenant, &p.resource)?;
@@ -8920,7 +8950,15 @@ fn ft_secondary_ready(
         && primary.resource_type == "GROUP" && primary.state == "ACTIVE"
         && primary.is_administrator == Some(true) && primary.can_invite_users == Some(true)
         && primary.reason_code.as_deref() == Some("LIVE_TELEGRAM_ADMIN_OBSERVED")
-        && primary.evidence_id.is_some() && primary.evidence_id == b.control_evidence_id
+        // The binding keeps its activation receipt. Later observations pin the active version.
+        && b.control_evidence_id.is_some()
+        && (primary.evidence_id == b.control_evidence_id || primary.evidence_id.as_deref().is_some_and(|id|
+            state.byob.resources.records.get(&primary.resource_id).is_some_and(|old|
+                old.version > 1 && old.target.binding_id == b.id
+                && old.target.resource_id == primary.resource_id && old.target.project_id == tenant
+                && old.target.resource_version.checked_add(1) == Some(old.version)
+                && crate::byob::resources::evidence_target(&state.byob, id, 1)
+                    .is_ok_and(|target| target == old.target))))
         && state.authority.projects.get(tenant).is_some_and(|p| p.ownership_epoch == b.ownership_epoch)
         && state.management_ops.bindings.get(&b.id).is_some_and(|view|
             view.binding_id == b.id && view.project_id == tenant && view.binding_state == "ACTIVE"
@@ -8970,6 +9008,34 @@ fn ft_secondary_binding<'a>(
             && row.evidence_id.is_some() && row.evidence_id != primary.evidence_id => Some(binding),
         _ => None,
     }
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_active_primary(
+    state: &crate::mfa::MfaState, row: &ManagedResourceRecord, b: &ByobBotBinding, chat: &str,
+) -> Result<(), ManagementError> {
+    let denied = || ManagementError::forbidden("FT_CONNECTION_DENIED");
+    let tenant = &b.project_id;
+    let owner = &state.authority.projects.get(tenant).ok_or_else(denied)?.owner_subject_id;
+    let old = state.byob.resources.records.get(&b.primary_resource_id).ok_or_else(denied)?;
+    let setup = state.ux_home.projects.get(tenant).and_then(|h| h.resource_setup.as_ref()).ok_or_else(denied)?;
+    if state.authority.resources.get(&row.resource_id).is_none_or(|r|
+        r.id != row.resource_id || r.project_id != *tenant || r.status != ResourceStatus::Active)
+        || !ft_secondary_ready(state, tenant, row) || row.role != "PRIMARY" || row.tenant_id != *tenant
+        || setup.primary_resource_id != row.resource_id || setup.resource_version != row.version
+        || setup.community_id != row.community_id || row.provider_chat_id.as_deref() != Some(chat)
+        || chat.parse::<i64>().ok().is_none_or(|v| v >= 0 || v.to_string() != chat)
+        || old.provider_chat_id != chat || old.controller_subject_id != *owner
+        || owner.strip_prefix("subj-tg-") != Some(old.provider_actor_id.as_str())
+        || old.audience != b.audience || old.target.project_id != *tenant
+        || old.target.resource_id != row.resource_id || old.target.binding_id != b.id
+        || old.target.bot_id != b.bot_id || old.target.binding_epoch != b.epoch
+        || old.target.binding_version != b.version || old.target.resource_version.checked_add(1) != Some(old.version)
+        || state.management_ops.bindings[&b.id].custody_receipt_id != b.custody_receipt_id
+    {
+        return Err(denied());
+    }
+    Ok(())
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
@@ -9060,10 +9126,13 @@ fn ft_connection_target(
         let mut bindings = state.byob.bindings.values().filter(|b| b.project_id == tenant
             && b.primary_resource_id == resource
             && matches!(b.status, ByobBindingStatus::Staged | ByobBindingStatus::Active));
-        if !bindings.next().is_some_and(|b| b.status == ByobBindingStatus::Staged)
-            || bindings.next().is_some()
-        {
+        let b = bindings.next().ok_or_else(denied)?;
+        if bindings.next().is_some() {
             return Err(denied());
+        }
+        if b.status == ByobBindingStatus::Active {
+            let chat = input["provider_chat_id"].as_str().ok_or_else(denied)?;
+            ft_active_primary(state, row, b, chat)?;
         }
     }
     Ok(())
@@ -9601,6 +9670,18 @@ pub(crate) fn native_management_intent(
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if command == byob_lifecycle::DISCONNECT {
         payload["disconnect_resources"] = disconnect_resources(state, &tenant, &target)?;
+    }
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if command == "CR-01.resource.control.verify.v1"
+        && super::ft_projects::is_personal_project(state, &tenant)
+        && std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
+    {
+        if let Some(b) = state.byob.bindings.values().find(|b| b.project_id == tenant
+            && b.primary_resource_id == target && b.status == ByobBindingStatus::Active)
+        {
+            payload["active_primary_pin"] = json!([b.id, b.version, b.epoch, b.credential_epoch,
+                b.bot_id, b.ownership_epoch, b.custody_receipt_id]);
+        }
     }
     if command == "CR-01.custody.intake.v1" {
         if let Some(id) = request["input"]["recheck_binding_id"].as_str() {
