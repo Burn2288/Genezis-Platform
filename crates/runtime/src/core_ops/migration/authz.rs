@@ -261,6 +261,45 @@ mod tests {
         }
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft_coverage_requires_explicit_read_even_for_active_owner() {
+        use crate::core_ops::migration::dispatch_migration_contract;
+        let mut state = crate::mfa::MfaState::default();
+        let tenant = "ft-project-coverage";
+        let ctx = sample_ctx("subj-coverage-owner", "STANDARD");
+        add_membership(
+            &mut state.authority,
+            "mem-coverage",
+            tenant,
+            ctx.subject_id,
+            Role::Owner,
+            Status::Active,
+        );
+        let request = serde_json::json!({
+            "request_id": "req-coverage",
+            "scope": {"kind": "TENANT", "tenant_id": tenant},
+            "input": {}
+        });
+        let project = |state: &mut crate::mfa::MfaState| {
+            dispatch_migration_contract("CR-06.migration.projection.v1", state, &ctx, &request)
+        };
+        let denied = project(&mut state).unwrap_err();
+        assert_eq!(denied.status, 403);
+        assert_eq!(denied.detail_code, "CAPABILITY_REQUIRED");
+
+        let read = MigrationCapability::MigrationRead;
+        state.migration.grant_capabilities(tenant, ctx.subject_id, &[read]);
+        let view = project(&mut state).unwrap();
+        assert!(!view.mutated);
+        let result = &view.envelope["result"];
+        assert_eq!(result["permitted_actions"], serde_json::json!(["migration.read"]));
+        assert_eq!(result["coverage_summary"]["total_candidates"], 0);
+
+        state.migration.revoke_capability(tenant, ctx.subject_id, read);
+        assert_eq!(project(&mut state).unwrap_err().detail_code, "CAPABILITY_REQUIRED");
+    }
+
     #[test]
     fn owner_and_admin_hold_manage_and_read_capabilities() {
         let (authority, migration) = seeded_env();
