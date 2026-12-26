@@ -844,6 +844,57 @@ impl CommandState {
 /// Called only by the worker after authenticated Telegram polling. bot_id and
 /// username come from getMe for the same credential, never from message.from.
 /// A successful return is the earliest point at which the worker may send.
+// A root-managed, short-lived exception for a single pre-existing FT message.
+// No client field can grant this. The normal owner, freshness and delivery
+// checks still run; the durable delivery claim consumes the attempt.
+#[derive(Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Once {
+    target: Target,
+    actor: String,
+    revision: String,
+    message_id: i64,
+    issued: i64,
+    expires: i64,
+}
+impl Once {
+    pub(crate) fn load() -> Option<Self> {
+        use std::os::unix::fs::MetadataExt;
+        let path = Path::new("/etc/genezis/ftcheck-once.json");
+        if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1") { return None; }
+        let dir = std::fs::symlink_metadata(path.parent()?).ok()?;
+        let m = std::fs::symlink_metadata(path).ok()?;
+        if !dir.is_dir() || dir.uid()!=0 || dir.mode() & 0o022 != 0 ||
+            !m.is_file() || m.uid()!=0 || m.gid()!=10001 || m.mode() & 0o7777 != 0o640 ||
+            m.nlink()!=1 || m.len()>4096 { return None; }
+        let v: Self = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
+        let now = chrono::Utc::now().timestamp();
+        (v.issued <= now && now < v.expires && v.expires.checked_sub(v.issued)? <= 900
+            && v.message_id > 0 && v.target.project_id.starts_with("ft-project-")).then_some(v)
+    }
+    pub(crate) fn valid(&self) -> bool { Self::load().as_ref() == Some(self) }
+    pub(crate) fn check(&self, state: &MfaState, group: GroupSelector<'_>, actor: &str, now: i64) -> Result<()> {
+        let (t, _) = target(state,group.project,group.binding,group.resource,now)?;
+        let v = state.ft_commands.latest(&t,"/ftcheck").ok_or(DENIED)?;
+        if !self.valid() || t != self.target || self.actor != actor || v.actor != actor
+            || v.version != 2 || !v.enabled || v.op != Op::Enable || v.operation_id != self.revision
+            || !v.buttons.is_empty() || v.reply != "Связь с GENEZIS установлена. Тест 40B6." {
+            return Err(DENIED);
+        }
+        Ok(())
+    }
+    pub(crate) fn accepts(&self, row: &Value, owner: u64) -> bool {
+        let m = &row["message"];
+        row.as_object().is_some_and(|o| o.len()==2 && o.contains_key("update_id"))
+            && m["message_id"].as_i64()==Some(self.message_id)
+            && m["chat"]["id"].as_i64()==Some(self.target.chat_id)
+            && m["chat"]["type"]=="supergroup" && m["text"]=="/ftcheck"
+            && m["from"]["id"].as_u64()==Some(owner) && m["from"]["is_bot"]==false
+            && m.get("sender_chat").is_none() && m.get("via_bot").is_none()
+            && m.get("forward_origin").is_none()
+    }
+}
+
 pub(crate) async fn reserve(
     mut uow: IdentityUnitOfWork,
     root: &Path,
@@ -852,6 +903,7 @@ pub(crate) async fn reserve(
     bot_id: &str,
     username: &str,
     update: &Value,
+    once: Option<&Once>,
 ) -> Result<Option<Pending>> {
     let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
     let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
@@ -878,6 +930,12 @@ pub(crate) async fn reserve(
         .get(&t.project_id)
         .ok_or(DENIED)?
         .owner_subject_id;
+    if let Some(grant) = once {
+        grant.check(state, GroupSelector { project: &t.project_id, binding: binding_id, resource: &t.resource_id }, owner, now)?;
+        if !grant.accepts(update, owner_uid) || state.ft_commands.deliveries.values().any(|d| d.revision_id == grant.revision) {
+            return Err(DENIED);
+        }
+    }
     let previous_count = state.ft_commands.deliveries.len();
     let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
     if ticket.is_some() {

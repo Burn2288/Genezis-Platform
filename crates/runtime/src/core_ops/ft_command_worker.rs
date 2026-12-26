@@ -31,6 +31,7 @@ pub(crate) enum PollSource<'a> {
     Policy(ActiveCredentialExpectation, &'a str),
     Commands(ft_commands::GroupSelector<'a>),
     GroupWatch(ft_commands::GroupSelector<'a>),
+    Once(ft_commands::GroupSelector<'a>, ft_commands::Once),
 }
 
 pub(crate) struct Context<'a> {
@@ -76,7 +77,7 @@ async fn prepare(
     previous: Option<&IngressCoordinates>,
     consent: Option<PrivateMessage>,
 ) -> Result<CommittedLiveMembershipPoll> {
-    if !ctx.external_effects_enabled || ctx.environment != "pilot" {
+    if ctx.environment != "pilot" || (!ctx.external_effects_enabled && !matches!(&ctx.source, PollSource::Once(..))) {
         return Err(DENIED);
     }
     let policy = ft_access::load(ctx.root, ctx.environment)
@@ -85,9 +86,12 @@ async fn prepare(
     let mut locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
     let clock = uow.db_utc().await.map_err(|_| DB)?;
     let state = &locked.state;
+    if let PollSource::Once(group, grant) = &ctx.source {
+        grant.check(state, *group, actor.subject_id(), clock.value().timestamp())?;
+    }
     let (expected, resource) = match &ctx.source {
         PollSource::Policy(expected, resource) => (expected.clone(), *resource),
-        PollSource::Commands(group) | PollSource::GroupWatch(group) => (
+        PollSource::Commands(group) | PollSource::GroupWatch(group) | PollSource::Once(group, _) => (
             ft_commands::group_expectation(state, &actor, &mut uow, &clock, *group)
                 .await
                 .map_err(|_| DENIED)?,
@@ -160,6 +164,7 @@ async fn prepare(
         return Err(DENIED);
     };
     policy.authorize(decimal(uid)?).map_err(|_| DENIED)?;
+    if matches!(&ctx.source, PollSource::Once(..)) && decimal(uid)? != policy.owner_id() { return Err(DENIED); }
     // Only the pre-ACK transaction sees consent. Its verified primary GROUP
     // must still match the poll that received this private message.
     if let Some(msg) = consent {
@@ -408,6 +413,9 @@ fn send(
         .credential
         .expose(|token| {
             verify_group_admin(ctx, token, bot, username, t.chat_id)?;
+            if let PollSource::Once(_, permit) = &ctx.source {
+                if !permit.valid() || t.reply_markup.is_some() { return None; }
+            }
             let result = ctx
                 .client
                 .send_message(token, t.chat_id, &t.reply, t.reply_markup.as_ref())
@@ -446,23 +454,43 @@ where
     let bot = decimal(&pin.bot_id)?;
     let chat = pin.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
     lease(&mut db, bot).await?;
+    let once = match &ctx.source { PollSource::Once(_, grant) => Some(grant), _ => None };
     let (username, rows) = ticket
         .credential
         .expose(|token| -> Result<_> {
             let me = ctx.client.get_me(token).map_err(|_| REMOTE)?;
             let username = verified_bot(&me, bot)?.to_owned();
+            let query = if once.is_some() { json!({"limit":100,"timeout":0}) } else { params(None) };
             let rows = ctx
                 .client
-                .call_method(token, "getUpdates", &params(None))
+                .call_method(token, "getUpdates", &query)
                 .map_err(|_| REMOTE)?;
             Ok((username, rows))
         })
         .map_err(|_| DENIED)??;
-    let row = match rows.as_array().ok_or(HELD)?.as_slice() {
+    let head = rows.as_array().ok_or(HELD)?;
+    let row = if let Some(grant) = once {
+        let owner = ft_access::load(ctx.root, ctx.environment).map_err(|_| DENIED)?.ok_or(DENIED)?.owner_id();
+        // Inspect only. Do not advance Telegram's offset over setup events.
+        // Allow only this bot's own promotion/join in this same test chat.
+        let mut found = None;
+        for item in head {
+            if grant.accepts(item, owner) { found = Some(item); break; }
+            let member = &item["my_chat_member"];
+            let msg = &item["message"];
+            let own_change = member["chat"]["id"].as_i64()==Some(chat)
+                && member["new_chat_member"]["user"]["id"].as_u64()==Some(bot)
+                && member["from"]["id"].as_u64()==Some(owner);
+            let own_join = msg["chat"]["id"].as_i64()==Some(chat) && msg["from"]["id"].as_u64()==Some(owner)
+                && msg["new_chat_members"].as_array().is_some_and(|v| v.len()==1 && v[0]["id"].as_u64()==Some(bot));
+            if !own_change && !own_join { return Err(HELD); }
+        }
+        found.ok_or(HELD)?
+    } else { match head.as_slice() {
         [] => return Ok(Tick::Empty),
         [one] => one,
         _ => return Err(HELD),
-    };
+    }};
     let offset = next_offset(row)?;
     let mut result = match poll_route(&ctx.source, row, chat)? {
         Route::Ignore => Tick::Ignored,
@@ -503,6 +531,7 @@ where
                 &pin.bot_id,
                 &username,
                 row,
+                once,
             )
             .await?;
             if let Some(t) = pending {
@@ -530,6 +559,9 @@ where
             }
         }
     };
+    // No ACK in the one-shot mode. Durable command reservation prevents
+    // redelivery without consuming unrelated Telegram updates.
+    if once.is_some() { return Ok(result); }
     let consent = match private_message(row) {
         Some(msg) if msg.command == PrivateCommand::MigrationNotice => {
             // A policy poll must leave the request at the queue head for Commands.

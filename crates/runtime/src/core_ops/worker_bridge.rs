@@ -1845,9 +1845,14 @@ impl DurableWorkerService {
             return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
         };
         self.pilot_ports()?;
-        if !self.external_effects_enabled {
-            return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
-        }
+        let group = GroupSelector { project, binding, resource };
+        let source = if self.external_effects_enabled {
+            PollSource::GroupWatch(group)
+        } else {
+            let grant = super::ft_commands::Once::load()
+                .ok_or(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"))?;
+            PollSource::Once(group, grant)
+        };
         if cookie.trim().is_empty() {
             return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
         }
@@ -1860,7 +1865,7 @@ impl DurableWorkerService {
             external_effects_enabled: self.external_effects_enabled,
             vault: &self.custody,
             client: executor.provider_client(),
-            source: PollSource::GroupWatch(GroupSelector { project, binding, resource }),
+            source,
         };
         let result = tick(
             context,
