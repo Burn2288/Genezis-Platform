@@ -443,8 +443,10 @@ export function PersonalProjects({
       </button>
     );
   }
+  if (problem) return problem;
+  if (!data) return <p role="status">{copy.loading}</p>;
   if (home) {
-    const projects = data?.projects ?? [];
+    const projects = data.projects;
     const preview = selected
       ? [selected, ...projects.filter((p) => p !== selected)]
       : projects;
@@ -456,19 +458,13 @@ export function PersonalProjects({
           <p>{projects.length ? copy.intro : copy.welcome}</p>
           <button
             disabled={busy}
-            onClick={() =>
-              data
-                ? home({ kind: "create", workspace: data, details: false })
-                : open()
-            }
+            onClick={() => home({ kind: "create", workspace: data, details: false })}
           >
             ＋ {copy.create}
           </button>
         </section>
-        {problem}
-        {!error && !data && <p role="status">{copy.loading}</p>}
-        {data && !error && <AvailableRoles />}
-        {data && projects.length > 0 && (
+        <AvailableRoles />
+        {projects.length > 0 && (
           <button
             className="at-link"
             disabled={busy}
@@ -482,8 +478,6 @@ export function PersonalProjects({
       </>
     );
   }
-  if (problem) return problem;
-  if (!data) return <p role="status">{copy.loading}</p>;
   const atLimit = data.quota?.max_projects != null &&
     data.quota.projects_used >= data.quota.max_projects;
   if (create)
