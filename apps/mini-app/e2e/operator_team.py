@@ -325,7 +325,7 @@ with sync_playwright() as pw:
     actor, mode = 'subj-tg-222', 'empty'
     page.goto(BASE)
     field = main.get_by_label('Код приглашения')
-    entry = main.get_by_text('Вступить в проект по коду', exact=True)
+    entry = main.get_by_text('Вступить в команду проекта по коду', exact=True)
     expect(entry).to_be_visible()
     expect(field).to_be_hidden()
     entry.click()
