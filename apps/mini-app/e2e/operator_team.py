@@ -150,7 +150,8 @@ with sync_playwright() as pw:
 
     actor = 'subj-tg-111'
     mode = 'ready'
-    rights = ['team.read', 'capability.delegate', 'ticket.read']
+    rights = ['team.read', 'capability.delegate', 'ticket.read',
+              'ticket.review', 'ticket.reply', 'ticket.assign']
     members = [dict(subject_id=actor, role_label='OWNER', capabilities=rights, state='ACTIVE',
                     grants=[dict(grant_id='ft-root-protected', version=1, resource_id=None, delegable=True)])]
     invitations, confirmed = [], []
@@ -171,11 +172,40 @@ with sync_playwright() as pw:
     invite.click()
     form = main.locator('form').filter(has=page.get_by_label('Номер пользователя Telegram'))
     form.get_by_label('Номер пользователя Telegram').fill('222')
-    form.get_by_label('Роль', exact=False).select_option('MODERATOR')
+    role = form.get_by_label('Роль', exact=False)
     scope = form.get_by_label('Область доступа')
+    read = form.get_by_label('Читать обращения', exact=True)
+    review = form.get_by_label('Проверять обращения', exact=True)
+    reply = form.get_by_label('Отвечать на обращения', exact=True)
+    assign = form.get_by_label('Назначать исполнителя', exact=True)
+
+    def no_extra_actions():
+        for action in (review, reply, assign):
+            if action.count():
+                expect(action).to_be_disabled()
+                expect(action).not_to_be_checked()
+
+    role.select_option('MEMBER')
+    scope.select_option('*')
+    expect(read).to_be_enabled()
+    no_extra_actions()
+    role.select_option('MODERATOR')
+    expect(scope).to_have_value('*')
+    for action in (read, review, reply):
+        action.check()
+        expect(action).to_be_checked()
+    expect(form.get_by_text('Выбрано прав · 3', exact=True)).to_be_visible()
+    for width in (320, 384):
+        page.set_viewport_size(dict(width=width, height=590))
+        fits()
+        assert form.evaluate('el => el.scrollWidth <= el.clientWidth')
+
     scope.select_option('group-1')
     expect(scope.locator('option')).to_have_count(3)
-    expect(form.locator('input[type=checkbox]')).to_have_count(2)
+    no_extra_actions()
+    read.uncheck()
+    expect(form.get_by_text('Выбрано прав', exact=False)).to_have_count(0)
+    expect(form.locator('input[type=checkbox]:enabled')).to_have_count(2)
     expect(form.get_by_label('Выдавать и отзывать права')).to_have_count(0)
     expect(form.get_by_text('Проект и команда · выбрано 0/1', exact=True)).to_be_visible()
     expect(form.get_by_text('Поддержка · выбрано 0/1', exact=True)).to_be_visible()
