@@ -10,6 +10,49 @@ use crate::{
     project_team::model::{InvitationStatus, MemberStatus},
 };
 use sha2::{Digest, Sha256};
+use super::super::model::{PortalCapability, PortalState};
+
+const QUEUE: [PortalCapability; 2] = [
+    PortalCapability::PortalSupportRead,
+    PortalCapability::PortalSupportTeam,
+];
+
+pub(crate) fn remove_queue(portal: &mut PortalState, tenant: &str, subject: &str) {
+    for cap in QUEUE {
+        portal.revoke_capability(tenant, subject, cap);
+    }
+}
+
+// Called only for a newly accepted invitation in the same locked UOW. Never
+// adopt a pre-existing portal grant or repair a revocation on replay.
+pub(crate) fn attach_queue(
+    state: &mut MfaState, tenant: &str, subject: &str, audience: &str,
+    invitation: &str, grant: &str, now: i64,
+) -> Result<(), ()> {
+    let row = state.management_ops.invitations.get(invitation).ok_or(())?;
+    if !row.capabilities.iter().any(|c| matches!(c.as_str(),
+        "ticket.assign" | "ticket.review" | "ticket.reply" | "ticket.escalate" |
+        "ticket.resolve" | "ticket.close" | "ticket.reopen")) {
+        return Ok(());
+    }
+    if row.support_grant_id.is_some() || row.recipient_subject_id != subject
+        || row.project_id != tenant || state.portal.is_op_actor(subject)
+        || QUEUE.iter().any(|&cap| state.portal.has_capability(tenant, subject, cap))
+        || !super::queue::Queue::new(&state.authority, &state.portal, tenant, now)
+            .can_read(&row.inviter_subject_id)
+        || !verify_staff(state, subject, tenant, audience, now)
+        || !state.authority.grants.get(grant).is_some_and(|g| g.subject_id == subject
+            && g.scope.project_id() == tenant && g.status == Status::Active)
+    {
+        return Err(());
+    }
+    state.management_ops.invitations.get_mut(invitation).ok_or(())?.support_grant_id = Some(grant.into());
+    state.portal.grant_capabilities(tenant, subject, &QUEUE);
+    if !super::queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(subject) {
+        return Err(());
+    }
+    Ok(())
+}
 
 pub(crate) fn verify_staff(
     state: &MfaState,

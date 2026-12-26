@@ -888,10 +888,15 @@ function inviteParent(team: TeamListResult, actor: string) {
     ? parents[0] : undefined;
 }
 
-export function teamInviteOptions(team: TeamListResult, actor: string) {
+const staffActions = ["ticket.assign", "ticket.review", "ticket.reply", "ticket.escalate",
+  "ticket.resolve", "ticket.close", "ticket.reopen"];
+
+export function teamInviteOptions(team: TeamListResult, actor: string, role?: string, scope?: string) {
   const member = team.members.find(m => m.subject_id === actor && m.state === "ACTIVE");
   if (!member || !inviteParent(team, actor)) return [];
-  const allowed = teamActions.filter(c =>
+  const options = team.project_id.startsWith("ft-project-") && role === "MODERATOR" && scope === "*"
+    ? [...teamActions, ...staffActions] : teamActions;
+  const allowed = options.filter(c =>
     member.capabilities.includes(c) && team.available_capabilities.includes(c));
   return allowed.includes("capability.delegate") ? allowed : [];
 }
@@ -900,7 +905,8 @@ export const teamInviteCommand = "CR-12.capability.invite.v1";
 
 export function teamInviteRequest(team: TeamListResult, actor: string, recipient: string,
   role: string, selected: string[], resource?: string) {
-  const allowed = teamInviteOptions(team, actor);
+  const allowed = teamInviteOptions(team, actor, role, resource ?? "*");
+  if (selected.some(c => staffActions.includes(c)) && !selected.includes("ticket.read")) throw Error();
   const parent = inviteParent(team, actor);
   if (!/^subj-tg-[1-9][0-9]{0,15}$/.test(recipient) || actor === recipient ||
       !parent || Number(recipient.slice(8)) > 4503599627370495 ||

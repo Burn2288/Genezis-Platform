@@ -5849,6 +5849,19 @@ impl BrowserSessionService {
 
         match dispatch_res {
             Ok(outcome) => {
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                if child_id == "CR-12.capability.accept.v1" && outcome.mutated {
+                    if let Some(tenant) = req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+                        .filter(|id| super::ft_projects::is_personal_project(state, id))
+                    {
+                        let denied = || BrowserSessionError::Forbidden("FT_INVITE_DENIED");
+                        super::portal::support::staff::attach_queue(
+                            state, tenant, actor.subject_id, &session.audience_bot_id,
+                            req_val["input"]["invitation_id"].as_str().ok_or_else(denied)?,
+                            outcome.envelope["result"]["id"].as_str().ok_or_else(denied)?, now_secs,
+                        ).map_err(|_| denied())?;
+                    }
+                }
                 if outcome.upgrade_bootstrap_session {
                     let sid_up = session.session_id.clone();
                     let up_res = uow
@@ -7188,7 +7201,12 @@ impl BrowserSessionService {
                 || child_id.starts_with("CR-15.") || child_id.starts_with("CR-16."))
             && self.ft_access_policy()?.is_some()
         {
-            let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+            let actor = if child_id.starts_with("CR-11.ticket.") {
+                let tenant = req_tenant_id.ok_or(BrowserSessionError::Forbidden("FT_PROJECT_SESSION_REQUIRED"))?;
+                self.transfer_subject(&session, &mut uow, tenant).await?
+            } else {
+                self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?
+            };
             let clock = uow.db_utc().await.map_err(|_| BrowserSessionError::Unavailable("DB_CLOCK_FAILED"))?;
             Some((actor, clock))
         } else { None };

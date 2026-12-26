@@ -12,6 +12,7 @@
  * `FORBIDDEN` / `OFFLINE_LIMITED` handling, and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ftRequest } from "../api/ftRequest";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import {
   assignSupportTicket,
@@ -301,7 +302,22 @@ function appealResult(ticket: SupportTicketWire, ru: boolean) {
   </div>;
 }
 
-function ProjectQueue({zone, tenant, community, locale, disabled, viewer}: {
+export function StaffQueue(props: {
+  tenant: string; community: string; locale: "ru" | "en"; disabled: boolean; viewer: string;
+}) {
+  const [visible, show] = useState(document.visibilityState === "visible");
+  useEffect(() => {
+    const update = () => show(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  return visible && !props.disabled
+    ? <ProjectQueue {...props} zone={supportZone()} staffEntry />
+    : <p role="status">{props.locale === "ru" ? "Для очереди нужно подключение." : "Connect to view the queue."}</p>;
+}
+
+function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffEntry}: {
+  staffEntry?: boolean;
   zone: SupportZone;
   viewer: string;
   tenant: string;
@@ -332,6 +348,12 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer}: {
     setDraft(undefined);
     let conflict = false;
     try {
+      if (staffEntry && !action && !ticket) {
+        // This existing FT entry binds a participant session, not ownership.
+        const entered = await ftRequest<{ project_id: string }>("projects",
+          { op: "owner_enter", project_id: tenant }, signal);
+        if (signal.aborted || entered.project_id !== tenant) throw Error();
+      }
       let messageId = "";
       const matches = (t: SupportTicketWire) => {
         if (!ticket || !action || t.ticket_id !== ticket.ticket_id || t.tenant_id !== tenant ||

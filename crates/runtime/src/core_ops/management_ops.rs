@@ -78,6 +78,9 @@ pub const SUBJECT_BOOTSTRAP_OWNER: &str = "subj-dev26-boot-owner";
 pub const SUBJECT_INVITEE: &str = "subj-dev26-invitee";
 pub const SUBJECT_APPROVER: &str = "subj-dev26-approver";
 
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+mod staff_invite_tests;
+
 const FIRST_OWNER_CAPABILITIES: &[&str] = &[
     "project.read",
     "team.read",
@@ -408,6 +411,8 @@ pub struct ApprovalRecord {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TeamInvitationRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub support_grant_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accepted_at_secs: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2749,6 +2754,7 @@ fn invite(
     mgmt.invitations.insert(
         invite_id.clone(),
         TeamInvitationRecord {
+            support_grant_id: None,
             accepted_at_secs: None,
             revoked_at_secs: None,
             revoked_grant_id: None,
@@ -9154,6 +9160,10 @@ fn revoke_personal_leaf(state: &mut crate::mfa::MfaState, tenant: &str, id: &str
     grant.status = Status::Revoked;
     grant.version += 1;
     record.revoked_grant_id = Some(id.into());
+    if record.support_grant_id.as_deref() == Some(id) {
+        super::portal::support::staff::remove_queue(&mut state.portal, tenant, &subject);
+        record.support_grant_id = None;
+    }
     mem.status = Status::Revoked;
     mem.version += 1;
     mem.epoch += 1;

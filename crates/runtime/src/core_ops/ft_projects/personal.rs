@@ -397,6 +397,15 @@ pub(crate) fn finish_transfer(
     new_ws.version = new_ws.version.checked_add(1).ok_or(CONFLICT)?;
     state.ft_projects.sessions.retain(|_, link| link.project != id);
     state.ft_projects.personal.get_mut(id).ok_or(DENIED)?.successor = Some(successor);
+    // Remove the outgoing owner's invitation-bound staff access before
+    // moving any surviving owner privileges, including to a former moderator.
+    for row in state.management_ops.invitations.values_mut() {
+        if row.project_id == id && row.support_grant_id.take().is_some() {
+            crate::core_ops::portal::support::staff::remove_queue(
+                &mut state.portal, id, &row.recipient_subject_id,
+            );
+        }
+    }
     owner_capabilities(state, id, new, Some(old));
     for cap in [Cap::FormDraft, Cap::FormPreview, Cap::FormConfigure, Cap::FormPublish, Cap::SourceAggregateRead] {
         if model::has_capability(&state.onboarding, old, id, &cid, cap) {

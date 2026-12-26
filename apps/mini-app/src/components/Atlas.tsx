@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
+import { StaffQueue } from "../screens/SupportView";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
@@ -401,6 +402,9 @@ function AtlasContent({
   const diagnostics = manage && context?.diagnostics_permitted === true;
   const spaces = active && home.hasPermittedAction("space.list");
   const canListPeople = serviceTools && active?.state === "ACTIVE" && home.hasPermittedAction("access.read");
+  const staffSupport = active?.state === "ACTIVE" && active.presentation_role === "MODERATOR" &&
+    active.project_id.startsWith("ft-project-") && home.hasPermittedAction("CR-11.ticket.list.v1") &&
+    context?.subject_id === session.subjectId && !home.lastError;
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
@@ -727,6 +731,7 @@ function AtlasContent({
       ) : active ? (
         <>
           <h1>{active.name}</h1>
+          {staffSupport && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
           {community && link("community", copy.community)}
           {community && link("onboarding", copy.application)}
           {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
@@ -835,6 +840,14 @@ function AtlasContent({
         </button>
       </>
     );
+  else if (kind === "support" && staffSupport && active && session.subjectId)
+    content = <>
+      <h1>{copy.support}</h1>
+      <p>{active.name}</p>
+      <StaffQueue key={JSON.stringify([session.sessionKey, active.project_id, active.community_id])}
+        tenant={active.project_id} community={active.community_id} locale={locale}
+        disabled={home.isOffline} viewer={session.subjectId} />
+    </>;
   else if (kind === "support" && !draftSelected && active?.state === "ACTIVE" &&
     active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") &&
     context?.subject_id === session.subjectId && !home.lastError)

@@ -220,8 +220,11 @@ pub(crate) fn dispatch_personal(
     }
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     let now = clock.value().timestamp();
-    ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now)
-        .map_err(|_| denied())?;
+    let staff = ft_projects::verify_personal(state, actor.subject_id(), tenant, actor.audience(), now).is_err();
+    if staff && (!super::staff::verify_staff(state, actor.subject_id(), tenant, actor.audience(), now)
+        || state.platform_restrictions.check_entry(actor.subject_id()).is_err()) {
+        return Err(denied());
+    }
     authz::ensure_tenant_visible(
         &state.authority,
         &state.portal,
@@ -278,6 +281,10 @@ pub(crate) fn dispatch_personal(
         _ => false,
     };
     let queue_read = command == PROJECTION || list_queue || staff_write;
+    if staff && !(list_queue || (staff_write && matches!(command,
+        CMD_TICKET_ASSIGN | CMD_TICKET_REPLY | CMD_TICKET_ESCALATE | CMD_TICKET_CLOSE | CMD_TICKET_REOPEN))) {
+        return Err(denied());
+    }
     let allowed = |action| policy::authorize(&state.authority, actor, uow, action,
         &Scope::Project { project_id: tenant.to_owned() }, clock.value()).is_ok();
     let queue_authorized = queue_read && allowed(Action::TicketRead)
@@ -289,7 +296,7 @@ pub(crate) fn dispatch_personal(
             || req.get("security_references").is_some() {
             return Err(denied());
         }
-        let diagnostics = if list_queue || command == CMD_TICKET_LINK_DIAGNOSTIC {
+        let diagnostics = if !staff && (list_queue || command == CMD_TICKET_LINK_DIAGNOSTIC) {
             diagnostic_choices(state, actor, uow, clock, tenant, &home.community_id)
         } else {
             Default::default()
