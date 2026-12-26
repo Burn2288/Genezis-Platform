@@ -298,16 +298,16 @@ function Roster({
   const [now, setNow] = useState(Date.now);
   const seq = useRef(0);
   const writing = useRef(false);
-  async function refresh(accepted = false) {
+  async function refresh(receipt?: "accepted" | "created" | "cancelled" | "revoked") {
     const request = ++seq.current;
     setBusy(true);
-    setSentInvite(false);
-    setCancelled(false);
-    setRevoked(false);
+    setSentInvite(receipt === "created");
+    setCancelled(receipt === "cancelled");
+    setRevoked(receipt === "revoked");
     replace(undefined);
     setResources([]);
     setResourceStatus("loading");
-    const messagesAfterAccept: Notice[] = accepted ? ["accepted"] : [];
+    const messagesAfterAccept: Notice[] = receipt === "accepted" ? ["accepted"] : [];
     setNotice(messagesAfterAccept);
     setByCode(false);
     try {
@@ -329,7 +329,7 @@ function Roster({
       if (request !== seq.current) return;
       setTeam(undefined);
       const denied = isApiError(err) && err.httpStatus === 403;
-      setByCode(!accepted && denied);
+      setByCode(!receipt && denied);
       setNotice([...messagesAfterAccept, denied ? "denied" : "loadFailed"]);
     } finally {
       if (request === seq.current) setBusy(false);
@@ -392,7 +392,7 @@ function Roster({
       writing.current = false;
     }
     if (request !== seq.current) return;
-    await refresh(true);
+    await refresh("accepted");
     if (seq.current === request + 1) {
       try {
         await onAuthorityRefresh?.();
@@ -451,7 +451,7 @@ function Roster({
             )}
             {!recipient && i.inviter_subject_id === subject && team && !busy && teamInviteOptions(team, subject).length > 0 && (
               <CancelInvitation tenant={tenantId} subject={subject} invitation={i}
-                done={async () => { await refresh(); setCancelled(true); }} />
+                done={async () => { await refresh("cancelled"); }} />
             )}
             {recipient && (
               <button disabled={busy} onClick={() => void accept(i)}>
@@ -480,6 +480,11 @@ function Roster({
             setTeam(undefined);
             await onAuthorityRefresh?.();
           }} />}
+      {revoked && <p role="status">{locale === "ru" ? "Доступ отозван." : "Access revoked."}</p>}
+      {cancelled && <p role="status">{locale === "ru" ? "Приглашение отменено." : "Invitation cancelled."}</p>}
+      {sentInvite && <p role="status">{locale === "ru"
+        ? "Приглашение создано. Передайте код из раздела «Ожидают ответа» получателю."
+        : "Invitation created. Share the code from “Awaiting a response” with the recipient."}</p>}
       {notice.length > 0 && (
         <p role="status">{notice.map((key) => copy[key]).join(" ")}</p>
       )}
@@ -571,26 +576,19 @@ function Roster({
                 {!busy && !replacement && <MemberAccess key={JSON.stringify([tenantId, m.grants])}
                   team={team} subject={subject} member={m} resources={resources}
                   done={async next => {
-                    const updated = await refresh();
+                    const updated = await refresh("revoked");
                     if (updated && !updated.members.some(item => item.subject_id === m.subject_id && item.state === "ACTIVE")) {
-                      setRevoked(true);
                       replace(next);
                     }
                   }} />}
               </details>
             ))}
           </section>
-          {revoked && <p role="status">{locale === "ru" ? "Доступ отозван." : "Access revoked."}</p>}
-          {cancelled && <p role="status">{locale === "ru" ? "Приглашение отменено." : "Invitation cancelled."}</p>}
-          {sentInvite && <p role="status">{locale === "ru"
-            ? "Приглашение отправлено. Права появятся после принятия."
-            : "Invitation sent. Permissions take effect after acceptance."}</p>}
           {!busy && teamInviteOptions(team, subject).length > 0 && (
             <TeamInvite key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceStatus={resourceStatus} subject={subject} lock={value => {
               writing.current = value;
             }} sent={async () => {
-              await refresh();
-              setSentInvite(true);
+              await refresh("created");
             }} />
           )}
           {sent.length > 0 && (
