@@ -1085,7 +1085,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                 </p>}
                 {!busy && <RestrictionOperation key={receipt.operation_id}
                   tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />}
-                <p>{ru ? "Статус CR-08 относится к записи в базе." : "CR-08 shows the database state."}</p>
+                <p>{ru ? "Ограничение записано в GENEZIS. Проверьте ниже, применил ли его Telegram."
+                  : "GENEZIS saved the restriction. Check below whether Telegram applied it."}</p>
               </div>}
             </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
@@ -1151,8 +1152,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
             {effective.raise_rights_deferred && <p>{ru ? "Восстановление прав отложено." : "Restoration of rights deferred."}</p>}
           </>}
           {!effective && <p role="status">{ru ? "Расчёт прав недоступен." : "Permissions unavailable."}</p>}
-          <p>{ru ? "Статус CR-08 относится к записи в базе."
-            : "CR-08 shows the database state."}</p>
+          <p>{ru ? "Здесь показаны записи GENEZIS. Результат в Telegram проверяется отдельно."
+            : "These records are from GENEZIS. The Telegram result is checked separately."}</p>
           {lifted && <p role="status" data-testid="lift-result">
             CR-08 · {lifted.state} · v{lifted.version} · {lifted.operation_id}
             {!busy && !issue && (ru ? " · Снятие проверено в базе." : " · Lift verified in database.")}
