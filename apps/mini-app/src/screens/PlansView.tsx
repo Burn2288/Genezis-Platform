@@ -13,6 +13,7 @@
  * on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { personalProjects } from "../api/ftProjects";
 import { isApiError } from "../api/client";
 import {
   changeTenantPlan,
@@ -209,6 +210,24 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
       controller.abort();
     };
   }, [loadWorkspace]);
+
+  const [personalQuota, setPersonalQuota] = useState<{ used: number; max: number }>();
+  useEffect(() => {
+    setPersonalQuota(undefined);
+    // The list belongs to the signed-in owner, never to an admin card's subject.
+    if (props.cardSubjectId || phase !== "READY" || !projection) return;
+    const controller = new AbortController();
+    void personalProjects({ op: "list" }, controller.signal).then(({ quota }) => {
+      if (controller.signal.aborted || !quota || quota.plan_tier !== "FREE") return;
+      const { projects_used: used, max_projects: max } = quota;
+      if (max !== null && [used, max].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 0xffffffff)) {
+        setPersonalQuota({ used, max });
+      }
+    }).catch(() => {
+      // An optional project count must not block the project's plan.
+    });
+    return () => controller.abort();
+  }, [phase, projection, props.cardSubjectId]);
 
   const plan = projection?.entitlements;
   const fixture = activeTenantId === "proj-alpha" ? "pol-alpha-plan" :
@@ -481,6 +500,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
               initialAssignment={initial}
               onResetProof={() => { setProof(undefined); setFeedback(null); }}
               hasStepUpProof={!!proof}
+              personalQuota={personalQuota}
               entitlements={projection.entitlements}
               lastQuotaCheck={lastQuotaCheck}
               auditLog={projection.audit_log ?? []}

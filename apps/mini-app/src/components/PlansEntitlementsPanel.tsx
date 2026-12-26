@@ -54,6 +54,7 @@ export interface PortalAuditView {
 }
 
 export interface PlansEntitlementsPanelProps {
+  readonly personalQuota?: { readonly used: number; readonly max: number } | undefined;
   readonly locale: "ru" | "en";
   readonly busy: boolean;
   readonly canCheckQuota: boolean;
@@ -225,6 +226,7 @@ export function PlansEntitlementsPanel({
   busy,
   canCheckQuota, canManagePlan,
   hasStepUpProof,
+  personalQuota,
   entitlements,
   lastQuotaCheck,
   auditLog,
@@ -278,7 +280,6 @@ export function PlansEntitlementsPanel({
       {entitlements ? (
         <div className="stack-xs">
           <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.usageHeading}</h3>
-          <p className="muted">{ru ? "Лимит проектов недоступен в данных тарифа." : "Project limit unavailable in plan data."}</p>
           <div
             className="protection-table-wrap"
             style={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}
@@ -333,6 +334,20 @@ export function PlansEntitlementsPanel({
           </details>
         </div>
       ) : null}
+
+      {personalQuota && <section className="stack-xs" data-testid="plans-personal-project-quota">
+        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>
+          {ru ? "Ваш личный лимит проектов" : "Your personal project limit"}
+        </h3>
+        <p role="status" style={{ margin: 0 }}>
+          {ru ? `Проекты, которыми вы владеете · ${personalQuota.used} из ${personalQuota.max}.`
+            : `Projects you own · ${personalQuota.used} of ${personalQuota.max}.`}{" "}
+          {personalQuota.used >= personalQuota.max
+            ? (ru ? "Лимит исчерпан." : "Limit reached.")
+            : (ru ? `Осталось мест: ${personalQuota.max - personalQuota.used}.`
+              : `Remaining slots: ${personalQuota.max - personalQuota.used}.`)}
+        </p>
+      </section>}
 
       {canCheckQuota && entitlements && <section className="stack-sm">
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.quotaHeading}</h3>
