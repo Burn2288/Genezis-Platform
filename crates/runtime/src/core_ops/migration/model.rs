@@ -568,9 +568,27 @@ pub(crate) struct FtMigrationChoice {
     pub(crate) opted_in: bool,
 }
 
+/// Private delivery record for a single explicit request, separate from list membership.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FtNotice {
+    pub(crate) coordinates: crate::event_inbox::shared::IngressCoordinates,
+    pub(crate) migration_id: String,
+    pub(crate) subject_id: String,
+    pub(crate) plan_version: u64,
+    pub(crate) update_id: i64,
+    pub(crate) sent_at: i64,
+    pub(crate) reserved_at: i64,
+    pub(crate) attempted_at: Option<i64>,
+    pub(crate) confirmed_at: Option<i64>,
+    pub(crate) message_id: Option<i64>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct MigrationState {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) ft_notices: BTreeMap<String, FtNotice>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) ft_choices: BTreeMap<String, FtMigrationChoice>,
     /// Keyed by `candidate_id`.
@@ -809,6 +827,52 @@ pub fn seed_dev32_fixtures(migration: &mut MigrationState, now_secs: i64) -> boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ft_migration_notices_legacy_and_roundtrip() {
+        let mut state: MigrationState = serde_json::from_str(r#"{"ft_choices":{}}"#).unwrap();
+        assert!(state.ft_notices.is_empty());
+        assert!(serde_json::to_value(&state).unwrap().get("ft_notices").is_none());
+
+        let mut notice = FtNotice {
+            coordinates: crate::event_inbox::shared::IngressCoordinates {
+                bot_id: "101".into(),
+                project_id: "ft-project-1".into(),
+                binding_id: "binding-1".into(),
+                binding_version: 2,
+                binding_epoch: 3,
+                credential_epoch: 4,
+                custody_receipt_id: "receipt-1".into(),
+                resource_id: "resource-1".into(),
+                resource_version: 5,
+                provider_chat_id: "-100123".into(),
+            },
+            subject_id: "subj-tg-42".into(),
+            migration_id: "plan-1".into(),
+            plan_version: 2,
+            update_id: 18,
+            sent_at: 100,
+            reserved_at: 101,
+            attempted_at: None,
+            confirmed_at: None,
+            message_id: None,
+        };
+        for (attempt, confirmation, message) in [
+            (None, None, None),
+            (Some(102), None, None),
+            (Some(102), Some(103), Some(19)),
+        ] {
+            notice.attempted_at = attempt;
+            notice.confirmed_at = confirmation;
+            notice.message_id = message;
+            state.ft_notices.insert("request".into(), notice.clone());
+            let saved = serde_json::to_vec(&state).unwrap();
+            assert_eq!(serde_json::from_slice::<MigrationState>(&saved).unwrap(), state);
+        }
+        let mut invalid = serde_json::to_value(&state).unwrap();
+        invalid["ft_notices"]["request"]["extra"] = true.into();
+        assert!(serde_json::from_value::<MigrationState>(invalid).is_err());
+    }
 
     #[test]
     fn ft_migration_choices_roundtrip() {
