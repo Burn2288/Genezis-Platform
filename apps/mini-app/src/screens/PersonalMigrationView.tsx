@@ -200,6 +200,16 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
+function NoticeHelp({ ru }: { ru: boolean }) {
+  return <p>{ru ? <>С даты уведомления доброволец, уже включённый в работающий план, может сам запросить
+    инструкцию командой <code>/migration_notice</code> в личном чате с подключённым ботом группы.
+    Владельцу нужно обработать входящие в разделе «Команды» группы в течение 5 минут после запроса.
+    Не более одного ответа на участника за план. Автоматической рассылки и автоматических мер нет.</>
+    : <>From the notice time, volunteers already in the running plan can request instructions by sending <code>/migration_notice</code> privately to the group’s connected bot. The owner must process incoming
+    updates in the group’s Commands section within 5 minutes of the request. At most one reply per member
+    per plan. No automatic broadcasts or enforcement.</>}</p>;
+}
+
 function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   subjectId: string;
   tenant: string; community: string; group: Group; ru: boolean;
@@ -300,6 +310,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         a private chat with the group’s connected bot. To withdraw consent, send <code>/migration_leave</code> in the same chat.</>}</p>
       <p>{ru ? "Владелец обрабатывает входящие в разделе «Команды» группы, затем обновляет список кнопкой «Обновить состояние»."
         : "The owner processes incoming updates in the group’s Commands section, then selects “Refresh status” to update the list."}</p>
+      <NoticeHelp ru={ru} />
     </details>}
     {empty ? <p role="status">{ru
       ? "Пока нет данных об участниках этой группы. Когда появятся подтверждённые участники, обновите состояние."
@@ -592,14 +603,18 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
   return <section className="card-subtle stack-xs" data-testid="plan-status">
     <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {title}</h3>
     {!terminal && phase && <strong>{phase[ru ? 0 : 1]}</strong>}
-    <p>{ru ? "Оповещение запланировано на" : "Notice scheduled for"} {date(plan.notice_at)}.
-      {" "}{ru ? "Крайний срок" : "Deadline"} · {date(plan.deadline_at)}</p>
+    <p>{ru ? "Дата уведомления" : "Notice time"} · {date(plan.notice_at)}
+      {Number.isFinite(Date.parse(plan.grace_until)) && <>
+        {" · "}{ru ? "Конец льготного периода" : "Grace period ends"} · {date(plan.grace_until)}
+      </>}
+      {" · "}{ru ? "Крайний срок" : "Deadline"} · {date(plan.deadline_at)}</p>
+    {plan.state === "RUNNING" && tenant.startsWith("ft-project-") && <NoticeHelp ru={ru} />}
     {plan.state === "PAUSED" && <p>{ru ? "Обработка на паузе. Продолжение сохранит текущую позицию."
       : "Processing is paused. Resuming keeps the current position."}</p>}
     {progress && <div data-testid="migration-progress" role="status">
       {plan.state !== "DRAFT" && !reconciled && <p>{linked === 0 && tenant.startsWith("ft-project-") && !terminal
-        ? (ru ? "Отправка уведомлений и применение ограничений не подтверждены. Автоматическая отправка пока недоступна. Запуск или продолжение плана сами по себе не отправляют уведомления."
-          : "Notifications and restrictions are unverified. Automatic sending is unavailable. Starting or resuming the plan does not send notices.")
+        ? (ru ? "Отправка уведомлений и применение ограничений не подтверждены."
+          : "Notifications and restrictions are unverified.")
         : (ru ? "Результат не подтверждён для всего плана. Проверьте операции по участникам."
           : "The overall outcome is unverified. Check individual member operations.")}</p>}
       {checkpoint ? <>
