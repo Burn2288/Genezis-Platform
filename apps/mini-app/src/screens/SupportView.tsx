@@ -329,6 +329,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
   const ru = locale === "ru";
   const text = personalCopy[locale];
   const [page, setPage] = useState<QueuePage>();
+  const [expandedId, setExpandedId] = useState<string>();
   function staffLabel(id: string) {
     if (id === viewer) return ru ? "Вы" : "You";
     const telegram = /^subj-tg-([1-9][0-9]{0,15})$/.exec(id);
@@ -426,6 +427,14 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
           !Array.isArray(result.tickets) || !result.tickets.every(t => t.tenant_id === tenant &&
             t.community_id === community && Number.isSafeInteger(t.version) && t.version > 0)) throw new Error();
       setPage(result);
+      if (ticket && action) {
+        const updated = result.tickets.find(row => row.ticket_id === ticket.ticket_id);
+        setExpandedId(updated?.ticket_id);
+        if (updated) {
+          if (state && state !== updated.state) setState("");
+          if (assigned && (assigned === "yes") !== Boolean(updated.assignee_id)) setAssigned("");
+        }
+      }
       if (conflict && ticket && action?.kind === "review") {
         const current = result.tickets.find(t => t.ticket_id === ticket.ticket_id &&
           t.author_subject_id === ticket.author_subject_id && t.restriction_id === ticket.restriction_id &&
@@ -499,8 +508,66 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
         const basis = t.review_basis;
         const review = draft?.id === t.ticket_id ? draft : undefined;
         const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
-        return <article key={t.ticket_id} style={{minWidth:0}}>
-          <h3>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</h3>
+        const expanded = expandedId === t.ticket_id;
+        return <details key={t.ticket_id} open={expanded} style={{minWidth:0}}>
+          <summary style={{cursor:"pointer", paddingBlock:12}} onClick={event => {
+            event.preventDefault();
+            setExpandedId(expanded ? undefined : t.ticket_id);
+          }}>
+            <strong>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</strong><br />
+            <small>{text.states.get(t.state) ?? text.unknown} · {ru ? "Ответственный" : "Assignee"} · {" "}
+              {t.assignee_id ? staffLabel(t.assignee_id) : (ru ? "Не назначен" : "Unassigned")}</small>
+          </summary>
+          <small>{formatTime(t.created_at, locale, zone)}
+            {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
+          {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
+          <p>{t.body}</p>
+          {t.messages.some(m => m.visibility === "PUBLIC" ||
+            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)) &&
+            <h4>{ru ? "Переписка" : "Conversation"}</h4>}
+          {t.messages.filter(m => m.visibility === "PUBLIC" ||
+            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
+            <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>
+              <small>{m.author_subject_id === viewer ? (ru ? "Вы" : "You")
+                : m.author_subject_id === t.author_subject_id ? (ru ? "Автор обращения" : "Requester")
+                : (ru ? "Сотрудник" : "Staff")} · {formatTime(m.created_at, locale, zone)}</small><br />
+              <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
+                (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
+            </p>)}
+          {t.state === "CLOSED" && <p>{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
+          {t.author_subject_id !== viewer && (["PUBLIC","INTERNAL"] as const).map(visibility => {
+            const note = visibility === "INTERNAL";
+            if ((note ? t.can_note : t.can_reply) !== true) return null;
+            const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
+              : (ru ? "Ответ автору" : "Public reply");
+            return <form key={visibility} onSubmit={e => {
+              e.preventDefault();
+              const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
+              if (body) void refresh(t, {kind:"reply", visibility, body});
+            }}>
+              <label>{label}
+                <textarea style={field} name="body" disabled={disabled} required maxLength={2048} />
+              </label>
+              <button className="at-link" disabled={disabled}>{note
+                ? (ru ? "Сохранить только для команды" : "Save for team only")
+                : (ru ? "Ответить автору" : "Reply to author")}</button>
+            </form>;
+          })}
+          {((t.state === "CLOSED" && t.can_reopen === true) ||
+            (t.state !== "CLOSED" && t.can_close === true)) &&
+            <form onSubmit={event => {
+              event.preventDefault();
+              const value = String(new FormData(event.currentTarget).get("outcome") ?? "").trim();
+              if (value) void refresh(t, t.state === "CLOSED"
+                ? {kind:"reopen", body:value} : {kind:"close", note:value});
+            }}>
+              <label>{t.state === "CLOSED" ? text.whyReopen :
+                (ru ? "Итог для автора обращения" : "Outcome for the author")}
+                <textarea name="outcome" style={field} disabled={disabled} required maxLength={2048} />
+              </label>
+              <button className="at-link" disabled={disabled}>{t.state === "CLOSED" ? text.reopen :
+                (ru ? "Сохранить итог и закрыть" : "Save outcome and close")}</button>
+            </form>}
           {appealResult(t, ru)}
           {t.author_subject_id !== viewer && Array.isArray(t.diagnostic_operations) &&
             t.linked_diagnostics?.filter(d => d.visibility === "OP_REDACTED").map(d =>
@@ -548,57 +615,6 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Сохранить решение" : "Save decision"}</button>
             </form>}
-          <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale, zone)}
-            {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
-          <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id ? staffLabel(t.assignee_id) : (ru ? "Не назначен" : "Unassigned")}</p>
-          {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
-          <p>{t.body}</p>
-          {t.messages.some(m => m.visibility === "PUBLIC" ||
-            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)) &&
-            <h4>{ru ? "Переписка" : "Conversation"}</h4>}
-          {t.messages.filter(m => m.visibility === "PUBLIC" ||
-            (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
-            <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>
-              <small>{m.author_subject_id === viewer ? (ru ? "Вы" : "You")
-                : m.author_subject_id === t.author_subject_id ? (ru ? "Автор обращения" : "Requester")
-                : (ru ? "Сотрудник" : "Staff")} · {formatTime(m.created_at, locale, zone)}</small><br />
-              <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
-                (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
-            </p>)}
-          {t.state === "CLOSED" && <p>{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
-          {((t.state === "CLOSED" && t.can_reopen === true) ||
-            (t.state !== "CLOSED" && t.can_close === true)) &&
-            <form onSubmit={event => {
-              event.preventDefault();
-              const value = String(new FormData(event.currentTarget).get("outcome") ?? "").trim();
-              if (value) void refresh(t, t.state === "CLOSED"
-                ? {kind:"reopen", body:value} : {kind:"close", note:value});
-            }}>
-              <label>{t.state === "CLOSED" ? text.whyReopen :
-                (ru ? "Итог для автора обращения" : "Outcome for the author")}
-                <textarea name="outcome" style={field} disabled={disabled} required maxLength={2048} />
-              </label>
-              <button className="at-link" disabled={disabled}>{t.state === "CLOSED" ? text.reopen :
-                (ru ? "Сохранить итог и закрыть" : "Save outcome and close")}</button>
-            </form>}
-          {t.author_subject_id !== viewer && (["PUBLIC","INTERNAL"] as const).map(visibility => {
-            const note = visibility === "INTERNAL";
-            if ((note ? t.can_note : t.can_reply) !== true) return null;
-            const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
-              : (ru ? "Ответ автору" : "Public reply");
-            return <form key={visibility} onSubmit={e => {
-              e.preventDefault();
-              const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
-              if (body) void refresh(t, {kind:"reply", visibility, body});
-            }}>
-              <label>{label}
-                <textarea style={field} name="body" disabled={disabled} required maxLength={2048} />
-              </label>
-              <button className="at-link" disabled={disabled}>{note
-                ? (ru ? "Сохранить только для команды" : "Save for team only")
-                : (ru ? "Ответить автору" : "Reply to author")}</button>
-            </form>;
-          })}
           {t.author_subject_id !== viewer && t.escalation_target === "ESCALATED" && !t.escalated_queue_id &&
             <form onSubmit={e => {
               e.preventDefault();
@@ -644,7 +660,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             </form> : page.assignees.includes(t.author_subject_id) && !t.assignee_id
               ? <p>{ru ? "Для ответа нужен другой сотрудник." : "Another staff member is needed to reply."}</p>
               : <p>{ru ? "Нет доступных кандидатов" : "No eligible candidates"}</p>)}
-        </article>;
+        </details>;
       })}
     </>}
   </section>;
@@ -1456,6 +1472,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
       >
         <h1>{text.support}</h1>
         {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
+        {projectQueue}
         <section className="at-box">
           <h2>{text.mine}</h2>
           {isOffline && (
@@ -1682,7 +1699,6 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         ) : (
           feedback && <p role="status">{feedback}</p>
         )}
-        {projectQueue}
         {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
           <SupportSchedule zone={zone} defaultTimezone={projection.support_default_timezone ?? props.defaultTimezone} editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
