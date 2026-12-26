@@ -329,6 +329,11 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
   const ru = locale === "ru";
   const text = personalCopy[locale];
   const [page, setPage] = useState<QueuePage>();
+  function staffLabel(id: string) {
+    if (id === viewer) return ru ? "Вы" : "You";
+    const telegram = /^subj-tg-([1-9][0-9]{0,15})$/.exec(id);
+    return telegram ? "Telegram № " + telegram[1] : id;
+  }
   const [draft, setDraft] = useState<{id:string; decision:AppealDecision; reason:string}>();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -493,7 +498,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
           ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
         const basis = t.review_basis;
         const review = draft?.id === t.ticket_id ? draft : undefined;
-        const options = page.assignees.filter(id => id !== t.assignee_id);
+        const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
         return <article key={t.ticket_id} style={{minWidth:0}}>
           <h3>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</h3>
           {appealResult(t, ru)}
@@ -545,7 +550,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             </form>}
           <small>{text.states.get(t.state) ?? text.unknown} · {formatTime(t.created_at, locale, zone)}
             {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
-          <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id || (ru ? "Не назначен" : "Unassigned")}</p>
+          <p>{ru ? "Ответственный" : "Assignee"} · {t.assignee_id ? staffLabel(t.assignee_id) : (ru ? "Не назначен" : "Unassigned")}</p>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
           <p>{t.body}</p>
           {t.messages.some(m => m.visibility === "PUBLIC" ||
@@ -554,6 +559,9 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
           {t.messages.filter(m => m.visibility === "PUBLIC" ||
             (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
             <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>
+              <small>{m.author_subject_id === viewer ? (ru ? "Вы" : "You")
+                : m.author_subject_id === t.author_subject_id ? (ru ? "Автор обращения" : "Requester")
+                : (ru ? "Сотрудник" : "Staff")} · {formatTime(m.created_at, locale, zone)}</small><br />
               <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
                 (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
             </p>)}
@@ -628,12 +636,14 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               <select name="staff" style={field} required defaultValue="" disabled={disabled}
                 aria-label={ru ? "Выберите сотрудника" : "Choose staff"}>
                 <option value="" disabled>{ru ? "Выберите сотрудника" : "Choose staff"}</option>
-                {options.map(id => <option key={id}>{id}</option>)}
+                {options.map(id => <option key={id} value={id}>{staffLabel(id)}</option>)}
               </select>
               <button className="at-link" disabled={disabled} data-testid="ticket-assign-btn">
                 {t.assignee_id ? (ru ? "Сменить ответственного" : "Reassign") : (ru ? "Назначить" : "Assign")}
               </button>
-            </form> : <p>{ru ? "Нет доступных кандидатов" : "No eligible candidates"}</p>)}
+            </form> : page.assignees.includes(t.author_subject_id) && !t.assignee_id
+              ? <p>{ru ? "Для ответа нужен другой сотрудник." : "Another staff member is needed to reply."}</p>
+              : <p>{ru ? "Нет доступных кандидатов" : "No eligible candidates"}</p>)}
         </article>;
       })}
     </>}

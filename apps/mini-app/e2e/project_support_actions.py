@@ -73,7 +73,10 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                            spaces=[dict(kind='personal'), dict(kind='platform')]))
         if 'FT.projects' in path:
             assert route.request.post_data_json == dict(op='list')
-            return ok(dict(version=1, selected_project_id=tenant, projects=[project(tenant, community)]))
+            selected = project(tenant, community)
+            if personal:
+                selected.update(connection_assurance='DEVICE_ED25519_V1', authority_version=1, project_session_linked=True)
+            return ok(dict(version=1, selected_project_id=tenant, projects=[selected]))
         if 'home.context' in path:
             return ok(dict(subject_id='private-user', active_project_id=tenant, active_community_id=community,
                            projects=[dict(project_id=tenant, community_id=community, name='Читатели',
@@ -147,7 +150,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
                 if path.endswith('.list.v1'):
                     assert data == dict(view='QUEUE', community_id=community)
                     return ok(dict(tenant_id=tenant, community_id=community, tickets=tickets,
-                                   assignees=candidates, view='QUEUE'))
+                               assignees=candidates + ([row['author_subject_id']] if '--assignees' in sys.argv and candidates else []), view='QUEUE'))
                 assert q['expected_version'] == row['version'] and q['idempotency_key']
                 if path.endswith('.link_diagnostic.v1'):
                     assert data == dict(ticket_id='case1', operation_id='op-safe')
@@ -305,7 +308,7 @@ with sync_playwright() as pw, ExitStack() as cleanup:
 
         check_candidates(candidates)
         queue.get_by_role('button', name='Взять в работу').click()
-        expect(queue).to_contain_text('Ответственный · private-user')
+        expect(queue).to_contain_text('Ответственный · Вы')
         expect(queue.get_by_role('button', name='Взять в работу')).to_have_count(0)
         check_candidates(['second'])
         picker.select_option('second')
