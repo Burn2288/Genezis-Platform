@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
+import { ftRequest } from "../api/ftRequest";
+
+type Props = {
+  projectId: string;
+  subjectId: string;
+  locale: "ru" | "en";
+  onChanged: () => Promise<void>;
+};
+
+const command = "FT.projects.access.v1";
+type Challenge = Awaited<ReturnType<typeof confirmDevice>>;
+
+export function LegacyAccess({ projectId, subjectId, locale, onChanged }: Props) {
+  if (!projectId || !subjectId) return null;
+  return <Offer key={JSON.stringify([projectId, subjectId])}
+    projectId={projectId} subjectId={subjectId} locale={locale} onChanged={onChanged} />;
+}
+
+function Offer({ projectId, subjectId, locale, onChanged }: Props) {
+  const ru = locale === "ru";
+  const [version, setVersion] = useState<number>();
+  const [pending, setPending] = useState<Challenge>();
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState("");
+  const [refreshOnly, setRefreshOnly] = useState<"updated" | "unknown">();
+  const current = useRef<AbortController | null>(null);
+  const running = useRef(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    current.current = controller;
+    const { signal } = controller;
+    void ftRequest<{ available: boolean; version?: number }>("projects", {
+      op: "access_offer", project_id: projectId,
+    }, signal).then(offer => {
+      if (!signal.aborted && offer.available === true && typeof offer.version === "number" &&
+          Number.isSafeInteger(offer.version) && offer.version > 0) setVersion(offer.version);
+    }).catch(() => { /* An unverified offer must stay hidden. */ });
+    return () => {
+      controller.abort();
+      current.current = null;
+    };
+  }, [projectId]);
+
+  useEffect(() => {
+    if (!pending || busy) return;
+    const timer = window.setTimeout(() => {
+      setPending(undefined);
+      fail(ru ? "Время подтверждения истекло. Начните заново." : "Confirmation expired. Start again.");
+    }, Math.max(0, pending.expires - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [pending, busy, ru]);
+
+  async function run() {
+    const signal = current.current?.signal;
+    if (!signal || signal.aborted || !version || running.current) return;
+    running.current = true;
+    wait(true);
+    fail("");
+    let sent = refreshOnly === "unknown";
+    let updated = refreshOnly === "updated";
+    try {
+      if (!refreshOnly) {
+        const request = { project_id: projectId, expected_version: version };
+        if (!pending) {
+          const device = await prepareDevice(subjectId, projectId);
+          if (signal.aborted) return;
+          const challenge = device.saved && await confirmDevice(device, command, request);
+          if (signal.aborted) return;
+          if (!challenge || challenge.enrolling) {
+            fail(ru ? "Откройте проект в ранее привязанном браузере." : "Use the browser previously linked to this project.");
+            return;
+          }
+          setPending(challenge);
+          return;
+        }
+        setPending(undefined);
+        const proofId = await proveDevice(pending.device, command, request,
+          pending.challenge, pending.expires, () => !signal.aborted);
+        if (signal.aborted) return;
+        sent = true;
+        const result = await ftRequest<{ updated: boolean }>("projects", {
+          op: "upgrade_access", ...request, proof_id: proofId,
+        }, signal);
+        if (signal.aborted) return;
+        if (result.updated !== true) throw Error();
+        updated = true;
+      }
+      await onChanged();
+      if (!signal.aborted) setVersion(undefined);
+    } catch {
+      if (signal.aborted) return;
+      setPending(undefined);
+      if (updated || sent) setRefreshOnly(updated ? "updated" : "unknown");
+      fail(updated
+        ? (ru ? "Доступ обновлён. Загрузите проект заново." : "Access updated. Reload the project.")
+        : sent
+          ? (ru ? "Результат неизвестен. Обновите данные проекта." : "Result unknown. Reload the project.")
+          : (ru ? "Не удалось подтвердить действие. Проверьте устройство и версию проекта."
+            : "Could not confirm. Check your device and project version."));
+    } finally {
+      running.current = false;
+      if (!signal.aborted) wait(false);
+    }
+  }
+
+  if (!version) return null;
+  return <section className="at-box stack-sm">
+    {!refreshOnly && <p>{ru
+      ? "Обновление откроет только очередь заявок, принятие решений и управление доступами. Закрытые ответы останутся скрыты."
+      : "This enables only the application queue, decisions and access management. Private answers stay hidden."}</p>}
+    {error && <p role="alert">{error}</p>}
+    <button type="button" disabled={busy} onClick={() => void run()}>
+      {busy ? (ru ? "Проверяем…" : "Checking…")
+        : refreshOnly ? (ru ? "Обновить данные проекта" : "Reload project")
+        : pending ? (ru ? "Подтвердить на устройстве" : "Confirm on device")
+        : (ru ? "Обновить доступ проекта" : "Update project access")}
+    </button>
+    {pending && <button type="button" disabled={busy} onClick={() => setPending(undefined)}>
+      {ru ? "Отмена" : "Cancel"}
+    </button>}
+  </section>;
+}
