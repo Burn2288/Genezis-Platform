@@ -227,7 +227,9 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
       <PersonalHelp
         contacts={props.supportContacts} userTimezone={props.userTimezone} defaultTimezone={props.defaultTimezone}
         openProjects={props.openProjects}
-        retry={() => void home.refreshHome()}
+        retry={home.lastError || home.activeProject || home.homeContext?.active_project_id
+          ? () => void home.refreshHome()
+          : undefined}
       />
     );
   return (
