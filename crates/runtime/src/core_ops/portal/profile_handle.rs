@@ -2578,3 +2578,6 @@ mod tests {
 pub(crate) mod exports;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod registry;
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod deletion;
