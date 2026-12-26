@@ -186,6 +186,11 @@ function Editor({
   }: { name: string; reply: string; version: number; buttons?: string[] } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
+  const [creating, setCreating] = useState(false);
+  const replyField = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (version) replyField.current?.focus();
+  }, [version]);
   const greeting = name === welcome;
   const keyword = name.startsWith(keywordPrefix);
   const [deleting, confirmDelete] = useState("");
@@ -218,7 +223,7 @@ function Editor({
       set(view);
       if (q.op === "list" && !initial) watch.refreshed();
       if (q.op !== "list") {
-        if (q.op === "save") write("");
+        if (q.op === "save") { write(""); setCreating(false); }
         if (q.name === welcome) {
           notify(({ save: "Приветствие сохранено.", enable: "Приветствие включено.",
             disable: "Приветствие отключено.", delete: "Приветствие удалено." })[q.op]);
@@ -276,21 +281,22 @@ function Editor({
     <>
       <section className="at-box ft-command">
         <h2>Команды и ответы</h2>
+        {watch.message && <p role="alert">{watch.message}</p>}
+        {busy && <p role="status">Проверяем данные…</p>}
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {data && <small role="status">
+          Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
+          {watch.running && " · Идёт проверка"}
+        </small>}
         {observable && data && !watch.running && <>
           <button type="button" disabled={busy || watch.needsRefresh}
             onClick={() => { if (!flight.current) void watch.start(true); }}>
             {ru ? "Обработать одно обновление" : "Process one update"}
           </button>
-          <small>{ru
-            ? "Бот может ответить на команду или личный запрос инструкции. Порядок задаёт Telegram."
-            : "The bot may reply to a command or a private request for instructions, in Telegram queue order."}</small>
         </>}
         {enabled && observable && (
           <>
-            <p>
-              Бот может отвечать на команды и ключевые слова и приветствовать новых участников выбранной группы.
-              Проверка каждые 5 секунд, пока экран открыт.
-            </p>
             {watch.running ? (
               <button disabled={watch.stopping} onClick={watch.stop}>
                 {watch.stopping
@@ -315,13 +321,23 @@ function Editor({
             правами администратора.
           </p>
         )}
-        {watch.message && <p role="alert">{watch.message}</p>}
-        {busy && <p role="status">Проверяем данные…</p>}
-        {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
         <button disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
+        {observable && data && (
+          <details>
+            <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+              {ru ? "Как работает наблюдение" : "How monitoring works"}
+            </summary>
+            <small>{ru
+              ? "Бот может ответить на команду или личный запрос инструкции. Порядок задаёт Telegram."
+              : "The bot may reply to a command or a private request for instructions, in Telegram queue order."}</small>
+            <p>
+              Бот может отвечать на команды и ключевые слова и приветствовать новых участников выбранной группы.
+              Проверка каждые 5 секунд, пока экран открыт.
+            </p>
+          </details>
+        )}
         {data && !data.commands.length && (
           <p>Команд пока нет. Новую команду нужно включить после сохранения.</p>
         )}
@@ -381,7 +397,12 @@ function Editor({
           </article>
         ))}
       </section>
-      {data && (
+      {data && !draft && (
+        <button type="button" aria-expanded={creating} onClick={() => setCreating(!creating)}>
+          {creating ? (ru ? "Свернуть форму" : "Collapse form") : (ru ? "Создать команду" : "Create command")}
+        </button>
+      )}
+      {data && (creating || !!draft) && (
         <form
           className="at-box ft-command"
           onSubmit={(e) => {
@@ -444,6 +465,7 @@ function Editor({
           <label>
             Ответ бота
             <textarea
+              ref={replyField}
               disabled={busy}
               rows={4}
               value={reply}
@@ -511,7 +533,7 @@ function Editor({
             {greeting ? "Сохранить приветствие" : keyword ? "Сохранить автоответ" : "Сохранить команду"}
           </button>
           {draft && (
-            <button type="button" disabled={busy} onClick={() => write("")}>
+            <button type="button" disabled={busy} onClick={() => { write(""); setCreating(false); }}>
               Сбросить черновик
             </button>
           )}
