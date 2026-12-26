@@ -537,6 +537,12 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   ].filter(field => !changed && field.checked && field.value?.trim());
   const fields = selection.map(field => field.key);
   const audienceLabel = audience === "PUBLIC" ? everyone : community;
+  const published = profile && !profile.deleted && !profile.deleted_at &&
+    (profile.visibility === "PUBLIC" || profile.visibility === "COMMUNITY") &&
+    Array.isArray(profile.published_fields)
+    ? (["display_name", "bio"] as const).filter(key =>
+        profile.published_fields.includes(key) && profile[key]?.trim())
+    : [];
   const shared = profile?.published_fields
     .map((field) => {
       if (field === "display_name") return nameLabel;
@@ -559,6 +565,22 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               ? "Видно только вам"
               : "Only you can see this profile"}
       </p>
+      {!props.privacyOnly && profile && published.length > 0 && (
+        <details data-testid="profile-saved-publication" style={{ overflowWrap: "anywhere" }}>
+          <summary style={{ paddingBlock: 12 }}>
+            {ru ? "Моя публикация" : "My publication"}
+          </summary>
+          <strong>{ru ? "Аудитория" : "Audience"} · {profile.visibility === "PUBLIC" ? everyone : community}</strong>
+          <dl className="stack-xs">
+            {published.map(key => (
+              <div key={key}>
+                <dt className="text-sm">{key === "display_name" ? nameLabel : bioLabel}</dt>
+                <dd dir="auto" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{profile[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       {props.privacyOnly && !profile && (
         <p>{ru ? "Создайте профиль в разделе «Данные профиля и имя»."
           : "Create a profile in Profile details and handle."}</p>
