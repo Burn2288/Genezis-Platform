@@ -48,7 +48,7 @@ pub(crate) fn admit_export(
     Ok(())
 }
 
-fn effective(
+pub(super) fn effective(
     state: &MfaState,
     tenant: &str,
     now: i64,

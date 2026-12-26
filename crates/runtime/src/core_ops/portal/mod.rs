@@ -1070,7 +1070,7 @@ pub(crate) fn dispatch_portal_contract(
             plans::handle_entitlements_read(&state.authority, &state.portal, ctx, req_val)
         }
         "CR-19.plan.quota.check.v1" => {
-            plans::handle_plan_quota_check(&state.authority, &mut state.portal, ctx, req_val)
+            plans::handle_plan_quota_check(state, ctx, req_val)
         }
         "CR-19.plan.change.v1" => plans::handle_plan_change(
             &state.authority,

@@ -354,8 +354,7 @@ pub fn handle_entitlements_read(
 
 /// `CR-19.plan.quota.check.v1` handler (requires `PortalPlanRead`; fail-closed `403 QUOTA_EXCEEDED`).
 pub fn handle_plan_quota_check(
-    authority: &AuthorityState,
-    portal: &mut PortalState,
+    state: &mut crate::mfa::MfaState,
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
@@ -401,8 +400,8 @@ pub fn handle_plan_quota_check(
 
     let (tenant_id, _resource_id) = req.scope.require_tenant_scope()?;
     authz::require_session_portal_capability(
-        authority,
-        portal,
+        &state.authority,
+        &state.portal,
         ctx,
         &tenant_id,
         PortalCapability::PortalPlanRead,
@@ -410,12 +409,15 @@ pub fn handle_plan_quota_check(
 
     // When `consume == false`, perform a strictly read-only check without mutating state.
     if !req.input.consume {
-        let plan_snapshot = portal
-            .plans
-            .get(&tenant_id)
-            .cloned()
-            .unwrap_or_else(|| default_tenant_plan(&tenant_id, ctx.now_secs));
-        let limits = plan_snapshot.tier.limits();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let (plan_snapshot, limits) = ft::effective(state, &tenant_id, ctx.now_secs)?;
+        #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+        let (plan_snapshot, limits) = {
+            let plan = state.portal.plans.get(&tenant_id).cloned()
+                .unwrap_or_else(|| default_tenant_plan(&tenant_id, ctx.now_secs));
+            let limits = plan.tier.limits();
+            (plan, limits)
+        };
         let (used, limit) = match quota_kind {
             QuotaKind::Rules => (plan_snapshot.rules_used, limits.max_rules),
             QuotaKind::Resources => (plan_snapshot.resources_used, limits.max_resources),
@@ -443,7 +445,7 @@ pub fn handle_plan_quota_check(
             "entitlement_grants_admin_rights": false,
             "billing_payments_enabled": false,
             "version": plan_snapshot.version,
-            "state_version": portal.version.max(1),
+            "state_version": state.portal.version.max(1),
         });
         return Ok(PortalOutcome::read_only(wrap_ok(
             &req.request_id,
@@ -452,6 +454,7 @@ pub fn handle_plan_quota_check(
         )));
     }
 
+    let portal = &mut state.portal;
     // Mutating consume path: requires valid idempotency_key.
     let idem_key = req
         .idempotency_key
@@ -1021,6 +1024,55 @@ mod tests {
         }
     }
 
+    fn check_seeded_quota(
+        authority: &AuthorityState,
+        portal: &mut PortalState,
+        ctx: &PortalContext<'_>,
+        req: &Value,
+    ) -> Result<PortalOutcome, PortalError> {
+        let mut state = crate::mfa::MfaState::default();
+        state.authority = authority.clone();
+        state.portal = portal.clone();
+        let result = handle_plan_quota_check(&mut state, ctx, req);
+        *portal = state.portal;
+        result
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft_export_probe_matches_snapshot_and_resets_next_utc_day() {
+        use crate::privacy::{
+            model::{ExportJob, ExportJobState, PrivacyScope},
+            register::DataPurpose,
+        };
+        let mut state = crate::mfa::MfaState::default();
+        (state.authority, _, _, state.portal) = seeded();
+        let tenant = "proj-alpha";
+        state.privacy.export_jobs.insert("job".into(), ExportJob {
+            id: "job".into(), version: 1,
+            scope: PrivacyScope::Tenant { tenant_id: tenant.into() },
+            subject_id: MEMBER_ID.into(), from_ts: NOW - 1, to_ts: NOW,
+            purpose: DataPurpose::SubmissionProcessing, state: ExportJobState::Queued,
+            artifact_rel_path: None, artifact_sha256: None, expires_at: None,
+            failure_code: None, privacy_epoch_at_build: 0, created_at: NOW, updated_at: NOW,
+            idempotency_key: "idem-job".into(), request_digest: "digest".into(),
+        });
+        let req = json!({
+            "request_id": "req-export-probe",
+            "scope": { "kind": "TENANT", "tenant_id": tenant },
+            "input": { "quota_kind": "exports", "delta": 1, "consume": false }
+        });
+        let ctx = make_ctx(MEMBER_ID, "STANDARD", NOW);
+        assert_eq!(ft::snapshot(&state, tenant, NOW).unwrap()["exports_used"], 1);
+        let err = handle_plan_quota_check(&mut state, &ctx, &req).unwrap_err();
+        assert_eq!(err.code, "QUOTA_EXCEEDED");
+        assert_eq!(err.field_errors[0].reason, "remaining=0,limit=1,used=1");
+        let next = make_ctx(MEMBER_ID, "STANDARD", (NOW.div_euclid(86400) + 1) * 86400);
+        let out = handle_plan_quota_check(&mut state, &next, &req).unwrap();
+        assert!(!out.mutated);
+        assert_eq!(out.envelope["result"]["used"], 0);
+    }
+
     #[test]
     fn entitlements_read_and_quota_check_enforce_limits_and_never_grant_admin_rights() {
         let (authority, _, _, mut portal) = seeded();
@@ -1059,7 +1111,7 @@ mod tests {
             "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
             "input": { "quota_kind": "rules", "delta": 2, "consume": false }
         });
-        let probe_out = handle_plan_quota_check(&authority, &mut portal, &member_ctx, &probe_req)
+        let probe_out = check_seeded_quota(&authority, &mut portal, &member_ctx, &probe_req)
             .expect("probe within limit ok");
         assert!(!probe_out.mutated);
         assert_eq!(probe_out.envelope["result"]["allowed"], true);
@@ -1082,7 +1134,7 @@ mod tests {
         });
         let caps_before = portal.capabilities.clone();
         let consume_out =
-            handle_plan_quota_check(&authority, &mut portal, &member_ctx, &consume_req)
+            check_seeded_quota(&authority, &mut portal, &member_ctx, &consume_req)
                 .expect("consume 2 rules ok");
         assert!(consume_out.mutated);
         assert_eq!(consume_out.envelope["result"]["used"], 2);
@@ -1096,7 +1148,7 @@ mod tests {
 
         // Replay with same idempotency key returns cached read-only result.
         let replay_out =
-            handle_plan_quota_check(&authority, &mut portal, &member_ctx, &consume_req)
+            check_seeded_quota(&authority, &mut portal, &member_ctx, &consume_req)
                 .expect("idempotent replay ok");
         assert!(!replay_out.mutated);
         assert_eq!(portal.plans["proj-alpha"].rules_used, 2);
@@ -1110,7 +1162,7 @@ mod tests {
             "expected_version": 2
         });
         let exceed_err =
-            handle_plan_quota_check(&authority, &mut portal, &member_ctx, &exceed_req)
+            check_seeded_quota(&authority, &mut portal, &member_ctx, &exceed_req)
                 .expect_err("quota exceeded must fail closed");
         assert_eq!(exceed_err.status, 403);
         assert_eq!(exceed_err.code, "QUOTA_EXCEEDED");
@@ -1123,7 +1175,7 @@ mod tests {
             "input": { "quota_kind": "invalid", "delta": 1, "consume": false }
         });
         assert_eq!(
-            handle_plan_quota_check(&authority, &mut portal, &member_ctx, &bad_kind)
+            check_seeded_quota(&authority, &mut portal, &member_ctx, &bad_kind)
                 .expect_err("invalid kind 400")
                 .status,
             400
@@ -1134,7 +1186,7 @@ mod tests {
             "input": { "quota_kind": "rules", "delta": 0, "consume": false }
         });
         assert_eq!(
-            handle_plan_quota_check(&authority, &mut portal, &member_ctx, &bad_delta)
+            check_seeded_quota(&authority, &mut portal, &member_ctx, &bad_delta)
                 .expect_err("delta 0 -> 400")
                 .status,
             400
@@ -1156,7 +1208,7 @@ mod tests {
             "idempotency_key": "idem-fill-free",
             "expected_version": 1
         });
-        handle_plan_quota_check(&authority, &mut portal, &owner_ctx, &consume_req)
+        check_seeded_quota(&authority, &mut portal, &owner_ctx, &consume_req)
             .expect("fill free quota");
 
         // 1. Moderator lacks PortalPlanManage -> 403 FORBIDDEN.
@@ -1285,7 +1337,7 @@ mod tests {
             "idempotency_key": "idem-pro-rules",
             "expected_version": 3
         });
-        let pro_q = handle_plan_quota_check(&authority, &mut portal, &owner_ctx, &consume_pro_req)
+        let pro_q = check_seeded_quota(&authority, &mut portal, &owner_ctx, &consume_pro_req)
             .expect("PRO allows rules beyond FREE limit");
         assert_eq!(pro_q.envelope["result"]["used"], 5);
         assert_eq!(pro_q.envelope["result"]["remaining"], 15);
