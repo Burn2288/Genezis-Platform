@@ -210,8 +210,8 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
 function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
   tenant: string; community: string; subject: string; tickets: boolean; requests: boolean; ru: boolean;
 }) {
-  const [mine, setMine] = useState<{ total: number; fresh: number }>();
-  const [pending, setPending] = useState<number>();
+  const [mine, setMine] = useState<{ total: number; fresh: number } | null>();
+  const [pending, setPending] = useState<number | null>();
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -229,22 +229,36 @@ function HomeCounts({ tenant, community, subject, tickets, requests, ru }: {
             total: p.tickets.length,
             fresh: p.tickets.filter(t => t.state === "OPEN" && t.version === 1).length,
           });
-        }
-      }).catch(() => {});
+        } else if (!signal.aborted) setMine(null);
+      }).catch(() => { if (!signal.aborted) setMine(null); });
     if (requests) void readAccessProjection({ tenantId: tenant, view: "QUEUE", signal })
       .then(({ result: q }) => {
         if (!signal.aborted && q.tenant_id === tenant && q.view === "QUEUE" &&
             q.resource_id === null && Array.isArray(q.permitted_actions) &&
             q.permitted_actions.includes("access.read") && Number.isSafeInteger(q.counts?.pending) &&
             q.counts.pending >= 0) setPending(q.counts.pending);
-      }).catch(() => {});
+        else if (!signal.aborted) setPending(null);
+      }).catch(() => { if (!signal.aborted) setPending(null); });
     return () => controller.abort();
   }, [tenant, community, subject, tickets, requests]);
+  // Keep the same rows and wrapping while independent reads settle. The
+  // label may wrap on narrow screens, but the value always has the same slot.
+  const count = (label: string, value: number | null | undefined) => {
+    const loading = value === undefined;
+    const text = value == null
+      ? loading ? (ru ? "Загрузка" : "Loading") : (ru ? "Нет данных" : "Unavailable")
+      : String(value);
+    return <small aria-busy={loading}>
+      {label} <bdi style={{ display: "inline-block", width: "6ch", whiteSpace: "nowrap",
+        fontVariantNumeric: "tabular-nums", verticalAlign: "bottom", overflow: "hidden", textOverflow: "ellipsis" }}
+        title={text} aria-label={text}>· {value ?? (loading ? "…" : "—")}</bdi>
+    </small>;
+  };
   return <>
-    {mine && <>
-      <small>{ru ? "Мои обращения в списке" : "My listed tickets"} · {mine.total}</small>
-      <small>{ru ? "Из них новые" : "New among them"} · {mine.fresh}</small>
+    {tickets && <>
+      {count(ru ? "Мои обращения в списке" : "My listed tickets", mine && mine.total)}
+      {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
     </>}
-    {pending !== undefined && <small>{ru ? "Заявки на рассмотрении" : "Pending requests"} · {pending}</small>}
+    {requests && count(ru ? "Заявки на рассмотрении" : "Pending requests", pending)}
   </>;
 }
