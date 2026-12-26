@@ -888,7 +888,11 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const expiry = new Date(until);
   // Presets retain the exact instant across DST changes and confirmation.
   const preset = until.endsWith("Z");
-  const validUntil = expiry.getTime() > Date.now() && expiry.getUTCFullYear() <= 9999 &&
+  function withinMuteWindow() {
+    const seconds = expiry.getTime() / 1000 - Math.floor(Date.now() / 1000);
+    return seconds >= 60 && seconds <= 30 * 86400;
+  }
+  const validUntil = withinMuteWindow() && expiry.getUTCFullYear() <= 9999 &&
     expiry.getMilliseconds() === 0 &&
     (preset || localDeadline(expiry) === (until.length === 16 ? until + ":00" : until));
   const deadlineUtc = validUntil ? expiry.toISOString().replace(".000Z", "Z") : "";
@@ -961,7 +965,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   async function apply() {
     if (!data || !card || !cause || !validReason || !validUntil ||
         !confirming || locked || running.current) return;
-    if (expiry.getTime() <= Date.now()) { confirm(false); return; }
+    if (!withinMuteWindow()) { confirm(false); return; }
     const controller = new AbortController();
     running.current = controller;
     const { signal } = controller;
@@ -975,10 +979,11 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
       if (!fresh.canRestrict || fresh.group.policy_version !== data.group.policy_version ||
           !current || current.version !== card.version || current.subject_id !== card.subject_id ||
           current.subject_id.trim() !== current.subject_id || current.source_event_id !== card.source_event_id ||
-          current.evidence_basis !== card.evidence_basis || expiry.getTime() <= Date.now()) {
+          current.evidence_basis !== card.evidence_basis) {
         setIssue("changed");
         return;
       }
+      if (!withinMuteWindow()) { confirm(false); return; }
       sent = true;
       const { result } = await applyModerationRestriction(projectId, {
         resourceId, subjectSelector: current.subject_id, cause, reason: reason.trim(), until: deadlineUtc,
@@ -1081,7 +1086,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   style={{ minWidth: 0, maxWidth: "100%" }} value={preset ? localDeadline(expiry) : until} disabled={locked || confirming}
                   onChange={e => setUntil(e.target.value)} />
               </label>
-              {!validUntil && !locked && <small>{ru ? "Укажите будущую дату и время." : "Choose a future date and time."}</small>}
+              {!validUntil && !locked && <small>{ru ? "Выберите срок от 1 минуты до 30 суток." : "Choose a duration from 1 minute to 30 days."}</small>}
               {!locked && <p role="status">{ru
                 ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
                 : "Message, media and join restriction selected. No action taken."}</p>}

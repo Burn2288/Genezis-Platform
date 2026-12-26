@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 def check(browser, dist):
     page = browser.new_page(timezone_id="Europe/Moscow", viewport=dict(width=320, height=700))
+    page.clock.set_fixed_time("2026-01-02T00:00:00Z")
     page.set_default_timeout(3500)
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
     reads, unexpected, writes, records = [], [], [], []
@@ -51,7 +52,7 @@ def check(browser, dist):
             assert body["scope"] == dict(kind="TENANT", tenant_id="project", resource_id="group")
             assert body["expected_version"] == 7 and len(reads) == 2
             assert body["input"] == dict(resource_id="group", subject_selector="member", cause="ABUSE",
-                                         until="2090-01-01T10:00:00Z", reason="Test reason")
+                                         until="2026-01-03T10:00:00Z", reason="Test reason")
             records.append(dict(id="other", version=1, tenant_id="project", resource_id="group",
                                 subject_id="member", cause="SPAM", reason="Separate", state="IN_FORCE",
                                 created_at="2026-01-01T00:00:00Z", apply_operation_id="operation-b"))
@@ -115,7 +116,7 @@ def check(browser, dist):
     get("measure-reason").fill("Test reason")
     get("measure-until").fill("2000-01-01T13:00")
     expect(review).to_be_disabled()
-    get("measure-until").fill("2090-01-01T13:00")
+    get("measure-until").fill("2026-01-03T13:00")
     review.click()
     assert not writes
     get("measure-apply").click()

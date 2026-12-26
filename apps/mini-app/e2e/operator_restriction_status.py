@@ -12,7 +12,7 @@ PROJECTION = "/v2/contracts/CR-08.moderation.projection.v1"
 TARGET = dict(project_id="ft-project-test", binding_id="b1", resource_id="r1")
 SCOPE = dict(tenant_id="ft-project-test", community_id="c", resource_id="r1")
 NOW = "2026-01-01T00:00:00Z"
-UNTIL = "2090-01-01T13:00:00Z"
+UNTIL = "2026-01-01T13:00:00Z"
 
 
 def check(browser):
@@ -21,6 +21,7 @@ def check(browser):
     # Keep the network offline while letting the app use the intercepted contracts.
     context.add_init_script("Object.defineProperty(navigator, 'onLine', {get: () => true})")
     page = context.new_page()
+    page.clock.set_fixed_time(NOW)
     page.set_default_timeout(5000)
     errors, writes, records = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -79,7 +80,7 @@ def check(browser):
                           kind="CONFIRMED_VIOLATION", evidence_basis="CONFIRMED_ABUSE_EVENT", violation_proved=True)
             effective = dict(subject_id="member", resource_id="r1", external_readback_state="UNKNOWN",
                              active_restriction_ids=[r["id"] for r in records if r["state"] == "IN_FORCE"])
-            return ok(dict(**SCOPE, resource_policy_version=7, resources=[group], signals=[signal],
+            return ok(dict(**SCOPE, resource_policy_version=7, resources=[group], signals=[] if writes else [signal],
                            permitted_actions=["moderation.read", "moderation.signals.read", "moderation.restrict"],
                            restrictions=records, effective_subjects=[effective], audit_log=[], external_facts=[],
                            moderation_version=1))
@@ -121,6 +122,10 @@ def check(browser):
     get("violation-measure").select_option("ABUSE")
     get("measure-reason").fill("Test reason")
     get("measure-until").fill("2090-01-01T13:00")
+    expect(get("measure-review")).to_be_disabled()
+    get("measure-until").fill("2026-01-01T00:00:59")
+    expect(get("measure-review")).to_be_disabled()
+    get("measure-until").fill(UNTIL[:16])
     get("measure-review").click()
     get("measure-apply").click()
 
@@ -136,6 +141,7 @@ def check(browser):
         expect(status).to_contain_text(success)
 
     expect(get("measure-result")).to_contain_text("Запись ограничения проверена")
+    expect(get("violation-row")).to_have_count(0)
     verify(get("measure-result"), "apply", "Проверка в Telegram подтвердила ограничение")
     get("restriction-row").click()
     get("lift-reason").fill("Reviewed")
