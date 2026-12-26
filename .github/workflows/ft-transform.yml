@@ -17,7 +17,7 @@ jobs:
       - run: bash scripts/release/test_ft_update_db.sh
       - run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - run: |
-          cargo +1.85.0 test --locked -p genezis-runtime --lib --features ft-provisioning,ft-continuous -- core_ops::ft_projects:: core_ops::ft_commands:: core_ops::ft_connection:: core_ops::management_ops::ft_connection_tests:: core_ops::portal:: choice_only_publish_preserves_in_progress_while_rules_change_expires_policy_replaced owner_application_review_v5 cas_conflict_missing_step_up_and_step_up_replay_are_rejected
+          cargo +1.85.0 test --locked -p genezis-runtime --lib --features ft-provisioning,ft-continuous -- ft28 ft2012_warn_without_delivery_intent_never_uses_default_message restore_fails_closed_without_external_control_and_reopens_only_on_multi_target_new_gen_quorum core_ops::ft_projects:: core_ops::ft_commands:: core_ops::ft_connection:: core_ops::management_ops::ft_connection_tests:: core_ops::portal:: choice_only_publish_preserves_in_progress_while_rules_change_expires_policy_replaced owner_application_review_v5 cas_conflict_missing_step_up_and_step_up_replay_are_rejected
   core:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
