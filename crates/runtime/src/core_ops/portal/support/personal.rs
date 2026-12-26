@@ -401,7 +401,9 @@ pub(crate) fn dispatch_personal(
     if command == PROJECTION {
         out.envelope["result"]["support_contacts"] = support_contacts(state);
         out.envelope["result"]["support_default_timezone"] = json!(state.platform_settings.defaults.timezone());
-        out.envelope["result"]["project_queue_available"] = json!(available);
+        project_queue_summary(
+            &state.portal, tenant, &home.community_id, available, &mut out.envelope["result"],
+        );
         appeals::project(&state.entry, &state.portal, &ctx, &mut out.envelope["result"]);
     }
     if command == PROJECTION && can_read_hours {
@@ -412,6 +414,25 @@ pub(crate) fn dispatch_personal(
         out.envelope["result"] = schedule::project(&state.authority, &state.portal, hours, now);
     }
     Ok(out)
+}
+
+// The MY list remains author-only. Use the same project queue gate as CR-11
+// and expose only the aggregate, never other authors' messages on Home.
+fn project_queue_summary(
+    portal: &PortalState,
+    tenant: &str,
+    community: &str,
+    available: bool,
+    result: &mut Value,
+) {
+    result["project_queue_available"] = json!(available);
+    if available {
+        let fresh = portal.tickets.values().filter(|t| {
+            t.tenant_id == tenant && t.community_id == community
+                && t.state == TicketState::Open && t.version == 1
+        }).count();
+        result["project_queue_new_count"] = json!(fresh);
+    }
 }
 
 #[cfg(test)]
@@ -563,6 +584,35 @@ mod tests {
                 .is_err()
         );
         assert!(p.capabilities.is_empty());
+    }
+
+    #[test]
+    fn home_project_queue_summary_respects_scope_and_access() {
+        let mut p = PortalState::default();
+        AUTHOR.dispatch(CMD_TICKET_CREATE, &mut p, &ctx(), &create()).unwrap();
+        let original = p.tickets.values().next().unwrap().clone();
+        for id in ["another", "foreign", "elsewhere", "updated", "assigned"] {
+            let mut t = original.clone();
+            t.ticket_id = id.into();
+            t.author_subject_id = "another".into();
+            match id {
+                "foreign" => t.tenant_id = "foreign".into(),
+                "elsewhere" => t.community_id = "elsewhere".into(),
+                "updated" => t.version = 2,
+                "assigned" => t.state = TicketState::Assigned,
+                _ => {}
+            }
+            p.tickets.insert(id.into(), t);
+        }
+        let req = request(json!({"community_id":"home"}));
+        let mut out = AUTHOR.dispatch(PROJECTION, &mut p, &ctx(), &req).unwrap();
+        let result = &mut out.envelope["result"];
+        project_queue_summary(&p, AUTHOR.tenant, "home", false, result);
+        assert!(result.get("project_queue_new_count").is_none());
+        project_queue_summary(&p, AUTHOR.tenant, "home", true, result);
+        assert_eq!(result["project_queue_new_count"], 2);
+        assert_eq!(result["tickets"].as_array().unwrap().len(), 1);
+        assert_eq!(result["tickets"][0]["ticket_id"], original.ticket_id);
     }
 
     #[test]
