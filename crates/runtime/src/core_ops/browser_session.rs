@@ -2944,7 +2944,7 @@ impl BrowserSessionService {
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
         if child_id == "FT.projects.v1" && body.len() <= 16384 {
             if let Some(command) = transfer::workspace_command(body) {
-                return self.transfer_workspace(command, uow, &session, corr).await;
+                return self.transfer_workspace(command, uow, &key, &session, corr).await;
             }
         }
         if child_id == "FT.connection.v1" {
@@ -9100,6 +9100,40 @@ impl BrowserSessionService {
         Ok((owner, reviewer, factor))
     }
 
+    async fn bound_review_trust(&self,
+        uow: &mut IdentityUnitOfWork, mac_key: &[u8], state: &MfaState,
+        clock: &crate::identity::store::DbUtc,
+        owner: &crate::mfa::shared::VerifiedActor, transfer_project: Option<&str>,
+        authority: crate::identity::bootstrap_service::BootstrapSessionAuthority,
+    ) -> Result<(crate::mfa::shared::VerifiedActor, CurrentNativeStandardReviewTrust), management_ops::ManagementError> {
+        use management_ops::{ManagementError, NativeStandardReviewTrust};
+        let selected = authority.policy().eligible_reviewer(owner.subject_id(), clock.value().timestamp()).map_err(|_| ManagementError::forbidden("CURRENT_SCOPED_REVIEWER_REQUIRED"))?;
+        let reviewer_identity = selected.identity_ref.clone();
+        let reviewer_registry_id = selected.reviewer_id.clone();
+        let (_, reviewer_telegram_id, factor_id) = self.review_deployment_selectors().map_err(|e| ManagementError::unavailable(e.code()))?;
+        let handle = self.private_assurance_cookie(&reviewer_identity, owner.audience(), None, clock.value().timestamp())
+            .map_err(|e| ManagementError::unauthenticated(e.code()))?;
+        let reviewer = self.assurance_subject(uow, mac_key, &handle.0, transfer_project).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+        if transfer_project.is_some() && (owner.tenant_id() != reviewer.tenant_id()
+            || owner.tenant_id() != transfer_project) {
+            return Err(ManagementError::forbidden("TRANSFER_SCOPE_MISMATCH"));
+        }
+        let factor = state.factors.factor(&factor_id).ok_or(ManagementError::forbidden("PREPROVISIONED_REVIEWER_FACTOR_REQUIRED"))?;
+        if factor.subject != reviewer_identity || factor.audience != reviewer.audience() || factor.status != crate::mfa::factors::FactorStatus::Active {
+            return Err(ManagementError::forbidden("CURRENT_REVIEWER_FACTOR_REQUIRED"));
+        }
+        let identity = reviewer.subject_id().to_owned(); let audience = reviewer.audience().to_owned();
+        let epoch = crate::identity::principal::positive_to_pg_i64(&reviewer.epochs().identity).map_err(|_|ManagementError::forbidden("CURRENT_REVIEWER_IDENTITY_REQUIRED"))?;
+        let current: bool = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.provider_binding p JOIN dev10_identity.internal_identity i ON i.id=p.identity_id WHERE p.identity_id=$1 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND p.audience=$2 AND p.provider_subject=$3 AND i.state='ESTABLISHED' AND i.identity_epoch=$4)")
+                .bind(identity).bind(audience).bind(reviewer_telegram_id).bind(epoch).fetch_one(conn).await
+        })).await.map_err(|_| ManagementError::unavailable("CURRENT_REVIEWER_IDENTITY_UNAVAILABLE"))?;
+        if !current { return Err(ManagementError::forbidden("CONFIGURED_REVIEWER_IDENTITY_MISMATCH")); }
+        let trust = CurrentNativeStandardReviewTrust { authority, owner_session: owner.session_id().into(), reviewer_session: reviewer.session_id().into(), reviewer_identity, reviewer_registry_id, factor_id };
+        trust.ensure_current(owner, &reviewer, uow, clock).map_err(|_| ManagementError::forbidden("CURRENT_REVIEW_TRUST_REQUIRED"))?;
+        Ok((reviewer, trust))
+    }
+
     async fn handle_native_standard_assurance_contract(
         &self,
         child_id: &str,
@@ -9108,7 +9142,7 @@ impl BrowserSessionService {
         corr: &str,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         use management_ops::{
-            ManagementError, NativeStandardAssuranceCommand, NativeStandardReviewTrust,
+            ManagementError, NativeStandardAssuranceCommand,
         };
         let cookie = meta
             .session_cookie
@@ -9178,30 +9212,8 @@ impl BrowserSessionService {
             } else {
                 self.assurance_subject(&mut uow, &mac_key, cookie, transfer_project.as_deref()).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
             };
-            let selected = authority.policy().eligible_reviewer(owner.subject_id(), clock.value().timestamp()).map_err(|_| ManagementError::forbidden("CURRENT_SCOPED_REVIEWER_REQUIRED"))?;
-            let reviewer_identity = selected.identity_ref.clone();
-            let reviewer_registry_id = selected.reviewer_id.clone();
-            let (_, reviewer_telegram_id, factor_id) = self.review_deployment_selectors().map_err(|e| ManagementError::unavailable(e.code()))?;
-            let handle = self.private_assurance_cookie(&reviewer_identity, owner.audience(), None, clock.value().timestamp())
-                .map_err(|e| ManagementError::unauthenticated(e.code()))?;
-            let reviewer = self.assurance_subject(&mut uow, &mac_key, &handle.0, transfer_project.as_deref()).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
-            if transfer_project.is_some() && (owner.tenant_id() != reviewer.tenant_id()
-                || owner.tenant_id() != transfer_project.as_deref()) {
-                return Err(ManagementError::forbidden("TRANSFER_SCOPE_MISMATCH"));
-            }
-            let factor = locked.state.factors.factor(&factor_id).ok_or(ManagementError::forbidden("PREPROVISIONED_REVIEWER_FACTOR_REQUIRED"))?;
-            if factor.subject != reviewer_identity || factor.audience != reviewer.audience() || factor.status != crate::mfa::factors::FactorStatus::Active {
-                return Err(ManagementError::forbidden("CURRENT_REVIEWER_FACTOR_REQUIRED"));
-            }
-            let identity = reviewer.subject_id().to_owned(); let audience = reviewer.audience().to_owned();
-            let epoch = crate::identity::principal::positive_to_pg_i64(&reviewer.epochs().identity).map_err(|_|ManagementError::forbidden("CURRENT_REVIEWER_IDENTITY_REQUIRED"))?;
-            let current: bool = uow.mfa_kernel().run(move |conn| Box::pin(async move {
-                sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dev10_identity.provider_binding p JOIN dev10_identity.internal_identity i ON i.id=p.identity_id WHERE p.identity_id=$1 AND p.provider='TELEGRAM' AND p.state='VERIFIED' AND p.audience=$2 AND p.provider_subject=$3 AND i.state='ESTABLISHED' AND i.identity_epoch=$4)")
-                    .bind(identity).bind(audience).bind(reviewer_telegram_id).bind(epoch).fetch_one(conn).await
-            })).await.map_err(|_| ManagementError::unavailable("CURRENT_REVIEWER_IDENTITY_UNAVAILABLE"))?;
-            if !current { return Err(ManagementError::forbidden("CONFIGURED_REVIEWER_IDENTITY_MISMATCH")); }
-            let trust = CurrentNativeStandardReviewTrust { authority, owner_session: owner.session_id().into(), reviewer_session: reviewer.session_id().into(), reviewer_identity, reviewer_registry_id, factor_id };
-            trust.ensure_current(&owner, &reviewer, &uow, &clock).map_err(|_| ManagementError::forbidden("CURRENT_REVIEW_TRUST_REQUIRED"))?;
+            let (reviewer, trust) = self.bound_review_trust(&mut uow, &mac_key, &locked.state,
+                &clock, &owner, transfer_project.as_deref(), authority).await?;
             let receipt = fresh_id("native-standard-assurance").map_err(|_|ManagementError::unavailable("RECEIPT_FAILED"))?;
             let detail = management_ops::apply_native_standard_assurance(&mut locked.state, &owner, &reviewer, &executing, &uow, &clock, &trust, command)?;
             let (completion, _) = mfa_store::write_op(&mut uow, locked, "live01.native.standard.assurance.v1", receipt, executing.session_id()).await.map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;
