@@ -764,8 +764,7 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
   tenantId: string; resourceId: string; operationId: string; ru: boolean;
 }) {
   const [result, show] = useState<LinkedOperationReadResult | "loading" | "unavailable" | null>(null);
-  const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  const [revision, reload] = useState(0);
   const labels = {
     QUEUED: ru ? "В очереди" : "Queued",
     RUNNING: ru ? "В работе" : "Running",
@@ -776,41 +775,51 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru }: {
     CANCELLED: ru ? "Отменена" : "Cancelled",
     SUPERSEDED: ru ? "Заменена новым решением" : "Superseded",
   };
-  async function refresh() {
-    if (request.current) return;
+  useEffect(() => {
     const controller = new AbortController();
-    request.current = controller;
     show("loading");
-    try {
-      const { result: op } = await readLinkedOperation({
-        tenantId, resourceId, operationId, signal: controller.signal,
-      });
-      if (controller.signal.aborted) return;
-      if (op.operation_id !== operationId || typeof op.state !== "string" ||
-          !Object.prototype.hasOwnProperty.call(labels, op.state) ||
-          typeof op.observed_at !== "string" || !Number.isFinite(Date.parse(op.observed_at))) {
-        show("unavailable");
-      } else show(op);
-    } catch {
-      if (!controller.signal.aborted) show("unavailable");
-    } finally {
-      request.current = null;
+    void readLinkedOperation({ tenantId, resourceId, operationId, signal: controller.signal })
+      .then(({ result: op }) => {
+        if (controller.signal.aborted) return;
+        if (op.operation_id !== operationId || typeof op.state !== "string" ||
+            !Object.prototype.hasOwnProperty.call(labels, op.state) ||
+            typeof op.observed_at !== "string" || !Number.isFinite(Date.parse(op.observed_at))) {
+          show("unavailable");
+        } else show(op);
+      })
+      .catch(() => { if (!controller.signal.aborted) show("unavailable"); });
+    return () => controller.abort();
+  }, [tenantId, resourceId, operationId, revision]);
+
+  function outcome(op: LinkedOperationReadResult) {
+    switch (op.state + "/" + op.reason_code) {
+      case "CONFIRMED/TG_M04_MUTE_OBSERVED":
+        return ru ? "Проверка в Telegram подтвердила ограничение" : "Telegram readback confirmed the restriction";
+      case "CONFIRMED/TG_M04_NO_OVERRIDE_OBSERVED":
+        return ru ? "В Telegram нет индивидуального запрета. Другие ограничения могут действовать"
+          : "No individual Telegram override observed. Other restrictions may apply";
+      case "UNKNOWN/TG_M04_READBACK_PENDING":
+        return ru ? "Исход неизвестен. Ожидается проверка в Telegram" : "Unknown outcome. Telegram readback pending";
+      case "UNKNOWN/TG_M04_UNVERIFIED":
+        return ru ? "Исход неизвестен. Проверка в Telegram не подтвердила результат" : "Unknown outcome. Telegram result unverified";
+      case "CANCELLED/RESTRICTION_CANCELLED_UNSENT":
+        return ru ? "Отменено до отправки в Telegram" : "Cancelled before sending to Telegram";
+      case "QUEUED/RESTRICTION_APPLY_NO_EXECUTOR":
+      case "QUEUED/RESTRICTION_LIFT_NO_EXECUTOR":
+        return ru ? "Записано локально. Исполнитель не подключён, запрос в Telegram не отправлен"
+          : "Recorded locally. No executor connected. No request sent to Telegram";
+      default:
+        return labels[op.state];
     }
   }
   return <div className="stack-xs">
     <button type="button" className="btn" disabled={result === "loading"}
-      onClick={() => void refresh()}>{ru ? "Проверить операцию" : "Check operation"}</button>
+      onClick={() => reload(n => n + 1)}>{ru ? "Проверить операцию" : "Check operation"}</button>
     <small role="status">
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
         : result === "unavailable" ? (ru ? "Статус операции недоступен." : "Operation status unavailable.")
         : result && <>
-          {result.state === "QUEUED" && result.reason_code === "RESTRICTION_APPLY_NO_EXECUTOR"
-            ? (ru ? "Ограничение записано локально. Исполнитель не подключён, запрос в Telegram не отправлен."
-              : "Restriction recorded locally. No executor is connected. No request was sent to Telegram.")
-            : result.state === "QUEUED" && result.reason_code === "RESTRICTION_LIFT_NO_EXECUTOR"
-              ? (ru ? "Снятие записано локально. Исполнитель не подключён, восстановление прав в Telegram не подтверждено."
-                : "Lift recorded locally. No executor is connected. Restored Telegram permissions are unverified.")
-              : labels[result.state]} · {result.observed_at}
+          {outcome(result)} · {result.observed_at}
         </>}
     </small>
   </div>;
@@ -1074,9 +1083,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                 {!busy && !issue && <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
                   <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
                 </p>}
-                {!busy && !issue && <RestrictionOperation key={receipt.operation_id}
+                {!busy && <RestrictionOperation key={receipt.operation_id}
                   tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />}
-                <p>{ru ? "Исполнение в Telegram не подтверждено." : "Telegram execution is unconfirmed."}</p>
+                <p>{ru ? "Статус CR-08 относится к записи в базе." : "CR-08 shows the database state."}</p>
               </div>}
             </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
@@ -1142,8 +1151,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
             {effective.raise_rights_deferred && <p>{ru ? "Восстановление прав отложено." : "Restoration of rights deferred."}</p>}
           </>}
           {!effective && <p role="status">{ru ? "Расчёт прав недоступен." : "Permissions unavailable."}</p>}
-          <p>{ru ? "Статус CR-08 относится к записи в базе. Исполнение в Telegram не подтверждено."
-            : "CR-08 shows the database state. Telegram execution is unconfirmed."}</p>
+          <p>{ru ? "Статус CR-08 относится к записи в базе."
+            : "CR-08 shows the database state."}</p>
           {lifted && <p role="status" data-testid="lift-result">
             CR-08 · {lifted.state} · v{lifted.version} · {lifted.operation_id}
             {!busy && !issue && (ru ? " · Снятие проверено в базе." : " · Lift verified in database.")}
