@@ -821,6 +821,14 @@ function ScopedSpaces({
                 )}
               </div>
 
+              {phase === "READY" && activeTenantId.startsWith("ft-project-") && projection.permitted_actions.includes("access.manage") && (
+                <CreateInternalSpace project={activeTenantId} community={community} ru={locale === "ru"}
+                  reload={async (id, signal) => {
+                    const updated = await loadWorkspace({ silent: true, signal });
+                    return updated?.spaces.some(space => space.resource_id === id) === true;
+                  }} />
+              )}
+
               {/* Filter controls */}
               <div
                 className="spaces-filters-grid"
@@ -1146,13 +1154,6 @@ function ScopedSpaces({
             </section>
 
             {/* Management Panels (Starter Policy + Grants Lifecycle) */}
-            {phase === "READY" && projection.permitted_actions.includes("access.manage") && (
-              <CreateInternalSpace project={activeTenantId} community={community} ru={locale === "ru"}
-                reload={async (id, signal) => {
-                  const updated = await loadWorkspace({ silent: true, signal });
-                  return updated?.spaces.some(space => space.resource_id === id) === true;
-                }} />
-            )}
             {(showPolicyPanel || showGrantsPanel) && (
               <div
                 className="spaces-admin-grid"

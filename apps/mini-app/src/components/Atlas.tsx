@@ -55,7 +55,7 @@ const messages = {
     projectsError: "Не удалось получить список проектов.",
     checkingAccess: "Проверяем доступ…",
     chooseSpace: "Выберите пространство",
-    switchSpace: "Переключиться можно с главной страницы.",
+    switchSpace: "Чтобы вернуться к выбору, на главной нажмите «Сменить пространство».",
     personal: "Личное пространство",
     owner: "Платформа владельца",
     admin: "Платформа администратора",
@@ -334,6 +334,13 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  // A direct visit already loads context on mount. On subsequent entries,
+  // including browser history, keep the previous context out of Platform.
+  const [enteredPlatform, setEnteredPlatform] = useState(kind === "platform");
+  useLayoutEffect(() => {
+    if (kind === "platform" && !enteredPlatform) platform.reload();
+    setEnteredPlatform(kind === "platform");
+  }, [kind, enteredPlatform, platform.reload]);
   const [resumeTarget, setResumeTarget] = useState<string | null>(null);
   // selectProject clears the home snapshot while renewing project permissions.
   // Keep only the user's destination across that remount, never the old rights.
@@ -574,7 +581,9 @@ function AtlasContent({
     );
   } else if (kind === "platform") {
     content =
-      platform.allowed && platform.context ? (
+      !enteredPlatform ? (
+        <p role="status">{copy.checkingAccess}</p>
+      ) : platform.allowed && platform.context ? (
         <Platform
           context={platform.context}
           refresh={platform.reload}
