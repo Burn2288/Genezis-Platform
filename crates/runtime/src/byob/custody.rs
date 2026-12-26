@@ -594,11 +594,18 @@ impl PrivateCustody {
         }
         let (receipt, digest) = self.load_with_digest(&binding.custody_receipt_id)?;
         let view = receipt.view();
+        // The original session may have ended. This is a new intake under
+        // the current verified owner and pinned device, never redemption
+        // of an expired receipt. A repeated intake can postdate staging.
         if view.bot_id != binding.bot_id
-            || binding.created_at < view.issued_at
+            || view.tenant_id != *tenant
+            || view.actor_subject_id != actor.subject_id()
+            || view.audience != actor.audience()
+            || view.identity_epoch != actor.epochs().identity.to_string()
+            || view.version != 1 || view.issued_at >= view.expires_at
+            || (binding.version == 1 && binding.created_at < view.issued_at)
             || binding.created_at >= view.expires_at
             || clock.value().timestamp() < view.expires_at
-            || receipt.ensure_current(actor, uow, tenant, clock) != Err(CustodyError::Expired)
         {
             return Err(CustodyError::Denied);
         }
