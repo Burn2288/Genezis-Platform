@@ -230,6 +230,7 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
               project.connection_assurance_unavailable,
             ])}
             openCommands={() => showCommands(true)}
+            returningToCommands={!!resumeCommand && group?.resource_id === choice}
             refresh={refresh}
           />
         </>
@@ -409,12 +410,14 @@ function ConnectionStep({
   snapshot,
   deviceOwner,
   openCommands,
+  returningToCommands,
   refresh,
 }: Props & {
   group?: ManagedResourceItem;
   snapshot: Snapshot;
   deviceOwner: string | null;
   openCommands: () => void;
+  returningToCommands: boolean;
   refresh: () => void;
 }) {
   const en = useI18n().locale === "en";
@@ -563,11 +566,13 @@ function ConnectionStep({
             ? "Group connected. The last check confirmed administrator and invite permissions."
             : "Группа подключена. При последней проверке подтверждены права администратора и приглашения участников."}
         </p>
+        <button type="button" onClick={openCommands}>
+          {returningToCommands
+            ? (en ? "Back to group commands" : "Вернуться к командам группы")
+            : (en ? "Go to commands" : "Перейти к командам")}
+        </button>
         {checkAgain}
         {card}
-        <button onClick={openCommands}>
-          {en ? "Go to commands" : "Перейти к командам"}
-        </button>
       </>
     ) : verified ? (
       <p role="status">

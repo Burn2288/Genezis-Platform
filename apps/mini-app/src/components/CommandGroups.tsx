@@ -195,7 +195,7 @@ function Editor({
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
-  const [saveDenied, denySave] = useState(false);
+  const [deniedOp, setDeniedOp] = useState<"save" | "list">();
   const [draft, write] = useDraft(`command:${context}`);
   const {
     name,
@@ -234,7 +234,7 @@ function Editor({
     confirmDelete("");
     wait(true);
     fail("");
-    denySave(false);
+    setDeniedOp(undefined);
     notify("");
     try {
       const view = await commands(target, q, prior, controller.signal);
@@ -266,13 +266,16 @@ function Editor({
       if (controller.signal.aborted) return;
       set(undefined);
       const code = e instanceof Error ? e.message : "";
-      denySave(code === "403" && q.op === "save");
+      if (code === "403" && (q.op === "save" || q.op === "list")) setDeniedOp(q.op);
       fail(
         code === "409"
           ? "Версия изменилась. Сверьте черновик с текущей командой."
           : code === "403"
             ? q.op === "list"
-              ? commandListDenied(ru)
+              ? checkRights
+                ? (ru ? "Команды недоступны. Возможно, пора проверить права бота."
+                  : "Commands unavailable. The bot permissions may need a fresh check.")
+                : commandListDenied(ru)
               : "Нет доступа. Проверьте права владельца и привязку бота."
             : q.op === "list"
               ? "Не удалось проверить команды и историю."
@@ -303,11 +306,11 @@ function Editor({
         <h2>Команды и ответы</h2>
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
-        {saveDenied && draft && checkRights && (
+        {(deniedOp === "list" || (deniedOp === "save" && draft)) && checkRights && (
           <div className="stack-sm">
-            <p>{ru
+            {draft && <p>{ru
               ? "Срок проверки прав мог истечь. Черновик остался в памяти. Проверьте права бота, вернитесь к командам и сверьте текст перед сохранением."
-              : "The permissions check may have expired. Your draft is in memory. Check bot permissions, return to commands and review the draft before saving."}</p>
+              : "The permissions check may have expired. Your draft is in memory. Check bot permissions, return to commands and review the draft before saving."}</p>}
             <button type="button" disabled={locked} onClick={checkRights}>
               {ru ? "Перейти к проверке прав" : "Go to permission check"}
             </button>
