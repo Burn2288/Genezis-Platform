@@ -366,6 +366,7 @@ mod tests {
         );
         assert!(paired(step, &approved, now).is_ok());
         let saved = TransferRevocation {
+            event: None,
             intent,
             event_id: "receipt".into(),
             correlation_id: "corr".into(),
@@ -373,7 +374,11 @@ mod tests {
             version: 3,
             revoked_at: now,
         };
-        let event = saved.approval_revoked_event().unwrap();
+        let saved = saved.with_event().unwrap();
+        let encoded = serde_json::to_vec(&saved).unwrap();
+        let saved: TransferRevocation = serde_json::from_slice(&encoded).unwrap();
+        let event = saved.event.as_ref().unwrap();
+        assert_eq!(event, &saved.approval_revoked_event().unwrap());
         assert_eq!(event["event_type"], "ApprovalRevoked.v1");
         assert_eq!(event["payload"]["aggregate_id"], a.id);
         assert_eq!(event["payload"]["state"], "REVOKED");
@@ -509,6 +514,13 @@ fn own_decision(a: &StepUpApprovalRow, by: &StepUpActorBinding, factor: &str) ->
 }
 
 impl TransferRevocation {
+    // Store the event alongside its originating decision in the MFA transaction.
+    // Idempotent replays return before this point.
+    fn with_event(mut self) -> R<Self> {
+        self.event = Some(self.approval_revoked_event()?);
+        Ok(self)
+    }
+
     // Internal D2 projection of the committed ST-071 record. Replay uses
     // the same event ID and database timestamp. Never expose the intent.
     pub(crate) fn approval_revoked_event(&self) -> R<Value> {
@@ -685,13 +697,14 @@ impl StepUpState {
                 state.step_up.transfer_revocations.insert(
                     slot,
                     TransferRevocation {
+                        event: None,
                         intent,
                         event_id: receipt.into(),
                         correlation_id: correlation_id.into(),
                         reason_code: reason.into(),
                         version: 3,
                         revoked_at: now,
-                    },
+                    }.with_event()?,
                 );
                 Ok(result)
             }

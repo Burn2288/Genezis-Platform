@@ -241,6 +241,8 @@ pub struct StepUpState {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TransferRevocation {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<serde_json::Value>,
     pub intent: IntentBinding,
     pub event_id: String,
     pub correlation_id: String,
