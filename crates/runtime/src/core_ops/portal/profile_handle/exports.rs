@@ -479,13 +479,14 @@ fn build(
         }
         return Ok(false);
     }
-    export_build::materialize_export_job(
+    export_build::materialize_with_onboarding(
         &mut state.privacy,
         &state.authority,
         &ext,
         root,
         export_id,
         now,
+        user.session_scope_id.starts_with("ft-project-").then_some(&state.onboarding),
     )?;
     Ok(true)
 }
@@ -571,6 +572,58 @@ fn profile_export_scope_and_wire() {
 
 #[test]
 fn isolated_profile_export_roundtrip() {
+    profile_roundtrip("club", false);
+}
+
+#[test]
+fn ft_profile_zip_submitted_answer_without_privacy_seed() {
+    profile_roundtrip("ft-project-club", true);
+}
+
+#[cfg(test)]
+fn submitted_v5(state: &mut MfaState, tenant: &str, now: i64) -> String {
+    use crate::core_ops::onboarding::{OnboardingContext, dispatch_onboarding_contract, model::*};
+    let mut template = MfaState::default();
+    ensure_synthetic_dev27_fixtures(&mut template);
+    let mut community = template.onboarding.communities.remove("comm-alpha").unwrap();
+    let mut form = template.onboarding.get_form_version("form-alpha-v1", 1).unwrap().clone();
+    form.tenant_id = tenant.into();
+    form.version = 5;
+    community.tenant_id = tenant.into();
+    community.current_form_version = Some(5);
+    let cid = community.community_id.clone();
+    state.onboarding.communities.insert(cid.clone(), community);
+    state.onboarding.forms.insert(OnboardingState::form_version_key(&form.form_id, 5), form);
+    let mut own = String::new();
+    for subject in ["owner", "other-member"] {
+        let mut ctx = OnboardingContext {
+            subject_id: subject, provider_subject: "42", audience_bot_id: "bot",
+            session_id: "session", session_purpose: "STANDARD", session_expires_at_secs: now + 600,
+            locale: "ru", correlation_id: "corr", now_secs: now, idempotency_key: None,
+            expected_version: None, security_references: None, audit_events: Vec::new(),
+        };
+        let scope = json!({"kind":"TENANT","tenant_id":tenant});
+        grant_capabilities(&mut state.onboarding, tenant, &cid, subject,
+            &[OnboardingCapability::OnboardingSelf, OnboardingCapability::SubmissionSelf]);
+        let started = dispatch_onboarding_contract("CR-04.onboarding.start.v1", state, &mut ctx,
+            &json!({"scope":scope,"request_id":"start","idempotency_key":"start-key",
+                "expected_version":1,"input":{"community_id":cid}})).unwrap();
+        let row = &started.envelope["result"];
+        let id = row["submission_id"].as_str().unwrap();
+        dispatch_onboarding_contract("CR-05.source.submit.v1", state, &mut ctx,
+            &json!({"scope":scope,"request_id":"submit","idempotency_key":"submit-key",
+                "expected_version":row["version"],"input":{"submission_id":id,"form_version":5,
+                "rules_version":1,"accepted_rules":true,
+                "answer":{"choice_id":"ch-other","other_text":"private-fixture"}}})).unwrap();
+        state.onboarding.grants.remove(&OnboardingState::grant_key(tenant, &cid, subject));
+        if subject == "owner" { own = id.into(); }
+    }
+    assert!(state.privacy.submissions.is_empty());
+    own
+}
+
+#[cfg(test)]
+fn profile_roundtrip(tenant_id: &str, ft: bool) {
     use crate::authority::model::{
         Action, CapabilityGrant, Membership, Project, ProjectStatus, Role, Scope, Status,
     };
@@ -598,10 +651,11 @@ fn isolated_profile_export_roundtrip() {
     let _journal_guard = store::lock_exports(root.path().unwrap()).unwrap();
     let mut state = MfaState::default();
     let user =
-        VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", "club");
+        VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", tenant_id);
     let now = store::parse_rfc3339_utc("2026-01-02T23:59:59Z").unwrap();
     use crate::privacy::model::{SubmissionState, SyntheticSubmission};
-    for tenant in ["club", "other"] {
+    let own = if ft { submitted_v5(&mut state, tenant_id, now - 90_000) } else { "sample-club".into() };
+    for tenant in [tenant_id, "other"].into_iter().filter(|_| !ft) {
         let row = SyntheticSubmission {
             id: format!("sample-{tenant}"), tenant_id: tenant.into(),
             owner_subject_id: "owner".into(), version: 1, choice_id: "sample".into(),
@@ -611,7 +665,7 @@ fn isolated_profile_export_roundtrip() {
         };
         state.privacy.submissions.insert(row.id.clone(), row);
     }
-    let scope = json!({"kind":"TENANT","tenant_id":"club"});
+    let scope = json!({"kind":"TENANT","tenant_id":tenant_id});
     let req = json!({"request_id":"req","scope":scope,"input":{"from":"2026-01-01T00:00:00Z","to":"2026-01-02T00:00:00Z"},"expected_version":1,"idempotency_key":"request-key"});
     let run = |state: &mut MfaState, cmd: &str, body: &Value| {
         dispatch(state, &user, &root, cmd, body, "corr", now, now + 600)
@@ -619,9 +673,9 @@ fn isolated_profile_export_roundtrip() {
     assert!(run(&mut state, REQUEST, &req).is_err());
     let auth = &mut state.authority;
     auth.projects.insert(
-        "club".into(),
+        tenant_id.into(),
         Project {
-            id: "club".into(),
+            id: tenant_id.into(),
             owner_subject_id: "owner".into(),
             ownership_epoch: 1,
             version: 1,
@@ -633,7 +687,7 @@ fn isolated_profile_export_roundtrip() {
         Membership {
             id: "member".into(),
             subject_id: "owner".into(),
-            project_id: "club".into(),
+            project_id: tenant_id.into(),
             role: Role::Owner,
             epoch: 1,
             version: 1,
@@ -646,7 +700,7 @@ fn isolated_profile_export_roundtrip() {
             id: "grant".into(),
             subject_id: "owner".into(),
             scope: Scope::Project {
-                project_id: "club".into(),
+                project_id: tenant_id.into(),
             },
             actions: [Action::DataExport].into_iter().collect(),
             delegable: true,
@@ -661,7 +715,7 @@ fn isolated_profile_export_roundtrip() {
         },
     );
     auth.projects.insert("other".into(), Project {
-        id: "other".into(), ..auth.projects["club"].clone()
+        id: "other".into(), ..auth.projects[tenant_id].clone()
     });
     auth.memberships.insert("member2".into(), Membership {
         id: "member2".into(), project_id: "other".into(), ..auth.memberships["member"].clone()
@@ -671,16 +725,16 @@ fn isolated_profile_export_roundtrip() {
         ..auth.grants["grant"].clone()
     });
     use crate::core_ops::portal::{model::PlanTier, plans::{default_tenant_plan, ft::snapshot}};
-    let mut plan = default_tenant_plan("club", now);
+    let mut plan = default_tenant_plan(tenant_id, now);
     plan.tier = PlanTier::Pro;
-    state.portal.plans.insert("club".into(), plan);
+    state.portal.plans.insert(tenant_id.into(), plan);
     state.platform_settings.defaults.max_exports_per_day = Some(1);
     let usage = |s: &MfaState, tenant: &str, at| {
         let view = snapshot(s, tenant, at).unwrap();
         assert_eq!(view["limits"]["max_exports_per_day"], 1);
         view["exports_used"].as_u64().unwrap()
     };
-    assert_eq!(usage(&state, "club", now), 0);
+    assert_eq!(usage(&state, tenant_id, now), 0);
     let queued = run(&mut state, REQUEST, &req).unwrap();
     assert_eq!(queued, run(&mut state, REQUEST, &req).unwrap());
     let mut next = req.clone();
@@ -689,7 +743,7 @@ fn isolated_profile_export_roundtrip() {
     assert_eq!(run(&mut state, REQUEST, &next), Err(Error::ExportQuotaExceeded));
     assert_eq!(state.privacy.export_jobs.len(), 1);
     assert_eq!(state.privacy.export_audits.len(), audits_before);
-    assert_eq!(usage(&state, "club", now), 1);
+    assert_eq!(usage(&state, tenant_id, now), 1);
     assert_eq!(usage(&state, "other", now), 0);
     let other = VerifiedPrivacyActor::from_subject_session(
         "owner", "other-session", 1, 1, 1, "TENANT", "other",
@@ -698,7 +752,7 @@ fn isolated_profile_export_roundtrip() {
     other_req["scope"]["tenant_id"] = json!("other");
     dispatch(&mut state, &other, &root, REQUEST, &other_req, "corr", now, now + 600).unwrap();
     assert_eq!(usage(&state, "other", now), 1);
-    assert_eq!(usage(&state, "club", now), 1);
+    assert_eq!(usage(&state, tenant_id, now), 1);
     let id = queued["result"]["export_id"].as_str().unwrap();
     let read = json!({"request_id":"read","scope":scope,"input":{"export_id":id}});
     assert_eq!(
@@ -729,22 +783,36 @@ fn isolated_profile_export_roundtrip() {
     let bytes = export_build::extract_stored_zip_entry(&zip.zip_bytes, "data.json").unwrap();
     let data: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(data["records"].as_array().unwrap().len(), 1);
-    assert_eq!(data["records"][0]["submission_id"], "sample-club");
+    assert_eq!(data["records"][0]["submission_id"], own);
+    if ft {
+        let record = &data["records"][0];
+        assert_eq!(record["owner_subject_id"], "owner");
+        assert_eq!(record["choice_id"], "ch-other");
+        assert_eq!(record["version"], state.onboarding.submissions[&own].version);
+        assert_eq!(record.get("answer_text"), Some(&Value::Null));
+        assert!(!data.to_string().contains("private-fixture"));
+        assert!(!data.to_string().contains("other-member"));
+        assert!(state.privacy.submissions.is_empty());
+        let manifest = export_build::extract_stored_zip_entry(&zip.zip_bytes, "manifest.json").unwrap();
+        let manifest: Value = serde_json::from_slice(&manifest).unwrap();
+        assert_eq!(manifest["record_count"], 1);
+        assert_eq!(manifest["files"][0]["sha256"], store::sha256_hex(&bytes));
+    }
     assert!(download(&mut state, &user, &root, &body, now).is_err());
     // Issuing and redeeming a receipt do not charge again. Midnight UTC
     // resets both projects, and yesterday's key still replays for free.
-    assert_eq!(usage(&state, "club", now), 1);
+    assert_eq!(usage(&state, tenant_id, now), 1);
     let midnight = now + 1;
     let request = |s: &mut MfaState, body: &Value| {
         dispatch(s, &user, &root, REQUEST, body, "corr", midnight, now + 600)
     };
     assert_eq!(request(&mut state, &req).unwrap(), queued);
-    assert_eq!(usage(&state, "club", midnight), 0);
+    assert_eq!(usage(&state, tenant_id, midnight), 0);
     assert_eq!(usage(&state, "other", midnight), 0);
     state.platform_settings.defaults.exports_enabled = false;
     assert_eq!(request(&mut state, &next), Err(Error::ExportQuotaExceeded));
     state.platform_settings.defaults.exports_enabled = true;
     assert_ne!(request(&mut state, &next).unwrap()["result"]["export_id"], id);
-    assert_eq!(usage(&state, "club", midnight), 1);
+    assert_eq!(usage(&state, tenant_id, midnight), 1);
     assert_eq!(usage(&state, "other", midnight), 0);
 }
