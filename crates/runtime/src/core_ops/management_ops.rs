@@ -9578,6 +9578,8 @@ pub(crate) fn apply_native_standard_assurance(
                     "state":"ACTIVE","next_action":"PROCEED"}));
             }
             let approval = live_error(state.step_up.request_approval(actor, reviewer, &intent, expires, now))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            byob_transfer::details::remember(state, actor, uow, clock, &approval.id, &request)?;
             Ok(json!({"reference_id":proof.id,"proof_id":proof.id,"intent_id":proof.confirmation_id,"approval_id":approval.id,"expires_at":proof.expires_at,"state":"ACTIVE","approval_status":"PENDING","next_action":"APPROVE"}))
         }
         NativeStandardAssuranceCommand::Approve { approval_id, credential } => {
