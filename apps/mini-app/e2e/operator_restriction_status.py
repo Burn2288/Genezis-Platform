@@ -27,6 +27,8 @@ def check(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     confirmed = set()
     rechecks, operation_reads = [], []
+    manual_rechecks = []
+    manual_requested = False
     requested = False
 
     def serve(route):
@@ -68,6 +70,19 @@ def check(browser):
                                        binding_id="b1", binding_state="ACTIVE")]))
         if path == COMMANDS:
             body = req.post_data_json
+            if body.get("op") == "recheck_manual_lift":
+                assert manual_requested and not manual_rechecks and "lift" in operation_reads
+                assert req.method == "POST" and req.headers["x-csrf-token"] == "fixture"
+                key = body["idempotency_key"]
+                assert isinstance(key, str) and key.strip()
+                assert body == dict(op="recheck_manual_lift", project_id=TARGET["project_id"], resource_id="r1",
+                                    restriction_id="measure", operation_id="lift",
+                                    expected_version=2, idempotency_key=key)
+                measure = records[0]
+                assert measure["lift_operation_id"] == "lift" and NOW < measure["expires_at"]
+                manual_rechecks.append(body)
+                measure.update(lift_operation_id="manual-read", updated_at=NOW)
+                return ok(dict(operation_id="manual-read", restriction_id="measure", version=2))
             if body.get("op") == "recheck_lift":
                 assert requested and not rechecks and "old-lift" in operation_reads
                 assert req.method == "POST" and req.headers["x-csrf-token"] == "fixture"
@@ -112,8 +127,14 @@ def check(browser):
                 return ok(dict(operation_id=op, observed_at="2025-12-30T12:00:00Z",
                                state="UNKNOWN" if op == "old-lift" else "CONFIRMED",
                                reason_code="TG_M04_UNVERIFIED" if op == "old-lift" else "TG_M04_MUTE_OBSERVED"))
-            assert op in writes
-            reason = {"apply": "TG_M04_MUTE_OBSERVED", "lift": "TG_M04_NO_OVERRIDE_OBSERVED"}[op]
+            if op == "manual-read":
+                assert len(manual_rechecks) == 1
+                if op not in confirmed:
+                    return ok(dict(operation_id=op, observed_at=NOW, state="UNKNOWN",
+                                   reason_code="TG_M04_READBACK_PENDING"))
+            else:
+                assert op in writes
+            reason = "TG_M04_MUTE_OBSERVED" if op == "apply" else "TG_M04_NO_OVERRIDE_OBSERVED"
             return ok(dict(operation_id=op, observed_at=NOW, state="CONFIRMED" if op in confirmed else "UNKNOWN",
                            reason_code=reason if op in confirmed else "TG_M04_UNVERIFIED"))
         assert req.headers["x-csrf-token"] == "fixture" and q["idempotency_key"]
@@ -160,7 +181,7 @@ def check(browser):
         status = check.locator("..").get_by_role("status")
         expect(status).to_contain_text("Исход неизвестен")
         expect(status).not_to_contain_text(success)
-        if op == "lift":
+        if op == "manual-read":
             expect(status).to_contain_text("Отсутствие индивидуального ограничения в Telegram не подтверждено")
         confirmed.add(op)
         check.click()
@@ -174,7 +195,21 @@ def check(browser):
     get("lift-review").click()
     get("lift-confirm").click()
     expect(get("lift-result")).to_contain_text("Снято в GENEZIS")
-    verify(get("restriction-review"), "lift", "подтвердил отсутствие индивидуального ограничения")
+    card = get("restriction-review")
+    success = "подтвердил отсутствие индивидуального ограничения"
+    expect(card).to_contain_text("Исход неизвестен")
+    expect(card).not_to_contain_text(success)
+    expect(get("recheck-lift")).to_have_count(0)
+    manual = get("recheck-manual-lift")
+    expect(manual).to_be_enabled()
+    assert not manual_rechecks and writes == ["apply", "lift"]
+    manual_requested = True
+    manual.click()
+    # The receipt alone must not confirm the lift. Wait for the new operation.
+    expect(card).to_contain_text("Ожидается проверка в Telegram")
+    verify(card, "manual-read", success)
+    assert len(manual_rechecks) == 1 and operation_reads.count("manual-read") >= 2
+    assert writes == ["apply", "lift"] and not rechecks
 
     # Previously lifted before expiry. Only a new observation can confirm its outcome.
     records.append(dict(records[0], id="expired", created_at="2025-12-30T10:00:00Z",
@@ -182,8 +217,7 @@ def check(browser):
                         apply_operation_id="old-apply", lift_operation_id="old-lift"))
     get("violations-refresh").click()
     get("restriction-row").filter(has_text="expired").click()
-    card = get("restriction-review")
-    success = "подтвердил отсутствие индивидуального ограничения"
+    expect(manual).to_have_count(0)
     expect(card).to_contain_text("Исход неизвестен")
     expect(card).not_to_contain_text(success)
     expect(get("lift-review")).to_have_count(0)
@@ -194,6 +228,7 @@ def check(browser):
     recheck.click()
     expect(card).to_contain_text(success)
     assert len(rechecks) == 1 and "lift-read" in operation_reads
+    assert len(manual_rechecks) == 1
     assert writes == ["apply", "lift"] and not errors, errors
     context.close()
 
