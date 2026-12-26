@@ -598,7 +598,7 @@ function ConnectionStep({
   if (deviceMode && binding && verified && group?.evidence_id &&
       "transfer_pending" in binding && binding.transfer_pending === true)
     return <>{card}<BotTransfer binding={binding} evidence={group.evidence_id} en={en} finish={finish} />{repeatCheck}</>;
-  const action: Action = !group
+  const baseAction: Action = !group
     ? "resource.register"
     : !binding
       ? receipt
@@ -607,9 +607,14 @@ function ConnectionStep({
       : verified
         ? "binding.activate"
         : "resource.control.verify";
+  const canRenew = deviceMode && baseAction === "resource.control.verify" && binding?.binding_state === "STAGED";
+  const renewing = canRenew && !!pending.current?.request.input.recheck_binding_id;
+  const action: Action = renewing ? "custody.intake" : baseAction;
+  const renewLabel = en ? "Recheck bot" : "Заново проверить бота";
+  const actionLabel = renewing ? renewLabel : labels[action];
   const command_id = `CR-01.${action}.v1`;
   const scope = { kind: "TENANT", tenant_id: project.project_id };
-  function createRequest(form: FormData): Request {
+  function createRequest(form: FormData, action: Action = baseAction): Request {
     let input: Request["input"];
     switch (action) {
       case "resource.register":
@@ -620,7 +625,11 @@ function ConnectionStep({
         };
         break;
       case "custody.intake":
-        input = {
+        input = canRenew ? {
+          purpose: "STAGE",
+          resource_id: group!.resource_id,
+          recheck_binding_id: binding!.binding_id,
+        } : {
           resource_id: group!.resource_id,
           purpose: "STAGE",
           token: String(form.get("token") ?? "").trim(),
@@ -713,6 +722,32 @@ function ConnectionStep({
         );
     }
   }
+  async function prepareConfirmation(request: Request, command: string) {
+    if (!deviceOwner) throw Error();
+    const device = await prepareDevice(deviceOwner, project.project_id);
+    if (!mounted.current) return;
+    const challenge = await confirmDevice(device, command, request);
+    if (!mounted.current) return;
+    pending.current = { request, ...challenge };
+    setPhase(challenge.enrolling ? "bind" : "sign");
+  }
+  async function renewReceipt() {
+    if (!canRenew || inFlight.current) return;
+    inFlight.current = true;
+    wait(true);
+    fail(null);
+    try {
+      await prepareConfirmation(createRequest(new FormData(), "custody.intake"), "CR-01.custody.intake.v1");
+    } catch (cause) {
+      if (mounted.current) {
+        setPhase("unknown");
+        fail(cause instanceof DeviceError ? deviceError(cause.message) : "failed");
+      }
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) wait(false);
+    }
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (inFlight.current || phase === "unknown") return;
@@ -739,13 +774,7 @@ function ConnectionStep({
       if (phase !== "input" && (!current || current.expires <= Date.now()))
         throw Error();
       if (deviceMode && phase === "input" && deviceOwner) {
-        const request = createRequest(form);
-        const device = await prepareDevice(deviceOwner, project.project_id);
-        if (!mounted.current) return;
-        const challenge = await confirmDevice(device, command_id, request);
-        if (!mounted.current) return;
-        pending.current = { request, ...challenge };
-        setPhase(challenge.enrolling ? "bind" : "sign");
+        await prepareConfirmation(createRequest(form), command_id);
         return;
       }
       if (deviceMode && phase === "bind" && current?.device) {
@@ -861,7 +890,7 @@ function ConnectionStep({
         cause instanceof DeviceError
           ? deviceError(cause.message)
           : deviceMode &&
-              sent &&
+              (sent || (canRenew && !renewing)) &&
               isApiError(cause) &&
               (cause.httpStatus === 403 || cause.httpStatus === 409)
             ? "rejected"
@@ -876,7 +905,7 @@ function ConnectionStep({
       if (mounted.current) wait(false);
     }
   }
-  const step = connectionSteps[action];
+  const step = connectionSteps[baseAction];
   const cancelButton = (phase === "bind" ||
         phase === "sign" ||
         phase === "prove" ||
@@ -910,7 +939,7 @@ function ConnectionStep({
           </span>
         </div>
       )}
-      <h3>{labels[action]}</h3>
+      <h3>{actionLabel}</h3>
       {phase === "input" && action === "binding.activate" && repeatCheck}
       {phase === "input" && deviceMode && action === "binding.stage" && candidates.length > 1 &&
         <button type="button" disabled={busy} style={secondary} onClick={() => selectReceipt("")}>
@@ -937,6 +966,10 @@ function ConnectionStep({
         <p id={action === "custody.intake" ? tokenHintId : undefined}>
           {action === "custody.intake" && (
             <>
+              {en
+                ? "Before entering the token, make the bot an administrator and allow it to invite members."
+                : "До ввода токена назначьте бота администратором группы и разрешите ему приглашать участников."}
+              <br />
               <strong>{en ? "Already have a bot?" : "Бот уже есть?"}</strong>{" "}
               {en
                 ? "Use its current token. To find it, open @BotFather, send /mybots, select your bot and choose API Token."
@@ -1132,6 +1165,16 @@ function ConnectionStep({
             )}
         </div>
       )}
+      {canRenew && !renewing && (phase === "input" || error === "rejected") && (
+        <div className="stack-sm text-sm">
+          <p>{en
+            ? "The bot receipt may have expired while you were setting permissions. Recheck the same bot without entering its token, then check permissions again."
+            : "Пока вы настраивали права, срок квитанции мог истечь. Заново проверьте того же бота без ввода токена, затем повторите проверку прав."}</p>
+          <button type="button" disabled={busy} style={secondary} onClick={renewReceipt}>
+            {renewLabel}
+          </button>
+        </div>
+      )}
       {unknownIntake && <BotIntakeStatus tenant={project.project_id} en={en} original={unknownIntake} history={[]} />}
       {!deviceMode && cancelButton}
       {phase !== "unknown" && (
@@ -1148,7 +1191,7 @@ function ConnectionStep({
                 ? "Link device"
                 : "Привязать устройство"
               : phase === "sign"
-                ? (en ? "Confirm: " : "Подтвердить: ") + labels[action]
+                ? (en ? "Confirm: " : "Подтвердить: ") + actionLabel
                 : phase === "input"
                   ? deviceMode && action === "resource.control.verify" &&
                     (group?.is_administrator === false || group?.can_invite_users === false)
