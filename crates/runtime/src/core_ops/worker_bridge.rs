@@ -1314,6 +1314,14 @@ impl DurableWorkerService {
                     return Err(WorkerBridgeError::Conflict("OPERATION_TERMINAL_OR_UNKNOWN"));
                 }
             }
+            if self.executor.is_pilot() {
+                if let Some(reason) = runner::live_claim_blocker(
+                    &locked.state.effect_outbox, operation_id, &actor, &uow, &clock,
+                ).map_err(map_runner_error)? {
+                    uow.rollback().await.map_err(|_| WorkerBridgeError::Unavailable("UOW_ROLLBACK_FAILED"))?;
+                    return Err(WorkerBridgeError::Conflict(reason));
+                }
+            }
             let prepared = runner::claim(
                 &mut locked.state.effect_outbox,
                 operation_id,

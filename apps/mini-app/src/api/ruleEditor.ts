@@ -89,6 +89,7 @@ export interface RuleDetailWire {
     readonly planned_actions: number;
     /** One local operation per warn action. Null means the outbox link could not be verified. */
     readonly warning_operations?: readonly (string | null)[];
+    readonly warning_blockers?: readonly ("WARN_DELIVERY_INTENT_MISSING" | null)[];
     readonly fact_kind?: "TELEGRAM_MEMBERSHIP_PRESENT" | "TELEGRAM_MEMBERSHIP_ABSENT";
   }[];
   readonly rule_id: string;

@@ -339,11 +339,20 @@ pub(super) mod tests {
         let mut restored: OutboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
         assert_eq!(restored.operations.len(), 1);
         assert_eq!(warning_operation(&restored, &req, &authority, &link), Some(OperationStatus::Queued));
+        use crate::effect_outbox::runner::warning_blocker;
+        let before = restored.clone();
+        assert_eq!(warning_blocker(&restored, &link.operation_id).unwrap(),
+            Some("WARN_DELIVERY_INTENT_MISSING"));
+        assert_eq!(before, restored);
+        assert!(warning_blocker(&restored, "missing").is_err());
+        let (other, created) = queued_fixture();
+        assert_eq!(warning_blocker(&other, &created.operation_id).unwrap(), None);
         let mut foreign = authority.clone();
         foreign.coordinates.resource_id = "other".into();
         assert_eq!(warning_operation(&restored, &req, &foreign, &link), None);
         restored.operations.get_mut(&link.operation_id).unwrap().status = OperationStatus::Unknown;
         assert_eq!(warning_operation(&restored, &req, &authority, &link), Some(OperationStatus::Unknown));
+        assert_eq!(warning_blocker(&restored, &link.operation_id).unwrap(), None);
         restored.effects.get_mut(&link.effect_id).unwrap().automation = None;
         assert_eq!(warning_operation(&restored, &req, &authority, &link), None);
         assert!(restored.attempts.is_empty() && restored.live_evidence.is_empty());

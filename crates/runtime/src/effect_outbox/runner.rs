@@ -105,6 +105,33 @@ fn operation_effect<'a>(state: &'a OutboxState, id: &str) -> Result<(&'a Operati
     }
     Ok((op, effect))
 }
+/// TG-M08 requires a permitted destination and approved text. A Warn
+/// carries only the observed subject and correlation. Neither that UID nor
+/// the resource chat authorizes sending a DM or a public warning.
+pub(crate) fn warning_blocker(state: &OutboxState, id: &str) -> Result<Option<&'static str>> {
+    let (op, effect) = operation_effect(state, id)?;
+    if op.status == OperationStatus::Queued && matches!(&effect.intent,
+        super::model::EffectIntent::AutomaticRule {
+            action: crate::rules::model::RuleAction::Warn, ..
+        })
+    {
+        return Ok(Some("WARN_DELIVERY_INTENT_MISSING"));
+    }
+    Ok(None)
+}
+
+/// Run under the worker lock before committing PREPARED. No lease, attempt
+/// or synthetic receipt for an unsupported live notification.
+pub(crate) fn live_claim_blocker(
+    state: &OutboxState, id: &str, actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork, clock: &DbUtc,
+) -> Result<Option<&'static str>> {
+    current_actor(actor, uow, clock)?;
+    let (_, effect) = operation_effect(state, id)?;
+    original_actor(effect, actor)?;
+    warning_blocker(state, id)
+}
+
 /// A queued status alone cannot license resend of a possible historical send.
 fn safe_to_claim(state: &OutboxState, effect: &Effect) -> Result<bool> {
     if effect.fence != effect.attempt_ids.len() as u64 {
