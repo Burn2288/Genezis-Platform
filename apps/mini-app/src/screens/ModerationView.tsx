@@ -775,7 +775,8 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = fa
   const labels = {
     QUEUED: ru ? "В очереди" : "Queued",
     RUNNING: ru ? "В работе" : "Running",
-    CONFIRMED: ru ? "Операция подтверждена в журнале" : "Operation confirmed in log",
+    CONFIRMED: ru ? "Операция подтверждена в журнале. Применение ограничения в Telegram не подтверждено."
+      : "Operation confirmed in the log. Application of the restriction in Telegram is unverified.",
     FAILED: ru ? "Ошибка операции" : "Operation failed",
     UNKNOWN: ru ? "Исход неизвестен" : "Unknown outcome",
     EXPIRED: ru ? "Срок истёк" : "Expired",
@@ -1095,21 +1096,22 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   <button type="button" className="btn" onClick={() => confirm(false)}>{ru ? "Изменить" : "Edit"}</button>
                 </>)}
               {busy && <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>}
-              {receipt && <div role="status" data-testid="measure-result">
-                <p>CR-08 · {receipt.state} · {receipt.restriction_id} · v{receipt.version}</p>
-                <p>{ru ? "Операция" : "Operation"} · {receipt.operation_id}</p>
-                {!busy && !issue && <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
-                  <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
-                </p>}
-                {!busy && <RestrictionOperation key={receipt.operation_id}
-                  tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />}
-                <p>{ru ? "Ограничение записано в GENEZIS. Проверьте ниже, применил ли его Telegram."
-                  : "GENEZIS saved the restriction. Check below whether Telegram applied it."}</p>
-              </div>}
             </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
             : "Restriction unavailable for this group or your permissions."}</p>}
         </article>}
+        {receipt && <div role="status" data-testid="measure-result">
+          <p>CR-08 · {receipt.state} · {receipt.restriction_id} · v{receipt.version}</p>
+          <p>{ru ? "Операция" : "Operation"} · {receipt.operation_id}</p>
+          {busy || issue ? <p>{ru ? "Проверка записи в GENEZIS не завершена."
+            : "GENEZIS record check incomplete."}</p> : <>
+            <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
+              <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
+            </p>
+            <RestrictionOperation key={receipt.operation_id}
+              tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />
+          </>}
+        </div>}
         <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>
         {!data.restrictions.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
         {[...data.restrictions].reverse().map(item =>
