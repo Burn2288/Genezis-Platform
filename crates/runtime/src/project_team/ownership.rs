@@ -82,25 +82,29 @@ pub(crate) async fn rotate_owner(
     let subjects: Vec<_> = change.affected_subjects.iter().cloned().collect();
     change.revoked_sessions = uow
         .mfa_kernel()
-        .run(move |conn| {
-            Box::pin(async move {
-                sqlx::query(
-                    "UPDATE dev10_identity.session SET state='REVOKED', version=version+1,
-            session_epoch=session_epoch+1, updated_at=clock_timestamp()
-            WHERE tenant_id=$1 AND scope_kind='TENANT' AND subject_id=ANY($2)
-            AND state='ACTIVE' AND purpose='STANDARD'",
-                )
-                .bind(binding.project)
-                .bind(subjects)
-                .execute(conn)
-                .await
-                .map(|r| r.rows_affected())
-            })
-        })
+        .run(move |conn| Box::pin(revoke_sessions(conn, binding.project, subjects)))
         .await
         .map_err(|_| "STORAGE_UNAVAILABLE")?;
     locked.state = candidate;
     Ok(change)
+}
+
+async fn revoke_sessions(
+    conn: &mut sqlx::PgConnection,
+    project: String,
+    subjects: Vec<String>,
+) -> sqlx::Result<u64> {
+    sqlx::query(
+        "UPDATE dev10_identity.session SET state='REVOKED', version=version+1,
+            session_epoch=session_epoch+1, updated_at=clock_timestamp()
+            WHERE tenant_id=$1 AND scope_kind='TENANT' AND subject_id=ANY($2)
+            AND state='ACTIVE' AND purpose='STANDARD'",
+    )
+    .bind(project)
+    .bind(subjects)
+    .execute(conn)
+    .await
+    .map(|r| r.rows_affected())
 }
 
 fn next(n: u64) -> Result<u64> {
@@ -455,4 +459,97 @@ fn st068_rotates_only_bound_project() {
     let before = serde_json::to_vec(&s).unwrap();
     assert!(prepare(&s, &b, 11, "new-root".into()).is_err());
     assert_eq!(serde_json::to_vec(&s).unwrap(), before);
+}
+
+/// Requires a fresh disposable local cluster initialized with -U st068.
+/// The Dev10 schema and synthetic rows live only in that cluster.
+#[tokio::test]
+#[ignore = "requires ST068_PG_SOCKET pointing to a disposable Unix socket directory"]
+async fn st068_postgres_revocation() -> sqlx::Result<()> {
+    use sqlx::{
+        Connection, PgConnection,
+        postgres::{PgConnectOptions, PgSslMode},
+    };
+    let socket = std::env::var_os("ST068_PG_SOCKET").expect("disposable cluster socket");
+    let options = PgConnectOptions::new_without_environment()
+        .socket(socket)
+        .username("st068")
+        .database("postgres")
+        .ssl_mode(PgSslMode::Disable);
+    let mut writer = PgConnection::connect_with(&options).await?;
+    let mut observer = PgConnection::connect_with(&options).await?;
+    let mut setup = writer.begin().await?;
+    sqlx::raw_sql(include_str!(
+        "../../../../docs/development/DEV-10/migrations/001_isolated_identity_session.sql"
+    ))
+    .execute(&mut *setup)
+    .await?;
+    sqlx::raw_sql(
+        "
+        INSERT INTO dev10_identity.internal_identity
+            (id, version, created_at, updated_at, state, identity_epoch)
+        SELECT id, 1, now(), now(), 'ESTABLISHED', 1
+        FROM (VALUES ('old'), ('new'), ('delegate'), ('unrelated')) AS subjects(id);
+
+        INSERT INTO dev10_identity.session
+            (id, version, created_at, updated_at, tenant_id, subject_id, audience,
+             session_epoch, expires_at, state, scope_kind, global_owner_id, purpose,
+             last_activity_at, hard_expires_at, inactivity_seconds, authority_class,
+             access_token_hash, refresh_token_hash, credential_hash_key_version,
+             refresh_generation, identity_epoch, binding_epoch, privacy_epoch,
+             audience_source_kind, audience_binding_id)
+        SELECT id, 7, now(), now(), tenant, subject, 'synthetic',
+               11, now()+interval '1 hour', state,
+               CASE WHEN tenant IS NULL THEN 'GLOBAL_OWNER' ELSE 'TENANT' END,
+               CASE WHEN tenant IS NULL THEN subject END, 'STANDARD',
+               now(), now()+interval '2 hours', 900, 'PRIVILEGED',
+               'synthetic-access-'||id, 'synthetic-refresh-'||id, 1, 1, 1, 1, 1,
+               'BOT_BINDING', 'synthetic-binding'
+        FROM (VALUES
+            ('a','one','old','ACTIVE'), ('b','one','new','ACTIVE'),
+            ('c','one','delegate','ACTIVE'), ('d','two','old','ACTIVE'),
+            ('e','one','unrelated','ACTIVE'), ('f','one','new','REVOKED'),
+            ('g',NULL,'old','ACTIVE')
+        ) AS sessions(id,tenant,subject,state);",
+    )
+    .execute(&mut *setup)
+    .await?;
+    setup.commit().await?;
+
+    async fn snapshot(
+        conn: &mut PgConnection,
+    ) -> sqlx::Result<Vec<(String, String, i64, i64, String)>> {
+        sqlx::query_as(
+            "SELECT id, state, version, session_epoch, to_jsonb(s)::text
+                        FROM dev10_identity.session s ORDER BY id",
+        )
+        .fetch_all(conn)
+        .await
+    }
+    let before = snapshot(&mut observer).await?;
+    assert_eq!(before.len(), 7);
+    let subjects = || vec!["old".into(), "new".into(), "delegate".into()];
+    for commit in [false, true] {
+        let mut tx = writer.begin().await?;
+        assert_eq!(revoke_sessions(&mut tx, "one".into(), subjects()).await?, 3);
+        let staged = snapshot(&mut tx).await?;
+        for (id, state, version, epoch, _) in &staged[..3] {
+            assert_eq!(
+                (state.as_str(), *version, *epoch),
+                ("REVOKED", 8, 12),
+                "{id}"
+            );
+        }
+        assert_eq!(staged[3..], before[3..]);
+        assert_eq!(snapshot(&mut observer).await?, before);
+        assert_eq!(revoke_sessions(&mut tx, "one".into(), subjects()).await?, 0);
+        if commit {
+            tx.commit().await?;
+            assert_eq!(snapshot(&mut observer).await?, staged);
+        } else {
+            tx.rollback().await?;
+            assert_eq!(snapshot(&mut observer).await?, before);
+        }
+    }
+    Ok(())
 }
