@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { readAccessProjection } from "../api/accessQueue";
+import { countMine, readMine, readPending, type TicketCounts } from "../api/homeCounts";
+import { useHome } from "../state/homeContext";
 import { fetchPortalProjection } from "../api/portal";
 
 type Props = {
@@ -14,48 +15,53 @@ type Props = {
 
 // HomeProjectFacts keys this component by session, scope, permissions and home refresh.
 export function HomeCounts({ tenant, community, subject, tickets, queue, requests, ru }: Props) {
-  const [mine, setMine] = useState<{ total: number; fresh: number } | null>();
+  const home = useHome();
+  const selfRequests = requests || home.hasPermittedAction("access.self");
+  const [mine, setMine] = useState<TicketCounts | null>();
   const [teamNew, setTeamNew] = useState<number | null>();
   const [pending, setPending] = useState<number | null>();
+  const [ownPending, setOwnPending] = useState<number | null>();
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    if (tickets || queue) void fetchPortalProjection(tenant, { communityId: community, signal })
-      .then(({ result: p }) => {
-        if (signal.aborted || p.tenant_id !== tenant || p.community_id !== community ||
-            p.subject_id !== subject || !("view" in p) || p.view !== "MY") {
-          if (!signal.aborted) { setMine(null); setTeamNew(null); }
-          return;
+    const scope = { tenant, community, subject };
+    function load<T>(source: Promise<T | null>, update: (value: T | null) => void) {
+      void source.catch(() => null).then(value => {
+        if (!signal.aborted) update(value);
+      });
+    }
+
+    // Keep personal reads independent of team queue visibility. Reuse the MY
+    // projection when available, without fetching the team's ticket bodies.
+    async function support() {
+      if (!queue) return readMine(scope, signal);
+      const p = await fetchPortalProjection(tenant, { communityId: community, signal })
+        .then(({ result }) => result).catch(() => null);
+      if (signal.aborted) return null;
+      if (p && ((p.tenant_id != null && p.tenant_id !== tenant) ||
+          (p.community_id != null && p.community_id !== community) ||
+          (p.subject_id != null && p.subject_id !== subject))) {
+        setTeamNew(null);
+        return null;
+      }
+      if (p && p.tenant_id === tenant && p.community_id === community &&
+          p.subject_id === subject && "view" in p && p.view === "MY") {
+        const n = "project_queue_new_count" in p ? p.project_queue_new_count : null;
+        setTeamNew("project_queue_available" in p && p.project_queue_available === true &&
+          typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null);
+        if (tickets && Array.isArray(p.permitted_actions) &&
+            p.permitted_actions.includes("portal.support.self") && Array.isArray(p.tickets)) {
+          return countMine(p.tickets, scope);
         }
-
-        // A missing or denied team queue has no count, even when MY is readable.
-        if (queue && "project_queue_available" in p && p.project_queue_available === true &&
-            "project_queue_new_count" in p && typeof p.project_queue_new_count === "number" &&
-            Number.isSafeInteger(p.project_queue_new_count) && p.project_queue_new_count >= 0) {
-          setTeamNew(p.project_queue_new_count);
-        } else setTeamNew(null);
-        if (tickets && Array.isArray(p.permitted_actions) && p.permitted_actions.includes("portal.support.self") &&
-            Array.isArray(p.tickets) && p.tickets.every(t => t.author_subject_id === subject &&
-              t.tenant_id === tenant && t.community_id === community && typeof t.state === "string" &&
-              t.state.length > 0 && Number.isSafeInteger(t.version) && t.version > 0)) {
-          setMine({
-            total: p.tickets.length,
-            fresh: p.tickets.filter(t => t.state === "OPEN" && t.version === 1).length,
-          });
-        } else setMine(null);
-      }).catch(() => { if (!signal.aborted) { setMine(null); setTeamNew(null); } });
-
-    if (requests) void readAccessProjection({ tenantId: tenant, view: "QUEUE", signal })
-      .then(({ result: q }) => {
-        if (!signal.aborted && q.tenant_id === tenant && q.view === "QUEUE" &&
-            q.resource_id === null && Array.isArray(q.permitted_actions) &&
-            q.permitted_actions.includes("access.read") && Number.isSafeInteger(q.counts?.pending) &&
-            q.counts.pending >= 0) setPending(q.counts.pending);
-        else if (!signal.aborted) setPending(null);
-      }).catch(() => { if (!signal.aborted) setPending(null); });
+      } else setTeamNew(null);
+      return tickets ? readMine(scope, signal) : null;
+    }
+    if (tickets || queue) load(support(), setMine);
+    if (requests) load(readPending(scope, "QUEUE", signal), setPending);
+    if (selfRequests) load(readPending(scope, "SELF", signal), setOwnPending);
     return () => controller.abort();
-  }, [tenant, community, subject, tickets, queue, requests]);
+  }, [tenant, community, subject, tickets, queue, requests, selfRequests]);
 
   const count = (label: string, value: number | null | undefined) => {
     const loading = value === undefined;
@@ -74,6 +80,7 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
       {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
     </>}
     {queue && count(ru ? "Новые в очереди проекта" : "New in project queue", teamNew)}
-    {requests && count(ru ? "Заявки на рассмотрении" : "Pending requests", pending)}
+    {selfRequests && count(ru ? "Мои заявки на рассмотрении" : "My pending requests", ownPending)}
+    {requests && count(ru ? "Заявки в очереди проекта" : "Pending project requests", pending)}
   </>;
 }
