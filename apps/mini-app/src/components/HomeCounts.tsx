@@ -35,7 +35,6 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
     // Keep personal reads independent of team queue visibility. Reuse the MY
     // projection when available, without fetching the team's ticket bodies.
     async function support() {
-      if (!queue) return readMine(scope, signal);
       const p = await fetchPortalProjection(tenant, { communityId: community, signal })
         .then(({ result }) => result).catch(() => null);
       if (signal.aborted) return null;
@@ -72,9 +71,11 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
       ? loading ? (ru ? "Загрузка" : "Loading") : (ru ? "Нет данных" : "Unavailable")
       : String(value);
     return <small aria-busy={loading}>
-      {label} <bdi style={{ display: "inline-block", width: "6ch", whiteSpace: "nowrap",
-        fontVariantNumeric: "tabular-nums", verticalAlign: "bottom", overflow: "hidden", textOverflow: "ellipsis" }}
-        title={text} aria-label={text}>· {value ?? (loading ? "…" : "—")}</bdi>
+      <span style={{ display: "inline-flex", maxWidth: "100%", alignItems: "baseline", gap: "0.35em" }}>
+        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{label}</span>
+        <bdi style={{ flex: "none", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}
+          title={text} aria-label={text}>· {value ?? (loading ? "…" : "—")}</bdi>
+      </span>
     </small>;
   };
   return <>
