@@ -22,12 +22,11 @@ import {
   mintPortalStepUpProof,
   type PlanTier,
   type PortalProjectionResult,
-  type QuotaCheckResult,
   type QuotaKind,
 } from "../api/portal";
 import type { ApiError } from "../api/types";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { PlansEntitlementsPanel } from "../components/PlansEntitlementsPanel";
+import { PlansEntitlementsPanel, type QuotaCheckOutcome } from "../components/PlansEntitlementsPanel";
 import {
   ErrorState,
   LoadingState,
@@ -93,7 +92,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
   const [projection, setProjection] = useState<PortalProjectionResult | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
 
-  const [lastQuotaCheck, setLastQuotaCheck] = useState<(QuotaCheckResult & { delta: number }) | null>(null);
+  const [lastQuotaCheck, setLastQuotaCheck] = useState<QuotaCheckOutcome | null>(null);
   const [proof, setProof] = useState<{ id: string; intent: string }>();
 
   const [busy, setBusy] = useState<boolean>(false);
@@ -246,7 +245,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
 
   const runAction = useCallback(
     async (
-      fn: () => Promise<string>,
+      fn: () => Promise<string | null>,
       opts?: { readonly reloadAfter?: boolean },
     ) => {
       if (isOffline) {
@@ -300,9 +299,14 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             consume: false,
             expectedVersion: projection.entitlements.version,
           }).catch((err: unknown) => {
+            if (isApiError(err) && err.code === "QUOTA_EXCEEDED") {
+              setLastQuotaCheck({ exceeded: true, quota_kind: quotaKind, delta });
+              return null;
+            }
             if (isApiError(err) && err.code === "FORBIDDEN") denyQuota(true);
             throw err;
           });
+          if (res === null) return null;
           const q = res.result;
           const plan = projection?.entitlements;
           if (!plan || q.tenant_id !== activeTenantId || q.plan_tier !== plan.plan_tier ||
@@ -314,14 +318,14 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             throw new Error("Invalid or stale quota response");
           }
           setLastQuotaCheck({ ...q, delta });
-          return copy.plans.quotaCheckedAllowed;
+          return null;
         },
         { reloadAfter: false },
       );
     },
     [
       activeTenantId,
-      canCheckQuota, phase, copy.plans.quotaCheckedAllowed,
+      canCheckQuota, phase,
       loadWorkspace,
       projection,
       runAction,
