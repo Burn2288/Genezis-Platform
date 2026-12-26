@@ -238,6 +238,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
       key={JSON.stringify([props.subjectId, props.activeTenantId, communityId])}
       {...props}
       communityId={communityId}
+      projectName={home.activeProject.name}
     />
   );
 }
@@ -813,7 +814,7 @@ function SupportSchedule({zone, defaultTimezone, tenant, community, disabled, ed
   );
 }
 
-function SupportWorkspace(props: SupportProps & { communityId?: string }) {
+function SupportWorkspace(props: SupportProps & { communityId?: string; projectName?: string }) {
   const [advanced, setAdvanced] = useState(false);
   const [composing, setComposing] = useState(false);
   const [title, setTitle] = useState("");
@@ -1444,6 +1445,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string }) {
         }}
       >
         <h1>{text.support}</h1>
+        {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
         <section className="at-box">
           <h2>{text.mine}</h2>
           {isOffline && (

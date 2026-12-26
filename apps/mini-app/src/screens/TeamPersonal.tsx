@@ -730,7 +730,13 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
       }
       const { request, challenge } = pending;
       review(undefined);
-      if (Date.now() >= challenge.expires) throw Error();
+      const expired = () => {
+        if (Date.now() < challenge.expires) return false;
+        report(ru ? "Время подтверждения истекло. Проверьте приглашение ещё раз. Выбранные права сохранены."
+          : "Confirmation expired. Check the invitation again. Your selections are preserved.");
+        return true;
+      };
+      if (expired()) return;
       if (challenge.enrolling) {
         await bindDevice(challenge.device);
         if (!live.current) return;
@@ -738,7 +744,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
       const proof = await proveDevice(challenge.device, teamInviteCommand, request,
         challenge.challenge, challenge.expires, () => live.current);
       if (!live.current) return;
-      if (Date.now() >= challenge.expires) throw Error();
+      if (expired()) return;
       sending = true;
       await submitTeamInvite(request, proof);
       if (live.current) await sent();
