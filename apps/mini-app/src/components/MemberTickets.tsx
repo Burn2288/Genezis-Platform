@@ -72,7 +72,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         setRows(rows.map(row => row.ticket_id === id ? ticket : row));
       } else {
         const input = { kind: "GENERAL", community_id: communityId, subject_title: title.trim(), body: body.trim() };
-        if (!input.subject_title || !input.body) return;
+        if (!rows || !input.subject_title || !input.body) return;
         const content = JSON.stringify(input);
         if (attempt.current?.content !== content)
           attempt.current = { content, key: newIdempotencyKey("member-ticket") };
@@ -80,7 +80,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         if (signal.aborted) return;
         const ticket = own(result.ticket);
         if (ticket.kind !== "GENERAL") throw Error();
-        setRows([ticket, ...(rows ?? []).filter(row => row.ticket_id !== ticket.ticket_id)]);
+        setRows([ticket, ...rows.filter(row => row.ticket_id !== ticket.ticket_id)]);
         select(ticket);
         setTitle("");
         setBody("");
@@ -118,6 +118,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
     };
   }, []);
 
+  const hasDraft = !!(title || body);
   const status = (state: string) => Object.hasOwn(states, state)
     ? states[state][ru ? 0 : 1] : (ru ? "Статус неизвестен" : "Unknown status");
   return <section className="at-box stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -145,9 +146,12 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
       <button type="button" disabled={busy} onClick={() => void run("list")}>
         {ru ? "Обновить список" : "Refresh list"}
       </button>
-      {rows && <>
-        <details>
+      {(rows || hasDraft) && (
+        <details open={hasDraft && !rows ? true : undefined}>
           <summary>{ru ? "Новое обращение" : "New ticket"}</summary>
+          {hasDraft && error && <small role="status">{ru
+            ? "Черновик останется на этом экране до выхода. Обновите список здесь, не закрывая страницу."
+            : "Your draft stays on this screen until you leave. Refresh the list without closing the page."}</small>}
           <form className="stack-sm" onSubmit={e => { e.preventDefault(); void run("create"); }}>
             <label>{ru ? "Тема" : "Subject"}
               <input required maxLength={256} disabled={busy} value={title} onChange={e => setTitle(e.target.value)} />
@@ -155,10 +159,12 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
             <label>{ru ? "Сообщение" : "Message"}
               <textarea required maxLength={2048} disabled={busy} value={body} onChange={e => setBody(e.target.value)} />
             </label>
-            <button disabled={busy || !title.trim() || !body.trim()}>{ru ? "Отправить" : "Submit"}</button>
+            <button disabled={busy || !rows || !title.trim() || !body.trim()}>{ru ? "Отправить" : "Submit"}</button>
           </form>
         </details>
-        {!rows.length && <p>{ru ? "Обращений пока нет." : "No tickets yet."}</p>}
+      )}
+      {rows && <>
+        {!busy && !error && !rows.length && <p>{ru ? "Обращений пока нет." : "No tickets yet."}</p>}
         {rows.map(row => <button type="button" key={row.ticket_id} disabled={busy}
           onClick={() => void run("read", row.ticket_id)}>
           {row.subject_title} · {status(row.state)}
