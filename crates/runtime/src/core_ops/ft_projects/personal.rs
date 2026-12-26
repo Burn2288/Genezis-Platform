@@ -211,7 +211,33 @@ pub(super) fn ensure_editor(state: &mut MfaState, owner: &str, id: &str, now: i6
     Ok(())
 }
 
+/// Select the existing owner grant only. The worker still authorizes its actor and binding.
+pub(crate) fn warning_grant(
+    state: &MfaState, owner: &str, project: &str, resource: &str, now: i64,
+) -> Result<String> {
+    let origin = state.ft_projects.personal.get(project).ok_or(DENIED)?;
+    let target = state.authority.resources.get(resource).ok_or(DENIED)?;
+    if !is_personal_project(state, project) || state.ft_projects.activated.contains_key(project)
+        || !telegram(owner) || origin.current_owner() != owner
+        || origin.created_at <= 0 || origin.created_at > now || origin.session.is_empty()
+        || resource.is_empty() || target.id != resource || target.project_id != project
+        || target.status != crate::authority::model::ResourceStatus::Active
+    {
+        return Err(DENIED);
+    }
+    let grant = active_root(state, project, now)?;
+    let scope = Scope::Resource { project_id: project.into(), resource_id: resource.into() };
+    if !grant.actions.contains(&Action::ModerationRestrict) || !policy::scope_contains(&grant.scope, &scope) {
+        return Err(DENIED);
+    }
+    Ok(grant.id.clone())
+}
+
 fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
+    active_root(state, id, now).map(|_| ())
+}
+
+fn active_root<'a>(state: &'a MfaState, id: &str, now: i64) -> Result<&'a CapabilityGrant> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     let owner = origin.current_owner();
     let act = origin.activation.as_ref().ok_or(DENIED)?;
@@ -280,7 +306,8 @@ fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
         return Err(DENIED);
     }
     state.authority.validate().map_err(|_| DENIED)?;
-    policy::current_grant(&state.authority, grant, now).map_err(|_| DENIED)
+    policy::current_grant(&state.authority, grant, now).map_err(|_| DENIED)?;
+    Ok(grant)
 }
 
 // Move only the explicit first-activation privileges that are still present.
@@ -815,6 +842,27 @@ mod tests {
         assert!(!state.migration.has_capability(&id, OWNER, MigrationRead));
         assert!(!state.migration.has_capability(&id, OWNER, MigrationManage));
     }
+    #[test]
+    fn warning_grant_requires_current_owner_resource_and_existing_action() {
+        use crate::authority::model::{Resource, ResourceStatus};
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let root = s.ft_projects.personal[&id].activation.as_ref().unwrap().grant_id.clone();
+        let resource = "ft-resource-1";
+        s.authority.resources.insert(resource.into(), Resource {
+            id: resource.into(), project_id: id.clone(), version: 1, status: ResourceStatus::Active,
+        });
+        let select = |s: &MfaState| crate::core_ops::ft_projects::warning_grant(s, OWNER, &id, resource, 12);
+        assert_eq!(select(&s), Ok(root.clone()));
+        assert_eq!(warning_grant(&s, "subj-tg-43", &id, resource, 12), Err(DENIED));
+        assert_eq!(warning_grant(&s, OWNER, &id, resource, 10), Err(DENIED));
+        s.authority.resources.get_mut(resource).unwrap().status = ResourceStatus::Disabled;
+        assert_eq!(select(&s), Err(DENIED));
+        s.authority.resources.get_mut(resource).unwrap().status = ResourceStatus::Active;
+        s.authority.grants.get_mut(&root).unwrap().actions.remove(&Action::ModerationRestrict);
+        assert_eq!(select(&s), Err(DENIED));
+    }
+
     #[test]
     fn project_only_and_reopen_without_regrant() {
         let (mut s, id) = draft();
