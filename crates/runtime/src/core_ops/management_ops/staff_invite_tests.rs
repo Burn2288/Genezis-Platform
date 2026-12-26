@@ -141,9 +141,15 @@ fn ft2012_staff_invite_access_follows_accepted_leaf() {
         .collect()
     );
     assert!(verify_staff(&state, subject, tenant, audience, 13));
-    use crate::core_ops::portal::{model::PortalCapability, support::staff::attach_queue};
+    use crate::core_ops::portal::{model::PortalCapability, support::staff::{attach_queue, can_delegate}};
     let source = issued.envelope["result"]["id"].as_str().unwrap();
+    assert!(can_delegate(&state, tenant, owner, 13));
+    state.portal.revoke_capability(tenant, owner, PortalCapability::PortalSupportTeam);
+    assert!(!can_delegate(&state, tenant, owner, 13));
+    assert!(attach_queue(&mut state, tenant, subject, audience, source, id, 13).is_err());
+    state.portal.grant_capabilities(tenant, owner, &[PortalCapability::PortalSupportTeam]);
     attach_queue(&mut state, tenant, subject, audience, source, id, 13).unwrap();
+    assert!(!can_delegate(&state, tenant, subject, 13));
     assert!(state.portal.has_capability(tenant, subject, PortalCapability::PortalSupportTeam));
     assert!(!state.portal.has_capability(tenant, subject, PortalCapability::PortalSupportAppeal));
     revoke_personal_leaf(&mut state, tenant, id).unwrap();

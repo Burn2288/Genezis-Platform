@@ -17,6 +17,20 @@ const QUEUE: [PortalCapability; 2] = [
     PortalCapability::PortalSupportTeam,
 ];
 
+pub(crate) fn is_staff_action(cap: &str) -> bool {
+    matches!(cap,
+        "ticket.assign" | "ticket.review" | "ticket.reply" | "ticket.escalate" |
+        "ticket.resolve" | "ticket.close" | "ticket.reopen")
+}
+
+// Additional prerequisite shared by the form, invitation and acceptance.
+// The parent grant and each delegated action are checked by management_ops.
+pub(crate) fn can_delegate(state: &MfaState, tenant: &str, subject: &str, now: i64) -> bool {
+    ft_projects::is_personal_project(state, tenant)
+        && state.authority.projects.get(tenant).is_some_and(|p| p.owner_subject_id == subject)
+        && super::queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(subject)
+}
+
 pub(crate) fn remove_queue(portal: &mut PortalState, tenant: &str, subject: &str) {
     for cap in QUEUE {
         portal.revoke_capability(tenant, subject, cap);
@@ -30,16 +44,13 @@ pub(crate) fn attach_queue(
     invitation: &str, grant: &str, now: i64,
 ) -> Result<(), ()> {
     let row = state.management_ops.invitations.get(invitation).ok_or(())?;
-    if !row.capabilities.iter().any(|c| matches!(c.as_str(),
-        "ticket.assign" | "ticket.review" | "ticket.reply" | "ticket.escalate" |
-        "ticket.resolve" | "ticket.close" | "ticket.reopen")) {
+    if !row.capabilities.iter().any(|c| is_staff_action(c)) {
         return Ok(());
     }
     if row.support_grant_id.is_some() || row.recipient_subject_id != subject
         || row.project_id != tenant || state.portal.is_op_actor(subject)
         || QUEUE.iter().any(|&cap| state.portal.has_capability(tenant, subject, cap))
-        || !super::queue::Queue::new(&state.authority, &state.portal, tenant, now)
-            .can_read(&row.inviter_subject_id)
+        || !can_delegate(state, tenant, &row.inviter_subject_id, now)
         || !verify_staff(state, subject, tenant, audience, now)
         || !state.authority.grants.get(grant).is_some_and(|g| g.subject_id == subject
             && g.scope.project_id() == tenant && g.status == Status::Active)
