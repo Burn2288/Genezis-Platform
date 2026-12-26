@@ -7,11 +7,8 @@ use crate::{
     },
     mfa::{MfaState, shared::VerifiedActor, store as mfa},
 };
-use std::{
-    fs::{self, OpenOptions},
-    os::unix::fs::{MetadataExt, OpenOptionsExt},
-    path::PathBuf,
-};
+#[cfg(test)]
+use std::{fs, path::PathBuf};
 fn denied() -> PortalError {
     PortalError::forbidden("PROFILE_OWNER_REQUIRED")
 }
@@ -34,6 +31,7 @@ fn unavailable() -> PortalError {
 }
 fn privacy_error(e: PrivacyError) -> PortalError {
     match e {
+        PrivacyError::RestoreLocked => reconcile(),
         PrivacyError::VersionConflict => PortalError::version_conflict("EXPECTED_VERSION_MISMATCH"),
         PrivacyError::IdempotencyConflict => {
             PortalError::idempotency_conflict("PROFILE_DELETE_CONFLICT")
@@ -50,88 +48,29 @@ fn reconcile() -> PortalError {
     PortalError::unavailable("PROFILE_DELETION_RECONCILIATION_REQUIRED")
 }
 
-// Lock the directory because DEV-22 replaces the JSON inode on each save.
-// All external writers must participate in this same advisory lock.
-struct LockedJournal {
-    root: PathBuf,
-    identity: (u64, u64),
-    dir: rustix::fd::OwnedFd,
-    pending: PathBuf,
+use store::LockedJournal;
+
+/// Unset means legacy FT. Invalid or conflicting settings must never select legacy.
+pub(crate) fn configured() -> bool {
+    store::pilot_configured()
 }
-impl LockedJournal {
-    fn acquire(root: PathBuf) -> Result<Self, PortalError> {
-        let identity = store::check_pilot_storage(&root).map_err(privacy_error)?;
-        let path = root.join("control");
-        use rustix::fs::{Mode, OFlags};
-        let name = std::ffi::CString::new(path.as_os_str().as_encoded_bytes())
-            .map_err(|_| unavailable())?;
-        let dir = rustix::fs::open(
-            name.as_c_str(),
-            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
-            Mode::empty(),
-        )
-        .map_err(|_| unavailable())?;
-        rustix::fs::flock(&dir, rustix::fs::FlockOperation::NonBlockingLockExclusive)
-            .map_err(|_| unavailable())?;
-        let this = Self {
-            root,
-            identity,
-            dir,
-            pending: path.join(".profile-deletion.pending"),
-        };
-        this.check()?;
-        match fs::symlink_metadata(&this.pending) {
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(this),
-            _ => Err(reconcile()),
-        }
+
+pub(crate) fn handles(command: &str) -> bool {
+    command == READ || (command == DELETE && configured())
+}
+
+pub(crate) fn projection_guard(state: &MfaState) -> Result<rustix::fd::OwnedFd, PortalError> {
+    let root = store::pilot_storage_root().map_err(privacy_error)?;
+    store::check_pilot_storage(&root).map_err(privacy_error)?;
+    let guard = store::lock_exports(&root).map_err(privacy_error)?;
+    let ext = store::ExternalControlStore::load_strict(&root).map_err(privacy_error)?;
+    if ext.control_epoch == 0
+        || ext.current_restore_generation == 0
+        || ext.current_restore_generation != state.privacy.restore_barrier.restore_generation
+    {
+        return Err(unavailable());
     }
-    fn check(&self) -> Result<(), PortalError> {
-        let m = rustix::fs::fstat(&self.dir).map_err(|_| unavailable())?;
-        let n = fs::symlink_metadata(self.root.join("control")).map_err(|_| unavailable())?;
-        if store::check_pilot_storage(&self.root).map_err(privacy_error)? != self.identity
-            || (m.st_dev, m.st_ino) != (n.dev(), n.ino())
-        {
-            return Err(unavailable());
-        }
-        Ok(())
-    }
-    fn load(&self) -> Result<ExternalPrivacyControlState, PortalError> {
-        self.check()?;
-        store::ExternalControlStore::load_strict(&self.root).map_err(privacy_error)
-    }
-    fn publish(
-        &self,
-        old: &ExternalPrivacyControlState,
-        new: &ExternalPrivacyControlState,
-    ) -> Result<(), PortalError> {
-        if old == new || &self.load()? != old {
-            return Err(unavailable());
-        }
-        let marker = OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .mode(0o600)
-            .open(&self.pending)
-            .map_err(|_| reconcile())?;
-        marker
-            .sync_all()
-            .and_then(|_| rustix::fs::fsync(&self.dir).map_err(|_| std::io::Error::other("sync")))
-            .map_err(|_| reconcile())?;
-        store::ExternalControlStore::save(&self.root, new).map_err(|_| reconcile())?;
-        rustix::fs::fsync(&self.dir)
-            .map_err(|_| std::io::Error::other("sync"))
-            .map_err(|_| reconcile())?;
-        if &self.load().map_err(|_| reconcile())? != new {
-            return Err(reconcile());
-        }
-        Ok(())
-    }
-    fn finish(self) -> Result<(), PortalError> {
-        self.check().map_err(|_| reconcile())?;
-        fs::remove_file(&self.pending)
-            .and_then(|_| rustix::fs::fsync(&self.dir).map_err(|_| std::io::Error::other("sync")))
-            .map_err(|_| reconcile())
-    }
+    Ok(guard)
 }
 
 pub(crate) async fn run(
@@ -142,7 +81,7 @@ pub(crate) async fn run(
     body: &[u8],
     correlation: &str,
 ) -> Result<Value, PortalError> {
-    if environment != "pilot" || !matches!(command, DELETE | READ) {
+    if environment != "pilot" || !configured() || !matches!(command, DELETE | READ) {
         return Err(denied());
     }
     let invalid = || PortalError::invalid_request("INVALID_PROFILE_DELETION_REQUEST");
@@ -151,7 +90,7 @@ pub(crate) async fn run(
     }
     let req: Value = serde_json::from_slice(body).map_err(|_| invalid())?;
     let mut locked = mfa::lock_op(&mut uow).await.map_err(|_| unavailable())?;
-    let journal = LockedJournal::acquire(store::pilot_storage_root().map_err(privacy_error)?)?;
+
     let clock = uow.db_utc().await.map_err(|_| unavailable())?;
     if !actor.matches_uow(&uow)
         || !uow.matches_binding(clock.binding())
@@ -188,7 +127,9 @@ pub(crate) async fn run(
         expected_version: req["expected_version"].as_u64(),
         security_references: None,
     };
-    let old = journal.load()?;
+    let journal = LockedJournal::acquire(store::pilot_storage_root().map_err(privacy_error)?)
+        .map_err(privacy_error)?;
+    let old = journal.load().map_err(privacy_error)?;
     let mut ext = old.clone();
     let out = execute(
         command,
@@ -214,12 +155,12 @@ pub(crate) async fn run(
         .map_err(|_| unavailable())?;
         if let Err(e) = journal.publish(&old, &ext) {
             let _ = uow.rollback().await;
-            return Err(e);
+            return Err(privacy_error(e));
         }
         uow.commit_mfa(completion).await.map_err(|_| reconcile())?;
-        journal.finish()?;
+        journal.finish().map_err(privacy_error)?;
     } else {
-        if old != ext || journal.load()? != old {
+        if old != ext || journal.load().map_err(privacy_error)? != old {
             return Err(unavailable());
         }
         uow.rollback().await.map_err(|_| unavailable())?;
@@ -590,6 +531,9 @@ fn pilot_deletion_journal_fence() {
     let out = execute(DELETE, &mut state, &mut ext, &actor, &req, 100, &ctx).unwrap();
     assert_eq!(out.envelope["result"]["state"], "DELETION_PENDING");
     assert!(lock().is_err());
+    assert!(store::ExternalControlStore::save(&fixture.0, &old).is_err());
+    assert!(store::lock_exports(&fixture.0).is_err());
+    assert!(store::ExportArtifactStore::write_artifact(&fixture.0, "job", b"test").is_err());
     guard.publish(&old, &ext).unwrap();
     assert!(lock().is_err());
     let read = json!({"request_id":"r","scope":{"kind":"GLOBAL_OWNER"},"input":{"operation_id":out.envelope["result"]["operation_id"]}});
@@ -600,6 +544,14 @@ fn pilot_deletion_journal_fence() {
         "RUNNING"
     );
     guard.finish().unwrap();
+    assert!(matches!(
+        store::ExternalControlStore::save(&fixture.0, &old),
+        Err(PrivacyError::StaleGeneration)
+    ));
+    let shared = store::lock_exports(&fixture.0).unwrap();
+    assert!(lock().is_err());
+    assert!(store::ExternalControlStore::load_strict(&fixture.0).is_ok());
+    drop(shared);
     let next = lock().unwrap();
     assert_eq!(next.load().unwrap(), ext);
     let mut changed = ext.clone();
@@ -607,4 +559,7 @@ fn pilot_deletion_journal_fence() {
     next.publish(&ext, &changed).unwrap();
     drop(next); // simulate an unknown DB commit outcome
     assert!(lock().is_err());
+    assert!(store::ExternalControlStore::save(&fixture.0, &ext).is_err());
+    assert!(store::ExternalControlStore::load_strict(&fixture.0).is_err());
+    assert!(store::lock_exports(&fixture.0).is_err());
 }
