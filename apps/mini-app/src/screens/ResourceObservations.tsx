@@ -101,7 +101,7 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
     <section className="stack-md" data-testid="resources-panel">
       <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
       <details>
-        <summary>{ru ? "Как добавить бота и проверить права" : "How to add the bot and check permissions"}</summary>
+        <summary style={{ cursor: "pointer", minHeight: 44, paddingBlock: 10 }}>{ru ? "Как добавить бота и проверить права" : "How to add the bot and check permissions"}</summary>
         <ol>
           <li>{ru
             ? "В Telegram откройте основную группу и нажмите на её название → Изменить → Администраторы → Добавить администратора. Найдите бота по @имени."
@@ -110,8 +110,8 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
             ? "Разрешите боту приглашать участников и сохраните изменения."
             : "Enable Invite Users for the bot and save."}</li>
           <li>{ru
-            ? "В проекте откройте «Группа и бот». На шаге 4 укажите ID чата и нажмите «Проверить права бота». Для повторной проверки выберите «Повторно проверить права»."
-            : "Open “Group and bot” in the project. At step 4, enter the chat ID and select “Check bot permissions”. To recheck, select “Check permissions again”."}</li>
+            ? "В «Группа и бот» на шаге 4 укажите ID чата или вставьте ссылку на сообщение из закрытой супергруппы. Нажмите «Проверить права бота»."
+            : "In “Group and bot” at step 4, enter the chat ID or paste a private supergroup message link. Select “Check bot permissions”."}</li>
         </ol>
       </details>
       <p>{ru

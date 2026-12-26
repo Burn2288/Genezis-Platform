@@ -48,7 +48,7 @@ const operatorCopy: Record<
     title: string;
     sections: string;
     tabs: Record<SetupTabId, string>;
-    actions: Record<Exclude<SetupTabId, "projects">, string>;
+    actions: Record<Exclude<SetupTabId, "projects" | "resources">, string>;
     refreshing: string;
     refresh: string;
   }
@@ -64,7 +64,6 @@ const operatorCopy: Record<
       lifecycle: "Управление ботом",
     },
     actions: {
-      resources: "Добавить группу или проверить права бота",
       custody: "Передать токен или проверить его сохранение",
       binding: "Подготовить или активировать привязку",
       lifecycle: "Заменить токен, перенести или отключить бота",
@@ -83,7 +82,6 @@ const operatorCopy: Record<
       lifecycle: "Manage bot",
     },
     actions: {
-      resources: "Add a group or check bot permissions",
       custody: "Submit a token or check if it was saved",
       binding: "Prepare or activate the bot connection",
       lifecycle: "Replace the token, transfer the bot or disconnect it",
@@ -348,7 +346,7 @@ export function SetupView({
             );
           })}
         </div>
-        {activeTab === "projects" ? (
+        {activeTab === "projects" || activeTab === "resources" ? (
           panel
         ) : (
           <details
