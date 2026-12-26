@@ -269,6 +269,88 @@ pub(crate) fn check_pilot_storage(root: &Path) -> Result<(u64, u64), PrivacyErro
     Ok((dir.dev(), dir.ino()))
 }
 
+/// Explicit operator initialization only, after the caller verifies a fresh DB.
+/// A failed initialization leaves its directory in place. Never repair or retry in it.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn create_fresh_pilot_root(root: &Path) -> Result<(), PrivacyError> {
+    use rustix::fd::AsRawFd;
+    use rustix::fs::{CWD, Mode, OFlags, ResolveFlags, fstat, mkdirat, openat2};
+    use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
+
+    let unavailable = PrivacyError::StorageUnavailable;
+    reject_parent_components(root)?;
+    let parent = root.parent().ok_or(PrivacyError::InvalidRequest)?;
+    let name = root.file_name().ok_or(PrivacyError::InvalidRequest)?;
+    if !root.is_absolute()
+        || parent.canonicalize().map_err(|_| unavailable)?.join(name).as_os_str() != root.as_os_str()
+    {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    let flags = OFlags::DIRECTORY | OFlags::RDONLY | OFlags::CLOEXEC;
+    let resolve = ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS;
+    let dir = openat2(CWD, parent.as_os_str().as_bytes(), flags, Mode::empty(), resolve)
+        .map_err(|_| unavailable)?;
+    let uid = fs::metadata("/proc/self").map_err(|_| unavailable)?.uid();
+    let owner = fstat(&dir).map_err(|_| unavailable)?;
+    if owner.st_uid != uid || owner.st_mode & 0o7777 != 0o700 {
+        return Err(unavailable);
+    }
+
+    // mkdirat is the exclusive claim, including against existing empty roots.
+    mkdirat(&dir, name.as_bytes(), Mode::RWXU).map_err(|_| unavailable)?;
+    let child = openat2(&dir, name.as_bytes(), flags, Mode::empty(), resolve)
+        .map_err(|_| unavailable)?;
+    // Anchor path-based journal writes to the open directory even if an
+    // ancestor is renamed. The final dot designates the directory itself.
+    let pinned = PathBuf::from(format!("/proc/self/fd/{}/.", child.as_raw_fd()));
+    let meta = fs::symlink_metadata(&pinned).map_err(|_| unavailable)?;
+    if !meta.is_dir() || meta.uid() != uid || meta.mode() & 0o7777 != 0o700
+        || fs::read_dir(&pinned).map_err(|_| unavailable)?.next().is_some()
+    {
+        return Err(unavailable);
+    }
+    let initial = ExternalControlStore::load_or_init(&pinned, 1)?;
+    let expected = ExternalPrivacyControlState {
+        control_epoch: 1,
+        current_restore_generation: 1,
+        ..Default::default()
+    };
+    if initial != expected || check_pilot_storage(root)? != (meta.dev(), meta.ino())
+        || ExternalControlStore::load_strict(root)? != expected
+    {
+        return Err(PrivacyError::ControlUnavailable);
+    }
+    Ok(())
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+#[test]
+fn fresh_pilot_root_is_create_only() {
+    use std::os::unix::fs::{DirBuilderExt, MetadataExt, symlink};
+
+    let parent = std::env::temp_dir().canonicalize().unwrap().join(fresh_id("dev22").unwrap());
+    fs::DirBuilder::new().mode(0o700).create(&parent).unwrap();
+    let root = parent.join("private");
+    let alias = parent.join("alias");
+    symlink(&parent, &alias).unwrap();
+    assert!(create_fresh_pilot_root(&alias.join("private")).is_err());
+    assert!(!root.exists());
+    create_fresh_pilot_root(&root).unwrap();
+    let mut state = ExternalControlStore::load_strict(&root).unwrap();
+    assert_eq!((state.control_epoch, state.current_restore_generation), (1, 1));
+    state.control_epoch += 1;
+    state.revoked_session_ids.insert("fixture".into());
+    ExternalControlStore::save(&root, &state).unwrap();
+    let journal = root.join(CONTROL_SUBDIR).join(CONTROL_FILENAME);
+    let before = fs::read(&journal).unwrap();
+    let inode = fs::metadata(&journal).unwrap().ino();
+    assert!(create_fresh_pilot_root(&root).is_err());
+    assert_eq!(fs::metadata(&journal).unwrap().ino(), inode);
+    assert_eq!(fs::read(&journal).unwrap(), before);
+    assert_eq!(ExternalControlStore::load_strict(&root).unwrap(), state);
+    fs::remove_dir_all(parent).unwrap();
+}
+
 fn reject_parent_components(path: &Path) -> Result<(), PrivacyError> {
     if path.as_os_str().is_empty() {
         return Err(PrivacyError::InvalidRequest);
