@@ -266,6 +266,8 @@ pub(crate) mod platform_admin;
 pub(crate) mod platform_settings;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod transfer;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub mod privacy_setup;
 
 fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
     #[cfg(feature = "ft-provisioning")]

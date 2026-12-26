@@ -1017,6 +1017,15 @@ fn main() -> ExitCode {
     let args: Vec<_> = env::args_os().skip(1).collect();
 
     match args.as_slice() {
+        #[cfg(all(feature = "ft-continuous", target_os = "linux"))]
+        [cmd, cf, config, tf, ca, sf, secrets, pf, parent]
+            if cmd == "ft-privacy-init" && cf == "--config" && tf == "--sslrootcert"
+                && sf == "--bootstrap-secrets-dir" && pf == "--fresh-private-parent" =>
+        {
+            return run_async(genezis_runtime::core_ops::browser_session::privacy_setup::run(
+                Path::new(config), Path::new(ca), Path::new(secrets), Path::new(parent),
+            ));
+        }
         [arg] if arg == "--help" || arg == "-h" => {
             return match io::stdout().lock().write_all(HELP.as_bytes()) {
                 Ok(()) => ExitCode::SUCCESS,
