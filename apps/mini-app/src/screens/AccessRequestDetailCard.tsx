@@ -26,6 +26,7 @@ import {
   formatEntryModeLabel,
   formatNextStepLabel,
   formatOnboardingStateLabel,
+  formatApplicantLabel,
   formatResourceLabel,
   formatRoleLabel,
 } from "../i18n/queueCopy";
@@ -365,11 +366,12 @@ export function AccessRequestDetailCard({
     }
   };
 
+  const answer = item.source_summary?.replace(/^Source:\s*/i, "").trim();
   const sortedHistory = [...item.history].sort((a, b) => a.seq - b.seq);
 
   return (
     <article
-      className="card queue-card stack-md"
+      className="card queue-card stack-sm"
       data-testid="queue-detail-card"
       aria-label={copy.detail.sectionTitle}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
@@ -385,28 +387,26 @@ export function AccessRequestDetailCard({
               overflowWrap: "anywhere",
             }}
           >
-            {item.applicant_label}
+            {formatApplicantLabel(item.applicant_label, locale)}
           </h2>
           <p className="text-sm text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
-            {formatResourceLabel(item.resource_id, copy)}
+            {formatResourceLabel(item.resource_id, copy)} · {copy.kinds[item.kind]}
           </p>
         </div>
 
-        <div className="row-wrap" style={{ gap: "6px", alignItems: "center" }}>
-          <StatusBadge
-            tone={requestStateTone(item.state)}
-            label={copy.states[item.state]}
-            testId="queue-detail-state-badge"
-          />
-          {item.overridden && (
+        {item.overridden && (
             <StatusBadge
               tone="warn"
               label={copy.states.overriddenBadge}
               testId="queue-detail-overridden-badge"
             />
-          )}
-        </div>
+        )}
       </div>
+
+      {answer && <div className="card-subtle stack-xs" style={{ padding: 10, overflowWrap: "anywhere" }}>
+        <small>{locale === "ru" ? "Ответ участника" : "Applicant’s answer"}</small>
+        <strong style={{ whiteSpace: "pre-wrap" }}>{answer}</strong>
+      </div>}
 
       {loadingDetail && (
         <p className="text-xs text-muted" role="status" style={{ margin: 0 }}>
@@ -489,20 +489,11 @@ export function AccessRequestDetailCard({
         aria-label={copy.detail.axesHeading}
         style={{ padding: "12px", borderRadius: "10px", minWidth: 0 }}
       >
-        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.detail.axesHeading}</h3>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
-            gap: "10px",
-            minWidth: 0,
-          }}
-        >
+        <div className="stack-xs">
           {/* Axis 1: System Decision */}
-          <div className="stack-xs" style={{ minWidth: 0 }}>
+          <div className="row-between row-wrap" style={{ minWidth: 0, gap: 4, alignItems: "center" }}>
             <span className="text-xs text-muted">{copy.detail.axisSystemDecision}</span>
-            <div>
+            <div data-testid="queue-detail-state-badge">
               <StatusBadge
                 tone={requestStateTone(item.state)}
                 label={copy.states[item.state]}
@@ -517,7 +508,7 @@ export function AccessRequestDetailCard({
           </div>
 
           {/* Axis 2: Linked Operation State */}
-          <div className="stack-xs" style={{ minWidth: 0 }}>
+          <div className="row-between row-wrap" style={{ minWidth: 0, gap: 4, alignItems: "center" }}>
             <span className="text-xs text-muted">{copy.detail.axisLinkedOperation}</span>
             <div>
               <StatusBadge
@@ -536,14 +527,6 @@ export function AccessRequestDetailCard({
             </div>
             {effectiveOperation && (
               <div className="stack-xs text-xs text-muted" style={{ minWidth: 0 }}>
-                <span className="mono-id" style={{ overflowWrap: "anywhere" }}>
-                  {copy.detail.operationIdLabel}: {effectiveOperation.operation_id}
-                </span>
-                {effectiveOperation.reason_code && (
-                  <span style={{ overflowWrap: "anywhere" }}>
-                    {copy.detail.operationReasonLabel}: {effectiveOperation.reason_code}
-                  </span>
-                )}
                 <span>
                   {copy.detail.operationObservedLabel}:{" "}
                   {formatUtcDateTime(effectiveOperation.observed_at)}
@@ -572,7 +555,7 @@ export function AccessRequestDetailCard({
           </div>
 
           {/* Axis 3: Telegram Observation */}
-          <div className="stack-xs" style={{ minWidth: 0 }}>
+          <div className="row-between row-wrap" style={{ minWidth: 0, gap: 4, alignItems: "center" }}>
             <span className="text-xs text-muted">{copy.detail.axisTelegramObservation}</span>
             <div>
               <StatusBadge
@@ -593,95 +576,6 @@ export function AccessRequestDetailCard({
           </div>
         </div>
       </section>
-
-      <section className="card-subtle stack-xs" data-testid="admission-result">
-        <strong>{locale === "ru" ? "Результат допуска" : "Admission result"}</strong>
-        <p role="status">{item.telegram_observation === "PRESENT"
-          ? (locale === "ru" ? "Присутствие в Telegram подтверждено." : "Telegram presence confirmed.")
-          : item.telegram_observation === "ABSENT"
-            ? (locale === "ru" ? "По последнему наблюдению участник отсутствует." : "Last observed absent.")
-            : (locale === "ru" ? "Нет данных о присутствии в Telegram." : "Telegram presence unknown.")}</p>
-        {checkedAt && <small>{locale === "ru" ? "Данные запрошены" : "Status checked"} · {formatUtcDateTime(checkedAt)}</small>}
-        <button type="button" className="btn touch-target" disabled={offline || submitting || loadingDetail}
-          onClick={() => { setLiveOperation(null); void onReloadLatest(item.request_id); }}>
-          {locale === "ru" ? "Проверить результат допуска" : "Check admission result"}
-        </button>
-      </section>
-
-      {/* Next step guidance */}
-      <section
-        className="card-subtle stack-xs"
-        data-testid="queue-next-step"
-        style={{ padding: "12px", borderRadius: "10px", minWidth: 0 }}
-      >
-        <h3 style={{ margin: 0, fontSize: "0.9rem" }}>{copy.detail.nextStepHeading}</h3>
-        <p className="text-sm" style={{ margin: 0, overflowWrap: "anywhere" }}>
-          {formatNextStepLabel(item.next_step, copy)}
-        </p>
-        {onOpenEntryControl && (
-          <div>
-            <button
-              type="button"
-              className="btn btn-secondary touch-target"
-              data-testid="queue-open-entry-control-btn"
-              onClick={onOpenEntryControl}
-              style={{ minHeight: "44px" }}
-            >
-              {copy.openEntryControlBtn}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Permitted Applicant & Request Context */}
-      <dl className="status-dl" style={{ margin: 0 }}>
-        <div className="status-dl-row">
-          <dt>{copy.detail.applicantLabel}</dt>
-          <dd style={{ overflowWrap: "anywhere" }}>{item.applicant_label}</dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.spaceLabel}</dt>
-          <dd style={{ overflowWrap: "anywhere" }}>
-            {formatResourceLabel(item.resource_id, copy)}
-          </dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.kindLabel}</dt>
-          <dd>{copy.kinds[item.kind]}</dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.onboardingLabel}</dt>
-          <dd>{formatOnboardingStateLabel(item.onboarding_state, copy)}</dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.entryModeLabel}</dt>
-          <dd>{formatEntryModeLabel(item.entry_mode, copy)}</dd>
-        </div>
-        {item.source_summary && (
-          <div className="status-dl-row">
-            <dt>{copy.detail.sourceLabel}</dt>
-            <dd style={{ overflowWrap: "anywhere" }}>{item.source_summary}</dd>
-          </div>
-        )}
-        <div className="status-dl-row">
-          <dt>{copy.detail.versionLabel}</dt>
-          <dd>v{item.version}</dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.createdAtLabel}</dt>
-          <dd>{formatUtcDateTime(item.created_at)}</dd>
-        </div>
-        <div className="status-dl-row">
-          <dt>{copy.detail.updatedAtLabel}</dt>
-          <dd>{formatUtcDateTime(item.updated_at)}</dd>
-        </div>
-        {item.decided_at && (
-          <div className="status-dl-row">
-            <dt>{copy.detail.decidedAtLabel}</dt>
-            <dd>{formatUtcDateTime(item.decided_at)}</dd>
-          </div>
-        )}
-      </dl>
 
       {/* Reviewer Initial Decision Actions (PENDING + CR-07.request.decide.v1) */}
       {canDecide && (
@@ -974,6 +868,82 @@ export function AccessRequestDetailCard({
         </section>
       )}
 
+      <section className="card-subtle stack-xs" data-testid="admission-result">
+        {checkedAt && <small>{locale === "ru" ? "Данные запрошены" : "Status checked"} · {formatUtcDateTime(checkedAt)}</small>}
+        <button type="button" className="btn touch-target" disabled={offline || submitting || loadingDetail}
+          onClick={() => { setLiveOperation(null); void onReloadLatest(item.request_id); }}>
+          {locale === "ru" ? "Проверить результат допуска" : "Check admission result"}
+        </button>
+      </section>
+
+      {/* Next step guidance */}
+      <section
+        className="card-subtle stack-xs"
+        data-testid="queue-next-step"
+        style={{ padding: "12px", borderRadius: "10px", minWidth: 0 }}
+      >
+        <h3 style={{ margin: 0, fontSize: "0.9rem" }}>{copy.detail.nextStepHeading}</h3>
+        <p className="text-sm" style={{ margin: 0, overflowWrap: "anywhere" }}>
+          {formatNextStepLabel(item.next_step, copy)}
+        </p>
+        {onOpenEntryControl && (
+          <div>
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="queue-open-entry-control-btn"
+              onClick={onOpenEntryControl}
+              style={{ minHeight: "44px" }}
+            >
+              {copy.openEntryControlBtn}
+            </button>
+          </div>
+        )}
+      </section>
+
+      <details style={{ overflowWrap: "anywhere" }}>
+        <summary>{locale === "ru" ? "Сведения о заявке" : "Request details"}</summary>
+        <p>{copy.detail.spaceLabel} · {item.resource_id}</p>
+        {effectiveOperation && <div className="stack-xs">
+          <span className="mono-id" style={{ overflowWrap: "anywhere" }}>
+            {copy.detail.operationIdLabel}: {effectiveOperation.operation_id}
+          </span>
+          {effectiveOperation.reason_code && (
+            <span style={{ overflowWrap: "anywhere" }}>
+              {copy.detail.operationReasonLabel}: {effectiveOperation.reason_code}
+            </span>
+          )}
+        </div>}
+        <dl className="status-dl" style={{ margin: 0 }}>
+          <div className="status-dl-row">
+            <dt>{copy.detail.onboardingLabel}</dt>
+            <dd>{formatOnboardingStateLabel(item.onboarding_state, copy)}</dd>
+          </div>
+          <div className="status-dl-row">
+            <dt>{copy.detail.entryModeLabel}</dt>
+            <dd>{formatEntryModeLabel(item.entry_mode, copy)}</dd>
+          </div>
+          <div className="status-dl-row">
+            <dt>{copy.detail.versionLabel}</dt>
+            <dd>v{item.version}</dd>
+          </div>
+          <div className="status-dl-row">
+            <dt>{copy.detail.createdAtLabel}</dt>
+            <dd>{formatUtcDateTime(item.created_at)}</dd>
+          </div>
+          <div className="status-dl-row">
+            <dt>{copy.detail.updatedAtLabel}</dt>
+            <dd>{formatUtcDateTime(item.updated_at)}</dd>
+          </div>
+          {item.decided_at && (
+            <div className="status-dl-row">
+              <dt>{copy.detail.decidedAtLabel}</dt>
+              <dd>{formatUtcDateTime(item.decided_at)}</dd>
+            </div>
+          )}
+        </dl>
+      </details>
+
       {/* Immutable Decision History */}
       <section
         className="stack-sm"
@@ -1037,17 +1007,18 @@ export function AccessRequestDetailCard({
 
                 {entry.reason && (
                   <p className="text-sm" style={{ margin: 0, overflowWrap: "anywhere" }}>
-                    <strong>{copy.history.reasonLabel}:</strong> {entry.reason}
+                    <strong>{copy.history.reasonLabel}:</strong> {entry.action === "AUTO_ENQUEUE" &&
+                      /^Enqueued from onboarding submission\.?$/i.test(entry.reason.trim())
+                      ? (locale === "ru" ? "Участник отправил анкету" : "Application submitted")
+                      : entry.reason}
                   </p>
                 )}
 
                 {entry.operation_id && (
-                  <p
-                    className="text-xs text-muted mono-id"
-                    style={{ margin: 0, overflowWrap: "anywhere" }}
-                  >
-                    {copy.history.operationLabel}: {entry.operation_id}
-                  </p>
+                  <details className="text-xs text-muted" style={{ overflowWrap: "anywhere" }}>
+                    <summary>{copy.history.operationLabel}</summary>
+                    {entry.operation_id}
+                  </details>
                 )}
               </li>
             ))}

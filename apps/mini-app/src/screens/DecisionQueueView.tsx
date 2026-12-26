@@ -19,7 +19,7 @@ import {
 } from "../api/accessQueue";
 import type { ApiError } from "../api/types";
 import { useI18n } from "../i18n";
-import { QUEUE_COPY, formatResourceLabel } from "../i18n/queueCopy";
+import { QUEUE_COPY, formatApplicantLabel, formatResourceLabel } from "../i18n/queueCopy";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import { StatusBadge } from "../components/StatusBadge";
@@ -86,6 +86,8 @@ export function DecisionQueueView({
   const [checkedAt, checked] = useState<string>();
   const [failed, fail] = useState(false);
   const selected = useRef<string | null>(null);
+  const detailPanel = useRef<HTMLDivElement>(null);
+  const scrollRequest = useRef<string | null>(null);
   const queueSeq = useRef(0);
   const [phase, setPhase] = useState<LoadPhase>("LOADING");
   const [projection, setProjection] = useState<AccessProjectionResult | null>(null);
@@ -233,6 +235,14 @@ export function DecisionQueueView({
       controller.abort();
     };
   }, [loadQueue]);
+
+  useEffect(() => {
+    if (!scrollRequest.current || loadingDetail) return;
+    if (failed || selectedItem?.request_id === scrollRequest.current) {
+      scrollRequest.current = null;
+      detailPanel.current?.scrollIntoView({ block: "start", inline: "nearest" });
+    }
+  }, [selectedItem, loadingDetail, failed]);
 
   const loadDetailForRequest = useCallback(
     async (
@@ -578,7 +588,7 @@ export function DecisionQueueView({
                               overflowWrap: "anywhere",
                             }}
                           >
-                            {item.applicant_label}
+                            {formatApplicantLabel(item.applicant_label, locale)}
                           </h3>
                           <p
                             className="text-xs text-muted"
@@ -641,6 +651,8 @@ export function DecisionQueueView({
                           data-testid={`queue-open-${item.request_id}`}
                           aria-pressed={isSelected}
                           onClick={() => {
+                            scrollRequest.current = item.request_id;
+                            detailPanel.current?.scrollIntoView({ block: "start", inline: "nearest" });
                             void loadDetailForRequest(
                               item.request_id,
                               item.resource_id,
@@ -665,7 +677,7 @@ export function DecisionQueueView({
           </div>
 
           {/* Right column: Detail card */}
-          <div style={{ minWidth: 0 }}>
+          <div ref={detailPanel} style={{ minWidth: 0, scrollMarginTop: 12 }}>
             {loadingDetail && !selectedItem && <p role="status">{copy.detail.loadingDetail}</p>}
             {failed && <p role="alert">{locale === "ru"
               ? "Не удалось проверить заявку. Выберите её снова." : "Could not verify the request. Select it again."}</p>}
@@ -681,7 +693,7 @@ export function DecisionQueueView({
                 onReloadLatest={handleRefreshAfterMutation}
                 onOpenEntryControl={onOpenEntryControl}
               />
-            ) : (
+            ) : !loadingDetail && !failed && (
               <div
                 className="card stack-xs"
                 data-testid="queue-detail-placeholder"

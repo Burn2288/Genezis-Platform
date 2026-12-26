@@ -212,7 +212,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
   ru: {
     title: "Очередь решений по доступу",
     subtitle:
-      "Проверка заявок на вступление, утверждение и отклонение с разделением решения системы, операции и наблюдения Telegram.",
+      "Выберите заявку, чтобы увидеть ответ участника и доступные действия.",
     backBtn: "Назад",
     refreshBtn: "Обновить",
     openEntryControlBtn: "Контроль входа",
@@ -249,7 +249,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       overriddenBadge: "Пересмотрена владельцем",
     },
     kinds: {
-      JOIN: "Первичное вступление",
+      JOIN: "Вступление",
       ADDITIONAL: "Дополнительное пространство",
     },
     onboardingStates: {
@@ -265,8 +265,8 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       UNKNOWN: "Нет данных",
     },
     entryModes: {
-      STRICT: "Строгий вход (Strict)",
-      FLEXIBLE: "Гибкий вход (Flexible)",
+      STRICT: "Строгий вход",
+      FLEXIBLE: "Гибкий вход",
       UNKNOWN: "Не задан",
     },
     operationStates: {
@@ -278,24 +278,24 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       EXPIRED: "Истекла",
       CANCELLED: "Отменена",
       SUPERSEDED: "Заменена",
-      NONE: "Операция не создана",
+      NONE: "Не создана",
     },
     telegramObservations: {
       PRESENT: "Присутствует в Telegram",
       ABSENT: "Отсутствует в Telegram",
-      UNKNOWN: "Наблюдение неизвестно",
+      UNKNOWN: "Нет данных об участии в Telegram",
     },
     nextSteps: {
       AWAITING_REVIEWER_DECISION:
-        "Заявка ожидает решения проверяющего. Вы можете одобрить или отклонить её с указанием причины.",
+        "Проверьте ответ участника.",
       TELEGRAM_MEMBERSHIP_OBSERVED:
         "Участие в Telegram уже подтверждено наблюдением. Дополнительные действия не требуются.",
       APPROVED_AWAITING_STRICT_GUARD_JOIN_SYNC:
-        "Локально одобрено; ожидается синхронизация заявки на вступление через строгий режим (Strict Guard).",
+        "Ожидается обработка заявки на вступление в Telegram.",
       APPROVED_AWAITING_FLEXIBLE_ENTRY_SYNC:
-        "Локально одобрено; ожидается синхронизация снятия ограничений в гибком режиме (Flexible).",
+        "Ожидается снятие ограничений в Telegram.",
       APPROVED_AWAITING_TELEGRAM_ENTRY_SYNC:
-        "Локально одобрено; ожидается фактическая синхронизация участия в Telegram.",
+        "Ожидается подтверждение участия в Telegram.",
       DECLINED_REVIEW_REASON_OR_REAPPLY:
         "Заявка отклонена. Кандидат видит причину и может подать новую заявку или обратиться за пересмотром.",
       CANCELLED_BY_APPLICANT_SUBMIT_NEW_REQUEST:
@@ -305,7 +305,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       FALLBACK: "Проверьте статус операции и наблюдение Telegram в карточке заявки.",
     },
     historyActions: {
-      AUTO_ENQUEUE: "Автоматическая постановка в очередь",
+      AUTO_ENQUEUE: "Заявка получена автоматически",
       MANUAL_REQUEST: "Заявка кандидата",
       INITIAL_DECIDE: "Решение проверяющего",
       OWNER_OVERRIDE: "Пересмотр владельцем",
@@ -339,7 +339,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
     detail: {
       selectPromptTitle: "Выберите заявку из списка",
       selectPromptBody:
-        "Нажмите на карточку заявки слева, чтобы увидеть детали кандидата, 3 оси статуса, доступные действия и полную историю решений.",
+        "Нажмите «Открыть карточку», чтобы увидеть ответ и доступные действия.",
       loadingDetail: "Загружаем детали заявки…",
       sectionTitle: "Карточка заявки",
       applicantLabel: "Кандидат",
@@ -353,10 +353,10 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       createdAtLabel: "Создана",
       updatedAtLabel: "Обновлена",
       decidedAtLabel: "Решение принято",
-      axesHeading: "Три независимые оси статуса",
-      axisSystemDecision: "Решение системы",
-      axisLinkedOperation: "Связанная операция",
-      axisTelegramObservation: "Наблюдение Telegram",
+      axesHeading: "Статус заявки",
+      axisSystemDecision: "Решение",
+      axisLinkedOperation: "Операция",
+      axisTelegramObservation: "Telegram",
       operationIdLabel: "Операция",
       operationReasonLabel: "Код результата",
       operationObservedLabel: "Зафиксировано",
@@ -364,7 +364,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       refreshingOperationBtn: "Проверяем…",
       operationRefreshError: "Не удалось обновить статус связанной операции.",
       approvedNotPresentNote:
-        "Локальное одобрение не равно подтверждённому присутствию в Telegram — фактическое участие отображается отдельно.",
+        "После одобрения участие в Telegram ещё не подтверждено.",
       nextStepHeading: "Следующий шаг",
       allowedActionsLabel: "Разрешённые действия",
       readOnlyHint: "Текущая роль может просматривать заявку, но не может принимать по ней решения.",
@@ -389,7 +389,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       submittingBtn: "Сохраняем…",
       reasonRequiredError: "Укажите причину отклонения перед подтверждением.",
       reasonInvalidCharsError: "Причина не должна содержать угловые скобки (< >) или управляющие символы.",
-      approvedSuccessBanner: "Заявка одобрена. Связанная операция синхронизации создана.",
+      approvedSuccessBanner: "Заявка одобрена. Операция синхронизации создана.",
       declinedSuccessBanner: "Заявка отклонена. Причина записана в историю решений.",
       versionConflictTitle: "Заявка была изменена другим проверяющим",
       versionConflictBody:
@@ -560,7 +560,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
     detail: {
       selectPromptTitle: "Select a request from the queue",
       selectPromptBody:
-        "Choose a request card to inspect applicant context, the 3 independent status axes, available actions, and the immutable decision history.",
+        "Open a request to view the answer and available actions.",
       loadingDetail: "Loading request details…",
       sectionTitle: "Request detail",
       applicantLabel: "Applicant",
@@ -574,7 +574,7 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
       createdAtLabel: "Created",
       updatedAtLabel: "Updated",
       decidedAtLabel: "Decided",
-      axesHeading: "Three independent status axes",
+      axesHeading: "Request status",
       axisSystemDecision: "System decision",
       axisLinkedOperation: "Linked operation",
       axisTelegramObservation: "Telegram observation",
@@ -653,6 +653,11 @@ export const QUEUE_COPY: Record<Locale, QueueCopy> = {
   },
 };
 
+export function formatApplicantLabel(label: string, locale: Locale): string {
+  const id = /^(?:Applicant\s*\()?subj-tg-(\d+)\)?$/i.exec(label.trim())?.[1];
+  return id ? `${locale === "ru" ? "Участник Telegram" : "Telegram member"} · ID ${id}` : label;
+}
+
 export function formatResourceLabel(resourceId: string, copy: QueueCopy): string {
   switch (resourceId) {
     case "res-alpha-1":
@@ -666,7 +671,7 @@ export function formatResourceLabel(resourceId: string, copy: QueueCopy): string
     case "res-beta-1":
       return copy.resources.betaPrimaryGroup;
     default:
-      return `${copy.resources.customSpacePrefix} (${resourceId})`;
+      return `${copy.resources.customSpacePrefix} · ${resourceId.length > 12 ? "…" + resourceId.slice(-8) : resourceId}`;
   }
 }
 
