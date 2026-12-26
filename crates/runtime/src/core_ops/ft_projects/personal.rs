@@ -60,6 +60,8 @@ struct PersonalActivation {
     spaces_issued: bool,
     #[serde(default)]
     access_issued: bool,
+    #[serde(default)]
+    support_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -591,6 +593,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         rules_issued: true,
         spaces_issued: true,
         access_issued: true,
+        support_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -681,6 +684,77 @@ pub(super) fn upgrade_access(state: &mut MfaState, id: &str, owner: &str, now: i
         state: "SUCCEEDED".into(), local_state: "ACTIVE".into(), external_state: "NOT_REQUIRED".into(),
         last_confirmed_observation: None, scoped_reason: "Owner confirmed legacy queue and space management.".into(),
         correlation_id: op, reason_code: "FT_PROJECT_ACCESS_UPDATED".into(), observed_at, created_at_secs: now,
+    });
+    Ok(())
+}
+
+// c61bc1e5 first issued both support capabilities at activation.
+const SUPPORT_PROVISIONING_START: i64 = 1_798_247_109;
+
+pub(super) fn legacy_support_version(state: &MfaState, id: &str, owner: &str, now: i64) -> Option<u64> {
+    use crate::core_ops::portal::model::{PortalCapability::PortalPlanRead, PortalState};
+    use Action::*;
+    let grant = active_root(state, id, now).ok()?;
+    let origin = state.ft_projects.personal.get(id)?;
+    let act = origin.activation.as_ref()?;
+    let member = state.authority.memberships.get(&act.member_id)?;
+    let team = state.project_team.members.get(&act.member_id)?;
+    let audit = state.management_ops.operations.get(&act.operation_id)?;
+    let caps = state.portal.capabilities.get(&PortalState::cap_key(id, owner))?;
+    if origin.owner != owner || origin.successor.is_some() || act.support_issued
+        || !act.access_issued || !act.plan_read_issued || !act.spaces_issued
+        || !(1..SUPPORT_PROVISIONING_START).contains(&origin.created_at)
+        || !(origin.created_at..SUPPORT_PROVISIONING_START).contains(&act.activated_at)
+        || state.project_team.projects.get(id)?.created_at != origin.created_at
+        || grant.version != 1 || grant.expires_at.is_some() || !grant.delegable
+        || grant.issuer_epoch != 1 || grant.subject_epoch != 1 || grant.ownership_epoch != 1
+        || ![TicketRead, TicketReview, TicketReply, TicketClose, TicketAssign, TicketResolve,
+            AccessManage].iter().all(|action| grant.actions.contains(action))
+        || member.version != 1 || member.epoch != 1 || team.version != 1
+        || team.source_invitation_id.is_some() || team.joined_at != act.activated_at
+        || audit.created_at_secs != act.activated_at || audit.correlation_id != act.operation_id
+        || audit.reason_code != "FT_PERSONAL_PROJECT_ACTIVATED" || audit.local_state != "ACTIVE"
+        || caps.len() != 1 || !caps.contains(&PortalPlanRead) || state.portal.version == u64::MAX
+        || !state.access_queue.has_capability(id, owner, "access.read")
+        || !state.access_queue.has_capability(id, owner, "request.decide")
+    { return None; }
+    let mut access = None;
+    for (key, row) in &state.management_ops.operations {
+        if row.tenant_id != id { continue; }
+        match row.command_id.as_str() {
+            "FT.projects.support.v1" => return None,
+            "FT.projects.access.v1" => {
+                if access.is_some() || key != &row.operation_id || row.correlation_id != *key
+                    || row.actor_subject_id != owner || row.resource_id.is_some()
+                    || row.state != "SUCCEEDED" || row.local_state != "ACTIVE"
+                    || row.external_state != "NOT_REQUIRED" || row.reason_code != "FT_PROJECT_ACCESS_UPDATED"
+                    || !(act.activated_at..=now).contains(&row.created_at_secs)
+                { return None; }
+                access = Some(row);
+            }
+            _ => {}
+        }
+    }
+    access?;
+    Some(state.authority.projects.get(id)?.version)
+}
+
+pub(super) fn upgrade_support(state: &mut MfaState, id: &str, owner: &str, now: i64, version: u64) -> Result<()> {
+    use crate::core_ops::portal::model::PortalCapability::{PortalSupportRead, PortalSupportTeam};
+    if legacy_support_version(state, id, owner, now) != Some(version) { return Err(CONFLICT); }
+    let op = fresh("ft-support")?;
+    let observed_at = DateTime::<Utc>::from_timestamp(now, 0).ok_or(INVALID)?
+        .to_rfc3339_opts(SecondsFormat::Secs, true);
+    state.ft_projects.personal.get_mut(id).and_then(|p| p.activation.as_mut())
+        .ok_or(DENIED)?.support_issued = true;
+    state.portal.grant_capabilities(id, owner, &[PortalSupportRead, PortalSupportTeam]);
+    state.portal.bump_version();
+    state.management_ops.operations.insert(op.clone(), OperationLogRecord {
+        operation_id: op.clone(), tenant_id: id.into(), resource_id: None,
+        command_id: "FT.projects.support.v1".into(), actor_subject_id: owner.into(),
+        state: "SUCCEEDED".into(), local_state: "ACTIVE".into(), external_state: "NOT_REQUIRED".into(),
+        last_confirmed_observation: None, scoped_reason: "Owner confirmed legacy support queue access.".into(),
+        correlation_id: op, reason_code: "FT_PROJECT_SUPPORT_UPDATED".into(), observed_at, created_at_secs: now,
     });
     Ok(())
 }
@@ -888,6 +962,39 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn legacy_support_requires_access_history_and_cannot_restore_revocations() {
+        use crate::core_ops::portal::{model::PortalCapability::*, support::test_queue_access};
+        use crate::core_ops::{access_queue::model::AccessQueueState,
+            spaces::model::SpaceCapability as Space};
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let key = AccessQueueState::subject_cap_key(&id, OWNER);
+        s.access_queue.subject_capabilities.remove(&key);
+        for cap in [Space::GrantRead, Space::AccessManage] {
+            s.spaces.revoke_capability(&id, OWNER, cap);
+        }
+        let act = s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap();
+        act.support_issued = false;
+        for cap in [PortalSupportRead, PortalSupportTeam] {
+            s.portal.revoke_capability(&id, OWNER, cap);
+        }
+        assert_eq!(legacy_support_version(&s, &id, OWNER, 12), None);
+        s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap().access_issued = false;
+        let version = legacy_access_version(&s, &id, OWNER, 12).unwrap();
+        upgrade_access(&mut s, &id, OWNER, 12, version).unwrap();
+        assert_eq!(legacy_support_version(&s, &id, "foreign", 13), None);
+        assert!(upgrade_support(&mut s, &id, OWNER, 13, version + 1).is_err());
+        upgrade_support(&mut s, &id, OWNER, 13, version).unwrap();
+        assert!(test_queue_access(&s, &id, OWNER, 13));
+        for cap in [PortalSupportRead, PortalSupportTeam] {
+            s.portal.revoke_capability(&id, OWNER, cap);
+        }
+        assert!(upgrade_support(&mut s, &id, OWNER, 14, version).is_err());
+        s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap().support_issued = false;
+        assert_eq!(legacy_support_version(&s, &id, OWNER, 14), None);
+    }
+
     #[test]
     fn legacy_access_is_opt_in_scoped_and_never_reissued() {
         use crate::core_ops::{access_queue::model::AccessQueueState,
