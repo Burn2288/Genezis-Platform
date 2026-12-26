@@ -23,7 +23,7 @@ export type PendingOwnerApproval = {
 };
 
 export type RevocableOwnerApproval = Omit<PendingOwnerApproval, "state"> & {
-  state: "APPROVED" | "PENDING";
+  state: "APPROVED";
 };
 
 export type OwnerTransferFlowProps = Omit<ComponentProps<typeof OwnerTransfer>, "authorize"> & {
@@ -83,7 +83,7 @@ function Flow({ pending, revocable, onReview, ...panel }: OwnerTransferFlowProps
     signal.addEventListener("abort", cancel, { once: true });
     setSession({ grant, key, signal, resolve: result => { close(); resolve(result); } });
   });
-  function assigned(p: RevocableOwnerApproval) {
+  function assigned(p: PendingOwnerApproval | RevocableOwnerApproval) {
     return p.permitted === true && p.command === offer &&
       p.tenant === panel.tenant && p.reviewer === panel.actor &&
       new Set([p.owner, p.recipient, p.reviewer]).size === 3 &&
@@ -97,7 +97,7 @@ function Flow({ pending, revocable, onReview, ...panel }: OwnerTransferFlowProps
     {session && <Verification key={session.key} session={session} en={panel.en} />}
     {pending?.filter(p => assigned(p) && p.state === "PENDING").map(p =>
       <Review key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
-    {revocable?.filter(p => assigned(p) && (p.state === "APPROVED" || p.state === "PENDING") &&
+    {revocable?.filter(p => assigned(p) && p.state === "APPROVED" &&
       !pending?.some(other => other.approvalId === p.approvalId)).map(p =>
       <Revoke key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
   </>;

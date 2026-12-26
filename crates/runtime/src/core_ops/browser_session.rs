@@ -9165,7 +9165,9 @@ impl BrowserSessionService {
             let transfer_project = match &command {
                 NativeStandardAssuranceCommand::Confirm { command_id, request: target }
                 | NativeStandardAssuranceCommand::Prove { command_id, request: target, .. }
-                    if transfer::handles(command_id) => {
+                    if transfer::handles(command_id) || (self.transfer_review_runtime.is_some()
+                        && transfer::binding_review(&locked.state, command_id,
+                            target.pointer("/input/binding_id").and_then(Value::as_str))) => {
                     let tenant = target.pointer("/scope/tenant_id").and_then(Value::as_str)
                         .ok_or(ManagementError::invalid_request("TRANSFER_SCOPE_REQUIRED"))?;
                     if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant}) {
@@ -9175,7 +9177,9 @@ impl BrowserSessionService {
                 }
                 NativeStandardAssuranceCommand::Approve { approval_id, .. } => {
                     match locked.state.step_up.approvals.get(approval_id) {
-                        Some(row) if row.intent.action == management_ops::owner_transfer::STAGE => {
+                        Some(row) if row.intent.action == management_ops::owner_transfer::STAGE
+                            || (self.transfer_review_runtime.is_some() &&
+                                transfer::binding_review(&locked.state, &row.intent.action, Some(&row.intent.target_id))) => {
                             let crate::mfa::step_up::IntentScope::Tenant { tenant_id } = &row.intent.actor.scope
                                 else { return Err(ManagementError::forbidden("TRANSFER_SCOPE_REQUIRED")); };
                             if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant_id}) {
@@ -9214,6 +9218,15 @@ impl BrowserSessionService {
             };
             let (reviewer, trust) = self.bound_review_trust(&mut uow, &mac_key, &locked.state,
                 &clock, &owner, transfer_project.as_deref(), authority).await?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if let (Some(_), NativeStandardAssuranceCommand::Approve { approval_id, .. }) = (&transfer_project, &command) {
+                let row = locked.state.step_up.approvals.get(approval_id)
+                    .ok_or(ManagementError::forbidden("NATIVE_APPROVAL_REQUIRED"))?;
+                if transfer::binding_review(&locked.state, &row.intent.action, Some(&row.intent.target_id)) {
+                    management_ops::byob_transfer::reviews::check_review(&locked.state, &owner,
+                        &reviewer, &executing, &uow, &clock, &trust, approval_id)?;
+                }
+            }
             let receipt = fresh_id("native-standard-assurance").map_err(|_|ManagementError::unavailable("RECEIPT_FAILED"))?;
             let detail = management_ops::apply_native_standard_assurance(&mut locked.state, &owner, &reviewer, &executing, &uow, &clock, &trust, command)?;
             let (completion, _) = mfa_store::write_op(&mut uow, locked, "live01.native.standard.assurance.v1", receipt, executing.session_id()).await.map_err(|_| ManagementError::unavailable("MFA_WRITE_FAILED"))?;

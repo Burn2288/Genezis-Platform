@@ -9,6 +9,14 @@ pub(super) fn handles(command: &str) -> bool {
     matches!(command, transfer_op::STAGE | transfer_op::ACCEPT)
 }
 
+// An ordinary activation keeps its original assurance route. A second
+// project can accept only an existing released binding.
+pub(super) fn binding_review(state: &MfaState, command: &str, binding: Option<&str>) -> bool {
+    use crate::core_ops::management_ops::byob_transfer;
+    command == byob_transfer::COMMAND || (command == "CR-01.binding.activate.v1" &&
+        binding.is_some_and(|id| byob_transfer::pending(state, id).is_some()))
+}
+
 #[derive(serde::Deserialize)]
 #[serde(tag="op", rename_all="snake_case", deny_unknown_fields)]
 pub(super) enum Workspace {
@@ -180,6 +188,10 @@ impl BrowserSessionService {
                 let pending = if reviewer.as_deref() == Some(actor.subject_id()) {
                     transfer_op::pending_reviews(&locked.state, &actor, &uow, &clock).map_err(|_| denied())?
                 } else { Vec::new() };
+                let binding_reviews = if reviewer.as_deref() == Some(actor.subject_id()) {
+                    management_ops::byob_transfer::reviews::pending_reviews(&locked.state, &actor, &uow, &clock)
+                        .map_err(|_| denied())?
+                } else { Vec::new() };
                 let revocable = if reviewer.as_deref() == Some(actor.subject_id()) {
                     let (_, _, factor) = self.review_deployment_selectors()?;
                     let mut rows = transfer_op::revocable_reviews(&locked.state, &actor, &uow, &clock)
@@ -194,7 +206,8 @@ impl BrowserSessionService {
                 grants.as_array_mut().ok_or_else(denied)?.retain(|grant|
                     reviewer.as_deref().is_some_and(|id| grant["recipient"].as_str() != Some(id)));
                 Ok(ok(json!({"project_id":tenant,"actor":actor.subject_id(),"grants":grants,
-                    "pending":pending,"revocable":revocable,"review_available":reviewer.is_some()})))
+                    "pending":pending,"revocable":revocable,"binding_reviews":binding_reviews,
+                    "review_available":reviewer.is_some()})))
             }
         }
     }
