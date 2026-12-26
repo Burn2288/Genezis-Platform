@@ -3,6 +3,8 @@ import { sessionFetch } from "../api/sessionBoundary";
 import { useSession } from "../state/sessionContext";
 import { getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
 
+class ExportQuotaExceeded extends Error {}
+
 const path = "/v2/exports/download";
 const states = {
   QUEUED: ["В очереди", "Queued"],
@@ -26,6 +28,11 @@ async function exportContract<T>(action: "request" | "read" | "download.issue", 
       "X-Contract-Version": "1", "X-CSRF-Token": csrf },
     body: JSON.stringify(body),
   });
+  if (action === "request" && response.status === 403) {
+    const denied = await response.json();
+    if (denied?.code === "QUOTA_EXCEEDED") throw new ExportQuotaExceeded();
+    throw Error();
+  }
   if (!response.ok) throw Error();
   const envelope = await response.json();
   if (!envelope?.result || envelope.error || typeof envelope.correlation_id !== "string" ||
@@ -50,6 +57,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
     try { const v = sessionStorage.getItem(key); return id(v) ? v : ""; }
     catch { return ""; }
   });
+  const [choosingPeriod, setChoosingPeriod] = useState(false);
   const [status, setStatus] = useState<Status>();
   const [receipt, setReceipt] = useState<Receipt>();
   const [from, setFrom] = useState("");
@@ -142,11 +150,20 @@ function ExportForm({ tenant, subject, ru }: Props) {
             (action === "read" ? s.export_id !== job : s.state !== "QUEUED" || s.version !== 1) ||
             (s.state === "READY" && !(Date.parse(s.artifact_expires_at ?? "") > Date.now()))) throw Error();
         selectJob(s.export_id);
+        setChoosingPeriod(false);
         setStatus(s);
       }
       retry.current.delete(fingerprint);
-    } catch {
-      if (!signal.aborted) setMessage(action === "download"
+    } catch (error) {
+      if (signal.aborted) return;
+      if (error instanceof ExportQuotaExceeded) {
+        setMessage(t(
+          "Дневной лимит экспорта проекта исчерпан. Он обновляется в 00:00 UTC. Ранее заказанный экспорт можно проверить и скачать, пока архив доступен.",
+          "The project’s daily export limit has been reached. It resets at 00:00 UTC. You can still check an earlier export and download it while the archive is available.",
+        ));
+        return;
+      }
+      setMessage(action === "download"
         ? t("Запросите новое разрешение на скачивание.", "Request a new download permission.")
         : t("Операция не подтверждена. Проверьте доступ и повторите попытку.", "Unconfirmed. Check access and retry."));
     } finally {
@@ -159,12 +176,17 @@ function ExportForm({ tenant, subject, ru }: Props) {
     <h2>{t("Экспорт данных проекта", "Project data export")}</h2>
     <p>{t("Архив включает разрешённые ответы на анкеты выбранного проекта за период по UTC.",
       "The archive includes permitted form submissions for the selected project during the UTC date range.")}</p>
-    {!job ? <form className="stack-sm" onSubmit={event => { event.preventDefault(); void run("request"); }}>
+    {!job || choosingPeriod ? <form className="stack-sm" onSubmit={event => { event.preventDefault(); void run("request"); }}>
       <label>{t("С", "From")}<input type="date" required disabled={busy} value={from} max={to || undefined}
         onChange={event => setFrom(event.target.value)} /></label>
       <label>{t("По", "Through")}<input type="date" required disabled={busy} value={to} min={from || undefined}
         onChange={event => setTo(event.target.value)} /></label>
       <button className="self-action" disabled={busy || !from || !to || from > to}>{t("Запросить экспорт", "Request export")}</button>
+      {job && <button type="button" className="btn-ghost" disabled={busy} onClick={() => {
+        setChoosingPeriod(false);
+        setMessage("");
+        void run("read");
+      }}>{t("Проверить предыдущий экспорт", "Check previous export")}</button>}
     </form> : <>
       {status && <strong role="status">{states[status.state][ru ? 0 : 1]}</strong>}
       {status?.state === "READY" && status.artifact_expires_at &&
@@ -177,7 +199,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
       </> : status?.state === "READY" && status.download_available === true &&
         <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить ссылку", "Get download link")}</button>}
       <button className="btn-ghost" disabled={busy} onClick={() => {
-        setStatus(undefined); setReceipt(undefined); setMessage(""); selectJob("");
+        setStatus(undefined); setReceipt(undefined); setMessage(""); setChoosingPeriod(true);
       }}>{t("Выбрать другой период", "Choose another period")}</button>
     </>}
     {message && <p role="status">{message}</p>}
