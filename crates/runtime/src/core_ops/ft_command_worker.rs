@@ -70,6 +70,7 @@ async fn prepare(
     ctx: &Context<'_>,
     (mut uow, actor): Auth,
     previous: Option<&IngressCoordinates>,
+    consent: Option<WarnOnce>,
 ) -> Result<CommittedLiveMembershipPoll> {
     if !ctx.external_effects_enabled || ctx.environment != "pilot" {
         return Err(DENIED);
@@ -77,7 +78,7 @@ async fn prepare(
     let policy = ft_access::load(ctx.root, ctx.environment)
         .map_err(|e| e.code())?
         .ok_or(DENIED)?;
-    let locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
+    let mut locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
     let clock = uow.db_utc().await.map_err(|_| DB)?;
     let state = &locked.state;
     let (expected, resource) = match &ctx.source {
@@ -155,6 +156,24 @@ async fn prepare(
         return Err(DENIED);
     };
     policy.authorize(decimal(uid)?).map_err(|_| DENIED)?;
+    // Only the pre-ACK transaction sees consent. Its verified primary GROUP
+    // must still match the poll that received this private message.
+    if let Some(msg) = consent {
+        if previous.is_none() {
+            return Err(DENIED);
+        }
+        let now = clock.value().timestamp();
+        if msg.sent_at <= now {
+            let _ = crate::effect_outbox::creation::warning::remember(
+                &mut locked.state.effect_outbox,
+                pin,
+                msg.chat_id,
+                msg.update_id,
+                msg.sent_at,
+                now,
+            );
+        }
+    }
     let mut bytes = [0u8; 16];
     getrandom::getrandom(&mut bytes).map_err(|_| DB)?;
     let receipt = format!("ft-poll-{:032x}", u128::from_be_bytes(bytes));
@@ -184,6 +203,49 @@ fn params(offset: Option<i64>) -> Value {
     }
     p
 }
+#[derive(Debug, PartialEq, Eq)]
+struct WarnOnce {
+    chat_id: i64,
+    update_id: i64,
+    sent_at: i64,
+}
+
+fn warn_once(row: &Value) -> Option<WarnOnce> {
+    let update_id = next_offset(row).ok()? - 1;
+    let m = row.get("message")?;
+    let chat_id = m["chat"]["id"].as_i64()?;
+    let sent_at = m["date"].as_i64()?;
+    if row.as_object()?.len() != 2
+        || m["chat"]["type"] != "private"
+        || !(1..(1_i64 << 52)).contains(&chat_id)
+        || m["from"]["id"].as_i64() != Some(chat_id)
+        || m["from"]["is_bot"] != false
+        || m["text"] != "/warn_once"
+        || sent_at <= 0
+        || !m["message_id"].as_i64().is_some_and(|id| id > 0)
+        || m.as_object()?.keys().any(|k| {
+            k.starts_with("forward_")
+                || k.contains("business")
+                || k.starts_with("via_")
+                || matches!(
+                    k.as_str(),
+                    "sender_chat"
+                        | "edit_date"
+                        | "is_automatic_forward"
+                        | "sender_guest_user"
+                        | "guest_query_id"
+                )
+        })
+    {
+        return None;
+    }
+    Some(WarnOnce {
+        chat_id,
+        update_id,
+        sent_at,
+    })
+}
+
 fn next_offset(update: &Value) -> Result<i64> {
     update["update_id"]
         .as_i64()
@@ -315,7 +377,7 @@ where
     C: FnOnce(LiveMembershipBatch) -> B,
     B: Future<Output = std::result::Result<T, E>>,
 {
-    let ticket = prepare(&ctx, begin().await.map_err(|_| DENIED)?, None).await?;
+    let ticket = prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await?;
     let pin = ticket.coordinates.clone();
     let bot = decimal(&pin.bot_id)?;
     let chat = pin.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
@@ -382,7 +444,7 @@ where
                 // Even a credential change after reservation consumes the
                 // attempt. Never retry an ambiguous sendMessage.
                 let delivery = match begin().await {
-                    Ok(auth) => match prepare(&ctx, auth, Some(&pin)).await {
+                    Ok(auth) => match prepare(&ctx, auth, Some(&pin), None).await {
                         Ok(current) => send(&ctx, &current, &t, &username),
                         Err(_) => None,
                     },
@@ -405,7 +467,13 @@ where
     };
     // ACK exactly the observed head. Telegram confirms only IDs below offset.
     // Any next item returned here remains unconfirmed for the next tick.
-    let current = prepare(&ctx, begin().await.map_err(|_| DENIED)?, Some(&pin)).await?;
+    let current = prepare(
+        &ctx,
+        begin().await.map_err(|_| DENIED)?,
+        Some(&pin),
+        warn_once(row),
+    )
+    .await?;
     lease(&mut db, bot).await?;
     current
         .credential
@@ -421,6 +489,53 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_direct_private_warn_once() {
+        let row = json!({"update_id":17,"message":{"message_id":4,"date":123,
+            "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false},"text":"/warn_once"}});
+        assert_eq!(
+            warn_once(&row),
+            Some(WarnOnce {
+                chat_id: 42,
+                update_id: 17,
+                sent_at: 123
+            })
+        );
+        for field in [
+            "forward_origin",
+            "forward_date",
+            "forward_from",
+            "sender_chat",
+            "via_bot",
+            "edit_date",
+            "business_connection_id",
+            "sender_business_bot",
+        ] {
+            let mut bad = row.clone();
+            bad["message"][field] = json!({});
+            assert_eq!(warn_once(&bad), None, "{field}");
+        }
+        for (path, value) in [
+            ("/message/text", json!("/warn_once ")),
+            ("/message/from/is_bot", json!(true)),
+            ("/message/chat/type", json!("group")),
+            ("/message/from/id", json!(43)),
+            ("/message/chat/id", json!(0)),
+            ("/message/date", json!(0)),
+            ("/update_id", json!(-1)),
+            ("/update_id", json!(u64::MAX)),
+        ] {
+            let mut bad = row.clone();
+            *bad.pointer_mut(path).unwrap() = value;
+            assert_eq!(warn_once(&bad), None, "{path}");
+        }
+        for kind in ["edited_message", "business_message"] {
+            let mut bad = json!({"update_id":17});
+            bad[kind] = row["message"].clone();
+            assert_eq!(warn_once(&bad), None);
+        }
+    }
+
     #[test]
     fn command_poll_holds_membership_before_ack() {
         let source = PollSource::Commands(ft_commands::GroupSelector {
