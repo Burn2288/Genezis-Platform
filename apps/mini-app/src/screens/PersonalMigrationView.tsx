@@ -320,7 +320,9 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
       ? "Пока нет данных об участниках этой группы. Когда появятся подтверждённые участники, обновите состояние."
       : "No members have been observed in this group yet. Refresh once membership has been confirmed."}</p>
       : error ? <p role="alert">{error === "denied"
-      ? (ru ? "Нет права на чтение охвата." : "Coverage read access denied.")
+      ? (ru
+        ? "Доступ к охвату не подтверждён. Убедитесь, что выбрана нужная группа. В разделе «Группа и бот» проверьте актуальность прав бота. Уточните, есть ли у вас право читать охват, затем нажмите «Обновить состояние»."
+        : "Coverage access could not be verified. Check the selected group and review the bot’s current permissions in Group and bot. Confirm you have permission to read coverage, then select “Refresh status”.")
       : (ru ? "Охват группы не подтверждён. Обновите данные." : "Coverage unavailable. Refresh the data.")}</p>
       : !summary ? <p>{ru ? "Загружаем охват…" : "Loading coverage…"}</p>
       : <div className="stack-xs" data-testid="group-coverage">
@@ -442,7 +444,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
       if (!result.preview_token.trim()) throw new Error("INVALID_PREVIEW");
       show(result);
     } catch (e) {
-      if (!signal.aborted) fail(isApiError(e) && e.code === "FORBIDDEN" ? "denied" : "invalid");
+      if (!signal.aborted) fail(isApiError(e) && (e.httpStatus === 403 || e.code === "FORBIDDEN") ? "denied" : "invalid");
     } finally {
       request.current = null;
       if (!signal.aborted) wait(false);
@@ -496,7 +498,9 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
       : "Preview creates no plan, sends no notices and imposes no restrictions."}</small>
     {busy && <p role="status">{ru ? "Проверяем выбор…" : "Checking selection…"}</p>}
     {error && <p role="alert">{error === "expired" ? (ru ? "Срок предпросмотра истёк. Повторите проверку." : "Preview expired. Run it again.")
-      : error === "denied" ? (ru ? "Недостаточно прав." : "Access denied.")
+      : error === "denied" ? (ru
+        ? "Доступ к предпросмотру не подтверждён. Проверьте выбранную группу, права бота в разделе «Группа и бот» и свои права на предпросмотр."
+        : "Preview access could not be verified. Check the selected group, the bot’s permissions in Group and bot, and your preview permissions.")
       : (ru ? "Предпросмотр не подтверждён. Проверьте сроки и обновите охват." : "Preview unavailable. Check dates and refresh coverage.")}</p>}
     {preview && <div className="card-subtle stack-xs" data-testid="plan-result">
       <strong>{group.label} · {preview.coverage_state === "UNKNOWN"
