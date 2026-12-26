@@ -183,10 +183,14 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
     !home.lastError && !home.isOffline && home.viewState === "READY" &&
     home.activeProject?.state === "ACTIVE" && home.activeProject.project_id === project.project_id &&
     home.activeCommunityId === project.community_id && home.activeProject.community_id === project.community_id;
-  const tickets = home.hasPermittedAction("portal.support.self") ||
+  const canSeeTickets = home.hasPermittedAction("portal.support.self") ||
     home.hasPermittedAction("CR-11.ticket.create.v1");
-  const queue = home.hasPermittedAction("CR-11.ticket.list.v1");
+  const canSeeQueue = home.hasPermittedAction("CR-11.ticket.list.v1");
+  const linked = project.project_session_linked !== false;
+  const tickets = linked && canSeeTickets;
+  const queue = linked && canSeeQueue;
   const requests = home.hasPermittedAction("access.read");
+  const selfRequests = home.hasPermittedAction("access.self");
   const eventLine = (event: typeof latest) => (
     <small>{eventLabels[event.kind][ru ? 0 : 1]} · {new Date(event.at * 1000).toLocaleString(
       ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</small>
@@ -200,8 +204,10 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
     {!!project.problem_resources?.length && (
       <small>{ru ? "Проблемные ресурсы" : "Resources needing attention"} · {project.problem_resources.length}</small>
     )}
-    {current && (tickets || queue || requests) && <HomeCounts
-      key={JSON.stringify([sessionKey, subjectId, project.project_id, project.community_id, tickets, queue, requests, home.lastCorrelationId])}
+    {current && !linked && (canSeeTickets || canSeeQueue) &&
+      <small>{ru ? "Откройте проект, чтобы увидеть обращения" : "Open the project to see tickets"}</small>}
+    {current && (tickets || queue || requests || selfRequests) && <HomeCounts
+      key={JSON.stringify([sessionKey, subjectId, project.project_id, project.community_id, tickets, queue, requests, selfRequests, home.lastCorrelationId])}
       tenant={project.project_id} community={project.community_id} subject={subjectId}
       tickets={tickets} queue={queue} requests={requests} ru={ru} />}
   </>;
