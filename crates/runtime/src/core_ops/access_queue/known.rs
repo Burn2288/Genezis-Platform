@@ -1,0 +1,137 @@
+//! Read-only FT observation history, independent of admission decisions.
+use super::{AccessContext, AccessQueueError, authz, model::AccessCapability};
+use crate::{
+    authority::model::{ResourceStatus, Status},
+    core_ops::{entry::model::EntryEpisodeRecord, ft_projects, telegram_auth},
+    identity::{
+        session::{SessionPurpose, SessionScopeKind},
+        store::{DbUtc, IdentityUnitOfWork},
+    },
+    mfa::{MfaState, shared::VerifiedActor},
+};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+pub(crate) fn known_participants(
+    state: &MfaState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    community: &str,
+) -> Result<Value, AccessQueueError> {
+    let denied = || AccessQueueError::not_found("TENANT_NOT_VISIBLE");
+    let tenant = actor.tenant_id().ok_or_else(denied)?;
+    let now = clock.value();
+    if !actor.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || actor.ensure_current(now).is_err()
+        || actor.purpose() != SessionPurpose::Standard
+        || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.bootstrap_nomination_id().is_some()
+        || !state.authority.membership(tenant, actor.subject_id())
+            .is_some_and(|m| m.status == Status::Active)
+    {
+        return Err(denied());
+    }
+    let ctx = AccessContext {
+        subject_id: actor.subject_id(),
+        session_id: actor.session_id(),
+        session_purpose: "STANDARD",
+        session_expires_at_secs: actor.not_after().timestamp(),
+        audience_bot_id: actor.audience(),
+        locale: "",
+        correlation_id: "",
+        now_secs: now.timestamp(),
+        idempotency_key: None,
+        expected_version: None,
+        security_references: None,
+    };
+    authz::require_session_access_capability(
+        &state.authority, &state.access_queue, &ctx, tenant, AccessCapability::AccessRead,
+    )?;
+    // Validate the project's current owner and audience separately from reader rights.
+    let project = state.authority.projects.get(tenant).ok_or_else(denied)?;
+    ft_projects::verify_personal(state, &project.owner_subject_id, tenant, actor.audience(), ctx.now_secs)
+        .map_err(|_| denied())?;
+    let home = state.ux_home.projects.get(tenant).ok_or_else(denied)?;
+    if community.is_empty() || home.community_id != community {
+        return Err(denied());
+    }
+    Ok(json!({
+        "tenant_id": tenant, "community_id": home.community_id,
+        "observations": observations(state, tenant, community),
+    }))
+}
+
+fn observations(state: &MfaState, tenant: &str, community: &str) -> Vec<Value> {
+    let mut latest = BTreeMap::new();
+    // Same ordering as latest_episode_for_subject, in one pass over the snapshot.
+    let rank = |e: &EntryEpisodeRecord| (e.entry_generation, e.updated_at_secs);
+    for (key, e) in &state.entry.episodes {
+        if e.tenant_id != tenant || e.community_id != community
+            || key != &e.episode_id || key.is_empty()
+            || !e.subject_id.strip_prefix("subj-tg-")
+                .and_then(|s| s.parse::<u64>().ok())
+                .is_some_and(|id| id > 0 && telegram_auth::telegram_subject_id(id) == e.subject_id)
+        {
+            continue;
+        }
+        let id = &e.resource_id;
+        if id.is_empty() || !state.authority.resources.get(id).is_some_and(|r| {
+            r.id == *id && r.project_id == tenant && r.status == ResourceStatus::Active
+        }) || !state.management_ops.resources.get(id).is_some_and(|r| {
+            r.resource_id == *id && r.tenant_id == tenant && r.community_id == community
+                && matches!(r.state.as_str(), "ACTIVE" | "VERIFIED")
+        }) {
+            continue;
+        }
+        latest.entry((&e.subject_id, id))
+            .and_modify(|old: &mut &EntryEpisodeRecord| {
+                if (rank(e), key) > (rank(old), &old.episode_id) {
+                    *old = e;
+                }
+            })
+            .or_insert(e);
+    }
+    latest.into_values().map(|e| json!({
+        "subject_id": e.subject_id, "resource_id": e.resource_id,
+        "presence": e.telegram_observation.as_str(),
+    })).collect()
+}
+
+#[test]
+fn known_latest_without_application_is_scoped_and_minimal() {
+    use crate::{authority::model::Resource, core_ops::entry::model::ObservationPresence::*};
+    let mut s = MfaState::default();
+    s.authority.resources.insert("r".into(), Resource {
+        id: "r".into(), project_id: "p".into(), status: ResourceStatus::Active, version: 1,
+    });
+    s.management_ops.resources.insert("r".into(), serde_json::from_value(json!({
+        "resource_id":"r","tenant_id":"p","community_id":"c","name":"private",
+        "resource_type":"GROUP","kind":"TELEGRAM_GROUP","role":"PRIMARY","state":"ACTIVE",
+        "guard_capability":"UNKNOWN","guard_assignment":"UNASSIGNED","version":1,
+        "created_at_secs":1,"updated_at_secs":1
+    })).unwrap());
+    for (id, subject, generation, presence, community) in [
+        ("z", "subj-tg-1", 1, Present, "c"),
+        ("a", "subj-tg-1", 2, Absent, "c"),
+        ("b", "subj-tg-1", 3, Present, "other"),
+        ("d", "subj-tg-2", 1, Unknown, "c"),
+        ("e", "subj-tg-03", 1, Present, "c"),
+        ("f", "unconfirmed", 1, Present, "c"),
+        ("g", "subj-tg-3", 1, Present, "c"),
+    ] {
+        s.entry.episodes.insert(id.into(), EntryEpisodeRecord {
+            episode_id: id.into(), tenant_id: "p".into(), community_id: community.into(),
+            resource_id: "r".into(), subject_id: subject.into(), entry_generation: generation,
+            telegram_observation: presence, ..Default::default()
+        });
+    }
+    assert_eq!(json!(observations(&s, "p", "c")), json!([
+        {"subject_id":"subj-tg-1","resource_id":"r","presence":"ABSENT"},
+        {"subject_id":"subj-tg-2","resource_id":"r","presence":"UNKNOWN"},
+        {"subject_id":"subj-tg-3","resource_id":"r","presence":"PRESENT"}
+    ]));
+    s.authority.resources.get_mut("r").unwrap().project_id = "foreign".into();
+    assert!(observations(&s, "p", "c").is_empty());
+}
