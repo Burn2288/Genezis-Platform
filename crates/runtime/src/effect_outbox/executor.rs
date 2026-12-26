@@ -294,8 +294,9 @@ mod isolated {
             let receipt_id = fresh_adapter_receipt_id()?;
             let bot = self.client.get_me(byob_token);
             let matches_bot = bot.as_ref().ok().is_some_and(|value| {
-                let value = value.get("result").unwrap_or(value);
-                value.get("id").and_then(serde_json::Value::as_u64) == Some(request.bot_id)
+                // call_method already extracted the User. A nested result must
+                // never override the identity of the responding bot.
+                value["is_bot"] == true && value["id"].as_u64() == Some(request.bot_id)
             });
             let outcome = if matches_bot && matches!(request.action_kind, "entry_mute" | "entry_lift_read") {
                 self.entry_permissions(&request, byob_token, now_seconds, &work.identity.effect_id)?
@@ -443,6 +444,21 @@ mod isolated {
         #[test]
         fn ft1937_committed_mute_and_lift_require_member_readback() {
             use AdapterOutcome::{Confirmed, AmbiguousPossibleExecution as Unknown};
+            // No member lookup or mutation for a conflicting or non-bot identity.
+            for user in [
+                json!({"id":900002,"is_bot":true,"result":{"id":900001,"is_bot":true}}),
+                json!({"id":900001,"is_bot":false}),
+                json!({"id":900001}),
+            ] {
+                let (client, server) = mock_api(vec![("getMe", json!({"ok":true,"result":user}))]);
+                let executor = LiveExecutor::new(client);
+                let mut committed = work(true);
+                committed.live.as_mut().unwrap().action_kind = "entry_mute";
+                let receipt = executor.execute(committed, "isolated-mock-credential", &|| 1_800_000_000).unwrap();
+                assert_eq!(receipt.outcome(), AdapterOutcome::TemporaryNonApplication);
+                assert_eq!(executor.calls("e"), 0);
+                assert_eq!(server.join().unwrap().len(), 1);
+            }
             let member = json!({"ok":true,"result":{"user":{"id":42},"status":"member"}});
             for (kind, blocked, mismatch, expected) in [
                 ("entry_mute", false, false, Confirmed),
@@ -472,9 +488,18 @@ mod isolated {
                 let receipt = executor.execute(committed, "isolated-mock-credential", &|| 1_800_000_000).unwrap();
                 let requests = server.join().unwrap();
                 assert_eq!(requests.len(), if send {4} else {2});
+                for request in &requests[1..] {
+                    assert_eq!(request["chat_id"], -1001);
+                    assert_eq!(request["user_id"], 42);
+                }
+                assert_eq!(receipt.identity().attempt_id, "a");
+                assert_eq!(receipt.identity().fence, 7);
                 if send {
                     assert_eq!(requests[2]["until_date"], 1_800_000_120);
-                    assert_eq!(requests[2]["permissions"]["can_send_messages"], false);
+                    let permissions = requests[2]["permissions"].as_object().unwrap();
+                    assert_eq!(permissions.len(), 10);
+                    assert!(permissions.values().all(|v| v == false));
+                    assert_eq!(permissions["can_send_messages"], false);
                 }
                 assert_eq!(executor.calls("e"), u64::from(send));
                 assert_eq!(receipt.outcome(), expected);
@@ -567,7 +592,7 @@ mod isolated {
         fn wrong_bot_or_expired_duration_never_sends_effect() {
             for (bot_id, now) in [(900002, 1_800_000_000), (900001, 1_800_000_100)] {
                 let (client, server) =
-                    mock_api(vec![("getMe", json!({"ok":true,"result":{"id":bot_id}}))]);
+                    mock_api(vec![("getMe", json!({"ok":true,"result":{"id":bot_id,"is_bot":true}}))]);
                 let receipt = LiveExecutor::new(client)
                     .execute(work(true), "isolated-mock-credential", &|| now)
                     .unwrap();
