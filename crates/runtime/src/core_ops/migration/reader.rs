@@ -114,7 +114,20 @@ fn parse_cursor_offset(cursor: Option<&str>) -> Result<usize, MigrationError> {
     })
 }
 
-fn next_actions_for_plan(plan: &MigrationPlanRecord) -> Vec<&'static str> {
+fn next_actions_for_plan(plan: &MigrationPlanRecord, migration: &MigrationState, entry: &EntryControlState) -> Vec<&'static str> {
+    if plan.tenant_id.starts_with("ft-project-")
+        && matches!(plan.state, MigrationPlanState::Running | MigrationPlanState::Paused)
+    {
+        let mut actions = vec![if plan.state == MigrationPlanState::Paused { "RESUME" } else { "PAUSE" }];
+        if plan.state == MigrationPlanState::Running && !plan.enforcement_authorized {
+            actions.push("AUTHORIZE_ENFORCEMENT");
+        }
+        if finish_reconciled(migration, entry, plan) {
+            actions.push("FINISH");
+        }
+        actions.push("CANCEL");
+        return actions;
+    }
     match plan.state {
         MigrationPlanState::Draft => vec!["ACTIVATE", "CANCEL"],
         MigrationPlanState::Running => {
@@ -216,6 +229,8 @@ fn compute_cohort_counts(
 }
 
 fn build_d2_read_result(
+    migration: &MigrationState,
+    entry: &EntryControlState,
     plan: &MigrationPlanRecord,
     cohorts: &[&MigrationCohortRecord],
     offset: usize,
@@ -265,7 +280,7 @@ fn build_d2_read_result(
         "deadline_at": format_utc_rfc3339(plan.deadline_at),
         "progress_watermark": numeric_progress_watermark(plan),
         "enforcement_authorized": plan.enforcement_authorized,
-        "next_actions": next_actions_for_plan(plan),
+        "next_actions": next_actions_for_plan(plan, migration, entry),
         "preview": preview_json,
     })
 }
@@ -304,7 +319,7 @@ pub fn handle_migration_read(
     req_val: &Value,
 ) -> Result<MigrationOutcome, MigrationError> {
     ensure_not_bootstrap(ctx)?;
-    let _entry_ref = entry;
+
 
     let req: MigrationReadRequest = serde_json::from_value(req_val.clone())
         .map_err(|_| MigrationError::invalid_request("INVALID_MIGRATION_READ_REQUEST"))?;
@@ -455,7 +470,7 @@ pub fn handle_migration_read(
     };
 
     let cohorts = migration.cohorts_for_plan(&plan.migration_id);
-    let result = build_d2_read_result(&plan, &cohorts, offset, limit, preview_json);
+    let result = build_d2_read_result(migration, entry, &plan, &cohorts, offset, limit, preview_json);
     let envelope = wrap_ok(&req.request_id, result, ctx.correlation_id);
 
     if minted_preview {
@@ -467,7 +482,8 @@ pub fn handle_migration_read(
 
 // A local checkpoint proves a committed position only. It cannot attest
 // delivery or an external outcome, even if a cohort row says CONFIRMED.
-fn committed_position(migration: &MigrationState, plan: &MigrationPlanRecord) -> Option<Value> {
+fn verified_checkpoint<'a>(migration: &'a MigrationState, plan: &MigrationPlanRecord)
+    -> Option<&'a super::model::MigrationCheckpointRecord> {
     let (key, checkpoint) = migration.checkpoints.iter()
         .filter(|(_, c)| c.tenant_id == plan.tenant_id && c.plan_id == plan.migration_id)
         .max_by_key(|(_, c)| c.version)?;
@@ -483,6 +499,62 @@ fn committed_position(migration: &MigrationState, plan: &MigrationPlanRecord) ->
     {
         return None;
     }
+    Some(checkpoint)
+}
+
+// A step receipt proves cursor movement only. Require an independent durable
+// receipt for each terminal operation. DEV-32 and CR-10 observations alone
+// cannot establish delivery or enforcement.
+pub(super) fn finish_reconciled(
+    migration: &MigrationState, entry: &EntryControlState, plan: &MigrationPlanRecord,
+) -> bool {
+    use crate::core_ops::entry::model::{EntryOperationState, ObservationPresence};
+    use std::collections::BTreeSet;
+    let Some(cp) = verified_checkpoint(migration, plan) else { return false };
+    if plan.known_count == 0 || plan.last_committed_ordinal != plan.known_count
+        || plan.pending_count != 0 || cp.pending_count != 0
+        || cp.completed_count != plan.completed_count || cp.failed_count != plan.failed_count
+        || plan.completed_count.checked_add(plan.failed_count) != Some(plan.known_count)
+        || migration.checkpoints.values().filter(|c| c.plan_id == plan.migration_id
+            && c.tenant_id == plan.tenant_id && c.version == cp.version).count() != 1
+        || migration.commit_receipts.iter().filter(|r| r.receipt_id == cp.commit_id).count() != 1
+    { return false; }
+    let rows = migration.cohorts_for_plan(&plan.migration_id);
+    let mut subjects = BTreeSet::new();
+    let mut receipts = BTreeSet::new();
+    let mut confirmed = 0;
+    if rows.len() as u64 != plan.known_count { return false; }
+    for (index, row) in rows.into_iter().enumerate() {
+        let Some(id) = row.operation_id.as_deref() else { return false };
+        let Some(op) = entry.operations.get(id) else { return false };
+        if row.tenant_id != plan.tenant_id || row.snapshot_ordinal != index as u64 + 1
+            || row.subject_id.is_empty() || !subjects.insert(&row.subject_id)
+            || row.cohort_id.is_empty() || migration.cohorts.get(&row.cohort_id) != Some(row)
+            || id.is_empty() || op.id != id || op.tenant_id != plan.tenant_id
+            || op.resource_id != plan.resource_id || op.binding_epoch != plan.binding_epoch
+            || op.intent_id != plan.migration_id || op.cause_root_id.as_ref() != Some(&row.cohort_id)
+            || op.version == 0 || op.decision_version == 0 || op.decision_version > cp.version
+            || !matches!(op.command_id.as_str(), "CR-06.migration.notice" | "CR-06.migration.enforce")
+            || op.observed_at_secs > cp.created_at_secs
+        { return false; }
+        match (&row.state, &op.state, &op.telegram_observation, row.external_observation.as_str()) {
+            (CohortItemState::Confirmed, EntryOperationState::Confirmed, ObservationPresence::Present, "PRESENT") => confirmed += 1,
+            (CohortItemState::Failed, EntryOperationState::Failed, ObservationPresence::Absent, "ABSENT") => (),
+            _ => return false,
+        }
+        let mut matches = entry.commit_receipts.iter().filter(|r| r.tenant_id == plan.tenant_id
+            && r.target_id == id && r.version == op.version);
+        let Some(r) = matches.next() else { return false };
+        if matches.next().is_some() || r.command_id != op.command_id
+            || r.receipt_id.is_empty() || !receipts.insert(&r.receipt_id)
+            || r.recorded_at_secs < op.observed_at_secs || r.recorded_at_secs > cp.created_at_secs
+        { return false; }
+    }
+    confirmed == plan.completed_count
+}
+
+fn committed_position(migration: &MigrationState, plan: &MigrationPlanRecord) -> Option<Value> {
+    let checkpoint = verified_checkpoint(migration, plan)?;
     Some(json!({
         "migration_id":plan.migration_id, "version":checkpoint.version,
         "ordinal":checkpoint.last_committed_ordinal,
@@ -736,7 +808,7 @@ pub fn handle_migration_projection(
                 "instruction_ru": plan.instruction_ru,
                 "instruction_en": plan.instruction_en,
                 "finish_reason": plan.finish_reason,
-                "next_actions": next_actions_for_plan(plan),
+                "next_actions": next_actions_for_plan(plan, migration, entry),
                 "created_at": format_utc_rfc3339(plan.created_at_secs),
                 "updated_at": format_utc_rfc3339(plan.updated_at_secs),
             })
@@ -764,7 +836,7 @@ pub fn handle_migration_projection(
     let (active_plan_json, cohort_items_json) = match selected_plan {
         Some(plan) => {
             let cohorts = migration.cohorts_for_plan(&plan.migration_id);
-            let read_view = build_d2_read_result(plan, &cohorts, 0, MAX_PAGE_LIMIT, Value::Null);
+            let read_view = build_d2_read_result(migration, entry, plan, &cohorts, 0, MAX_PAGE_LIMIT, Value::Null);
             let detailed_cohorts: Vec<Value> = cohorts
                 .into_iter()
                 .map(|c| {
@@ -1086,6 +1158,60 @@ mod tests {
             running.envelope["result"]["next_actions"],
             json!(["PAUSE", "AUTHORIZE_ENFORCEMENT", "FINISH", "CANCEL"])
         );
+    }
+
+    #[test]
+    fn ft_finish_requires_checkpoint_and_independent_operation_receipt() {
+        use crate::core_ops::{
+            entry::model::{EntryCommitReceipt, EntryOperationRecord, EntryOperationState, ObservationPresence},
+            migration::{model::MigrationCheckpointRecord, record_commit_receipt},
+        };
+        let (_, mut entry, mut migration) = seeded();
+        let now = DEV32_SEED_TS_SECS + 200;
+        let ctx = make_ctx("subj-dev25-owner", now);
+        let tenant = "ft-project-test";
+        insert_sample_plan(&mut migration, now);
+        let mut plan = migration.plans["mig-alpha-1"].clone();
+        plan.tenant_id = tenant.into();
+        plan.state = MigrationPlanState::Paused;
+        plan.known_count = 1;
+        plan.completed_count = 1;
+        plan.pending_count = 0;
+        migration.cohorts.remove("coh-alpha-2");
+        let row = migration.cohorts.get_mut("coh-alpha-1").unwrap();
+        row.tenant_id = tenant.into();
+        row.state = CohortItemState::Confirmed;
+        row.external_observation = "PRESENT".into();
+        let id = row.operation_id.clone().unwrap();
+        let command = "CR-06.migration.notice";
+        entry.operations.insert(id.clone(), EntryOperationRecord {
+            id: id.clone(), tenant_id: tenant.into(), resource_id: plan.resource_id.clone(),
+            binding_epoch: plan.binding_epoch, intent_id: plan.migration_id.clone(),
+            cause_root_id: Some(row.cohort_id.clone()), command_id: command.into(),
+            version: 1, decision_version: 1, observed_at_secs: now,
+            state: EntryOperationState::Confirmed, telegram_observation: ObservationPresence::Present,
+            ..Default::default()
+        });
+        let ready = |m: &MigrationState, e: &EntryControlState|
+            next_actions_for_plan(&plan, m, e).contains(&"FINISH");
+        let commit_id = record_commit_receipt(&mut migration, "CR-06.migration.step.v1",
+            &ctx, tenant, &plan.migration_id, 1);
+        migration.checkpoints.insert("cp".into(), MigrationCheckpointRecord {
+            checkpoint_id: "cp".into(), tenant_id: tenant.into(), plan_id: plan.migration_id.clone(),
+            version: 1, last_committed_ordinal: 1, completed_count: 1, commit_id,
+            created_at_secs: now, ..Default::default()
+        });
+        assert!(!ready(&migration, &entry));
+        entry.commit_receipts.push(EntryCommitReceipt {
+            receipt_id: "receipt".into(), command_id: command.into(), tenant_id: tenant.into(),
+            target_id: id.clone(), version: 1, recorded_at_secs: now, ..Default::default()
+        });
+        assert!(ready(&migration, &entry));
+        entry.operations.get_mut(&id).unwrap().state = EntryOperationState::Unknown;
+        assert!(!ready(&migration, &entry));
+        entry.operations.get_mut(&id).unwrap().state = EntryOperationState::Confirmed;
+        migration.commit_receipts.last_mut().unwrap().tenant_id = "foreign".into();
+        assert!(!ready(&migration, &entry));
     }
 
     #[test]

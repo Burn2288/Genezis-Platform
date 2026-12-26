@@ -497,7 +497,7 @@ pub(crate) fn dispatch_with_device(
         "CR-06.migration.finish.v1" => lifecycle::handle_migration_finish(
             &state.authority,
             &mut state.management_ops,
-            &mut state.step_up,
+            source,
             &state.entry,
             &mut state.migration,
             ctx,

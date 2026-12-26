@@ -169,7 +169,15 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
   const unresolved = items.filter(item => item.state === "UNKNOWN" ||
     (item.operation_id != null && (!item.operation_state || item.operation_state === "UNKNOWN" ||
       item.external_observation === "UNKNOWN"))).length;
-  return { ...summary, plans, active, items, checkpoint, unresolved, participants: eligible.size, choices: [...eligible],
+  const reconciled = !!plan && !!checkpoint && checkpoint.ordinal === plan.known_count &&
+    plan.known_count > 0 && plan.pending_count === 0 && unresolved === 0 &&
+    plan.completed_count === items.filter(item => item.state === "CONFIRMED").length &&
+    plan.failed_count === items.filter(item => item.state === "FAILED").length &&
+    new Set(items.map(item => item.operation_id)).size === items.length &&
+    items.every(item => item.operation_id?.trim() && item.operation_state === item.state &&
+      ((item.state === "CONFIRMED" && item.external_observation === "PRESENT") ||
+       (item.state === "FAILED" && item.external_observation === "ABSENT")));
+  return { ...summary, plans, active, items, checkpoint, unresolved, reconciled, participants: eligible.size, choices: [...eligible],
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
@@ -246,7 +254,8 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
           warn(!saved || saved.version !== receipt.version || saved.state !== receipt.state ||
             (receipt.last_committed_ordinal != null && receipt.last_committed_ordinal !== saved.last_committed_ordinal) ||
             (receipt.progress_watermark != null && receipt.progress_watermark !== saved.progress_watermark) ||
-            saved.enforcement_authorized === true);
+            (receipt.state !== "COMPLETED" && saved.enforcement_authorized === true) ||
+            (receipt.state === "COMPLETED" && !coverage.reconciled));
           expected.current = null;
         }
         show(coverage);
@@ -281,7 +290,8 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         {saving && <p role="status">{ru ? "Ожидаем ответ…" : "Waiting for confirmation…"}</p>}
         <fieldset disabled={saving} style={{ minWidth: 0, padding: 0, border: 0 }} className="stack-sm">
         {summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
-          <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage} />
+          <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage}
+            reconciled={summary.active?.migration_id === plan.migration_id && summary.reconciled} />
           {summary.active?.migration_id === plan.migration_id ?
             <>
               <div data-testid="migration-progress" role="status">
@@ -293,8 +303,10 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
                 </> : <p>{ru ? "Нет подтверждённой контрольной точки." : "No verified checkpoint."}</p>}
                 <p>{ru ? "Связанные операции" : "Linked operations"} · {summary.items.filter(item => item.operation_id && item.operation_state).length}</p>
                 <p>{ru ? "Требуют сверки" : "Need reconciliation"} · {summary.unresolved}</p>
-                <small>{ru ? "В пилотном режиме выполнение не подтверждено. Записи плана не подтверждают доставку уведомлений."
-                  : "Pilot execution is unverified. Plan records do not establish notice delivery."}</small>
+                {["RUNNING", "PAUSED"].includes(plan.state) &&
+                  (!summary.reconciled || !plan.next_actions.includes("FINISH")) &&
+                  <small>{ru ? "Завершение недоступно до сверки контрольной точки и всех квитанций."
+                    : "Completion requires a verified checkpoint and all operation receipts."}</small>}
               </div>
               <details>
                 <summary>{ru ? "Результаты по участникам" : "Member outcomes"}</summary>
@@ -444,6 +456,7 @@ const labels = {
   ACTIVATE: ["Запустить оформление", "Start onboarding"],
   PAUSE: ["Приостановить", "Pause"],
   RESUME: ["Продолжить", "Resume"],
+  FINISH: ["Завершить план", "Finish plan"],
   CANCEL: ["Отменить план", "Cancel plan"],
 };
 
@@ -467,14 +480,16 @@ function Confirmation({ ru, action, run }: {
     </>}
     {action === "RESUME" && <small>{ru ? "Продолжение сбросит разрешение на ограничения."
       : "Resuming clears enforcement authorization."}</small>}
-    {(action === "ACTIVATE" || action === "CANCEL") && <label>
+    {(action === "ACTIVATE" || action === "CANCEL" || action === "FINISH") && <label>
       <input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />
       {action === "ACTIVATE" ? (ru ? "Подтверждаю запуск в разрешённой тестовой группе" : "Start in this authorized test group")
+        : action === "FINISH" ? (ru ? "Результаты проверены. Завершить план с сохранением ошибок"
+          : "Outcomes reviewed. Complete the plan and retain failures")
         : (ru ? "Подтверждаю окончательную отмену" : "Confirm permanent cancellation")}
     </label>}
     <small>{ru ? "Подтвердите действие на привязанном устройстве." : "Confirm on the linked device."}</small>
     <button type="button" className="btn" data-testid={action}
-      disabled={!valid || (["ACTIVATE", "CANCEL"].includes(action) && !confirmed)}
+      disabled={!valid || (["ACTIVATE", "CANCEL", "FINISH"].includes(action) && !confirmed)}
       onClick={() => void run(russian, english)}>
       {labels[action][ru ? 0 : 1]}
     </button>
@@ -486,7 +501,8 @@ const statesRu: Record<string, string> = {
   CANCELLED: "Отменено", COMPLETED: "Завершено", EXPIRED: "Срок истёк",
 };
 
-function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
+function PlanStatus({ tenant, plan, ru, manage, submit, device, reconciled }: {
+  reconciled: boolean;
   tenant: string; plan: MigrationPlanListItem; device: MigrationDevice; ru: boolean; manage: boolean; submit: Submit;
 }) {
   const terminal = ["CANCELLED", "COMPLETED", "EXPIRED"].includes(plan.state);
@@ -505,13 +521,14 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device }: {
     <p>{ru ? "Завершено по данным плана" : "Completed in plan records"} · {plan.completed_count}</p>
     <p>{ru ? "Ожидают" : "Pending"} · {plan.pending_count}</p>
     <p>{ru ? "Ошибки" : "Failed"} · {plan.failed_count}</p>
-    {manage && !terminal && (["ACTIVATE", "PAUSE", "RESUME", "CANCEL"] as const).map(action => {
-      const allowed = action === "CANCEL" || plan.state ===
+    {manage && !terminal && (["ACTIVATE", "PAUSE", "RESUME", "FINISH", "CANCEL"] as const).map(action => {
+      const allowed = action === "FINISH" ? reconciled && ["RUNNING", "PAUSED"].includes(plan.state)
+        : action === "CANCEL" || plan.state ===
         (action === "ACTIVATE" ? "DRAFT" : action === "PAUSE" ? "RUNNING" : "PAUSED");
-      return allowed && plan.next_actions.includes(action) && <Confirmation key={action} {...{ action, ru }}
+      return allowed && plan.next_actions.includes(action) && <Confirmation key={plan.migration_id + ":" + plan.version + ":" + action} {...{ action, ru }}
         run={() => submit(async signal => {
           const receipt = await transitionMigration(tenant, plan, action, device, signal);
-          const target = action === "PAUSE" ? "PAUSED" : action === "CANCEL" ? "CANCELLED" : "RUNNING";
+          const target = action === "FINISH" ? "COMPLETED" : action === "PAUSE" ? "PAUSED" : action === "CANCEL" ? "CANCELLED" : "RUNNING";
           if (receipt.result.migration_id !== plan.migration_id || receipt.result.state !== target ||
               receipt.result.version !== plan.version + 1) throw new Error("UNVERIFIED_TRANSITION");
           return { result: { ...receipt.result, last_committed_ordinal: plan.last_committed_ordinal,
