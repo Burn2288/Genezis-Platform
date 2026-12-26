@@ -34,6 +34,12 @@ async function exclusive(bot: string, work: () => Promise<void>) {
   }
 }
 
+export function commandListDenied(ru: boolean) {
+  return ru
+    ? "Не удалось открыть список команд. Возможно, пора обновить права бота. Вернитесь в «Группа и бот», повторно проверьте права и обновите список команд."
+    : "Could not open the command list. The bot’s permissions may need a fresh check. Return to Group and bot, check permissions again, then refresh the command list.";
+}
+
 export function useCommandWatch(
   target: Target,
   bot: string,
@@ -91,6 +97,7 @@ export function useCommandWatch(
         report(reason);
       }
     };
+    let readingList = false;
     try {
       const acquired = await exclusive(bot, async () => {
         function delay(ms: number) {
@@ -106,6 +113,7 @@ export function useCommandWatch(
         }
         let lastRead = 0;
         async function read() {
+          readingList = true;
           const next = await commands(
             target,
             { op: "list" },
@@ -113,6 +121,7 @@ export function useCommandWatch(
             run.signal,
           );
           if (!visible()) return false;
+          readingList = false;
           setView(next);
           lastRead = Date.now();
           if (once || next.commands.some((r) => r.enabled)) return true;
@@ -202,6 +211,10 @@ export function useCommandWatch(
         );
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
+      if (readingList && code === "403" && (interrupted.has(key) || visible())) {
+        warn(commandListDenied(locale === "ru"));
+        return;
+      }
       if (interrupted.has(key) || visible())
         warn(
           code === "400" || code === "404" || code === "405"
