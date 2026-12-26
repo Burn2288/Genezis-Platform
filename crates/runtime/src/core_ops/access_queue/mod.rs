@@ -10,6 +10,8 @@
 pub mod authz;
 pub mod decide;
 pub mod entry_bridge;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod known;
 pub mod model;
 pub mod override_flow;
 pub mod queue;
