@@ -43,7 +43,10 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
   const [description, describe] = useState(project.description ?? "");
   if (project.description === undefined) return null;
   const problems = project.problem_resources;
-  const total = "resource_count" in project ? project.resource_count : undefined;
+  const total = project.resource_count;
+  const pending = project.pending_connection_count;
+  const resume = editable && project.primary_connection_pending && !project.links_stale &&
+    project.connection_assurance === "DEVICE_ED25519_V1" && !project.connection_assurance_unavailable;
   const rights = problems?.filter(r => r.reason === "rights").length;
   const unchanged = name.trim() === project.name && description.trim() === project.description;
   if (!editing || !editable) {
@@ -54,7 +57,21 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
             <h3>{ru ? "Статистика проекта" : "Project statistics"}</h3>
             {typeof total === "number" && Number.isSafeInteger(total) && total >= problems.length &&
               <p>{ru ? "Ресурсы (кроме отключённых)" : "Resources excluding disabled ones"} · {total}</p>}
-            <p>{ru ? "Требуют внимания" : "Need attention"} · {problems.length}</p>
+            {pending !== undefined && (
+              <div>
+                <p>{ru ? "Незавершённые подключения" : "Unfinished connections"} · {pending}</p>
+                {pending > 0 && <>
+                  <p>{ru ? "Настройка ещё идёт. Доступ не подтверждён." : "Setup is in progress. Access is unconfirmed."}</p>
+                  {resume && <button type="button" disabled={busy} onClick={connection}>
+                    {ru ? "Продолжить подключение группы" : "Continue group setup"}
+                  </button>}
+                  {editable && pending > (project.primary_connection_pending ? 1 : 0) &&
+                    <p>{ru ? "Завершите проверку дополнительных ресурсов в разделе «Ресурсы проекта»."
+                      : "Finish checking additional resources in Project resources."}</p>}
+                </>}
+              </div>
+            )}
+            <p>{ru ? "Проблемные ресурсы" : "Resources needing attention"} · {problems.length}</p>
             <ul>
               <li>{ru ? "Недостаточно прав" : "Insufficient permissions"} · {rights}</li>
               <li>{ru ? "Проверка не подтверждена" : "Unconfirmed checks"} · {problems.length - rights}</li>
@@ -113,6 +130,7 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
       <details style={{ overflowWrap: "anywhere" }}>
         <summary style={{ cursor: "pointer", fontSize: 14 }}>
           {ru ? "Статистика" : "Statistics and details"}
+          {!!pending && (ru ? " · Незавершённых подключений — " : " · Unfinished connections — ") + pending}
           {problems.length > 0 && (ru ? " · Проблемных — " : " · Need attention — ") + problems.length}
         </summary>
         {card}
@@ -176,6 +194,9 @@ export function HomeProjectFacts({ project }: { project: PersonalProject }) {
   return <>
     {latest && eventLine(latest)}
     {connection && connection !== latest && eventLine(connection)}
+    {!!project.pending_connection_count && (
+      <small>{ru ? "Незавершённые подключения" : "Unfinished connections"} · {project.pending_connection_count}</small>
+    )}
     {!!project.problem_resources?.length && (
       <small>{ru ? "Проблемные ресурсы" : "Resources needing attention"} · {project.problem_resources.length}</small>
     )}

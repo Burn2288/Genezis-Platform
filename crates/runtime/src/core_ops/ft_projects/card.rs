@@ -155,16 +155,35 @@ fn activity(state: &MfaState, home: &HomeProjectRecord, now: i64, item: &mut Val
             };
             events.push((op.created_at_secs, kind));
         }
+        let mut pending = 0usize;
+        let mut primary_pending = false;
         for r in management.resources.keys().filter_map(|key| scoped(key)) {
+            // Count resources once, even when both registration and binding are staged.
+            // A verified primary can still be waiting for binding activation.
+            let primary = r.role == "PRIMARY" && r.resource_type == "GROUP";
+            if r.state == "STAGED" {
+                pending += 1;
+                primary_pending |= primary;
+                continue;
+            }
             let reason = if r.is_administrator == Some(false) || r.can_invite_users == Some(false) {
                 "rights"
             } else if matches!(r.state.as_str(), "REJECTED" | "UNKNOWN") {
                 "unconfirmed"
             } else {
+                if primary && r.state == "VERIFIED" && management.bindings.iter().any(|(key, b)| {
+                    b.binding_id == *key && b.project_id == *id
+                        && b.primary_resource_id == r.resource_id && b.binding_state == "STAGED"
+                }) {
+                    pending += 1;
+                    primary_pending = true;
+                }
                 continue;
             };
             problems.push(json!({"name":r.name,"reason":reason,"group":r.resource_type=="GROUP"}));
         }
+        item["pending_connection_count"] = json!(pending);
+        item["primary_connection_pending"] = json!(primary_pending);
     }
     events.sort_by_key(|e| std::cmp::Reverse(e.0));
     item["recent_events"] = Value::Array(
