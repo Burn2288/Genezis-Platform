@@ -167,6 +167,14 @@ export function useCommandWatch(
             warn(uncertain);
             return;
           }
+          if (status === "FT_COMMAND_DISABLED") {
+            interrupted.delete(key);
+            await read();
+            if (visible()) report(locale === "ru"
+              ? "Команда отключена. Вызов записан в историю, бот не отправлял ответ."
+              : "Command disabled. The call was logged and the bot sent no reply.");
+            return;
+          }
           if (status === "FT_NOTICE_UNKNOWN") {
             warn(noticeMessage(status, locale === "ru"));
             return;

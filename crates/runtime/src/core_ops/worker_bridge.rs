@@ -1881,6 +1881,7 @@ impl DurableWorkerService {
         match result {
             Tick::Empty => Ok("NO_PROVIDER_UPDATE"),
             Tick::Ignored => Ok("FT_COMMAND_IGNORED"),
+            Tick::DisabledProbe => Ok("FT_COMMAND_DISABLED"),
             Tick::Sent => Ok("FT_COMMAND_SENT"),
             Tick::Unknown => Ok("FT_COMMAND_UNKNOWN"),
             Tick::NoticeSent => Ok("FT_NOTICE_SENT"),
@@ -1984,6 +1985,7 @@ impl DurableWorkerService {
             Tick::Membership(out) => return Ok(out),
             Tick::Empty => "NO_PROVIDER_UPDATE",
             Tick::Ignored => "FT_COMMAND_IGNORED",
+            Tick::DisabledProbe => return Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
             Tick::Sent => "FT_COMMAND_SENT",
             Tick::Unknown => "FT_COMMAND_UNKNOWN",
             Tick::NoticeSent => "FT_NOTICE_SENT",

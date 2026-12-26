@@ -47,6 +47,7 @@ pub(crate) struct Context<'a> {
 pub(crate) enum Tick<T> {
     Empty,
     Ignored,
+    DisabledProbe,
     Membership(T),
     Sent,
     Unknown,
@@ -497,10 +498,11 @@ where
         })
         .map_err(|_| DENIED)??;
     let head = rows.as_array().ok_or(HELD)?;
+    let mut predecessors = Vec::new();
     let row = if let Some(grant) = once {
         let owner = grant.owner_uid()?;
         // Inspect only. Do not advance Telegram's offset over setup events.
-        // Allow only this bot's own promotion/join in this same test chat.
+        // Earlier calls are checked against durable receipts under the reserve lock.
         let mut found = None;
         for item in head {
             if grant.accepts(item, owner) { found = Some(item); break; }
@@ -511,7 +513,11 @@ where
                 && member["from"]["id"].as_u64()==Some(owner);
             let own_join = msg["chat"]["id"].as_i64()==Some(chat) && msg["from"]["id"].as_u64()==Some(owner)
                 && msg["new_chat_members"].as_array().is_some_and(|v| v.len()==1 && v[0]["id"].as_u64()==Some(bot));
-            if !own_change && !own_join { return Err(HELD); }
+            if own_change || own_join { continue; }
+            if predecessors.len() >= 2 || !grant.earlier_call(item, owner) {
+                return Err(HELD);
+            }
+            predecessors.push(item);
         }
         found.ok_or(HELD)?
     } else { match head.as_slice() {
@@ -551,7 +557,7 @@ where
         }
         Route::Message => {
             let (uow, _) = begin().await.map_err(|_| DENIED)?;
-            let pending = ft_commands::reserve(
+            let (pending, disabled_probe) = ft_commands::reserve(
                 uow,
                 ctx.root,
                 ctx.environment,
@@ -560,6 +566,7 @@ where
                 &username,
                 row,
                 once,
+                &predecessors,
             )
             .await?;
             if let Some(t) = pending {
@@ -582,6 +589,8 @@ where
                 } else {
                     Tick::Unknown
                 }
+            } else if disabled_probe {
+                Tick::DisabledProbe
             } else {
                 Tick::Ignored
             }

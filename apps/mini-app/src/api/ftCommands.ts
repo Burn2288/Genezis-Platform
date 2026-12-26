@@ -205,6 +205,7 @@ export async function pollGroup(target: Target) {
     case "NO_PROVIDER_UPDATE":
     case "MEMBERSHIP_OBSERVED":
     case "FT_COMMAND_IGNORED":
+    case "FT_COMMAND_DISABLED":
     case "FT_COMMAND_SENT":
     case "FT_COMMAND_UNKNOWN":
     case "FT_NOTICE_SENT":
