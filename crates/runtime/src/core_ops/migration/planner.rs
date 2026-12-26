@@ -265,6 +265,33 @@ fn validate_common_plan_inputs(
     Ok((notice_at_secs, deadline_at_secs))
 }
 
+fn plan_grace_until(
+    tenant_id: &str,
+    notice_at: i64,
+    deadline_at: i64,
+    now: i64,
+) -> Result<i64, MigrationError> {
+    if !tenant_id.starts_with("ft-project-") {
+        return Ok(deadline_at);
+    }
+    if notice_at < now {
+        return Err(MigrationError::invalid_request_field(
+            "MIGRATION_WINDOW_INVALID",
+            "input.notice_at",
+            "RANGE",
+        ));
+    }
+    // D2 §7: reserve a nonempty enforcement window after fourteen full days.
+    notice_at
+        .checked_add(14 * 86_400)
+        .filter(|&end| end < deadline_at)
+        .ok_or_else(|| MigrationError::invalid_request_field(
+            "MIGRATION_WINDOW_INVALID",
+            "input.deadline_at",
+            "RANGE",
+        ))
+}
+
 fn resolve_resource_meta(
     authority: &AuthorityState,
     mgmt: &ManagementOpsState,
@@ -644,6 +671,7 @@ fn handle_plan_preview(
         &input.deadline_at,
     )?;
 
+    plan_grace_until(tenant_id, notice_at_secs, deadline_at_secs, ctx.now_secs)?;
     let resolved = resolve_resource_meta(
         authority,
         mgmt,
@@ -856,6 +884,8 @@ fn handle_plan_commit<'proof>(
         )));
     }
 
+    // Only a new commit must still have a current notice window.
+    let grace_until = plan_grace_until(tenant_id, notice_at_secs, deadline_at_secs, ctx.now_secs)?;
     let resolved = resolve_resource_meta(
         authority,
         mgmt,
@@ -996,7 +1026,7 @@ fn handle_plan_commit<'proof>(
         known_count,
         unknown_count,
         notice_at: notice_at_secs,
-        grace_until: deadline_at_secs,
+        grace_until,
         deadline_at: deadline_at_secs,
         observed_as_of: observed_as_of_secs,
         completed_count: 0,
@@ -1117,6 +1147,21 @@ mod tests {
         },
         mfa::MfaState,
     };
+
+    #[test]
+    fn ft_migration_grace_window_boundaries() {
+        let ft = "ft-project-window";
+        let notice = 1_700_000_000;
+        let end = notice + 1_209_600;
+        for deadline in [end - 1, end] {
+            assert!(plan_grace_until(ft, notice, deadline, notice - 1).is_err());
+        }
+        assert_eq!(plan_grace_until(ft, notice, end + 1, notice).unwrap(), end);
+        assert_eq!(plan_grace_until(ft, notice, end + 99, notice - 1).unwrap(), end);
+        assert!(plan_grace_until(ft, notice, end + 1, notice + 1).is_err());
+        assert!(plan_grace_until(ft, i64::MAX - 1, i64::MAX, notice).is_err());
+        assert_eq!(plan_grace_until("proj-alpha", notice, notice + 60, notice + 1).unwrap(), notice + 60);
+    }
 
     fn seeded_mfa() -> MfaState {
         let mut state = MfaState::default();
