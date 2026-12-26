@@ -1,5 +1,7 @@
 import { EntryModeSettings } from "./EntryModeSettings";
-import { useEffect, useState } from "react";
+import { personalProjects, type PersonalProject, type Workspace } from "../api/ftProjects";
+import { ProjectConnection } from "../components/ProjectConnection";
+import { useEffect, useRef, useState } from "react";
 import { readEntryProjection, type EntryProjectionResult } from "../api/entry";
 import { readResources } from "../api/management";
 import { useI18n } from "../i18n";
@@ -7,42 +9,113 @@ import { routeToPath } from "../router";
 import { useSession } from "../state/sessionContext";
 
 type Scope = { project: string; community: string };
-type Group = { resource_id: string; name: string };
+type Group = { resource_id: string; name: string; state: string; role: string };
+type EntryScope = Scope & { owner: boolean };
 
-export function CommunityEntryPolicy(props: Scope) {
+export function CommunityEntryPolicy(props: EntryScope) {
   const { subjectId, sessionId } = useSession();
   const en = useI18n().locale === "en";
+  const [revision, refresh] = useState(0);
   const [open, toggle] = useState(false);
   return (
     <details onToggle={e => toggle(e.currentTarget.open)} data-testid="community-entry">
       <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
         {en ? "Entry mode and application deadline" : "Режим вступления и срок оформления"}
       </summary>
-      {open && <Groups key={JSON.stringify([props.project, props.community, subjectId, sessionId])} {...props} />}
+      {open && <Groups key={JSON.stringify([props.project, props.community, subjectId, sessionId, props.owner, revision])}
+        {...props} retry={() => refresh(n => n + 1)} />}
     </details>
   );
 }
 
-function Groups({ project, community }: Scope) {
+function Connection({ project, community }: Scope) {
   const en = useI18n().locale === "en";
-  const [groups, setGroups] = useState<Group[]>();
+  const [card, setCard] = useState<PersonalProject>();
+  const [opening, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
+  // Resume only the selected active project. Never switch projects or promote a draft.
+  function selected(w: Workspace) {
+    return w.selected_project_id === project && w.projects.find(p =>
+      p.project_id === project && p.community_id === community && p.state === "ACTIVE" &&
+      !p.links_stale && p.connection_assurance === "DEVICE_ED25519_V1");
+  }
+  async function resume() {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    wait(true);
+    fail(false);
+    try {
+      const before = await personalProjects({ op: "list" }, signal);
+      if (signal.aborted) return;
+      if (!selected(before)) throw Error();
+      const after = await personalProjects({
+        op: "activate", project_id: project, expected_version: before.version,
+      }, signal);
+      if (signal.aborted) return;
+      const current = selected(after);
+      if (!current || after.version !== before.version) throw Error();
+      setCard(current);
+    } catch {
+      if (!signal.aborted) fail(true);
+    } finally {
+      pending.current = null;
+      if (!signal.aborted) wait(false);
+    }
+  }
+
+  if (card) return <ProjectConnection project={card} />;
+  return <>
+    <button type="button" disabled={opening} onClick={() => void resume()}>
+      {opening ? (en ? "Checking project…" : "Проверяем проект…")
+        : (en ? "Continue setup" : "Продолжить подключение")}
+    </button>
+    {failed && <p role="alert">{en ? "Reopen this project in My projects and try again."
+      : "Откройте этот проект заново в разделе «Мои проекты» и повторите попытку."}</p>}
+  </>;
+}
+
+function Groups({ project, community, owner, retry }: EntryScope & { retry: () => void }) {
+  const en = useI18n().locale === "en";
+  const [registered, setGroups] = useState<Group[]>();
   const [chosen, choose] = useState("");
   const [failed, fail] = useState(false);
   useEffect(() => {
     let live = true;
     readResources(project).then(({ result }) => {
       if (!live) return;
-      const eligible = result.items.filter(g => g.community_id === community && g.resource_type === "GROUP"
-        && (g.state === "ACTIVE" || g.state === "VERIFIED"));
+      const eligible = result.items.filter(g => g.community_id === community && g.resource_type === "GROUP");
       if (eligible.some(g => !g.resource_id.trim() || !g.name.trim()) ||
           new Set(eligible.map(g => g.resource_id)).size !== eligible.length) throw Error();
       setGroups(eligible);
     }).catch(() => { if (live) fail(true); });
     return () => { live = false; };
   }, [project, community]);
-  if (failed) return <p role="alert">{en ? "Cannot load groups. Refresh the page." : "Не удалось загрузить группы. Обновите страницу."}</p>;
-  if (!groups) return <p role="status">{en ? "Loading groups…" : "Загружаем группы…"}</p>;
-  if (!groups.length) return <p>{en ? "Connect and verify a group first." : "Сначала подключите и подтвердите группу."}</p>;
+  if (failed) return <div role="alert">
+    <p>{en ? "Cannot load groups." : "Не удалось загрузить группы."}</p>
+    <button type="button" onClick={retry}>{en ? "Retry" : "Повторить"}</button>
+  </div>;
+  if (!registered) return <p role="status">{en ? "Loading groups…" : "Загружаем группы…"}</p>;
+  const groups = registered.filter(g => g.state === "ACTIVE" || g.state === "VERIFIED");
+  if (!groups.length) {
+    const primary = registered.find(g => g.role === "PRIMARY");
+    return <div className="stack-sm">
+      <p role="status">{registered.length
+        ? (en ? "Group registered. Verification is incomplete. Entry settings will be available after confirmation."
+          : "Группа зарегистрирована. Проверка ещё не завершена. Настройки вступления откроются после подтверждения.")
+        : (en ? "Connect and verify a group to open entry settings."
+          : "Чтобы открыть настройки вступления, подключите и подтвердите группу.")}</p>
+      {primary && <strong style={{ overflowWrap: "anywhere" }}><bdi>{primary.name}</bdi></strong>}
+      {owner ? <Connection project={project} community={community} />
+        : <p>{en ? "Ask the project owner to complete the connection."
+          : "Попросите владельца проекта завершить подключение."}</p>}
+      <button type="button" onClick={retry}>{en ? "Refresh group status" : "Обновить статус группы"}</button>
+    </div>;
+  }
   const group = groups.find(g => g.resource_id === chosen) ?? groups[0];
   return <>
     <label>{en ? "Group" : "Группа"}
