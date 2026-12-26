@@ -225,6 +225,11 @@ pub fn can_view_request_detail(
         )
 }
 
+// FT reviewers retain applicant actions but cannot decide their own requests.
+pub(super) fn is_ft_applicant(record: &AccessRequestRecord, subject_id: &str) -> bool {
+    record.tenant_id.starts_with("ft-project-") && record.subject_id == subject_id
+}
+
 /// Computes allowed Frozen D2 command IDs (`CR-07.request.decide.v1`,
 /// `CR-07.request.override.v1`, `CR-06.access.cancel.v1`) for `record` and `subject_id`.
 ///
@@ -246,7 +251,8 @@ pub fn allowed_actions_for_request(
     }
 
     let mut actions = Vec::new();
-    if record.state == AccessRequestState::Pending
+    let reviewer = !is_ft_applicant(record, subject_id);
+    if reviewer && record.state == AccessRequestState::Pending
         && has_access_capability(
             authority,
             queue,
@@ -258,7 +264,7 @@ pub fn allowed_actions_for_request(
     {
         actions.push(CMD_REQUEST_DECIDE);
     }
-    if record.state.is_decided()
+    if reviewer && record.state.is_decided()
         && has_access_capability(
             authority,
             queue,

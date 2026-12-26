@@ -198,6 +198,10 @@ pub fn handle_request_override(
         }
     }
 
+    if authz::is_ft_applicant(existing_rec, ctx.subject_id) {
+        return Err(AccessQueueError::forbidden("FT_SELF_REVIEW_FORBIDDEN"));
+    }
+
     // Optimistic concurrency check (zero mutation on stale version).
     if existing_rec.version != req.expected_version {
         return Err(AccessQueueError::version_conflict(
@@ -420,6 +424,65 @@ mod tests {
         rec.updated_at_secs = now_secs;
         rec.last_operation_id = Some("op-prior-decline-1".to_owned());
         rec.history.push(hist);
+    }
+
+    #[test]
+    fn ft_applicant_cannot_decide_or_override_even_with_grants() {
+        use crate::authority::model::{Project, ProjectStatus};
+        use crate::core_ops::access_queue::decide::handle_request_decide;
+
+        let (mut authority, mut onboarding, mut entry, mut queue) = seeded_fixture();
+        let tenant = "ft-project-test";
+        let now = DEV30_SEED_TS_SECS + 50;
+        let owner = test_ctx("subj-dev25-owner", now);
+        let admin = test_ctx("subj-dev25-admin", now);
+        authority.projects.insert(tenant.into(), Project {
+            id: tenant.into(), owner_subject_id: owner.subject_id.into(), ownership_epoch: 1,
+            status: ProjectStatus::Active, version: 1,
+        });
+        for key in ["mem-owner", "mem-admin"] {
+            authority.memberships.get_mut(key).unwrap().project_id = tenant.into();
+        }
+        queue.grant_capabilities(tenant, owner.subject_id,
+            &["access.read", "access.self", "request.decide", "request.override"]);
+        queue.grant_capabilities(tenant, admin.subject_id, &["access.read", "request.decide"]);
+        let id = SEED_REQUEST_ALPHA_1;
+        let record = queue.requests.get_mut(id).unwrap();
+        record.tenant_id = tenant.into();
+        record.subject_id = owner.subject_id.into();
+        record.episode_id = None;
+        record.submission_id = None;
+        let actions = |q: &AccessQueueState, actor: &str| {
+            authz::allowed_actions_for_request(&authority, q, &q.requests[id], actor, now)
+        };
+        assert!(authz::can_view_request_detail(&authority, &queue, &queue.requests[id], owner.subject_id, now));
+        assert_eq!(actions(&queue, owner.subject_id), vec![authz::CMD_ACCESS_CANCEL]);
+        assert!(actions(&queue, admin.subject_id).contains(&authz::CMD_REQUEST_DECIDE));
+        let request = |version, decision: &str, key: &str| json!({
+            "scope":{"kind":"TENANT","tenant_id":tenant}, "request_id":"req-ft",
+            "input":{"request_id":id,"decision":decision,"reason":"Reviewed"},
+            "expected_version":version, "idempotency_key":key
+        });
+        let snapshot = |o: &OnboardingState, e: &EntryControlState, q: &AccessQueueState| {
+            serde_json::to_vec(&(o, e, q)).unwrap()
+        };
+        let before = snapshot(&onboarding, &entry, &queue);
+        let err = handle_request_decide(&authority, &mut onboarding, &mut entry, &mut queue,
+            &owner, &request(1, "APPROVE", "own")).unwrap_err();
+        assert_eq!(err.status, 403);
+        assert_eq!(err.detail_code, "FT_SELF_REVIEW_FORBIDDEN");
+        assert_eq!(snapshot(&onboarding, &entry, &queue), before);
+
+        assert!(handle_request_decide(&authority, &mut onboarding, &mut entry, &mut queue,
+            &admin, &request(1, "DECLINE", "other")).unwrap().mutated);
+        assert_eq!(queue.requests[id].state, AccessRequestState::Declined);
+        assert!(!actions(&queue, owner.subject_id).contains(&authz::CMD_REQUEST_OVERRIDE));
+        let before = snapshot(&onboarding, &entry, &queue);
+        let err = handle_request_override(&authority, &mut onboarding, &mut entry, &mut queue,
+            &owner, &request(2, "APPROVE", "override")).unwrap_err();
+        assert_eq!(err.status, 403);
+        assert_eq!(err.detail_code, "FT_SELF_REVIEW_FORBIDDEN");
+        assert_eq!(snapshot(&onboarding, &entry, &queue), before);
     }
 
     #[test]
