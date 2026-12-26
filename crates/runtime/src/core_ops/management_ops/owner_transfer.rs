@@ -1,5 +1,7 @@
 //! ST-067..069. Called only inside the authenticated, locked browser UOW.
 //! execute owns the transaction. Only a successful commit can publish a mutation.
+mod reviews;
+pub(crate) use reviews::{pending_reviews, review_status};
 mod workspace;
 pub(crate) use workspace::{read_workspace, workspace_parents};
 
