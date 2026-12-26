@@ -1,3 +1,7 @@
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+#[path = "transfer_pg.rs"]
+mod transfer_pg;
+
 use crate::secret_resolver::SecretValue;
 use rustls::pki_types::{CertificateDer, pem::PemObject};
 use sqlx::{ConnectOptions, Connection, PgConnection, postgres::{PgConnectOptions, PgSslMode}};
