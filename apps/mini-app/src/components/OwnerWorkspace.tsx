@@ -47,8 +47,8 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
       if (!signal.aborted) wait(false);
     }
   }
-  const unknown = t("Результат неизвестен. Проверьте состав команды перед повтором.",
-    "Outcome unknown. Check team membership before retrying.");
+  const unknown = t("Не удалось подтвердить результат. Откройте проект заново и проверьте статус передачи перед повтором.",
+    "Outcome unknown. Reopen the project and check the transfer status before retrying.");
   return <details className="at-box">
     <summary>{t("Передача владения", "Project ownership")}</summary>
     <p>{t("Для передачи нужны действующий участник, независимый проверяющий и подтверждение каждой стороны.",
