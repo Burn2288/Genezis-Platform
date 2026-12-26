@@ -375,6 +375,48 @@ pub(crate) fn compute(
     }
 }
 
+// A present snapshot alone also covers role changes. Only the live batch
+// can attest a join, and it must identify the same persisted provider update.
+fn warning_join<'a>(
+    state: &'a MfaState,
+    evaluation: &super::model::Evaluation,
+    ad: &impl rules_service::CurrentRuleResolver,
+) -> Option<(&'a str, i64, u64)> {
+    let input = &evaluation.input;
+    if !ad.is_live() || input.fixture != rules_service::InputFixture::ProviderMembershipPresent {
+        return None;
+    }
+    let joined_at = ad.live_join_at()?;
+    let update_id = ad.provider_update_id()?;
+    let source = state.event_inbox.records.get(&input.source_event_id)?;
+    let coords = &input.coordinates;
+    if joined_at <= 0
+        || source.update.update_id() != update_id
+        || source.coordinates != *coords
+        || evaluation.initiator.coordinates != *coords
+        || evaluation.key.tenant_id != coords.project_id
+        || !matches!(&source.update, SyntheticUpdate::MembershipSnapshot {
+            membership: crate::event_inbox::model::MembershipStatus::Present,
+            provider_user_id, ..
+        } if provider_user_id == &input.subject_id)
+    {
+        return None;
+    }
+    let resource = state.management_ops.resources.get(&coords.resource_id)?;
+    let community = state.ux_home.communities.get(&resource.community_id)?;
+    if resource.resource_id != coords.resource_id
+        || resource.tenant_id != coords.project_id
+        || resource.provider_chat_id.as_ref() != Some(&coords.provider_chat_id)
+        || !matches!(resource.state.as_str(), "ACTIVE" | "VERIFIED")
+        || community.tenant_id != coords.project_id
+        || community.community_id != resource.community_id
+        || community.community_id.trim().is_empty()
+    {
+        return None;
+    }
+    Some((&community.community_id, joined_at, update_id))
+}
+
 /// E2 stages actual S2 ledger and ALL Outbox records in one private candidate.
 /// A per-item authority failure discards that candidate and terminalizes only the
 /// original E1 compute liability. No partial plan/action/event/effect survives.
@@ -491,11 +533,25 @@ pub(crate) fn settle_and_outbox(
                 effect_id: created.effect_id,
                 normalized_digest: effect.normalized_digest.clone(),
             };
-            if matches!(item.action, RuleAction::Warn)
-                && creation::warning_operation(&candidate.effect_outbox, &request, &evaluation.initiator, &link)
-                    != Some(crate::effect_outbox::model::OperationStatus::Queued)
-            {
-                return Err(MfaError::Conflict);
+            if matches!(item.action, RuleAction::Warn) {
+                if creation::warning_operation(
+                    &candidate.effect_outbox, &request, &evaluation.initiator, &link,
+                ) != Some(crate::effect_outbox::model::OperationStatus::Queued)
+                {
+                    return Err(MfaError::Conflict);
+                }
+                if let Some((community, joined_at, update_id)) = warning_join(s, &evaluation, ad) {
+                    creation::warning::try_membership(
+                        &mut candidate.effect_outbox,
+                        &request,
+                        &evaluation.initiator,
+                        &link,
+                        community,
+                        c,
+                        joined_at,
+                        update_id,
+                    );
+                }
             }
             links.push(link);
         }
