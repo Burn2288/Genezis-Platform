@@ -71,19 +71,21 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
       ? loading ? (ru ? "Загрузка" : "Loading") : (ru ? "Нет данных" : "Unavailable")
       : String(value);
     return <small aria-busy={loading}>
-      <span style={{ display: "inline-flex", maxWidth: "100%", alignItems: "baseline", gap: "0.35em" }}>
-        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{label}</span>
+      <span style={{ display: "inline-flex", maxWidth: "100%", alignItems: "baseline", gap: "0.35em", fontSize: "inherit", color: "inherit" }}>
+        <span style={{ minWidth: 0, overflowWrap: "anywhere", fontSize: "inherit", color: "inherit" }}>{label}</span>
         <bdi style={{ flex: "none", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}
           title={text} aria-label={text}>· {value ?? (loading ? "…" : "—")}</bdi>
       </span>
     </small>;
   };
   return <>
-    {tickets && <>
-      {count(ru ? "Мои обращения в списке" : "My listed tickets", mine && mine.total)}
+    {tickets && (mine === null ? <small>{ru
+      ? "Обращения не загрузились. Откройте проект и перейдите в поддержку."
+      : "Tickets unavailable. Open the project and go to Support."}</small> : <>
+      {count(ru ? "Мои обращения" : "My tickets", mine && mine.total)}
       {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
-    </>}
-    {queue && teamNew !== "hidden" && (teamNew === null
+    </>)}
+    {queue && !(tickets && mine === null && teamNew === null) && teamNew !== "hidden" && (teamNew === null
       ? <small>{ru ? "Новые в очереди проекта · Нет данных" : "New in project queue · Unavailable"}</small>
       : count(ru ? "Новые в очереди проекта" : "New in project queue", teamNew))}
     {selfRequests && count(ru ? "Мои заявки на рассмотрении" : "My pending requests", ownPending)}
