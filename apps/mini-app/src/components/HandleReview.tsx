@@ -140,7 +140,8 @@ function Review({ project, item, ru, done }: { project: string; item: Item; ru: 
     </>}
     <button className="self-action" disabled={busy}>{pending?.approval ? (ru ? "Отправить решение" : "Submit decision")
       : (ru ? "Подтвердить решение" : "Confirm decision")}</button>
-    {error && <p role="alert">{ru ? "Решение не подтверждено. Проверьте доступ и одобрение." : "Unconfirmed. Check access and approval."}</p>}
+    {error && <p role="alert">{ru ? "Решение не подтверждено. Проверьте доступ и одобрение. Если независимый проверяющий недоступен, обратитесь в поддержку."
+      : "Decision unconfirmed. Check access and approval. If an independent reviewer is unavailable, contact support."}</p>}
   </form>;
 }
 
@@ -180,7 +181,8 @@ export function HandleReview({ ru, review = false, project }: { ru: boolean } & 
     {saved && <p role="status">{ru ? "Решение сохранено." : "Decision saved."}</p>}
     {open && <div className="stack-sm">
       {page === undefined ? (ru ? "Загрузка…" : "Loading…") : !page ? (review
-          ? (ru ? "Сервер не подтвердил доступ к очереди. Решение недоступно." : "Queue access unconfirmed. Review unavailable.")
+          ? (ru ? "Сервер не подтвердил доступ к очереди. Обновите список. Если рассмотрение по-прежнему недоступно, обратитесь в поддержку."
+            : "Queue access unconfirmed. Refresh the list. If review is still unavailable, contact support.")
           : (ru ? "Список недоступен." : "List unavailable."))
         : !page.items.length ? (ru ? "Список пуст." : "No entries.") : page.items.map(h =>
           <article key={h.reservation_id + "/" + h.version} className="stack-sm">
@@ -227,16 +229,19 @@ export function ProfileConfirmation({ project, ru, canReview }: {
   }
   return <section className="card stack-sm" data-testid="profile-confirmation">
     <h2>{t("Подтверждение чувствительных действий", "Sensitive action verification")}</h2>
+    <p>{t("Проверка покажет только число активных факторов. Каждое действие нужно подтвердить отдельно.",
+      "This check only counts active factors. Each action requires separate confirmation.")}</p>
     <button type="button" className="btn-secondary" disabled={busy} onClick={() => void check()}>
       {t("Проверить доступные факторы", "Check available factors")}
     </button>
     <p role="status">{busy ? t("Проверяем…", "Checking…") : count === null
       ? t("Список факторов недоступен. Проверьте доступ к проекту.", "Cannot load factors. Check project access.")
-      : count === 0 ? t("Нет активного фактора. Для первого фактора нужен отдельный допуск.",
-        "No active factor. First enrollment requires separate authorization.")
+      : count === 0 ? t("Нет активного фактора. Обратитесь в поддержку за допуском для первого фактора или помощью с восстановлением доступа.",
+        "No active factor. Contact support for first-factor authorization or help recovering access.")
       : count === undefined ? t("Для подтверждения нужен ранее подключённый фактор.", "An existing factor is required.")
-      : t("Активных факторов — ", "Active factors — ") + count +
-        t(". Действие подтверждается отдельно.", ". Each action requires separate verification.")}</p>
+      : t("Активных факторов — ", "Active factors — ") + count}</p>
+    {!canReview && !!count && <p>{t("В этом проекте вам недоступно рассмотрение повторной выдачи имён. Если нужен доступ, обратитесь в поддержку.",
+      "You cannot review username reissues in this project. Contact support if you need access.")}</p>}
     {canReview && !!count && <HandleReview review project={project} ru={ru} />}
   </section>;
 }
