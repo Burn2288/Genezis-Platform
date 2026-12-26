@@ -52,6 +52,8 @@ struct PersonalActivation {
     activated_at: i64,
     #[serde(default)]
     plan_read_issued: bool,
+    #[serde(default)]
+    migration_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -579,6 +581,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         operation_id: op,
         activated_at: now,
         plan_read_issued: true,
+        migration_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -594,6 +597,65 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
                 &[OnboardingCapability::SourceAggregateRead]);
         }
     }
+    Ok(())
+}
+
+// beee6d03 introduced the two migration grants on first activation.
+const MIGRATION_PROVISIONING_START: i64 = 1_798_216_326;
+
+// Only after verify_active under the activation lock. A revoked grant leaves
+// its key behind, even when the last capability was removed.
+fn issue_legacy_migration(state: &mut MfaState, id: &str, owner: &str) -> Result<()> {
+    use crate::core_ops::migration::model::MigrationCapability::{MigrationManage, MigrationRead};
+    let origin = state.ft_projects.personal.get_mut(id).ok_or(DENIED)?;
+    let act = origin.activation.as_mut().ok_or(DENIED)?;
+    if act.migration_issued || origin.successor.is_some() || origin.owner != owner
+        || !(1..MIGRATION_PROVISIONING_START).contains(&act.activated_at)
+    {
+        return Ok(());
+    }
+    let audit = &state.management_ops.operations[&act.operation_id];
+    let member = &state.project_team.members[&act.member_id];
+    let grant = &state.authority.grants[&act.grant_id];
+    let Some(original) = state.authority.memberships.get(&act.member_id) else {
+        return Ok(());
+    };
+    if audit.created_at_secs != act.activated_at || audit.correlation_id != act.operation_id
+        || audit.reason_code != "FT_PERSONAL_PROJECT_ACTIVATED" || audit.local_state != "ACTIVE"
+        || audit.resource_id.is_some() || audit.external_state != "NOT_REQUIRED"
+        || member.joined_at != act.activated_at || member.source_invitation_id.is_some()
+        || member.version != 1 || member.epoch != 1
+        || original.id != act.member_id || original.project_id != id || original.subject_id != owner
+        || original.version != 1 || original.epoch != 1 || original.role != Role::Owner
+        || original.status != Status::Active || grant.version != 1 || grant.expires_at.is_some()
+        || grant.issuer_epoch != 1 || grant.subject_epoch != 1 || grant.ownership_epoch != 1
+    {
+        return Ok(());
+    }
+    let migration = &mut state.migration;
+    let prefix = format!("{id}|");
+    if migration.capabilities.keys().any(|key| key.starts_with(&prefix))
+        || migration.candidates.values().any(|r| r.tenant_id == id)
+        || migration.previews.values().any(|r| r.tenant_id == id)
+        || migration.plans.values().any(|r| r.tenant_id == id)
+        || migration.cohorts.values().any(|r| r.tenant_id == id)
+        || migration.checkpoints.values().any(|r| r.tenant_id == id)
+        || migration.commit_receipts.iter().any(|r| r.tenant_id == id)
+        || migration.audit_events.iter().any(|r| r.tenant_id == id)
+        || migration.ft_choices.values().any(|r| r.coordinates.project_id == id)
+        || migration.ft_notices.values().any(|r| r.coordinates.project_id == id)
+        // Stored results identify a plan, not a tenant. An orphan cannot
+        // be proven to belong to another project.
+        || migration.idempotency.values().any(|r| {
+            r.response.get("migration_id").and_then(Value::as_str)
+                .and_then(|plan| migration.plans.get(plan))
+                .is_none_or(|plan| plan.tenant_id == id)
+        })
+    {
+        return Ok(());
+    }
+    migration.grant_capabilities(id, owner, &[MigrationRead, MigrationManage]);
+    act.migration_issued = true;
     Ok(())
 }
 
@@ -670,6 +732,7 @@ pub(crate) fn activate_personal(
     } else {
         verify_active(state, id, now)?;
         issue_legacy_plan_read(state, id, owner)?;
+        issue_legacy_migration(state, id, owner)?;
     }
     let mut result = view(state, owner, now);
     result["project_id"] = json!(id);
@@ -710,6 +773,60 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn legacy_migration_only_once_for_untouched_first_activation() {
+        use crate::core_ops::migration::model::{
+            MigrationCapability::{MigrationManage, MigrationRead}, MigrationState,
+        };
+        let (mut s, id) = draft();
+        let at = MIGRATION_PROVISIONING_START - 1;
+        activate_personal(&mut s, OWNER, &id, 1, at).unwrap();
+        let reopen = |s: &mut MfaState| {
+            activate_personal(s, OWNER, &id, 2, at + 2).unwrap();
+        };
+        let key = MigrationState::cap_key(&id, OWNER);
+        s.migration.capabilities.remove(&key);
+        reopen(&mut s);
+        assert!(!s.migration.capabilities.contains_key(&key));
+        let act = s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap();
+        let member = act.member_id.clone();
+        let op = act.operation_id.clone();
+        let mut old = serde_json::to_value(&*act).unwrap();
+        old.as_object_mut().unwrap().remove("migration_issued");
+        *act = serde_json::from_value(old).unwrap();
+
+        for subject in [OWNER, "subj-tg-43"] {
+            let mut blocked = s.clone();
+            blocked.migration.grant_capabilities(&id, subject, &[MigrationRead]);
+            blocked.migration.revoke_capability(&id, subject, MigrationRead);
+            let before = blocked.migration.capabilities.clone();
+            reopen(&mut blocked);
+            assert_eq!(blocked.migration.capabilities, before);
+        }
+        let mut changed = s.clone();
+        changed.authority.memberships.get_mut(&member).unwrap().version += 1;
+        reopen(&mut changed);
+        assert!(!changed.migration.capabilities.contains_key(&key));
+        let mut changed = s.clone();
+        changed.management_ops.operations.get_mut(&op).unwrap().created_at_secs -= 1;
+        reopen(&mut changed);
+        assert!(!changed.migration.capabilities.contains_key(&key));
+
+        reopen(&mut s);
+        assert_eq!(s.migration.capabilities[&key], [MigrationRead, MigrationManage].into_iter().collect());
+        s.migration.capabilities.remove(&key);
+        reopen(&mut s);
+        assert!(!s.migration.capabilities.contains_key(&key));
+
+        let (mut current, project) = draft();
+        activate_personal(&mut current, OWNER, &project, 1, at + 1).unwrap();
+        current.ft_projects.personal.get_mut(&project).unwrap().activation.as_mut().unwrap()
+            .migration_issued = false;
+        current.migration.capabilities.remove(&MigrationState::cap_key(&project, OWNER));
+        activate_personal(&mut current, OWNER, &project, 2, at + 2).unwrap();
+        assert!(!current.migration.has_capability(&project, OWNER, MigrationRead));
+    }
+
     #[test]
     fn legacy_plan_read_once() {
         use crate::core_ops::portal::model::{PortalCapability::PortalPlanRead, PortalState};
