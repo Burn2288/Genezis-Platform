@@ -2315,6 +2315,25 @@ struct TeamListRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
+// FT replaces a revoked membership only when the new invitation is accepted.
+// Preserve that single decision and its original timestamp in the activity feed.
+fn previous_team_role<'a>(mgmt: &'a ManagementOpsState, inv: &TeamInvitationRecord) -> Option<&'a str> {
+    let source = inv.replaces_invitation_id.as_deref()?;
+    let prior = mgmt.invitations.get(source)?;
+    if inv.state != "ACCEPTED" || prior.state != "ACCEPTED"
+        || prior.id != source || prior.id == inv.id
+        || prior.project_id != inv.project_id
+        || prior.recipient_subject_id != inv.recipient_subject_id
+        || prior.inviter_subject_id != inv.inviter_subject_id
+        || !prior.revoked_grant_id.as_deref().is_some_and(is_valid_opaque_id)
+        || !matches!((prior.role_label.as_str(), inv.role_label.as_str()),
+            ("MEMBER", "MODERATOR") | ("MODERATOR", "MEMBER"))
+    {
+        return None;
+    }
+    Some(&prior.role_label)
+}
+
 pub fn handle_team_list(
     authority: &AuthorityState,
     mgmt: &ManagementOpsState,
@@ -2407,13 +2426,19 @@ pub fn handle_team_list(
             if show_activity {
                 let mut push = |action: &str, seconds: Option<i64>| {
                     let at = seconds.filter(|s| *s > 0).and_then(|s| DateTime::<Utc>::from_timestamp(s, 0));
-                    activity.push((at, json!({
+                    let mut row = json!({
                         "action": action,
                         "at": at.map(|d| d.to_rfc3339_opts(SecondsFormat::Secs, true)),
                         "recipient_subject_id": inv.recipient_subject_id,
                         "role_label": inv.role_label,
                         "resource_id": inv.resource_id,
-                    })));
+                    });
+                    if action == "ACCEPTED" {
+                        if let Some(previous) = previous_team_role(mgmt, inv) {
+                            row["previous_role_label"] = json!(previous);
+                        }
+                    }
+                    activity.push((at, row));
                 };
                 push(if inv.replaces_invitation_id.is_some() { "REINVITED" } else { "INVITED" },
                     Some(inv.created_at_secs));
@@ -6681,9 +6706,22 @@ mod tests {
             &owner,&request,Some(&binding.audience),|_,_,_| Ok(())).unwrap();
         assert_eq!(state.authority.memberships[&mid].status,Status::Revoked);
         assert!(!has_any_valid_grant_in_project(&state.authority,member.subject_id,tenant,NOW));
+        let before = handle_team_list(&state.authority, &state.management_ops, &owner, &query).unwrap();
+        let events = before.envelope["result"]["team_activity"].as_array().unwrap();
+        assert!(events.iter().any(|e| e["action"] == "ACCESS_REVOKED"));
+        assert!(events.iter().any(|e| e["action"] == "REINVITED"));
+        assert!(events.iter().all(|e| e.get("previous_role_label").is_none()));
         let next=json!({"request_id":"join2","idempotency_key":"accept2","scope":scope,"expected_version":1,
             "input":{"invitation_id":renewed.envelope["result"]["id"]}});
         handle_capability_accept(&mut state.authority,&mut state.project_team,&mut state.management_ops,&member,&next).unwrap();
+        let after = handle_team_list(&state.authority, &state.management_ops, &owner, &query).unwrap();
+        let updated = after.envelope["result"]["team_activity"].as_array().unwrap();
+        assert_eq!(updated.len(), events.len() + 1);
+        let changes: Vec<_> = updated.iter().filter(|e| e.get("previous_role_label").is_some()).collect();
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0]["action"], "ACCEPTED");
+        assert_eq!(changes[0]["previous_role_label"], "MEMBER");
+        assert_eq!(changes[0]["role_label"], "MODERATOR");
         assert_eq!(state.authority.memberships[&mid].role,Role::Moderator);
         assert_eq!(state.project_team.members[&mid].role,Role::Moderator);
         assert_eq!(state.authority.memberships[&mid].epoch,grant.subject_epoch+1);

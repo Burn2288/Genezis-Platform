@@ -265,6 +265,7 @@ const activityLabels = {
 
 type TeamActivity = {
   action: keyof typeof activityLabels;
+  previous_role_label?: string;
   at: string | null;
   recipient_subject_id: string;
   role_label: string;
@@ -617,7 +618,9 @@ function Roster({
               {team.team_activity.map((event, index) => (
                 <article key={index} style={{ ...stack, paddingBlock: 8 }}>
                   <strong>{activityLabels[event.action]?.[locale]}</strong>
-                  <span>{person(event.recipient_subject_id)} · {role(event.role_label)}</span>
+                  <span>{person(event.recipient_subject_id)} · {event.action === "ACCEPTED" && event.previous_role_label
+                    ? <>{locale === "ru" ? "Смена роли" : "Role change"} · {role(event.previous_role_label)} → {role(event.role_label)}</>
+                    : role(event.role_label)}</span>
                   {event.resource_id && <span>{resourceName(event.resource_id)}</span>}
                   {event.at && Number.isFinite(Date.parse(event.at)) ? (
                     <time dateTime={event.at}>
