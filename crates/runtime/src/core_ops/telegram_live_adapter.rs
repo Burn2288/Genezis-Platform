@@ -558,6 +558,42 @@ mod tests {
     }
 
     #[test]
+    fn ft2012_warn_without_delivery_intent_never_uses_default_message() {
+        use crate::effect_outbox::{executor::live_rights_allow, model::EffectIntent};
+
+        // The persisted action identifies a subject, not a TG-M08 delivery route.
+        let intent: EffectIntent = serde_json::from_value(json!({
+            "kind": "AUTOMATIC_RULE", "provider_user_id": "42",
+            "action": {"type": "warn"},
+            "attribution": {
+                "root_id": "root", "evaluation_id": "eval", "plan_id": "plan",
+                "item_id": "item", "rule_id": "rule", "rule_version": "1e0",
+                "input_id": "input", "kill_epoch": 1
+            }
+        })).unwrap();
+        assert!(intent.validate());
+        assert_eq!(intent.semantic_kind(), "automation.warn");
+        let rights = BotRights {
+            is_administrator: true, can_invite_users: true, can_restrict_members: true,
+            can_delete_messages: true, can_post_messages: true,
+        };
+        assert!(!live_rights_allow(&intent, &rights));
+
+        // Even a direct adapter call must not substitute the group or DM the UID.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let client = make_client(format!("http://{}", listener.local_addr().unwrap()));
+        let result = execute_and_reconcile_live_effect(
+            &client, "isolated-mock-credential", intent.semantic_kind(), -1001,
+            Some(intent.provider_user_id().parse().unwrap()), None, None, None,
+        );
+        assert_eq!(result.detail_code, "UNSUPPORTED_ACTION_KIND");
+        assert_ne!(result.outcome, LiveAdapterOutcome::Confirmed);
+        assert!(result.telegram_response.is_none());
+        assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    }
+
+    #[test]
     fn probe_maps_true_admin_rights_and_never_fabricates_missing_flags() {
         let token = "123456:SYNTHETIC_UNIT_TOKEN_ALPHA";
         let responses = vec![
