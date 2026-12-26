@@ -64,7 +64,11 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
     {notice && <p role="status">{notice}</p>}
     {data && <>
       {data.review_available && <BindingReviews key={revision} rows={data.binding_reviews}
-        tenant={tenant} name={name} en={en} />}
+        tenant={tenant} actor={actor} name={name} en={en}
+        onDecision={approved => void load(false, approved
+          ? t("Заявка по привязке бота одобрена.", "Bot binding request approved.")
+          : t("Не удалось подтвердить одобрение привязки бота. Проверьте заявки перед повтором.",
+            "Bot binding approval is unconfirmed. Check the requests before trying again."))} />}
       <h3>{t("Передача владения проектом", "Project ownership transfer")}</h3>
       {!data.review_available && <p>{t("Независимое согласование пока недоступно. Передача закрыта.",
         "Independent review is unavailable. Transfers are disabled.")}</p>}
