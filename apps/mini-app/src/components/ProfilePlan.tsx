@@ -1,3 +1,4 @@
+import { routeToPath } from "../router";
 import type { EntitlementSnapshotWire } from "../api/portal";
 
 type Props = {
@@ -5,6 +6,41 @@ type Props = {
   plan?: EntitlementSnapshotWire;
   ru: boolean;
 };
+
+type AccessProps = {
+  ru: boolean;
+  project?: string;
+  access: "unselected" | "denied" | "unavailable";
+  canOpenTeam: boolean;
+};
+
+export function ProfilePlanAccess({ ru, project, access, canOpenTeam }: AccessProps) {
+  const selected = access !== "unselected";
+  const message = {
+    unselected: ru ? "Выберите проект, чтобы проверить доступ к тарифу и лимитам."
+      : "Choose a project to check access to its plan and limits.",
+    denied: ru ? "Для просмотра тарифа и лимитов нужно разрешение именно в выбранном проекте. Обратитесь к администратору проекта или выберите другой проект."
+      : "You need permission to view the plan and limits for this specific project. Contact a project administrator or choose another project.",
+    unavailable: ru ? "Не удалось проверить доступ к тарифу и лимитам выбранного проекта."
+      : "Could not check access to the selected project’s plan and limits.",
+  };
+  return (
+    <section className="stack-sm" data-testid="profile-plan-access">
+      <h3>{ru ? "Тариф и лимиты" : "Plan and limits"}{selected && project && <> · <bdi>{project}</bdi></>}</h3>
+      <p role="status">{message[access]}</p>
+      <a className="btn btn-secondary" href={routeToPath({ kind: "projects" })}>
+        {selected
+          ? (ru ? "Выбрать другой проект" : "Choose another project")
+          : (ru ? "Выбрать проект" : "Choose a project")}
+      </a>
+      {selected && canOpenTeam && (
+        <a className="btn btn-secondary" href={routeToPath({ kind: "team" })}>
+          {ru ? "Открыть команду проекта" : "View project team"}
+        </a>
+      )}
+    </section>
+  );
+}
 
 const count = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
