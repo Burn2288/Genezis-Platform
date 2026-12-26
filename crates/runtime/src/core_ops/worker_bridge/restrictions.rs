@@ -38,7 +38,12 @@ fn action(state: &MfaState, id: &str, now: i64) -> Option<LiveAction> {
         "restrictChatMember.lift" if r.lift_operation_id.as_deref() == Some(id)
             && r.state == RestrictionState::Lifted && effective.active_restriction_ids.is_empty()
             && entry.operations.get(&r.apply_operation_id).is_some_and(|a|
-                a.intent_id == r.id && a.state == State::Confirmed && a.dispatched_at_secs.is_some()
+                a.id == r.apply_operation_id && a.command_id == "restrictChatMember"
+                && a.intent_id == r.id && a.tenant_id == r.tenant_id && a.resource_id == r.resource_id
+                && a.local_decision_ref.as_ref() == Some(&r.id) && a.cause_root_id.as_ref() == Some(&r.id)
+                && a.decision_version.checked_add(1) == Some(r.version)
+                && a.deadline_secs == r.expires_at_secs && a.deadline_secs.is_some_and(|t| t > 0)
+                && a.state == State::Confirmed && a.dispatched_at_secs.is_some()
                 && a.reason_code.as_deref() == Some("TG_M04_MUTE_OBSERVED")) =>
             Some(LiveAction::EntryLiftRead { plan_id: id.into() }),
         _ => None,

@@ -261,9 +261,11 @@ mod isolated {
                 return Ok(Unknown);
             }
             if req.action_kind == "entry_lift_read" {
-                // Plain membership from getChatMember has no individual override.
-                // This is an observation, not an assertion that we lifted a mute.
-                return Ok(Confirmed);
+                // Neither the mask nor until_date identifies the last moderator.
+                // Never clear an override here. Confirm only stable plain membership.
+                return Ok(if read().is_some_and(|after| after["status"] == "member") {
+                    Confirmed
+                } else { Unknown });
             }
             if !req.until_date.checked_sub(now()).is_some_and(|s| (60..=2592000).contains(&s)) {
                 return Ok(Unknown);
@@ -524,11 +526,18 @@ mod isolated {
                 ("entry_mute", true, false, Unknown),
                 ("entry_lift_read", true, false, Unknown),
                 ("entry_lift_read", false, false, Confirmed),
+                ("entry_lift_read", false, true, Unknown),
             ] {
                 let mut before = member.clone();
                 if blocked { before["result"]["status"] = json!("restricted"); }
                 let mut replies = vec![("getMe",json!({"ok":true,"result":{"id":900001,"is_bot":true}})),
                     ("getChatMember",before)];
+                let repeat = kind == "entry_lift_read" && !blocked;
+                if repeat {
+                    let mut after = member.clone();
+                    if mismatch { after["result"]["status"] = json!("restricted"); }
+                    replies.push(("getChatMember", after));
+                }
                 let send = kind == "entry_mute" && !blocked;
                 if send {
                     replies.push(("restrictChatMember",json!({"ok":true,"result":true})));
@@ -545,7 +554,7 @@ mod isolated {
                 let executor = LiveExecutor::new(client);
                 let receipt = executor.execute(committed, "isolated-mock-credential", &|| 1_800_000_000).unwrap();
                 let requests = server.join().unwrap();
-                assert_eq!(requests.len(), if send {4} else {2});
+                assert_eq!(requests.len(), if send {4} else if repeat {3} else {2});
                 for request in &requests[1..] {
                     assert_eq!(request["chat_id"], -1001);
                     assert_eq!(request["user_id"], 42);
