@@ -40,7 +40,7 @@ impl BrowserSessionService {
     // never from the requester or from a UI role.
     fn transfer_reviewer(&self, state: &MfaState, tenant: &str, now: i64) -> Result<String, E> {
         let owner = &state.authority.projects.get(tenant).ok_or_else(denied)?.owner_subject_id;
-        let authority = self.native_session_authority(now)?;
+        let authority = self.transfer_review_authority(now)?;
         let selected = authority.policy().eligible_reviewer(owner, now).map_err(|_| denied())?;
         let (_, uid, factor_id) = self.review_deployment_selectors()?;
         let reviewer = &selected.identity_ref;

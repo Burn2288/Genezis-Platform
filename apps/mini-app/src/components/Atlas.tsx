@@ -9,6 +9,7 @@ import { PersonalHelp } from "./PersonalHelp";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
+import { OwnerWorkspace } from "./OwnerWorkspace";
 import { WorkspaceChoice } from "./WorkspaceChoice";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { isHomeRoute, type AppRoute } from "../router";
@@ -728,6 +729,13 @@ function AtlasContent({
           <h1>{active.name}</h1>
           {community && link("community", copy.community)}
           {community && link("onboarding", copy.application)}
+          {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
+            ["MEMBER", "MODERATOR", "ADMIN"].includes(active.presentation_role) &&
+            session.subjectId && (
+              <OwnerWorkspace key={JSON.stringify([session.sessionKey, active.project_id])}
+                tenant={active.project_id} actor={session.subjectId} name={active.name}
+                en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
+            )}
           {spaces && link("spaces", copy.spaces)}
           {canListPeople && link("participants", locale === "ru" ? "Участники" : "Participants")}
           {manage && (

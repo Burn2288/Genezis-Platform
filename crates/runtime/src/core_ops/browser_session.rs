@@ -1866,6 +1866,7 @@ pub struct BrowserSessionService {
     native_owner_contexts: Mutex<BTreeMap<String, NativeOwnerContext>>,
     live_management: Option<LiveBrowserManagement>,
     bootstrap_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
+    transfer_review_runtime: Option<std::sync::Arc<crate::identity::bootstrap_service::BootstrapRuntime>>,
     bootstrap_readiness: Option<std::sync::Arc<super::http_server::LiveReadinessState>>,
     environment: String,
     database_ref: String,
@@ -1981,6 +1982,7 @@ impl BrowserSessionService {
             native_owner_contexts: Mutex::new(BTreeMap::new()),
             live_management: None,
             bootstrap_runtime: None,
+            transfer_review_runtime: None,
             bootstrap_readiness: None,
             environment: "synthetic".into(),
             database_ref: "file:///database?version=1".into(),
@@ -2078,6 +2080,11 @@ impl BrowserSessionService {
             // This explicit FT profile uses verified WebApp + one-time operator
             // owner assignment, not the independent public nomination workflow.
             self.bootstrap_runtime = None;
+            // Read the pinned reviewer policy only for transfer assurance.
+            // No public nomination routes are enabled by this separate handle.
+            self.transfer_review_runtime = crate::identity::bootstrap_service::BootstrapRuntime::from_static(
+                config, &self.config.secrets_dir,
+            ).ok().flatten().map(std::sync::Arc::new);
             return Ok(self);
         }
         self.bootstrap_runtime = crate::identity::bootstrap_service::BootstrapRuntime::from_static(
@@ -2193,6 +2200,16 @@ impl BrowserSessionService {
             return Err(BrowserSessionError::Unauthenticated("CURRENT_TENANT_WORKER_SESSION_REQUIRED"));
         }
         Ok((uow, actor))
+    }
+
+    fn transfer_review_authority(&self, now: i64)
+        -> Result<crate::identity::bootstrap_service::BootstrapSessionAuthority, BrowserSessionError>
+    {
+        let runtime = self.transfer_review_runtime.as_ref()
+            .ok_or(BrowserSessionError::Unavailable("TRANSFER_REVIEW_UNAVAILABLE"))?;
+        let readiness = self.bootstrap_readiness.clone()
+            .ok_or(BrowserSessionError::Unavailable("BOOTSTRAP_READINESS_UNAVAILABLE"))?;
+        runtime.current_session_authority(readiness, now).map_err(Self::bootstrap_service_error)
     }
 
     fn native_session_authority(
@@ -9102,7 +9119,6 @@ impl BrowserSessionService {
         let result: Result<Value, ManagementError> = async {
             let (mut uow, mac_key) = self.open_uow_and_mac_key().await.map_err(|e| ManagementError::unavailable(e.code()))?;
             let initial_clock = uow.db_utc().await.map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
-            let authority = self.native_session_authority(initial_clock.value().timestamp()).map_err(|e| ManagementError::unavailable(e.code()))?;
             let parent = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
             let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
             let command: NativeStandardAssuranceCommand = serde_json::from_value(request.get("input").cloned().ok_or(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_REQUIRED"))?)
@@ -9140,6 +9156,11 @@ impl BrowserSessionService {
             };
             #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
             let transfer_project: Option<String> = None;
+            let authority = if transfer_project.is_some() {
+                self.transfer_review_authority(clock.value().timestamp())
+            } else {
+                self.native_session_authority(initial_clock.value().timestamp())
+            }.map_err(|e| ManagementError::unavailable(e.code()))?;
             let executing = if transfer_project.is_some() {
                 self.assurance_subject(&mut uow, &mac_key, cookie, transfer_project.as_deref()).await
                     .map_err(|e| ManagementError::unauthenticated(e.code()))?
