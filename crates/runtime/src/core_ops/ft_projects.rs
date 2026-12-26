@@ -698,6 +698,16 @@ pub(crate) async fn execute(
         )?;
     }
     card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
+    // Navigation hint only. Selection survives a fresh login, the child session does not.
+    let linked_project = match refresh_link(
+        &locked.state, current.session_id(), current.subject_id(), &current.record().audience,
+        current.record().expires_at.timestamp(), now,
+    ) {
+        Some(link) => uow.ft_project_actor(&current, &link.project, &link.id).await.ok()
+            .filter(|actor| actor.not_after().timestamp() == link.expires)
+            .map(|_| link.project.as_str()),
+        None => None,
+    };
     // Advertise the FT device flow only for this authenticated user's own
     // activated projects. A navigation response never grants a capability.
     if let Some(projects) = result.get_mut("projects").and_then(Value::as_array_mut) {
@@ -705,6 +715,7 @@ pub(crate) async fn execute(
             let Some(id) = item["project_id"].as_str() else { continue };
             if verify_personal(&locked.state, current.subject_id(), id, &current.record().audience, now).is_ok() {
                 let version = locked.state.authority.projects.get(id).ok_or(DENIED)?.version;
+                let linked = linked_project == Some(id);
                 // Match card::activity's scope, only for an authorized active card.
                 if item["problem_resources"].is_array() {
                     let count = locked.state.management_ops.resources.iter().filter(|(key, r)| {
@@ -717,6 +728,7 @@ pub(crate) async fn execute(
                     }).count();
                     item["resource_count"] = json!(count);
                 }
+                item["project_session_linked"] = json!(linked);
                 item["authority_version"] = json!(version);
                 item["connection_assurance"] = json!("DEVICE_ED25519_V1");
             }
@@ -777,7 +789,13 @@ mod tests {
             .sessions
             .insert("parent".into(), link.clone());
         assert!(current(&state));
-        assert!(refresh_link(&state, "foreign", owner, "bot", 900, 100).is_none());
+        // The selected project belongs to the workspace, but only this parent has a link.
+        let linked_project = |session: &str| {
+            refresh_link(&state, session, owner, "bot", 900, 100).map(|link| link.project.as_str())
+        };
+        assert_eq!(linked_project("parent"), Some(id.as_str()));
+        assert_ne!(linked_project("parent"), Some("other-project"));
+        assert_eq!(linked_project("foreign"), None);
         assert!(refresh_link(&state, "parent", "other", "bot", 900, 100).is_none());
         assert!(refresh_link(&state, "parent", owner, "other", 900, 100).is_none());
         assert!(refresh_link(&state, "parent", owner, "bot", 900, 900).is_none());
