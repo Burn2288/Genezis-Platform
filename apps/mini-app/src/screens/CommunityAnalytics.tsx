@@ -143,8 +143,8 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       }}>{t("Ещё источники", "More sources")}</button>}
       <section data-testid="campaign-touches">
         <h2>{t("Связанные рекламные кампании", "Linked campaigns")}</h2>
-        <p>{t("Первое известное касание сохраняется при смене кампании. Повторный вход учитывается после подтверждённого выхода и возвращения.",
-          "A campaign change preserves the first known touch. Reentry requires a confirmed departure and return.")}</p>
+        <p>{t("Первое известное касание сохраняется при смене кампании. Повторный вход учитывается, только если подтверждены выход из группы и новое вступление. Открытие приложения не считается. Без подтверждённой связи кампания неизвестна.",
+          "A campaign change preserves the first known touch. Reentry requires confirmation that the person left the group and then rejoined. Opening the app does not count. Without a verified link, the campaign is unknown.")}</p>
         <p>{t("В каждой строке человек учитывается один раз. Один человек может входить в несколько строк.",
           "Each row counts distinct people. The same person may appear in multiple rows.")}</p>
         {verified?.suppressed && <p>{t("Часть статистики скрыта для защиты малых групп.",
