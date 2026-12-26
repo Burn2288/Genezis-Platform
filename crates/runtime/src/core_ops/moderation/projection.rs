@@ -346,7 +346,7 @@ pub fn handle_moderation_projection(
     let effective_subjects_json: Vec<Value> = subject_ids
         .into_iter()
         .map(|sid| {
-            let ev = effective::evaluate_effective_subject(
+            let ev = effective::read_effective_subject(
                 entry,
                 moderation,
                 &tenant_id,

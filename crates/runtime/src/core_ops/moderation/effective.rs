@@ -193,6 +193,62 @@ pub fn evaluate_effective_subject(
     subject_id: &str,
     at_secs: i64,
 ) -> EffectiveSubjectEvaluation {
+    evaluate(entry, moderation, tenant_id, resource_id, subject_id, at_secs, false)
+}
+
+// Read-side only. The worker must still be able to perform the lift read-back.
+pub(super) fn read_effective_subject(
+    entry: &EntryControlState,
+    moderation: &ModerationState,
+    tenant_id: &str,
+    resource_id: &str,
+    subject_id: &str,
+    at_secs: i64,
+) -> EffectiveSubjectEvaluation {
+    evaluate(entry, moderation, tenant_id, resource_id, subject_id, at_secs, true)
+}
+
+fn unverified_lift(
+    entry: &EntryControlState,
+    r: &crate::core_ops::entry::model::ModerationRestrictionRecord,
+    at: i64,
+) -> bool {
+    use crate::core_ops::entry::model::EntryOperationState;
+    let Some(apply) = entry.operations.get(&r.apply_operation_id) else { return false };
+    // An unsent local plan never established a Telegram override.
+    if apply.id != r.apply_operation_id || apply.tenant_id != r.tenant_id
+        || apply.resource_id != r.resource_id || apply.intent_id != r.id
+        || apply.command_id != "restrictChatMember"
+        || !apply.dispatched_at_secs.is_some_and(|sent| sent <= at)
+    {
+        return false;
+    }
+    let Some(id) = &r.lift_operation_id else { return true };
+    !entry.operations.get(id).is_some_and(|lift| {
+        lift.id == *id && lift.intent_id == r.id && lift.tenant_id == r.tenant_id
+            && lift.resource_id == r.resource_id && lift.decision_version == r.version
+            && lift.command_id == "restrictChatMember.lift"
+            && lift.local_decision_ref.as_ref() == Some(&r.id)
+            && lift.cause_root_id.as_ref() == Some(&r.id)
+            && lift.state == EntryOperationState::Confirmed
+            && lift.reason_code.as_deref() == Some("TG_M04_NO_OVERRIDE_OBSERVED")
+            && lift.dispatched_at_secs.is_some_and(|sent| {
+                sent >= apply.observed_at_secs && sent <= lift.observed_at_secs
+            })
+            && lift.observed_at_secs <= at
+    })
+}
+
+fn evaluate(
+    entry: &EntryControlState,
+    moderation: &ModerationState,
+    tenant_id: &str,
+    resource_id: &str,
+    subject_id: &str,
+    at_secs: i64,
+    read_status: bool,
+) -> EffectiveSubjectEvaluation {
+    let mut pending_lift = false;
     let mut send_messages = true;
     let mut send_media = true;
     let mut join = true;
@@ -210,6 +266,7 @@ pub fn evaluate_effective_subject(
         }
         let cause_label = r.cause.as_str().to_owned();
         if r.state == RestrictionState::Lifted {
+            pending_lift |= read_status && unverified_lift(entry, r, at_secs);
             lifted_causes_set.insert(cause_label);
             continue;
         }
@@ -240,9 +297,13 @@ pub fn evaluate_effective_subject(
             )
         });
 
-    let external_readback_state = latest_external_fact
+    let mut external_readback_state = latest_external_fact
         .map(|f| f.readback_state)
         .unwrap_or(ExternalReadbackState::None);
+    // An independent deny still blocks. Its absence cannot confirm this lift.
+    if pending_lift && external_readback_state != ExternalReadbackState::Confirmed {
+        external_readback_state = ExternalReadbackState::Unknown;
+    }
     let mut raise_rights_deferred = false;
 
     match external_readback_state {
@@ -374,7 +435,7 @@ pub fn handle_effective_read(
         return Err(ModerationError::not_found("RESOURCE_NOT_FOUND"));
     }
 
-    let eval = evaluate_effective_subject(
+    let eval = read_effective_subject(
         entry,
         moderation,
         &tenant_id,
@@ -487,6 +548,46 @@ mod tests {
 
     // ST-023 removes one reason. A local
     // lift is not TG-M04 evidence that the member's original rights are back.
+    #[test]
+    fn ft19_lift_read_requires_matching_observation_after_dispatch() {
+        use crate::core_ops::entry::model::{EntryOperationRecord, EntryOperationState};
+        let mut entry = EntryControlState::default();
+        let mut r = make_restriction("measure", "p", "g", "user", RestrictionCause::Manual,
+            RestrictionState::Lifted, Some(NOW + 600), false, false, true);
+        r.version = 2;
+        let lift_id = r.lift_operation_id.clone().unwrap();
+        let mut op = EntryOperationRecord {
+            id: r.apply_operation_id.clone(), tenant_id: "p".into(), resource_id: "g".into(),
+            intent_id: r.id.clone(), command_id: "restrictChatMember".into(),
+            decision_version: 1, local_decision_ref: Some(r.id.clone()), cause_root_id: Some(r.id.clone()),
+            dispatched_at_secs: Some(NOW - 90), observed_at_secs: NOW - 89,
+            state: EntryOperationState::Confirmed, reason_code: Some("TG_M04_MUTE_OBSERVED".into()),
+            ..Default::default()
+        };
+        entry.restrictions.insert(r.id.clone(), r);
+        entry.operations.insert(op.id.clone(), op.clone());
+        op.id = lift_id.clone();
+        op.command_id = "restrictChatMember.lift".into();
+        op.decision_version = 2;
+        op.dispatched_at_secs = Some(NOW - 1);
+        op.observed_at_secs = NOW;
+        op.state = EntryOperationState::Unknown;
+        op.reason_code = Some("TG_M04_UNVERIFIED".into());
+        entry.operations.insert(lift_id.clone(), op);
+        let moderation = ModerationState::default();
+        let read = |e: &EntryControlState| read_effective_subject(e, &moderation, "p", "g", "user", NOW);
+        assert_eq!(read(&entry).effective_state, EffectiveState::UnknownExternal);
+        assert!(read(&entry).raise_rights_deferred);
+        assert!(!evaluate_effective_subject(&entry, &moderation, "p", "g", "user", NOW).raise_rights_deferred);
+        let lift = entry.operations.get_mut(&lift_id).unwrap();
+        lift.state = EntryOperationState::Confirmed;
+        lift.reason_code = Some("TG_M04_NO_OVERRIDE_OBSERVED".into());
+        lift.resource_id = "foreign".into();
+        assert_eq!(read(&entry).effective_state, EffectiveState::UnknownExternal);
+        entry.operations.get_mut(&lift_id).unwrap().resource_id = "g".into();
+        assert_eq!(read(&entry).effective_state, EffectiveState::Unrestricted);
+    }
+
     #[test]
     fn ft1909_lift_preserves_independent_denials_and_requires_readback() {
         use crate::core_ops::entry::{
