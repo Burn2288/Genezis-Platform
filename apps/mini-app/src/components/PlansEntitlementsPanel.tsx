@@ -41,6 +41,12 @@ export interface QuotaCheckView {
   readonly billing_payments_enabled?: boolean;
 }
 
+export type QuotaCheckOutcome = QuotaCheckView | {
+  readonly exceeded: true;
+  readonly quota_kind: string;
+  readonly delta: number;
+};
+
 export interface PortalAuditView {
   readonly id: string;
   readonly at: string;
@@ -61,7 +67,7 @@ export interface PlansEntitlementsPanelProps {
   readonly canManagePlan: boolean;
   readonly hasStepUpProof: boolean;
   readonly entitlements: EntitlementSnapshotView | null;
-  readonly lastQuotaCheck: QuotaCheckView | null;
+  readonly lastQuotaCheck: QuotaCheckOutcome | null;
   readonly auditLog: readonly PortalAuditView[];
   readonly onCheckQuota: (
     quotaKind: "rules" | "resources" | "exports",
@@ -391,7 +397,7 @@ export function PlansEntitlementsPanel({
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
           <button
             type="button"
-            className="btn touch-target"
+            className="btn btn-primary touch-target"
             data-testid="plans-quota-check-btn"
             disabled={busy || !validDelta || !entitlements}
             onClick={() => onCheckQuota(quotaKind, parsedDelta)}
@@ -403,8 +409,13 @@ export function PlansEntitlementsPanel({
 
         {lastQuotaCheck && lastQuotaCheck.quota_kind === quotaKind && lastQuotaCheck.delta === parsedDelta &&
           <p role="status" data-testid="plans-quota-status">
-            {lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}
-            {" · "}{lastQuotaCheck.used}/{lastQuotaCheck.limit} · {copy.remainingLabel} {lastQuotaCheck.remaining}
+            {"exceeded" in lastQuotaCheck ? <>
+              {copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}.{" "}
+              {ru ? "Укажите меньшее количество." : "Try a smaller quantity."}
+            </> : <>
+              {lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}
+              {" · "}{lastQuotaCheck.used}/{lastQuotaCheck.limit} · {copy.remainingLabel} {lastQuotaCheck.remaining}
+            </>}
           </p>}
       </section>}
 
