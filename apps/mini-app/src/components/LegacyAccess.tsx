@@ -3,6 +3,7 @@ import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { ftRequest } from "../api/ftRequest";
 
 type Props = {
+  variant?: "access" | "support";
   projectId: string;
   subjectId: string;
   locale: "ru" | "en";
@@ -12,13 +13,14 @@ type Props = {
 const command = "FT.projects.access.v1";
 type Challenge = Awaited<ReturnType<typeof confirmDevice>>;
 
-export function LegacyAccess({ projectId, subjectId, locale, onChanged }: Props) {
+export function LegacyAccess({ projectId, subjectId, locale, onChanged, variant = "access" }: Props) {
   if (!projectId || !subjectId) return null;
-  return <Offer key={JSON.stringify([projectId, subjectId])}
-    projectId={projectId} subjectId={subjectId} locale={locale} onChanged={onChanged} />;
+  return <Offer key={JSON.stringify([projectId, subjectId, variant])}
+    variant={variant} projectId={projectId} subjectId={subjectId} locale={locale} onChanged={onChanged} />;
 }
 
-function Offer({ projectId, subjectId, locale, onChanged }: Props) {
+function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: Props) {
+  const support = variant === "support";
   const ru = locale === "ru";
   const [version, setVersion] = useState<number>();
   const [pending, setPending] = useState<Challenge>();
@@ -33,7 +35,7 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
     current.current = controller;
     const { signal } = controller;
     void ftRequest<{ available: boolean; version?: number }>("projects", {
-      op: "access_offer", project_id: projectId,
+      op: support ? "support_offer" : "access_offer", project_id: projectId,
     }, signal).then(offer => {
       if (!signal.aborted && offer.available === true && typeof offer.version === "number" &&
           Number.isSafeInteger(offer.version) && offer.version > 0) setVersion(offer.version);
@@ -42,7 +44,7 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
       controller.abort();
       current.current = null;
     };
-  }, [projectId]);
+  }, [projectId, support]);
 
   useEffect(() => {
     if (!pending || busy) return;
@@ -63,7 +65,8 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
     let updated = refreshOnly === "updated";
     try {
       if (!refreshOnly) {
-        const request = { project_id: projectId, expected_version: version };
+        const request = { project_id: projectId, expected_version: version,
+          ...(support ? { purpose: "SUPPORT_QUEUE" } : {}) };
         if (!pending) {
           const device = await prepareDevice(subjectId, projectId);
           if (signal.aborted) return;
@@ -82,7 +85,7 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
         if (signal.aborted) return;
         sent = true;
         const result = await ftRequest<{ updated: boolean }>("projects", {
-          op: "upgrade_access", ...request, proof_id: proofId,
+          op: support ? "upgrade_support" : "upgrade_access", ...request, proof_id: proofId,
         }, signal);
         if (signal.aborted) return;
         if (result.updated !== true) throw Error();
@@ -108,7 +111,11 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
 
   if (!version) return null;
   return <section className="at-box stack-sm">
-    {!refreshOnly && <p>{ru
+    {!refreshOnly && <p>{support
+      ? (ru
+        ? "Как владелец проекта вы сможете просматривать обращения участников и выполнять действия в пределах выданных вам прав."
+        : "As project owner, you will be able to view member tickets and act within your granted permissions.")
+      : ru
       ? "Обновление откроет только очередь заявок, принятие решений и управление доступами. Закрытые ответы останутся скрыты."
       : "This enables only the application queue, decisions and access management. Private answers stay hidden."}</p>}
     {error && <p role="alert">{error}</p>}
@@ -116,6 +123,7 @@ function Offer({ projectId, subjectId, locale, onChanged }: Props) {
       {busy ? (ru ? "Проверяем…" : "Checking…")
         : refreshOnly ? (ru ? "Обновить данные проекта" : "Reload project")
         : pending ? (ru ? "Подтвердить на устройстве" : "Confirm on device")
+        : support ? (ru ? "Открыть доступ к обращениям" : "Enable ticket access")
         : (ru ? "Обновить доступ проекта" : "Update project access")}
     </button>
     {pending && <button type="button" disabled={busy} onClick={() => setPending(undefined)}>

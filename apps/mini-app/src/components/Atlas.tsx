@@ -748,6 +748,10 @@ function AtlasContent({
         <>
           <h1>{active.name}</h1>
           {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
+          {ownerSupport && session.subjectId && <LegacyAccess variant="support"
+            key={JSON.stringify([session.sessionKey, active.project_id])}
+            projectId={active.project_id} subjectId={session.subjectId} locale={locale}
+            onChanged={async () => { await home.refreshHome(); }} />}
           {community && link("community", copy.community)}
           {community && link("onboarding", copy.application)}
           {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
