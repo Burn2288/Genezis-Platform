@@ -927,6 +927,15 @@ fn user_plans(
         ).ok()?;
         let plan = &result.envelope["result"];
         if result.mutated || plan["tenant_id"].as_str() != Some(id.as_str()) { return None; }
+        #[cfg(target_os = "linux")]
+        let effective;
+        #[cfg(target_os = "linux")]
+        let plan = if crate::core_ops::ft_projects::is_personal_project(state, id) {
+            effective = crate::core_ops::portal::plans::ft::snapshot(state, id, viewer.now_secs).ok()?;
+            &effective
+        } else {
+            plan
+        };
         let limits = &plan["limits"];
         Some(json!({
             "project_id":id,"name":record.name,"tier":plan["plan_tier"],
@@ -939,6 +948,50 @@ fn user_plans(
     let items: Vec<_> = plans.by_ref().take(25).collect();
     let next = plans.next().and_then(|_| offset.checked_add(25));
     json!({"items":items,"offset":offset,"next_offset":next})
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn user_plans_checks_reader_before_personal_ft_limits() {
+    use crate::core_ops::portal::{PortalContext, model::PortalCapability};
+    use crate::project_team::model as team;
+    let mut state = crate::mfa::MfaState::default();
+    let id = "ft-project-0123456789abcdef0123456789abcdef";
+    let viewer = PortalContext {
+        subject_id: "reader", session_id: "session", session_purpose: "STANDARD",
+        session_expires_at_secs: 200, audience_bot_id: "bot", locale: "ru",
+        correlation_id: "corr", now_secs: 100, idempotency_key: None,
+        expected_version: None, security_references: None,
+    };
+    state.authority.projects.insert(id.into(), crate::authority::model::Project {
+        id: id.into(), owner_subject_id: "owner".into(), ownership_epoch: 1,
+        version: 1, status: ProjectStatus::Active,
+    });
+    state.project_team.projects.insert(id.into(), team::ProjectRecord {
+        id: id.into(), name: "Test".into(), version: 1, status: team::ProjectStatus::Active,
+        candidate_owner_subject_id: "owner".into(), bootstrap_session_id: "bootstrap".into(),
+        audience: "bot".into(), nomination_id: "nom".into(), nomination_expires_at: 50,
+        owner_subject_id: Some("owner".into()), ownership_epoch: 1, created_at: 10, activated_at: Some(20),
+    });
+    let read = |s: &crate::mfa::MfaState| user_plans(s, &viewer, "owner", "req", 0);
+    let defaults = &mut state.platform_settings.defaults;
+    defaults.max_resources = Some(1);
+    defaults.max_rules = Some(1);
+    defaults.exports_enabled = false;
+    let rule = state.rule_editor.rules.entry("rule".into()).or_default();
+    rule.tenant_id = id.into();
+    rule.published_version = Some(1);
+    state.ft_projects = serde_json::from_value(json!({"owners":{}, "personal":{
+        (id): {"owner":"owner","session":"session","audience":"bot","created_at":10}
+    }})).unwrap();
+    assert_eq!(read(&state)["items"], json!([]));
+    state.portal.grant_capabilities(id, "reader", &[PortalCapability::PortalPlanRead]);
+    let row = &read(&state)["items"][0];
+    assert_eq!(row["rules"], json!([1,1]));
+    assert_eq!(row["resources"], json!([0,1]));
+    assert_eq!(row["exports"], json!([0,0]));
+    state.ft_projects = Default::default();
+    assert_eq!(read(&state)["items"][0]["rules"], json!([0,2]));
 }
 
 // Only queue-authorized CR-11 results can contribute rows or affect pagination.
