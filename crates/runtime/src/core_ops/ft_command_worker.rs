@@ -71,7 +71,7 @@ async fn prepare(
     ctx: &Context<'_>,
     (mut uow, actor): Auth,
     previous: Option<&IngressCoordinates>,
-    consent: Option<WarnOnce>,
+    consent: Option<PrivateMessage>,
 ) -> Result<CommittedLiveMembershipPoll> {
     if !ctx.external_effects_enabled || ctx.environment != "pilot" {
         return Err(DENIED);
@@ -165,14 +165,31 @@ async fn prepare(
         }
         let now = clock.value().timestamp();
         if msg.sent_at <= now {
-            let _ = crate::effect_outbox::creation::warning::remember(
-                &mut locked.state.effect_outbox,
-                pin,
-                msg.chat_id,
-                msg.update_id,
-                msg.sent_at,
-                now,
-            );
+            match msg.command {
+                PrivateCommand::Migration { join } => {
+                    // Forward even delayed withdrawals. Only the migration domain
+                    // can order this choice against the previous one.
+                    crate::core_ops::migration::record_choice(
+                        &mut locked.state,
+                        pin,
+                        msg.chat_id,
+                        msg.update_id,
+                        msg.sent_at,
+                        now,
+                        join,
+                    );
+                }
+                PrivateCommand::WarnOnce => {
+                    let _ = crate::effect_outbox::creation::warning::remember(
+                        &mut locked.state.effect_outbox,
+                        pin,
+                        msg.chat_id,
+                        msg.update_id,
+                        msg.sent_at,
+                        now,
+                    );
+                }
+            }
         }
     }
     let mut bytes = [0u8; 16];
@@ -205,13 +222,20 @@ fn params(offset: Option<i64>) -> Value {
     p
 }
 #[derive(Debug, PartialEq, Eq)]
-struct WarnOnce {
+enum PrivateCommand {
+    WarnOnce,
+    Migration { join: bool },
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct PrivateMessage {
+    command: PrivateCommand,
     chat_id: i64,
     update_id: i64,
     sent_at: i64,
 }
 
-fn warn_once(row: &Value) -> Option<WarnOnce> {
+fn private_message(row: &Value) -> Option<PrivateMessage> {
     let update_id = next_offset(row).ok()? - 1;
     let m = row.get("message")?;
     let chat_id = m["chat"]["id"].as_i64()?;
@@ -221,7 +245,6 @@ fn warn_once(row: &Value) -> Option<WarnOnce> {
         || !(1..(1_i64 << 52)).contains(&chat_id)
         || m["from"]["id"].as_i64() != Some(chat_id)
         || m["from"]["is_bot"] != false
-        || m["text"] != "/warn_once"
         || sent_at <= 0
         || !m["message_id"].as_i64().is_some_and(|id| id > 0)
         || m.as_object()?.keys().any(|k| {
@@ -240,7 +263,14 @@ fn warn_once(row: &Value) -> Option<WarnOnce> {
     {
         return None;
     }
-    Some(WarnOnce {
+    let command = match m["text"].as_str()? {
+        "/warn_once" => PrivateCommand::WarnOnce,
+        "/migration_join" => PrivateCommand::Migration { join: true },
+        "/migration_leave" => PrivateCommand::Migration { join: false },
+        _ => return None,
+    };
+    Some(PrivateMessage {
+        command,
         chat_id,
         update_id,
         sent_at,
@@ -473,7 +503,7 @@ where
         &ctx,
         begin().await.map_err(|_| DENIED)?,
         Some(&pin),
-        warn_once(row),
+        private_message(row),
     )
     .await?;
     lease(&mut db, bot).await?;
@@ -492,12 +522,42 @@ where
 mod tests {
     use super::*;
     #[test]
+    fn ft_migration_exact_direct_choices_only() {
+        let mut row = json!({"update_id":19,"message":{"message_id":5,"date":1,
+            "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false}}});
+        for (text, join) in [("/migration_join", true), ("/migration_leave", false)] {
+            row["message"]["text"] = json!(text);
+            assert_eq!(
+                private_message(&row),
+                Some(PrivateMessage {
+                    command: PrivateCommand::Migration { join },
+                    chat_id: 42,
+                    update_id: 19,
+                    sent_at: 1,
+                })
+            );
+            let mut forwarded = row.clone();
+            forwarded["message"]["forward_origin"] = json!({});
+            assert_eq!(private_message(&forwarded), None);
+        }
+        for text in [
+            "/migration_join ",
+            "/migration_leave@bot",
+            "/migration_join /warn_once",
+        ] {
+            row["message"]["text"] = json!(text);
+            assert_eq!(private_message(&row), None);
+        }
+    }
+
+    #[test]
     fn ft2012_only_direct_private_warn_once() {
         let row = json!({"update_id":17,"message":{"message_id":4,"date":123,
             "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false},"text":"/warn_once"}});
         assert_eq!(
-            warn_once(&row),
-            Some(WarnOnce {
+            private_message(&row),
+            Some(PrivateMessage {
+                command: PrivateCommand::WarnOnce,
                 chat_id: 42,
                 update_id: 17,
                 sent_at: 123
@@ -515,7 +575,7 @@ mod tests {
         ] {
             let mut bad = row.clone();
             bad["message"][field] = json!({});
-            assert_eq!(warn_once(&bad), None, "{field}");
+            assert_eq!(private_message(&bad), None, "{field}");
         }
         for (path, value) in [
             ("/message/text", json!("/warn_once ")),
@@ -529,12 +589,12 @@ mod tests {
         ] {
             let mut bad = row.clone();
             *bad.pointer_mut(path).unwrap() = value;
-            assert_eq!(warn_once(&bad), None, "{path}");
+            assert_eq!(private_message(&bad), None, "{path}");
         }
         for kind in ["edited_message", "business_message"] {
             let mut bad = json!({"update_id":17});
             bad[kind] = row["message"].clone();
-            assert_eq!(warn_once(&bad), None);
+            assert_eq!(private_message(&bad), None);
         }
     }
 
