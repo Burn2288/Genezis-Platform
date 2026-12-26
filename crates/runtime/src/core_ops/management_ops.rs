@@ -293,6 +293,9 @@ pub fn server_requires_dual_approval(cmd: &str) -> bool {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ManagementOpsState {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) owner_transfers: BTreeMap<String, owner_transfer::Transfer>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) pending_byob_transfers: BTreeSet<String>,
     pub counter: u64,
@@ -7675,6 +7678,8 @@ mod tests {
 // only. No raw credential is persisted in MfaState or returned in an envelope.
 pub(crate) mod byob_lifecycle;
 pub(crate) mod byob_transfer;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod owner_transfer;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod byob_status;
 

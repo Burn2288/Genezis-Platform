@@ -51,6 +51,7 @@ pub(crate) fn catalog_primary(state: &mut MfaState, binding_id: &str) -> Result<
     Ok(())
 }
 mod personal;
+pub(crate) use personal::finish_transfer;
 pub(crate) use personal::{editor_owner, editor_allowed};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
 pub(crate) use personal::activate_personal;
