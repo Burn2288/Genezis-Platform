@@ -78,7 +78,7 @@ export function CommandGroups({ project, resumeContext, onCheckRights }: {
               b.credential_epoch > 0 &&
               group.is_administrator === true &&
               /^-[1-9][0-9]*$/.test(group.provider_chat_id ?? ""),
-            label: `${group.name || group.resource_id} · ${b.bot_id}`,
+            label: `${group.name?.trim() || "Группа Telegram"} · №${options.length + 1}`,
             target: {
               project_id,
               binding_id: b.binding_id,
@@ -254,7 +254,7 @@ function Editor({
           notify(labels[q.op]);
         } else notify(
           q.op === "save"
-            ? "Команда сохранена."
+            ? "Команда сохранена. Сохранение не отправляет ответ в Telegram. Проверьте, включена ли команда. Результат вызова смотрите в истории обработки."
             : q.op === "enable"
               ? "Команда включена."
               : q.op === "delete"
@@ -301,7 +301,6 @@ function Editor({
     <>
       <section className="at-box ft-command">
         <h2>Команды и ответы</h2>
-        {watch.message && <p role="alert">{watch.message}</p>}
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
         {saveDenied && draft && checkRights && (
@@ -315,10 +314,19 @@ function Editor({
           </div>
         )}
         {notice && <p role="status">{notice}</p>}
+        {watch.message && (
+          <p role="alert">
+            {ru ? "Последняя проверка Telegram · " : "Last Telegram check · "}
+            {watch.message}
+          </p>
+        )}
         {data && <small role="status">
           Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
           {watch.running && " · Идёт проверка"}
         </small>}
+        {data && <small>{ru
+          ? "Обработка берёт следующее обновление из очереди. Если отправка запрещена, уточните допуск у администратора платформы. Перед повторной попыткой проверьте историю обработки."
+          : "Processing takes the next queued update. If sending is blocked, check access with the platform administrator. Review the history before retrying."}</small>}
         {observable && data && !watch.running && <>
           <button type="button" disabled={busy || watch.needsRefresh}
             onClick={() => { if (!flight.current) void watch.start(true); }}>
@@ -584,7 +592,7 @@ function Editor({
                 {" · "}Исход неизвестен · {totals.UNKNOWN} · Отказов · {totals.REFUSED_DISABLED}
               </p>
               <small>
-                Сначала новые вызовы. Номер сообщения подтверждает его создание в группе.
+                Сначала новые вызовы. Подтверждение Telegram относится только к указанному вызову.
                 Данных о прочтении нет.
               </small>
             </>
@@ -601,7 +609,7 @@ function Editor({
               </strong>
               <b data-phase={e.status}>
                 {e.status === "SUCCESS"
-                  ? `Telegram подтвердил сообщение №${e.message_id}`
+                  ? "Telegram подтвердил создание сообщения"
                   : e.status === "REFUSED_DISABLED"
                     ? (e.name === welcome ? "Отказ · приветствие отключено" : e.name.startsWith(keywordPrefix) ? "Отказ · автоответ отключён" : "Отказ · команда отключена")
                     : e.status === "PENDING"
@@ -613,10 +621,6 @@ function Editor({
                 <p>Ответ мог дойти. Проверьте группу, чтобы не отправить его повторно.</p>
               )}
               <small>Начало обработки · {date(e.at)}</small>
-              <details>
-                <summary>Идентификатор операции</summary>
-                <code>{e.operation_id}</code>
-              </details>
               {e.finished_at !== null && e.status !== "REFUSED_DISABLED" && (
                 <small>Результат записан · {date(e.finished_at)}</small>
               )}
@@ -633,7 +637,7 @@ function Editor({
                   {triggerLabel(r.name)} · v{r.version} · {actions[r.op]}
                 </summary>
                 <p>
-                  {date(r.at)} · {r.actor}
+                  {date(r.at)}
                 </p>
                 <p className="ft-reply">{r.reply}</p>
                 {!!r.buttons?.length && <p>Кнопки · {r.buttons.join(" · ")}</p>}

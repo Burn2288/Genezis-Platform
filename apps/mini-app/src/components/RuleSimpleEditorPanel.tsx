@@ -49,31 +49,31 @@ interface SimpleEditorCopy {
 
 const COPY: Record<"ru" | "en", SimpleEditorCopy> = {
   ru: {
-    heading: "Простой конструктор правила",
+    heading: "Конструктор правила",
     subtitle:
-      "Выберите шаблон или задайте событие, условия и действие. Оба режима меняют один черновик.",
+      "Выберите шаблон или настройте правило вручную.",
     readOnlyNotice:
       "Вы можете просматривать правило. Для изменения и сохранения черновика нужны права редактора.",
     complexPreservedTitle: "Сложное условие сохранено без изменений",
     complexPreservedBody:
       "Здесь есть вложенные группы, неподдерживаемое условие или несколько действий. Простой режим не перезаписывает их — редактируйте выражение в расширенном JSON-режиме.",
     ruleIdLabel: "Код правила",
-    triggerLabel: "Когда проверять правило",
+    triggerLabel: "Событие",
     enabledLabel: "Правило активно",
     priorityLabel: "Приоритет (0–1000)",
-    predicateHeading: "Условие срабатывания",
+    predicateHeading: "Условие",
     opLabel: "Как сравнивать",
     fieldLabel: "Что проверять",
-    valueLabel: "Значение для сравнения",
-    actionHeading: "Действие при срабатывании",
+    valueLabel: "Значение",
+    actionHeading: "Действие",
     actionTypeLabel: "Что сделать",
-    restrictSecondsLabel: "Длительность ограничения (сек.)",
+    restrictSecondsLabel: "Срок (сек.)",
     triggerMessage: "Сообщение",
     triggerJoin: "Вступление участника",
     triggerFact: "Событие модерации",
     actionWarn: "Предупредить участника",
     actionReview: "Передать на проверку",
-    actionRestrict: "Временно запретить сообщения",
+    actionRestrict: "Запретить писать на время",
   },
   en: {
     heading: "Simple Rule Builder",
@@ -264,6 +264,8 @@ export function RuleSimpleEditorPanel({
 }: RuleSimpleEditorPanelProps) {
   const copy = COPY[locale];
 
+  const generatedId = /^rule-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(draftSpec.ruleId);
+  const [showCode, setShowCode] = useState(false);
   const [preset, choose] = useState("");
   const [burstMinimum, setBurstMinimum] = useState(8);
   const ru = locale === "ru";
@@ -367,14 +369,14 @@ export function RuleSimpleEditorPanel({
             <select className="select" value={preset} disabled={disabled}
               data-testid="simple-template" onChange={(e) => choose(e.target.value)}>
               <option value="">{ru ? "Выберите шаблон" : "Choose a template"}</option>
-              <option value="spam">{ru ? "Антиспам — ссылки на проверку" : "Anti-spam — review links"}</option>
-              <option value="language">{ru ? "Антимат — свой список слов и фраз" : "Profanity filter — custom phrases"}</option>
-              <option value="expression">{ru ? "Фильтр выражений — на проверку" : "Expression filter — review"}</option>
-              <option value="link">{ru ? "Ссылка HTTPS — на проверку" : "HTTPS link — review"}</option>
-              <option value="newcomer">{ru ? "Защита новичков — проверить вступление" : "Newcomer protection — review join"}</option>
-              <option value="join">{ru ? "Всплеск вступлений — проверить каждый вход" : "Join surge — review each join"}</option>
+              <option value="spam">{ru ? "Проверка ссылок" : "Anti-spam — review links"}</option>
+              <option value="language">{ru ? "Антимат — свой список" : "Profanity filter — custom phrases"}</option>
+              <option value="expression">{ru ? "Проверка выражений" : "Expression filter — review"}</option>
+              <option value="link">{ru ? "Проверка HTTPS-ссылок" : "HTTPS link — review"}</option>
+              <option value="newcomer">{ru ? "Проверка новичков" : "Newcomer protection — review join"}</option>
+              <option value="join">{ru ? "Всплеск входов — проверить всех" : "Join surge — review each join"}</option>
               <option value="joinWarn">{ru ? "Предупредить при входе" : "Warn on join"}</option>
-              <option value="burst">{ru ? "Всплеск сообщений всей группы" : "Group message burst"}</option>
+              <option value="burst">{ru ? "Всплеск сообщений в группе" : "Group message burst"}</option>
               <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
               <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
             </select>
@@ -428,7 +430,14 @@ export function RuleSimpleEditorPanel({
             : "Each observed join is checked separately. Group join frequency is unavailable.")}</small>}
 
       {/* Core Metadata */}
-      <label className="field-group stack-xs" htmlFor="simple-rule-id-field">
+      {generatedId && (
+        <button type="button" className="btn" aria-expanded={showCode}
+          aria-controls="simple-rule-code" onClick={() => setShowCode(!showCode)}>
+          {ru ? "Дополнительно" : "Advanced"} {showCode ? "▴" : "▾"}
+        </button>
+      )}
+      <label id="simple-rule-code" className="field-group stack-xs" htmlFor="simple-rule-id-field"
+        style={{ display: generatedId && !showCode ? "none" : undefined, minWidth: 0 }}>
         <span className="text-xs" style={{ fontWeight: 600 }}>
           {copy.ruleIdLabel}
         </span>
@@ -438,6 +447,8 @@ export function RuleSimpleEditorPanel({
           className="input"
           data-testid="simple-rule-id-input"
           value={draftSpec.ruleId}
+          aria-invalid={!draftSpec.ruleId.trim() || draftSpec.ruleId.trim() === "__new__" ||
+            Array.from(draftSpec.ruleId.trim()).length > 128 || /[<>\x00-\x1f\x7f-\x9f]/.test(draftSpec.ruleId)}
           onChange={(ev) =>
             onChangeSpec({
               ...draftSpec,
@@ -488,7 +499,7 @@ export function RuleSimpleEditorPanel({
           ))}
         </select>
         <small>{locale === "ru"
-          ? "Смена события заменит условие на проверку типа выбранного события."
+          ? "При смене события условие сбросится."
           : "Changing the event resets the condition to match the selected event type."}</small>
       </label>
 
