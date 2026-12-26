@@ -485,6 +485,83 @@ mod tests {
         }
     }
 
+    // ST-023 removes one reason. A local
+    // lift is not TG-M04 evidence that the member's original rights are back.
+    #[test]
+    fn ft1909_lift_preserves_independent_denials_and_requires_readback() {
+        use crate::core_ops::entry::{
+            EntryContext, flexible::handle_restriction_lift,
+            model::{EntryOperationState, ObservationPresence},
+        };
+        let (auth, mut entry, mut moderation) = seeded_fixture();
+        let tenant = "proj-alpha";
+        let resource = RESOURCE_ALPHA_PRIMARY;
+        let ctx = EntryContext {
+            subject_id: OWNER_ID,
+            session_id: "session-ft1909",
+            session_purpose: "STANDARD",
+            session_expires_at_secs: NOW + 3600,
+            audience_bot_id: "bot-dev25-alpha",
+            locale: "en",
+            correlation_id: "corr-ft1909",
+            now_secs: NOW,
+            idempotency_key: None,
+            expected_version: None,
+            security_references: None,
+        };
+        // Two independently versioned decisions with the same cause label.
+        for (id, ttl) in [("manual-own", 900), ("manual-other", 300)] {
+            entry.restrictions.insert(id.into(), make_restriction(
+                id, tenant, resource, TARGET_SUBJECT, RestrictionCause::Manual,
+                RestrictionState::InForce, Some(NOW + ttl), false, false, true,
+            ));
+        }
+        let other = entry.restrictions["manual-other"].clone();
+        let req = json!({
+            "request_id":"req-ft1909", "idempotency_key":"lift-ft1909", "expected_version":1,
+            "scope":{"kind":"TENANT","tenant_id":tenant,"resource_id":resource},
+            "input":{"restriction_id":"manual-own","reason":"Manual review completed"}
+        });
+        let lifted = handle_restriction_lift(&auth, &mut entry, &ctx, &req).unwrap();
+        let result = &lifted.envelope["result"];
+        assert_eq!(result["state"], "LIFTED");
+        assert_eq!(result["version"], 2);
+        assert_eq!(entry.restrictions["manual-other"], other);
+        let op = &entry.operations[result["operation_id"].as_str().unwrap()];
+        assert_eq!(op.intent_id, "manual-own");
+        assert_eq!(op.state, EntryOperationState::Queued);
+        assert_eq!(op.telegram_observation, ObservationPresence::Unknown);
+        assert!(op.dispatched_at_secs.is_none());
+
+        let evaluate = |facts: &ModerationState, at| {
+            evaluate_effective_subject(&entry, facts, tenant, resource, TARGET_SUBJECT, at)
+        };
+        let remaining = evaluate(&moderation, NOW);
+        assert_eq!(remaining.active_restriction_ids, ["manual-other"]);
+        assert!(!remaining.send_messages && !remaining.send_media);
+        // Expiring the other reason cannot clear an independent external deny.
+        for (version, readback_state) in [
+            (1, ExternalReadbackState::Confirmed),
+            (2, ExternalReadbackState::Unknown),
+        ] {
+            moderation.external_facts.insert("external".into(), ExternalRestrictionFact {
+                id: "external".into(), version, tenant_id: tenant.into(),
+                resource_id: resource.into(), subject_id: TARGET_SUBJECT.into(),
+                readback_state, reason: "Independent administrator".into(),
+                updated_at_secs: NOW + 300,
+            });
+            let after = evaluate(&moderation, NOW + 300);
+            assert!(after.active_restriction_ids.is_empty());
+            if readback_state == ExternalReadbackState::Confirmed {
+                assert_eq!(after.effective_state, EffectiveState::Restricted);
+                assert!(!after.send_messages && !after.send_media && !after.join);
+            } else {
+                assert_eq!(after.effective_state, EffectiveState::UnknownExternal);
+                assert!(after.raise_rights_deferred);
+            }
+        }
+    }
+
     #[test]
     fn lifting_onboarding_and_manual_keeps_spam_blocking_and_restricted() {
         let (_, mut entry, moderation) = seeded_fixture();
