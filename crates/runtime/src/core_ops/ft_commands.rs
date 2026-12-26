@@ -476,6 +476,32 @@ impl Request {
     }
 }
 
+fn rule_binding<'a>(state: &'a MfaState, project: &str, resource: &str) -> Result<&'a str> {
+    let mut matches = state.byob.bindings.iter().filter(|(_, b)| {
+        b.status == BindingStatus::Active
+            && b.project_id == project
+            && b.primary_resource_id == resource
+    });
+    let (key, binding) = matches.next().ok_or(DENIED)?;
+    if matches.next().is_some() || key != &binding.id {
+        return Err(DENIED);
+    }
+    Ok(key.as_str())
+}
+
+pub(crate) async fn rule_target(
+    state: &MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &mut IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    project: &str,
+    resource: &str,
+) -> Result<crate::byob::rotation::ActiveCredentialExpectation> {
+    let binding = rule_binding(state, project, resource)?;
+    let group = GroupSelector { project, binding, resource };
+    group_expectation(state, actor, uow, clock, group).await
+}
+
 pub(crate) async fn group_expectation(
     state: &MfaState,
     actor: &crate::mfa::shared::VerifiedActor,
@@ -862,6 +888,41 @@ pub(crate) async fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rule_binding_requires_one_active_project_primary() {
+        use crate::byob::model::BotBinding;
+        let mut state = MfaState::default();
+        let binding = BotBinding {
+            id: "a".into(),
+            project_id: "p".into(),
+            bot_id: "11".into(),
+            primary_resource_id: "r".into(),
+            version: 1,
+            epoch: 1,
+            credential_epoch: 1,
+            status: BindingStatus::Active,
+            custody_receipt_id: "receipt".into(),
+            staged_by: "owner".into(),
+            audience: "aud".into(),
+            ownership_epoch: 1,
+            created_at: 1,
+            activated_at: Some(2),
+            control_evidence_id: None,
+        };
+        state.byob.bindings.insert(binding.id.clone(), binding.clone());
+        assert_eq!(rule_binding(&state, "p", "r"), Ok("a"));
+        assert_eq!(rule_binding(&state, "other", "r"), Err(DENIED));
+        assert_eq!(rule_binding(&state, "p", "other"), Err(DENIED));
+        let mut second = BotBinding { id: "b".into(), ..binding };
+        state.byob.bindings.insert(second.id.clone(), second.clone());
+        assert_eq!(rule_binding(&state, "p", "r"), Err(DENIED));
+        second.status = BindingStatus::Disabled;
+        state.byob.bindings.insert(second.id.clone(), second);
+        assert_eq!(rule_binding(&state, "p", "r"), Ok("a"));
+        state.byob.bindings.get_mut("a").unwrap().id = "wrong".into();
+        assert_eq!(rule_binding(&state, "p", "r"), Err(DENIED));
+    }
+
     #[test]
     fn only_standard_tenant_with_matching_origin() {
         let valid = |scope, nomination, expected| {
