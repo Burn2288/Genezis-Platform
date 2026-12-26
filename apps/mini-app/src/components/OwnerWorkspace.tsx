@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { BindingReviews } from "./BindingReviews";
 import { ftRequest } from "../api/ftRequest";
 import { eligible, type OwnerGrant } from "../api/ownerTransfer";
 import { OwnerTransferFlow, type PendingOwnerApproval, type RevocableOwnerApproval } from "./OwnerTransferFlow";
 
 type Options = {
+  binding_reviews?: unknown;
   revocable?: RevocableOwnerApproval[];
   project_id: string; actor: string; grants: OwnerGrant[]; pending: PendingOwnerApproval[]; review_available: boolean;
 };
@@ -53,18 +55,21 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
   const unknown = t("Не удалось подтвердить результат. Откройте проект заново и проверьте статус передачи перед повтором.",
     "Outcome unknown. Reopen the project and check the transfer status before retrying.");
   return <details className="at-box">
-    <summary>{t("Передача владения", "Project ownership")}</summary>
-    <p>{t("Для передачи нужны действующий участник, независимый проверяющий и подтверждение каждой стороны.",
-      "A transfer requires a current member, an independent reviewer and confirmation by each party.")}</p>
+    <summary>{t("Передача владения и перенос ботов", "Project ownership and bot transfers")}</summary>
+    <p>{t("Для передачи владения проектом нужны действующий участник, независимый проверяющий и подтверждение каждой стороны.",
+      "Transferring project ownership requires a current member, an independent reviewer and confirmation by each party.")}</p>
     {!data && <button type="button" disabled={busy} onClick={() => void load(true)}>
-      {busy ? t("Проверяем…", "Checking…") : t("Открыть раздел передачи", "Open ownership workspace")}
+      {busy ? t("Проверяем…", "Checking…") : t("Открыть раздел передачи", "Open transfer workspace")}
     </button>}
     {notice && <p role="status">{notice}</p>}
     {data && <>
+      {data.review_available && <BindingReviews key={revision} rows={data.binding_reviews}
+        tenant={tenant} name={name} en={en} />}
+      <h3>{t("Передача владения проектом", "Project ownership transfer")}</h3>
       {!data.review_available && <p>{t("Независимое согласование пока недоступно. Передача закрыта.",
         "Independent review is unavailable. Transfers are disabled.")}</p>}
       {data.review_available && !data.pending.length && !data.revocable?.length && !data.grants.length && !notice &&
-        <p>{t("Сейчас нет доступных действий или заявок.", "No actions or requests are available.")}</p>}
+        <p>{t("Нет доступных действий или заявок по передаче владения.", "No ownership actions or requests are available.")}</p>}
       <OwnerTransferFlow tenant={tenant} actor={actor} grants={data.grants} revision={revision}
         pending={data.pending} revocable={data.revocable} en={en}
         onReview={result => void load(false, result === "REVOKED"
