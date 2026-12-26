@@ -182,7 +182,17 @@ export function CommunityPage({ project, community, application, settings }: Pro
           : "Перед подачей анкеты прочитайте описание и правила. Открытие приглашения не даёт доступа."}</p>
       </header>}
       <CommunityText home={home} />
-      {showOwnRestrictions && subject && (
+      {showOwnRestrictions && subject && (context.activeProject?.presentation_role === "OWNER" &&
+        !("own_restrictions" in home && home.own_restrictions) ? (
+        <details className="card">
+          <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+            {en ? "My restrictions" : "Мои ограничения"}
+          </summary>
+          <p role="status">{en
+            ? "Group status is unavailable. Check the bot connection and group permissions in project settings."
+            : "Статус группы недоступен. Проверьте подключение бота и его права в группе в настройках проекта."}</p>
+        </details>
+      ) : (
         <OwnRestrictions
           key={JSON.stringify([session.sessionKey, subject, project, community])}
           subject={subject}
@@ -191,7 +201,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
           locale={locale}
           snapshot={"own_restrictions" in home ? home.own_restrictions : undefined}
         />
-      )}
+      ))}
       {canList && subject && <MemberGroupEntry project={project} community={community} subject={subject} en={en} />}
       {!editing && <PublicationStatus home={home} manager={!!settings}
         formSettings={!!canEdit} application={!!application} />}

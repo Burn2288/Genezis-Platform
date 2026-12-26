@@ -122,8 +122,6 @@ pub(crate) fn dispatch(
             Ok(()) => {
                 if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
                     actions.push(json!("data.export"));
-                    use std::io::Write;
-                    let _ = writeln!(std::io::stderr(), "FT_EXPORT_VISIBLE_GRANTED");
                 }
             }
             Err(stage) if journal.is_some() => {
