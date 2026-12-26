@@ -405,6 +405,9 @@ function AtlasContent({
   const staffSupport = active?.state === "ACTIVE" && active.presentation_role === "MODERATOR" &&
     active.project_id.startsWith("ft-project-") && home.hasPermittedAction("CR-11.ticket.list.v1") &&
     context?.subject_id === session.subjectId && !home.lastError;
+  const ownerSupport = !draftSelected && active?.state === "ACTIVE" &&
+    active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") &&
+    context?.subject_id === session.subjectId && !home.lastError;
   const community = active?.state === "ACTIVE" && (participant || manage);
   const retry = (fn: () => void) => (
     <section className="at-box" role="alert">
@@ -731,7 +734,7 @@ function AtlasContent({
       ) : active ? (
         <>
           <h1>{active.name}</h1>
-          {staffSupport && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
+          {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
           {community && link("community", copy.community)}
           {community && link("onboarding", copy.application)}
           {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
@@ -848,9 +851,7 @@ function AtlasContent({
         tenant={active.project_id} community={active.community_id} locale={locale}
         disabled={home.isOffline} viewer={session.subjectId} />
     </>;
-  else if (kind === "support" && !draftSelected && active?.state === "ACTIVE" &&
-    active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") &&
-    context?.subject_id === session.subjectId && !home.lastError)
+  else if (kind === "support" && ownerSupport && active)
     content = (
       <PersonalProjects key={JSON.stringify(["support", session.sessionKey, active.project_id, active.community_id])}
         create={false} shared={children}

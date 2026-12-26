@@ -25,6 +25,18 @@ pub(super) struct Author<'a> {
 }
 
 impl Author<'_> {
+    // The verified home binds this FT project to its community even before
+    // it sets hours. Another project's schedule cannot establish that binding.
+    fn queue_community(self, portal: &PortalState, tenant: &str, community: &str) -> Result<(), PortalError> {
+        self.community(tenant, community)?;
+        if portal.support_hours.get(community).is_some_and(|hours|
+            hours.tenant_id != tenant || hours.community_id != community
+        ) {
+            return Err(PortalError::not_found("COMMUNITY_NOT_FOUND"));
+        }
+        Ok(())
+    }
+
     pub(super) fn community(self, tenant: &str, community: &str) -> Result<(), PortalError> {
         if tenant != self.tenant || community != self.community_id || !is_valid_opaque_id(community)
         {
@@ -290,7 +302,7 @@ pub(crate) fn dispatch_personal(
     let queue_authorized = queue_read && allowed(Action::TicketRead)
         && queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(ctx.subject_id);
     let available = queue_authorized
-        && ensure_community_in_tenant(&state.portal, tenant, &home.community_id).is_ok();
+        && author.queue_community(&state.portal, tenant, &home.community_id).is_ok();
     if list_queue || staff_write {
         if !available || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
             || req.get("security_references").is_some() {
@@ -305,7 +317,10 @@ pub(crate) fn dispatch_personal(
             if req["input"]["community_id"] != home.community_id {
                 return Err(denied());
             }
-            let mut out = handle_ticket_list(&state.authority, &state.portal, &ctx, req)?;
+            let mut out = ticket_list_in(
+                TicketAccess::Portal(&state.authority), &state.portal, &ctx, req,
+                |t, c| author.queue_community(&state.portal, t, c),
+            )?;
             let result = &mut out.envelope["result"];
             if !allowed(Action::TicketAssign) {
                 result["assignees"] = json!([]);
@@ -483,6 +498,21 @@ mod tests {
         r["expected_version"] = json!(1);
         r["idempotency_key"] = json!("create");
         r
+    }
+
+    #[test]
+    fn ft_queue_without_hours_uses_only_its_verified_home() {
+        let mut p = PortalState::default();
+        let mut hours = super::super::super::model::SupportHoursRecord {
+            tenant_id: "other".into(), community_id: "elsewhere".into(), ..Default::default()
+        };
+        p.support_hours.insert("elsewhere".into(), hours.clone());
+        assert!(AUTHOR.queue_community(&p, "personal", "home").is_ok());
+        assert!(AUTHOR.queue_community(&p, "personal", "elsewhere").is_err());
+        assert!(AUTHOR.queue_community(&p, "other", "home").is_err());
+        hours.community_id = "home".into();
+        p.support_hours.insert("home".into(), hours);
+        assert!(AUTHOR.queue_community(&p, "personal", "home").is_err());
     }
 
     #[test]

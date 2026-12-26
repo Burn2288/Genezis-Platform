@@ -830,6 +830,18 @@ fn ticket_list(
     ctx: &PortalContext<'_>,
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
+    ticket_list_in(access, portal, ctx, req_val, |tenant, community| {
+        access.community(portal, tenant, community)
+    })
+}
+
+fn ticket_list_in(
+    access: TicketAccess<'_>,
+    portal: &PortalState,
+    ctx: &PortalContext<'_>,
+    req_val: &Value,
+    check_community: impl FnOnce(&str, &str) -> Result<(), PortalError>,
+) -> Result<PortalOutcome, PortalError> {
     let req = serde_json::from_value::<WireTicketListRequest>(req_val.clone())
         .map_err(|_| PortalError::invalid_request("TICKET_LIST_SCHEMA_INVALID"))?;
     if !is_valid_opaque_id(&req.request_id) {
@@ -848,7 +860,7 @@ fn ticket_list(
         return Err(PortalError::forbidden("SUPPORT_TEAM_REQUIRED"));
     }
 
-    access.community(portal, &tenant_id, &req.input.community_id)?;
+    check_community(&tenant_id, &req.input.community_id)?;
 
     let mut matching: Vec<&SupportTicketRecord> = portal
         .tickets
