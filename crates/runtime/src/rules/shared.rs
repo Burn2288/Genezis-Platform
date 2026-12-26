@@ -227,7 +227,6 @@ pub(crate) fn save_live_rule(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfW
 
 /// Membership may bypass evaluation only when both rule stores are clear.
 /// A newer draft can hide a publication in the editor's latest state.
-#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) fn ft_observation_allowed(state: &MfaState, project: &str, resource: &str) -> bool {
     use crate::core_ops::rule_editor::model::RuleLifecycleState::Published;
 
@@ -325,6 +324,10 @@ pub(crate) fn save_published_warning(
     });
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "ft_observation_tests.rs"]
+mod ft_observation_tests;
 
 #[test]
 fn ft2012_only_published_warning() {

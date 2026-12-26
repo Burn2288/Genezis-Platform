@@ -203,6 +203,7 @@ export async function pollGroup(target: Target) {
   });
   switch (result.status) {
     case "NO_PROVIDER_UPDATE":
+    case "MEMBERSHIP_OBSERVED":
     case "FT_COMMAND_IGNORED":
     case "FT_COMMAND_SENT":
     case "FT_COMMAND_UNKNOWN":

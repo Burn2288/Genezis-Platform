@@ -1860,13 +1860,16 @@ impl DurableWorkerService {
             external_effects_enabled: self.external_effects_enabled,
             vault: &self.custody,
             client: executor.provider_client(),
-            source: PollSource::Commands(GroupSelector { project, binding, resource }),
+            source: PollSource::GroupWatch(GroupSelector { project, binding, resource }),
         };
         let result = tick(
             context,
             self.open_connection().await?.0,
             || self.begin_authenticated_uow(cookie, 0),
-            |_| async { Err::<(), _>(WorkerBridgeError::Conflict("FT_UPDATE_HELD")) },
+            |batch| async move {
+                let out = self.consume_live_membership(cookie, None, batch, Vec::new()).await?;
+                terminal_membership(out)
+            },
         )
         .await
         .map_err(Self::ft_poll_error)?;
@@ -1877,7 +1880,8 @@ impl DurableWorkerService {
             Tick::Unknown => Ok("FT_COMMAND_UNKNOWN"),
             Tick::NoticeSent => Ok("FT_NOTICE_SENT"),
             Tick::NoticeUnknown => Ok("FT_NOTICE_UNKNOWN"),
-            Tick::Membership(()) => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
+            Tick::Membership(out) if out.status == "MEMBERSHIP_OBSERVED" => Ok("MEMBERSHIP_OBSERVED"),
+            Tick::Membership(_) => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
         }
     }
 
@@ -1967,7 +1971,7 @@ impl DurableWorkerService {
             self.open_connection().await?.0,
             || self.begin_authenticated_uow(cookie, 0),
             |batch| async move {
-                let out = self.consume_live_membership(cookie, wire, batch, Vec::new()).await?;
+                let out = self.consume_live_membership(cookie, Some(wire), batch, Vec::new()).await?;
                 terminal_membership(out)
             },
         ).await.map_err(Self::ft_poll_error)?;
@@ -2015,13 +2019,13 @@ impl DurableWorkerService {
             WorkerExecutor::Pilot(executor) => ticket.poll(executor.provider_client()).map_err(map_mfa_error)?,
             _ => return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED")),
         };
-        self.consume_live_membership(cookie, wire, batch, receipts).await
+        self.consume_live_membership(cookie, Some(wire), batch, receipts).await
     }
 
     async fn consume_live_membership(
         &self,
         cookie: &str,
-        wire: LiveMembershipWire,
+        policy: Option<LiveMembershipWire>,
         batch: crate::event_inbox::shared::LiveMembershipBatch,
         mut receipts: Vec<String>,
     ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
@@ -2030,7 +2034,17 @@ impl DurableWorkerService {
             rule_automation::{bridge, ledger},
         };
         let update_id=batch.update_id();
-        if wire.op=="configure_membership_rule" {
+        // Only the authenticated FT group watcher can omit the policy. Never
+        // downgrade a rejected policy request to an observation.
+        let check_scope = |state: &crate::mfa::MfaState, pin: &crate::event_inbox::shared::IngressCoordinates| {
+            if policy.is_none() && !crate::rules::shared::ft_observation_allowed(
+                state, &pin.project_id, &pin.resource_id,
+            ) {
+                return Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD"));
+            }
+            Ok(())
+        };
+        if let Some(wire) = policy.as_ref().filter(|w| w.op=="configure_membership_rule") {
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
@@ -2047,6 +2061,7 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
+            check_scope(&locked.state, context.coordinates())?;
             let received=batch.receive(&mut locked.state.event_inbox,&context,&uow,&clock).map_err(map_mfa_error)?;
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INBOX_RECEIVE").await?;receipts.push(receipt);received
         };
@@ -2056,12 +2071,13 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
+            check_scope(&locked.state, context.coordinates())?;
             let processed=consumers::process(&mut locked.state.event_inbox,&context,&received.event_id,2,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_CONSUMER_DENIED"))?;
             let count=processed.applied.len();
             // Restricted membership is an observation, not a Present/Absent rule input.
             let source = locked.state.event_inbox.records.get(&received.event_id)
                 .ok_or(WorkerBridgeError::Unavailable("LIVE_POLICY_EVENT_MISSING"))?;
-            if matches!(&source.update, SyntheticUpdate::MembershipSnapshot {
+            if policy.is_none() || matches!(&source.update, SyntheticUpdate::MembershipSnapshot {
                 membership: MembershipStatus::Restricted, ..
             }) {
                 context.ensure_for(&source.coordinates,&uow,&clock).map_err(map_mfa_error)?;
@@ -2092,6 +2108,7 @@ impl DurableWorkerService {
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INPUT_COMMIT").await?;receipts.push(receipt);(input,count)
         };
         // Actual E1 (original source root + exact immutable rule/input/grant).
+        let wire = policy.ok_or(WorkerBridgeError::Conflict("FT_UPDATE_HELD"))?;
         let (reservation,terminal,replay)={
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
