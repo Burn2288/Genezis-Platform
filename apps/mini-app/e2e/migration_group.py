@@ -103,7 +103,7 @@ def check(browser, dist):
             assert not {"expected_version", "security_references"}.intersection(body)
             assert body["input"] == dict(intent="PREVIEW", resource_id="one",
                                          subject_selectors=["private-fixture-1", "private-fixture-2"],
-                                         notice_at="2090-01-01T10:00:00Z", deadline_at="2090-01-02T10:00:00Z")
+                                         notice_at="2090-01-01T10:00:00Z", deadline_at="2090-01-16T10:00:00Z")
             result = dict(intent="PREVIEW", preview_token="fixture-preview", eligibility_watermark="a"*64,
                           valid_until=expiry, coverage_state="PARTIAL",
                           eligible_count=1, excluded_count=0, unverified_count=1, unknown_count=1,
@@ -155,10 +155,11 @@ def check(browser, dist):
     members.last.check()
     page.get_by_test_id("plan-notice").fill("2090-01-01T13:00")
     deadline = page.get_by_test_id("plan-deadline")
-    deadline.fill("2090-01-01T13:00")
+    expect(deadline).to_have_value("2090-01-16T13:00")
+    deadline.fill("2090-01-15T13:00")
     preview = page.get_by_test_id("plan-preview")
     expect(preview).to_be_disabled()
-    deadline.fill("2090-01-02T13:00")
+    deadline.fill("2090-01-16T13:00")
     preview.click()
     result = page.get_by_test_id("plan-result")
     expect(result).to_contain_text("Из выбранных могут войти в план · 1")

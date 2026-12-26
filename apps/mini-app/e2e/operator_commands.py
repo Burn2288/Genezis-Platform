@@ -57,7 +57,11 @@ with sync_playwright() as p:
         rows = history[group]
         expected = dict(**target, op=op)
         if op == 'poll_membership_event':
-            assert group=='1' and q==expected and rows[-1]['enabled']
+            assert group=='1' and q==expected
+            if '--notice' in sys.argv:
+                assert not rows
+            else:
+                assert rows[-1]['enabled']
             polls.append(outcome)
             if outcome=='wait':
                 held.append(r)
@@ -134,6 +138,22 @@ with sync_playwright() as p:
 
     def shown(label):
         page.get_by_text(label, exact=False).first.wait_for()
+
+    if '--notice' in sys.argv:
+        once = 'Обработать одно обновление'
+        for outcome, label in [
+            ('NO_PROVIDER_UPDATE', 'Новых событий нет'),
+            ('FT_NOTICE_SENT', 'Одна инструкция отправлена'),
+            ('FT_NOTICE_UNKNOWN', 'Отправка инструкции не подтверждена'),
+        ]:
+            click(once)
+            shown(label)
+        page.clock.fast_forward(11000)
+        assert len(polls) == 3 and not errors
+        assert page.get_by_role('button', name=once).is_disabled()
+        print('PASS one-shot notices with no enabled commands, no automatic retry')
+        b.close()
+        sys.exit(0)
 
     reply = 'Привет'
     page.get_by_placeholder('/help').fill('/hello')
