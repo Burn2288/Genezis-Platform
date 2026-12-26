@@ -20,6 +20,10 @@ pub mod reader;
 mod volunteers;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) use volunteers::record_choice;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod notice;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod notice_target;
 
 pub use model::MigrationError;
 

@@ -197,6 +197,7 @@ function Editor({
   const deleted = !current && data?.history.slice().reverse().find((r) => r.name === name);
   const changed = (current?.version ?? 0) !== version;
   const watch = useCommandWatch(target, bot, scope, set);
+  const ru = useI18n().locale === "ru";
   const locked = busy || watch.running;
   const enabled = data?.commands.some((r) => r.enabled);
   useEffect(() => {
@@ -273,6 +274,15 @@ function Editor({
     <>
       <section className="at-box ft-command">
         <h2>Команды и ответы</h2>
+        {observable && data && !watch.running && <>
+          <button type="button" disabled={busy || watch.needsRefresh}
+            onClick={() => { if (!flight.current) void watch.start(true); }}>
+            {ru ? "Обработать одно обновление" : "Process one update"}
+          </button>
+          <small>{ru
+            ? "Бот может ответить на команду или личный запрос инструкции. Порядок задаёт Telegram."
+            : "The bot may reply to a command or a private request for instructions, in Telegram queue order."}</small>
+        </>}
         {enabled && observable && (
           <>
             <p>

@@ -203,10 +203,10 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
 function NoticeHelp({ ru }: { ru: boolean }) {
   return <p>{ru ? <>С даты уведомления доброволец, уже включённый в работающий план, может сам запросить
     инструкцию командой <code>/migration_notice</code> в личном чате с подключённым ботом группы.
-    Владельцу нужно обработать входящие в разделе «Команды» группы в течение 5 минут после запроса.
+    У владельца есть 5 минут, чтобы обработать запрос в «Команды» → «Обработать одно обновление».
     Не более одного ответа на участника за план. Автоматической рассылки и автоматических мер нет.</>
     : <>From the notice time, volunteers already in the running plan can request instructions by sending <code>/migration_notice</code> privately to the group’s connected bot. The owner must process incoming
-    updates in the group’s Commands section within 5 minutes of the request. At most one reply per member
+    updates under Commands → Process one update within 5 minutes of the request. At most one reply per member
     per plan. No automatic broadcasts or enforcement.</>}</p>;
 }
 

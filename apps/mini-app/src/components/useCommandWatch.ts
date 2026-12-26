@@ -75,7 +75,7 @@ export function useCommandWatch(
     requireRefresh(false);
     report("");
   }
-  async function start() {
+  async function start(once = false) {
     if (active.current || document.hidden || needsRefresh) return;
     const run = new AbortController();
     active.current = run;
@@ -115,7 +115,7 @@ export function useCommandWatch(
           if (!visible()) return false;
           setView(next);
           lastRead = Date.now();
-          if (next.commands.some((r) => r.enabled)) return true;
+          if (once || next.commands.some((r) => r.enabled)) return true;
           report("Наблюдение остановлено. Нет включённых команд.");
           return false;
         }
@@ -141,6 +141,10 @@ export function useCommandWatch(
               throw e;
             interrupted.delete(key);
             if (!visible()) return;
+            if (once) {
+              report(locale === "ru" ? "Сервер не принял запрос." : "The server rejected this request.");
+              return;
+            }
             report(
               "Сервер не принял запуск бота. Обновляется только журнал каждые 15 секунд.",
             );
@@ -169,6 +173,18 @@ export function useCommandWatch(
             return;
           }
           if (status !== "FT_COMMAND_SENT") interrupted.delete(key);
+          if (once) {
+            const ru = locale === "ru";
+            if (status === "NO_PROVIDER_UPDATE") report(ru ? "Новых событий нет." : "No new updates.");
+            else if (status === "FT_COMMAND_SENT") {
+              report(ru ? "Ответ на команду отправлен." : "Command reply sent.");
+              await read();
+            } else if (status !== "FT_NOTICE_SENT") {
+              report(ru ? "Обновление обработано без подтверждённой отправки." : "Update processed without a confirmed send.");
+            }
+            interrupted.delete(key);
+            return;
+          }
           if (status === "FT_COMMAND_SENT" || Date.now() - lastRead >= 15000) {
             if (!(await read())) return;
           }

@@ -48,6 +48,8 @@ pub(crate) enum Tick<T> {
     Membership(T),
     Sent,
     Unknown,
+    NoticeSent,
+    NoticeUnknown,
 }
 
 pub(crate) fn empty(ticket: CommittedLiveMembershipPoll) -> LiveMembershipBatch {
@@ -562,9 +564,9 @@ where
                         .flatten();
                     notice::finish(begin().await.map_err(|_| DENIED)?, &ticket, delivery).await?;
                     result = if delivery.is_some() {
-                        Tick::Sent
+                        Tick::NoticeSent
                     } else {
-                        Tick::Unknown
+                        Tick::NoticeUnknown
                     };
                 }
             }
