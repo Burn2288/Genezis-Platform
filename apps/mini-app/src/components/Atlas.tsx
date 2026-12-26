@@ -11,6 +11,7 @@ import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
 import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
+import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { WorkspaceChoice } from "./WorkspaceChoice";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -770,9 +771,14 @@ function AtlasContent({
                   <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
                     projectId={active.project_id} locale={locale} />
                   {!tools.some(([to, , allowed]) => to === "queue" && allowed) &&
-                    <p className="text-sm" role="status">{locale === "ru"
-                      ? "Вы можете приглашать участников, но просмотр заявок в этом проекте вам недоступен. Перед приглашением убедитесь, что в команде есть кто-то с доступом к заявкам."
-                      : "You can invite members but cannot view applications in this project. Before inviting anyone, check that someone on your team can review applications."}</p>}
+                    <>
+                      <p className="text-sm" role="status">{locale === "ru"
+                        ? "Вы можете приглашать участников, но у вас нет доступа к очереди заявок."
+                        : "You can invite members but cannot view the application queue."}</p>
+                      {session.subjectId && <LegacyAccess key={JSON.stringify([session.sessionKey, active.project_id])}
+                        projectId={active.project_id} subjectId={session.subjectId} locale={locale}
+                        onChanged={async () => { await home.refreshHome(); }} />}
+                    </>}
                 </>
               )}
               {diagnostics && link("diagnostics", copy.diagnostics)}

@@ -58,6 +58,8 @@ struct PersonalActivation {
     rules_issued: bool,
     #[serde(default)]
     spaces_issued: bool,
+    #[serde(default)]
+    access_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -588,6 +590,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         migration_issued: true,
         rules_issued: true,
         spaces_issued: true,
+        access_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -613,6 +616,74 @@ const MIGRATION_PROVISIONING_START: i64 = 1_798_216_326;
 // Never top up a project that could already have received a spaces grant.
 const SPACES_PROVISIONING_START: i64 = 1_798_216_698;
 const RULES_PROVISIONING_START: i64 = 1_798_218_660;
+
+// feb8bdf4 was the first activation writer of access.read. Only the original
+// pre-feb8bdf4 cohort can opt in. A later project with revoked rights must
+// never qualify by looking like an older project.
+pub(super) fn legacy_access_version(state: &MfaState, id: &str, owner: &str, now: i64) -> Option<u64> {
+    use crate::core_ops::{access_queue::model::{AccessQueueState, AccessRequestKind},
+        spaces::model::{SpacesState, SpaceCapability as Space}};
+    let grant = active_root(state, id, now).ok()?;
+    let origin = state.ft_projects.personal.get(id)?;
+    let act = origin.activation.as_ref()?;
+    let member = state.authority.memberships.get(&act.member_id)?;
+    let team = state.project_team.members.get(&act.member_id)?;
+    let audit = state.management_ops.operations.get(&act.operation_id)?;
+    if origin.owner != owner || origin.successor.is_some() || act.access_issued
+        || !(1..SPACES_PROVISIONING_START).contains(&act.activated_at)
+        || !act.spaces_issued || grant.version != 1 || grant.expires_at.is_some()
+        || grant.issuer_epoch != 1 || grant.subject_epoch != 1 || grant.ownership_epoch != 1
+        || !grant.actions.contains(&Action::AccessManage)
+        || member.version != 1 || member.epoch != 1 || team.version != 1
+        || team.source_invitation_id.is_some() || team.joined_at != act.activated_at
+        || audit.created_at_secs != act.activated_at || audit.correlation_id != act.operation_id
+        || audit.reason_code != "FT_PERSONAL_PROJECT_ACTIVATED" || audit.local_state != "ACTIVE"
+        || state.management_ops.operations.values().any(|r| r.tenant_id == id && r.command_id == "FT.projects.access.v1")
+    { return None; }
+    let spaces = state.spaces.capabilities.get(&SpacesState::cap_key(id, owner))?;
+    if spaces.len() != 3 || ![Space::SpaceList, Space::CommunityInitialSpacesRead,
+        Space::CommunityInitialSpacesPublish].iter().all(|s| spaces.contains(s)) { return None; }
+    // Auto-enqueue of the creator's own form can add access.self. An empty
+    // (revoked) row or an unexplained row is not eligible.
+    let queue = &state.access_queue;
+    use crate::core_ops::access_queue::model::DecisionActionKind;
+    let key = AccessQueueState::subject_cap_key(id, owner);
+    if let Some(caps) = queue.subject_capabilities.get(&key) {
+        if caps.len() != 1 || !caps.contains("access.self") || !queue.requests.values().any(|r|
+            r.tenant_id == id && r.subject_id == owner && r.kind == AccessRequestKind::Join
+            && r.submission_id.is_some() && r.history.first().is_some_and(|event|
+                event.action == DecisionActionKind::AutoEnqueue)
+            && r.created_at_secs >= act.activated_at
+            && r.created_at_secs <= now) { return None; }
+    }
+    if queue.requests.values().any(|q| q.tenant_id == id && (q.decided_by.as_deref() == Some(owner)
+        || q.history.iter().any(|d| d.actor_subject_id == owner &&
+            matches!(d.action, DecisionActionKind::InitialDecide | DecisionActionKind::OwnerOverride)))) {
+        return None;
+    }
+    Some(state.authority.projects.get(id)?.version)
+}
+
+// Caller consumes the existing device proof under the same aggregate lock.
+pub(super) fn upgrade_access(state: &mut MfaState, id: &str, owner: &str, now: i64, version: u64) -> Result<()> {
+    use crate::core_ops::spaces::model::SpaceCapability as Space;
+    if legacy_access_version(state, id, owner, now) != Some(version) { return Err(CONFLICT); }
+    let op = fresh("ft-access")?;
+    let observed_at = DateTime::<Utc>::from_timestamp(now, 0).ok_or(INVALID)?
+        .to_rfc3339_opts(SecondsFormat::Secs, true);
+    state.ft_projects.personal.get_mut(id).and_then(|p| p.activation.as_mut())
+        .ok_or(DENIED)?.access_issued = true;
+    state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide"]);
+    state.spaces.grant_capabilities(id, owner, &[Space::GrantRead, Space::AccessManage]);
+    state.management_ops.operations.insert(op.clone(), OperationLogRecord {
+        operation_id: op.clone(), tenant_id: id.into(), resource_id: None,
+        command_id: "FT.projects.access.v1".into(), actor_subject_id: owner.into(),
+        state: "SUCCEEDED".into(), local_state: "ACTIVE".into(), external_state: "NOT_REQUIRED".into(),
+        last_confirmed_observation: None, scoped_reason: "Owner confirmed legacy queue and space management.".into(),
+        correlation_id: op, reason_code: "FT_PROJECT_ACCESS_UPDATED".into(), observed_at, created_at_secs: now,
+    });
+    Ok(())
+}
 
 // Only after verify_active under the activation lock. A revoked grant leaves
 // its key behind, even when the last capability was removed.
@@ -816,6 +887,45 @@ mod tests {
         let before = serde_json::to_vec(s).unwrap();
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
+    }
+    #[test]
+    fn legacy_access_is_opt_in_scoped_and_never_reissued() {
+        use crate::core_ops::{access_queue::model::AccessQueueState,
+            spaces::model::SpaceCapability as Space};
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let key = AccessQueueState::subject_cap_key(&id, OWNER);
+        s.access_queue.subject_capabilities.remove(&key);
+        for cap in [Space::GrantRead, Space::AccessManage] {
+            s.spaces.revoke_capability(&id, OWNER, cap);
+        }
+        assert_eq!(legacy_access_version(&s, &id, OWNER, 12), None);
+        s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap().access_issued = false;
+        let version = legacy_access_version(&s, &id, OWNER, 12).unwrap();
+        assert_eq!(legacy_access_version(&s, &id, "subj-tg-43", 12), None);
+        let mut veto = s.clone();
+        veto.access_queue.subject_capabilities.insert(key, Default::default());
+        assert_eq!(legacy_access_version(&veto, &id, OWNER, 12), None);
+        use crate::core_ops::access_queue::model::{AccessRequestRecord, DecisionHistoryEntry};
+        s.access_queue.grant_capabilities(&id, OWNER, &["access.self"]);
+        assert_eq!(legacy_access_version(&s, &id, OWNER, 12), None);
+        s.access_queue.requests.insert("own".into(), AccessRequestRecord {
+            tenant_id: id.clone(), subject_id: OWNER.into(), created_at_secs: 12,
+            submission_id: Some("form".into()), history: vec![DecisionHistoryEntry {
+                actor_subject_id: OWNER.into(), ..Default::default()
+            }], ..Default::default()
+        });
+        assert_eq!(legacy_access_version(&s, &id, OWNER, 12), Some(version));
+        assert!(upgrade_access(&mut s, &id, OWNER, 12, version + 1).is_err());
+        assert!(!s.access_queue.has_capability(&id, OWNER, "access.read"));
+        upgrade_access(&mut s, &id, OWNER, 12, version).unwrap();
+        assert!(s.access_queue.has_capability(&id, OWNER, "access.self"));
+        assert!(s.access_queue.has_capability(&id, OWNER, "request.decide"));
+        assert!(!s.access_queue.has_capability(&id, OWNER, "request.override"));
+        assert!(s.spaces.has_capability(&id, OWNER, Space::AccessManage));
+        s.access_queue.revoke_capability(&id, OWNER, "request.decide");
+        assert!(upgrade_access(&mut s, &id, OWNER, 13, version).is_err());
+        assert!(!s.access_queue.has_capability(&id, OWNER, "request.decide"));
     }
     #[test]
     fn legacy_rules_and_spaces_respect_separate_cutoffs_and_revocations() {

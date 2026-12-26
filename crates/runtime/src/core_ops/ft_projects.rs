@@ -285,6 +285,8 @@ enum Step {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    AccessOffer { project_id: String },
+    UpgradeAccess { project_id: String, expected_version: u64, proof_id: String },
     InviteApplicant { project_id: String, target_telegram_id: String },
     AcceptApplicant { code: String },
     MyApplications {},
@@ -541,7 +543,8 @@ fn apply(
     let (id, operation, progress) = match cmd {
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
         | Command::MyApplications {} | Command::Application { .. }
-        | Command::MemberTicket { .. } => return Err(DENIED),
+        | Command::MemberTicket { .. } | Command::AccessOffer { .. }
+        | Command::UpgradeAccess { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
@@ -673,7 +676,38 @@ pub(crate) async fn execute(
     let applicant_request = matches!(&cmd, Command::InviteApplicant { .. }
         | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. });
-    let (mut result, op) = if let Command::MemberTicket { project_id, command, request } = cmd {
+    let (mut result, op) = if let Command::AccessOffer { ref project_id }
+        | Command::UpgradeAccess { ref project_id, .. } = cmd {
+        use crate::authority::{model::{Action, Scope}, policy};
+        if environment != "pilot" || !locked.state.platform_settings.defaults.spaces_enabled {
+            return Err(DENIED);
+        }
+        let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
+        let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+        current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+        let now = clock.value().timestamp();
+        if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != current.subject_id()
+            || actor.audience() != current.record().audience || actor.purpose() != SessionPurpose::Standard
+        {
+            return Err(DENIED);
+        }
+        policy::authorize(&locked.state.authority, &actor, &uow, Action::AccessManage,
+            &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
+        let offer = personal::legacy_access_version(&locked.state, project_id, actor.subject_id(), now);
+        if let Command::UpgradeAccess { expected_version, ref proof_id, .. } = cmd {
+            if offer != Some(expected_version) { return Err(CONFLICT); }
+            let request = json!({"project_id":project_id, "expected_version":expected_version,
+                "security_references":{"proof_id":proof_id}});
+            let proof = super::ft_connection::Publication::bind_access(
+                &locked.state, &actor, &uow, &clock, &request).map_err(|_| DENIED)?;
+            proof.consume(&mut locked.state.ft_projects.connection, actor.subject_id(), project_id, &request)
+                .map_err(|_| DENIED)?;
+            personal::upgrade_access(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
+            (json!({"updated":true}), Some("ft.projects.access.v1"))
+        } else {
+            (json!({"available":offer.is_some(),"version":offer}), None)
+        }
+    } else if let Command::MemberTicket { project_id, command, request } = cmd {
         if environment != "pilot" { return Err(DENIED); }
         let subject = current.subject_id();
         let audience = &current.record().audience;
