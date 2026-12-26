@@ -54,6 +54,25 @@ pub(crate) enum VisibilityFailure {
     Authority(Error),
 }
 
+// Selector only. READ, ISSUE and redemption still verify the current session.
+pub(crate) fn recent(
+    state: &MfaState, tenant: &str, subject: &str, now: i64,
+) -> Option<Value> {
+    let scope = PrivacyScope::Tenant { tenant_id: tenant.to_owned() };
+    let (_, job) = state.privacy.export_jobs.iter()
+        .filter(|(key, job)| {
+            key.as_str() == job.id && job.scope == scope && job.subject_id == subject
+                && job.created_at <= now && job.state == ExportJobState::Ready
+                && job.expires_at.is_some_and(|expiry| now < expiry)
+        })
+        .max_by(|(_, a), (_, b)| a.created_at.cmp(&b.created_at).then_with(|| a.id.cmp(&b.id)))?;
+    Some(json!({
+        "export_id": job.id,
+        "from": store::format_rfc3339_utc(job.from_ts),
+        "to": store::format_rfc3339_utc(job.to_ts)
+    }))
+}
+
 pub(crate) fn visible(
     state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
 ) -> Result<(), VisibilityFailure> {
@@ -795,6 +814,10 @@ fn profile_roundtrip(tenant_id: &str, ft: bool) {
     assert!(build(&mut state, &root, &user, id, now).unwrap());
     let ready = run(&mut state, READ, &read).unwrap();
     assert_eq!(ready["result"]["state"], "READY");
+    assert_eq!(recent(&state, tenant_id, &user.subject_id, now).unwrap()["export_id"], id);
+    assert!(recent(&state, tenant_id, "foreign-user", now).is_none());
+    assert!(recent(&state, "other", &user.subject_id, now).is_none());
+    assert!(recent(&state, tenant_id, &user.subject_id, i64::MAX).is_none());
     assert_eq!(ready["result"]["version"], 2);
     let audits = state.privacy.export_audits.len();
     assert_eq!(run(&mut state, REQUEST, &req).unwrap(), queued);

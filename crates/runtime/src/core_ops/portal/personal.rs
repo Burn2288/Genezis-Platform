@@ -122,6 +122,11 @@ pub(crate) fn dispatch(
             Ok(()) => {
                 if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
                     actions.push(json!("data.export"));
+                    if let Some(selector) = exports::recent(
+                        state, tenant, actor.subject_id(), clock.value().timestamp(),
+                    ) {
+                        outcome.envelope["result"]["recent_own_export"] = selector;
+                    }
                 }
             }
             Err(stage) if journal.is_some() => {

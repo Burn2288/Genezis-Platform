@@ -119,6 +119,7 @@ type PersonalData = Pick<
 > & {
   entitlements?: PortalProjectionResult["entitlements"];
   journal: boolean;
+  recentExport?: unknown;
   operation?: string;
 };
 
@@ -231,6 +232,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             h.generation > 0,
         );
         const ownerView = result as PortalProjectionResult & {
+          recent_own_export?: unknown;
           profile_deletion_journal?: boolean;
           profile_deletion_operation_id?: string | null;
         };
@@ -243,6 +245,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
         if (node?.open && manualRefresh) anchor.current = { node, top: node.getBoundingClientRect().top };
         setData({
           journal, operation,
+          recentExport: rights.includes("data.export") ? ownerView.recent_own_export : undefined,
           state_version: result.state_version,
           permitted_actions: rights,
           own_profile: profile?.deleted ? null : profile,
@@ -384,7 +387,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           {!data && !failure && <p role="status">{text("loading")}</p>}
           {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
           {data && canExport && (
-            <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} />
+            <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} recent={data.recentExport} />
           )}
           {data?.operation && canProfile && (
             <DeletionStatus key={data.operation} operation={data.operation}

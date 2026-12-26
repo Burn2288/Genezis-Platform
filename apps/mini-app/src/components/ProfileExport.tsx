@@ -62,7 +62,7 @@ async function exportContract<T>(action: "request" | "read" | "download.issue", 
   return envelope as { request_id: string; result: T };
 }
 
-type Props = { tenant: string; subject: string; ru: boolean };
+type Props = { tenant: string; subject: string; ru: boolean; recent?: unknown };
 
 export function ProfileExport(props: Props) {
   const session = useSession();
@@ -156,12 +156,19 @@ function LocalZip({ archive, until, ru, discard }: {
   </>;
 }
 
-function ExportForm({ tenant, subject, ru }: Props) {
+function ExportForm({ tenant, subject, ru, recent }: Props) {
   const t = (a: string, b: string) => ru ? a : b;
   const scope = { kind: "TENANT", tenant_id: tenant };
   // Tab-local request metadata only. Never persist a server response or a permission.
   const key = JSON.stringify(["profile-export", tenant, subject]);
-  const [{ job, period }, setSelection] = useState(() => readSelection(key));
+  const [{ job, period }, setSelection] = useState<Selection>(() => {
+    const tab = readSelection(key);
+    if (tab.job || !recent || typeof recent !== "object") return tab;
+    const { export_id, from, to } = recent as Record<string, unknown>;
+    if (!id(export_id) || typeof from !== "string" || typeof to !== "string" ||
+        !from.endsWith("Z") || !to.endsWith("Z") || !(Date.parse(from) <= Date.parse(to))) return tab;
+    return { job: export_id, period: { from: from.slice(0, 10), to: to.slice(0, 10) } };
+  });
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const [status, setStatus] = useState<Status>();
   const [receipt, setReceipt] = useState<Permission>();
