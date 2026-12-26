@@ -30,6 +30,7 @@ import {
   type RuleWriteMode,
 } from "../api/ruleEditor";
 import type { ApiError } from "../api/types";
+import { useSession } from "../state/sessionContext";
 import { useI18n } from "../i18n";
 import {
   RULE_EDITOR_COPY,
@@ -127,7 +128,28 @@ export function PersonalRuleEditor({ locale, projectId, resourceId, subjectId }:
     personalResourceId={resourceId} permittedActions={[]} />;
 }
 
+// No resource selector or server capabilities are synthesized before connection.
+export function PersonalRulePreparation({ projectId, projectName }: {
+  projectId: string; projectName: string;
+}) {
+  const { locale } = useI18n();
+  const { authenticated, operatorUI, loading, subjectId, sessionKey } = useSession();
+  if (!authenticated || !operatorUI || loading || !subjectId || !sessionKey ||
+      !projectId.startsWith("ft-project-") || !projectName.trim()) return null;
+  return <details className="at-box">
+    <summary>{locale === "ru" ? "Подготовить правила" : "Prepare rules"} · <bdi>{projectName}</bdi></summary>
+    <RuleWorkspace key={JSON.stringify([sessionKey, subjectId, projectId])} localOnly
+      activeTenantId={projectId} subjectId={subjectId} locale={locale} permittedActions={[]} />
+  </details>;
+}
+
 export function RulesView(props: RulesViewProps) {
+  return <RuleWorkspace {...props} localOnly={false} />;
+}
+
+function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
+  const { localOnly } = props;
+  const [drafts, setDrafts] = useState<RuleSpec[]>([]);
   const pinned = props.personalResourceId;
   const { locale, activeTenantId, permittedActions, onGoModeration } = props;
   const { translateErrorCode } = useI18n();
@@ -422,12 +444,13 @@ export function RulesView(props: RulesViewProps) {
   );
 
   useEffect(() => {
+    if (localOnly) return;
     const controller = new AbortController();
     void loadWorkspace({ syncDraftFromServer: true, signal: controller.signal });
     return () => {
       controller.abort();
     };
-  }, [loadWorkspace]);
+  }, [loadWorkspace, localOnly]);
 
   const effectivePermitted = useMemo(() => {
     if (pinned) return new Set((projection?.permitted_actions ?? [])
@@ -882,6 +905,82 @@ export function RulesView(props: RulesViewProps) {
     }
   };
 
+  // Only a new, unbound draft for this same tenant can be attached explicitly.
+  const local = !localOnly && pinned && canDraft && !isOffline && selectedRuleId === NEW_RULE_SENTINEL &&
+    editorMode === "ADVANCED" && !candidate ? parseAdvancedJsonToSpec(advancedJsonText, "") : null;
+  const importable = pinned && projection && local?.ok && local.spec.version === 1 &&
+    !projection.rules.some(rule => rule.rule_id === local.spec.ruleId)
+    ? { ...local.spec, resourceId: pinned } : null;
+
+  const editor = editorMode === "SIMPLE" ? (
+      <RuleSimpleEditorPanel
+        locale={locale}
+        draftSpec={draftSpec}
+        canDraft={localOnly || (canDraft && !isOffline)}
+        busy={mutating}
+        isComplexPredicate={isComplexPredicate}
+        onChangeSpec={handleSimpleSpecChange}
+      />
+    ) : (
+      <RuleAdvancedEditorPanel
+        locale={locale}
+        jsonText={advancedJsonText}
+        spec={correctId ? candidate : null}
+        onReset={() => handleAdvancedTextChange(JSON.stringify(draftSpec, null, 2))}
+        parseError={importable ? null : advancedJsonError ?? (parsedDraft && !parsedDraft.ok ? parsedDraft.message :
+          !correctId ? copy.errors.invalidRuleShape : null)}
+        canDraft={localOnly || (canDraft && !isOffline)}
+        busy={mutating}
+        onChangeJsonText={handleAdvancedTextChange}
+        onFormatJson={handleFormatJson}
+        onApplyJson={handleApplyJson}
+      />
+    );
+
+  if (localOnly) {
+    const t = (ru: string, en: string) => locale === "ru" ? ru : en;
+    const selected = drafts.find(d => d.ruleId === candidate?.ruleId.trim());
+    const ready = valid && candidate?.version === 1;
+    function open(spec: RuleSpec) {
+      handleSimpleSpecChange(cloneRuleSpec(spec));
+      setEditorMode(computeIsComplexPredicate(spec) ? "ADVANCED" : "SIMPLE");
+    }
+    return <section className="rules-workspace stack-md" data-testid="local-rule-preparation"
+      style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+      <h3>{t("Локальные черновики", "Local drafts")}</h3>
+      <p>{t("До подключения группы список правил проекта недоступен. Эти черновики остаются на устройстве только до выхода с экрана. На сервер ничего не отправляется.",
+        "Connect a group to see project rules. These drafts stay on this device until you leave the screen. Nothing is sent to the server.")}</p>
+      {drafts.length > 0 && <ul>{drafts.map(d => <li key={d.ruleId}>
+        <button type="button" onClick={() => open(d)}><bdi>{d.ruleId}</bdi></button>
+        <button type="button" onClick={() => setDrafts(list => list.filter(item => item !== d))}>
+          {t("Убрать из списка", "Remove from list")}</button>
+      </li>)}</ul>}
+      <button type="button" onClick={() => open(makeDefaultDraftSpec(activeTenantId, ""))}>
+        {t("Новый черновик", "New draft")}</button>
+      <div className="row-wrap" role="group" aria-label={copy.editorModeLabel}>
+        <button type="button" aria-pressed={editorMode === "SIMPLE"} onClick={handleSwitchToSimple}>{copy.modeSimpleBtn}</button>
+        <button type="button" aria-pressed={editorMode === "ADVANCED"} onClick={handleSwitchToAdvanced}>{copy.modeAdvancedBtn}</button>
+      </div>
+      {editor}
+      <p role="status">{ready ? t("Структура проверена на устройстве. Сервер не оценивал правило.",
+        "Structure checked on this device. The server has not evaluated the rule.")
+        : t("Проверьте структуру, условия и действия. Для нового правила нужна версия 1.",
+          "Check the structure, conditions and actions. A new rule requires version 1.")}</p>
+      <button type="button" disabled={!ready} onClick={() => {
+        if (!ready || !candidate) return;
+        const item = cloneRuleSpec({ ...candidate, ruleId: candidate.ruleId.trim() });
+        setDrafts(list => [...list.filter(d => d.ruleId !== item.ruleId), item]);
+      }}>{selected ? t("Обновить локальный черновик", "Update local draft")
+        : t("Добавить в локальный список", "Add to local list")}</button>
+      <h3>{t("Предпросмотр на событии", "Event preview")}</h3>
+      <p>{t("Скопируйте JSON из расширенного редактора до выхода. После подключения группы откройте её правила, выберите новое правило, вставьте JSON и подставьте группу. Сохраните черновик и выберите тестовое событие. Предпросмотр не отправляет сообщения.",
+        "Copy the advanced editor JSON before leaving. After connecting the group, open its rules, select a new rule, paste the JSON and use the selected group. Save the draft and choose a sample event. Preview sends no messages.")}</p>
+      <h3>{t("Публикация", "Publication")}</h3>
+      <p>{t("Здесь публикация недоступна. В подключённой группе она требует отдельного разрешения и подтверждения.",
+        "Publishing is unavailable here. It requires separate permission and confirmation in the connected group.")}</p>
+    </section>;
+  }
+
   return (
     <section
       className="rules-workspace stack-md"
@@ -1217,35 +1316,19 @@ export function RulesView(props: RulesViewProps) {
               }}
             >
               <div style={{ minWidth: 0 }}>
-                {editorMode === "SIMPLE" ? (
-                  <RuleSimpleEditorPanel
-                    locale={locale}
-                    draftSpec={draftSpec}
-                    canDraft={canDraft && !isOffline}
-                    busy={mutating}
-                    isComplexPredicate={isComplexPredicate}
-                    onChangeSpec={handleSimpleSpecChange}
-                  />
-                ) : (
-                  <RuleAdvancedEditorPanel
-                    locale={locale}
-                    jsonText={advancedJsonText}
-                    spec={correctId ? candidate : null}
-                    onReset={() => handleAdvancedTextChange(JSON.stringify(draftSpec, null, 2))}
-                    parseError={advancedJsonError ?? (parsedDraft && !parsedDraft.ok ? parsedDraft.message :
-                      !correctId ? copy.errors.invalidRuleShape : null)}
-                    canDraft={canDraft && !isOffline}
-                    busy={mutating}
-                    onChangeJsonText={handleAdvancedTextChange}
-                    onFormatJson={handleFormatJson}
-                    onApplyJson={handleApplyJson}
-                  />
-                )}
+                {editor}
+                {importable && <button type="button" className="btn btn-secondary"
+                  disabled={mutating} onClick={() => handleSimpleSpecChange(importable)}>
+                  {locale === "ru" ? "Подставить выбранную группу в локальный черновик"
+                    : "Use the selected group in this local draft"}
+                </button>}
               </div>
 
               <div style={{ minWidth: 0 }}>
                 <p role="status" data-testid="rule-validation">
-                  {!correctId ? (locale === "ru" ? "Выберите правило из списка для изменения или задайте новый ID при создании."
+                  {importable ? (locale === "ru" ? "Сначала подставьте выбранную группу в черновик."
+                    : "Attach the selected group to the draft first.")
+                    : !correctId ? (locale === "ru" ? "Выберите правило из списка для изменения или задайте новый ID при создании."
                     : "Select a rule to edit it or use a new ID when creating a rule.")
                     : !valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : copy.errors.invalidRuleSpec)
                     : !savedMatches ? (locale === "ru"
