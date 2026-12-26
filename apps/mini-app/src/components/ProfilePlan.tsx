@@ -14,13 +14,21 @@ type AccessProps = {
   canOpenTeam: boolean;
 };
 
+function ChooseProject({ ru }: { ru: boolean }) {
+  return (
+    <a className="btn btn-secondary" href={routeToPath({ kind: "projects" })}>
+      {ru ? "Выбрать проект" : "Choose a project"}
+    </a>
+  );
+}
+
 export function ProfilePlanAccess({ ru, project, access, canOpenTeam }: AccessProps) {
   const selected = access !== "unselected";
   const message = {
     unselected: ru ? "Выберите проект, чтобы проверить доступ к тарифу и лимитам."
       : "Choose a project to check access to its plan and limits.",
-    denied: ru ? "Для просмотра тарифа и лимитов нужно разрешение именно в выбранном проекте. Обратитесь к администратору проекта или выберите другой проект."
-      : "You need permission to view the plan and limits for this specific project. Contact a project administrator or choose another project.",
+    denied: ru ? "В выбранном проекте нет доступа к тарифу и лимитам. Обратитесь к администратору проекта или выберите другой проект."
+      : "You do not have access to this project’s plan and limits. Contact a project administrator or choose another project.",
     unavailable: ru ? "Не удалось проверить доступ к тарифу и лимитам выбранного проекта."
       : "Could not check access to the selected project’s plan and limits.",
   };
@@ -28,11 +36,7 @@ export function ProfilePlanAccess({ ru, project, access, canOpenTeam }: AccessPr
     <section className="stack-sm" data-testid="profile-plan-access">
       <h3>{ru ? "Тариф и лимиты" : "Plan and limits"}{selected && project && <> · <bdi>{project}</bdi></>}</h3>
       <p role="status">{message[access]}</p>
-      <a className="btn btn-secondary" href={routeToPath({ kind: "projects" })}>
-        {selected
-          ? (ru ? "Выбрать другой проект" : "Choose another project")
-          : (ru ? "Выбрать проект" : "Choose a project")}
-      </a>
+      <ChooseProject ru={ru} />
       {selected && canOpenTeam && (
         <a className="btn btn-secondary" href={routeToPath({ kind: "team" })}>
           {ru ? "Открыть команду проекта" : "View project team"}
@@ -52,8 +56,13 @@ function PlanUsage({ plan, ru }: Pick<Props, "plan" | "ru">) {
       typeof limits.custom_spaces_enabled !== "boolean" ||
       ![plan.rules_used, plan.resources_used, plan.exports_used, limits.max_rules,
         limits.max_resources, limits.max_exports_per_day, limits.retention_days].every(count)) {
-    return <p role="status">{ru ? "Данные тарифа недоступны. Обновите профиль."
-      : "Plan details unavailable. Refresh the profile."}</p>;
+    return (
+      <>
+        <p role="status">{ru ? "Данные тарифа недоступны. Обновите профиль или выберите другой проект."
+          : "Plan details unavailable. Refresh the profile or choose another project."}</p>
+        <ChooseProject ru={ru} />
+      </>
+    );
   }
 
   const quotas = [
