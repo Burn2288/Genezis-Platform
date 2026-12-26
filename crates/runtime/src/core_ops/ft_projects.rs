@@ -51,7 +51,16 @@ pub(crate) fn catalog_primary(state: &mut MfaState, binding_id: &str) -> Result<
     Ok(())
 }
 mod personal;
-pub(crate) use personal::finish_transfer;
+mod transfer_session;
+pub(crate) use transfer_session::{enter_transfer, transfer_actor};
+
+pub(crate) fn finish_transfer(
+    state: &mut MfaState, id: &str, old: &str, new: &str, operation: &str, now: i64,
+) -> Result<()> {
+    personal::finish_transfer(state, id, old, new, operation, now)?;
+    state.ft_projects.transfer_sessions.retain(|_, link| link.project != id);
+    Ok(())
+}
 pub(crate) use personal::{editor_owner, editor_allowed};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
 pub(crate) use personal::activate_personal;
@@ -88,6 +97,8 @@ pub(crate) struct Navigation {
     pub(crate) connection: super::ft_connection::State,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     sessions: BTreeMap<String, ProjectSession>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    transfer_sessions: BTreeMap<String, transfer_session::TransferSession>,
     owners: BTreeMap<String, Workspace>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     personal: BTreeMap<String, personal::Origin>,
@@ -203,11 +214,7 @@ pub(crate) async fn check_refreshed_personal(
     .map_err(|_| DENIED)
 }
 
-pub(crate) async fn project_actor(
-    uow: &mut IdentityUnitOfWork, parent: &CurrentTelegramSession,
-    root: &Path, environment: &str,
-) -> Result<crate::mfa::shared::VerifiedActor> {
-    authorize(parent, root, environment)?;
+async fn locked_snapshot(uow: &mut IdentityUnitOfWork) -> Result<MfaState> {
     // This lookup does not mutate the aggregate. Keep the same row lock until
     // the caller completes its UOW, but leave the write obligation to the
     // actual mutation. An absent aggregate cannot contain a project session.
@@ -216,7 +223,15 @@ pub(crate) async fn project_actor(
             "SELECT payload::text FROM dev11_mfa.state WHERE id='isolated-functional' FOR UPDATE"
         ).fetch_one(conn).await
     })).await.map_err(|_| STORAGE)?;
-    let snapshot: MfaState = serde_json::from_str(&payload).map_err(|_| STORAGE)?;
+    serde_json::from_str(&payload).map_err(|_| STORAGE)
+}
+
+pub(crate) async fn project_actor(
+    uow: &mut IdentityUnitOfWork, parent: &CurrentTelegramSession,
+    root: &Path, environment: &str,
+) -> Result<crate::mfa::shared::VerifiedActor> {
+    authorize(parent, root, environment)?;
+    let snapshot = locked_snapshot(uow).await?;
     let now = uow.db_utc().await.map_err(|_| STORAGE)?.value().timestamp();
     let nav = &snapshot.ft_projects;
     let link = nav.sessions.get(parent.session_id()).ok_or(DENIED)?;
