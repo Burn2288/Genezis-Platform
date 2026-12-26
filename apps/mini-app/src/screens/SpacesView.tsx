@@ -10,6 +10,7 @@
  * Enforces strict ForumTopic navigation-only guards, honest local grant vs
  * Telegram observation separation, and responsive 320px/1280px layout.
  */
+import { CreateInternalSpace } from "../components/CreateInternalSpace";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bindDevice, confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { useSession } from "../state/sessionContext";
@@ -1145,6 +1146,13 @@ function ScopedSpaces({
             </section>
 
             {/* Management Panels (Starter Policy + Grants Lifecycle) */}
+            {phase === "READY" && projection.permitted_actions.includes("access.manage") && (
+              <CreateInternalSpace project={activeTenantId} community={community} ru={locale === "ru"}
+                reload={async (id, signal) => {
+                  const updated = await loadWorkspace({ silent: true, signal });
+                  return updated?.spaces.some(space => space.resource_id === id) === true;
+                }} />
+            )}
             {(showPolicyPanel || showGrantsPanel) && (
               <div
                 className="spaces-admin-grid"
