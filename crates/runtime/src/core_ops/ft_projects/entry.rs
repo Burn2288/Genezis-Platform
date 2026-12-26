@@ -137,6 +137,13 @@ pub(crate) fn current<'a>(
     ) {
         return Err(denied());
     }
+    bound_resource(s, ctx.subject_id, ctx.audience_bot_id, now, tenant, id)
+}
+
+// The self view shares resource verification with ADMIN, never its action grant.
+fn bound_resource<'a>(
+    s: &'a MfaState, subject: &str, audience: &str, now: i64, tenant: &str, id: &str,
+) -> Result<(&'a ResourceRecord, &'a str, &'a str), EntryError> {
     let home = &s.ux_home.projects[tenant];
     let setup = home.resource_setup.as_ref().ok_or_else(denied)?;
     let cid = &home.community_id;
@@ -177,9 +184,9 @@ pub(crate) fn current<'a>(
     if r.observed_at > now
         || now >= r.control_expires_at
         || !r.rights.is_administrator
-        || r.controller_subject_id != ctx.subject_id
-        || r.audience != ctx.audience_bot_id
-        || ctx.subject_id.strip_prefix("subj-tg-") != Some(r.provider_actor_id.as_str())
+        || r.controller_subject_id != subject
+        || r.audience != audience
+        || subject.strip_prefix("subj-tg-") != Some(r.provider_actor_id.as_str())
         || r.provider_chat_id
             .parse::<i64>()
             .ok()
@@ -253,6 +260,54 @@ pub(crate) fn current<'a>(
         return Err(denied());
     }
     Ok((r, evidence, cid))
+}
+
+/// Only narrow the existing CR-03 self snapshot. Missing means unverified.
+pub(crate) fn guard_own_restrictions(
+    state: &MfaState,
+    personal: Option<&(VerifiedActor, DbUtc)>,
+    uow: &IdentityUnitOfWork,
+    provider: Option<&LiveResourceProvider>,
+    result: &mut Value,
+) {
+    let Some(snapshot) = result.get("own_restrictions") else { return };
+    let verified = personal.and_then(|(actor, clock)| {
+        let tenant = actor.tenant_id()?;
+        let now = clock.value();
+        if !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+            || actor.bootstrap_nomination_id().is_some() || actor.ensure_current(now).is_err()
+        {
+            return None;
+        }
+        let (record, evidence) = own_resource(
+            state, actor.subject_id(), actor.audience(), now.timestamp(), tenant, snapshot,
+        )?;
+        resources::observed_group_type(
+            &state.byob, record, evidence, provider?, actor, uow, now,
+        ).ok()
+    });
+    if verified.is_none() {
+        if let Some(fields) = result.as_object_mut() {
+            fields.remove("own_restrictions");
+        }
+    }
+}
+
+fn own_resource<'a>(
+    state: &'a MfaState, subject: &str, audience: &str, now: i64, tenant: &str, snapshot: &Value,
+) -> Option<(&'a ResourceRecord, &'a str)> {
+    super::verify_personal(state, subject, tenant, audience, now).ok()?;
+    let home = state.ux_home.projects.get(tenant)?;
+    let id = &home.resource_setup.as_ref()?.primary_resource_id;
+    if snapshot["subject_id"] != subject || snapshot["tenant_id"] != tenant
+        || snapshot["community_id"] != home.community_id
+        || snapshot["items"].as_array()?.iter().any(|item| item["resource"] != *id)
+        || state.entry.resource_meta.get(id)?.degraded
+    {
+        return None;
+    }
+    let (record, evidence, _) = bound_resource(state, subject, audience, now, tenant, id).ok()?;
+    Some((record, evidence))
 }
 
 pub(crate) fn verified_metadata(
@@ -452,6 +507,27 @@ mod tests {
             assert_eq!(next.guard_assigned, expected);
             assert!(next.guard_bot_id.is_none() && next.guard_last_verified_at.is_none());
         }
+    }
+
+    #[test]
+    fn own_restrictions_require_current_binding() {
+        let (mut s, id) = fixture();
+        let cid = s.ux_home.projects[&id].community_id.clone();
+        let snapshot = json!({"subject_id":OWNER,"tenant_id":id,"community_id":cid,"items":[]});
+        let allowed = |s: &MfaState, value: &Value| {
+            own_resource(s, OWNER, "bot-1", 20, &id, value).is_some()
+        };
+        assert!(!allowed(&s, &snapshot));
+        let meta = metadata(&s.byob.resources.records[RID], &cid, "group").unwrap();
+        s.entry.resource_meta.insert(RID.into(), meta);
+        assert!(allowed(&s, &snapshot));
+        let mut foreign = snapshot.clone();
+        foreign["subject_id"] = json!("other");
+        assert!(!allowed(&s, &foreign));
+        s.byob.bindings.clear();
+        assert!(!allowed(&s, &snapshot));
+        s.ux_home.projects.get_mut(&id).unwrap().resource_setup = None;
+        assert!(!allowed(&s, &snapshot));
     }
 
     #[test]
