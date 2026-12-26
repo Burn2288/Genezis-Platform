@@ -1,5 +1,8 @@
 //! ST-067..069. Called only inside the authenticated, locked browser UOW.
 //! execute owns the transaction. Only a successful commit can publish a mutation.
+mod workspace;
+pub(crate) use workspace::{read_workspace, workspace_parents};
+
 use super::*;
 use crate::{
     identity::store::{DbUtc, IdentityUnitOfWork},
@@ -139,6 +142,7 @@ fn member<'a>(state: &'a MfaState, tenant: &str, subject: &str) -> R<&'a Members
         .ok_or_else(denied)?;
     let local = state.project_team.members.get(&row.id).ok_or_else(denied)?;
     if row.status != Status::Active
+        || local.id != row.id
         || local.status != PtMemberStatus::Active
         || local.project_id != tenant
         || local.subject_id != subject
@@ -149,6 +153,24 @@ fn member<'a>(state: &'a MfaState, tenant: &str, subject: &str) -> R<&'a Members
         return Err(denied());
     }
     Ok(row)
+}
+
+fn eligible_target<'a>(state: &'a MfaState, p: &Project, recipient: &str) -> R<&'a Membership> {
+    let uid = recipient
+        .strip_prefix("subj-tg-")
+        .and_then(|v| v.parse::<u64>().ok())
+        .ok_or_else(denied)?;
+    let recipient_member = member(state, &p.id, recipient)?;
+    if uid == 0
+        || uid > 4_503_599_627_370_495
+        || recipient != format!("subj-tg-{uid}")
+        || recipient == p.owner_subject_id
+        || recipient_member.role == Role::Owner
+        || member(state, &p.id, &p.owner_subject_id)?.role != Role::Owner
+    {
+        return Err(denied());
+    }
+    Ok(recipient_member)
 }
 
 // Proof and approval selectors are transport references, never semantic input.
@@ -209,20 +231,7 @@ pub(crate) fn intent(
         }
         _ => return Err(denied()),
     };
-    let uid = recipient
-        .strip_prefix("subj-tg-")
-        .and_then(|v| v.parse::<u64>().ok())
-        .ok_or_else(denied)?;
-    let recipient_member = member(state, tenant, recipient)?;
-    if uid == 0
-        || uid > 4_503_599_627_370_495
-        || recipient != format!("subj-tg-{uid}")
-        || recipient == p.owner_subject_id
-        || recipient_member.role == Role::Owner
-        || member(state, tenant, &p.owner_subject_id)?.role != Role::Owner
-    {
-        return Err(denied());
-    }
+    let recipient_member = eligible_target(state, p, recipient)?;
     let payload = serde_json::to_vec(&json!([
         cmd,
         tenant,
@@ -669,6 +678,34 @@ async fn accept(
     ))
 }
 
+fn expiry_due(state: &MfaState, t: &Transfer, clock: &DbUtc) -> bool {
+    let source_current = state.authority.projects.get(&t.tenant).is_some_and(|p| {
+        p.owner_subject_id == t.source
+            && p.ownership_epoch == t.source_ownership_epoch
+            && p.status == ProjectStatus::Active
+    }) && member(state, &t.tenant, &t.source)
+        .is_ok_and(|m| m.role == Role::Owner);
+    let approved = state
+        .step_up
+        .approvals
+        .get(&t.approval_id)
+        .is_some_and(|a| {
+            a.state == StepUpApprovalStatus::Approved
+                && a.intent == t.intent
+                && a.expires_at > clock.value()
+        });
+    should_expire(
+        clock.value().timestamp(),
+        t.expires_at,
+        source_current,
+        approved,
+    )
+}
+
+fn should_expire(now: i64, until: i64, source_current: bool, approved: bool) -> bool {
+    now >= until || !source_current || !approved
+}
+
 // Internal maintenance only. A denied acceptance must never commit an expiry.
 pub(crate) fn expire(
     locked: &mut LockedMfa,
@@ -690,26 +727,11 @@ pub(crate) fn expire(
         .clone();
     actor_binding(actor, uow, clock, &t.tenant)?;
     let now = clock.value().timestamp();
-    let source_current = state.authority.projects.get(&t.tenant).is_some_and(|p| {
-        p.owner_subject_id == t.source
-            && p.ownership_epoch == t.source_ownership_epoch
-            && p.status == ProjectStatus::Active
-    }) && member(state, &t.tenant, &t.source)
-        .is_ok_and(|m| m.role == Role::Owner);
-    let approved = state
-        .step_up
-        .approvals
-        .get(&t.approval_id)
-        .is_some_and(|a| {
-            a.state == StepUpApprovalStatus::Approved
-                && a.intent == t.intent
-                && a.expires_at > clock.value()
-        });
     if t.id != id
         || t.version != 1
         || t.state != Phase::PendingAcceptance
         || t.accepted_at.is_some()
-        || (now < t.expires_at && source_current && approved)
+        || !expiry_due(state, &t, clock)
     {
         return Err(denied());
     }
@@ -821,39 +843,43 @@ pub(crate) fn parent_bindings<'a>(
     ))
 }
 
-/// Browser boundary supplies only authenticated actors. An error drops the entire
-/// UOW including any SQL session updates. Never emit a receipt before commit.
-pub(crate) async fn execute(
-    mut locked: LockedMfa,
-    mut uow: IdentityUnitOfWork,
+fn receipt_digest(
+    cmd: &str,
+    tenant: &str,
+    subject: &str,
+    selector: &str,
+    version: u64,
+) -> R<String> {
+    let semantic = serde_json::to_vec(&json!([cmd, tenant, subject, selector, version]))
+        .map_err(|_| denied())?;
+    Ok(encode_hex(&sha256_bytes(IDEM_PAYLOAD_DOMAIN, &semantic)))
+}
+
+// Exact semantic replay precedes reloading the original reviewer and owner.
+// Their sessions can already have been revoked by a successful acceptance.
+fn lookup(
+    locked: &LockedMfa,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
     actor: &VerifiedActor,
-    source: Option<&VerifiedActor>,
-    reviewer: Option<&VerifiedActor>,
     cmd: &str,
     raw: &Value,
-    correlation: &str,
-) -> R<Value> {
-    if !locked.matches_uow(&mut uow) || !is_valid_opaque_id(correlation) {
-        return Err(denied());
-    }
-    let clock = checked(uow.db_utc().await)?;
+) -> R<(Request, String, Option<Value>)> {
     let (req, tenant) = Request::parse(cmd, raw)?;
-    actor_binding(actor, &uow, &clock, &tenant)?;
+    actor_binding(actor, uow, clock, &tenant)?;
     let selector = match &req.input {
         Input::Stage {
             recipient_selector, ..
         } => recipient_selector,
         Input::Accept { transfer_id, .. } => transfer_id,
     };
-    let semantic = serde_json::to_vec(&json!([
+    let hash = receipt_digest(
         cmd,
-        tenant,
+        &tenant,
         actor.subject_id(),
         selector,
-        req.expected_version
-    ]))
-    .map_err(|_| denied())?;
-    let hash = encode_hex(&sha256_bytes(IDEM_PAYLOAD_DOMAIN, &semantic));
+        req.expected_version,
+    )?;
     let key = &req.idempotency_key;
     if let Some(body) = check_idempotency(
         &locked.state.management_ops,
@@ -876,7 +902,7 @@ pub(crate) async fn execute(
             || (cmd == STAGE
                 && (t.source != actor.subject_id()
                     || t.state != Phase::PendingAcceptance
-                    || now >= t.expires_at
+                    || expiry_due(&locked.state, t, clock)
                     || t.target != *selector))
             || (cmd == ACCEPT
                 && (t.target != actor.subject_id()
@@ -892,9 +918,49 @@ pub(crate) async fn execute(
         {
             return Err(denied());
         }
+        return Ok((req, hash, Some(body)));
+    }
+    Ok((req, hash, None))
+}
+
+/// Call before parent_bindings. On true pass None for both parents to execute.
+/// execute repeats the scoped lookup in this UOW before returning the receipt.
+pub(crate) fn has_receipt(
+    locked: &LockedMfa,
+    uow: &mut IdentityUnitOfWork,
+    clock: &DbUtc,
+    actor: &VerifiedActor,
+    cmd: &str,
+    raw: &Value,
+) -> R<bool> {
+    if !locked.matches_uow(uow) {
+        return Err(denied());
+    }
+    Ok(lookup(locked, uow, clock, actor, cmd, raw)?.2.is_some())
+}
+
+/// Browser boundary supplies only authenticated actors. An error drops the entire
+/// UOW including any SQL session updates. Never emit a receipt before commit.
+pub(crate) async fn execute(
+    mut locked: LockedMfa,
+    mut uow: IdentityUnitOfWork,
+    actor: &VerifiedActor,
+    source: Option<&VerifiedActor>,
+    reviewer: Option<&VerifiedActor>,
+    cmd: &str,
+    raw: &Value,
+    correlation: &str,
+) -> R<Value> {
+    if !locked.matches_uow(&mut uow) || !is_valid_opaque_id(correlation) {
+        return Err(denied());
+    }
+    let clock = checked(uow.db_utc().await)?;
+    let (req, hash, saved) = lookup(&locked, &uow, &clock, actor, cmd, raw)?;
+    if let Some(body) = saved {
         checked(uow.rollback().await)?;
         return Ok(result(&req, correlation, body).envelope);
     }
+    let key = &req.idempotency_key;
     let reviewer = reviewer.ok_or_else(denied)?;
     let (outcome, event) = match cmd {
         STAGE => (
