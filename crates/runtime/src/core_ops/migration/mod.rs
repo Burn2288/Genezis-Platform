@@ -343,6 +343,13 @@ pub fn verify_and_consume_migration_step_up<'proof>(
         .or(ctx.security_references.as_ref())
         .and_then(|s| s.proof_id.as_deref());
     let step_up = match step_up.into().0 {
+        // A device reference must never fall through to the native proof store
+        // when the locked browser dispatcher did not provide its binding.
+        Source::Native(_) if expected_command_id == "CR-06.migration.finish.v1"
+            && proof_id_opt.is_some_and(|id| id.starts_with("ftc-")) =>
+        {
+            return Err(MigrationError::step_up_required("FT_MIGRATION_PROOF_REQUIRED"));
+        }
         Source::Native(state) => state,
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         Source::Device(bound, connection, request) => {

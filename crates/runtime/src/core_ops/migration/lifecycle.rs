@@ -1261,6 +1261,97 @@ mod tests {
         (authority, mgmt, step_up, entry, migration)
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft_public_finish_requires_distinct_receipts_and_bound_device() {
+        use crate::core_ops::{
+            entry::{self, EntryContext},
+            ft_connection::tests::exercise_leaf_proof,
+            migration::{dispatch_with_device, model::MigrationCheckpointRecord},
+        };
+        use crate::mfa::{MfaState, step_up::{ActorBinding, EpochBinding, IntentBinding, IntentScope}};
+        let now = DEV32_SEED_TS_SECS + 200;
+        let ctx = make_ctx("subj-dev25-owner", now);
+        let tenant = "ft-project-finish";
+        let mut state = MfaState::default();
+        state.migration = seeded_fixture(now).4;
+        state.migration.grant_capabilities(tenant, ctx.subject_id, &[
+            MigrationCapability::MigrationRead, MigrationCapability::MigrationManage,
+        ]);
+        let plan = state.migration.plans.get_mut(TEST_PLAN_ID).unwrap();
+        plan.tenant_id = tenant.into();
+        plan.state = MigrationPlanState::Running;
+        plan.version = 3;
+        plan.last_committed_ordinal = 3;
+        plan.pending_count = 0;
+        plan.completed_count = 3;
+        let mut request = json!({
+            "request_id":"finish-request", "scope":{"kind":"TENANT","tenant_id":tenant},
+            "expected_version":3, "idempotency_key":"finish-once",
+            "input":{"migration_id":TEST_PLAN_ID,"reason_code":"COHORT_REVIEW_COMPLETE"}
+        });
+        let actor = ActorBinding {
+            subject_id: ctx.subject_id.into(), session_id: ctx.session_id.into(),
+            audience: ctx.audience_bot_id.into(), scope: IntentScope::Tenant { tenant_id: tenant.into() },
+            epochs: EpochBinding { identity: "1".parse().unwrap(), session: "1".parse().unwrap(),
+                membership: Some("1".parse().unwrap()), binding: None },
+        };
+        // This signer exercises real challenge/prove/take and returns a spent
+        // reference. It cannot stand in for Migration::bind or authorize finish.
+        let intent = |version: &str| IntentBinding::new(actor.clone(), CMD_MIGRATION_FINISH,
+            &plan.resource_id, version.parse().unwrap(), &serde_json::to_vec(&request).unwrap()).unwrap();
+        let proof = exercise_leaf_proof(&mut state.ft_projects.connection, tenant,
+            &intent("3"), &intent("4"), &request, now);
+        request["security_references"] = json!({"proof_id": proof});
+        let entry_ctx = EntryContext {
+            subject_id: ctx.subject_id, session_id: ctx.session_id, session_purpose: ctx.session_purpose,
+            session_expires_at_secs: ctx.session_expires_at_secs, audience_bot_id: ctx.audience_bot_id,
+            locale: ctx.locale, correlation_id: ctx.correlation_id, now_secs: now,
+            idempotency_key: None, expected_version: None, security_references: None,
+        };
+        let command = "CR-06.migration.notice";
+        for row in state.migration.cohorts.values_mut().filter(|r| r.plan_id == TEST_PLAN_ID) {
+            let id = format!("notice-{}", row.snapshot_ordinal);
+            row.tenant_id = tenant.into();
+            row.operation_id = Some(id.clone());
+            row.state = CohortItemState::Confirmed;
+            row.external_observation = "PRESENT".into();
+            state.entry.operations.insert(id.clone(), EntryOperationRecord {
+                id: id.clone(), tenant_id: tenant.into(), resource_id: plan.resource_id.clone(),
+                binding_epoch: plan.binding_epoch, intent_id: TEST_PLAN_ID.into(),
+                cause_root_id: Some(row.cohort_id.clone()), command_id: command.into(),
+                version: 1, decision_version: 3, observed_at_secs: now,
+                state: EntryOperationState::Confirmed, telegram_observation: ObservationPresence::Present,
+                ..Default::default()
+            });
+            if row.snapshot_ordinal < 3 {
+                entry::record_commit_receipt(&mut state.entry, command, &entry_ctx, tenant, &id, 1);
+            }
+        }
+        let commit_id = record_commit_receipt(&mut state.migration, "CR-06.migration.step.v1",
+            &ctx, tenant, TEST_PLAN_ID, 3);
+        state.migration.checkpoints.insert("cp".into(), MigrationCheckpointRecord {
+            checkpoint_id: "cp".into(), tenant_id: tenant.into(), plan_id: TEST_PLAN_ID.into(),
+            version: 3, last_committed_ordinal: 3, completed_count: 3, commit_id: commit_id.clone(),
+            created_at_secs: now, ..Default::default()
+        });
+        let reject = |state: &mut MfaState, reason: &str| {
+            let before = state.migration.clone();
+            let connection = serde_json::to_value(&state.ft_projects.connection).unwrap();
+            let err = dispatch_with_device(CMD_MIGRATION_FINISH, state, &ctx, &request, None).unwrap_err();
+            assert_eq!(err.detail_code, reason);
+            assert_eq!(state.migration, before);
+            assert_eq!(serde_json::to_value(&state.ft_projects.connection).unwrap(), connection);
+        };
+        reject(&mut state, "FT_MIGRATION_RECEIPTS_REQUIRED");
+        let separate = entry::record_commit_receipt(&mut state.entry, command, &entry_ctx,
+            tenant, "notice-3", 1);
+        state.entry.commit_receipts.last_mut().unwrap().receipt_id = commit_id;
+        reject(&mut state, "FT_MIGRATION_RECEIPTS_REQUIRED");
+        state.entry.commit_receipts.last_mut().unwrap().receipt_id = separate;
+        reject(&mut state, "FT_MIGRATION_PROOF_REQUIRED");
+    }
+
     #[test]
     fn ft18_checkpoint_survives_reload_and_resume_without_replaying_unknown() {
         use crate::core_ops::migration::{executor::handle_migration_step, reader::handle_migration_read};

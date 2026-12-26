@@ -546,7 +546,8 @@ pub(super) fn finish_reconciled(
             && r.target_id == id && r.version == op.version);
         let Some(r) = matches.next() else { return false };
         if matches.next().is_some() || r.command_id != op.command_id
-            || r.receipt_id.is_empty() || !receipts.insert(&r.receipt_id)
+            || r.receipt_id.trim().is_empty() || r.receipt_id == cp.commit_id
+            || !receipts.insert(&r.receipt_id)
             || r.recorded_at_secs < op.observed_at_secs || r.recorded_at_secs > cp.created_at_secs
         { return false; }
     }
