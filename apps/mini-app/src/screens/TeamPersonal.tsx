@@ -637,6 +637,11 @@ function Roster({
   );
 }
 
+const staffPermissions = new Set([
+  "ticket.assign", "ticket.review", "ticket.reply", "ticket.escalate",
+  "ticket.resolve", "ticket.close", "ticket.reopen",
+]);
+
 function inviteTask(capability: string, ru: boolean) {
   switch (capability.split(".")[0]) {
     case "project":
@@ -686,9 +691,20 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }, []);
   const recipient = "subj-tg-" + number;
   const existing = team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE");
+  function choices(nextRole: string, nextScope: string, checked: string[]) {
+    const options = teamInviteOptions(team, subject, nextRole, nextScope);
+    const staff = nextRole === "MODERATOR" && nextScope === "*" &&
+      options.includes("ticket.read") && checked.includes("ticket.read");
+    return options.filter(c => c !== "capability.delegate" && (staff || !staffPermissions.has(c)));
+  }
+  function updateSelection(nextRole: string, nextScope: string, checked: string[]) {
+    const available = choices(nextRole, nextScope, checked);
+    select(checked.filter(c => available.includes(c)));
+  }
+  const available = choices(role, resource, selected);
+  const validSelection = selected.length > 0 && selected.every(c => available.includes(c));
   const groups = new Map<string, string[]>();
-  for (const cap of teamInviteOptions(team, subject)) {
-    if (cap === "capability.delegate") continue;
+  for (const cap of available) {
     const task = inviteTask(cap, ru);
     const group = groups.get(task);
     if (group) group.push(cap);
@@ -696,7 +712,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }
   const permissionName = (cap: string) => rights[cap]?.[locale] ?? cap;
   async function submit() {
-    if (running.current || unknown || existing) return;
+    if (running.current || unknown || existing || !validSelection) return;
     running.current = true;
     lock(true);
     wait(true);
@@ -758,12 +774,18 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
             : "Enter the numeric Telegram account ID. Phone numbers cannot be used."}</small>
           {existing && <p>{ru ? "Уже в команде" : "Already on the team"}</p>}
           <label>{ru ? "Роль" : "Role"}
-            <select value={role} onChange={e => choose(e.target.value)}>
+            <select value={role} onChange={e => {
+              choose(e.target.value);
+              updateSelection(e.target.value, resource, selected);
+            }}>
               {["MEMBER", "MODERATOR"].map(r => <option key={r} value={r}>{roles[r][locale]}</option>)}
             </select>
           </label>
           <label>{ru ? "Область доступа" : "Access scope"}
-            <select value={resource} required onChange={e => pick(e.target.value)}>
+            <select value={resource} required onChange={e => {
+              pick(e.target.value);
+              updateSelection(role, e.target.value, selected);
+            }}>
               <option value="" disabled>{ru ? "Выберите область" : "Choose scope"}</option>
               <option value="*">{ru ? "Весь проект" : "Entire project"}</option>
               {resources.map(r => <option key={r.resource_id} value={r.resource_id}>{r.name}</option>)}
@@ -777,6 +799,9 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
             ? "При выборе «Весь проект» права действуют на все ресурсы проекта."
             : "“Entire project” applies the selected permissions to all project resources."}</p>}
           {resourceStatus === "error" && <p role="status">{ru ? "Не удалось загрузить ресурсы. Обновите команду." : "Could not load resources. Refresh the team."}</p>}
+          {!replacement && available.includes("ticket.read") && <small>{ru
+            ? "Для исполнителя выберите «Модератор» и «Весь проект». В разделе «Поддержка» отметьте «Читать обращения», затем «Проверять обращения» и «Отвечать на обращения», если они доступны."
+            : "For a ticket handler, choose Moderator and Entire project. Under Support, select Read support tickets, then Review tickets and Reply to tickets if available."}</small>}
           {[...groups].map(([task, caps], index) => (
             <details key={task} open={index === 0 || groups.size <= 2}>
               <summary style={summary}>
@@ -785,7 +810,8 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
               {caps.map(c => (
                 <label key={c} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, overflowWrap: "anywhere" }}>
                   <input type="checkbox" checked={selected.includes(c)}
-                    onChange={e => select(e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
+                    onChange={e => updateSelection(role, resource,
+                      e.target.checked ? [...selected, c] : selected.filter(x => x !== c))} />
                   {permissionName(c)}
                 </label>
               ))}
@@ -799,7 +825,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
           {" — "}{selected.map(permissionName).join(", ")}
         </p>}
         {message && <p role="status">{message}</p>}
-        <button disabled={waiting || unknown || existing || !resource || !selected.length || !number ||
+        <button disabled={waiting || unknown || existing || !resource || !validSelection || !number ||
           (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
           {pending?.challenge.enrolling
             ? (ru ? "Привязать устройство и отправить" : "Link device and send")
@@ -921,7 +947,9 @@ function MemberAccess({ team, member, subject, resources, done }: {
 
   // A team row only describes the exact project permissions for a single
   // project grant. Never turn an opaque resource grant into project rights.
-  const replaceable = grant.resource_id === null && /^subj-tg-[1-9][0-9]{0,15}$/.test(member.subject_id) &&
+  // Replacement revokes first. Staff permissions cannot follow a role or scope change.
+  const hasStaffPermissions = member.capabilities.some(c => staffPermissions.has(c));
+  const replaceable = !hasStaffPermissions && grant.resource_id === null && /^subj-tg-[1-9][0-9]{0,15}$/.test(member.subject_id) &&
     member.capabilities.length > 0 && member.capabilities.every(c => allowed.includes(c) && rights[c]);
   const other = member.role_label === "MEMBER" ? "MODERATOR" : "MEMBER";
   const valid = mode === "remove" || (replaceable && (mode === "role" ||
@@ -975,6 +1003,9 @@ function MemberAccess({ team, member, subject, resources, done }: {
   }
   return <div style={stack}>
     {!mode ? <>
+      {hasStaffPermissions && <small>{ru
+        ? "Для этих прав поддержки смена роли и области доступа недоступна. Отзыв удалит весь доступ."
+        : "Role and scope changes are unavailable for these support permissions. Revoking removes all access."}</small>}
       {replaceable && <button onClick={() => change("role")}>{ru ? "Сменить роль" : "Change role"}</button>}
       {replaceable && (member.capabilities.length > 1 || resources.length > 0) &&
         <button onClick={() => change("limit")}>{ru ? "Ограничить доступ" : "Restrict access"}</button>}
