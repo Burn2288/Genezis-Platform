@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { callContract, newRequestId } from "../api/client";
+import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { offer, type AuthorizeOwner, type OwnerGrant } from "../api/ownerTransfer";
 import type { ActiveFactor } from "../api/personalFactors";
 import { ftRequest } from "../api/ftRequest";
@@ -22,9 +22,14 @@ export type PendingOwnerApproval = {
   expiresAtMs: number;
 };
 
+export type RevocableOwnerApproval = Omit<PendingOwnerApproval, "state"> & {
+  state: "APPROVED" | "PENDING";
+};
+
 export type OwnerTransferFlowProps = Omit<ComponentProps<typeof OwnerTransfer>, "authorize"> & {
   pending?: readonly PendingOwnerApproval[];
-  onReview: (outcome: "APPROVED" | "unknown") => void;
+  revocable?: readonly RevocableOwnerApproval[];
+  onReview: (outcome: "APPROVED" | "REVOKED" | "unknown") => void;
 };
 
 type Session = {
@@ -66,7 +71,7 @@ export function OwnerTransferFlow(props: OwnerTransferFlowProps) {
   return <Flow key={JSON.stringify([props.tenant, props.actor, props.revision])} {...props} />;
 }
 
-function Flow({ pending, onReview, ...panel }: OwnerTransferFlowProps) {
+function Flow({ pending, revocable, onReview, ...panel }: OwnerTransferFlowProps) {
   const [session, setSession] = useState<Session>();
   const authorize: AuthorizeOwner = (grant, key, signal) => new Promise(resolve => {
     if (signal.aborted) return resolve(null);
@@ -78,17 +83,23 @@ function Flow({ pending, onReview, ...panel }: OwnerTransferFlowProps) {
     signal.addEventListener("abort", cancel, { once: true });
     setSession({ grant, key, signal, resolve: result => { close(); resolve(result); } });
   });
-  return <>
-    <OwnerTransfer {...panel} authorize={authorize} />
-    {session && <Verification key={session.key} session={session} en={panel.en} />}
-    {pending?.filter(p => p.permitted === true && p.command === offer && p.state === "PENDING" &&
+  function assigned(p: RevocableOwnerApproval) {
+    return p.permitted === true && p.command === offer &&
       p.tenant === panel.tenant && p.reviewer === panel.actor &&
       new Set([p.owner, p.recipient, p.reviewer]).size === 3 &&
       [p.tenant, p.owner, p.recipient, p.reviewer, p.intentId, p.approvalId].every(valid) &&
       [p.ownerName, p.recipientName, p.projectName].every(n => typeof n === "string" && n.trim()) &&
       Number.isSafeInteger(p.version) && p.version > 0 && Number.isSafeInteger(p.expiresAtMs) &&
-      p.expiresAtMs > Date.now()).map(p =>
-        <Review key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
+      p.expiresAtMs > Date.now();
+  }
+  return <>
+    <OwnerTransfer {...panel} authorize={authorize} />
+    {session && <Verification key={session.key} session={session} en={panel.en} />}
+    {pending?.filter(p => assigned(p) && p.state === "PENDING").map(p =>
+      <Review key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
+    {revocable?.filter(p => assigned(p) && (p.state === "APPROVED" || p.state === "PENDING") &&
+      !pending?.some(other => other.approvalId === p.approvalId)).map(p =>
+      <Revoke key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
   </>;
 }
 
@@ -223,5 +234,116 @@ function Review({ row, en, done }: { row: PendingOwnerApproval; en: boolean; don
     {status === "APPROVED" && <p role="status">{en ? "Approved" : "Одобрено"}</p>}
     {status === "unknown" && <button type="button" onClick={() => done("unknown")}>
       {en ? "Refresh status" : "Обновить статус"}</button>}
+  </form>;
+}
+
+function revokeRequest(row: RevocableOwnerApproval) {
+  return {
+    request_id: newRequestId(),
+    scope: scope(row.tenant),
+    input: { approval_id: row.approvalId, reason_code: "REVIEWER_WITHDRAWAL" },
+    expected_version: 2,
+    idempotency_key: newIdempotencyKey(),
+  };
+}
+
+type RevokeStep = {
+  request: ReturnType<typeof revokeRequest>;
+  challenge: string;
+  intent: string;
+  until: number;
+};
+
+function Revoke({ row, en, done }: {
+  row: RevocableOwnerApproval;
+  en: boolean;
+  done: OwnerTransferFlowProps["onReview"];
+}) {
+  const [step, advance] = useState<RevokeStep>();
+  const [status, setStatus] = useState<"ready" | "busy" | "failed" | "expired" | "finished">("ready");
+  const active = useRef<AbortController | null>(null);
+  const until = step?.until ?? row.expiresAtMs;
+  useLayoutEffect(() => {
+    const timer = window.setTimeout(() => setStatus("expired"), until - Date.now());
+    return () => {
+      window.clearTimeout(timer);
+      active.current?.abort();
+    };
+  }, [until]);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (active.current || Date.now() >= until || status === "finished") return;
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
+    const request = step?.request ?? revokeRequest(row);
+    const base = { op: "owner_revoke", project_id: row.tenant, request };
+    setStatus("busy");
+    let applying = false;
+    let outcome: "REVOKED" | "unknown" | undefined;
+    try {
+      if (!step) {
+        const r = await ftRequest<Record<string, unknown>>("projects",
+          { ...base, phase: { kind: "confirm" } }, signal);
+        if (signal.aborted) return;
+        if (r.next_action !== "PROVE" || !valid(r.intent_id) || !valid(r.challenge_id)) throw Error();
+        advance({ request, challenge: r.challenge_id, intent: r.intent_id,
+          until: Math.min(row.expiresAtMs, expiration(r.expires_at)) });
+        setStatus("ready");
+        return;
+      }
+      const proof = ftRequest<Record<string, unknown>>("projects", {
+        ...base, phase: { kind: "prove", challenge_id: step.challenge,
+          credential: new FormData(e.currentTarget).get("credential") },
+      }, signal);
+      e.currentTarget.reset();
+      const r = await proof;
+      if (signal.aborted) return;
+      if (r.next_action !== "PROCEED" || r.intent_id !== step.intent || !valid(r.proof_id) ||
+          Math.min(until, expiration(r.expires_at)) <= Date.now()) throw Error();
+      applying = true;
+      const result = await ftRequest<Record<string, unknown>>("projects", {
+        ...base, request: { ...request, security_references: { proof_id: r.proof_id } },
+        phase: { kind: "apply" },
+      }, signal);
+      if (result.approval_id !== row.approvalId || result.version !== 3 || result.state !== "REVOKED")
+        throw Error();
+      outcome = "REVOKED";
+    } catch {
+      if (signal.aborted) return;
+      if (applying) outcome = "unknown";
+      else {
+        advance(undefined);
+        setStatus("failed");
+      }
+    } finally {
+      active.current = null;
+    }
+    if (outcome && !signal.aborted) {
+      setStatus("finished");
+      done(outcome);
+    }
+  }
+
+  if (status === "expired" || status === "finished") return null;
+  const busy = status === "busy";
+  return <form className="stack-sm" onSubmit={submit} aria-busy={busy}>
+    <h3>{en ? "Your approval of ownership transfer" : "Ваше одобрение передачи владения"}</h3>
+    <p><bdi>{row.projectName}</bdi> · {en ? "Project version" : "Версия проекта"} {row.version}</p>
+    <p><bdi>{row.ownerName}</bdi> → <bdi>{row.recipientName}</bdi></p>
+    <p>{en ? "Valid until" : "Действует до"} {new Date(until).toLocaleString(en ? "en-GB" : "ru-RU")}</p>
+    {status === "failed" && <p role="alert">{en ? "Verification failed. Refresh the requests."
+      : "Не удалось подтвердить отзыв. Обновите заявки."}</p>}
+    {step && <>
+      <p>{en ? "After revocation this approval cannot be used for the transfer."
+        : "После отзыва это одобрение нельзя будет использовать для передачи владения."}</p>
+      <fieldset disabled={busy}><Credential en={en} /></fieldset>
+    </>}
+    <button type="submit" disabled={busy}>{step
+      ? (en ? "Confirm revocation" : "Подтвердить отзыв")
+      : (en ? "Revoke my approval" : "Отозвать моё одобрение")}</button>
+    {step && <button type="button" disabled={busy} onClick={() => advance(undefined)}>
+      {en ? "Cancel" : "Отменить"}</button>}
   </form>;
 }

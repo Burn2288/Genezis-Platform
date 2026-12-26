@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ftRequest } from "../api/ftRequest";
 import { eligible, type OwnerGrant } from "../api/ownerTransfer";
-import { OwnerTransferFlow, type PendingOwnerApproval } from "./OwnerTransferFlow";
+import { OwnerTransferFlow, type PendingOwnerApproval, type RevocableOwnerApproval } from "./OwnerTransferFlow";
 
 type Options = {
+  revocable?: RevocableOwnerApproval[];
   project_id: string; actor: string; grants: OwnerGrant[]; pending: PendingOwnerApproval[]; review_available: boolean;
 };
 
@@ -34,7 +35,9 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
       const result = await ftRequest<Options>("projects", { op: "owner_options", project_id: tenant }, signal);
       if (signal.aborted || result.project_id !== tenant || result.actor !== actor ||
           typeof result.review_available !== "boolean" || !Array.isArray(result.pending) || !Array.isArray(result.grants) ||
-          (!result.review_available && (result.pending.length || result.grants.length)) ||
+          (result.revocable !== undefined && (!Array.isArray(result.revocable) ||
+            result.revocable.some(p => p.tenant !== tenant || p.reviewer !== actor))) ||
+          (!result.review_available && (result.pending.length || result.grants.length || result.revocable?.length)) ||
           result.pending.some(p => p.tenant !== tenant || p.reviewer !== actor) ||
           result.grants.some(g => g.tenant !== tenant || g.actor !== actor || !eligible(g))) throw Error();
       show({ ...result, grants: result.grants.map(g => ({ ...g, projectName: name })) });
@@ -60,12 +63,15 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
     {data && <>
       {!data.review_available && <p>{t("Независимое согласование пока недоступно. Передача закрыта.",
         "Independent review is unavailable. Transfers are disabled.")}</p>}
-      {data.review_available && !data.pending.length && !data.grants.length && !notice &&
+      {data.review_available && !data.pending.length && !data.revocable?.length && !data.grants.length && !notice &&
         <p>{t("Сейчас нет доступных действий или заявок.", "No actions or requests are available.")}</p>}
       <OwnerTransferFlow tenant={tenant} actor={actor} grants={data.grants} revision={revision}
-        pending={data.pending} en={en}
-        onReview={result => void load(false, result === "APPROVED"
-          ? t("Передача согласована. Инициатор может проверить статус.", "Approved. The initiator can check the status.") : unknown)}
+        pending={data.pending} revocable={data.revocable} en={en}
+        onReview={result => void load(false, result === "REVOKED"
+          ? t("Ваше одобрение отозвано.", "Your approval was revoked.")
+          : result === "APPROVED"
+          ? t("Передача согласована. Инициатор может проверить статус.", "Approved. The initiator can check the status.")
+          : t("Результат не подтверждён. Проверьте список заявок.", "Outcome unknown. Check the requests."))}
         finish={result => {
           if (result === "COMPLETED") {
             show(undefined);
