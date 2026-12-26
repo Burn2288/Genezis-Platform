@@ -106,7 +106,13 @@ mod isolated {
                 return Err(MfaError::Denied);
             }
             let resource=byob.resources.records.get(&effect.authority.coordinates.resource_id).ok_or(MfaError::Denied)?;
-            if !live_rights_allow(&effect.intent,&resource.rights){return Err(MfaError::Denied)}
+            if effect.warning.is_some() {
+                if !resource.rights.is_administrator || !resource.rights.can_restrict_members {
+                    return Err(MfaError::Denied);
+                }
+            } else if !live_rights_allow(&effect.intent, &resource.rights) {
+                return Err(MfaError::Denied);
+            }
             self.live = Some(LiveDispatch::from_effect(
                 effect,
                 clock.value().timestamp(),
@@ -136,6 +142,7 @@ mod isolated {
         until_date: i64,
         action_kind: &'static str,
         message_id: Option<i64>,
+        warning: Option<crate::effect_outbox::model::WarningDelivery>,
     }
     impl LiveDispatch {
         fn from_effect(effect: &crate::effect_outbox::model::Effect, now: i64) -> MfaResult<Self> {
@@ -144,7 +151,12 @@ mod isolated {
             if !effect.intent.validate() {
                 return Err(MfaError::InvalidInput);
             }
+            if effect.warning.as_ref().is_some_and(|w| !w.valid(effect, now)) {
+                return Err(MfaError::Denied);
+            }
             let (action_kind, duration, message_id) = match &effect.intent {
+                EffectIntent::AutomaticRule { action: RuleAction::Warn, .. }
+                    if effect.warning.is_some() => ("rule_warning", 0, None),
                 EffectIntent::AutomaticRule {
                     action:
                         RuleAction::Restrict {
@@ -207,6 +219,7 @@ mod isolated {
                 until_date,
                 action_kind,
                 message_id,
+                warning: effect.warning.clone(),
             })
         }
     }
@@ -314,28 +327,43 @@ mod isolated {
                     let count = calls.entry(work.identity.effect_id.clone()).or_default();
                     *count = count.checked_add(1).ok_or(MfaError::Conflict)?;
                 }
-                let live =
-                    crate::core_ops::telegram_live_adapter::execute_and_reconcile_live_effect(
-                        &self.client,
-                        byob_token,
-                        request.action_kind,
-                        request.chat_id,
-                        Some(request.user_id),
-                        request.message_id,
-                        (request.action_kind == "restrict_chat_member")
-                            .then_some(&serde_json::json!({"can_send_messages":false})),
-                        (request.action_kind == "restrict_chat_member")
-                            .then_some(request.until_date),
-                    );
-                let classification = live.executor_outcome();
-                let acknowledged = live.telegram_response.as_ref().is_some_and(|value| {
-                    value.as_bool() == Some(true)
-                        || value.get("result").and_then(serde_json::Value::as_bool) == Some(true)
-                });
-                if classification == AdapterOutcome::Confirmed && !acknowledged {
-                    AdapterOutcome::AmbiguousPossibleExecution
+                if let Some(w) = request.warning {
+                    let now = now_seconds();
+                    if now < w.admitted || now >= w.expires {
+                        AdapterOutcome::TemporaryNonApplication
+                    } else {
+                        // TG-M08 returns Message, not the boolean moderation receipt.
+                        match self.client.send_message(byob_token, w.chat, &w.text, None) {
+                            Ok(message) if message["message_id"].as_i64().is_some_and(|id| id > 0)
+                                && message["chat"]["id"].as_i64() == Some(w.chat)
+                                && message["chat"]["type"] == "private" => AdapterOutcome::Confirmed,
+                            _ => AdapterOutcome::AmbiguousPossibleExecution,
+                        }
+                    }
                 } else {
-                    classification
+                    let live =
+                        crate::core_ops::telegram_live_adapter::execute_and_reconcile_live_effect(
+                            &self.client,
+                            byob_token,
+                            request.action_kind,
+                            request.chat_id,
+                            Some(request.user_id),
+                            request.message_id,
+                            (request.action_kind == "restrict_chat_member")
+                                .then_some(&serde_json::json!({"can_send_messages":false})),
+                            (request.action_kind == "restrict_chat_member")
+                                .then_some(request.until_date),
+                        );
+                    let classification = live.executor_outcome();
+                    let acknowledged = live.telegram_response.as_ref().is_some_and(|value| {
+                        value.as_bool() == Some(true)
+                            || value.get("result").and_then(serde_json::Value::as_bool) == Some(true)
+                    });
+                    if classification == AdapterOutcome::Confirmed && !acknowledged {
+                        AdapterOutcome::AmbiguousPossibleExecution
+                    } else {
+                        classification
+                    }
                 }
             } else {
                 // Only getMe was attempted; no effect request was sent.
@@ -414,6 +442,35 @@ mod isolated {
     mod live_tests {
         use super::*;
         use crate::byob::resources::live_tests::mock_api;
+        #[test]
+        fn ft2012_approved_warning() {
+            use crate::effect_outbox::{creation::{tests::warning_fixture, warning::*}, runner::warning_blocker};
+            let (req, auth, mut state, link) = warning_fixture();
+            let approval = |private_chat| Approval {
+                coordinates: auth.coordinates.clone(), digest: link.normalized_digest.clone(),
+                community: "community".into(), private_chat, text: "Approved notice".into(), valid_until: 210,
+            };
+            assert!(admit_at(&mut state, &req, &auth, &link, approval(11), 110).is_err());
+            assert!(warning_blocker(&state, &link.operation_id).unwrap().is_some());
+            admit_at(&mut state, &req, &auth, &link, approval(10), 110).unwrap();
+            assert_eq!(warning_blocker(&state, &link.operation_id).unwrap(), None);
+            assert_eq!(state.warning_next.values().next(), Some(&86510));
+            let effect = &state.effects[&link.effect_id];
+            assert!(LiveDispatch::from_effect(effect, 210).is_err());
+            for (chat, expected) in [(10, AdapterOutcome::Confirmed), (11, AdapterOutcome::AmbiguousPossibleExecution)] {
+                let mut committed = work(false);
+                committed.live = Some(LiveDispatch::from_effect(effect, 111).unwrap());
+                let (client, server) = mock_api(vec![
+                    ("getMe", json!({"ok":true,"result":{"id":900001,"is_bot":true}})),
+                    ("sendMessage", json!({"ok":true,"result":{"message_id":5,"chat":{"id":chat,"type":"private"}}})),
+                ]);
+                let receipt = LiveExecutor::new(client).execute(committed, "isolated-mock-credential", &|| 112).unwrap();
+                let requests = server.join().unwrap();
+                assert_eq!(requests[1]["chat_id"], 10);
+                assert_eq!(requests[1]["text"], "Approved notice");
+                assert_eq!(receipt.outcome(), expected);
+            }
+        }
         use serde_json::json;
 
         // Domain fixture only: production CommittedExecution is obtainable only
@@ -436,6 +493,7 @@ mod isolated {
                     until_date: 1_800_000_120,
                     action_kind: "restrict_chat_member",
                     message_id: None,
+                    warning: None,
                 }),
             }
         }

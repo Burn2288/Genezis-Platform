@@ -283,6 +283,8 @@ pub(crate) struct Operation {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Effect {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) warning: Option<WarningDelivery>,
     pub(crate) id: String,
     pub(crate) operation_id: String,
     pub(crate) action_id: String,
@@ -330,6 +332,8 @@ pub(crate) enum LiveEvidence {
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct OutboxState {
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) warning_next: BTreeMap<String, i64>,
     pub(crate) live_evidence: BTreeMap<String, LiveEvidence>,
     pub(crate) actions: BTreeMap<String, LocalAction>,
     pub(crate) operations: BTreeMap<String, Operation>,
@@ -391,5 +395,29 @@ mod live_tests {
         assert!(wire.contains("LiveConfirmed"));
         assert!(!wire.contains("SyntheticConfirmed"));
         assert_eq!(serde_json::from_str::<OutboxState>(&wire).unwrap(), old);
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct WarningDelivery {
+    pub(super) digest: String,
+    pub(super) chat: i64,
+    pub(super) text: String,
+    pub(super) admitted: i64,
+    pub(super) expires: i64,
+}
+
+impl WarningDelivery {
+    pub(super) fn valid(&self, effect: &Effect, now: i64) -> bool {
+        matches!(&effect.intent, EffectIntent::AutomaticRule {
+            action: crate::rules::model::RuleAction::Warn, attribution, ..
+        } if effect.automation.as_ref() == Some(attribution))
+            && self.digest == effect.normalized_digest
+            && self.chat > 0 && self.chat.to_string() == effect.intent.provider_user_id()
+            && self.admitted <= now && now < self.expires
+            && self.expires.saturating_sub(self.admitted) <= 300
+            && !self.text.trim().is_empty() && self.text.chars().count() <= 4096
+            && !self.text.contains('\0')
     }
 }
