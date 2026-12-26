@@ -165,6 +165,37 @@ fn lookup_plan_checked(
     Ok(plan.clone())
 }
 
+// Only transitions that open or extend work reserve the resource.
+// Never shorten a saved grace period to make a legacy plan runnable.
+fn require_ft_window(
+    migration: &MigrationState,
+    plan: &MigrationPlanRecord,
+    now: i64,
+) -> Result<(), MigrationError> {
+    if !plan.tenant_id.starts_with("ft-project-") {
+        return Ok(());
+    }
+    const GRACE_SECS: i64 = 14 * 24 * 60 * 60;
+    if now >= plan.deadline_at {
+        return Err(MigrationError::invalid_state("MIGRATION_DEADLINE_REACHED"));
+    }
+    if plan.notice_at.checked_add(GRACE_SECS) != Some(plan.grace_until)
+        || plan.grace_until >= plan.deadline_at
+        || (plan.state == MigrationPlanState::Draft && now > plan.notice_at)
+    {
+        return Err(MigrationError::invalid_state("FT_MIGRATION_INVALID_WINDOW"));
+    }
+    if migration.plans.iter().any(|(id, other)| {
+        id != &plan.migration_id
+            && other.tenant_id == plan.tenant_id
+            && other.resource_id == plan.resource_id
+            && matches!(other.state, MigrationPlanState::Running | MigrationPlanState::Paused)
+    }) {
+        return Err(MigrationError::invalid_state("FT_MIGRATION_RESOURCE_BUSY"));
+    }
+    Ok(())
+}
+
 fn require_ft_candidates(
     migration: &MigrationState,
     plan: &MigrationPlanRecord,
@@ -401,6 +432,7 @@ pub fn handle_migration_start<'proof>(
         }
     }
 
+    require_ft_window(migration, &plan_snap, ctx.now_secs)?;
     require_ft_candidates(migration, &plan_snap)?;
     let consumed_proof_id = require_and_consume_step_up(
         mgmt,
@@ -728,6 +760,7 @@ pub fn handle_migration_resume<'proof>(
         ctx.now_secs,
     )?;
 
+    require_ft_window(migration, &plan_snap, ctx.now_secs)?;
     require_ft_candidates(migration, &plan_snap)?;
     let _ = require_and_consume_step_up(
         mgmt,
@@ -1378,6 +1411,47 @@ mod tests {
         reject(&mut state, "FT_MIGRATION_RECEIPTS_REQUIRED");
         state.entry.commit_receipts.last_mut().unwrap().receipt_id = separate;
         reject(&mut state, "FT_MIGRATION_PROOF_REQUIRED");
+    }
+
+    #[test]
+    fn ft_migration_window_and_exclusive_resource() {
+        use MigrationPlanState::*;
+        let mut state = MigrationState::default();
+        let mut plan = MigrationPlanRecord {
+            tenant_id: "ft-project-test".into(),
+            resource_id: "group".into(),
+            migration_id: "plan".into(),
+            notice_at: 100,
+            grace_until: 1_209_700,
+            deadline_at: 1_209_701,
+            ..Default::default()
+        };
+        for phase in [Draft, Paused, Running] {
+            plan.state = phase;
+            state.plans.insert(plan.migration_id.clone(), plan.clone());
+            let now = if phase == Draft { plan.notice_at } else { plan.grace_until };
+            assert!(require_ft_window(&state, &plan, now).is_ok());
+            assert!(require_ft_window(&state, &plan, plan.deadline_at).is_err());
+            let mut invalid = plan.clone();
+            invalid.deadline_at = plan.grace_until;
+            assert!(require_ft_window(&state, &invalid, plan.notice_at).is_err());
+            invalid.grace_until -= 1;
+            assert!(require_ft_window(&state, &invalid, plan.notice_at).is_err());
+            if phase == Draft {
+                assert!(require_ft_window(&state, &plan, plan.notice_at + 1).is_err());
+            }
+            let mut other = plan.clone();
+            other.migration_id = "other".into();
+            for status in [Running, Paused, Draft, Completed, Cancelled, Expired] {
+                other.state = status;
+                state.plans.insert(other.migration_id.clone(), other.clone());
+                assert_eq!(require_ft_window(&state, &plan, now).is_err(), matches!(status, Running | Paused));
+            }
+            other.state = Running;
+            other.resource_id = "another".into();
+            state.plans.insert(other.migration_id.clone(), other);
+            assert!(require_ft_window(&state, &plan, now).is_ok());
+        }
     }
 
     #[test]
