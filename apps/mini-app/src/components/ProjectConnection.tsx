@@ -337,15 +337,16 @@ type Pending = {
 };
 type Result = Record<string, unknown>;
 
-function BotPermissions({ group, en, active = false }: { group: ManagedResourceItem; en: boolean; active?: boolean }) {
+function BotPermissionSummary({ group, en }: { group: ManagedResourceItem; en: boolean }) {
   const rights = [
     { value: group.is_administrator, label: en ? "Group administrator" : "Администратор группы" },
     { value: group.can_invite_users, label: en ? "Invite users" : "Приглашение участников" },
   ];
   const missing = rights.filter(right => right.value === false);
   const unknown = rights.filter(right => typeof right.value !== "boolean");
+  if (!missing.length && !unknown.length) return null;
   return (
-    <div className="stack-sm text-sm" data-testid="bot-permissions">
+    <>
       {missing.length > 0 && (
         <div role="status">
           <strong>{en ? "Missing bot permissions" : "Каких прав не хватает боту"}</strong>
@@ -357,6 +358,14 @@ function BotPermissions({ group, en, active = false }: { group: ManagedResourceI
       {unknown.length > 0 && (
         <p>{en ? "Not yet verified" : "Пока не проверено"} — {unknown.map(right => right.label).join(", ")}.</p>
       )}
+    </>
+  );
+}
+
+function BotPermissions({ group, en, active = false }: { group: ManagedResourceItem; en: boolean; active?: boolean }) {
+  return (
+    <div className="stack-sm text-sm" data-testid="bot-permissions">
+      <BotPermissionSummary group={group} en={en} />
       <p>
         {en
           ? "Open the group in Telegram. Tap its name, then Edit → Administrators → Add Admin. Find your bot by @username. If already listed, select it."
@@ -1100,6 +1109,20 @@ function ConnectionStep({
         </p>
       )}
       {error && <p role="alert">{errorText(error, en)}</p>}
+      {deviceMode && action === "resource.control.verify" && error === "rejected" && group && (
+        <div className="stack-sm text-sm">
+          <p>{en
+            ? "This check did not confirm which permissions are missing. Check the bot’s admin status and Invite Users permission."
+            : "Проверка не уточнила, каких прав не хватает. Проверьте статус администратора и право приглашать участников."}</p>
+          {group.provider_chat_id === chat.trim() && valid(group.evidence_id) &&
+            (group.is_administrator === false || group.can_invite_users === false) && (
+              <div>
+                <small>{en ? "Last saved check for this group" : "Последняя сохранённая проверка этой группы"}</small>
+                <BotPermissionSummary group={group} en={en} />
+              </div>
+            )}
+        </div>
+      )}
       {unknownIntake && <BotIntakeStatus tenant={project.project_id} en={en} original={unknownIntake} history={[]} />}
       {!deviceMode && cancelButton}
       {phase !== "unknown" && (
