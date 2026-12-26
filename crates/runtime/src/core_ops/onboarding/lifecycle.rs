@@ -939,6 +939,7 @@ pub fn handle_form_read(
 pub(crate) fn personal_application_command(command: &str, req: &Value) -> bool {
     match command {
         "CR-04.onboarding.projection.v1" => req["input"]["view"] == "SELF",
+        "CR-13.submission.correct.v1" | "CR-13.submission.delete.v1" => true,
         CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME | "CR-04.form.read.v1"
         | "CR-04.onboarding.draft.save.v1" | "CR-05.source.submit.v1" => true,
         _ => false,
@@ -959,7 +960,6 @@ pub(crate) fn dispatch_personal_application(
     let denied = || OnboardingError::forbidden("FT_PROJECT_SESSION_REQUIRED");
     let tenant = actor.tenant_id().ok_or_else(denied)?;
     if !personal_application_command(command, req)
-        || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
         || actor.subject_id() != ctx.subject_id
         || actor.audience() != ctx.audience_bot_id
         || ctx.session_expires_at_secs <= ctx.now_secs
@@ -969,6 +969,14 @@ pub(crate) fn dispatch_personal_application(
         return Err(denied());
     }
     let community = state.ux_home.projects.get(tenant).ok_or_else(denied)?.community_id.clone();
+    let expected_scope = if matches!(command, "CR-13.submission.correct.v1" | "CR-13.submission.delete.v1") {
+        json!({"kind":"TENANT","tenant_id":tenant,"community_id":community})
+    } else {
+        json!({"kind":"TENANT","tenant_id":tenant})
+    };
+    if req["scope"] != expected_scope {
+        return Err(denied());
+    }
     if !state.onboarding.communities.get(&community)
         .is_some_and(|c| c.tenant_id == tenant && c.community_id == community)
     {
@@ -987,6 +995,11 @@ fn dispatch_member(
     community: &str,
 ) -> Result<OnboardingOutcome, OnboardingError> {
     let input = &req["input"];
+    if matches!(command, "CR-13.submission.correct.v1" | "CR-13.submission.delete.v1")
+        && input.get("submission_id").is_none()
+    {
+        return Err(OnboardingError::not_found("APPLICATION_NOT_FOUND"));
+    }
     if input.get("community_id").is_some_and(|cid| cid != community)
         || input.get("submission_id").is_some_and(|id| {
             !id.as_str().and_then(|id| state.onboarding.submissions.get(id)).is_some_and(|s| {
@@ -1001,8 +1014,11 @@ fn dispatch_member(
     let key = OnboardingState::grant_key(tenant, community, ctx.subject_id);
     let prior = state.onboarding.grants.get(&key).cloned();
     let cap = match command {
-        CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME | "CR-04.onboarding.projection.v1" =>
+        CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME =>
             OnboardingCapability::OnboardingSelf,
+        // SELF accepts SubmissionSelf. Use the same scoped capability as submit
+        // so the author can see their available corrections and history.
+        "CR-04.onboarding.projection.v1" => OnboardingCapability::SubmissionSelf,
         _ => OnboardingCapability::SubmissionSelf,
     };
     super::model::grant_capabilities(&mut state.onboarding, tenant, community, ctx.subject_id, &[cap]);
@@ -1064,8 +1080,42 @@ mod tests {
             "expected_version":start["version"],"input":{"submission_id":id,"form_version":5,
             "answer":{"choice_id":"g-known","other_text":null},"accepted_rules":false}
         }));
-        assert_eq!(call(projection, read)["self"]["answer"]["choice_id"], "g-known");
+        let draft = call(projection, read.clone());
+        assert_eq!(draft["self"]["answer"]["choice_id"], "g-known");
+        call("CR-05.source.submit.v1", json!({
+            "scope":read["scope"],"request_id":"submit","idempotency_key":"ft-submit",
+            "expected_version":draft["self"]["version"],"input":{"submission_id":id,"form_version":5,
+            "answer":{"choice_id":"g-known","other_text":null},"rules_version":1,"accepted_rules":true}
+        }));
+        let submitted = call(projection, read.clone());
+        assert_eq!(submitted["self"]["source_controls"]["can_correct"], true);
+        let correct = "CR-13.submission.correct.v1";
+        let delete = "CR-13.submission.delete.v1";
+        let correction = json!({
+            "scope":{"kind":"TENANT","tenant_id":tenant,"community_id":cid},
+            "request_id":"correct","idempotency_key":"ft-correct",
+            "expected_version":submitted["self"]["version"],"input":{"submission_id":id,
+            "answer":{"choice_id":"g-other","other_text":"Other source"},"reason_code":"USER_CORRECTION"}
+        });
+        assert!(personal_application_command(correct, &correction));
+        call(correct, correction.clone());
+        let updated = call(projection, read.clone());
+        assert_eq!(updated["self"]["answer"]["choice_id"], "g-other");
+        assert_eq!(updated["self"]["source_controls"]["history"][0]["action"], "CORRECT");
+        let removal = json!({
+            "scope":correction["scope"],"request_id":"delete","idempotency_key":"ft-delete",
+            "expected_version":updated["self"]["version"],
+            "input":{"submission_id":id,"reason_code":"USER_DELETE"}
+        });
+        assert!(personal_application_command(delete, &removal));
+        assert_eq!(call(delete, removal.clone())["state"], "DELETION_PENDING");
+        let hidden = call(projection, read);
+        assert!(hidden["self"]["answer"].is_null());
+        assert_eq!(hidden["self"]["source_controls"]["can_correct"], false);
         ctx.subject_id = "different-member";
+        for (cmd, body) in [(correct, correction), (delete, removal)] {
+            assert!(dispatch_member(cmd, &mut state, &mut ctx, &body, tenant, cid).is_err());
+        }
         assert!(dispatch_member("CR-04.form.read.v1", &mut state, &mut ctx, &frozen, tenant, cid).is_err());
         assert_eq!(state.onboarding.grants, grants);
     }
