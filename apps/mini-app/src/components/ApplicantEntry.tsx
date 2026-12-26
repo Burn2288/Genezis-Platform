@@ -8,16 +8,6 @@ type Community = { project_id: string; community_id: string; name: string };
 type Invitation = { code: string; expires_at: number };
 
 export function ApplicantEntry({ locale }: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <details className="at-profile-details" onToggle={e => setOpen(e.currentTarget.open)}>
-      <summary>{locale === "ru" ? "Вступить в сообщество" : "Join a community"}</summary>
-      {open && <Applications locale={locale} />}
-    </details>
-  );
-}
-
-function Applications({ locale }: Props) {
   const ru = locale === "ru";
   const [items, setItems] = useState<Community[]>([]);
   const [selected, select] = useState<Community>();
@@ -74,37 +64,42 @@ function Applications({ locale }: Props) {
 
   return (
     <div className="at-box stack-sm" style={{ overflowWrap: "anywhere" }}>
-      <form className="stack-sm" autoComplete="off" onSubmit={e => {
-        e.preventDefault();
-        if (busy) return;
-        const field = e.currentTarget.elements.namedItem("code") as HTMLInputElement;
-        const code = field.value.trim();
-        field.value = "";
-        if (code) void load(code);
-      }}>
-        <label>{ru ? "Код приглашения в сообщество" : "Community invitation code"}
-          <input name="code" type="password" required pattern=".*\S.*" disabled={busy}
-            autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-            style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }} />
-        </label>
-        <button disabled={busy}>{ru ? "Принять приглашение" : "Accept invitation"}</button>
-      </form>
       {status === "failed" && <p role="alert">{ru ? "Не удалось загрузить анкеты." : "Could not load applications."}</p>}
       {status === "unconfirmed" && <p role="alert">{ru
         ? "Принятие не подтверждено. Обновите список анкет и проверьте код."
         : "Acceptance could not be confirmed. Refresh the list and check your code."}</p>}
       {status === "accepted" && <p role="status">{ru ? "Приглашение принято." : "Invitation accepted."}</p>}
-      <h3>{ru ? "Доступные анкеты" : "Available applications"}</h3>
-      <button type="button" disabled={busy} onClick={() => void load()}>
-        {ru ? "Обновить анкеты" : "Refresh applications"}
-      </button>
       {busy ? <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>
-        : items.map(item => (
-          <button type="button" key={JSON.stringify([item.project_id, item.community_id])}
-            onClick={() => select(item)}>{item.name}</button>
-        ))}
-      {!busy && !items.length && (!status || status === "accepted") &&
-        <p>{ru ? "Пока нет доступных анкет." : "No applications available yet."}</p>}
+        : items.length > 0 && <>
+          <h3>{ru ? "Анкеты сообществ" : "Community applications"}</h3>
+          <p>{ru ? "Выберите сообщество, чтобы открыть анкету. После одобрения здесь доступна поддержка."
+            : "Choose a community to open your application. Support is available here after approval."}</p>
+          {items.map(item => (
+            <button type="button" key={JSON.stringify([item.project_id, item.community_id])}
+              onClick={() => select(item)}>{item.name}</button>
+          ))}
+        </>}
+      <details className="at-profile-details">
+        <summary>{ru ? "Ввести код приглашения" : "Enter invitation code"}</summary>
+        <form className="stack-sm" autoComplete="off" onSubmit={e => {
+          e.preventDefault();
+          if (busy) return;
+          const field = e.currentTarget.elements.namedItem("code") as HTMLInputElement;
+          const code = field.value.trim();
+          field.value = "";
+          if (code) void load(code);
+        }}>
+          <label>{ru ? "Код приглашения в сообщество" : "Community invitation code"}
+            <input name="code" type="password" required pattern=".*\S.*" disabled={busy}
+              autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+              style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+          </label>
+          <button disabled={busy}>{ru ? "Принять приглашение" : "Accept invitation"}</button>
+        </form>
+      </details>
+      {!busy && <button type="button" onClick={() => void load()}>
+        {ru ? "Обновить анкеты" : "Refresh applications"}
+      </button>}
     </div>
   );
 }
