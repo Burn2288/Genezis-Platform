@@ -986,7 +986,7 @@ export function FormVersionsPreviewPanel({
             ) : (
               <>
                 {hasArchive && <>
-                  <label className="row-wrap touch-target">
+                  <label className="row-wrap touch-target form-archive-filter">
                     <input type="checkbox" checked={archiveOnly}
                       onChange={e => setArchiveOnly(e.target.checked)} />
                     {locale === "ru" ? "Только архивные версии" : "Archived versions only"}

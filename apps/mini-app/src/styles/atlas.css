@@ -159,6 +159,21 @@
   font-size: 24px;
   color: var(--accent-primary);
 }
+.atlas label.form-archive-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.atlas label.form-archive-filter input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+}
 .atlas input,
 .atlas select,
 .atlas textarea {
