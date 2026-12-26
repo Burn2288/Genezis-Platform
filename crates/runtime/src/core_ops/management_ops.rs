@@ -9319,6 +9319,13 @@ pub(crate) fn ft_invite_intent(
         &state.authority, actor, uow, Action::CapabilityDelegate, &scope, clock.value(),
     ).map_err(|_| denied())?;
     if decision.role != Role::Owner { return Err(denied()); }
+    use crate::core_ops::portal::support::staff;
+    if request.pointer("/input/capabilities").and_then(Value::as_array)
+        .is_some_and(|caps| caps.iter().filter_map(Value::as_str).any(staff::is_staff_action))
+        && !staff::can_delegate(state, tenant, actor.subject_id(), clock.value().timestamp())
+    {
+        return Err(denied());
+    }
     let binding = live_error(StepUpActorBinding::from_actor(actor))?;
     if let Some(id) = request.pointer("/input/resource_id").and_then(Value::as_str) {
         let resource = state.management_ops.resources.get(id).ok_or_else(denied)?;
