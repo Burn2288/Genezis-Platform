@@ -137,7 +137,7 @@ export function PersonalRulePreparation({ projectId, projectName }: {
   if (!authenticated || !operatorUI || loading || !subjectId || !sessionKey ||
       !projectId.startsWith("ft-project-") || !projectName.trim()) return null;
   return <details className="at-box">
-    <summary>{locale === "ru" ? "Подготовить правила" : "Prepare rules"} · <bdi>{projectName}</bdi></summary>
+    <summary style={{cursor: "pointer", paddingBlock: 12}}>{locale === "ru" ? "Подготовить правила" : "Prepare rules"}</summary>
     <RuleWorkspace key={JSON.stringify([sessionKey, subjectId, projectId])} localOnly
       activeTenantId={projectId} subjectId={subjectId} locale={locale} permittedActions={[]} />
   </details>;
@@ -948,10 +948,12 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
     return <section className="rules-workspace stack-md" data-testid="local-rule-preparation"
       style={{ minWidth: 0, overflowWrap: "anywhere" }}>
       <h3>{t("Локальные черновики", "Local drafts")}</h3>
-      <p>{t("До подключения группы список правил проекта недоступен. Эти черновики остаются на устройстве только до выхода с экрана. На сервер ничего не отправляется.",
-        "Connect a group to see project rules. These drafts stay on this device until you leave the screen. Nothing is sent to the server.")}</p>
-      {drafts.length > 0 && <ul>{drafts.map(d => <li key={d.ruleId}>
-        <button type="button" onClick={() => open(d)}><bdi>{d.ruleId}</bdi></button>
+      <p>{t("Черновики исчезнут при выходе с экрана. Для публикации подключите группу.",
+        "Drafts disappear when you leave this screen. Connect a group to publish.")}</p>
+      {drafts.length > 0 && <ul>{drafts.map((d, index) => <li key={d.ruleId}>
+        <button type="button" onClick={() => open(d)} title={d.ruleId}>
+          {t("Черновик", "Draft")} {index + 1} · {t("приоритет", "priority")} {d.priority}
+        </button>
         <button type="button" onClick={() => setDrafts(list => list.filter(item => item !== d))}>
           {t("Убрать из списка", "Remove from list")}</button>
       </li>)}</ul>}

@@ -570,7 +570,11 @@ export function PersonalProjects({
             })}
           />
           {cardSaved && <p role="status">{locale === "ru" ? "Изменения сохранены." : "Changes saved."}</p>}
-          {ready && guided && !busy && managementLink?.(selected.project_id, selected.community_id)}
+          {ready && guided && managementLink && (
+            <div className="stack-md" style={{ minHeight: 48 }} aria-busy={busy}>
+              {!busy && managementLink(selected.project_id, selected.community_id)}
+            </div>
+          )}
           {!guided && selected.state === "ACTIVE" && (
             <>
               <p role="status">
