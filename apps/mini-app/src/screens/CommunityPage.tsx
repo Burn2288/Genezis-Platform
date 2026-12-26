@@ -159,9 +159,11 @@ export function CommunityPage({ project, community, application, settings }: Pro
   const subject = context.homeContext?.subject_id;
   // OnboardingWorkspaceView remounts this page on session or community change.
   // Use the fresh page response, including after Refresh, never a cached home snapshot.
-  const member = !settings && session.authenticated && session.sessionKey && session.subjectId &&
+  const ownView = (!settings && context.activeProject?.presentation_role === "MEMBER") ||
+    (project.startsWith("ft-project-") && context.activeProject?.presentation_role === "OWNER");
+  const showOwnRestrictions = ownView && session.authenticated && session.sessionKey && session.subjectId &&
     subject === session.subjectId && context.viewState === "READY" && !context.isOffline && !context.lastError &&
-    context.activeProject?.presentation_role === "MEMBER" && context.activeProject.state === "ACTIVE" &&
+    context.activeProject?.state === "ACTIVE" &&
     context.activeProject.project_id === project && context.activeProject.community_id === community &&
     context.homeContext?.active_project_id === project && context.homeContext.active_community_id === community &&
     context.activeProjectId === project && context.activeCommunityId === community;
@@ -180,7 +182,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
           : "Перед подачей анкеты прочитайте описание и правила. Открытие приглашения не даёт доступа."}</p>
       </header>}
       <CommunityText home={home} />
-      {member && subject && (
+      {showOwnRestrictions && subject && (
         <OwnRestrictions
           key={JSON.stringify([session.sessionKey, subject, project, community])}
           subject={subject}

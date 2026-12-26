@@ -4660,7 +4660,28 @@ impl BrowserSessionService {
             req_val,
             now_secs,
         ) {
-            Ok(val) => BrowserHttpOutcome::ok(val),
+            Ok(val) => {
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                let val = {
+                    let mut val = val;
+                    // An owner without a verified group cannot infer a clean
+                    // Telegram status from an empty local moderation history.
+                    if self.environment == "pilot" && req_tenant_id.is_some_and(|tenant| {
+                        tenant.starts_with("ft-project-")
+                            && locked.state.authority.projects.get(tenant).is_some_and(|p| {
+                                subject_opt == Some(p.owner_subject_id.as_str())
+                            })
+                    }) {
+                        super::ft_projects::entry::guard_own_restrictions(
+                            &locked.state, personal.as_ref(), &uow,
+                            self.live_management.as_ref().map(|p| &p.provider),
+                            &mut val["result"],
+                        );
+                    }
+                    val
+                };
+                BrowserHttpOutcome::ok(val)
+            }
             Err(err) => BrowserHttpOutcome {
                 status: err.http_status(),
                 body: err.to_error_envelope(corr),
