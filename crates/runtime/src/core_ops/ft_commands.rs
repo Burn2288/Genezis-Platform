@@ -884,6 +884,10 @@ impl Once {
         }
         Ok(())
     }
+    // Only the pinned personal project owner, never a platform role.
+    pub(crate) fn owner_uid(&self) -> Result<u64> {
+        personal_uid(&self.actor)
+    }
     pub(crate) fn accepts(&self, row: &Value, owner: u64) -> bool {
         let m = &row["message"];
         row.as_object().is_some_and(|o| o.len()==2 && o.contains_key("update_id"))

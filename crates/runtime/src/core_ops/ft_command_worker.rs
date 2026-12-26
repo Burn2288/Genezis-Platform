@@ -164,7 +164,11 @@ async fn prepare(
         return Err(DENIED);
     };
     policy.authorize(decimal(uid)?).map_err(|_| DENIED)?;
-    if matches!(&ctx.source, PollSource::Once(..)) && decimal(uid)? != policy.owner_id() { return Err(DENIED); }
+    if let PollSource::Once(_, grant) = &ctx.source {
+        if decimal(uid)? != grant.owner_uid()? {
+            return Err(DENIED);
+        }
+    }
     // Only the pre-ACK transaction sees consent. Its verified primary GROUP
     // must still match the poll that received this private message.
     if let Some(msg) = consent {
@@ -470,7 +474,7 @@ where
         .map_err(|_| DENIED)??;
     let head = rows.as_array().ok_or(HELD)?;
     let row = if let Some(grant) = once {
-        let owner = ft_access::load(ctx.root, ctx.environment).map_err(|_| DENIED)?.ok_or(DENIED)?.owner_id();
+        let owner = grant.owner_uid()?;
         // Inspect only. Do not advance Telegram's offset over setup events.
         // Allow only this bot's own promotion/join in this same test chat.
         let mut found = None;
