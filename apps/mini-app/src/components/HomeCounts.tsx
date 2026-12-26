@@ -80,8 +80,8 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
   };
   return <>
     {tickets && (mine === null ? <small>{ru
-      ? "Обращения не загрузились. Откройте проект и перейдите в поддержку."
-      : "Tickets unavailable. Open the project and go to Support."}</small> : <>
+      ? "Обращения не загрузились. Проверьте доступ в разделе «Поддержка»."
+      : "Tickets unavailable. Check your access in Support."}</small> : <>
       {count(ru ? "Мои обращения" : "My tickets", mine && mine.total)}
       {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
     </>)}

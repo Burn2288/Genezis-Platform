@@ -179,7 +179,7 @@ export function PersonalProjects({
   managementLink?: (projectId: string, communityId: string) => ReactNode;
   resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
-  resumeProfile?: { project: string; community: string };
+  resumeProfile?: { project: string; community: string; destination?: "support" };
   setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
@@ -260,6 +260,7 @@ export function PersonalProjects({
           );
           if (
             !active ||
+            (resumeProfile?.destination === "support" && active.project_session_linked === false) ||
             active.state !== "ACTIVE" ||
             active.community_id !== before.community_id ||
             (guided &&
@@ -427,18 +428,23 @@ export function PersonalProjects({
   }
   if (resumeProfile) {
     if (error) return problem;
+    const support = resumeProfile.destination === "support";
+    if (support && !data) return <p role="status">{copy.loading}</p>;
     // Only resume the already selected, active personal project on explicit input.
-    // The refreshed home response still determines access to the profile.
+    // The destination still checks access using the refreshed server context.
     if (!data || !selected || selected.project_id !== resumeProfile.project ||
         selected.community_id !== resumeProfile.community || selected.state !== "ACTIVE" ||
-        selected.connection_assurance !== "DEVICE_ED25519_V1") return null;
+        selected.connection_assurance !== "DEVICE_ED25519_V1")
+      return support ? <button className="at-link" onClick={list}>{copy.projects}</button> : null;
+    if (support && selected.project_session_linked !== false) return <>{shared}</>;
     return (
-      <button className="at-link" data-testid="profile-resume-project"
-        disabled={busy || ready}
+      <button className="at-link" data-testid={support ? "support-resume-project" : "profile-resume-project"}
+        disabled={busy || (ready && !support)}
         onClick={() => void run({op: "activate", project_id: selected.project_id, expected_version: data.version})}>
         <span className="ft-project-name">
-          {locale === "ru" ? "Открыть данные профиля" : "Open profile details"}
-          <small>{busy || ready ? (locale === "ru" ? "Проверяем доступ…" : "Checking access…") : selected.name}</small>
+          {support ? (locale === "ru" ? "Открыть обращения проекта" : "Open project tickets")
+            : (locale === "ru" ? "Открыть данные профиля" : "Open profile details")}
+          <small>{busy || (ready && !support) ? (locale === "ru" ? "Проверяем доступ…" : "Checking access…") : selected.name}</small>
         </span>
         <span aria-hidden="true">›</span>
       </button>

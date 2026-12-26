@@ -835,6 +835,16 @@ function AtlasContent({
         </button>
       </>
     );
+  else if (kind === "support" && !draftSelected && active?.state === "ACTIVE" &&
+    active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") &&
+    context?.subject_id === session.subjectId && !home.lastError)
+    content = (
+      <PersonalProjects key={JSON.stringify(["support", session.sessionKey, active.project_id, active.community_id])}
+        create={false} shared={children}
+        resumeProfile={{project: active.project_id, community: active.community_id, destination: "support"}}
+        onActivated={(project, community) => void home.selectProject(project, community)}
+        open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
+    );
   else if (
     kind === "support" &&
     (draftSelected || !support) &&
