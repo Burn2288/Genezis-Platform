@@ -68,11 +68,12 @@ export function ResourceDisconnect({ resource, binding, refresh }: {
         return;
       }
       // Re-read after the server pinned the resource set to the challenge.
-      const { result: { items } } = await readResources(tenant);
+      const { result: { items, next_cursor } } = await readResources(tenant);
       const { challenge, request } = review;
-      if (!live.current || items.length !== 1 || items[0].resource_id !== resource.resource_id ||
+      if (!live.current || next_cursor !== null || items.length !== 1 || items[0].resource_id !== resource.resource_id ||
           items[0].version !== resource.version || items[0].state !== "ACTIVE" ||
-          items[0].role !== "PRIMARY" || Date.now() >= challenge.expires) throw Error();
+          items[0].role !== "PRIMARY" || items[0].community_id !== resource.community_id ||
+          items[0].resource_type !== "GROUP" || Date.now() >= challenge.expires) throw Error();
       const proof = await proveDevice(challenge.device, command, request,
         challenge.challenge, challenge.expires, () => live.current);
       if (!live.current) return;
