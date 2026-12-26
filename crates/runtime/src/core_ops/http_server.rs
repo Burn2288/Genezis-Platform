@@ -643,6 +643,9 @@ impl HttpResponse {
             self.body.len(),
             self.cache_control,
         );
+        if self.content_type == "application/zip" {
+            head.push_str("Content-Disposition: attachment; filename=\"genezis-export.zip\"\r\n");
+        }
         if let Some(csp) = self.csp {
             head.push_str("Content-Security-Policy: ");
             head.push_str(csp);
@@ -1048,6 +1051,15 @@ fn handle_contract_dispatch(
 
     #[cfg(feature = "ft-provisioning")]
     if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1" | "FT.support.schedule.v1") {
+        if manifest_hdr != "2" || req.headers.get("x-contract-version").map(String::as_str) != Some("1") {
+            return HttpResponse::json(400, &json!({"error":"INVALID_CONTRACT_VERSION"}));
+        }
+        if !live_state.browser_config.as_ref().is_some_and(|c| browser_boundary_allowed(req,c,true)) {
+            return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+        }
+    }
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if super::browser_session::is_ft_export(child_id) {
         if manifest_hdr != "2" || req.headers.get("x-contract-version").map(String::as_str) != Some("1") {
             return HttpResponse::json(400, &json!({"error":"INVALID_CONTRACT_VERSION"}));
         }
@@ -2003,6 +2015,32 @@ fn route_http_request(
         return handle_testing_endpoint(req, live_state, browser_service, rt_handle);
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if req.path == super::portal::profile_handle::exports::DOWNLOAD {
+        use super::portal::profile_handle::exports as ex;
+        if !live_state.mode.allows_ingress() || req.method != "POST" {
+            return HttpResponse::json(405, &json!({"error":"METHOD_NOT_ALLOWED"}));
+        }
+        if !live_state.evaluate(AdmissionSurface::ProductIngress).ready {
+            return HttpResponse::json(503, &json!({"error":"NOT_READY"}));
+        }
+        if !live_state.browser_config.as_ref().is_some_and(|c| browser_boundary_allowed(req,c,true)) {
+            return HttpResponse::json(403, &json!({"error":"ORIGIN_OR_HOST_MISMATCH"}));
+        }
+        let Some(svc) = browser_service else {
+            return HttpResponse::json(503, &json!({"error":"FT_EXPORT_UNAVAILABLE"}));
+        };
+        let meta = build_browser_request_meta(req, bound_addr, live_state);
+        let corr = super::browser_session::fresh_correlation_id();
+        return match rt_handle.block_on(svc.ft_export(ex::Operation::Download(&req.body), &meta, &corr)) {
+            Ok(ex::Reply::Zip(z)) => HttpResponse {
+                status: 200, reason: "OK", content_type: z.content_type, cache_control: z.cache_control,
+                csp: None, coop: None, set_cookies: vec![], body: z.zip_bytes, suppress_body: false,
+            },
+            Err(e) => HttpResponse::from_browser_outcome(e.to_outcome(&corr)),
+            _ => HttpResponse::json(503, &json!({"error":"FT_EXPORT_UNAVAILABLE"})),
+        };
+    }
     if let Some(child_id) = req.path.strip_prefix("/v2/contracts/") {
         return handle_contract_dispatch(
             req,

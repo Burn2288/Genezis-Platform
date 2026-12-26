@@ -252,6 +252,12 @@ impl fmt::Display for BrowserSessionError {
 
 impl Error for BrowserSessionError {}
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn is_ft_export(id: &str) -> bool {
+    use super::portal::profile_handle::exports as ex;
+    matches!(id, ex::REQUEST | ex::READ | ex::ISSUE)
+}
+
 #[cfg(feature = "ft-provisioning")]
 #[path = "platform_admin.rs"]
 pub(crate) mod platform_admin;
@@ -269,6 +275,8 @@ fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
 
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if is_ft_export(child_id) { return true; }
     #[cfg(feature = "ft-provisioning")]
     if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
@@ -3033,6 +3041,39 @@ impl BrowserSessionService {
         Ok(BrowserHttpOutcome::ok(json!({"result":value,"correlation_id":corr})))
     }
 
+    /// Every phase, including materialization, uses a fresh authenticated transaction.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) async fn ft_export(
+        &self, operation: super::portal::profile_handle::exports::Operation<'_>,
+        meta: &BrowserRequestMeta, corr: &str,
+    ) -> Result<super::portal::profile_handle::exports::Reply, BrowserSessionError> {
+        use BrowserSessionError as E;
+        use crate::privacy::model::PrivacyError as P;
+        verify_browser_origin_and_csrf(meta, true)?;
+        if self.environment != "pilot" || self.ft_access_policy()?.is_none() || self.live_management.is_none() {
+            return Err(E::Forbidden("FT_EXPORT_DENIED"));
+        }
+        let cookie = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
+        let (mut uow, key) = self.open_uow_and_mac_key().await?;
+        let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, cookie).await?;
+        if session.telegram_user_id.is_none() { return Err(E::Forbidden("FT_EXPORT_DENIED")); }
+        let current = uow.current_telegram_session(&session.session_id, &session.access_token_hash)
+            .await.map_err(|_| E::Unauthenticated("CURRENT_TELEGRAM_SESSION_REQUIRED"))?;
+        super::portal::profile_handle::exports::run(
+            uow, &current, &self.config.secrets_dir, &self.environment, operation, corr,
+        ).await.map_err(|err| match err {
+            P::InvalidRequest => E::InvalidRequest(err.code()),
+            P::Unauthenticated => E::Unauthenticated(err.code()),
+            P::NotFound => E::NotFound(err.code()),
+            P::StorageUnavailable | P::ControlUnavailable | P::RestoreLocked => E::Unavailable(err.code()),
+            P::VersionConflict | P::StaleGeneration => E::VersionConflict(err.code()),
+            P::IdempotencyConflict => E::IdempotencyConflict(err.code()),
+            P::Expired | P::InvalidState | P::ReceiptLimitExceeded | P::QuorumIncomplete
+            | P::RetentionActive => E::InvalidState(err.code()),
+            _ => E::Forbidden(err.code()),
+        })
+    }
+
     /// Main contract entrypoint for all DEV-25 browser & UX contracts under
     /// `POST /v2/contracts/{childID}` (`X-Contract-Manifest: 2`).
     pub async fn dispatch_contract(
@@ -3042,6 +3083,28 @@ impl BrowserSessionService {
         meta: &BrowserRequestMeta,
     ) -> BrowserHttpOutcome {
         let corr = fresh_correlation_id();
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if is_ft_export(child_id) {
+            use super::portal::profile_handle::exports as ex;
+            let error = BrowserSessionError::Unavailable("FT_EXPORT_UNAVAILABLE");
+            return match self.ft_export(ex::Operation::Contract(child_id, body), meta, &corr).await {
+                Ok(ex::Reply::Json(value)) => {
+                    if child_id == ex::REQUEST && value.pointer("/result/state").and_then(Value::as_str) == Some("QUEUED") {
+                        let Some(id) = value.pointer("/result/export_id").and_then(Value::as_str) else {
+                            return error.to_outcome(&corr);
+                        };
+                        match self.ft_export(ex::Operation::Build(id), meta, &corr).await {
+                            Ok(ex::Reply::Built) => (),
+                            Err(e) => return e.to_outcome(&corr),
+                            _ => return error.to_outcome(&corr),
+                        }
+                    }
+                    BrowserHttpOutcome::ok(value)
+                }
+                Ok(_) => error.to_outcome(&corr),
+                Err(e) => e.to_outcome(&corr),
+            };
+        }
         #[cfg(feature = "ft-provisioning")]
         if child_id == "FT.platform.admin.v1" {
             if platform_settings::handles(body) {

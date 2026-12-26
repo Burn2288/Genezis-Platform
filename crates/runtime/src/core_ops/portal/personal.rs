@@ -99,7 +99,15 @@ pub(crate) fn dispatch(
         now_secs: clock.value().timestamp(),
         ..parent.clone()
     };
-    run(command, state, tenant, &ctx, req)
+    let mut outcome = run(command, state, tenant, &ctx, req)?;
+    if command == PROJECTION &&
+        super::profile_handle::exports::visible(state, actor, uow, clock).is_ok()
+    {
+        if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
+            actions.push(json!("data.export"));
+        }
+    }
+    Ok(outcome)
 }
 
 fn run(

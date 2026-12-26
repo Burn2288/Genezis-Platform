@@ -48,6 +48,22 @@ pub(crate) const READ: &str = "CR-13.export.read.v1";
 pub(crate) const ISSUE: &str = "CR-13.export.download.issue.v1";
 pub(crate) const DOWNLOAD: &str = export_delivery::EXPORT_DOWNLOAD_REDEEM_PATH;
 
+pub(crate) fn visible(
+    state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+) -> Result<(), Error> {
+    let user = current(actor, uow, clock)?;
+    let tenant_id = actor.tenant_id().ok_or(Error::Forbidden)?.to_owned();
+    let root = PilotRoot::configured()?;
+    let ext = ExternalControlStore::load_strict(root.path()?)?;
+    if ext.control_epoch == 0 || ext.current_restore_generation == 0 {
+        return Err(Error::ControlUnavailable);
+    }
+    authority::authorize_export_action(
+        &state.privacy, &state.authority, &ext, &user, &PrivacyScope::Tenant { tenant_id },
+        false, clock.value().timestamp(),
+    )
+}
+
 pub(crate) enum Operation<'a> {
     Contract(&'a str, &'a [u8]),
     // Internal only. Never accept a materialization selector from the browser.
