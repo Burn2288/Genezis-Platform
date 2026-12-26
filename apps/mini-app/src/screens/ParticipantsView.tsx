@@ -8,16 +8,17 @@ type Props = {
   tenantId: string;
   communityId: string;
   sessionKey: string | null;
+  withObservations?: boolean;
   locale: "ru" | "en";
 };
 
-export function ParticipantsView({ tenantId, communityId, sessionKey, locale }: Props) {
+export function ParticipantsView({ tenantId, communityId, sessionKey, locale, withObservations }: Props) {
   if (!tenantId || !communityId || !sessionKey) return null;
-  return <Directory key={JSON.stringify([sessionKey, tenantId, communityId])}
+  return <Directory key={JSON.stringify([sessionKey, tenantId, communityId, withObservations])} withObservations={withObservations}
     tenantId={tenantId} communityId={communityId} locale={locale} />;
 }
 
-function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">) {
+function Directory({ tenantId, communityId, locale, withObservations }: Omit<Props, "sessionKey">) {
   const ru = locale === "ru";
   const [rows, setRows] = useState<Participant[]>();
   const [error, setError] = useState<"denied" | "failed">();
@@ -26,15 +27,15 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
   const [version, refresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    readParticipants(tenantId, communityId, controller.signal).then(result => {
+    readParticipants(tenantId, communityId, controller.signal, withObservations).then(result => {
       if (!controller.signal.aborted) setRows(result);
     }).catch(reason => {
       if (!controller.signal.aborted) {
-        setError(isApiError(reason) && reason.httpStatus === 403 ? "denied" : "failed");
+        setError((isApiError(reason) && reason.httpStatus === 403) || reason?.message === "403" ? "denied" : "failed");
       }
     });
     return () => controller.abort();
-  }, [tenantId, communityId, version]);
+  }, [tenantId, communityId, version, withObservations]);
 
   const status = {
     IN_PROGRESS: ru ? "Анкета заполняется" : "Form in progress",
@@ -64,14 +65,15 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
     ? "Telegram № " + p.telegramNumber
     : (ru ? "Участник № " : "Participant #") + p.number;
   const visible = rows?.filter(p =>
-    [name(p), status[p.onboarding], decision[p.history[0].request]].some(value =>
+    [name(p), status[p.onboarding], p.history.length ? decision[p.history[0].request] : "",
+      ...Array.from(p.access.values(), state => presence[state])].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
   return (
     <section className="at-box" aria-busy={loading}>
       <h2>{ru ? "Известные участники" : "Known participants"}</h2>
-      <p>{ru ? "Здесь только люди из доступных заявок сообщества. Заявка не подтверждает участие в Telegram."
-        : "Only people from accessible community requests are listed. A request does not confirm Telegram membership."}</p>
+      <p>{ru ? "Заявки и участие в Telegram учитываются отдельно. Список может быть неполным."
+        : "Requests and Telegram membership are tracked separately. This list may be incomplete."}</p>
       <button type="button" disabled={loading} onClick={() => {
         expand(undefined);
         setRows(undefined);
@@ -83,7 +85,7 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
       {error && <p role="alert">{error === "denied"
         ? (ru ? "Нет доступа к списку" : "Access denied")
         : (ru ? "Не удалось загрузить список" : "Could not load participants")}</p>}
-      {rows?.length === 0 && <p>{ru ? "Нет доступных заявок" : "No accessible requests"}</p>}
+      {rows?.length === 0 && <p>{ru ? "Участников пока нет в списке" : "No known participants yet"}</p>}
       {rows && rows.length > 0 && visible && <>
         <label style={{ display: "grid", gap: 6, marginBlock: 12 }}>
           {ru ? "Поиск по номеру или статусу" : "Search by number or status"}
@@ -102,13 +104,13 @@ function Directory({ tenantId, communityId, locale }: Omit<Props, "sessionKey">)
               <strong>{name(p)}</strong> · {status[p.onboarding]}
             </summary>
             <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
-            <p>{ru ? "Последнее наблюдение в Telegram по ресурсам из заявок. Номера действуют в этом списке."
-              : "Latest Telegram observation for requested resources. Numbers apply to this list only."}</p>
+            <p>{ru ? "Последние сведения по каждому ресурсу. Номера действуют в этом списке."
+              : "Latest observations per resource. Numbers apply to this list only."}</p>
             {!p.access.size && <p>{presence.UNKNOWN}</p>}
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>
             ))}
-            {expanded === p && <ParticipantDetails person={p} tenant={tenantId}
+            {expanded === p && p.resourceIds.size > 0 && <ParticipantDetails person={p} tenant={tenantId}
               community={communityId} ru={ru} />}
             <h3>{ru ? "История заявок" : "Request history"}</h3>
             <p>{ru ? "Всего заявок" : "Total requests"} · {p.history.length}</p>

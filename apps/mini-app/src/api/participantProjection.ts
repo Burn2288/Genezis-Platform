@@ -19,7 +19,13 @@ export type Participant = {
 };
 
 // Retain selectors in memory for scoped reads only. Queue rows may contain answers, reviewer notes and internal IDs.
-export function projectParticipants(data: AccessProjectionResult, tenant: string, community: string) {
+export type DirectorySnapshot = {
+  tenant_id: string;
+  community_id: string;
+  observations: {subject_id: string; resource_id: string; presence: TelegramObservationState}[];
+};
+
+export function projectParticipants(data: AccessProjectionResult, tenant: string, community: string, snapshot?: DirectorySnapshot) {
   if (!tenant || !community || data.tenant_id !== tenant || data.view !== "QUEUE" ||
       data.resource_id !== null || data.state_filter !== "ALL" || !Array.isArray(data.items)) {
     throw Error("Invalid participant scope");
@@ -70,6 +76,28 @@ export function projectParticipants(data: AccessProjectionResult, tenant: string
       request: row.state, kind: row.kind, created, resource,
       source: action === "AUTO_ENQUEUE" || action === "MANUAL_REQUEST" ? action : "UNKNOWN",
     });
+  }
+  if (snapshot !== undefined) {
+    if (snapshot.tenant_id !== tenant || snapshot.community_id !== community ||
+        !Array.isArray(snapshot.observations)) throw Error("Invalid directory scope");
+    const seen = new Set<string>();
+    for (const {subject_id, resource_id, presence} of snapshot.observations) {
+      const key = JSON.stringify([subject_id, resource_id]);
+      const id = /^subj-tg-([1-9]\d{0,18})$/.exec(subject_id)?.[1];
+      if (!id || !resource_id?.trim() || seen.has(key) ||
+          !["PRESENT", "ABSENT", "UNKNOWN"].includes(presence)) throw Error("Invalid observation");
+      seen.add(key);
+      let person = people.get(subject_id);
+      if (!person) {
+        person = {subjectId: subject_id, telegramNumber: id, number: people.size + 1,
+          resourceIds: new Map(), onboarding: "UNKNOWN", history: [], access: new Map()};
+        people.set(subject_id, person);
+      }
+      const number = resources.get(resource_id) ?? resources.size + 1;
+      resources.set(resource_id, number);
+      // Only queue-backed resources may trigger additional detail reads.
+      person.access.set(number, presence);
+    }
   }
   return Array.from(people.values());
 }

@@ -2943,6 +2943,32 @@ impl BrowserSessionService {
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
         if child_id == "FT.projects.v1" && body.len() <= 16384 {
+            #[derive(serde::Deserialize)]
+            #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+            enum DirectoryRead {
+                KnownParticipants { project_id: String, community_id: String },
+            }
+            if let Ok(DirectoryRead::KnownParticipants { project_id, community_id }) =
+                serde_json::from_slice(body)
+            {
+                if self.environment != "pilot" || self.ft_access_policy()?.is_none()
+                    || self.live_management.is_none() || session.telegram_user_id.is_none()
+                    || session.purpose != "STANDARD"
+                {
+                    return Err(E::Forbidden("FT_DIRECTORY_DENIED"));
+                }
+                let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != session.subject_id {
+                    return Err(E::Forbidden("FT_DIRECTORY_DENIED"));
+                }
+                let locked = mfa_store::lock_op(&mut uow).await.map_err(|_| E::Unavailable("MFA_LOCK_FAILED"))?;
+                let clock = uow.db_utc().await.map_err(|_| E::Unavailable("DB_CLOCK_FAILED"))?;
+                let result = super::access_queue::known::known_participants(
+                    &locked.state, &actor, &uow, &clock, &community_id,
+                ).map_err(|_| E::Forbidden("FT_DIRECTORY_DENIED"))?;
+                let _ = uow.rollback().await;
+                return Ok(BrowserHttpOutcome::ok(json!({"result":result,"correlation_id":corr})));
+            }
             if let Some(command) = transfer::workspace_command(body) {
                 return self.transfer_workspace(command, uow, &key, &session, corr).await;
             }
@@ -3171,6 +3197,8 @@ impl BrowserSessionService {
                     BrowserHttpOutcome::ok(value)
                 }
                 Ok(_) => error.to_outcome(&corr),
+                Err(BrowserSessionError::Forbidden("QUOTA_EXCEEDED")) if child_id == ex::REQUEST =>
+                    BrowserHttpOutcome::error(403, "QUOTA_EXCEEDED", &corr, false),
                 Err(e) => e.to_outcome(&corr),
             };
         }

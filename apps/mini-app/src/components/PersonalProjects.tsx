@@ -14,6 +14,7 @@ import {
   type Workspace,
 } from "../api/ftProjects";
 import { HomeProjectFacts, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
+import { PersonalRulePreparation } from "../screens/RulesView";
 import { ProjectConnection } from "./ProjectConnection";
 
 const messages = {
@@ -599,6 +600,9 @@ export function PersonalProjects({
             </button>
           )}
         </section>
+        {ready && guided && selected.primary_connection_pending && !selected.links_stale && (
+          <PersonalRulePreparation projectId={selected.project_id} projectName={selected.name} />
+        )}
         {ready && (guided || selected.step !== "commands") && (
           <ProjectConnection key={selected.project_id} project={selected} panelRef={connectionPanel} />
         )}
