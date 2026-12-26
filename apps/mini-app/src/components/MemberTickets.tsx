@@ -5,7 +5,7 @@ import type { SupportTicketWire } from "../api/portal";
 import { useSession } from "../state/sessionContext";
 
 type Props = { projectId: string; communityId: string; locale: "ru" | "en" };
-type Action = "list" | "read" | "create";
+type Action = "list" | "read" | "create" | "reply";
 const states: Record<string, [string, string]> = {
   OPEN: ["Открыто", "Open"],
   ASSIGNED: ["Назначен исполнитель", "Assigned"],
@@ -28,6 +28,9 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
   const [active, select] = useState<SupportTicketWire>();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [draft, setDraft] = useState<{ id: string; text: string }>();
+  const reply = draft && draft.id === active?.ticket_id ? draft.text : "";
+  const lastReply = useRef<{ content: string; key: string } | null>(null);
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [created, confirm] = useState(false);
@@ -53,9 +56,9 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
     confirm(false);
     try {
       const request_id = newRequestId("member-ticket");
-      const call = <T,>(input: object, key?: string) => ftRequest<T>("projects", {
+      const call = <T,>(input: object, key?: string, version = 1) => ftRequest<T>("projects", {
         op: "member_ticket", project_id: projectId, command: `CR-11.ticket.${action}.v1`,
-        request: { request_id, input, ...(key && { idempotency_key: key, expected_version: 1 }) },
+        request: { request_id, input, ...(key && { idempotency_key: key, expected_version: version }) },
       }, signal);
       if (action === "list") {
         const result = await call<{ tickets: SupportTicketWire[] }>({ view: "MY", community_id: communityId });
@@ -70,6 +73,21 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         if (ticket.ticket_id !== id) throw Error();
         select(ticket);
         setRows(rows.map(row => row.ticket_id === id ? ticket : row));
+      } else if (action === "reply") {
+        if (!active || !rows || active.state === "CLOSED" || !reply.trim() ||
+            !Number.isSafeInteger(active.version) || active.version < 1) throw Error();
+        const input = { ticket_id: active.ticket_id, body: reply.trim(), visibility: "PUBLIC" };
+        const content = JSON.stringify([input, active.version]);
+        if (lastReply.current?.content !== content)
+          lastReply.current = { content, key: newIdempotencyKey("member-reply") };
+        const result = await call<{ ticket: SupportTicketWire }>(input, lastReply.current.key, active.version);
+        if (signal.aborted) return;
+        const ticket = own(result.ticket);
+        if (ticket.ticket_id !== active.ticket_id || ticket.version !== active.version + 1) throw Error();
+        select(ticket);
+        setRows(rows.map(row => row.ticket_id === ticket.ticket_id ? ticket : row));
+        setDraft(undefined);
+        lastReply.current = null;
       } else {
         const input = { kind: "GENERAL", community_id: communityId, subject_title: title.trim(), body: body.trim() };
         if (!rows || !input.subject_title || !input.body) return;
@@ -90,8 +108,14 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
     } catch (err) {
       if (signal.aborted) return;
       const code = err instanceof Error ? err.message : "";
+      if (action === "reply" && code !== "401" && code !== "403") {
+        fail(ru ? "Отправка не подтверждена. Обновите обращение и проверьте переписку."
+          : "Message unconfirmed. Refresh the ticket and check the conversation.");
+        return;
+      }
       select(undefined);
       if (code === "401" || code === "403") {
+        setDraft(undefined);
         setRows(undefined);
         fail(ru ? "Нет доступа к обращениям. Проверьте, что вы вошли в приглашённый аккаунт и участие в проекте действует."
           : "Access denied. Check that you are signed in with the invited account and still belong to this project.");
@@ -133,12 +157,23 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
       <h3>{active.subject_title}</h3>
       <strong>{status(active.state)}</strong>
       <p style={{ whiteSpace: "pre-wrap" }}>{active.body}</p>
-      {!active.messages.some(m => m.author_subject_id !== subject) &&
+      {active.state !== "CLOSED" && !active.messages.some(m => m.author_subject_id !== subject) &&
         <small>{ru ? "Ответа поддержки пока нет." : "No support reply yet."}</small>}
       {active.messages.map(m => <article key={m.message_id}>
         <strong>{m.author_subject_id === subject ? (ru ? "Вы" : "You") : (ru ? "Поддержка" : "Support")}</strong>
         <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
       </article>)}
+      {active.state !== "CLOSED" && <form className="stack-sm" onSubmit={e => {
+        e.preventDefault();
+        void run("reply");
+      }}>
+        <label>{ru ? "Уточнение для поддержки" : "Follow up with support"}
+          <textarea style={{ width: "100%", boxSizing: "border-box" }} rows={3}
+            required maxLength={2048} disabled={busy} value={reply}
+            onChange={e => setDraft({ id: active.ticket_id, text: e.currentTarget.value })} />
+        </label>
+        <button disabled={busy || !reply.trim()}>{ru ? "Отправить уточнение" : "Send follow-up"}</button>
+      </form>}
       <button type="button" disabled={busy} onClick={() => void run("read", active.ticket_id)}>
         {ru ? "Обновить обращение" : "Refresh ticket"}
       </button>

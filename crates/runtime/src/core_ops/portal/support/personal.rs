@@ -250,9 +250,10 @@ fn member_ticket(
         CMD_TICKET_CREATE if input["kind"] == "GENERAL" => {}
         "CR-11.ticket.list.v1" if input["view"] == "MY" => {}
         "CR-11.ticket.read.v1" => {}
+        CMD_TICKET_REPLY if input["visibility"] == "PUBLIC" => {}
         _ => return Err(()),
     }
-    if command != "CR-11.ticket.read.v1" {
+    if matches!(command, CMD_TICKET_CREATE | "CR-11.ticket.list.v1") {
         if input.get("community_id").is_some_and(|id| id != author.community_id) {
             return Err(());
         }
@@ -819,6 +820,17 @@ mod tests {
         assert_eq!(list["tickets"], json!([read["ticket"]]));
         assert_eq!(read["ticket"]["messages"][0]["body"], "answer");
         assert!(!list.to_string().contains("private"));
+        let mut reply = request(json!({"ticket_id":id,"visibility":"INTERNAL","body":"follow up"}));
+        reply["expected_version"] = created["ticket"]["version"].clone();
+        reply["idempotency_key"] = json!("member-reply");
+        assert!(run(&mut p, CMD_TICKET_REPLY, reply.clone()).is_err());
+        reply["input"]["visibility"] = json!("PUBLIC");
+        reply["input"]["ticket_id"] = json!("other");
+        assert!(run(&mut p, CMD_TICKET_REPLY, reply.clone()).is_err());
+        reply["input"]["ticket_id"] = json!(id);
+        let sent = run(&mut p, CMD_TICKET_REPLY, reply).unwrap();
+        assert_eq!(sent["ticket"]["messages"][1]["body"], "follow up");
+        assert!(!sent.to_string().contains("private"));
         assert!(p.capabilities.is_empty());
     }
 
