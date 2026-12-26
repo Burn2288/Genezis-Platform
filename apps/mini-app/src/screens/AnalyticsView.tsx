@@ -18,11 +18,9 @@ import { AnalyticsCharts } from "../components/AnalyticsCharts";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 import {
   EmptyState,
-  ErrorState,
   LoadingState,
   OfflineLimitedBanner,
   ReadyStateBadge,
-  UnknownOutcomeBanner,
 } from "../components/StateViews";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n, type Locale } from "../i18n";
@@ -70,8 +68,8 @@ interface AnalyticsCopy {
   readonly periodLabels: Record<AnalyticsPeriodPreset, string>;
   readonly forbiddenTitle: string;
   readonly forbiddenBody: string;
-  readonly forbiddenHint: string;
-  readonly correlationIdLabel: string;
+  readonly loadError: string;
+  readonly retryBtn: string;
   readonly conflictTitle: string;
   readonly conflictBody: string;
   readonly conflictReloadBtn: string;
@@ -132,30 +130,26 @@ interface AnalyticsCopy {
 const COPY: Record<Locale, AnalyticsCopy> = {
   ru: {
     title: "Источники трафика и аналитика",
-    subtitle:
-      "Серверные агрегированные когорты и метрики атрибуции (CR-05.analytics.read.v1 + ANALYTICS projection) без персональных данных.",
+    subtitle: "Участники, анкеты и источники за выбранный период.",
     backBtn: "Назад",
-    refreshBtn: "Обновить снимок",
-    tenantLabel: "Проект (tenant)",
+    refreshBtn: "Обновить",
+    tenantLabel: "Проект",
     communityLabel: "Сообщество",
     allCommunitiesOption: "Все сообщества проекта",
-    periodLabel: "Период когорты",
+    periodLabel: "Период",
     periodLabels: {
       cohort_24h: "Последние 24 часа",
       last_7d: "Последние 7 дней",
       last_30d: "Последние 30 дней",
-      empty_past: "Пустое прошлое окно (2020-01-01)",
+      empty_past: "1 января 2020 г.",
     },
-    forbiddenTitle: "Доступ к аналитике запрещён сервером (403)",
-    forbiddenBody:
-      "Для просмотра агрегированной аналитики требуется явное серверное полномочие source.aggregate.read для выбранного проекта или сообщества.",
-    forbiddenHint:
-      "Метки ролей не выдают доступ автоматически. Данные скрыты полностью без частичной утечки.",
-    correlationIdLabel: "Correlation ID",
-    conflictTitle: "Снимок аналитики устарел (409 VERSION_CONFLICT)",
-    conflictBody:
-      "Во время постраничной загрузки изменился watermark аналитики или фильтры запроса. Перезагрузите актуальный снимок с первой страницы.",
-    conflictReloadBtn: "Перезагрузить снимок",
+    forbiddenTitle: "Нет доступа к аналитике",
+    forbiddenBody: "Выберите другой проект или запросите доступ у владельца.",
+    loadError: "Не удалось загрузить аналитику.",
+    retryBtn: "Повторить",
+    conflictTitle: "Данные изменились",
+    conflictBody: "Обновите список источников.",
+    conflictReloadBtn: "Обновить",
     watermarkTitle: "Метаданные и актуальность снимка",
     coverageStartLabel: "Начало окна (coverage_start)",
     asOfLabel: "Срез данных (as_of)",
@@ -170,20 +164,18 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     watermarkEpochLabel: "Эпоха watermark",
     deletedExcludedLabel: "Исключено по удалению (privacy)",
     emptyStateTitle: "Нет данных",
-    emptyStateBody:
-      "Нет данных для выбранного сообщества и окна времени: знаменатель когорты пуст.",
-    suppressedBannerTitle: "Применена политика приватности малых групп",
-    suppressedBannerBody:
-      "Часть агрегатов или групп источников скрыта политикой минимального размера группы и комплементарного подавления. Скрытые значения замаскированы и не отображаются числом.",
-    suppressedPolicyPrefix: "Порог min_group_size",
+    emptyStateBody: "Попробуйте выбрать другой период.",
+    suppressedBannerTitle: "Часть данных скрыта",
+    suppressedBannerBody: "Мы скрываем показатели малых групп для защиты участников.",
+    suppressedPolicyPrefix: "Минимальный размер группы",
     suppressedGroupsCountPrefix: "Скрыто групп",
     noData: "Нет данных",
     suppressedMask: "Скрыто политикой приватности",
     kpiSectionTitle: "Ключевые показатели когорты",
     kpiCompletionTitle: "Завершение анкеты",
-    kpiEligibleTitle: "Подходящих в когорте (eligible)",
-    kpiAnsweredTitle: "Завершивших анкету (answered)",
-    kpiUnknownTitle: "Ответ UNKNOWN",
+    kpiEligibleTitle: "Начали оформление",
+    kpiAnsweredTitle: "Заполненные анкеты",
+    kpiUnknownTitle: "Неизвестный источник",
     populationPrefix: "Популяция",
     denominatorPrefix: "Знаменатель",
     coverageSectionTitle: "Покрытие атрибуции и качество данных",
@@ -193,9 +185,8 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     coverageReentryTitle: "Подтверждённые повторные входы",
     excludedNonComparablePrefix: "Исключено несопоставимых пар",
     groupsSectionTitle: "Группы источников трафика",
-    groupsSectionSubtitle:
-      "Группировка сохраняет границы (form_id, form_version, choice_id, campaign_id, campaign_revision): версии v1 и v2 никогда не объединяются, UNKNOWN и OTHER разделены.",
-    groupsEmptyNotice: "Нет данных: в выбранном окне отсутствуют группы источников.",
+    groupsSectionSubtitle: "Ответы разделены по версиям анкет и кампаниям.",
+    groupsEmptyNotice: "За этот период нет данных об источниках.",
     formVersionPrefix: "Форма",
     campaignPrefix: "Кампания",
     noCampaignLabel: "без кампании",
@@ -209,35 +200,31 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     loadMoreBtn: "Загрузить следующую страницу",
     loadingMoreBtn: "Загрузка страницы…",
     announcedReady: "Аналитика источников трафика загружена.",
-    announcedForbidden: "Доступ к аналитике запрещён сервером.",
-    announcedConflict: "Снимок аналитики изменился; требуется перезагрузка.",
+    announcedForbidden: "Нет доступа к аналитике.",
+    announcedConflict: "Данные изменились. Обновите список.",
   },
   en: {
     title: "Traffic Sources & Analytics",
-    subtitle:
-      "Server-computed cohort aggregates and attribution coverage (CR-05.analytics.read.v1 + ANALYTICS projection) with zero PII.",
+    subtitle: "Members, forms and sources for the selected period.",
     backBtn: "Back",
-    refreshBtn: "Refresh snapshot",
-    tenantLabel: "Project (tenant)",
+    refreshBtn: "Refresh",
+    tenantLabel: "Project",
     communityLabel: "Community",
-    allCommunitiesOption: "All tenant communities",
-    periodLabel: "Cohort period",
+    allCommunitiesOption: "All project communities",
+    periodLabel: "Period",
     periodLabels: {
       cohort_24h: "Last 24 hours",
       last_7d: "Last 7 days",
       last_30d: "Last 30 days",
-      empty_past: "Empty past window (2020-01-01)",
+      empty_past: "1 January 2020",
     },
-    forbiddenTitle: "Analytics access denied by server (403)",
-    forbiddenBody:
-      "Viewing aggregate analytics requires an explicit live source.aggregate.read capability grant for the selected project or community.",
-    forbiddenHint:
-      "Role labels never grant analytics access implicitly. All metrics remain withheld with zero partial leakage.",
-    correlationIdLabel: "Correlation ID",
-    conflictTitle: "Analytics snapshot changed (409 VERSION_CONFLICT)",
-    conflictBody:
-      "The analytics watermark or query filter changed while paginating. Reload a fresh live snapshot from page 1.",
-    conflictReloadBtn: "Reload snapshot",
+    forbiddenTitle: "No access to analytics",
+    forbiddenBody: "Choose another project or ask the owner for access.",
+    loadError: "Could not load analytics.",
+    retryBtn: "Retry",
+    conflictTitle: "Data has changed",
+    conflictBody: "Refresh the source list.",
+    conflictReloadBtn: "Refresh",
     watermarkTitle: "Snapshot Watermarks & Freshness",
     coverageStartLabel: "Window start (coverage_start)",
     asOfLabel: "Snapshot as_of",
@@ -252,20 +239,18 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     watermarkEpochLabel: "Watermark epoch",
     deletedExcludedLabel: "Excluded by privacy deletion",
     emptyStateTitle: "No data",
-    emptyStateBody:
-      "No data for the selected community and window: the cohort denominator is empty.",
-    suppressedBannerTitle: "Small-group privacy suppression active",
-    suppressedBannerBody:
-      "One or more aggregate slices or source groups are masked by minimum group size and complement suppression. Masked values are withheld rather than displayed numerically.",
-    suppressedPolicyPrefix: "min_group_size threshold",
+    emptyStateBody: "Try another period.",
+    suppressedBannerTitle: "Some data is hidden",
+    suppressedBannerBody: "Small group statistics are hidden to protect members.",
+    suppressedPolicyPrefix: "Minimum group size",
     suppressedGroupsCountPrefix: "Suppressed groups",
     noData: "No data",
     suppressedMask: "Hidden by privacy policy",
     kpiSectionTitle: "Cohort Key Metrics",
     kpiCompletionTitle: "Completion Rate",
-    kpiEligibleTitle: "Eligible Cohort",
-    kpiAnsweredTitle: "Answered Submissions",
-    kpiUnknownTitle: "UNKNOWN Answers",
+    kpiEligibleTitle: "Started",
+    kpiAnsweredTitle: "Completed forms",
+    kpiUnknownTitle: "Unknown source",
     populationPrefix: "Population",
     denominatorPrefix: "Denominator",
     coverageSectionTitle: "Attribution Coverage & Data Quality",
@@ -275,9 +260,8 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     coverageReentryTitle: "Confirmed Reentry Rate",
     excludedNonComparablePrefix: "Excluded non-comparable pairs",
     groupsSectionTitle: "Traffic Source Groups",
-    groupsSectionSubtitle:
-      "Grouping preserves (form_id, form_version, choice_id, campaign_id, campaign_revision): v1 and v2 are never collapsed, and UNKNOWN / OTHER stay distinct.",
-    groupsEmptyNotice: "No data: no source groups exist in this window.",
+    groupsSectionSubtitle: "Answers are grouped by form version and campaign.",
+    groupsEmptyNotice: "No source data for this period.",
     formVersionPrefix: "Form",
     campaignPrefix: "Campaign",
     noCampaignLabel: "no campaign",
@@ -291,8 +275,8 @@ const COPY: Record<Locale, AnalyticsCopy> = {
     loadMoreBtn: "Load next page",
     loadingMoreBtn: "Loading next page…",
     announcedReady: "Traffic sources analytics loaded.",
-    announcedForbidden: "Analytics access denied by server.",
-    announcedConflict: "Analytics snapshot changed; reload required.",
+    announcedForbidden: "No access to analytics.",
+    announcedConflict: "Data has changed. Refresh the list.",
   },
 };
 
@@ -336,22 +320,64 @@ export function AnalyticsView(props: AnalyticsViewProps) {
   const home = useHome();
   const session = useSession();
   const en = useI18n().locale === "en";
-  if (!session.operatorUI) return <LegacyAnalytics {...props} />;
+  const copy = COPY[en ? "en" : "ru"];
   const project = home.activeProject;
-  if (!session.authenticated || !session.subjectId || home.homeContext?.subject_id !== session.subjectId ||
-      home.isOffline || home.lastError || home.viewState !== "READY" || project?.state !== "ACTIVE" ||
-      !project.project_id || project.project_id !== home.activeProjectId ||
-      !project.community_id || project.community_id !== home.activeCommunityId ||
-      project.community_id !== home.homeRead?.community_id ||
-      !(home.hasPermittedAction("source.aggregate.read") || home.hasPermittedAction("CR-05.analytics.read.v1"))) {
-    return <p role="status">{en ? "Analytics unavailable for this community." : "Аналитика сообщества недоступна."}</p>;
+  const context = home.homeContext;
+  const notice = (message: string, retry = false, denied = false) => (
+    <section className="card stack-sm" data-testid={denied ? "analytics-forbidden-state" : "analytics-notice"}>
+      <h1 data-route-heading="true" tabIndex={-1}>{denied ? copy.forbiddenTitle : copy.title}</h1>
+      <p role={retry || denied ? "alert" : "status"}>{message}</p>
+      <div className="row-wrap">
+        {retry && <button type="button" className="btn" onClick={() => void home.refreshHome()}>{copy.retryBtn}</button>}
+        {props.onBack && <button type="button" className="btn btn-ghost" onClick={props.onBack}>{copy.backBtn}</button>}
+      </div>
+    </section>
+  );
+  if (!session.authenticated || !session.subjectId) {
+    return notice(en ? "Sign in to view analytics." : "Войдите, чтобы посмотреть аналитику.");
   }
-  return <CommunityAnalytics key={JSON.stringify([session.sessionKey, project.project_id, project.community_id, en])}
+  if (home.isOffline || home.viewState === "OFFLINE_LIMITED") {
+    return notice(en ? "Check your connection." : "Проверьте подключение к сети.", true);
+  }
+  if (home.viewState === "LOADING") {
+    return notice(en ? "Loading project…" : "Загружаем проект…");
+  }
+  if (home.lastError && isForbiddenError(home.lastError)) return notice(copy.forbiddenBody, false, true);
+  if (home.lastError || home.viewState === "ERROR" || home.viewState === "UNKNOWN") {
+    return notice(copy.loadError, true);
+  }
+  if (home.viewState !== "READY" || !home.activeProjectId || !project) {
+    return notice(en ? "Select a project to view analytics." : "Выберите проект для просмотра аналитики.");
+  }
+  if (context?.subject_id !== session.subjectId || project.project_id !== home.activeProjectId ||
+      (context.active_project_id && context.active_project_id !== project.project_id)) {
+    return notice(copy.loadError, true);
+  }
+  if (project.state !== "ACTIVE") {
+    return notice(en ? "Select an active project." : "Выберите активный проект.");
+  }
+
+  // Remount before rendering any snapshot or cursor from a different scope.
+  const scope = JSON.stringify([session.sessionKey, session.subjectId, project.project_id, home.activeCommunityId]);
+  if (!session.operatorUI) {
+    return <LegacyAnalytics key={scope} {...props} tenantId={project.project_id} />;
+  }
+  if (!project.community_id || !home.activeCommunityId) {
+    return notice(en ? "Select a community in this project." : "Выберите сообщество в этом проекте.");
+  }
+  if (project.community_id !== home.activeCommunityId || project.community_id !== home.homeRead?.community_id ||
+      (context.active_community_id && context.active_community_id !== project.community_id)) {
+    return notice(copy.loadError, true);
+  }
+  if (!(home.hasPermittedAction("source.aggregate.read") || home.hasPermittedAction("CR-05.analytics.read.v1"))) {
+    return notice(copy.forbiddenBody, false, true);
+  }
+  return <CommunityAnalytics key={scope}
     tenantId={project.project_id} communityId={project.community_id} name={home.homeRead.name}
     en={en} onBack={props.onBack} />;
 }
 
-function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
+function LegacyAnalytics({ onBack, tenantId }: AnalyticsViewProps & { tenantId: string }) {
   const home = useHome();
   const session = useSession();
   const preferences = usePreferences();
@@ -360,12 +386,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
 
   const activeLocale: Locale = i18n.locale;
   const copy = useMemo(() => COPY[activeLocale], [activeLocale]);
-  const tenantId =
-    home.activeProjectId ??
-    home.activeProject?.project_id ??
-    session.defaultTenantId ??
-    "proj-alpha";
-
   const [communityId, setCommunityId] = useState<string>("");
   const [period, setPeriod] = useState<AnalyticsPeriodPreset>("cohort_24h");
   const [phase, setPhase] = useState<AnalyticsLoadPhase>(() =>
@@ -378,8 +398,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
   const [pinnedWindow, setPinnedWindow] = useState<AnalyticsWindow | null>(null);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [conflictError, setConflictError] = useState<ApiError | null>(null);
-  const [lastError, setLastError] = useState<ApiError | null>(null);
-  const [lastCorrelationId, setLastCorrelationId] = useState<string | null>(null);
 
   const loadSeqRef = useRef<number>(0);
   const serverReadAtMsRef = useRef<number | null>(null);
@@ -391,8 +409,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
   copyRef.current = copy;
   const loadingTextRef = useRef(i18n.t.a11y.loadingData);
   loadingTextRef.current = i18n.t.a11y.loadingData;
-  const translateErrRef = useRef(i18n.translateErrorCode);
-  translateErrRef.current = i18n.translateErrorCode;
   const handleUnauthRef = useRef(session.handleUnauthenticated);
   handleUnauthRef.current = session.handleUnauthenticated;
 
@@ -411,8 +427,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
     loadSeqRef.current = seq;
 
     clearAnalyticsData();
-    setLastError(null);
-    setLastCorrelationId(null);
 
     if (
       home.isOffline ||
@@ -440,6 +454,12 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
         return;
       }
 
+      const data = bundle.projection;
+      if (data.tenant_id !== tenantId || data.community_id !== (communityId || null) ||
+          data.coverage_start !== win.from || data.coverage_end !== win.to || data.as_of !== win.as_of ||
+          bundle.read.coverage_start !== win.from || (bundle.read.as_of && bundle.read.as_of !== win.as_of)) {
+        throw new Error("Analytics scope mismatch");
+      }
       const parsedReadAt = Date.parse(bundle.read.read_at ?? bundle.projection.read_at);
       if (Number.isFinite(parsedReadAt)) {
         serverReadAtMsRef.current = parsedReadAt;
@@ -461,7 +481,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
         to: win.to,
         as_of: bundle.read.as_of ?? bundle.projection.as_of ?? win.as_of,
       });
-      setLastCorrelationId(bundle.readCorrelationId || bundle.projectionCorrelationId || null);
       setPhase("READY");
       announceRef.current(copyRef.current.announcedReady, "polite");
     } catch (rawErr: unknown) {
@@ -470,8 +489,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
       }
       const apiErr = normalizeAnalyticsError(rawErr);
       clearAnalyticsData();
-      setLastError(apiErr);
-      setLastCorrelationId(apiErr.correlation_id ?? null);
 
       if (isUnauthenticatedError(apiErr)) {
         setPhase("ERROR");
@@ -492,13 +509,20 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
         return;
       }
       setPhase("ERROR");
-      announceRef.current(translateErrRef.current(apiErr.code), "assertive");
+      announceRef.current(copyRef.current.loadError, "assertive");
     }
   }, [clearAnalyticsData, communityId, home.isOffline, period, tenantId]);
 
   useEffect(() => {
     void loadFreshSnapshot();
+    return () => { loadSeqRef.current += 1; };
   }, [loadFreshSnapshot, activeLocale, session.authenticated]);
+
+  function resetFilters() {
+    loadSeqRef.current += 1;
+    clearAnalyticsData();
+    setPhase("LOADING");
+  }
 
   const handleLoadMoreGroups = useCallback(async () => {
     if (!nextCursor || !pinnedWindow || loadingMore) {
@@ -521,23 +545,26 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
         return;
       }
 
+      if (nextEnv.result.coverage_start !== pinnedWindow.from ||
+          (nextEnv.result.as_of && nextEnv.result.as_of !== pinnedWindow.as_of)) {
+        throw new Error("Analytics page mismatch");
+      }
       const moreGroups = nextEnv.result.source_groups ?? [];
       setSourceGroups((prev) => [...prev, ...moreGroups]);
       setNextCursor(nextEnv.result.next_cursor ?? null);
-      setLastCorrelationId(nextEnv.correlation_id || lastCorrelationId);
     } catch (rawErr: unknown) {
       if (loadSeqRef.current !== seq) {
         return;
       }
       const apiErr = normalizeAnalyticsError(rawErr);
       if (isUnauthenticatedError(apiErr)) {
+        clearAnalyticsData();
+        setPhase("ERROR");
         handleUnauthRef.current();
         return;
       }
       if (isForbiddenError(apiErr)) {
         clearAnalyticsData();
-        setLastError(apiErr);
-        setLastCorrelationId(apiErr.correlation_id ?? null);
         setPhase("FORBIDDEN");
         announceRef.current(copyRef.current.announcedForbidden, "assertive");
         return;
@@ -548,8 +575,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
         announceRef.current(copyRef.current.announcedConflict, "assertive");
         return;
       }
-      setLastError(apiErr);
-      setLastCorrelationId(apiErr.correlation_id ?? null);
       if (apiErr.offline || apiErr.code === "NETWORK_OFFLINE") {
         setPhase("OFFLINE_LIMITED");
       } else {
@@ -563,7 +588,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
   }, [
     clearAnalyticsData,
     communityId,
-    lastCorrelationId,
     loadingMore,
     nextCursor,
     pinnedWindow,
@@ -657,9 +681,6 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
           </div>
           <div className="row-wrap">
             {phase === "READY" && <ReadyStateBadge />}
-            {phase === "FORBIDDEN" && (
-              <StatusBadge tone="danger" label="403 FORBIDDEN" />
-            )}
           </div>
         </div>
 
@@ -685,7 +706,7 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
               data-testid="analytics-community-select"
               value={communityId}
               disabled={phase === "LOADING"}
-              onChange={(ev) => setCommunityId(ev.target.value)}
+              onChange={(ev) => { resetFilters(); setCommunityId(ev.target.value); }}
               style={{ minHeight: "44px" }}
             >
               {COMMUNITY_OPTIONS.map((opt) => (
@@ -706,7 +727,7 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
               data-testid="analytics-period-select"
               value={period}
               disabled={phase === "LOADING"}
-              onChange={(ev) => setPeriod(ev.target.value as AnalyticsPeriodPreset)}
+              onChange={(ev) => { resetFilters(); setPeriod(ev.target.value as AnalyticsPeriodPreset); }}
               style={{ minHeight: "44px" }}
             >
               {PERIOD_OPTIONS.map((preset) => (
@@ -765,41 +786,17 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
           aria-live="assertive"
           style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
         >
-          <div className="row-between">
-            <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.forbiddenTitle}</h2>
-            <StatusBadge tone="danger" label={lastError?.code ?? "FORBIDDEN"} />
-          </div>
-          <p style={{ margin: 0, fontWeight: 500 }}>{copy.forbiddenBody}</p>
-          <p className="text-muted text-sm" style={{ margin: 0 }}>
-            {copy.forbiddenHint}
-          </p>
-          {lastCorrelationId && (
-            <p className="text-xs text-muted" style={{ margin: 0 }}>
-              {copy.correlationIdLabel}:{" "}
-              <code className="mono-id">{lastCorrelationId}</code>
-            </p>
-          )}
+          <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.forbiddenTitle}</h2>
+          <p style={{ margin: 0 }}>{copy.forbiddenBody}</p>
         </section>
       )}
 
-      {phase === "UNKNOWN" && (
-        <div data-testid="analytics-error-state" style={{ minWidth: 0 }}>
-          <UnknownOutcomeBanner
-            operationLabel={copy.title}
-            correlationId={lastCorrelationId}
-            onCheckState={() => void loadFreshSnapshot()}
-          />
-        </div>
-      )}
-
-      {phase === "ERROR" && lastError && (
-        <div data-testid="analytics-error-state" style={{ minWidth: 0 }}>
-          <ErrorState
-            code={lastError.code}
-            correlationId={lastCorrelationId}
-            retryable={true}
-            onRetry={() => void loadFreshSnapshot()}
-          />
+      {(phase === "UNKNOWN" || phase === "ERROR") && (
+        <div className="card stack-sm" role="alert" data-testid="analytics-error-state">
+          <p>{copy.loadError}</p>
+          <button type="button" className="btn touch-target" onClick={() => void loadFreshSnapshot()}>
+            {copy.retryBtn}
+          </button>
         </div>
       )}
 
@@ -816,17 +813,10 @@ function LegacyAnalytics({ onBack }: AnalyticsViewProps) {
             >
               <div className="row-between">
                 <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.conflictTitle}</h2>
-                <StatusBadge tone="warn" label="409 VERSION_CONFLICT" />
               </div>
               <p className="text-sm" style={{ margin: 0 }}>
                 {copy.conflictBody}
               </p>
-              {conflictError.correlation_id && (
-                <p className="text-xs text-muted" style={{ margin: 0 }}>
-                  {copy.correlationIdLabel}:{" "}
-                  <code className="mono-id">{conflictError.correlation_id}</code>
-                </p>
-              )}
               <div>
                 <button
                   type="button"
