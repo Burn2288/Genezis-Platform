@@ -40,7 +40,7 @@ export function ApplicantForm({ projectId, communityId, locale }: Props) {
 
 function Application({ projectId, communityId, locale }: Props) {
   const ru = locale === "ru";
-  const [self, setSelf] = useState<OnboardingSelfProjection>();
+  const [self, setSelf] = useState<OnboardingSelfProjection & { decision_telegram_observation?: string }>();
   const [form, setForm] = useState<FormReadResult>();
   const [choice, select] = useState("");
   const [other, edit] = useState("");
@@ -142,9 +142,28 @@ function Application({ projectId, communityId, locale }: Props) {
 
   const parsed = form && parseFormText(form.rules_text);
   const locked = busy || !!error || self?.state !== "IN_PROGRESS";
+  const submitted = self?.state === "SUBMITTED";
+  const presence = self?.decision_telegram_observation;
+  const fields = form && self && <>
+      <h2>{parsed?.heading || (ru ? "Анкета вступления" : "Application form")}</h2>
+      <small>{ru ? "Версия анкеты" : "Form version"} {form.version} · {ru ? "Правила" : "Rules"} {self.rules_version}</small>
+      {parsed?.intro && <p>{parsed.intro}</p>}
+      <p style={{ whiteSpace: "pre-wrap" }}>{parsed?.rules_body || form.rules_text}</p>
+  </>;
   return <section className="at-box at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-    <h2>{parsed?.heading || (ru ? "Анкета вступления" : "Application form")}</h2>
-    {self && <p role="status">{states[self.state][ru ? 0 : 1]}
+    {!form && <h2>{ru ? "Анкета вступления" : "Application form"}</h2>}
+    {submitted && !error && <div role="status">
+      <strong>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
+        (ru ? "Обновите статус, чтобы узнать решение." : "Refresh to see the decision.")}</strong>
+      {self.decision_state === "APPROVED" && <p>{presence === "PRESENT"
+        ? (ru ? "Участие в группе подтверждено." : "Group membership confirmed.")
+        : presence === "ABSENT"
+          ? (ru ? "По последним данным Telegram, вы вне группы. Откройте ссылку для вступления."
+            : "Telegram last reported you outside the group. Open the group invite link.")
+          : (ru ? "Участие можно проверить в самой группе Telegram. Если вы уже в группе, повторная заявка не нужна."
+            : "Check membership in the Telegram group. If you’ve joined, there’s no need to reapply.")}</p>}
+    </div>}
+    {self && !submitted && <p role="status">{states[self.state][ru ? 0 : 1]}
       {saved && (ru ? " · Сохранено" : " · Saved")}</p>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">{ru ? "Проверяем данные…" : "Checking…"}</p>}
@@ -152,10 +171,21 @@ function Application({ projectId, communityId, locale }: Props) {
       <button type="button" disabled={busy || !!error} onClick={() => void run("start")}>
         {ru ? "Начать заполнение" : "Start application"}
       </button>}
+    {submitted && !error && self.decision_state === "APPROVED" && (
+      <details className="at-profile-details" onToggle={e => toggleSupport(e.currentTarget.open)}>
+        <summary>{ru ? "Поддержка сообщества" : "Community support"}</summary>
+        {showSupport && <MemberTickets projectId={projectId} communityId={communityId} locale={locale} />}
+      </details>
+    )}
     {form && self && <>
-      <small>{ru ? "Версия анкеты" : "Form version"} {form.version} · {ru ? "Правила" : "Rules"} {self.rules_version}</small>
-      {parsed?.intro && <p>{parsed.intro}</p>}
-      <p style={{ whiteSpace: "pre-wrap" }}>{parsed?.rules_body || form.rules_text}</p>
+      {submitted ? <details className="at-profile-details">
+        <summary>{ru ? "Правила и отправленная анкета" : "Rules and submitted application"}</summary>
+        {fields}
+        <strong>{parsed?.question || (ru ? "Ваш ответ" : "Your answer")}</strong>
+        <p>{selected ? (custom ? other : selected.label) : (ru ? "Ответ недоступен" : "Answer unavailable")}</p>
+        {accepted && <small>{ru ? "Правила приняты" : "Rules accepted"}</small>}
+      </details> : <>
+      {fields}
       <fieldset className="stack-sm" disabled={locked} style={{ minWidth: 0 }}
         onChange={() => setSaved(false)}>
         <legend>{parsed?.question || (ru ? "Выберите ответ" : "Choose an answer")}</legend>
@@ -178,22 +208,10 @@ function Application({ projectId, communityId, locale }: Props) {
           {ru ? "Отправить анкету" : "Submit application"}
         </button>
       </>}
-      {self.state === "SUBMITTED" && <div role="status">
-        <p>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
-          (ru ? "Обновите статус, чтобы узнать решение." : "Refresh to see the decision.")}</p>
-        {self.decision_state === "APPROVED" && <p>{self.membership_observation === "PRESENT"
-          ? (ru ? "Участие в группе подтверждено." : "Group membership confirmed.")
-          : (ru ? "Вступление в группу пока не подтверждено." : "Group membership is still unconfirmed.")}</p>}
-      </div>}
+      </>}
     </>}
     <button type="button" disabled={busy} onClick={() => void run("read")}>
       {ru ? "Обновить статус" : "Refresh status"}
     </button>
-    {!error && self?.state === "SUBMITTED" && self.decision_state === "APPROVED" && (
-      <details className="at-profile-details" onToggle={e => toggleSupport(e.currentTarget.open)}>
-        <summary>{ru ? "Поддержка сообщества" : "Community support"}</summary>
-        {showSupport && <MemberTickets projectId={projectId} communityId={communityId} locale={locale} />}
-      </details>
-    )}
   </section>;
 }
