@@ -102,6 +102,19 @@ enum LifecycleStore<'a> {
     Device(&'a mut crate::mfa::MfaState, &'a crate::mfa::shared::VerifiedActor, crate::mfa::step_up::IntentBinding),
 }
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_growth_error(error: crate::core_ops::portal::model::PortalError) -> RuleEditorError {
+    if error.status == 403 && error.code == "QUOTA_EXCEEDED" {
+        // Do not forward quota counters or field errors.
+        RuleEditorError {
+            code: "QUOTA_EXCEEDED",
+            ..RuleEditorError::forbidden("QUOTA_EXCEEDED")
+        }
+    } else {
+        RuleEditorError::forbidden("FT_RULE_QUOTA_EXCEEDED")
+    }
+}
+
 fn execute_rule_lifecycle(
     op: LifecycleOp,
     store: LifecycleStore<'_>,
@@ -293,7 +306,7 @@ fn execute_rule_lifecycle(
             if op != LifecycleOp::Disable {
                 use crate::core_ops::portal::plans::ft::{Growth, check_growth};
                 check_growth(state, &tenant_id, ctx.now_secs, Growth::Publish(&req.input.rule_id))
-                    .map_err(|_| RuleEditorError::forbidden("FT_RULE_QUOTA_EXCEEDED"))?;
+                    .map_err(ft_growth_error)?;
             }
             let denied = || RuleEditorError::step_up_required("FT_RULE_PROOF_REQUIRED");
             let proof = req.security_references.as_ref()
@@ -586,6 +599,20 @@ mod tests {
         },
     };
     use std::collections::BTreeMap;
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn ft_rule_growth_forwards_only_quota_code_without_counters() {
+        use crate::core_ops::portal::model::PortalError;
+
+        let quota = ft_growth_error(PortalError::quota_exceeded(0, 2, 2));
+        assert_eq!((quota.status, quota.code), (403, "QUOTA_EXCEEDED"));
+        assert!(quota.field_errors.is_empty() && !quota.retryable);
+        let fallback = RuleEditorError::forbidden("FT_RULE_QUOTA_EXCEEDED");
+        assert_eq!(ft_growth_error(PortalError::forbidden("QUOTA_EXCEEDED")), fallback);
+        let conflict = PortalError::with_code(409, "QUOTA_EXCEEDED", "OTHER", false);
+        assert_eq!(ft_growth_error(conflict), fallback);
+    }
 
     const TEST_SESSION_ID: &str = "sess-s5-dev34";
     const DRAFT_RULE_ID: &str = "rule-alpha-draft-test";
