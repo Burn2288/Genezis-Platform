@@ -289,6 +289,7 @@ enum Command {
     AcceptApplicant { code: String },
     MyApplications {},
     Application { project_id: String, command: String, request: Value },
+    MemberTicket { project_id: String, command: String, request: Value },
     CreateSpace {
         project_id: String,
         name: String,
@@ -539,7 +540,8 @@ fn apply(
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
-        | Command::MyApplications {} | Command::Application { .. } => return Err(DENIED),
+        | Command::MyApplications {} | Command::Application { .. }
+        | Command::MemberTicket { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
@@ -669,8 +671,34 @@ pub(crate) async fn execute(
     current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
     let now = clock.value().timestamp();
     let applicant_request = matches!(&cmd, Command::InviteApplicant { .. }
-        | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. });
-    let (mut result, op) = if applicant_request {
+        | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. }
+        | Command::MemberTicket { .. });
+    let (mut result, op) = if let Command::MemberTicket { project_id, command, request } = cmd {
+        if environment != "pilot" { return Err(DENIED); }
+        let subject = current.subject_id();
+        let audience = &current.record().audience;
+        let community = applicant::ticket_scope(&locked.state, subject, audience, &project_id, now)?;
+        // This child is never linked to the owner's workspace or sent to the client.
+        let id = uow.issue_ft_project(&current, &project_id).await.map_err(|_| DENIED)?;
+        let actor = uow.ft_project_actor(&current, &project_id, &id).await.map_err(|_| DENIED)?;
+        let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+        current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+        if actor.subject_id() != subject || actor.session_id() != id
+            || actor.tenant_id() != Some(project_id.as_str()) || actor.audience() != audience
+            || actor.scope_kind() != SessionScopeKind::Tenant || actor.purpose() != SessionPurpose::Standard
+            || !actor.matches_uow(&uow) || actor.ensure_current(clock.value()).is_err()
+            || actor.not_after() > current.record().expires_at
+        {
+            return Err(DENIED);
+        }
+        crate::authority::policy::authorize(&locked.state.authority, &actor, &uow,
+            crate::authority::model::Action::TicketSelf,
+            &crate::authority::model::Scope::Project { project_id }, clock.value()).map_err(|_| DENIED)?;
+        let result = super::portal::support::member_action(
+            &mut locked.state, &actor, &uow, &clock, &community, &command, &request,
+        ).map_err(|_| DENIED)?;
+        (result, Some("ft.projects.member_ticket.v1"))
+    } else if applicant_request {
         let audience = &current.record().audience;
         if let Command::InviteApplicant { project_id, .. } = &cmd {
             let link = refresh_link(&locked.state, current.session_id(), current.subject_id(),
