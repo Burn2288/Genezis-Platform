@@ -167,7 +167,7 @@ fn lookup_plan_checked(
 
 // Only transitions that open or extend work reserve the resource.
 // Never shorten a saved grace period to make a legacy plan runnable.
-fn require_ft_window(
+pub(super) fn require_ft_window(
     migration: &MigrationState,
     plan: &MigrationPlanRecord,
     now: i64,

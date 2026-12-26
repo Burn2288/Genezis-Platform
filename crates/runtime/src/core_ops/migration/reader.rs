@@ -124,7 +124,7 @@ fn next_actions_for_plan(
         let mut actions = Vec::new();
         match plan.state {
             MigrationPlanState::Draft => {
-                return if now_secs < plan.deadline_at {
+                return if super::lifecycle::require_ft_window(migration, plan, now_secs).is_ok() {
                     vec!["ACTIVATE", "CANCEL"]
                 } else {
                     vec!["CANCEL"]
@@ -132,7 +132,7 @@ fn next_actions_for_plan(
             }
             MigrationPlanState::Running => actions.push("PAUSE"),
             MigrationPlanState::Paused => {
-                if now_secs < plan.deadline_at {
+                if super::lifecycle::require_ft_window(migration, plan, now_secs).is_ok() {
                     actions.push("RESUME");
                 }
             }
@@ -413,7 +413,10 @@ pub fn handle_migration_read(
                 }
                 PreviewForIntent::Resume => plan.state == MigrationPlanState::Paused,
             };
-            if !transition_allowed {
+            if !transition_allowed || (tenant_id.starts_with("ft-project-")
+                && !next_actions_for_plan(&plan, migration, entry, ctx.now_secs)
+                    .contains(&intent.as_str()))
+            {
                 return Err(MigrationError::invalid_state(
                     "PREVIEW_TRANSITION_NOT_ALLOWED",
                 ));
@@ -1224,6 +1227,8 @@ mod tests {
         let mut plan = migration.plans["mig-alpha-1"].clone();
         plan.tenant_id = "ft-project-test".into();
         plan.enforcement_authorized = false;
+        plan.grace_until = plan.notice_at + 14 * 86_400;
+        plan.deadline_at = plan.grace_until + 3600;
         let deadline = plan.deadline_at;
         let actions = |plan: &MigrationPlanRecord, now| {
             next_actions_for_plan(plan, &migration, &entry, now)
@@ -1237,7 +1242,12 @@ mod tests {
             (MigrationPlanState::Paused, "RESUME"),
         ] {
             plan.state = state;
-            assert_eq!(actions(&plan, deadline - 1), vec![action, "CANCEL"]);
+            assert_eq!(actions(&plan, plan.notice_at - 1), vec![action, "CANCEL"]);
+            if action == "ACTIVATE" {
+                assert_eq!(actions(&plan, plan.notice_at + 1), vec!["CANCEL"]);
+            } else {
+                assert_eq!(actions(&plan, deadline - 1), vec![action, "CANCEL"]);
+            }
             assert_eq!(actions(&plan, deadline), vec!["CANCEL"]);
             assert_eq!(actions(&plan, deadline + 1), vec!["CANCEL"]);
         }
