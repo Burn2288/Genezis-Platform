@@ -31,7 +31,7 @@ pub(super) enum Workspace {
 #[serde(tag="kind", rename_all="snake_case", deny_unknown_fields)]
 pub(super) enum RevokePhase {
     Confirm {},
-    Prove { challenge_id: String, credential: String },
+    Prove { challenge_id: String, credential: management_ops::FirstOwnerCredential },
     Apply {},
 }
 
@@ -152,7 +152,7 @@ impl BrowserSessionService {
                 let (op, step) = match phase {
                     RevokePhase::Confirm {} => ("ft.transfer.revoke.confirm.v1", TransferRevoke::Confirm),
                     RevokePhase::Prove { challenge_id, credential } => ("ft.transfer.revoke.prove.v1",
-                        TransferRevoke::Prove { challenge_id, credential }),
+                        TransferRevoke::Prove { challenge_id, credential: credential.as_credential() }),
                     RevokePhase::Apply {} => ("CR-14.assurance.approval.revoke.v1",
                         TransferRevoke::Apply { receipt: &receipt, correlation_id: corr }),
                 };

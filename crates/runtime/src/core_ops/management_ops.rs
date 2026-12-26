@@ -8317,6 +8317,9 @@ pub(crate) fn handle_live_binding_activate(
 #[derive(Deserialize)]
 #[serde(transparent)]
 pub(crate) struct FirstOwnerCredential(String);
+impl FirstOwnerCredential {
+    pub(super) fn as_credential(&self) -> &str { &self.0 }
+}
 impl Drop for FirstOwnerCredential {
     fn drop(&mut self) {
         zeroize_string(&mut self.0);
