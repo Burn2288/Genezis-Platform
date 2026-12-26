@@ -785,6 +785,7 @@ pub(super) fn attach_matches(
             let plan = ledger.plans.get(plan_id)?;
             let ev = ledger.evaluations.get(&plan.evaluation_id)?;
             let mut warnings = Vec::new();
+            let mut warning_blockers = Vec::new();
             for (ordinal, item_id) in plan.item_ids.iter().enumerate() {
                 let item = ledger.items.get(item_id)?;
                 if item.id != *item_id || item.plan_id != plan.id || item.resource_id != resource
@@ -799,8 +800,12 @@ pub(super) fn attach_matches(
                         outbox, &crate::rule_automation::bridge::plan_request(ev, item),
                         &ev.initiator, link,
                     ));
-                // Even CONFIRMED can be a synthetic operation. The live adapter
-                // has no automation.warn route or member message receipt.
+                // Expose a blocker only after checking the full authorized link.
+                let blocker = status.and_then(|_| {
+                    let link = item.outbox.as_ref()?;
+                    crate::effect_outbox::runner::warning_blocker(outbox, &link.operation_id).ok()?
+                });
+                warning_blockers.push(blocker);
                 warnings.push(status);
             }
             let utc = chrono::DateTime::<chrono::Utc>::from_timestamp(at, 0)?;
@@ -810,6 +815,7 @@ pub(super) fn attach_matches(
                 "planned_actions": count,
                 "fact_kind": kind,
                 "warning_operations": warnings,
+                "warning_blockers": warning_blockers,
             }))
         }).collect());
     }

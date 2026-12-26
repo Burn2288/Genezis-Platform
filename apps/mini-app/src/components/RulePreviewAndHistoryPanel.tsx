@@ -749,8 +749,8 @@ const warningStates = {
   EXPIRED: ["Срок истёк", "Expired"],
 } as const;
 
-function WarningOperations({ count, states, ru }: {
-  count: number; states?: readonly (string | null)[]; ru: boolean;
+function WarningOperations({ count, states, blockers, ru }: {
+  count: number; states?: readonly (string | null)[]; blockers?: readonly (string | null)[]; ru: boolean;
 }) {
   if (!count) return null;
   const valid = Array.isArray(states) && states.length === count && count <= 8;
@@ -760,9 +760,14 @@ function WarningOperations({ count, states, ru }: {
     {valid ? states.map((state, index) => <div key={index}>
       {index + 1} · {typeof state === "string" && Object.prototype.hasOwnProperty.call(warningStates, state)
         ? warningStates[state as keyof typeof warningStates][ru ? 0 : 1] : unavailable}
+      {state === "QUEUED" && Array.isArray(blockers) && blockers.length === count &&
+        blockers[index] === "WARN_DELIVERY_INTENT_MISSING" && <small role="status">
+          {ru ? " Отправка заблокирована. В задании нет разрешённого адреса и утверждённого текста."
+            : " Sending blocked. The operation has no authorized destination or approved text."}
+        </small>}
     </div>) : <div>{unavailable}</div>}
-    <small>{ru ? "Показан статус в очереди. Канал отправки не подключён, доставка не подтверждена."
-      : "Outbox status only. The sender is not connected and delivery is unconfirmed."}</small>
+    <small>{ru ? "Статус операции не подтверждает доставку участнику."
+      : "Operation status does not confirm delivery to the member."}</small>
   </div>;
 }
 
@@ -793,7 +798,7 @@ function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolea
           {rows.map((item, index) => <li key={index} data-testid="match-entry">
             <strong>v{item.version}</strong> · <time dateTime={item.at}>{item.at}</time>
             <div>{ru ? "Запланировано действий" : "Planned actions"} · {item.planned_actions}</div>
-            <WarningOperations ru={ru} states={item.warning_operations}
+            <WarningOperations ru={ru} states={item.warning_operations} blockers={item.warning_blockers}
               count={published.find(v => v.version === item.version)?.spec.actions.filter(a => a.type === "warn").length ?? 0} />
             <details data-testid="review-match">
               <summary>{ru ? "Пересмотреть возможное ложное срабатывание" : "Review a possible false positive"}</summary>
