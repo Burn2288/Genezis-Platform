@@ -184,6 +184,24 @@ pub(crate) fn resolve_source(
     {
         return Err(MfaError::Denied);
     }
+    // Recheck the exact editor publication both on reservation and on
+    // settlement. A cached execution copy cannot authorize an old rule.
+    if ad.is_live() && rule.spec.actions.iter().any(|a| matches!(a, RuleAction::Warn)) {
+        use crate::core_ops::rule_editor::model::RuleEditorCapability::{RuleRead, RulePublish};
+        if ![RuleRead, RulePublish].into_iter().all(|cap|
+            s.rule_editor.has_capability(project, a.subject_id(), cap))
+        {
+            return Err(MfaError::Denied);
+        }
+        let published = s.rule_editor.rules.get(rule_id)
+            .and_then(|r| r.published_version).ok_or(MfaError::Denied)?;
+        let current = rules_service::published_warning(
+            s, project, trusted.resource_id(), rule_id, published,
+        )?;
+        if current != rule.spec || &current.version != version {
+            return Err(MfaError::Denied);
+        }
+    }
     let source = s
         .event_inbox
         .records

@@ -1880,6 +1880,95 @@ impl DurableWorkerService {
     }
     /// Genuine bounded polling producer. Every network operation follows a real
     /// commit; every later phase reauthenticates and resolves the sealed batch.
+    // A browser selects an exact CR-09 publication. All binding, policy and
+    // actor details are obtained under the current project lock.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) async fn poll_published_warning(
+        &self, cookie: &str, project: &str, resource: &str, rule: &str, version: u64,
+    ) -> Result<&'static str, WorkerBridgeError> {
+        if !self.external_effects_enabled {
+            return Err(WorkerBridgeError::Forbidden("EXTERNAL_EFFECTS_DISABLED"));
+        }
+        for id in [project, resource, rule] {
+            validate_opaque_id(Some(id), "INVALID_LIVE_MEMBERSHIP_SELECTOR")?;
+        }
+        let rule_version = serde_json::from_str(&version.to_string())
+            .map_err(|_| WorkerBridgeError::InvalidRequest("INVALID_RULE_VERSION"))?;
+        let (mut uow, actor) = self.begin_authenticated_uow(cookie, 0).await?;
+        let clock = uow.db_utc().await.map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
+        let mut locked = mfa_store::lock(&mut uow, &actor).await.map_err(map_mfa_error)?;
+        let expected = super::ft_commands::rule_target(
+            &locked.state, &actor, &mut uow, &clock, project, resource,
+        ).await.map_err(|_| WorkerBridgeError::Forbidden("FT_WORKER_DENIED"))?;
+        let grant_id = super::ft_projects::warning_grant(
+            &locked.state, actor.subject_id(), project, resource, clock.value().timestamp(),
+        ).map_err(|_| WorkerBridgeError::Forbidden("FT_WORKER_DENIED"))?;
+        use super::rule_editor::model::RuleEditorCapability::{RuleRead, RulePublish};
+        if ![RuleRead, RulePublish].into_iter().all(|cap|
+            locked.state.rule_editor.has_capability(project, actor.subject_id(), cap))
+        {
+            return Err(WorkerBridgeError::Forbidden("FT_WORKER_DENIED"));
+        }
+        let wire = LiveMembershipWire {
+            op: "poll_membership_event".into(),
+            binding_id: expected.binding_id.clone(),
+            custody_receipt_id: expected.custody_receipt_id.clone(),
+            binding_epoch: expected.binding_epoch, credential_epoch: expected.credential_epoch,
+            resource_id: resource.into(), grant_id, rule_json: None,
+            rule_id: Some(rule.into()), rule_version: Some(rule_version),
+        };
+        wire.validate()?;
+        crate::rules::shared::save_published_warning(
+            &mut locked.state, project, resource, rule, version, &clock,
+        ).map_err(map_mfa_error)?;
+        self.persist_live_phase(uow, &actor, locked, "LIVE_POLICY_RULE_SAVE").await?;
+        let result = self.operator_poll(cookie, expected, wire).await?;
+        match result.status.as_str() {
+            "NO_PROVIDER_UPDATE" => Ok("NO_PROVIDER_UPDATE"),
+            "FT_COMMAND_IGNORED" => Ok("FT_COMMAND_IGNORED"),
+            "FT_COMMAND_SENT" => Ok("FT_COMMAND_SENT"),
+            "FT_COMMAND_UNKNOWN" => Ok("FT_COMMAND_UNKNOWN"),
+            "EVALUATION_REPLAY" => Ok("EVALUATION_REPLAY"),
+            "POLICY_EVALUATED" => Ok("POLICY_EVALUATED"),
+            _ => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
+        }
+    }
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    async fn operator_poll(
+        &self, cookie: &str, expected: ActiveCredentialExpectation, wire: LiveMembershipWire,
+    ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        use crate::event_inbox::shared::ft_command_worker::{tick, Context, PollSource, Tick};
+        let WorkerExecutor::Pilot(executor) = &self.executor else {
+            return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
+        };
+        let resource = wire.resource_id.clone();
+        let context = Context {
+            root: &self.config.secrets_dir,
+            environment: "pilot",
+            external_effects_enabled: self.external_effects_enabled,
+            vault: &self.custody,
+            client: executor.provider_client(),
+            source: PollSource::Policy(expected, &resource),
+        };
+        let result = tick(
+            context,
+            self.open_connection().await?.0,
+            || self.begin_authenticated_uow(cookie, 0),
+            |batch| async move {
+                let out = self.consume_live_membership(cookie, wire, batch, Vec::new()).await?;
+                terminal_membership(out)
+            },
+        ).await.map_err(Self::ft_poll_error)?;
+        let status = match result {
+            Tick::Membership(out) => return Ok(out),
+            Tick::Empty => "NO_PROVIDER_UPDATE",
+            Tick::Ignored => "FT_COMMAND_IGNORED",
+            Tick::Sent => "FT_COMMAND_SENT",
+            Tick::Unknown => "FT_COMMAND_UNKNOWN",
+        };
+        return Ok(live_policy_outcome(status, Vec::new(), self.external_effects_enabled));
+    }
+
     async fn execute_live_membership(&self,cookie:&str,request:&DurableWorkerRequest)->Result<DurableWorkerOutcome,WorkerBridgeError> {
         use crate::event_inbox::shared::PendingLiveMembershipPoll;
         let wire:LiveMembershipWire=serde_json::from_str(request.request_key.as_deref().ok_or(WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_REQUIRED"))?).map_err(|_|WorkerBridgeError::InvalidRequest("LIVE_POLICY_WIRE_INVALID"))?;
@@ -1892,36 +1981,7 @@ impl DurableWorkerService {
             .is_some();
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if operator && wire.op == "poll_membership_event" {
-            use crate::event_inbox::shared::ft_command_worker::{tick, Context, PollSource, Tick};
-            let WorkerExecutor::Pilot(executor) = &self.executor else {
-                return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_PILOT_REQUIRED"));
-            };
-            let resource = wire.resource_id.clone();
-            let context = Context {
-                root: &self.config.secrets_dir,
-                environment: "pilot",
-                external_effects_enabled: self.external_effects_enabled,
-                vault: &self.custody,
-                client: executor.provider_client(),
-                source: PollSource::Policy(expected, &resource),
-            };
-            let result = tick(
-                context,
-                self.open_connection().await?.0,
-                || self.begin_authenticated_uow(cookie, 0),
-                |batch| async move {
-                    let out = self.consume_live_membership(cookie, wire, batch, Vec::new()).await?;
-                    terminal_membership(out)
-                },
-            ).await.map_err(Self::ft_poll_error)?;
-            let status = match result {
-                Tick::Membership(out) => return Ok(out),
-                Tick::Empty => "NO_PROVIDER_UPDATE",
-                Tick::Ignored => "FT_COMMAND_IGNORED",
-                Tick::Sent => "FT_COMMAND_SENT",
-                Tick::Unknown => "FT_COMMAND_UNKNOWN",
-            };
-            return Ok(live_policy_outcome(status, Vec::new(), self.external_effects_enabled));
+            return self.operator_poll(cookie, expected, wire).await;
         }
         let mut receipts=Vec::new();
         let (ticket,commit)={
@@ -2062,7 +2122,14 @@ impl DurableWorkerService {
         };
         let mut out=live_policy_outcome(if replay{"EVALUATION_REPLAY"}else{"POLICY_EVALUATED"},receipts,self.external_effects_enabled);
         if needs_e2 {for operation in &operations {
-            let executed=self.run_effect_lifecycle(cookie,0,operation,Some("PROVIDER_MEMBERSHIP".into()),Some(received.event_id.clone()),consumer_count,Vec::new()).await?;
+            let executed = match self.run_effect_lifecycle(cookie,0,operation,Some("PROVIDER_MEMBERSHIP".into()),Some(received.event_id.clone()),consumer_count,Vec::new()).await {
+                Ok(result) => result,
+                // Admission is already committed. A blocked private warning must
+                // not prevent acknowledging this event or trigger a second poll.
+                Err(WorkerBridgeError::Conflict("WARN_DELIVERY_INTENT_MISSING" | "WARN_DELIVERY_INTENT_EXPIRED"))
+                    if operations.len() == 1 => continue,
+                Err(err) => return Err(err),
+            };
             out.adapter_calls=out.adapter_calls.saturating_add(executed.adapter_calls);out.audit_receipts.extend(executed.audit_receipts);out.operation_id=executed.operation_id;out.effect_id=executed.effect_id;out.effect_status=executed.effect_status;out.unknown_effect_id=executed.unknown_effect_id;
         }}
         out.provider_update_id=update_id;out.inbox_event_id=Some(received.event_id);out.consumer_applied_count=consumer_count;out.input_id=Some(input.id);
