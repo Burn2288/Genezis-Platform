@@ -1,3 +1,5 @@
+import { OwnRestrictions } from "./OwnRestrictions";
+import { useSession } from "../state/sessionContext";
 import { MemberGroupEntry } from "./MemberGroupEntry";
 import { CommunityEntryPolicy } from "./CommunityEntryPolicy";
 import { personalProjects, type Workspace } from "../api/ftProjects";
@@ -113,6 +115,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
   const { locale } = useI18n();
   const en = locale === "en";
   const context = useHome();
+  const session = useSession();
   const [editing, edit] = useState(false);
   const [home, setHome] = useState<HomeReadResult>();
   const [failed, fail] = useState(false);
@@ -154,6 +157,14 @@ export function CommunityPage({ project, community, application, settings }: Pro
       : "Выберите сообщество, указанное в приглашении."}</p>;
   }
   const subject = context.homeContext?.subject_id;
+  // OnboardingWorkspaceView remounts this page on session or community change.
+  // Use the fresh page response, including after Refresh, never a cached home snapshot.
+  const member = !settings && session.authenticated && session.sessionKey && session.subjectId &&
+    subject === session.subjectId && context.viewState === "READY" && !context.isOffline && !context.lastError &&
+    context.activeProject?.presentation_role === "MEMBER" && context.activeProject.state === "ACTIVE" &&
+    context.activeProject.project_id === project && context.activeProject.community_id === community &&
+    context.homeContext?.active_project_id === project && context.homeContext.active_community_id === community &&
+    context.activeProjectId === project && context.activeCommunityId === community;
   const canList = !settings && subject && context.hasPermittedAction("space.list") &&
     home.permitted_actions.some(a => a.command_id === "space.list") && home.grant?.state === "GRANTED";
   const canEdit = settings && home.permitted_actions.some(action =>
@@ -169,6 +180,16 @@ export function CommunityPage({ project, community, application, settings }: Pro
           : "Перед подачей анкеты прочитайте описание и правила. Открытие приглашения не даёт доступа."}</p>
       </header>}
       <CommunityText home={home} />
+      {member && subject && (
+        <OwnRestrictions
+          key={JSON.stringify([session.sessionKey, subject, project, community])}
+          subject={subject}
+          tenant={project}
+          community={community}
+          locale={locale}
+          snapshot={"own_restrictions" in home ? home.own_restrictions : undefined}
+        />
+      )}
       {canList && subject && <MemberGroupEntry project={project} community={community} subject={subject} en={en} />}
       {!editing && <PublicationStatus home={home} manager={!!settings}
         formSettings={!!canEdit} application={!!application} />}
