@@ -10,6 +10,7 @@ import { StaffQueue } from "../screens/SupportView";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
+import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { WorkspaceChoice } from "./WorkspaceChoice";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -640,6 +641,7 @@ function AtlasContent({
         <h1>{copy.home}</h1>
         <WorkspaceChoice locale={locale} subjectId={session.subjectId}
           platform={platform} onChoose={() => enter(false)} />
+        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
           <section aria-label={copy.availableCommunities}>
@@ -761,6 +763,11 @@ function AtlasContent({
               {link("setup", copy.projectSettings)}
               {link("team", copy.team)}
               {canReadForm && link("forms", copy.forms)}
+              {canReadForm && active.presentation_role === "OWNER" &&
+                active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
+                <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
+                  projectId={active.project_id} locale={locale} />
+              )}
               {diagnostics && link("diagnostics", copy.diagnostics)}
             </>
           )}
