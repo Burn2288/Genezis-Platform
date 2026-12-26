@@ -4,21 +4,21 @@ import { listSupportTickets, type SupportTicketWire } from "./portal";
 export type HomeScope = { tenant: string; community: string; subject: string };
 export type TicketCounts = { total: number; fresh: number };
 
-export function countMine(rows: SupportTicketWire[], scope: HomeScope): TicketCounts | null {
+// MY summaries only need the scoped fields and a positive version. The wire
+// state is a string; only OPEN at version 1 contributes to the fresh count.
+type MineRow = Pick<SupportTicketWire,
+  "author_subject_id" | "tenant_id" | "community_id" | "state" | "version">;
+
+export function countMine(rows: readonly MineRow[], scope: HomeScope): TicketCounts | null {
   if (!Array.isArray(rows)) return null;
-  const seen = new Set<string>();
   let fresh = 0;
   for (const t of rows) {
     if (!t || t.author_subject_id !== scope.subject || t.tenant_id !== scope.tenant ||
-        t.community_id !== scope.community || typeof t.ticket_id !== "string" ||
-        !t.ticket_id.trim() || seen.has(t.ticket_id) || !Number.isSafeInteger(t.version) ||
-        t.version < 1 || !["OPEN", "ASSIGNED", "ESCALATED", "CLOSED", "REOPENED"].includes(t.state)) {
-      return null;
-    }
-    seen.add(t.ticket_id);
+        t.community_id !== scope.community || typeof t.state !== "string" || !t.state.trim() ||
+        !Number.isSafeInteger(t.version) || t.version < 1) return null;
     if (t.state === "OPEN" && t.version === 1) fresh++;
   }
-  return { total: seen.size, fresh };
+  return { total: rows.length, fresh };
 }
 
 // CR-11 MY is an unpaginated, author-only list. Unlike the portal projection,
