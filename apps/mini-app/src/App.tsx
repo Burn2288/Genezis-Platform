@@ -11,6 +11,7 @@ import {
 import { normalizeLocale, useI18n } from "./i18n";
 import { setTelegramBackButton } from "./bridge/telegram";
 import { SessionProvider, useSession } from "./state/sessionContext";
+import { PreparedRulesProvider } from "./state/preparedRules";
 import { HomeProvider, useHome } from "./state/homeContext";
 import {
   PreferencesProvider,
@@ -964,6 +965,7 @@ function AppWithSession() {
       defaultCommunityId={session.operatorUI ? null : session.defaultCommunityId}
       onUnauthenticated={handleSessionUnauthenticated}
     >
+      <PreparedRulesProvider key={session.operatorUI ? session.subjectId : undefined}>
       <FormExitContext.Provider value={formExit}>
       <AppWithHomeAndPrefs
         route={route}
@@ -973,6 +975,7 @@ function AppWithSession() {
         onUnauthenticated={handleSessionUnauthenticated}
       />
       </FormExitContext.Provider>
+      </PreparedRulesProvider>
     </HomeProvider>
   );
 }

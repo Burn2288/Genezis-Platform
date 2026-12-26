@@ -14,6 +14,9 @@
 import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
+import { usePreparedRules } from "../state/preparedRules";
+import { prepareRuleForGroup } from "./prepareRuleForGroup";
+import { PreparedRulePicker } from "../components/PreparedRulePicker";
 import { isApiError, newRequestId } from "../api/client";
 import {
   disableRuleVersion,
@@ -151,7 +154,7 @@ export function RulesView(props: RulesViewProps) {
 
 function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const { localOnly } = props;
-  const [drafts, setDrafts] = useState<RuleSpec[]>([]);
+  const { drafts, setDrafts } = usePreparedRules(props.activeTenantId);
   const pinned = props.personalResourceId;
   const { locale, activeTenantId, permittedActions, onGoModeration } = props;
   const { translateErrorCode } = useI18n();
@@ -971,6 +974,15 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
     }
   };
 
+  const prepared = useMemo(() => {
+    if (localOnly || !pinned || !projection || phase !== "READY" || !canDraft ||
+        selectedRuleId !== NEW_RULE_SENTINEL) return [];
+    return drafts.flatMap((draft, index) => {
+      const spec = prepareRuleForGroup(draft, activeTenantId, pinned, projection);
+      return spec ? [{ spec, number: index + 1 }] : [];
+    });
+  }, [localOnly, pinned, projection, phase, canDraft, selectedRuleId, drafts, activeTenantId]);
+
   // Only a new, unbound draft for this same tenant can be attached explicitly.
   const local = !localOnly && pinned && canDraft && !isOffline && selectedRuleId === NEW_RULE_SENTINEL &&
     editorMode === "ADVANCED" && !candidate ? parseAdvancedJsonToSpec(advancedJsonText, "") : null;
@@ -1014,13 +1026,16 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
     return <section className="rules-workspace stack-md" data-testid="local-rule-preparation"
       style={{ minWidth: 0, overflowWrap: "anywhere" }}>
       <h3>{t("Локальные черновики", "Local drafts")}</h3>
-      <p>{t("Черновики исчезнут при выходе с экрана. Для публикации подключите группу.",
-        "Drafts disappear when you leave this screen. Connect a group to publish.")}</p>
+      <p>{t("Добавьте черновик в список, чтобы вернуться к нему в этом сеансе. При закрытии приложения или смене сеанса список очистится.",
+        "Add a draft to the list to return to it during this session. Closing the app or changing sessions clears the list.")}</p>
       {drafts.length > 0 && <ul>{drafts.map((d, index) => <li key={d.ruleId}>
-        <button type="button" onClick={() => open(d)} title={d.ruleId}>
+        <button type="button" data-testid="prepared-rule-open" onClick={() => open(d)} title={d.ruleId}>
           {t("Черновик", "Draft")} {index + 1} · {t("приоритет", "priority")} {d.priority}
         </button>
-        <button type="button" onClick={() => setDrafts(list => list.filter(item => item !== d))}>
+        <button type="button" onClick={() => {
+          setFeedback(null);
+          setDrafts(list => list.filter(item => item !== d));
+        }}>
           {t("Убрать из списка", "Remove from list")}</button>
       </li>)}</ul>}
       <button type="button" onClick={() => open(makeDefaultDraftSpec(activeTenantId, ""))}>
@@ -1034,15 +1049,18 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         "Structure checked on this device. The server has not evaluated the rule.")
         : t("Проверьте структуру, условия и действия. Для нового правила нужна версия 1.",
           "Check the structure, conditions and actions. A new rule requires version 1.")}</p>
-      <button type="button" disabled={!ready} onClick={() => {
+      <button type="button" data-testid="prepared-rule-save" disabled={!ready} onClick={() => {
         if (!ready || !candidate) return;
         const item = cloneRuleSpec({ ...candidate, ruleId: candidate.ruleId.trim() });
-        setDrafts(list => [...list.filter(d => d.ruleId !== item.ruleId), item]);
+        setDrafts(list => list.some(d => d.ruleId === item.ruleId)
+          ? list.map(d => d.ruleId === item.ruleId ? item : d) : [...list, item]);
+        setFeedback(t("Черновик в списке этого сеанса.", "Draft saved for this session."));
       }}>{selected ? t("Обновить локальный черновик", "Update local draft")
         : t("Добавить в локальный список", "Add to local list")}</button>
-      <h3>{t("Предпросмотр на событии", "Event preview")}</h3>
-      <p>{t("Скопируйте JSON из расширенного редактора до выхода. После подключения группы откройте её правила, выберите новое правило, вставьте JSON и подставьте группу. Сохраните черновик и выберите тестовое событие. Предпросмотр не отправляет сообщения.",
-        "Copy the advanced editor JSON before leaving. After connecting the group, open its rules, select a new rule, paste the JSON and use the selected group. Save the draft and choose a sample event. Preview sends no messages.")}</p>
+      {feedback && <p role="status">{feedback}</p>}
+      <h3>{t("После подключения группы", "After connecting the group")}</h3>
+      <p>{t("Откройте правила группы → новое правило → локальные заготовки. Выберите заготовку и сохраните черновик в группе. Затем выберите событие для предпросмотра.",
+        "Open the group’s rules → new rule → local drafts. Choose a draft, save it in the group, then select a preview event.")}</p>
       <h3>{t("Публикация", "Publication")}</h3>
       <p>{t("Здесь публикация недоступна. В подключённой группе она требует отдельного разрешения и подтверждения.",
         "Publishing is unavailable here. It requires separate permission and confirmation in the connected group.")}</p>
@@ -1384,6 +1402,15 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
               }}
             >
               <div style={{ minWidth: 0 }}>
+                <PreparedRulePicker locale={locale} drafts={prepared} disabled={mutating}
+                  onPick={spec => {
+                    handleSimpleSpecChange(spec);
+                    setEditorMode(computeIsComplexPredicate(spec) ? "ADVANCED" : "SIMPLE");
+                    setError(null);
+                    setFeedback(locale === "ru"
+                      ? "Заготовка открыта. Проверьте условия и сохраните черновик в группе."
+                      : "Draft loaded. Check the conditions and save the draft in this group.");
+                  }} />
                 {editor}
                 {importable && <button type="button" className="btn btn-secondary"
                   disabled={mutating} onClick={() => handleSimpleSpecChange(importable)}>

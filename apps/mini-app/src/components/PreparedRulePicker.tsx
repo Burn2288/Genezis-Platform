@@ -2,7 +2,7 @@ import type { RuleSpec } from "../api/ruleEditor";
 
 type Props = {
   locale: "ru" | "en";
-  drafts: readonly RuleSpec[];
+  drafts: readonly { spec: RuleSpec; number: number }[];
   onPick: (spec: RuleSpec) => void;
   disabled: boolean;
 };
@@ -26,11 +26,11 @@ export function PreparedRulePicker({ locale, drafts, onPick, disabled }: Props) 
     <p>{ru
       ? "Выбранная заготовка заменит содержимое редактора. Правило не сохранится и не опубликуется автоматически."
       : "Choosing a draft replaces the editor contents. The rule won’t be saved or published automatically."}</p>
-    {drafts.map((spec, index) => (
+    {drafts.map(({ spec, number }) => (
       <button key={spec.ruleId} type="button" className="btn touch-target"
         data-testid="prepared-rule-pick" disabled={disabled} onClick={() => onPick(spec)}
         style={{ width: "100%", whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "start" }}>
-        {ru ? "№" : "#"}{index + 1} · {triggers.get(spec.trigger) ?? spec.trigger}
+        {ru ? "№" : "#"}{number} · {triggers.get(spec.trigger) ?? spec.trigger}
         {" → "}{spec.actions.map(action => reactions.get(action.type) ?? action.type).join(", ")}
         {" · "}{ru ? "Приоритет" : "Priority"} {spec.priority}
       </button>

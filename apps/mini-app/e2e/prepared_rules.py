@@ -15,12 +15,13 @@ PHRASE = "проверочная фраза"
 
 
 def check(browser):
-    context = browser.new_context(locale="ru-RU", offline=True, service_workers="block")
+    context = browser.new_context(locale="ru-RU", offline=True, service_workers="block",
+                                  viewport=dict(width=360, height=740))
     context.add_init_script("Object.defineProperty(navigator, 'onLine', {get: () => true})")
     context.add_cookies([dict(name="genezis_csrf", value="fixture", url=BASE)])
     page = context.new_page()
     page.set_default_timeout(6000)
-    errors, rule_calls = [], []
+    errors, rule_calls, rules = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     connected = False
     project = dict(project_id=PROJECT, community_id="community", name="Клуб", state="ACTIVE", version=1)
@@ -79,10 +80,18 @@ def check(browser):
                       commands=[], history=[], operations=[])
         if "/CR-09." in path:
             rule_calls.append(path)
-            assert connected and path == "/v2/contracts/CR-09.rule.projection.v1"
+            assert connected
             assert q["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
+            if path == "/v2/contracts/CR-09.rule.draft.save.v1":
+                assert not rules and q["input"] == dict(rule_id=RULE, rule_version=1, rule=spec, write_mode="CREATE")
+                version = dict(rule_id=RULE, version=1, state="DRAFT", spec=q["input"]["rule"],
+                               updated_by="actor", saved_at="2026-01-01T00:00:00Z", rolled_back_from_version=None)
+                rules.append(dict(rule_id=RULE, resource_id="group", current_version=1, latest_state="DRAFT",
+                                  published_version=None, versions=[version]))
+                return ok(rule_id=RULE, version=1, state="DRAFT", evaluation="NOT_EVALUATED")
+            assert path == "/v2/contracts/CR-09.rule.projection.v1"
             return ok(tenant_id=PROJECT, resource_id="group", community_id="community", state_version=1,
-                      permitted_actions=["rule.read", "rule.draft", "rule.preview"], rules=[],
+                      permitted_actions=["rule.read", "rule.draft", "rule.preview"], rules=rules,
                       resources=[dict(resource_id="group", name="Новая группа", resource_type="SUPERGROUP")],
                       audit_log=[], sample_events=[], effects_emitted_count=0, durable_quota_used=0)
         return route.fulfill(status=403, json={})
@@ -122,10 +131,7 @@ def check(browser):
     expect(get("rules-select")).to_have_value("__new__")
     picker = get("prepared-rule-picker")
     expect(picker).to_be_visible()
-    # A single saved draft may be offered in a select or directly as a row.
-    choices = picker.locator("select").or_(page.locator('select[data-testid="prepared-rule-picker"]'))
-    if choices.count():
-        choices.select_option(index=choices.locator("option").count() - 1)
+    assert picker.evaluate("el => el.scrollWidth <= el.clientWidth")
     get("prepared-rule-pick").click()
     expect(get("rule-draft-save-btn")).to_be_enabled()
     get("editor-mode-advanced-btn").click()
@@ -135,6 +141,14 @@ def check(browser):
     assert spec["actions"] == [dict(type="review")]
     page.wait_for_load_state("networkidle")
     assert rule_calls and set(rule_calls) == {"/v2/contracts/CR-09.rule.projection.v1"} and not errors, (rule_calls, errors)
+    rule_calls.clear()
+    get("rule-draft-save-btn").click()
+    expect(get("rules-select")).to_have_value(RULE)
+    expect(get("rules-feedback")).to_contain_text("v1")
+    get("rules-select").select_option("__new__")
+    expect(picker).to_have_count(0)
+    assert rule_calls == ["/v2/contracts/CR-09.rule.draft.save.v1", "/v2/contracts/CR-09.rule.projection.v1"]
+    assert not errors, errors
     context.close()
 
 
