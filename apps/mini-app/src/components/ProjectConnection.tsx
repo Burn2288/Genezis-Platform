@@ -388,9 +388,9 @@ function BotPermissions({ group, en, active = false }: { group: ManagedResourceI
 
 // A negative observation can update the resource version. Reload it before
 // another signed request. Only the existing verified projection opens step 5.
-function observedMissingRight(result: Result, group: ManagedResourceItem) {
+function observedMissingRight(result: Result, group: ManagedResourceItem, activeCheck: boolean) {
   const rights = result.bot_rights;
-  return result.resource_id === group.resource_id && result.state === "VERIFIED" &&
+  return result.resource_id === group.resource_id && (result.state === "VERIFIED" || (activeCheck && result.state === "ACTIVE")) &&
     valid(result.evidence_id) && version(result.version) && result.version > group.version &&
     rights !== null && typeof rights === "object" &&
     "is_administrator" in rights && typeof rights.is_administrator === "boolean" &&
@@ -535,7 +535,22 @@ function ConnectionStep({
           subject={deviceOwner} en={en} finish={finish} rememberIntake={rememberIntake} />}
     </>
   );
-  if (binding?.binding_state === "ACTIVE")
+  const activeChat = deviceMode && deviceOwner && !project.connection_assurance_unavailable &&
+    binding?.binding_state === "ACTIVE" && group?.role === "PRIMARY" &&
+    version(group.version) && group.provider_chat_id && /^-[1-9]\d*$/.test(group.provider_chat_id)
+      ? group.provider_chat_id : undefined;
+  const activeCheck = !!activeChat && recheck;
+  const checkAgain = activeChat && (
+    <div className="stack-sm">
+      <p>{en
+        ? "If a command is refused, the last permissions check may have expired. Check again, then retry the command."
+        : "Если команда отклонена, срок действия последней проверки прав мог истечь. Проверьте права ещё раз и повторите команду."}</p>
+      <button type="button" onClick={() => setRecheck(true)}>
+        {en ? "Check permissions again" : "Повторно проверить права"}
+      </button>
+    </div>
+  );
+  if (binding?.binding_state === "ACTIVE" && !activeCheck)
     return verified && deviceMode ? (
       <>
         <p role="status">
@@ -543,6 +558,7 @@ function ConnectionStep({
             ? "Group connected. The last check confirmed administrator and invite permissions."
             : "Группа подключена. При последней проверке подтверждены права администратора и приглашения участников."}
         </p>
+        {checkAgain}
         {card}
         <button onClick={openCommands}>
           {en ? "Go to commands" : "Перейти к командам"}
@@ -561,6 +577,7 @@ function ConnectionStep({
             ? "The connection is active, but bot permissions are unverified."
             : "Привязка активна, но права бота не подтверждены."}
         </p>
+        {checkAgain}
         {card}
         {deviceMode && group && <BotPermissions group={group} en={en} active />}
       </>
@@ -573,7 +590,7 @@ function ConnectionStep({
           : "Чтобы подключить группу и бота, попросите администратора платформы настроить подтверждение действий."}
       </p>
     );
-  if (binding && binding.binding_state !== "STAGED")
+  if (binding && binding.binding_state !== "STAGED" && !activeCheck)
     return (
       <p role="alert">
         {en
@@ -645,7 +662,7 @@ function ConnectionStep({
       case "resource.control.verify":
         input = {
           resource_id: group!.resource_id,
-          provider_chat_id: chat.trim(),
+          provider_chat_id: activeChat ?? chat.trim(),
         };
         break;
       case "binding.activate":
@@ -700,7 +717,7 @@ function ConnectionStep({
       case "resource.control.verify":
         return (
           r.resource_id === group?.resource_id &&
-          r.state === "VERIFIED" &&
+          (r.state === "VERIFIED" || (activeCheck && r.state === "ACTIVE")) &&
           (!deviceMode || (group && r.version === group.version + 1 && r.evidence_id !== group.evidence_id)) &&
           (!deviceMode ||
             (r.bot_rights != null &&
@@ -814,7 +831,7 @@ function ConnectionStep({
         if (!mounted.current) return;
         if (result.request_id !== current.request.request_id) throw Error();
         if (deviceMode && action === "resource.control.verify" && group &&
-            observedMissingRight(result.result, group)) {
+            observedMissingRight(result.result, group, activeCheck)) {
           pending.current = null;
           refresh();
           return;
@@ -822,7 +839,7 @@ function ConnectionStep({
         if (!confirmed(result.result)) throw Error();
         pending.current = null;
         if (action === "resource.register") rename("");
-        if (action === "resource.control.verify") changeChat("");
+        if (action === "resource.control.verify" && !activeCheck) changeChat("");
         refresh();
         return;
       }
@@ -924,7 +941,7 @@ function ConnectionStep({
       );
   return (
     <form className="stack-md" onSubmit={submit} autoComplete="off">
-      {deviceMode && (
+      {deviceMode && !activeCheck && (
         <div role="status" data-testid="connection-step" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <strong className="text-sm">
             {en ? `Step ${step} of 5` : `Шаг ${step} из 5`}
@@ -945,7 +962,15 @@ function ConnectionStep({
         <button type="button" disabled={busy} style={secondary} onClick={() => selectReceipt("")}>
           {en ? "Choose another bot" : "Выбрать другого бота"}
         </button>}
-      {phase === "input" && deviceMode && action === "resource.control.verify" && binding &&
+      {phase === "input" && activeCheck && (
+        <>
+          <p>{en ? "Bot" : "Бот"} {binding?.bot_id} · {en ? "Chat" : "Чат"} {activeChat}</p>
+          <button type="button" disabled={busy} style={secondary} onClick={() => setRecheck(false)}>
+            {en ? "Back to connection" : "К подключению"}
+          </button>
+        </>
+      )}
+      {phase === "input" && !activeCheck && deviceMode && action === "resource.control.verify" && binding &&
         <p>{en ? "Bot ID" : "ID бота"} · <bdi>{binding.bot_id}</bdi>. {en
           ? "For a transfer, release the binding from the source project before activating here."
           : "Если переносите бота, сначала выполните перенос из исходного проекта, затем активируйте привязку здесь."}</p>}
@@ -1028,7 +1053,7 @@ function ConnectionStep({
           />
         </label>
       )}
-      {phase === "input" && action === "resource.control.verify" && (
+      {phase === "input" && !activeCheck && action === "resource.control.verify" && (
         <div>
           {deviceMode && group && <BotPermissions group={group} en={en} />}
           {!deviceMode && (
@@ -1062,7 +1087,7 @@ function ConnectionStep({
         </div>
       )}
       {deviceMode &&
-        phase === "input" &&
+        phase === "input" && !activeCheck &&
         action === "resource.control.verify" && (
           <label style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <input
@@ -1156,7 +1181,7 @@ function ConnectionStep({
           <p>{en
             ? "This check did not confirm which permissions are missing. Check the bot’s admin status and Invite Users permission."
             : "Проверка не уточнила, каких прав не хватает. Проверьте статус администратора и право приглашать участников."}</p>
-          {group.provider_chat_id === chat.trim() && valid(group.evidence_id) &&
+          {group.provider_chat_id === (activeChat ?? chat.trim()) && valid(group.evidence_id) &&
             (group.is_administrator === false || group.can_invite_users === false) && (
               <div>
                 <small>{en ? "Last saved check for this group" : "Последняя сохранённая проверка этой группы"}</small>
@@ -1207,7 +1232,7 @@ function ConnectionStep({
         </button>
       )}
       {deviceMode && cancelButton}
-      {phase === "input" && card}
+      {phase === "input" && !activeCheck && card}
     </form>
   );
 }
