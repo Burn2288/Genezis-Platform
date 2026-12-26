@@ -1,6 +1,8 @@
 //! Locked live BYOB transitions. The dispatcher commits proof, audit and binding together.
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod reviews;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod details;
 use super::*;
 use crate::{
     byob::{
@@ -38,9 +40,14 @@ pub(super) fn release_target(
     {
         return Err(denied());
     }
+    let target_id = staged_target(s, &src.bot_id, target)?;
+    Ok((tenant, src.binding_id.clone(), src.version, target_id.to_owned()))
+}
+
+fn staged_target<'a>(s: &'a MfaState, bot: &str, target: &str) -> Result<&'a str, ManagementError> {
     // D2 supplies a tenant, not a target binding. Never guess between candidates.
     let mut choices = s.byob.bindings.values().filter(|b| {
-        b.project_id == *target && b.bot_id == src.bot_id && b.status == ByobBindingStatus::Staged
+        b.project_id == target && b.bot_id == bot && b.status == ByobBindingStatus::Staged
     });
     let b = choices.next().ok_or_else(denied)?;
     let row = s.management_ops.bindings.get(&b.id).ok_or_else(denied)?;
@@ -48,7 +55,7 @@ pub(super) fn release_target(
         || b.version != 1
         || row.version != 1
         || row.binding_state != "STAGED"
-        || row.project_id != *target
+        || row.project_id != target
         || row.bot_id != b.bot_id
         || row.primary_resource_id != b.primary_resource_id
         || row.binding_id != b.id
@@ -56,7 +63,7 @@ pub(super) fn release_target(
     {
         return Err(denied());
     }
-    Ok((tenant, src.binding_id.clone(), src.version, b.id.clone()))
+    Ok(&b.id)
 }
 
 pub(crate) fn pending<'a>(state: &'a MfaState, id: &str) -> Option<&'a transfer::TransferRecord> {
@@ -130,6 +137,17 @@ pub(crate) fn handle(
             mutated: false,
             upgrade_bootstrap_session: false,
         });
+    }
+    // Replay above returns the original receipt. A new transition must still
+    // match the route reviewed before the independent decision.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    {
+        let approval_id = raw["security_references"]["approval_ids"][0].as_str().ok_or_else(denied)?;
+        let approval = s.step_up.approvals.get(approval_id).ok_or_else(denied)?;
+        if approval.id != approval_id || approval.intent.action != cmd || approval.intent.target_id != id {
+            return Err(denied());
+        }
+        details::verified(s, approval, now)?;
     }
     let (mutation, receipt, control) = match cmd {
         COMMAND => {
