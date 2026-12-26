@@ -16,6 +16,10 @@ pub mod lifecycle;
 pub mod model;
 pub mod planner;
 pub mod reader;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod volunteers;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) use volunteers::record_choice;
 
 pub use model::MigrationError;
 
@@ -450,6 +454,15 @@ pub(crate) fn dispatch_with_device(
     device: Option<super::ft_connection::Migration>,
 ) -> Result<MigrationOutcome, MigrationError> {
     ensure_not_bootstrap(ctx)?;
+    // Older test fixtures cannot seed a live cohort. Keep the derived list
+    // transaction-local, including during preview and lifecycle validation.
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    let previous = req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
+        .filter(|tenant| tenant.starts_with("ft-project-"))
+        .map(|tenant| {
+            let current = volunteers::current(state, tenant, ctx.audience_bot_id, ctx.now_secs);
+            std::mem::replace(&mut state.migration.candidates, current)
+        });
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     let source = match device {
         Some(bound) => ProofSource(Source::Device(bound, &mut state.ft_projects.connection, req_val)),
@@ -458,7 +471,7 @@ pub(crate) fn dispatch_with_device(
     #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
     let source = ProofSource::from(&mut state.step_up);
 
-    match child_id {
+    let result = match child_id {
         "CR-06.migration.plan.v1" => planner::handle_migration_plan(
             &state.authority,
             &mut state.management_ops,
@@ -532,7 +545,12 @@ pub(crate) fn dispatch_with_device(
             req_val,
         ),
         _ => Err(MigrationError::not_found("UNKNOWN_MIGRATION_COMMAND")),
+    };
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if let Some(previous) = previous {
+        state.migration.candidates = previous;
     }
+    result
 }
 
 #[cfg(test)]
