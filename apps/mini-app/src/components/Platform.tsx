@@ -104,13 +104,16 @@ const english = {
   "Версия записи —": "Record version —",
   "По загруженным записям": "Within loaded entries",
   "Проверка назначений": "Review access changes",
-  "Требует просмотра истории. Можно отмечать проверенные события, кроме своих.": "Requires history access. Mark events as reviewed, except your own.",
+  "С правом просмотра истории можно отмечать события проверенными, кроме своих действий и изменений своих прав.": "With history access, mark events as reviewed except your own actions and changes to your own permissions.",
   "Отметить проверенным": "Mark as reviewed",
   "Проверил сотрудник —": "Reviewed by",
   "Отметка не меняет права администратора.": "A review does not change admin permissions.",
+  "Проекты можно просматривать в реестре. Для управления нужны права в проекте.": "Projects are visible in the registry. Managing them requires project permissions.",
+  "Для просмотра обращений поддержки и ответов нужны отдельные права в проекте.": "Viewing and replying to support tickets require separate project permissions.",
+  "Настройки платформы доступны только для просмотра.": "Platform settings are read-only.",
   "Просмотр реестра": "View registry",
   "Просмотр истории": "View history",
-  "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.": "View the overview, users, admins, projects and resources. You cannot change permissions.",
+  "Можно просматривать обзор и сведения о пользователях, сотрудниках, проектах и ресурсах.": "View the overview and details of users, staff, projects and resources.",
   "Открывает историю назначений. Для журнала проекта нужен также просмотр реестра.": "View admin access history. Project logs also require registry access.",
   "Действует": "Active",
   "Приостановлен": "Suspended",
@@ -321,9 +324,9 @@ const labels = {
   "audit.review": "Проверка назначений",
 } as const;
 const hints = {
-  "audit.review": "Требует просмотра истории. Можно отмечать проверенные события, кроме своих.",
+  "audit.review": "С правом просмотра истории можно отмечать события проверенными, кроме своих действий и изменений своих прав.",
   "registry.read":
-    "Открывает обзор, пользователей, администраторов, проекты и ресурсы. Без изменения прав.",
+    "Можно просматривать обзор и сведения о пользователях, сотрудниках, проектах и ресурсах.",
   "audit.read":
     "Открывает историю назначений. Для журнала проекта нужен также просмотр реестра.",
 } as const;
@@ -877,6 +880,11 @@ export function Platform({
                   </small>
                 </div>
               ))}
+              {rights.includes("registry.read") && <ul>
+                <li>{t("Проекты можно просматривать в реестре. Для управления нужны права в проекте.")}</li>
+                <li>{t("Для просмотра обращений поддержки и ответов нужны отдельные права в проекте.")}</li>
+                <li>{t("Настройки платформы доступны только для просмотра.")}</li>
+              </ul>}
               <p>{locale === "ru"
                 ? "Владелец платформы не изменится. Назначать сотрудников может только владелец."
                 : "Platform ownership stays unchanged. Only the owner can appoint staff."}</p>
