@@ -413,9 +413,6 @@ export function RuleSimpleEditorPanel({
           : (ru ? "Для этих условий нужно сообщений не меньше " : "Minimum messages required by these conditions: ") + minimum}</p>}
         {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже если сообщений мало."
           : "Any condition can match on its own, even if there are few messages."}</p>}
-        {currentActionType === "warn" && <p>{ru
-          ? "Для предупреждения выбирайте все условия и разрешение на уведомление. Сервер проверяет лимит повторно перед отправкой."
-          : "For warnings require all conditions and notification eligibility. The server checks the limit again before sending."}</p>}
       </div>}
       {!isComplexPredicate && (newcomer || draftSpec.trigger === "JOIN_OBSERVED") &&
         <small data-testid="join-scope">{newcomer
@@ -732,7 +729,12 @@ export function RuleSimpleEditorPanel({
             : "Duration applies to the sending restriction. The rule itself has no expiry date.")
           : currentActionType === "review"
             ? (ru ? "Передать на проверку без автоматического ограничения." : "Queue for review without an automatic restriction.")
-            : (ru ? "Предупредить участника без ограничения отправки сообщений." : "Warn the member without restricting messages.")}</p>
+            : draftSpec.trigger === "JOIN_OBSERVED"
+              ? (ru
+                ? "Перед вступлением в группу участник должен отправить /warn_once в личном чате с подключённым ботом группы. Разовое разрешение действует 5 минут. Не более одного предупреждения за 24 часа. Доставка не гарантирована."
+                : "Before joining, the member must send /warn_once in a private chat with the group’s connected bot. This one-time permission lasts 5 minutes. At most one warning per 24 hours. Delivery is not guaranteed.")
+              : (ru ? "Для этого события отправка личного предупреждения не предусмотрена."
+                : "Private warnings are unavailable for this event.")}</p>
         {currentActionType === "restrict" && <>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {([ [600, "10 мин", "10 min"], [3600, "1 час", "1 hour"], [86400, "1 день", "1 day"] ] as const)
