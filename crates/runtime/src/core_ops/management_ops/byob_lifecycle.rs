@@ -44,12 +44,75 @@ pub(super) fn current<'a>(
     Ok(b)
 }
 
+pub(super) fn staged<'a>(
+    s: &'a MfaState, tenant: &str, id: &str, resource: &str,
+) -> Result<&'a BotBindingRecord, ManagementError> {
+    let b = s.management_ops.bindings.get(id).ok_or_else(denied)?;
+    let n = s.byob.bindings.get(id).ok_or_else(denied)?;
+    let r = s.management_ops.resources.get(resource).ok_or_else(denied)?;
+    let old = s.byob.custody_receipts.get(&n.custody_receipt_id).ok_or_else(denied)?;
+    let projection = s.management_ops.custody_receipts.get(&n.custody_receipt_id).ok_or_else(denied)?;
+    if !tenant.starts_with("ft-project-") || b.project_id != tenant || n.project_id != tenant
+        || b.binding_id != id || n.id != id || n.bot_id != b.bot_id
+        || b.binding_state != "STAGED" || n.status != ByobBindingStatus::Staged
+        || n.primary_resource_id != resource || b.primary_resource_id != resource
+        || n.version != b.version || n.epoch != b.binding_epoch || n.credential_epoch != b.credential_epoch
+        || n.custody_receipt_id != b.custody_receipt_id || old.binding_id.as_deref() != Some(id)
+        || projection.binding_id != id || projection.resource_id != resource || projection.tenant_id != tenant
+        || old.view.bot_id != n.bot_id || old.version != projection.receipt_version
+        || r.tenant_id != tenant || r.role != "PRIMARY" || r.resource_type != "GROUP"
+        || s.byob.bindings.values().any(|x| x.id != id && x.project_id == tenant && x.primary_resource_id == resource
+            && matches!(x.status, ByobBindingStatus::Active | ByobBindingStatus::Staged)) {
+        return Err(denied());
+    }
+    Ok(b)
+}
+
+// The original receipt stays consumed. Only the newly observed receipt may be used to activate.
+pub(super) fn replace_staged_receipt(
+    s: &mut MfaState, b: &BotBindingRecord, id: &str, now: i64,
+) -> Result<(), ManagementError> {
+    let version = b.version.checked_add(1).ok_or_else(denied)?;
+    let old = s.management_ops.custody_receipts.get_mut(&b.custody_receipt_id).ok_or_else(denied)?;
+    if old.expires_at_secs > now || id == b.custody_receipt_id { return Err(denied()); }
+    old.receipt_usable = false;
+    let new = s.byob.custody_receipts.get_mut(id).ok_or_else(denied)?;
+    new.version = 2;
+    new.binding_id = Some(b.binding_id.clone());
+    let row = s.management_ops.custody_receipts.get_mut(id).ok_or_else(denied)?;
+    row.receipt_version = new.version;
+    row.binding_id = b.binding_id.clone();
+    let native = s.byob.bindings.get_mut(&b.binding_id).ok_or_else(denied)?;
+    native.custody_receipt_id = id.into();
+    native.version = version;
+    let projected = s.management_ops.bindings.get_mut(&b.binding_id).ok_or_else(denied)?;
+    projected.custody_receipt_id = id.into();
+    projected.version = version;
+    projected.updated_at_secs = now;
+    s.byob.validate_bindings().map_err(|_| denied())
+}
+
 // ROTATE uses the full D2 input. Keep the closed initial intake DTO unchanged.
 pub(super) fn intake(
     s: &MfaState,
     raw: &Value,
 ) -> Result<LiveStageCustodyRequest, ManagementError> {
     let invalid = || ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST");
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if let Some(id) = raw["input"].get("recheck_binding_id") {
+        if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+            || raw["input"]["purpose"] != "STAGE" || raw["input"].get("token").is_some() {
+            return Err(invalid());
+        }
+        let mut normalized = raw.clone();
+        let input = normalized["input"].as_object_mut().ok_or_else(invalid)?;
+        input.remove("recheck_binding_id");
+        input.insert("token".into(), json!(""));
+        let r: LiveStageCustodyRequest = serde_json::from_value(normalized).map_err(|_| invalid())?;
+        let (tenant, _, _) = r.scope.require_tenant_scope()?;
+        staged(s, &tenant, id.as_str().ok_or_else(invalid)?, &r.input.resource_id)?;
+        return Ok(r);
+    }
     if raw["input"]["purpose"] != "ROTATE" {
         let r: LiveStageCustodyRequest =
             serde_json::from_value(raw.clone()).map_err(|_| invalid())?;

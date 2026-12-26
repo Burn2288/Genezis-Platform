@@ -7762,6 +7762,7 @@ pub(crate) mod owner_transfer;
 mod byob_status;
 
 struct LiveWizardPin {
+    recheck: Option<BotBindingRecord>,
     rotation: Option<BotBindingRecord>,
     command: &'static str,
     request_id: String,
@@ -7843,12 +7844,13 @@ fn prepare_live_wizard_inner(
         return Err(ManagementError::forbidden("CURRENT_STANDARD_ACTOR_REQUIRED"));
     }
     live_error(actor.ensure_current(clock.value()))?;
+    let mut recheck = None;
     let (cmd, rid, key, tenant, resource, version, _refs, digest, work) = match command {
         "CR-01.custody.intake.v1" => {
             let mut req = byob_lifecycle::intake(state, request)?;
             let token_hash = sha256_domain_hex(CUSTODY_MAC_DOMAIN, req.input.token.as_bytes());
             let bytes = std::mem::take(&mut req.input.token).into_bytes();
-            let token = live_error(crate::byob::custody::LiveToken::parse(bytes))?;
+
             let (tenant, _, _) = req.scope.require_tenant_scope()?;
             live_error(crate::byob::binding::authorize_owner(
                 &state.authority,
@@ -7865,8 +7867,26 @@ fn prepare_live_wizard_inner(
                 )
                 .as_bytes(),
             );
-            let pending =
-                live_error(custody.prepare_live_intake(token, actor, uow, &tenant, clock))?;
+            let (pending, digest) = if let Some(id) = request["input"]["recheck_binding_id"].as_str() {
+                if subject.is_none() || !request.pointer("/security_references/proof_id")
+                    .and_then(Value::as_str).is_some_and(|p| p.starts_with("ftc-")) {
+                    return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                }
+                let row = byob_lifecycle::staged(state, &tenant, id, &req.input.resource_id)?;
+                let b = &state.byob.bindings[id];
+                if b.staged_by != actor.subject_id() || b.audience != actor.audience()
+                    || state.authority.projects.get(&tenant).is_none_or(|x| x.ownership_epoch != b.ownership_epoch) {
+                    return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
+                }
+                let pending = live_error(custody.prepare_staged_recheck(b, actor, uow, clock))?;
+                let digest = sha256_domain_hex(IDEM_PAYLOAD_DOMAIN,
+                    format!("staged-recheck:{tenant}:{}:{id}:{}:{}", req.input.resource_id, b.version, b.custody_receipt_id).as_bytes());
+                recheck = Some(row.clone());
+                (pending, digest)
+            } else {
+                let token = live_error(crate::byob::custody::LiveToken::parse(bytes))?;
+                (live_error(custody.prepare_live_intake(token, actor, uow, &tenant, clock))?, digest)
+            };
             (
                 "CR-01.custody.intake.v1",
                 req.request_id,
@@ -7998,6 +8018,7 @@ fn prepare_live_wizard_inner(
     let _native = consume_native_management_assurance(state, actor, uow, clock, cmd, request, mutation_receipt)?;
     Ok(PendingLiveWizard {
         pin: LiveWizardPin {
+            recheck,
             rotation: if cmd == "CR-01.custody.intake.v1" && request["input"]["purpose"] == "ROTATE" {
                 Some(state.management_ops.bindings.get(request["input"]["binding_id"].as_str()
                     .ok_or(ManagementError::invalid_request("BINDING_ID_REQUIRED"))?)
@@ -8094,6 +8115,12 @@ pub(crate) fn complete_live_wizard(
     }
     let result = match observed.work {
         ObservedWizardWork::Intake(observation) => {
+            if let Some(b) = &p.recheck {
+                if byob_lifecycle::staged(state, &p.tenant, &b.binding_id, &p.resource)? != b
+                    || !observation.matches_bot(&b.bot_id) {
+                    return Err(ManagementError::invalid_state("STAGED_BINDING_CHANGED"));
+                }
+            }
             if let Some(b) = &p.rotation {
                 if state.management_ops.bindings.get(&b.binding_id) != Some(b)
                     || !observation.matches_bot(&b.bot_id) {
@@ -8144,7 +8171,11 @@ pub(crate) fn complete_live_wizard(
                     expires_at_secs: view.expires_at,
                 },
             );
-            json!({"custody_receipt_id":id,"bot_id":view.bot_id,"receipt_version":1,"state":"STORED","receipt_usable":true,"expires_at":format_utc_rfc3339(view.expires_at)})
+            let version = if let Some(b) = &p.recheck {
+                byob_lifecycle::replace_staged_receipt(state, b, &id, clock.value().timestamp())?;
+                2
+            } else { 1 };
+            json!({"custody_receipt_id":id,"bot_id":view.bot_id,"receipt_version":version,"state":"STORED","receipt_usable":true,"expires_at":format_utc_rfc3339(view.expires_at)})
         }
         ObservedWizardWork::Control(observation) => {
             let target = observation.target().clone();
@@ -9014,6 +9045,10 @@ fn ft_connection_target(
     {
         return Err(denied());
     }
+    if command == "CR-01.custody.intake.v1" && input.get("recheck_binding_id").is_some() {
+        byob_lifecycle::staged(state, tenant, input["recheck_binding_id"].as_str().ok_or_else(denied)?, resource)?;
+        return Ok(());
+    }
     if (command == "CR-01.binding.stage.v1" || (command == "CR-01.custody.intake.v1" && input["purpose"] == "STAGE"))
         && (row.state != "STAGED" || state.byob.bindings.values().any(|b| b.project_id == tenant
             && b.primary_resource_id == resource
@@ -9566,6 +9601,12 @@ pub(crate) fn native_management_intent(
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if command == byob_lifecycle::DISCONNECT {
         payload["disconnect_resources"] = disconnect_resources(state, &tenant, &target)?;
+    }
+    if command == "CR-01.custody.intake.v1" {
+        if let Some(id) = request["input"]["recheck_binding_id"].as_str() {
+            let b = byob_lifecycle::staged(state, &tenant, id, &target)?;
+            payload["staged_pin"] = json!([b.version,b.custody_receipt_id]);
+        }
     }
     // Bind approval to the resolved staged candidate or the exact saved release.
     if command == byob_transfer::COMMAND {
