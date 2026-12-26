@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { containsHtmlOrForbiddenControl, MAX_OTHER_TEXT_SCALARS, normalizeNfcTrim } from "../api/onboarding";
 import type { FormChoiceView } from "../api/types";
@@ -23,6 +23,7 @@ type Props = {
 };
 
 export function ApplicationSourceControls({ tenant, community, id, controls, busy, en, execute }: Props) {
+  const clarificationId = useId();
   const [mode, open] = useState<"correct" | "delete">();
   const [choice, choose] = useState("");
   const [other, edit] = useState("");
@@ -64,7 +65,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
 
   const change = t("Исправить источник", "Correct source");
   const remove = t("Удалить ответ", "Delete answer");
-  return <section>
+  return <section style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
     {controls.can_correct && <button disabled={busy} onClick={() => open("correct")}>{change}</button>}
     {controls.can_delete && <button disabled={busy} onClick={() => open("delete")}>{remove}</button>}
     <details>
@@ -78,15 +79,21 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
     <SafeDialog open={!!mode} title={deleting ? remove : change} onClose={close}>
       {deleting ? <p>{t("Ответ об источнике и уточнение будут скрыты. Сведения о переходе и история операций сохранятся.",
         "The answer and extra text will be hidden. Observed entry and operation history are retained.")}</p>
-        : <fieldset>
+        : <fieldset className="at-application">
           <legend>{t("Выберите ответ из исходной анкеты", "Choose an answer from the original form")}</legend>
           {choices.map(c => <label key={c.choice_id} className="at-choice">
             <input type="radio" name="source-correction" checked={choice === c.choice_id}
-              onChange={() => { choose(c.choice_id); edit(""); }} />{c.label}
+              onChange={() => { choose(c.choice_id); edit(""); }} />
+            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{c.label}</span>
           </label>)}
-          {selected?.kind === "OTHER" && <label>{t("Уточните ответ", "Specify your answer")}
-            <textarea value={other} onChange={e => edit(e.target.value)} />
-          </label>}
+          {selected?.kind === "OTHER" && (
+            <div style={{ display: "grid", gap: 8, marginTop: 16, minWidth: 0 }}>
+              <label htmlFor={clarificationId}>{t("Уточните ответ", "Specify your answer")}</label>
+              <textarea id={clarificationId} rows={3} value={other} onChange={e => edit(e.target.value)}
+                style={{ width: "100%", boxSizing: "border-box", font: "inherit", padding: 12,
+                  border: "1px solid var(--border-strong)", borderRadius: 12, resize: "vertical" }} />
+            </div>
+          )}
         </fieldset>}
       <button disabled={busy || !valid} onClick={confirm}>
         {deleting ? t("Подтвердить удаление", "Confirm deletion") : t("Сохранить исправление", "Save correction")}
