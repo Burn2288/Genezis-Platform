@@ -249,7 +249,7 @@ fn member_ticket(
     match command {
         CMD_TICKET_CREATE if input["kind"] == "GENERAL" => {}
         "CR-11.ticket.list.v1" if input["view"] == "MY" => {}
-        "CR-11.ticket.read.v1" => {}
+        "CR-11.ticket.read.v1" | CMD_TICKET_REOPEN => {}
         CMD_TICKET_REPLY if input["visibility"] == "PUBLIC" => {}
         _ => return Err(()),
     }
@@ -262,11 +262,15 @@ fn member_ticket(
     let mut out = author.dispatch(command, portal, ctx, &req).map_err(|_| ())?;
     let result = out.envelope.get_mut("result").ok_or(())?;
     let public = |ticket: &mut Value| -> std::result::Result<(), ()> {
-        author.require_ticket(portal, ctx.subject_id, ticket["ticket_id"].as_str().ok_or(())?)
-            .map_err(|_| ())?;
+        let id = ticket["ticket_id"].as_str().ok_or(())?;
+        author.require_ticket(portal, ctx.subject_id, id).map_err(|_| ())?;
+        let current = portal.tickets.get(id).ok_or(())?;
+        // A closed ticket has a public outcome. Never send notes or operator references.
+        let closed = current.state == TicketState::Closed && ticket["state"] == "CLOSED"
+            && ticket["version"].as_u64() == Some(current.version);
         ticket["messages"].as_array_mut().ok_or(())?.retain(|m| m["visibility"] == "PUBLIC");
-        ticket["resolution_note"] = Value::Null;
-        ticket.as_object_mut().ok_or(())?.remove("can_reopen");
+        if !closed { ticket["resolution_note"] = Value::Null; }
+        ticket["can_reopen"] = json!(closed && recent_closure(portal, current, ctx.now_secs).is_some());
         Ok(())
     };
     if command == "CR-11.ticket.list.v1" {
@@ -785,6 +789,35 @@ mod tests {
         record_commit_receipt(&mut p, CMD_TICKET_CLOSE, &c, AUTHOR.tenant, id, 1);
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &foreign, &reopen).is_err());
         assert!(AUTHOR.dispatch(CMD_TICKET_REOPEN, &mut p, &c, &reopen).unwrap().mutated);
+    }
+
+    #[test]
+    fn member_reads_outcome_and_reopens_only_own_recent_ticket() {
+        let mut p = PortalState::default();
+        let c = ctx();
+        let created = member_ticket(AUTHOR, &mut p, &c, CMD_TICKET_CREATE, &create()).unwrap();
+        let id = created["ticket"]["ticket_id"].as_str().unwrap();
+        let t = p.tickets.get_mut(id).unwrap();
+        t.state = TicketState::Closed;
+        t.version = 2;
+        t.resolution_note = Some("Resolved".into());
+        record_commit_receipt(&mut p, CMD_TICKET_CLOSE, &c, AUTHOR.tenant, id, 2);
+        let read = request(json!({"ticket_id":id}));
+        let view = member_ticket(AUTHOR, &mut p, &c, READ, &read).unwrap();
+        assert_eq!(view["ticket"]["resolution_note"], "Resolved");
+        assert_eq!(view["ticket"]["can_reopen"], true);
+        let mut again = request(json!({"ticket_id":id,"body":"More details"}));
+        again["expected_version"] = json!(2);
+        again["idempotency_key"] = json!("my-follow-up");
+        let mut other = ctx();
+        other.subject_id = "another";
+        assert!(member_ticket(AUTHOR, &mut p, &other, READ, &read).is_err());
+        assert!(member_ticket(AUTHOR, &mut p, &other, CMD_TICKET_REOPEN, &again).is_err());
+        let out = member_ticket(AUTHOR, &mut p, &c, CMD_TICKET_REOPEN, &again).unwrap();
+        assert_eq!(out["ticket"]["state"], "OPEN");
+        assert_eq!(out["ticket"]["messages"][0]["body"], "Resolved");
+        assert_eq!(out["ticket"]["messages"][1]["body"], "More details");
+        assert_eq!(out["ticket"]["can_reopen"], false);
     }
 
     #[test]
