@@ -375,6 +375,29 @@ pub(crate) fn request_export(
     is_op_or_jit_context: bool,
     now: i64,
 ) -> Result<Value, PrivacyError> {
+    request_export_with_admission(
+        state, authority, ext, actor, scope_input, from_ts, to_ts, expected_version,
+        idempotency_key, is_op_or_jit_context, now, |_, _| Ok(()),
+    )
+}
+
+// Only fresh, authorized requests consume capacity. The caller holds the
+// aggregate lock across the read-only admission check and job insertion.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn request_export_with_admission(
+    state: &mut PrivacyState,
+    authority: &AuthorityState,
+    ext: &ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    scope_input: PrivacyScopeInput,
+    from_ts: i64,
+    to_ts: i64,
+    expected_version: u64,
+    idempotency_key: &str,
+    is_op_or_jit_context: bool,
+    now: i64,
+    admit: impl FnOnce(&PrivacyState, &PrivacyScope) -> Result<(), PrivacyError>,
+) -> Result<Value, PrivacyError> {
     store::validate_opaque_id(idempotency_key)?;
     if expected_version == 0 {
         return Err(PrivacyError::InvalidRequest);
@@ -436,6 +459,7 @@ pub(crate) fn request_export(
         return serde_json::from_str(&cached_json).map_err(|_| PrivacyError::StorageUnavailable);
     }
 
+    admit(state, &scope)?;
     let export_id = store::fresh_id("exp")?;
     let operation_id = store::fresh_id("op")?;
     let audit_id = store::fresh_id("exp_audit")?;

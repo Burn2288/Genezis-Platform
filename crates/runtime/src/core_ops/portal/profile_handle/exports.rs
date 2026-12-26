@@ -315,7 +315,7 @@ fn dispatch(
             let (from, to) = period(req.input)?;
             (
                 req.request_id,
-                export_build::request_export(
+                export_build::request_export_with_admission(
                     &mut state.privacy,
                     &state.authority,
                     &ext,
@@ -327,6 +327,9 @@ fn dispatch(
                     &req.idempotency_key,
                     false,
                     now,
+                    |privacy, scope| crate::core_ops::portal::plans::ft::admit_export(
+                        &state.portal, &state.platform_settings.defaults, privacy, scope, now,
+                    ),
                 )?,
             )
         }
@@ -596,14 +599,14 @@ fn isolated_profile_export_roundtrip() {
     let mut state = MfaState::default();
     let user =
         VerifiedPrivacyActor::from_subject_session("owner", "session", 1, 1, 1, "TENANT", "club");
-    let now = store::parse_rfc3339_utc("2026-01-02T01:00:00Z").unwrap();
+    let now = store::parse_rfc3339_utc("2026-01-02T23:59:59Z").unwrap();
     use crate::privacy::model::{SubmissionState, SyntheticSubmission};
     for tenant in ["club", "other"] {
         let row = SyntheticSubmission {
             id: format!("sample-{tenant}"), tenant_id: tenant.into(),
             owner_subject_id: "owner".into(), version: 1, choice_id: "sample".into(),
-            answer_text: None, state: SubmissionState::Current, created_at: now - 7200,
-            updated_at: now - 7200, retention_anchor_at: now - 7200,
+            answer_text: None, state: SubmissionState::Current, created_at: now - 90_000,
+            updated_at: now - 90_000, retention_anchor_at: now - 90_000,
             internal_custody_note: None,
         };
         state.privacy.submissions.insert(row.id.clone(), row);
@@ -657,8 +660,45 @@ fn isolated_profile_export_roundtrip() {
             expires_at: Some(now + 600),
         },
     );
+    auth.projects.insert("other".into(), Project {
+        id: "other".into(), ..auth.projects["club"].clone()
+    });
+    auth.memberships.insert("member2".into(), Membership {
+        id: "member2".into(), project_id: "other".into(), ..auth.memberships["member"].clone()
+    });
+    auth.grants.insert("grant2".into(), CapabilityGrant {
+        id: "grant2".into(), scope: Scope::Project { project_id: "other".into() },
+        ..auth.grants["grant"].clone()
+    });
+    use crate::core_ops::portal::{model::PlanTier, plans::{default_tenant_plan, ft::snapshot}};
+    let mut plan = default_tenant_plan("club", now);
+    plan.tier = PlanTier::Pro;
+    state.portal.plans.insert("club".into(), plan);
+    state.platform_settings.defaults.max_exports_per_day = Some(1);
+    let usage = |s: &MfaState, tenant: &str, at| {
+        let view = snapshot(s, tenant, at).unwrap();
+        assert_eq!(view["limits"]["max_exports_per_day"], 1);
+        view["exports_used"].as_u64().unwrap()
+    };
+    assert_eq!(usage(&state, "club", now), 0);
     let queued = run(&mut state, REQUEST, &req).unwrap();
     assert_eq!(queued, run(&mut state, REQUEST, &req).unwrap());
+    let mut next = req.clone();
+    next["idempotency_key"] = json!("new-request");
+    let audits_before = state.privacy.export_audits.len();
+    assert_eq!(run(&mut state, REQUEST, &next), Err(Error::ExportQuotaExceeded));
+    assert_eq!(state.privacy.export_jobs.len(), 1);
+    assert_eq!(state.privacy.export_audits.len(), audits_before);
+    assert_eq!(usage(&state, "club", now), 1);
+    assert_eq!(usage(&state, "other", now), 0);
+    let other = VerifiedPrivacyActor::from_subject_session(
+        "owner", "other-session", 1, 1, 1, "TENANT", "other",
+    );
+    let mut other_req = req.clone();
+    other_req["scope"]["tenant_id"] = json!("other");
+    dispatch(&mut state, &other, &root, REQUEST, &other_req, "corr", now, now + 600).unwrap();
+    assert_eq!(usage(&state, "other", now), 1);
+    assert_eq!(usage(&state, "club", now), 1);
     let id = queued["result"]["export_id"].as_str().unwrap();
     let read = json!({"request_id":"read","scope":scope,"input":{"export_id":id}});
     assert_eq!(
@@ -691,4 +731,20 @@ fn isolated_profile_export_roundtrip() {
     assert_eq!(data["records"].as_array().unwrap().len(), 1);
     assert_eq!(data["records"][0]["submission_id"], "sample-club");
     assert!(download(&mut state, &user, &root, &body, now).is_err());
+    // Issuing and redeeming a receipt do not charge again. Midnight UTC
+    // resets both projects, and yesterday's key still replays for free.
+    assert_eq!(usage(&state, "club", now), 1);
+    let midnight = now + 1;
+    let request = |s: &mut MfaState, body: &Value| {
+        dispatch(s, &user, &root, REQUEST, body, "corr", midnight, now + 600)
+    };
+    assert_eq!(request(&mut state, &req).unwrap(), queued);
+    assert_eq!(usage(&state, "club", midnight), 0);
+    assert_eq!(usage(&state, "other", midnight), 0);
+    state.platform_settings.defaults.exports_enabled = false;
+    assert_eq!(request(&mut state, &next), Err(Error::ExportQuotaExceeded));
+    state.platform_settings.defaults.exports_enabled = true;
+    assert_ne!(request(&mut state, &next).unwrap()["result"]["export_id"], id);
+    assert_eq!(usage(&state, "club", midnight), 1);
+    assert_eq!(usage(&state, "other", midnight), 0);
 }

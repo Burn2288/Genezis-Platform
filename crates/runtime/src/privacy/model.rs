@@ -30,6 +30,7 @@ pub(crate) enum PrivacyError {
     RetentionActive,
     PurposeDenied,
     RedactionViolation,
+    ExportQuotaExceeded,
     ReceiptLimitExceeded,
     StorageUnavailable,
 }
@@ -53,6 +54,7 @@ impl PrivacyError {
             Self::RetentionActive => "RETENTION_ACTIVE",
             Self::PurposeDenied => "PURPOSE_DENIED",
             Self::RedactionViolation => "REDACTION_VIOLATION",
+            Self::ExportQuotaExceeded => "QUOTA_EXCEEDED",
             Self::ReceiptLimitExceeded => "RECEIPT_LIMIT_EXCEEDED",
             Self::StorageUnavailable => "STORAGE_UNAVAILABLE",
         }
@@ -64,6 +66,7 @@ impl PrivacyError {
             Self::Unauthenticated
             | Self::Forbidden
             | Self::WrongRealm
+            | Self::ExportQuotaExceeded
             | Self::PurposeDenied
             | Self::RedactionViolation => MfaError::Denied,
             Self::NotFound => MfaError::NotFound,

@@ -4,6 +4,10 @@ use crate::{
     core_ops::{portal::model::PlanQuotaLimits, rule_editor::model::RuleRecord},
     mfa::MfaState,
 };
+use crate::{
+    core_ops::{browser_session::platform_settings::PlatformDefaults, portal::model::PortalState},
+    privacy::model::{PrivacyError, PrivacyScope, PrivacyState},
+};
 use serde_json::{Value, json};
 
 fn published(rule: &RuleRecord, tenant: &str) -> bool {
@@ -11,24 +15,48 @@ fn published(rule: &RuleRecord, tenant: &str) -> bool {
     rule.tenant_id == tenant && rule.published_version.is_some()
 }
 
+fn scoped_plan(
+    portal: &PortalState, defaults: &PlatformDefaults, tenant: &str, now: i64,
+) -> Result<(TenantPlanRecord, PlanQuotaLimits), PortalError> {
+    let plan = portal.plans.get(tenant).cloned()
+        .unwrap_or_else(|| default_tenant_plan(tenant, now));
+    if plan.tenant_id != tenant || !super::is_valid_opaque_id(tenant) {
+        return Err(PortalError::forbidden("PLAN_SCOPE_MISMATCH"));
+    }
+    let limits = defaults.restrict(plan.tier.limits());
+    Ok((plan, limits))
+}
+
+fn daily_exports(privacy: &PrivacyState, tenant: &str, now: i64) -> u32 {
+    let utc_day = now.div_euclid(86_400);
+    let count = privacy.export_jobs.values().filter(|job| {
+        job.scope.tenant_id() == Some(tenant) && job.created_at.div_euclid(86_400) == utc_day
+    }).count();
+    u32::try_from(count).unwrap_or(u32::MAX)
+}
+
+pub(crate) fn admit_export(
+    portal: &PortalState, defaults: &PlatformDefaults, privacy: &PrivacyState,
+    scope: &PrivacyScope, now: i64,
+) -> Result<(), PrivacyError> {
+    let tenant = scope.tenant_id().ok_or(PrivacyError::Forbidden)?;
+    let (_, limits) = scoped_plan(portal, defaults, tenant, now)
+        .map_err(|_| PrivacyError::Forbidden)?;
+    if daily_exports(privacy, tenant, now) >= limits.max_exports_per_day {
+        return Err(PrivacyError::ExportQuotaExceeded);
+    }
+    Ok(())
+}
+
 fn effective(
     state: &MfaState,
     tenant: &str,
     now: i64,
 ) -> Result<(TenantPlanRecord, PlanQuotaLimits), PortalError> {
-    let mut plan = state
-        .portal
-        .plans
-        .get(tenant)
-        .cloned()
-        .unwrap_or_else(|| default_tenant_plan(tenant, now));
-    if plan.tenant_id != tenant || !super::is_valid_opaque_id(tenant) {
-        return Err(PortalError::forbidden("PLAN_SCOPE_MISMATCH"));
-    }
-    let limits = state
-        .platform_settings
-        .defaults
-        .restrict(plan.tier.limits());
+    let (mut plan, limits) = scoped_plan(&state.portal, &state.platform_settings.defaults, tenant, now)?;
+    // Legacy exports_used has no quota date. Use durable job creation times
+    // for FT only, regardless of build, issue or download state.
+    plan.exports_used = daily_exports(&state.privacy, tenant, now);
     let rules = state
         .rule_editor
         .rules
