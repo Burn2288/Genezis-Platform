@@ -1,0 +1,80 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { ftRequest } from "../api/ftRequest";
+import { eligible, type OwnerGrant } from "../api/ownerTransfer";
+import { OwnerTransferFlow, type PendingOwnerApproval } from "./OwnerTransferFlow";
+
+type Options = {
+  project_id: string; actor: string; grants: OwnerGrant[]; pending: PendingOwnerApproval[]; review_available: boolean;
+};
+
+export function OwnerWorkspace({ tenant, actor, name, en, onChanged }: {
+  tenant: string; actor: string; name: string; en: boolean; onChanged: () => Promise<void>;
+}) {
+  const [data, show] = useState<Options>();
+  const [busy, wait] = useState(false);
+  const [revision, advance] = useState(0);
+  const [notice, report] = useState("");
+  const active = useRef<AbortController | null>(null);
+  useLayoutEffect(() => () => active.current?.abort(), []);
+  const t = (ru: string, english: string) => en ? english : ru;
+  async function load(enter: boolean, message = "") {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
+    wait(true);
+    report(message);
+    show(undefined);
+    try {
+      if (enter) {
+        const opened = await ftRequest<{project_id: string}>("projects",
+          { op: "owner_enter", project_id: tenant }, signal);
+        if (opened.project_id !== tenant || signal.aborted) throw Error();
+      }
+      const result = await ftRequest<Options>("projects", { op: "owner_options", project_id: tenant }, signal);
+      if (signal.aborted || result.project_id !== tenant || result.actor !== actor ||
+          typeof result.review_available !== "boolean" || !Array.isArray(result.pending) || !Array.isArray(result.grants) ||
+          (!result.review_available && (result.pending.length || result.grants.length)) ||
+          result.pending.some(p => p.tenant !== tenant || p.reviewer !== actor) ||
+          result.grants.some(g => g.tenant !== tenant || g.actor !== actor || !eligible(g))) throw Error();
+      show({ ...result, grants: result.grants.map(g => ({ ...g, projectName: name })) });
+      advance(n => n + 1);
+    } catch {
+      if (!signal.aborted) report([message, t("Не удалось проверить доступ. Откройте проект заново.",
+        "Could not verify access. Reopen this project.")].filter(Boolean).join(" "));
+    } finally {
+      active.current = null;
+      if (!signal.aborted) wait(false);
+    }
+  }
+  const unknown = t("Результат неизвестен. Проверьте состав команды перед повтором.",
+    "Outcome unknown. Check team membership before retrying.");
+  return <details className="at-box">
+    <summary>{t("Передача владения", "Project ownership")}</summary>
+    <p>{t("Для передачи нужны действующий участник, независимый проверяющий и подтверждение каждой стороны.",
+      "A transfer requires a current member, an independent reviewer and confirmation by each party.")}</p>
+    {!data && <button type="button" disabled={busy} onClick={() => void load(true)}>
+      {busy ? t("Проверяем…", "Checking…") : t("Открыть раздел передачи", "Open ownership workspace")}
+    </button>}
+    {notice && <p role="status">{notice}</p>}
+    {data && <>
+      {!data.review_available && <p>{t("Независимое согласование пока недоступно. Передача закрыта.",
+        "Independent review is unavailable. Transfers are disabled.")}</p>}
+      {data.review_available && !data.pending.length && !data.grants.length && !notice &&
+        <p>{t("Сейчас нет доступных действий или заявок.", "No actions or requests are available.")}</p>}
+      <OwnerTransferFlow tenant={tenant} actor={actor} grants={data.grants} revision={revision}
+        pending={data.pending} en={en}
+        onReview={result => void load(false, result === "APPROVED"
+          ? t("Передача согласована. Инициатор может проверить статус.", "Approved. The initiator can check the status.") : unknown)}
+        finish={result => {
+          if (result === "COMPLETED") {
+            show(undefined);
+            report(t("Владелец изменён. Откройте проект заново.", "Owner changed. Reopen the project."));
+            void onChanged().catch(() => report(unknown));
+          } else void load(false, result === "unknown" ? unknown :
+            t("Предложение отправлено. До принятия владелец не изменится.", "Offer sent. Ownership stays unchanged until acceptance."));
+        }} />
+      <button type="button" onClick={() => void load(false)}>{t("Обновить заявки", "Refresh requests")}</button>
+    </>}
+  </details>;
+}

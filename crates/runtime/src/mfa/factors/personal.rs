@@ -19,6 +19,32 @@ pub(crate) const BEGIN: &str = "CR-14.assurance.factor.enrollment.begin.v1";
 pub(crate) const REVOKE: &str = "CR-14.assurance.factor.revoke.v1";
 use FactorError::{Conflict, Denied, InvalidInput};
 
+// Only self-owned factor selectors. This is not an enrollment or revocation
+// capability and never returns credential material.
+pub(crate) fn transfer_factors(
+    state: &MfaState,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    c: &DbUtc,
+    project: &str,
+) -> Result<Value> {
+    if !a.matches_uow(u) || !u.matches_binding(c.binding())
+        || a.purpose() != SessionPurpose::Standard || a.tenant_id() != Some(project)
+        || a.bootstrap_nomination_id().is_some()
+        || !ft_projects::is_personal_project(state, project)
+        || !state.authority.membership(project, a.subject_id())
+            .is_some_and(|m| m.status == crate::authority::model::Status::Active)
+    { return Err(Denied); }
+    a.ensure_current(c.value()).map_err(|_| Denied)?;
+    let epoch = crate::identity::principal::positive_to_pg_i64(&a.epochs().identity).map_err(|_| Denied)?;
+    let who = ActorBinding::new(a.subject_id(), a.session_id(), a.audience(), epoch as u64,
+        EnrollmentPurpose::Standard)?;
+    let factors = state.factors.factors.values()
+        .filter(|f| state.factors.owned(&who, &f.id).is_ok())
+        .map(|f| json!({"factor_id":f.id,"version":1})).collect::<Vec<_>>();
+    Ok(json!({"project_id":project,"factors":factors}))
+}
+
 fn owner(
     state: &MfaState,
     a: &VerifiedActor,

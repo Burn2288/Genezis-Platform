@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { offer, type AuthorizeOwner, type OwnerGrant } from "../api/ownerTransfer";
-import { activeFactors, type ActiveFactor } from "../api/personalFactors";
+import type { ActiveFactor } from "../api/personalFactors";
+import { ftRequest } from "../api/ftRequest";
 import { OwnerTransfer } from "./OwnerTransfer";
 
 export type PendingOwnerApproval = {
@@ -43,12 +44,12 @@ function expiration(value: unknown) {
   return ms;
 }
 
-async function assurance(op: "establish" | "approve" | "read", tenant: string,
+async function assurance(op: "establish" | "approve", tenant: string,
   input: Record<string, unknown>, signal: AbortSignal) {
   if (signal.aborted) throw Error();
   const request_id = newRequestId();
   const response = await callContract<Record<string, unknown>>(`CR-14.assurance.${op}.v1`,
-    { request_id, scope: scope(tenant), input }, { mutation: op !== "read", signal });
+    { request_id, scope: scope(tenant), input }, { mutation: true, signal });
   if (signal.aborted || response.request_id !== request_id || !response.result) throw Error();
   return response.result;
 }
@@ -115,7 +116,9 @@ function Verification({ session, en }: { session: Session; en: boolean }) {
       if (Date.now() >= until) return resolve(null);
       const base = { command: g.command, actor: g.actor, key };
       if (step && "approval" in step) {
-        const r = await assurance("read", g.tenant, { reference_id: step.approval }, signal);
+        const r = await ftRequest<Record<string, unknown>>("projects", {
+          op: "owner_status", project_id: g.tenant, approval_id: step.approval, intent_id: step.intent,
+        }, signal);
         const b = r.binding as Record<string, unknown> | undefined;
         if (r.record_kind !== "APPROVAL" || r.reference_id !== step.approval ||
             b?.intent_id !== step.intent || b.scope_kind !== "TENANT" || b.tenant_id !== g.tenant ||
@@ -128,7 +131,12 @@ function Verification({ session, en }: { session: Session; en: boolean }) {
       }
       const target = intent(g, key);
       if (!step) {
-        const factors = await activeFactors(g.tenant, signal);
+        const list = await ftRequest<{ project_id: string; factors: ActiveFactor[] }>("projects",
+          { op: "owner_factors", project_id: g.tenant }, signal);
+        const factors = list.factors;
+        if (list.project_id !== g.tenant || !Array.isArray(factors) ||
+            !factors.every(f => valid(f?.factor_id) && f.version === 1) ||
+            new Set(factors.map(f => f.factor_id)).size !== factors.length) throw Error();
         if (!factors.length) return report(en ? "No active factor" : "Нет активного фактора");
         const r = await assurance("establish", g.tenant, { op: "confirm", ...target }, signal);
         if (r.next_action !== "PROVE" || !valid(r.intent_id) || !valid(r.challenge_id)) throw Error();

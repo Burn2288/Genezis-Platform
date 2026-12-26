@@ -264,6 +264,8 @@ pub(crate) mod platform_admin;
 #[cfg(feature = "ft-provisioning")]
 #[path = "platform_settings.rs"]
 pub(crate) mod platform_settings;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod transfer;
 
 fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
     #[cfg(feature = "ft-provisioning")]
@@ -275,6 +277,8 @@ fn fallback_locale(_state: &crate::mfa::MfaState) -> String {
 
 /// Returns true if `child_id` is handled by DEV-25..DEV-36 `BrowserSessionService`.
 pub fn is_dev25_contract(child_id: &str) -> bool {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if transfer::handles(child_id) { return true; }
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if is_ft_export(child_id) || super::portal::profile_handle::deletion::handles(child_id) { return true; }
     #[cfg(feature = "ft-provisioning")]
@@ -335,6 +339,8 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
 }
 
 fn is_browser_cookie_mutation(child_id: &str) -> bool {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if transfer::handles(child_id) { return true; }
     if onboarding::is_dev27_mutation_contract(child_id)
         || entry::is_dev29_mutation_contract(child_id)
         || access_queue::is_dev30_mutation_contract(child_id)
@@ -2919,6 +2925,11 @@ impl BrowserSessionService {
         let raw = meta.session_cookie.as_ref().ok_or(E::Unauthenticated("SESSION_COOKIE_REQUIRED"))?;
         let (mut uow, key) = self.open_uow_and_mac_key().await?;
         let (session, _) = self.authenticate_cookie_in_uow(&mut uow, &key, raw).await?;
+        if child_id == "FT.projects.v1" && body.len() <= 16384 {
+            if let Some(command) = transfer::workspace_command(body) {
+                return self.transfer_workspace(command, uow, &session, corr).await;
+            }
+        }
         if child_id == "FT.connection.v1" {
             if self.environment != "pilot" || self.ft_access_policy()?.is_none()
                 || session.telegram_user_id.is_none() || self.live_management.is_none()
@@ -3186,6 +3197,10 @@ impl BrowserSessionService {
         }
 
         let res = match child_id {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            cmd if transfer::handles(cmd) => {
+                self.transfer_mutation(cmd, &req_val, meta, &corr).await
+            }
             "CR-02.session.establish.v1" => self.handle_session_establish(&req_val, &corr).await,
             "CR-02.bootstrap.session.establish.v1" => {
                 self.handle_bootstrap_session_establish(&req_val, &corr)
@@ -9020,6 +9035,11 @@ impl management_ops::NativeStandardReviewTrust for CurrentNativeStandardReviewTr
     }
 }
 impl BrowserSessionService {
+    #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+    async fn assurance_subject(&self, uow: &mut IdentityUnitOfWork, key: &[u8],
+        cookie: &str, _: Option<&str>) -> Result<crate::mfa::shared::VerifiedActor, BrowserSessionError> {
+        self.actor_from_cookie_in_uow(uow, key, cookie).await
+    }
     fn review_deployment_selectors(&self) -> Result<(String, String, String), BrowserSessionError> {
         let epoch: PositiveInteger = "1"
             .parse()
@@ -9083,7 +9103,7 @@ impl BrowserSessionService {
             let (mut uow, mac_key) = self.open_uow_and_mac_key().await.map_err(|e| ManagementError::unavailable(e.code()))?;
             let initial_clock = uow.db_utc().await.map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
             let authority = self.native_session_authority(initial_clock.value().timestamp()).map_err(|e| ManagementError::unavailable(e.code()))?;
-            let executing = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            let parent = self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
             let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
             let command: NativeStandardAssuranceCommand = serde_json::from_value(request.get("input").cloned().ok_or(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_REQUIRED"))?)
                 .map_err(|_| ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_INVALID"))?;
@@ -9091,15 +9111,51 @@ impl BrowserSessionService {
                 return Err(ManagementError::invalid_request("NATIVE_ASSURANCE_COMMAND_MISMATCH"));
             }
             let clock = uow.db_utc().await.map_err(|_| ManagementError::unavailable("DB_CLOCK_FAILED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            let transfer_project = match &command {
+                NativeStandardAssuranceCommand::Confirm { command_id, request: target }
+                | NativeStandardAssuranceCommand::Prove { command_id, request: target, .. }
+                    if transfer::handles(command_id) => {
+                    let tenant = target.pointer("/scope/tenant_id").and_then(Value::as_str)
+                        .ok_or(ManagementError::invalid_request("TRANSFER_SCOPE_REQUIRED"))?;
+                    if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant}) {
+                        return Err(ManagementError::forbidden("TRANSFER_SCOPE_MISMATCH"));
+                    }
+                    Some(tenant.to_owned())
+                }
+                NativeStandardAssuranceCommand::Approve { approval_id, .. } => {
+                    match locked.state.step_up.approvals.get(approval_id) {
+                        Some(row) if row.intent.action == management_ops::owner_transfer::STAGE => {
+                            let crate::mfa::step_up::IntentScope::Tenant { tenant_id } = &row.intent.actor.scope
+                                else { return Err(ManagementError::forbidden("TRANSFER_SCOPE_REQUIRED")); };
+                            if request["scope"] != json!({"kind":"TENANT","tenant_id":tenant_id}) {
+                                return Err(ManagementError::forbidden("TRANSFER_SCOPE_MISMATCH"));
+                            }
+                            Some(tenant_id.clone())
+                        }
+                        _ => None,
+                    }
+                }
+                _ => None,
+            };
+            #[cfg(not(all(feature = "ft-provisioning", target_os = "linux")))]
+            let transfer_project: Option<String> = None;
+            let executing = if transfer_project.is_some() {
+                self.assurance_subject(&mut uow, &mac_key, cookie, transfer_project.as_deref()).await
+                    .map_err(|e| ManagementError::unauthenticated(e.code()))?
+            } else { parent };
             // Approver selects only a stored native approval ID. The owner and
             // exact owner session are derived from that actual native intent.
             let owner = if let NativeStandardAssuranceCommand::Approve { approval_id, .. } = &command {
                 let approval = locked.state.step_up.approvals.get(approval_id).ok_or(ManagementError::forbidden("NATIVE_APPROVAL_REQUIRED"))?;
-                let handle = self.private_assurance_cookie(&approval.intent.actor.subject_id, &approval.intent.actor.audience, Some(&approval.intent.actor.session_id), clock.value().timestamp())
+                // Browser cookies are keyed by parent session. A transfer's exact
+                // child binding is revalidated against the approval below.
+                let sid = transfer_project.is_none().then_some(approval.intent.actor.session_id.as_str());
+                let handle = self.private_assurance_cookie(&approval.intent.actor.subject_id, &approval.intent.actor.audience, sid, clock.value().timestamp())
                     .map_err(|e| ManagementError::unauthenticated(e.code()))?;
-                self.actor_from_cookie_in_uow(&mut uow, &mac_key, &handle.0).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
+                self.assurance_subject(&mut uow, &mac_key, &handle.0, transfer_project.as_deref()).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
             } else {
-                self.actor_from_cookie_in_uow(&mut uow, &mac_key, cookie).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
+                self.assurance_subject(&mut uow, &mac_key, cookie, transfer_project.as_deref()).await.map_err(|e| ManagementError::unauthenticated(e.code()))?
             };
             let selected = authority.policy().eligible_reviewer(owner.subject_id(), clock.value().timestamp()).map_err(|_| ManagementError::forbidden("CURRENT_SCOPED_REVIEWER_REQUIRED"))?;
             let reviewer_identity = selected.identity_ref.clone();
@@ -9107,7 +9163,11 @@ impl BrowserSessionService {
             let (_, reviewer_telegram_id, factor_id) = self.review_deployment_selectors().map_err(|e| ManagementError::unavailable(e.code()))?;
             let handle = self.private_assurance_cookie(&reviewer_identity, owner.audience(), None, clock.value().timestamp())
                 .map_err(|e| ManagementError::unauthenticated(e.code()))?;
-            let reviewer = self.actor_from_cookie_in_uow(&mut uow, &mac_key, &handle.0).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            let reviewer = self.assurance_subject(&mut uow, &mac_key, &handle.0, transfer_project.as_deref()).await.map_err(|e| ManagementError::unauthenticated(e.code()))?;
+            if transfer_project.is_some() && (owner.tenant_id() != reviewer.tenant_id()
+                || owner.tenant_id() != transfer_project.as_deref()) {
+                return Err(ManagementError::forbidden("TRANSFER_SCOPE_MISMATCH"));
+            }
             let factor = locked.state.factors.factor(&factor_id).ok_or(ManagementError::forbidden("PREPROVISIONED_REVIEWER_FACTOR_REQUIRED"))?;
             if factor.subject != reviewer_identity || factor.audience != reviewer.audience() || factor.status != crate::mfa::factors::FactorStatus::Active {
                 return Err(ManagementError::forbidden("CURRENT_REVIEWER_FACTOR_REQUIRED"));
