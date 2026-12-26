@@ -1,5 +1,5 @@
 /**
- * DEV-30 S3 Access Decision Queue Workspace (`/app/decisions`).
+ * DEV-30 S3 Access Decision Queue Workspace (`/app/queue`).
  *
  * Server-backed reviewer workspace using `CR-06.access.projection.v1` (`QUEUE` / `DETAIL`),
  * `CR-06.access.list.v1`, `CR-07.request.decide.v1`, `CR-07.request.override.v1`,
@@ -157,7 +157,11 @@ export function DecisionQueueView({
             resourceId: resourceFilter,
             limit: 50,
             signal: opts?.signal,
-          }).catch(() => null),
+          }).catch((error: unknown) => {
+            // Pagination is optional, but both reads require queue access.
+            if (isApiError(error) && (error.httpStatus === 403 || error.code === "FORBIDDEN")) throw error;
+            return null;
+          }),
         ]);
 
         if (opts?.signal?.aborted || seq !== queueSeq.current) {
@@ -169,6 +173,7 @@ export function DecisionQueueView({
             page.resource_id !== (resourceFilter ?? null) || page.state_filter !== apiFilter ||
             !page.items.every(row => row.tenant_id === tenantId &&
               (!resourceFilter || row.resource_id === resourceFilter))) throw Error();
+        if (!page.permitted_actions.includes("request.decide")) setManual(false);
         setProjection(page);
         setCachedAt(projRes.result.metadata.observed_at);
         setHasNextPage(Boolean(listRes?.result.next_cursor));
@@ -180,12 +185,21 @@ export function DecisionQueueView({
         }
         if (isApiError(err)) {
           setLoadError(err);
-          if (err.offline || err.code === "NETWORK_OFFLINE") {
-            setPhase("OFFLINE_LIMITED");
+          if (err.code === "FORBIDDEN" || err.httpStatus === 403) {
+            detailReqSeqRef.current++;
+            selected.current = null;
+            setSelectedRequestId(null);
+            setSelectedItem(null);
+            setLoadingDetail(false);
+            setManual(false);
+            setProjection(null);
+            setCachedAt(null);
+            setHasNextPage(false);
+            setPhase("FORBIDDEN");
             return;
           }
-          if (err.code === "FORBIDDEN" || err.httpStatus === 403) {
-            setPhase("FORBIDDEN");
+          if (err.offline || err.code === "NETWORK_OFFLINE") {
+            setPhase("OFFLINE_LIMITED");
             return;
           }
         } else {
@@ -301,15 +315,9 @@ export function DecisionQueueView({
   const rows = projection?.items ?? [];
   const items = manual ? rows.filter(row => row.state === "PENDING" &&
     row.allowed_actions.includes("CR-07.request.decide.v1")) : rows;
-  const counts = projection?.counts ?? {
-    total: 0,
-    pending: 0,
-    approved: 0,
-    declined: 0,
-    cancelled: 0,
-    expired: 0,
-    processed: 0,
-  };
+  const owner = tenantId.startsWith("ft-project-") && home.activeProject?.presentation_role === "OWNER";
+  const readOnly = phase === "READY" && projection && !projection.permitted_actions.includes("request.decide");
+  const counts = projection?.counts;
   const isFiltered = manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
 
   return (
@@ -326,9 +334,9 @@ export function DecisionQueueView({
             <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
               {session.operatorUI && locale === "ru" ? "Заявки на вступление" : copy.title}
             </h1>
-            <p className="text-sm text-muted" style={{ margin: 0 }}>
+            {phase !== "FORBIDDEN" && !(owner && readOnly) && <p className="text-sm text-muted" style={{ margin: 0 }}>
               {session.operatorUI && locale === "ru" ? "Выберите заявку, чтобы посмотреть анкету и принять решение." : copy.subtitle}
-            </p>
+            </p>}
           </div>
 
           <div className="row-wrap" style={{ gap: "8px" }}>
@@ -436,7 +444,7 @@ export function DecisionQueueView({
         </div>
 
         {/* Summary counters */}
-        {phase !== "FORBIDDEN" && phase !== "ERROR" && (
+        {counts && (phase === "READY" || isOffline) && (
           <div
             className="row-wrap"
             data-testid="queue-counts-bar"
@@ -484,8 +492,11 @@ export function DecisionQueueView({
         <ErrorState
           code="FORBIDDEN"
           message={copy.list.forbiddenTitle}
-          detail={copy.list.forbiddenBody}
-          correlationId={loadError?.correlation_id ?? null}
+          detail={owner ? (locale === "ru"
+            ? "У вас нет доступа к просмотру заявок. В старых проектах даже у владельца могут отсутствовать права на просмотр и принятие решений. Количество заявок неизвестно."
+            : "You cannot view requests. In older projects, even owners may lack permission to view or decide requests. The number of requests is unknown.")
+            : copy.list.forbiddenBody}
+          correlationId={owner ? null : loadError?.correlation_id ?? null}
           retryable={false}
           testId="queue-forbidden-state"
         />
@@ -499,6 +510,14 @@ export function DecisionQueueView({
           onRetry={handleManualRefresh}
           testId="queue-error-state"
         />
+      )}
+
+      {owner && readOnly && (
+        <p role="status" className="card">
+          {locale === "ru"
+            ? "Вы можете просматривать заявки. Для одобрения и отклонения нужно отдельное право, которого у вас в этом проекте нет."
+            : "You can view requests. You do not have the separate permission to approve or decline them in this project."}
+        </p>
       )}
 
       {/* Main Queue + Detail Workspace */}
