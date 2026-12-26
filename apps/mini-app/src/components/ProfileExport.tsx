@@ -18,6 +18,28 @@ type Receipt = { version: number; export_id: string; download_receipt_id: string
   redeem_path: string; state: string };
 const id = (v: unknown): v is string => typeof v === "string" && /^[a-zA-Z0-9_:.\-]{1,128}$/.test(v);
 
+type Selection = { job: string; period?: { from: string; to: string } };
+type Permission = Pick<Receipt, "export_id" | "download_receipt_id"> & { expires_at?: string };
+
+function readSelection(key: string): Selection {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (id(raw)) return { job: raw }; // Older tabs stored only the selector.
+    if (raw) {
+      const { job, period } = JSON.parse(raw);
+      const day = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+        Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+      if (id(job)) {
+        if (day(period?.from) && day(period?.to) && period.from <= period.to) {
+          return { job, period: { from: period.from, to: period.to } };
+        }
+        return { job };
+      }
+    }
+  } catch { /* Tab storage may be unavailable. */ }
+  return { job: "" };
+}
+
 async function exportContract<T>(action: "request" | "read" | "download.issue", body: object, signal: AbortSignal) {
   const csrf = getCsrfToken();
   if (!csrf) throw Error();
@@ -51,24 +73,28 @@ export function ProfileExport(props: Props) {
 function ExportForm({ tenant, subject, ru }: Props) {
   const t = (a: string, b: string) => ru ? a : b;
   const scope = { kind: "TENANT", tenant_id: tenant };
-  // Store only the job selector. Every read rechecks both permission and ownership.
+  // Tab-local request metadata only. Never persist a server response or a permission.
   const key = JSON.stringify(["profile-export", tenant, subject]);
-  const [job, setJob] = useState(() => {
-    try { const v = sessionStorage.getItem(key); return id(v) ? v : ""; }
-    catch { return ""; }
-  });
+  const [{ job, period }, setSelection] = useState(() => readSelection(key));
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const [status, setStatus] = useState<Status>();
-  const [receipt, setReceipt] = useState<Receipt>();
+  const [receipt, setReceipt] = useState<Permission>();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   const retry = useRef(new Map<string, string>());
-  useEffect(() => () => active.current?.abort(), []);
+  // The parent remounts this form on account, session or project changes.
   useEffect(() => {
-    if (!receipt) return;
+    if (job) void run("read");
+    return () => {
+      active.current?.abort();
+      active.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (!receipt?.expires_at) return;
     const timer = window.setTimeout(() => setReceipt(undefined), Math.max(0, Date.parse(receipt.expires_at) - Date.now()));
     return () => clearTimeout(timer);
   }, [receipt]);
@@ -83,12 +109,6 @@ function ExportForm({ tenant, subject, ru }: Props) {
     return () => clearTimeout(timer);
   }, [status, ru]);
 
-  function selectJob(value: string) {
-    setJob(value);
-    try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); }
-    catch { /* The current page still holds the selector. */ }
-  }
-
   async function run(action: "request" | "read" | "issue" | "download") {
     if (active.current) return;
     const controller = new AbortController();
@@ -100,7 +120,10 @@ function ExportForm({ tenant, subject, ru }: Props) {
     try {
       if (action === "download") {
         const csrf = getCsrfToken();
-        if (!receipt || receipt.export_id !== job || !csrf || !(Date.parse(receipt.expires_at) > Date.now())) throw Error();
+        if (!receipt || receipt.export_id !== job || !csrf ||
+            status?.state !== "READY" || status.download_available !== true ||
+            !(Date.parse(status.artifact_expires_at ?? "") > Date.now()) ||
+            (receipt.expires_at && !(Date.parse(receipt.expires_at) > Date.now()))) throw Error();
         const response = await sessionFetch(path, {
           method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error",
           cache: "no-store", signal, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
@@ -131,7 +154,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
       const body = { request_id, scope, input,
         ...(mutation ? { expected_version, idempotency_key: retry.current.get(fingerprint) } : {}) };
       if (action === "issue") {
-        if (!status?.download_available || status.state !== "READY" || status.export_id !== job ||
+        if (status?.download_available !== true || status.state !== "READY" || status.export_id !== job ||
             !(Date.parse(status.artifact_expires_at ?? "") > Date.now())) throw Error();
         const response = await exportContract<Receipt>("download.issue", body, signal);
         if (signal.aborted) return;
@@ -139,19 +162,32 @@ function ExportForm({ tenant, subject, ru }: Props) {
         if (response.request_id !== request_id || r.export_id !== job || r.state !== "ISSUED" || r.version !== 1 ||
             Date.parse(r.expires_at) > Date.parse(status.artifact_expires_at ?? "") ||
             r.redeem_path !== path || !id(r.download_receipt_id) || !(Date.parse(r.expires_at) > Date.now())) throw Error();
-        setReceipt(r);
+        setReceipt({ export_id: job, download_receipt_id: r.download_receipt_id, expires_at: r.expires_at });
       } else {
         setStatus(undefined);
-        const response = await exportContract<Status>(action, body, signal);
+        const response = await exportContract<Status & { download_receipt_id?: unknown }>(action, body, signal);
         if (signal.aborted) return;
         const s = response.result;
         if (response.request_id !== request_id || !id(s.export_id) || !Object.hasOwn(states, s.state) ||
             !Number.isSafeInteger(s.version) || s.version < 1 ||
             (action === "read" ? s.export_id !== job : s.state !== "QUEUED" || s.version !== 1) ||
             (s.state === "READY" && !(Date.parse(s.artifact_expires_at ?? "") > Date.now()))) throw Error();
-        selectJob(s.export_id);
+        if (action === "request") {
+          const selection = { job: s.export_id, period: { from, to } };
+          setSelection(selection);
+          try { sessionStorage.setItem(key, JSON.stringify(selection)); }
+          catch {
+            setMessage(t("Не удалось запомнить запрос в этой вкладке. Оставайтесь в профиле до скачивания.",
+              "This tab could not remember the request. Stay in the profile until you download the archive."));
+          }
+        } else if (s.state === "READY" && s.download_available === true && id(s.download_receipt_id)) {
+          // READ only returns a live permission for this session. Its deadline is not
+          // the archive deadline. Redemption checks expiry and single use again.
+          setReceipt({ export_id: job, download_receipt_id: s.download_receipt_id });
+        }
         setChoosingPeriod(false);
-        setStatus(s);
+        setStatus({ export_id: s.export_id, version: s.version, state: s.state,
+          download_available: s.download_available, artifact_expires_at: s.artifact_expires_at });
       }
       retry.current.delete(fingerprint);
     } catch (error) {
@@ -168,7 +204,7 @@ function ExportForm({ tenant, subject, ru }: Props) {
         : t("Операция не подтверждена. Проверьте доступ и повторите попытку.", "Unconfirmed. Check access and retry."));
     } finally {
       if (!signal.aborted) setBusy(false);
-      active.current = null;
+      if (active.current === controller) active.current = null;
     }
   }
 
@@ -188,16 +224,24 @@ function ExportForm({ tenant, subject, ru }: Props) {
         void run("read");
       }}>{t("Проверить предыдущий экспорт", "Check previous export")}</button>}
     </form> : <>
+      {busy && !status && <p role="status">{t("Проверяем готовность архива…", "Checking archive status…")}</p>}
+      {status && period && <p>{t("Запрошенный период", "Requested period")} (UTC) · {period.from} — {period.to}</p>}
       {status && <strong role="status">{states[status.state][ru ? 0 : 1]}</strong>}
       {status?.state === "READY" && status.artifact_expires_at &&
         <small>{t("Архив доступен до ", "Archive available until ")}
           {new Date(status.artifact_expires_at).toLocaleString(ru ? "ru" : "en")}</small>}
-      <button type="button" className="btn-secondary" disabled={busy || !!receipt} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
+      <button type="button" className="btn-secondary" disabled={busy || !!receipt?.expires_at} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
       {receipt ? <>
-        <small>{t("Одноразовое разрешение действует до ", "Single-use permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
+        {receipt.expires_at ? <small>{t("Одноразовое разрешение действует до ", "Single-use permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
+          : <small>{t("Есть одноразовое разрешение. Скачайте архив сейчас.", "A single-use permission is available. Download now.")}</small>}
         <button className="self-action" disabled={busy} onClick={() => void run("download")}>{t("Скачать ZIP", "Download ZIP")}</button>
-      </> : status?.state === "READY" && status.download_available === true &&
-        <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить ссылку", "Get download link")}</button>}
+      </> : status?.state === "READY" && status.download_available === true && <>
+        <small>{t("Получите одноразовое разрешение, затем нажмите «Скачать ZIP».",
+          "Get single-use permission, then select Download ZIP.")}</small>
+        <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить разрешение на скачивание", "Get download permission")}</button>
+      </>}
+      {status?.state === "READY" && status.download_available !== true &&
+        <small>{t("Скачивание пока недоступно. Проверьте готовность позже.", "Download unavailable. Check again later.")}</small>}
       <button className="btn-ghost" disabled={busy} onClick={() => {
         setStatus(undefined); setReceipt(undefined); setMessage(""); setChoosingPeriod(true);
       }}>{t("Выбрать другой период", "Choose another period")}</button>
