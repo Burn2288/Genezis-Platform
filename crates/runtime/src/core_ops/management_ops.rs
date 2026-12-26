@@ -849,6 +849,27 @@ fn action_for_capability_name(cap: &str) -> Option<Action> {
     }
 }
 
+// These actions are grant-only. Keep them out of KNOWN_CAPABILITIES, which
+// also accepts metadata, and out of the generic CR-12 invitation path.
+fn invitation_action(
+    cap: &str, tenant: &str, role: &str, resource: Option<&str>, caps: &[String],
+) -> Option<Action> {
+    if cfg!(all(feature = "ft-provisioning", target_os = "linux"))
+        && tenant.starts_with("ft-project-") && role == "MODERATOR" && resource.is_none()
+        && caps.iter().any(|c| c == "ticket.read")
+    {
+        for action in [
+            Action::TicketAssign, Action::TicketReview, Action::TicketReply,
+            Action::TicketEscalate, Action::TicketResolve, Action::TicketClose, Action::TicketReopen,
+        ] {
+            if action.as_str() == cap {
+                return Some(action);
+            }
+        }
+    }
+    action_for_capability_name(cap)
+}
+
 fn is_known_capability(cap: &str) -> bool {
     KNOWN_CAPABILITIES.contains(&cap)
 }
@@ -2588,9 +2609,20 @@ fn invite(
     if requested_caps.is_empty() {
         return Err(ManagementError::invalid_request("CAPABILITIES_REQUIRED"));
     }
-    for cap in &requested_caps {
-        if !is_known_capability(cap) {
+    let caps_vec: Vec<String> = requested_caps.iter().cloned().collect();
+    let mut pt_actions = BTreeSet::new();
+    for cap in &caps_vec {
+        let action = if audience.is_some() && scope_res_id.is_none() {
+            invitation_action(cap, &tenant_id, req.input.role_label.as_deref().unwrap_or_default(),
+                req.input.resource_id.as_deref(), &caps_vec)
+        } else {
+            action_for_capability_name(cap)
+        };
+        if !is_known_capability(cap) && (audience.is_none() || action.is_none()) {
             return Err(ManagementError::invalid_request("UNKNOWN_CAPABILITY"));
+        }
+        if let Some(action) = action {
+            pt_actions.insert(action);
         }
     }
 
@@ -2603,7 +2635,6 @@ fn invite(
         }
     }
 
-    let caps_vec: Vec<String> = requested_caps.iter().cloned().collect();
     let payload_sha = if let Some(audience) = audience {
         let mut domain = req_val.clone();
         let body = domain.as_object_mut().ok_or(ManagementError::invalid_request("INVALID_INVITE"))?;
@@ -2669,6 +2700,31 @@ fn invite(
     {
         return Err(ManagementError::invalid_state("TEAM_RECIPIENT_ALREADY_PRESENT"));
     }
+    let (_, parsed_role) = parse_role_label(Some(role_label));
+    let inv_scope = match &effective_res_id {
+        Some(rid) => Scope::Resource {
+            project_id: tenant_id.clone(),
+            resource_id: rid.clone(),
+        },
+        None => Scope::Project {
+            project_id: tenant_id.clone(),
+        },
+    };
+    if pt_actions.is_empty() {
+        pt_actions.insert(Action::ProjectRead);
+    }
+    let parent_gid = find_delegable_parent_grant_id(
+        authority,
+        actor.subject_id,
+        &inv_scope,
+        &pt_actions,
+        actor.now_secs,
+    );
+    let parent_gid = match parent_gid {
+        Some(id) => id,
+        None if audience.is_some() => return Err(ManagementError::forbidden("FT_INVITE_DENIED")),
+        None => format!("grant-parent-{tenant_id}"),
+    };
     consume(mgmt, &req, &tenant_id)?;
 
     let ttl = req
@@ -2680,33 +2736,6 @@ fn invite(
     let seq = mgmt.next_seq();
     let invite_id = fresh_id("inv-dev26", seq);
 
-    let (_, parsed_role) = parse_role_label(Some(role_label));
-    let inv_scope = match &effective_res_id {
-        Some(rid) => Scope::Resource {
-            project_id: tenant_id.clone(),
-            resource_id: rid.clone(),
-        },
-        None => Scope::Project {
-            project_id: tenant_id.clone(),
-        },
-    };
-    let mut pt_actions: BTreeSet<Action> = BTreeSet::new();
-    for cap in &caps_vec {
-        if let Some(act) = action_for_capability_name(cap) {
-            pt_actions.insert(act);
-        }
-    }
-    if pt_actions.is_empty() {
-        pt_actions.insert(Action::ProjectRead);
-    }
-    let parent_gid = find_delegable_parent_grant_id(
-        authority,
-        actor.subject_id,
-        &inv_scope,
-        &pt_actions,
-        actor.now_secs,
-    )
-    .unwrap_or_else(|| format!("grant-parent-{tenant_id}"));
     let issuer_epoch = authority
         .membership(&tenant_id, actor.subject_id)
         .map(|m| m.epoch)
@@ -2900,9 +2929,11 @@ pub(crate) fn handle_capability_accept(
         },
     };
 
+    let resolve = |cap: &str| invitation_action(cap, &tenant_id, &inv_snapshot.role_label,
+        inv_snapshot.resource_id.as_deref().or(_scope_res_id.as_deref()), &inv_snapshot.capabilities);
     let mut actions: BTreeSet<Action> = BTreeSet::new();
     for cap in &inv_snapshot.capabilities {
-        if let Some(act) = action_for_capability_name(cap) {
+        if let Some(act) = resolve(cap) {
             actions.insert(act);
         }
     }
@@ -2950,7 +2981,7 @@ pub(crate) fn handle_capability_accept(
             || stored.version != inv_snapshot.version || stored.expires_at != inv_snapshot.expires_at_secs
             || stored.role != parsed_role || !matches!(parsed_role, Role::Member | Role::Moderator)
             || stored.delegable || stored.actions != actions || actions.contains(&Action::CapabilityDelegate)
-            || inv_snapshot.capabilities.iter().any(|c| action_for_capability_name(c).is_none())
+            || inv_snapshot.capabilities.iter().any(|c| resolve(c).is_none())
             || ft_recipient_slot(authority, project_team, mgmt, &tenant_id, actor.subject_id,
                 &stored.issuer_subject_id, &stored.audience)? != inv_snapshot.replaces_invitation_id
         {
@@ -3042,7 +3073,7 @@ pub(crate) fn handle_capability_accept(
         let cap_key = ManagementOpsState::member_cap_key(&tenant_id, actor.subject_id);
         let cap_entry = mgmt.member_capabilities.entry(cap_key).or_default();
         for cap in &inv_snapshot.capabilities {
-            if cap != "diagnostics.read" {
+            if cap != "diagnostics.read" && (is_known_capability(cap) || resolve(cap).is_none()) {
                 cap_entry.insert(cap.clone());
             }
         }
@@ -9076,7 +9107,8 @@ fn ft_leaf_binding(
         || record.project_id != tenant || record.recipient_subject_id != subject
         || record.inviter_subject_id != owner || record.resource_id.as_deref() != grant.scope.resource_id()
         || record.role_label != role_to_label(member.role)
-        || record.capabilities.iter().map(|c| action_for_capability_name(c)).collect::<Option<BTreeSet<_>>>().as_ref() != Some(&grant.actions)
+        || record.capabilities.iter().map(|c| invitation_action(c, tenant, &record.role_label,
+            record.resource_id.as_deref(), &record.capabilities)).collect::<Option<BTreeSet<_>>>().as_ref() != Some(&grant.actions)
     { return Err(denied()); }
     // This path only manages a single, non-delegable team assignment.
     if auth.grants.values().any(|g| g.status == Status::Active && g.scope.project_id() == tenant
@@ -9313,7 +9345,8 @@ pub(crate) fn ft_invite_binding(
     // Never turn metadata-only labels into ProjectRead, or delegate the
     // ability to grant further access via this single-device workflow.
     let caps = input.capabilities.ok_or_else(denied)?;
-    let actions: BTreeSet<_> = caps.iter().map(|c| action_for_capability_name(c))
+    let actions: BTreeSet<_> = caps.iter().map(|c| invitation_action(c, tenant,
+        input.role_label.as_deref().unwrap_or_default(), input.resource_id.as_deref(), &caps))
         .collect::<Option<_>>().ok_or_else(denied)?;
     if actions.is_empty() || actions.len() != caps.len() || actions.contains(&Action::CapabilityDelegate) {
         return Err(denied());
@@ -9859,6 +9892,25 @@ fn sync_native_resource_projection(state: &mut crate::mfa::MfaState, tenant: &st
 #[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
 mod ft_connection_tests {
     use super::*;
+
+    #[test]
+    fn ticket_delegation_requires_explicit_project_moderator_read() {
+        for action in [
+            Action::TicketAssign, Action::TicketReview, Action::TicketReply,
+            Action::TicketEscalate, Action::TicketResolve, Action::TicketClose, Action::TicketReopen,
+        ] {
+            let name = action.as_str();
+            let caps = ["ticket.read".to_owned(), name.to_owned()];
+            let resolve = |tenant, role, resource| invitation_action(name, tenant, role, resource, &caps);
+            assert_eq!(resolve("ft-project-a", "MODERATOR", None), Some(action));
+            assert_eq!(resolve("ft-project-a", "MEMBER", None), None);
+            assert_eq!(resolve("ft-project-a", "MODERATOR", Some("group")), None);
+            assert_eq!(resolve("other", "MODERATOR", None), None);
+            assert_eq!(invitation_action(name, "ft-project-a", "MODERATOR", None, &caps[1..]), None);
+            assert!(!is_known_capability(name));
+            assert_eq!(action_for_capability_name(name), None);
+        }
+    }
 
     #[test]
     fn proof_wire_is_exclusive() {
