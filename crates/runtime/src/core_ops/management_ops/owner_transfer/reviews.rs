@@ -1,4 +1,4 @@
-//! Read-only FT projections. ROOT checks the configured reviewer policy and
+//! FT review projections and reviewer withdrawal. ROOT checks the configured reviewer policy and
 //! obtains the current authenticated tenant actor in the locked UOW.
 use super::*;
 use crate::mfa::factors::{ActorBinding, EnrollmentPurpose, FactorStatus};
@@ -168,7 +168,9 @@ fn current<'a>(
         {
             ()
         }
-        StepUpApprovalStatus::Approved | StepUpApprovalStatus::Declined => {
+        StepUpApprovalStatus::Approved
+        | StepUpApprovalStatus::Declined
+        | StepUpApprovalStatus::Revoked => {
             let by = a.approved_by.as_ref().ok_or_else(denied)?;
             if by.subject_id != reviewer
                 || by.scope != i.actor.scope
@@ -262,7 +264,14 @@ pub(crate) fn review_status(
         .approvals
         .get(approval_id)
         .ok_or_else(denied)?;
-    if a.intent.actor != binding {
+    if a.intent.actor != binding
+        || (a.state == StepUpApprovalStatus::Revoked
+            && !state
+                .step_up
+                .transfer_revocations
+                .values()
+                .any(|e| e.intent.target_id == approval_id))
+    {
         return Err(denied());
     }
     current(state, actor, clock, approval_id, a)?.status(intent_id)
@@ -272,6 +281,44 @@ pub(crate) fn review_status(
 mod tests {
     use super::*;
     use crate::mfa::step_up::{ActionConfirmation, StepUpChallenge};
+    fn check_revoke_binding(step: &mut StepUpState, a: &StepUpApprovalRow, now: DateTime<Utc>) {
+        let mut by = a.intent.actor.clone();
+        by.subject_id = "reviewer".into();
+        by.session_id = "reviewer-session".into();
+        let mut approved = a.clone();
+        approved.approved_by = Some(by.clone());
+        approved.approver_factor_id = Some("factor".into());
+        approved.decided_at = Some(now);
+        approved.state = StepUpApprovalStatus::Approved;
+        assert!(own_decision(&approved, &by, "factor"));
+        assert!(!own_decision(&approved, &a.intent.actor, "factor"));
+        assert!(!own_decision(&approved, &by, "other"));
+        let mut bound = step.clone();
+        bound.proofs.get_mut("private-proof").unwrap().state = StepUpProofStatus::Bound;
+        assert!(paired(&bound, &approved, now).is_err());
+        let intent = StepUpIntentBinding::new(by, REVOKE, &a.id, positive_u64(2), b"key").unwrap();
+        let mut p = step.proofs["private-proof"].clone();
+        p.id = "reviewer-proof".into();
+        p.intent = intent.clone();
+        p.factor_id = "factor".into();
+        step.proofs.insert(p.id.clone(), p);
+        assert!(
+            step.bind_transfer_revocation(&intent, "factor", "private-proof", "receipt", now)
+                .is_err()
+        );
+        step.bind_transfer_revocation(&intent, "factor", "reviewer-proof", "receipt", now)
+            .unwrap();
+        assert_eq!(
+            step.proofs["reviewer-proof"].state,
+            StepUpProofStatus::Bound
+        );
+        assert!(
+            step.bind_transfer_revocation(&intent, "factor", "reviewer-proof", "receipt", now)
+                .is_err()
+        );
+        assert!(paired(step, &approved, now).is_ok());
+    }
+
     #[test]
     fn private_review_pairs_exact_native_rows_and_redacts_material() {
         let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
@@ -362,6 +409,7 @@ mod tests {
         assert!(review.status("other").is_err());
         assert!(!json!([pending, status]).to_string().contains("private-"));
         assert!(paired(&step, &a, until).is_err());
+        check_revoke_binding(&mut step, &a, now);
         proof.id = "private-other".into();
         step.proofs.insert(proof.id.clone(), proof);
         assert!(paired(&step, &a, now).is_err());
@@ -372,5 +420,182 @@ mod tests {
             .intent
             .target_id = "swapped".into();
         assert!(paired(&step, &a, now).is_err());
+    }
+}
+
+use crate::mfa::step_up::{TransferRevocation, TransferRevoke};
+
+const REVOKE: &str = "CR-14.assurance.approval.revoke.v1";
+
+// Native rows are created PENDING at v1. decide_approval is the only
+// transition to APPROVED (v2); neither the project nor its version is the CAS.
+fn own_decision(a: &StepUpApprovalRow, by: &StepUpActorBinding, factor: &str) -> bool {
+    a.approved_by.as_ref() == Some(by)
+        && a.approver_subject_id.as_deref() == Some(by.subject_id.as_str())
+        && a.approver_factor_id.as_deref() == Some(factor)
+        && a.intent.actor.subject_id != by.subject_id
+        && a.intent.target_id != by.subject_id
+        && a.intent.action == STAGE
+        && a.intent.actor.scope == by.scope
+        && a.intent.actor.audience == by.audience
+}
+
+impl StepUpState {
+    // Caller uses the same locked UOW, owner lookup and configured reviewer
+    // as NativeStandardAssuranceCommand::Approve. Roll back on every error.
+    pub(crate) fn transfer_revoke(
+        state: &mut MfaState,
+        owner: &VerifiedActor,
+        reviewer: &VerifiedActor,
+        executing: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+        trust: &dyn NativeStandardReviewTrust,
+        request: &Value,
+        phase: TransferRevoke<'_>,
+    ) -> R<Value> {
+        let by = context(state, executing, uow, clock)?;
+        let tenant = executing.tenant_id().ok_or_else(denied)?;
+        checked(trust.ensure_current(owner, reviewer, uow, clock))?;
+        if actor_binding(reviewer, uow, clock, tenant)? != by {
+            return Err(denied());
+        }
+        let field = |path: &str| {
+            request
+                .pointer(path)
+                .and_then(Value::as_str)
+                .filter(|v| is_valid_opaque_id(v) && v.chars().count() <= 128)
+                .ok_or_else(denied)
+        };
+        let id = field("/input/approval_id")?;
+        let reason = field("/input/reason_code")?;
+        let key = field("/idempotency_key")?;
+        let mut expected = json!({"request_id":field("/request_id")?,
+            "scope":{"kind":"TENANT","tenant_id":tenant},
+            "input":{"approval_id":id,"reason_code":reason},
+            "expected_version":2,"idempotency_key":key});
+        let proof = if matches!(&phase, TransferRevoke::Apply { .. }) {
+            let p = field("/security_references/proof_id")?;
+            expected["security_references"] = json!({"proof_id":p});
+            Some(p)
+        } else {
+            None
+        };
+        if request != &expected
+            || reason.len() > 64
+            || !reason
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+        {
+            return Err(ManagementError::invalid_request(
+                "INVALID_TRANSFER_REVOCATION",
+            ));
+        }
+        let a = state.step_up.approvals.get(id).ok_or_else(denied)?;
+        let factor = trust.reviewer_factor_id();
+        if a.intent.actor != actor_binding(owner, uow, clock, tenant)?
+            || !own_decision(a, &by, factor)
+        {
+            return Err(denied());
+        }
+        let review = current(state, executing, clock, id, a)?;
+        let now = clock.value();
+        let until = review
+            .expires
+            .min(owner.not_after())
+            .min(reviewer.not_after());
+        let intent = checked(StepUpIntentBinding::new(
+            by,
+            REVOKE,
+            id,
+            positive_u64(2),
+            &checked(serde_json::to_vec(&(key, reason, review.intent_id)))?,
+        ))?;
+        let slot = sha256_domain_hex(
+            b"transfer-revoke-key",
+            &checked(serde_json::to_vec(&(tenant, executing.subject_id(), key)))?,
+        );
+        let result = json!({"approval_id":id,"version":3,"state":"REVOKED"});
+        if let Some(saved) = state.step_up.transfer_revocations.get(&slot) {
+            if saved.intent == intent
+                && a.state == StepUpApprovalStatus::Revoked
+                && saved.version == 3
+                && matches!(phase, TransferRevoke::Apply { .. })
+            {
+                return Ok(result);
+            }
+            return Err(ManagementError::version_conflict(
+                "APPROVAL_REPLAY_CONFLICT",
+            ));
+        }
+        if a.state != StepUpApprovalStatus::Approved {
+            return Err(denied());
+        }
+        match phase {
+            TransferRevoke::Confirm => {
+                let c = checked(state.step_up.confirm_action(
+                    executing,
+                    intent.clone(),
+                    until,
+                    now,
+                ))?;
+                let challenge =
+                    checked(state.step_up.begin(executing, &c.id, &intent, until, now))?;
+                Ok(
+                    json!({"intent_id":c.id,"challenge_id":challenge.id,"expires_at":challenge.expires_at,"next_action":"PROVE"}),
+                )
+            }
+            TransferRevoke::Prove {
+                challenge_id,
+                credential,
+            } => {
+                let p = checked(state.step_up.issue_proof(
+                    executing,
+                    &intent,
+                    &state.factors,
+                    challenge_id,
+                    factor,
+                    credential,
+                    until,
+                    now,
+                ))?;
+                Ok(
+                    json!({"proof_id":p.id,"intent_id":p.confirmation_id,"expires_at":p.expires_at,"next_action":"PROCEED"}),
+                )
+            }
+            TransferRevoke::Apply {
+                receipt,
+                correlation_id,
+            } => {
+                if !is_valid_opaque_id(correlation_id) {
+                    return Err(denied());
+                }
+                checked(state.step_up.bind_transfer_revocation(
+                    &intent,
+                    factor,
+                    proof.ok_or_else(denied)?,
+                    receipt,
+                    now,
+                ))?;
+                state
+                    .step_up
+                    .approvals
+                    .get_mut(id)
+                    .ok_or_else(denied)?
+                    .state = StepUpApprovalStatus::Revoked;
+                state.step_up.transfer_revocations.insert(
+                    slot,
+                    TransferRevocation {
+                        intent,
+                        event_id: receipt.into(),
+                        correlation_id: correlation_id.into(),
+                        reason_code: reason.into(),
+                        version: 3,
+                        revoked_at: now,
+                    },
+                );
+                Ok(result)
+            }
+        }
     }
 }

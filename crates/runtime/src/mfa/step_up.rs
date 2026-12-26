@@ -234,6 +234,26 @@ pub struct StepUpState {
     pub challenges: BTreeMap<String, StepUpChallenge>,
     pub proofs: BTreeMap<String, ProofRecord>,
     pub approvals: BTreeMap<String, ApprovalRecord>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) transfer_revocations: BTreeMap<String, TransferRevocation>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TransferRevocation {
+    pub intent: IntentBinding,
+    pub event_id: String,
+    pub correlation_id: String,
+    pub reason_code: String,
+    pub version: u64,
+    #[serde(with = "utc_json")]
+    pub revoked_at: DateTime<Utc>,
+}
+
+pub(crate) enum TransferRevoke<'a> {
+    Confirm,
+    Prove { challenge_id: &'a str, credential: &'a str },
+    Apply { receipt: &'a str, correlation_id: &'a str },
 }
 
 use super::{
@@ -842,6 +862,21 @@ impl StepUpState {
             mutation_receipt_id: mutation_receipt_id.into(),
             intent: current.clone(),
         })
+    }
+    // ST-071 is reviewer step-up only. Never consume the owner's STAGE proof.
+    pub(crate) fn bind_transfer_revocation(
+        &mut self, intent: &IntentBinding, factor: &str, proof_id: &str,
+        receipt: &str, now: DateTime<Utc>,
+    ) -> MfaResult<()> {
+        let proof = self.proofs.get_mut(proof_id).ok_or(MfaError::Denied)?;
+        if intent.action != "CR-14.assurance.approval.revoke.v1"
+            || proof.id != proof_id || proof.factor_id != factor
+            || proof.issued_at > now || proof.bound_at.is_some() || proof.mutation_receipt_id.is_some()
+        {
+            return Err(MfaError::Denied);
+        }
+        check_proof(proof, intent, now)?;
+        bind_proof(proof, receipt, now)
     }
     pub(crate) fn revoke_subject(&mut self, subject_id: &str) {
         for p in self
