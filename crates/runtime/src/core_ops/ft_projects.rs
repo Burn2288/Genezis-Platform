@@ -52,6 +52,7 @@ pub(crate) fn catalog_primary(state: &mut MfaState, binding_id: &str) -> Result<
     Ok(())
 }
 mod personal;
+mod applicant;
 mod transfer_session;
 pub(crate) use transfer_session::{enter_transfer, transfer_actor};
 
@@ -94,6 +95,8 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "applicant::Admissions::is_empty")]
+    applicants: applicant::Admissions,
     #[serde(default, skip_serializing_if = "super::ft_connection::State::is_empty")]
     pub(crate) connection: super::ft_connection::State,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -282,6 +285,10 @@ enum Step {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    InviteApplicant { project_id: String, target_telegram_id: String },
+    AcceptApplicant { code: String },
+    MyApplications {},
+    Application { project_id: String, command: String, request: Value },
     CreateSpace {
         project_id: String,
         name: String,
@@ -531,6 +538,8 @@ fn apply(
     let ws = state.ft_projects.owners.get(owner);
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
+        Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
+        | Command::MyApplications {} | Command::Application { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
@@ -659,7 +668,26 @@ pub(crate) async fn execute(
     let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
     current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
     let now = clock.value().timestamp();
-    let (mut result, op) = if let Command::Activate { project_id, expected_version } = cmd {
+    let applicant_request = matches!(&cmd, Command::InviteApplicant { .. }
+        | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. });
+    let (mut result, op) = if applicant_request {
+        let audience = &current.record().audience;
+        if let Command::InviteApplicant { project_id, .. } = &cmd {
+            let link = refresh_link(&locked.state, current.session_id(), current.subject_id(),
+                audience, current.record().expires_at.timestamp(), now).ok_or(DENIED)?;
+            if &link.project != project_id { return Err(DENIED); }
+            let actor = uow.ft_project_actor(&current, project_id, &link.id).await.map_err(|_| DENIED)?;
+            if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != current.subject_id()
+                || actor.audience() != audience || actor.purpose() != SessionPurpose::Standard
+                || actor.not_after().timestamp() != link.expires
+            {
+                return Err(DENIED);
+            }
+            crate::byob::binding::authorize_owner(&locked.state.authority, &actor, &uow,
+                project_id, clock.value()).map_err(|_| DENIED)?;
+        }
+        applicant::dispatch(&mut locked.state, current.subject_id(), audience, now, cmd)?
+    } else if let Command::Activate { project_id, expected_version } = cmd {
         let owner = current.subject_id();
         let result = activate_personal(&mut locked.state, owner, &project_id, expected_version, now)?;
         verify_personal(&locked.state, owner, &project_id, &current.record().audience, now)?;
@@ -714,49 +742,51 @@ pub(crate) async fn execute(
         }
         applied
     };
-    if op == Some("ft.projects.create.v1") {
-        personal::remember_creation(
-            &mut locked.state,
-            result["created_project_id"].as_str().ok_or(STORAGE)?,
-            current.subject_id(), current.session_id(), &current.record().audience, now,
-        )?;
-    }
-    if result.get("projects").is_some() {
-        card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
-    }
-    // Navigation hint only. Selection survives a fresh login, the child session does not.
-    let linked_project = match refresh_link(
-        &locked.state, current.session_id(), current.subject_id(), &current.record().audience,
-        current.record().expires_at.timestamp(), now,
-    ) {
-        Some(link) => uow.ft_project_actor(&current, &link.project, &link.id).await.ok()
-            .filter(|actor| actor.not_after().timestamp() == link.expires)
-            .map(|_| link.project.as_str()),
-        None => None,
-    };
-    // Advertise the FT device flow only for this authenticated user's own
-    // activated projects. A navigation response never grants a capability.
-    if let Some(projects) = result.get_mut("projects").and_then(Value::as_array_mut) {
-        for item in projects {
-            let Some(id) = item["project_id"].as_str() else { continue };
-            if verify_personal(&locked.state, current.subject_id(), id, &current.record().audience, now).is_ok() {
-                let version = locked.state.authority.projects.get(id).ok_or(DENIED)?.version;
-                let linked = linked_project == Some(id);
-                // Match card::activity's scope, only for an authorized active card.
-                if item["problem_resources"].is_array() {
-                    let count = locked.state.management_ops.resources.iter().filter(|(key, r)| {
-                        r.resource_id == key.as_str() && r.tenant_id == id
-                            && Some(r.community_id.as_str()) == item["community_id"].as_str()
-                            && locked.state.authority.resources.get(*key).is_some_and(|a| {
-                                a.id == key.as_str() && a.project_id == id
-                                    && a.status != crate::authority::model::ResourceStatus::Disabled
-                            })
-                    }).count();
-                    item["resource_count"] = json!(count);
+    if !applicant_request {
+        if op == Some("ft.projects.create.v1") {
+            personal::remember_creation(
+                &mut locked.state,
+                result["created_project_id"].as_str().ok_or(STORAGE)?,
+                current.subject_id(), current.session_id(), &current.record().audience, now,
+            )?;
+        }
+        if result.get("projects").is_some() {
+            card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
+        }
+        // Navigation hint only. Selection survives a fresh login, the child session does not.
+        let linked_project = match refresh_link(
+            &locked.state, current.session_id(), current.subject_id(), &current.record().audience,
+            current.record().expires_at.timestamp(), now,
+        ) {
+            Some(link) => uow.ft_project_actor(&current, &link.project, &link.id).await.ok()
+                .filter(|actor| actor.not_after().timestamp() == link.expires)
+                .map(|_| link.project.as_str()),
+            None => None,
+        };
+        // Advertise the FT device flow only for this authenticated user's own
+        // activated projects. A navigation response never grants a capability.
+        if let Some(projects) = result.get_mut("projects").and_then(Value::as_array_mut) {
+            for item in projects {
+                let Some(id) = item["project_id"].as_str() else { continue };
+                if verify_personal(&locked.state, current.subject_id(), id, &current.record().audience, now).is_ok() {
+                    let version = locked.state.authority.projects.get(id).ok_or(DENIED)?.version;
+                    let linked = linked_project == Some(id);
+                    // Match card::activity's scope, only for an authorized active card.
+                    if item["problem_resources"].is_array() {
+                        let count = locked.state.management_ops.resources.iter().filter(|(key, r)| {
+                            r.resource_id == key.as_str() && r.tenant_id == id
+                                && Some(r.community_id.as_str()) == item["community_id"].as_str()
+                                && locked.state.authority.resources.get(*key).is_some_and(|a| {
+                                    a.id == key.as_str() && a.project_id == id
+                                        && a.status != crate::authority::model::ResourceStatus::Disabled
+                                })
+                        }).count();
+                        item["resource_count"] = json!(count);
+                    }
+                    item["project_session_linked"] = json!(linked);
+                    item["authority_version"] = json!(version);
+                    item["connection_assurance"] = json!("DEVICE_ED25519_V1");
                 }
-                item["project_session_linked"] = json!(linked);
-                item["authority_version"] = json!(version);
-                item["connection_assurance"] = json!("DEVICE_ED25519_V1");
             }
         }
     }
