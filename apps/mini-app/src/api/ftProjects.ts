@@ -25,6 +25,7 @@ export type PersonalProject = {
   resource_id: string | null;
   binding_id: string | null;
   links_stale: boolean;
+  project_session_linked?: boolean;
   connection_assurance_unavailable?: boolean;
   connection_assurance?: "DEVICE_ED25519_V1";
   authority_version?: number;
@@ -90,6 +91,7 @@ function project(p: PersonalProject) {
     ["STAGED", "ACTIVE", "DISABLED"].includes(p.state) &&
     Object.hasOwn(steps, p.step) &&
     typeof p.links_stale === "boolean" &&
+    (p.project_session_linked === undefined || typeof p.project_session_linked === "boolean") &&
     (p.connection_assurance === undefined ||
       (p.connection_assurance === "DEVICE_ED25519_V1" &&
         p.state === "ACTIVE" &&
