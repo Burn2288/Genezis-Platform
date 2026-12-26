@@ -5850,6 +5850,22 @@ impl BrowserSessionService {
         match dispatch_res {
             Ok(outcome) => {
                 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                let mut outcome = outcome;
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                if child_id == "CR-12.team.list.v1" {
+                    use super::portal::support::staff;
+
+                    let result = &mut outcome.envelope["result"];
+                    if result["project_id"].as_str().is_some_and(|tenant| {
+                        super::ft_projects::is_personal_project(state, tenant)
+                            && !staff::can_delegate(state, tenant, actor.subject_id, actor.now_secs)
+                    }) {
+                        if let Some(caps) = result.get_mut("available_capabilities").and_then(Value::as_array_mut) {
+                            caps.retain(|cap| !cap.as_str().is_some_and(staff::is_staff_action));
+                        }
+                    }
+                }
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
                 if child_id == "CR-12.capability.accept.v1" && outcome.mutated {
                     if let Some(tenant) = req_val.pointer("/scope/tenant_id").and_then(Value::as_str)
                         .filter(|id| super::ft_projects::is_personal_project(state, id))
