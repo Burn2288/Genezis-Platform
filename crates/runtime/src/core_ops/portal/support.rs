@@ -42,7 +42,7 @@ pub(crate) mod platform;
 mod schedule;
 mod window;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
-pub(crate) use personal::dispatch_personal;
+pub(crate) use personal::{dispatch_personal, member_action};
 
 #[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) fn test_queue_access(
