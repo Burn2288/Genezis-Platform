@@ -334,6 +334,8 @@ pub(crate) enum LiveEvidence {
 pub(crate) struct OutboxState {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) warning_next: BTreeMap<String, i64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) warning_opt_ins: BTreeMap<String, WarningOptIn>,
     pub(crate) live_evidence: BTreeMap<String, LiveEvidence>,
     pub(crate) actions: BTreeMap<String, LocalAction>,
     pub(crate) operations: BTreeMap<String, Operation>,
@@ -396,6 +398,16 @@ mod live_tests {
         assert!(!wire.contains("SyntheticConfirmed"));
         assert_eq!(serde_json::from_str::<OutboxState>(&wire).unwrap(), old);
     }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct WarningOptIn {
+    pub(crate) coordinates: crate::event_inbox::shared::IngressCoordinates,
+    pub(crate) chat: i64,
+    pub(crate) update_id: i64,
+    pub(crate) sent_at: i64,
+    pub(crate) consumed: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
