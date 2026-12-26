@@ -154,16 +154,13 @@ export const PORTAL_COPY: Record<Locale, PortalCopy> = {
       handleReissueReviewed: "Решение по перевыпуску хендла применено.",
     },
     plans: {
-      title: "Тарифы, лимиты и квоты",
-      subtitle:
-        "Просмотр текущего уровня FREE / PRO / ENTERPRISE, проверка и расходование квот, а также смена тарифа с Step-Up подтверждением.",
-      nonAdminNotice:
-        "Тарифные права никогда не выдают и не изменяют права администратора, модератора или OP.",
-      noBillingNotice:
-        "Биллинг и платёжные провайдеры не подключены (FC-PLAN-PAYMENTS остаётся PROPOSED). При понижении тарифа данные и базовые операции сохраняются.",
+      title: "Тарифы",
+      subtitle: "Сравнение и лимиты проекта",
+      nonAdminNotice: "Тариф не меняет права доступа.",
+      noBillingNotice: "Оплата отключена.",
       quotaCheckedAllowed: "Проверка квоты пройдена в пределах лимита.",
       quotaConsumed: "Квота проверена и учтена.",
-      planStepUpMinted: "Одноразовый Step-Up proof получен для смены тарифа.",
+      planStepUpMinted: "Личность подтверждена. Проверьте выбранный тариф.",
       planChangedPrefix: "Тарифный план обновлён:",
     },
     errors: {
@@ -265,16 +262,13 @@ export const PORTAL_COPY: Record<Locale, PortalCopy> = {
       handleReissueReviewed: "Handle reissue decision applied.",
     },
     plans: {
-      title: "Plans, Entitlements & Quotas",
-      subtitle:
-        "Inspect current FREE / PRO / ENTERPRISE tier limits, check or consume quotas, and change tiers with Step-Up confirmation.",
-      nonAdminNotice:
-        "Plan entitlements never grant or modify admin, moderator, or OP capabilities.",
-      noBillingNotice:
-        "No billing or payment provider is wired (FC-PLAN-PAYMENTS remains PROPOSED). Downgrades preserve stored data and core read/support/export/correction actions.",
+      title: "Plans",
+      subtitle: "Comparison and project limits",
+      nonAdminNotice: "Plans do not change permissions.",
+      noBillingNotice: "Payments are disabled.",
       quotaCheckedAllowed: "Quota check passed within tier limits.",
       quotaConsumed: "Quota checked and consumed.",
-      planStepUpMinted: "Single-use Step-Up proof minted for plan change.",
+      planStepUpMinted: "Identity verified. Review the selected plan.",
       planChangedPrefix: "Plan tier updated:",
     },
     errors: {

@@ -32,8 +32,7 @@ import {
   LoadingState,
   OfflineLimitedBanner,
 } from "../components/StateViews";
-import { useI18n } from "../i18n";
-import { PORTAL_COPY, mapPortalErrorCode } from "../i18n/portalCopy";
+import { PORTAL_COPY } from "../i18n/portalCopy";
 import type { PortalScreenProps } from "./SupportView";
 
 export type { PortalScreenProps } from "./SupportView";
@@ -84,7 +83,8 @@ export function UserCardTestPlan(props: CardPlanProps) {
 
 function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: string }) {
   const { locale, activeTenantId, subjectId } = props;
-  const { translateErrorCode } = useI18n();
+  const ru = locale === "ru";
+  const [quotaDenied, denyQuota] = useState(false);
   const copy = PORTAL_COPY[locale];
   const { announce } = useLiveAnnouncer();
 
@@ -116,9 +116,17 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
       if (err.offline || err.code === "NETWORK_OFFLINE") {
         return copy.errors.offlineReadOnly;
       }
-      return mapPortalErrorCode(err.code, copy, translateErrorCode);
+      if (err.code === "QUOTA_EXCEEDED") return ru
+        ? "Лимита не хватит. Укажите меньшее количество." : "Not enough capacity. Try a smaller quantity.";
+      if (err.code === "FORBIDDEN") return ru
+        ? "Для этого действия нет доступа." : "You do not have access to this action.";
+      if (isVersionConflictCode(err.code)) return ru
+        ? "Тариф изменился. Проверьте обновлённые лимиты." : "The plan changed. Review the updated limits.";
+      if (err.code.startsWith("STEP_UP") || err.code === "CHALLENGE_EXPIRED") return ru
+        ? "Подтвердите личность ещё раз." : "Verify your identity again.";
+      return ru ? "Не удалось выполнить действие. Обновите тарифы." : "Action unsuccessful. Refresh plans.";
     },
-    [copy, translateErrorCode],
+    [copy, ru],
   );
 
   const loadWorkspace = useCallback(
@@ -156,6 +164,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
           setPhase("ERROR");
           return;
         }
+        denyQuota(false);
         setProjection(result);
         setPhase("READY");
         if (!opts?.silent) {
@@ -258,8 +267,10 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
     [busy, copy.errors.offlineReadOnly, isOffline, loadWorkspace, mapActionError],
   );
 
+  const canCheckQuota = !quotaDenied && projection?.permitted_actions.includes("portal.plan.read") === true;
   const handleCheckQuota = useCallback(
     (quotaKind: QuotaKind, delta: number) => {
+      if (!canCheckQuota || phase !== "READY") return;
       void runAction(
         async () => {
           setLastQuotaCheck(null);
@@ -269,6 +280,9 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             delta,
             consume: false,
             expectedVersion: projection.entitlements.version,
+          }).catch((err: unknown) => {
+            if (isApiError(err) && err.code === "FORBIDDEN") denyQuota(true);
+            throw err;
           });
           const q = res.result;
           const plan = projection?.entitlements;
@@ -288,7 +302,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
     },
     [
       activeTenantId,
-      copy.plans.quotaCheckedAllowed,
+      canCheckQuota, phase, copy.plans.quotaCheckedAllowed,
       loadWorkspace,
       projection,
       runAction,
@@ -350,9 +364,6 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
               {copy.plans.title}
             </h1>
-            <p className="text-sm text-muted" style={{ margin: 0 }}>
-              {copy.plans.subtitle}
-            </p>
           </div>
 
           <button
@@ -369,36 +380,6 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
           </button>
         </div>
 
-        {/* Non-admin & zero-billing notices */}
-        <div className="stack-xs" style={{ minWidth: 0 }}>
-          <p
-            className="text-xs text-muted"
-            data-testid="plans-nonadmin-notice"
-            style={{ margin: 0, overflowWrap: "anywhere" }}
-          >
-            {copy.plans.nonAdminNotice}
-          </p>
-          <p
-            className="text-xs text-muted"
-            data-testid="plans-nobilling-notice"
-            style={{ margin: 0, overflowWrap: "anywhere" }}
-          >
-            {copy.plans.noBillingNotice}
-          </p>
-        </div>
-
-        {/* Non-claim OBSERVED_ONLY boundary banner */}
-        <div
-          className="card card-subtle stack-xs"
-          data-testid="support-nonclaim-banner"
-          role="note"
-          style={{ minWidth: 0, boxSizing: "border-box", padding: "12px" }}
-        >
-          <strong className="text-sm">{copy.common.nonClaimHeading}</strong>
-          <p className="text-xs text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
-            {copy.common.nonClaimNotice}
-          </p>
-        </div>
       </header>
 
       {/* Offline limited banner */}
@@ -494,6 +475,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             <PlansEntitlementsPanel
               locale={locale}
               busy={busy || isOffline}
+              canCheckQuota={canCheckQuota}
               canManagePlan={canManagePlan}
               key={projection.entitlements.version}
               initialAssignment={initial}

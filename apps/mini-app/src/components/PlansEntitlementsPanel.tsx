@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PlanTier } from "../api/portal";
-import { StatusBadge, type StatusTone } from "./StatusBadge";
+import { PORTAL_COPY } from "../i18n/portalCopy";
 
 export interface PlanLimitsView {
   readonly max_rules: number;
@@ -56,6 +56,7 @@ export interface PortalAuditView {
 export interface PlansEntitlementsPanelProps {
   readonly locale: "ru" | "en";
   readonly busy: boolean;
+  readonly canCheckQuota: boolean;
   readonly canManagePlan: boolean;
   readonly hasStepUpProof: boolean;
   readonly entitlements: EntitlementSnapshotView | null;
@@ -71,132 +72,27 @@ export interface PlansEntitlementsPanelProps {
   readonly onChangePlan: (tier: PlanTier) => void;
 }
 
-interface PlansEntitlementsCopy {
-  readonly heading: string;
-  readonly subtitle: string;
-  readonly nonBillingNote: string;
-  readonly noAdminBadge: string;
-  readonly noBillingBadge: string;
-  readonly downgradeSafeBadge: string;
-  readonly tierUnknown: string;
-  readonly usageHeading: string;
-  readonly colMetric: string;
-  readonly colUsed: string;
-  readonly colLimit: string;
-  readonly metricRules: string;
-  readonly metricResources: string;
-  readonly metricExports: string;
-  readonly retentionLabel: string;
-  readonly preservedCapsLabel: string;
-  readonly quotaHeading: string;
-  readonly quotaKindLabel: string;
-  readonly quotaRules: string;
-  readonly quotaResources: string;
-  readonly quotaExports: string;
-  readonly deltaLabel: string;
-  readonly checkQuotaBtn: string;
-  readonly quotaIdle: string;
-  readonly quotaAllowed: string;
-  readonly quotaBlocked: string;
-  readonly remainingLabel: string;
-  readonly changeHeading: string;
-  readonly targetTierLabel: string;
-  readonly reasonLabel: string;
-  readonly stepUpBtn: string;
-  readonly stepUpReady: string;
-  readonly stepUpMissing: string;
-  readonly changeBtn: string;
-  readonly manageRestrictedHint: string;
-  readonly auditHeading: string;
-  readonly auditEmpty: string;
-}
-
-const COPY: Record<"ru" | "en", PlansEntitlementsCopy> = {
+const COPY = {
   ru: {
-    heading: "Тарифный план, лимиты и квоты",
-    subtitle:
-      "Проверка квот с отказом по умолчанию (403 QUOTA_EXCEEDED), смена тарифа по Step-Up и сохранение данных при понижении.",
-    nonBillingNote:
-      "Биллинг и оплата отключены (FC-PLAN-PAYMENTS PROPOSED). Тариф никогда не выдаёт права администратора или модератора.",
-    noAdminBadge: "Без прав администратора",
-    noBillingBadge: "Без оплаты / биллинга",
-    downgradeSafeBadge: "Данные сохраняются при понижении",
-    tierUnknown: "Тариф не загружен",
-    usageHeading: "Использование и лимиты",
-    colMetric: "Квота",
-    colUsed: "Использовано",
-    colLimit: "Лимит",
-    metricRules: "Правила",
-    metricResources: "Ресурсы",
-    metricExports: "Экспорты / день",
-    retentionLabel: "Хранение (дней)",
-    preservedCapsLabel: "Сохраняемые права при понижении",
-    quotaHeading: "Проверка без списания",
-    quotaKindLabel: "Тип квоты",
-    quotaRules: "Правила (rules)",
-    quotaResources: "Ресурсы (resources)",
-    quotaExports: "Экспорты (exports)",
-    deltaLabel: "Запрашиваемый объём (delta)",
-    checkQuotaBtn: "Проверить квоту",
-    quotaIdle: "Проверка квоты ещё не выполнялась.",
-    quotaAllowed: "ДОПУЩЕНО",
-    quotaBlocked: "ПРЕВЫШЕНО",
-    remainingLabel: "остаток",
-    changeHeading: "Смена тарифа (Step-Up + CAS)",
-    targetTierLabel: "Целевой тариф",
-    reasonLabel: "Код причины смены",
-    stepUpBtn: "Подтвердить Step-Up для смены тарифа",
-    stepUpReady: "Step-Up подтверждён",
-    stepUpMissing: "Требуется Step-Up",
-    changeBtn: "Применить тариф",
-    manageRestrictedHint: "Смена тарифа требует права portal.plan.manage.",
-    auditHeading: "Журнал аудита портала",
-    auditEmpty: "Записей аудита пока нет.",
+    usageHeading: "Использование лимитов", colMetric: "Показатель", colUsed: "Занято", colLimit: "Лимит",
+    metricRules: "Правила", metricResources: "Ресурсы", metricExports: "Экспорт за сутки",
+    retentionLabel: "Хранение, дней", remainingLabel: "Осталось",
+    quotaHeading: "Хватит ли лимита?", quotaKindLabel: "Что проверить",
+    deltaLabel: "Сколько ещё нужно", checkQuotaBtn: "Проверить",
+    quotaIdle: "Проверка не расходует лимит.", quotaAllowed: "Лимита хватит", quotaBlocked: "Лимита не хватит",
+    targetTierLabel: "Новый тариф", auditHeading: "История действий",
   },
   en: {
-    heading: "Freemium Plans, Entitlements & Quotas",
-    subtitle:
-      "Fail-closed quota enforcement (403 QUOTA_EXCEEDED), Step-Up plan transitions, and downgrade data preservation.",
-    nonBillingNote:
-      "Billing and payments are disabled (FC-PLAN-PAYMENTS PROPOSED). Plan entitlements never grant admin or moderator rights.",
-    noAdminBadge: "No admin escalation",
-    noBillingBadge: "Billing disabled",
-    downgradeSafeBadge: "Downgrade preserves data",
-    tierUnknown: "Plan not loaded",
-    usageHeading: "Usage & Quota Limits",
-    colMetric: "Quota",
-    colUsed: "Used",
-    colLimit: "Limit",
-    metricRules: "Rules",
-    metricResources: "Resources",
-    metricExports: "Exports / day",
-    retentionLabel: "Retention (days)",
-    preservedCapsLabel: "Downgrade-preserved capabilities",
-    quotaHeading: "Check without consuming quota",
-    quotaKindLabel: "Quota kind",
-    quotaRules: "Rules (rules)",
-    quotaResources: "Resources (resources)",
-    quotaExports: "Exports (exports)",
-    deltaLabel: "Delta",
-    checkQuotaBtn: "Check quota",
-    quotaIdle: "No quota check executed yet.",
-    quotaAllowed: "ALLOWED",
-    quotaBlocked: "EXCEEDED",
-    remainingLabel: "remaining",
-    changeHeading: "Change Plan Tier (Step-Up + CAS)",
-    targetTierLabel: "Target plan tier",
-    reasonLabel: "Reason code",
-    stepUpBtn: "Mint Step-Up for plan change",
-    stepUpReady: "Step-Up ready",
-    stepUpMissing: "Step-Up required",
-    changeBtn: "Apply plan change",
-    manageRestrictedHint: "Plan changes require portal.plan.manage capability.",
-    auditHeading: "Portal Audit Log",
-    auditEmpty: "No audit entries recorded yet.",
+    usageHeading: "Usage and limits", colMetric: "Item", colUsed: "Used", colLimit: "Limit",
+    metricRules: "Rules", metricResources: "Resources", metricExports: "Daily exports",
+    retentionLabel: "Retention, days", remainingLabel: "Remaining",
+    quotaHeading: "Is there enough capacity?", quotaKindLabel: "What to check",
+    deltaLabel: "Additional quantity", checkQuotaBtn: "Check",
+    quotaIdle: "Checking does not use capacity.", quotaAllowed: "Within limit", quotaBlocked: "Over limit",
+    targetTierLabel: "New plan", auditHeading: "Activity history",
   },
 };
 
-// PlanTier::limits in crates/runtime/src/core_ops/portal/model.rs.
 // operator_plan_comparison.py checks these defaults against the Rust model.
 // The active project always uses its authorized entitlement snapshot.
 const catalog: Record<PlanTier, PlanLimitsView> = {
@@ -290,7 +186,6 @@ function PlanComparison({ snapshot, locale }: {
   return (
     <section className="stack-sm" aria-label={heading} data-testid="plan-comparison">
       <h3 style={{ margin: 0 }}>{heading}</h3>
-      <p style={{ margin: 0 }}>{ru ? "Тариф проекта" : "Project plan"} · <strong>{current}</strong></p>
       <div role="group" aria-label={ru ? "Сравнить с тарифом" : "Compare with"}
         style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {tiers.filter((tier) => tier !== current).map((tier) => (
@@ -319,27 +214,16 @@ function PlanComparison({ snapshot, locale }: {
         </tbody>
       </table>
       <small className="muted">{ru
-        ? "Для сравнения показаны стандартные лимиты другого тарифа. Выбор здесь не меняет тариф проекта."
-        : "The other plan shows its standard limits. Comparing plans does not change your project plan."}</small>
+        ? "Сравнение со стандартными лимитами не меняет ваш тариф."
+        : "Comparing standard limits does not change your plan."}</small>
     </section>
   );
-}
-
-function tierTone(tier: string): StatusTone {
-  const upper = tier.toUpperCase();
-  if (upper === "ENTERPRISE") {
-    return "ok";
-  }
-  if (upper === "PRO") {
-    return "info";
-  }
-  return "neutral";
 }
 
 export function PlansEntitlementsPanel({
   locale,
   busy,
-  canManagePlan,
+  canCheckQuota, canManagePlan,
   hasStepUpProof,
   entitlements,
   lastQuotaCheck,
@@ -367,9 +251,13 @@ export function PlansEntitlementsPanel({
     return <>{used}<div style={{ fontSize: "0.8125rem" }}>{status}</div></>;
   }
 
-  const tierLabel = entitlements
-    ? `${entitlements.plan_tier} (v${entitlements.version})`
-    : copy.tierUnknown;
+  const plans = PORTAL_COPY[locale].plans;
+  const metrics: Record<string, string> = { rules: copy.metricRules, resources: copy.metricResources, exports: copy.metricExports };
+  const caps = new Map([
+    ["read", ru ? "просмотр" : "viewing"], ["support", ru ? "поддержка" : "support"],
+    ["export", ru ? "экспорт" : "export"], ["correction", ru ? "исправление данных" : "corrections"],
+  ]);
+  const preserved = entitlements?.downgrade_preserved_capabilities?.map(key => caps.get(key)).filter(Boolean);
 
   return (
     <section
@@ -377,39 +265,15 @@ export function PlansEntitlementsPanel({
       data-testid="plans-entitlements-panel"
       style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
     >
-      <div className="stack-xs">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.heading}</h2>
-          <StatusBadge
-            tone={entitlements ? tierTone(entitlements.plan_tier) : "neutral"}
-            label={tierLabel}
-            testId="plans-tier-badge"
-            role="status"
-          />
-        </div>
-        <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
-          {copy.subtitle}
-        </p>
-        <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
-          {copy.nonBillingNote}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          <StatusBadge tone="ok" icon="✓" label={copy.noAdminBadge} />
-          <StatusBadge tone="info" icon="i" label={copy.noBillingBadge} />
-          {entitlements?.downgrade_preserved_data === true
-            ? <StatusBadge tone="ok" icon="✓" label={copy.downgradeSafeBadge} />
-            : <span>{ru ? "Сохранность данных при понижении не подтверждена" : "Data preservation on downgrade is unconfirmed"}</span>}
-        </div>
-      </div>
-
+      {entitlements && <div className="stack-xs">
+        <h2 style={{ margin: 0, fontSize: "1.05rem" }} data-testid="plans-tier-badge">
+          {ru ? "Тариф проекта" : "Project plan"} · {entitlements.plan_tier}
+        </h2>
+        <small>
+          <span data-testid="plans-nobilling-notice">{plans.noBillingNotice}</span>{" "}
+          <span data-testid="plans-nonadmin-notice">{plans.nonAdminNotice}</span>
+        </small>
+      </div>}
       {entitlements && <PlanComparison snapshot={entitlements} locale={locale} />}
       {entitlements ? (
         <div className="stack-xs">
@@ -458,16 +322,21 @@ export function PlansEntitlementsPanel({
               </tbody>
             </table>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>
-            {copy.retentionLabel}: <strong>{entitlements.limits.retention_days}</strong> ·{" "}
-            {copy.preservedCapsLabel}:{" "}
-            <code>{entitlements.downgrade_preserved_capabilities?.join(", ") || "—"}</code>
-          </p>
+          <details>
+            <summary style={{ paddingBlock: 12 }}>{ru ? "Что изменится при понижении тарифа?" : "What happens on downgrade?"}</summary>
+            <p>{entitlements.downgrade_preserved_data === true
+              ? (ru ? "Данные сохранятся." : "Your data will be retained.")
+              : (ru ? "Сохранность данных не подтверждена." : "Data retention is unconfirmed.")}{" "}
+              {ru ? "Расход не обнулится. Если новый лимит исчерпан, операции сверх него будут недоступны."
+                : "Usage does not reset. Operations above the new limit will be blocked."}</p>
+            {!!preserved?.length && <p>{ru ? "Останутся доступны" : "Still available"} · {preserved.join(", ")}</p>}
+          </details>
         </div>
       ) : null}
 
-      <div className="stack-sm">
+      {canCheckQuota && entitlements && <section className="stack-sm">
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.quotaHeading}</h3>
+        <small>{copy.quotaIdle}</small>
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span className="field-label">{copy.quotaKindLabel}</span>
           <select
@@ -483,9 +352,9 @@ export function PlansEntitlementsPanel({
             }}
             style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
           >
-            <option value="rules">{copy.quotaRules}</option>
-            <option value="resources">{copy.quotaResources}</option>
-            <option value="exports">{copy.quotaExports}</option>
+            <option value="rules">{copy.metricRules}</option>
+            <option value="resources">{copy.metricResources}</option>
+            <option value="exports">{copy.metricExports}</option>
           </select>
         </label>
 
@@ -517,33 +386,12 @@ export function PlansEntitlementsPanel({
           </button>
         </div>
 
-        <div
-          data-testid="plans-quota-status"
-          style={{
-            padding: "8px 10px",
-            borderRadius: "6px",
-            border: "1px solid var(--border-hairline, #CBD5E1)",
-            backgroundColor: "var(--bg-subtle, #F8FAFC)",
-            fontSize: "0.8125rem",
-          }}
-        >
-          {!lastQuotaCheck ? (
-            <span className="muted">{copy.quotaIdle}</span>
-          ) : (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-              <StatusBadge
-                tone={lastQuotaCheck.allowed ? "ok" : "danger"}
-                icon={lastQuotaCheck.allowed ? "✓" : "×"}
-                label={lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked}
-              />
-              <span>
-                <code>{lastQuotaCheck.quota_kind} +{lastQuotaCheck.delta}</code>: {lastQuotaCheck.used}/
-                {lastQuotaCheck.limit} ({copy.remainingLabel}: {lastQuotaCheck.remaining})
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
+        {lastQuotaCheck && lastQuotaCheck.quota_kind === quotaKind && lastQuotaCheck.delta === parsedDelta &&
+          <p role="status" data-testid="plans-quota-status">
+            {lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}
+            {" · "}{lastQuotaCheck.used}/{lastQuotaCheck.limit} · {copy.remainingLabel} {lastQuotaCheck.remaining}
+          </p>}
+      </section>}
 
       {canManagePlan && entitlements && (
         <section className="stack-sm" data-testid="test-plan-management">
@@ -551,8 +399,6 @@ export function PlansEntitlementsPanel({
             ? (ru ? "Назначить тестовый тариф" : "Assign test plan")
             : (ru ? "Изменить тестовый тариф" : "Change test plan")}</h3>
           <p>{ru ? "Тестовый проект" : "Test project"} · {entitlements.tenant_id}</p>
-          <p>{ru ? "Платежи отключены. Тариф не меняет права доступа."
-            : "Billing is disabled. Plan changes do not affect permissions."}</p>
           <label>{copy.targetTierLabel}
             <select className="field-select" data-testid="plans-target-tier-select" value={targetTier}
               disabled={busy} onChange={e => {
@@ -581,50 +427,22 @@ export function PlansEntitlementsPanel({
         </section>
       )}
 
-      <div className="stack-xs">
-        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.auditHeading}</h3>
-        <ul
-          data-testid="plans-audit-log"
-          style={{
-            listStyle: "none",
-            padding: 0,
-            margin: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-            fontSize: "0.8125rem",
-          }}
-        >
-          {auditLog.length === 0 ? (
-            <li className="muted">{copy.auditEmpty}</li>
-          ) : (
-            auditLog.map((entry) => (
-              <li
-                key={entry.id}
-                style={{
-                  padding: "8px 10px",
-                  borderRadius: "6px",
-                  border: "1px solid var(--border-hairline, #CBD5E1)",
-                  minWidth: 0,
-                  maxWidth: "100%",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px" }}>
-                  <code>{entry.command_id}</code>
-                  <StatusBadge
-                    tone={entry.outcome_state === "OK" ? "ok" : "info"}
-                    label={entry.outcome_state}
-                  />
-                </div>
-                <div className="muted" style={{ marginTop: "2px" }}>
-                  {entry.actor_id} · <code>{entry.target_id}</code> · {entry.summary}
-                </div>
-              </li>
-            ))
-          )}
+      {auditLog.length > 0 && <details>
+        <summary style={{ paddingBlock: 12 }}>{copy.auditHeading} ({auditLog.length})</summary>
+        <p>{ru ? "Версия тарифа" : "Plan version"} · {entitlements?.version}</p>
+        <ul data-testid="plans-audit-log">
+          {auditLog.map(entry => <li key={entry.id} style={{ overflowWrap: "anywhere" }}>
+            <time dateTime={entry.at}>{new Date(entry.at).toLocaleString(ru ? "ru-RU" : "en-GB")}</time>
+            {" · "}{entry.command_id === "CR-19.plan.change.v1" ? (ru ? "Смена тарифа" : "Plan change")
+              : entry.command_id === "CR-19.plan.quota.check.v1" ? (ru ? "Проверка лимита" : "Limit check")
+              : (ru ? "Действие в проекте" : "Project activity")}
+            {" · "}{entry.outcome_state === "OK" ? (ru ? "Выполнено" : "Completed")
+              : (ru ? "Выполнение не подтверждено" : "Completion unconfirmed")}
+            {entry.summary?.match(/^Plan changed (FREE|PRO|ENTERPRISE) -> (FREE|PRO|ENTERPRISE) /)?.slice(1).join(" → ")}
+            <div><bdi>{entry.actor_id}</bdi> → <bdi>{entry.target_id}</bdi></div>
+          </li>)}
         </ul>
-      </div>
+      </details>}
     </section>
   );
 }
