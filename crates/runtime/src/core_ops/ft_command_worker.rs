@@ -30,6 +30,7 @@ const HELD: &str = "FT_UPDATE_HELD";
 pub(crate) enum PollSource<'a> {
     Policy(ActiveCredentialExpectation, &'a str),
     Commands(ft_commands::GroupSelector<'a>),
+    GroupWatch(ft_commands::GroupSelector<'a>),
 }
 
 pub(crate) struct Context<'a> {
@@ -86,7 +87,7 @@ async fn prepare(
     let state = &locked.state;
     let (expected, resource) = match &ctx.source {
         PollSource::Policy(expected, resource) => (expected.clone(), *resource),
-        PollSource::Commands(group) => (
+        PollSource::Commands(group) | PollSource::GroupWatch(group) => (
             ft_commands::group_expectation(state, &actor, &mut uow, &clock, *group)
                 .await
                 .map_err(|_| DENIED)?,
@@ -296,9 +297,11 @@ enum Route {
     Ignore,
 }
 fn poll_route(source: &PollSource<'_>, update: &Value, chat: i64) -> Result<Route> {
-    // Even a membership update for another chat must remain at the queue head.
-    if matches!(source, PollSource::Commands(_)) && update.get("chat_member").is_some() {
-        return Err(HELD);
+    // A foreign membership update must never be acknowledged as an ignored message.
+    if let Some(member) = update.get("chat_member") {
+        if matches!(source, PollSource::Commands(_)) || member["chat"]["id"].as_i64() != Some(chat) {
+            return Err(HELD);
+        }
     }
     route(update, chat)
 }
@@ -530,7 +533,7 @@ where
     let consent = match private_message(row) {
         Some(msg) if msg.command == PrivateCommand::MigrationNotice => {
             // A policy poll must leave the request at the queue head for Commands.
-            if !matches!(&ctx.source, PollSource::Commands(_)) {
+            if !matches!(&ctx.source, PollSource::Commands(_) | PollSource::GroupWatch(_)) {
                 return Err(HELD);
             }
             use crate::core_ops::migration::notice;
@@ -730,6 +733,21 @@ mod tests {
         let message = json!({"update_id":43,"message":{"chat":{"id":-11,"type":"group"},"from":{"is_bot":false}}});
         assert_eq!(poll_route(&source, &message, -11), Ok(Route::Message));
     }
+    #[test]
+    fn ft2012_group_watch_routes_only_selected_membership() {
+        let group = ft_commands::GroupSelector { project: "p", binding: "b", resource: "r" };
+        let policy = PollSource::Policy(ActiveCredentialExpectation {
+            binding_id: "b".into(), custody_receipt_id: "receipt".into(),
+            binding_epoch: 1, credential_epoch: 1,
+        }, "r");
+        let member = json!({"update_id":42,"chat_member":{"chat":{"id":-11,"type":"supergroup"}}});
+        assert_eq!(poll_route(&PollSource::Commands(group), &member, -11), Err(HELD));
+        for source in [PollSource::GroupWatch(group), policy] {
+            assert_eq!(poll_route(&source, &member, -11), Ok(Route::Member));
+            assert_eq!(poll_route(&source, &member, -22), Err(HELD));
+        }
+    }
+
     #[test]
     fn one_queue_two_types_and_exact_ack() {
         let first = params(None);
