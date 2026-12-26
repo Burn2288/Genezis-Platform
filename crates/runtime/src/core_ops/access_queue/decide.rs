@@ -191,6 +191,10 @@ pub fn handle_request_decide(
         }
     }
 
+    if authz::is_ft_applicant(&existing, ctx.subject_id) {
+        return Err(AccessQueueError::forbidden("FT_SELF_REVIEW_FORBIDDEN"));
+    }
+
     // Enforce optimistic concurrency CAS first so stale UIs receive `409 VERSION_CONFLICT`
     // and reload cleanly, then enforce `PENDING` state (`409 INVALID_STATE` if already decided).
     if existing.version != req.expected_version {
