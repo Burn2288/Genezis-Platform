@@ -18,7 +18,7 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
   const home = useHome();
   const selfRequests = requests || home.hasPermittedAction("access.self");
   const [mine, setMine] = useState<TicketCounts | null>();
-  const [teamNew, setTeamNew] = useState<number | null>();
+  const [teamNew, setTeamNew] = useState<number | "hidden" | null>();
   const [pending, setPending] = useState<number | null>();
   const [ownPending, setOwnPending] = useState<number | null>();
 
@@ -48,8 +48,11 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
       if (p && p.tenant_id === tenant && p.community_id === community &&
           p.subject_id === subject && "view" in p && p.view === "MY") {
         const n = "project_queue_new_count" in p ? p.project_queue_new_count : null;
-        setTeamNew("project_queue_available" in p && p.project_queue_available === true &&
-          typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null);
+        const available = "project_queue_available" in p ? p.project_queue_available : undefined;
+        if (available === false) setTeamNew("hidden");
+        else if (available === true && typeof n === "number" && Number.isSafeInteger(n) && n >= 0) {
+          setTeamNew(n);
+        } else setTeamNew(null);
         if (tickets && Array.isArray(p.permitted_actions) &&
             p.permitted_actions.includes("portal.support.self") && Array.isArray(p.tickets)) {
           return countMine(p.tickets, scope);
@@ -79,7 +82,9 @@ export function HomeCounts({ tenant, community, subject, tickets, queue, request
       {count(ru ? "Мои обращения в списке" : "My listed tickets", mine && mine.total)}
       {count(ru ? "Из них новые" : "New among them", mine && mine.fresh)}
     </>}
-    {queue && count(ru ? "Новые в очереди проекта" : "New in project queue", teamNew)}
+    {queue && teamNew !== "hidden" && (teamNew === null
+      ? <small>{ru ? "Новые в очереди проекта · Нет данных" : "New in project queue · Unavailable"}</small>
+      : count(ru ? "Новые в очереди проекта" : "New in project queue", teamNew))}
     {selfRequests && count(ru ? "Мои заявки на рассмотрении" : "My pending requests", ownPending)}
     {requests && count(ru ? "Заявки в очереди проекта" : "Pending project requests", pending)}
   </>;

@@ -280,8 +280,9 @@ pub(crate) fn dispatch_personal(
     let queue_read = command == PROJECTION || list_queue || staff_write;
     let allowed = |action| policy::authorize(&state.authority, actor, uow, action,
         &Scope::Project { project_id: tenant.to_owned() }, clock.value()).is_ok();
-    let available = queue_read && allowed(Action::TicketRead)
-        && queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(ctx.subject_id)
+    let queue_authorized = queue_read && allowed(Action::TicketRead)
+        && queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(ctx.subject_id);
+    let available = queue_authorized
         && ensure_community_in_tenant(&state.portal, tenant, &home.community_id).is_ok();
     if list_queue || staff_write {
         if !available || req["scope"] != json!({"kind":"TENANT","tenant_id":tenant})
@@ -401,9 +402,13 @@ pub(crate) fn dispatch_personal(
     if command == PROJECTION {
         out.envelope["result"]["support_contacts"] = support_contacts(state);
         out.envelope["result"]["support_default_timezone"] = json!(state.platform_settings.defaults.timezone());
-        project_queue_summary(
-            &state.portal, tenant, &home.community_id, available, &mut out.envelope["result"],
-        );
+        // Only an authorization denial is an explicit false. If the community
+        // cannot be verified, keep MY available and omit both queue fields.
+        if !queue_authorized || available {
+            project_queue_summary(
+                &state.portal, tenant, &home.community_id, available, &mut out.envelope["result"],
+            );
+        }
         appeals::project(&state.entry, &state.portal, &ctx, &mut out.envelope["result"]);
     }
     if command == PROJECTION && can_read_hours {
