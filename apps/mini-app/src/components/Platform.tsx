@@ -18,6 +18,9 @@ const english = {
   "Назад": "Back",
   "← Назад": "← Back",
   "Открыть владельца": "Open owner",
+  "Открыть группу": "Open group",
+  "Журнал проекта": "Project history",
+  "Карточка бота недоступна. Проверьте ресурсы проекта.": "Bot details unavailable. Check the project resources.",
   "Открыть ресурс": "Open resource",
   "Открыть автора": "Open actor",
   "Открыть получателя": "Open recipient",
@@ -1541,7 +1544,7 @@ function Operations({ back }: { back: () => void }) {
 
 type Destination =
   | { kind: "operation"; id: string; project: string; changed?: (row: OperationRow) => void }
-  | { kind: "project"; id: string }
+  | { kind: "project"; id: string; timeline?: boolean }
   | { kind: "resource"; project: string; id: string; group?: boolean }
   | { kind: "bot"; bot: BotRow }
   | { kind: "user"; id: string; label: TextKey }
@@ -1553,9 +1556,10 @@ function Related({ target, audit }: { target: Destination; audit: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState<Destination>();
   if (target.kind === "user" && !/^subj-tg-[1-9][0-9]{0,19}$/.test(target.id)) return null;
-  if ((target.kind === "event" || target.kind === "operation") && !audit) return null;
+  if (!audit && (target.kind === "event" || target.kind === "operation" || (target.kind === "project" && target.timeline))) return null;
   const label = t(target.kind === "operation" ? "Открыть операцию" : target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
-    : target.kind === "resource" ? "Открыть ресурс" : target.kind === "project" ? "Открыть проект" : "Карточка события");
+    : target.kind === "resource" ? (target.group ? "Открыть группу" : "Открыть ресурс")
+    : target.kind === "project" ? (target.timeline ? "Журнал проекта" : "Открыть проект") : "Карточка события");
   return <>
     <button type="button" onClick={() => { show(target); dialog.current?.showModal(); }}>{label}</button>
     <dialog ref={dialog} aria-label={label} onClose={event => {
@@ -1597,7 +1601,7 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
         if (data.total !== 1 || data.items.length !== 1 || row.project_id !== target.id ||
             typeof row.name !== "string" || typeof row.status !== "string" ||
             (row.owner_subject_id != null && typeof row.owner_subject_id !== "string")) return;
-        return <Browse nested initial={row} audit={audit} back={back} />;
+        return <Browse nested timeline={target.timeline} initial={row} audit={audit} back={back} />;
       }
       if (target.kind === "user") {
         const data = await request<Page<VerifiedUser>>("users", { q: target.id.slice(8), limit: 1, offset: 0 });
@@ -1728,6 +1732,7 @@ function ResourceRegistry({ audit, back, initialKind }: {
 }
 
 function Browse({
+  timeline,
   nested,
   initial,
   audit,
@@ -1738,6 +1743,7 @@ function Browse({
   back: () => void;
   owner?: string;
   initial?: Item;
+  timeline?: boolean;
   nested?: boolean;
 }) {
   const { t } = usePlatformText();
@@ -1850,7 +1856,7 @@ function Browse({
     }
   }
   useEffect(() => {
-    if (initial) void load("resources", initial);
+    if (initial) void load(timeline && audit ? "timeline" : "resources", initial);
     else void load("projects", null);
   }, []);
   const captions: Record<string, string> = {
@@ -2198,6 +2204,13 @@ type UserLinks = {
   items: { binding_id?: string; resource_id?: string; version?: number; kind: "BOT" | "GROUP"; id: string; name?: string; project: string; project_id: string; owner: boolean }[];
 };
 
+function UserProjectLinks({ id, audit }: { id: string; audit: boolean }) {
+  return <>
+    <Related audit={audit} target={{ kind: "project", id }} />
+    {audit && <Related audit={audit} target={{ kind: "project", id, timeline: true }} />}
+  </>;
+}
+
 function LinkedResources({ subject, audit }: { subject: string; audit: boolean }) {
   const { t } = usePlatformText();
   const [links, set] = useState<UserLinks>();
@@ -2240,15 +2253,17 @@ function LinkedResources({ subject, audit }: { subject: string; audit: boolean }
           <article key={JSON.stringify([item.kind, item.project_id, item.id])} style={{ overflowWrap: "anywhere" }}>
             <strong>{item.kind === "BOT" ? t("Бот") : t("Группа") + " · " + item.name} · {item.id}</strong>
             <p>{item.project} · {item.project_id} · {t(item.owner ? "Владелец" : "Участник")}</p>
-            <Related audit={audit} target={{ kind: "project", id: item.project_id }} />
-            {item.kind === "GROUP" && <Related audit={audit}
-              target={{ kind: "resource", id: item.id, project: item.project_id, group: true }} />}
-            {item.kind === "BOT" && item.binding_id && item.resource_id && item.version && (
-              <Related audit={audit} target={{ kind: "bot", bot: {
-                binding_id: item.binding_id, resource_id: item.resource_id, version: item.version,
-                status: "ACTIVE", project_id: item.project_id, bot_id: item.id,
-              } }} />
-            )}
+            <div className="stack-xs" style={{ minWidth: 0 }}>
+              <UserProjectLinks audit={audit} id={item.project_id} />
+              {item.kind === "GROUP" && <Related audit={audit}
+                target={{ kind: "resource", id: item.id, project: item.project_id, group: true }} />}
+              {item.kind === "BOT" && (item.binding_id && item.resource_id && item.version ? (
+                <Related audit={audit} target={{ kind: "bot", bot: {
+                  binding_id: item.binding_id, resource_id: item.resource_id, version: item.version,
+                  status: "ACTIVE", project_id: item.project_id, bot_id: item.id,
+                } }} />
+              ) : <small>{t("Карточка бота недоступна. Проверьте ресурсы проекта.")}</small>)}
+            </div>
           </article>
         ))}
         {links.offset > 0 && <button onClick={() => void load(links.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -2300,7 +2315,7 @@ function CardPlanAccess({ actor, subject, project, fixture }: {
     ownedProjectId={project} subjectId={actor} cardSubjectId={subject} permittedActions={actions} /> : null;
 }
 
-function UserPlans({ subject }: { subject: string }) {
+function UserPlans({ subject, audit }: { subject: string; audit: boolean }) {
   const { t } = usePlatformText();
   const [page, set] = useState<PlanPage>();
   const home = useHome();
@@ -2358,6 +2373,7 @@ function UserPlans({ subject }: { subject: string }) {
             <p>{t("Правила")} — {usage(plan.rules)}</p>
             <p>{t("Ресурсы")} — {usage(plan.resources)}</p>
             <p>{t("Экспорт за сутки")} — {usage(plan.exports)}</p>
+            <div className="stack-xs"><UserProjectLinks id={plan.project_id} audit={audit} /></div>
             {actor && fixture && active === plan.project_id && !plan.default_plan &&
               <CardPlanAccess key={JSON.stringify([session.sessionId, actor, subject, active])}
                 actor={actor} subject={subject} project={plan.project_id} fixture={fixture} />}
@@ -2761,7 +2777,7 @@ function Directory({
         ← {initial ? t("Назад") : selected ? t("К списку пользователей") : t("Управление платформой")}
       </button>
       {selected ? (
-        <section className="at-box">
+        <section className="at-box" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
           <h1>{t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
           {!query.name && q.startsWith("@") && selected.telegram_username &&
@@ -2772,20 +2788,20 @@ function Directory({
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
-            <div key={selected.subject_id}>
+            <div className="stack-sm" key={selected.subject_id}>
               {manageAccess && manageAccess !== selected.subject_id && !selected.global_owner &&
                 <UserAccess subject={selected.subject_id} />}
               {support && <TicketHistory subject={selected.subject_id} />}
               {audit && <UserActions subject={selected.subject_id} />}
-              <UserPlans subject={selected.subject_id} />
+              <UserPlans subject={selected.subject_id} audit={audit} />
               <LinkedResources audit={audit} subject={selected.subject_id} />
             </div>}
           <h2>{t("Участие в других проектах")}</h2>
           {selected.participation?.items.length
             ? selected.participation.items.map((project) => (
-                <div key={project.id}><p>{project.name} · {project.id} · {Object.hasOwn(participationRoles, project.role)
+                <div className="stack-xs" key={project.id}><p>{project.name} · {project.id} · {Object.hasOwn(participationRoles, project.role)
                   ? t(participationRoles[project.role]) : t("нет данных")}</p>
-                  <Related audit={audit} target={{ kind: "project", id: project.id }} />
+                  <UserProjectLinks audit={audit} id={project.id} />
                 </div>
               ))
             : <p>{t("Нет доступных сведений об участии")}</p>}
