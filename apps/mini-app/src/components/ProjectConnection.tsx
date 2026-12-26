@@ -74,6 +74,7 @@ const version = (x: unknown): x is number =>
 export function ProjectConnection({ project, panelRef }: Props & { panelRef?: React.Ref<HTMLElement> }) {
   const en = useI18n().locale === "en";
   const { subjectId, sessionId, operatorUI } = useSession();
+  const [resumeCommand, setResumeCommand] = useState<string>();
   const [commands, showCommands] = useState(false);
   const guided = project.connection_assurance === "DEVICE_ED25519_V1";
   const [snapshot, set] = useState<Snapshot>();
@@ -152,20 +153,24 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
       snapshot?.groups.find((g) => g.role === "PRIMARY")) ||
       snapshot?.groups[0]);
   const refresh = () => reload((n) => n + 1);
+  function backToConnection(context?: string, resource?: string) {
+    setResumeCommand(context);
+    if (resource) pick(resource);
+    set(undefined);
+    refresh();
+    showCommands(false);
+  }
   if (guided && commands)
     return (
       <>
         <button
           className="at-link"
-          onClick={() => {
-            set(undefined);
-            refresh();
-            showCommands(false);
-          }}
+          onClick={() => backToConnection()}
         >
           {en ? "← Back to connection" : "← К подключению"}
         </button>
-        <CommandGroups project={project} />
+        <CommandGroups project={project} resumeContext={resumeCommand}
+          onCheckRights={backToConnection} />
       </>
     );
   return (

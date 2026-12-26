@@ -20,12 +20,18 @@ import { PersonalModerationView } from "../screens/ModerationView";
 import { useDraft } from "./sessionDraft";
 
 type Group = {
+  context: string;
   label: string;
   target: Target;
   bot: string;
   observable: boolean;
 };
-export function CommandGroups({ project }: { project: PersonalProject }) {
+export function CommandGroups({ project, resumeContext, onCheckRights }: {
+  project: PersonalProject;
+  resumeContext?: string;
+  onCheckRights?: (context: string, resource: string) => void;
+}) {
+  const resume = useRef(resumeContext);
   const { sessionKey, subjectId, operatorUI, authenticated, loading } = useSession();
   const { locale } = useI18n();
   const [panel, show] = useState<"commands" | "rules" | "moderation" | "migration">("commands");
@@ -60,6 +66,8 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
           );
           if (!group?.resource_id?.trim()) continue;
           options.push({
+            context: JSON.stringify([sessionKey, project_id, community_id, group.resource_id,
+              group.provider_chat_id, b.binding_id, b.bot_id]),
             bot: b.bot_id,
             observable:
               !!b.bot_id?.trim() &&
@@ -79,6 +87,9 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
           });
         }
         set(options);
+        const previous = options.find(g => g.context === resume.current);
+        if (previous) pick(previous.target.binding_id);
+        resume.current = undefined;
         report(
           options.length
             ? ""
@@ -136,7 +147,9 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
       )}
       {group && sessionKey && authenticated && operatorUI && (panel === "commands" || !connected) && (
         <Editor
-          key={JSON.stringify([sessionKey, group.target])}
+          key={group.context}
+          context={group.context}
+          checkRights={onCheckRights && (() => onCheckRights(group.context, group.target.resource_id))}
           target={group.target}
           groupLabel={group.label}
           bot={group.bot}
@@ -162,6 +175,8 @@ const actions = {
 };
 const date = (n: number) => new Date(n * 1000).toLocaleString("ru-RU");
 function Editor({
+  context,
+  checkRights,
   groupLabel,
   target,
   bot,
@@ -169,6 +184,8 @@ function Editor({
   observable,
 }: {
   target: Target;
+  context: string;
+  checkRights?: () => void;
   groupLabel: string;
   bot: string;
   scope: string;
@@ -178,7 +195,8 @@ function Editor({
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
-  const [draft, write] = useDraft(`command:${JSON.stringify(target)}`);
+  const [saveDenied, denySave] = useState(false);
+  const [draft, write] = useDraft(`command:${context}`);
   const {
     name,
     reply,
@@ -216,6 +234,7 @@ function Editor({
     confirmDelete("");
     wait(true);
     fail("");
+    denySave(false);
     notify("");
     try {
       const view = await commands(target, q, prior, controller.signal);
@@ -247,6 +266,7 @@ function Editor({
       if (controller.signal.aborted) return;
       set(undefined);
       const code = e instanceof Error ? e.message : "";
+      denySave(code === "403" && q.op === "save");
       fail(
         code === "409"
           ? "Версия изменилась. Сверьте черновик с текущей командой."
@@ -284,6 +304,16 @@ function Editor({
         {watch.message && <p role="alert">{watch.message}</p>}
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
+        {saveDenied && draft && checkRights && (
+          <div className="stack-sm">
+            <p>{ru
+              ? "Срок проверки прав мог истечь. Черновик остался в памяти. Проверьте права бота, вернитесь к командам и сверьте текст перед сохранением."
+              : "The permissions check may have expired. Your draft is in memory. Check bot permissions, return to commands and review the draft before saving."}</p>
+            <button type="button" disabled={locked} onClick={checkRights}>
+              {ru ? "Перейти к проверке прав" : "Go to permission check"}
+            </button>
+          </div>
+        )}
         {notice && <p role="status">{notice}</p>}
         {data && <small role="status">
           Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
