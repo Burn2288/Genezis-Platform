@@ -296,6 +296,9 @@ pub struct ManagementOpsState {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) owner_transfers: BTreeMap<String, owner_transfer::Transfer>,
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) byob_review_links: BTreeMap<String, byob_transfer::details::ReviewLink>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) pending_byob_transfers: BTreeSet<String>,
     pub counter: u64,

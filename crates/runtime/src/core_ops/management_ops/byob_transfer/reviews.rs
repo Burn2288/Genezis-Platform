@@ -130,9 +130,9 @@ fn current(
         }
         expires = expires.min(DateTime::from_timestamp(release.expires_at, 0).ok_or_else(denied)?);
     }
-    // The destination in a release is digest-bound, not available as plaintext.
-    // Do not infer or expose another tenant from staged candidates.
+    let (source, destination) = details::verified(state, a, now.timestamp())?;
     Ok(json!({"command":i.action,"state":"PENDING","tenant":tenant,"bindingId":b.id,
+        "botId":b.bot_id,"sourceTenant":source,"destinationTenant":destination,
         "version":b.version,"approvalId":id,"intentId":p.confirmation_id,
         "expiresAtMs":expires.timestamp_millis()}))
 }
@@ -278,7 +278,50 @@ mod tests {
         });
 
         let read = |s: &MfaState, actor: &StepUpActorBinding| current(s, actor, "approval", now, until);
+        let destination = "ft-project-destination";
+        state.authority.projects.insert(destination.into(), Project {
+            id: destination.into(), owner_subject_id: "owner".into(), ownership_epoch: 1,
+            version: 1, status: ProjectStatus::Active,
+        });
+        let mut dst = state.byob.bindings["b"].clone();
+        dst.id = "target".into();
+        dst.project_id = destination.into();
+        dst.status = ByobBindingStatus::Staged;
+        dst.activated_at = None;
+        dst.control_evidence_id = None;
+        dst.version = 1;
+        dst.primary_resource_id = "target-group".into();
+        dst.custody_receipt_id = "target-receipt".into();
+        let mut row = state.management_ops.bindings["b"].clone();
+        row.binding_id = dst.id.clone();
+        row.project_id = dst.project_id.clone();
+        row.primary_resource_id = dst.primary_resource_id.clone();
+        row.custody_receipt_id = dst.custody_receipt_id.clone();
+        row.version = 1;
+        row.binding_state = "STAGED".into();
+        state.management_ops.bindings.insert(dst.id.clone(), row);
+        state.byob.bindings.insert(dst.id.clone(), dst);
+        let request = json!({"request_id":"req","idempotency_key":"once","expected_version":2,
+            "scope":{"kind":"TENANT","tenant_id":tenant},
+            "input":{"binding_id":"b","target_tenant_id":destination}});
+        assert!(read(&state, &by).is_err());
+        details::capture(&mut state, "approval", &request).unwrap();
+        assert!(details::capture(&mut state, "approval", &request).is_err());
+        state.management_ops = serde_json::from_slice(
+            &serde_json::to_vec(&state.management_ops).unwrap()).unwrap();
         let view = read(&state, &by).unwrap();
+        assert_eq!(view["botId"], "bot");
+        assert_eq!(view["sourceTenant"], tenant);
+        assert_eq!(view["destinationTenant"], destination);
+        assert!(!view.to_string().contains("target-receipt"));
+        let mut changed = a.clone();
+        changed.intent.payload_digest[0] ^= 1;
+        assert!(details::verified(&state, &changed, now.timestamp()).is_err());
+        state.byob.bindings.get_mut("target").unwrap().epoch += 1;
+        state.management_ops.bindings.get_mut("target").unwrap().binding_epoch += 1;
+        assert!(read(&state, &by).is_err());
+        state.byob.bindings.get_mut("target").unwrap().epoch -= 1;
+        state.management_ops.bindings.get_mut("target").unwrap().binding_epoch -= 1;
         assert_eq!(view["bindingId"], "b");
         assert_eq!(view["command"], COMMAND);
         assert!(!view.to_string().contains("private-"));
@@ -307,5 +350,48 @@ mod tests {
             intent.action = ACTIVATE.into();
         }
         assert!(read(&state, &by).is_err());
+
+        // Addressed activation obtains its source solely from the saved release.
+        let src = state.byob.bindings.get_mut("b").unwrap();
+        src.status = ByobBindingStatus::Disabled;
+        src.version = 3;
+        src.epoch = 2;
+        src.credential_epoch = 2;
+        let source = state.management_ops.bindings.get_mut("b").unwrap();
+        source.binding_state = "DISABLED".into();
+        source.version = 3;
+        source.binding_epoch = 2;
+        source.credential_epoch = 2;
+        state.management_ops.pending_byob_transfers.insert("target".into());
+        state.byob.transfers.records.insert("release".into(), transfer::TransferRecord {
+            id: "release".into(), version: 1, status: TransferStatus::Released,
+            source_project_id: tenant.into(), source_binding_id: "b".into(),
+            source_binding_version: 3, source_binding_epoch: 2, source_credential_epoch: 2,
+            source_owner_id: "owner".into(), source_membership_epoch: 1, source_ownership_epoch: 1,
+            target_project_id: destination.into(), target_binding_id: "target".into(),
+            target_binding_version: 1, target_ownership_epoch: 1, bot_id: "bot".into(),
+            release_receipt_id: "release-receipt".into(), acceptance_receipt_id: None,
+            released_at: now.timestamp() - 1, expires_at: until.timestamp(), accepted_at: None,
+        });
+        by.scope = StepUpIntentScope::Tenant { tenant_id: destination.into() };
+        let step = &mut state.step_up;
+        let mut approval = step.approvals.remove("approval").unwrap();
+        approval.id = "activation".into();
+        approval.intent.actor.scope = by.scope.clone();
+        approval.intent.target_id = "target".into();
+        approval.intent.target_version = positive_u64(1);
+        step.confirmations.get_mut("intent").unwrap().intent = approval.intent.clone();
+        step.challenges.get_mut("private-challenge").unwrap().intent = approval.intent.clone();
+        step.proofs.get_mut("private-proof").unwrap().intent = approval.intent.clone();
+        step.approvals.insert(approval.id.clone(), approval);
+        let activate = json!({"scope":{"kind":"TENANT","tenant_id":destination},
+            "input":{"intent":"BINDING","binding_id":"target","verification_id":"e"}});
+        details::capture(&mut state, "activation", &activate).unwrap();
+        let view = current(&state, &by, "activation", now, until).unwrap();
+        assert_eq!(view["sourceTenant"], tenant);
+        assert_eq!(view["destinationTenant"], destination);
+        assert_eq!(view["botId"], "bot");
+        state.byob.transfers.records.get_mut("release").unwrap().version += 1;
+        assert!(current(&state, &by, "activation", now, until).is_err());
     }
 }
