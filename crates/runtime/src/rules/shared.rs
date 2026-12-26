@@ -224,3 +224,133 @@ pub(crate) fn save_live_rule(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfW
     if let Some(prior)=s.rules.records.get(&id){if prior.spec!=spec{return Err(MfaError::Conflict)}return Ok(prior.clone())}
     let saved=super::model::SavedRule{spec,saved_at:c.value().timestamp()};s.rules.records.insert(id,saved.clone());Ok(saved)
 }
+
+/// CR-09 keeps the active publication while a later draft is edited.
+/// Callers authorize the resource and recheck the publication at E1 and E2.
+pub(crate) fn published_warning(
+    state: &MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+) -> MfaResult<super::model::RuleSpec> {
+    use super::model::{RuleAction, Trigger};
+    use crate::core_ops::rule_editor::model::RuleLifecycleState as Lifecycle;
+
+    let rule = state.rule_editor.rules.get(id).ok_or(MfaError::Denied)?;
+    if rule.rule_id != id
+        || rule.tenant_id != project
+        || rule.resource_id != resource
+        || rule.published_version != Some(version)
+        || !match rule.latest_state {
+            Lifecycle::Published => rule.current_version == version,
+            Lifecycle::Draft => rule.current_version > version,
+            Lifecycle::Disabled => false,
+        }
+    {
+        return Err(MfaError::Denied);
+    }
+    let row = rule.versions.get(&version).ok_or(MfaError::Denied)?;
+    if row.state != Lifecycle::Published
+        || row.version != version
+        || row.rule_id != id
+        || row.tenant_id != project
+        || row.resource_id != resource
+        || row.community_id != rule.community_id
+    {
+        return Err(MfaError::Denied);
+    }
+    let validated = d(super::syntax::parse_rule(&d(serde_json::to_vec(&row.spec_json))?))?;
+    let spec = validated.spec();
+    let expected: super::model::RuleVersion = d(serde_json::from_str(&version.to_string()))?;
+    if spec.rule_id != id
+        || spec.tenant_id != project
+        || spec.resource_id != resource
+        || spec.version != expected
+        || !spec.enabled
+        || spec.trigger != Trigger::ModerationFact
+        || !matches!(spec.actions.as_slice(), [RuleAction::Warn])
+    {
+        return Err(MfaError::Denied);
+    }
+    let mut budget = super::limits::Budget::new();
+    d(super::evaluator::validate_compilation(&validated, &mut budget))?;
+    d(budget.finish())?;
+    Ok(spec.clone())
+}
+
+pub(crate) fn save_published_warning(
+    state: &mut MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+    clock: &DbUtc,
+) -> MfaResult<()> {
+    let spec = published_warning(state, project, resource, id, version)?;
+    let slot = key(project, id, &spec.version)?;
+    if state.rules.records.values().any(|r| {
+        r.spec.tenant_id == project && r.spec.rule_id == id && r.spec.resource_id != resource
+    }) {
+        return Err(MfaError::Conflict);
+    }
+    if let Some(prior) = state.rules.records.get(&slot) {
+        return if prior.spec == spec { Ok(()) } else { Err(MfaError::Conflict) };
+    }
+    state.rules.records.insert(slot, super::model::SavedRule {
+        spec,
+        saved_at: clock.value().timestamp(),
+    });
+    Ok(())
+}
+
+#[test]
+fn ft2012_only_published_warning() {
+    use crate::core_ops::rule_editor::model::{RuleLifecycleState::*, RuleRecord, RuleVersionRecord};
+    use serde_json::json;
+
+    let mut state = MfaState::default();
+    let row = RuleVersionRecord {
+        rule_id: "rule-test".into(),
+        tenant_id: "proj-test".into(),
+        community_id: "comm-test".into(),
+        resource_id: "res-test".into(),
+        version: 10,
+        state: Published,
+        spec_json: json!({
+            "ruleId":"rule-test", "tenantId":"proj-test", "resourceId":"res-test",
+            "version":10, "enabled":true, "trigger":"MODERATION_FACT",
+            "predicate":{"op":"eq","field":"fact.kind","value":"TELEGRAM_MEMBERSHIP_PRESENT"},
+            "actions":[{"type":"warn"}], "limitsVersion":2, "priority":40
+        }),
+        saved_at_secs: 1,
+        updated_by: "editor".into(),
+        rolled_back_from_version: None,
+    };
+    state.rule_editor.rules.insert(row.rule_id.clone(), RuleRecord {
+        rule_id: row.rule_id.clone(),
+        tenant_id: row.tenant_id.clone(),
+        community_id: row.community_id.clone(),
+        resource_id: row.resource_id.clone(),
+        current_version: 10,
+        published_version: Some(10),
+        latest_state: Published,
+        versions: BTreeMap::from([(10, row)]),
+    });
+    let read = |s: &MfaState| published_warning(s, "proj-test", "res-test", "rule-test", 10);
+    read(&state).unwrap();
+    assert!(published_warning(&state, "proj-test", "other", "rule-test", 10).is_err());
+    for (field, value) in [
+        ("version", json!(9)),
+        ("enabled", json!(false)),
+        ("trigger", json!("MESSAGE")),
+        ("actions", json!([{"type":"warn"},{"type":"review"}])),
+    ] {
+        let mut changed = state.clone();
+        let rule = changed.rule_editor.rules.get_mut("rule-test").unwrap();
+        rule.versions.get_mut(&10).unwrap().spec_json[field] = value;
+        assert!(read(&changed).is_err());
+    }
+    state.rule_editor.rules.get_mut("rule-test").unwrap().published_version = None;
+    assert!(read(&state).is_err());
+}
