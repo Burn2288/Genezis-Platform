@@ -1,16 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type {
-  PreviewEvaluationState,
   RuleAuditWire,
   RuleDetailWire,
-  RuleLifecycleState,
   RuleSampleEventWire,
 } from "../api/ruleEditor";
-import {
-  RULE_EDITOR_COPY,
-  formatEvaluationLabel,
-  formatRuleStateLabel,
-} from "../i18n/ruleEditorCopy";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
 export interface RulePreviewAndHistoryPanelProps {
@@ -58,19 +51,6 @@ type StepUpCommandId =
   | "CR-09.rule.rollback.v1"
   | "CR-09.rule.disable.v1";
 
-function isRuleLifecycleState(value: string): value is RuleLifecycleState {
-  return value === "DRAFT" || value === "PUBLISHED" || value === "DISABLED";
-}
-
-function isPreviewEvaluationState(value: string): value is PreviewEvaluationState {
-  return (
-    value === "NOT_EVALUATED" ||
-    value === "MATCH" ||
-    value === "NO_MATCH" ||
-    value === "STOPPED"
-  );
-}
-
 interface PreviewHistoryCopy {
   readonly previewHeading: string;
   readonly previewSubtitle: string;
@@ -106,29 +86,28 @@ interface PreviewHistoryCopy {
 
 const COPY: Record<"ru" | "en", PreviewHistoryCopy> = {
   ru: {
-    previewHeading: "Пробный запуск (Dry-Run Preview)",
-    previewSubtitle:
-      "Проверяет точную версию правила на тестовых событиях без изменения квот и без отправки внешних эффектов.",
+    previewHeading: "Проверка правила",
+    previewSubtitle: "Выберите примеры для проверки этой версии.",
     samplesHeading: "Тестовые события для проверки",
     noSamples: "Для выбранного ресурса нет тестовых событий.",
-    runPreviewBtn: "Запустить пробную проверку (PREVIEW)",
+    runPreviewBtn: "Проверить правило",
     runningPreviewBtn: "Проверка…",
     previewResultLabel: "Результат проверки",
-    notEvaluatedYet: "Не проверялось (NOT_EVALUATED)",
+    notEvaluatedYet: "Ещё не проверено",
     quotaUsedLabel: "Расход квоты",
-    effectsEmittedLabel: "Отправлено эффектов",
-    zeroSideEffectsNote: "Пробный запуск строго read-only: квота и outbox не изменяются.",
-    lifecycleHeading: "Публикация, отключение и Step-Up",
-    stepUpIntentLabel: "Назначение одноразового Step-Up proof",
-    intentPublish: "Публикация (CR-09.rule.publish.v1)",
-    intentRollback: "Откат версии (CR-09.rule.rollback.v1)",
-    intentDisable: "Отключение (CR-09.rule.disable.v1)",
-    stepUpProofLabel: "Подтверждение Step-Up (proof_id)",
-    stepUpProofPlaceholder: "Выпустите или введите одноразовый proof_id…",
-    mintProofBtn: "Получить Step-Up proof",
-    publishBtn: "Опубликовать версию (PUBLISH)",
-    disableBtn: "Отключить правило (DISABLE)",
-    noActiveRule: "Выберите правило для просмотра истории и действий жизненного цикла.",
+    effectsEmittedLabel: "Отправлено действий",
+    zeroSideEffectsNote: "Проверка не расходует квоту и не запускает действия.",
+    lifecycleHeading: "Управление правилом",
+    stepUpIntentLabel: "Действие для подтверждения",
+    intentPublish: "Опубликовать",
+    intentRollback: "Вернуть версию",
+    intentDisable: "Отключить",
+    stepUpProofLabel: "Код подтверждения",
+    stepUpProofPlaceholder: "Введите одноразовый код",
+    mintProofBtn: "Получить код подтверждения",
+    publishBtn: "Опубликовать версию",
+    disableBtn: "Отключить правило",
+    noActiveRule: "Выберите правило.",
     historyHeading: "История версий правила",
     historyEmpty: "Версии правила отсутствуют.",
     rollbackBtn: "Откатиться к v",
@@ -139,29 +118,28 @@ const COPY: Record<"ru" | "en", PreviewHistoryCopy> = {
     auditEmpty: "Записей аудита правил пока нет.",
   },
   en: {
-    previewHeading: "Dry-Run Preview",
-    previewSubtitle:
-      "Evaluates the exact rule version against sample events without consuming quota or emitting external effects.",
+    previewHeading: "Rule preview",
+    previewSubtitle: "Choose examples to test this version.",
     samplesHeading: "Sample events for preview",
     noSamples: "No sample events available for the selected resource.",
-    runPreviewBtn: "Run Dry-Run Preview (PREVIEW)",
+    runPreviewBtn: "Test rule",
     runningPreviewBtn: "Evaluating…",
     previewResultLabel: "Evaluation result",
-    notEvaluatedYet: "Not evaluated (NOT_EVALUATED)",
-    quotaUsedLabel: "Durable quota used",
-    effectsEmittedLabel: "Effects emitted",
-    zeroSideEffectsNote: "Preview is strictly read-only: durable quota and outbox never mutate.",
-    lifecycleHeading: "Publish, Disable & Step-Up",
-    stepUpIntentLabel: "Single-use Step-Up proof intent",
-    intentPublish: "Publish (CR-09.rule.publish.v1)",
-    intentRollback: "Rollback (CR-09.rule.rollback.v1)",
-    intentDisable: "Disable (CR-09.rule.disable.v1)",
-    stepUpProofLabel: "Step-Up confirmation (proof_id)",
-    stepUpProofPlaceholder: "Mint or enter single-use proof_id…",
-    mintProofBtn: "Mint Step-Up Proof",
-    publishBtn: "Publish Version (PUBLISH)",
-    disableBtn: "Disable Rule (DISABLE)",
-    noActiveRule: "Select a rule to inspect version history and lifecycle actions.",
+    notEvaluatedYet: "Not tested yet",
+    quotaUsedLabel: "Quota used",
+    effectsEmittedLabel: "Actions sent",
+    zeroSideEffectsNote: "Testing uses no quota and triggers no actions.",
+    lifecycleHeading: "Manage rule",
+    stepUpIntentLabel: "Action to confirm",
+    intentPublish: "Publish",
+    intentRollback: "Restore version",
+    intentDisable: "Disable",
+    stepUpProofLabel: "Confirmation code",
+    stepUpProofPlaceholder: "Enter a single-use code",
+    mintProofBtn: "Get confirmation code",
+    publishBtn: "Publish version",
+    disableBtn: "Disable rule",
+    noActiveRule: "Select a rule.",
     historyHeading: "Rule Version History",
     historyEmpty: "No saved rule versions yet.",
     rollbackBtn: "Rollback to v",
@@ -172,6 +150,34 @@ const COPY: Record<"ru" | "en", PreviewHistoryCopy> = {
     auditEmpty: "No rule audit entries yet.",
   },
 };
+
+const terms: Record<string, [string, string]> = {
+  MATCH: ["Условие выполнено", "Condition met"],
+  NO_MATCH: ["Условие не выполнено", "Condition not met"],
+  NOT_EVALUATED: ["Ещё не проверено", "Not tested yet"],
+  STOPPED: ["Проверка остановлена", "Test stopped"],
+  DRAFT: ["Черновик", "Draft"],
+  DISABLED: ["Отключено", "Disabled"],
+  PUBLISHED: ["Опубликовано", "Published"],
+  MODERATION_FACT: ["Событие модерации", "Moderation event"],
+  GROUP_MESSAGE_BURST: ["Поток сообщений за 10 секунд во всей группе", "Group messages over 10 seconds"],
+  TELEGRAM_MEMBERSHIP_PRESENT: ["Участник в группе", "Member present"],
+  TELEGRAM_MEMBERSHIP_ABSENT: ["Участника нет в группе", "Member absent"],
+  "sample-flood": ["Поток сообщений", "Message flood"],
+  "CR-09.rule.preview.v1": ["Проверка правила", "Rule preview"],
+  "CR-09.rule.publish.v1": ["Публикация", "Publication"],
+  "CR-09.rule.disable.v1": ["Отключение", "Disable rule"],
+  "CR-09.rule.rollback.v1": ["Возврат версии", "Restore version"],
+  "CR-09.rule.draft.save.v1": ["Сохранение черновика", "Save draft"],
+  PREVIEW: ["Проверка", "Preview"],
+};
+
+function technical(ru: boolean, values: unknown) {
+  return <details className="text-xs" style={{ minWidth: 0, maxWidth: "100%" }}>
+    <summary>{ru ? "Технические подробности" : "Technical details"}</summary>
+    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(values, null, 2)}</pre>
+  </details>;
+}
 
 function ruleStateTone(state: string): { tone: StatusTone; icon: string } {
   switch (state.toUpperCase()) {
@@ -229,7 +235,7 @@ export function RulePreviewAndHistoryPanel({
   onDisable,
 }: RulePreviewAndHistoryPanelProps) {
   const copy = COPY[locale];
-  const sharedCopy = RULE_EDITOR_COPY[locale];
+
 
   const [requestedIntent, setStepUpIntent] = useState<StepUpCommandId>("CR-09.rule.publish.v1");
 
@@ -255,6 +261,11 @@ export function RulePreviewAndHistoryPanel({
     ? sampleEvents.find(event => event.id === selectedSampleIds[0])
     : undefined;
   const ru = locale === "ru";
+  const term = (key: string, fallback = ru ? "Нет данных" : "Unavailable") =>
+    Object.hasOwn(terms, key) ? terms[key][ru ? 0 : 1] : fallback;
+  const eventName = (ev: RuleSampleEventWire) => term(ev.fact_kind || "", term(ev.id,
+    term(ev.trigger, ru ? "Тестовое событие" : "Sample event")));
+  const versionText = ru ? "Версия" : "Version";
   const warningResult = !previewSpec || !sample ? null
     : !previewSpec.actions.some(action => action.type === "warn")
       ? (ru ? "В этой версии нет предупреждения." : "This version has no warning.")
@@ -278,11 +289,7 @@ export function RulePreviewAndHistoryPanel({
   const needsConfirmation = personal && stepUpIntent === "CR-09.rule.disable.v1";
   const evalStr = previewOutcome?.evaluation ?? "NOT_EVALUATED";
   const evalBadgeStyle = evaluationTone(evalStr);
-  const evalBadgeLabel = previewOutcome
-    ? isPreviewEvaluationState(previewOutcome.evaluation)
-      ? formatEvaluationLabel(previewOutcome.evaluation, sharedCopy)
-      : previewOutcome.evaluation
-    : copy.notEvaluatedYet;
+  const evalBadgeLabel = previewOutcome ? term(evalStr) : copy.notEvaluatedYet;
 
   return (
     <section
@@ -309,10 +316,10 @@ export function RulePreviewAndHistoryPanel({
       <div className="stack-xs" style={{ minWidth: 0 }}>
         {personal && activeRule && <label className="field-group stack-xs">
           {locale === "ru" ? "Версия только для предпросмотра" : "Version for preview only"}
-          <select className="select" data-testid="preview-version" disabled={busy} value={draftVersion}
+          <select className="select" style={{ width: "100%", minWidth: 0 }} data-testid="preview-version" disabled={busy} value={draftVersion}
             onChange={event => onPreviewVersion?.(Number(event.target.value))}>
             {sortedVersions.map(v => <option key={v.version} value={v.version}>
-              v{v.version} · {formatRuleStateLabel(v.state, sharedCopy)} · {v.spec.trigger}
+              v{v.version} · {term(v.state)} · {term(v.spec.trigger, ru ? "Событие" : "Event")}
             </option>)}
           </select>
         </label>}
@@ -323,45 +330,46 @@ export function RulePreviewAndHistoryPanel({
           </p>
         ) : (
           <div className="stack-xs" style={{ minWidth: 0 }}>
-            {sampleEvents.map((ev) => (
-              <label
-                key={ev.id}
-                className="card-subtle touch-target"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  minHeight: "44px",
-                  minWidth: 0,
-                  maxWidth: "100%",
-                  boxSizing: "border-box",
-                  cursor: busy ? "not-allowed" : "pointer",
-                }}
-              >
-                <input
-                  type={personal ? "radio" : "checkbox"}
-                  name={personal ? "rule-preview-event" : undefined}
-                  data-testid={`preview-sample-checkbox-${ev.id}`}
-                  checked={selectedSet.has(ev.id)}
-                  disabled={busy}
-                  onChange={() => onToggleSampleId(ev.id)}
-                  style={{ width: "20px", height: "20px", flexShrink: 0 }}
-                />
-                <span className="text-xs" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                  <strong>{ev.id}</strong> · {ev.trigger}
-                  {ev.event_text ? ` — ${ev.event_text}` : ""}
-                  {ev.fact_kind === "GROUP_MESSAGE_BURST"
-                    ? (locale === "ru" ? " — вся группа за 10 секунд" : " — whole group over 10 seconds")
-                    : ev.fact_kind ? ` — ${ev.fact_kind}` : ""}
-                  {personal && ev.fact_count != null && ` · fact.count = ${ev.fact_count}`}
-                  {personal && ev.notification_eligible != null && (
-                    ev.notification_eligible
-                      ? (ru ? " · предварительно разрешено уведомить" : " · provisionally eligible")
-                      : (ru ? " · уведомление подавлено" : " · notification suppressed")
-                  )}
-                  {personal && ev.is_newcomer != null && ` · subject.isNewcomer = ${ev.is_newcomer}`}
-                </span>
-              </label>
+            {sampleEvents.map((ev, index) => (
+              <div key={ev.id} style={{ minWidth: 0 }}>
+                <label
+                  className="card-subtle touch-target"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    minHeight: "44px",
+                    minWidth: 0,
+                    maxWidth: "100%",
+                    boxSizing: "border-box",
+                    cursor: busy ? "not-allowed" : "pointer",
+                  }}
+                >
+                  <input
+                    type={personal ? "radio" : "checkbox"}
+                    name={personal ? "rule-preview-event" : undefined}
+                    data-testid={`preview-sample-checkbox-${ev.id}`}
+                    checked={selectedSet.has(ev.id)}
+                    disabled={busy}
+                    onChange={() => onToggleSampleId(ev.id)}
+                    style={{ width: "20px", height: "20px", flexShrink: 0 }}
+                  />
+                  <span className="text-xs" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                    <strong>{index + 1}. {eventName(ev)}</strong>
+                    {personal && ev.fact_count != null && ` · ${ru ? "Количество" : "Count"}: ${ev.fact_count}`}
+                    {personal && ev.notification_eligible != null && (
+                      ev.notification_eligible
+                        ? (ru ? " · предварительно разрешено уведомить" : " · provisionally eligible")
+                        : (ru ? " · уведомление подавлено" : " · notification suppressed")
+                    )}
+                    {personal && ev.is_newcomer != null && (ev.is_newcomer
+                      ? (ru ? " · новичок" : " · newcomer") : (ru ? " · не новичок" : " · existing member"))}
+                  </span>
+                </label>
+              {technical(ru, { id: ev.id, trigger: ev.trigger, event_text: ev.event_text,
+                fact_kind: ev.fact_kind, ...(personal && { "fact.count": ev.fact_count,
+                  "subject.isNewcomer": ev.is_newcomer, notification_eligible: ev.notification_eligible }) })}
+              </div>
             ))}
           </div>
         )}
@@ -399,7 +407,7 @@ export function RulePreviewAndHistoryPanel({
           }}
         >
           {personal && previewOutcome && <strong data-testid="preview-event-result">
-            {previewOutcome.rule_id} · v{previewOutcome.version} · {selectedSampleIds[0]} · {previewOutcome.evaluation}
+            {versionText} {previewOutcome.version}{sample && ` · ${eventName(sample)}`}
           </strong>}
           {personal && warningResult && <p role="status" data-testid="preview-warning">
             {warningResult}
@@ -415,6 +423,7 @@ export function RulePreviewAndHistoryPanel({
           />
         </div>
 
+        {previewOutcome && technical(ru, { ...previewOutcome, samples: selectedSampleIds })}
         <div
           data-testid="preview-side-effect-counters"
           className="text-xs"
@@ -480,7 +489,7 @@ export function RulePreviewAndHistoryPanel({
                 <p>{locale === "ru"
                   ? `Версия v${target.version} будет опубликована как v${activeRule.current_version + 1}. Правило станет активным. История сохранится.`
                   : `Version v${target.version} will be published as v${activeRule.current_version + 1}. The rule will be active. History is retained.`}</p>
-                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(target.spec, null, 2)}</pre>
+                {technical(ru, target.spec)}
                 {hasProof && <label><input type="checkbox" disabled={busy} checked={confirmed}
                   data-testid="confirm-rollback" onChange={e => setConfirmed(e.target.checked)} />
                   {locale === "ru" ? " Подтверждаю повторную публикацию" : " Confirm republication"}</label>}
@@ -495,11 +504,12 @@ export function RulePreviewAndHistoryPanel({
               {hasProof && <label>
                 <input type="checkbox" disabled={busy} checked={confirmed} data-testid="confirm-disable"
                   onChange={e => setConfirmed(e.target.checked)} />
-                {locale === "ru" ? " Подтверждаю отключение правила " : " Confirm disabling rule "}{activeRule.rule_id}
+                {ru ? " Подтверждаю отключение выбранного правила" : " Confirm disabling the selected rule"}
               </label>}
             </div>}
+            {personal && activeRule && technical(ru, { rule_id: activeRule.rule_id, command: stepUpIntent })}
             {personal ? <p className="text-xs" role="status" style={{ overflowWrap: "anywhere" }}>
-              {activeRule?.rule_id} · v{activeRule?.current_version} · {hasProof
+              {versionText} {activeRule?.current_version} · {hasProof
                 ? (locale === "ru" ? "Проверьте действие. Кнопка ниже подпишет запрос устройством." : "Review the action. The button below signs the request with this device.")
                 : (locale === "ru" ? "Сначала подготовьте запрос для подписи." : "Prepare the request for signing first.")}
             </p> : <label className="field-group stack-xs" htmlFor="rule-stepup-proof-field">
@@ -605,9 +615,7 @@ export function RulePreviewAndHistoryPanel({
           <div className="stack-xs" style={{ minWidth: 0 }}>
             {sortedVersions.map((v) => {
               const stStyle = ruleStateTone(v.state);
-              const stLabel = isRuleLifecycleState(v.state)
-                ? formatRuleStateLabel(v.state, sharedCopy)
-                : v.state;
+              const stLabel = term(v.state);
               const isRollbackTarget =
                 !personal && canRollback &&
                 v.state.toUpperCase() === "PUBLISHED" &&
@@ -636,7 +644,7 @@ export function RulePreviewAndHistoryPanel({
                     }}
                   >
                     <strong className="text-sm">
-                      {activeRule.rule_id} · v{v.version}
+                      {versionText} {v.version}
                     </strong>
                     <StatusBadge
                       tone={stStyle.tone}
@@ -647,11 +655,12 @@ export function RulePreviewAndHistoryPanel({
                   </div>
 
                   <div className="text-xs text-muted" style={{ overflowWrap: "anywhere" }}>
-                    {copy.updatedByLabel}: {v.updated_by} · {copy.savedAtLabel}: {v.saved_at}
+                    {copy.savedAtLabel}: {v.saved_at}
+                    {technical(ru, { rule_id: activeRule.rule_id, updated_by: v.updated_by, state: v.state })}
                   </div>
 
                   {personal && <details>
-                    <summary>{locale === "ru" ? "Сохранённая версия" : "Saved version"} · {v.spec.trigger}
+                    <summary>{locale === "ru" ? "Сохранённая версия" : "Saved version"} · {term(v.spec.trigger, ru ? "Событие" : "Event")}
                       {" · "}{locale === "ru" ? "Приоритет" : "Priority"} {v.spec.priority ?? 0}</summary>
                     <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(v.spec, null, 2)}</pre>
                   </details>}
@@ -720,13 +729,12 @@ export function RulePreviewAndHistoryPanel({
                     gap: "6px",
                   }}
                 >
-                  <strong>{item.command_id}</strong>
+                  <strong>{term(item.command_id, ru ? "Действие с правилом" : "Rule activity")} · {versionText} {item.version}</strong>
                   <span className="text-muted">{item.at}</span>
                 </div>
-                <div>
-                  {item.rule_id} v{item.version} · {item.outcome_state} · {item.actor_id}
-                </div>
-                <div className="text-muted">{item.summary}</div>
+                <div>{term(item.outcome_state, ru ? "Результат в подробностях" : "See details for result")}</div>
+                {technical(ru, { command_id: item.command_id, rule_id: item.rule_id,
+                  outcome_state: item.outcome_state, actor_id: item.actor_id, summary: item.summary })}
               </li>
             ))
           )}
@@ -815,9 +823,9 @@ function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolea
                 return <>
                   <p>{ru ? "Условия и реакции на момент срабатывания" : "Conditions and actions at match time"}</p>
                   <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify({
-                    trigger: original.spec.trigger, predicate: original.spec.predicate, actions: original.spec.actions,
+                    fact_kind: kind, trigger: original.spec.trigger, predicate: original.spec.predicate, actions: original.spec.actions,
                   }, null, 2)}</pre>
-                  {known ? <p>{kind} · fact.count = 1</p> : <p>{ru ? "Тип факта недоступен." : "Fact type unavailable."}</p>}
+                  {known ? <p>{terms[kind][ru ? 0 : 1]} · {ru ? "Количество" : "Count"}: 1</p> : <p>{ru ? "Тип факта недоступен." : "Fact type unavailable."}</p>}
                   <p>{ru ? "Пересмотр не отменяет прошлые меры и не изменяет историю."
                     : "Review leaves past measures and history unchanged."}</p>
                   {known && onCorrect && <>
