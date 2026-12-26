@@ -176,7 +176,11 @@ export function useCommandWatch(
           if (once) {
             const ru = locale === "ru";
             if (status === "NO_PROVIDER_UPDATE") report(ru ? "Новых событий нет." : "No new updates.");
-            else if (status === "FT_COMMAND_SENT") {
+            else if (status === "MEMBERSHIP_OBSERVED") {
+              report(ru
+                ? "Изменение состава группы учтено. Для следующего события снова нажмите «Обработать одно обновление»."
+                : "Group membership change recorded. Select “Process one update” again for the next event.");
+            } else if (status === "FT_COMMAND_SENT") {
               report(ru ? "Ответ на команду отправлен." : "Command reply sent.");
               await read();
             } else if (status !== "FT_NOTICE_SENT") {
@@ -203,7 +207,9 @@ export function useCommandWatch(
           code === "400" || code === "404" || code === "405"
             ? "Сервер не принял запрос наблюдения. Проверьте доступность этой функции и обновите журнал."
             : code === "409"
-              ? "Обработка занята или событие ожидает решения. Проверьте журнал."
+              ? (locale === "ru"
+                  ? "Возможен конфликт обработки. Проверьте журнал. Если правило опубликовано, откройте раздел «Правила»."
+                  : "There may be a processing conflict. Check the log. If a rule is published, open Rules.")
               : code === "403"
                 ? "Доступ не подтверждён. Откройте проект заново."
                 : uncertain,
