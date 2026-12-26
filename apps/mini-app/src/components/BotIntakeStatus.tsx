@@ -64,9 +64,15 @@ export function BotIntakeStatus({ tenant, history, en, original }: {
     {original && <button type="button" disabled={busy} onClick={() => void check({ intake_request_id: original })}>
       {en ? "Check the last request" : "Проверить последний запрос"}
     </button>}
-    {!original && !history.length && <p>{en
-      ? "No intake records for this group in the current session. If you already submitted a token, select “Refresh connections” below. Reopen “Token intake status” and select “Check” next to the bot if it appears. You do not need to resend the token to check its status."
-      : "В текущей сессии нет записей о приёме для этой группы. Если уже отправили токен, нажмите «Обновить подключения» внизу. Снова откройте «Статус приёма токена». Если появилась запись, нажмите «Проверить» рядом с ботом. Для проверки повторно отправлять токен не нужно."}</p>}
+    {!original && !history.length && <>
+      <p>{en ? "No records in this session." : "В этой сессии записей нет."}</p>
+      <details>
+        <summary>{en ? "Already sent the token?" : "Уже отправили токен?"}</summary>
+        <p>{en
+          ? "Do not resend the token to check its status. Select “Refresh connections” below, then reopen “Token intake status”. If the bot appears, select “Check” next to it."
+          : "Не отправляйте токен повторно для проверки. Нажмите «Обновить подключения» внизу и снова откройте «Статус приёма токена». Если появилась запись, нажмите «Проверить» рядом с ботом."}</p>
+      </details>
+    </>}
     {history.map((row, i) => <button type="button" key={row.intake_request_id} disabled={busy}
       onClick={() => void check(row)}>
       {en ? "Check" : "Проверить"} · {row.purpose === "ROTATE" ? (en ? "Replacement" : "Замена")
