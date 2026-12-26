@@ -97,6 +97,7 @@ const messages = {
     accepting: "Принимаем приглашение…",
     loading: "Загружаем команду…",
     code: "Код приглашения",
+    codeHint: "Попросите отправителя скопировать код целиком в разделе «Команда» → «Ожидают ответа». Войдите с аккаунтом, которому адресовано приглашение, вставьте код и нажмите «Принять по коду».",
     acceptCode: "Принять по коду",
     incoming: "Входящие приглашения",
     members: "Участники",
@@ -129,6 +130,7 @@ const messages = {
     accepting: "Accepting invitation…",
     loading: "Loading team…",
     code: "Invitation code",
+    codeHint: "Ask the sender to copy the full code from Team → Awaiting a response. Sign in with the account that was invited, paste the code and select “Accept with code”.",
     acceptCode: "Accept with code",
     incoming: "Invitations for you",
     members: "Members",
@@ -208,6 +210,7 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
           e.preventDefault();
           void join(String(new FormData(e.currentTarget).get("code") ?? ""));
         }}>
+          <p>{copy.codeHint}</p>
           <label>{copy.code}
             <input name="code" autoComplete="off" required maxLength={257} disabled={busy}
               autoCapitalize="none" spellCheck={false} style={{width:"100%", minWidth:0}} />
@@ -437,7 +440,12 @@ function Roster({
             <p>{i.resource_id ? resourceName(i.resource_id) : copy.wholeProject}</p>
             <p>{i.capabilities.map(label).join(" · ")}</p>
             {!recipient && i.inviter_subject_id === subject && (
-              <p style={{ overflowWrap: "anywhere" }}>{copy.code} · <code style={{ userSelect: "all" }}>{tenantId}/{i.id}</code></p>
+              <div style={{ overflowWrap: "anywhere" }}>
+                <p>{copy.code} · <code style={{ userSelect: "all" }}>{tenantId}/{i.id}</code></p>
+                <p>{locale === "ru"
+                  ? "Передайте код целиком только получателю. На Главной он сможет выбрать «Вступить в проект по коду»."
+                  : "Share the full code only with the recipient. They can select “Join a project with a code” on Home."}</p>
+              </div>
             )}
             {!recipient && i.inviter_subject_id === subject && team && !busy && teamInviteOptions(team, subject).length > 0 && (
               <CancelInvitation tenant={tenantId} subject={subject} invitation={i}
@@ -482,6 +490,7 @@ function Roster({
             );
           }}
         >
+          <p>{copy.codeHint}</p>
           <label>
             {copy.code}
             <input name="code" required maxLength={257} autoComplete="off" />
