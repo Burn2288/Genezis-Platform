@@ -8,6 +8,7 @@ export type NoticeSummary = Target & {
   not_requested: number;
   reserved: number;
   sent: number;
+  acknowledged?: number;
   unknown: number;
 };
 
@@ -38,7 +39,7 @@ export async function readNoticeSummary(
   signal.throwIfAborted();
 
   if (!result || typeof result !== "object" || Array.isArray(result) ||
-      Object.keys(result).length !== fields.length ||
+      Object.keys(result).length !== fields.length + Number(Object.hasOwn(result, "acknowledged")) ||
       !fields.every(key => Object.prototype.hasOwnProperty.call(result, key)) ||
       result.project_id !== project_id || result.binding_id !== binding_id ||
       result.resource_id !== resource_id || result.migration_id !== migrationId ||
@@ -46,7 +47,10 @@ export async function readNoticeSummary(
     throw new Error("INVALID_NOTICE_SUMMARY");
   }
   const counts = [result.not_requested, result.reserved, result.sent, result.unknown];
-  if (!counts.every(n => Number.isSafeInteger(n) && n >= 0) ||
+  if ((Object.hasOwn(result, "acknowledged") &&
+       (typeof result.acknowledged !== "number" || !Number.isSafeInteger(result.acknowledged) ||
+        result.acknowledged < 0 || result.acknowledged > result.sent)) ||
+      !counts.every(n => Number.isSafeInteger(n) && n >= 0) ||
       counts.reduce((sum, n) => sum + n, 0) !== total) {
     throw new Error("INVALID_NOTICE_COUNTS");
   }

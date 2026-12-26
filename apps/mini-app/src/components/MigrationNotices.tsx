@@ -10,7 +10,7 @@ type Props = {
   total: number;
 };
 
-type Counts = { not_requested: number; reserved: number; sent: number; unknown: number };
+type Counts = { not_requested: number; reserved: number; sent: number; acknowledged?: number; unknown: number };
 
 export function MigrationNotices({ ru, target, migrationId, version, total }: Props) {
   const [state, setState] = useState<"idle" | "loading" | "error" | Counts>("idle");
@@ -31,7 +31,7 @@ export function MigrationNotices({ ru, target, migrationId, version, total }: Pr
         setState("error");
         return;
       }
-      setState({ not_requested, reserved, sent, unknown });
+      setState(result);
     } catch {
       if (!controller.signal.aborted) setState("error");
     } finally {
@@ -54,6 +54,12 @@ export function MigrationNotices({ ru, target, migrationId, version, total }: Pr
         {" · "}{ru ? "Зарезервировано" : "Reserved"} · {state.reserved}</p>
       <p>{ru ? "Отправлено" : "Sent"} · {state.sent}
         {" · "}{ru ? "Исход неизвестен" : "Outcome unknown"} · {state.unknown}</p>
+      {state.acknowledged !== undefined && <>
+        <p>{ru ? "Из отправленных подтверждено получение" : "Receipt acknowledged"} · {state.acknowledged} / {state.sent}</p>
+        <small>{ru
+          ? "В личном чате с ботом участник выбирает «Ответить» на самой инструкции и отправляет /migration_ack. Это подтверждает только получение инструкции. Вступление проверяется отдельно."
+          : "In the private chat with the bot, the member replies directly to the instruction with /migration_ack. This confirms receipt only. Joining is checked separately."}</small>
+      </>}
       <small>{ru ? "Отправка не подтверждает доставку, прочтение или применение мер."
         : "Sending does not confirm delivery, reading or enforcement."}</small>
     </div>}

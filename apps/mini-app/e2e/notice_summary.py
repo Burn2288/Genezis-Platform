@@ -27,6 +27,7 @@ def check(browser):
     errors, requests = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     version, manage = 7, True
+    payload = SUMMARY
 
     def serve(route):
         req = route.request
@@ -90,8 +91,7 @@ def check(browser):
             assert req.headers.get("x-contract-manifest") == "2"
             assert body == dict(**TARGET, op="notice_summary", migration_id="plan", expected_version=version)
             assert type(body["expected_version"]) is int
-            # The second response is valid for the previous version only.
-            return ok(SUMMARY)
+            return ok(payload)
         if "CR-06.migration." in path:
             errors.append(path)
         return route.fulfill(status=403, json={})
@@ -108,7 +108,7 @@ def check(browser):
     page.get_by_label("Привязанная группа").select_option("b1")
     page.get_by_label("Управление группой").select_option(label="Оформление участников")
     show = button("Показать отправку инструкций")
-    summary = page.get_by_test_id("notice-summary")
+    summary = page.get_by_test_id("migration-notices")
     expect(show).to_be_visible()
     assert not requests
     show.click()
@@ -116,21 +116,40 @@ def check(browser):
     for count in (11, 13, 17, 19):
         expect(summary).to_contain_text(re.compile(rf"(?<!\d){count}(?!\d)"))
 
+    expect(summary).not_to_contain_text("/migration_ack")
+    expect(summary).not_to_contain_text("подтверждено получение")
+    for count in (0, 6, 17):
+        payload = dict(SUMMARY, acknowledged=count)
+        button("Обновить сводку").click()
+        expect(summary).to_contain_text(f"подтверждено получение · {count} / 17")
+        expect(summary).to_contain_text("/migration_ack")
+        expect(summary).to_contain_text("Всего 60")
+    for count in (-1, 18, 0.5, None, "1"):
+        payload = dict(SUMMARY, acknowledged=count)
+        with page.expect_response(ORIGIN + COMMANDS) as response:
+            button("Обновить сводку").click()
+        response.value.json()
+        expect(summary.get_by_role("alert")).to_be_visible()
+    payload = SUMMARY
+    button("Обновить сводку").click()
+    expect(summary).to_contain_text("Отправлено · 17")
+    expect(summary).not_to_contain_text("/migration_ack")
+
     def refresh():
         with page.expect_response(ORIGIN + PROJECTION) as response:
             button("Обновить состояние").click()
-        response.value.finished()
+        response.value.json()
         expect(page.get_by_text(f"plan · Версия {version}", exact=True)).to_have_count(1)
 
     version = 8
     refresh()
     counters = re.compile(r"(?<!\d)(11|13|17|19)(?!\d)")
     expect(summary.filter(has_text=counters)).to_have_count(0)
-    assert len(requests) == 1
+    assert len(requests) == 10
     with page.expect_response(lambda r: r.url == ORIGIN + COMMANDS and
                               r.request.post_data_json.get("op") == "notice_summary") as response:
         show.click()
-    response.value.finished()
+    response.value.json()
     page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))")
     expect(summary.filter(has_text=counters)).to_have_count(0)
     expect(page.get_by_text("В плане · 60", exact=True)).to_be_visible()
@@ -138,7 +157,7 @@ def check(browser):
     version, manage = 9, False
     refresh()
     expect(show).to_have_count(0)
-    assert [q["expected_version"] for q in requests] == [7, 8]
+    assert [q["expected_version"] for q in requests] == [7] * 10 + [8]
     assert not errors, errors
     context.close()
 
