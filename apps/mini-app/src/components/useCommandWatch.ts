@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ExternalEffectsDisabled } from "../api/ftRequest";
-import { commands, pollGroup, type Target } from "../api/ftCommands";
+import { useI18n } from "../i18n";
+import { commands, noticeMessage, pollGroup, type Target } from "../api/ftCommands";
 import { onMiniAppDeactivated } from "../bridge/telegram";
 
 type View = Awaited<ReturnType<typeof commands>>;
@@ -39,6 +40,7 @@ export function useCommandWatch(
   scope: string,
   setView: (v: View) => void,
 ) {
+  const { locale } = useI18n();
   const key = JSON.stringify([scope, target]);
   const [running, setRunning] = useState(false);
   const [message, report] = useState(() =>
@@ -151,6 +153,13 @@ export function useCommandWatch(
           if (!visible()) {
             warn(uncertain);
             return;
+          }
+          if (status === "FT_NOTICE_UNKNOWN") {
+            warn(noticeMessage(status, locale === "ru"));
+            return;
+          }
+          if (status === "FT_NOTICE_SENT") {
+            report(noticeMessage(status, locale === "ru"));
           }
           if (status === "FT_COMMAND_UNKNOWN") {
             warn(
