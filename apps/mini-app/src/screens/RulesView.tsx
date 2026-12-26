@@ -46,6 +46,7 @@ import {
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText, validPriority } from "../components/RuleSimpleEditorPanel";
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
+import { ftRequest } from "../api/ftRequest";
 import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
 
 export interface RulesViewProps {
@@ -508,6 +509,58 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   // The preview target is independent of the draft and of lifecycle CAS.
   const previewTarget = previewVersion === null ? saved :
     activeRule?.versions.find(v => v.version === previewVersion);
+  const warningReady = !localOnly && pinned?.trim() && activeTenantId.startsWith("ft-project-") &&
+    phase === "READY" && canPublish && effectivePermitted.has("rule.read") &&
+    activeRule?.resource_id === pinned && savedMatches && saved && previewTarget === saved &&
+    saved.state === "PUBLISHED" && saved.spec.enabled && saved.spec.trigger === "MODERATION_FACT" &&
+    saved.spec.actions.length === 1 && saved.spec.actions[0]?.type === "warn";
+  const poll = useRef<AbortController | null>(null);
+  const [pollStatus, setPollStatus] = useState("");
+  useEffect(() => {
+    setPollStatus("");
+    return () => poll.current?.abort();
+  }, [activeTenantId, pinned, selectedRuleId, saved?.version, warningReady, props.subjectId]);
+
+  async function pollPublishedWarning() {
+    if (!warningReady || !activeRule || !saved || !pinned || mutating || poll.current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    poll.current = controller;
+    setMutating(true);
+    setPollStatus("");
+    setFeedback(null);
+    setError(null);
+    try {
+      const { status } = await ftRequest<{ status: string }>("commands", {
+        op: "poll_published_warning", project_id: activeTenantId, resource_id: pinned,
+        rule_id: activeRule.rule_id, rule_version: saved.version,
+      }, signal);
+      if (signal.aborted || selectedRuleRef.current !== activeRule.rule_id) return;
+      setPollStatus(status || "UNKNOWN");
+      await loadWorkspace({ resourceId: pinned, preferredRuleId: activeRule.rule_id,
+        syncDraftFromServer: false, silent: true, signal });
+    } catch {
+      if (!signal.aborted) setPollStatus("UNKNOWN");
+    } finally {
+      poll.current = null;
+      setMutating(false);
+    }
+  }
+
+  const ru = locale === "ru";
+  function pollMessage(status: string) {
+    switch (status) {
+      case "NO_PROVIDER_UPDATE": return ru ? "Новых обновлений нет." : "No new updates.";
+      case "FT_COMMAND_SENT": return ru ? "Ответ на команду отправлен." : "Command reply sent.";
+      case "FT_COMMAND_UNKNOWN": return ru ? "Доставка ответа не подтверждена." : "Command reply delivery is unconfirmed.";
+      case "FT_COMMAND_IGNORED": return ru ? "Команда пропущена." : "Command ignored.";
+      case "POLICY_EVALUATED": return ru ? "Правило проверено. Доставка не подтверждена."
+        : "Rule evaluated. Delivery is unconfirmed.";
+      case "EVALUATION_REPLAY": return ru ? "Это обновление уже проверено." : "Update already evaluated.";
+      default: return ru ? "Результат неизвестен. Проверьте историю." : "Outcome unknown. Check history.";
+    }
+  }
+
   const previewReady = canPreview && savedMatches && !!previewTarget && !isOffline &&
     (pinned ? selectedSampleIds.length === 1 : selectedSampleIds.length > 0) &&
     selectedSampleIds.every(id => projection?.sample_events.some(event => event.id === id));
@@ -1347,6 +1400,15 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     ? ". Сохранение изменений создаёт черновик. Для публикации нужен отдельный Step-Up."
                     : ". Saving changes creates a draft. Publishing requires a separate Step-Up.")}
                 </p>}
+                {warningReady && saved && <section className="card-subtle stack-xs">
+                  <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
+                    : "If permitted, the bot may send a real warning or reply to a queued command."}</p>
+                  <button type="button" className="btn btn-primary touch-target" disabled={mutating}
+                    data-testid="poll-published-warning" onClick={pollPublishedWarning}>
+                    {ru ? "Обработать следующее обновление (1)" : "Process the next update"} · v{saved.version}
+                  </button>
+                  {pollStatus && <p role="status">{pollMessage(pollStatus)}</p>}
+                </section>}
                 <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
