@@ -179,6 +179,7 @@ async fn prepare(
                         join,
                     );
                 }
+                PrivateCommand::MigrationNotice => return Err(DENIED),
                 PrivateCommand::WarnOnce => {
                     let _ = crate::effect_outbox::creation::warning::remember(
                         &mut locked.state.effect_outbox,
@@ -224,6 +225,7 @@ fn params(offset: Option<i64>) -> Value {
 #[derive(Debug, PartialEq, Eq)]
 enum PrivateCommand {
     WarnOnce,
+    MigrationNotice,
     Migration { join: bool },
 }
 
@@ -264,6 +266,7 @@ fn private_message(row: &Value) -> Option<PrivateMessage> {
         return None;
     }
     let command = match m["text"].as_str()? {
+        "/migration_notice" => PrivateCommand::MigrationNotice,
         "/warn_once" => PrivateCommand::WarnOnce,
         "/migration_join" => PrivateCommand::Migration { join: true },
         "/migration_leave" => PrivateCommand::Migration { join: false },
@@ -341,6 +344,41 @@ fn confirmed(message: &Value, bot: u64, chat: i64, expected_reply: &str) -> Opti
     }
     message["message_id"].as_i64().filter(|v| *v > 0)
 }
+fn confirmed_notice(message: &Value, bot: u64, chat: i64, text: &str) -> Option<i64> {
+    if chat <= 0
+        || message["chat"]["type"] != "private"
+        || message["chat"]["id"].as_i64() != Some(chat)
+        || message["from"]["id"].as_u64() != Some(bot)
+        || message["from"]["is_bot"] != true
+        || !message["date"].as_i64().is_some_and(|d| d > 0)
+        || message["text"].as_str() != Some(text)
+    {
+        return None;
+    }
+    message["message_id"].as_i64().filter(|v| *v > 0)
+}
+
+fn verify_group_admin(
+    ctx: &Context<'_>,
+    token: &str,
+    bot: u64,
+    username: &str,
+    group: i64,
+) -> Option<()> {
+    let me = ctx.client.get_me(token).ok()?;
+    if verified_bot(&me, bot).ok()? != username {
+        return None;
+    }
+    let member = ctx.client.get_chat_member(token, group, bot).ok()?;
+    if member["status"] != "administrator"
+        || member["user"]["id"].as_u64() != Some(bot)
+        || member["user"]["is_bot"] != true
+    {
+        return None;
+    }
+    Some(())
+}
+
 fn matches_ticket(t: &Pending, p: &IngressCoordinates) -> bool {
     t.bot_id == p.bot_id
         && t.chat_id.to_string() == p.provider_chat_id
@@ -364,17 +402,7 @@ fn send(
     fresh
         .credential
         .expose(|token| {
-            let me = ctx.client.get_me(token).ok()?;
-            if verified_bot(&me, bot).ok()? != username {
-                return None;
-            }
-            let member = ctx.client.get_chat_member(token, t.chat_id, bot).ok()?;
-            if member["status"] != "administrator"
-                || member["user"]["id"].as_u64() != Some(bot)
-                || member["user"]["is_bot"] != true
-            {
-                return None;
-            }
+            verify_group_admin(ctx, token, bot, username, t.chat_id)?;
             let result = ctx
                 .client
                 .send_message(token, t.chat_id, &t.reply, t.reply_markup.as_ref())
@@ -431,7 +459,7 @@ where
         _ => return Err(HELD),
     };
     let offset = next_offset(row)?;
-    let result = match poll_route(&ctx.source, row, chat)? {
+    let mut result = match poll_route(&ctx.source, row, chat)? {
         Route::Ignore => Tick::Ignored,
         Route::Member => {
             let update = crate::event_inbox::ingress::normalize_live_membership(&rows)
@@ -497,13 +525,60 @@ where
             }
         }
     };
+    let consent = match private_message(row) {
+        Some(msg) if msg.command == PrivateCommand::MigrationNotice => {
+            // A policy poll must leave the request at the queue head for Commands.
+            if !matches!(&ctx.source, PollSource::Commands(_)) {
+                return Err(HELD);
+            }
+            use crate::core_ops::migration::notice;
+            let job = notice::reserve(
+                begin().await.map_err(|_| DENIED)?,
+                &pin,
+                msg.chat_id,
+                msg.update_id,
+                msg.sent_at,
+            )
+            .await?;
+            if let Some(ticket) = job {
+                let fresh =
+                    prepare(&ctx, begin().await.map_err(|_| DENIED)?, Some(&pin), None).await?;
+                if notice::claim(begin().await.map_err(|_| DENIED)?, &ticket).await? {
+                    // The durable claim consumes this attempt even if the response is lost.
+                    let delivery = fresh
+                        .credential
+                        .expose(|token| {
+                            if fresh.coordinates != pin || ticket.chat != msg.chat_id {
+                                return None;
+                            }
+                            verify_group_admin(&ctx, token, bot, &username, chat)?;
+                            let reply = ctx
+                                .client
+                                .send_message(token, ticket.chat, &ticket.text, None)
+                                .ok()?;
+                            confirmed_notice(&reply, bot, ticket.chat, &ticket.text)
+                        })
+                        .ok()
+                        .flatten();
+                    notice::finish(begin().await.map_err(|_| DENIED)?, &ticket, delivery).await?;
+                    result = if delivery.is_some() {
+                        Tick::Sent
+                    } else {
+                        Tick::Unknown
+                    };
+                }
+            }
+            None
+        }
+        other => other,
+    };
     // ACK exactly the observed head. Telegram confirms only IDs below offset.
     // Any next item returned here remains unconfirmed for the next tick.
     let current = prepare(
         &ctx,
         begin().await.map_err(|_| DENIED)?,
         Some(&pin),
-        private_message(row),
+        consent,
     )
     .await?;
     lease(&mut db, bot).await?;
@@ -521,6 +596,48 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ft_migration_notice_only_exact_private_request() {
+        let mut row = json!({"update_id":17,"message":{"message_id":4,"date":123,
+            "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false},"text":"/migration_notice"}});
+        assert_eq!(
+            private_message(&row).unwrap().command,
+            PrivateCommand::MigrationNotice
+        );
+        for text in [
+            "/migration_notice ",
+            "/migration_notice@bot",
+            "/migration_notice 42",
+        ] {
+            row["message"]["text"] = json!(text);
+            assert_eq!(private_message(&row), None);
+        }
+        row["message"]["text"] = json!("/migration_notice");
+        row["message"]["forward_origin"] = json!({});
+        assert_eq!(private_message(&row), None);
+    }
+
+    #[test]
+    fn ft_migration_notice_requires_matching_private_receipt() {
+        let reply = json!({"message_id":7,"date":123,"chat":{"type":"private","id":42},
+            "from":{"id":9,"is_bot":true},"text":"instructions"});
+        let check = |v: &Value| confirmed_notice(v, 9, 42, "instructions");
+        assert_eq!(check(&reply), Some(7));
+        for (field, value) in [
+            ("/message_id", json!(0)),
+            ("/date", json!(0)),
+            ("/chat/type", json!("group")),
+            ("/chat/id", json!(43)),
+            ("/from/id", json!(10)),
+            ("/from/is_bot", json!(false)),
+            ("/text", json!("other")),
+        ] {
+            let mut bad = reply.clone();
+            *bad.pointer_mut(field).unwrap() = value;
+            assert_eq!(check(&bad), None, "{field}");
+        }
+    }
+
     #[test]
     fn ft_migration_exact_direct_choices_only() {
         let mut row = json!({"update_id":19,"message":{"message_id":5,"date":1,
