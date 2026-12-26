@@ -285,6 +285,10 @@ const errors = {
     " Проверьте также доступ и версию проекта.",
     " Also check your access and the project version.",
   ],
+  resourceQuota: [
+    "Достигнут лимит ресурсов проекта. Проверьте тариф в разделе «Профиль» → «Тариф и лимиты».",
+    "The project resource limit has been reached. Check your plan under Profile → Plan and limits.",
+  ],
   rejected: [
     "Операция отклонена. Проверьте права и обновите подключения.",
     "Action denied. Check your permissions and refresh connections.",
@@ -848,6 +852,11 @@ function ConnectionStep({
       if (deviceMode && sent && action === "custody.intake") rememberIntake(pending.current?.request.request_id);
       pending.current = null;
       setPhase("unknown");
+      if (sent && action === "resource.register" && isApiError(cause) &&
+          cause.httpStatus === 403 && cause.code === "QUOTA_EXCEEDED") {
+        fail("resourceQuota");
+        return;
+      }
       fail(
         cause instanceof DeviceError
           ? deviceError(cause.message)
