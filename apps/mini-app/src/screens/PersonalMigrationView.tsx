@@ -167,19 +167,21 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
     throw new Error("INCONSISTENT_CHECKPOINT");
   }
   const operations = new Set<string>();
+  const linkedIds = new Set<string>();
   const duplicates = new Set<string>();
   for (const item of items) {
     const id = item.operation_id?.trim();
     if (!id) continue;
     if (operations.has(id)) duplicates.add(id);
     operations.add(id);
+    if (item.operation_state) linkedIds.add(id);
   }
   const outcomes = items.map(item => {
     const id = item.operation_id?.trim();
     const verified = id && !duplicates.has(id) && item.operation_state === item.state &&
       ((item.state === "CONFIRMED" && item.external_observation === "PRESENT") ||
        (item.state === "FAILED" && item.external_observation === "ABSENT"));
-    const uncertain = !verified && (item.state === "CONFIRMED" || item.state === "FAILED" ||
+    const uncertain = (id && duplicates.has(id)) || !verified && (item.state === "CONFIRMED" || item.state === "FAILED" ||
       item.state === "UNKNOWN" || (item.operation_id != null && (!item.operation_state ||
         item.operation_state === "UNKNOWN" || item.external_observation === "UNKNOWN")));
     return { item, state: uncertain ? "UNKNOWN" : item.state };
@@ -187,12 +189,14 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
   const unresolved = outcomes.filter(row => row.state === "UNKNOWN").length;
   const confirmed = outcomes.filter(row => row.state === "CONFIRMED").length;
   const failed = outcomes.filter(row => row.state === "FAILED").length;
-  const reconciled = !!plan && !!checkpoint && checkpoint.ordinal === plan.known_count &&
+  const skipped = items.filter(item => item.state === "SKIPPED").length;
+  const reconciled = duplicates.size === 0 && skipped === 0 && !!plan && !!checkpoint && checkpoint.ordinal === plan.known_count &&
     plan.known_count > 0 && plan.pending_count === 0 && unresolved === 0 &&
     new Set(items.map(item => item.subject_id)).size === items.length &&
     plan.completed_count + plan.failed_count === plan.known_count &&
     plan.completed_count === confirmed && plan.failed_count === failed;
-  return { ...summary, plans, active, outcomes, checkpoint, confirmed, failed, unresolved, reconciled, participants: eligible.size, choices: [...eligible],
+  return { ...summary, linked: linkedIds.size, hasDuplicates: duplicates.size > 0, skipped,
+    plans, active, outcomes, checkpoint, confirmed, failed, unresolved, reconciled, participants: eligible.size, choices: [...eligible],
     manage: data.permitted_actions.includes("migration.manage") };
 }
 
@@ -536,7 +540,7 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
   const reconciled = progress?.reconciled === true;
   const checkpoint = progress?.checkpoint;
   const phase = phases.get(plan.phase ?? "");
-  const linked = progress?.outcomes.filter(({ item }) => item.operation_id && item.operation_state).length;
+  const linked = progress?.linked;
   const date = (value: string) => Number.isFinite(Date.parse(value))
     ? new Date(value).toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
   const title = plan.state === "COMPLETED" && !reconciled
@@ -562,6 +566,10 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
           {" "}{ru ? "Обработка записи не подтверждает доставку." : "Processing does not prove delivery."}</small>
       </> : <p>{ru ? "Нет подтверждённой позиции обработки." : "No verified processing position."}</p>}
       <p>{ru ? "Связанные операции" : "Linked operations"} · {linked}</p>
+      {progress.hasDuplicates && <p role="alert">{ru
+        ? "Идентификаторы операций повторяются. Завершение недоступно."
+        : "Duplicate operation IDs. Finishing is unavailable."}</p>}
+      {progress.skipped > 0 && <p>{ru ? "Пропущено" : "Skipped"} · {progress.skipped}</p>}
       <p>{ru ? "Подтверждено операций" : "Confirmed operations"} · {progress.confirmed}
         {" · "}{ru ? "Ошибки" : "Failures"} · {progress.failed}</p>
       {progress.unresolved > 0 && <p>{ru ? "Требуют сверки" : "Need reconciliation"} · {progress.unresolved}</p>}
