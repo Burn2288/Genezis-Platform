@@ -235,10 +235,17 @@ with sync_playwright() as pw:
         expect(main).not_to_contain_text(failed)
         assert writes == expected
 
-    expect(form.get_by_role('button', name='Привязать устройство и отправить')).to_be_visible()
+    expect(form.get_by_role('button', name='Привязать устройство и создать код')).to_be_visible()
     assert not writes
-    click('Привязать устройство и отправить')
+    click('Привязать устройство и создать код')
     recover('Приглашение создано.', created)
+    expect(pending_code).to_be_hidden()
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: {writeText: async () => {throw new Error('unavailable')}}
+    })""")
+    click('Скопировать код')
+    expect(main.locator('input[readonly]')).to_have_value(TENANT + '/pending')
+    main.get_by_text('Показать код', exact=True).click()
     expect(pending_code).to_be_visible()
     expect(main).to_contain_text('Клуб')
     click('Отменить приглашение')
@@ -268,9 +275,9 @@ with sync_playwright() as pw:
         expect(main).to_contain_text('Доступ отозван.')
         assert len(members) == 1
         if mode != 'remove':
-            expect(main).to_contain_text('Отправить новое приглашение')
+            expect(main).to_contain_text('Создать новое приглашение')
             click('Проверить возможность приглашения')
-            click('Подтвердить и отправить')
+            click('Создать код приглашения')
             expect(main).to_contain_text(TENANT + '/replacement')
             invitations.clear()
     mode = 'ready'
@@ -284,6 +291,14 @@ with sync_playwright() as pw:
     click('Обновить')
     expect(main.get_by_text('Принять приглашение', exact=True)).to_have_count(1)
     code = main.get_by_text(TENANT + '/other', exact=True)
+    expect(code).to_be_hidden()
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: {writeText: async value => {window.testInvitation = value}}
+    })""")
+    click('Скопировать код')
+    expect(main.get_by_text('Код скопирован', exact=True)).to_be_visible()
+    assert page.evaluate('window.testInvitation') == TENANT + '/other'
+    main.get_by_text('Показать код', exact=True).click()
     expect(code).to_be_visible()
     copied = code.inner_text()
     expect(invite).to_have_count(0)

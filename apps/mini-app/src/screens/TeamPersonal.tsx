@@ -98,7 +98,7 @@ const messages = {
     accepting: "Принимаем приглашение…",
     loading: "Загружаем команду…",
     code: "Код приглашения",
-    codeHint: "Попросите отправителя скопировать код целиком в разделе «Команда» → «Ожидают ответа». Войдите с аккаунтом, которому адресовано приглашение, вставьте код и нажмите «Принять по коду».",
+    codeHint: "Вставьте код от владельца проекта. Используйте аккаунт, который пригласили.",
     acceptCode: "Принять по коду",
     incoming: "Входящие приглашения",
     members: "Участники",
@@ -131,7 +131,7 @@ const messages = {
     accepting: "Accepting invitation…",
     loading: "Loading team…",
     code: "Invitation code",
-    codeHint: "Ask the sender to copy the full code from Team → Awaiting a response. Sign in with the account that was invited, paste the code and select “Accept with code”.",
+    codeHint: "Paste the project owner’s code. Use the account that was invited.",
     acceptCode: "Accept with code",
     incoming: "Invitations for you",
     members: "Members",
@@ -157,6 +157,38 @@ const stack = {
   minWidth: 0,
   gridTemplateColumns: "minmax(0, 1fr)",
 };
+function InvitationCode({ code }: { code: string }) {
+  const { locale } = useI18n();
+  const ru = locale === "ru";
+  const [status, setStatus] = useState<"copied" | "manual">();
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+  return <div style={stack}>
+    <button type="button" onClick={copyCode}>
+      {ru ? "Скопировать код" : "Copy invitation code"}
+    </button>
+    {status && <div role="status">
+      {status === "copied" && (ru ? "Код скопирован" : "Code copied")}
+      {status === "manual" && (ru ? "Нажмите на код и выберите «Копировать»." : "Tap the code and choose Copy.")}
+    </div>}
+    {status === "manual" && <input aria-label={messages[locale].code}
+      readOnly value={code} onFocus={e => e.currentTarget.select()} onClick={e => e.currentTarget.select()}
+      style={{ minWidth: 0, width: "100%" }} />}
+    <details>
+      <summary style={summary}>{ru ? "Показать код" : "Show code"}</summary>
+      <code style={{ userSelect: "all", overflowWrap: "anywhere" }}>{code}</code>
+    </details>
+    <small>{ru ? "Передайте код только адресату. Ввод кода — на главной."
+      : "Share only with the invitee. They enter the code on Home."}</small>
+  </div>;
+}
+
 // Mounted on personal home, including sessions with no visible projects.
 export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh: () => Promise<void> }) {
   const session = useSession();
@@ -442,12 +474,7 @@ function Roster({
             <p>{i.resource_id ? resourceName(i.resource_id) : copy.wholeProject}</p>
             <p>{i.capabilities.map(label).join(" · ")}</p>
             {!recipient && i.inviter_subject_id === subject && (
-              <div style={{ overflowWrap: "anywhere" }}>
-                <p>{copy.code} · <code style={{ userSelect: "all" }}>{tenantId}/{i.id}</code></p>
-                <p>{locale === "ru"
-                  ? "Передайте код целиком только получателю. На Главной он сможет выбрать «Вступить в проект по коду»."
-                  : "Share the full code only with the recipient. They can select “Join a project with a code” on Home."}</p>
-              </div>
+              <InvitationCode key={i.id} code={tenantId + "/" + i.id} />
             )}
             {!recipient && i.inviter_subject_id === subject && team && !busy && teamInviteOptions(team, subject).length > 0 && (
               <CancelInvitation tenant={tenantId} subject={subject} invitation={i}
@@ -766,7 +793,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }
   return (
     <details className="at-box" open={replacement ? true : undefined}>
-      <summary style={summary}>{replacement ? (ru ? "Отправить новое приглашение" : "Send a replacement invitation")
+      <summary style={summary}>{replacement ? (ru ? "Создать новое приглашение" : "Create a replacement invitation")
         : (ru ? "Роль и права нового участника" : "New member role and permissions")}</summary>
       <form style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
         <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
@@ -834,8 +861,8 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
         <button disabled={waiting || unknown || existing || !resource || !validSelection || !number ||
           (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
           {pending?.challenge.enrolling
-            ? (ru ? "Привязать устройство и отправить" : "Link device and send")
-            : pending ? (ru ? "Подтвердить и отправить" : "Confirm and send")
+            ? (ru ? "Привязать устройство и создать код" : "Link device and create code")
+            : pending ? (ru ? "Создать код приглашения" : "Create invitation code")
             : (ru ? "Проверить возможность приглашения" : "Check invitation availability")}
         </button>
         {pending && <button type="button" disabled={waiting} onClick={() => review(undefined)}>
