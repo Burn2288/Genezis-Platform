@@ -916,27 +916,37 @@ type ApplicationCard = ApplicationRow & {
 
 function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean }) {
   const source = card.acquisition;
-  if (!source) return null;
-  const observed = [
-    source.category === "telegram_channel" && (en ? "Telegram channel" : "Канал Telegram"),
-    source.category === "member_referral" && (en ? "Member referral" : "Рекомендация участника"),
-    source.category === "youtube" && "YouTube",
-    source.category === "partner" && (en ? "Partners" : "Партнёры"),
-    source.invite === true && (en ? "Invite link" : "Пригласительная ссылка"),
-    source.campaign === true && (en ? "Campaign" : "Кампания"),
-  ].filter(Boolean);
+  const category = source?.category && {
+    telegram_channel: en ? "Telegram channel" : "Канал Telegram",
+    member_referral: en ? "Member referral" : "Рекомендация участника",
+    youtube: "YouTube",
+    partner: en ? "Partners" : "Партнёры",
+  }[source.category];
+  const hasRoute = source?.invite === true || source?.campaign === true || !!category;
   return (
     <section>
-      <h4>{en ? "Acquisition source" : "Источник привлечения"}</h4>
-      <p>{observed.length
-        ? (en ? "Recorded · " : "Зафиксировано · ") + observed.join(" · ")
-        : (en ? "No observed source recorded." : "Источник перехода не зафиксирован.")}</p>
-      {source.conflict === true && source.reported === true && card.answer && (
-        <p>{en ? "The recorded route differs from the applicant’s answer."
-          : "Источник перехода отличается от ответа заявителя."}</p>
-      )}
-      {source.reported === true && card.answer && (
-        <p>{en ? "Reported by applicant" : "Со слов заявителя"} · {card.answer.label}</p>
+      {source && <>
+        <h4>{en ? "How the applicant arrived" : "Как заявитель перешёл в сообщество"}</h4>
+        {hasRoute ? (
+          <ul>
+            {source.invite && <li>{en ? "Invite link recorded" : "Зафиксирован переход по приглашению"}</li>}
+            {source.campaign && <li>{en ? "Campaign matched automatically" : "Система определила кампанию"}</li>}
+            {category && <li>{en ? "Detected source" : "Источник по данным системы"} · {category}</li>}
+          </ul>
+        ) : <p>{en ? "The system could not identify the entry link."
+          : "Система не определила, по какой ссылке пришёл заявитель."}</p>}
+      </>}
+      <h4>{en ? "Applicant’s answer on the form" : "Ответ заявителя в анкете"}</h4>
+      {card.answer ? (
+        <>
+          <p>{card.answer.question}</p>
+          <p><strong>{card.answer.label}</strong></p>
+          {card.answer.other && <p>{card.answer.other}</p>}
+        </>
+      ) : <p>{en ? "Answer unavailable." : "Ответ недоступен."}</p>}
+      {source?.conflict === true && source.reported === true && card.answer && (
+        <p>{en ? "The recorded source differs from the applicant’s answer."
+          : "Источник по данным системы отличается от ответа заявителя."}</p>
       )}
     </section>
   );
@@ -1048,20 +1058,13 @@ function ApplicationReview({ tenant, community, en }: {
         <h3>{title(card)}</h3>
         {card.answer && publishedVersion != null && publishedVersion > card.form_version && (
           <p className="text-sm text-muted">
-            {en ? "Answer as submitted. The form has since changed."
-              : "Ответ сохранён в исходном виде. Анкета с тех пор изменилась."}
+            {en ? "The form has changed since submission."
+              : "После отправки этой анкеты форма изменилась."}
           </p>
         )}
         <p>{en ? "Submitted" : "Отправлена"} · {en ? "Rules" : "Правила"} v{card.rules_version}
           {card.accepted_rules && (en ? " · Accepted" : " · Приняты")}</p>
         <AcquisitionSource card={card} en={en} />
-        {card.answer ? (
-          <>
-            <h4>{card.answer.question}</h4>
-            <p>{card.answer.label}</p>
-            {card.answer.other && <p>{card.answer.other}</p>}
-          </>
-        ) : <p>{en ? "Answer unavailable." : "Ответ недоступен."}</p>}
         {card.source_controls && <ApplicationSourceControls controls={card.source_controls}
           tenant={tenant} community={community} id={card.id} en={en} busy={busy}
           execute={async (mutate, deleting) => {

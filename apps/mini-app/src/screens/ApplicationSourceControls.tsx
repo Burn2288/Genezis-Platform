@@ -66,10 +66,17 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
   const change = t("Исправить источник", "Correct source");
   const remove = t("Удалить ответ", "Delete answer");
   return <section style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+    {controls.can_correct && <p className="text-sm text-muted">
+      {t("Исправление изменит только ответ в анкете. Данные о переходе сохранятся.",
+        "Corrections only change the form answer. Recorded entry details stay the same.")}
+    </p>}
     {controls.can_correct && <button disabled={busy} onClick={() => open("correct")}>{change}</button>}
     {controls.can_delete && <button disabled={busy} onClick={() => open("delete")}>{remove}</button>}
     <details>
-      <summary>{t("История корректировок", "Correction history")}</summary>
+      <summary>
+        {t("История корректировок", "Correction history")}
+        {history.length > 0 && ` (${history.length})`}
+      </summary>
       {!history.length && <p>{t("Изменений пока нет.", "No changes yet.")}</p>}
       <ol>{history.map(event => <li key={event.version}>
         {event.action === "DELETE" ? t("Запрошено удаление", "Deletion requested") : t("Ответ исправлен", "Answer corrected")}
