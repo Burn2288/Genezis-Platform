@@ -52,6 +52,7 @@ pub(crate) enum Tick<T> {
 
 pub(crate) fn empty(ticket: CommittedLiveMembershipPoll) -> LiveMembershipBatch {
     LiveMembershipBatch {
+        joined_at: None,
         coordinates: ticket.coordinates,
         subject: ticket.subject,
         session: ticket.session,
@@ -407,6 +408,7 @@ where
                 .map_err(|_| HELD)?
                 .ok_or(HELD)?;
             let batch = LiveMembershipBatch {
+                joined_at: super::live_join_at(&rows),
                 coordinates: pin.clone(),
                 subject: ticket.subject,
                 session: ticket.session,
@@ -490,7 +492,7 @@ where
 mod tests {
     use super::*;
     #[test]
-    fn only_direct_private_warn_once() {
+    fn ft2012_only_direct_private_warn_once() {
         let row = json!({"update_id":17,"message":{"message_id":4,"date":123,
             "chat":{"type":"private","id":42},"from":{"id":42,"is_bot":false},"text":"/warn_once"}});
         assert_eq!(

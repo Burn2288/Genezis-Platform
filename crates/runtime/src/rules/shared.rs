@@ -145,6 +145,7 @@ use crate::{
 /// Current private adapter contract, not HTTP facts or an authority boolean.
 /// Normal implementation can only borrow an actually postcommit live batch.
 pub(crate) trait CurrentRuleResolver {
+    fn live_join_at(&self)->Option<i64> {None}
     fn vault(&self)->&PrivateCustody;
     fn is_live(&self)->bool;
     fn provider_update_id(&self)->Option<u64>;
@@ -155,6 +156,7 @@ impl<'a> LiveRulesContext<'a> {
     pub(crate) fn new(batch:&'a LiveMembershipBatch,vault:&'a PrivateCustody)->Self {Self{batch,vault}}
 }
 impl CurrentRuleResolver for LiveRulesContext<'_> {
+    fn live_join_at(&self)->Option<i64> {self.batch.live_join_at()}
     fn vault(&self)->&PrivateCustody {self.vault}
     fn is_live(&self)->bool {true}
     fn provider_update_id(&self)->Option<u64> {self.batch.update_id()}
