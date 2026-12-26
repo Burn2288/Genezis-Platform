@@ -242,6 +242,7 @@ fn map_privacy_error(error: PrivacyError) -> ExecutionError {
         | PrivacyError::InvalidState
         | PrivacyError::RetentionActive
         | PrivacyError::RedactionViolation
+        | PrivacyError::ExportQuotaExceeded
         | PrivacyError::ReceiptLimitExceeded => ExecutionError::new(ExecutionErrorKind::PolicyDenied),
     }
 }
