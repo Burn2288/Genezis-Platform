@@ -1446,7 +1446,9 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     : "Attach the selected group to the draft first.")
                     : !correctId ? (locale === "ru" ? "Выберите правило из списка для изменения или задайте новый ID при создании."
                     : "Select a rule to edit it or use a new ID when creating a rule.")
-                    : !valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : copy.errors.invalidRuleSpec)
+                    : !valid ? (parsedDraft && !parsedDraft.ok ? parsedDraft.message : locale === "ru"
+                      ? "Заполните условия и проверьте выбранное действие перед сохранением."
+                      : "Complete the conditions and check the action before saving.")
                     : !savedMatches ? (locale === "ru"
                       ? "Структура проверена. Сохраните черновик для проверки на сервере и предпросмотра."
                       : "Structure checked. Save the draft for server validation and preview.")
