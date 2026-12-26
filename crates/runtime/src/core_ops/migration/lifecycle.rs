@@ -165,6 +165,32 @@ fn lookup_plan_checked(
     Ok(plan.clone())
 }
 
+fn require_ft_candidates(
+    migration: &MigrationState,
+    plan: &MigrationPlanRecord,
+) -> Result<(), MigrationError> {
+    if !plan.tenant_id.starts_with("ft-project-") {
+        return Ok(());
+    }
+    // Dispatch refreshes candidates under the same lock. A new observation
+    // for the same subject cannot authorize the old cohort snapshot.
+    let rows = migration.cohorts_for_plan(&plan.migration_id);
+    if rows.is_empty() || rows.len() as u64 != plan.known_count || rows.iter().any(|row| {
+        row.tenant_id != plan.tenant_id || row.source_observation_id.trim().is_empty()
+            || !migration.candidates.values().any(|candidate| {
+                candidate.verification == super::model::CandidateVerification::VerifiedEligible
+                    && candidate.tenant_id == plan.tenant_id
+                    && candidate.community_id == plan.community_id
+                    && candidate.resource_id == plan.resource_id
+                    && candidate.subject_id == row.subject_id
+                    && candidate.source_observation_id == row.source_observation_id
+            })
+    }) {
+        return Err(MigrationError::invalid_state("FT_MIGRATION_CANDIDATES_CHANGED"));
+    }
+    Ok(())
+}
+
 fn validate_preview_token_readonly(
     migration: &MigrationState,
     plan: &MigrationPlanRecord,
@@ -375,6 +401,7 @@ pub fn handle_migration_start<'proof>(
         }
     }
 
+    require_ft_candidates(migration, &plan_snap)?;
     let consumed_proof_id = require_and_consume_step_up(
         mgmt,
         step_up,
@@ -701,6 +728,7 @@ pub fn handle_migration_resume<'proof>(
         ctx.now_secs,
     )?;
 
+    require_ft_candidates(migration, &plan_snap)?;
     let _ = require_and_consume_step_up(
         mgmt,
         step_up,
@@ -1350,6 +1378,47 @@ mod tests {
         reject(&mut state, "FT_MIGRATION_RECEIPTS_REQUIRED");
         state.entry.commit_receipts.last_mut().unwrap().receipt_id = separate;
         reject(&mut state, "FT_MIGRATION_PROOF_REQUIRED");
+    }
+
+    #[test]
+    fn ft_migration_requires_current_observation_for_each_subject() {
+        use crate::core_ops::migration::model::{CandidateVerification, MigrationCandidateRecord};
+        let mut state = MigrationState::default();
+        let mut plan = MigrationPlanRecord {
+            tenant_id: "ft-project-test".into(), community_id: "community".into(),
+            resource_id: "group".into(), migration_id: "plan".into(), known_count: 2,
+            ..Default::default()
+        };
+        for id in ["a", "b"] {
+            state.cohorts.insert(id.into(), MigrationCohortRecord {
+                cohort_id: id.into(), plan_id: plan.migration_id.clone(),
+                tenant_id: plan.tenant_id.clone(), subject_id: id.into(),
+                source_observation_id: format!("obs-{id}"), ..Default::default()
+            });
+            state.candidates.insert(id.into(), MigrationCandidateRecord {
+                candidate_id: id.into(), tenant_id: plan.tenant_id.clone(),
+                community_id: plan.community_id.clone(), resource_id: plan.resource_id.clone(),
+                subject_id: id.into(), source_observation_id: format!("obs-{id}"),
+                verification: CandidateVerification::VerifiedEligible, ..Default::default()
+            });
+        }
+        assert!(require_ft_candidates(&state, &plan).is_ok());
+        let original = state.candidates.remove("b").unwrap();
+        assert!(require_ft_candidates(&state, &plan).is_err());
+        for changed in [
+            MigrationCandidateRecord { tenant_id: "other".into(), ..original.clone() },
+            MigrationCandidateRecord { community_id: "other".into(), ..original.clone() },
+            MigrationCandidateRecord { resource_id: "other".into(), ..original.clone() },
+            MigrationCandidateRecord { subject_id: "a".into(), ..original.clone() },
+            MigrationCandidateRecord { source_observation_id: "new".into(), ..original.clone() },
+            MigrationCandidateRecord { verification: CandidateVerification::UnverifiedUnknown, ..original.clone() },
+            MigrationCandidateRecord { verification: CandidateVerification::ExcludedOrExempt, ..original },
+        ] {
+            state.candidates.insert("b".into(), changed);
+            assert!(require_ft_candidates(&state, &plan).is_err());
+        }
+        plan.tenant_id = "proj-alpha".into();
+        assert!(require_ft_candidates(&state, &plan).is_ok());
     }
 
     #[test]
