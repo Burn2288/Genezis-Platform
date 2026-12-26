@@ -852,6 +852,9 @@ impl CommandState {
 pub(crate) struct Once {
     target: Target,
     actor: String,
+    // Only the sender of this particular test message, never the authority
+    // used to select the project, resolve credentials or verify the revision.
+    sender_uid: Option<u64>,
     revision: String,
     message_id: i64,
     issued: i64,
@@ -877,9 +880,17 @@ impl Once {
     pub(crate) fn check(&self, state: &MfaState, group: GroupSelector<'_>, actor: &str, now: i64) -> Result<()> {
         let (t, _) = target(state,group.project,group.binding,group.resource,now)?;
         let v = state.ft_commands.latest(&t,"/ftcheck").ok_or(DENIED)?;
+        let expected = match (self.sender_uid, v.version, v.op) {
+            (None, 2, Op::Enable) => "Связь с GENEZIS установлена. Тест 40B6.",
+            (Some(uid), 3, Op::Save) if uid > 0 && uid != personal_uid(actor)? =>
+                "40B6 · Команда участника получена.",
+            (Some(uid), 4, Op::Save) if uid > 0 && uid != personal_uid(actor)? =>
+                "40B6 · Обновлённый ответ участнику.",
+            _ => return Err(DENIED),
+        };
         if !self.valid() || t != self.target || self.actor != actor || v.actor != actor
-            || v.version != 2 || !v.enabled || v.op != Op::Enable || v.operation_id != self.revision
-            || !v.buttons.is_empty() || v.reply != "Связь с GENEZIS установлена. Тест 40B6." {
+            || !v.enabled || v.operation_id != self.revision
+            || !v.buttons.is_empty() || v.reply != expected {
             return Err(DENIED);
         }
         Ok(())
@@ -894,7 +905,7 @@ impl Once {
             && m["message_id"].as_i64()==Some(self.message_id)
             && m["chat"]["id"].as_i64()==Some(self.target.chat_id)
             && m["chat"]["type"]=="supergroup" && m["text"]=="/ftcheck"
-            && m["from"]["id"].as_u64()==Some(owner) && m["from"]["is_bot"]==false
+            && m["from"]["id"].as_u64()==Some(self.sender_uid.unwrap_or(owner)) && m["from"]["is_bot"]==false
             && m.get("sender_chat").is_none() && m.get("via_bot").is_none()
             && m.get("forward_origin").is_none()
     }
@@ -937,6 +948,10 @@ pub(crate) async fn reserve(
         .owner_subject_id;
     if let Some(grant) = once {
         grant.check(state, GroupSelector { project: &t.project_id, binding: binding_id, resource: &t.resource_id }, owner, now)?;
+        if let Some(sender) = grant.sender_uid {
+            super::ft_access::load(root, environment).map_err(|e| e.code())?
+                .ok_or(DENIED)?.authorize(sender).map_err(|_| DENIED)?;
+        }
         if !grant.accepts(update, owner_uid) || state.ft_commands.deliveries.values().any(|d| d.revision_id == grant.revision) {
             return Err(DENIED);
         }
@@ -988,6 +1003,22 @@ pub(crate) async fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ft_once_sender_is_scoped_to_one_direct_message() {
+        let mut grant = Once { target: target_fixture(), actor: "subj-tg-11".into(),
+            sender_uid: Some(22), revision: "rev".into(), message_id: 7, issued: 1, expires: 2 };
+        let mut row = json!({"update_id": 3, "message": {"message_id": 7, "text": "/ftcheck",
+            "chat": {"id": grant.target.chat_id, "type": "supergroup"},
+            "from": {"id": 22, "is_bot": false}}});
+        assert!(grant.accepts(&row, 11));
+        row["message"]["message_id"] = json!(8);
+        assert!(!grant.accepts(&row, 11));
+        row["message"]["message_id"] = json!(7);
+        row["message"]["from"]["id"] = json!(11);
+        assert!(!grant.accepts(&row, 11));
+        grant.sender_uid = None;
+        assert!(grant.accepts(&row, 11));
+    }
     #[test]
     fn notice_read_and_command_fields_cannot_be_mixed() {
         let parse = |v: &Value| serde_json::from_slice::<TenantRequest>(&serde_json::to_vec(v).unwrap());
