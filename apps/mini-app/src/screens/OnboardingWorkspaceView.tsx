@@ -960,6 +960,7 @@ function ApplicationReview({ tenant, community, en }: {
   community: string;
   en: boolean;
 }) {
+  const canListOthers = useHome().hasPermittedAction("access.read");
   const [items, list] = useState<ApplicationRow[]>();
   const [card, show] = useState<ApplicationCard>();
   const [publishedVersion, setPublishedVersion] = useState<number | null>(null);
@@ -1039,11 +1040,15 @@ function ApplicationReview({ tenant, community, en }: {
 
   return (
     <section className="at-box" aria-busy={busy}>
-      <h2>{en ? "Submitted applications" : "Отправленные анкеты"}</h2>
+      <h2>{canListOthers ? (en ? "Submitted applications" : "Отправленные анкеты")
+        : (en ? "Your submissions" : "Мои отправленные анкеты")}</h2>
+      {!canListOthers && <p className="text-sm">{en
+        ? "Only your own applications are visible. Reviewing other members requires access to the project queue."
+        : "Здесь видны только ваши анкеты. Чтобы рассматривать заявки других участников, нужен доступ к очереди проекта."}</p>}
       <button disabled={busy} onClick={() => void load()}>
         {card ? (en ? "Back to queue" : "К очереди") :
           items || failed ? (en ? "Refresh queue" : "Обновить очередь") :
-          (en ? "Open queue" : "Открыть очередь")}
+          canListOthers ? (en ? "Open queue" : "Открыть очередь") : (en ? "Show my applications" : "Показать мои анкеты")}
       </button>
       {busy && <p role="status">{en ? "Loading…" : "Загрузка…"}</p>}
       {uncertain && !busy && <p role="alert">{en

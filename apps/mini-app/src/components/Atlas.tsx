@@ -766,8 +766,14 @@ function AtlasContent({
               {canReadForm && link("forms", copy.forms)}
               {canReadForm && active.presentation_role === "OWNER" &&
                 active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
-                <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
-                  projectId={active.project_id} locale={locale} />
+                <>
+                  <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
+                    projectId={active.project_id} locale={locale} />
+                  {!tools.some(([to, , allowed]) => to === "queue" && allowed) &&
+                    <p className="text-sm" role="status">{locale === "ru"
+                      ? "Вы можете приглашать участников, но просмотр заявок в этом проекте вам недоступен. Перед приглашением убедитесь, что в команде есть кто-то с доступом к заявкам."
+                      : "You can invite members but cannot view applications in this project. Before inviting anyone, check that someone on your team can review applications."}</p>}
+                </>
               )}
               {diagnostics && link("diagnostics", copy.diagnostics)}
             </>

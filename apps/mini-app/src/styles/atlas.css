@@ -195,6 +195,24 @@
   padding: 0;
   border: 0;
 }
+.at-applicant-form label:has(textarea) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.at-applicant-form textarea {
+  width: 100%;
+  min-height: 88px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  resize: vertical;
+}
+.at-applicant-form label:has(textarea) small {
+  text-align: end;
+}
 .at-applicant-form label:has(input) {
   display: flex;
   align-items: center;
