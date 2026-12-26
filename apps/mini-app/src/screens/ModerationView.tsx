@@ -31,6 +31,7 @@ import {
   type RestrictionCause,
   type SignalEvidenceBasis,
 } from "../api/moderation";
+import { recheckLift } from "../api/liftRecheck";
 import { readLinkedOperation, type LinkedOperationReadResult } from "../api/accessQueue";
 import { routeToPath } from "../router";
 import type { ApiError } from "../api/types";
@@ -766,7 +767,8 @@ export function PersonalModerationView(props: PersonalModerationProps) {
     {...props} />;
 }
 
-function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = false }: {
+function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = false, recheck }: {
+  recheck?: { expires: number; busy: boolean; run: () => Promise<void> };
   lift?: boolean;
   tenantId: string; resourceId: string; operationId: string; ru: boolean;
 }) {
@@ -827,8 +829,13 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = fa
     }
   }
   return <div className="stack-xs">
-    <button type="button" className="btn" disabled={result === "loading"}
-      onClick={() => reload(n => n + 1)}>{ru ? "Проверить операцию" : "Check operation"}</button>
+    <button type="button" className="btn" disabled={result === "loading" || recheck?.busy}
+      onClick={() => { show("loading"); reload(n => n + 1); }}>{ru ? "Проверить операцию" : "Check operation"}</button>
+    {lift && recheck && recheck.expires <= Date.now() && result && typeof result !== "string" &&
+      result.state === "UNKNOWN" && result.reason_code === "TG_M04_UNVERIFIED" &&
+      <button type="button" className="btn" data-testid="recheck-lift" disabled={recheck.busy}
+        onClick={recheck.run}>{recheck.busy ? (ru ? "Запрашиваем сверку…" : "Requesting check…")
+          : (ru ? "Сверить с Telegram" : "Recheck with Telegram")}</button>}
     <small role="status">
       {lift && (!result || typeof result === "string" || result.state !== "CONFIRMED") && noConfirmation + " "}
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
@@ -905,6 +912,42 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const memberHistory = data?.restrictions.filter(item => item.subject_id === record?.subject_id).reverse() ?? [];
   const activeIds = new Set(effective?.active_restriction_ids);
   const locked = busy || !!receipt || !!issue;
+  const liftExpiry = Date.parse(record?.expires_at ?? "");
+  const canRecheck = projectId.startsWith("ft-project-") && data?.canRestrict && !issue &&
+    liftId?.trim() && Number.isFinite(liftExpiry);
+
+  async function requestLiftCheck() {
+    if (!canRecheck || !record || !liftId || liftExpiry > Date.now() || busy || running.current) return;
+    const controller = new AbortController();
+    running.current = controller;
+    const { signal } = controller;
+    setBusy(true);
+    try {
+      const result = await recheckLift({ projectId, resourceId, restrictionId: record.id,
+        operationId: liftId, expectedVersion: record.version, signal });
+      if (signal.aborted) return;
+      if (result.restriction_id !== record.id || result.version !== record.version ||
+          !result.operation_id?.trim() || result.operation_id === liftId ||
+          result.operation_id === record.apply_operation_id) throw Error();
+      const fresh = await fetchGroupViolations(projectId, communityId, resourceId, signal);
+      if (signal.aborted) return;
+      const updated = fresh.restrictions.find(item => item.id === record.id);
+      if (!updated || updated.state !== "LIFTED" || updated.version !== record.version ||
+          updated.subject_id !== record.subject_id || updated.apply_operation_id !== record.apply_operation_id ||
+          updated.lift_operation_id !== result.operation_id) {
+        setIssue("unverified");
+        return;
+      }
+      setLifted(null);
+      setData(fresh);
+    } catch {
+      if (!signal.aborted) setIssue("unknown");
+    } finally {
+      running.current = null;
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+
   async function lift() {
     if (!record || !data || !canLiftGroupRestriction(data, record) || !validReason ||
         !confirming || locked || running.current || lifted) return;
@@ -1137,6 +1180,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           {record.state === "LIFTED" && (liftId ? <>
             <p>{ru ? "Проверка после снятия меры" : "Check after local lift"} · {liftId} · {record.updated_at}</p>
             <RestrictionOperation key={liftId} lift
+              recheck={canRecheck ? { expires: liftExpiry, busy, run: requestLiftCheck } : undefined}
               tenantId={projectId} resourceId={resourceId} operationId={liftId} ru={ru} />
           </> : <p role="status">{ru ? "Нет данных о проверке в Telegram." : "No Telegram check available."}</p>)}
           <section className="stack-xs" data-testid="member-history">
