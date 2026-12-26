@@ -7,6 +7,8 @@
 mod activation;
 mod card;
 mod create_space;
+mod catalog;
+mod member_spaces;
 pub(crate) mod entry;
 pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
     tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
@@ -95,6 +97,8 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    catalogs: BTreeMap<String, catalog::Permit>,
     #[serde(default, skip_serializing_if = "applicant::Admissions::is_empty")]
     applicants: applicant::Admissions,
     #[serde(default, skip_serializing_if = "super::ft_connection::State::is_empty")]
@@ -303,6 +307,10 @@ pub(crate) fn support_project_selected(project: &str) -> bool {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Command {
+    CatalogOffer { project_id: String, join_id: String },
+    SetCatalog { project_id: String, join_id: String, enable: bool, expected_version: u64, proof_id: String },
+    MemberSpaces { project_id: String },
+    RequestSpace { project_id: String, resource_id: String, operation_id: String },
     SupportOffer { project_id: String },
     UpgradeSupport { project_id: String, expected_version: u64, proof_id: String,
         purpose: super::ft_connection::SupportPurpose },
@@ -562,6 +570,8 @@ fn apply(
     let ws = state.ft_projects.owners.get(owner);
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
+        Command::CatalogOffer { .. } | Command::SetCatalog { .. }
+        | Command::MemberSpaces { .. } | Command::RequestSpace { .. } => return Err(DENIED),
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
         | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. } | Command::AccessOffer { .. }
@@ -698,7 +708,77 @@ pub(crate) async fn execute(
     let applicant_request = matches!(&cmd, Command::InviteApplicant { .. }
         | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. });
-    let (mut result, op) = if let Command::AccessOffer { ref project_id }
+    if matches!(&cmd, Command::UpgradeSupport { purpose: super::ft_connection::SupportPurpose::MemberCatalog, .. }) {
+        return Err(INVALID);
+    }
+    let (mut result, op) = if let Command::CatalogOffer { project_id, join_id }
+        | Command::SetCatalog { project_id, join_id, .. } = &cmd {
+        use crate::authority::{model::{Action, Scope}, policy};
+        if environment != "pilot" { return Err(DENIED); }
+        let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
+        let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+        current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+        if actor.tenant_id() != Some(project_id.as_str()) || actor.subject_id() != current.subject_id()
+            || actor.audience() != current.record().audience || actor.purpose() != SessionPurpose::Standard {
+            return Err(DENIED);
+        }
+        policy::authorize(&locked.state.authority, &actor, &uow, Action::AccessManage,
+            &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
+        let now = clock.value().timestamp();
+        verify_personal(&locked.state, actor.subject_id(), project_id, actor.audience(), now)?;
+        let (permit, enabled) = catalog::offer(&locked.state, project_id, join_id, actor.audience(), now)?;
+        let version = locked.state.authority.projects.get(project_id).ok_or(DENIED)?.version;
+        if let Command::SetCatalog { enable, expected_version, proof_id, .. } = &cmd {
+            if *enable == enabled || *expected_version != version { return Err(CONFLICT); }
+            let request = json!({"project_id":project_id, "expected_version":version,
+                "purpose":"MEMBER_CATALOG","join_id":join_id,"enable":enable,
+                "security_references":{"proof_id":proof_id}});
+            let proof = super::ft_connection::Publication::bind_access(
+                &locked.state, &actor, &uow, &clock, &request).map_err(|_| DENIED)?;
+            proof.consume(&mut locked.state.ft_projects.connection, actor.subject_id(), project_id, &request)
+                .map_err(|_| DENIED)?;
+            catalog::set(&mut locked.state, project_id, permit, *enable, actor.subject_id(), now)?;
+            (json!({"updated":true}), Some("ft.projects.catalog.v1"))
+        } else {
+            (json!({"available":true,"enabled":enabled,"version":version}), None)
+        }
+    } else if let Command::MemberSpaces { project_id } | Command::RequestSpace { project_id, .. } = &cmd {
+        if environment != "pilot" { return Err(DENIED); }
+        let subject = current.subject_id();
+        let audience = &current.record().audience;
+        let community = catalog::access(&locked.state, project_id, subject, audience, now)?;
+        if let Command::RequestSpace { resource_id, operation_id, .. } = &cmd {
+            let id = uow.issue_ft_project(&current, project_id).await.map_err(|_| DENIED)?;
+            let actor = uow.ft_project_actor(&current, project_id, &id).await.map_err(|_| DENIED)?;
+            let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
+            current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
+            if actor.subject_id() != subject || actor.session_id() != id
+                || actor.tenant_id() != Some(project_id.as_str()) || actor.audience() != audience
+                || actor.scope_kind() != SessionScopeKind::Tenant || actor.purpose() != SessionPurpose::Standard
+                || !actor.matches_uow(&uow) || actor.ensure_current(clock.value()).is_err()
+                || actor.not_after() > current.record().expires_at || actor.bootstrap_nomination_id().is_some()
+            { return Err(DENIED); }
+            let now = clock.value().timestamp();
+            if catalog::access(&locked.state, project_id, subject, audience, now)? != community ||
+                !locked.state.spaces.resources.get(resource_id).is_some_and(|r| r.community_id == community) {
+                return Err(DENIED);
+            }
+            let ctx = super::access_queue::AccessContext {
+                subject_id: subject, session_id: &id, session_purpose:"STANDARD",
+                session_expires_at_secs:actor.not_after().timestamp(), audience_bot_id:audience, locale:"ru",
+                correlation_id:operation_id, now_secs:now, idempotency_key:Some(operation_id),
+                expected_version:Some(1),security_references:None,
+            };
+            let req = json!({"request_id":operation_id,"idempotency_key":operation_id,"expected_version":1,
+                "scope":{"kind":"TENANT","tenant_id":project_id},
+                "input":{"resource_id":resource_id,"kind":"ADDITIONAL"}});
+            super::access_queue::queue::handle_app_section_request(&mut locked.state, &ctx, &req)
+                .map_err(|_| DENIED)?;
+            (json!({"requested":true}), Some("ft.projects.request_space.v1"))
+        } else {
+            (member_spaces::list(&locked.state, project_id, &community, subject, now)?, None)
+        }
+    } else if let Command::AccessOffer { ref project_id }
         | Command::UpgradeAccess { ref project_id, .. }
         | Command::SupportOffer { ref project_id }
         | Command::UpgradeSupport { ref project_id, .. } = cmd {

@@ -119,6 +119,10 @@ fn list(state: &MfaState, subject: &str, audience: &str, now: i64) -> Value {
     json!({"communities":communities})
 }
 
+pub(super) fn accepted_community(state: &MfaState, subject: &str, audience: &str, project: &str, now: i64) -> Result<String> {
+    Ok(accepted_scope(state, subject, audience, project, now)?.community)
+}
+
 fn accepted_scope(
     state: &MfaState,
     subject: &str,

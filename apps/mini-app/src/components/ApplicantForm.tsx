@@ -11,6 +11,7 @@ import type {
 } from "../api/types";
 import { useSession } from "../state/sessionContext";
 import { MemberTickets } from "./MemberTickets";
+import { MemberSpaces } from "./MemberSpaces";
 
 type Props = { projectId: string; communityId: string; locale: "ru" | "en" };
 type Action = "read" | "start" | "save" | "submit";
@@ -46,6 +47,7 @@ function Application({ projectId, communityId, locale }: Props) {
   const [other, edit] = useState("");
   const [accepted, accept] = useState(false);
   const [showSupport, toggleSupport] = useState(false);
+  const [showSpaces, toggleSpaces] = useState(false);
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [saved, setSaved] = useState(false);
@@ -175,6 +177,12 @@ function Application({ projectId, communityId, locale }: Props) {
       <details className="at-profile-details" onToggle={e => toggleSupport(e.currentTarget.open)}>
         <summary>{ru ? "Поддержка сообщества" : "Community support"}</summary>
         {showSupport && <MemberTickets projectId={projectId} communityId={communityId} locale={locale} />}
+      </details>
+    )}
+    {submitted && !error && self.decision_state === "APPROVED" && (
+      <details className="at-profile-details" onToggle={e => toggleSpaces(e.currentTarget.open)}>
+        <summary>{ru ? "Дополнительные разделы" : "Additional sections"}</summary>
+        {showSpaces && <MemberSpaces projectId={projectId} communityId={communityId} locale={locale} />}
       </details>
     )}
     {form && self && <>
