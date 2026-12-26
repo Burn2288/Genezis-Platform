@@ -25,7 +25,7 @@ fn denied() -> ManagementError {
     ManagementError::forbidden("OWNER_TRANSFER_DENIED")
 }
 
-// Navigation.sessions is keyed by parent, not child. Only inspect the locked
+// Both navigation maps are keyed by parent. Only inspect the locked
 // server projection. Reject duplicate children even across different projects.
 fn parent_link<'a>(
     nav: &'a Value,
@@ -34,25 +34,36 @@ fn parent_link<'a>(
     tenant: &str,
     now: i64,
 ) -> Option<(&'a str, i64)> {
-    if !opaque(child)
-        || !tenant.starts_with("ft-project-")
-        || nav.get("owners")?.get(subject)?.get("selected")?.as_str()? != tenant
-    {
+    if !opaque(child) || !opaque(subject) || !tenant.starts_with("ft-project-") {
         return None;
     }
-    let mut matches = nav
-        .get("sessions")?
-        .as_object()?
-        .iter()
-        .filter(|(_, row)| row.get("id").and_then(Value::as_str) == Some(child));
-    let (id, row) = matches.next()?;
+    let mut found = None;
+    for registry in ["sessions", "transfer_sessions"] {
+        // Empty maps may be omitted by Navigation serialization.
+        let Some(entries) = nav.get(registry) else {
+            continue;
+        };
+        for (id, row) in entries.as_object()? {
+            if row.get("id")?.as_str()? != child {
+                continue;
+            }
+            // Do not filter by tenant or subject before detecting duplicates.
+            if found.is_some() {
+                return None;
+            }
+            found = Some((registry, id.as_str(), row));
+        }
+    }
+    let (registry, id, row) = found?;
     let expires = row.get("expires")?.as_i64()?;
-    if matches.next().is_some()
-        || !opaque(id)
-        || id == child
-        || row.get("project")?.as_str()? != tenant
-        || expires <= now
-    {
+    if !opaque(id) || id == child || row.get("project")?.as_str()? != tenant || expires <= now {
+        return None;
+    }
+    if registry == "transfer_sessions" {
+        if row.get("subject")?.as_str()? != subject {
+            return None;
+        }
+    } else if nav.get("owners")?.get(subject)?.get("selected")?.as_str()? != tenant {
         return None;
     }
     Some((id, expires))
@@ -70,7 +81,7 @@ fn same_lineage(parent: &SessionRecord, child: &SessionRecord, expires: i64) -> 
 }
 
 impl IdentityUnitOfWork {
-    /// Called only with a binding borrowed from owner_transfer::parent_bindings.
+    /// Only for bindings from parent_bindings or workspace_parents in this UOW.
     /// No cookie, token hash, client session ID, refresh, or session creation.
     async fn transfer_peer(
         &mut self,
@@ -161,6 +172,85 @@ impl IdentityUnitOfWork {
         Ok(peer)
     }
 
+    // The workspace needs the same peers as a fresh acceptance. Only STAGE
+    // already has the source as its authenticated caller.
+    async fn transfer_parties(
+        &mut self,
+        locked: &LockedMfa,
+        actor: &VerifiedActor,
+        policy: &FtAccessPolicy,
+        cmd: &str,
+        source: &ActorBinding,
+        reviewer: &ActorBinding,
+    ) -> Checked<(Option<VerifiedActor>, VerifiedActor)> {
+        let tenant = actor.tenant_id().ok_or_else(denied)?;
+        if source.subject_id == reviewer.subject_id
+            || reviewer.subject_id == actor.subject_id()
+            || source.audience != actor.audience()
+            || reviewer.audience != actor.audience()
+            || (cmd == owner_transfer::STAGE) != (source.subject_id == actor.subject_id())
+        {
+            return Err(denied());
+        }
+        ft_projects::verify_personal(
+            &locked.state,
+            &source.subject_id,
+            tenant,
+            actor.audience(),
+            self.db_utc()
+                .await
+                .map_err(|_| denied())?
+                .value()
+                .timestamp(),
+        )
+        .map_err(|_| denied())?;
+        // Navigation's reverse index is private to ft_projects. Use its stored
+        // representation without accepting any externally supplied projection.
+        let nav = serde_json::to_value(&locked.state.ft_projects).map_err(|_| denied())?;
+        let owner = if cmd == owner_transfer::ACCEPT {
+            Some(
+                self.transfer_peer(locked, source, tenant, &nav, policy)
+                    .await?,
+            )
+        } else {
+            None // STAGE already requires the caller to match the source exactly.
+        };
+        let reviewer = self
+            .transfer_peer(locked, reviewer, tenant, &nav, policy)
+            .await?;
+        Ok((owner, reviewer))
+    }
+
+    /// Server-selected workspace only. None includes the ST-069 expiry path,
+    /// which must remain available after a parent session expires.
+    pub(crate) async fn read_bound_owner_transfers(
+        mut self,
+        locked: LockedMfa,
+        actor: &VerifiedActor,
+        policy: &FtAccessPolicy,
+        correlation: &str,
+    ) -> Checked<Value> {
+        let clock = self.db_utc().await.map_err(|_| denied())?;
+        let Some((source, reviewer)) =
+            owner_transfer::workspace_parents(&locked, &mut self, &clock, actor)?
+        else {
+            return owner_transfer::read_workspace(locked, self, actor, None, correlation).await;
+        };
+        let (owner, reviewer) = self
+            .transfer_parties(
+                &locked,
+                actor,
+                policy,
+                owner_transfer::ACCEPT,
+                source,
+                reviewer,
+            )
+            .await?;
+        let owner = owner.ok_or_else(denied)?;
+        owner_transfer::read_workspace(locked, self, actor, Some((&owner, &reviewer)), correlation)
+            .await
+    }
+
     /// ROOT supplies the current authenticated caller, freshly loaded FT policy
     /// and unmodified command. There is deliberately no peer selector argument.
     pub(crate) async fn execute_bound_owner_transfer(
@@ -179,44 +269,14 @@ impl IdentityUnitOfWork {
         {
             return Err(denied());
         }
-        let tenant = actor.tenant_id().ok_or_else(denied)?;
-        let Ok((source, reviewer)) =
-            owner_transfer::parent_bindings(&locked, &mut self, &clock, actor, cmd, raw)
-        else {
-            // A completed transfer has no pending parent. The handler checks
-            // semantic replay before requiring peers for every fresh mutation.
+        if owner_transfer::has_receipt(&locked, &mut self, &clock, actor, cmd, raw)? {
             return owner_transfer::execute(locked, self, actor, None, None, cmd, raw, correlation)
                 .await;
-        };
-        if source.subject_id == reviewer.subject_id
-            || reviewer.subject_id == actor.subject_id()
-            || source.audience != actor.audience()
-            || reviewer.audience != actor.audience()
-            || (cmd == owner_transfer::ACCEPT && source.subject_id == actor.subject_id())
-        {
-            return Err(denied());
         }
-        ft_projects::verify_personal(
-            &locked.state,
-            &source.subject_id,
-            tenant,
-            actor.audience(),
-            clock.value().timestamp(),
-        )
-        .map_err(|_| denied())?;
-        // Navigation's reverse index is private to ft_projects. Use its stored
-        // representation without accepting any externally supplied projection.
-        let nav = serde_json::to_value(&locked.state.ft_projects).map_err(|_| denied())?;
-        let owner = if cmd == owner_transfer::ACCEPT {
-            Some(
-                self.transfer_peer(&locked, source, tenant, &nav, policy)
-                    .await?,
-            )
-        } else {
-            None // STAGE already requires the caller to match the source exactly.
-        };
-        let reviewer = self
-            .transfer_peer(&locked, reviewer, tenant, &nav, policy)
+        let (source, reviewer) =
+            owner_transfer::parent_bindings(&locked, &mut self, &clock, actor, cmd, raw)?;
+        let (owner, reviewer) = self
+            .transfer_parties(&locked, actor, policy, cmd, source, reviewer)
             .await?;
         owner_transfer::execute(
             locked,
@@ -258,5 +318,38 @@ mod tests {
         assert!(find(&nav).is_none());
         nav["sessions"] = json!({"child":{"id":"child","project":"ft-project-b","expires":100}});
         assert!(parent_link(&nav, "child", "alice", "ft-project-b", 99).is_none());
+    }
+
+    #[test]
+    fn transfer_session_is_addressed_and_unique_across_registries() {
+        let row = json!({"id":"child","subject":"bob","project":"ft-project-b","expires":100});
+        let mut nav = json!({"transfer_sessions":{"parent":row},
+            "owners":{"bob":{"selected":"ft-project-a"}}});
+        let find = |v: &Value| {
+            parent_link(v, "child", "bob", "ft-project-b", 99)
+                .map(|(id, expiry)| (id.to_owned(), expiry))
+        };
+        assert_eq!(find(&nav), Some(("parent".into(), 100)));
+        assert!(parent_link(&nav, "child", "bob", "ft-project-b", 100).is_none());
+        assert!(parent_link(&nav, "child", "bob", "ft-project-a", 99).is_none());
+        assert!(parent_link(&nav, "child", "alice", "ft-project-b", 99).is_none());
+        nav["transfer_sessions"]["parent"]["subject"] = Value::Null;
+        assert!(find(&nav).is_none());
+        nav["transfer_sessions"]["parent"] = row.clone();
+        nav["transfer_sessions"]["second"] = row;
+        assert!(find(&nav).is_none());
+        nav["transfer_sessions"]
+            .as_object_mut()
+            .unwrap()
+            .remove("second");
+        nav["sessions"] = json!({"parent":{"id":"child","project":"ft-project-a","expires":100}});
+        assert!(find(&nav).is_none());
+        assert!(parent_link(&nav, "child", "bob", "ft-project-a", 99).is_none());
+        nav["sessions"]["parent"]["id"] = json!("other");
+        assert_eq!(find(&nav), Some(("parent".into(), 100)));
+        assert_eq!(
+            parent_link(&nav, "other", "bob", "ft-project-a", 99),
+            Some(("parent", 100))
+        );
     }
 }
