@@ -83,10 +83,22 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
     form.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach(i => { i.value = ""; });
     void run(async signal => {
       if (enrollment) {
-        if (Date.now() >= enrollment.expires_at * 1000 || field("credential") !== field("repeat")) throw Error();
+        if (Date.now() >= enrollment.expires_at * 1000) throw Error();
+        const credential = field("credential");
+        const bytes = new TextEncoder().encode(credential).byteLength;
+        if (bytes < 16 || bytes > 256) {
+          show(t("Введите секрет длиной от 16 до 256 байт в UTF-8.",
+            "Enter a credential of 16–256 bytes in UTF-8."));
+          return;
+        }
+        if (credential !== field("repeat")) {
+          show(t("Секреты не совпадают. Заполните оба поля заново.",
+            "Credentials do not match. Re-enter both fields."));
+          return;
+        }
         const r = await ftRequest<Result>("commands", { op: "factor_complete", project_id,
           enrollment_id: enrollment.enrollment_id, challenge_response: enrollment.challenge,
-          credential: field("credential") }, signal);
+          credential }, signal);
         if (signal.aborted || r.enrollment_id !== enrollment.enrollment_id || !valid(r.reference_id) ||
             r.state !== "ACTIVE" || r.version !== 1 || r.enrollment_version !== 2 ||
             rows?.some(f => f.factor_id === r.reference_id)) throw Error();
@@ -138,13 +150,16 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
     {!review && !enrollment && <button type="button" disabled={busy} onClick={refresh}>
       {t("Показать действующие факторы", "Show active factors")}</button>}
     {message && <p role="status">{message}</p>}
-    {rows?.length === 0 && <p>{t("Нет действующего фактора для подтверждения.", "No active factor for verification.")}</p>}
+    {rows?.length === 0 && <p role="status">{t(
+      "Действующих факторов нет. Здесь можно подключить только дополнительный фактор. Обратитесь в поддержку за инструкциями по первичной настройке или восстановлению доступа, затем обновите список.",
+      "No active factors. Only additional factors can be added here. Contact support for initial setup or recovery instructions, then refresh the list."
+    )}</p>}
     {!!rows?.length && <form className="stack-sm" autoComplete="off" onSubmit={submit}>
       <fieldset className="stack-sm" disabled={busy}>
         {enrollment ? <>
           <legend>{t("Новый фактор", "New factor")}</legend>
           <label>{t("Новый тестовый секрет (16–256 байт)", "New test credential (16–256 bytes)")}
-            <input type="password" name="credential" autoComplete="new-password" required minLength={16} maxLength={256} /></label>
+            <input type="password" name="credential" autoComplete="new-password" required maxLength={256} /></label>
           <label>{t("Повторите секрет", "Repeat credential")}<input type="password" name="repeat" autoComplete="new-password" required /></label>
         </> : review ? <>
           <legend>{t("Подтверждение устройством", "Device confirmation")}</legend>
