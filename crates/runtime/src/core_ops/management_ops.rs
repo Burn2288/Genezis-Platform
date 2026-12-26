@@ -9678,6 +9678,32 @@ fn consume_native_management_assurance(
     Ok(NativeManagementConsumption { subject: actor.subject_id().into(), session: actor.session_id().into(), tenant, command: command.into(), receipt: receipt.into() })
 }
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_resource_growth_error(error: super::portal::PortalError) -> ManagementError {
+    let mut denied = ManagementError::forbidden("FT_RESOURCE_QUOTA_EXCEEDED");
+    if error.code == "QUOTA_EXCEEDED" {
+        denied.contract_code = "QUOTA_EXCEEDED";
+    }
+    denied
+}
+
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+#[test]
+fn ft_resource_growth_preserves_only_quota_code() {
+    use super::portal::PortalError;
+
+    let error = ft_resource_growth_error(PortalError::quota_exceeded(0, 2, 2));
+    assert_eq!(error.status, 403);
+    assert_eq!(
+        error.to_error_envelope("test"),
+        json!({"code":"QUOTA_EXCEEDED","correlation_id":"test","retryable":false})
+    );
+    assert_eq!(
+        ft_resource_growth_error(PortalError::forbidden("INTERNAL")),
+        ManagementError::forbidden("FT_RESOURCE_QUOTA_EXCEEDED")
+    );
+}
+
 /// S1 routes CR-01.resource.register.v1 here after actual Tenant admission. Same
 /// primary locked MFA/UOW, persist DATA/audit/receipt together or roll back all.
 /// mutation_receipt is the actual write_op ID minted before calling, not corr.
@@ -9696,7 +9722,7 @@ pub(crate) fn handle_live_resource_register(
     {
         use super::portal::plans::ft::{Growth, check_growth};
         check_growth(state, &native.tenant, context.now_secs, Growth::RegisterResource)
-            .map_err(|_| ManagementError::forbidden("FT_RESOURCE_QUOTA_EXCEEDED"))
+            .map_err(ft_resource_growth_error)
     } else { growth };
     let outcome = handle_resource_register_inner(&mut state.authority, &mut state.management_ops, &mut state.step_up, &context, request, Some(&native), growth)?;
     let resource_id = outcome.envelope.pointer("/result/resource_id").and_then(Value::as_str).ok_or(ManagementError::invalid_state("REGISTERED_RESOURCE_RESULT_MISSING"))?;
