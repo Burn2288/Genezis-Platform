@@ -55,6 +55,7 @@ function fresh(value: unknown) {
 }
 
 type Snapshot = {
+  soleResource: boolean;
   resources: ManagedResourceItem[];
   groups: ManagedResourceItem[];
   history: readonly CustodyReceiptStatusItem[];
@@ -113,6 +114,10 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
         )
           throw Error();
         set({
+          // Count the unfiltered project, including resources outside this community.
+          soleResource: resources.result.next_cursor === null && resources.result.items.length === 1 &&
+            bindings.result.next_cursor === null &&
+            bindings.result.items.filter(b => b.binding_state !== "DISABLED").length === 1,
           resources: resources.result.items.filter(r =>
             r.community_id === community_id && valid(r.resource_id) && valid(r.name) &&
             (r.resource_type === "GROUP" || r.resource_type === "CHANNEL"),
@@ -513,6 +518,7 @@ function ConnectionStep({
         version(binding.binding_epoch) && version(group.version) &&
         <BotLifecycle key={JSON.stringify([binding.binding_id, binding.version, group.version])}
           binding={binding} group={group} receipts={snapshot.receipts}
+          soleResource={snapshot.soleResource && group.state === "ACTIVE"}
           subject={deviceOwner} en={en} finish={finish} rememberIntake={rememberIntake} />}
     </>
   );

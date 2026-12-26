@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ResourceDisconnect } from "../screens/ResourceDisconnect";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import type { BotBindingItem, CustodyReceiptStatusItem, ManagedResourceItem } from "../api/types";
@@ -12,6 +13,7 @@ type Action = keyof typeof commands;
 type Props = {
   binding: BotBindingItem;
   group: ManagedResourceItem;
+  soleResource: boolean;
   receipts: readonly CustodyReceiptStatusItem[];
   subject: string;
   en: boolean;
@@ -31,7 +33,7 @@ type Pending = {
   challenge: Awaited<ReturnType<typeof confirmDevice>>;
 };
 
-export function BotLifecycle({ binding: b, group, receipts, subject, en, finish, rememberIntake }: Props) {
+export function BotLifecycle({ binding: b, group, soleResource, receipts, subject, en, finish, rememberIntake }: Props) {
   const t = (ru: string, english: string) => en ? english : ru;
   const [action, select] = useState<Action>();
   const [review, show] = useState(false);
@@ -161,12 +163,16 @@ export function BotLifecycle({ binding: b, group, receipts, subject, en, finish,
     {group.evidence_id && <button onClick={() => select("intake")}>{t("Заменить токен", "Replace token")}</button>}
     {receipt && receipt.expires > Date.now() && <button onClick={() => select("rotate")}>
       {t("Продолжить замену токена", "Resume token replacement")}</button>}
-    <button onClick={() => select("disconnect")}>{t("Отключить бота", "Disconnect bot")}</button>
+    {soleResource
+      ? <ResourceDisconnect binding={b} resource={group} refresh={() => finish("disconnect")} />
+      : <button type="button" onClick={() => select("disconnect")}>
+          {t("Отключить привязку целиком", "Disconnect entire binding")}
+        </button>}
   </div>;
   return <form className="stack-sm" onSubmit={e => { e.preventDefault(); void submit(); }}>
     <p>{action === "disconnect"
-      ? t("Бот перестанет обслуживать эту привязку. Отключение не отзывает токен в Telegram.",
-          "The bot will stop serving this binding. Disconnecting does not revoke the Telegram token.")
+      ? t("Бот перестанет обслуживать все ресурсы этой привязки. Отключение не отзывает токен в Telegram.",
+          "The bot will stop serving all resources on this binding. Disconnecting does not revoke the Telegram token.")
       : action === "intake"
         ? t("Введите новый токен этого же бота. После проверки отдельно подтвердите замену.",
             "Enter a new token for this same bot. Confirm replacement separately after verification.")
