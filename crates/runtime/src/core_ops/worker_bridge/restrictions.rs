@@ -154,8 +154,9 @@ fn same_member(effect: &Effect, coords: &IngressCoordinates, uid: u64) -> bool {
     effect.authority.coordinates == *coords && effect.intent.provider_user_id() == uid.to_string()
 }
 
-pub(crate) fn validate_recheck(state: &MfaState, old_id: &str, target: &ResolvedTarget)
-    -> Result<(), WorkerBridgeError> {
+pub(crate) fn validate_recheck(
+    state: &MfaState, old_id: &str, target: &ResolvedTarget, manual_readback: bool,
+) -> Result<(), WorkerBridgeError> {
     use crate::effect_outbox::model::LiveEvidence;
     let ops = &state.entry.operations;
     let new = ops.get(&target.plan).ok_or(DENIED)?;
@@ -163,7 +164,8 @@ pub(crate) fn validate_recheck(state: &MfaState, old_id: &str, target: &Resolved
     let old = ops.get(old_id).ok_or(DENIED)?;
     let apply = ops.get(&r.apply_operation_id).ok_or(DENIED)?;
     let until = r.expires_at_secs.ok_or(DENIED)?;
-    if old_id == target.plan || until > target.now || r.subject_id != target.subject
+    if old_id == target.plan || until <= 0 || (!manual_readback && until > target.now)
+        || r.subject_id != target.subject
         || !matches!(action(state, &target.plan, target.now), Some(LiveAction::EntryLiftRead { .. }))
         || old.id != old_id || old.command_id != "restrictChatMember.lift"
         || old.state != State::Unknown || old.reason_code.as_deref() != Some("TG_M04_UNVERIFIED")
