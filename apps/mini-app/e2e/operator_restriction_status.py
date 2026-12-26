@@ -26,6 +26,8 @@ def check(browser):
     errors, writes, records = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     confirmed = set()
+    rechecks, operation_reads = [], []
+    requested = False
 
     def serve(route):
         req = route.request
@@ -65,7 +67,19 @@ def check(browser):
                                        custody_receipt_id="fixture", binding_epoch=1, credential_epoch=1,
                                        binding_id="b1", binding_state="ACTIVE")]))
         if path == COMMANDS:
-            assert req.post_data_json == dict(**TARGET, op="list")
+            body = req.post_data_json
+            if body.get("op") == "recheck_lift":
+                assert requested and not rechecks and "old-lift" in operation_reads
+                assert req.method == "POST" and req.headers["x-csrf-token"] == "fixture"
+                key = body["idempotency_key"]
+                assert isinstance(key, str) and key.strip()
+                assert body == dict(op="recheck_lift", project_id=TARGET["project_id"], resource_id="r1",
+                                    restriction_id="expired", operation_id="old-lift",
+                                    expected_version=2, idempotency_key=key)
+                rechecks.append(body)
+                return route.fulfill(json=dict(correlation_id="fixture", result=dict(
+                    operation_id="lift-read", restriction_id="expired", version=2)))
+            assert body == dict(**TARGET, op="list")
             return ok(dict(**TARGET, commands=[], history=[], operations=[]))
         if not path.startswith(("/v2/contracts/CR-08.", "/v2/contracts/CR-10.")):
             return route.fulfill(status=403, json={})
@@ -86,6 +100,15 @@ def check(browser):
                            moderation_version=1))
         if path == "/v2/contracts/CR-10.operation.read.v1":
             op = data["operation_id"]
+            operation_reads.append(op)
+            if op == "lift-read":
+                assert len(rechecks) == 1
+                return ok(dict(operation_id=op, observed_at=NOW, state="CONFIRMED",
+                               reason_code="TG_M04_NO_OVERRIDE_OBSERVED"))
+            if op in ("old-apply", "old-lift"):
+                return ok(dict(operation_id=op, observed_at="2025-12-30T12:00:00Z",
+                               state="UNKNOWN" if op == "old-lift" else "CONFIRMED",
+                               reason_code="TG_M04_UNVERIFIED" if op == "old-lift" else "TG_M04_MUTE_OBSERVED"))
             assert op in writes
             reason = {"apply": "TG_M04_MUTE_OBSERVED", "lift": "TG_M04_NO_OVERRIDE_OBSERVED"}[op]
             return ok(dict(operation_id=op, observed_at=NOW, state="CONFIRMED" if op in confirmed else "UNKNOWN",
@@ -149,6 +172,25 @@ def check(browser):
     get("lift-confirm").click()
     expect(get("lift-result")).to_contain_text("Снято в GENEZIS")
     verify(get("restriction-review"), "lift", "подтвердил отсутствие индивидуального ограничения")
+
+    # Previously lifted before expiry. Only a new observation can confirm its outcome.
+    records.append(dict(records[0], id="expired", created_at="2025-12-30T10:00:00Z",
+                        updated_at="2025-12-30T11:00:00Z", expires_at="2025-12-31T10:00:00Z",
+                        apply_operation_id="old-apply", lift_operation_id="old-lift"))
+    get("violations-refresh").click()
+    get("restriction-row").filter(has_text="expired").click()
+    card = get("restriction-review")
+    success = "подтвердил отсутствие индивидуального ограничения"
+    expect(card).to_contain_text("Исход неизвестен")
+    expect(card).not_to_contain_text(success)
+    expect(get("lift-review")).to_have_count(0)
+    recheck = card.get_by_role("button", name="Сверить с Telegram", exact=True)
+    expect(recheck).to_be_enabled()
+    assert not rechecks
+    requested = True
+    recheck.click()
+    expect(card).to_contain_text(success)
+    assert len(rechecks) == 1 and "lift-read" in operation_reads
     assert writes == ["apply", "lift"] and not errors, errors
     context.close()
 
