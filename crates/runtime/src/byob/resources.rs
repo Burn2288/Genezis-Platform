@@ -96,6 +96,13 @@ pub(crate) enum ResourceError {
 }
 impl VerifiedResourceControl {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn same_controller(&self, old: &ResourceRecord) -> bool {
+        self.claims.provider_actor_id == old.provider_actor_id
+            && self.claims.actor_subject == old.controller_subject_id
+            && self.claims.actor_audience == old.audience
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     pub(crate) fn resource_type(&self, primary: bool) -> Result<&'static str, ResourceError> {
         signed_resource_type(&self.claims, primary)
     }
