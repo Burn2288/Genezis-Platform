@@ -50,6 +50,8 @@ struct PersonalActivation {
     grant_id: String,
     operation_id: String,
     activated_at: i64,
+    #[serde(default)]
+    plan_read_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -540,6 +542,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         grant_id: grant.id,
         operation_id: op,
         activated_at: now,
+        plan_read_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -558,8 +561,39 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     Ok(())
 }
 
-/// Use the workspace version from create, list or switch. On reopen the
-/// browser owns the per-session audit. No grant is added or renewed.
+// Only after verify_active, under the activation lock. Legacy activations
+// predate both plan provisioning and portal grants. revoke_capability keeps
+// the key even when the last capability is removed, so ANY row vetoes repair.
+fn issue_legacy_plan_read(state: &mut MfaState, id: &str, owner: &str) -> Result<()> {
+    use crate::core_ops::portal::model::PortalCapability::PortalPlanRead;
+    let origin = state.ft_projects.personal.get_mut(id).ok_or(DENIED)?;
+    let act = origin.activation.as_mut().ok_or(DENIED)?;
+    if act.plan_read_issued || origin.successor.is_some() || origin.owner != owner
+        || state.portal.plans.contains_key(id)
+        || state.portal.plans.values().any(|plan| plan.tenant_id == id)
+        || state.portal.capabilities.keys().any(|key| key.starts_with(&format!("{id}:")))
+    {
+        return Ok(());
+    }
+    let audit = &state.management_ops.operations[&act.operation_id];
+    let member = &state.project_team.members[&act.member_id];
+    let grant = &state.authority.grants[&act.grant_id];
+    if audit.created_at_secs != act.activated_at || audit.correlation_id != act.operation_id
+        || audit.reason_code != "FT_PERSONAL_PROJECT_ACTIVATED" || audit.local_state != "ACTIVE"
+        || member.epoch != 1 || member.joined_at != act.activated_at
+        || member.source_invitation_id.is_some() || grant.version != 1
+        || grant.expires_at.is_some() || state.portal.version == u64::MAX
+    {
+        return Ok(());
+    }
+    state.portal.grant_capabilities(id, owner, &[PortalPlanRead]);
+    state.portal.bump_version();
+    act.plan_read_issued = true;
+    Ok(())
+}
+
+/// Use the workspace version from create, list or switch. Reopening keeps
+/// the original authority grant and the browser logs the session activation.
 pub(crate) fn activate_personal(
     state: &mut MfaState,
     owner: &str,
@@ -599,6 +633,7 @@ pub(crate) fn activate_personal(
         *state = candidate;
     } else {
         verify_active(state, id, now)?;
+        issue_legacy_plan_read(state, id, owner)?;
     }
     let mut result = view(state, owner, now);
     result["project_id"] = json!(id);
@@ -639,6 +674,32 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn legacy_plan_read_once() {
+        use crate::core_ops::portal::model::{PortalCapability::PortalPlanRead, PortalState};
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let key = PortalState::cap_key(&id, OWNER);
+        s.portal.plans.remove(&id);
+        s.portal.capabilities.remove(&key);
+        activate_personal(&mut s, OWNER, &id, 2, 12).unwrap();
+        assert!(!s.portal.capabilities.contains_key(&key));
+        s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap().plan_read_issued = false;
+        let mut revoked = s.clone();
+        revoked.portal.grant_capabilities(&id, OWNER, &[PortalPlanRead]);
+        revoked.portal.revoke_capability(&id, OWNER, PortalPlanRead);
+        activate_personal(&mut revoked, OWNER, &id, 2, 13).unwrap();
+        assert!(revoked.portal.capabilities[&key].is_empty());
+        reject(&mut s, "subj-tg-43", &id, 2, DENIED);
+        reject(&mut s, OWNER, &id, 1, CONFLICT);
+        activate_personal(&mut s, OWNER, &id, 2, 16).unwrap();
+        assert_eq!(s.portal.capabilities[&key], [PortalPlanRead].into_iter().collect());
+        assert!(!s.portal.plans.contains_key(&id));
+        s.portal.revoke_capability(&id, OWNER, PortalPlanRead);
+        activate_personal(&mut s, OWNER, &id, 2, 17).unwrap();
+        assert!(s.portal.capabilities[&key].is_empty());
+    }
+
     #[test]
     fn editor_is_personal_and_reopen_preserves_revocation() {
         use crate::core_ops::onboarding::model::{OnboardingCapability as Cap, has_capability, revoke_capability};
