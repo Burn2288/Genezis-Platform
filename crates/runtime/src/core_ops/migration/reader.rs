@@ -114,14 +114,33 @@ fn parse_cursor_offset(cursor: Option<&str>) -> Result<usize, MigrationError> {
     })
 }
 
-fn next_actions_for_plan(plan: &MigrationPlanRecord, migration: &MigrationState, entry: &EntryControlState) -> Vec<&'static str> {
-    if plan.tenant_id.starts_with("ft-project-")
-        && matches!(plan.state, MigrationPlanState::Running | MigrationPlanState::Paused)
-    {
-        let mut actions = vec![if plan.state == MigrationPlanState::Paused { "RESUME" } else { "PAUSE" }];
-        if plan.state == MigrationPlanState::Running && !plan.enforcement_authorized {
-            actions.push("AUTHORIZE_ENFORCEMENT");
+fn next_actions_for_plan(
+    plan: &MigrationPlanRecord,
+    migration: &MigrationState,
+    entry: &EntryControlState,
+    now_secs: i64,
+) -> Vec<&'static str> {
+    if plan.tenant_id.starts_with("ft-project-") {
+        let mut actions = Vec::new();
+        match plan.state {
+            MigrationPlanState::Draft => {
+                return if now_secs < plan.deadline_at {
+                    vec!["ACTIVATE", "CANCEL"]
+                } else {
+                    vec!["CANCEL"]
+                };
+            }
+            MigrationPlanState::Running => actions.push("PAUSE"),
+            MigrationPlanState::Paused => {
+                if now_secs < plan.deadline_at {
+                    actions.push("RESUME");
+                }
+            }
+            MigrationPlanState::Completed | MigrationPlanState::Cancelled
+            | MigrationPlanState::Expired => return vec!["NONE"],
         }
+        // FT lacks verified delivery evidence. Elapsed grace alone cannot
+        // qualify a plan for AUTHORIZE_ENFORCEMENT.
         if finish_reconciled(migration, entry, plan) {
             actions.push("FINISH");
         }
@@ -237,6 +256,7 @@ fn build_d2_read_result(
     offset: usize,
     limit: usize,
     preview_json: Value,
+    now_secs: i64,
 ) -> Value {
     let (completed_count, pending_count, failed_count) = compute_cohort_counts(migration, entry, plan, cohorts);
     let total = cohorts.len();
@@ -281,7 +301,7 @@ fn build_d2_read_result(
         "deadline_at": format_utc_rfc3339(plan.deadline_at),
         "progress_watermark": numeric_progress_watermark(plan),
         "enforcement_authorized": plan.enforcement_authorized,
-        "next_actions": next_actions_for_plan(plan, migration, entry),
+        "next_actions": next_actions_for_plan(plan, migration, entry, now_secs),
         "preview": preview_json,
     })
 }
@@ -471,7 +491,7 @@ pub fn handle_migration_read(
     };
 
     let cohorts = migration.cohorts_for_plan(&plan.migration_id);
-    let result = build_d2_read_result(migration, entry, &plan, &cohorts, offset, limit, preview_json);
+    let result = build_d2_read_result(migration, entry, &plan, &cohorts, offset, limit, preview_json, ctx.now_secs);
     let envelope = wrap_ok(&req.request_id, result, ctx.correlation_id);
 
     if minted_preview {
@@ -844,7 +864,7 @@ pub fn handle_migration_projection(
                 "instruction_ru": plan.instruction_ru,
                 "instruction_en": plan.instruction_en,
                 "finish_reason": plan.finish_reason,
-                "next_actions": next_actions_for_plan(plan, migration, entry),
+                "next_actions": next_actions_for_plan(plan, migration, entry, ctx.now_secs),
                 "created_at": format_utc_rfc3339(plan.created_at_secs),
                 "updated_at": format_utc_rfc3339(plan.updated_at_secs),
             })
@@ -872,7 +892,7 @@ pub fn handle_migration_projection(
     let (active_plan_json, cohort_items_json) = match selected_plan {
         Some(plan) => {
             let cohorts = migration.cohorts_for_plan(&plan.migration_id);
-            let read_view = build_d2_read_result(migration, entry, plan, &cohorts, 0, MAX_PAGE_LIMIT, Value::Null);
+            let read_view = build_d2_read_result(migration, entry, plan, &cohorts, 0, MAX_PAGE_LIMIT, Value::Null, ctx.now_secs);
             let detailed_cohorts: Vec<Value> = cohorts
                 .into_iter()
                 .map(|c| {
@@ -1198,6 +1218,32 @@ mod tests {
     }
 
     #[test]
+    fn ft_migration_actions_require_delivery_and_respect_deadline() {
+        let (_, entry, mut migration) = seeded();
+        insert_sample_plan(&mut migration, DEV32_SEED_TS_SECS);
+        let mut plan = migration.plans["mig-alpha-1"].clone();
+        plan.tenant_id = "ft-project-test".into();
+        plan.enforcement_authorized = false;
+        let deadline = plan.deadline_at;
+        let actions = |plan: &MigrationPlanRecord, now| {
+            next_actions_for_plan(plan, &migration, &entry, now)
+        };
+        plan.state = MigrationPlanState::Running;
+        for now in [plan.grace_until - 1, plan.grace_until, deadline - 1, deadline, deadline + 1] {
+            assert_eq!(actions(&plan, now), vec!["PAUSE", "CANCEL"]);
+        }
+        for (state, action) in [
+            (MigrationPlanState::Draft, "ACTIVATE"),
+            (MigrationPlanState::Paused, "RESUME"),
+        ] {
+            plan.state = state;
+            assert_eq!(actions(&plan, deadline - 1), vec![action, "CANCEL"]);
+            assert_eq!(actions(&plan, deadline), vec!["CANCEL"]);
+            assert_eq!(actions(&plan, deadline + 1), vec!["CANCEL"]);
+        }
+    }
+
+    #[test]
     fn ft_finish_requires_checkpoint_and_independent_operation_receipt() {
         use crate::core_ops::{
             entry::model::{EntryCommitReceipt, EntryOperationRecord, EntryOperationState, ObservationPresence},
@@ -1230,7 +1276,7 @@ mod tests {
             ..Default::default()
         });
         let ready = |m: &MigrationState, e: &EntryControlState|
-            next_actions_for_plan(&plan, m, e).contains(&"FINISH");
+            next_actions_for_plan(&plan, m, e, now).contains(&"FINISH");
         let commit_id = record_commit_receipt(&mut migration, "CR-06.migration.step.v1",
             &ctx, tenant, &plan.migration_id, 1);
         migration.checkpoints.insert("cp".into(), MigrationCheckpointRecord {
@@ -1240,7 +1286,7 @@ mod tests {
         });
         let progress = |e: &EntryControlState| {
             let rows = migration.cohorts_for_plan(&plan.migration_id);
-            let v = build_d2_read_result(&migration, e, &plan, &rows, 0, 1, Value::Null);
+            let v = build_d2_read_result(&migration, e, &plan, &rows, 0, 1, Value::Null, now);
             (v["completed_count"].as_u64().unwrap(), v["items"][0]["state"].clone())
         };
         assert_eq!(progress(&entry), (0, json!("UNKNOWN")));
