@@ -381,7 +381,13 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     use crate::core_ops::migration::model::MigrationCapability;
     use crate::core_ops::portal::model::PortalCapability;
     use crate::core_ops::spaces::model::SpaceCapability;
-    state.portal.grant_capabilities(id, owner, &[PortalCapability::PortalPlanRead]);
+    // The existing TicketRead grant also requires both project queue capabilities.
+    // No global staff role or rights over another project are created here.
+    state.portal.grant_capabilities(id, owner, &[
+        PortalCapability::PortalPlanRead,
+        PortalCapability::PortalSupportRead,
+        PortalCapability::PortalSupportTeam,
+    ]);
     // The queue checks the current owner and active membership again on override.
     // Invitations do not inherit these first-activation capabilities.
     state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide", "request.override"]);
@@ -545,6 +551,24 @@ mod tests {
         assert_eq!(s.onboarding.communities[&cid].updated_at_secs, 11);
         s.authority.grants.clear();
         assert!(!editor_allowed(&s, OWNER, &id, 14));
+    }
+
+    #[test]
+    fn first_activation_opens_only_the_owned_queue_and_preserves_revocation() {
+        use crate::core_ops::portal::{model::PortalCapability, support::test_queue_access};
+        let (mut state, id) = draft();
+        assert!(!test_queue_access(&state, &id, OWNER, 10));
+        activate_personal(&mut state, OWNER, &id, 1, 11).unwrap();
+        assert!(test_queue_access(&state, &id, OWNER, 11));
+        assert!(!test_queue_access(&state, &id, "foreign", 11));
+        assert!(!test_queue_access(&state, "other", OWNER, 11));
+        for cap in [PortalCapability::PortalSupportRead, PortalCapability::PortalSupportTeam] {
+            let mut revoked = state.clone();
+            revoked.portal.revoke_capability(&id, OWNER, cap);
+            activate_personal(&mut revoked, OWNER, &id, 2, 12).unwrap();
+            assert!(!revoked.portal.has_capability(&id, OWNER, cap));
+            assert!(!test_queue_access(&revoked, &id, OWNER, 12));
+        }
     }
 
     #[test]

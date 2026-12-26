@@ -42,6 +42,13 @@ mod window;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) use personal::dispatch_personal;
 
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn test_queue_access(
+    state: &crate::mfa::MfaState, tenant: &str, subject: &str, now: i64,
+) -> bool {
+    queue::Queue::new(&state.authority, &state.portal, tenant, now).can_read(subject)
+}
+
 // Only the scoped FT dispatcher can supply a validated author context.
 #[derive(Clone, Copy)]
 enum TicketAccess<'a> {
