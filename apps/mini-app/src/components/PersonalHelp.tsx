@@ -143,8 +143,8 @@ export function PersonalHelp({
               ? "Couldn’t load support requests. Try again."
               : "Не удалось загрузить обращения. Попробуйте ещё раз."
             : en
-              ? "You can’t submit requests or view your support history here. Open a project where you have access to support."
-              : "В этом пространстве отправка обращений и просмотр истории сейчас недоступны. Откройте проект, в котором вам доступна поддержка."}
+              ? "To send a request or view your history, open a project where you have access to support."
+              : "Чтобы написать в поддержку или посмотреть историю, откройте проект с доступной поддержкой."}
         </p>
         {retry && (
           <button onClick={retry}>
