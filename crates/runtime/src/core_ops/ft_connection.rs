@@ -126,7 +126,8 @@ fn current(
         "CR-04.form.publish.v1" | "CR-01.initial_spaces.publish.v1"
         | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
         "CR-06.migration.plan.v1" | "CR-06.migration.start.v1" | "CR-06.migration.pause.v1"
-        | "CR-06.migration.resume.v1" | "CR-06.migration.cancel.v1" => Some(target),
+        | "CR-06.migration.resume.v1" | "CR-06.migration.cancel.v1"
+        | "CR-06.migration.finish.v1" => Some(target),
         "CR-01.resource.register.v1" if target == tenant => None,
         "CR-01.resource.update.v1" | "CR-09.rule.publish.v1"
         | "CR-09.rule.disable.v1" | "CR-09.rule.rollback.v1" => Some(target),
@@ -475,7 +476,8 @@ fn migration_intent(
         "CR-06.migration.plan.v1" if input["intent"] == "COMMIT" => Some("PREVIEW"),
         "CR-06.migration.start.v1" if input["intent"] == "ACTIVATE" => Some("ACTIVATE"),
         "CR-06.migration.resume.v1" => Some("RESUME"),
-        "CR-06.migration.pause.v1" | "CR-06.migration.cancel.v1" => None,
+        "CR-06.migration.pause.v1" | "CR-06.migration.cancel.v1"
+        | "CR-06.migration.finish.v1" => None,
         _ => return Err(DENIED),
     };
     let plan = if purpose == Some("PREVIEW") {
@@ -487,6 +489,7 @@ fn migration_intent(
             ("CR-06.migration.start.v1", "DRAFT")
             | ("CR-06.migration.pause.v1", "RUNNING")
             | ("CR-06.migration.resume.v1", "PAUSED")
+            | ("CR-06.migration.finish.v1", "RUNNING" | "PAUSED")
             | ("CR-06.migration.cancel.v1", "DRAFT" | "RUNNING" | "PAUSED")
         );
         if !allowed || p.tenant_id != tenant || p.migration_id != id || p.version != version {
