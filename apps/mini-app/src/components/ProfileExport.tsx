@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { sessionFetch } from "../api/sessionBoundary";
 import { useSession } from "../state/sessionContext";
 import { getCsrfToken, newIdempotencyKey, newRequestId } from "../api/client";
@@ -70,6 +70,92 @@ export function ProfileExport(props: Props) {
   return <ExportForm key={JSON.stringify([session.sessionKey, props.tenant, props.subject])} {...props} />;
 }
 
+const filename = "genezis-export.zip";
+type SavePicker = (options: { suggestedName: string }) => Promise<{
+  createWritable(): Promise<WritableStream<Blob> & { write(data: Blob): Promise<void> }>;
+}>;
+
+function LocalZip({ archive, until, ru, discard }: {
+  archive: { current: Blob | null }; until: number; ru: boolean; discard: () => void;
+}) {
+  const picker = (window as Window & { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  const [fallback, setFallback] = useState(typeof picker !== "function");
+  const [url, setUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const live = useRef(false);
+  const writer = useRef<WritableStream<Blob> | null>(null);
+  const valid = () => live.current && Date.now() < until && archive.current !== null;
+  const label = ru ? "Сохранить ZIP" : "Save ZIP";
+
+  useLayoutEffect(() => {
+    live.current = true;
+    const timer = window.setTimeout(discard, Math.max(0, until - Date.now()));
+    window.addEventListener("pagehide", discard);
+    return () => {
+      live.current = false;
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", discard);
+      void writer.current?.abort().catch(() => {});
+    };
+  }, [until]);
+
+  useLayoutEffect(() => {
+    if (!fallback || !archive.current) return;
+    let href: string;
+    try {
+      href = URL.createObjectURL(archive.current);
+    } catch {
+      setNotice(ru ? "Этот клиент не поддерживает сохранение ZIP." : "This client cannot save the ZIP.");
+      return;
+    }
+    setUrl(href);
+    return () => URL.revokeObjectURL(href);
+  }, [fallback, ru]);
+
+  async function save() {
+    if (!valid() || saving || !picker) return;
+    setSaving(true);
+    setNotice("");
+    try {
+      const handle = await picker.call(window, { suggestedName: filename });
+      if (!valid()) return;
+      const stream = await handle.createWritable();
+      if (!valid() || !archive.current) return await stream.abort();
+      writer.current = stream;
+      await stream.write(archive.current);
+      if (!valid()) return await stream.abort();
+      await stream.close();
+      if (valid()) setNotice(ru ? "ZIP сохранён." : "ZIP saved.");
+    } catch (error) {
+      await writer.current?.abort().catch(() => {});
+      if (!valid()) return;
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setNotice(ru ? "Сохранение отменено. Можно повторить." : "Save cancelled. You can retry.");
+      } else {
+        if (!writer.current) setFallback(true);
+        setNotice(ru ? "Сохранение не подтверждено. Попробуйте ещё раз." : "Save not confirmed. Try again.");
+      }
+    } finally {
+      writer.current = null;
+      if (valid()) setSaving(false);
+    }
+  }
+
+  return <>
+    <p>{ru ? "ZIP получен. Сохраните его до " : "ZIP received. Save it by "}
+      {new Date(until).toLocaleTimeString(ru ? "ru" : "en")}
+      {ru ? ", пока профиль открыт." : " while the profile is open."}</p>
+    {fallback ? <>
+      {url && <a className="self-action" href={url} download={filename}
+        onClick={event => { if (!valid()) event.preventDefault(); }}>{label}</a>}
+      <small>{ru ? "Telegram может блокировать загрузку. Проверьте папку загрузок. Приложение не может подтвердить сохранение."
+        : "Telegram may block downloads. Check your downloads folder. The app cannot confirm the save."}</small>
+    </> : <button type="button" className="self-action" disabled={saving} onClick={save}>{label}</button>}
+    {notice && <p role="status">{notice}</p>}
+  </>;
+}
+
 function ExportForm({ tenant, subject, ru }: Props) {
   const t = (a: string, b: string) => ru ? a : b;
   const scope = { kind: "TENANT", tenant_id: tenant };
@@ -83,12 +169,19 @@ function ExportForm({ tenant, subject, ru }: Props) {
   const [to, setTo] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const archive = useRef<Blob | null>(null);
+  const [saveUntil, setSaveUntil] = useState<number>();
+  function discard() {
+    archive.current = null;
+    setSaveUntil(undefined);
+  }
   const active = useRef<AbortController | null>(null);
   const retry = useRef(new Map<string, string>());
   // The parent remounts this form on account, session or project changes.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (job) void run("read");
     return () => {
+      archive.current = null;
       active.current?.abort();
       active.current = null;
     };
@@ -136,12 +229,11 @@ function ExportForm({ tenant, subject, ru }: Props) {
             !Number.isSafeInteger(length) || length < 1 || length > 67108864) throw Error();
         const blob = await response.blob();
         if (signal.aborted || blob.size !== length) throw Error();
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "genezis-export.zip";
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-        setMessage(t("Загрузка начата.", "Download started."));
+        const now = Date.now();
+        const until = Math.min(Date.parse(status.artifact_expires_at ?? ""), now + 300_000);
+        if (!(until > now)) return;
+        archive.current = blob;
+        setSaveUntil(until);
         return;
       }
       const request_id = newRequestId("export");
@@ -230,20 +322,23 @@ function ExportForm({ tenant, subject, ru }: Props) {
       {status?.state === "READY" && status.artifact_expires_at &&
         <small>{t("Архив доступен до ", "Archive available until ")}
           {new Date(status.artifact_expires_at).toLocaleString(ru ? "ru" : "en")}</small>}
-      <button type="button" className="btn-secondary" disabled={busy || !!receipt?.expires_at} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
-      {receipt ? <>
-        {receipt.expires_at ? <small>{t("Одноразовое разрешение действует до ", "Single-use permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
-          : <small>{t("Есть одноразовое разрешение. Скачайте архив сейчас.", "A single-use permission is available. Download now.")}</small>}
-        <button className="self-action" disabled={busy} onClick={() => void run("download")}>{t("Скачать ZIP", "Download ZIP")}</button>
-      </> : status?.state === "READY" && status.download_available === true && <>
-        <small>{t("Получите одноразовое разрешение, затем нажмите «Скачать ZIP».",
-          "Get single-use permission, then select Download ZIP.")}</small>
-        <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить разрешение на скачивание", "Get download permission")}</button>
+      {saveUntil !== undefined ?
+        <LocalZip archive={archive} until={saveUntil} ru={ru} discard={discard} /> : <>
+        <button type="button" className="btn-secondary" disabled={busy || !!receipt?.expires_at} onClick={() => void run("read")}>{t("Проверить готовность", "Check status")}</button>
+        {receipt ? <>
+          {receipt.expires_at ? <small>{t("Одноразовое разрешение действует до ", "Single-use permission expires ")}{new Date(receipt.expires_at).toLocaleString(ru ? "ru" : "en")}</small>
+            : <small>{t("Есть одноразовое разрешение. Скачайте архив сейчас.", "A single-use permission is available. Download now.")}</small>}
+          <button className="self-action" disabled={busy} onClick={() => void run("download")}>{t("Скачать ZIP", "Download ZIP")}</button>
+        </> : status?.state === "READY" && status.download_available === true && <>
+          <small>{t("Получите одноразовое разрешение, затем нажмите «Скачать ZIP».",
+            "Get single-use permission, then select Download ZIP.")}</small>
+          <button className="self-action" disabled={busy} onClick={() => void run("issue")}>{t("Получить разрешение на скачивание", "Get download permission")}</button>
+        </>}
+        {status?.state === "READY" && status.download_available !== true &&
+          <small>{t("Скачивание пока недоступно. Проверьте готовность позже.", "Download unavailable. Check again later.")}</small>}
       </>}
-      {status?.state === "READY" && status.download_available !== true &&
-        <small>{t("Скачивание пока недоступно. Проверьте готовность позже.", "Download unavailable. Check again later.")}</small>}
       <button className="btn-ghost" disabled={busy} onClick={() => {
-        setStatus(undefined); setReceipt(undefined); setMessage(""); setChoosingPeriod(true);
+        discard(); setStatus(undefined); setReceipt(undefined); setMessage(""); setChoosingPeriod(true);
       }}>{t("Выбрать другой период", "Choose another period")}</button>
     </>}
     {message && <p role="status">{message}</p>}
