@@ -246,7 +246,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
     }
   };
   const [summary, show] = useState<ReturnType<typeof checkedCoverage> | null>(null);
-  const [error, fail] = useState<"denied" | "unknown" | "unobserved" | null>(null);
+  const [error, fail] = useState<"denied" | "unknown" | { unobserved: true; manage: boolean } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -261,7 +261,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
             result.plans.length === 0 && result.active_plan === null && result.cohort_items.length === 0 &&
             counts.total_candidates === 0 && counts.verified_count === 0 &&
             counts.excluded_count === 0 && counts.unverified_count === 0) {
-          fail("unobserved");
+          fail({ unobserved: true, manage: result.permitted_actions.includes("migration.manage") });
           return;
         }
         const coverage = checkedCoverage(result, tenant, community, group.id);
@@ -283,13 +283,25 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
       });
     return () => controller.abort();
   }, [tenant, community, group.id, revision, selectedPlan]);
+  const empty = error && typeof error === "object" ? error : null;
+  const canGuide = tenant.startsWith("ft-project-") && (error ? empty?.manage : summary?.manage);
   return <section className="card-subtle stack-xs" aria-live="polite">
     <button type="button" className="btn" disabled={saving || (!summary && !error)}
       onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
       : "Action unconfirmed. Check status before retrying."}</p>}
     <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
-    {error === "unobserved" ? <p role="status">{ru
+    {canGuide && <details data-testid="migration-join-help">
+      <summary>{ru ? "Как добавить участника" : "How to add a member"}</summary>
+      <p>{ru ? <>После подтверждения участия в группе человек может добровольно записаться в список.
+        Для этого он отправляет <code>/migration_join</code> в личном чате с подключённым ботом группы.
+        Чтобы отозвать согласие, он отправляет там же <code>/migration_leave</code>.</>
+        : <>Once group membership is confirmed, members can opt in by sending <code>/migration_join</code> in
+        a private chat with the group’s connected bot. To withdraw consent, send <code>/migration_leave</code> in the same chat.</>}</p>
+      <p>{ru ? "Владелец обрабатывает входящие в разделе «Команды» группы, затем обновляет список кнопкой «Обновить состояние»."
+        : "The owner processes incoming updates in the group’s Commands section, then selects “Refresh status” to update the list."}</p>
+    </details>}
+    {empty ? <p role="status">{ru
       ? "Пока нет данных об участниках этой группы. Когда появятся подтверждённые участники, обновите состояние."
       : "No members have been observed in this group yet. Refresh once membership has been confirmed."}</p>
       : error ? <p role="alert">{error === "denied"
