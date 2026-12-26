@@ -12,7 +12,7 @@ import {
 } from "../api/ftCommands";
 import { readResources, listBindings } from "../api/management";
 import type { PersonalProject } from "../api/ftProjects";
-import { useCommandWatch } from "./useCommandWatch";
+import { commandListDenied, useCommandWatch } from "./useCommandWatch";
 import { useSession } from "../state/sessionContext";
 import { useI18n } from "../i18n";
 import { PersonalRuleEditor } from "../screens/RulesView";
@@ -246,7 +246,9 @@ function Editor({
         code === "409"
           ? "Версия изменилась. Сверьте черновик с текущей командой."
           : code === "403"
-            ? "Нет доступа. Проверьте права владельца и привязку бота."
+            ? q.op === "list"
+              ? commandListDenied(ru)
+              : "Нет доступа. Проверьте права владельца и привязку бота."
             : q.op === "list"
               ? "Не удалось проверить команды и историю."
               : "Результат изменения неизвестен. Обновите список перед следующей попыткой.",
