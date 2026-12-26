@@ -40,10 +40,11 @@ export function ConnectedBotCard({ en, binding, bindings, resources }: Props) {
     b.project_id === binding.project_id && b.bot_id === binding.bot_id &&
     (b.binding_state === "ACTIVE" || b.binding_state === "STAGED"),
   );
+  const primaryName = resources.find(r => r.resource_id === binding.primary_resource_id)?.name?.trim();
   const checked = Date.parse(binding.checked_at ?? "");
   return (
     <article data-testid="connected-bot" style={{ overflowWrap: "anywhere" }}>
-      <h3>{en ? "Bot" : "Бот"} <bdi>{binding.bot_id}</bdi></h3>
+      <h3>{en ? "Bot" : "Бот"}{primaryName && <> · <bdi>{primaryName}</bdi></>}</h3>
       <strong data-testid="bot-binding-state">{bindingLabel(binding.binding_state, en)}</strong>
       <div className="text-sm">
         {observation(binding.external_state, en)}
@@ -62,6 +63,7 @@ export function ConnectedBotCard({ en, binding, bindings, resources }: Props) {
         <summary style={{ paddingBlock: 12, cursor: "pointer" }}>
           {en ? "Linked resources" : "Связанные ресурсы"} · {linked.length}
         </summary>
+        <p className="text-sm">{en ? "Bot ID" : "ID бота"} · <bdi>{binding.bot_id}</bdi></p>
         <ul data-testid="bot-resources" className="stack-sm" style={{ paddingInlineStart: 20 }}>
           {linked.map(link => {
             const resource = resources.find(r => r.resource_id === link.primary_resource_id);
