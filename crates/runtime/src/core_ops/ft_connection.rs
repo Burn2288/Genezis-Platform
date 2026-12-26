@@ -14,6 +14,7 @@ use serde_json::{Value, json, value::RawValue};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
+const ACCESS: &str = "FT.projects.access.v1";
 const DENIED: &str = "FT_CONNECTION_DENIED";
 const INVALID: &str = "FT_CONNECTION_INVALID";
 const CONFLICT: &str = "FT_CONNECTION_CONFLICT";
@@ -122,6 +123,7 @@ fn current(
     let target = &intent.target_id;
     let resource = match intent.action.as_str() {
         crate::mfa::factors::personal::BEGIN | crate::mfa::factors::personal::REVOKE => None,
+        ACCESS if target == tenant => None,
         // The dedicated intent builder validates the community and draft.
         "CR-04.form.publish.v1" | "CR-01.initial_spaces.publish.v1"
         | "CR-12.capability.invite.v1" | "CR-12.capability.revoke.v1" => None,
@@ -184,6 +186,10 @@ fn current(
 impl State {
     pub(crate) fn is_empty(&self) -> bool {
         self.pins.is_empty() && self.pending.is_empty()
+    }
+
+    fn require_pin(&self, pin: &Pin) -> Check<()> {
+        (self.pins.get(&pin.scope.project) == Some(pin)).then_some(()).ok_or(DENIED)
     }
 
     fn confirm(
@@ -298,7 +304,14 @@ pub(crate) fn execute(
         return Err(INVALID);
     }
     let raw = env.request.get();
-    let mut request: Value = serde_json::from_str(raw).map_err(|_| INVALID)?;
+    let mut request: Value = if env.command_id == ACCESS {
+        if !raw.trim_start().starts_with('{') { return Err(INVALID); }
+        // Parse before Value so duplicate fields cannot be collapsed.
+        let body: AccessRequest = serde_json::from_str(raw).map_err(|_| INVALID)?;
+        serde_json::to_value(body).map_err(|_| INVALID)?
+    } else {
+        serde_json::from_str(raw).map_err(|_| INVALID)?
+    };
     if request.get("security_references").is_some()
         || (env.command_id == "CR-01.resource.register.v1"
             && request
@@ -309,7 +322,9 @@ pub(crate) fn execute(
     }
     use crate::mfa::factors::personal;
     let factor = matches!(env.command_id.as_str(), personal::BEGIN | personal::REVOKE);
-    let result = if factor {
+    let result = if env.command_id == ACCESS {
+        Ok(access_intent(state, actor, uow, clock, &request)?)
+    } else if factor {
         personal::intent(state, actor, uow, clock, &env.command_id, &request)
     } else if env.command_id.starts_with("CR-06.migration.") {
         Ok(migration_intent(state, actor, uow, clock, &env.command_id, &request)?)
@@ -350,8 +365,8 @@ pub(crate) fn execute(
     }
     let pin = Pin { scope, key };
     let connection = &mut state.ft_projects.connection;
-    if factor && connection.pins.get(&pin.scope.project) != Some(&pin) {
-        return Err(DENIED);
+    if factor || env.command_id == ACCESS {
+        connection.require_pin(&pin)?;
     }
     let session = actor.session_id();
     let raw_digest = hash(raw.as_bytes());
@@ -381,7 +396,72 @@ pub(crate) struct Publication {
     now: i64,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct AccessRequest {
+    project_id: String,
+    expected_version: u64,
+}
+
+fn access_binding(
+    actor: ActorBinding, tenant: &str, version: u64, request: &Value,
+) -> Check<IntentBinding> {
+    if !request.is_object() { return Err(INVALID); }
+    let body: AccessRequest = serde_json::from_value(request.clone()).map_err(|_| INVALID)?;
+    if body.project_id != tenant || version == 0 || body.expected_version != version {
+        return Err(DENIED);
+    }
+    let payload = serde_json::to_vec(&body).map_err(|_| INVALID)?;
+    IntentBinding::new(actor, ACCESS, tenant, version.to_string().parse().map_err(|_| INVALID)?, &payload)
+        .map_err(|_| DENIED)
+}
+
+// Re-evaluate the existing grant and project version at confirm, prove and bind.
+fn access_intent(
+    state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+    request: &Value,
+) -> Check<(IntentBinding, String)> {
+    use crate::authority::{model::{Action, Scope as GrantScope}, policy};
+    use crate::identity::session::{SessionPurpose, SessionScopeKind};
+    let tenant = actor.tenant_id().ok_or(DENIED)?;
+    if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1")
+        || !actor.matches_uow(uow) || !uow.matches_binding(clock.binding())
+        || actor.purpose() != SessionPurpose::Standard || actor.scope_kind() != SessionScopeKind::Tenant
+        || actor.bootstrap_nomination_id().is_some()
+        || !super::ft_projects::is_personal_project(state, tenant)
+    {
+        return Err(DENIED);
+    }
+    actor.ensure_current(clock.value()).map_err(|_| DENIED)?;
+    let project = state.authority.projects.get(tenant).ok_or(DENIED)?;
+    let pin = state.ft_projects.connection.pins.get(tenant).ok_or(DENIED)?;
+    if pin.scope.project != tenant || pin.scope.owner != actor.subject_id()
+        || pin.scope.ownership_epoch != project.ownership_epoch || pin.scope.audience != actor.audience()
+    {
+        return Err(DENIED);
+    }
+    // current() also verifies the active personal owner and the exact actor binding.
+    policy::authorize(&state.authority, actor, uow, Action::AccessManage,
+        &GrantScope::Project { project_id: tenant.into() }, clock.value()).map_err(|_| DENIED)?;
+    let intent = access_binding(ActorBinding::from_actor(actor).map_err(|_| DENIED)?,
+        tenant, project.version, request)?;
+    Ok((intent, tenant.into()))
+}
+
 impl Publication {
+    pub(crate) fn bind_access(
+        state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
+        request: &Value,
+    ) -> Check<Self> {
+        state.platform_settings.defaults.check_module(ACCESS)?;
+        let mut payload = request.clone();
+        let refs = payload.as_object_mut().and_then(|m| m.remove("security_references")).ok_or(INVALID)?;
+        let proof = refs["proof_id"].as_str().ok_or(INVALID)?;
+        if refs != json!({"proof_id": proof}) { return Err(INVALID); }
+        decode::<32>(proof.strip_prefix("ftc-").ok_or(INVALID)?)?;
+        let (intent, _) = access_intent(state, actor, uow, clock, &payload)?;
+        Self::from_intent(state, actor, clock, request, &intent)
+    }
     pub(crate) fn bind_spaces(
         state: &MfaState, actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc,
         request: &Value,
@@ -924,6 +1004,49 @@ pub(crate) mod tests {
         assert_eq!(grant.actions, [Action::TeamRead].into_iter().collect());
         assert!(!grant.delegable);
         assert!(!apply(&mut state, &recipient).unwrap().mutated);
+    }
+
+    #[test]
+    fn access_requires_exact_version_and_existing_device_proof() {
+        use crate::mfa::step_up::{EpochBinding, IntentScope};
+        let actor = ActorBinding {
+            subject_id: "owner".into(), session_id: "session".into(), audience: "bot".into(),
+            scope: IntentScope::Tenant { tenant_id: "personal".into() },
+            epochs: EpochBinding {
+                identity: "1".parse().unwrap(), session: "1".parse().unwrap(),
+                membership: Some("1".parse().unwrap()), binding: None,
+            },
+        };
+        let req = json!({"project_id":"personal","expected_version":7});
+        let bind = |v, r: &Value| access_binding(actor.clone(), "personal", v, r);
+        assert!(bind(8, &req).is_err());
+        assert!(bind(7, &json!(["personal", 7])).is_err());
+        assert!(bind(7, &json!({"project_id":"other","expected_version":7})).is_err());
+        assert!(bind(7, &json!({"project_id":"personal","expected_version":7,"rights":[]})).is_err());
+        let intent = bind(7, &req).unwrap();
+        assert_eq!(intent.action, ACCESS);
+        let digest = hash(&serde_json::to_vec(&intent).unwrap());
+        let updated = bind(8, &json!({"project_id":"personal","expected_version":8})).unwrap();
+        let changed = hash(&serde_json::to_vec(&updated).unwrap());
+        let (key, pin) = device();
+        let mut state = State::default();
+        assert!(state.require_pin(&pin).is_err());
+        state.pins.insert("personal".into(), pin.clone());
+        assert!(state.require_pin(&pin).is_ok());
+        assert!(state.require_pin(&device().1).is_err());
+        let mut transferred = pin.clone();
+        transferred.scope.ownership_epoch += 1;
+        assert!(state.require_pin(&transferred).is_err());
+        let raw = hash(&serde_json::to_vec(&req).unwrap());
+        let challenge = state.confirm("session", pin.clone(), digest, raw, 10, 300).unwrap();
+        assert_eq!(challenge["enrolling"], false);
+        let id = challenge["challenge_id"].as_str().unwrap();
+        let proof = state.prove("session", pin.clone(), digest, raw, 11, id, &sign(&key, id)).unwrap();
+        let proof = proof["proof_id"].as_str().unwrap();
+        assert!(state.take("session", &pin.scope, changed, proof, 12).is_err());
+        assert!(state.take("other", &pin.scope, digest, proof, 12).is_err());
+        state.take("session", &pin.scope, digest, proof, 12).unwrap();
+        assert!(state.take("session", &pin.scope, digest, proof, 12).is_err());
     }
 
     #[test]

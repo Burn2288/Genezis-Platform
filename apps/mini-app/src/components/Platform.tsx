@@ -241,6 +241,9 @@ const english = {
   "Передано выше": "Escalated",
   "Закрыто": "Closed",
   "Открыто повторно": "Reopened",
+  "Тарифы и ограничения": "Plans and limits",
+  "Найти клиента": "Find a customer",
+  "Обновить тарифы и лимиты": "Refresh plans and quotas",
   "Тарифы и лимиты": "Plans and quotas",
   "Действующие проекты во владении пользователя. Указаны расход и лимит каждого проекта.": "Active projects owned by this user. Usage and limits are shown per project.",
   "Нет доступных сведений о тарифах.": "No plan information available.",
@@ -490,6 +493,7 @@ export function Platform({
   const registry = context.rights.includes("registry.read");
   const audit = context.rights.includes("audit.read");
   const [overview, showOverview] = useState(false);
+  const [plansOpen, showPlans] = useState(false);
   const [directory, showDirectory] = useState(false);
   const writing = useRef(false);
   const [resources, showResources] = useState<"" | "GROUP" | "CHANNEL" | null>(null);
@@ -677,6 +681,40 @@ export function Platform({
       loading(false);
     }
   }
+  if (owner && plansOpen && !edit) {
+    if (directory) return <Directory plansFirst audit={audit}
+      support={context.support_available === true}
+      back={() => { showDirectory(false); void load(false); }} />;
+    return <section className="stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+      <button type="button" className="at-link" onClick={() => showPlans(false)}>
+        ← {t("Управление платформой")}
+      </button>
+      <h1>{t("Тарифы и ограничения")}</h1>
+      <div className="at-box stack-sm">
+        <h2>{locale === "ru" ? "Проекты клиента" : "Customer projects"}</h2>
+        <p>{locale === "ru"
+          ? "Выберите клиента, чтобы увидеть тариф, расход и лимиты каждого его действующего проекта."
+          : "Select a customer to see the plan, usage and limits for each active project they own."}</p>
+        <button type="button" disabled={busy || older || !!error} onClick={() => showDirectory(true)}>
+          {t("Найти клиента")}
+        </button>
+        {error && <p role="alert">{t(error)}</p>}
+      </div>
+      {/^subj-tg-[1-9][0-9]{0,19}$/.test(context.subject_id) && (
+        <div className="at-box stack-sm">
+          <h2>{locale === "ru" ? "Мои проекты" : "My projects"}</h2>
+          <UserPlans key={context.subject_id} subject={context.subject_id} audit={audit} autoLoad />
+        </div>
+      )}
+      <div className="at-box stack-sm">
+        <h2>{locale === "ru" ? "Ограничения по умолчанию" : "Default limits"}</h2>
+        <p>{locale === "ru"
+          ? "Откройте «Настройки платформы» и найдите «Ограничения по умолчанию». Действует меньший из лимитов платформы и тарифа."
+          : "Open Platform settings and find Default limits. The lower of the platform and plan limits applies."}</p>
+        <PlatformSettings subject={context.subject_id} owner={owner} locale={locale} />
+      </div>
+    </section>;
+  }
   if (registry && directory)
     return (
       <Directory
@@ -720,6 +758,8 @@ export function Platform({
 
       {registry && !edit && (
         <>
+          {owner && <button type="button" className="at-link" disabled={busy || older || !!error}
+            onClick={() => showPlans(true)}>{t("Тарифы и ограничения")}</button>}
           <PlatformSettings key={`PlatformSettings:${context.subject_id}`} subject={context.subject_id} owner={owner} locale={locale} />
           <button
             className="at-link"
@@ -2318,7 +2358,7 @@ function CardPlanAccess({ actor, subject, project, fixture }: {
     ownedProjectId={project} subjectId={actor} cardSubjectId={subject} permittedActions={actions} /> : null;
 }
 
-function UserPlans({ subject, audit }: { subject: string; audit: boolean }) {
+function UserPlans({ subject, audit, autoLoad }: { subject: string; audit: boolean; autoLoad?: boolean }) {
   const { t } = usePlatformText();
   const [page, set] = useState<PlanPage>();
   const home = useHome();
@@ -2357,13 +2397,16 @@ function UserPlans({ subject, audit }: { subject: string; audit: boolean }) {
       loading(false);
     }
   }
+  useEffect(() => {
+    if (autoLoad) void load(0);
+  }, [autoLoad, subject]);
   function usage(pair: number[]) {
     return Array.isArray(pair) && pair.length === 2 && pair.every((n) => Number.isSafeInteger(n) && n >= 0)
       ? pair.join(" / ") : t("нет данных");
   }
   return (
     <section className="stack-sm" aria-label={t("Тарифы и лимиты")}>
-      <button disabled={busy} onClick={() => void load(0)}>{t("Тарифы и лимиты")}</button>
+      <button disabled={busy} onClick={() => void load(0)}>{t(autoLoad ? "Обновить тарифы и лимиты" : "Тарифы и лимиты")}</button>
       {busy && <p role="status">{t("Загружаем…")}</p>}
       {error && <p role="alert">{t(error)}</p>}
       {page && <>
@@ -2377,7 +2420,7 @@ function UserPlans({ subject, audit }: { subject: string; audit: boolean }) {
             <p>{t("Ресурсы")} — {usage(plan.resources)}</p>
             <p>{t("Экспорт за сутки")} — {usage(plan.exports)}</p>
             <div className="stack-xs"><UserProjectLinks id={plan.project_id} audit={audit} /></div>
-            {actor && fixture && active === plan.project_id && !plan.default_plan &&
+            {!autoLoad && actor && fixture && active === plan.project_id && !plan.default_plan &&
               <CardPlanAccess key={JSON.stringify([session.sessionId, actor, subject, active])}
                 actor={actor} subject={subject} project={plan.project_id} fixture={fixture} />}
           </article>
@@ -2659,6 +2702,7 @@ function UserAccess({ subject }: { subject: string }) {
 }
 
 function Directory({
+  plansFirst = false,
   manageAccess,
   initial,
   support,
@@ -2671,6 +2715,7 @@ function Directory({
 }: {
   back: () => void;
   audit: boolean;
+  plansFirst?: boolean;
   manageAccess?: string;
   initial?: VerifiedUser;
   support: boolean;
@@ -2777,7 +2822,7 @@ function Directory({
         className="at-link"
         onClick={selected && !initial ? () => open(undefined) : back}
       >
-        ← {initial ? t("Назад") : selected ? t("К списку пользователей") : t("Управление платформой")}
+        ← {initial ? t("Назад") : selected ? t("К списку пользователей") : t(plansFirst ? "Тарифы и ограничения" : "Управление платформой")}
       </button>
       {selected ? (
         <section className="at-box" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -2792,11 +2837,12 @@ function Directory({
             <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
           {/^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id) &&
             <div className="stack-sm" key={selected.subject_id}>
+              {plansFirst && <UserPlans subject={selected.subject_id} audit={audit} autoLoad />}
               {manageAccess && manageAccess !== selected.subject_id && !selected.global_owner &&
                 <UserAccess subject={selected.subject_id} />}
               {support && <TicketHistory subject={selected.subject_id} />}
               {audit && <UserActions subject={selected.subject_id} />}
-              <UserPlans subject={selected.subject_id} audit={audit} />
+              {!plansFirst && <UserPlans subject={selected.subject_id} audit={audit} />}
               <LinkedResources audit={audit} subject={selected.subject_id} />
             </div>}
           <h2>{t("Участие в других проектах")}</h2>
@@ -2858,7 +2904,7 @@ function Directory({
         </section>
       ) : (
         <>
-          <h1>{t("Подтверждённые пользователи")}</h1>
+          <h1>{t(plansFirst ? "Найти клиента" : "Подтверждённые пользователи")}</h1>
           <form
             className="at-box"
             onSubmit={(e) => {
