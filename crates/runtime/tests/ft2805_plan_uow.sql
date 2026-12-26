@@ -11,6 +11,8 @@ BEGIN
     END IF;
 END $$;
 
+CREATE TABLE dev11_mfa.ft2805_observed (units integer NOT NULL CHECK (units > 0));
+
 CREATE FUNCTION dev11_mfa.ft2805_check_e2() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     prior jsonb := OLD.payload->'causal';
@@ -107,6 +109,7 @@ BEGIN
                 RAISE EXCEPTION 'FT2805_PARTIAL_OUTBOX';
             END IF;
         END LOOP;
+        INSERT INTO dev11_mfa.ft2805_observed VALUES (units);
     END LOOP;
     RETURN NULL;
 END $$;

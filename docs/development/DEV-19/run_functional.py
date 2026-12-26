@@ -128,6 +128,15 @@ def run(repo, output, schemas):
             for number in range(2, 11):
                 if ('DEV19_CRITERION_%02d=PASS' % number).encode() not in p.stdout:
                     raise ValueError('missing asserted criterion')
+            if any(schema.name == 'ft2805_plan_uow.sql' for schema in schemas):
+                observed = command('plan-committed', [
+                    'docker', 'exec', pg, 'psql', '-h', '127.0.0.1', '-U', 'postgres',
+                    '-XAt', '-v', 'ON_ERROR_STOP=1', '-c',
+                    'SELECT EXISTS(SELECT FROM dev11_mfa.ft2805_observed WHERE units = 3)'
+                ])
+                if observed.stdout.strip() != b't':
+                    raise ValueError('missing committed three-item plan')
+                result['atomic_plan'] = 'PASS'
             result.update(status='FUNCTIONAL_SCENARIOS_PASSED', criteria={str(n): 'PASS' for n in range(1, 11)})
         except Exception as error:
             result.update(status='FAILED', failed_stage=stage, failure_class=type(error).__name__)
