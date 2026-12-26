@@ -75,34 +75,72 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
        (typeof row.campaign_id === "string" && /^[a-zA-Z0-9._-]+$/.test(row.campaign_id) &&
         typeof row.revision === "number" && Number.isSafeInteger(row.revision) && row.revision > 0))) ? touches : null;
   const time = (utc: string) => new Date(utc).toLocaleString(en ? "en-GB" : "ru-RU", { timeZone: "UTC" });
-  return <section className="at-box" style={{overflowWrap:"anywhere"}}>
-    <h1>{t("Заявки и источники", "Applications and sources")}</h1>
-    <p>{name}</p>
-    <label>{t("Период", "Period")}
-      <select className="field-select" value={period} onChange={e => refresh(e.target.value as AnalyticsPeriodPreset)}>
-        {periods.map(([id, ru, english]) => <option key={id} value={id}>{t(ru, english)}</option>)}
-      </select>
-    </label>
-    <p>{time(window.from)} – {time(window.to)} UTC</p>
-    <button disabled={loading} onClick={() => refresh(period)}>{t("Обновить", "Refresh")}</button>
+  const periodName = periods.find(([id]) => id === period)![en ? 2 : 1];
+  const metric = (label: string, value: string | number) => (
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8,
+      paddingBlock: 9, borderBottom: "1px solid var(--border-subtle)" }}>
+      <dt>{label}</dt>
+      <dd style={{ margin: 0, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{value}</dd>
+    </div>
+  );
+  return <section className="at-box" style={{ overflowWrap: "anywhere", gridTemplateColumns: "minmax(0, 1fr)" }}>
+    <h1 data-route-heading="true" tabIndex={-1} style={{ margin: 0 }}>{t("Заявки и источники", "Applications and sources")}</h1>
+    <strong>{name}</strong>
+    <div className="stack-xs">
+      <label htmlFor="analytics-period">{t("Период", "Period")}</label>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8 }}>
+        <select id="analytics-period" className="field-select" style={{ minWidth: 0, minHeight: 48, width: "100%" }}
+          value={period} onChange={e => refresh(e.target.value as AnalyticsPeriodPreset)}>
+          {periods.map(([id, ru, english]) => <option key={id} value={id}>{t(ru, english)}</option>)}
+        </select>
+        <button disabled={loading} onClick={() => refresh(period)}>{t("Обновить", "Refresh")}</button>
+      </div>
+    </div>
+    <div data-testid="analytics-range" style={{ padding: 12, borderRadius: 12, background: "var(--bg-canvas)" }}>
+      <strong>{t("Диапазон", "Date range")} · UTC</strong>
+      <dl style={{ margin: 0 }}>
+        {metric(t("С", "From"), time(window.from))}
+        {metric(t("До", "Until"), time(window.to))}
+      </dl>
+    </div>
     {loading && <p role="status">{t("Загружаем статистику…", "Loading statistics…")}</p>}
     {failed && <p role="alert">{t("Не удалось проверить данные. Обновите статистику.", "Could not verify data. Refresh statistics.")}</p>}
     {snapshot?.suppressed && <p>{t("Статистика скрыта для защиты малых групп.", "Statistics hidden to protect small groups.")}</p>}
     {data && <>
-      {!data.coverage_complete && <p>{t("Данные за период неполные.", "Partial coverage for this period.")}</p>}
-      <h2>{t("Новые участники", "New members")} · {count(entries?.new_members)}</h2>
-      <p>{t("Учитывается первое подтверждённое вступление за период. Повторные входы исключены.",
-        "Counts confirmed first joins during this period, excluding reentries.")}</p>
-      <h2>{t("Оформление", "Applications")}</h2>
-      <p>{t("По первой попытке оформления за период. Решения по отправленным анкетам на конец периода.",
-        "First attempts during the period, with decisions on submitted applications at period end.")}</p>
-      <dl>
-        <dt>{t("Начали оформление", "Started")}</dt><dd>{count(data.eligible_count)}</dd>
-        <dt>{t("Заполненные анкеты", "Completed forms")}</dt><dd>{count(data.answered_count)}</dd>
-        <dt>{t("Доля завершивших", "Completion rate")}</dt><dd>{formatRatioPercent(data.answered_count, data.eligible_count) ?? missing}</dd>
-        <dt>{t("Одобрено", "Approved")}</dt><dd>{entries?.approved === null ? hidden : count(entries?.approved)}</dd>
-        <dt>{t("Отклонено", "Declined")}</dt><dd>{entries?.declined === null ? hidden : count(entries?.declined)}</dd>
-      </dl>
+      <section data-testid="analytics-results" className="stack-sm">
+        <h2 style={{ margin: 0 }}>{t("Результаты за", "Results for")} {periodName}</h2>
+        {!data.coverage_complete && <p>{t("Данные за период неполные.", "Partial coverage for this period.")}</p>}
+        <strong>{t("Новые участники", "New members")} · {count(entries?.new_members)}</strong>
+        <small>{t("Только первые подтверждённые вступления. Повторные входы исключены.",
+          "Only confirmed first joins. Reentries are excluded.")}</small>
+        <dl style={{ margin: 0 }}>
+          {metric(t("Начали оформление", "Started"), count(data.eligible_count))}
+          {metric(t("Заполненные анкеты", "Completed forms"), count(data.answered_count))}
+          {metric(t("Доля завершивших", "Completion rate"), formatRatioPercent(data.answered_count, data.eligible_count) ?? missing)}
+          {metric(t("Одобрено", "Approved"), entries?.approved === null ? hidden : count(entries?.approved))}
+          {metric(t("Отклонено", "Declined"), entries?.declined === null ? hidden : count(entries?.declined))}
+        </dl>
+        <small>{t("Доля рассчитана от числа начавших оформление за период. Решения по анкетам указаны на конец периода.",
+          "Completion is measured against first attempts in this period. Decisions are shown as of the period end.")}</small>
+      </section>
+      <h2>{t("Источники привлечения", "Acquisition sources")}</h2>
+      <p>{t("Неизвестный источник", "Unknown source")} · {data.suppressed_groups_count ? hidden : count(data.unknown_count)}</p>
+      <p>{t("Ответы разделены по версиям анкет и кампаниям.", "Answers are separated by form version and campaign.")}</p>
+      {!data.source_groups.length && !data.next_cursor &&
+        <p>{t("Нет доступных источников за этот период.", "No sources available for this period.")}</p>}
+      <ul>{data.source_groups.map((g, index) => <li key={index}>
+        {g.suppressed !== false ? hidden : <>
+          {g.choice_label || t("Без названия", "Unlabelled")} · {t("Версия", "Version")} {g.form_version}
+          {g.campaign_id && verified?.rows.some(row =>
+            row.campaign_id === g.campaign_id && row.revision === g.campaign_revision) &&
+            <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
+          {" — "}{count(g.completed_count)}
+        </>}
+      </li>)}</ul>
+      {data.next_cursor && <button disabled={loading} onClick={() => {
+        wait(true);
+        page(data.next_cursor ?? undefined);
+      }}>{t("Ещё источники", "More sources")}</button>}
       <section data-testid="campaign-touches">
         <h2>{t("Связанные рекламные кампании", "Linked campaigns")}</h2>
         <p>{t("Первое известное касание сохраняется при смене кампании. Повторный вход учитывается после подтверждённого выхода и возвращения.",
@@ -125,22 +163,6 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
             </section>;
           })}
       </section>
-      <h2>{t("Источники привлечения", "Acquisition sources")}</h2>
-      <p>{t("Неизвестный источник", "Unknown source")} · {data.suppressed_groups_count ? hidden : count(data.unknown_count)}</p>
-      <p>{t("Ответы разделены по версиям анкет и кампаниям.", "Answers are separated by form version and campaign.")}</p>
-      <ul>{data.source_groups.map((g, index) => <li key={index}>
-        {g.suppressed !== false ? hidden : <>
-          {g.choice_label || t("Без названия", "Unlabelled")} · {t("Версия", "Version")} {g.form_version}
-          {g.campaign_id && verified?.rows.some(row =>
-            row.campaign_id === g.campaign_id && row.revision === g.campaign_revision) &&
-            <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
-          {" — "}{count(g.completed_count)}
-        </>}
-      </li>)}</ul>
-      {data.next_cursor && <button disabled={loading} onClick={() => {
-        wait(true);
-        page(data.next_cursor ?? undefined);
-      }}>{t("Ещё источники", "More sources")}</button>}
     </>}
     {onBack && <button className="at-link" onClick={onBack}>{t("Назад", "Back")}</button>}
   </section>;
