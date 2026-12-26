@@ -200,7 +200,11 @@ export function CommunityPage({ project, community, application, settings }: Pro
       {!editing && <>
       {settings && ["entry.manage", "moderation.restrict", "operation.read"].some(right =>
         context.hasPermittedAction(right) && home.permitted_actions.some(a => a.command_id === right)) && (
-        <CommunityEntryPolicy project={project} community={community} />
+        <CommunityEntryPolicy project={project} community={community}
+          owner={!!(session.operatorUI && session.authenticated && subject && session.subjectId === subject &&
+            project.startsWith("ft-project-") && context.activeProject?.presentation_role === "OWNER" &&
+            context.activeProject.state === "ACTIVE" && context.activeProjectId === project &&
+            context.activeCommunityId === community)} />
       )}
       {settings && <button onClick={() => refresh(true)}>{en ? "Preview community" : "Предпросмотр сообщества"}</button>}
       {!unpublished && application && <button onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
