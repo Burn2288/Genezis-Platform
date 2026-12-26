@@ -757,15 +757,20 @@ function WarningOperations({ count, states, blockers, ru }: {
   const unavailable = ru ? "Нет проверенной записи" : "No verified record";
   return <div data-testid="warning-operations">
     <strong>{ru ? "Предупреждения участнику" : "Member warnings"}</strong>
-    {valid ? states.map((state, index) => <div key={index}>
-      {index + 1} · {typeof state === "string" && Object.prototype.hasOwnProperty.call(warningStates, state)
-        ? warningStates[state as keyof typeof warningStates][ru ? 0 : 1] : unavailable}
-      {state === "QUEUED" && Array.isArray(blockers) && blockers.length === count &&
-        blockers[index] === "WARN_DELIVERY_INTENT_MISSING" && <small role="status">
-          {ru ? " Отправка заблокирована. В задании нет разрешённого адреса и утверждённого текста."
-            : " Sending blocked. The operation has no authorized destination or approved text."}
-        </small>}
-    </div>) : <div>{unavailable}</div>}
+    {valid ? states.map((state, index) => {
+      // The server reports one combined blocker. It cannot identify a member's consent choice.
+      const blocked = state === "QUEUED" && Array.isArray(blockers) && blockers.length === count
+        && blockers[index] === "WARN_DELIVERY_INTENT_MISSING";
+      if (blocked) return <div key={index} role="status">
+        {index + 1} · {ru ? "Отправка заблокирована" : "Sending blocked"}
+        <p>{ru
+          ? "Бот не отправил предупреждение. Не подтверждена возможность написать участнику лично или нет утверждённого текста предупреждения."
+          : "The bot did not send this warning. Permission to message the member privately is unverified or the approved text is missing."}</p>
+      </div>;
+      const label = typeof state === "string" && Object.prototype.hasOwnProperty.call(warningStates, state)
+        ? warningStates[state as keyof typeof warningStates][ru ? 0 : 1] : unavailable;
+      return <div key={index}>{index + 1} · {label}</div>;
+    }) : <div>{unavailable}</div>}
     <small>{ru ? "Статус операции не подтверждает доставку участнику."
       : "Operation status does not confirm delivery to the member."}</small>
   </div>;
