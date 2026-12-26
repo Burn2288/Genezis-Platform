@@ -54,7 +54,7 @@ pub(crate) enum Tick<T> {
 
 pub(crate) fn empty(ticket: CommittedLiveMembershipPoll) -> LiveMembershipBatch {
     LiveMembershipBatch {
-        joined_at: None,
+        transition: None,
         coordinates: ticket.coordinates,
         subject: ticket.subject,
         session: ticket.session,
@@ -468,7 +468,7 @@ where
                 .map_err(|_| HELD)?
                 .ok_or(HELD)?;
             let batch = LiveMembershipBatch {
-                joined_at: super::live_join_at(&rows),
+                transition: super::live_transition(&rows),
                 coordinates: pin.clone(),
                 subject: ticket.subject,
                 session: ticket.session,

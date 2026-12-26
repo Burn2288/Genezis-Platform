@@ -1640,11 +1640,14 @@ impl DurableWorkerService {
     }
 }
 
-// Only a terminal policy decision may advance the provider offset.
+// Restricted snapshots have no rule input. Their committed observation is terminal.
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 fn terminal_membership(out: DurableWorkerOutcome) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
     match out.status.as_str() {
         "POLICY_EVALUATED" | "EVALUATION_REPLAY" => Ok(out),
+        "MEMBERSHIP_OBSERVED" if out.provider_update_id.is_some()
+            && out.inbox_event_id.as_ref().is_some_and(|id| !id.is_empty())
+            && out.audit_receipts.last().is_some_and(|id| !id.is_empty()) => Ok(out),
         _ => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
     }
 }
@@ -1656,7 +1659,11 @@ mod tests {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     #[test]
     fn ft_command_ack_requires_terminal_membership() {
-        for status in ["EVALUATION_ACTIVE", "PROVIDER_EVENT_QUARANTINED", "NO_PROVIDER_UPDATE", "OTHER"] {
+        let mut observed = live_policy_outcome("MEMBERSHIP_OBSERVED", vec!["receipt".into()], true);
+        observed.inbox_event_id = Some("event".into());
+        observed.provider_update_id = Some(7);
+        assert!(terminal_membership(observed).is_ok());
+        for status in ["EVALUATION_ACTIVE", "PROVIDER_EVENT_QUARANTINED", "NO_PROVIDER_UPDATE", "MEMBERSHIP_OBSERVED", "OTHER"] {
             assert!(matches!(
                 terminal_membership(live_policy_outcome(status, vec![], true)),
                 Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD"))
@@ -1933,6 +1940,7 @@ impl DurableWorkerService {
             "FT_NOTICE_SENT" => Ok("FT_NOTICE_SENT"),
             "FT_NOTICE_UNKNOWN" => Ok("FT_NOTICE_UNKNOWN"),
             "EVALUATION_REPLAY" => Ok("EVALUATION_REPLAY"),
+            "MEMBERSHIP_OBSERVED" => Ok("MEMBERSHIP_OBSERVED"),
             "POLICY_EVALUATED" => Ok("POLICY_EVALUATED"),
             _ => Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD")),
         }
@@ -2061,6 +2069,12 @@ impl DurableWorkerService {
                     || Some(source.update.update_id()) != update_id {
                     return Err(WorkerBridgeError::Forbidden("LIVE_POLICY_OBSERVATION_MISMATCH"));
                 }
+                consumers::require_facts(&locked.state.event_inbox,source)
+                    .map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_OBSERVATION_MISMATCH"))?;
+                #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+                if count > 0 {
+                    super::onboarding::live_membership::record(&mut locked.state, &batch, &received.event_id);
+                }
                 let (_,receipt) = self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_OBSERVATION_COMMIT").await?;
                 receipts.push(receipt);
                 let mut out=live_policy_outcome("MEMBERSHIP_OBSERVED",receipts,self.external_effects_enabled);
@@ -2071,6 +2085,10 @@ impl DurableWorkerService {
             }
             let ad=LiveRulesContext::new(&batch,&self.custody);
             let input=save_live_input(&mut locked.state,&actor,&uow,&ad,&received.event_id,&clock).map_err(map_mfa_error)?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if count > 0 {
+                super::onboarding::live_membership::record(&mut locked.state, &batch, &received.event_id);
+            }
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INPUT_COMMIT").await?;receipts.push(receipt);(input,count)
         };
         // Actual E1 (original source root + exact immutable rule/input/grant).

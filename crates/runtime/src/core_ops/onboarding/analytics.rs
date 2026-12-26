@@ -38,6 +38,8 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod touches;
+#[cfg(all(test, feature = "ft-provisioning", target_os = "linux"))]
+mod live_reentry_tests;
 
 const POPULATION_NAME: &str = "FIRST_ADMISSION_ATTEMPT_COHORT";
 const MEANING_SOURCE: &str = "FROZEN_FORM_VERSION_NO_INFERRED_MERGE";

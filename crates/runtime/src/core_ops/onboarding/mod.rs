@@ -24,6 +24,10 @@ pub mod lifecycle;
 pub mod model;
 pub mod privacy_bridge;
 pub mod reentry;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod live_scope;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod live_membership;
 pub mod source_correction;
 pub mod submit;
 pub mod touch_history;

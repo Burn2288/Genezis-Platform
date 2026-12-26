@@ -206,7 +206,7 @@ pub(crate) struct CommittedLiveMembershipPoll {
 /// Created only by this module's actual post-commit fixed provider call.
 /// No raw JSON/verified bool/credential is accepted as evidence by a constructor.
 pub(crate) struct LiveMembershipBatch {
-    joined_at: Option<i64>,
+    transition: Option<MembershipTransition>,
     coordinates: IngressCoordinates,
     subject: String,
     session: String,
@@ -298,7 +298,7 @@ impl CommittedLiveMembershipPoll {
             return Err(MfaError::Denied);
         }
         Ok(LiveMembershipBatch {
-            joined_at: live_join_at(&result),
+            transition: live_transition(&result),
             coordinates: self.coordinates,
             subject: self.subject,
             session: self.session,
@@ -308,7 +308,14 @@ impl CommittedLiveMembershipPoll {
 }
 // Keep the Telegram transition only in this authenticated batch. A stored
 // membership snapshot alone cannot distinguish a join from a role change.
-fn live_join_at(rows: &serde_json::Value) -> Option<i64> {
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct MembershipTransition {
+    entered: bool,
+    at: i64,
+    welcome: bool,
+}
+
+fn live_transition(rows: &serde_json::Value) -> Option<MembershipTransition> {
     let [row] = rows.as_array()?.as_slice() else { return None };
     let event = &row["chat_member"];
     let old = &event["old_chat_member"];
@@ -316,12 +323,23 @@ fn live_join_at(rows: &serde_json::Value) -> Option<i64> {
     let id = new["user"]["id"].as_i64()?;
     if id <= 0 || old["user"]["id"].as_i64() != Some(id)
         || new["user"]["is_bot"] != false
-        || !matches!(old["status"].as_str(), Some("left" | "kicked"))
-        || new["status"] != "member"
     {
         return None;
     }
-    event["date"].as_i64().filter(|t| *t > 0)
+    let present = |member: &serde_json::Value| match member["status"].as_str()? {
+        "creator" | "administrator" | "member" => Some(true),
+        "left" | "kicked" => Some(false),
+        "restricted" => member["is_member"].as_bool(),
+        _ => None,
+    };
+    let entered = present(new)?;
+    if present(old)? == entered { return None; }
+    Some(MembershipTransition {
+        entered,
+        at: event["date"].as_i64().filter(|t| *t > 0)?,
+        // Keep the existing, narrower welcome trigger.
+        welcome: matches!(old["status"].as_str(), Some("left" | "kicked")) && new["status"] == "member",
+    })
 }
 
 #[cfg(test)]
@@ -332,16 +350,26 @@ fn ft2012_join_requires_a_transition_for_the_same_person() {
         "old_chat_member": {"status":"left","user":{"id":42}},
         "new_chat_member": {"status":"member","user":{"id":42,"is_bot":false}}
     }}]);
-    assert_eq!(live_join_at(&rows), Some(100));
+    assert_eq!(live_transition(&rows), Some(MembershipTransition { entered: true, at: 100, welcome: true }));
     rows[0]["chat_member"]["old_chat_member"]["status"] = "administrator".into();
-    assert_eq!(live_join_at(&rows), None);
+    assert_eq!(live_transition(&rows), None);
+    rows[0]["chat_member"]["new_chat_member"]["status"] = "left".into();
+    assert_eq!(live_transition(&rows), Some(MembershipTransition { entered: false, at: 100, welcome: false }));
+    rows[0]["chat_member"]["new_chat_member"]["status"] = "member".into();
     rows[0]["chat_member"]["old_chat_member"]["status"] = "left".into();
     rows[0]["chat_member"]["old_chat_member"]["user"]["id"] = 43.into();
-    assert_eq!(live_join_at(&rows), None);
+    assert_eq!(live_transition(&rows), None);
 }
 impl LiveMembershipBatch {
     pub(crate) fn live_join_at(&self) -> Option<i64> {
-        self.joined_at
+        self.transition.filter(|t| t.welcome).map(|t| t.at)
+    }
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn confirmed_transition(&self, row: &super::model::InboxRecord) -> Option<(bool, i64)> {
+        let t = self.transition?;
+        if row.quarantined || self.coordinates != row.coordinates || self.update.as_ref() != Some(&row.update)
+            || t.at > row.received_at { return None; }
+        Some((t.entered, t.at))
     }
     pub(crate) fn is_empty(&self) -> bool {
         self.update.is_none()
