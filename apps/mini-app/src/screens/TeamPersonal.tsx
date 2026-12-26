@@ -832,9 +832,13 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
             ? "При выборе «Весь проект» права действуют на все ресурсы проекта."
             : "“Entire project” applies the selected permissions to all project resources."}</p>}
           {resourceStatus === "error" && <p role="status">{ru ? "Не удалось загрузить ресурсы. Обновите команду." : "Could not load resources. Refresh the team."}</p>}
-          {!replacement && available.includes("ticket.read") && <small>{ru
-            ? "Для исполнителя выберите «Модератор» и «Весь проект». В разделе «Поддержка» отметьте «Читать обращения», затем «Проверять обращения» и «Отвечать на обращения», если они доступны."
-            : "For a ticket handler, choose Moderator and Entire project. Under Support, select Read support tickets, then Review tickets and Reply to tickets if available."}</small>}
+          {!replacement && available.includes("ticket.read") && <small>
+            {teamInviteOptions(team, subject, "MODERATOR", "*").some(c => staffPermissions.has(c))
+              ? (ru ? "Для исполнителя выберите «Модератор» и «Весь проект». Отметьте чтение обращений, затем проверку и ответы, если доступны."
+                : "For a ticket handler, choose Moderator and Entire project. Select Read support tickets, then Review and Reply if available.")
+              : (ru ? "Одного права на чтение обращений недостаточно для доступа к очереди команды."
+                : "Read access alone does not grant access to the team’s ticket queue.")}
+          </small>}
           {[...groups].map(([task, caps], index) => (
             <details key={task} open={index === 0 || groups.size <= 2}>
               <summary style={summary}>
