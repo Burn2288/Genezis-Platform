@@ -280,7 +280,7 @@ function Roster({
   const label = (cap: string) => rights[cap]?.[locale] ?? copy.otherPermission;
   const [team, setTeam] = useState<TeamListResult & { team_activity?: TeamActivity[] }>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
-  const [resourceError, setResourceError] = useState(false);
+  const [resourceStatus, setResourceStatus] = useState<"loading" | "ready" | "error">("loading");
   const [replacement, replace] = useState<Replacement>();
   const [revoked, setRevoked] = useState(false);
   const [cancelled, setCancelled] = useState(false);
@@ -301,7 +301,7 @@ function Roster({
     setRevoked(false);
     replace(undefined);
     setResources([]);
-    setResourceError(false);
+    setResourceStatus("loading");
     const messagesAfterAccept: Notice[] = accepted ? ["accepted"] : [];
     setNotice(messagesAfterAccept);
     setByCode(false);
@@ -314,8 +314,9 @@ function Roster({
         void readResources(tenantId).then(({ result: list }) => {
           if (request !== seq.current) return;
           setResources(list.items.filter(r => r.community_id === communityId &&
-            r.state === "ACTIVE" && r.resource_id?.trim() && r.name?.trim()));
-        }).catch(() => { if (request === seq.current) setResourceError(true); });
+            r.state === "ACTIVE" && r.version > 0 && r.resource_id?.trim() && r.name?.trim()));
+          setResourceStatus("ready");
+        }).catch(() => { if (request === seq.current) setResourceStatus("error"); });
       }
       setNow(Date.now());
       return result;
@@ -568,7 +569,7 @@ function Roster({
             ? "Приглашение отправлено. Права появятся после принятия."
             : "Invitation sent. Permissions take effect after acceptance."}</p>}
           {!busy && teamInviteOptions(team, subject).length > 0 && (
-            <TeamInvite key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceError={resourceError} subject={subject} lock={value => {
+            <TeamInvite key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceStatus={resourceStatus} subject={subject} lock={value => {
               writing.current = value;
             }} sent={async () => {
               await refresh();
@@ -619,10 +620,10 @@ function Roster({
   );
 }
 
-function TeamInvite({ team, resources, resourceError, subject, lock, sent, replacement }: {
+function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, replacement }: {
   replacement?: Replacement;
   resources: ManagedResourceItem[];
-  resourceError: boolean;
+  resourceStatus: "loading" | "ready" | "error";
   team: TeamListResult;
   subject: string;
   lock: (value: boolean) => void;
@@ -722,7 +723,14 @@ function TeamInvite({ team, resources, resourceError, subject, lock, sent, repla
               {resources.map(r => <option key={r.resource_id} value={r.resource_id}>{r.name}</option>)}
             </select>
           </label>
-          {resourceError && <p role="status">{ru ? "Не удалось загрузить ресурсы. Обновите команду." : "Could not load resources. Refresh the team."}</p>}
+          {resourceStatus === "loading" && <p role="status">{ru ? "Загружаем ресурсы…" : "Loading resources…"}</p>}
+          {resourceStatus === "ready" && !resources.length && <p role="status">{ru
+            ? "Нет доступных активных ресурсов. Чтобы выбрать группу или канал, завершите подключение."
+            : "No active resources are available. Finish connecting a group or channel to select it."}</p>}
+          {(resource === "*" || (!resource && !resources.length)) && <p>{ru
+            ? "При выборе «Весь проект» права действуют на все ресурсы проекта."
+            : "“Entire project” applies the selected permissions to all project resources."}</p>}
+          {resourceStatus === "error" && <p role="status">{ru ? "Не удалось загрузить ресурсы. Обновите команду." : "Could not load resources. Refresh the team."}</p>}
           {options.map(c => (
             <label key={c}>
               <input type="checkbox" disabled={c === "capability.delegate"} checked={selected.includes(c)}
