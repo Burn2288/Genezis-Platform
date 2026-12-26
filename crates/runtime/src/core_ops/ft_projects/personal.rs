@@ -21,6 +21,27 @@ pub(super) struct Origin {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) edited_at: Option<i64>,
     activation: Option<PersonalActivation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    successor: Option<Successor>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Successor {
+    owner: String,
+    epoch: u64,
+    member: String,
+    grant: String,
+    operation: String,
+}
+
+impl Origin {
+    fn current_owner(&self) -> &String {
+        self.successor.as_ref().map_or(&self.owner, |s| &s.owner)
+    }
+    fn epoch(&self) -> u64 {
+        self.successor.as_ref().map_or(1, |s| s.epoch)
+    }
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -68,6 +89,7 @@ pub(super) fn remember_creation(
             created_at: now,
             edited_at: None,
             activation: None,
+            successor: None,
         },
     );
     Ok(())
@@ -123,16 +145,16 @@ pub(super) fn card_home<'a>(
     state: &'a MfaState, owner: &str, id: &str, audience: &str, now: i64,
 ) -> Result<&'a HomeProjectRecord> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
-    if !telegram(owner) || origin.owner != owner || origin.audience != audience
+    if !telegram(owner) || origin.current_owner() != owner || origin.audience != audience
         || origin.created_at <= 0 || origin.created_at > now || origin.session.is_empty()
         || !is_personal_project(state, id) || state.ft_projects.activated.contains_key(id)
-        || state.authority.projects.get(id).ok_or(DENIED)?.ownership_epoch != 1
+        || state.authority.projects.get(id).ok_or(DENIED)?.ownership_epoch != origin.epoch()
     {
         return Err(DENIED);
     }
     let home = owned(state, owner, id, now)?;
     match home.state {
-        HomeProjectState::Staged if origin.activation.is_none() && home.version == 1 => {}
+        HomeProjectState::Staged if origin.successor.is_none() && origin.activation.is_none() && home.version == 1 => {}
         HomeProjectState::Active => verify_active(state, id, now)?,
         _ => return Err(DENIED),
     }
@@ -141,14 +163,14 @@ pub(super) fn card_home<'a>(
 
 pub(super) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
-    if origin.owner != owner || origin.audience != audience || !telegram(owner) {
+    if origin.current_owner() != owner || origin.audience != audience || !telegram(owner) {
         return Err(DENIED);
     }
     verify_active(state, id, now)
 }
 
 pub(crate) fn editor_owner(state: &MfaState, owner: &str, id: &str) -> bool {
-    state.ft_projects.personal.get(id).is_some_and(|origin| origin.owner == owner)
+    state.ft_projects.personal.get(id).is_some_and(|origin| origin.current_owner() == owner)
 }
 
 pub(crate) fn editor_allowed(state: &MfaState, owner: &str, id: &str, now: i64) -> bool {
@@ -189,36 +211,50 @@ pub(super) fn ensure_editor(state: &mut MfaState, owner: &str, id: &str, now: i6
 
 fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
-    let owner = &origin.owner;
+    let owner = origin.current_owner();
     let act = origin.activation.as_ref().ok_or(DENIED)?;
+    let (member_id, grant_id) = if let Some(next) = &origin.successor {
+        let op = state.management_ops.operations.get(&next.operation).ok_or(DENIED)?;
+        if next.epoch <= 1 || op.tenant_id != id || op.actor_subject_id != *owner
+            || op.command_id != "CR-12.owner.transfer.accept.v1" || op.state != "SUCCEEDED"
+            || op.operation_id != next.operation || op.created_at_secs > now
+            || !state.management_ops.owner_transfers.values().any(|t|
+                t.completed_for(id, owner, next.epoch, &next.operation))
+        {
+            return Err(DENIED);
+        }
+        (&next.member, &next.grant)
+    } else {
+        (&act.member_id, &act.grant_id)
+    };
     let home = owned(state, owner, id, now)?;
     let team = state.project_team.projects.get(id).ok_or(DENIED)?;
     let member = state.authority.membership(id, owner).ok_or(DENIED)?;
     let local = state
         .project_team
         .members
-        .get(&act.member_id)
+        .get(member_id)
         .ok_or(DENIED)?;
-    let grant = state.authority.grants.get(&act.grant_id).ok_or(DENIED)?;
+    let grant = state.authority.grants.get(grant_id).ok_or(DENIED)?;
     let audit = state
         .management_ops
         .operations
         .get(&act.operation_id)
         .ok_or(DENIED)?;
     if home.state != HomeProjectState::Active
-        || state.authority.projects[id].ownership_epoch != 1
+        || state.authority.projects[id].ownership_epoch != origin.epoch()
         || team.id != id
         || team.status != TeamStatus::Active
-        || team.ownership_epoch != 1
+        || team.ownership_epoch != origin.epoch()
         || team.owner_subject_id.as_deref() != Some(owner.as_str())
-        || team.candidate_owner_subject_id != *owner
+        || team.candidate_owner_subject_id != origin.owner
         || team.audience != origin.audience
         || team.bootstrap_session_id != origin.session
         || !team.nomination_id.is_empty()
         || team.activated_at != Some(act.activated_at)
         || act.activated_at > now
         || act.activated_at < origin.created_at
-        || member.id != act.member_id
+        || member.id != *member_id
         || member.role != Role::Owner
         || member.status != Status::Active
         || local.id != member.id
@@ -227,7 +263,7 @@ fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
         || local.role != Role::Owner
         || local.status != MemberStatus::Active
         || local.epoch != member.epoch
-        || grant.id != act.grant_id
+        || grant.id != *grant_id
         || grant.subject_id != *owner
         || grant.issuer_subject_id != *owner
         || grant.parent_grant_id.is_some()
@@ -235,7 +271,7 @@ fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
         || !grant.actions.contains(&Action::ProjectRead)
         || audit.operation_id != act.operation_id
         || audit.tenant_id != id
-        || audit.actor_subject_id != *owner
+        || audit.actor_subject_id != origin.owner
         || audit.command_id != "FT.projects.activate.v1"
         || audit.state != "SUCCEEDED"
     {
@@ -243,6 +279,103 @@ fn verify_active(state: &MfaState, id: &str, now: i64) -> Result<()> {
     }
     state.authority.validate().map_err(|_| DENIED)?;
     policy::current_grant(&state.authority, grant, now).map_err(|_| DENIED)
+}
+
+// Move only the explicit first-activation privileges that are still present.
+// Never copy unrelated member permissions or recreate a revoked capability.
+fn owner_capabilities(state: &mut MfaState, id: &str, owner: &str, previous: Option<&str>) {
+    macro_rules! move_caps {
+        ($area:ident, $caps:expr) => {
+            for cap in $caps {
+                if let Some(old) = previous {
+                    if !state.$area.has_capability(id, old, cap) { continue; }
+                    state.$area.revoke_capability(id, old, cap);
+                }
+                state.$area.grant_capabilities(id, owner, &[cap]);
+            }
+        };
+    }
+    // Explicit grants only on first activation. Reopening must preserve revocations.
+    use crate::core_ops::migration::model::MigrationCapability;
+    use crate::core_ops::portal::model::PortalCapability;
+    use crate::core_ops::spaces::model::SpaceCapability;
+    // The existing TicketRead grant also requires both project queue capabilities.
+    // No global staff role or rights over another project are created here.
+    move_caps!(portal, [
+        PortalCapability::PortalPlanRead,
+        PortalCapability::PortalSupportRead,
+        PortalCapability::PortalSupportTeam,
+    ]);
+    // The queue checks the current owner and active membership again on override.
+    // Invitations do not inherit these first-activation capabilities.
+    move_caps!(access_queue, ["access.read", "request.decide", "request.override"]);
+    move_caps!(spaces, [
+        SpaceCapability::SpaceList,
+        SpaceCapability::GrantRead,
+        SpaceCapability::AccessManage,
+        SpaceCapability::CommunityInitialSpacesRead,
+        SpaceCapability::CommunityInitialSpacesPublish,
+    ]);
+    use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+    move_caps!(rule_editor, [
+        Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
+        Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
+    ]);
+    move_caps!(migration, [MigrationCapability::MigrationRead, MigrationCapability::MigrationManage]);
+}
+
+// Called on the transaction-local candidate only after domain rotation.
+// Keep the creator, bootstrap session and activation audit immutable.
+pub(crate) fn finish_transfer(
+    state: &mut MfaState, id: &str, old: &str, new: &str, operation: &str, now: i64,
+) -> Result<()> {
+    use crate::core_ops::onboarding::model::{self, OnboardingCapability as Cap};
+    let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
+    let p = state.authority.projects.get(id).ok_or(DENIED)?;
+    let epoch = p.ownership_epoch;
+    if origin.current_owner() != old || old == new || !telegram(new)
+        || p.owner_subject_id != new || origin.epoch().checked_add(1) != Some(epoch)
+        || state.ft_projects.activated.contains_key(id)
+    {
+        return Err(DENIED);
+    }
+    let member = state.authority.membership(id, new).ok_or(DENIED)?;
+    let mut grants = state.authority.grants.values().filter(|g|
+        matches!(&g.scope, Scope::Project { project_id } if project_id == id)
+        && g.subject_id == new && g.issuer_subject_id == new && g.parent_grant_id.is_none()
+        && g.ownership_epoch == epoch && g.status == Status::Active);
+    let successor = Successor {
+        owner: new.into(), epoch, operation: operation.into(), member: member.id.clone(),
+        grant: grants.next().ok_or(DENIED)?.id.clone(),
+    };
+    if grants.next().is_some() { return Err(DENIED); }
+    let old_ws = state.ft_projects.owners.get_mut(old).ok_or(DENIED)?;
+    let mut progress = old_ws.progress.remove(id).ok_or(DENIED)?;
+    if progress.ownership_epoch != origin.epoch() { return Err(DENIED); }
+    if old_ws.selected.as_deref() == Some(id) { old_ws.selected = None; }
+    old_ws.version = old_ws.version.checked_add(1).ok_or(CONFLICT)?;
+    progress.ownership_epoch = epoch;
+    // A binding at the old epoch never authenticates a successor.
+    if progress.binding_id.is_some() {
+        progress.binding_id = None;
+        progress.step = Step::Bot;
+    }
+    let home = state.ux_home.projects.get(id).ok_or(DENIED)?;
+    validate_links(state, home, &progress)?;
+    let cid = home.community_id.clone();
+    let new_ws = state.ft_projects.owners.entry(new.into()).or_default();
+    if new_ws.progress.insert(id.into(), progress).is_some() { return Err(DENIED); }
+    new_ws.version = new_ws.version.checked_add(1).ok_or(CONFLICT)?;
+    state.ft_projects.sessions.retain(|_, link| link.project != id);
+    state.ft_projects.personal.get_mut(id).ok_or(DENIED)?.successor = Some(successor);
+    owner_capabilities(state, id, new, Some(old));
+    for cap in [Cap::FormDraft, Cap::FormPreview, Cap::FormConfigure, Cap::FormPublish, Cap::SourceAggregateRead] {
+        if model::has_capability(&state.onboarding, old, id, &cid, cap) {
+            model::revoke_capability(&mut state.onboarding, id, &cid, old, cap);
+            model::grant_capabilities(&mut state.onboarding, id, &cid, new, &[cap]);
+        }
+    }
+    verify_active(state, id, now)
 }
 
 fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<()> {
@@ -377,35 +510,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     let home = state.ux_home.projects.get_mut(id).ok_or(DENIED)?;
     home.state = HomeProjectState::Active;
     home.version = 2;
-    // Explicit grants only on first activation. Reopening must preserve revocations.
-    use crate::core_ops::migration::model::MigrationCapability;
-    use crate::core_ops::portal::model::PortalCapability;
-    use crate::core_ops::spaces::model::SpaceCapability;
-    // The existing TicketRead grant also requires both project queue capabilities.
-    // No global staff role or rights over another project are created here.
-    state.portal.grant_capabilities(id, owner, &[
-        PortalCapability::PortalPlanRead,
-        PortalCapability::PortalSupportRead,
-        PortalCapability::PortalSupportTeam,
-    ]);
-    // The queue checks the current owner and active membership again on override.
-    // Invitations do not inherit these first-activation capabilities.
-    state.access_queue.grant_capabilities(id, owner, &["access.read", "request.decide", "request.override"]);
-    state.spaces.grant_capabilities(id, owner, &[
-        SpaceCapability::SpaceList,
-        SpaceCapability::GrantRead,
-        SpaceCapability::AccessManage,
-        SpaceCapability::CommunityInitialSpacesRead,
-        SpaceCapability::CommunityInitialSpacesPublish,
-    ]);
-    use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
-    state.rule_editor.grant_capabilities(id, owner, &[
-        Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
-        Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
-    ]);
-    state.migration.grant_capabilities(
-        id, owner, &[MigrationCapability::MigrationRead, MigrationCapability::MigrationManage],
-    );
+    owner_capabilities(state, id, owner, None);
     state.management_ops.operations.insert(
         op.clone(),
         OperationLogRecord {
@@ -465,7 +570,7 @@ pub(crate) fn activate_personal(
     let id = project_id;
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     if !telegram(owner)
-        || origin.owner != owner
+        || origin.current_owner() != owner
         || origin.created_at > now
         || origin.created_at <= 0
         || origin.session.is_empty()
