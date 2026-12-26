@@ -119,6 +119,65 @@ fn list(state: &MfaState, subject: &str, audience: &str, now: i64) -> Value {
     json!({"communities":communities})
 }
 
+fn accepted_scope(
+    state: &MfaState,
+    subject: &str,
+    audience: &str,
+    project: &str,
+    now: i64,
+) -> Result<Scope> {
+    let saved = state
+        .ft_projects
+        .applicants
+        .accepted
+        .get(subject)
+        .and_then(|m| m.get(project))
+        .ok_or(DENIED)?;
+    let current = scope(state, project, audience, now)?;
+    if &current != saved {
+        return Err(DENIED);
+    }
+    Ok(current)
+}
+
+pub(super) fn ticket_scope(
+    state: &MfaState,
+    subject: &str,
+    audience: &str,
+    project: &str,
+    now: i64,
+) -> Result<String> {
+    use crate::authority::{
+        model::{Action, Scope as GrantScope, Status},
+        policy,
+    };
+    let current = accepted_scope(state, subject, audience, project, now)?;
+    state
+        .platform_restrictions
+        .check_entry(subject)
+        .map_err(|_| DENIED)?;
+    let member = state.authority.membership(project, subject).ok_or(DENIED)?;
+    if member.status != Status::Active
+        || member.project_id != project
+        || member.subject_id != subject
+        || current.owner == subject
+    {
+        return Err(DENIED);
+    }
+    policy::authorize_member(
+        &state.authority,
+        subject,
+        member.role,
+        Action::TicketSelf,
+        &GrantScope::Project {
+            project_id: project.into(),
+        },
+        now,
+    )
+    .map_err(|_| DENIED)?;
+    Ok(current.community)
+}
+
 pub(super) fn dispatch(
     state: &mut MfaState,
     subject: &str,
@@ -171,17 +230,7 @@ pub(super) fn dispatch(
             command,
             request,
         } => {
-            let saved = state
-                .ft_projects
-                .applicants
-                .accepted
-                .get(subject)
-                .and_then(|m| m.get(&project_id))
-                .ok_or(DENIED)?;
-            let current = scope(state, &project_id, audience, now)?;
-            if &current != saved {
-                return Err(DENIED);
-            }
+            let current = accepted_scope(state, subject, audience, &project_id, now)?;
             let value = crate::core_ops::onboarding::lifecycle::applicant_action(
                 state,
                 subject,
@@ -201,6 +250,29 @@ pub(super) fn dispatch(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn member_ticket_cannot_supply_a_subject_or_bypass_the_uow() {
+        let mut req = json!({"op":"member_ticket", "project_id":"ft-project-1",
+            "command":"CR-11.ticket.list.v1", "request":{}});
+        let cmd = serde_json::from_value::<Command>(req.clone()).unwrap();
+        let mut state = MfaState::default();
+        let before = serde_json::to_vec(&state).unwrap();
+        assert_eq!(
+            dispatch(&mut state, "subj-tg-1", "bot", 100, cmd),
+            Err(INVALID)
+        );
+        assert_eq!(
+            ticket_scope(&state, "subj-tg-1", "bot", "ft-project-1", 100),
+            Err(DENIED)
+        );
+        assert_eq!(serde_json::to_vec(&state).unwrap(), before);
+        for field in ["subject_id", "community_id", "actor", "session_id"] {
+            req[field] = json!("foreign");
+            assert!(serde_json::from_value::<Command>(req.clone()).is_err());
+            req.as_object_mut().unwrap().remove(field);
+        }
+    }
 
     #[test]
     fn recipient_expiry_replacement_and_hash_only_storage() {

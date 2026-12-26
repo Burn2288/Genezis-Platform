@@ -2,7 +2,7 @@
  * DEV-31 S3 Bilingual (RU / EN) Spaces, Interests, Starter Policy & Grants Copy.
  *
  * Strictly zero untranslated keys, zero mixed-language leakage, and honest
- * separation between local AccessGrant state and Telegram observation.
+ * separation between local AccessGrant state and Telegram membership.
  */
 import type { Locale } from "./index";
 
@@ -132,7 +132,7 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
   ru: {
     title: "Пространства и доступ",
     subtitle:
-      "Каталог разделов приложения, приватных чатов, каналов и навигации по топикам форума. Локальный грант доступа отображается отдельно от наблюдения Telegram.",
+      "Выберите интересы и найдите подходящие разделы, чаты и каналы. Доступ в приложении не подтверждает участие в Telegram.",
     refreshBtn: "Обновить",
     goOnboardingBtn: "Статус анкеты",
     goQueueBtn: "Очередь решений",
@@ -191,13 +191,13 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
       emptyFilteredBody:
         "По выбранному типу или поисковому запросу нет подходящих пространств.",
       emptyAllBody: "В этом сообществе пока нет опубликованных пространств.",
-      aclScopeLabel: "Область ACL",
+      aclScopeLabel: "Область доступа",
       starterBadge: "Стартовый пакет",
       recommendedBadge: "Рекомендовано по интересам",
-      grantStateLabel: "Локальный грант",
-      observationLabel: "Наблюдение Telegram",
+      grantStateLabel: "Доступ внутри приложения",
+      observationLabel: "Участие в Telegram",
       localNotPresentHint:
-        "Локальный грант «Выдан» не означает подтверждённое присутствие в Telegram — наблюдение отслеживается отдельно.",
+        "Доступ в приложении не подтверждает участие в Telegram.",
       pendingRequestBadge: "Заявка на проверке",
       requestBtn: "Запросить доступ",
       requestingBtn: "Отправляем заявку…",
@@ -207,21 +207,21 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
       openOnboardingLink: "Открыть статус анкеты",
       topicNavTitle: "Навигация по топику форума",
       topicNavNotice:
-        "Только навигация: топик форума не предоставляет отдельный приватный ACL на чтение и не выдаётся как грант.",
+        "Доступ к теме зависит от участия в группе. Отдельно запросить его нельзя.",
       topicParentLabel: "Родительская группа",
       topicThreadLabel: "ID ветки топика",
-      topicLinkLabel: "Навигационная ссылка",
+      topicLinkLabel: "Открыть тему",
       grantStates: {
-        NONE: "Нет гранта",
+        NONE: "Доступ пока не выдан",
         PENDING: "Ожидает решения",
-        GRANTED: "Выдан",
-        EXPIRED: "Истёк",
-        REVOKED: "Отозван",
+        GRANTED: "Доступ выдан",
+        EXPIRED: "Срок доступа истёк",
+        REVOKED: "Доступ отозван",
       },
       observationStates: {
-        PRESENT: "Присутствует в Telegram",
-        ABSENT: "Отсутствует в Telegram",
-        UNKNOWN: "Наблюдение неизвестно",
+        PRESENT: "Участие в Telegram подтверждено",
+        ABSENT: "Участие в Telegram отсутствует",
+        UNKNOWN: "Участие в Telegram не подтверждено",
       },
       aclScopes: {
         APP_ACL: "Доступ внутри приложения",
@@ -244,7 +244,7 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
     },
     grantFeedback: {
       granted:
-        "Грант доступа выдан и поставлен в очередь синхронизации. Наблюдение Telegram обновляется отдельно.",
+        "Доступ выдан. Синхронизация поставлена в очередь.",
       revoked: "Грант доступа отозван; создана операция синхронизации.",
       expired: "Грант доступа переведён в статус «Истёк»; создана операция синхронизации.",
       sanctionOrStateBlocked:
@@ -271,7 +271,7 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
   en: {
     title: "Spaces & Access",
     subtitle:
-      "Browse app sections, private chats, channels, and forum topic navigation. Local access grants are tracked separately from Telegram observation.",
+      "Choose your interests and explore sections, chats and channels. In-app access does not confirm Telegram membership.",
     refreshBtn: "Refresh",
     goOnboardingBtn: "Onboarding status",
     goQueueBtn: "Decision queue",
@@ -330,11 +330,11 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
       emptyFilteredBody:
         "No spaces match the selected kind or search query.",
       emptyAllBody: "No spaces are published in this community yet.",
-      aclScopeLabel: "ACL scope",
+      aclScopeLabel: "Access scope",
       starterBadge: "Starter package",
       recommendedBadge: "Recommended by interests",
-      grantStateLabel: "Local grant",
-      observationLabel: "Telegram observation",
+      grantStateLabel: "In-app access",
+      observationLabel: "Telegram membership",
       localNotPresentHint:
         "A local Granted state does not imply confirmed Telegram presence — observation is tracked independently.",
       pendingRequestBadge: "Request pending",
@@ -346,21 +346,21 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
       openOnboardingLink: "Open onboarding status",
       topicNavTitle: "Forum topic navigation",
       topicNavNotice:
-        "Navigation only: a forum topic never grants separate private reading ACL and cannot be issued as an access grant.",
+        "Access to the topic depends on group membership. You cannot request it separately.",
       topicParentLabel: "Parent group",
       topicThreadLabel: "Topic thread ID",
-      topicLinkLabel: "Navigation link",
+      topicLinkLabel: "Open topic",
       grantStates: {
-        NONE: "No grant",
+        NONE: "Access not yet granted",
         PENDING: "Pending review",
         GRANTED: "Granted",
         EXPIRED: "Expired",
         REVOKED: "Revoked",
       },
       observationStates: {
-        PRESENT: "Present in Telegram",
-        ABSENT: "Absent in Telegram",
-        UNKNOWN: "Observation unknown",
+        PRESENT: "Telegram membership confirmed",
+        ABSENT: "Telegram membership absent",
+        UNKNOWN: "Telegram membership unconfirmed",
       },
       aclScopes: {
         APP_ACL: "In-app access control",
@@ -383,7 +383,7 @@ export const SPACES_COPY: Record<Locale, SpacesCopy> = {
     },
     grantFeedback: {
       granted:
-        "Access grant issued and synchronization queued. Telegram observation is tracked separately.",
+        "Access granted. Synchronization queued.",
       revoked: "Access grant revoked; linked synchronization operation queued.",
       expired: "Access grant marked expired; linked synchronization operation queued.",
       sanctionOrStateBlocked:

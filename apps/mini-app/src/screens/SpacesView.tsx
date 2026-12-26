@@ -39,7 +39,6 @@ import type { ApiError } from "../api/types";
 import { useI18n } from "../i18n";
 import {
   SPACES_COPY,
-  formatAclScopeLabel,
   formatInterestTagLabel,
   formatSpaceKindLabel,
 } from "../i18n/spacesCopy";
@@ -91,6 +90,10 @@ function observationTone(state: SpaceObservationState | string): StatusTone {
     default:
       return "warn";
   }
+}
+
+function tracksMembership(kind?: SpaceKind) {
+  return kind === "PRIVATE_CHAT" || kind === "CHANNEL";
 }
 
 function kindBadgeTone(kind: SpaceKind | string): StatusTone {
@@ -681,7 +684,9 @@ function ScopedSpaces({
                 </div>
                 <p className="text-xs text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
                   {copy.pinnedStarterSpacesLabel}:{" "}
-                  {pinnedStarter.granted_resource_ids.join(", ") || "—"}
+                  {pinnedStarter.granted_resource_ids.map(id =>
+                    projection.spaces.find(space => space.resource_id === id)?.name ?? "—"
+                  ).join(", ") || "—"}
                 </p>
               </div>
             )}
@@ -978,6 +983,9 @@ function ScopedSpaces({
                 >
                   {visibleSpaces.map((space) => {
                     const isTopic = space.navigation_only || space.kind === "FORUM_TOPIC";
+                    const parentName = isTopic && space.parent_resource_id
+                      ? projection.spaces.find(item => item.resource_id === space.parent_resource_id)?.name
+                      : undefined;
                     const displayGrantState: SpaceCatalogGrantState =
                       space.effective_grant_state ?? space.grant_state;
                     const action = accessAction(space);
@@ -1022,11 +1030,6 @@ function ScopedSpaces({
                           </p>
                         )}
 
-                        <p className="text-xs text-muted" style={{ margin: 0 }}>
-                          <strong>{copy.catalog.aclScopeLabel}:</strong>{" "}
-                          {formatAclScopeLabel(space.acl_scope, copy)}
-                        </p>
-
                         {/* Starter / Recommended badges */}
                         <div className="row-wrap" style={{ gap: "6px" }}>
                           {space.starter_included && (
@@ -1063,29 +1066,27 @@ function ScopedSpaces({
                           </div>
                         )}
 
-                        {/* Separate Local Grant vs Telegram Observation */}
-                        <div className="row-wrap" style={{ gap: "6px" }}>
-                          <StatusBadge
-                            tone={grantStateTone(displayGrantState)}
-                            label={`${copy.catalog.grantStateLabel}: ${copy.catalog.grantStates[displayGrantState]}`}
-                            testId={`space-grant-state-${space.resource_id}`}
-                          />
-                          <StatusBadge
-                            tone={observationTone(space.observation_state)}
-                            label={`${copy.catalog.observationLabel}: ${copy.catalog.observationStates[space.observation_state]}`}
-                            testId={`space-observation-state-${space.resource_id}`}
-                          />
-                        </div>
-
-                        {displayGrantState === "GRANTED" &&
-                          space.observation_state !== "PRESENT" && (
-                            <p
-                              className="text-xs text-muted"
-                              style={{ margin: 0, overflowWrap: "anywhere" }}
-                            >
-                              {copy.catalog.localNotPresentHint}
-                            </p>
-                          )}
+                        {!isTopic && (
+                          <div className="stack-xs">
+                            <strong className="text-sm">{copy.catalog.grantStateLabel}</strong>
+                            <div className="row-wrap" style={{ gap: "6px" }}>
+                              <StatusBadge
+                                tone={grantStateTone(displayGrantState)}
+                                label={copy.catalog.grantStates[displayGrantState]}
+                                testId={`space-grant-state-${space.resource_id}`}
+                              />
+                            </div>
+                            {tracksMembership(space.kind) && (
+                              <div className="row-wrap" style={{ gap: "6px" }}>
+                                <StatusBadge
+                                  tone={observationTone(space.observation_state)}
+                                  label={copy.catalog.observationStates[space.observation_state]}
+                                  testId={`space-observation-state-${space.resource_id}`}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {/* ForumTopic navigation-only panel (NEVER private ACL / NEVER grantable) */}
                         {isTopic && (
@@ -1104,24 +1105,15 @@ function ScopedSpaces({
                             <p className="text-xs text-muted" style={{ margin: 0 }}>
                               {copy.catalog.topicNavNotice}
                             </p>
-                            {space.parent_resource_id && (
-                              <p
-                                className="text-xs text-muted mono-id"
-                                style={{ margin: 0, overflowWrap: "anywhere" }}
-                              >
-                                {copy.catalog.topicParentLabel}: {space.parent_resource_id}
-                                {space.topic_thread_id !== null
-                                  ? ` · ${copy.catalog.topicThreadLabel}: #${space.topic_thread_id}`
-                                  : ""}
+                            {parentName && (
+                              <p className="text-xs text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
+                                {copy.catalog.topicParentLabel}: {parentName}
                               </p>
                             )}
-                            {space.topic_link && (
-                              <p
-                                className="text-xs mono-id"
-                                style={{ margin: 0, overflowWrap: "anywhere" }}
-                              >
-                                {copy.catalog.topicLinkLabel}: {space.topic_link}
-                              </p>
+                            {space.topic_link && /^https:\/\/t\.me\//i.test(space.topic_link) && (
+                              <a href={space.topic_link} target="_blank" rel="noopener noreferrer">
+                                {copy.catalog.topicLinkLabel}
+                              </a>
                             )}
                           </div>
                         )}
@@ -1229,7 +1221,8 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
   const grants = projection.permitted_actions.includes("grant.read") ? projection.active_assignments : null;
   const reviews = projection.additional_reviews;
   const spaces = projection.spaces.filter(s => !s.navigation_only && s.kind !== "FORUM_TOPIC");
-  const name = (id: string) => spaces.find(s => s.resource_id === id)?.name;
+  const findSpace = (id: string) => spaces.find(s => s.resource_id === id);
+  const name = (id: string) => findSpace(id)?.name;
   const person = (id: string) => /^subj-tg-[1-9]\d*$/.test(id) ? "Telegram № " + id.slice(8) : id;
   const labels = {
     grant: ru ? "Выдать доступ" : "Grant access",
@@ -1336,9 +1329,8 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
       <h3>{ru ? "Действующие назначения" : "Active assignments"} · {grants.length}</h3>
       {grants.map(row => <article key={row.grant_id}>
         <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
-        <p>{row.observation_state === "PRESENT" ? (ru ? "Присутствие подтверждено" : "Presence confirmed")
-          : row.observation_state === "ABSENT" ? (ru ? "Участник отсутствует" : "Participant absent")
-          : (ru ? "Нет подтверждения присутствия" : "Presence unconfirmed")}</p>
+        {tracksMembership(findSpace(row.resource_id)?.kind) &&
+          <p>{SPACES_COPY[ru ? "ru" : "en"].catalog.observationStates[row.observation_state]}</p>}
         {manage && <div>{button({ kind: "revoke", row })}{button({ kind: "expire", row })}</div>}
       </article>)}
     </>}
