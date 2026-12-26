@@ -935,7 +935,7 @@ function ConnectionStep({
               <br />
               {en
                 ? "Paste the token only in the field below and select Request confirmation. Never send it in chat."
-                : "Вставьте токен только в поле ниже и нажмите «Запросить подтверждение». Не отправляйте токен в чат."}
+                : "Вставьте токен только в поле ниже и нажмите «Запросить подтверждение». Не отправляйте токен в чат."}{" "}
             </>
           )}
           {action === "resource.register" && (
