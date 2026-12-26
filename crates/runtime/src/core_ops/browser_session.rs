@@ -2938,6 +2938,7 @@ impl BrowserSessionService {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     async fn personal_workspace(
         &self, child_id: &str, body: &[u8], meta: &BrowserRequestMeta, corr: &str,
+        worker: Option<&super::worker_bridge::DurableWorkerService>,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         use BrowserSessionError as E;
         verify_browser_origin_and_csrf(meta, true)?;
@@ -3011,6 +3012,61 @@ impl BrowserSessionService {
             #[derive(serde::Deserialize)]
             struct Selector { op: String }
             if let Ok(Selector { op }) = serde_json::from_slice(body) {
+                if op == "recheck_lift" {
+                    use super::worker_bridge::restrictions;
+                    use crate::authority::{model::{Action, Scope}, policy};
+                    #[derive(serde::Deserialize)]
+                    struct Target { project_id: String, resource_id: String, operation_id: String }
+                    let request: Target = serde_json::from_slice(body)
+                        .map_err(|_| E::InvalidRequest("FT_COMMAND_INVALID"))?;
+                    if self.environment != "pilot" || !self.ft_operator_profile()?
+                        || session.telegram_user_id.is_none() || session.purpose != "STANDARD"
+                    {
+                        return Err(E::Forbidden("FT_COMMAND_DENIED"));
+                    }
+                    let worker = worker.filter(|w| w.allows_live_restrictions())
+                        .ok_or(E::Unavailable("FT_WORKER_UNAVAILABLE"))?;
+                    let ports = self.live_management.as_ref()
+                        .ok_or(E::Unavailable("LIVE_MANAGEMENT_PORTS_UNAVAILABLE"))?;
+                    let actor = self.ft_scoped_actor(&mut uow, &session.session_id, &session.access_token_hash).await?;
+                    let mut locked = mfa_store::lock_op(&mut uow).await.map_err(|_| E::Unavailable("MFA_LOCK_FAILED"))?;
+                    let clock = uow.db_utc().await.map_err(|_| E::Unavailable("DB_CLOCK_FAILED"))?;
+                    if actor.tenant_id() != Some(request.project_id.as_str()) || actor.subject_id() != session.subject_id
+                        || !super::ft_projects::is_personal_project(&locked.state, &request.project_id)
+                    {
+                        return Err(E::Forbidden("FT_COMMAND_DENIED"));
+                    }
+                    self.check_ft_module(&locked.state.platform_settings, "CR-08.restriction.lift.v1")?;
+                    let scope = Scope::Resource { project_id: request.project_id, resource_id: request.resource_id };
+                    policy::authorize(&locked.state.authority, &actor, &uow, Action::ModerationRestrict, &scope, clock.value())
+                        .map_err(|_| E::Forbidden("FT_COMMAND_DENIED"))?;
+                    let (result, mutated) = super::entry::lift_recheck::prepare(
+                        &mut locked.state, actor.subject_id(), clock.value().timestamp(), body,
+                    ).map_err(|code| match code {
+                        "FT_COMMAND_INVALID" => E::InvalidRequest(code),
+                        "FT_COMMAND_CONFLICT" => E::VersionConflict(code),
+                        _ => E::Forbidden("FT_COMMAND_DENIED"),
+                    })?;
+                    if mutated {
+                        let id = result.get("operation_id").and_then(Value::as_str)
+                            .ok_or(E::InvalidState("RESTRICTION_OPERATION_MISSING"))?;
+                        let target = restrictions::resolve_target(&locked.state, &actor, &uow, &clock, id)
+                            .map_err(|e| E::Forbidden(e.code()))?;
+                        restrictions::validate_recheck(&locked.state, &request.operation_id, &target)
+                            .map_err(|e| E::Forbidden(e.code()))?;
+                        let work = restrictions::enqueue(&mut locked.state, &actor, &uow, &clock, &ports.custody, target)
+                            .map_err(|e| E::Forbidden(e.code()))?;
+                        let (completion, _) = mfa_store::write_op(
+                            &mut uow, locked, "ft.restriction.recheck.v1", fresh_id("ft-recheck")?, actor.session_id(),
+                        ).await.map_err(|_| E::Unavailable("MFA_WRITE_FAILED"))?;
+                        let commit = uow.commit_mfa(completion).await.map_err(|_| E::Unavailable("ENTRY_COMMIT_FAILED"))?;
+                        // A handoff failure leaves a durable operation, never a new permission write.
+                        let _ = work.run_after_commit(worker, &commit, raw).await;
+                    } else {
+                        let _ = uow.rollback().await;
+                    }
+                    return Ok(BrowserHttpOutcome::ok(json!({"result":result,"correlation_id":corr})));
+                }
                 let operation = match op.as_str() {
                     "factor_list" => Some("ft.factor.list.v1"),
                     "factor_apply" => Some("ft.factor.apply.v1"),
@@ -3213,7 +3269,7 @@ impl BrowserSessionService {
         }
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if matches!(child_id, "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") {
-            return self.personal_workspace(child_id, body, meta, &corr).await.unwrap_or_else(|e| e.to_outcome(&corr));
+            return self.personal_workspace(child_id, body, meta, &corr, worker).await.unwrap_or_else(|e| e.to_outcome(&corr));
         }
         if self.environment != "synthetic"
             && matches!(

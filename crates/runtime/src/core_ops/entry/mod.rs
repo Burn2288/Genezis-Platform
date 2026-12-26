@@ -12,6 +12,8 @@
 
 pub mod fallback;
 pub mod flexible;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod lift_recheck;
 pub mod guard;
 pub mod model;
 pub mod operations;

@@ -77,6 +77,9 @@ def check(browser):
                                     restriction_id="expired", operation_id="old-lift",
                                     expected_version=2, idempotency_key=key)
                 rechecks.append(body)
+                expired = next(record for record in records if record["id"] == body["restriction_id"])
+                assert expired["lift_operation_id"] == body["operation_id"]
+                expired.update(lift_operation_id="lift-read", updated_at=NOW)
                 return route.fulfill(json=dict(correlation_id="fixture", result=dict(
                     operation_id="lift-read", restriction_id="expired", version=2)))
             assert body == dict(**TARGET, op="list")
