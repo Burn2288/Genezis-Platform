@@ -54,6 +54,10 @@ struct PersonalActivation {
     plan_read_issued: bool,
     #[serde(default)]
     migration_issued: bool,
+    #[serde(default)]
+    rules_issued: bool,
+    #[serde(default)]
+    spaces_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -582,6 +586,8 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         activated_at: now,
         plan_read_issued: true,
         migration_issued: true,
+        rules_issued: true,
+        spaces_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -603,14 +609,20 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
 // beee6d03 introduced the two migration grants on first activation.
 const MIGRATION_PROVISIONING_START: i64 = 1_798_216_326;
 
+// feb8bdf4 first issued SpaceList. b69b1b06 added starter policies and rules.
+// Never top up a project that could already have received a spaces grant.
+const SPACES_PROVISIONING_START: i64 = 1_798_216_698;
+const RULES_PROVISIONING_START: i64 = 1_798_218_660;
+
 // Only after verify_active under the activation lock. A revoked grant leaves
 // its key behind, even when the last capability was removed.
-fn issue_legacy_migration(state: &mut MfaState, id: &str, owner: &str) -> Result<()> {
+fn issue_legacy_owner_capabilities(state: &mut MfaState, id: &str, owner: &str) -> Result<()> {
     use crate::core_ops::migration::model::MigrationCapability::{MigrationManage, MigrationRead};
     let origin = state.ft_projects.personal.get_mut(id).ok_or(DENIED)?;
     let act = origin.activation.as_mut().ok_or(DENIED)?;
-    if act.migration_issued || origin.successor.is_some() || origin.owner != owner
-        || !(1..MIGRATION_PROVISIONING_START).contains(&act.activated_at)
+    if origin.successor.is_some() || origin.owner != owner
+        || !(1..RULES_PROVISIONING_START).contains(&act.activated_at)
+        || (act.rules_issued && act.spaces_issued && act.migration_issued)
     {
         return Ok(());
     }
@@ -632,8 +644,40 @@ fn issue_legacy_migration(state: &mut MfaState, id: &str, owner: &str) -> Result
     {
         return Ok(());
     }
-    let migration = &mut state.migration;
     let prefix = format!("{id}|");
+    let rules = &mut state.rule_editor;
+    if !act.rules_issued && act.activated_at < RULES_PROVISIONING_START
+        && !rules.capabilities.keys().any(|key| key.starts_with(&prefix))
+        && !rules.rules.values().any(|r| r.tenant_id == id)
+        && !rules.audit_log.iter().any(|r| r.tenant_id == id)
+        && !rules.commit_receipts.iter().any(|r| r.tenant_id == id)
+    {
+        use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+        rules.grant_capabilities(id, owner, &[
+            Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
+            Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
+        ]);
+        act.rules_issued = true;
+    }
+    let spaces = &mut state.spaces;
+    if !act.spaces_issued && act.activated_at < SPACES_PROVISIONING_START
+        && !spaces.capabilities.keys().any(|key| key.starts_with(&prefix))
+        && !spaces.policies.values().any(|r| r.tenant_id == id)
+        && !spaces.grants.values().any(|r| r.tenant_id == id)
+        && !spaces.audit_events.iter().any(|r| r.tenant_id == id)
+        && !spaces.commit_receipts.iter().any(|r| r.tenant_id == id)
+    {
+        // Freeze the b69b1b06 set. Later access management grants are excluded.
+        use crate::core_ops::spaces::model::SpaceCapability as Space;
+        spaces.grant_capabilities(id, owner, &[
+            Space::SpaceList, Space::CommunityInitialSpacesRead, Space::CommunityInitialSpacesPublish,
+        ]);
+        act.spaces_issued = true;
+    }
+    if act.migration_issued || act.activated_at >= MIGRATION_PROVISIONING_START {
+        return Ok(());
+    }
+    let migration = &mut state.migration;
     if migration.capabilities.keys().any(|key| key.starts_with(&prefix))
         || migration.candidates.values().any(|r| r.tenant_id == id)
         || migration.previews.values().any(|r| r.tenant_id == id)
@@ -732,7 +776,7 @@ pub(crate) fn activate_personal(
     } else {
         verify_active(state, id, now)?;
         issue_legacy_plan_read(state, id, owner)?;
-        issue_legacy_migration(state, id, owner)?;
+        issue_legacy_owner_capabilities(state, id, owner)?;
     }
     let mut result = view(state, owner, now);
     result["project_id"] = json!(id);
@@ -773,6 +817,58 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn legacy_rules_and_spaces_respect_separate_cutoffs_and_revocations() {
+        use crate::core_ops::{
+            rule_editor::model::{RuleEditorCapability as Rule, RuleEditorState},
+            spaces::model::{SpaceCapability as Space, SpacesState},
+        };
+        for at in [SPACES_PROVISIONING_START - 1, SPACES_PROVISIONING_START,
+            RULES_PROVISIONING_START - 1, RULES_PROVISIONING_START]
+        {
+            let (mut s, id) = draft();
+            activate_personal(&mut s, OWNER, &id, 1, at).unwrap();
+            let reopen = |s: &mut MfaState| {
+                activate_personal(s, OWNER, &id, 2, RULES_PROVISIONING_START + 1).unwrap();
+            };
+            let rk = RuleEditorState::cap_key(&id, OWNER);
+            let sk = SpacesState::cap_key(&id, OWNER);
+            s.rule_editor.capabilities.remove(&rk);
+            s.spaces.capabilities.remove(&sk);
+            let act = s.ft_projects.personal.get_mut(&id).unwrap().activation.as_mut().unwrap();
+            act.rules_issued = false;
+            act.spaces_issued = false;
+            let mut blocked = s.clone();
+            blocked.rule_editor.grant_capabilities(&id, OWNER, &[Rule::RuleRead]);
+            blocked.rule_editor.revoke_capability(&id, OWNER, Rule::RuleRead);
+            blocked.spaces.grant_capabilities(&id, "foreign", &[Space::SpaceList]);
+            blocked.spaces.revoke_capability(&id, "foreign", Space::SpaceList);
+            reopen(&mut blocked);
+            assert!(blocked.rule_editor.capabilities[&rk].is_empty());
+            assert!(!blocked.spaces.capabilities.contains_key(&sk));
+
+            reopen(&mut s);
+            if at < RULES_PROVISIONING_START {
+                assert_eq!(s.rule_editor.capabilities[&rk], Rule::ALL.into_iter().collect());
+            } else {
+                assert!(!s.rule_editor.capabilities.contains_key(&rk));
+            }
+            if at < SPACES_PROVISIONING_START {
+                assert_eq!(s.spaces.capabilities[&sk], [
+                    Space::SpaceList, Space::CommunityInitialSpacesRead,
+                    Space::CommunityInitialSpacesPublish,
+                ].into_iter().collect());
+            } else {
+                assert!(!s.spaces.capabilities.contains_key(&sk));
+            }
+            s.rule_editor.capabilities.remove(&rk);
+            s.spaces.capabilities.remove(&sk);
+            reopen(&mut s);
+            assert!(!s.rule_editor.capabilities.contains_key(&rk));
+            assert!(!s.spaces.capabilities.contains_key(&sk));
+        }
+    }
+
     #[test]
     fn legacy_migration_only_once_for_untouched_first_activation() {
         use crate::core_ops::migration::model::{
