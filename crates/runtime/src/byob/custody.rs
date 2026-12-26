@@ -105,6 +105,7 @@ impl LiveIntakeObservation {
     }
 }
 struct LiveIntakePin {
+    expected_bot: Option<String>,
     subject: String,
     session: String,
     tenant: String,
@@ -151,9 +152,13 @@ impl CommittedLiveIntake {
         if me.get("is_bot").and_then(serde_json::Value::as_bool) != Some(true) {
             return Err(CustodyError::Denied);
         }
+        let bot_id = id.to_string();
+        if self.pin.expected_bot.as_ref().is_some_and(|bot| bot != &bot_id) {
+            return Err(CustodyError::Denied);
+        }
         Ok(LiveIntakeObservation {
             token: self.token,
-            bot_id: id.to_string(),
+            bot_id,
             pin: self.pin,
         })
     }
@@ -523,6 +528,7 @@ impl PrivateCustody {
             token: input,
             binding: uow.binding(),
             pin: LiveIntakePin {
+                expected_bot: None,
                 subject: actor.subject_id().into(),
                 session: actor.session_id().into(),
                 tenant: tenant.into(),
@@ -566,6 +572,46 @@ impl PrivateCustody {
                 .timestamp(),
         };
         self.store_bytes(&observation.token.bytes, view)
+    }
+    /// An expired receipt identifies the original input only. A fresh committed
+    /// getMe must still confirm the staged bot before a receipt can be issued.
+    pub(crate) fn prepare_staged_recheck(
+        &self,
+        binding: &super::model::BotBinding,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> CustodyResult<PendingLiveIntake> {
+        let tenant = &binding.project_id;
+        current_actor(actor, uow, tenant, clock)?;
+        if !self.functional_runtime
+            || binding.status != super::model::BindingStatus::Staged
+            || binding.activated_at.is_some()
+            || binding.staged_by != actor.subject_id()
+            || binding.audience != actor.audience()
+        {
+            return Err(CustodyError::Denied);
+        }
+        let (receipt, digest) = self.load_with_digest(&binding.custody_receipt_id)?;
+        let view = receipt.view();
+        if view.bot_id != binding.bot_id
+            || binding.created_at < view.issued_at
+            || binding.created_at >= view.expires_at
+            || clock.value().timestamp() < view.expires_at
+            || receipt.ensure_current(actor, uow, tenant, clock) != Err(CustodyError::Expired)
+        {
+            return Err(CustodyError::Denied);
+        }
+        let path = self.root.join(format!("{}.token", binding.custody_receipt_id));
+        let token = LiveToken::parse(read_private(&path, 256)?)?;
+        if <[u8; 32]>::from(Sha256::digest(&token.bytes)) != digest
+            || token.bytes.split(|b| *b == b':').next() != Some(binding.bot_id.as_bytes())
+        {
+            return Err(CustodyError::Denied);
+        }
+        let mut pending = self.prepare_live_intake(token, actor, uow, tenant, clock)?;
+        pending.pin.expected_bot = Some(binding.bot_id.clone());
+        Ok(pending)
     }
     pub(crate) fn prepare_live_candidate(
         &self,
@@ -655,6 +701,9 @@ impl PrivateCustody {
         Ok(SealedCustodyReceipt { view })
     }
     fn load(&self, receipt_id: &str) -> CustodyResult<SealedCustodyReceipt> {
+        self.load_with_digest(receipt_id).map(|(receipt, _)| receipt)
+    }
+    fn load_with_digest(&self, receipt_id: &str) -> CustodyResult<(SealedCustodyReceipt, [u8; 32])> {
         if !self.functional_runtime {
             isolated()?;
         }
@@ -685,7 +734,7 @@ impl PrivateCustody {
         if !matches {
             return Err(CustodyError::Denied);
         }
-        Ok(SealedCustodyReceipt { view: record.view })
+        Ok((SealedCustodyReceipt { view: record.view }, record.secret_digest))
     }
     /// A client ID is a locator only. Metadata/MAC/body integrity and actual
     /// current actor/UOW/tenant/audience/epoch/expiry are checked on each resolve.
