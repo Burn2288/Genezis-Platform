@@ -430,7 +430,7 @@ fn project_quota(state: &MfaState, owner: &str) -> Result<super::portal::plans::
     super::portal::plans::ft_project_quota(
         &state.authority, owner, state.platform_settings.defaults.max_projects,
         |id| state.ft_projects.activated.contains_key(id),
-    ).map_err(|_| DENIED)
+    ).map(|quota| quota.with_defaults(&state.platform_settings.defaults)).map_err(|_| DENIED)
 }
 
 fn view(state: &MfaState, owner: &str, now: i64) -> Value {
@@ -808,6 +808,25 @@ mod tests {
         state.ft_projects.owners.get_mut(owner).unwrap().selected = Some(id);
         state.authority.grants.clear();
         assert!(!current(&state));
+    }
+
+    #[test]
+    fn new_project_preview_tracks_caps_without_changing_project_slots() {
+        let mut state = MfaState::default();
+        let defaults = &mut state.platform_settings.defaults;
+        defaults.max_projects = Some(3);
+        defaults.max_resources = Some(1);
+        defaults.rules_enabled = false;
+        defaults.exports_enabled = false;
+        let (page, _) = apply(&mut state, "alice", create(), 1).unwrap();
+        let quota = &page["quota"];
+        assert_eq!(quota["projects_used"], 1);
+        assert_eq!(quota["max_projects"], 3);
+        assert_eq!(quota["limits"]["max_resources"], 1);
+        assert_eq!(quota["limits"]["max_rules"], 0);
+        assert_eq!(quota["limits"]["max_exports_per_day"], 0);
+        state.platform_settings.defaults.max_resources = None;
+        assert_eq!(view(&state, "alice", 2)["quota"]["limits"]["max_resources"], 2);
     }
 
     #[test]

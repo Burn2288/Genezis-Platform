@@ -9681,7 +9681,7 @@ fn consume_native_management_assurance(
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 fn ft_resource_growth_error(error: super::portal::PortalError) -> ManagementError {
     let mut denied = ManagementError::forbidden("FT_RESOURCE_QUOTA_EXCEEDED");
-    if error.code == "QUOTA_EXCEEDED" {
+    if error.status == 403 && error.code == "QUOTA_EXCEEDED" {
         denied.contract_code = "QUOTA_EXCEEDED";
     }
     denied

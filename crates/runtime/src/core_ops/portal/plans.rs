@@ -241,6 +241,14 @@ pub(crate) fn ft_project_quota(
 }
 
 impl FtProjectQuota {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn with_defaults(
+        mut self, defaults: &crate::core_ops::browser_session::platform_settings::PlatformDefaults,
+    ) -> Self {
+        self.limits = defaults.restrict(self.limits);
+        self
+    }
+
     pub(crate) fn check_create(&self) -> Result<(), PortalError> {
         if let Some(limit) = self.max_projects {
             if self.projects_used >= limit {
