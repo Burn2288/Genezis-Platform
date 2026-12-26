@@ -116,11 +116,24 @@ pub(crate) fn dispatch(
             ));
         }
     }
-    if command == PROJECTION &&
-        super::profile_handle::exports::visible(state, actor, uow, clock).is_ok()
-    {
-        if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
-            actions.push(json!("data.export"));
+    if command == PROJECTION {
+        use super::profile_handle::exports::{self, VisibilityFailure};
+        match exports::visible(state, actor, uow, clock) {
+            Ok(()) => {
+                if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
+                    actions.push(json!("data.export"));
+                }
+            }
+            Err(stage) if journal.is_some() => {
+                use std::io::Write;
+                let code = match stage {
+                    VisibilityFailure::Current => "FT_EXPORT_VISIBLE_CURRENT",
+                    VisibilityFailure::Storage => "FT_EXPORT_VISIBLE_STORAGE",
+                    VisibilityFailure::Authority => "FT_EXPORT_VISIBLE_AUTHORITY",
+                };
+                let _ = writeln!(std::io::stderr(), "{code}");
+            }
+            Err(_) => {}
         }
     }
     Ok(outcome)
