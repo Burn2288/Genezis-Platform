@@ -214,17 +214,32 @@ fn unverified_lift(
     at: i64,
 ) -> bool {
     use crate::core_ops::entry::model::EntryOperationState;
-    let Some(apply) = entry.operations.get(&r.apply_operation_id) else { return false };
-    // An unsent local plan never established a Telegram override.
-    if apply.id != r.apply_operation_id || apply.tenant_id != r.tenant_id
-        || apply.resource_id != r.resource_id || apply.intent_id != r.id
-        || apply.command_id != "restrictChatMember"
-        || !apply.dispatched_at_secs.is_some_and(|sent| sent <= at)
+    let lift = r.lift_operation_id.as_ref().and_then(|id| entry.operations.get(id));
+    let apply = entry.operations.get(&r.apply_operation_id);
+    // Local-only plans have no external effect. A dispatched read or a recorded
+    // mute cannot be cleared by a missing or mismatched application record.
+    if apply.is_none_or(|a| a.dispatched_at_secs.is_none()
+        && a.reason_code.as_deref() != Some("TG_M04_MUTE_OBSERVED"))
+        && lift.is_none_or(|l| l.dispatched_at_secs.is_none())
     {
         return false;
     }
+    let Some(apply) = apply else { return true };
+    if apply.id != r.apply_operation_id || apply.tenant_id != r.tenant_id
+        || apply.resource_id != r.resource_id || apply.intent_id != r.id
+        || apply.command_id != "restrictChatMember"
+        || apply.local_decision_ref.as_ref() != Some(&r.id)
+        || apply.cause_root_id.as_ref() != Some(&r.id)
+        || apply.decision_version == 0 || apply.decision_version.checked_add(1) != Some(r.version)
+        || apply.deadline_secs != r.expires_at_secs
+        || apply.state != EntryOperationState::Confirmed
+        || apply.reason_code.as_deref() != Some("TG_M04_MUTE_OBSERVED")
+        || !apply.dispatched_at_secs.is_some_and(|sent| sent >= apply.created_at_secs && sent <= apply.observed_at_secs)
+    {
+        return true;
+    }
     let Some(id) = &r.lift_operation_id else { return true };
-    !entry.operations.get(id).is_some_and(|lift| {
+    !lift.is_some_and(|lift| {
         lift.id == *id && lift.intent_id == r.id && lift.tenant_id == r.tenant_id
             && lift.resource_id == r.resource_id && lift.decision_version == r.version
             && lift.command_id == "restrictChatMember.lift"
@@ -233,7 +248,7 @@ fn unverified_lift(
             && lift.state == EntryOperationState::Confirmed
             && lift.reason_code.as_deref() == Some("TG_M04_NO_OVERRIDE_OBSERVED")
             && lift.dispatched_at_secs.is_some_and(|sent| {
-                sent >= apply.observed_at_secs && sent <= lift.observed_at_secs
+                sent >= lift.created_at_secs && sent >= apply.observed_at_secs && sent <= lift.observed_at_secs
             })
             && lift.observed_at_secs <= at
     })
@@ -564,8 +579,11 @@ mod tests {
             state: EntryOperationState::Confirmed, reason_code: Some("TG_M04_MUTE_OBSERVED".into()),
             ..Default::default()
         };
+        let apply_id = op.id.clone();
+        op.deadline_secs = r.expires_at_secs;
         entry.restrictions.insert(r.id.clone(), r);
         entry.operations.insert(op.id.clone(), op.clone());
+        op.deadline_secs = None;
         op.id = lift_id.clone();
         op.command_id = "restrictChatMember.lift".into();
         op.decision_version = 2;
@@ -586,6 +604,10 @@ mod tests {
         assert_eq!(read(&entry).effective_state, EffectiveState::UnknownExternal);
         entry.operations.get_mut(&lift_id).unwrap().resource_id = "g".into();
         assert_eq!(read(&entry).effective_state, EffectiveState::Unrestricted);
+        entry.operations.get_mut(&apply_id).unwrap().resource_id = "foreign".into();
+        assert_eq!(read(&entry).effective_state, EffectiveState::UnknownExternal);
+        entry.operations.remove(&apply_id);
+        assert!(read(&entry).raise_rights_deferred);
     }
 
     #[test]
