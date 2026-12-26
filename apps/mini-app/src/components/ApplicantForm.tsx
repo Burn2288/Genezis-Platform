@@ -20,6 +20,14 @@ const states = {
   EXPIRED: ["Срок заполнения истёк", "Expired"],
 };
 const positive = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n > 0;
+const decisions: Record<string, [string, string]> = {
+  NOT_ISSUED: ["Решения пока нет.", "No decision yet."],
+  PENDING: ["Заявка на рассмотрении.", "Application under review."],
+  APPROVED: ["Заявка одобрена.", "Application approved."],
+  DECLINED: ["Заявка отклонена.", "Application declined."],
+  CANCELLED: ["Заявка отменена.", "Application cancelled."],
+  EXPIRED: ["Срок заявки истёк.", "Application expired."],
+};
 
 export function ApplicantForm({ projectId, communityId, locale }: Props) {
   const { sessionKey } = useSession();
@@ -168,9 +176,13 @@ function Application({ projectId, communityId, locale }: Props) {
           {ru ? "Отправить анкету" : "Submit application"}
         </button>
       </>}
-      {self.state === "SUBMITTED" && <p>{self.decision_state === "NOT_ISSUED"
-        ? (ru ? "Решения пока нет." : "No decision yet.")
-        : (ru ? "Решение · " : "Decision · ") + self.decision_state}</p>}
+      {self.state === "SUBMITTED" && <div role="status">
+        <p>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
+          (ru ? "Обновите статус, чтобы узнать решение." : "Refresh to see the decision.")}</p>
+        {self.decision_state === "APPROVED" && <p>{self.membership_observation === "PRESENT"
+          ? (ru ? "Участие в группе подтверждено." : "Group membership confirmed.")
+          : (ru ? "Вступление в группу пока не подтверждено." : "Group membership is still unconfirmed.")}</p>}
+      </div>}
     </>}
     <button type="button" disabled={busy} onClick={() => void run("read")}>
       {ru ? "Обновить статус" : "Refresh status"}
