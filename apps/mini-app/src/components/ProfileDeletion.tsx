@@ -23,23 +23,8 @@ async function ownerContract<T>(
 }
 
 const scope = { kind: "GLOBAL_OWNER" };
-const key = (subject: string) => JSON.stringify(["profile-deletion", subject]);
 const valid = (value: unknown): value is string =>
   typeof value === "string" && /^[a-zA-Z0-9_.:-]{1,128}$/.test(value);
-
-export function savedDeletion(subject: string) {
-  try {
-    const value = sessionStorage.getItem(key(subject));
-    return valid(value) ? value : null;
-  } catch { return null; }
-}
-
-export function rememberDeletion(subject: string, operation: string | null) {
-  try {
-    if (operation) sessionStorage.setItem(key(subject), operation);
-    else sessionStorage.removeItem(key(subject));
-  } catch { /* The owner's projection can recover the operation after reload. */ }
-}
 
 type Pending = {
   profile_id: string; version: number; state: string; profile_state: string;

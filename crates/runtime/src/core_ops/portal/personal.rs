@@ -88,7 +88,8 @@ pub(crate) fn dispatch(
     parent: &PortalContext<'_>,
 ) -> Result<PortalOutcome, PortalError> {
     let tenant = actor.tenant_id().ok_or_else(denied)?;
-    if command == "CR-16.handle.release.v1" { return Err(denied()); }
+    use super::profile_handle::deletion;
+    if command == "CR-16.handle.release.v1" || deletion::handles(command) { return Err(denied()); }
     verify(state, actor, uow, clock, tenant, parent.subject_id)?;
     let ctx = PortalContext {
         subject_id: actor.subject_id(),
@@ -99,7 +100,22 @@ pub(crate) fn dispatch(
         now_secs: clock.value().timestamp(),
         ..parent.clone()
     };
+    // The owner command is authorized separately in the browser. A configured
+    // but unhealthy journal must not silently enable the legacy mutation.
+    let journal = if deletion::configured() {
+        Some(deletion::projection_guard(state)?)
+    } else { None };
     let mut outcome = run(command, state, tenant, &ctx, req)?;
+    if command == PROJECTION && journal.is_some() {
+        let result = &mut outcome.envelope["result"];
+        result["profile_deletion_journal"] = json!(true);
+        if let Some(row) = state.portal.profiles.get(actor.subject_id()).filter(|p|
+            p.deleted && p.tenant_id == tenant && p.subject_id == actor.subject_id()) {
+            result["profile_deletion_operation_id"] = json!(deletion::operation(
+                state, actor.subject_id(), &row.profile_id,
+            ));
+        }
+    }
     if command == PROJECTION &&
         super::profile_handle::exports::visible(state, actor, uow, clock).is_ok()
     {
@@ -170,6 +186,11 @@ fn run(
         | "CR-15.profile.publish.v1"
         | "CR-15.profile.unpublish.v1"
         | "CR-15.profile.delete.v1" => {
+            if command == "CR-15.profile.create.v1" && state.privacy.global_profiles.values().any(|p|
+                p.owner_subject_id == subject && p.state == crate::privacy::model::GlobalProfileState::DeletionPending
+            ) {
+                return Err(PortalError::invalid_state("PROFILE_DELETION_PENDING"));
+            }
             if profile.is_some() && local.is_none() {
                 return Err(denied());
             }

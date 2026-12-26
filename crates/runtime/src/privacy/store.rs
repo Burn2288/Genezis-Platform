@@ -409,6 +409,124 @@ fn atomic_write_private(dir: &Path, file_name: &str, bytes: &[u8]) -> Result<(),
     Ok(())
 }
 
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn pilot_configured() -> bool {
+    std::env::var_os("DEV22_PRIVATE_STORAGE_DIR").is_some()
+        || std::env::var_os("DEV22_PRIVACY_STORAGE_ROOT").is_some()
+}
+
+// All control mutations take LOCK_EX. Export transactions can nest shared
+// locks for immutable artifacts and strict reads, never a control update.
+#[cfg(target_os = "linux")]
+fn lock_control(root: &Path, exclusive: bool) -> Result<rustix::fd::OwnedFd, PrivacyError> {
+    use rustix::fs::FlockOperation::*;
+    let mode = if exclusive {
+        NonBlockingLockExclusive
+    } else {
+        NonBlockingLockShared
+    };
+    let path = root.join(CONTROL_SUBDIR);
+    if !verify_existing_dir_no_symlink(root)? || !verify_existing_dir_no_symlink(&path)? {
+        return Err(PrivacyError::ControlUnavailable);
+    }
+    use rustix::fs::{Mode, OFlags};
+    let name = std::ffi::CString::new(path.as_os_str().as_encoded_bytes())
+        .map_err(|_| PrivacyError::StorageUnavailable)?;
+    let dir = rustix::fs::open(
+        name.as_c_str(),
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .map_err(|_| PrivacyError::StorageUnavailable)?;
+    rustix::fs::flock(&dir, mode).map_err(|_| PrivacyError::StorageUnavailable)?;
+
+    match fs::symlink_metadata(path.join(".profile-deletion.pending")) {
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(dir),
+        _ => Err(PrivacyError::RestoreLocked),
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn lock_exports(root: &Path) -> Result<rustix::fd::OwnedFd, PrivacyError> {
+    lock_control(root, false)
+}
+
+// Lock the directory because DEV-22 replaces the JSON inode on each save.
+// All external writers must participate in this same advisory lock.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) struct LockedJournal {
+    root: PathBuf,
+    identity: (u64, u64),
+    dir: rustix::fd::OwnedFd,
+    pending: PathBuf,
+}
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+impl LockedJournal {
+    pub(crate) fn acquire(root: PathBuf) -> Result<Self, PrivacyError> {
+        let identity = check_pilot_storage(&root)?;
+        let path = root.join("control");
+        let dir = lock_control(&root, true)?;
+        let this = Self {
+            root,
+            identity,
+            dir,
+            pending: path.join(".profile-deletion.pending"),
+        };
+        this.check()?;
+        Ok(this)
+    }
+    fn check(&self) -> Result<(), PrivacyError> {
+        use std::os::unix::fs::MetadataExt;
+        let m = rustix::fs::fstat(&self.dir).map_err(|_| PrivacyError::StorageUnavailable)?;
+        let n = fs::symlink_metadata(self.root.join("control"))
+            .map_err(|_| PrivacyError::StorageUnavailable)?;
+        if check_pilot_storage(&self.root)? != self.identity
+            || (m.st_dev, m.st_ino) != (n.dev(), n.ino())
+        {
+            return Err(PrivacyError::StorageUnavailable);
+        }
+        Ok(())
+    }
+    pub(crate) fn load(&self) -> Result<ExternalPrivacyControlState, PrivacyError> {
+        self.check()?;
+        ExternalControlStore::load_locked(&self.root)
+    }
+    pub(crate) fn publish(
+        &self,
+        old: &ExternalPrivacyControlState,
+        new: &ExternalPrivacyControlState,
+    ) -> Result<(), PrivacyError> {
+        if old == new || &self.load()? != old {
+            return Err(PrivacyError::StorageUnavailable);
+        }
+        let marker = OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o600)
+            .open(&self.pending)
+            .map_err(|_| PrivacyError::RestoreLocked)?;
+        marker
+            .sync_all()
+            .and_then(|_| rustix::fs::fsync(&self.dir).map_err(|_| std::io::Error::other("sync")))
+            .map_err(|_| PrivacyError::RestoreLocked)?;
+        ExternalControlStore::save_locked(&self.root, new)
+            .map_err(|_| PrivacyError::RestoreLocked)?;
+        rustix::fs::fsync(&self.dir)
+            .map_err(|_| std::io::Error::other("sync"))
+            .map_err(|_| PrivacyError::RestoreLocked)?;
+        if &self.load().map_err(|_| PrivacyError::RestoreLocked)? != new {
+            return Err(PrivacyError::RestoreLocked);
+        }
+        Ok(())
+    }
+    pub(crate) fn finish(self) -> Result<(), PrivacyError> {
+        self.check().map_err(|_| PrivacyError::RestoreLocked)?;
+        fs::remove_file(&self.pending)
+            .and_then(|_| rustix::fs::fsync(&self.dir).map_err(|_| std::io::Error::other("sync")))
+            .map_err(|_| PrivacyError::RestoreLocked)
+    }
+}
+
 pub(crate) struct ExternalControlStore;
 
 impl ExternalControlStore {
@@ -417,6 +535,8 @@ impl ExternalControlStore {
         default_epoch: u64,
     ) -> Result<ExternalPrivacyControlState, PrivacyError> {
         let dir = ensure_private_dir(root, CONTROL_SUBDIR)?;
+        #[cfg(target_os = "linux")]
+        let _guard = lock_control(root, true)?;
         let path = dir.join(CONTROL_FILENAME);
         if verify_regular_file_no_symlink(&path)? {
             let bytes = fs::read(&path).map_err(|_| PrivacyError::ControlUnavailable)?;
@@ -428,11 +548,16 @@ impl ExternalControlStore {
             current_restore_generation: 1,
             ..ExternalPrivacyControlState::default()
         };
-        Self::save(root, &initial)?;
+        Self::save_locked(root, &initial)?;
         Ok(initial)
     }
 
     pub(crate) fn load_strict(root: &Path) -> Result<ExternalPrivacyControlState, PrivacyError> {
+        #[cfg(target_os = "linux")]
+        let _guard = lock_control(root, false)?;
+        Self::load_locked(root)
+    }
+    fn load_locked(root: &Path) -> Result<ExternalPrivacyControlState, PrivacyError> {
         if !verify_existing_dir_no_symlink(root)? {
             return Err(PrivacyError::ControlUnavailable);
         }
@@ -452,6 +577,32 @@ impl ExternalControlStore {
         root: &Path,
         state: &ExternalPrivacyControlState,
     ) -> Result<(), PrivacyError> {
+        #[cfg(target_os = "linux")]
+        let _guard = {
+            ensure_private_dir(root, CONTROL_SUBDIR)?;
+            let guard = lock_control(root, true)?;
+            if verify_regular_file_no_symlink(&root.join(CONTROL_SUBDIR).join(CONTROL_FILENAME))? {
+                let current = Self::load_locked(root)?;
+                // Reject a stale snapshot captured before a committed deletion.
+                if current.control_epoch > state.control_epoch
+                    || current.current_restore_generation > state.current_restore_generation
+                    || current
+                        .tombstones
+                        .iter()
+                        .any(|t| !state.tombstones.contains(t))
+                    || current
+                        .watermarks
+                        .iter()
+                        .any(|w| !state.watermarks.iter().any(|n| n.id == w.id))
+                {
+                    return Err(PrivacyError::StaleGeneration);
+                }
+            }
+            guard
+        };
+        Self::save_locked(root, state)
+    }
+    fn save_locked(root: &Path, state: &ExternalPrivacyControlState) -> Result<(), PrivacyError> {
         let dir = ensure_private_dir(root, CONTROL_SUBDIR)?;
         let bytes = serde_json::to_vec_pretty(state).map_err(|_| PrivacyError::InvalidRequest)?;
         atomic_write_private(&dir, CONTROL_FILENAME, &bytes)
@@ -465,6 +616,8 @@ impl ExternalControlStore {
         if !verify_existing_dir_no_symlink(&dir)? {
             return Ok(());
         }
+        #[cfg(target_os = "linux")]
+        let _guard = lock_control(root, true)?;
         let path = dir.join(CONTROL_FILENAME);
         if verify_regular_file_no_symlink(&path)? {
             fs::remove_file(&path).map_err(|_| PrivacyError::StorageUnavailable)?;
@@ -484,6 +637,8 @@ impl ExportArtifactStore {
         validate_safe_segment(export_id)?;
         let file_name = format!("{export_id}.zip");
         validate_safe_segment(&file_name)?;
+        #[cfg(target_os = "linux")]
+        let _guard = lock_control(root, false)?;
         let dir = ensure_private_dir(root, EXPORTS_SUBDIR)?;
         atomic_write_private(&dir, &file_name, bytes)?;
         let rel_path = format!("{EXPORTS_SUBDIR}/{file_name}");
@@ -543,6 +698,8 @@ impl SnapshotStore {
         validate_safe_segment(snapshot_id)?;
         let file_name = format!("{snapshot_id}.json");
         validate_safe_segment(&file_name)?;
+        #[cfg(target_os = "linux")]
+        let _guard = lock_control(root, true)?;
         let dir = ensure_private_dir(root, SNAPSHOTS_SUBDIR)?;
         atomic_write_private(&dir, &file_name, state_json_bytes)
     }

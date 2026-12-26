@@ -1,4 +1,5 @@
 import { HandleReview, ProfileConfirmation, releaseOwnHandle } from "../components/HandleReview";
+import { DeletionStatus, requestDeletion } from "../components/ProfileDeletion";
 import { ProfileExport } from "../components/ProfileExport";
 /**
  * DEV-36 S3 Voluntary Profile & Global Handle Registry Workspace (`/app/profile`).
@@ -13,7 +14,7 @@ import { ProfileExport } from "../components/ProfileExport";
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isApiError } from "../api/client";
+import { isApiError, newIdempotencyKey } from "../api/client";
 import {
   checkHandleAvailability,
   claimHandle,
@@ -103,6 +104,7 @@ const personalMessages = {
   saved: ["Изменения сохранены.", "Changes saved."],
   shared: ["Выбранные поля опубликованы.", "Selected fields shared."],
   hidden: ["Профиль скрыт.", "Profile is private."],
+  deletionRequested: ["Профиль скрыт. Запрос на удаление принят.", "Profile hidden. Deletion requested."],
   deleted: ["Данные профиля удалены.", "Profile details deleted."],
   claimed: ["Имя закреплено за вами.", "Username claimed."],
   released: [
@@ -114,7 +116,11 @@ type PersonalMessage = keyof typeof personalMessages;
 type PersonalData = Pick<
   PortalProjectionResult,
   "state_version" | "permitted_actions" | "own_profile" | "handle_records"
-> & { entitlements?: PortalProjectionResult["entitlements"] };
+> & {
+  entitlements?: PortalProjectionResult["entitlements"];
+  journal: boolean;
+  operation?: string;
+};
 
 export function ProfilePrivacySettings({ locale }: Pick<PortalScreenProps, "locale">) {
   const home = useHome();
@@ -158,6 +164,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
       home.homeContext.active_project_id === tenant &&
       home.activeProject?.project_id === tenant,
   );
+  const deletionAttempt = useRef<{ target: string; key: string } | null>(null);
+  const [completed, setCompleted] = useState<string | null>(null);
   const [data, setData] = useState<PersonalData | null>(null);
   const [availability, setAvailability] = useState<HandleAvailabilityResult | null>(null);
   const [failure, fail] = useState<PersonalMessage | null>(null);
@@ -202,7 +210,16 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             Number.isSafeInteger(h.generation) &&
             h.generation > 0,
         );
+        const ownerView = result as PortalProjectionResult & {
+          profile_deletion_journal?: boolean;
+          profile_deletion_operation_id?: string | null;
+        };
+        const journal = ownerView.profile_deletion_journal === true;
+        const operation = ownerView.profile_deletion_operation_id ?? undefined;
+        if (operation !== undefined && (!journal || (profile && !profile.deleted) ||
+            typeof operation !== "string" || !/^[a-zA-Z0-9_.:-]{1,128}$/.test(operation))) throw Error();
         setData({
+          journal, operation,
           state_version: result.state_version,
           permitted_actions: rights,
           own_profile: profile?.deleted ? null : profile,
@@ -340,7 +357,11 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           {data && canExport && (
             <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} />
           )}
-          {data && canProfile && (
+          {data?.operation && canProfile && (
+            <DeletionStatus key={data.operation} operation={data.operation}
+              ru={locale === "ru"} onComplete={setCompleted} />
+          )}
+          {data && canProfile && (!data.operation || completed === data.operation) && (
             <PersonalPrivacyPanel
               privacyOnly={privacyOnly}
               key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
@@ -387,9 +408,20 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               onDeleteProfile={(reasonCode) =>
                 profile &&
                 void run(
-                  (signal) =>
-                    deleteProfile(tenant, { reasonCode, expectedVersion: profile.version, signal }),
-                  "deleted",
+                  async (signal) => {
+                    if (!data.journal) {
+                      return deleteProfile(tenant, { reasonCode, expectedVersion: profile.version, signal });
+                    }
+                    const target = JSON.stringify([profile.profile_id, profile.version, reasonCode]);
+                    if (deletionAttempt.current?.target !== target) {
+                      deletionAttempt.current = { target, key: newIdempotencyKey("delete") };
+                    }
+                    const operation = await requestDeletion(profile, reasonCode, signal, deletionAttempt.current.key);
+                    if (signal.aborted) return;
+                    deletionAttempt.current = null;
+                    setData({ ...data, own_profile: null, handle_records: [], operation });
+                  },
+                  data.journal ? "deletionRequested" : "deleted",
                 )
               }
             />

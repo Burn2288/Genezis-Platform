@@ -1166,6 +1166,10 @@ pub fn handle_profile_delete(
     req_val: &Value,
 ) -> Result<PortalOutcome, PortalError> {
     ensure_not_bootstrap(ctx)?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if deletion::configured() {
+        return Err(PortalError::forbidden("PROFILE_OWNER_REQUIRED"));
+    }
 
     let env: ProfileDeleteEnvelope = serde_json::from_value(req_val.clone())
         .map_err(|_| PortalError::invalid_request("INVALID_REQUEST_PAYLOAD"))?;
