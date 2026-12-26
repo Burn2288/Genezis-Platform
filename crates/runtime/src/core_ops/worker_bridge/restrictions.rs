@@ -109,6 +109,8 @@ fn evidence(state: &MfaState, subject: &str, coords: &IngressCoordinates,
 // Opaque same-UOW handoff. No serde, client UID, actor provider lookup or caller grant.
 pub(crate) struct ResolvedTarget {
     binding: UowBinding,
+    coords: IngressCoordinates,
+    now: i64,
     plan: String,
     subject: String,
     uid: u64,
@@ -143,7 +145,83 @@ pub(crate) fn resolve_target(state: &MfaState, actor: &VerifiedActor, uow: &Iden
     };
     let subject = &state.entry.restrictions.get(&op.intent_id).ok_or(DENIED)?.subject_id;
     let (cause, uid) = evidence(state, subject, &coords, now).ok_or(UNBOUND)?;
-    Ok(ResolvedTarget {binding: uow.binding(), plan: id.into(), subject: subject.clone(), uid, grant, cause})
+    Ok(ResolvedTarget {binding: uow.binding(), coords, now, plan: id.into(), subject: subject.clone(), uid, grant, cause})
+}
+
+// Compare the immutable dispatch snapshots, not the event IDs: a fresh
+// membership observation for the same bound user may have arrived since.
+fn same_member(effect: &Effect, coords: &IngressCoordinates, uid: u64) -> bool {
+    effect.authority.coordinates == *coords && effect.intent.provider_user_id() == uid.to_string()
+}
+
+pub(crate) fn validate_recheck(state: &MfaState, old_id: &str, target: &ResolvedTarget)
+    -> Result<(), WorkerBridgeError> {
+    use crate::effect_outbox::model::LiveEvidence;
+    let ops = &state.entry.operations;
+    let new = ops.get(&target.plan).ok_or(DENIED)?;
+    let r = state.entry.restrictions.get(&new.intent_id).ok_or(DENIED)?;
+    let old = ops.get(old_id).ok_or(DENIED)?;
+    let apply = ops.get(&r.apply_operation_id).ok_or(DENIED)?;
+    let until = r.expires_at_secs.ok_or(DENIED)?;
+    if old_id == target.plan || until > target.now || r.subject_id != target.subject
+        || !matches!(action(state, &target.plan, target.now), Some(LiveAction::EntryLiftRead { .. }))
+        || old.id != old_id || old.command_id != "restrictChatMember.lift"
+        || old.state != State::Unknown || old.reason_code.as_deref() != Some("TG_M04_UNVERIFIED")
+        || old.decision_version != r.version || apply.id != r.apply_operation_id
+        || apply.command_id != "restrictChatMember" || apply.deadline_secs != Some(until)
+        || apply.decision_version.checked_add(1) != Some(r.version)
+    {
+        return Err(DENIED);
+    }
+    // action() also requires the original confirmed TG_M04_MUTE_OBSERVED.
+    let outbox = &state.effect_outbox;
+    for (plan, expected, status) in [
+        (old, LiveAction::EntryLiftRead { plan_id: old.id.clone() }, OperationStatus::Unknown),
+        (apply, LiveAction::EntryMute { plan_id: apply.id.clone(), until }, OperationStatus::Confirmed),
+    ] {
+        if plan.intent_id != r.id || plan.tenant_id != r.tenant_id || plan.resource_id != r.resource_id
+            || plan.local_decision_ref.as_ref() != Some(&r.id) || plan.cause_root_id.as_ref() != Some(&r.id)
+            || plan.dispatched_at_secs.is_none() || plan.binding_epoch != target.coords.binding_epoch {
+            return Err(DENIED);
+        }
+        let mut matches = outbox.effects.iter().filter(|(_, e)|
+            linked(e).is_some_and(|(id, _)| id == plan.id));
+        let (key, effect) = matches.next().ok_or(UNBOUND)?;
+        let op = outbox.operations.get(&effect.operation_id).ok_or(UNBOUND)?;
+        if matches.next().is_some() || key != &effect.id || op.id != effect.operation_id
+            || op.effect_id != effect.id || op.action_id != effect.action_id || op.status != status
+            || effect.authority.subject_id != plan.actor_id || !same_member(effect, &target.coords, target.uid)
+            || linked(effect) != Some((plan.id.as_str(), &expected)) {
+            return Err(UNBOUND);
+        }
+        if status == OperationStatus::Confirmed {
+            let attempt = effect.attempt_ids.last().ok_or(UNBOUND)?;
+            if !matches!(outbox.live_evidence.get(attempt),
+                Some(LiveEvidence::LiveConfirmed { operation_id, effect_id, intent_digest, fence, receipt_id })
+                if operation_id == &op.id && effect_id == key && intent_digest == &effect.normalized_digest
+                    && *fence == effect.fence && !receipt_id.is_empty()) {
+                return Err(UNBOUND);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn recheck_rejects_member_chat_bot_and_epoch_substitution() {
+    let (_, authority, outbox, link) = creation::tests::warning_fixture();
+    let effect = &outbox.effects[&link.effect_id];
+    let mut coords = authority.coordinates;
+    assert!(same_member(effect, &coords, 10));
+    assert!(!same_member(effect, &coords, 11));
+    coords.provider_chat_id.push('1');
+    assert!(!same_member(effect, &coords, 10));
+    coords = effect.authority.coordinates.clone();
+    coords.bot_id.push('1');
+    assert!(!same_member(effect, &coords, 10));
+    coords = effect.authority.coordinates.clone();
+    coords.binding_epoch += 1;
+    assert!(!same_member(effect, &coords, 10));
 }
 
 pub(crate) struct PendingRestriction {
