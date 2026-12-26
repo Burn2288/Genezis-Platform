@@ -143,19 +143,19 @@ export function PersonalHelp({
               ? "Couldn’t load support requests. Try again."
               : "Не удалось загрузить обращения. Попробуйте ещё раз."
             : en
-              ? "You can’t submit requests or view your support history in this workspace right now."
-              : "В этом пространстве отправка обращений и просмотр истории сейчас недоступны."}
+              ? "You can’t submit requests or view your support history here. Open a project where you have access to support."
+              : "В этом пространстве отправка обращений и просмотр истории сейчас недоступны. Откройте проект, в котором вам доступна поддержка."}
         </p>
         {retry && (
           <button onClick={retry}>
             {en ? "Try again" : "Повторить попытку"}
           </button>
         )}
+        <button type="button" onClick={openProjects}>
+          {en ? "Go to projects" : "К проектам"}
+        </button>
       </section>
       <ProjectFAQ contacts={contacts} zone={supportZone(userTimezone, defaultTimezone)} />
-      <button onClick={openProjects}>
-        {en ? "Go to projects" : "К проектам"}
-      </button>
     </>
   );
 }
