@@ -51,56 +51,56 @@ const COPY: Record<"ru" | "en", SimpleEditorCopy> = {
   ru: {
     heading: "Простой конструктор правила",
     subtitle:
-      "Выберите шаблон или настройте событие, условия и действие. Изменения синхронизируются с расширенным JSON-редактором.",
+      "Выберите шаблон или задайте событие, условия и действие. Оба режима меняют один черновик.",
     readOnlyNotice:
-      "Режим просмотра: редактирование и сохранение черновиков правил требуют право rule.draft.",
+      "Вы можете просматривать правило. Для изменения и сохранения черновика нужны права редактора.",
     complexPreservedTitle: "Сложное условие сохранено без изменений",
     complexPreservedBody:
       "Здесь есть вложенные группы, неподдерживаемое условие или несколько действий. Простой режим не перезаписывает их — редактируйте выражение в расширенном JSON-режиме.",
-    ruleIdLabel: "Идентификатор правила (ruleId)",
-    triggerLabel: "Триггер события",
-    enabledLabel: "Правило активно (enabled)",
+    ruleIdLabel: "Код правила",
+    triggerLabel: "Когда проверять правило",
+    enabledLabel: "Правило активно",
     priorityLabel: "Приоритет (0–1000)",
     predicateHeading: "Условие срабатывания",
-    opLabel: "Оператор",
-    fieldLabel: "Поле события",
+    opLabel: "Как сравнивать",
+    fieldLabel: "Что проверять",
     valueLabel: "Значение для сравнения",
     actionHeading: "Действие при срабатывании",
-    actionTypeLabel: "Тип действия",
+    actionTypeLabel: "Что сделать",
     restrictSecondsLabel: "Длительность ограничения (сек.)",
-    triggerMessage: "Сообщение (MESSAGE)",
-    triggerJoin: "Наблюдение входа (JOIN_OBSERVED)",
-    triggerFact: "Факт модерации (MODERATION_FACT)",
-    actionWarn: "Предупреждение (warn)",
-    actionReview: "Отправка на проверку (review)",
-    actionRestrict: "Временное ограничение (restrict)",
+    triggerMessage: "Сообщение",
+    triggerJoin: "Вступление участника",
+    triggerFact: "Событие модерации",
+    actionWarn: "Предупредить участника",
+    actionReview: "Передать на проверку",
+    actionRestrict: "Временно запретить сообщения",
   },
   en: {
     heading: "Simple Rule Builder",
     subtitle:
-      "Choose a template or configure the event, conditions and action. Changes stay synchronized with the Advanced JSON editor.",
+      "Choose a template or set the event, conditions and action. Both modes edit the same draft.",
     readOnlyNotice:
-      "Read-only view: editing and saving rule drafts require the rule.draft capability.",
-    complexPreservedTitle: "Complex predicate preserved untouched",
+      "You can view this rule. You need permission to edit and save drafts.",
+    complexPreservedTitle: "Complex conditions kept unchanged",
     complexPreservedBody:
       "This rule uses nested groups, an unsupported condition or multiple actions. Simple mode keeps them read-only — edit the expression in Advanced JSON mode.",
-    ruleIdLabel: "Rule identifier (ruleId)",
-    triggerLabel: "Event trigger",
-    enabledLabel: "Rule enabled",
+    ruleIdLabel: "Rule ID",
+    triggerLabel: "When to check the rule",
+    enabledLabel: "Rule is active",
     priorityLabel: "Priority (0–1000)",
-    predicateHeading: "Match Predicate",
-    opLabel: "Operator",
-    fieldLabel: "Event field",
+    predicateHeading: "Conditions",
+    opLabel: "How to compare",
+    fieldLabel: "What to check",
     valueLabel: "Comparison value",
     actionHeading: "Rule Action",
-    actionTypeLabel: "Action type",
+    actionTypeLabel: "What to do",
     restrictSecondsLabel: "Restriction duration (seconds)",
-    triggerMessage: "Message (MESSAGE)",
-    triggerJoin: "Join observed (JOIN_OBSERVED)",
-    triggerFact: "Moderation fact (MODERATION_FACT)",
-    actionWarn: "Warn (warn)",
-    actionReview: "Queue for review (review)",
-    actionRestrict: "Temporary restriction (restrict)",
+    triggerMessage: "Message",
+    triggerJoin: "Member joined",
+    triggerFact: "Moderation event",
+    actionWarn: "Warn the member",
+    actionReview: "Queue for review",
+    actionRestrict: "Temporary restriction",
   },
 };
 
@@ -138,7 +138,7 @@ const labels = {
   "event.text": ["Текст сообщения", "Message text"],
   "event.contentType": ["Тип содержимого", "Content type"],
   "subject.isNewcomer": ["Новый участник", "New member"],
-  "fact.kind": ["Вид факта", "Fact kind"],
+  "fact.kind": ["Тип события модерации", "Moderation event type"],
   "fact.count": ["Количество", "Count"],
   "fact.notificationEligible": ["Разрешено уведомление", "Notification eligible"],
 } as const;
@@ -401,18 +401,18 @@ export function RuleSimpleEditorPanel({
         <strong>{ru ? "Всплеск всей группы · 10 секунд" : "Group burst · 10 seconds"}</strong>
         <p>{ru ? "Все авторы вместе. При достижении порога создаётся проверка группы без санкций участникам."
           : "All senders combined. Reaching the threshold creates a group review without member sanctions."}</p>
-        <p>{ru ? "Оставьте оба условия шаблона и действие «На проверку». Минимум сообщений "
+        <p>{ru ? "Оставьте оба условия шаблона и действие «Передать на проверку». Минимум сообщений "
           : "Keep both template conditions and the review action. Minimum messages "}{minimum ?? "—"}</p>
       </div>}
       {!isComplexPredicate && flood && <div className="card-subtle stack-xs" data-testid="flood-scope">
         <strong>{ru ? "Антифлуд · один автор в этой группе" : "Flood control · one sender in this group"}</strong>
-        <p>{ru ? "Сервер считает новые сообщения за последние 10 секунд. Факт превышения появляется с шестого сообщения. Условия фильтруют готовые факты."
-          : "The server counts new messages over the last 10 seconds. A flood fact starts at the sixth message. Conditions filter existing facts."}</p>
+        <p>{ru ? "Проверка начинается с шестого нового сообщения одного автора за 10 секунд. Дополнительные условия уточняют, когда сработает правило."
+          : "Checks start when one sender posts six messages in ten seconds. Additional conditions determine when the rule applies."}</p>
         {minimum !== null && <p>{minimum > 128
           ? (ru ? "Порог недостижим. Максимум счётчика — 128." : "Threshold unreachable. The counter stops at 128.")
           : (ru ? "Для этих условий нужно сообщений не меньше " : "Minimum messages required by these conditions: ") + minimum}</p>}
-        {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже без факта флуда."
-          : "Any condition can match on its own, even without a flood fact."}</p>}
+        {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже если сообщений мало."
+          : "Any condition can match on its own, even if there are few messages."}</p>}
         {currentActionType === "warn" && <p>{ru
           ? "Для предупреждения выбирайте все условия и разрешение на уведомление. Сервер проверяет лимит повторно перед отправкой."
           : "For warnings require all conditions and notification eligibility. The server checks the limit again before sending."}</p>}
@@ -569,7 +569,10 @@ export function RuleSimpleEditorPanel({
         <strong className="text-sm">{copy.predicateHeading}</strong>
 
         {isComplexPredicate ? (
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
+          <details>
+            <summary>{ru ? "Подробности условия" : "Condition details"}</summary>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
+          </details>
         ) : <>
           {textFilter && <p className="text-xs">{ru
             ? "Совпадение с любым условием учитывает регистр. «Содержит» ищет и внутри слова. Добавьте свои варианты написания и исключения. Встроенного словаря нет."
@@ -588,6 +591,14 @@ export function RuleSimpleEditorPanel({
             const leaf = negated ? row.arg! : row;
             const field = leaf.field as Field;
             const ops = operators(field);
+            // Only exact matches use named choices. Literal text and lists keep their original values.
+            const namedValues = field === "event.type"
+              ? TRIGGERS.map(value => [value, triggerLabel(value, copy)] as const)
+              : field === "fact.kind" ? [
+                ["GROUP_MESSAGE_BURST", ru ? "Всплеск сообщений в группе" : "Group message burst"],
+                ["FLOOD_THRESHOLD_EXCEEDED", ru ? "Флуд одного автора" : "Flood from one sender"],
+              ] : [];
+            const namedMatch = leaf.op === "eq" && namedValues.some(([value]) => value === leaf.value);
             const edit = (next: RulePredicate, invert = negated) =>
               replaceRows(rows.map((r, i) => i === index ? (invert ? { op: "not", arg: next } : next) : r));
             const suffix = index ? "-" + index : "";
@@ -612,7 +623,11 @@ export function RuleSimpleEditorPanel({
                 </select>
               </label>
               <label className="field-group stack-xs">{copy.valueLabel}
-                {Array.isArray(leaf.value) ? <>
+                {namedMatch ? <select className="select" data-testid={"simple-predicate-value-input" + suffix}
+                  value={String(leaf.value)} onChange={e => edit({ ...leaf, value: e.target.value })}>
+                  {namedValues.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{ru ? "Ввести другое значение" : "Enter another value"}</option>
+                </select> : Array.isArray(leaf.value) ? <>
                   <textarea className="input" rows={4} data-testid={"condition-list" + suffix}
                     value={leaf.value.join("\n")} onChange={e => edit({ ...leaf, value: e.target.value.split("\n") })} />
                   <small>{ru ? "Точное совпадение с учётом регистра. По одному значению в строке, до 32 разных строк по 128 символов. Пробелы сохраняются."
@@ -636,7 +651,7 @@ export function RuleSimpleEditorPanel({
                 {" · "}{new TextEncoder().encode(String(leaf.value)).length}/256
               </small>}
               {!excluded && <label><input type="checkbox" checked={negated} disabled={!negated && nodes >= 128}
-                onChange={() => edit(leaf, !negated)} /> {ru ? "Инвертировать условие" : "Negate condition"}</label>}
+                onChange={() => edit(leaf, !negated)} /> {ru ? "Условие не должно выполняться" : "Condition must not match"}</label>}
               {(excluded || count > 1) && <button className="btn" type="button"
                 onClick={() => replaceRows(rows.filter((_, i) => i !== index), mode, exclusions.length - Number(excluded))}>
                 {excluded ? (ru ? "Удалить исключение" : "Remove exception") : (ru ? "Удалить условие" : "Remove condition")}
@@ -674,9 +689,10 @@ export function RuleSimpleEditorPanel({
       </div>
 
       {/* Action Controls */}
-      {isComplexPredicate ? <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-        {JSON.stringify(draftSpec.actions, null, 2)}
-      </pre> : <div
+      {isComplexPredicate ? <details>
+        <summary>{ru ? "Подробности действий" : "Action details"}</summary>
+        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.actions, null, 2)}</pre>
+      </details> : <div
         className="card-subtle rules-card stack-xs"
         style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
       >

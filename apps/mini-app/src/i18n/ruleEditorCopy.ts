@@ -72,7 +72,7 @@ export const RULE_EDITOR_COPY: Record<Locale, RuleEditorCopy> = {
   ru: {
     title: "Редактор правил и предпросмотр",
     subtitle:
-      "Единый канонический RuleSpec v2 в простом и расширенном JSON-режимах, безопасный dry-run предпросмотр без побочных эффектов, публикация, откат и отключение с Step-Up.",
+      "Проверьте правило на примерах без реальных действий. Для публикации, отката и отключения подтвердите личность.",
     refreshBtn: "Обновить",
     goModerationBtn: "Модерация",
     loadingMessage: "Загружаем правила, тестовые события и историю версий…",
@@ -89,18 +89,18 @@ export const RULE_EDITOR_COPY: Record<Locale, RuleEditorCopy> = {
     modeAdvancedBtn: "Расширенный JSON",
     saveDraftBtn: "Сохранить черновик",
     savingDraftBtn: "Сохраняем…",
-    createDraftBadge: "Новый черновик (CREATE)",
-    updateDraftBadge: "Обновление правила (UPDATE)",
+    createDraftBadge: "Новый черновик",
+    updateDraftBadge: "Обновление правила",
     states: {
-      DRAFT: "Черновик (DRAFT)",
-      PUBLISHED: "Опубликовано (PUBLISHED)",
-      DISABLED: "Отключено (DISABLED)",
+      DRAFT: "Черновик",
+      PUBLISHED: "Опубликовано",
+      DISABLED: "Отключено",
     },
     evaluations: {
-      NOT_EVALUATED: "Не оценивалось (NOT_EVALUATED)",
-      MATCH: "Сработало (MATCH)",
-      NO_MATCH: "Не сработало (NO_MATCH)",
-      STOPPED: "Остановлено по лимиту (STOPPED)",
+      NOT_EVALUATED: "Не оценивалось",
+      MATCH: "Сработало",
+      NO_MATCH: "Не сработало",
+      STOPPED: "Остановлено по лимиту",
     },
     feedback: {
       draftSavedPrefix: "Черновик правила сохранён, версия:",
@@ -145,7 +145,7 @@ export const RULE_EDITOR_COPY: Record<Locale, RuleEditorCopy> = {
   en: {
     title: "Rule Editor & Dry-Run Preview",
     subtitle:
-      "Single canonical RuleSpec v2 across Simple and Advanced JSON modes, zero-side-effect dry-run preview, and Step-Up guarded publish, rollback, and disable.",
+      "Test the rule on sample events without taking real actions. Verify your identity to publish, roll back or disable a rule.",
     refreshBtn: "Refresh",
     goModerationBtn: "Moderation",
     loadingMessage: "Loading rules, sample events, and immutable version history…",
@@ -162,18 +162,18 @@ export const RULE_EDITOR_COPY: Record<Locale, RuleEditorCopy> = {
     modeAdvancedBtn: "Advanced JSON",
     saveDraftBtn: "Save draft",
     savingDraftBtn: "Saving…",
-    createDraftBadge: "New draft (CREATE)",
-    updateDraftBadge: "Update rule (UPDATE)",
+    createDraftBadge: "New draft",
+    updateDraftBadge: "Update rule",
     states: {
-      DRAFT: "Draft (DRAFT)",
-      PUBLISHED: "Published (PUBLISHED)",
-      DISABLED: "Disabled (DISABLED)",
+      DRAFT: "Draft",
+      PUBLISHED: "Published",
+      DISABLED: "Disabled",
     },
     evaluations: {
-      NOT_EVALUATED: "Not evaluated (NOT_EVALUATED)",
-      MATCH: "Matched (MATCH)",
-      NO_MATCH: "No match (NO_MATCH)",
-      STOPPED: "Stopped by budget (STOPPED)",
+      NOT_EVALUATED: "Not evaluated",
+      MATCH: "Matched",
+      NO_MATCH: "No match",
+      STOPPED: "Stopped by budget",
     },
     feedback: {
       draftSavedPrefix: "Rule draft saved, version:",
