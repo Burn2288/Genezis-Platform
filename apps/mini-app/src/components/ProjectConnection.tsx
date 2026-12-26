@@ -919,14 +919,23 @@ function ConnectionStep({
         <p id={action === "custody.intake" ? tokenHintId : undefined}>
           {action === "custody.intake" && (
             <>
+              <strong>{en ? "Already have a bot?" : "Бот уже есть?"}</strong>{" "}
+              {en
+                ? "Use its current token. To find it, open @BotFather, send /mybots, select your bot and choose API Token."
+                : "Используйте его действующий токен. Чтобы найти его, откройте @BotFather, отправьте /mybots, выберите своего бота и нажмите «API Token»."}
+              <br />
+              {en
+                ? "Only use /newbot if you need a new bot. Choose a name and a username ending in bot."
+                : "Отправляйте /newbot, только если нужен новый бот. Задайте название и имя пользователя с окончанием bot."}
+              <br />
               <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"
                 referrerPolicy="no-referrer" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, textDecoration: "underline" }}>
                 {en ? "Open @BotFather" : "Открыть @BotFather"} ↗
               </a>
               <br />
               {en
-                ? "Send /newbot, choose a name and a username ending in bot. Copy the token and paste it only below. Never send it in chat."
-                : "Отправьте /newbot, задайте название и имя пользователя с окончанием bot. Скопируйте токен и вставьте только в поле ниже. Не отправляйте токен в чат."}{" "}
+                ? "Paste the token only in the field below and select Request confirmation. Never send it in chat."
+                : "Вставьте токен только в поле ниже и нажмите «Запросить подтверждение». Не отправляйте токен в чат."}
             </>
           )}
           {action === "resource.register" && (
