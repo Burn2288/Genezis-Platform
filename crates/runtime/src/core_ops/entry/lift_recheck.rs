@@ -34,7 +34,10 @@ pub(crate) fn prepare(
     body: &[u8],
 ) -> Result<(Value, bool), &'static str> {
     let req: Request = serde_json::from_slice(body).map_err(|_| INVALID)?;
-    if req.op != "recheck_lift"
+    // Manual requests only schedule a new provider observation. The operator
+    // cannot attest that a restriction has actually been removed.
+    let manual = req.op == "recheck_manual_lift";
+    if (!manual && req.op != "recheck_lift")
         || req.expected_version == 0
         || [
             &req.project_id,
@@ -59,7 +62,7 @@ pub(crate) fn prepare(
     }
     if r.state != RestrictionState::Lifted
         || r.version != req.expected_version
-        || !r.expires_at_secs.is_some_and(|end| end > 0 && end <= now)
+        || !r.expires_at_secs.is_some_and(|end| end > 0 && (manual || end <= now))
     {
         return Err(CONFLICT);
     }
@@ -121,7 +124,7 @@ pub(crate) fn prepare(
         proof_id: None,
         deadline_secs: None,
         reason_code: Some("RESTRICTION_LIFT_PLANNED".into()),
-        summary: "Read back expired restriction after unverified lift".into(),
+        summary: "Read back Telegram member status after unverified lift".into(),
         ..lift.clone()
     };
     let id = fresh_id(entry, "op-entry");
@@ -149,7 +152,7 @@ pub(crate) fn prepare(
 }
 
 #[test]
-fn expired_lift_recheck_is_read_only_and_idempotent() {
+fn ft2012_manual_and_expired_lift_recheck_is_read_only_and_idempotent() {
     use super::model::ModerationRestrictionRecord;
     let mut s = MfaState::default();
     s.entry.restrictions.insert(
@@ -199,6 +202,19 @@ fn expired_lift_recheck_is_read_only_and_idempotent() {
     );
     let body = br#"{"op":"recheck_lift","project_id":"p","resource_id":"g","restriction_id":"r","operation_id":"l","expected_version":2,"idempotency_key":"key"}"#;
     assert_eq!(prepare(&mut s, "owner", 99, body), Err(CONFLICT));
+    let mut early = s.clone();
+    let mut request: Value = serde_json::from_slice(body).unwrap();
+    request["op"] = json!("recheck_manual_lift");
+    let manual = serde_json::to_vec(&request).unwrap();
+    assert_eq!(prepare(&mut early, "other", 99, &manual), Err(DENIED));
+    let (receipt, changed) = prepare(&mut early, "owner", 99, &manual).unwrap();
+    assert!(changed);
+    let read = &early.entry.operations[receipt["operation_id"].as_str().unwrap()];
+    assert_eq!(read.state, State::Queued);
+    assert_eq!(read.command_id, "restrictChatMember.lift");
+    assert_eq!(read.telegram_observation, ObservationPresence::Unknown);
+    assert_eq!(early.entry.operations["l"], lift);
+    assert_eq!(prepare(&mut early, "owner", 99, &manual), Ok((receipt, false)));
     assert_eq!(prepare(&mut s, "other", 100, body), Err(DENIED));
     let (result, changed) = prepare(&mut s, "owner", 100, body).unwrap();
     assert!(changed);

@@ -12,13 +12,14 @@ const validId = (id: unknown): id is string =>
 
 // This receipt only identifies the new read. It does not resolve UNKNOWN.
 export async function recheckLift({
-  projectId, resourceId, restrictionId, operationId, expectedVersion, signal,
+  projectId, resourceId, restrictionId, operationId, expectedVersion, manual = false, signal,
 }: {
   projectId: string;
   resourceId: string;
   restrictionId: string;
   operationId: string;
   expectedVersion: number;
+  manual?: boolean;
   signal?: AbortSignal;
 }): Promise<LiftRecheck> {
   signal?.throwIfAborted();
@@ -28,7 +29,7 @@ export async function recheckLift({
   }
 
   const result = await ftRequest<LiftRecheck>("commands", {
-    op: "recheck_lift",
+    op: manual ? "recheck_manual_lift" : "recheck_lift",
     project_id: projectId,
     resource_id: resourceId,
     restriction_id: restrictionId,

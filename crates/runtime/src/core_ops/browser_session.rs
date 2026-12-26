@@ -3012,7 +3012,7 @@ impl BrowserSessionService {
             #[derive(serde::Deserialize)]
             struct Selector { op: String }
             if let Ok(Selector { op }) = serde_json::from_slice(body) {
-                if op == "recheck_lift" {
+                if op == "recheck_lift" || op == "recheck_manual_lift" {
                     use super::worker_bridge::restrictions;
                     use crate::authority::{model::{Action, Scope}, policy};
                     #[derive(serde::Deserialize)]
@@ -3052,7 +3052,9 @@ impl BrowserSessionService {
                             .ok_or(E::InvalidState("RESTRICTION_OPERATION_MISSING"))?;
                         let target = restrictions::resolve_target(&locked.state, &actor, &uow, &clock, id)
                             .map_err(|e| E::Forbidden(e.code()))?;
-                        restrictions::validate_recheck(&locked.state, &request.operation_id, &target)
+                        restrictions::validate_recheck(
+                            &locked.state, &request.operation_id, &target, op == "recheck_manual_lift",
+                        )
                             .map_err(|e| E::Forbidden(e.code()))?;
                         let work = restrictions::enqueue(&mut locked.state, &actor, &uow, &clock, &ports.custody, target)
                             .map_err(|e| E::Forbidden(e.code()))?;
