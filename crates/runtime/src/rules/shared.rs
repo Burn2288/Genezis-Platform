@@ -225,6 +225,28 @@ pub(crate) fn save_live_rule(s:&mut MfaState,a:&VerifiedActor,u:&IdentityUnitOfW
     let saved=super::model::SavedRule{spec,saved_at:c.value().timestamp()};s.rules.records.insert(id,saved.clone());Ok(saved)
 }
 
+/// Membership may bypass evaluation only when both rule stores are clear.
+/// A newer draft can hide a publication in the editor's latest state.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn ft_observation_allowed(state: &MfaState, project: &str, resource: &str) -> bool {
+    use crate::core_ops::rule_editor::model::RuleLifecycleState::Published;
+
+    if project.trim().is_empty() || resource.trim().is_empty() {
+        return false;
+    }
+    let matches = |tenant: &str, id: &str| tenant == project && id == resource;
+    !state.rule_editor.rules.values().any(|rule| {
+        let here = matches(&rule.tenant_id, &rule.resource_id);
+        (here && (rule.published_version.is_some() || rule.latest_state == Published))
+            || rule.versions.values().any(|version| {
+                version.state == Published
+                    && (here || matches(&version.tenant_id, &version.resource_id))
+            })
+    }) && !state.rules.records.values().any(|saved| {
+        matches(&saved.spec.tenant_id, &saved.spec.resource_id)
+    })
+}
+
 /// CR-09 keeps the active publication while a later draft is edited.
 /// Callers authorize the resource and recheck the publication at E1 and E2.
 pub(crate) fn published_warning(
