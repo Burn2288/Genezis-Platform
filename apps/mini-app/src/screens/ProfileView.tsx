@@ -67,7 +67,7 @@ function normalizeHandleKey(handle: string): string {
   return handle.trim().replace(/^@+/, "").toLowerCase();
 }
 
-export function ProfileView(props: PortalScreenProps) {
+export function ProfileView(props: PortalScreenProps & { onSettings?: () => void }) {
   const session = useSession();
   if (!session.operatorUI) return <LegacyProfileView {...props} />;
   return (
@@ -148,8 +148,8 @@ export function ProfilePrivacySettings({ locale }: Pick<PortalScreenProps, "loca
   );
 }
 
-function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privacyOnly = false }:
-  Omit<PortalScreenProps, "permittedActions"> & { privacyOnly?: boolean }) {
+function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privacyOnly = false, onSettings }:
+  Omit<PortalScreenProps, "permittedActions"> & { privacyOnly?: boolean; onSettings?: () => void }) {
   const home = useHome();
   const session = useSession();
   const text = (key: PersonalMessage) => personalMessages[key][locale === "ru" ? 0 : 1];
@@ -511,7 +511,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {data && !privacyOnly && (canProfile || canReview) &&
             <ProfileConfirmation key={JSON.stringify([session.sessionKey, subjectId, tenant, data.state_version])}
-              project={tenant} ru={locale === "ru"} canReview={canReview} />}
+              project={tenant} ru={locale === "ru"} canReview={canReview} onSettings={onSettings} />}
           {((data && !canPlan) || failure === "denied") && chooseProject}
           {data && canPlan && home.activeProject && (
             <ProfilePlan usageRef={usage} project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />

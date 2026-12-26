@@ -713,6 +713,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "profile":
       screen = (
         <ProfileView
+          onSettings={handleGoSettings}
           locale={locale}
           activeTenantId={resolvedTenantId}
           subjectId={session.subjectId ?? ""}

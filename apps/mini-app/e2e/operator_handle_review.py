@@ -133,6 +133,9 @@ def check(browser, case):
         expect(own.locator("..")).to_contain_text("@demo_name")
         expect(page.locator('select[name="decision"]')).to_have_count(0)
         assert events == ["list", "OWN_STATUS"]
+        panel.get_by_role("button", name="Открыть настройки для управления факторами").click()
+        expect(page.locator("summary").filter(has_text="Факторы подтверждения")).to_be_visible()
+        assert events == ["list", "OWN_STATUS"]
     elif case == "denied":
         queue.click()
         expect(panel).to_contain_text("Сервер не подтвердил доступ к очереди")

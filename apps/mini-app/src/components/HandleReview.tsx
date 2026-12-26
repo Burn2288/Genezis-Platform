@@ -203,8 +203,8 @@ export function HandleReview({ ru, review = false, project }: { ru: boolean } & 
 }
 
 // No credential collection, device enrollment or review grant on this path.
-export function ProfileConfirmation({ project, ru, canReview }: {
-  project: string; ru: boolean; canReview: boolean;
+export function ProfileConfirmation({ project, ru, canReview, onSettings }: {
+  project: string; ru: boolean; canReview: boolean; onSettings?: () => void;
 }) {
   const t = (r: string, e: string) => ru ? r : e;
   const [count, setCount] = useState<number | null>();
@@ -229,8 +229,6 @@ export function ProfileConfirmation({ project, ru, canReview }: {
   }
   return <section className="card stack-sm" data-testid="profile-confirmation">
     <h2>{t("Подтверждение чувствительных действий", "Sensitive action verification")}</h2>
-    <p>{t("Проверка покажет только число активных факторов. Каждое действие нужно подтвердить отдельно.",
-      "This check only counts active factors. Each action requires separate confirmation.")}</p>
     <button type="button" className="btn-secondary" disabled={busy} onClick={() => void check()}>
       {t("Проверить доступные факторы", "Check available factors")}
     </button>
@@ -239,7 +237,11 @@ export function ProfileConfirmation({ project, ru, canReview }: {
       : count === 0 ? t("Нет активного фактора. Обратитесь в поддержку за допуском для первого фактора или помощью с восстановлением доступа.",
         "No active factor. Contact support for first-factor authorization or help recovering access.")
       : count === undefined ? t("Для подтверждения нужен ранее подключённый фактор.", "An existing factor is required.")
-      : t("Активных факторов — ", "Active factors — ") + count}</p>
+      : t("Активных факторов — ", "Active factors — ") + count +
+        t(". Действие нужно подтвердить отдельно.", ". Confirm each action separately.")}</p>
+    {!!count && onSettings && <button type="button" className="btn-secondary" onClick={onSettings}>
+      {t("Открыть настройки для управления факторами", "Open settings to manage factors")}
+    </button>}
     {!canReview && !!count && <p>{t("В этом проекте вам недоступно рассмотрение повторной выдачи имён. Если нужен доступ, обратитесь в поддержку.",
       "You cannot review username reissues in this project. Contact support if you need access.")}</p>}
     {canReview && !!count && <HandleReview review project={project} ru={ru} />}
