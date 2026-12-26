@@ -193,7 +193,12 @@ fn run(
                 "permitted_actions":SELF.map(|c|c.as_str())
             });
             let read = PortalCapability::PortalPlanRead;
-            if authz::require_session_portal_capability(
+            // Older personal projects can lack a portal row. An explicit
+            // revocation retains the row, even when it becomes empty.
+            let owner_snapshot = !state.portal.capabilities.contains_key(&PortalState::cap_key(tenant, subject))
+                && ctx.session_purpose == "STANDARD"
+                && ft_projects::verify_personal(state, subject, tenant, ctx.audience_bot_id, ctx.now_secs).is_ok();
+            if owner_snapshot || authz::require_session_portal_capability(
                 &state.authority, &state.portal, ctx, tenant, read,
             ).is_ok() {
                 view["permitted_actions"] = json!([SELF[0].as_str(), SELF[1].as_str(), read.as_str()]);
@@ -387,6 +392,17 @@ mod tests {
         assert_eq!(view["entitlements"]["plan_tier"], "FREE");
         assert!(view["permitted_actions"].as_array().unwrap().contains(&json!("portal.plan.read")));
         assert!(run(PROJECTION, state, TENANT, &context, &req).is_err());
+
+        let key = PortalState::cap_key(&id, owner);
+        let saved = state.portal.capabilities.remove(&key).unwrap();
+        let legacy = project(state);
+        assert_eq!(legacy["entitlements"], view["entitlements"]);
+        assert_eq!(legacy["permitted_actions"], view["permitted_actions"]);
+        assert!(!state.portal.capabilities.contains_key(&key));
+        let other = PortalContext { subject_id: "subj-tg-99", ..ctx() };
+        let foreign = run(PROJECTION, state, &id, &other, &req).unwrap();
+        assert!(foreign.envelope["result"].get("entitlements").is_none());
+        state.portal.capabilities.insert(key, saved);
 
         let read = PortalCapability::PortalPlanRead;
         state.portal.grant_capabilities(TENANT, owner, &[read]);
