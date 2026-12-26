@@ -122,6 +122,8 @@ pub(crate) fn dispatch(
             Ok(()) => {
                 if let Some(actions) = outcome.envelope["result"]["permitted_actions"].as_array_mut() {
                     actions.push(json!("data.export"));
+                    use std::io::Write;
+                    let _ = writeln!(std::io::stderr(), "FT_EXPORT_VISIBLE_GRANTED");
                 }
             }
             Err(stage) if journal.is_some() => {
@@ -129,7 +131,10 @@ pub(crate) fn dispatch(
                 let code = match stage {
                     VisibilityFailure::Current => "FT_EXPORT_VISIBLE_CURRENT",
                     VisibilityFailure::Storage => "FT_EXPORT_VISIBLE_STORAGE",
-                    VisibilityFailure::Authority => "FT_EXPORT_VISIBLE_AUTHORITY",
+                    VisibilityFailure::Authority(reason) => {
+                        let _ = writeln!(std::io::stderr(), "FT_EXPORT_VISIBLE_AUTHORITY_{}", reason.code());
+                        return Ok(outcome);
+                    }
                 };
                 let _ = writeln!(std::io::stderr(), "{code}");
             }

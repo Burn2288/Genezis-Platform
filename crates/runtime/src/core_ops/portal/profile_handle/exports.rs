@@ -51,7 +51,7 @@ pub(crate) const DOWNLOAD: &str = export_delivery::EXPORT_DOWNLOAD_REDEEM_PATH;
 pub(crate) enum VisibilityFailure {
     Current,
     Storage,
-    Authority,
+    Authority(Error),
 }
 
 pub(crate) fn visible(
@@ -69,7 +69,7 @@ pub(crate) fn visible(
     authority::authorize_export_action(
         &state.privacy, &state.authority, &ext, &user, &PrivacyScope::Tenant { tenant_id },
         false, clock.value().timestamp(),
-    ).map_err(|_| Authority)
+    ).map_err(Authority)
 }
 
 pub(crate) enum Operation<'a> {
