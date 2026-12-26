@@ -957,9 +957,11 @@ function ApplicationReview({ tenant, community, en }: {
   const [uncertain, warn] = useState(false);
   useLayoutEffect(() => () => { sequence.current++; }, []);
 
+  const canDecide = card?.own === false && card.decision?.can_decide === true;
+
   async function decide(decision: AccessDecision, reason: string) {
     const target = card?.decision;
-    if (!card || !target?.can_decide || target.state !== "PENDING" || busy || writing.current) return;
+    if (!card || !canDecide || target?.state !== "PENDING" || busy || writing.current) return;
     writing.current = true;
     wait(true);
     const request = ++sequence.current;
@@ -1076,14 +1078,15 @@ function ApplicationReview({ tenant, community, en }: {
             } finally { writing.current = false; }
           }} />}
         {card.decision ? (
-          <DecisionPanel data={card.decision} en={en} busy={busy} decide={decide} />
+          <DecisionPanel data={card.decision} canDecide={canDecide} en={en} busy={busy} decide={decide} />
         ) : <p>{en ? "No accessible decision record." : "Нет доступной записи о решении."}</p>}
       </article>}
     </section>
   );
 }
 
-function DecisionPanel({ data, en, busy, decide }: {
+function DecisionPanel({ data, canDecide, en, busy, decide }: {
+  canDecide: boolean;
   data: ApplicationDecision;
   en: boolean;
   busy: boolean;
@@ -1104,7 +1107,7 @@ function DecisionPanel({ data, en, busy, decide }: {
     <section>
       <h4>{en ? "Decision" : "Решение"}</h4>
       <p role="status">{status(data.state)}</p>
-      {data.state === "PENDING" && (data.can_decide ? (
+      {data.state === "PENDING" && (canDecide ? (
         <fieldset disabled={busy} style={{ minWidth: 0 }}>
           <legend>{en ? "Review application" : "Рассмотреть анкету"}</legend>
           <label>{en ? "Reason (required to decline)" : "Причина (обязательна для отклонения)"}
