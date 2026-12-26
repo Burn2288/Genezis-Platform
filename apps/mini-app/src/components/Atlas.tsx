@@ -14,6 +14,7 @@ import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { WorkspaceChoice } from "./WorkspaceChoice";
 import { ParticipantsView } from "../screens/ParticipantsView";
+import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
@@ -903,6 +904,10 @@ function AtlasContent({
     (kind === "plans" && !plans)
   )
     content = unavailable;
+  else if (kind === "migration" && active?.state === "ACTIVE" &&
+    active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") && session.subjectId)
+    content = <PersonalGroupPicker key={JSON.stringify([session.sessionKey, active.project_id, active.community_id])}
+      tenant={active.project_id} community={active.community_id} locale={locale} subjectId={session.subjectId} />;
   else if (kind === "entryControl")
     content = <ProjectEntryControl
       openProjects={() => go({ kind: "projects" })}

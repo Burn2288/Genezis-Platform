@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
 import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, type MigrationDevice, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
@@ -23,19 +23,21 @@ export function PersonalMigrationView(props: Props) {
     return <p role="status">{locale === "ru" ? "Проверьте подключение проекта и группы."
       : "Check the project and group connection."}</p>;
   }
-  return <MigrationGroups {...props} key={JSON.stringify([subjectId, project.project_id,
+  return <PersonalGroupPicker {...props} tenant={project.project_id} community={project.community_id}
+    key={JSON.stringify([subjectId, project.project_id,
     project.community_id, project.version, resourceId, props.bindingId])} />;
 }
 
-function MigrationGroups({ project, subjectId, resourceId, bindingId, locale }: Props) {
+export function PersonalGroupPicker({ tenant, community, subjectId, resourceId, bindingId, locale, renderRules }:
+  Omit<Props, "project"> & { tenant: string; community: string; renderRules?: (id: string) => ReactNode }) {
   const ru = locale === "ru";
-  const { project_id: tenant, community_id: community } = project;
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [selected, select] = useState(resourceId ?? "");
   const [failed, fail] = useState(false);
   const [revision, reload] = useState(0);
 
   useEffect(() => {
+    if (!tenant || !community || !subjectId) { fail(true); return; }
     let current = true;
     Promise.all([readResources(tenant), listBindings(tenant)]).then(([resources, bindings]) => {
       if (!current) return;
@@ -56,16 +58,18 @@ function MigrationGroups({ project, subjectId, resourceId, bindingId, locale }: 
         (r.state === "VERIFIED" || r.state === "ACTIVE") && r.is_administrator === true &&
         /^-[1-9][0-9]*$/.test(r.provider_chat_id ?? "") && r.resource_id?.trim() &&
         connected.has(r.resource_id) && (!resourceId || r.resource_id === resourceId)
-      ).map(r => ({ id: r.resource_id, label: r.name || r.resource_id, ...connected.get(r.resource_id)! }));
+      ).map((r, index) => ({ id: r.resource_id, label: r.name || (ru ? "Группа " : "Group ") + (index + 1), ...connected.get(r.resource_id)! }));
       if (new Set(available.map(g => g.id)).size !== available.length) throw new Error("AMBIGUOUS_GROUP");
       setGroups(available);
+      if (!resourceId && available.length === 1) select(available[0].id);
     }).catch(() => { if (current) fail(true); });
     return () => { current = false; };
-  }, [tenant, community, resourceId, bindingId, revision]);
+  }, [tenant, community, subjectId, resourceId, bindingId, revision, ru]);
 
   const group = groups?.find(g => g.id === selected);
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-    <h2>{ru ? "Оформление существующих участников" : "Existing member onboarding"}</h2>
+    <h2>{renderRules ? (ru ? "Правила группы" : "Group rules") :
+      (ru ? "Оформление существующих участников" : "Existing member onboarding")}</h2>
     {failed ? <p role="alert">{ru ? "Не удалось проверить группы." : "Could not verify groups."}</p>
       : !groups ? <p role="status">{ru ? "Проверяем группы…" : "Checking groups…"}</p>
       : !groups.length ? <p role="status">{ru ? "Нет доступных подтверждённых групп с активной привязкой."
@@ -74,14 +78,15 @@ function MigrationGroups({ project, subjectId, resourceId, bindingId, locale }: 
         <select className="select" data-testid="migration-group" value={group?.id ?? ""}
           onChange={e => select(e.target.value)} style={{ maxWidth: "100%" }}>
           <option value="">{ru ? "Выберите группу" : "Select a group"}</option>
-          {groups.map(g => <option key={g.id} value={g.id}>{g.label} · {g.id}</option>)}
+          {groups.map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
       </label>}
     <button className="btn touch-target" type="button" disabled={!failed && !groups}
       onClick={() => { fail(false); setGroups(null); reload(n => n + 1); }}>
-      {ru ? "Обновить группы и охват" : "Refresh groups and coverage"}
+      {ru ? "Обновить группы" : "Refresh groups"}
     </button>
-    {group && <GroupCoverage key={group.id} {...{ tenant, subjectId, community, group, ru }} />}
+    {group && (renderRules ? renderRules(group.id) :
+      <GroupCoverage key={group.id} {...{ tenant, subjectId, community, group, ru }} />)}
   </section>;
 }
 

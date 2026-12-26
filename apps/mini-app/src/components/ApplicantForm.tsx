@@ -140,7 +140,7 @@ function Application({ projectId, communityId, locale }: Props) {
 
   const parsed = form && parseFormText(form.rules_text);
   const locked = busy || !!error || self?.state !== "IN_PROGRESS";
-  return <section className="at-box stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <section className="at-box at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <h2>{parsed?.heading || (ru ? "Анкета вступления" : "Application form")}</h2>
     {self && <p role="status">{states[self.state][ru ? 0 : 1]}
       {saved && (ru ? " · Сохранено" : " · Saved")}</p>}

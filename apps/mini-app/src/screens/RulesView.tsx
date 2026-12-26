@@ -12,6 +12,7 @@
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
+import { PersonalGroupPicker } from "./PersonalMigrationView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
 import { usePreparedRules } from "../state/preparedRules";
@@ -60,6 +61,7 @@ export interface RulesViewProps {
   permittedActions: readonly string[];
   onGoModeration?: () => void;
   personalResourceId?: string;
+  communityId?: string;
 }
 
 type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
@@ -149,6 +151,12 @@ export function PersonalRulePreparation({ projectId, projectName }: {
 }
 
 export function RulesView(props: RulesViewProps) {
+  const { sessionKey } = useSession();
+  if (props.activeTenantId.startsWith("ft-project-") && !props.personalResourceId) {
+    return <PersonalGroupPicker tenant={props.activeTenantId} community={props.communityId ?? ""} locale={props.locale} subjectId={props.subjectId}
+      key={JSON.stringify([sessionKey, props.subjectId, props.activeTenantId, props.communityId])}
+      renderRules={id => <RuleWorkspace {...props} key={id} personalResourceId={id} localOnly={false} />} />;
+  }
   return <RuleWorkspace {...props} localOnly={false} />;
 }
 
@@ -1310,7 +1318,14 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         />
       )}
 
-      {phase === "FORBIDDEN" && (
+      {phase === "FORBIDDEN" && pinned && (
+        <div role="alert" className="at-box">
+          <strong>{locale === "ru" ? "Правила группы недоступны" : "Group rules unavailable"}</strong>
+          <p>{locale === "ru" ? "Проверьте права бота в настройках проекта и свой доступ к правилам."
+            : "Check bot permissions in project settings and your access to rules."}</p>
+        </div>
+      )}
+      {phase === "FORBIDDEN" && !pinned && (
         <ErrorState
           code="FORBIDDEN"
           message={copy.forbiddenTitle}

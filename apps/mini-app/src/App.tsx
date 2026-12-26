@@ -682,6 +682,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         <RulesView
           locale={locale}
           activeTenantId={resolvedTenantId}
+          communityId={resolvedCommunityId}
           subjectId={session.subjectId ?? ""}
           permittedActions={permittedActionIds}
           onGoModeration={handleGoModeration}

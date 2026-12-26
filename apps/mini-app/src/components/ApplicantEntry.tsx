@@ -63,7 +63,7 @@ function Applications({ locale }: Props) {
   }, []);
 
   if (selected) return (
-    <div className="stack-sm">
+    <div className="at-box stack-sm">
       <button type="button" onClick={() => select(undefined)}>
         {ru ? "К списку анкет" : "Back to applications"}
       </button>
@@ -73,7 +73,7 @@ function Applications({ locale }: Props) {
   );
 
   return (
-    <div className="stack-sm" style={{ overflowWrap: "anywhere" }}>
+    <div className="at-box stack-sm" style={{ overflowWrap: "anywhere" }}>
       <form className="stack-sm" autoComplete="off" onSubmit={e => {
         e.preventDefault();
         if (busy) return;
@@ -172,7 +172,7 @@ function InvitationPanel({ projectId, locale }: OwnerProps) {
   }
 
   return (
-    <details className="at-profile-details">
+    <details className="at-profile-details at-box">
       <summary>{ru ? "Пригласить в сообщество" : "Invite to community"}</summary>
       <p>{ru ? "Код открывает анкету. Передайте его лично заявителю."
         : "The code opens the application form. Share it privately with the applicant."}</p>

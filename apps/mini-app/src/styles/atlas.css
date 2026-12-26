@@ -191,6 +191,24 @@
   margin-top: 10px;
   border: 1px solid var(--border-strong);
 }
+.at-applicant-form fieldset {
+  padding: 0;
+  border: 0;
+}
+.at-applicant-form label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.at-applicant-form input:is([type="checkbox"], [type="radio"]) {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent-primary);
+}
 .atlas details.at-box > form > fieldset:has(input[inputmode="numeric"]) {
   border: 0;
   min-width: 0;
