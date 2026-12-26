@@ -32,7 +32,6 @@ use crate::{
         },
         management_ops::ManagementOpsState,
     },
-    mfa::step_up::StepUpState,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -923,16 +922,15 @@ pub fn handle_migration_cancel<'proof>(
 
 /// Handles `CR-06.migration.finish.v1` (`-> COMPLETED`, Step-Up; NEVER hides `UNKNOWN` operations).
 #[allow(clippy::too_many_arguments)]
-pub fn handle_migration_finish(
+pub fn handle_migration_finish<'proof>(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
-    step_up: &mut StepUpState,
+    step_up: impl Into<super::ProofSource<'proof>>,
     entry: &EntryControlState,
     migration: &mut MigrationState,
     ctx: &MigrationContext<'_>,
     req_val: &Value,
 ) -> Result<MigrationOutcome, MigrationError> {
-    let _ = entry;
     ensure_not_bootstrap(ctx)?;
 
     let req: LifecycleEnvelope<MigrationTerminalInput> = serde_json::from_value(req_val.clone())
@@ -996,6 +994,11 @@ pub fn handle_migration_finish(
         ));
     }
 
+    if tenant_id.starts_with("ft-project-")
+        && !super::reader::finish_reconciled(migration, entry, &plan_snap)
+    {
+        return Err(MigrationError::invalid_state("FT_MIGRATION_RECEIPTS_REQUIRED"));
+    }
     let snapshot = migration.cohorts_for_plan(&plan_snap.migration_id);
     if plan_snap.pending_count != 0 || plan_snap.last_committed_ordinal != plan_snap.known_count
         || snapshot.len() as u64 != plan_snap.known_count
@@ -1074,6 +1077,7 @@ pub fn handle_migration_finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mfa::step_up::StepUpState;
     use crate::core_ops::{
         entry::model::RESOURCE_ALPHA_PRIMARY,
         management_ops::StepUpProofRecord,
