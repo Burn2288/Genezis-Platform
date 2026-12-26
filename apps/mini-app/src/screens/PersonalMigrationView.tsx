@@ -4,15 +4,17 @@ import { listBindings, readResources } from "../api/management";
 import { commitMigrationPlan, transitionMigration, type MigrationPlanListItem, type MigrationDevice, fetchMigrationProjection, previewMigrationPlan, type MigrationProjectionResult, type MigrationPlanPreviewResult } from "../api/migration";
 import type { MigrationCohortDetailItem } from "../api/migration";
 import { isApiError } from "../api/client";
+import { MigrationNotices } from "../components/MigrationNotices";
 
 type Props = {
   project: PersonalProject;
   subjectId: string;
   locale: "ru" | "en";
   resourceId?: string;
+  bindingId?: string;
 };
 
-type Group = { id: string; label: string; epoch: number };
+type Group = { id: string; label: string; epoch: number; binding: string };
 
 export function PersonalMigrationView(props: Props) {
   const { project, subjectId, resourceId, locale } = props;
@@ -22,10 +24,10 @@ export function PersonalMigrationView(props: Props) {
       : "Check the project and group connection."}</p>;
   }
   return <MigrationGroups {...props} key={JSON.stringify([subjectId, project.project_id,
-    project.community_id, project.version, resourceId])} />;
+    project.community_id, project.version, resourceId, props.bindingId])} />;
 }
 
-function MigrationGroups({ project, subjectId, resourceId, locale }: Props) {
+function MigrationGroups({ project, subjectId, resourceId, bindingId, locale }: Props) {
   const ru = locale === "ru";
   const { project_id: tenant, community_id: community } = project;
   const [groups, setGroups] = useState<Group[] | null>(null);
@@ -37,27 +39,29 @@ function MigrationGroups({ project, subjectId, resourceId, locale }: Props) {
     let current = true;
     Promise.all([readResources(tenant), listBindings(tenant)]).then(([resources, bindings]) => {
       if (!current) return;
-      const connected = new Map<string, number>();
+      const connected = new Map<string, Pick<Group, "epoch" | "binding">>();
       for (const binding of bindings.result.items.filter(b =>
         b.project_id === tenant && b.binding_state === "ACTIVE" && b.binding_id?.trim() &&
+        (bindingId === undefined || b.binding_id === bindingId) &&
         b.bot_id?.trim() && b.custody_receipt_id?.trim() &&
         Number.isSafeInteger(b.binding_epoch) && b.binding_epoch > 0 &&
         Number.isSafeInteger(b.credential_epoch) && b.credential_epoch > 0
       )) {
         const id = binding.primary_resource_id;
-        connected.set(id, Math.max(binding.binding_epoch, connected.get(id) ?? 0));
+        if (connected.has(id)) throw new Error("AMBIGUOUS_BINDING");
+        connected.set(id, { epoch: binding.binding_epoch, binding: binding.binding_id });
       }
       const available = resources.result.items.filter(r =>
         r.community_id === community && r.resource_type === "GROUP" &&
         (r.state === "VERIFIED" || r.state === "ACTIVE") && r.is_administrator === true &&
         /^-[1-9][0-9]*$/.test(r.provider_chat_id ?? "") && r.resource_id?.trim() &&
         connected.has(r.resource_id) && (!resourceId || r.resource_id === resourceId)
-      ).map(r => ({ id: r.resource_id, label: r.name || r.resource_id, epoch: connected.get(r.resource_id)! }));
+      ).map(r => ({ id: r.resource_id, label: r.name || r.resource_id, ...connected.get(r.resource_id)! }));
       if (new Set(available.map(g => g.id)).size !== available.length) throw new Error("AMBIGUOUS_GROUP");
       setGroups(available);
     }).catch(() => { if (current) fail(true); });
     return () => { current = false; };
-  }, [tenant, community, resourceId, revision]);
+  }, [tenant, community, resourceId, bindingId, revision]);
 
   const group = groups?.find(g => g.id === selected);
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -334,6 +338,13 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         {summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
           <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage}
             progress={summary.active?.migration_id === plan.migration_id ? summary : null} />
+          {summary.manage && plan.state !== "DRAFT" && tenant.startsWith("ft-project-") &&
+            <div data-testid="notice-summary">
+              <MigrationNotices
+                key={JSON.stringify([tenant, group.id, group.binding, group.epoch, plan.migration_id, plan.version])}
+                target={{ project_id: tenant, resource_id: group.id, binding_id: group.binding }}
+                ru={ru} migrationId={plan.migration_id} version={plan.version} total={plan.known_count} />
+            </div>}
           {summary.active?.migration_id === plan.migration_id ?
             <>
               <details>
@@ -613,8 +624,8 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
       : "Processing is paused. Resuming keeps the current position."}</p>}
     {progress && <div data-testid="migration-progress" role="status">
       {plan.state !== "DRAFT" && !reconciled && <p>{linked === 0 && tenant.startsWith("ft-project-") && !terminal
-        ? (ru ? "Отправка уведомлений и применение ограничений не подтверждены."
-          : "Notifications and restrictions are unverified.")
+        ? (ru ? "Применение ограничений не подтверждено. Отправка инструкций учитывается отдельно."
+          : "Restrictions are unverified. Instruction messages are tracked separately.")
         : (ru ? "Результат не подтверждён для всего плана. Проверьте операции по участникам."
           : "The overall outcome is unverified. Check individual member operations.")}</p>}
       {checkpoint ? <>

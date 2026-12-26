@@ -2,6 +2,8 @@
 //! Worker input is trusted provider JSON only. Never expose reserve/finish via HTTP.
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod member_group;
+mod notice_counts;
+mod notice_summary;
 use crate::{
     authority::{
         model::{Action, ProjectStatus, ResourceStatus, Role, Scope, Status},
@@ -566,6 +568,28 @@ fn tenant_target(
     Ok(t)
 }
 
+// Keep the new read separate from command revisions. Neither request can
+// smuggle fields into the other, and the read never calls a worker.
+#[derive(Deserialize)]
+#[serde(tag = "op", deny_unknown_fields)]
+enum NoticeQuery {
+    #[serde(rename = "notice_summary")]
+    Summary {
+        project_id: String,
+        resource_id: String,
+        binding_id: String,
+        migration_id: String,
+        expected_version: u64,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum TenantRequest {
+    Command(Request),
+    Notice(NoticeQuery),
+}
+
 /// Personal or FIRST_OWNER tenant cookie. The caller verifies CSRF and obtains the actor
 /// in this exact UOW. Never fall back to the global path on a tenant denial.
 pub(crate) async fn execute_tenant(
@@ -578,7 +602,7 @@ pub(crate) async fn execute_tenant(
     if body.len() > 8192 {
         return Err(INVALID);
     }
-    let q: Request = serde_json::from_slice(body).map_err(|_| INVALID)?;
+    let request: TenantRequest = serde_json::from_slice(body).map_err(|_| INVALID)?;
     let mut locked = store::lock_op(&mut uow).await.map_err(|_| STORAGE)?;
     let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
     let source = uow
@@ -596,6 +620,19 @@ pub(crate) async fn execute_tenant(
             .map_err(|_| DENIED)
     };
     check_access()?;
+    let q = match request {
+        TenantRequest::Command(q) => q,
+        TenantRequest::Notice(NoticeQuery::Summary {
+            project_id, resource_id, binding_id, migration_id, expected_version,
+        }) => {
+            let group = GroupSelector { project: &project_id, binding: &binding_id, resource: &resource_id };
+            let t = tenant_target(&locked.state, actor, &uow, &clock, group, uid)?;
+            let summary = notice_summary::read(&locked.state, &t, actor.subject_id(),
+                &migration_id, expected_version, clock.value().timestamp())?;
+            uow.rollback().await.map_err(|_| STORAGE)?;
+            return Ok(summary);
+        }
+    };
     let t = tenant_target(&locked.state, actor, &uow, &clock, q.group(), uid)?;
     if locked.state.ft_commands.revisions.iter().any(|r| {
         r.target == t && r.actor != actor.subject_id()
@@ -888,6 +925,19 @@ pub(crate) async fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn notice_read_and_command_fields_cannot_be_mixed() {
+        let parse = |v: &Value| serde_json::from_slice::<TenantRequest>(&serde_json::to_vec(v).unwrap());
+        let mut body = json!({"op":"list","binding_id":"b","project_id":"p","resource_id":"r"});
+        assert!(matches!(parse(&body), Ok(TenantRequest::Command(_))));
+        body["migration_id"] = json!("m");
+        body["expected_version"] = json!(2);
+        assert!(parse(&body).is_err());
+        body["op"] = json!("notice_summary");
+        assert!(matches!(parse(&body), Ok(TenantRequest::Notice(_))));
+        body["reply"] = json!("not a read");
+        assert!(parse(&body).is_err());
+    }
     #[test]
     fn rule_binding_requires_one_active_project_primary() {
         use crate::byob::model::BotBinding;

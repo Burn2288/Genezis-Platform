@@ -127,7 +127,7 @@ export function CommandGroups({ project }: { project: PersonalProject }) {
             </select>
           </label>
           {panel === "migration" && <PersonalMigrationView locale={locale} subjectId={subjectId}
-            project={project} resourceId={group.target.resource_id} />}
+            project={project} resourceId={group.target.resource_id} bindingId={group.target.binding_id} />}
           {panel === "rules" && <PersonalRuleEditor locale={locale} subjectId={subjectId}
             projectId={project_id} resourceId={group.target.resource_id} />}
           {panel === "moderation" && <PersonalModerationView locale={locale} subjectId={subjectId}
