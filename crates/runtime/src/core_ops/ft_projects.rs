@@ -61,7 +61,7 @@ pub(crate) fn finish_transfer(
     state.ft_projects.transfer_sessions.retain(|_, link| link.project != id);
     Ok(())
 }
-pub(crate) use personal::{editor_owner, editor_allowed};
+pub(crate) use personal::{editor_owner, editor_allowed, warning_grant};
 pub(crate) use activation::{Draft, attach_admission, execute_tenant};
 pub(crate) use personal::activate_personal;
 pub(crate) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
