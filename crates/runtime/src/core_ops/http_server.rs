@@ -1084,6 +1084,39 @@ fn handle_contract_dispatch(
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if child_id == "FT.commands.v1" && req.body.len() <= 8192 {
             #[derive(serde::Deserialize)]
+            #[serde(tag = "op", deny_unknown_fields)]
+            enum PollPublishedWarning {
+                #[serde(rename = "poll_published_warning")]
+                Poll {
+                    project_id: String,
+                    resource_id: String,
+                    rule_id: String,
+                    rule_version: u64,
+                },
+            }
+            if let Ok(PollPublishedWarning::Poll { project_id, resource_id, rule_id, rule_version }) =
+                serde_json::from_slice::<PollPublishedWarning>(&req.body)
+            {
+                if super::browser_session::verify_browser_origin_and_csrf(&meta, true).is_err() {
+                    return HttpResponse::json(403, &json!({"code":"FT_REQUEST_DENIED"}));
+                }
+                let Some(cookie) = meta.session_cookie.as_deref() else {
+                    return HttpResponse::json(401, &json!({"code":"SESSION_COOKIE_REQUIRED"}));
+                };
+                let Some(worker) = worker_service else {
+                    return HttpResponse::json(503, &json!({"code":"FT_WORKER_UNAVAILABLE"}));
+                };
+                return match rt_handle.block_on(worker.poll_published_warning(
+                    cookie, &project_id, &resource_id, &rule_id, rule_version,
+                )) {
+                    Ok(status) => HttpResponse::json(200, &json!({
+                        "result":{"status":status},
+                        "correlation_id":super::browser_session::fresh_correlation_id()
+                    })),
+                    Err(e) => HttpResponse::json(e.http_status(), &json!({"code":e.code()})),
+                };
+            }
+            #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
             struct PollGroup {
                 op: String,
