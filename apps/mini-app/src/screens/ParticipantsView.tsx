@@ -101,7 +101,8 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
               expand(current => open ? p : current === p ? undefined : current);
             }}>
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
-              <strong>{name(p)}</strong> · {status[p.onboarding]}
+              <strong>{name(p)}</strong> · {p.history.length ? status[p.onboarding]
+                : (ru ? "Нет доступных заявок" : "No accessible requests")}
             </summary>
             <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
             <p>{ru ? "Последние сведения по каждому ресурсу. Номера действуют в этом списке."
