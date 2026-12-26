@@ -1058,8 +1058,8 @@ function ApplicationReview({ tenant, community, en }: {
         <h3>{title(card)}</h3>
         {card.answer && publishedVersion != null && publishedVersion > card.form_version && (
           <p className="text-sm text-muted">
-            {en ? "The form has changed since submission."
-              : "После отправки этой анкеты форма изменилась."}
+            {en ? `The question and option label are from v${card.form_version}. The current form is v${publishedVersion}.`
+              : `Вопрос и название варианта показаны по анкете v${card.form_version}. Сейчас опубликована v${publishedVersion}.`}
           </p>
         )}
         <p>{en ? "Submitted" : "Отправлена"} · {en ? "Rules" : "Правила"} v{card.rules_version}

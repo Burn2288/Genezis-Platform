@@ -78,6 +78,17 @@ fn owner_application_review_v5() {
         campaign_revision: Some(1), observed_synthetic: false, observed_at_secs: Some(now),
         self_report: Some(answer), self_reported_at_secs: Some(now), created_at_secs: now,
     });
+    // A new edition can reuse the same choice ID with a different label and order.
+    let mut published = ob.get_form_version("form-alpha-v1", 5).unwrap().clone();
+    published.version = 6;
+    published.state = FormVersionState::Published;
+    published.choices[0].label = "Новый канал".into();
+    published.choices[0].label_i18n = Some(LocalizedText {
+        ru: "Новый канал".into(), en: Some("New channel".into()),
+    });
+    published.choices.swap(0, 1);
+    ob.forms.insert(OnboardingState::form_version_key(&published.form_id, 6), published);
+    ob.communities.get_mut(cid).unwrap().current_form_version = Some(6);
     let read = |s: &MfaState, id| project(s, &ctx, tenant, cid, id);
     let list = read(&state, None).unwrap();
     assert_eq!(list["items"].as_array().unwrap().len(), 1);
@@ -90,6 +101,18 @@ fn owner_application_review_v5() {
     }));
     assert_eq!(mine["card"]["form_version"], 5);
     assert_eq!(mine["card"]["answer"]["label"], label);
+    let english = OnboardingContext { locale: "en", security_references: None, audit_events: vec![], ..ctx };
+    let old = project(&state, &english, tenant, cid, Some("mine")).unwrap();
+    assert_eq!(old["card"]["answer"]["label"], "Telegram Channel");
+    let mut ambiguous = state.clone();
+    let frozen = ambiguous.onboarding.get_form_version_mut("form-alpha-v1", 5).unwrap();
+    let mut duplicate = frozen.choices[0].clone();
+    duplicate.label_i18n = None;
+    duplicate.label = "Conflicting label".into();
+    frozen.choices.push(duplicate);
+    assert!(read(&ambiguous, Some("mine")).unwrap()["card"].get("answer").is_none());
+    ambiguous.onboarding.forms.remove(&OnboardingState::form_version_key("form-alpha-v1", 5));
+    assert!(read(&ambiguous, Some("mine")).unwrap()["card"].get("answer").is_none());
     for id in ["hidden", "other", "draft"] {
         assert!(read(&state, Some(id)).is_err());
     }

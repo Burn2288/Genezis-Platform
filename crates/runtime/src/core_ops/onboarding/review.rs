@@ -171,13 +171,12 @@ fn project(
             continue;
         };
         let Some(answer) = &sub.answer else { continue };
-        let Some(choice) = form
-            .choices
-            .iter()
-            .find(|c| c.choice_id == answer.choice_id)
-        else {
+        // Match the submitted edition exactly, as the SELF form viewer does.
+        let mut matches = form.choices.iter().filter(|c| c.choice_id == answer.choice_id);
+        let Some(choice) = matches.next() else { continue };
+        if matches.next().is_some() {
             continue;
-        };
+        }
         let (text, _, _) = resolve_localized_text(&form.rules_i18n, ctx.locale);
         let Ok(parsed) = parse_single_locale_form_text(&text, "rules_text") else {
             continue;
