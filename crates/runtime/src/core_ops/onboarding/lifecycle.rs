@@ -1031,6 +1031,112 @@ fn dispatch_member(
     result
 }
 
+/// Called only in the authenticated invitation UOW, after checking the active
+/// project and the invitation recipient. The caller rolls back on any error.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn applicant_action(
+    state: &mut crate::mfa::MfaState, subject: &str, tenant: &str, community: &str,
+    now: i64, command: &str, request: &Value,
+) -> std::result::Result<Value, ()> {
+    use crate::core_ops::{access_queue, entry, spaces};
+    const SELF: &str = "CR-04.onboarding.projection.v1";
+    const SUBMIT: &str = "CR-05.source.submit.v1";
+
+    let request_id = request["request_id"].as_str().ok_or(())?;
+    if now <= 0 || [subject, tenant, community, request_id].iter()
+        .any(|id| id.trim().is_empty() || !is_valid_opaque_id(id))
+        || request.as_object().ok_or(())?.keys().any(|k|
+            !matches!(k.as_str(), "request_id" | "input" | "idempotency_key" | "expected_version"))
+        || !state.onboarding.communities.get(community)
+            .is_some_and(|c| c.tenant_id == tenant && c.community_id == community)
+    {
+        return Err(());
+    }
+    let mut req = request.clone();
+    let input = req["input"].as_object_mut().ok_or(())?;
+    match command {
+        SELF | CMD_ONBOARDING_START | CMD_ONBOARDING_RESUME => {
+            if input.get("community_id").is_some_and(|id| id != community)
+                || (command == SELF && input.get("view").is_some_and(|v| v != "SELF"))
+            {
+                return Err(());
+            }
+            input.insert("community_id".into(), json!(community));
+            if command == SELF {
+                input.insert("view".into(), json!("SELF"));
+            }
+        }
+        "CR-04.form.read.v1" | "CR-04.onboarding.draft.save.v1" | SUBMIT => {}
+        _ => return Err(()),
+    }
+    req["scope"] = json!({"kind":"TENANT","tenant_id":tenant});
+    // These six handlers require only the verified subject. No session credential
+    // or reusable authorization is minted for an invited applicant.
+    let mut ctx = OnboardingContext {
+        subject_id: subject, provider_subject: "", audience_bot_id: "", session_id: "",
+        session_purpose: "STANDARD", session_expires_at_secs: now.checked_add(1).ok_or(())?,
+        locale: "ru", correlation_id: request_id, now_secs: now,
+        idempotency_key: request.get("idempotency_key").and_then(Value::as_str),
+        expected_version: request.get("expected_version").and_then(Value::as_u64),
+        security_references: None, audit_events: Vec::new(),
+    };
+    // The queue's legacy fallback is a fixture resource. Never use it for an
+    // invitation. A personal project may have connected its group after setup.
+    let primary = state.onboarding.communities[community].primary_resource_id.clone()
+        .or_else(|| state.ux_home.communities.get(community)
+            .filter(|c| c.tenant_id == tenant).and_then(|c| c.primary_resource_id.clone()));
+    if command == SUBMIT && primary.as_deref().is_none_or(|id| !is_valid_opaque_id(id))
+        && !state.entry.policies.values().any(|p| p.tenant_id == tenant && p.community_id == community
+            && p.state == entry::model::EntryPolicyState::Published)
+        && !state.entry.resource_meta.values().any(|m| m.tenant_id == tenant
+            && m.community_id.as_deref() == Some(community))
+    {
+        return Err(());
+    }
+    let mut out = dispatch_member(command, state, &mut ctx, &req, tenant, community).map_err(|_| ())?;
+    match command {
+        CMD_ONBOARDING_START if out.mutated => {
+            entry::policy::sync_frozen_policy_on_onboarding_start(
+                &mut state.entry, &state.onboarding, subject, &req, &out.envelope, now,
+            );
+        }
+        SUBMIT if out.mutated => {
+            if let Some(id) = primary.as_deref() {
+                req["scope"]["resource_id"] = json!(id);
+            }
+            let queue = &mut state.access_queue;
+            let key = access_queue::model::AccessQueueState::subject_cap_key(tenant, subject);
+            let prior = queue.subject_capabilities.get(&key).cloned();
+            let enqueued = access_queue::queue::enqueue_from_onboarding_submission(
+                queue, &state.onboarding, &state.entry, subject, &req, &out.envelope, now,
+            );
+            // Auto-enqueue normally grants AccessSelf. Invitation scope ends here.
+            if let Some(original) = prior {
+                queue.subject_capabilities.insert(key, original);
+            } else {
+                queue.subject_capabilities.remove(&key);
+            }
+            let row = queue.requests.get(&enqueued.ok_or(())?).ok_or(())?;
+            if row.tenant_id != tenant || row.community_id != community || row.subject_id != subject
+                || row.submission_id.as_deref() != req["input"]["submission_id"].as_str()
+                || primary.as_ref().is_some_and(|id| id != &row.resource_id)
+            {
+                return Err(());
+            }
+        }
+        SELF => {
+            access_queue::status_projection::attach_decision_status_to_self_projection(
+                &state.access_queue, &state.entry, subject, &req, &mut out.envelope,
+            );
+            spaces::admission_bridge::attach_grants_to_self_projection(
+                &state.spaces, &state.entry, subject, &req, &mut out.envelope,
+            );
+        }
+        _ => {}
+    }
+    out.envelope.get_mut("result").map(Value::take).ok_or(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1118,6 +1224,50 @@ mod tests {
         }
         assert!(dispatch_member("CR-04.form.read.v1", &mut state, &mut ctx, &frozen, tenant, cid).is_err());
         assert_eq!(state.onboarding.grants, grants);
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn applicant_action_scoped_submit() {
+        let mut state = crate::mfa::MfaState::default();
+        let now = DEV27_SEED_TS_SECS + 100;
+        state.onboarding = seeded_state();
+        publish_gamma_v1(&mut state.onboarding, now);
+        let grants = state.onboarding.grants.clone();
+        let access = state.access_queue.subject_capabilities.clone();
+        let call = |s: &mut crate::mfa::MfaState, subject, cmd, req: Value|
+            applicant_action(s, subject, "proj-alpha", "comm-gamma", now, cmd, &req);
+        let user = "invited";
+        let projection = "CR-04.onboarding.projection.v1";
+        let read = json!({"request_id":"read","input":{"view":"SELF"}});
+        for invalid in [
+            json!({"request_id":"read","input":{"view":"EDITOR"}}),
+            json!({"request_id":"read","input":{"community_id":"comm-alpha"}}),
+            json!({"request_id":"read","input":{},"scope":{"kind":"TENANT","tenant_id":"proj-alpha"}}),
+        ] {
+            assert!(call(&mut state, user, projection, invalid).is_err());
+        }
+        assert!(call(&mut state, user, "CR-13.submission.delete.v1", read.clone()).is_err());
+        assert_eq!(call(&mut state, user, projection, read).unwrap()["self"]["state"], "NOT_STARTED");
+        let start = call(&mut state, user, CMD_ONBOARDING_START, json!({
+            "request_id":"start","input":{},"expected_version":1,"idempotency_key":"invited-start"
+        })).unwrap();
+        let submit = json!({"request_id":"submit","idempotency_key":"invited-submit",
+            "expected_version":start["version"],"input":{"submission_id":start["submission_id"],
+            "form_version":1,"answer":{"choice_id":"g-known","other_text":null},
+            "rules_version":1,"accepted_rules":true}});
+        let cmd = "CR-05.source.submit.v1";
+        assert!(call(&mut state, "other", cmd, submit.clone()).is_err());
+        for _ in 0..2 {
+            assert_eq!(call(&mut state, user, cmd, submit.clone()).unwrap()["state"], "SUBMITTED");
+        }
+        assert_eq!(state.access_queue.requests.len(), 1);
+        let row = state.access_queue.requests.values().next().unwrap();
+        assert_eq!(row.subject_id, user);
+        assert_eq!(row.submission_id.as_deref(), start["submission_id"].as_str());
+        assert_eq!(row.community_id, "comm-gamma");
+        assert_eq!(state.onboarding.grants, grants);
+        assert_eq!(state.access_queue.subject_capabilities, access);
     }
 
     fn seeded_state() -> OnboardingState {
