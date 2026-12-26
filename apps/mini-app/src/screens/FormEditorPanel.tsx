@@ -13,7 +13,7 @@
  * - Handles `409 VERSION_CONFLICT` with an explicit reload banner and never
  *   persists drafts or secrets in browser Web Storage or URL query strings.
  */
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { isApiError } from "../api/client";
 import {
   MAX_CHOICE_LABEL_SCALARS,
@@ -246,9 +246,9 @@ const COPY: Record<Locale, FormEditorCopy> = {
     unsavedBadge: "Есть несохранённые изменения",
     savedSyncedBadge: "Синхронизировано с сервером",
     draftIsolationNotice:
-      "Сохранение черновика (CR-04.form.draft.save.v1) никогда не публикует форму и не меняет опубликованные правила сообщества.",
+      "Сохранение черновика не публикует анкету и не меняет действующие правила.",
     noDraftCapabilityNotice:
-      "У текущей сессии нет серверного права form.draft для сохранения черновиков.",
+      "Сохранение недоступно. Попросите администратора проекта разрешить вам редактировать анкету.",
     loadingTitle: "Загрузка состояния редактора анкеты…",
     loadingDetail: "Чтение проекции редактора и последней версии формы с сервера.",
     ruSectionTitle: "Русская локализация (RU — обязательна)",
@@ -349,9 +349,9 @@ const COPY: Record<Locale, FormEditorCopy> = {
     unsavedBadge: "Unsaved local changes",
     savedSyncedBadge: "Synced with server",
     draftIsolationNotice:
-      "Saving a draft (CR-04.form.draft.save.v1) never publishes the form and never changes published community rules.",
+      "Saving a draft does not publish the form or change the current rules.",
     noDraftCapabilityNotice:
-      "Your current session does not hold server capability form.draft to save drafts.",
+      "Saving is unavailable. Ask a project administrator for permission to edit this form.",
     loadingTitle: "Loading form editor state…",
     loadingDetail: "Fetching authoritative editor projection and latest form revision.",
     ruSectionTitle: "Russian Localization (RU — required)",
@@ -485,7 +485,6 @@ const operatorCopy: Record<Locale, FormEditorCopy> = {
       "Откройте «Версии и публикация», чтобы посмотреть сохранённую анкету перед публикацией.",
     conflictTitle: "Анкета изменилась",
     conflictDetail: "Скопируйте свои правки перед загрузкой новой версии.",
-    noDraftCapabilityNotice: "У вас нет права сохранять черновики.",
     validationMessages: {
       ...COPY.ru.validationMessages,
       "choices:EXACT_ONE_UNKNOWN_REQUIRED": "Оставьте один ответ «Затрудняюсь».",
@@ -517,7 +516,6 @@ const operatorCopy: Record<Locale, FormEditorCopy> = {
     saveSuccessDetail: () => "Open Versions and publishing to preview the saved form.",
     conflictTitle: "Form changed",
     conflictDetail: "Copy your changes before reloading the latest version.",
-    noDraftCapabilityNotice: "You cannot save drafts.",
     validationMessages: {
       ...COPY.en.validationMessages,
       "choices:EXACT_ONE_UNKNOWN_REQUIRED": "Include one unsure answer.",
@@ -530,7 +528,12 @@ const operatorCopy: Record<Locale, FormEditorCopy> = {
   },
 };
 
-export function FormEditorPanel({
+export function FormEditorPanel(props: FormEditorPanelProps) {
+  // Replace all in-memory fields before rendering another project, even while its read is pending.
+  return <ScopedFormEditor key={JSON.stringify([props.tenantId, props.communityId, !!props.operator])} {...props} />;
+}
+
+function ScopedFormEditor({
   operator = false,
   tenantId,
   communityId,
@@ -595,7 +598,17 @@ export function FormEditorPanel({
 
   const requestSeqRef = useRef<number>(0);
   const choiceCounterRef = useRef<number>(4);
-  const prevScopeKeyRef = useRef<string | null>(null);
+  const mounted = useRef(false);
+  const [denied, setDenied] = useState(false);
+  const dirty = useRef(false);
+  const initialized = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      requestSeqRef.current++;
+    };
+  }, []);
 
   const initialFormIdRef = useRef<string | null>(initialFormId);
   const initialDraftVersionRef = useRef<number | null>(initialDraftVersion);
@@ -614,7 +627,7 @@ export function FormEditorPanel({
   hasExistingFormRef.current = hasExistingForm;
 
   const loadEditorState = useCallback(
-    async (silent = false, preserveLocalIfUnchanged = false) => {
+    async (silent = false, preserveLocalIfUnchanged = false, accessOnly = false) => {
       const seq = requestSeqRef.current + 1;
       requestSeqRef.current = seq;
 
@@ -635,7 +648,16 @@ export function FormEditorPanel({
           return;
         }
         const editor = projEnv.result.editor ?? null;
-        if (operator && (editor?.community_id !== communityId || !editor.capabilities)) throw Error();
+        if ((operator || accessOnly || editor) &&
+            (editor?.community_id !== communityId || !editor.capabilities)) throw Error();
+        if (accessOnly || (preserveLocalIfUnchanged && dirty.current)) {
+          // Never advance the local CAS version or replace edits on a permission check.
+          setEditorProjection(editor);
+          setDenied(editor?.capabilities.can_draft !== true);
+          setLoadError(null);
+          return;
+        }
+        setDenied(false);
         setEditorProjection(editor);
 
         const resolvedFormId = editor?.active_form_id ?? initialFormIdRef.current ?? null;
@@ -679,6 +701,7 @@ export function FormEditorPanel({
           if (requestSeqRef.current !== seq) {
             return;
           }
+          if (preserveLocalIfUnchanged && dirty.current) return;
           const preview = prevEnv.result;
           const ruParsed =
             parseFormText(preview.rules_i18n?.ru ?? preview.rules_text) ?? DEFAULT_RU_PARTS;
@@ -741,6 +764,11 @@ export function FormEditorPanel({
               offline: false,
               unknown: true,
             };
+        if (accessOnly || (preserveLocalIfUnchanged && dirty.current)) {
+          setDenied(true);
+          setLoadError(apiErr);
+          return;
+        }
         setLoadError(apiErr);
         if (!silent || apiErr.httpStatus === 401 || apiErr.httpStatus === 403) {
           setLoadPhase("ERROR");
@@ -755,15 +783,8 @@ export function FormEditorPanel({
   );
 
   useEffect(() => {
-    const scopeKey = `${tenantId}::${communityId}`;
-    const scopeChanged = prevScopeKeyRef.current !== scopeKey;
-    prevScopeKeyRef.current = scopeKey;
-    if (scopeChanged) {
-      setSaveFeedback(null);
-      void loadEditorState(false, false);
-    } else {
-      void loadEditorState(true, true);
-    }
+    const refresh = initialized.current;
+    void loadEditorState(refresh, refresh);
   }, [tenantId, communityId, refreshNonce, loadEditorState]);
 
   const currentSnapshot = useMemo(
@@ -771,6 +792,10 @@ export function FormEditorPanel({
     [ruParts, enParts, choices],
   );
   const isUnsaved = loadPhase === "READY" && currentSnapshot !== savedSnapshot;
+  useLayoutEffect(() => {
+    initialized.current = loadPhase === "READY";
+    dirty.current = isUnsaved;
+  }, [loadPhase, isUnsaved]);
   useEffect(() => {
     onEditState?.(saving ? "saving" : isUnsaved ? "dirty" : "clean");
   }, [saving, isUnsaved, onEditState]);
@@ -859,9 +884,9 @@ export function FormEditorPanel({
       className="text-sm" style={{ margin: "4px 0 0", fontWeight: 600 }}>{issue.message}</p>
   );
 
-  const effectiveCanDraft =
-    operator ? canDraftProp === true && editorProjection?.capabilities.can_draft === true :
-    editorProjection?.capabilities.can_draft ?? canDraftProp ?? true;
+  const effectiveCanDraft = !denied && (operator
+    ? canDraftProp === true && editorProjection?.capabilities.can_draft === true
+    : editorProjection?.capabilities.can_draft ?? canDraftProp ?? true);
 
   const updateChoice = useCallback(
     (index: number, patch: Partial<Omit<EditableChoice, "key">>) => {
@@ -924,7 +949,7 @@ export function FormEditorPanel({
 
   const handleSaveSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    if (saving || !effectiveCanDraft) {
+    if (saving || reloading || !effectiveCanDraft) {
       return;
     }
 
@@ -968,6 +993,7 @@ export function FormEditorPanel({
         expected_version: expectedVersion,
       });
 
+      if (!mounted.current) return;
       const res = envelope.result;
       serverFormIdRef.current = res.form_id;
       serverVersionRef.current = res.version;
@@ -994,7 +1020,14 @@ export function FormEditorPanel({
         }
       }
     } catch (err: unknown) {
+      if (!mounted.current) return;
       if (isApiError(err)) {
+        if (err.httpStatus === 403) {
+          setDenied(true);
+          setLoadError(null);
+          editorHeading.current?.scrollIntoView({ block: "start" });
+          return;
+        }
         if (err.unknown) {
           setSaveFeedback({
             kind: "UNKNOWN",
@@ -1064,7 +1097,7 @@ export function FormEditorPanel({
       {operator ? (
         <div className="stack-sm">
           <h2 ref={editorHeading} id={headingId}>{copy.title}</h2>
-          <p className="text-sm text-muted">{effectiveCanDraft ? copy.subtitle : copy.noDraftCapabilityNotice}</p>
+          <p className="text-sm text-muted">{copy.subtitle}</p>
           <div className="row-between ft-draft-state">
             <span role="status">
               {isUnsaved
@@ -1090,7 +1123,7 @@ export function FormEditorPanel({
             type="button"
             className="btn btn-secondary touch-target"
             data-testid="form-editor-reload-top-btn"
-            disabled={loadPhase === "LOADING" || reloading || saving}
+            disabled={loadPhase === "LOADING" || reloading || saving || (isUnsaved && !effectiveCanDraft)}
             onClick={() => void loadEditorState(loadPhase === "READY")}
           >
             {reloading ? copy.reloadingBtn : copy.reloadBtn}
@@ -1145,16 +1178,26 @@ export function FormEditorPanel({
           • {copy.draftIsolationNotice}
         </p>
 
-        {!effectiveCanDraft && (
-          <p
-            className="text-xs"
-            style={{ margin: 0, fontWeight: 600 }}
-            data-testid="form-editor-no-capability"
-          >
-            ! {copy.noDraftCapabilityNotice}
-          </p>
-        )}
       </div>}
+
+      {loadPhase === "READY" && !effectiveCanDraft && (
+        <div className="stack-sm" data-testid="form-editor-no-capability">
+          <p role="alert">{loadError && loadError.httpStatus !== 403
+            ? (ru ? "Не удалось проверить доступ. Повторите попытку." : "Could not check access. Try again.")
+            : copy.noDraftCapabilityNotice}</p>
+          {isUnsaved && <p>{ru
+            ? "Правки остались в этом окне. При смене проекта они пропадут."
+            : "Your edits are still in this window. Switching projects will discard them."}</p>}
+          {(!operator || canDraftProp === true) && (
+            <button type="button" className="btn btn-secondary touch-target"
+              disabled={saving || reloading} data-testid="form-editor-check-access"
+              onClick={() => void loadEditorState(true, true, true)}>
+              {reloading ? (ru ? "Проверяем доступ…" : "Checking access…")
+                : (ru ? "Проверить доступ" : "Check access")}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Primary Load States */}
       {loadPhase === "LOADING" && (
@@ -1163,7 +1206,15 @@ export function FormEditorPanel({
 
       {loadPhase === "ERROR" && loadError && (
         <>
-          {loadError.offline ? (
+          {loadError.httpStatus === 403 ? (
+            <div className="stack-sm" role="alert">
+              <p>{ru ? "Редактор недоступен. Уточните доступ у администратора проекта."
+                : "The editor is unavailable. Ask a project administrator for access."}</p>
+              <button type="button" className="btn btn-secondary" onClick={() => void loadEditorState(false)}>
+                {ru ? "Проверить доступ" : "Check access"}
+              </button>
+            </div>
+          ) : loadError.offline ? (
             <OfflineLimitedBanner onRetry={() => void loadEditorState(false)} />
           ) : loadError.unknown ? (
             <UnknownOutcomeBanner
@@ -1705,7 +1756,7 @@ export function FormEditorPanel({
               type="submit"
               className="btn btn-primary touch-target"
               data-testid="form-editor-save-btn"
-              disabled={saving || !effectiveCanDraft}
+              disabled={saving || reloading || !effectiveCanDraft}
             >
               {saving
                 ? copy.savingBtn
