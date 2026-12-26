@@ -113,7 +113,7 @@ pub(crate) fn warning_blocker(state: &OutboxState, id: &str) -> Result<Option<&'
     if op.status == OperationStatus::Queued && matches!(&effect.intent,
         super::model::EffectIntent::AutomaticRule {
             action: crate::rules::model::RuleAction::Warn, ..
-        })
+        }) && !effect.warning.as_ref().is_some_and(|w| w.valid(effect, w.admitted))
     {
         return Ok(Some("WARN_DELIVERY_INTENT_MISSING"));
     }
@@ -129,6 +129,9 @@ pub(crate) fn live_claim_blocker(
     current_actor(actor, uow, clock)?;
     let (_, effect) = operation_effect(state, id)?;
     original_actor(effect, actor)?;
+    if effect.warning.as_ref().is_some_and(|w| !w.valid(effect, clock.value().timestamp())) {
+        return Ok(Some("WARN_DELIVERY_INTENT_EXPIRED"));
+    }
     warning_blocker(state, id)
 }
 

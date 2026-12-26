@@ -1,5 +1,6 @@
 //! Explicit local intent + Operation + queued Outbox are one aggregate mutation.
 //! S4 commits this candidate with existing audit/receipt under the GLOBAL UOW.
+pub(crate) mod warning;
 use super::{authorization::CreationPermit, model::*};
 use crate::mfa::shared::{MfaError, MfaResult};
 use crate::{
@@ -193,6 +194,7 @@ fn store_created(
         updated_at: now,
     };
     let effect = Effect {
+        warning: None,
         id: effect_id.clone(),
         operation_id: operation_id.clone(),
         action_id: action_id.clone(),
@@ -250,7 +252,7 @@ pub(crate) fn warning_operation(
 }
 
 #[cfg(test)]
-pub(super) mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{
         authority::model::{Action, Scope},
@@ -313,8 +315,7 @@ pub(super) mod tests {
         let result = store_created(&mut state, &request, &snapshot(&request), 100).unwrap();
         (state, result)
     }
-    #[test]
-    fn ft2012_warning_links_one_scoped_operation_without_sending() {
+    pub(crate) fn warning_fixture() -> (CreateRequest, AuthoritySnapshot, OutboxState, crate::rule_automation::model::OutboxLink) {
         let req = CreateRequest {
             request_key: "item".into(),
             intent: EffectIntent::AutomaticRule {
@@ -336,6 +337,12 @@ pub(super) mod tests {
             action_id: ids.action_id, operation_id: ids.operation_id, effect_id: ids.effect_id,
             normalized_digest: normalized_digest(&req).unwrap(),
         };
+        (req, authority, state, link)
+    }
+
+    #[test]
+    fn ft2012_warning_links_one_scoped_operation_without_sending() {
+        let (req, authority, state, link) = warning_fixture();
         let mut restored: OutboxState = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
         assert_eq!(restored.operations.len(), 1);
         assert_eq!(warning_operation(&restored, &req, &authority, &link), Some(OperationStatus::Queued));
