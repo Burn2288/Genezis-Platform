@@ -94,6 +94,77 @@ pub fn record_admission_observation(
     dedup_key: Option<&str>,
     now_secs: i64,
 ) -> Result<(bool, EntryGenerationRecord), OnboardingError> {
+    record_observation(onboarding, tenant_id, community_id, subject_id, kind, dedup_key, now_secs, true)
+}
+
+/// Called only after inbox validation. A pending application is not evidence of presence.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn record_live_transition(
+    onboarding: &mut OnboardingState,
+    tenant: &str,
+    community: &str,
+    subject: &str,
+    present: bool,
+    key: &str,
+    at: i64,
+) -> bool {
+    use EntryGenerationEventKind::{InitialPresent, LeftAbsent, ReenterPresent};
+
+    if at <= 0 || key.trim().is_empty() || onboarding.event_dedup_keys.contains(key) {
+        return false;
+    }
+    let scope = OnboardingState::entry_generation_key(tenant, community, subject);
+    let history = onboarding.entry_generations.get(&scope).map(Vec::as_slice).unwrap_or_default();
+    let mut previous_left = 0;
+    let mut kind = InitialPresent;
+    for (i, row) in history.iter().enumerate() {
+        if row.tenant_id != tenant || row.community_id != community || row.subject_id != subject
+            || row.entry_generation != i as u64 + 1 || row.created_at_secs >= at
+            || row.dedup_key.as_deref() == Some(key)
+        {
+            return false;
+        }
+        if !row.confirmed_present {
+            if history.len() != 1 || row.status != "INITIAL_PENDING"
+                || row.entered_at_secs.is_some() || row.left_at_secs.is_some()
+            {
+                return false;
+            }
+            break;
+        }
+        let Some(entered) = row.entered_at_secs else { return false };
+        if row.synthetic_adapter || entered <= previous_left || entered >= at {
+            return false;
+        }
+        match (row.status.as_str(), row.left_at_secs) {
+            ("LEFT_ABSENT", Some(left)) if entered < left && left < at => {
+                previous_left = left;
+                kind = ReenterPresent;
+            }
+            (status, None) if i + 1 == history.len()
+                && status == (if i == 0 { "PRESENT" } else { "REENTER_PRESENT" }) => {
+                kind = LeftAbsent;
+            }
+            _ => return false,
+        }
+    }
+    if present == matches!(kind, LeftAbsent) {
+        return false;
+    }
+    record_observation(onboarding, tenant, community, subject, kind, Some(key), at, false)
+        .is_ok_and(|(changed, _)| changed)
+}
+
+fn record_observation(
+    onboarding: &mut OnboardingState,
+    tenant_id: &str,
+    community_id: &str,
+    subject_id: &str,
+    kind: EntryGenerationEventKind,
+    dedup_key: Option<&str>,
+    now_secs: i64,
+    synthetic_adapter: bool,
+) -> Result<(bool, EntryGenerationRecord), OnboardingError> {
     if !is_valid_opaque_id(tenant_id) {
         return Err(OnboardingError::invalid_request_field(
             "INVALID_TENANT_ID",
@@ -206,7 +277,7 @@ pub fn record_admission_observation(
                 left_at_secs: None,
                 entered_at_secs: None,
                 created_at_secs: now_secs,
-                synthetic_adapter: true,
+                synthetic_adapter,
                 dedup_key: dedup_key.map(str::to_owned),
             };
             onboarding
@@ -238,7 +309,7 @@ pub fn record_admission_observation(
                     left_at_secs: None,
                     entered_at_secs: Some(now_secs),
                     created_at_secs: now_secs,
-                    synthetic_adapter: true,
+                    synthetic_adapter,
                     dedup_key: dedup_key.map(str::to_owned),
                 };
                 onboarding
@@ -265,8 +336,8 @@ pub fn record_admission_observation(
                         latest.confirmed_present = true;
                         latest.status = "PRESENT".to_owned();
                         latest.entered_at_secs = Some(now_secs);
-                        latest.synthetic_adapter = true;
-                        if latest.dedup_key.is_none() {
+                        latest.synthetic_adapter = synthetic_adapter;
+                        if !synthetic_adapter || latest.dedup_key.is_none() {
                             latest.dedup_key = dedup_key.map(str::to_owned);
                         }
                         upgraded = true;
@@ -307,6 +378,7 @@ pub fn record_admission_observation(
             }
             latest.status = "LEFT_ABSENT".to_owned();
             latest.left_at_secs = Some(now_secs);
+            latest.synthetic_adapter |= synthetic_adapter;
             let cloned = latest.clone();
             if let Some(dk) = dedup_key {
                 onboarding.event_dedup_keys.insert(dk.to_owned());
@@ -346,7 +418,7 @@ pub fn record_admission_observation(
                 left_at_secs: None,
                 entered_at_secs: Some(now_secs),
                 created_at_secs: now_secs,
-                synthetic_adapter: true,
+                synthetic_adapter,
                 dedup_key: dedup_key.map(str::to_owned),
             };
             onboarding
@@ -630,6 +702,33 @@ mod tests {
         let mut mfa = MfaState::default();
         ensure_synthetic_dev27_fixtures(&mut mfa);
         mfa.onboarding
+    }
+
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    #[test]
+    fn live_transition_requires_ordered_real_presence() {
+        let mut ob = seeded();
+        let (t, c, s) = ("proj-alpha", "comm-gamma", "live-member");
+        let now = DEV27_SEED_TS_SECS + 100;
+        let observe = |ob: &mut OnboardingState, present, key: &str, dt| {
+            record_live_transition(ob, t, c, s, present, key, now + dt)
+        };
+        ensure_generation_record(&mut ob, t, c, s, 1, now);
+        assert!(!observe(&mut ob, false, "early", 1));
+        assert!(observe(&mut ob, true, "join", 2));
+        assert!(!observe(&mut ob, true, "again", 3));
+        assert!(!observe(&mut ob, false, "join", 4));
+        assert!(observe(&mut ob, false, "left", 5));
+        assert!(!observe(&mut ob, true, "stale", 4));
+        assert!(observe(&mut ob, true, "return", 6));
+        let scope = OnboardingState::entry_generation_key(t, c, s);
+        let rows = &ob.entry_generations[&scope];
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].left_at_secs, Some(now + 5));
+        assert_eq!(rows[1].entered_at_secs, Some(now + 6));
+        assert!(rows.iter().all(|r| r.confirmed_present && !r.synthetic_adapter));
+        ob.entry_generations.get_mut(&scope).unwrap()[0].synthetic_adapter = true;
+        assert!(!observe(&mut ob, false, "mixed", 7));
     }
 
     #[test]
