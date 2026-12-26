@@ -43,9 +43,32 @@ export interface QuotaCheckView {
 
 export type QuotaCheckOutcome = QuotaCheckView | {
   readonly exceeded: true;
+  readonly counts?: { remaining: number; limit: number };
   readonly quota_kind: string;
   readonly delta: number;
 };
+
+function quotaAdvice(
+  check: Extract<QuotaCheckOutcome, { exceeded: true }>,
+  plan: EntitlementSnapshotView,
+  ru: boolean,
+) {
+  const daily = check.quota_kind === "exports";
+  const [used, max] = daily ? [plan.exports_used, plan.limits.max_exports_per_day]
+    : check.quota_kind === "rules" ? [plan.rules_used, plan.limits.max_rules]
+    : [plan.resources_used, plan.limits.max_resources];
+  const limit = check.counts?.limit ?? max;
+  const remaining = check.counts?.remaining ??
+    (Number.isSafeInteger(used) && used >= 0 ? Math.max(0, limit - used) : NaN);
+  if (!Number.isSafeInteger(remaining) || remaining >= check.delta)
+    return ru ? "Обновите данные тарифа и проверьте остаток." : "Refresh the plan to check remaining capacity.";
+  if (remaining > 0)
+    return ru ? `Укажите не больше ${remaining}.` : `Enter at most ${remaining}.`;
+  if (daily && limit > 0 && plan.tenant_id?.startsWith("ft-project-"))
+    return ru ? "Суточный лимит экспорта исчерпан. Попробуйте снова после ближайшей полуночи по UTC."
+      : "Daily export limit reached. Try again after the next midnight UTC.";
+  return ru ? "Лимит исчерпан." : "Limit reached.";
+}
 
 export interface PortalAuditView {
   readonly id: string;
@@ -411,7 +434,7 @@ export function PlansEntitlementsPanel({
           <p role="status" data-testid="plans-quota-status">
             {"exceeded" in lastQuotaCheck ? <>
               {copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}.{" "}
-              {ru ? "Укажите меньшее количество." : "Try a smaller quantity."}
+              {quotaAdvice(lastQuotaCheck, entitlements, ru)}
             </> : <>
               {lastQuotaCheck.allowed ? copy.quotaAllowed : copy.quotaBlocked} · {metrics[quotaKind]} +{parsedDelta}
               {" · "}{lastQuotaCheck.used}/{lastQuotaCheck.limit} · {copy.remainingLabel} {lastQuotaCheck.remaining}

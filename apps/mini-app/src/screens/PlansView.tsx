@@ -118,7 +118,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
         return copy.errors.offlineReadOnly;
       }
       if (err.code === "QUOTA_EXCEEDED") return ru
-        ? "Лимита не хватит. Укажите меньшее количество." : "Not enough capacity. Try a smaller quantity.";
+        ? "Лимита не хватит. Обновите данные тарифа." : "Not enough capacity. Refresh the plan details.";
       if (err.code === "FORBIDDEN") return ru
         ? "Для этого действия нет доступа." : "You do not have access to this action.";
       if (isVersionConflictCode(err.code)) return ru
@@ -301,7 +301,13 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
             expectedVersion: projection.entitlements.version,
           }).catch((err: unknown) => {
             if (isApiError(err) && err.code === "QUOTA_EXCEEDED") {
-              setLastQuotaCheck({ exceeded: true, quota_kind: quotaKind, delta });
+              const reason = err.field_errors?.find(item => item?.field === "quota")?.reason;
+              const match = typeof reason === "string" &&
+                /^remaining=(\d+),limit=(\d+),used=(\d+)$/.exec(reason);
+              const [remaining, limit, used] = match ? match.slice(1).map(Number) : [];
+              const counts = [remaining, limit, used].every(n => Number.isSafeInteger(n) && n <= 0xffffffff)
+                && remaining === Math.max(0, limit - used) ? { remaining, limit } : undefined;
+              setLastQuotaCheck({ exceeded: true, quota_kind: quotaKind, delta, counts });
               return null;
             }
             if (isApiError(err) && err.code === "FORBIDDEN") denyQuota(true);
