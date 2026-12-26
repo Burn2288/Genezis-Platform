@@ -386,9 +386,6 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
           {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
-          {data && canExport && (
-            <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} recent={data.recentExport} />
-          )}
           {data?.operation && canProfile && (
             <DeletionStatus key={data.operation} operation={data.operation}
               ru={locale === "ru"} onComplete={setCompleted} />
@@ -509,6 +506,9 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
             />
           )}
           {data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
+          {data && canExport && (
+            <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} recent={data.recentExport} />
+          )}
           {data && !privacyOnly && (canProfile || canReview) &&
             <ProfileConfirmation key={JSON.stringify([session.sessionKey, subjectId, tenant, data.state_version])}
               project={tenant} ru={locale === "ru"} canReview={canReview} />}
