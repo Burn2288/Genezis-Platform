@@ -880,20 +880,27 @@ impl Once {
     pub(crate) fn check(&self, state: &MfaState, group: GroupSelector<'_>, actor: &str, now: i64) -> Result<()> {
         let (t, _) = target(state,group.project,group.binding,group.resource,now)?;
         let v = state.ft_commands.latest(&t,"/ftcheck").ok_or(DENIED)?;
+        if !self.valid() || t != self.target || self.actor != actor || !self.matches_revision(v)? {
+            return Err(DENIED);
+        }
+        Ok(())
+    }
+    pub(crate) fn is_disabled_probe(&self, state: &MfaState) -> bool {
+        state.ft_commands.latest(&self.target, "/ftcheck").is_some_and(|v|
+            v.version == 5 && v.op == Op::Disable && self.matches_revision(v) == Ok(true))
+    }
+    fn matches_revision(&self, v: &Revision) -> Result<bool> {
+        let actor = self.actor.as_str();
         let expected = match (self.sender_uid, v.version, v.op) {
             (None, 2, Op::Enable) => "Связь с GENEZIS установлена. Тест 40B6.",
             (Some(uid), 3, Op::Save) if uid > 0 && uid != personal_uid(actor)? =>
                 "40B6 · Команда участника получена.",
-            (Some(uid), 4, Op::Save) if uid > 0 && uid != personal_uid(actor)? =>
+            (Some(uid), 4, Op::Save) | (Some(uid), 5, Op::Disable) if uid > 0 && uid != personal_uid(actor)? =>
                 "40B6 · Обновлённый ответ участнику.",
             _ => return Err(DENIED),
         };
-        if !self.valid() || t != self.target || self.actor != actor || v.actor != actor
-            || !v.enabled || v.operation_id != self.revision
-            || !v.buttons.is_empty() || v.reply != expected {
-            return Err(DENIED);
-        }
-        Ok(())
+        Ok(v.actor == actor && v.enabled == (v.op != Op::Disable)
+            && v.operation_id == self.revision && v.buttons.is_empty() && v.reply == expected)
     }
     // Only the pinned personal project owner, never a platform role.
     pub(crate) fn owner_uid(&self) -> Result<u64> {
@@ -956,8 +963,19 @@ pub(crate) async fn reserve(
             return Err(DENIED);
         }
     }
+    let disabled_probe = once.filter(|grant| grant.is_disabled_probe(state));
     let previous_count = state.ft_commands.deliveries.len();
     let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
+    if let Some(grant) = disabled_probe {
+        // A probe may commit only its own new refusal, never a send reservation.
+        let id = update["update_id"].as_u64().ok_or(DENIED)?;
+        if ticket.is_some() || state.ft_commands.deliveries.len() <= previous_count
+            || !state.ft_commands.deliveries.get(&format!("{bot_id}:{id}")).is_some_and(|d|
+                d.revision_id == grant.revision && d.update_id == id
+                && d.status == Phase::RefusedDisabled && d.message_id.is_none()) {
+            return Err(DENIED);
+        }
+    }
     if ticket.is_some() {
         persist(uow, locked, "FT.commands.pending.v1", "ft-command-worker").await?
     } else if state.ft_commands.deliveries.len() > previous_count {
@@ -1003,6 +1021,34 @@ pub(crate) async fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ft_once_v5_records_only_member_refusal() {
+        let mut state = MfaState::default();
+        let mut grant = Once { target: target_fixture(), actor: "subj-tg-11".into(),
+            sender_uid: Some(22), revision: "rev5".into(), message_id: 7, issued: 1, expires: 2 };
+        state.ft_commands.revisions.push(Revision {
+            target: grant.target.clone(), actor: grant.actor.clone(), at: 1,
+            operation_id: grant.revision.clone(), op: Op::Disable, name: "/ftcheck".into(),
+            reply: "40B6 · Обновлённый ответ участнику.".into(), buttons: vec![], enabled: false, version: 5,
+        });
+        let row = json!({"update_id":3,"message":{"message_id":7,"text":"/ftcheck",
+            "chat":{"id":grant.target.chat_id,"type":"supergroup"},"from":{"id":22,"is_bot":false}}});
+        assert!(grant.is_disabled_probe(&state) && grant.accepts(&row, 11));
+        for _ in 0..2 {
+            assert!(state.ft_commands.claim(&grant.target, &grant.actor, "DemoBot", &row, 2).unwrap().is_none());
+        }
+        assert_eq!(state.ft_commands.deliveries.len(), 1);
+        let d = &state.ft_commands.deliveries["123:3"];
+        assert!(d.status == Phase::RefusedDisabled && d.message_id.is_none() && d.revision_id == grant.revision);
+        grant.sender_uid = Some(11);
+        assert!(!grant.is_disabled_probe(&state));
+        grant.sender_uid = Some(22);
+        state.ft_commands.revisions[0].enabled = true;
+        assert!(!grant.is_disabled_probe(&state));
+        state.ft_commands.revisions[0].enabled = false;
+        state.ft_commands.revisions[0].reply.push(' ');
+        assert!(!grant.is_disabled_probe(&state));
+    }
     #[test]
     fn ft_once_sender_is_scoped_to_one_direct_message() {
         let mut grant = Once { target: target_fixture(), actor: "subj-tg-11".into(),
