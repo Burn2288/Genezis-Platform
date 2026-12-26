@@ -1078,14 +1078,15 @@ function ApplicationReview({ tenant, community, en }: {
             } finally { writing.current = false; }
           }} />}
         {card.decision ? (
-          <DecisionPanel data={card.decision} canDecide={canDecide} en={en} busy={busy} decide={decide} />
+          <DecisionPanel data={card.decision} own={card.own === true} canDecide={canDecide} en={en} busy={busy} decide={decide} />
         ) : <p>{en ? "No accessible decision record." : "Нет доступной записи о решении."}</p>}
       </article>}
     </section>
   );
 }
 
-function DecisionPanel({ data, canDecide, en, busy, decide }: {
+function DecisionPanel({ data, own, canDecide, en, busy, decide }: {
+  own: boolean;
   canDecide: boolean;
   data: ApplicationDecision;
   en: boolean;
@@ -1123,7 +1124,9 @@ function DecisionPanel({ data, canDecide, en, busy, decide }: {
             {en ? "Decline" : "Отклонить"}
           </button>
         </fieldset>
-      ) : <p>{en ? "You can view this request only." : "Вам доступен только просмотр заявки."}</p>)}
+      ) : <p>{own
+        ? (en ? "Another reviewer must decide on your application." : "Вашу заявку должен рассмотреть другой проверяющий.")
+        : (en ? "You can view this request only." : "Вам доступен только просмотр заявки.")}</p>)}
       <h4>{en ? "Decision history" : "История решений"}</h4>
       {data.history.length ? (
         <ol>
