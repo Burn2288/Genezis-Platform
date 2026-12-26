@@ -91,7 +91,7 @@ with sync_playwright() as pw:
             return ok(dict(community_id=COMMUNITY, name='Читатели', description='', publication_state='PUBLISHED',
                            actions=[], grant=dict(state='ACTIVE'), observation='UNKNOWN', permitted_actions=[]))
         if 'resource.read' in path:
-            return ok(dict(items=[dict(resource_id='group-1', name='Клуб', community_id=COMMUNITY, state='ACTIVE'),
+            return ok(dict(items=[dict(resource_id='group-1', name='Клуб', community_id=COMMUNITY, state='ACTIVE', version=1),
                                   dict(resource_id='other', name='Чужая', community_id='other', state='ACTIVE'),
                                   dict(resource_id='off', name='Отключена', community_id=COMMUNITY, state='STAGED')]))
         if 'capability.invite' in path or 'capability.revoke' in path:
