@@ -1243,6 +1243,29 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
     }
   }, [authenticated, clearLocalSession, sessionId, sessionVersion]);
 
+  // A visible but idle Telegram window may receive neither a resume event
+  // nor a 401. Use the last server deadline for the local expiry screen only.
+  // A session read/rotation in progress must settle before using its deadline.
+  useEffect(() => {
+    if (!operatorUI || !authenticated || !bridgeInfo.isTelegram || !sessionId ||
+        !expiresAt || loading || ownerBootstrapRequired || nativeBootstrapSession) return;
+    const deadline = Date.parse(expiresAt);
+    if (!Number.isFinite(deadline)) return;
+
+    let timer: number;
+    function checkDeadline() {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        handleUnauthenticated();
+        return;
+      }
+      timer = window.setTimeout(checkDeadline, Math.min(remaining, 2_147_483_647));
+    }
+    checkDeadline();
+    return () => window.clearTimeout(timer);
+  }, [operatorUI, authenticated, bridgeInfo.isTelegram, sessionId, sessionVersion,
+      expiresAt, loading, ownerBootstrapRequired, nativeBootstrapSession, handleUnauthenticated]);
+
   // A real interaction in the last two minutes can renew an unexpired
   // Telegram session. Never keep an unattended window alive on a timer.
   const attemptedRefresh = useRef<string | null>(null);
