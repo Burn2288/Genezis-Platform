@@ -12,6 +12,7 @@
  * integration (`FC-PLAN-PAYMENTS` remains `PROPOSED`), resets transient banners
  * on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
+import "./PlansView.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { personalProjects } from "../api/ftProjects";
 import { isApiError } from "../api/client";
@@ -372,7 +373,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
 
   return (
     <section
-      className="portal-workspace stack-md"
+      className="portal-workspace plans-view stack-md"
       data-testid="plans-view"
       aria-label={copy.plans.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}

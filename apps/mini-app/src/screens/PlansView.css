@@ -1,0 +1,4 @@
+.atlas .plans-view .state-panel--danger {
+  color: var(--danger, #991b1b);
+  background-color: var(--bg-surface);
+}
