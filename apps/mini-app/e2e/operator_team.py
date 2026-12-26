@@ -15,10 +15,12 @@ with sync_playwright() as pw:
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
     errors, calls, checks = [], [], []
+    writes = []
+    fail_read = False
     page.on('pageerror', lambda error: errors.append(str(error)))
 
     def serve(route):
-        global mode
+        global mode, fail_read
         path = urlparse(route.request.url).path
         if path.startswith('/app/assets/'):
             return route.fulfill(path='dist/' + path[5:])
@@ -95,6 +97,7 @@ with sync_playwright() as pw:
                                   dict(resource_id='other', name='Чужая', community_id='other', state='ACTIVE'),
                                   dict(resource_id='off', name='Отключена', community_id=COMMUNITY, state='STAGED')]))
         if 'capability.invite' in path or 'capability.revoke' in path:
+            writes.append(path.split('/')[-1])
             assert q == dict(confirmed[-1], security_references=dict(proof_id='fixture-proof'))
             if mode in ('role', 'limit', 'remove'):
                 if 'capability.revoke' in path:
@@ -104,15 +107,21 @@ with sync_playwright() as pw:
                     inviter_subject_id=actor, role_label=q['input']['role_label'], state='PENDING',
                     resource_id=q['input'].get('resource_id'), capabilities=['project.read'],
                     expires_at='2099-04-02T12:00:00Z'))
-                return ok(invitations[0])
+                return ok({k: v for k, v in invitations[0].items() if k not in ('inviter_subject_id', 'resource_id')})
+            fail_read = True
             if 'capability.invite' in path:
+                assert not invitations
                 invitations.append(dict(id='pending', version=1, recipient_subject_id='subj-tg-222',
                     inviter_subject_id=actor, role_label='MODERATOR', state='PENDING', resource_id='group-1',
                     capabilities=['team.read'], expires_at='2099-04-02T12:00:00Z'))
-                return ok(invitations[0])
-            invitations.clear()
+                return ok({k: v for k, v in invitations[0].items() if k not in ('inviter_subject_id', 'resource_id')})
+            assert len(invitations) == 1 and invitations[0]['state'] == 'PENDING'
+            invitations[0].update(state='REVOKED', version=2)
             return ok(dict(id='pending', version=2, state='REVOKED', target_kind='INVITATION'))
         if 'team.list' in path:
+            if fail_read:
+                fail_read = False
+                return route.fulfill(status=503, json=dict(code='UNAVAILABLE', retryable=True))
             if mode == 'denied':
                 return route.fulfill(status=403, json={})
             return ok(dict(project_id='other' if mode == 'foreign' else TENANT, members=members,
@@ -126,7 +135,8 @@ with sync_playwright() as pw:
                 mode = 'ready'
                 members.append(dict(subject_id='subj-tg-222', role_label='MEMBER', state='ACTIVE',
                                     grants=[], capabilities=['team.read']))
-            return ok(dict(id=q['input']['invitation_id'], state='ACTIVE'))
+            return ok(dict(id='grant', state='ACTIVE', version=1, invitation_version=2,
+                           capabilities=['team.read'], role_label='MEMBER'))
         raise AssertionError(path)
 
     def click(name):
@@ -140,7 +150,7 @@ with sync_playwright() as pw:
 
     actor = 'subj-tg-111'
     mode = 'ready'
-    rights = ['team.read', 'capability.delegate', 'ticket.assign']
+    rights = ['team.read', 'capability.delegate', 'ticket.read']
     members = [dict(subject_id=actor, role_label='OWNER', capabilities=rights, state='ACTIVE',
                     grants=[dict(grant_id='ft-root-protected', version=1, resource_id=None, delegable=True)])]
     invitations, confirmed = [], []
@@ -151,11 +161,12 @@ with sync_playwright() as pw:
     for width, height in [(320, 590), (1280, 840), (384, 590)]:
         page.set_viewport_size(dict(width=width, height=height))
         expect(main.get_by_text('Участники · 1', exact=True)).to_be_in_viewport()
-        expect(main.get_by_role('button')).to_have_count(1)
-        main.locator('summary').first.click()
+        expect(main.get_by_role('button', name='Обновить', exact=True)).to_be_enabled()
+        owner = main.locator('summary').filter(has=page.get_by_text('Вы', exact=True))
+        owner.click()
         expect(main.locator('li').filter(has_text='Смотреть команду')).to_be_visible()
         fits()
-        main.locator('summary').first.click()
+        owner.click()
     invite = main.get_by_text('Роль и права нового участника', exact=True)
     invite.click()
     form = main.locator('form').filter(has=page.get_by_label('Номер пользователя Telegram'))
@@ -164,22 +175,51 @@ with sync_playwright() as pw:
     scope = form.get_by_label('Область доступа')
     scope.select_option('group-1')
     expect(scope.locator('option')).to_have_count(3)
-    assert form.get_by_role('checkbox').count() == 2
+    expect(form.locator('input[type=checkbox]')).to_have_count(2)
+    expect(form.get_by_label('Выдавать и отзывать права')).to_have_count(0)
+    expect(form.get_by_text('Проект и команда · выбрано 0/1', exact=True)).to_be_visible()
+    expect(form.get_by_text('Поддержка · выбрано 0/1', exact=True)).to_be_visible()
+    expect(form.get_by_label('Читать обращения')).to_be_visible()
     expect(form.get_by_role('checkbox', checked=True)).to_have_count(0)
     expect(form.get_by_role('button')).to_be_disabled()
     form.get_by_label('Смотреть команду').check()
+    expect(form.get_by_text('Проект и команда · выбрано 1/1', exact=True)).to_be_visible()
+    expect(form.get_by_text('Выбрано прав · 1', exact=True)).to_be_visible()
     fits()
     form.get_by_role('button').click()
     expect(form).to_contain_text('Приглашение не отправлено')
     assert checks == ['confirm'] and not calls
     form.get_by_role('button').click()
+    pending_code = main.get_by_text(TENANT + '/pending', exact=True)
+    failed = 'Не удалось загрузить команду.'
+    created = ['CR-12.capability.invite.v1']
+    cancelled = created + ['CR-12.capability.revoke.v1']
+
+    def recover(message, expected):
+        expect(main).to_contain_text(failed)
+        expect(main).to_contain_text(message)
+        expect(pending_code).to_have_count(0)
+        assert writes == expected
+        click('Обновить')
+        expect(invite).to_be_visible()
+        expect(main).not_to_contain_text(failed)
+        assert writes == expected
+
+    expect(form.get_by_role('button', name='Привязать устройство и отправить')).to_be_visible()
+    assert not writes
     click('Привязать устройство и отправить')
-    expect(main).to_contain_text(TENANT + '/pending')
+    recover('Приглашение создано.', created)
+    expect(pending_code).to_be_visible()
     expect(main).to_contain_text('Клуб')
     click('Отменить приглашение')
+    expect(main.get_by_role('button', name='Подтвердить отмену')).to_be_visible()
+    assert writes == created
     click('Подтвердить отмену')
-    expect(main).to_contain_text('Приглашение отменено.')
-    assert not invitations and checks == ['confirm', 'confirm', 'prove', 'confirm', 'prove']
+    recover('Приглашение отменено.', cancelled)
+    expect(pending_code).to_have_count(0)
+    expect(main.get_by_text('История приглашений · 1')).to_be_visible()
+    invitations.clear()
+    assert checks == ['confirm', 'confirm', 'prove', 'confirm', 'prove']
     rights.append('project.read')
     for mode, action in [('role', 'Сменить роль'), ('limit', 'Ограничить доступ'), ('remove', 'Отозвать доступ')]:
         members.append(dict(subject_id='subj-tg-555', role_label='MEMBER', state='ACTIVE',
