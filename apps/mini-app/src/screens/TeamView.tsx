@@ -232,53 +232,47 @@ const COPY: Record<Locale, TeamCopy> = {
     backBtn: "На главную",
     refreshBtn: "Обновить",
     refreshingBtn: "Обновление…",
-    tenantLabel: "Проект (tenant)",
+    tenantLabel: "Проект",
     communityLabel: "Сообщество",
     loadingTeam: "Загрузка состава команды и приглашений…",
-    loadingDetail: "Запрос актуального состояния прав на сервере (CR-12.team.list.v1).",
-    teamReadForbiddenHint:
-      "У текущей сессии нет серверного права team.read для просмотра команды. Отображается честный отказ сервера (403 FORBIDDEN).",
+    loadingDetail: "Проверяем доступ к команде.",
+    teamReadForbiddenHint: "Просмотр команды недоступен. Вы можете принять приглашение, адресованное вам.",
     emptyWorkspaceTitle: "Пока нет участников и приглашений",
     emptyWorkspaceBody:
       "Для этого проекта ещё не выданы права и не созданы приглашения. Вы можете создать первое приглашение ниже.",
-    noticesHeading: "Инварианты полномочий",
-    roleNonAuthorityNotice:
-      "Метки ролей (OWNER / ADMIN / MODERATOR / MEMBER) служат только для отображения и сами по себе НЕ предоставляют прав (capabilities).",
-    pendingZeroCapNotice:
-      "Приглашение в статусе PENDING даёт ноль активных прав до явного подтверждения (accept) со стороны получателя.",
-    bindingSeparationNotice:
-      "Делегирование прав команды и передача владения проектом (owner-transfer) строго отделены от переноса привязки бота (bot binding transfer).",
-    membersSectionTitle: "Активные участники и выданные права (Grants)",
+    noticesHeading: "Как действуют права",
+    roleNonAuthorityNotice: "Название роли само по себе не даёт прав.",
+    pendingZeroCapNotice: "До принятия приглашения у получателя нет новых прав.",
+    bindingSeparationNotice: "Передача прав или смена владельца проекта не переносит привязку бота.",
+    membersSectionTitle: "Активные участники и выданные права",
     membersSectionDesc:
       "Только подтверждённые и действующие серверные права. Приглашения сюда не включаются до принятия получателем.",
     membersEmptyTitle: "Нет активных участников",
     membersEmptyBody: "Активных участников с действующими правами в проекте не найдено.",
-    memberSubjectLabel: "Участник (subject_id)",
+    memberSubjectLabel: "Участник",
     roleLabelField: "Отображаемая роль",
     roleLabelOnlyTag: "только метка",
-    capabilitiesLabel: "Активные права (capabilities)",
+    capabilitiesLabel: "Активные права",
     noCapabilitiesText: "Нет активных прав",
     scopeLabel: "Область действия (scope)",
-    scopeTenantWide: "Весь проект (TENANT)",
+    scopeTenantWide: "Весь проект",
     scopeResourcePrefix: "Ресурс",
     versionLabel: "Версия",
-    grantIdLabel: "ID гранта",
+    grantIdLabel: "Номер разрешения",
     delegableYes: "Делегируемый",
     delegableNo: "Не делегируемый",
     revokeGrantBtn: "Отозвать права",
     revokingBtn: "Отзыв…",
-    revokeNeedsStepUpHint: "Для отзыва подтвердите одноразовый Step-Up ниже",
+    revokeNeedsStepUpHint: "Чтобы отозвать доступ, подтвердите действие ниже.",
     detailsBtn: "Подробнее",
-    invitationsSectionTitle: "Приглашения (PENDING / ACCEPTED / REVOKED / EXPIRED)",
-    invitationsSectionDesc:
-      "Отдельный журнал приглашений. Статус PENDING не равен выданным полномочиям.",
+    invitationsSectionTitle: "Приглашения",
+    invitationsSectionDesc: "Права вступают в силу после принятия приглашения.",
     invitationsEmptyTitle: "Приглашений пока нет",
-    invitationsEmptyBody:
-      "Создайте ограниченное приглашение в форме ниже после прохождения Step-Up подтверждения.",
+    invitationsEmptyBody: "Подтвердите действие и создайте приглашение ниже.",
     pendingCountLabel: "Ожидают принятия",
     acceptedCountLabel: "Приняты",
     closedCountLabel: "Отозваны / истекли",
-    invitationIdLabel: "ID приглашения",
+    invitationIdLabel: "Код приглашения",
     recipientLabel: "Получатель",
     inviterLabel: "Инициатор",
     expiresAtLabel: "Истекает",
@@ -290,80 +284,72 @@ const COPY: Record<Locale, TeamCopy> = {
     acceptRecipientOnlyNote: "Принять может только указанный получатель",
     revokeInvitationBtn: "Отозвать приглашение",
     invitationStatusLabels: {
-      PENDING: "Ожидает (PENDING — 0 прав)",
-      ACCEPTED: "Принято (ACCEPTED)",
-      REVOKED: "Отозвано (REVOKED)",
-      EXPIRED: "Истекло (EXPIRED)",
+      PENDING: "Ожидает",
+      ACCEPTED: "Принято",
+      REVOKED: "Отозвано",
+      EXPIRED: "Истекло",
     },
-    memberStateActive: "Активен (ACTIVE)",
-    stepUpSectionTitle: "Одноразовое Step-Up подтверждение и причина отзыва",
-    stepUpSectionDesc:
-      "Создание приглашения и отзыв гранта/приглашения требуют одноразового серверного StepUpProof, строго привязанного к команде и цели (в памяти, без записи в хранилище браузера).",
-    stepUpActionLabel: "Целевая операция Step-Up",
-    stepUpActionInviteOption: "Создать приглашение (CR-12.capability.invite.v1)",
-    stepUpActionRevokeOption: "Отозвать грант / приглашение (CR-12.capability.revoke.v1)",
-    stepUpTargetLabel: "Цель отзыва (grant_id / invitation_id)",
+    memberStateActive: "Активен",
+    stepUpSectionTitle: "Подтверждение действия и причина отзыва",
+    stepUpSectionDesc: "Подтвердите каждое создание приглашения или отзыв отдельно.",
+    stepUpActionLabel: "Действие",
+    stepUpActionInviteOption: "Создать приглашение",
+    stepUpActionRevokeOption: "Отозвать права или приглашение",
+    stepUpTargetLabel: "Что отозвать",
     stepUpTargetEmptyOption: "Нет активных грантов или приглашений для отзыва",
     stepUpTargetGrantPrefix: "Грант",
     stepUpTargetInvPrefix: "Приглашение",
-    stepUpBoundCommandLabel: "Привязанная команда",
+    stepUpBoundCommandLabel: "Подтверждено действие",
     stepUpBoundTargetLabel: "Привязанная цель",
-    activeProofBadge: "Step-Up активен",
+    activeProofBadge: "Действие подтверждено",
     activeProofExpires: "Действителен до",
-    noActiveProofHint:
-      "Пройдите Step-Up, чтобы разблокировать создание приглашения или один отзыв.",
+    noActiveProofHint: "Для каждого приглашения или отзыва требуется отдельное подтверждение.",
     revokeReasonLabel: "Причина отзыва (передаётся в аудит)",
     revokeReasonDefault: "Отозвано администратором проекта",
-    revokeReasonHint: "Непустая причина обязательна для CR-12.capability.revoke.v1.",
+    revokeReasonHint: "Укажите причину отзыва.",
     createInviteTitle: "Создать приглашение (делегирование подмножества прав)",
     createInviteDesc:
       "Выберите получателя, отображаемую метку роли и точный набор отдельных прав. Сервер строго проверит, что вы делегируете только подмножество собственных прав.",
-    recipientInputLabel: "Получатель (subject_id или selector)",
-    recipientPlaceholder: "например, subj-dev26-invitee",
+    recipientInputLabel: "Получатель приглашения",
+    recipientPlaceholder: "Введите данные получателя",
     recipientPresetsLabel: "Быстрый выбор",
     roleSelectLabel: "Отображаемая метка роли",
-    roleSelectHint:
-      "Метка роли используется только для интерфейса и не добавляет никаких прав без выбранных ниже capabilities.",
+    roleSelectHint: "Права получателя выберите ниже.",
     capabilitiesSelectLabel: "Отдельные права для делегирования",
-    capabilitiesSelectHint:
-      "Вы можете выбрать любые права для честной проверки на сервере: при превышении ваших прав сервер вернёт 403 FORBIDDEN.",
+    capabilitiesSelectHint: "Выберите только те права, которые можете передать.",
     capHeldTag: "Есть у вас",
-    capOutsideGrantTag: "Вне ваших прав (сервер вернёт 403)",
-    resourceInputLabel: "Ограничение ресурсом resource_id (необязательно)",
+    capOutsideGrantTag: "Нет права на передачу",
+    resourceInputLabel: "Код ресурса (необязательно)",
     resourcePlaceholder: "Пусто = область всего проекта",
     expiresInputLabel: "Срок действия приглашения, сек (необязательно)",
     expiresPlaceholder: "86400 (от 60 до 604800)",
     submitInviteBtn: "Создать приглашение",
     submittingInviteBtn: "Создание…",
-    selectCapRequiredHint: "Выберите хотя бы одно право (capability).",
-    inviteSuccessTitle: "Приглашение создано (PENDING)",
+    selectCapRequiredHint: "Выберите хотя бы одно право.",
+    inviteSuccessTitle: "Приглашение создано",
     inviteSuccessDetail: (id, recipient) =>
       `Приглашение ${id} для ${recipient} ожидает принятия. Активные права ещё не выданы.`,
-    acceptSuccessTitle: "Приглашение принято — грант активирован",
-    acceptSuccessDetail: (grantId) =>
-      `Выдан активный грант ${grantId}. Состав команды и полномочия обновлены с сервера.`,
+    acceptSuccessTitle: "Приглашение принято",
+    acceptSuccessDetail: () => "Теперь вам доступны права из приглашения.",
     revokeGrantSuccessTitle: "Грант прав отозван",
     revokeGrantSuccessDetail: (id) =>
-      `Грант ${id} переведён в статус REVOKED. Одноразовый Step-Up proof очищен.`,
+      `Грант ${id} отозван.`,
     revokeInvSuccessTitle: "Приглашение отозвано",
     revokeInvSuccessDetail: (id) =>
-      `Приглашение ${id} переведено в статус REVOKED. Одноразовый Step-Up proof очищен.`,
+      `Приглашение ${id} отозвано.`,
     serverCodeLabel: "Код ответа сервера",
-    correlationIdLabel: "ID корреляции",
-    overDelegationHint:
-      "Сервер отклонил операцию (403 FORBIDDEN): недостаточно прав или попытка делегировать права вне вашего гранта.",
-    versionConflictHint:
-      "Обнаружен конфликт версий (409). Обновите список команды и повторите действие с актуальной версией.",
-    directAcceptTitle: "Принять ожидающее приглашение по ID",
-    directAcceptDesc:
-      "Если у вашей сессии ещё нет права team.read, вы всё равно можете принять адресованное вам приглашение по его идентификатору.",
-    directAcceptIdLabel: "ID приглашения",
-    directAcceptIdPlaceholder: "inv-dev26-...",
-    directAcceptVersionLabel: "Ожидаемая версия",
-    directAcceptBtn: "Принять по ID",
+    correlationIdLabel: "Номер запроса",
+    overDelegationHint: "У вас нет прав на это действие.",
+    versionConflictHint: "Данные изменились. Обновите список команды и повторите действие.",
+    directAcceptTitle: "Принять приглашение по коду",
+    directAcceptDesc: "Попросите отправителя открыть «Команда» → «Приглашения» и прислать код и версию вашего приглашения. Войдите с аккаунтом получателя, вставьте код и проверьте номер версии.",
+    directAcceptIdLabel: "Код приглашения",
+    directAcceptIdPlaceholder: "Вставьте код",
+    directAcceptVersionLabel: "Версия приглашения",
+    directAcceptBtn: "Принять приглашение",
     dialogMemberTitle: "Детали грантов участника",
     dialogInvitationTitle: "Детали приглашения",
-    dialogGrantsHeading: "Активные гранты (grants)",
+    dialogGrantsHeading: "Активные гранты",
     dialogNoGrants: "Нет записей активных грантов.",
     dialogCloseBtn: "Закрыть",
     roleNames: {
@@ -395,53 +381,47 @@ const COPY: Record<Locale, TeamCopy> = {
     backBtn: "Back to Home",
     refreshBtn: "Refresh",
     refreshingBtn: "Refreshing…",
-    tenantLabel: "Project (tenant)",
+    tenantLabel: "Project",
     communityLabel: "Community",
     loadingTeam: "Loading team members and invitations…",
-    loadingDetail: "Fetching live server authority projection (CR-12.team.list.v1).",
-    teamReadForbiddenHint:
-      "Your current session does not hold server capability team.read. Showing honest server denial (403 FORBIDDEN).",
+    loadingDetail: "Checking access to the team.",
+    teamReadForbiddenHint: "You can’t view the team, but you can accept an invitation sent to you.",
     emptyWorkspaceTitle: "No team members or invitations yet",
     emptyWorkspaceBody:
       "No active grants or invitations exist for this project yet. You can create an invitation below.",
-    noticesHeading: "Authority invariants",
-    roleNonAuthorityNotice:
-      "Role labels (OWNER / ADMIN / MODERATOR / MEMBER) are presentation labels only and do NOT grant capabilities by themselves.",
-    pendingZeroCapNotice:
-      "A PENDING invitation grants zero active capabilities until the designated recipient explicitly accepts it.",
-    bindingSeparationNotice:
-      "Team capability delegation and project owner-transfer are strictly separate from bot binding transfer.",
+    noticesHeading: "How permissions work",
+    roleNonAuthorityNotice: "A role name alone does not grant permissions.",
+    pendingZeroCapNotice: "The recipient gets no new permissions until they accept.",
+    bindingSeparationNotice: "Delegating permissions or changing project ownership does not transfer the bot connection.",
     membersSectionTitle: "Active Members & Grants",
     membersSectionDesc:
       "Only accepted, live server-backed grants. Pending invitations are never listed as active authority.",
     membersEmptyTitle: "No active members",
     membersEmptyBody: "No active members with live grants were returned for this project.",
-    memberSubjectLabel: "Member (subject_id)",
+    memberSubjectLabel: "Member",
     roleLabelField: "Role label",
     roleLabelOnlyTag: "label only",
     capabilitiesLabel: "Active capabilities",
     noCapabilitiesText: "No active capabilities",
     scopeLabel: "Scope",
-    scopeTenantWide: "Whole project (TENANT)",
+    scopeTenantWide: "Whole project",
     scopeResourcePrefix: "Resource",
     versionLabel: "Version",
-    grantIdLabel: "Grant ID",
+    grantIdLabel: "Permission reference",
     delegableYes: "Delegable",
     delegableNo: "Non-delegable",
     revokeGrantBtn: "Revoke grant",
     revokingBtn: "Revoking…",
-    revokeNeedsStepUpHint: "Complete a single-use Step-Up below to enable revocation",
+    revokeNeedsStepUpHint: "Confirm the action below to revoke access.",
     detailsBtn: "Details",
-    invitationsSectionTitle: "Invitations (PENDING / ACCEPTED / REVOKED / EXPIRED)",
-    invitationsSectionDesc:
-      "Dedicated invitation ledger. PENDING invitations carry zero active capabilities until accepted.",
+    invitationsSectionTitle: "Invitations",
+    invitationsSectionDesc: "Permissions take effect once the recipient accepts.",
     invitationsEmptyTitle: "No invitations yet",
-    invitationsEmptyBody:
-      "Create a scoped invitation below after minting a single-use Step-Up proof.",
+    invitationsEmptyBody: "Confirm the action and create an invitation below.",
     pendingCountLabel: "Pending",
     acceptedCountLabel: "Accepted",
     closedCountLabel: "Revoked / Expired",
-    invitationIdLabel: "Invitation ID",
+    invitationIdLabel: "Invitation code",
     recipientLabel: "Recipient",
     inviterLabel: "Inviter",
     expiresAtLabel: "Expires at",
@@ -453,77 +433,69 @@ const COPY: Record<Locale, TeamCopy> = {
     acceptRecipientOnlyNote: "Only the designated recipient may accept",
     revokeInvitationBtn: "Revoke invitation",
     invitationStatusLabels: {
-      PENDING: "Pending (PENDING — 0 caps)",
-      ACCEPTED: "Accepted (ACCEPTED)",
-      REVOKED: "Revoked (REVOKED)",
-      EXPIRED: "Expired (EXPIRED)",
+      PENDING: "Pending",
+      ACCEPTED: "Accepted",
+      REVOKED: "Revoked",
+      EXPIRED: "Expired",
     },
-    memberStateActive: "Active (ACTIVE)",
-    stepUpSectionTitle: "Single-Use Step-Up Proof & Revocation Reason",
-    stepUpSectionDesc:
-      "Creating an invitation or revoking a grant/invitation requires a fresh single-use tenant StepUpProof strictly bound to the exact command and target, held in memory only.",
-    stepUpActionLabel: "Step-Up target action",
-    stepUpActionInviteOption: "Create invitation (CR-12.capability.invite.v1)",
-    stepUpActionRevokeOption: "Revoke grant / invitation (CR-12.capability.revoke.v1)",
-    stepUpTargetLabel: "Revocation target (grant_id / invitation_id)",
+    memberStateActive: "Active",
+    stepUpSectionTitle: "Action confirmation and reason for revocation",
+    stepUpSectionDesc: "Confirm each invitation or revocation separately.",
+    stepUpActionLabel: "Action",
+    stepUpActionInviteOption: "Create invitation",
+    stepUpActionRevokeOption: "Revoke permissions or invitation",
+    stepUpTargetLabel: "What to revoke",
     stepUpTargetEmptyOption: "No active grants or invitations available to revoke",
     stepUpTargetGrantPrefix: "Grant",
     stepUpTargetInvPrefix: "Invitation",
-    stepUpBoundCommandLabel: "Bound command",
+    stepUpBoundCommandLabel: "Confirmed action",
     stepUpBoundTargetLabel: "Bound target",
-    activeProofBadge: "Step-Up ready",
+    activeProofBadge: "Action confirmed",
     activeProofExpires: "Valid until",
-    noActiveProofHint:
-      "Complete Step-Up verification to unlock creating an invitation or one revocation.",
+    noActiveProofHint: "Confirm each invitation or revocation separately.",
     revokeReasonLabel: "Revocation reason (audit trail)",
     revokeReasonDefault: "Revoked by tenant administrator",
-    revokeReasonHint: "A non-empty reason is required by CR-12.capability.revoke.v1.",
+    revokeReasonHint: "Enter a reason for revoking access.",
     createInviteTitle: "Create Invitation (Delegation Subset)",
     createInviteDesc:
       "Select a recipient, presentation role label, and individual capabilities. The server enforces strict subset delegation against your live capabilities.",
-    recipientInputLabel: "Recipient (subject_id or selector)",
-    recipientPlaceholder: "e.g. subj-dev26-invitee",
+    recipientInputLabel: "Invitation recipient",
+    recipientPlaceholder: "Enter recipient details",
     recipientPresetsLabel: "Quick presets",
     roleSelectLabel: "Presentation role label",
-    roleSelectHint:
-      "Role labels are presentation-only and never grant capabilities beyond the checkboxes selected below.",
+    roleSelectHint: "Choose the recipient’s permissions below.",
     capabilitiesSelectLabel: "Individual capabilities to delegate",
-    capabilitiesSelectHint:
-      "All known capabilities are selectable so exceeding your own grant can be tested honestly (server returns 403 FORBIDDEN).",
+    capabilitiesSelectHint: "Select only permissions you can delegate.",
     capHeldTag: "Held by you",
-    capOutsideGrantTag: "Outside your grant (server returns 403)",
-    resourceInputLabel: "Optional resource_id scope",
-    resourcePlaceholder: "Blank = tenant-wide scope",
+    capOutsideGrantTag: "Cannot delegate",
+    resourceInputLabel: "Resource code (optional)",
+    resourcePlaceholder: "Leave blank for the entire project",
     expiresInputLabel: "Optional expiry in seconds",
     expiresPlaceholder: "86400 (clamped 60..604800)",
     submitInviteBtn: "Create invitation",
     submittingInviteBtn: "Creating…",
     selectCapRequiredHint: "Select at least one capability.",
-    inviteSuccessTitle: "Invitation created (PENDING)",
+    inviteSuccessTitle: "Invitation created",
     inviteSuccessDetail: (id, recipient) =>
-      `Invitation ${id} for ${recipient} is PENDING. Zero active capabilities are granted until acceptance.`,
-    acceptSuccessTitle: "Invitation accepted — grant active",
-    acceptSuccessDetail: (grantId) =>
-      `Active grant ${grantId} persisted. Team projection and session authority refreshed from server.`,
+      `Invitation ${id} for ${recipient} is awaiting acceptance. Permissions take effect once accepted.`,
+    acceptSuccessTitle: "Invitation accepted",
+    acceptSuccessDetail: () => "You can now use the permissions in the invitation.",
     revokeGrantSuccessTitle: "Capability grant revoked",
     revokeGrantSuccessDetail: (id) =>
-      `Grant ${id} transitioned to REVOKED. Single-use Step-Up proof cleared.`,
+      `Grant ${id} has been revoked.`,
     revokeInvSuccessTitle: "Invitation revoked",
     revokeInvSuccessDetail: (id) =>
-      `Invitation ${id} transitioned to REVOKED. Single-use Step-Up proof cleared.`,
+      `Invitation ${id} has been revoked.`,
     serverCodeLabel: "Server code",
-    correlationIdLabel: "Correlation ID",
-    overDelegationHint:
-      "Server rejected this request (403 FORBIDDEN): missing delegation capability or requested capabilities exceed delegator's live grant.",
-    versionConflictHint:
-      "Version conflict (409) detected. Refresh the team list and retry with the latest version.",
-    directAcceptTitle: "Accept Pending Invitation by ID",
-    directAcceptDesc:
-      "If your session does not yet have team.read, you can still accept a pending invitation addressed to you by entering its invitation ID.",
-    directAcceptIdLabel: "Invitation ID",
-    directAcceptIdPlaceholder: "inv-dev26-...",
-    directAcceptVersionLabel: "Expected version",
-    directAcceptBtn: "Accept by ID",
+    correlationIdLabel: "Request reference",
+    overDelegationHint: "You don’t have permission to do this.",
+    versionConflictHint: "Details have changed. Refresh the team list and try again.",
+    directAcceptTitle: "Accept an invitation with a code",
+    directAcceptDesc: "Ask the sender to open Team → Invitations and send you the code and version of your invitation. Sign in with the invited account, paste the code and check the version number.",
+    directAcceptIdLabel: "Invitation code",
+    directAcceptIdPlaceholder: "Paste the code",
+    directAcceptVersionLabel: "Invitation version",
+    directAcceptBtn: "Accept invitation",
     dialogMemberTitle: "Member Grant Details",
     dialogInvitationTitle: "Invitation Details",
     dialogGrantsHeading: "Active grants",
@@ -603,9 +575,9 @@ function toMutationErrorFeedback(
     const normalizedCode = err.code.toUpperCase();
     let detail = `${copy.serverCodeLabel}: ${normalizedCode}`;
     if (normalizedCode === "FORBIDDEN") {
-      detail = `${copy.overDelegationHint} (${copy.serverCodeLabel}: ${normalizedCode})`;
+      detail = copy.overDelegationHint;
     } else if (normalizedCode === "VERSION_CONFLICT") {
-      detail = `${copy.versionConflictHint} (${copy.serverCodeLabel}: ${normalizedCode})`;
+      detail = copy.versionConflictHint;
     }
     return {
       kind: "ERROR",
@@ -1290,7 +1262,7 @@ function StandardTeam({
               message={translateErrorCode(loadError.code, effectiveLocale)}
               detail={
                 loadError.code.toUpperCase() === "FORBIDDEN"
-                  ? `${copy.teamReadForbiddenHint} (${copy.serverCodeLabel}: ${loadError.code.toUpperCase()})`
+                  ? copy.teamReadForbiddenHint
                   : `${copy.serverCodeLabel}: ${loadError.code.toUpperCase()}`
               }
               correlationId={loadError.correlation_id}
@@ -1453,7 +1425,7 @@ function StandardTeam({
                                 key={cap}
                                 tone="info"
                                 icon="•"
-                                label={cap}
+                                label={copy.capDescriptions[cap] ?? copy.capabilitiesLabel}
                                 testId={`team-member-cap-${member.subject_id}-${cap}`}
                               />
                             ))}
@@ -1649,7 +1621,7 @@ function StandardTeam({
                               key={cap}
                               tone={isPending ? "warn" : "neutral"}
                               icon="•"
-                              label={cap}
+                              label={copy.capDescriptions[cap] ?? copy.capabilitiesLabel}
                             />
                           ))}
                         </div>
@@ -1780,7 +1752,7 @@ function StandardTeam({
             {boundStepUp && (
               <div className="card-subtle stack-xs" data-testid="team-active-proof-summary">
                 <span className="text-xs text-muted">
-                  {copy.stepUpBoundCommandLabel}: <code>{boundStepUp.commandId}</code>
+                  {copy.stepUpBoundCommandLabel}: {boundStepUp.commandId === "CR-12.capability.invite.v1" ? copy.stepUpActionInviteOption : copy.stepUpActionRevokeOption}
                 </span>
                 {boundStepUp.targetId && (
                   <span className="text-xs text-muted">
@@ -1931,16 +1903,13 @@ function StandardTeam({
                       />
                       <span className="stack-xs" style={{ flex: "1 1 auto" }}>
                         <span className="row-wrap">
-                          <code>{cap}</code>
+                          <span>{description ?? copy.capabilitiesLabel}</span>
                           <StatusBadge
                             tone={held ? "ok" : "warn"}
                             icon={held ? "✓" : "!"}
                             label={held ? copy.capHeldTag : copy.capOutsideGrantTag}
                           />
                         </span>
-                        {description && (
-                          <span className="text-xs text-muted">{description}</span>
-                        )}
                       </span>
                     </label>
                   );
