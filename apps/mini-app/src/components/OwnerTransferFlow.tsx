@@ -1,0 +1,219 @@
+import { useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
+import { callContract, newRequestId } from "../api/client";
+import { offer, type AuthorizeOwner, type OwnerGrant } from "../api/ownerTransfer";
+import { activeFactors, type ActiveFactor } from "../api/personalFactors";
+import { OwnerTransfer } from "./OwnerTransfer";
+
+export type PendingOwnerApproval = {
+  command: typeof offer;
+  state: "PENDING";
+  permitted: boolean;
+  tenant: string;
+  reviewer: string;
+  owner: string;
+  recipient: string;
+  projectName: string;
+  ownerName: string;
+  recipientName: string;
+  version: number;
+  approvalId: string;
+  intentId: string;
+  expiresAtMs: number;
+};
+
+export type OwnerTransferFlowProps = Omit<ComponentProps<typeof OwnerTransfer>, "authorize"> & {
+  pending?: readonly PendingOwnerApproval[];
+  onReview: (outcome: "APPROVED" | "unknown") => void;
+};
+
+type Session = {
+  grant: OwnerGrant;
+  key: string;
+  signal: AbortSignal;
+  resolve: (value: Awaited<ReturnType<AuthorizeOwner>>) => void;
+};
+type Challenge = { intent: string; challenge: string; factors: ActiveFactor[]; until: number };
+type Approval = { intent: string; proof: string; approval: string; until: number };
+const valid = (v: unknown): v is string => typeof v === "string" && !!v.trim() && v.length <= 128;
+const scope = (tenant_id: string) => ({ kind: "TENANT", tenant_id });
+
+function expiration(value: unknown) {
+  const ms = typeof value === "number" ? value * 1000 : Date.parse(String(value));
+  if (!Number.isSafeInteger(ms) || ms <= Date.now()) throw Error();
+  return ms;
+}
+
+async function assurance(op: "establish" | "approve" | "read", tenant: string,
+  input: Record<string, unknown>, signal: AbortSignal) {
+  if (signal.aborted) throw Error();
+  const request_id = newRequestId();
+  const response = await callContract<Record<string, unknown>>(`CR-14.assurance.${op}.v1`,
+    { request_id, scope: scope(tenant), input }, { mutation: op !== "read", signal });
+  if (signal.aborted || response.request_id !== request_id || !response.result) throw Error();
+  return response.result;
+}
+
+function intent(g: OwnerGrant, key: string) {
+  return { command_id: g.command, request: {
+    scope: scope(g.tenant),
+    input: g.command === offer ? { recipient_selector: g.selector } : { transfer_id: g.transferId },
+    expected_version: g.version, idempotency_key: key,
+  } };
+}
+
+export function OwnerTransferFlow(props: OwnerTransferFlowProps) {
+  return <Flow key={JSON.stringify([props.tenant, props.actor, props.revision])} {...props} />;
+}
+
+function Flow({ pending, onReview, ...panel }: OwnerTransferFlowProps) {
+  const [session, setSession] = useState<Session>();
+  const authorize: AuthorizeOwner = (grant, key, signal) => new Promise(resolve => {
+    if (signal.aborted) return resolve(null);
+    const close = () => {
+      signal.removeEventListener("abort", cancel);
+      setSession(old => old?.key === key ? undefined : old);
+    };
+    const cancel = () => { close(); resolve(null); };
+    signal.addEventListener("abort", cancel, { once: true });
+    setSession({ grant, key, signal, resolve: result => { close(); resolve(result); } });
+  });
+  return <>
+    <OwnerTransfer {...panel} authorize={authorize} />
+    {session && <Verification key={session.key} session={session} en={panel.en} />}
+    {pending?.filter(p => p.permitted === true && p.command === offer && p.state === "PENDING" &&
+      p.tenant === panel.tenant && p.reviewer === panel.actor &&
+      new Set([p.owner, p.recipient, p.reviewer]).size === 3 &&
+      [p.tenant, p.owner, p.recipient, p.reviewer, p.intentId, p.approvalId].every(valid) &&
+      [p.ownerName, p.recipientName, p.projectName].every(n => typeof n === "string" && n.trim()) &&
+      Number.isSafeInteger(p.version) && p.version > 0 && Number.isSafeInteger(p.expiresAtMs) &&
+      p.expiresAtMs > Date.now()).map(p =>
+        <Review key={JSON.stringify(p)} row={p} en={panel.en} done={onReview} />)}
+  </>;
+}
+
+function Verification({ session, en }: { session: Session; en: boolean }) {
+  const { grant: g, key, signal, resolve } = session;
+  const [step, update] = useState<Challenge | Approval>();
+  const [busy, wait] = useState(false);
+  const [message, report] = useState("");
+  const lock = useRef(false);
+  const until = step?.until ?? g.expiresAtMs;
+  useLayoutEffect(() => {
+    const timer = window.setTimeout(() => resolve(null), until - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [until, resolve]);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (lock.current || signal.aborted) return;
+    const form = new FormData(e.currentTarget);
+    e.currentTarget.reset();
+    lock.current = true;
+    wait(true);
+    report("");
+    try {
+      if (Date.now() >= until) return resolve(null);
+      const base = { command: g.command, actor: g.actor, key };
+      if (step && "approval" in step) {
+        const r = await assurance("read", g.tenant, { reference_id: step.approval }, signal);
+        const b = r.binding as Record<string, unknown> | undefined;
+        if (r.record_kind !== "APPROVAL" || r.reference_id !== step.approval ||
+            b?.intent_id !== step.intent || b.scope_kind !== "TENANT" || b.tenant_id !== g.tenant ||
+            b.requester_subject_id !== g.actor) throw Error();
+        const expiresAtMs = Math.min(until, expiration(r.expires_at));
+        if (r.state === "PENDING") return report(en ? "Still pending" : "Одобрение ещё не получено");
+        if (r.state !== "APPROVED" || !valid(b.approver_subject_id) ||
+            [g.actor, g.recipient].includes(b.approver_subject_id)) return resolve(null);
+        return resolve({ ...base, proof: step.proof, approval: step.approval, expiresAtMs });
+      }
+      const target = intent(g, key);
+      if (!step) {
+        const factors = await activeFactors(g.tenant, signal);
+        if (!factors.length) return report(en ? "No active factor" : "Нет активного фактора");
+        const r = await assurance("establish", g.tenant, { op: "confirm", ...target }, signal);
+        if (r.next_action !== "PROVE" || !valid(r.intent_id) || !valid(r.challenge_id)) throw Error();
+        return update({ challenge: r.challenge_id, intent: r.intent_id, factors,
+          until: Math.min(until, expiration(r.expires_at)) });
+      }
+      const factor_id = form.get("factor");
+      if (!step.factors.some(f => f.factor_id === factor_id)) throw Error();
+      const r = await assurance("establish", g.tenant, { op: "prove", ...target,
+        challenge_id: step.challenge, factor_id, credential: form.get("credential") }, signal);
+      if (r.intent_id !== step.intent || r.state !== "ACTIVE" || !valid(r.proof_id) ||
+          r.reference_id !== r.proof_id) throw Error();
+      const expiresAtMs = Math.min(g.expiresAtMs, expiration(r.expires_at));
+      if (g.command !== offer) {
+        if (r.next_action !== "PROCEED" || r.approval_id != null || r.approval_status === "PENDING") throw Error();
+        return resolve({ ...base, proof: r.proof_id, expiresAtMs });
+      }
+      if (r.next_action !== "APPROVE" || r.approval_status !== "PENDING" || !valid(r.approval_id)) throw Error();
+      update({ proof: r.proof_id, approval: r.approval_id, intent: step.intent, until: expiresAtMs });
+    } catch {
+      report(en ? "Verification unavailable. Check status or cancel." : "Подтверждение недоступно. Проверьте статус или отмените действие.");
+    } finally {
+      lock.current = false;
+      wait(false);
+    }
+  }
+
+  return <form className="stack-sm" onSubmit={submit}>
+    {step && "factors" in step && <>
+      <label>{en ? "Factor" : "Фактор"}<select name="factor" required>
+        {step.factors.map((f, i) => <option key={f.factor_id} value={f.factor_id}>
+          {en ? "Factor" : "Фактор"} {i + 1}</option>)}
+      </select></label>
+      <Credential en={en} />
+    </>}
+    {step && "approval" in step && <p>{en ? "Waiting for independent approval. Checking an approved request submits the transfer offer."
+      : "Ожидается независимое одобрение. Если оно получено, проверка отправит предложение о передаче."}</p>}
+    {message && <p role="status">{message}</p>}
+    <button type="submit" disabled={busy}>{!step ? (en ? "Start verification" : "Начать подтверждение")
+      : "approval" in step ? (en ? "Check status" : "Проверить статус") : (en ? "Confirm" : "Подтвердить")}</button>
+    <button type="button" disabled={busy} onClick={() => resolve(null)}>{en ? "Cancel" : "Отменить"}</button>
+  </form>;
+}
+
+function Credential({ en }: { en: boolean }) {
+  return <label>{en ? "Factor credential" : "Подтверждение фактора"}
+    <input type="password" name="credential" autoComplete="off" required /></label>;
+}
+
+function Review({ row, en, done }: { row: PendingOwnerApproval; en: boolean; done: OwnerTransferFlowProps["onReview"] }) {
+  const [status, setStatus] = useState<"ready" | "busy" | "APPROVED" | "unknown" | "expired">("ready");
+  const active = useRef<AbortController | null>(null);
+  useLayoutEffect(() => {
+    const timer = window.setTimeout(() => setStatus("expired"), row.expiresAtMs - Date.now());
+    return () => { window.clearTimeout(timer); active.current?.abort(); };
+  }, [row.expiresAtMs]);
+  async function approve(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (active.current || Date.now() >= row.expiresAtMs) return;
+    const form = new FormData(e.currentTarget);
+    e.currentTarget.reset();
+    const controller = new AbortController();
+    active.current = controller;
+    setStatus("busy");
+    let result: "APPROVED" | "unknown" = "unknown";
+    try {
+      const r = await assurance("approve", row.tenant, { op: "approve", approval_id: row.approvalId,
+        credential: form.get("credential") }, controller.signal);
+      if (r.approval_id === row.approvalId && r.state === "APPROVED" && r.next_action === "PROCEED")
+        result = "APPROVED";
+    } catch { /* Refresh the server projection before allowing another decision. */ }
+    if (!controller.signal.aborted) {
+      setStatus(result);
+      done(result);
+    }
+  }
+  if (status === "expired") return null;
+  return <form className="stack-sm" onSubmit={approve}>
+    <h3>{en ? "Review ownership transfer" : "Согласование передачи владения"}</h3>
+    <p><bdi>{row.projectName}</bdi> · {en ? "Version" : "Версия"} {row.version} · {new Date(row.expiresAtMs).toLocaleString()}</p>
+    <p><bdi>{row.ownerName}</bdi> → <bdi>{row.recipientName}</bdi></p>
+    {status === "ready" && <><Credential en={en} />
+      <button type="submit">{en ? "Approve transfer" : "Одобрить передачу"}</button></>}
+    {status === "APPROVED" && <p role="status">{en ? "Approved" : "Одобрено"}</p>}
+    {status === "unknown" && <button type="button" onClick={() => done("unknown")}>
+      {en ? "Refresh status" : "Обновить статус"}</button>}
+  </form>;
+}
