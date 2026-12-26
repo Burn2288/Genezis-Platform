@@ -344,6 +344,23 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   </section>;
 }
 
+const dayMs = 24 * 60 * 60 * 1000;
+
+function localMinute(date: Date) {
+  if (!Number.isFinite(date.getTime()) || date.getFullYear() > 9999 || date.getUTCFullYear() > 9999) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function firstSelectableMinute(time: number) {
+  // datetime-local resolves a repeated hour to its first occurrence.
+  // Skip minutes that would round-trip to an earlier instant.
+  for (let offset = 0; offset <= dayMs; offset += 60000) {
+    const value = localMinute(new Date(time + offset));
+    if (!value || Date.parse(value) >= time) return value;
+  }
+  return "";
+}
+
 function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   device: MigrationDevice;
   submit: Submit;
@@ -371,7 +388,10 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   }
   const start = new Date(notice);
   const end = new Date(deadline);
-  const validWindow = start.getTime() > Date.now() && end > start && end.getUTCFullYear() <= 9999;
+  const futureNotice = start.getTime() > Date.now() && localMinute(start) === notice;
+  const graceUntil = start.getTime() + 14 * dayMs;
+  const earliest = futureNotice ? firstSelectableMinute(graceUntil + 60000) : "";
+  const validWindow = futureNotice && end.getTime() > graceUntil && localMinute(end) === deadline;
   const ready = subjects.length > 0 && subjects.length <= 100 && validWindow;
   async function runPreview() {
     if (!ready || request.current) return;
@@ -427,14 +447,26 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
       </div>
       <label className="field-group stack-xs">{ru ? "Уведомление (местное время)" : "Notice (local time)"}
         <input type="datetime-local" className="input" data-testid="plan-notice" value={notice}
-          onChange={e => { reset(); setNotice(e.target.value); }} />
+          onChange={e => {
+            reset();
+            const value = e.target.value;
+            setNotice(value);
+            const date = new Date(value);
+            if (!deadline && date.getTime() > Date.now() && localMinute(date) === value)
+              setDeadline(firstSelectableMinute(date.getTime() + 15 * dayMs));
+          }} />
       </label>
       <label className="field-group stack-xs">{ru ? "Срок оформления (местное время)" : "Deadline (local time)"}
-        <input type="datetime-local" className="input" data-testid="plan-deadline" value={deadline}
+        <input type="datetime-local" className="input" data-testid="plan-deadline" value={deadline} min={earliest || undefined}
           onChange={e => { reset(); setDeadline(e.target.value); }} />
       </label>
-      {!validWindow && <small>{ru ? "Укажите будущее время уведомления и более поздний срок оформления."
-        : "Choose a future notice time and a later deadline."}</small>}
+      <small>{ru ? "Выберите будущее время уведомления. До срока оформления должно пройти больше 14 полных суток."
+        : "Choose a future notice time. The deadline must be more than 14 full days after notice."}</small>
+      {earliest && <small aria-live="polite">
+        {ru ? "Самый ранний срок по местному времени" : "Earliest deadline in local time"} · {earliest.replace("T", " ")}
+      </small>}
+      {((notice && !futureNotice) || (deadline && !validWindow)) &&
+        <small role="alert">{ru ? "Проверьте дату и местное время." : "Check the date and local time."}</small>}
       <button type="button" className="btn" data-testid="plan-preview" disabled={!ready || busy}
         onClick={() => void runPreview()}>{ru ? "Предпросмотр последствий" : "Preview impact"}</button>
     </fieldset>
@@ -453,7 +485,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
       <p>{ru ? "Уведомление и срок в UTC" : "Notice and deadline in UTC"} · {start.toISOString()} — {end.toISOString()}</p>
       {preview.eligible_count > 0 && <Confirmation ru={ru} action="COMMIT"
         run={(instructionRu, instructionEn) => submit(async signal => {
-          if (Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
+          if (!validWindow || Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
             throw new Error("EXPIRED");
           return commitMigrationPlan(tenant, {
             resourceId: group.id, subjectSelectors: subjects,
