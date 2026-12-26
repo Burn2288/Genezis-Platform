@@ -1,3 +1,6 @@
+import { routeToPath } from "../router";
+import { useHome } from "../state/homeContext";
+import { useSession } from "../state/sessionContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import { listOperations, readDiagnostics, readOperation } from "../api/management";
@@ -42,7 +45,6 @@ type DiagnosticsLoadPhase =
   | "UNKNOWN";
 
 interface DeniedInfo {
-  readonly code: string;
   readonly correlationId: string | null;
 }
 
@@ -71,7 +73,8 @@ interface DiagnosticsCopy {
   readonly deniedTitle: string;
   readonly deniedBody: string;
   readonly deniedCapabilityHint: string;
-  readonly deniedZeroLeakNote: string;
+  readonly backProjectBtn: string;
+  readonly unavailable: string;
   readonly entriesSectionTitle: string;
   readonly entriesEmpty: string;
   readonly entryCategoryLabel: string;
@@ -109,41 +112,35 @@ interface DiagnosticsCopy {
 
 const COPY: Record<Locale, DiagnosticsCopy> = {
   ru: {
-    title: "Безопасная диагностика владельца",
-    subtitle:
-      "Редактированная диагностика и журнал операций в рамках выбранного проекта (CR-10).",
-    tenantScopeLabel: "Проект (tenant)",
+    title: "Проверка проекта",
+    subtitle: "Диагностика и журнал операций выбранного проекта.",
+    tenantScopeLabel: "Проект",
     refreshBtn: "Обновить",
     backHomeBtn: "На главную",
-    statusPermitted: "diagnostics.read подтверждено",
-    statusDenied: "Доступ запрещён (403)",
-    correlationIdLabel: "Correlation ID",
-    boundaryNoticeTitle: "Граница безопасности проекции",
-    boundaryNoticeBody:
-      "Отображаются только редактированные поля проекта. Секреты ботов, сырые ответы провайдера, OP JIT-полномочия и кейсы OP_CASE полностью исключены.",
+    statusPermitted: "Доступ разрешён",
+    statusDenied: "Нет доступа",
+    correlationIdLabel: "Номер запроса",
+    boundaryNoticeTitle: "Какие данные видны",
+    boundaryNoticeBody: "Здесь показаны только доступные вам сведения о проекте. Секреты ботов скрыты.",
     noTenantTitle: "Проект не выбран",
-    noTenantBody:
-      "Выберите активный проект, чтобы запросить серверную диагностику и операции.",
-    deniedTitle: "Доступ к диагностике запрещён сервером",
-    deniedBody:
-      "Для чтения диагностики требуется явное серверное полномочие diagnostics.read в активном гранте для этого проекта.",
-    deniedCapabilityHint:
-      "Метка роли (включая OWNER) не выдаёт доступ к диагностике автоматически. Обратитесь к администратору полномочий или переключите проект.",
-    deniedZeroLeakNote:
-      "Диагностические записи и операции скрыты полностью: частичные или кешированные данные не отображаются.",
+    noTenantBody: "Выберите проект на главной и снова откройте проверку.",
+    deniedTitle: "Нет доступа к диагностике проекта",
+    deniedBody: "Проверьте, тот ли проект вы выбрали. Если всё верно, попросите владельца проекта проверить ваши права.",
+    deniedCapabilityHint: "Если вы владелец, обратитесь в поддержку и укажите номер запроса, если он есть.",
+    backProjectBtn: "К проекту",
+    unavailable: "Не удалось загрузить диагностику. Нажмите «Обновить». Если ошибка повторится, обратитесь в поддержку.",
     entriesSectionTitle: "Сводка диагностических записей",
-    entriesEmpty: "Редактированных диагностических записей для этого проекта пока нет.",
+    entriesEmpty: "Диагностических записей пока нет.",
     entryCategoryLabel: "Категория",
     entryRecordedAtLabel: "Записано",
     operationsSectionTitle: "Операции проекта",
-    operationsHint:
-      "Нажмите на строку операции, чтобы загрузить подробную редактированную проекцию и серверную диагностику операции.",
+    operationsHint: "Выберите операцию, чтобы посмотреть подробности.",
     operationsEmptyTitle: "Операций пока нет",
     operationsEmptyBody:
       "В журнале операций выбранного проекта пока нет записей.",
     inspectBtn: "Открыть детали",
     inspectingBtn: "Выбрано",
-    detailTitle: "Детали операции (редактированная проекция)",
+    detailTitle: "Детали операции",
     detailLoading: "Загрузка сведений об операции и диагностики…",
     detailCloseBtn: "Закрыть",
     detailRefreshBtn: "Перечитать операцию",
@@ -165,45 +162,39 @@ const COPY: Record<Locale, DiagnosticsCopy> = {
     localPrefix: "Локально",
     externalPrefix: "Внешнее",
     announcedReady: "Диагностика проекта загружена.",
-    announcedDenied: "Доступ к диагностике запрещён сервером.",
+    announcedDenied: "Нет доступа к диагностике проекта.",
     announcedDetailReady: "Детали операции загружены.",
   },
   en: {
-    title: "Safe Owner Diagnostics",
-    subtitle:
-      "Redacted tenant-scoped diagnostics and operation records for the active project (CR-10).",
-    tenantScopeLabel: "Project (tenant)",
+    title: "Project health",
+    subtitle: "Diagnostics and operation history for the selected project.",
+    tenantScopeLabel: "Project",
     refreshBtn: "Refresh",
     backHomeBtn: "Back to Home",
-    statusPermitted: "diagnostics.read verified",
-    statusDenied: "Access denied (403)",
-    correlationIdLabel: "Correlation ID",
-    boundaryNoticeTitle: "Redacted projection boundary",
-    boundaryNoticeBody:
-      "Only redacted tenant-scoped fields are shown. Raw bot secrets, raw provider payloads, OP JIT authority, and OP_CASE workflows are strictly excluded.",
+    statusPermitted: "Access granted",
+    statusDenied: "No access",
+    correlationIdLabel: "Request ID",
+    boundaryNoticeTitle: "Visible information",
+    boundaryNoticeBody: "Only project information you can access is shown. Bot secrets are hidden.",
     noTenantTitle: "No project selected",
-    noTenantBody:
-      "Select an active project to request authoritative diagnostics and operations.",
-    deniedTitle: "Diagnostics access denied by server",
-    deniedBody:
-      "Reading diagnostics requires an explicit live diagnostics.read capability grant for this project scope.",
-    deniedCapabilityHint:
-      "Role labels (including OWNER) never grant diagnostics access implicitly. Request an explicit capability grant or switch project context.",
-    deniedZeroLeakNote:
-      "Diagnostics entries and operation records are withheld completely with zero partial or cached leakage.",
+    noTenantBody: "Select a project on the home screen and reopen Project health.",
+    deniedTitle: "No access to project diagnostics",
+    deniedBody: "Check that you selected the right project. If so, ask the project owner to check your permissions.",
+    deniedCapabilityHint: "If you own the project, contact support and include the request ID if available.",
+    backProjectBtn: "Back to project",
+    unavailable: "Could not load diagnostics. Select Refresh. If the problem persists, contact support.",
     entriesSectionTitle: "Redacted diagnostic entries",
-    entriesEmpty: "No redacted diagnostic entries are recorded for this project yet.",
+    entriesEmpty: "No diagnostic entries yet.",
     entryCategoryLabel: "Category",
     entryRecordedAtLabel: "Recorded",
     operationsSectionTitle: "Project operations",
-    operationsHint:
-      "Select any operation row to inspect its redacted operation record and scoped diagnostics projection.",
+    operationsHint: "Select an operation to view details.",
     operationsEmptyTitle: "No operations recorded yet",
     operationsEmptyBody:
       "There are no operation log entries for the active project scope.",
     inspectBtn: "Inspect",
     inspectingBtn: "Selected",
-    detailTitle: "Operation detail (redacted projection)",
+    detailTitle: "Operation details",
     detailLoading: "Loading redacted operation record and diagnostics…",
     detailCloseBtn: "Close",
     detailRefreshBtn: "Reload operation",
@@ -225,7 +216,7 @@ const COPY: Record<Locale, DiagnosticsCopy> = {
     localPrefix: "Local",
     externalPrefix: "External",
     announcedReady: "Project diagnostics loaded.",
-    announcedDenied: "Diagnostics access denied by server.",
+    announcedDenied: "No access to project diagnostics.",
     announcedDetailReady: "Operation details loaded.",
   },
 };
@@ -319,8 +310,14 @@ function externalStateBadgeLabel(
 export function DiagnosticsView({
   tenantId,
   onBackHome,
+  onNavigate,
   locale: localeProp,
 }: DiagnosticsViewProps) {
+  const { operatorUI } = useSession();
+  const { activeProject } = useHome();
+  const backToProject = operatorUI && onNavigate && activeProject?.project_id === tenantId
+    ? () => onNavigate(routeToPath({ kind: "workspace" }))
+    : undefined;
   const i18n = useI18n();
   const activeLocale: Locale = localeProp ?? i18n.locale;
   const copy = useMemo(() => COPY[activeLocale], [activeLocale]);
@@ -364,7 +361,6 @@ export function DiagnosticsView({
       clearAllProjections();
       setLastError(null);
       setDenied({
-        code: err.code,
         correlationId: err.correlation_id ?? null,
       });
       setPhase("DENIED");
@@ -427,7 +423,7 @@ export function DiagnosticsView({
       } else {
         setPhase("ERROR");
       }
-      announceRef.current(translateErrorCode(apiErr.code, localeRef.current), "assertive");
+      announceRef.current(copyRef.current.unavailable, "assertive");
     }
   }, [clearAllProjections, failClosedDenied, tenantId]);
 
@@ -564,15 +560,15 @@ export function DiagnosticsView({
         >
           {copy.refreshBtn}
         </button>
-        {onBackHome && (
+        {(backToProject || onBackHome) && (
           <button
             type="button"
             className="btn btn-ghost touch-target"
             data-testid="diagnostics-back-btn"
-            onClick={onBackHome}
+            onClick={backToProject ?? onBackHome}
             style={{ minHeight: "44px", minWidth: "44px" }}
           >
-            {copy.backHomeBtn}
+            {backToProject ? copy.backProjectBtn : copy.backHomeBtn}
           </button>
         )}
       </div>
@@ -788,14 +784,10 @@ export function DiagnosticsView({
         >
           <div className="row-between">
             <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.deniedTitle}</h2>
-            <StatusBadge tone="danger" label={denied.code || "FORBIDDEN"} />
           </div>
           <p style={{ margin: 0, fontWeight: 500 }}>{copy.deniedBody}</p>
           <p className="text-muted text-sm" style={{ margin: 0 }}>
             {copy.deniedCapabilityHint}
-          </p>
-          <p className="card-subtle text-xs text-muted" style={{ margin: 0 }}>
-            {copy.deniedZeroLeakNote}
           </p>
           <dl className="status-dl">
             <div className="status-dl-row">
@@ -808,6 +800,10 @@ export function DiagnosticsView({
             </div>
           </dl>
         </section>
+      )}
+
+      {(phase === "OFFLINE_LIMITED" || phase === "UNKNOWN") && (
+        <p role="status">{copy.unavailable}</p>
       )}
 
       {phase === "OFFLINE_LIMITED" && (
@@ -829,7 +825,7 @@ export function DiagnosticsView({
 
       {phase === "ERROR" && lastError && (
         <ErrorState
-          code={lastError.code}
+          message={copy.unavailable}
           correlationId={lastError.correlation_id}
           retryable={true}
           onRetry={() => void loadDiagnosticsAndOperations()}
