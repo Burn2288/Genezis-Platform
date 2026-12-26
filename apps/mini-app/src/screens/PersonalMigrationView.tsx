@@ -205,13 +205,19 @@ function checkedCoverage(data: ProgressProjection, tenant: string, community: st
 }
 
 function NoticeHelp({ ru }: { ru: boolean }) {
-  return <p>{ru ? <>С даты уведомления доброволец, уже включённый в работающий план, может сам запросить
-    инструкцию командой <code>/migration_notice</code> в личном чате с подключённым ботом группы.
-    У владельца есть 5 минут, чтобы обработать запрос в «Команды» → «Обработать одно обновление».
-    Не более одного ответа на участника за план. Автоматической рассылки и автоматических мер нет.</>
-    : <>From the notice time, volunteers already in the running plan can request instructions by sending <code>/migration_notice</code> privately to the group’s connected bot. The owner must process incoming
-    updates under Commands → Process one update within 5 minutes of the request. At most one reply per member
-    per plan. No automatic broadcasts or enforcement.</>}</p>;
+  return ru ? <>
+    <p>С даты уведомления доброволец из действующего плана может отправить <code>/migration_notice</code> в личном чате с ботом группы.
+      На участника предусмотрен один ответ за план. Получив инструкцию, участник выбирает «Ответить» на самом сообщении бота и отправляет <code>/migration_ack</code>.</p>
+    <p>Владелец обрабатывает запрос в течение 5 минут, а затем ответ участника через «Команды» → «Обработать одно обновление».
+      После этого в плане нажимает «Обновить состояние».</p>
+    <small>Отправка не доказывает доставку. Ответ подтверждает только получение инструкции. Он не подтверждает членство, не даёт прав и не запускает меры.</small>
+  </> : <>
+    <p>From the notice time, volunteers in the running plan can send <code>/migration_notice</code> privately to the group bot.
+      The bot replies at most once per member per plan. On the bot’s instruction message, choose Reply and send <code>/migration_ack</code>.</p>
+    <p>The owner processes the request within 5 minutes, then the member’s reply, using Commands → Process one update.
+      Then select Refresh status in the plan.</p>
+    <small>Sending does not prove delivery. The reply confirms receipt only. It does not verify membership, grant access or trigger enforcement.</small>
+  </>;
 }
 
 function GroupCoverage({ tenant, subjectId, community, group, ru }: {
@@ -633,17 +639,19 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
       : "Processing is paused. Resuming keeps the current position."}</p>}
     {progress && <div data-testid="migration-progress" role="status">
       {plan.state !== "DRAFT" && !reconciled && <p>{linked === 0 && tenant.startsWith("ft-project-") && !terminal
-        ? (ru ? "Применение ограничений не подтверждено. Отправка инструкций учитывается отдельно."
-          : "Restrictions are unverified. Instruction messages are tracked separately.")
+        ? (ru ? "Связанных операций пока нет. Отправка инструкции не заменяет ответ участника."
+          : "No linked operations yet. Sending instructions does not count as a member reply.")
         : (ru ? "Результат не подтверждён для всего плана. Проверьте операции по участникам."
           : "The overall outcome is unverified. Check individual member operations.")}</p>}
       {checkpoint ? <>
         <p>{ru ? "Обработано записей" : "Records processed"} · {checkpoint.ordinal} / {plan.known_count}</p>
         {plan.known_count > 0 && <progress value={checkpoint.ordinal} max={plan.known_count}
           aria-label={ru ? "Позиция обработки" : "Processing position"} />}
-        <small>{ru ? "Позиция сохранена" : "Position saved"} · {date(checkpoint.recorded_at)}.
-          {" "}{ru ? "Обработка записи не подтверждает доставку." : "Processing does not prove delivery."}</small>
+        <small>{ru ? "Позиция сохранена" : "Position saved"} · {date(checkpoint.recorded_at)}.</small>
       </> : <p>{ru ? "Нет подтверждённой позиции обработки." : "No verified processing position."}</p>}
+      {tenant.startsWith("ft-project-") && !terminal && !reconciled && plan.state !== "DRAFT" &&
+        <small>{ru ? "Позиция показывает, сколько записей обработано подряд с начала списка. Если ответы пришли не по порядку, позиция может отставать."
+          : "The position counts consecutive entries processed from the start of the list. It may lag when replies arrive out of order."}</small>}
       <p>{ru ? "Связанные операции" : "Linked operations"} · {linked}</p>
       {progress.hasDuplicates && <p role="alert">{ru
         ? "Идентификаторы операций повторяются. Завершение недоступно."
