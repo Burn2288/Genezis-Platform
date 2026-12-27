@@ -106,7 +106,6 @@
 .atlas[data-lite=true] :is(.r3-row,.r3-tile):enabled small {display:none}
 .atlas[data-mode] .r3-row .r3-icon {flex-shrink:0}
 @media(max-width:390px) {
-  .atlas[data-mode] > header:has(.at-back) .r3-brand svg {display:none}
   .atlas[data-mode] > header .r3-options {line-height:1.2}
 }
 
@@ -124,3 +123,6 @@
 .atlas[data-mode] .r3-row > svg {flex:none;color:var(--r3-muted)}
 .atlas[data-mode] .r3-segment button {min-height:44px}
 .atlas[data-lite=true] .r3-quick .r3-tile:enabled small {display:block}
+.atlas[data-mode] main > .at-back {display:block;width:fit-content;min-height:36px;background:none;color:var(--r3-accent);padding:0 10px 0 0;border:none;font-size:.85rem}
+.atlas[data-mode] main .r3-subhead {font-size:.68rem;color:#969fb1;letter-spacing:1.3px;text-transform:uppercase;margin:19px 0 8px}
+.atlas[data-mode] .r3-title h1 {unicode-bidi:isolate;overflow-wrap:anywhere;min-width:0}

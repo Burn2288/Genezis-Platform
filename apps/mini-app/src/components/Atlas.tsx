@@ -855,13 +855,17 @@ function AtlasContent({
         retry(() => void home.refreshHome())
       ) : active ? (
         <>
-          <h1><bdi>{active.name}</bdi></h1>
+          <R3Title title={active.name} help={ru
+            ? "Здесь собраны ресурсы и команда этого проекта. Выберите бота или группу, чтобы проверить их права. В каждом разделе доступны действия вашей роли."
+            : "This workspace contains the resources and team for this project. Select a bot or group to review permissions. Available actions depend on your role."} />
+          {(manage || canListPeople || automation) && <p className="r3-subhead">{ru ? "Управление" : "Management"}</p>}
           {(manage || canListPeople || automation) && <div className="r3-grid">
             {manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true)}
-            {manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", true)}
+            {manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", true, ru ? "Правила и анкета" : "Rules and form")}
             {canListPeople && link("participants", ru ? "Участники" : "Participants", true)}
-            {automation && link("rules", ru ? "Автоматизация" : "Automation", true)}
+            {automation && link("rules", ru ? "Автоматизация" : "Automation", true, ru ? "Команды и ответы" : "Commands and replies")}
           </div>}
+          {(manage || staffSupport || ownerSupport || community || spaces) && <p className="r3-subhead">{ru ? "Сообщество" : "Community"}</p>}
           {manage && link("team", copy.team)}
           {quick.map(([to, label]) => to === "analytics" && link(to, label))}
           {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
@@ -1070,11 +1074,6 @@ function AtlasContent({
     <div className="atlas" data-mode={kind === "platform" ? "admin" : "user"}
       data-lite={prefs.view.lite}>
       <header>
-        {!main && kind !== "platform" && (
-          <button className="at-back" aria-label={copy.back} onClick={back}>
-            ←
-          </button>
-        )}
         <button type="button" className="r3-brand" aria-label={kind === "platform" ? copy.refreshAccess : "GENEZIS · " + copy.home}
           onClick={() => {
             if (kind !== "platform") { enter(true); go({ kind: "entry" }); }
@@ -1113,6 +1112,11 @@ function AtlasContent({
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
       </header>
       <main id="main-content" key={kind}>
+        {!main && kind !== "platform" && (
+          <button type="button" className="at-back" aria-label={copy.back} onClick={back}>
+            ← {copy.back}
+          </button>
+        )}
         {content}
       </main>
       {kind !== "platform" && <nav aria-label={copy.navigation}>
