@@ -15,7 +15,7 @@ BASE = "https://local.invalid"
 
 def scenario(browser):
     page = browser.new_page(locale="ru-RU", timezone_id="Europe/Moscow", viewport=dict(width=WIDTH, height=844))
-    page.set_default_timeout(3500)
+    page.set_default_timeout(7000)
     page.clock.set_fixed_time("2026-01-02T00:00:00Z")
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url=BASE)])
     errors, rules, records, writes = [], [], [], []
@@ -24,7 +24,19 @@ def scenario(browser):
                     version=1, actor="actor", operation_id="op0", at=1739999999),
                dict(name="/help", reply="Задайте вопрос модератору", enabled=True, op="enable",
                     version=2, actor="actor", operation_id="op1", at=1740000000)]
-    rights = ["rule.read", "rule.draft", "rule.preview", "rule.publish"]
+    rights = ["rule.read", "rule.draft", "rule.preview", "rule.publish", "rule.disable", "rule.rollback"]
+    connected = False
+    diagnostics = True
+    reviews = []
+    versions = []
+    for v in (1, 2):
+        spec = dict(ruleId="links", tenantId=PROJECT, resourceId="group", version=v, enabled=True,
+                    trigger="MESSAGE", limitsVersion=2, priority=v * 10, actions=[dict(type="review")],
+                    predicate=dict(op="contains", field="event.text", value="https://"))
+        versions.append(dict(rule_id="links", version=v, state="PUBLISHED", spec=spec, updated_by="actor",
+                             saved_at=f"2026-01-0{v}T00:00:00Z", rolled_back_from_version=None))
+    rules.append(dict(rule_id="links", resource_id="group", current_version=2, latest_state="PUBLISHED",
+                      published_version=2, versions=versions, matches=[]))
 
     def serve(route):
         request = route.request
@@ -48,7 +60,7 @@ def scenario(browser):
         if "home.context" in path:
             project = dict(project_id=PROJECT, community_id="community", name=GROUP, version=2,
                            state="ACTIVE", presentation_role="OWNER", default_locale="ru")
-            return ok(subject_id="actor", projects=[project], active_project_id=PROJECT, active_community_id="community")
+            return ok(subject_id="actor", projects=[project], diagnostics_permitted=diagnostics, active_project_id=PROJECT, active_community_id="community")
         if "home.read" in path:
             return ok(community_id="community", name=GROUP, description="", rules_version=None,
                       publication_state="UNCONFIGURED", rules=None, actions=[], permitted_actions=[dict(command_id=k) for k in rights],
@@ -56,6 +68,8 @@ def scenario(browser):
                       grant=dict(state="NONE", version=None), observation="UNKNOWN", observed_at=None)
         if "FT.platform.admin" in path:
             return ok(subject_id="actor", global_owner=True, rights=[], spaces=[dict(kind="personal")])
+        if not connected and ("resource.read" in path or "binding.list" in path):
+            return ok(items=[])
         if "resource.read" in path:
             return ok(items=[dict(resource_id="group", community_id="community", resource_type="GROUP",
                                   name=GROUP, provider_chat_id="-10011", is_administrator=True, state="VERIFIED")])
@@ -82,7 +96,21 @@ def scenario(browser):
             return ok(rule_id=key, version=1, state="DRAFT", evaluation="NOT_EVALUATED")
         if "rule.preview" in path:
             assert q["input"]["sample_event_ids"] == ["link"]
-            return ok(rule_id=rules[0]["rule_id"], version=1, state="DRAFT", evaluation="MATCH")
+            return ok(rule_id=rules[-1]["rule_id"], version=1, state="DRAFT", evaluation="MATCH")
+        if path.endswith("FT.connection.v1"):
+            assert q["op"] == "confirm" and q["command_id"] in ("CR-09.rule.disable.v1", "CR-09.rule.rollback.v1")
+            assert q["request"]["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
+            assert q["request"]["input"]["rule_id"] == "links"
+            return ok(challenge_id="pending", enrolling=True, expires_at=1767312090)
+        if path.endswith("FT.commands.v1") and q["op"] in ("review_group_message", "group_review_history", "mark_group_reviewed"):
+            assert q["project_id"] == PROJECT and q["resource_id"] == "group"
+            assert q["rule_id"] == "links" and q["rule_version"] == 2
+            if q["op"] == "review_group_message":
+                reviews.append(dict(event="a"*64, at=1740000000, reviewed=False))
+            if q["op"] == "mark_group_reviewed":
+                assert q["event"] == reviews[0]["event"]
+                reviews[0]["reviewed"] = True
+            return ok(history=reviews, status="MATCH" if q["op"] == "review_group_message" else "HISTORY")
         if path.endswith("FT.commands.v1"):
             assert q["project_id"] == PROJECT and q["resource_id"] == "group" and q["binding_id"] == "b1"
             assert q["op"] in ("list", "save", "enable", "delete", "disable")
@@ -93,7 +121,7 @@ def scenario(browser):
                 row = dict(name=q["name"], op=q["op"], actor="actor", version=q["expected_version"] + 1,
                            at=1740000000 + len(history), operation_id="op" + str(len(history)+1),
                            enabled=q["op"] == "enable" or (q["op"] == "save" and prev.get("enabled", False)),
-                           buttons=q.get("buttons", []), reply="" if q["op"] == "delete" else q.get("reply", prev.get("reply")))
+                           buttons=q.get("buttons", prev.get("buttons", [])), reply="" if q["op"] == "delete" else q.get("reply", prev.get("reply")))
                 history.append(row)
                 latest[row["name"]] = row
             logs = [dict(**row, status="SUCCESS") for row in history]
@@ -136,23 +164,19 @@ def scenario(browser):
                     observed_at="2026-01-01T00:00:00Z", provenance="test", source_event_id="evt",
                     kind="CONFIRMED_VIOLATION", evidence_basis="CONFIRMED_SPAM_EVENT",
                     violation_proved=True, summary="Повторная публикация ссылки в обсуждении")
-        signals = [spam, dict(spam, signal_id="b", evidence_basis="CONFIRMED_ABUSE_EVENT"),
+        signals = [spam, dict(spam, signal_id="b", evidence_basis="CONFIRMED_ABUSE_EVENT", summary="Личное оскорбление в обсуждении книги"),
                    dict(spam, signal_id="c", kind="SUSPICION", violation_proved=False)]
         effective = dict(subject_id="member", resource_id="group", external_readback_state="UNKNOWN",
                          active_restriction_ids=[r["id"] for r in records if r["state"] == "IN_FORCE"],
                          raise_rights_deferred=True)
-        audit = dict(id="audit", subject_id="member", tenant_id=PROJECT, resource_id="group",
-                     target_id="restriction-a", command_id="CR-08.restriction.lift.v1",
-                     actor_id="test-reviewer", at="2026-02-01T00:00:00Z", outcome_state="LIFTED")
-        events = [audit, dict(audit, id="x", actor_id="foreign-actor", resource_id="foreign")] if len(writes) == 2 else []
         own_record = dict(id="own", tenant_id=PROJECT, resource_id="group", subject_id="actor",
                           cause="MANUAL", version=1, state="IN_FORCE", reason="Моё ограничение",
-                          created_at="2026-01-04T00:00:00Z", apply_operation_id="own-op")
+                          created_at="2025-12-30T00:00:00Z", apply_operation_id="own-op")
         own_state = dict(effective, subject_id="actor", active_restriction_ids=["own"])
         result = dict(tenant_id=PROJECT, community_id="community", resource_id="group",
                       resource_policy_version=7, resources=[group], signals=signals,
                       permitted_actions=grants, restrictions=records + [own_record], effective_subjects=[effective, own_state],
-                      external_facts=[], audit_log=events, moderation_version=1)
+                      external_facts=[], audit_log=[], moderation_version=1)
         route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
 
     page.route("**/*", serve)
@@ -162,21 +186,35 @@ def scenario(browser):
     def click(label):
         page.get_by_role("button", name=label, exact=True).click()
 
-    def shot(number):
-        page.evaluate("window.scrollTo(0,0)")
+    def shot(number, focus=None):
+        if WIDTH != 390 and number not in (210, 228):
+            return
+        if focus is None:
+            page.evaluate("window.scrollTo(0,0)")
+        else:
+            focus.evaluate("(el) => el.scrollIntoView({block:'center', behavior:'instant'})")
         page.evaluate("document.fonts.ready")
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         assert not errors, errors
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), number
         page.screenshot(path=OUT / f"{number}.png", animations="disabled")
         page.screenshot(path=OUT / f"{number}-full.png", full_page=True, animations="disabled")
 
     try:
+        page.get_by_text("Подготовить правила", exact=True).click()
+        get("simple-template").select_option("language")
+        page.once("dialog", lambda d: d.accept())
+        get("apply-template").click()
+        get("simple-predicate-value-input").fill("пример")
+        shot(209, get("local-rule-preparation").locator("h3").first)
+        connected = True
+        page.goto(BASE + "/app/rules")
         get("group-rule-list").wait_for()
         shot(208)
         click("Создать правило")
         get("rule-next").click()
         get("simple-template").select_option("spam")
-        shot(209)
+        shot("extra-template")
         page.once("dialog", lambda d: d.accept())
         get("apply-template").click()
         page.once("dialog", lambda d: d.dismiss())
@@ -186,40 +224,83 @@ def scenario(browser):
         expect(get("rule-alternatives")).to_have_value("http://\nhttps://\nt.me/")
         shot(210)
         get("rule-next").click()
-        shot(211)
+        shot("extra-action")
         get("rule-next").click()
         expect(get("rule-sentence")).to_contain_text("любое из")
-        shot(212)
+        shot("extra-summary")
         get("rule-draft-save-btn").click()
         get("rules-feedback").wait_for()
-        shot(213)
-        assert len(rules) == 1
+        shot("extra-saved")
+        assert len(rules) == 2
         get("preview-sample-checkbox-link").check()
         get("rule-preview-run-btn").click()
         expect(get("rule-preview-panel")).to_contain_text("Условие выполнено")
-        shot(214)
+        shot(217, get("preview-event-result"))
         get("rule-step-2").click()
         page.get_by_text("Дополнительно · Приоритет и код", exact=True).click()
         get("simple-priority-input").fill("75")
-        shot(215)
+        shot("extra-priority")
         page.get_by_text("Дополнительно · Исключения").click()
         get("exclude-phrase").click()
         get("simple-predicate-value-input-3").fill("цитата")
-        shot(216)
+        shot("extra-exception")
         page.get_by_text("Дополнительно · JSON", exact=True).click()
         get("editor-mode-advanced-btn").click()
         assert '"priority": 75' in get("advanced-json-textarea").input_value()
-        shot(217)
+        shot(220, get("advanced-json-textarea"))
         get("editor-mode-simple-btn").click()
         get("rule-step-1").click()
-        for number, template in [(218, "flood"), (219, "newcomer"), (220, "burst")]:
+        for number, template in [(211, "expression"), (212, "flood"), (213, "newcomer"), (214, "burst")]:
             get("simple-template").select_option(template)
             page.once("dialog", lambda d: d.accept())
             get("apply-template").click()
             get("rule-next").click()
-            shot(number)
+            if template == "expression":
+                get("simple-predicate-value-input").fill("^книга[0-9]+$")
+            shot(number, get("rule-simple-editor-panel"))
             get("rule-step-1").click()
+        get("simple-template").select_option("expression")
+        page.once("dialog", lambda d: d.accept())
+        get("apply-template").click()
+        get("rule-next").click()
+        get("simple-predicate-value-input").fill("^ссылка")
+        page.get_by_text("Дополнительно · Исключения").click()
+        get("exclude-phrase").click()
+        get("simple-predicate-value-input-1").fill("цитата")
+        get("rule-next").click()
+        get("simple-action-type-select").select_option("restrict")
+        get("restrict-600").click()
+        get("rule-next").click()
+        expect(get("rule-sentence")).to_contain_text("цитата")
+        expect(get("rule-sentence")).to_contain_text("600")
+        shot(215)
         get("rule-step-0").click()
+        click("← К правилам")
+        page.once("dialog", lambda d: d.accept())
+        get("group-rule-row").first.click()
+        old = get("rule-history-row-links-v1")
+        old.locator("summary").filter(has_text="Сохранённая версия").click()
+        expect(old.locator("pre:visible")).to_contain_text('"priority": 10')
+        shot(216, old)
+        page.get_by_placeholder("https://t.me/c/1234567890/42").fill("t.me/c/123/42")
+        click("Проверить сообщение")
+        match = page.get_by_text("Есть совпадение.", exact=True)
+        match.wait_for()
+        shot(234, match)
+        click("Загрузить историю")
+        click("Рассмотрено")
+        reviewed = page.locator("li").filter(has_text="Рассмотрено").first
+        reviewed.wait_for()
+        assert reviews[0]["reviewed"]
+        shot(235, reviewed)
+        for number, action in [(218, "disable"), (219, "rollback")]:
+            get("rule-stepup-intent-select").select_option(f"CR-09.rule.{action}.v1")
+            if action == "rollback":
+                get("rollback-source").select_option("1")
+            get("rule-stepup-proof-btn").click()
+            prompt = get("confirm-" + action)
+            expect(prompt).to_be_visible()
+            shot(number, prompt)
         click("← К правилам")
         page.locator(".rule-tabs").get_by_text("Модерация", exact=True).click()
         expect(get("violation-row")).to_have_count(2)
@@ -238,16 +319,24 @@ def scenario(browser):
         expect(get("measure-result")).to_contain_text("Запись ограничения проверена")
         click("Сверить статус операции")
         page.get_by_text("Сверить статус операции", exact=True).wait_for()
-        shot(225)
+        shot("extra-telegram")
         click("← К нарушениям")
         expect(get("restriction-row")).to_have_count(3)
         get("restriction-row").nth(1).click()
         expect(get("active-count")).to_contain_text("· 2")
-        shot(226)
+        shot(225, get("member-history"))
+        get("lift-reason").fill("Повторная проверка завершена")
+        get("lift-review").click()
+        shot(226, get("lift-confirm"))
+        click("← Изменить")
         click("← К нарушениям")
         click("Команды")
         page.get_by_text("/help", exact=True).first.wait_for()
+        shot("extra-commands")
+        click("История доставки и изменений")
+        expect(page.locator("[data-phase]")).to_have_count(3)
         shot(227)
+        click("← К командам")
         click("Создать команду")
         page.get_by_placeholder("/help").fill("/books")
         page.get_by_label("Ответ бота").fill("Встречаемся в пятницу в 19:00.")
@@ -258,13 +347,23 @@ def scenario(browser):
         click("Сохранить команду")
         page.get_by_text("Команда сохранена.", exact=False).wait_for()
         assert history[-1]["name"] == "/books" and not history[-1]["enabled"]
+        page.locator("article").filter(has_text="/books").get_by_text("Изменить ответ").click()
+        page.get_by_label("Ответ бота").fill("Встречаемся в субботу в 15:00.")
         shot(229)
+        click("Сохранить команду")
+        page.locator("article").filter(has_text="в субботу").wait_for()
+        click("История доставки и изменений")
+        versions_ui = page.locator("details").filter(has_text="/books")
+        versions_ui.first.locator("summary").click()
+        versions_ui.nth(1).locator("summary").click()
+        shot(230, versions_ui.first)
+        click("← К командам")
         card = page.locator("article").filter(has_text="/books")
         card.locator("summary").click()
         card.get_by_text("Включить", exact=True).click()
         page.get_by_text("Команда включена.", exact=True).wait_for()
         card.get_by_text("Удалить команду", exact=True).click()
-        shot(230)
+        shot("extra-delete")
         click("Отмена")
         click("Создать команду")
         page.get_by_label("Условие ответа").select_option("keyword")
@@ -281,15 +380,24 @@ def scenario(browser):
         click("Сохранить приветствие")
         page.get_by_text("Приветствие сохранено.", exact=True).wait_for()
         assert history[-1]["buttons"] == ["/help"]
-        shot(233)
+        greeting = page.locator("article").filter(has_text="Приветствие новых участников")
+        greeting.locator("summary").click()
+        greeting.get_by_text("Включить", exact=True).click()
+        page.get_by_text("Приветствие включено.", exact=True).wait_for()
+        assert history[-1]["enabled"] and history[-1]["buttons"] == ["/help"]
+        shot(233, greeting)
         click("История доставки и изменений")
         click("Проверить результат доставки")
         expect(page.locator("[data-phase]")).to_have_count(3)
-        shot(234)
         click("← К командам")
         click("Диагностика очереди")
-        shot(235)
+        shot("extra-diagnostics")
         click("← К командам")
+        diagnostics = False
+        page.goto(BASE + "/app/rules")
+        page.locator(".rule-tabs").get_by_text("Команды", exact=True).click()
+        page.get_by_text("Создать команду", exact=True).wait_for()
+        expect(page.get_by_text("Диагностика очереди", exact=True)).to_have_count(0)
         assert not errors
         print("PASS R4 S5", WIDTH)
     except Exception:
