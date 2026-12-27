@@ -351,6 +351,29 @@ impl Request {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn r3_user_period_is_a_scoped_registry_read() {
+    let query = serde_json::json!({
+        "request_id": "test-period", "operation": "users", "limit": 10,
+        "offset": 10, "period_days": 7, "user_window": "active"
+    });
+    let valid = |body| matches!(serde_json::from_value::<Request>(body).unwrap().validate(), Ok(false));
+    assert!(valid(query.clone()));
+    for (key, value) in [
+        ("operation", serde_json::json!("overview")),
+        ("user_window", serde_json::json!("unknown")),
+        ("period_days", serde_json::json!(2)),
+        ("period_days", serde_json::Value::Null),
+        ("user_window", serde_json::Value::Null),
+        ("q", serde_json::json!("example")),
+    ] {
+        let mut invalid = query.clone();
+        invalid[key] = value;
+        assert!(!valid(invalid));
+    }
+}
+
 // Candidate IDs come from visible profiles or a verified exact Telegram username.
 // Intersect with verified identities for this audience BEFORE counting/paging.
 const NAME_SEARCH_SQL: &str = r#"
