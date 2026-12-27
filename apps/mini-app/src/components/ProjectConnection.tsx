@@ -428,6 +428,7 @@ function ConnectionStep({
   const [unknownIntake, rememberIntake] = useState<string>();
   const [outcome, finish] = useState<"rotate" | "disconnect" | "unknown" | "released" | "accepted">();
   const tokenHintId = useId();
+  const { runtimeEnvironment } = useSession();
   const chatHintId = useId();
   const [selectedReceipt, selectReceipt] = useState("");
   const [manage, setManage] = useState<"transfer" | "maintenance">();
@@ -672,6 +673,8 @@ function ConnectionStep({
   const canRenew = deviceMode && baseAction === "resource.control.verify" && binding?.binding_state === "STAGED";
   const renewing = canRenew && !!pending.current?.request.input.recheck_binding_id;
   const action: Action = renewing ? "custody.intake" : baseAction;
+  if (action === "custody.intake" && runtimeEnvironment !== "pilot" && runtimeEnvironment !== "synthetic")
+    return <p role="alert">{en ? "Connection mode unavailable." : "Режим подключения не определён."}</p>;
   const renewLabel = en ? "Recheck bot" : "Заново проверить бота";
   const actionLabel = renewing ? renewLabel : labels[action];
   const command_id = `CR-01.${action}.v1`;
@@ -1032,33 +1035,8 @@ function ConnectionStep({
           />
         </label>
       )}
-      {deviceMode && phase === "input" && (
-        <p id={action === "custody.intake" ? tokenHintId : undefined}>
-          {action === "custody.intake" && (
-            <>
-              {en
-                ? "Before entering the token, make the bot an administrator and allow it to invite members."
-                : "До ввода токена назначьте бота администратором группы и разрешите ему приглашать участников."}
-              <br />
-              <strong>{en ? "Already have a bot?" : "Бот уже есть?"}</strong>{" "}
-              {en
-                ? "Use its current token. To find it, open @BotFather, send /mybots, select your bot and choose API Token."
-                : "Используйте его действующий токен. Чтобы найти его, откройте @BotFather, отправьте /mybots, выберите своего бота и нажмите «API Token»."}
-              <br />
-              {en
-                ? "Only use /newbot if you need a new bot. Choose a name and a username ending in bot."
-                : "Отправляйте /newbot, только если нужен новый бот. Задайте название и имя пользователя с окончанием bot."}
-              <br />
-              <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"
-                referrerPolicy="no-referrer" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, textDecoration: "underline" }}>
-                {en ? "Open @BotFather" : "Открыть @BotFather"} ↗
-              </a>
-              <br />
-              {en
-                ? "Paste the token only in the field below and select Request confirmation. Never send it in chat."
-                : "Вставьте токен только в поле ниже и нажмите «Запросить подтверждение». Не отправляйте токен в чат."}{" "}
-            </>
-          )}
+      {deviceMode && phase === "input" && action !== "custody.intake" && (
+        <p>
           {action === "resource.register" && (
             <>
               {en
@@ -1086,17 +1064,21 @@ function ConnectionStep({
         </p>
       )}
       {phase === "input" && action === "custody.intake" && (
-        <label>
-          {en ? "Telegram bot token" : "Токен бота Telegram"}
-          <input
-            disabled={busy}
-            type="password"
-            name="token"
-            aria-describedby={deviceMode ? tokenHintId : undefined}
-            required
-            autoComplete="new-password"
-          />
-        </label>
+        <>
+          <p id={tokenHintId} role="note">
+            {runtimeEnvironment === "pilot"
+              ? (en ? "Live connection via secure form. Make the bot a group administrator with permission to invite members. Never send the token in chat."
+                : "Реальное подключение через защищённую форму. Назначьте бота администратором группы с правом приглашать участников. Не отправляйте токен в чат.")
+              : (en ? "Test mode. Only synthetic values are allowed. Never enter a Telegram token."
+                : "Тестовый режим. Только синтетические значения. Не вводите токен Telegram.")}
+          </p>
+          <label>
+            {runtimeEnvironment === "pilot" ? (en ? "Telegram bot token" : "Токен бота Telegram")
+              : (en ? "Synthetic test value" : "Синтетическое тестовое значение")}
+            <input disabled={busy} type="password" name="token" aria-describedby={tokenHintId}
+              required autoComplete="new-password" autoCapitalize="none" spellCheck={false} />
+          </label>
+        </>
       )}
       {phase === "input" && !activeCheck && action === "resource.control.verify" && (
         <div>
@@ -1274,6 +1256,18 @@ function ConnectionStep({
                     : labels[action]}
         </button>
       )}
+      {phase === "input" && action === "custody.intake" && runtimeEnvironment === "pilot" &&
+        <details data-testid="bot-token-help">
+          <summary style={{minHeight:44,cursor:"pointer"}}>{en ? "How to create a bot or find its token" : "Как создать бота или найти токен"}</summary>
+          <p>{en ? "For an existing bot, send /mybots to @BotFather and choose the bot → API Token."
+            : "Если бот уже есть, отправьте @BotFather команду /mybots и выберите бота → API Token."}</p>
+          <p>{en ? "For a new bot, use /newbot. Choose a name and a username ending in bot."
+            : "Для нового бота отправьте /newbot. Задайте название и имя пользователя с окончанием bot."}</p>
+          <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"
+            referrerPolicy="no-referrer" style={{display:"inline-flex",minHeight:44,alignItems:"center",textDecoration:"underline"}}>
+            {en ? "Open @BotFather" : "Открыть @BotFather"} ↗
+          </a>
+        </details>}
       {deviceMode && cancelButton}
       {phase === "input" && !activeCheck && card}
     </form>

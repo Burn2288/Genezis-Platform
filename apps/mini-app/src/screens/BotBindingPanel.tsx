@@ -134,32 +134,32 @@ const COPY: Record<Locale, BotBindingCopy> = {
   ru: {
     title: "Привязка бота",
     subtitle:
-      "Выберите квитанцию и ресурс. После проверки прав бота активируйте привязку.",
+      "Подготовка связывает бота с группой. Проверка подтверждает права бота. Активация включает работу привязки.",
     refreshBtn: "Обновить привязки",
     loadingList: "Загрузка привязок ботов с сервера…",
-    stageSectionTitle: "Подготовка привязки (STAGED)",
+    stageSectionTitle: "Подготовка привязки",
     stageSectionHint:
-      "Выберите пригодный custody-receipt (без передачи сырого токена) и целевой ресурс, затем пройдите одноразовое подтверждение Step-Up.",
-    receiptSelectLabel: "Custody receipt (только проверенные)",
+      "Выберите квитанцию и ресурс. Вводить токен повторно не нужно.",
+    receiptSelectLabel: "Квитанция проверки бота",
     receiptEmptyOption: "Выберите квитанцию…",
     noUsableReceipts:
-      "Нет действующих квитанций. Сначала передайте тестовый токен в разделе «Токен бота».",
+      "Нет действующих квитанций. Проверьте статус в разделе «Токен бота».",
     resourceSelectLabel: "Основной ресурс (группа / канал)",
     resourceEmptyOption: "Выберите ресурс…",
     noResources:
       "Нет зарегистрированных ресурсов для проекта. Сначала зарегистрируйте ресурс.",
     stepUpActionLabel: "Действие для подтверждения",
-    stepUpActionStageOption: "CR-01.binding.stage.v1 · Подготовка привязки (Stage)",
-    stepUpActionActivateOption: "CR-01.binding.activate.v1 · Активация привязки (Activate)",
-    stepUpTargetLabel: "Целевая STAGED-привязка для активации",
-    stepUpTargetEmptyOption: "Нет STAGED-привязок…",
+    stepUpActionStageOption: "Подготовить привязку",
+    stepUpActionActivateOption: "Активировать привязку",
+    stepUpTargetLabel: "Подготовленная привязка",
+    stepUpTargetEmptyOption: "Нет подготовленных привязок",
     stepUpNoStagedTargets:
-      "Сначала подготовьте привязку в статусе STAGED, чтобы привязать Step-Up к её ID.",
+      "Сначала подготовьте привязку и проверьте права бота.",
     stepUpActiveHint:
-      "Одноразовое подтверждение Step-Up привязано к выбранной команде и готово к выполнению.",
+      "Действие подтверждено один раз.",
     stepUpRequiredHint:
-      "Выберите целевую команду (и привязку для активации), затем пройдите одноразовое подтверждение Step-Up.",
-    stageBtn: "Подготовить привязку (Stage)",
+      "Выберите действие и подтвердите его.",
+    stageBtn: "Подготовить привязку",
     stagingBtn: "Подготовка…",
     listSectionTitle: "Привязки ботов проекта",
     listEmptyTitle: "Привязки ещё не созданы",
@@ -172,7 +172,7 @@ const COPY: Record<Locale, BotBindingCopy> = {
       "Основной ресурс ещё не прошёл проверку прав (can_invite_users). Сервер отклонит активацию (409 INVALID_STATE) до подтверждения ресурса.",
     verifiedReadyHint:
       "Ресурс подтверждён сервером; при активации будет использовано доказательство проверки.",
-    detailDialogTitle: "Актуальное состояние привязки (CR-01.binding.read.v1)",
+    detailDialogTitle: "Сведения о привязке",
     closeBtn: "Закрыть",
     fieldBindingId: "ID привязки",
     fieldProjectId: "Проект",
@@ -194,62 +194,62 @@ const COPY: Record<Locale, BotBindingCopy> = {
     noLabel: "Нет",
     noneLabel: "—",
     notCheckedLabel: "Ещё не проверялось",
-    stagedSuccessTitle: "Привязка создана в статусе STAGED",
+    stagedSuccessTitle: "Привязка подготовлена",
     activatedSuccessTitle: "Привязка переведена в статус ACTIVE",
     conflictActivateDetail:
       "Активация отклонена сервером: проверьте, что основной ресурс подтверждён (can_invite_users = true), версия привязки актуальна, и этот bot_id не активен в другом проекте.",
     forbiddenDetail:
-      "Недостаточно серверных полномочий (binding.read / binding.manage) или истёк допуск Step-Up.",
+      "Недостаточно прав или истёк срок подтверждения.",
     stepUpConsumedNotice:
-      "Одноразовое доказательство Step-Up использовано и очищено; для следующей операции получите новое подтверждение.",
+      "Для следующей операции понадобится новое подтверждение.",
     bindingStates: {
-      STAGED: "STAGED · Подготовлена",
-      ACTIVE: "ACTIVE · Активна",
-      DEGRADED: "DEGRADED · Деградация",
-      DISABLED: "DISABLED · Отключена",
+      STAGED: "Подготовлена",
+      ACTIVE: "Активна",
+      DEGRADED: "Деградация",
+      DISABLED: "Отключена",
     },
     externalStates: {
-      CONFIRMED: "CONFIRMED · Подтверждено",
-      UNKNOWN: "UNKNOWN · Неизвестно",
-      UNVERIFIED: "UNVERIFIED · Не проверено",
+      CONFIRMED: "Подтверждено",
+      UNKNOWN: "Неизвестно",
+      UNVERIFIED: "Не проверено",
     },
     verificationLabels: {
-      verified: "Подтверждён (can_invite_users)",
+      verified: "Приглашение участников разрешено",
       rejected: "Отклонён (недостаточно прав)",
       unknown: "Статус наблюдения неизвестен",
-      staged: "Не проверен (STAGED)",
+      staged: "Не проверен",
       unverified: "Ожидает проверки ресурса",
     },
   },
   en: {
     title: "Bot Binding (Staging & Activation)",
     subtitle:
-      "Bind a stored custody receipt to a registered resource in STAGED state, then activate once bot rights are verified.",
+      "Preparation links the bot to the group. Verification checks permissions. Activation enables the binding.",
     refreshBtn: "Refresh Bindings",
     loadingList: "Loading bot bindings from server…",
-    stageSectionTitle: "Stage New Binding (STAGED)",
+    stageSectionTitle: "Stage New Binding",
     stageSectionHint:
       "Choose a usable stored custody receipt (no raw tokens handled) and target resource, then complete a single-use Step-Up check.",
-    receiptSelectLabel: "Custody receipt (usable stored receipts)",
+    receiptSelectLabel: "Bot verification receipt",
     receiptEmptyOption: "Select custody receipt…",
     noUsableReceipts:
-      "No usable STORED custody receipts available. Intake a synthetic bot token in Custody first.",
+      "No usable receipts. Check the Bot token section.",
     resourceSelectLabel: "Primary resource (group / channel)",
     resourceEmptyOption: "Select resource…",
     noResources:
       "No registered resources found for this project. Register a resource first.",
     stepUpActionLabel: "Target Step-Up command",
-    stepUpActionStageOption: "CR-01.binding.stage.v1 · Stage Binding",
-    stepUpActionActivateOption: "CR-01.binding.activate.v1 · Activate Binding",
-    stepUpTargetLabel: "Target STAGED binding for activation",
-    stepUpTargetEmptyOption: "No STAGED bindings available…",
+    stepUpActionStageOption: "Prepare binding",
+    stepUpActionActivateOption: "Activate Binding",
+    stepUpTargetLabel: "Target prepared binding for activation",
+    stepUpTargetEmptyOption: "No prepared bindings available…",
     stepUpNoStagedTargets:
       "Stage a binding first so Step-Up verification can bind to its exact binding ID.",
     stepUpActiveHint:
       "Single-use Step-Up proof is bound to the selected command and target.",
     stepUpRequiredHint:
-      "Select the target command (and STAGED binding for activation), then complete a fresh Step-Up check.",
-    stageBtn: "Stage Binding",
+      "Select the target command (and prepared binding for activation), then complete a fresh Step-Up check.",
+    stageBtn: "Prepare binding",
     stagingBtn: "Staging…",
     listSectionTitle: "Project Bot Bindings",
     listEmptyTitle: "No bindings staged yet",
@@ -284,7 +284,7 @@ const COPY: Record<Locale, BotBindingCopy> = {
     noLabel: "No",
     noneLabel: "—",
     notCheckedLabel: "Not yet checked",
-    stagedSuccessTitle: "Binding created in STAGED state",
+    stagedSuccessTitle: "Binding prepared",
     activatedSuccessTitle: "Binding activated to ACTIVE state",
     conflictActivateDetail:
       "Server rejected activation: verify that the primary resource is VERIFIED with can_invite_users = true, binding version is current, and this bot_id is not already ACTIVE in another project.",
@@ -293,7 +293,7 @@ const COPY: Record<Locale, BotBindingCopy> = {
     stepUpConsumedNotice:
       "Single-use Step-Up proof consumed and cleared; mint a fresh proof for your next mutation.",
     bindingStates: {
-      STAGED: "STAGED",
+      STAGED: "Prepared",
       ACTIVE: "ACTIVE",
       DEGRADED: "DEGRADED",
       DISABLED: "DISABLED",
@@ -307,7 +307,7 @@ const COPY: Record<Locale, BotBindingCopy> = {
       verified: "Verified (can_invite_users)",
       rejected: "Rejected (insufficient rights)",
       unknown: "Observation unknown",
-      staged: "Not verified (STAGED)",
+      staged: "Not verified",
       unverified: "Awaiting resource verification",
     },
   },
@@ -822,6 +822,10 @@ export function BotBindingPanel({
           </button>
         </div>
       </header>
+      <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
+        <p>CR-01.binding.stage.v1 · STAGED → CR-01.binding.activate.v1</p>
+        {usableReceipts.map((r,i) => <p key={r.custody_receipt_id}>{i+1} · {r.custody_receipt_id} · v{r.credential_version}</p>)}
+      </details>
 
       {actionBanner && (
         <div
@@ -841,6 +845,7 @@ export function BotBindingPanel({
               label={copy.bindingStates[actionBanner.state] ?? actionBanner.state}
             />
           </div>
+          <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
           <dl className="status-dl">
             <div className="status-dl-row">
               <dt>{copy.fieldBindingId}</dt>
@@ -885,6 +890,7 @@ export function BotBindingPanel({
               </dd>
             </div>
           </dl>
+          </details>
           <p className="text-xs text-muted" style={{ margin: 0 }}>
             {copy.stepUpConsumedNotice}
           </p>
@@ -938,9 +944,9 @@ export function BotBindingPanel({
               {usableReceipts.length === 0 ? (
                 <option value="">{copy.receiptEmptyOption}</option>
               ) : (
-                usableReceipts.map((rcpt) => (
+                usableReceipts.map((rcpt, index) => (
                   <option key={rcpt.custody_receipt_id} value={rcpt.custody_receipt_id}>
-                    {`${rcpt.custody_receipt_id} (${rcpt.bot_id} · ${rcpt.purpose} · v${rcpt.credential_version})`}
+                    {locale === "ru" ? "Квитанция" : "Receipt"} {index + 1} · {rcpt.bot_id}
                   </option>
                 ))
               )}
@@ -969,9 +975,7 @@ export function BotBindingPanel({
               ) : (
                 effectiveResources.map((res) => (
                   <option key={res.resource_id} value={res.resource_id}>
-                    {`${res.name} (${res.resource_id} · ${res.state}${
-                      res.provider_chat_id ? ` · ${res.provider_chat_id}` : ""
-                    })`}
+                    {res.name}{effectiveResources.filter(r => r.name === res.name).length > 1 ? " · " + res.resource_id : ""}
                   </option>
                 ))
               )}
@@ -1023,9 +1027,9 @@ export function BotBindingPanel({
                   {stagedBindings.length === 0 ? (
                     <option value="">{copy.stepUpTargetEmptyOption}</option>
                   ) : (
-                    stagedBindings.map((item) => (
+                    stagedBindings.map((item, index) => (
                       <option key={item.binding_id} value={item.binding_id}>
-                        {`${item.binding_id} (${item.bot_id} · v${item.version})`}
+                        {index + 1} · {item.bot_id}
                       </option>
                     ))
                   )}
@@ -1141,7 +1145,7 @@ export function BotBindingPanel({
                   <div className="row-between">
                     <div className="stack-xs">
                       <strong className="text-sm">{binding.bot_id}</strong>
-                      <code className="mono-id">{binding.binding_id}</code>
+
                     </div>
                     <div className="row-wrap">
                       <StatusBadge
@@ -1163,30 +1167,9 @@ export function BotBindingPanel({
                   </div>
 
                   <dl className="status-dl">
-                    <div className="status-dl-row">
-                      <dt>{copy.fieldProjectId}</dt>
-                      <dd>
-                        <code className="mono-id">{binding.project_id}</code>
-                      </dd>
-                    </div>
-                    <div className="status-dl-row">
-                      <dt>{copy.fieldPrimaryResource}</dt>
-                      <dd>
-                        <code className="mono-id">{binding.primary_resource_id}</code>
-                      </dd>
-                    </div>
-                    <div className="status-dl-row">
-                      <dt>{copy.fieldBindingEpoch}</dt>
-                      <dd>{binding.binding_epoch}</dd>
-                    </div>
-                    <div className="status-dl-row">
-                      <dt>{copy.fieldCredentialEpoch}</dt>
-                      <dd>{binding.credential_epoch}</dd>
-                    </div>
-                    <div className="status-dl-row">
-                      <dt>{copy.fieldVersion}</dt>
-                      <dd>v{binding.version}</dd>
-                    </div>
+                    {linkedResource && <div className="status-dl-row">
+                      <dt>{copy.fieldPrimaryResource}</dt><dd>{linkedResource.name}</dd>
+                    </div>}
                     <div className="status-dl-row">
                       <dt>{copy.fieldVerificationStatus}</dt>
                       <dd>
@@ -1212,6 +1195,35 @@ export function BotBindingPanel({
                       </dd>
                     </div>
                   </dl>
+                  <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
+                    <code>{binding.binding_id} · {binding.binding_state}</code>
+                    <dl className="status-dl">
+                    <div className="status-dl-row">
+                      <dt>{copy.fieldProjectId}</dt>
+                      <dd>
+                        <code className="mono-id">{binding.project_id}</code>
+                      </dd>
+                    </div>
+                    <div className="status-dl-row">
+                      <dt>{copy.fieldPrimaryResource}</dt>
+                      <dd>
+                        <code className="mono-id">{binding.primary_resource_id}</code>
+                      </dd>
+                    </div>
+                    <div className="status-dl-row">
+                      <dt>{copy.fieldBindingEpoch}</dt>
+                      <dd>{binding.binding_epoch}</dd>
+                    </div>
+                    <div className="status-dl-row">
+                      <dt>{copy.fieldCredentialEpoch}</dt>
+                      <dd>{binding.credential_epoch}</dd>
+                    </div>
+                    <div className="status-dl-row">
+                      <dt>{copy.fieldVersion}</dt>
+                      <dd>v{binding.version}</dd>
+                    </div>
+                    </dl>
+                  </details>
 
                   {isStaged && (
                     <p className="text-xs text-muted" style={{ margin: 0 }}>
