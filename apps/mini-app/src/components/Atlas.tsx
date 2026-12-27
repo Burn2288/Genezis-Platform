@@ -16,8 +16,8 @@ import { ApplicantForm } from "./ApplicantForm";
 import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
-import { PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
-import { R3Icon } from "./R3";
+import { NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
+import { R3Icon, R3Tile, R3Row, R3Title } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
@@ -298,7 +298,7 @@ export function Atlas(props: Props) {
   return (
     <>
       {signedIn && (blocked || checking) && (
-        <div className="atlas at-entry">
+        <div className="atlas at-entry" data-mode="entry">
           <main>
             {checking ? (
               <p role="status">{copy.checkingSession}</p>
@@ -507,7 +507,7 @@ function AtlasContent({
   );
   const brand = (
     <strong className="at-brand">
-      <span aria-hidden="true">◈</span> GENEZIS
+      <R3Icon name="logo" size={32} /> GENEZIS
     </strong>
   );
   if (!session.authenticated || !session.operatorUI) {
@@ -515,7 +515,7 @@ function AtlasContent({
     const denied = session.lastError?.httpStatus === 403;
     const reopen = session.sessionExpiredNotice && session.bridgeInfo.isTelegram && !denied;
     return (
-      <div className="atlas at-entry">
+      <div className="atlas at-entry" data-mode="entry">
         {brand}
         <main>
           {wait ? (
@@ -581,16 +581,20 @@ function AtlasContent({
         admin={() => go({ kind: "platform" })} />
     </div>;
   }
-  const link = (to: Link, label: string) => (
-    <button
-      className="at-link"
-      key={to}
-      onClick={() => go({ kind: to } as AppRoute)}
-    >
-      {label}
-      <span aria-hidden="true">›</span>
-    </button>
-  );
+  const ru = locale === "ru";
+  const icons: Partial<Record<Link, string>> = {
+    projects: "box", workspace: "box", team: "team", participants: "team", setup: "bot",
+    support: "chat", forms: "log", analytics: "graph", rules: "bolt", settings: "set",
+    entry: "home", community: "home", platform: "shield", protection: "shield",
+    entryControl: "shield", queue: "log", profile: "user", plans: "box",
+  };
+  const link = (to: Link, label: string, tile = false) => {
+    const Component = tile ? R3Tile : R3Row;
+    return <Component key={to} icon={icons[to] ?? "log"} title={label}
+      onClick={() => go({ kind: to } as AppRoute)} />;
+  };
+  const quick = tools.filter(([to, , allowed]) => allowed && serviceTools &&
+    (to === "analytics" || to === "rules"));
   const main = isHomeRoute(route) || kind === "entry";
   const tab =
     main || kind === "platform"
@@ -727,7 +731,20 @@ function AtlasContent({
   else if (main)
     content = (
       <>
-        <h1>{copy.home}</h1>
+        <R3Title title={copy.home} help={ru
+          ? "Откройте проект, чтобы увидеть доступные действия. В колокольчике — последние события личных проектов."
+          : "Open a project for available actions. The bell shows recent events from your own projects."} />
+        {context && context.subject_id === session.subjectId && home.viewState === "READY" &&
+          !home.lastError && !home.isOffline && <section className="r3-card">
+            <strong>{ru ? "Доступные проекты" : "Available projects"} · {context.projects.length}</strong>
+            {active && <p>{ru ? "Текущий проект" : "Current project"} · <bdi>{active.name}</bdi></p>}
+          </section>}
+        <div className="r3-cap">{ru ? "Быстрые действия" : "Quick actions"}</div>
+        <div className="r3-grid">
+          {quick.map(([to, label]) => link(to, label, true))}
+          {quick.length < 2 && link("support", ru ? "Получить помощь" : "Get help", true)}
+          {!quick.length && (active ? link("workspace", active.name, true) : link("settings", ru ? "Язык и доступность" : "Language and accessibility", true))}
+        </div>
         <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
@@ -830,7 +847,14 @@ function AtlasContent({
         retry(() => void home.refreshHome())
       ) : active ? (
         <>
-          <h1>{active.name}</h1>
+          <h1><bdi>{active.name}</bdi></h1>
+          {(manage || canListPeople || quick.length > 0) && <div className="r3-grid">
+            {manage && link("setup", copy.projectSettings, true)}
+            {manage && canReadForm && link("forms", copy.forms, true)}
+            {canListPeople && link("participants", ru ? "Участники" : "Participants", true)}
+            {manage && link("team", copy.team, true)}
+            {quick.map(([to, label]) => link(to, label, true))}
+          </div>}
           {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
           {ownerSupport && session.subjectId && <LegacyAccess variant="support"
             key={JSON.stringify(["support-access", session.sessionKey, active.project_id])}
@@ -852,13 +876,9 @@ function AtlasContent({
           {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
             {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
           </button>}
-          {canListPeople && link("participants", locale === "ru" ? "Участники" : "Participants")}
           {manage && (
             <>
-              <h2>{copy.management}</h2>
-              {link("setup", copy.projectSettings)}
-              {link("team", copy.team)}
-              {canReadForm && link("forms", copy.forms)}
+              {(diagnostics || (canReadForm && active.presentation_role === "OWNER" && active.state === "ACTIVE" && active.project_id.startsWith("ft-project-"))) && <h2>{copy.management}</h2>}
               {canReadForm && active.presentation_role === "OWNER" &&
                 active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
                 <>
@@ -879,7 +899,7 @@ function AtlasContent({
             </>
           )}
           {serviceTools &&
-            tools.map(([to, label, allowed]) => allowed && link(to, label))}
+            tools.map(([to, label, allowed]) => allowed && !quick.some(([id]) => id === to) && link(to, label))}
           {serviceTools && (
             <details className="at-box">
               <summary>{copy.details}</summary>
@@ -929,7 +949,7 @@ function AtlasContent({
   else if (kind === "profile")
     content = (
       <>
-        <h1>{copy.profile}</h1>
+        <R3Title title={copy.profile} help={ru ? "Здесь можно изменить профиль, проверить его видимость и открыть настройки сеанса." : "Edit your profile, review visibility and open session settings here."} />
         <p className="at-box">{copy.signedIn}</p>
         <h2>{copy.yourSpaces}</h2>
         <button
@@ -1046,7 +1066,7 @@ function AtlasContent({
             ←
           </button>
         )}
-        <button type="button" className="r3-brand" aria-label={copy.home}
+        <button type="button" className="r3-brand" aria-label={kind === "platform" ? copy.refreshAccess : "GENEZIS · " + copy.home}
           onClick={() => {
             if (kind !== "platform") { enter(true); go({ kind: "entry" }); }
             else platform.reload();
@@ -1054,6 +1074,9 @@ function AtlasContent({
           <R3Icon name="logo" size={26} />
           <span>GENEZIS{canSwitch && <em>{kind === "platform" ? "ADMIN" : "USER"}</em>}</span>
         </button>
+        {session.subjectId && (kind !== "platform" || (enteredPlatform && platform.allowed &&
+          platform.context?.subject_id === session.subjectId && platform.context.rights.includes("registry.read"))) &&
+          <NoticeBell key={kind} subject={session.subjectId} admin={kind === "platform"} ru={ru} />}
         <PersonalOptions ru={locale === "ru"} prefs={prefs} admin={kind === "platform"}
           switchSpace={canSwitch ? () => {
             enter(true);

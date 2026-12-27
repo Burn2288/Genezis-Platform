@@ -1,3 +1,4 @@
+import { R3Title } from "./R3";
 import { useI18n } from "../i18n";
 
 type SupportZone = { label: string; timeZone: string; offset: number };
@@ -134,7 +135,7 @@ export function PersonalHelp({
   const en = useI18n().locale === "en";
   return (
     <>
-      <h1>{en ? "Support" : "Поддержка"}</h1>
+      <R3Title title={en ? "Support" : "Поддержка"} help={en ? "Select a project for tickets. Frequently asked questions are available below." : "Выберите проект для работы с обращениями. Ниже доступны ответы на частые вопросы."} />
       <section className="at-box">
         <h2>{en ? "Support requests" : "Обращения"}</h2>
         <p role="status">

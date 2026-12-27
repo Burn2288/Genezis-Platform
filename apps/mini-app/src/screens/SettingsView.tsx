@@ -32,39 +32,10 @@ function statusMeta(
   }
 }
 
-// Match Atlas: the host scheme takes precedence over the device preference.
-// CR-02 has no writable theme field.
-function AutomaticTheme({ ru }: { ru: boolean }) {
-  const [scheme, setScheme] = useState(() => document.documentElement.dataset.telegramScheme);
-  const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      setScheme(document.documentElement.dataset.telegramScheme);
-      setDark(media.matches);
-    };
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributeFilter: ["data-telegram-scheme"] });
-    media.addEventListener("change", sync);
-    sync();
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", sync);
-    };
-  }, []);
-  const isDark = scheme === undefined ? dark : scheme === "dark";
-  return (
-    <div className="card stack-sm" data-testid="settings-theme">
-      <strong role="status">
-        {ru ? "Тема" : "Theme"} · {isDark ? (ru ? "Тёмная" : "Dark") : (ru ? "Светлая" : "Light")}
-      </strong>
-      <p className="text-sm">
-        {scheme === undefined
-          ? (ru ? "Тема меняется автоматически вместе с темой устройства." : "Follows your device appearance automatically.")
-          : (ru ? "Тема меняется автоматически вместе с темой Telegram." : "Follows your Telegram appearance automatically.")}
-      </p>
-    </div>
-  );
+function AtlasTheme({ ru }: { ru: boolean }) {
+  return <div className="r3-card" data-testid="settings-theme">
+    {ru ? "Оформление GENEZIS · Тёмное" : "GENEZIS appearance · Dark"}
+  </div>;
 }
 
 import { PersonalFactors } from "../components/PersonalFactors";
@@ -233,7 +204,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
       )}
 
-      {operatorUI && <AutomaticTheme ru={locale === "ru"} />}
+      {operatorUI && <AtlasTheme ru={locale === "ru"} />}
       <form className="stack-md" onSubmit={(ev) => void handleSubmit(ev)} noValidate>
         <fieldset
           className="card stack-sm"
