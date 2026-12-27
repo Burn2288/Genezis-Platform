@@ -1,0 +1,54 @@
+.s2-admin {
+  --r3-accent: #93e4f6;
+  --r3-muted: #adb3c0;
+  --r3-soft: #1c2026;
+  color-scheme: dark;
+  color: #f5f6fb;
+  background: #0c0d11;
+  font: 14px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+}
+.s2-admin *, .s2-admin *::before {box-sizing:border-box;min-width:0}
+.s2-admin :is(h1,h2,h3,p) {margin:0}
+.s2-admin h1 {font-size:21px}
+.s2-admin h2 {font-size:17px}
+.s2-admin h3 {font-size:15px}
+.s2-admin small {color:var(--r3-muted);font-size:12px}
+.s2-admin :is(.at-box,.s2-box,dialog) {
+  background:linear-gradient(140deg,#1c1f25,#13141a);
+  border:1px solid #ffffff12;
+  border-radius:16px;
+  padding:14px;
+  color:inherit;
+}
+.s2-admin :is(.at-box,.s2-box,form,fieldset,article,dialog[open]) {
+  display:grid;gap:10px;grid-template-columns:minmax(0,1fr);max-width:100%;
+}
+.s2-admin dialog::backdrop {background:#0009}
+.s2-admin :is(select,textarea,input:not([type=radio],[type=checkbox])) {
+  padding:10px 12px;width:100%;max-width:100%;min-height:44px;
+  background:#101116;border:1px solid #ffffff24;border-radius:12px;color:inherit;font-size:16px;
+}
+.s2-admin label {display:block}
+.s2-admin input:is([type=checkbox],[type=radio]) {accent-color:var(--r3-accent);width:18px;height:18px;vertical-align:middle}
+.s2-admin button:not(.r3-row,.r3-tile,.r3-primary,.s2-stat) {
+  background:var(--r3-soft);color:var(--r3-accent);border:1px solid #ffffff12;border-radius:12px;
+  padding:10px 12px;font:inherit;min-height:44px;white-space:normal;overflow-wrap:anywhere;
+}
+.s2-admin button:disabled {opacity:.55}
+.s2-admin button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--r3-accent)}
+.s2-admin [role=alert] {color:#ffb9b9}
+.s2-admin .s2-line {display:flex;align-items:center;gap:8px}
+.s2-admin .s2-line > :first-child {flex:1}
+.s2-admin .s2-line select {width:auto;font-size:13px}
+.s2-admin .s2-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.s2-admin .s2-stat {text-align:left;padding:10px;background:#08090f66;border:1px solid #fff1;border-radius:10px;color:inherit}
+.s2-admin button.s2-stat strong {color:var(--r3-accent)}
+.s2-admin .s2-stat strong {display:block;font-size:21px;font-weight:600;letter-spacing:-.6px}
+.s2-admin summary {cursor:pointer;color:var(--r3-accent);padding:10px 0}
+.s2-admin .s2-links {display:grid;grid-template-columns:minmax(0,1fr)}
+.s2-admin .s2-links > * + * {border-top:1px solid #ffffff12}
+.s2-admin .s2-note {border-inline-start:3px solid #f2c784;padding-inline-start:10px}

@@ -1,8 +1,9 @@
+import { R3Title } from "./R3";
 import { useEffect, useRef, useState } from "react";
 import { escalateSupportTicket, assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
 import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
-type Props = { subjectId: string; locale: "ru" | "en" };
+type Props = { back?: () => void; subjectId: string; locale: "ru" | "en" };
 type Labels = Record<string, [string, string]>;
 const kinds: Labels = {
   GENERAL: ["Вопрос", "Question"], COMPLAINT: ["Жалоба", "Complaint"], APPEAL: ["Апелляция", "Appeal"],
@@ -73,6 +74,7 @@ function valid(t: Ticket) {
 // authorize any read. Every navigation rechecks access on the server.
 export function PlatformSupport(props: Props) {
   const [open, setOpen] = useState(false);
+  if (props.back) return <Queue key={props.subjectId} {...props} />;
   return <>
     <button className="at-link" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {props.locale === "ru" ? "Обращения клиентов" : "Customer tickets"}
@@ -82,18 +84,20 @@ export function PlatformSupport(props: Props) {
   </>;
 }
 
-function Queue({ subjectId, locale }: Props) {
+function Queue({ subjectId, locale, back }: Props) {
   const ru = locale === "ru";
   const [draft, setDraft] = useState<Filters>({ q: "" });
   const [query, setQuery] = useState<Query>({ filters: draft, offset: 0 });
   const [result, setResult] = useState<Result | "denied" | "failed" | null>(null);
   const [texts, setTexts] = useState(empty);
+  const [actionMode, choose] = useState<Action>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const navigate = (next: Query) => {
     if (!next.ticket) setTexts(empty);
+    choose(undefined);
     setNotice("");
     setResult(null);
     setQuery(next);
@@ -234,7 +238,9 @@ function Queue({ subjectId, locale }: Props) {
     }
   }
   return <section className="at-box" style={{minWidth:0, overflowWrap:"anywhere", display:"grid", gap:12}}>
-    <h2>{query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Общая очередь" : "Support queue")}</h2>
+    {back && !query.ticket && <button type="button" disabled={busy} onClick={back}>{ru ? "← Назад" : "← Back"}</button>}
+    <R3Title title={query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Поддержка" : "Support")}
+      help={ru ? "Клиент видит ответы. Внутренние заметки доступны только команде." : "Customers see replies. Internal notes are for the team only."} />
     {query.ticket ? <button type="button" className="at-link"
       disabled={busy} onClick={() => navigate({...query, ticket:undefined})}>{ru ? "К очереди" : "Back to queue"}</button>
       : <form style={{display:"grid", gap:8, minWidth:0}} onSubmit={e => {
@@ -283,8 +289,10 @@ function Queue({ subjectId, locale }: Props) {
           <small> · {date(m.created)}</small>}
         <br/>{m.body}</p>)}
       {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
-      {card.notes?.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
-        <strong>{ru ? "Только команде" : "Team only"}</strong><br/>{n}</p>)}
+      {!!card.notes?.length && <section className="s2-note">
+        <h3>{ru ? "Внутренние заметки · только команде" : "Internal notes · team only"}</h3>
+        {card.notes.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>{n}</p>)}
+      </section>}
       {card.diagnostics?.filter(d => d?.visibility === "OP_REDACTED" &&
         typeof d.operation_id === "string" && d.operation_id.trim() &&
         Number.isSafeInteger(d.created) && d.created > 0).map(d =>
@@ -296,7 +304,22 @@ function Queue({ subjectId, locale }: Props) {
         </section>)}
       {card.escalated_queue_id === "ESCALATED" &&
         <p>{ru ? "Вторая линия проекта" : "Project second-line support"}</p>}
-      {canEscalate(card) && <form onSubmit={e => {
+      <div className="s2-stats">
+        {(["assign","reply","note","escalate","close","reopen"] as const).map(action => {
+          if (action === "assign" ? !card.assignees.length : action === "escalate" ? !canEscalate(card) : card[`can_${action}`] !== true) return null;
+          const label = {
+            assign: card.assignment === "UNASSIGNED" ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign"),
+            reply: ru ? "Ответ клиенту" : "Reply to customer",
+            note: ru ? "Заметка команде" : "Internal note",
+            escalate: ru ? "Передать" : "Escalate",
+            close: ru ? "Закрыть" : "Close",
+            reopen: ru ? "Открыть повторно" : "Reopen",
+          }[action];
+          return <button type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
+            onClick={() => choose(actionMode === action ? undefined : action)}>{label}</button>;
+        })}
+      </div>
+      {actionMode === "escalate" && canEscalate(card) && <form onSubmit={e => {
         e.preventDefault();
         const fields = new FormData(e.currentTarget);
         if (fields.get("target") === card.escalation_target)
@@ -317,7 +340,7 @@ function Queue({ subjectId, locale }: Props) {
         </label>
         <button className="at-link" disabled={busy}>{ru ? "Передать и снять назначение" : "Transfer and unassign"}</button>
       </form>}
-      {card.assignees.length > 0 && <form onSubmit={e => {
+      {actionMode === "assign" && card.assignees.length > 0 && <form onSubmit={e => {
         e.preventDefault();
         void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
       }}>
@@ -330,14 +353,14 @@ function Queue({ subjectId, locale }: Props) {
           ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
       </form>}
       {(["reply","note","close","reopen"] as const).map(action => {
-        if (card[`can_${action}` as const] !== true) return null;
+        if (actionMode !== action || card[`can_${action}` as const] !== true) return null;
         const [label, button] = {
           reply:ru ? ["Ответ клиенту","Отправить ответ"] : ["Public reply","Send reply"],
           note:ru ? ["Внутренняя заметка · только команде","Добавить заметку"] : ["Internal note · team only","Add note"],
           close:ru ? ["Итог для клиента","Закрыть обращение"] : ["Outcome for customer","Close ticket"],
           reopen:ru ? ["Новое сообщение клиенту","Открыть повторно"] : ["New public message","Reopen ticket"],
         }[action];
-        return <form key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
+        return <form className={action === "note" ? "s2-note" : undefined} key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
           <label>{label}
             <textarea style={field} rows={3} maxLength={2048} disabled={busy}
               value={texts[action]} onChange={e => setTexts({...texts,[action]:e.target.value})}/>
