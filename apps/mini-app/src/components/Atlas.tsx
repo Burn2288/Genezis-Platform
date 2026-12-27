@@ -838,7 +838,7 @@ function AtlasContent({
           <h1>{active.name}</h1>
           {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
           {ownerSupport && session.subjectId && <LegacyAccess variant="support"
-            key={JSON.stringify([session.sessionKey, active.project_id])}
+            key={JSON.stringify(["support-access", session.sessionKey, active.project_id])}
             projectId={active.project_id} subjectId={session.subjectId} locale={locale}
             onChanged={async () => { await home.refreshHome(); }} />}
           {community && link("community", copy.community)}
@@ -846,13 +846,13 @@ function AtlasContent({
           {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
             ["MEMBER", "MODERATOR", "ADMIN"].includes(active.presentation_role) &&
             session.subjectId && (
-              <OwnerWorkspace key={JSON.stringify([session.sessionKey, active.project_id])}
+              <OwnerWorkspace key={JSON.stringify(["owner-workspace", session.sessionKey, active.project_id])}
                 tenant={active.project_id} actor={session.subjectId} name={active.name}
                 en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
             )}
           {spaces && link("spaces", copy.spaces)}
           {memberRead("CR-01.project.read.v1") && <MemberProjectCard
-            key={JSON.stringify([session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
+            key={JSON.stringify(["member-project", session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
           {memberTeam && link("team", locale === "ru" ? "Команда · просмотр" : "Team · view only")}
           {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
             {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
