@@ -741,19 +741,31 @@ function AtlasContent({
         <R3Title title={copy.home} help={ru
           ? "Откройте проект, чтобы увидеть доступные действия. В колокольчике — последние события личных проектов."
           : "Open a project for available actions. The bell shows recent events from your own projects."} />
-        {context && context.subject_id === session.subjectId && home.viewState === "READY" &&
-          !home.lastError && !home.isOffline && <section className="r3-card">
-            <strong>{ru ? "Доступные проекты" : "Available projects"} · {context.projects.length}</strong>
-            {active && <p>{ru ? "Текущий проект" : "Current project"} · <bdi>{active.name}</bdi></p>}
-          </section>}
-        <div className="r3-cap">{ru ? "Быстрые действия" : "Quick actions"}</div>
-        <div className="r3-grid r3-quick">
-          {quick.map(([to, label]) => link(to, label, true, active?.name))}
-          {quick.length < 2 && link("support", ru ? "Получить помощь" : "Get help", true, active?.name)}
-          {!quick.length && (active ? link("workspace", ru ? "Открыть проект" : "Open project", true, active.name) : link("settings", ru ? "Язык и доступность" : "Language and accessibility", true))}
+        <div className="r4-home" data-no-roles={projects?.every(p => p.state !== "ACTIVE")}>
+        <PersonalProjects
+          create={false}
+          onDraftSelection={setDraftName}
+          onActivated={home.selectProject}
+          open={() => go({ kind: "create" })}
+          list={() => go({ kind: "projects" })}
+          shared={null}
+          home={(next) => {
+            setEntry(next);
+            go({ kind: next.kind });
+          }}
+        />
         </div>
-        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
-        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
+        {projects?.every(p => p.state !== "ACTIVE") && !home.lastError && !home.isOffline && home.viewState === "READY" &&
+          <p className="r4-hint">{ru ? "Назначений в командах и сообществах пока нет. Ваши личные проекты доступны отдельно." :
+            "No team or community assignments yet. Your own projects are listed separately."}</p>}
+        {active && <div className="r4-section">
+          <h2>{ru ? "Действия в проекте" : "Project actions"} · <bdi>{active.name}</bdi></h2>
+          <div className="r3-grid r3-quick">
+            {quick.map(([to, label]) => link(to, label, true, active.name))}
+            {quick.length < 2 && !participant && link("workspace", ru ? "Открыть проект" : "Open project", true, active.name)}
+            {!quick.length && link("support", ru ? "Получить помощь" : "Get help", true, active.name)}
+          </div>
+        </div>}
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
           <section aria-label={copy.availableCommunities}>
             <h2>{copy.availableCommunities}</h2>
@@ -767,18 +779,12 @@ function AtlasContent({
             {projectButtons(staffProjects)}
           </section>
         )}
-        <PersonalProjects
-          create={false}
-          onDraftSelection={setDraftName}
-          onActivated={home.selectProject}
-          open={() => go({ kind: "create" })}
-          list={() => go({ kind: "projects" })}
-          shared={null}
-          home={(next) => {
-            setEntry(next);
-            go({ kind: next.kind });
-          }}
-        />
+        <section className="r4-section r4-invites">
+          <h2>{ru ? "Вступить в сообщество" : "Join a community"}</h2>
+        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
+          <h2>{ru ? "Принять приглашение в команду" : "Accept a team invitation"}</h2>
+        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
+        </section>
         {platform.error && (
           <section className="at-box" role="alert">
             <p>{copy.spacesError}</p>
