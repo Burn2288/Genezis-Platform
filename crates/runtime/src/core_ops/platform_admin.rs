@@ -166,6 +166,7 @@ struct Request {
     before: Option<i64>,
     event_seq: Option<i64>,
     period_days: Option<u8>,
+    user_window: Option<String>,
     audit_actor: Option<String>,
     audit_target: Option<String>,
     from_secs: Option<i64>,
@@ -213,6 +214,14 @@ impl Request {
         let details = [self.links_offset, self.plans_offset, self.tickets_offset]
             .into_iter().flatten().count();
         let details = details + usize::from(self.note_ticket.is_some());
+        if let Some(window) = &self.user_window {
+            if op != "users" || !matches!(window.as_str(), "new" | "active")
+                || self.period_days.is_none() || self.limit != Some(10) || details != 0
+                || self.q.is_some() || self.name_query.is_some() || self.telegram_username.is_some()
+            {
+                return Err(invalid);
+            }
+        }
         if self.note_ticket.as_deref().is_some_and(|id| !is_valid_opaque_id(id))
             || self.telegram_username.as_deref().is_some_and(|v|
                 op != "users" || self.q.is_some() || self.name_query.is_some() || details != 0
@@ -317,7 +326,8 @@ impl Request {
         }
         if !is_valid_opaque_id(&self.request_id)
             || matches!((self.from_secs, self.until_secs), (Some(a), Some(b)) if a >= b)
-            || self.period_days.is_some_and(|d| op != "overview" || !matches!(d, 1 | 7 | 30))
+            || self.period_days.is_some_and(|d| (op != "overview" && self.user_window.is_none())
+                || !matches!(d, 1 | 7 | 30))
             || (op == "review") != self.event_seq.is_some()
             || self.event_seq.is_some_and(|seq| seq <= 0)
             || self.before.is_some_and(|v| op != "audit" || v <= 0)

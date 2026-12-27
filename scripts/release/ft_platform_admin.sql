@@ -214,6 +214,8 @@ DECLARE
  needle text := lower(btrim(coalesce(req->>'q','')));
  page_size integer := coalesce((req->>'limit')::integer,25);
  skip_rows bigint := coalesce((req->>'offset')::bigint,0);
+ user_window text := req->>'user_window';
+ window_start timestamptz;
  ctx text;
  caps jsonb;
  snapshot jsonb;
@@ -231,6 +233,12 @@ BEGIN
     (op IN ('resources','timeline') AND coalesce(pid,'')='') OR (op='users' AND pid IS NOT NULL) OR length(needle)>128 OR
     page_size NOT BETWEEN 1 AND 100 OR skip_rows NOT BETWEEN 0 AND 4294967295
  THEN RETURN 'denied'; END IF;
+ IF req ? 'user_window' OR req ? 'period_days' THEN
+   IF op <> 'users' OR coalesce(user_window,'') NOT IN ('new','active')
+      OR coalesce(req->>'period_days','') NOT IN ('1','7','30') OR needle <> ''
+   THEN RETURN 'denied'; END IF;
+   window_start := statement_timestamp() - (req->>'period_days')::integer * interval '24 hours';
+ END IF;
  SELECT payload INTO STRICT snapshot FROM dev11_mfa.state
  WHERE id='isolated-functional' FOR SHARE;
 
@@ -279,7 +287,18 @@ BEGIN
    JOIN dev10_identity.internal_identity i ON i.id=u.subject_id
    LEFT JOIN counts c ON c.current_owner=u.subject_id
    LEFT JOIN ft_platform.admin d ON d.subject_id=u.subject_id
-   WHERE op='users'
+   -- Same audience, binding and exact-hour interval as the overview, before paging.
+   WHERE op='users' AND CASE user_window
+     WHEN 'new' THEN i.created_at BETWEEN window_start AND statement_timestamp()
+     WHEN 'active' THEN EXISTS (
+       SELECT FROM dev10_identity.session sess
+       JOIN dev10_identity.session caller ON caller.id=sid
+         AND sess.audience=caller.audience AND sess.audience_binding_id=caller.audience_binding_id
+       WHERE sess.subject_id=u.subject_id AND sess.purpose='STANDARD'
+         AND sess.last_activity_at >= i.created_at
+         AND sess.last_activity_at BETWEEN window_start AND statement_timestamp()
+     )
+     ELSE true END
  ), filtered AS (
    SELECT * FROM visible WHERE needle='' OR EXISTS (
      SELECT FROM jsonb_each_text(item) f
@@ -307,6 +326,10 @@ BEGIN
    'total',n,'offset',skip_rows,'limit',page_size,
    'next_offset',CASE WHEN skip_rows+page_size<n THEN skip_rows+page_size END)::text
  INTO result FROM totals;
+ IF user_window IS NOT NULL THEN
+   RETURN (result::jsonb || jsonb_build_object('period_days',(req->>'period_days')::integer,
+     'user_window',user_window))::text;
+ END IF;
  RETURN result;
 END $$;
 REVOKE ALL ON FUNCTION ft_platform.browse(text,text,jsonb) FROM PUBLIC;

@@ -116,6 +116,12 @@ BEGIN
  OR (ft_platform.browse('s1','1','{"operation":"users","limit":1}')::jsonb
          @> '{"total":2,"next_offset":1,"items":[{"subject_id":"subj-tg-1","global_owner":true}]}') IS NOT TRUE
  THEN RAISE EXCEPTION 'owner overview or first user page'; END IF;
+ IF ft_platform.browse('s2','1','{"operation":"users","user_window":"active","period_days":7}') IS DISTINCT FROM 'denied'
+ OR (ft_platform.browse('s1','1','{"operation":"users","user_window":"active","period_days":7,"offset":1,"limit":10}')::jsonb
+     @> '{"user_window":"active","period_days":7,"total":2,"items":[{"subject_id":"subj-tg-2"}]}') IS NOT TRUE
+ OR (ft_platform.browse('s1','1','{"operation":"users","user_window":"new","period_days":1,"limit":10}')::jsonb
+     @> '{"user_window":"new","period_days":1,"total":0,"items":[]}') IS NOT TRUE
+ THEN RAISE EXCEPTION 'registry window or permission mismatch'; END IF;
  IF ft_platform.dispatch('s1','1','{"operation":"grant","request_id":"g","target_id":"subj-tg-2","expected_version":0,"rights":["registry.read"]}')::jsonb->>'status' IS DISTINCT FROM 'active'
  THEN RAISE EXCEPTION 'grant'; END IF;
  IF (ft_platform.dispatch('s1','1','{"operation":"audit"}')::jsonb
