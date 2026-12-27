@@ -1913,13 +1913,13 @@ function Browse({
         !Array.isArray(data.items) ||
         data.offset !== offset ||
         data.limit !== 25 ||
-        data.items.length > 25 ||
+        data.items.length !== Math.min(25, Math.max(0, data.total - offset)) ||
         (operation === "projects" &&
           selectedOwner &&
           data.items.some((i) => i.owner_subject_id !== selectedOwner)) ||
         !Number.isSafeInteger(data.total) ||
         data.total < 0 ||
-        (data.next_offset !== null && data.next_offset !== offset + 25) ||
+        data.next_offset !== (offset + 25 < data.total ? offset + 25 : null) ||
         !data.items.every(
           (i) =>
             typeof i.project_id === "string" &&
