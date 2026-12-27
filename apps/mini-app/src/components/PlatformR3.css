@@ -5,7 +5,7 @@
   color-scheme: dark;
   color: #f5f6fb;
   background: #0c0d11;
-  font: 14px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
+  font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
   overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: minmax(0,1fr);
@@ -14,9 +14,9 @@
 .s2-admin *, .s2-admin *::before {box-sizing:border-box;min-width:0}
 .s2-admin :is(h1,h2,h3,p) {margin:0}
 .s2-admin h1 {font-size:21px}
-.s2-admin h2 {font-size:17px}
+.s2-admin h2 {font-size:20px}
 .s2-admin h3 {font-size:15px}
-.s2-admin small {color:var(--r3-muted);font-size:12px}
+.s2-admin small {color:var(--r3-muted);font-size:13px}
 .s2-admin :is(.at-box,.s2-box,dialog) {
   background:linear-gradient(140deg,#1c1f25,#13141a);
   border:1px solid #ffffff12;
@@ -34,7 +34,7 @@
 }
 .s2-admin label {display:block}
 .s2-admin input:is([type=checkbox],[type=radio]) {accent-color:var(--r3-accent);width:18px;height:18px;vertical-align:middle}
-.s2-admin button:not(.r3-row,.r3-tile,.r3-primary,.s2-stat) {
+.s2-admin button:not(.r3-row,.r3-tile,.r3-primary,.s2-stat,.r4-primary,.r4-back,.r4-danger,.r4-secondary) {
   background:var(--r3-soft);color:var(--r3-accent);border:1px solid #ffffff12;border-radius:12px;
   padding:10px 12px;font:inherit;min-height:44px;white-space:normal;overflow-wrap:anywhere;
 }
@@ -53,8 +53,6 @@
 .s2-admin .s2-links > * + * {border-top:1px solid #ffffff12}
 .s2-admin .s2-note {border-inline-start:3px solid #f2c784;padding-inline-start:10px}
 .s2-admin .s2-directory:not([hidden]) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-.s2-admin .s2-chart {display:grid;gap:8px;color:var(--r3-muted);font-size:12px}
-.s2-admin progress {display:block;width:100%;height:7px;accent-color:var(--r3-accent);margin-top:3px}
 .s2-admin .at-tabs {display:flex;flex-wrap:wrap;gap:8px}
 .s2-admin .at-tabs button {flex:1 1 120px}
 .s2-admin table {width:100%;table-layout:fixed}
@@ -66,3 +64,30 @@
 }
 .s2-admin .s2-line input[type=search] {margin:0}
 .s2-admin [data-testid=platform-settings] {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+
+.s2-admin :is(.r4-section,.r4-form) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.s2-admin [hidden] {display:none}
+.s2-admin fieldset {border:0;margin:0;padding:0}
+.s2-admin legend {padding:0;margin-bottom:8px;font-weight:600}
+.s2-admin .s2-search {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}
+.s2-admin .s2-search button {padding-inline:8px}
+.s2-admin .s2-overview {padding:10px 12px;gap:4px}
+.s2-admin .s2-overview select {min-height:44px;padding:4px 8px}
+.s2-admin .s2-overview button[aria-label] {width:44px;font-size:22px}
+.s2-admin .s2-overview summary {min-height:44px}
+.s2-admin .s2-stat {padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between}
+.s2-admin .s2-stat small {line-height:1.25}
+.s2-admin .s2-risk button {margin:4px}
+.s2-admin button:is(.r4-primary,.r4-secondary,.r4-back,.r4-danger) {min-height:44px;white-space:normal;overflow-wrap:anywhere;border-radius:12px;padding:8px 12px;font:inherit}
+.s2-admin button.r4-back {justify-self:start;background:transparent;color:var(--r3-accent);border:0}
+.s2-admin button.r4-primary {background:var(--r3-accent);color:#0c1116;border:0;font-weight:600}
+.s2-admin button.r4-secondary {background:var(--r3-soft);color:var(--r3-accent);border:1px solid #ffffff12}
+.s2-admin button.r4-danger {background:#451e29;color:#ffbdc4;border:1px solid #863947}
+.s2-admin .s2-stats button.s2-internal,.s2-admin [data-audience=team] {border:1px solid #ae9059;background:#2a241a;color:#ffdb98;padding:12px;border-radius:12px}
+.s2-admin .at-admin label,.s2-admin label:has(input[type=checkbox]) {min-height:44px;display:flex;align-items:center;gap:8px}
+.s2-admin .at-admin summary {font-size:13px}
+.s2-admin input:is([type=checkbox],[type=radio]) {flex:none}
+.s2-admin .r4-section > h2 {overflow-wrap:anywhere}
+.s2-admin .at-admin fieldset,.s2-admin .r4-section fieldset {border:0;padding:0;margin:0;min-inline-size:0}
+.s2-admin button[data-subject] {justify-content:space-between;text-align:left}
+.s2-admin .s2-search input[type=search] {margin:0}

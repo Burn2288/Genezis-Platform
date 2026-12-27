@@ -1,3 +1,4 @@
+import { ReplyField } from "./ReplyField";
 import { R3Title } from "./R3";
 import { useEffect, useRef, useState } from "react";
 import { escalateSupportTicket, assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
@@ -237,11 +238,14 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  return <section className="at-box" style={{minWidth:0, overflowWrap:"anywhere", display:"grid", gap:12}}>
-    {back && !query.ticket && <button type="button" disabled={busy} onClick={back}>{ru ? "← Назад" : "← Back"}</button>}
+  const customer = card ? (ru ? "Автор обращения" : "Ticket author") + " № " + card.ticket_id : "";
+  return <section className="r4-section" data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
+    {back && !query.ticket && <button data-r4-back className="r4-back" type="button" disabled={busy} onClick={back}>{ru ? "← Назад" : "← Back"}</button>}
     <R3Title title={query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Поддержка" : "Support")}
       help={ru ? "Клиент видит ответы. Внутренние заметки доступны только команде." : "Customers see replies. Internal notes are for the team only."} />
-    {query.ticket ? <button type="button" className="at-link"
+    {actionMode ? <button type="button" className="r4-back" data-r4-back disabled={busy}
+      onClick={() => choose(undefined)}>{ru ? "← К обращению" : "← Back to ticket"}</button>
+      : query.ticket ? <button data-r4-back type="button" className="r4-back"
       disabled={busy} onClick={initial && back ? back : () => navigate({...query, ticket:undefined})}>
       {initial ? (ru ? "← Назад" : "← Back") : (ru ? "К очереди" : "Back to queue")}</button>
       : <form style={{display:"grid", gap:8, minWidth:0}} onSubmit={e => {
@@ -263,8 +267,6 @@ function Queue({ subjectId, locale, back, initial }: Props) {
     {typeof result === "string" && <p role="alert">{result === "denied"
       ? (ru ? "Доступ к данным не подтверждён" : "Access not confirmed")
       : (ru ? "Не удалось загрузить данные" : "Unable to load data")}</p>}
-    {result && <button type="button" className="at-link" disabled={busy} onClick={() => navigate({...query})}>
-      {ru ? "Обновить" : "Refresh"}</button>}
     {page && <>
       <p role="status">{ru ? "Найдено" : "Results"} · {page.total}</p>
       {page.items.map(t => <button key={t.ticket_id} type="button" className="at-link"
@@ -277,10 +279,13 @@ function Queue({ subjectId, locale, back, initial }: Props) {
     </>}
     {card && <article style={{display:"grid", gap:6, minWidth:0}}>
       {notice && <p role="status">{notice}</p>}
-      {details(card)}
-      <p>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</p>
-      <small>№ {card.ticket_id} · {ru ? "Создано" : "Created"} · {date(card.created)}</small>
-      <ProjectHours hours={card.hours} ru={ru}/>
+      <section className="r4-card s2-box">
+        <h2>{card.title}</h2>
+        <strong>{customer}</strong>
+        <span>{card.project} · {kinds[card.kind][ru ? 0 : 1]}</span>
+        <span>{states[card.state][ru ? 0 : 1]} · {assignments[card.assignment][ru ? 0 : 1]}</span>
+      </section>
+      {!actionMode && <>
       <h3>{ru ? "История переписки" : "Conversation history"}</h3>
       <strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
       <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
@@ -294,15 +299,6 @@ function Queue({ subjectId, locale, back, initial }: Props) {
         <h3>{ru ? "Внутренние заметки · только команде" : "Internal notes · team only"}</h3>
         {card.notes.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>{n}</p>)}
       </section>}
-      {card.diagnostics?.filter(d => d?.visibility === "OP_REDACTED" &&
-        typeof d.operation_id === "string" && d.operation_id.trim() &&
-        Number.isSafeInteger(d.created) && d.created > 0).map(d =>
-        <section key={d.operation_id} style={{minWidth:0, overflowWrap:"anywhere"}}>
-          <h3>{ru ? "Связанная диагностика" : "Linked diagnostic"}</h3>
-          <p>{ru ? "Операция" : "Operation"} · {d.operation_id}</p>
-          <small>{ru ? "Диагностическая запись OP" : "OP diagnostic record"} · {date(d.created)}</small>
-          <p>{ru ? "Статус исполнения неизвестен" : "Execution status unknown"}</p>
-        </section>)}
       {card.escalated_queue_id === "ESCALATED" &&
         <p>{ru ? "Вторая линия проекта" : "Project second-line support"}</p>}
       <div className="s2-stats">
@@ -316,16 +312,31 @@ function Queue({ subjectId, locale, back, initial }: Props) {
             close: ru ? "Закрыть" : "Close",
             reopen: ru ? "Открыть повторно" : "Reopen",
           }[action];
-          return <button type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
-            onClick={() => choose(actionMode === action ? undefined : action)}>{label}</button>;
+          return <button className={action === "reply" ? "r4-primary" : action === "close" ? "r4-danger" : action === "note" ? "s2-internal" : "r4-secondary"} type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
+            onClick={() => { setNotice(""); choose(action); }}>{label}</button>;
         })}
       </div>
+      <details className="s2-box">
+        <summary>{ru ? "График и диагностика" : "Schedule and diagnostics"}</summary>
+        <ProjectHours hours={card.hours} ru={ru}/>
+      {card.diagnostics?.filter(d => d?.visibility === "OP_REDACTED" &&
+        typeof d.operation_id === "string" && d.operation_id.trim() &&
+        Number.isSafeInteger(d.created) && d.created > 0).map(d =>
+        <section key={d.operation_id} style={{minWidth:0, overflowWrap:"anywhere"}}>
+          <h3>{ru ? "Связанная диагностика" : "Linked diagnostic"}</h3>
+          <p>{ru ? "Операция" : "Operation"} · {d.operation_id}</p>
+          <small>{ru ? "Диагностическая запись OP" : "OP diagnostic record"} · {date(d.created)}</small>
+          <p>{ru ? "Статус исполнения неизвестен" : "Execution status unknown"}</p>
+        </section>)}
+      </details>
+      </>}
       {actionMode === "escalate" && canEscalate(card) && <form onSubmit={e => {
         e.preventDefault();
         const fields = new FormData(e.currentTarget);
         if (fields.get("target") === card.escalation_target)
           void save(card, "escalate", String(fields.get("reason")));
       }}>
+        <p>{ru ? "Обращение перейдёт на вторую линию без текущего исполнителя." : "The ticket will move to second-line support without the current assignee."}</p>
         <label>{ru ? "Очередь для эскалации" : "Escalation queue"}
           <select name="target" style={field} required disabled={busy} defaultValue="">
             <option disabled value="">{ru ? "Выберите очередь" : "Choose queue"}</option>
@@ -362,13 +373,18 @@ function Queue({ subjectId, locale, back, initial }: Props) {
           reopen:ru ? ["Новое сообщение клиенту","Открыть повторно"] : ["New public message","Reopen ticket"],
         }[action];
         return <form className={action === "note" ? "s2-note" : undefined} key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
-          <label>{label}
-            <textarea style={field} rows={3} maxLength={2048} disabled={busy}
-              value={texts[action]} onChange={e => setTexts({...texts,[action]:e.target.value})}/>
-          </label>
-          <button className="at-link" disabled={busy || !texts[action].trim()}>{button}</button>
+          {action === "close" && <p>{ru ? "Клиент увидит итог. Чтобы продолжить переписку, понадобится открыть обращение повторно."
+            : "The customer will see the outcome. Further replies require reopening the ticket."}</p>}
+          <ReplyField internal={action === "note"} label={label} value={texts[action]} required
+            testId={"support-" + action} maxLength={2048} disabled={busy}
+            recipient={action === "note" ? card.project : customer}
+            onChange={value => setTexts(prev => ({...prev, [action]:value}))} />
+          <button className={action === "close" ? "r4-danger" : "r4-primary"}
+            disabled={busy || !texts[action].trim()}>{button}</button>
         </form>;
       })}
     </article>}
+    {result && !actionMode && <button type="button" className="at-link" disabled={busy} onClick={() => navigate({...query})}>
+      {ru ? "Обновить" : "Refresh"}</button>}
   </section>;
 }
