@@ -11,6 +11,7 @@ export async function participantSpaces(tenant: string, community: string, subje
   const tags = [...new Set(result.selected_interests.map(tag => tag.trim()).filter(Boolean))];
   if (!Array.isArray(result.spaces) || !Array.isArray(result.grants)) return { tags, assigned: null };
   const assigned: string[] = [];
+  const names = new Map<string, string>();
   for (const space of result.spaces) {
     if (space.tenant_id !== tenant || space.community_id !== community) return { tags, assigned: null };
     if (space.navigation_only || space.effective_grant_state !== "GRANTED") continue;
@@ -20,8 +21,9 @@ export async function participantSpaces(tenant: string, community: string, subje
       grant.subject_id === subject && grant.state === "GRANTED");
     if (!confirmed || !space.name?.trim()) return { tags, assigned: null };
     assigned.push(space.name.trim());
+    names.set(space.resource_id, space.name.trim());
   }
-  return { tags, assigned };
+  return { tags, assigned, names };
 }
 
 export async function restriction(tenant: string, resource: string, subject: string, signal: AbortSignal) {

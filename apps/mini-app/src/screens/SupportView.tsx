@@ -581,7 +581,9 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             if ((note ? t.can_note : t.can_reply) !== true) return null;
             const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
               : (ru ? "Ответ автору" : "Public reply");
-            return <form key={visibility} onSubmit={e => {
+            return <form key={visibility} className="stack-sm"
+              style={{scrollMarginBlock: 96, borderInlineStart: note ? "3px solid var(--warning, #e8ad56)" :
+                "3px solid var(--r3-accent)", paddingInlineStart: 8}} onSubmit={e => {
               e.preventDefault();
               const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
               if (body) void refresh(t, {kind:"reply", visibility, body});
@@ -926,7 +928,6 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
   const [error, setError] = useState<string | null>(null);
 
   const selectedTicketRef = useRef<string>("");
-  const selectedRow = useRef<HTMLButtonElement>(null);
   const conversation = useRef<HTMLHeadingElement>(null);
   const [revealTicket, setRevealTicket] = useState("");
   // Only explicit navigation requests focus, including reselecting the same row.
@@ -1462,7 +1463,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
       )
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
     const ticket =
-      mine.find((t) => t.ticket_id === selectedTicketId) ?? mine[0];
+      mine.find((t) => t.ticket_id === selectedTicketId);
     const restrictions = projection.appealable_restrictions.filter(
       (r) =>
         r.tenant_id === activeTenantId &&
@@ -1539,6 +1540,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         </div>}
         <div hidden={tab !== "queue"}>{projectQueue}</div>
         <div hidden={tab !== "mine"}>
+        <div hidden={!!ticket && !composing}>
         <section className="at-box">
           <h2>{text.mine}</h2>
           {isOffline && (
@@ -1559,7 +1561,6 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
               {mine.map((t) => (
                 <button
                   key={t.ticket_id}
-                  ref={ticket === t ? selectedRow : null}
                   data-testid={`ticket-row-${t.ticket_id}`}
                   disabled={busy}
                   aria-pressed={!composing && ticket === t}
@@ -1609,6 +1610,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           {!replyAllowed && <p>{text.readOnly}</p>}
           {(!ticket || composing) && refreshHistory}
         </section>
+        </div>
         {composing && writable ? (
           <form
             className="at-box"
@@ -1693,13 +1695,15 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           </form>
         ) : (
           ticket && (
-            <section className="at-box">
+            <section className="at-box" data-r4-level={tab === "mine" ? "personal-ticket" : undefined}
+              style={{scrollMarginBlockStart: 76}}>
+              {isOffline && <p role="alert">{text.offline}</p>}
               <h2 ref={conversation} tabIndex={-1} data-ticket-id={ticket.ticket_id}
-                style={{ scrollMarginTop: 24 }}>{ticket.subject_title}</h2>
+                style={{ scrollMarginTop: 76 }}>{ticket.subject_title}</h2>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <button type="button" disabled={busy} onClick={() => {
-                  selectedRow.current?.focus({ preventScroll: true });
-                  selectedRow.current?.scrollIntoView({ block: "center", behavior: "instant" });
+                <button type="button" className="r4-back" data-r4-back disabled={busy} onClick={() => {
+                  reset();
+                  handleSelectTicket("");
                 }}>
                   {locale === "ru" ? "К списку обращений" : "Back to requests"}
                 </button>
@@ -1718,6 +1722,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                     time={m.created_at}
                   />
                 ))}
+              {!replyAllowed && <p>{text.readOnly}</p>}
               {closed && <p>{text.closed} {ticket.resolution_note}</p>}
               {closed && (ticket as QueueTicket).can_reopen === false &&
                 <p>{locale === "ru" ? "Повторное открытие недоступно" : "Reopening unavailable"}</p>}

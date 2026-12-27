@@ -69,9 +69,10 @@ export function ParticipantDetails({ tab, person, tenant, community, ru }: Props
     <h3>{ru ? "Ограничения" : "Restrictions"}</h3>
     {!person.resourceIds.size && <p>{unavailable}</p>}
     {denied ? <p>{ru ? "Нет доступа к ограничениям. Нужны права на просмотр модерации."
-      : "Restrictions are unavailable. Moderation read access is required."}</p> : Array.from(person.resourceIds.keys(), n => {
+      : "Restrictions are unavailable. Moderation read access is required."}</p> : Array.from(person.resourceIds, ([n, id]) => {
       const value = limits.get(n);
-      return <p key={n}>{ru ? "Ресурс № " : "Resource #"}{n} · {
+      const name = catalog?.names?.get(id);
+      return <p key={n}>{ru ? "Ресурс № " : "Resource #"}{n}{name && <> · <bdi>{name}</bdi></>} · {
         value === undefined ? loading : value === null ? unavailable : effective[value]}</p>;
     })}
     </div>

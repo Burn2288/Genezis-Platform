@@ -1022,6 +1022,13 @@ function ScopedSpaces({
                       : undefined;
                     const displayGrantState: SpaceCatalogGrantState =
                       space.effective_grant_state ?? space.grant_state;
+                    const observation = tracksMembership(space.kind) && space.effective_grant_id &&
+                      displayGrantState === "GRANTED" && space.observation_state !== "UNKNOWN"
+                      ? projection.grants?.find(g => g.grant_id === space.effective_grant_id &&
+                        g.state === "GRANTED" && g.tenant_id === activeTenantId && g.community_id === community &&
+                        g.subject_id === subjectId && g.resource_id === space.resource_id &&
+                        g.observation_state === space.observation_state) : undefined;
+                    const observedAt = Date.parse(observation?.observed_at ?? "");
                     const action = accessAction(space);
                     const isRequestingThis = requestingResourceId === space.resource_id;
 
@@ -1116,12 +1123,19 @@ function ScopedSpaces({
                         )}
 
                             {tracksMembership(space.kind) && (
-                              <div className="row-wrap" style={{ gap: "6px" }}>
+                              <div className="stack-xs">
+                                <strong>{locale === "ru" ? "Автоматические сведения Telegram" : "Automatic Telegram observation"}</strong>
                                 <StatusBadge
                                   tone={observationTone(space.observation_state)}
                                   label={copy.catalog.observationStates[space.observation_state]}
                                   testId={`space-observation-state-${space.resource_id}`}
                                 />
+                                <small>{Number.isFinite(observedAt) && observedAt <= Date.now()
+                                  ? <>{locale === "ru" ? "Время наблюдения в записи доступа" : "Observation time on the grant"} · {" "}
+                                    <time dateTime={observation?.observed_at ?? undefined}>{new Date(observedAt).toLocaleString(locale)}</time></>
+                                  : locale === "ru" ? "Время наблюдения неизвестно." : "Observation time unknown."}</small>
+                                <small>{locale === "ru" ? "Сведения могут запаздывать. Выдача доступа сама по себе не подтверждает участие."
+                                  : "Observations may lag. A grant alone does not confirm membership."}</small>
                               </div>
                             )}
                         </details>

@@ -1,5 +1,9 @@
-"""Run from apps/mini-app against dist. All requests stay in Chromium fixtures."""
+"""Run from apps/mini-app against dist. All requests stay in Chromium fixtures.
+
+R41_S4=1 R4_WIDTH=390 R4_OUT=/tmp/r41-s4 python e2e/r4_s4.py
+"""
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from time import time
 from shutil import which
@@ -9,6 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 
 OUT = Path(os.environ.get("R4_OUT", "/tmp/r4-s4"))
 OUT.mkdir(parents=True, exist_ok=True)
+FOCUSED = os.environ.get("R41_S4") == "1"
 WIDTH = int(os.environ.get("R4_WIDTH", "390"))
 BASE = "https://local.invalid/app/"
 tenant, club = "ft-project-book", "book"
@@ -196,7 +201,8 @@ def serve(route):
                                        visibility=data["visibility"], created_at=now))
         return ok(ticket=ticket, message_id="m", state_version=2)
     if "moderation.effective.read" in path:
-        return ok(**data, effective_state="UNRESTRICTED")
+        assert data["subject_id"] == "reader" and data["resource_id"] == q["scope"]["resource_id"]
+        return ok(**data, effective_state="RESTRICTED" if data["resource_id"] == "hall" else "UNRESTRICTED")
     if "spaces.projection" in path:
         item = dict(tenant_id=tenant, community_id=club, resource_id="hall", name="Встречи", description="Обсуждаем книгу месяца",
                     kind="PRIVATE_CHAT", acl_scope="RESOURCE", navigation_only=False, interest_tags=[],
@@ -221,10 +227,22 @@ def serve(route):
                       "community.initial_spaces.publish"])
         other = dict(item, resource_id="hall2", name="Библиотека", description="Книги клуба",
                      grant_state="GRANTED", eligible_for_request=False, observation_state="PRESENT")
-        return ok(tenant_id=tenant, community_id=club, target_subject_id=data.get("subject_id", actor),
+        target = data.get("subject_id", actor)
+        observed = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if scenario == participants:
+            item.update(grant_state="GRANTED", eligible_for_request=False, observation_state="ABSENT")
+            spaces_for_subject = [item]
+            granted = item
+        else:
+            spaces_for_subject = [item, other]
+            granted = other
+        granted.update(effective_grant_id="g", effective_grant_state="GRANTED", acl_scope="TELEGRAM_PRIVATE")
+        grant = dict(tenant_id=tenant, community_id=club, resource_id=granted["resource_id"], grant_id="g",
+                     subject_id=target, state="GRANTED", observation_state=granted["observation_state"], observed_at=observed)
+        return ok(tenant_id=tenant, community_id=club, target_subject_id=target,
                   starter_policy=None, policies=[], selected_interests=interests,
                   member_interests=dict(version=len(interests), interest_tags=interests),
-                  available_interest_tags=["guides", "discussion"], spaces=[item, other], grants=[],
+                  available_interest_tags=["guides", "discussion"], spaces=spaces_for_subject, grants=[grant],
                   pending_access_requests=requests, pinned_starter=None, pinned_admission=None,
                   has_blocking_sanction=False, onboarding_submission=None,
                   permitted_actions=["space.list","access.self","spaces.interest.save"])
@@ -242,6 +260,23 @@ def serve(route):
     if "list" in path:
         return ok(items=[], next_cursor=None)
     return route.fulfill(status=403, json={})
+
+
+def focus_last_line(field):
+    # Check the real editable surface at the caret, not the stitched full-page PNG.
+    field.focus()
+    field.press("Control+End")
+    field.evaluate("""el => {
+        el.scrollTop = el.scrollHeight;
+        el.scrollIntoView({block:'center', behavior:'instant'});
+    }""")
+    expect(field).to_be_focused()
+    page.wait_for_function("""el => {
+        const r = el.getBoundingClientRect();
+        const last = r.bottom - parseFloat(getComputedStyle(el).paddingBottom) - 5;
+        return el.scrollHeight - el.clientHeight - el.scrollTop <= 1 &&
+            document.elementFromPoint(r.x + r.width / 2, last) === el;
+    }""", arg=field.element_handle(), timeout=3000)
 
 
 def shot(n):
@@ -351,7 +386,43 @@ def queue():
 def support():
     page.goto(BASE + "support")
     test("ticket-row-mine").wait_for()
+    expect(page.get_by_label("Ваш ответ", exact=True)).not_to_be_visible()
+    shot("195-list")
+    test("ticket-row-mine").click()
+    personal = page.locator('[data-r4-level="personal-ticket"]')
+    expect(personal).to_be_visible()
+    expect(test("ticket-row-mine")).not_to_be_visible()
+    for action in ("Новое обращение", "Обжаловать ограничение"):
+        expect(button(action)).not_to_be_visible()
+    reply = personal.locator("textarea")
+    reply.fill("Спасибо за расписание.\nПодскажите, когда откроется запись?")
+    focus_last_line(reply)
     shot(195)
+    button("К списку обращений").click()
+    test("ticket-row-mine").click()
+    expect(reply).to_have_value("Спасибо за расписание.\nПодскажите, когда откроется запись?")
+    button("К списку обращений").click()
+    if FOCUSED:
+        button("Очередь проекта").click()
+        panel = test("project-queue")
+        panel.locator("summary").filter(has_text="Доступ к встречам").click()
+        public = panel.get_by_label("Ответ автору")
+        note = panel.get_by_label("Внутренняя заметка")
+        message = "Откройте раздел «Пространства».\nВыберите «Встречи».\nНажмите «Запросить доступ».\nПосле одобрения обновите страницу.\nЕсли вопрос останется, напишите нам."
+        public.fill(message)
+        focus_last_line(public)
+        expect(panel.locator('[data-audience="author"]')).to_contain_text("Читатель")
+        shot(202)
+        button("Заметка").click()
+        expect(public).to_have_count(0)
+        note.fill("Проверить доступ к встречам.\nУточнить расписание.\nПроверить роль.\nСвязаться с организатором.\nЗаписать результат.")
+        focus_last_line(note)
+        expect(panel.locator('[data-audience="team"]')).to_contain_text("Только для команды")
+        shot("202-note")
+        button("Ответ").click()
+        expect(public).to_have_value(message)
+        expect(note).to_have_count(0)
+        return
     button("Новое обращение").click()
     page.get_by_label("Тема", exact=True).fill("Читательский клуб")
     page.locator("textarea[rows='4']:visible").fill("Когда состоится следующий эфир?")
@@ -482,20 +553,24 @@ def application():
 
 
 def participants():
-    row.update(state="APPROVED", submission_id="submission", allowed_actions=[])
+    row.update(state="APPROVED", submission_id="submission", allowed_actions=[], telegram_observation="ABSENT")
     page.goto(BASE + "participants")
     search = page.get_by_role("searchbox")
     search.fill("Читат")
     entry = page.get_by_role("button").filter(has_text="Читатель").last
     entry.wait_for()
-    shot(184)
+    if not FOCUSED:
+        shot(184)
     entry.click()
     button("К участникам").wait_for()
-    expect(page.get_by_text("Ограничений нет", exact=False)).to_be_visible()
+    limit = page.get_by_text("Ресурс № 1 · Встречи · Есть ограничения", exact=True)
+    limit.wait_for()
     page.get_by_text("Состоит в группе", exact=False).first.wait_for()
-    shot(192)
-    page.get_by_text("Ограничений нет", exact=False).scroll_into_view_if_needed()
+    page.get_by_text("Ресурс № 1 · Отмечено отсутствие", exact=True).wait_for()
+    limit.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
     shot(186)
+    if FOCUSED:
+        return
     button("Интересы").click()
     page.get_by_text("Интересы не выбраны").wait_for()
     shot(185)
@@ -511,7 +586,19 @@ def participants():
 def spaces():
     page.goto(BASE + "spaces")
     test("space-request-btn-hall").wait_for()
-    shot(187)
+    if not FOCUSED:
+        shot(187)
+    library = test("space-card-hall2")
+    library.locator("summary").click()
+    expect(test("space-observation-state-hall2")).to_contain_text("Участие в Telegram подтверждено")
+    expect(library.locator("time")).to_be_visible()
+    library.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+    shot(192)
+    if FOCUSED:
+        for suffix in (".png", "-full.png"):
+            assert (OUT / ("186" + suffix)).read_bytes() != (OUT / ("192" + suffix)).read_bytes()
+        return
+    library.locator("summary").click()
     button("Изменить интересы").click()
     test("interest-tag-guides").click()
     button("К пространствам").click()
@@ -564,8 +651,10 @@ def entry():
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    for scenario in (forms, archive, queue, support, community, application, participants, spaces, invitation, admin_spaces, entry):
-        if os.getenv("R4_ONLY") and scenario.__name__ not in os.environ["R4_ONLY"].split(","):
+    scenarios = (participants, spaces, support) if FOCUSED else (
+        forms, archive, queue, support, community, application, participants, spaces, invitation, admin_spaces, entry)
+    for scenario in scenarios:
+        if not FOCUSED and os.getenv("R4_ONLY") and scenario.__name__ not in os.environ["R4_ONLY"].split(","):
             continue
         role = "MEMBER" if scenario in (application, spaces, invitation) else "OWNER"
         tenant = "personal-book" if scenario in (application, spaces, invitation) else scope["tenant_id"]
