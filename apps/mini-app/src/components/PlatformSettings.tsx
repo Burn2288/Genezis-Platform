@@ -113,10 +113,13 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
     <label>{ru ? "Электронная почта" : "Email"}
       <input style={style} type="email" maxLength={254} value={d.support_email}
         onChange={e => change({...d, support_email:e.target.value})} />
+      {!emailValid(d.support_email) && <small role="alert">{ru ? "Проверьте адрес почты" : "Check the email address"}</small>}
     </label>
     <label>Telegram @username
       <input style={style} maxLength={33} value={d.support_handle}
         onChange={e => change({...d, support_handle:e.target.value})} />
+      {d.support_handle && !/^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(d.support_handle) &&
+        <small role="alert">{ru ? "Укажите @ и 5–32 символа, начиная с буквы" : "Use @ and 5–32 characters starting with a letter"}</small>}
     </label>
     </>}
     {panel === "modules" && <>
@@ -134,6 +137,8 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
       <input type="number" style={style} min={1} step={1} max={cap[key]} value={d[key] ?? ""}
         placeholder={ru ? "По тарифу" : "Plan limit"}
         onChange={e => change({...d, [key]:e.target.value === "" ? null : Number(e.target.value)})} />
+      {d[key] !== null && (!Number.isSafeInteger(d[key]) || d[key]! < 1 || d[key]! > cap[key]) &&
+        <small role="alert">{ru ? "Введите целое число" : "Enter a whole number"} · 1–{cap[key]}</small>}
     </label>)}</>}
     {!validDefaults(d,cap) && <p role="alert">{ru ? "Проверьте формат контактов и диапазоны лимитов."
       : "Check the contact details and quota ranges."}</p>}
@@ -152,6 +157,7 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
   const [draft, edit] = useState<Presentation>();
   const [defaults, setDefaults] = useState<Defaults>();
   const [access, setAccess] = useState<Access>();
+  const [block, chooseBlock] = useState<"registration"|"testing"|"maintenance">("registration");
   const [confirmed, confirm] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
@@ -193,18 +199,31 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
       if ((panel === "access" && !result.settings.access) ||
         (panel && panel !== "info" && panel !== "access" && (!result.settings.defaults || !result.settings.ceiling)))
         pick(undefined);
-      setDefaults(result.settings.defaults);
-      setAccess(result.settings.access);
+      // On a manual refresh reapply only edited fields, never stale unrelated settings.
+      function merge<T extends object>(fresh: T, old?: T, local?: T): T {
+        if (save || !result.can_edit || !old || !local) return fresh;
+        const updated = {...fresh};
+        for (const field of Object.keys(fresh) as (keyof T)[]) {
+          if (JSON.stringify(old[field]) !== JSON.stringify(local[field])) updated[field] = local[field];
+        }
+        return updated;
+      }
+      const fresh = result.settings;
+      setDefaults(fresh.defaults && merge(fresh.defaults, snapshot?.settings.defaults, defaults));
+      setAccess(fresh.access && merge(fresh.access, snapshot?.settings.access, access));
       confirm(false);
       set(result);
-      edit(result.settings.presentation);
+      edit(merge(fresh.presentation, snapshot?.settings.presentation, draft));
       notify(save);
     } catch (e) {
-      set(undefined);
-      pick(undefined);
-      setDefaults(undefined); setAccess(undefined);
-      edit(undefined);
       const status = (e as { httpStatus?: number })?.httpStatus;
+      confirm(false);
+      if (status === 401 || status === 403) {
+        set(undefined);
+        pick(undefined);
+        setDefaults(undefined); setAccess(undefined);
+        edit(undefined);
+      }
       fail(status === 409
         ? (ru ? "Настройки уже изменились. Загрузите актуальную версию." : "Settings changed. Reload the latest version.")
         : status === 403 ? (ru ? "Нет доступа к настройкам." : "Settings access denied.")
@@ -227,6 +246,34 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
     return <R3Row key={id} icon={icon} title={title} detail={detail} disabled={busy || dirty}
       onClick={() => { pick(panel === id ? undefined : id); notify(false); }} />;
   });
+  function yes(value: boolean) {
+    return value ? (ru ? "Включено" : "Enabled") : (ru ? "Выключено" : "Disabled");
+  }
+  const before = snapshot?.settings.access;
+  const changes: string[] = [];
+  function diff(label:string, from:string, to:string) {
+    if (from !== to) changes.push(label + " · " + (from || "—") + " → " + (to || "—"));
+  }
+  if (access && before && accessChanged) {
+    diff(ru ? "Регистрация" : "Registration",yes(before.registration_open),yes(access.registration_open));
+    diff(ru ? "Закрытый тест" : "Closed testing",yes(before.closed_testing),yes(access.closed_testing));
+    diff(ru ? "Допуск" : "Allowlist",before.allowed_ids.join(", "),access.allowed_ids.join(", "));
+    diff(ru ? "Обслуживание" : "Maintenance",yes(before.maintenance),yes(access.maintenance));
+    diff(ru ? "Сообщение" : "Message",before.maintenance_message,access.maintenance_message);
+  }
+  const prior = snapshot?.settings.defaults;
+  if (defaults && prior && defaultsChanged) {
+    for (const [key,label,en] of flags) diff(ru ? label : en,yes(prior[key]),yes(defaults[key]));
+    const inherited = ru ? "По тарифу" : "Plan limit";
+    for (const [key,label,en] of quotas) diff(ru ? label : en,String(prior[key] ?? inherited),String(defaults[key] ?? inherited));
+    diff(ru ? "Часовой пояс" : "Time zone",zone(prior.timezone_minutes),zone(defaults.timezone_minutes));
+    diff("Email",prior.support_email,defaults.support_email);
+    diff("Telegram",prior.support_handle,defaults.support_handle);
+  }
+  if (draft && snapshot) {
+    for (const [key,label,en] of fields) diff(ru ? label : en,snapshot.settings.presentation[key],draft[key]);
+    diff(ru ? "Язык" : "Language",snapshot.settings.presentation.default_locale,draft.default_locale);
+  }
   const current = options.find(([id]) => id === panel);
   return <section className="r4-section" data-r4-level={panel ?? "settings"} data-testid="platform-settings">
       {(panel || back) && <button data-r4-back className="r4-back" type="button" disabled={busy || dirty}
@@ -246,7 +293,7 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
       {busy && <p role="status">{ru ? "Проверяем настройки…" : "Checking settings…"}</p>}
       {error && <p role="alert">{error}</p>}
       {panel && draft && snapshot && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
-        <small>{ru ? "Версия" : "Version"} · {snapshot.settings.version}</small>
+        <details><summary>{ru ? "Подробности" : "Details"}</summary>{ru ? "Версия" : "Version"} · {snapshot.settings.version}</details>
         {!editable && <p>{ru ? "Только просмотр" : "Read only"}</p>}
         {panel === "info" && <>
         {fields.map(([key, label, english, max]) => {
@@ -258,6 +305,8 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           };
           return <label key={key}>{ru ? label : english}
             {max > 64 ? <textarea rows={3} {...props} /> : <input type="text" {...props} />}
+            {(!plain(draft[key],max) || (key !== "description" && !draft[key])) &&
+              <small role="alert">{ru ? "Введите обычный текст без разметки и пробелов по краям." : "Use plain text without leading or trailing spaces."}</small>}
           </label>;
         })}
         <label>{ru ? "Язык по умолчанию" : "Default language"}
@@ -277,10 +326,21 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
         {panel === "access" && editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
           <legend>{ru ? "Доступ к платформе" : "Platform access"}</legend>
+          <div className="r4-tabs at-tabs">
+            {(["registration","testing","maintenance"] as const).map((id,i) =>
+              <button key={id} type="button" disabled={dirty && block !== id} aria-pressed={block===id}
+                onClick={() => { chooseBlock(id); notify(false); }}>
+                {(ru ? ["Регистрация","Допуск","Обслуживание"] : ["Registration","Access","Maintenance"])[i]}
+              </button>)}
+          </div>
+          {block==="registration" && <>
           <label><input type="checkbox" checked={access.registration_open}
             onChange={e => changeAccess({ ...access, registration_open: e.target.checked })} />
             {ru ? "Разрешить регистрацию" : "Allow registration"}</label>
           {!access.registration_open && <p>{ru ? "Новые пользователи не смогут зарегистрироваться." : "New users cannot register."}</p>}
+          {access.registration_open && <p>{ru ? "Новые пользователи смогут регистрироваться с учётом ограничений входа." : "New users may register subject to access restrictions."}</p>}
+          </>}
+          {block==="testing" && <>
           <label><input type="checkbox" checked={access.closed_testing}
             onChange={e => changeAccess({ ...access, closed_testing: e.target.checked })} />
             {ru ? "Закрытое тестирование" : "Closed testing"}</label>
@@ -295,6 +355,8 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           {!validIds(access.allowed_ids) && <p role="alert">{ru ? "Укажите до 100 разных положительных числовых ID без ведущих нулей."
             : "Use up to 100 unique positive IDs without leading zeros."}</p>}
           {access.closed_testing && !access.allowed_ids.length && <p>{ru ? "Войти сможет только владелец." : "Only the owner can sign in."}</p>}
+          </>}
+          {block==="maintenance" && <>
           <label><input type="checkbox" checked={access.maintenance}
             onChange={e => changeAccess({ ...access, maintenance: e.target.checked })} />
             {ru ? "Техническое обслуживание" : "Maintenance mode"}</label>
@@ -309,9 +371,15 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
             {ru ? "Вход останется только у владельца. Сообщение для пользователей" : "Owner access only. User message"}
             {"\n"}{access.maintenance_message}
           </p>}
+          {!access.maintenance && <p>{ru ? "Для входа снова действуют обычные условия допуска." : "Regular access conditions apply."}</p>}
+          </>}
+        </fieldset>}
+        {dirty && <section className="s2-box" aria-live="polite">
+          <strong>{ru ? "Было → станет" : "Before → after"}</strong>
+          {changes.map(line => <p key={line}>{line}</p>)}
           {accessChanged && <label><input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />
             {ru ? "Подтверждаю изменение условий доступа" : "Confirm access changes"}</label>}
-        </fieldset>}
+        </section>}
         {editable && !valid(draft) && <p role="alert">{ru
           ? "Заполните обязательные поля простым текстом без разметки и пробелов по краям."
           : "Complete required fields with plain text and remove leading or trailing spaces."}</p>}
@@ -325,8 +393,10 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         <PlatformNotifications related={related} ru={ru}
           tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
           failures={snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations")} />}
-      {!dirty && <button disabled={busy} type="button" onClick={() => void load()}>
+      {dirty && <small>{ru ? "При обновлении ваши правки останутся в форме. Сверьте их с текущими значениями." :
+        "Refreshing keeps your edits. Compare them with the latest values."}</small>}
+      <button disabled={busy} type="button" onClick={() => void load()}>
         {ru ? "Обновить настройки" : "Reload settings"}
-      </button>}
+      </button>
     </section>;
 }
