@@ -327,6 +327,9 @@ def gallery(page):
     for phase in ("bot-review", "review", "recipient"):
         go("workspace")
         page.get_by_text("Мои согласования и входящие передачи", exact=True).click()
+        if phase == "review":
+            page.get_by_text("Открыть раздел передачи", exact=True).scroll_into_view_if_needed()
+            capture(page, 34)
         click("Открыть раздел передачи")
         if phase == "bot-review":
             click("Проверить заявку перед одобрением")

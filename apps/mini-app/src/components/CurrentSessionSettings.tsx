@@ -70,7 +70,9 @@ export function CurrentSessionSettings({ ru, saving }: { ru: boolean; saving: bo
           {ru ? " по местному времени" : " local time"}
         </p>
       )}
-      <button type="button" className="btn btn-secondary touch-target" disabled={disabled}
+      {!expired && <small>{ru ? "Срок устанавливает сервер. Изменить его здесь нельзя." :
+        "The server sets the session duration. It cannot be changed here."}</small>}
+      <button type="button" className="r4-danger" disabled={disabled}
         data-testid="session-end" onClick={() => setConfirming(true)}>
         {ru ? "Завершить сеанс" : "End session"}
       </button>

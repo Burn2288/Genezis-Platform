@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useContext, useEffect, useState, type FormEvent } from "react";
+import { Appearance, AppearanceContext } from "../components/R3Space";
 import { useI18n, type Locale } from "../i18n";
 import { useSession } from "../state/sessionContext";
 import { CurrentSessionSettings } from "../components/CurrentSessionSettings";
@@ -33,8 +34,10 @@ function statusMeta(
 }
 
 function AtlasTheme({ ru }: { ru: boolean }) {
-  return <div className="r3-card" data-testid="settings-theme">
-    {ru ? "Оформление GENEZIS · Тёмное" : "GENEZIS appearance · Dark"}
+  const prefs = useContext(AppearanceContext);
+  return <div className="r4-card" data-testid="settings-theme">
+    <strong>{ru ? "Оформление GENEZIS · Тёмное" : "GENEZIS appearance · Dark"}</strong>
+    {prefs && <Appearance ru={ru} prefs={prefs} />}
   </div>;
 }
 
@@ -60,6 +63,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
     savePreferences,
   } = usePreferences();
 
+  const [panel, choose] = useState<"appearance" | "language" | "security">("appearance");
+  const security = operatorUI && panel === "security";
   const [draftLocale, setDraftLocale] = useState<Locale>(locale);
   const [draftReducedMotion, setDraftReducedMotion] = useState<boolean>(reducedMotion);
 
@@ -204,9 +209,16 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
       )}
 
-      {operatorUI && <AtlasTheme ru={locale === "ru"} />}
-      <form className="stack-md" onSubmit={(ev) => void handleSubmit(ev)} noValidate>
-        <fieldset
+      {operatorUI && <div className="r4-tabs" role="group" aria-label={t.settings.title}>
+        {(["appearance","language","security"] as const).map((id,i) =>
+          <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>
+            {(locale === "ru" ? ["Внешний вид","Язык","Безопасность и сеансы"] :
+              ["Appearance","Language","Security and sessions"])[i]}
+          </button>)}
+      </div>}
+      {operatorUI && panel === "appearance" && <AtlasTheme ru={locale === "ru"} />}
+      <form className="stack-md" hidden={security} onSubmit={(ev) => void handleSubmit(ev)} noValidate>
+        <fieldset hidden={operatorUI && panel !== "language"}
           className="card stack-sm"
           style={{ border: "1px solid var(--border-subtle, #E2E8F0)", margin: 0 }}
         >
@@ -249,7 +261,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </div>
         </fieldset>
 
-        <fieldset
+        <fieldset hidden={operatorUI && panel !== "appearance"}
           className="card stack-sm"
           style={{ border: "1px solid var(--border-subtle, #E2E8F0)", margin: 0 }}
         >
@@ -342,11 +354,11 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </details>
         </div>
       </form>
-      {operatorUI && authenticated && <ProfilePrivacySettings locale={locale} />}
-      {operatorUI && authenticated && <PersonalFactors ru={locale === "ru"} />}
-      {operatorUI && authenticated && (
+      {operatorUI && authenticated && <section className="r4-section" hidden={!security}>
         <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
-      )}
+        <PersonalFactors ru={locale === "ru"} />
+        <ProfilePrivacySettings locale={locale} />
+      </section>}
     </section>
   );
 }

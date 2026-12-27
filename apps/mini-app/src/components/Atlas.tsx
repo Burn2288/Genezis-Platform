@@ -681,7 +681,7 @@ function AtlasContent({
       ["project_setup", "team_management", "onboarding_forms", "moderation_console"].includes(route.feature);
     content = (
       <section className="at-box">
-        <h1>{copy.missingPage}</h1>
+        <h1>{projectLink ? (ru ? "Раздел открывается из проекта" : "Open this section from a project") : copy.missingPage}</h1>
         <p>{projectLink ? copy.openFromProject : copy.oldLink}</p>
         {projectLink ? link("projects", copy.goToProjects) : link("entry", copy.backHome)}
       </section>
