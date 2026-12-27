@@ -389,7 +389,7 @@ pub(crate) fn dispatch_spaces_contract(
 ) -> Result<SpaceOutcome, SpacesError> {
     ensure_not_bootstrap(ctx)?;
 
-    match child_id {
+    let outcome = match child_id {
         "CR-01.initial_spaces.publish.v1" => policy::handle_initial_spaces_publish(
             &state.authority,
             &mut state.management_ops,
@@ -461,7 +461,14 @@ pub(crate) fn dispatch_spaces_contract(
             grants::handle_grant_list(&state.authority, &state.spaces, ctx, req_val)
         }
         _ => Err(SpacesError::not_found("UNKNOWN_SPACES_COMMAND")),
+    }?;
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    if matches!(child_id, "CR-03.spaces.list.v1" | "CR-03.spaces.projection.v1") {
+        let mut outcome = outcome;
+        catalog::restrict_ft_requests(state, ctx, req_val, &mut outcome.envelope["result"]);
+        return Ok(outcome);
     }
+    Ok(outcome)
 }
 
 #[cfg(test)]
