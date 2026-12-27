@@ -34,6 +34,13 @@ import {
 import { StatusBadge, type StatusTone } from "../components/StatusBadge";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 
+type SectionRequest = AccessRequestProjectionItem & { readonly app_section_name?: string };
+
+export function appSectionName(item: SectionRequest) {
+  return item.kind === "ADDITIONAL" && typeof item.app_section_name === "string"
+    ? item.app_section_name.trim() : "";
+}
+
 export interface AccessRequestDetailCardProps {
   readonly tenantId: string;
   readonly item: AccessRequestProjectionItem;
@@ -130,6 +137,11 @@ export function AccessRequestDetailCard({
 }: AccessRequestDetailCardProps) {
   const { locale, translateErrorCode, formatUtcDateTime } = useI18n();
   const copy = QUEUE_COPY[locale];
+  const sectionName = appSectionName(item);
+  const spaceRequest = !!sectionName || (item.kind === "ADDITIONAL" && tenantId.startsWith("ft-project-"));
+  const spaceHint = locale === "ru"
+    ? "После одобрения проверьте доступ в разделе «Пространства»."
+    : "After approval, check access in Spaces.";
   const { announce } = useLiveAnnouncer();
 
   const [activeDialog, setActiveDialog] = useState<ActiveConfirmDialog>(null);
@@ -253,7 +265,7 @@ export function AccessRequestDetailCard({
       setDeclineReason("");
       const successText =
         decision === "APPROVE"
-          ? copy.decide.approvedSuccessBanner
+          ? (spaceRequest ? copy.announcements.approved : copy.decide.approvedSuccessBanner)
           : copy.decide.declinedSuccessBanner;
       setActionSuccess(successText);
       announce(
@@ -367,7 +379,9 @@ export function AccessRequestDetailCard({
     }
   };
 
-  const answer = item.source_summary?.replace(/^Source:\s*/i, "").trim();
+  const summary = item.source_summary?.replace(/^Source:\s*/i, "").trim();
+  const answer = item.kind === "ADDITIONAL" && /^Manual ADDITIONAL access request[.]?$/i.test(summary ?? "")
+    ? undefined : summary;
   const sortedHistory = [...item.history].sort((a, b) => a.seq - b.seq);
 
   return (
@@ -391,7 +405,7 @@ export function AccessRequestDetailCard({
             {formatApplicantLabel(item.applicant_label, locale)}
           </h2>
           <p className="text-sm text-muted" style={{ margin: 0, overflowWrap: "anywhere" }}>
-            {formatResourceLabel(item.resource_id, copy)} · {copy.kinds[item.kind]}
+            {sectionName || formatResourceLabel(item.resource_id, copy)} · {copy.kinds[item.kind]}
           </p>
         </div>
 
@@ -555,8 +569,7 @@ export function AccessRequestDetailCard({
             )}
           </div>
 
-          {/* Axis 3: Telegram Observation */}
-          <div className="row-between row-wrap" style={{ minWidth: 0, gap: 4, alignItems: "center" }}>
+          {!sectionName && <div className="row-between row-wrap" style={{ minWidth: 0, gap: 4, alignItems: "center" }}>
             <span className="text-xs text-muted">{copy.detail.axisTelegramObservation}</span>
             <div>
               <StatusBadge
@@ -565,7 +578,7 @@ export function AccessRequestDetailCard({
                 testId="queue-axis-telegram"
               />
             </div>
-            {item.state === "APPROVED" && item.telegram_observation !== "PRESENT" && (
+            {!spaceRequest && item.state === "APPROVED" && item.telegram_observation !== "PRESENT" && (
               <p
                 className="text-xs text-muted"
                 data-testid="queue-approved-not-present-note"
@@ -574,7 +587,7 @@ export function AccessRequestDetailCard({
                 {copy.detail.approvedNotPresentNote}
               </p>
             )}
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -637,7 +650,7 @@ export function AccessRequestDetailCard({
             >
               <h4 style={{ margin: 0 }}>{copy.decide.approveConfirmTitle}</h4>
               <p className="text-sm text-muted" style={{ margin: 0 }}>
-                {copy.decide.approveConfirmBody}
+                {spaceRequest ? spaceHint : copy.decide.approveConfirmBody}
               </p>
               <div className="stack-xs" style={{ minWidth: 0 }}>
                 <label className="field-label" htmlFor="queue-approve-reason-input">
@@ -890,7 +903,7 @@ export function AccessRequestDetailCard({
       >
         <h3 style={{ margin: 0, fontSize: "0.9rem" }}>{copy.detail.nextStepHeading}</h3>
         <p className="text-sm" style={{ margin: 0, overflowWrap: "anywhere" }}>
-          {formatNextStepLabel(item.next_step, copy)}
+          {spaceRequest ? spaceHint : formatNextStepLabel(item.next_step, copy)}
         </p>
         {onOpenEntryControl && (
           <div>

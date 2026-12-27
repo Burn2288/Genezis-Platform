@@ -32,6 +32,7 @@ import {
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 import {
   AccessRequestDetailCard,
+  appSectionName,
   linkedOperationTone,
   requestStateTone,
   telegramObservationTone,
@@ -323,6 +324,11 @@ export function DecisionQueueView({
 
   const isOffline = phase === "OFFLINE_LIMITED";
   const rows = projection?.items ?? [];
+  const sectionNames = new Map<string, string>();
+  for (const row of rows) {
+    const name = appSectionName(row);
+    if (name) sectionNames.set(row.resource_id, name);
+  }
   const items = manual ? rows.filter(row => row.state === "PENDING" &&
     row.allowed_actions.includes("CR-07.request.decide.v1")) : rows;
   const owner = tenantId.startsWith("ft-project-") && home.activeProject?.presentation_role === "OWNER";
@@ -409,7 +415,7 @@ export function DecisionQueueView({
               <option value="ALL">{copy.resources.allSpaces}</option>
               {resourceOptions.map((resId) => (
                 <option key={resId} value={resId}>
-                  {formatResourceLabel(resId, copy)}
+                  {sectionNames.get(resId) || formatResourceLabel(resId, copy)}
                 </option>
               ))}
             </select>
@@ -483,7 +489,7 @@ export function DecisionQueueView({
           scopeLabel={
             selectedResourceId === "ALL"
               ? copy.resources.allSpaces
-              : formatResourceLabel(selectedResourceId, copy)
+              : sectionNames.get(selectedResourceId) || formatResourceLabel(selectedResourceId, copy)
           }
           onRetry={handleManualRefresh}
           testId="queue-offline-banner"
@@ -594,7 +600,7 @@ export function DecisionQueueView({
                             className="text-xs text-muted"
                             style={{ margin: "2px 0 0", overflowWrap: "anywhere" }}
                           >
-                            {formatResourceLabel(item.resource_id, copy)} ·{" "}
+                            {appSectionName(item) || formatResourceLabel(item.resource_id, copy)} ·{" "}
                             {copy.kinds[item.kind]}
                           </p>
                         </div>
@@ -627,10 +633,10 @@ export function DecisionQueueView({
                               : copy.operationStates.NONE
                           }`}
                         />
-                        <StatusBadge
+                        {!appSectionName(item) && <StatusBadge
                           tone={telegramObservationTone(item.telegram_observation)}
                           label={copy.telegramObservations[item.telegram_observation]}
-                        />
+                        />}
                       </div>
 
                       <div
