@@ -1,3 +1,4 @@
+import { ReplyField } from "./ReplyField";
 import { useState } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
@@ -310,8 +311,8 @@ export function SupportTicketsPanel({
     restrictions[0]?.restriction_id ?? "",
   );
 
-  const [replyBody, setReplyBody] = useState<string>("");
-  const [resolutionNote, setResolutionNote] = useState<string>("Resolved in support workspace");
+  const [texts, setTexts] = useState<Record<string,string>>({});
+
   const [appealDecision, setAppealDecision] = useState<"UPHOLD" | "OVERTURN" | "REDUCE">(
     "OVERTURN",
   );
@@ -323,6 +324,10 @@ export function SupportTicketsPanel({
   const activeTicket =
     tickets.find((t) => t.ticket_id === selectedTicketId) ?? tickets[0] ?? null;
   const activeTicketId = activeTicket?.ticket_id ?? "";
+  const scope = JSON.stringify([activeTicket?.tenant_id,activeTicket?.community_id,activeTicketId,activeTicket?.author_subject_id]);
+  const replyBody = texts[scope] ?? "";
+  const outcomeKey = "close-" + scope;
+  const resolutionNote = texts[outcomeKey] ?? "";
   const communityId = hours?.community_id ?? activeTicket?.community_id ?? "comm-alpha";
   const effectiveDiagOpId =
     diagOperationId.trim() || diagnostics[0]?.operation_id || "op-diag-alpha-1";
@@ -579,18 +584,10 @@ export function SupportTicketsPanel({
         ) : null}
 
         <div className="stack-xs">
-          <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <span className="field-label">{copy.replyLabel}</span>
-            <textarea
-              className="field-textarea"
-              data-testid="ticket-reply-input"
-              rows={2}
-              value={replyBody}
-              disabled={busy}
-              onChange={(e) => setReplyBody(e.target.value)}
-              style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
-            />
-          </label>
+          <ReplyField internal={false} recipient={isTeam ? (locale === "ru" ? "Автор обращения" : "Requester")
+            : (locale === "ru" ? "Поддержка" : "Support")}
+            label={copy.replyLabel} value={replyBody} testId="ticket-reply-input"
+            disabled={busy || !activeTicketId} onChange={value => setTexts({...texts, [scope]:value})} />
           <small>{copy.visPublic}</small>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button
@@ -624,7 +621,8 @@ export function SupportTicketsPanel({
           </div>
         </div>
 
-        <div className="stack-xs">
+        <details className="r4-section" key={scope}>
+          <summary>{copy.closeBtn}</summary>
           <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <span className="field-label">{copy.resolutionLabel}</span>
             <input
@@ -632,20 +630,21 @@ export function SupportTicketsPanel({
               className="field-input"
               value={resolutionNote}
               disabled={busy}
-              onChange={(e) => setResolutionNote(e.target.value)}
+              onChange={(e) => setTexts({...texts,[outcomeKey]:e.target.value})}
               style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
             />
           </label>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button
               type="button"
-              className="btn touch-target"
+              className="btn r4-danger touch-target"
               data-testid="ticket-close-btn"
-              disabled={busy || !activeTicketId || !isTeam}
-              onClick={() =>
+              disabled={busy || !activeTicketId || !isTeam || !resolutionNote.trim() || activeTicket?.state === "CLOSED"}
+              onClick={() => window.confirm((locale === "ru" ? "Закрыть обращение и показать автору итог? " :
+                  "Close and share the outcome? ") + activeTicket?.subject_title) &&
                 onCloseTicket(
                   activeTicketId,
-                  resolutionNote.trim() || "Resolved in support workspace",
+                  resolutionNote.trim(),
                 )
               }
               style={{ minHeight: "44px", minWidth: "44px" }}
@@ -653,7 +652,7 @@ export function SupportTicketsPanel({
               {copy.closeBtn}
             </button>
           </div>
-        </div>
+        </details>
 
         <div className="stack-xs">
           <h4 style={{ margin: 0, fontSize: "0.9rem" }}>{copy.appealHeading}</h4>

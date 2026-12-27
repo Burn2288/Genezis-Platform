@@ -42,8 +42,8 @@ export function OwnRestrictions(props: Props) {
   const { snapshot, locale } = props;
   const ru = locale === "ru";
   const date = (n: number) => new Date(n * 1000).toLocaleString(locale, {
-    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
-  }) + " UTC";
+    dateStyle: "medium", timeStyle: "short",
+  });
   return <details className="card" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
       {ru ? "Мои ограничения" : "My restrictions"}

@@ -654,6 +654,7 @@ export function AccessRequestDetailCard({
               description={formatApplicantLabel(item.applicant_label, locale)}
               onClose={() => { if (!submitting) handleOpenDialog(null); }}>
               <div className="r4-form stack-sm" data-testid="queue-approve-dialog">
+              {actionError && <p role="alert">{actionError}</p>}
               <p className="text-sm text-muted" style={{ margin: 0 }}>
                 {spaceRequest ? spaceHint : copy.decide.approveConfirmBody}
               </p>
@@ -712,6 +713,7 @@ export function AccessRequestDetailCard({
               description={formatApplicantLabel(item.applicant_label, locale)}
               onClose={() => { if (!submitting) handleOpenDialog(null); }}>
               <div className="r4-form stack-sm" data-testid="queue-decline-dialog">
+              {actionError && <p role="alert">{actionError}</p>}
               <p className="text-sm text-muted" style={{ margin: 0 }}>
                 {copy.decide.declineConfirmBody}
               </p>
