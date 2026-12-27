@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { OwnRestrictions } from "./OwnRestrictions";
 import { useSession } from "../state/sessionContext";
 import { MemberGroupEntry } from "./MemberGroupEntry";
@@ -36,7 +37,7 @@ function CommunityText({ home }: { home: HomeReadResult }) {
   const rules = publicContent(home);
   const text = rules && parseFormText(rules.rules_text);
   return (
-    <article style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
+    <article className="s4-panel" style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
       <h1>{home.name}</h1>
       {home.description && <p>{home.description}</p>}
       {rules ? (
@@ -91,7 +92,7 @@ function PublicationStatus({ home, manager, formSettings, application }: {
         : "Попросите администратора с правом публикации опубликовать анкету, затем обновите страницу."}</p>}
       {manager && <small>{en
         ? "Telegram delivery and group access are checked separately."
-        : "Доставка в Telegram и допуск в группу проверяются отдельно."}</small>}
+        : "Публикация не подтверждает отправку в Telegram или допуск в группу."}</small>}
       {grant && <p>{en ? "Your community access" : "Ваш допуск в сообщество"} · {grant}</p>}
       <p>{observed ? <>
         {home.observation === "PRESENT"
@@ -220,7 +221,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
       )}
       {settings && <button onClick={() => refresh(true)}>{en ? "Preview community" : "Предпросмотр сообщества"}</button>}
       {!unpublished && application && <button onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
-      {canEdit && <button onClick={settings}>{en ? "Form settings" : "Настройки анкеты"}</button>}
+      {canEdit && <button className="at-link" onClick={settings}>{en ? "Form settings" : "Настройки анкеты"}</button>}
       <button className="at-link" onClick={() => refresh()}>{en ? "Refresh" : "Обновить"}</button>
       </>}
       <SafeDialog open={preview} title={en ? "Participant view" : "Как видит участник"} onClose={() => show(false)}>

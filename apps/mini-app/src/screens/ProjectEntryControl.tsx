@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { readResources } from "../api/management";
@@ -101,10 +102,12 @@ function ProjectResources({ tenantId, communityId, projectName, openProjects, op
   const groups = snapshot.phase === "ready" ? snapshot.groups : [];
   const verified = groups.filter(g => g.state === "VERIFIED" || g.state === "ACTIVE");
   const resource = verified.find(g => g.resource_id === selected) ?? verified[0];
-  return <section className="stack-md" aria-labelledby="entry-title">
-    <div className="stack-xs">
+  return <section className="s4-panel stack-md" aria-labelledby="entry-title">
+    <div className="r3-card stack-xs">
       <h1 id="entry-title">{en ? "Access control" : "Контроль доступа"}</h1>
       <p className="text-muted">{projectName}</p>
+      <small>{en ? "Check the selected group and bot permissions before changing entry rules." :
+        "Перед изменением правил проверьте выбранную группу и права бота."}</small>
     </div>
     {snapshot.phase === "loading" ? <p role="status">{en ? "Loading groups…" : "Загружаем группы…"}</p>
       : snapshot.phase === "error" ? <div className="at-box">

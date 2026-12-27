@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { MembershipCheck } from "./MembershipCheck";
 import { ApplicationSourceControls, type SourceControls } from "./ApplicationSourceControls";
 import {
@@ -779,11 +780,12 @@ function PersonalApplication({
           <p>{content.intro}</p>
           <fieldset disabled={busy} className="at-application">
             <legend>{content.question}</legend>
+            <small>{en ? "Required · choose one answer" : "Обязательный вопрос · один ответ"}</small>
             {form.choices.map((c) => (
               <label className="at-choice" key={c.choice_id}>
                 <input
                   type="radio"
-                  name="source"
+                  name="source" required
                   checked={choice === c.choice_id}
                   onChange={() => {
                     choose(c.choice_id);
@@ -963,6 +965,7 @@ function ApplicationReview({ tenant, community, en }: {
   en: boolean;
 }) {
   const canListOthers = useHome().hasPermittedAction("access.read");
+  const [query, search] = useState("");
   const [items, list] = useState<ApplicationRow[]>();
   const [card, show] = useState<ApplicationCard>();
   const [publishedVersion, setPublishedVersion] = useState<number | null>(null);
@@ -1041,7 +1044,7 @@ function ApplicationReview({ tenant, community, en }: {
   }
 
   return (
-    <section className="at-box" aria-busy={busy}>
+    <section className="at-box s4-panel" aria-busy={busy}>
       <h2>{canListOthers ? (en ? "Submitted applications" : "Отправленные анкеты")
         : (en ? "Your submissions" : "Мои отправленные анкеты")}</h2>
       {!canListOthers && <p className="text-sm">{en
@@ -1059,7 +1062,12 @@ function ApplicationReview({ tenant, community, en }: {
       {failed && <p role="alert">{en ? "Applications unavailable. Refresh the queue." :
         "Анкеты недоступны. Обновите очередь."}</p>}
       {items && !items.length && <p>{en ? "No submissions visible to you." : "Нет доступных вам анкет."}</p>}
-      {items?.map(row => (
+      {!!items?.length && <div className="s4-controls">
+        <input type="search" autoComplete="off" value={query} onChange={e => search(e.target.value)}
+          aria-label={en ? "Find submissions" : "Поиск анкет"} placeholder={en ? "Date or version" : "Дата или версия"} />
+        <small role="status">{en ? "Found" : "Найдено"} · {items.filter(row => title(row).toLowerCase().includes(query.toLowerCase().trim())).length}</small>
+      </div>}
+      {items?.filter(row => title(row).toLowerCase().includes(query.toLowerCase().trim())).map(row => (
         <button className="at-link" key={row.id} onClick={() => void load(row.id)}>
           {title(row)}
         </button>

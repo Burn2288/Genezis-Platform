@@ -1,3 +1,4 @@
+import "../components/s4.css";
 /**
  * DEV-30 S3 Access Decision Queue Workspace (`/app/queue`).
  *
@@ -83,6 +84,7 @@ export function DecisionQueueView({
   const [selectedResourceId, setSelectedResourceId] = useState<string>("ALL");
   const [stateFilter, setStateFilter] = useState<QueueFilterTab>("ALL");
 
+  const [query, search] = useState("");
   const [manual, setManual] = useState(false);
   const [checkedAt, checked] = useState<string>();
   const [failed, fail] = useState(false);
@@ -106,6 +108,7 @@ export function DecisionQueueView({
   useEffect(() => {
     if (prevTenantRef.current !== tenantId) {
       prevTenantRef.current = tenantId;
+      search("");
       setSelectedResourceId("ALL");
       setStateFilter("ALL");
       setSelectedRequestId(null);
@@ -317,6 +320,7 @@ export function DecisionQueueView({
   };
 
   const handleResetFilters = () => {
+    search("");
     setManual(false);
     setSelectedResourceId("ALL");
     setStateFilter("ALL");
@@ -329,16 +333,19 @@ export function DecisionQueueView({
     const name = appSectionName(row);
     if (name) sectionNames.set(row.resource_id, name);
   }
-  const items = manual ? rows.filter(row => row.state === "PENDING" &&
+  const filtered = manual ? rows.filter(row => row.state === "PENDING" &&
     row.allowed_actions.includes("CR-07.request.decide.v1")) : rows;
+  const items = filtered.filter(row => [formatApplicantLabel(row.applicant_label, locale),
+    appSectionName(row) || formatResourceLabel(row.resource_id, copy), copy.kinds[row.kind],
+    copy.states[row.state]].some(label => label.toLowerCase().includes(query.trim().toLowerCase())));
   const owner = tenantId.startsWith("ft-project-") && home.activeProject?.presentation_role === "OWNER";
   const readOnly = phase === "READY" && projection && !projection.permitted_actions.includes("request.decide");
   const counts = projection?.counts;
-  const isFiltered = manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
+  const isFiltered = !!query || manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
 
   return (
     <section
-      className="stack-md"
+      className="stack-md s4-panel"
       data-testid="decision-queue-view"
       aria-label={copy.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
@@ -553,6 +560,13 @@ export function DecisionQueueView({
           <div className="stack-sm" style={{ minWidth: 0 }}>
             <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.list.sectionTitle}</h2>
 
+            {session.operatorUI && <div className="s4-controls">
+              <input type="search" className="field-input" autoComplete="off" value={query}
+                aria-label={locale === "ru" ? "Поиск в заявках" : "Search requests"}
+                placeholder={locale === "ru" ? "Заявитель, раздел или статус" : "Applicant, section or state"}
+                onChange={e => search(e.target.value)} />
+              <small role="status">{locale === "ru" ? "В загруженном списке" : "In loaded results"} · {items.length} / {filtered.length}</small>
+            </div>}
             {items.length === 0 ? (
               <EmptyState
                 title={copy.list.emptyTitle}

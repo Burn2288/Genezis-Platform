@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { newIdempotencyKey, newRequestId } from "../api/client";
 import { ftRequest } from "../api/ftRequest";
@@ -146,10 +147,12 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
     };
   }, []);
 
+  const [query, search] = useState("");
   const hasDraft = !!(title || body);
   const status = (state: string) => Object.hasOwn(states, state)
     ? states[state][ru ? 0 : 1] : (ru ? "Статус неизвестен" : "Unknown status");
-  return <section className="at-box stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  const visible = rows?.filter(row => row.subject_title.toLowerCase().includes(query.trim().toLowerCase()));
+  return <section className="at-box s4-panel stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <h2>{ru ? "Мои обращения" : "My tickets"}</h2>
     {busy && <p role="status">{ru ? "Проверяем данные…" : "Checking…"}</p>}
     {error && <p role="alert">{error}</p>}
@@ -218,7 +221,12 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
       )}
       {rows && <>
         {!busy && !error && !rows.length && <p>{ru ? "Обращений пока нет." : "No tickets yet."}</p>}
-        {rows.map(row => <button type="button" key={row.ticket_id} disabled={busy}
+        {!!rows.length && <div className="s4-controls">
+          <input type="search" autoComplete="off" value={query} onChange={e => search(e.target.value)}
+            aria-label={ru ? "Поиск обращений" : "Find tickets"} placeholder={ru ? "Тема обращения" : "Ticket subject"} />
+          <small role="status">{ru ? "Найдено" : "Found"} · {visible?.length} / {rows.length}</small>
+        </div>}
+        {visible?.map(row => <button type="button" key={row.ticket_id} disabled={busy}
           onClick={() => void run("read", row.ticket_id)}>
           {row.subject_title} · {status(row.state)}
         </button>)}

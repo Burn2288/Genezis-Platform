@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { newIdempotencyKey, newRequestId } from "../api/client";
 import { ftRequest } from "../api/ftRequest";
@@ -185,7 +186,7 @@ function Application({ projectId, communityId, locale }: Props) {
       {parsed?.intro && <p>{parsed.intro}</p>}
       <p style={{ whiteSpace: "pre-wrap" }}>{parsed?.rules_body || form.rules_text}</p>
   </>;
-  return <section className="at-box at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <section className="at-box s4-panel at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     {!form && <h2>{ru ? "Анкета вступления" : "Application form"}</h2>}
     {submitted && !error && <div role="status">
       <strong>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
@@ -228,21 +229,25 @@ function Application({ projectId, communityId, locale }: Props) {
         {accepted && <small>{ru ? "Правила приняты" : "Rules accepted"}</small>}
       </details> : <>
       {fields}
-      <fieldset className="stack-sm" disabled={locked} style={{ minWidth: 0 }}
+      <fieldset className="stack-sm s4-preview" disabled={locked} style={{ minWidth: 0 }}
         onChange={() => setSaved(false)}>
         <legend>{parsed?.question || (ru ? "Выберите ответ" : "Choose an answer")}</legend>
+        <small>{ru ? "Обязательный вопрос · один ответ" : "Required · choose one answer"}</small>
         {form.choices.map(c => <label key={c.choice_id}>
-          <input type="radio" name={self.submission_id ?? undefined} checked={choice === c.choice_id}
+          <input type="radio" required name={self.submission_id ?? undefined} checked={choice === c.choice_id}
             onChange={() => select(c.choice_id)} /> {c.label}
         </label>)}
         {custom && <label>{ru ? "Свой ответ" : "Your answer"}
           <textarea value={other} onChange={e => edit(e.currentTarget.value)} />
           <small>{scalarLength(text)} / {MAX_OTHER_TEXT_SCALARS}</small>
         </label>}
-        <label><input type="checkbox" checked={accepted} onChange={e => accept(e.currentTarget.checked)} />
+        <label><input type="checkbox" required checked={accepted} onChange={e => accept(e.currentTarget.checked)} />
           {ru ? " Принимаю правила" : " I accept the rules"}</label>
       </fieldset>
       {self.state === "IN_PROGRESS" && <>
+        <small role="status">{!valid ? (ru ? "Укажите ответ" : "Provide an answer") :
+          !accepted ? (ru ? "Для отправки примите правила" : "Accept the rules to submit") :
+          (ru ? "Можно отправить анкету" : "Ready to submit")}</small>
         <button type="button" disabled={locked || !valid} onClick={() => void run("save")}>
           {ru ? "Сохранить черновик" : "Save draft"}
         </button>

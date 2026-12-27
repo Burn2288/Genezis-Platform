@@ -1,3 +1,4 @@
+import "../components/s4.css";
 /**
  * DEV-30 S3 Access Request Detail Card (`AccessRequestDetailCard.tsx`).
  *
@@ -500,7 +501,7 @@ export function AccessRequestDetailCard({
 
       {/* Three independent axes: System Decision vs Linked Operation vs Telegram Observation */}
       <section
-        className="card-subtle stack-sm"
+        className="r3-card s4-panel stack-sm"
         aria-label={copy.detail.axesHeading}
         style={{ padding: "12px", borderRadius: "10px", minWidth: 0 }}
       >
@@ -597,6 +598,9 @@ export function AccessRequestDetailCard({
         )}
 
       {/* Reviewer Initial Decision Actions (PENDING + CR-07.request.decide.v1) */}
+      {(canDecide || canOverride) && <small>{locale === "ru"
+        ? "Решение по заявке и фактическое участие проверяются отдельно."
+        : "The request decision and actual membership are checked separately."}</small>}
       {canDecide && (
         <section
           className="stack-sm"
@@ -744,7 +748,7 @@ export function AccessRequestDetailCard({
                   type="button"
                   className="btn btn-danger touch-target"
                   data-testid="queue-decline-confirm"
-                  disabled={submitting || offline}
+                  disabled={submitting || offline || !declineReason.trim() || hasForbiddenReasonChars(declineReason.trim())}
                   onClick={() => {
                     void handleConfirmDecision("DECLINE");
                   }}

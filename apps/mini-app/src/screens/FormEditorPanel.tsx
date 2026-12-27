@@ -1780,7 +1780,7 @@ function ScopedFormEditor({
           <div className="s4-controls">
             {(["ru","en"] as const).map(lang => <button className="btn btn-secondary" type="button"
               key={lang} aria-pressed={trial === lang} onClick={() => previewTrial(trial === lang ? undefined : lang)}>
-              {lang === "ru" ? "Русский" : "English"}
+              {ru ? "Просмотр" : "Preview"} · {lang === "ru" ? "Русский" : "English"}
             </button>)}
           </div>
           {trial && <S4DraftPreview key={trial + JSON.stringify(choices.map(c => c.key))}
