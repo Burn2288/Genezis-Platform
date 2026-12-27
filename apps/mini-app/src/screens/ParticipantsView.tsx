@@ -1,3 +1,4 @@
+import { MembershipCheck } from "./MembershipCheck";
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
 import { ParticipantDetails } from "./ParticipantDetails";
@@ -57,7 +58,7 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
   };
   const presence = {
     PRESENT: ru ? "Присутствие подтверждено" : "Presence confirmed",
-    ABSENT: ru ? "Участник отсутствует" : "Participant absent",
+    ABSENT: ru ? "Отмечено отсутствие" : "Absence recorded",
     UNKNOWN: ru ? "Нет подтверждения" : "Unconfirmed",
   };
   const resource = (n: number) => (ru ? "Ресурс № " : "Resource #") + n;
@@ -113,9 +114,21 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
                 ? "Одобрение заявки не подтверждает вступление в группу Telegram."
                 : "Approval does not confirm that the participant joined the Telegram group."}</small></>}
             </summary>
-            <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
-            <p>{ru ? "Последние сведения по каждому ресурсу. Номера действуют в этом списке."
-              : "Latest observations per resource. Numbers apply to this list only."}</p>
+            {expanded === p && withObservations && p.membership && (
+              <MembershipCheck
+                key={JSON.stringify([p.membership.submission, p.membership.version, p.membership.resource])}
+                project_id={tenantId} submission_id={p.membership.submission} version={p.membership.version}
+                en={!ru} resource={resource(p.membership.resource)} checked={p.membership.checked}
+                onChecked={checked => {
+                  if (!p.membership) return;
+                  const updated = { ...p, membership: { ...p.membership, checked } };
+                  setRows(current => current?.map(row => row === p ? updated : row));
+                  expand(current => current === p ? updated : current);
+                }} />
+            )}
+            <h3>{ru ? "Автоматические сведения о присутствии" : "Automatic membership observations"}</h3>
+            <p>{ru ? "Сведения могут запаздывать. Номера ресурсов действуют в этом списке."
+              : "Observations may be delayed. Resource numbers apply to this list only."}</p>
             {!p.access.size && <p>{presence.UNKNOWN}</p>}
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>
