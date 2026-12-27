@@ -901,19 +901,35 @@ export function teamInviteOptions(team: TeamListResult, actor: string, role?: st
   return allowed.includes("capability.delegate") ? allowed : [];
 }
 
+export function memberWorkOptions(team: TeamListResult, actor: string, recipient: string): string[] {
+  if (!team.project_id.startsWith("ft-project-") || actor === recipient) return [];
+  const members = team.members.filter(m => m.subject_id === recipient && m.state === "ACTIVE");
+  if (members.length !== 1) return [];
+  const member = members[0];
+  if (member.role_label !== "MEMBER" || member.grants.length !== 1 ||
+      member.capabilities.length !== 1 || member.capabilities[0] !== "ticket.self") return [];
+  const grant = member.grants[0];
+  if (grant.work_access !== undefined || grant.delegable !== false || grant.resource_id !== null ||
+      !grant.grant_id || !Number.isSafeInteger(grant.version) || grant.version < 1) return [];
+  return teamInviteOptions(team, actor, "MEMBER", "*")
+    .filter(c => c === "project.read" || c === "team.read");
+}
+
 export const teamInviteCommand = "CR-12.capability.invite.v1";
 
 export function teamInviteRequest(team: TeamListResult, actor: string, recipient: string,
   role: string, selected: string[], resource?: string) {
-  const allowed = teamInviteOptions(team, actor, role, resource ?? "*");
+  const existing = team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE");
+  if (existing && (role !== "MEMBER" || resource !== undefined)) throw Error();
+  const allowed = existing ? memberWorkOptions(team, actor, recipient)
+    : teamInviteOptions(team, actor, role, resource ?? "*");
   if (selected.some(c => staffActions.includes(c)) && !selected.includes("ticket.read")) throw Error();
   const parent = inviteParent(team, actor);
   if (!/^subj-tg-[1-9][0-9]{0,15}$/.test(recipient) || actor === recipient ||
       !parent || Number(recipient.slice(8)) > 4503599627370495 ||
       !["MEMBER", "MODERATOR"].includes(role) || selected.includes("capability.delegate") ||
       new Set(selected).size !== selected.length ||
-      !selected.length || selected.some(c => !allowed.includes(c)) ||
-      team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE"))
+      !selected.length || selected.some(c => !allowed.includes(c)))
     throw Error();
   return {
     request_id: newRequestId("cap-inv"),
