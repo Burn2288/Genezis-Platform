@@ -46,14 +46,14 @@
     "status": "PARTIAL",
     "path": "/app/community",
     "handler": "CommunityEntryPolicy/EntryModeSettings.save",
-    "result": "Проверены STRICT и блокировка при недостаточных правах. Сохранение с подтверждением устройства не проверено."
+    "result": "Проверены STRICT и блокировка при недостаточных правах. Сохранение с подтверждением устройства не проверено. Нужна имитация подтверждения устройства для CR-01.resource.update.v1 и ответа CONFIGURE с увеличением version и entry_policy_revision."
   },
   {
     "id": "F-15.08",
     "status": "PARTIAL",
     "path": "/app/community",
     "handler": "CommunityEntryPolicy/EntryModeSettings.save",
-    "result": "Проверено отображение FLEXIBLE. Нужна проверка подписанного переключения режима."
+    "result": "Проверено отображение FLEXIBLE. Нужна проверка подписанного переключения режима. Нужна имитация подтверждения устройства для CR-01.resource.update.v1 и ответа CONFIGURE с увеличением version и entry_policy_revision."
   },
   {
     "id": "F-15.09",
@@ -71,10 +71,10 @@
   },
   {
     "id": "F-15.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "/app/queue",
-    "handler": "DecisionQueueView.listAccessRequests",
-    "result": "Решения в карточке проверены. Фильтр ручного рассмотрения в общей очереди не проверен."
+    "handler": "DecisionQueueView.readAccessProjection",
+    "result": "r3_s4_review.py · Ручной фильтр запрашивает PENDING и оставляет только заявки с правом решения."
   },
   {
     "id": "F-15.12",
@@ -211,10 +211,10 @@
   },
   {
     "id": "F-17.01",
-    "status": "PARTIAL",
-    "path": "/app/queue",
-    "handler": "DecisionQueueView.readAccessProjection",
-    "result": "Проверена карточка отдельно. Полный переход из отправленных анкет к списку очереди не проверен."
+    "status": "WIRED",
+    "path": "/app/community → Отправленные анкеты → Открыть очередь",
+    "handler": "ApplicationReview.readOnboardingProjection",
+    "result": "r3_s4_review.py · При access.read кнопка «Открыть очередь» в отправленных анкетах загрузила чужую заявку версии 7."
   },
   {
     "id": "F-17.02",
@@ -407,10 +407,10 @@
   },
   {
     "id": "F-22.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "/app/participants",
     "handler": "ParticipantDetails",
-    "result": "Проверено сокрытие данных при отказе в доступе. Нужна проверка видимых ограничений для уполномоченной роли."
+    "result": "r3_s4_review.py · Для двух ресурсов показаны разные состояния ограничений без раскрытия внутреннего пояснения."
   },
   {
     "id": "F-22.09",
@@ -501,7 +501,7 @@
     "status": "PARTIAL",
     "path": "/app/spaces",
     "handler": "InitialSpacesPolicyPanel.publishInitialSpacesPolicy",
-    "result": "Проверен выбор. Требуются подтверждение устройства и чтение опубликованной версии политики."
+    "result": "Проверен выбор. Нужна имитация подписания CR-01.initial_spaces.publish.v1 и ответа PUBLISHED с совпадением policy_id, новой ревизии и списка пространств при повторном чтении."
   },
   {
     "id": "F-24.01",
