@@ -160,6 +160,12 @@ export function RulesView(props: RulesViewProps) {
   return <RuleWorkspace {...props} localOnly={false} />;
 }
 
+function groupAccessHint(ru: boolean) {
+  return ru
+    ? "Доступ отклонён. Выберите «К подключению» → «Повторно проверить права», затем повторите действие."
+    : "Access denied. Select “Back to connection” → “Check permissions again”, then try again.";
+}
+
 function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const { localOnly } = props;
   const session = useSession();
@@ -212,6 +218,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const [mutating, setMutating] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const errorPanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (pinned && error && !mutating) errorPanel.current?.scrollIntoView?.({ block: "center" });
+  }, [error, mutating, pinned]);
 
   const selectedResourceRef = useRef<string>("");
   const selectedRuleRef = useRef<string>("");
@@ -245,6 +255,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const mapActionError = useCallback(
     (err: unknown): string => {
       if (!isApiError(err)) {
+        if (pinned && err instanceof Error && err.message === "403") return groupAccessHint(locale === "ru");
         return copy.errors.genericActionError;
       }
       if (err.offline || err.code === "NETWORK_OFFLINE") {
@@ -268,12 +279,12 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         case "INVALID_STATE":
           return copy.errors.invalidState;
         case "FORBIDDEN":
-          return copy.errors.forbiddenAction;
+          return pinned && err.httpStatus === 403 ? groupAccessHint(locale === "ru") : copy.errors.forbiddenAction;
         default:
           return translateErrorCode(err.code);
       }
     },
-    [copy.errors, translateErrorCode],
+    [copy.errors, locale, pinned, translateErrorCode],
   );
 
   const parseAdvancedJsonToSpec = useCallback(
@@ -1388,6 +1399,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       {error && (
         <div
           className="card state-panel state-panel--danger"
+          ref={errorPanel}
           data-testid="rules-error"
           role="alert"
           aria-live="assertive"
@@ -1566,7 +1578,7 @@ function ManualGroupReview({ target, ru, disabled }: {
 }) {
   const [link, setLink] = useState("");
   const [history, setHistory] = useState<ManualEvent[]>();
-  const [status, setStatus] = useState<ManualStatus | "ERROR" | "BUSY">();
+  const [status, setStatus] = useState<ManualStatus | "FORBIDDEN" | "ERROR" | "BUSY">();
   const pending = useRef<AbortController | null>(null);
   useLayoutEffect(() => () => pending.current?.abort(), []);
   const busy = disabled || status === "BUSY";
@@ -1594,10 +1606,10 @@ function ManualGroupReview({ target, ru, disabled }: {
       setHistory(result.history);
       setStatus(result.status);
       if (command.op === "review_group_message") setLink("");
-    } catch {
+    } catch (err) {
       if (!signal.aborted) {
         setHistory(undefined);
-        setStatus("ERROR");
+        setStatus(err instanceof Error && err.message === "403" ? "FORBIDDEN" : "ERROR");
       }
     } finally {
       pending.current = null;
@@ -1611,6 +1623,7 @@ function ManualGroupReview({ target, ru, disabled }: {
     ALREADY_REVIEWED: ru ? "Уже рассмотрено." : "Already reviewed.",
     NOT_FOUND: ru ? "Сообщение не найдено." : "Message not found.",
     HISTORY: "",
+    FORBIDDEN: groupAccessHint(ru),
     ERROR: ru ? "Проверка недоступна." : "Review unavailable.",
     BUSY: ru ? "Загрузка…" : "Loading…",
   }[status];
