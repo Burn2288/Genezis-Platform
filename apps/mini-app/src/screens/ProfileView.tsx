@@ -1,3 +1,5 @@
+import { ProfileLevel, type ProfilePage } from "../components/ProfileLevels";
+import { R3Row } from "../components/R3";
 import { HandleReview, ProfileConfirmation, releaseOwnHandle } from "../components/HandleReview";
 import { DeletionStatus, requestDeletion } from "../components/ProfileDeletion";
 import { ProfileExport } from "../components/ProfileExport";
@@ -13,7 +15,7 @@ import { ProfileExport } from "../components/ProfileExport";
  * Demonstrates operational UID independence from profile lifecycle, resets
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError, newIdempotencyKey } from "../api/client";
 import {
   checkHandleAvailability,
@@ -152,6 +154,10 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
   Omit<PortalScreenProps, "permittedActions"> & { privacyOnly?: boolean; onSettings?: () => void }) {
   const home = useHome();
   const session = useSession();
+  const {page, open, title} = useContext(ProfileLevel);
+  const section = privacyOnly ? "visibility" : page;
+  const row = (key: ProfilePage, icon: string) =>
+    <R3Row icon={icon} title={title(key)} onClick={() => open(key)} disabled={busy} />;
   const text = (key: PersonalMessage) => personalMessages[key][locale === "ru" ? 0 : 1];
   const validContext = Boolean(
     tenant &&
@@ -386,12 +392,26 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
           {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
-          {data?.operation && canProfile && (
+          {section === "data" && data && <div className="r4-section">
+            {canProfile && (!data.operation || completed === data.operation) && row("edit", "user")}
+            {canProfile && profile && row("visibility", "shield")}
+            {canView && row("public", "team")}
+            {canHandle && row("handle", "log")}
+            {canExport && row("export", "box")}
+            {(canProfile || canReview) && row("security", "shield")}
+            {canHandle && row("review", "set")}
+            {canProfile && (profile || data.operation) &&
+              <button type="button" className="r4-danger" disabled={busy} onClick={() => open("remove")}>
+                {data.operation ? (locale === "ru" ? "Состояние удаления" : "Deletion status") : title("remove")}
+              </button>}
+          </div>}
+          {section === "remove" && data?.operation && canProfile && (
             <DeletionStatus key={data.operation} operation={data.operation}
               ru={locale === "ru"} onComplete={setCompleted} />
           )}
           {data && canProfile && (!data.operation || completed === data.operation) && (
             <PersonalPrivacyPanel
+              section={section}
               privacyOnly={privacyOnly}
               key={JSON.stringify([profile?.profile_id, profile?.generation, profile?.version])}
               locale={locale}
@@ -455,11 +475,12 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               }
             />
           )}
-          {data && canView && !busy && (
+          {section === "public" && data && canView && !busy && (
             <PublishedProfile tenant={tenant} own={profile} ru={locale === "ru"} />
           )}
           {data && canHandle && (
-            <PersonalHandlePanel
+            <div hidden={section !== "handle"}><PersonalHandlePanel
+              shown={section === "handle"}
               key={JSON.stringify(data.handle_records.map(record => [
                 record.reservation_id, record.normalized_handle, record.generation, record.version,
               ]))}
@@ -503,19 +524,23 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
                     "released",
                   );
               }}
-            />
+            /></div>
           )}
-          {data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
-          {data && canExport && (
+          {section === "review" && data && canHandle && <HandleReview key={data.state_version} ru={locale === "ru"} />}
+          {section === "export" && data && canExport && (
             <ProfileExport tenant={tenant} subject={subjectId} ru={locale === "ru"} recent={data.recentExport} />
           )}
-          {data && !privacyOnly && (canProfile || canReview) &&
+          {section === "security" && data && !privacyOnly && (canProfile || canReview) &&
             <ProfileConfirmation key={JSON.stringify([session.sessionKey, subjectId, tenant, data.state_version])}
               project={tenant} ru={locale === "ru"} canReview={canReview} onSettings={onSettings} />}
-          {((data && !canPlan) || failure === "denied") && chooseProject}
-          {data && canPlan && home.activeProject && (
+          {section === "plan" && ((data && !canPlan) || failure === "denied") && chooseProject}
+          {section === "plan" && data && canPlan && home.activeProject && (
             <ProfilePlan usageRef={usage} project={home.activeProject.name} plan={data.entitlements} ru={locale === "ru"} />
           )}
+          {data && section !== "data" && section !== "plan" && section !== "menu" &&
+            !({ edit:canProfile, visibility:canProfile, remove:canProfile, public:canView,
+              handle:canHandle, security:canProfile || canReview, review:canHandle, export:canExport })[section] &&
+            <p role="status">{text("denied")}</p>}
           {(failure || data) && (
             <button
               type="button"

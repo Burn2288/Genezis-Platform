@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { R3Icon } from "./R3";
 import { SafeDialog } from "./SafeDialog";
 
@@ -64,16 +64,7 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
       <R3Icon name="set" size={15} />{title}
     </button>
     <SafeDialog open={open} title={title} onClose={() => show(false)}>
-      <div className="r3-cap">{ru ? "Вид интерфейса" : "Appearance"}</div>
-      <div className="r3-segment">
-        {["Lite", "Pro"].map((mode, i) => <button type="button" key={mode}
-          aria-pressed={view.lite === (i === 0)}
-          onClick={() => update({ ...view, lite: i === 0 })}>{mode}</button>)}
-      </div>
-      <small>{view.lite ? (ru ? "Меньше подсказок" : "Fewer hints")
-        : (ru ? "Названия разделов и короткие пояснения" : "Section names and short explanations")}</small>
-      <div className="r3-cap">{ru ? "Выход без активности" : "Idle timeout"}</div>
-      <p>{ru ? "Срок сеанса задаёт сервер. Изменить его здесь нельзя." : "The server controls session duration."}</p>
+      <Appearance ru={ru} prefs={prefs} />
       {switchSpace && <>
         <div className="r3-cap">{ru ? "Запускать по умолчанию" : "Start in"}</div>
         <div className="r3-segment">
@@ -85,7 +76,7 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
       </>}
       {temporary && <p role="status">{ru ? "Настройки действуют до закрытия приложения." : "Changes last until you close the app."}</p>}
       {settings && <button type="button" className="at-link" onClick={() => { show(false); settings(); }}>
-        {ru ? "Язык и доступность" : "Language and accessibility"}
+        {ru ? "Все настройки" : "All settings"}
       </button>}
       {switchSpace && <button type="button" className="r3-primary" onClick={() => { show(false); switchSpace(); }}>
         {admin ? (ru ? "Перейти в пользовательский интерфейс" : "Switch to user view")
@@ -177,5 +168,20 @@ export function NoticeBell({ subject, admin, ru, onProject, related }: {
         : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} related={related} {...feed} />
         : <p>{ru ? "Нет включённых источников" : "No sources enabled"}</p>)}
     </SafeDialog>
+  </>;
+}
+
+export const AppearanceContext = createContext<ReturnType<typeof useSpacePreferences> | null>(null);
+export function Appearance({ru, prefs}: {ru:boolean; prefs:ReturnType<typeof useSpacePreferences>}) {
+  const {view,update} = prefs;
+  return <>
+      <div className="r3-cap">{ru ? "Вид интерфейса" : "Appearance"}</div>
+      <div className="r3-segment">
+        {["Lite", "Pro"].map((mode, i) => <button type="button" key={mode}
+          aria-pressed={view.lite === (i === 0)}
+          onClick={() => update({ ...view, lite: i === 0 })}>{mode}</button>)}
+      </div>
+      <small>{view.lite ? (ru ? "Меньше подсказок" : "Fewer hints")
+        : (ru ? "Названия разделов и короткие пояснения" : "Section names and short explanations")}</small>
   </>;
 }

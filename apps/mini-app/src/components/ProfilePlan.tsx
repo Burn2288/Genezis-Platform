@@ -89,7 +89,7 @@ function PlanUsage({ plan, ru, usageRef }: Omit<Props, "project">) {
           <div>{ru ? "По всем трём квотам есть остаток" : "All three quotas have capacity"}</div>
         )}
       </div>
-      <details ref={usageRef}>
+      <details ref={usageRef} open>
         <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
           {ru ? "Использование и лимиты" : "Usage and limits"}
         </summary>
@@ -132,7 +132,7 @@ function PlanUsage({ plan, ru, usageRef }: Omit<Props, "project">) {
 
 export function ProfilePlan({ project, plan, ru, usageRef }: Props) {
   return (
-    <section className="stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }} data-testid="profile-plan">
+    <section className="r4-card" data-testid="profile-plan">
       <h3>{ru ? "Тариф проекта" : "Project plan"} · <bdi>{project}</bdi></h3>
       <PlanUsage usageRef={usageRef} plan={plan} ru={ru} />
     </section>

@@ -182,3 +182,12 @@
 .atlas[data-mode] .r4-home[data-no-roles=true] [data-testid=personal-roles] {display:none}
 .atlas[data-mode] .r4-invites summary {min-height:44px;cursor:pointer}
 .atlas[data-mode] .r4-invites > .at-profile-details {padding:12px 16px;border:1px solid var(--r4-line);border-radius:12px}
+.atlas[data-mode] .r4-profile :is(h1,h2,h3) {margin:0}
+.atlas[data-mode] .r4-profile .r3-row small {display:block}
+.atlas[data-mode] .r4-profile .personal-data .r3-row {text-align:left;justify-content:flex-start}
+.atlas[data-mode] .r4-profile .r3-row > span {overflow-wrap:anywhere}
+.atlas[data-mode] .r4-profile .personal-data :is(.r3-icon,svg) {width:32px;flex-shrink:0}
+.atlas[data-mode] .r4-profile [data-testid=profile-plan-limits] > div {border-top:1px solid var(--r4-line);padding:12px 0;display:grid;gap:4px}
+.atlas[data-mode] .r4-profile meter {accent-color:var(--r3-accent);display:block;width:100%;height:12px}
+.atlas[data-mode] .r4-profile :is([data-testid=profile-create-btn],[data-testid=profile-save-btn],[data-testid=profile-publish-btn]):enabled {background:var(--r3-accent);color:var(--accent-ink)}
+.atlas[data-mode] .r4-section .r3-row small {display:block}

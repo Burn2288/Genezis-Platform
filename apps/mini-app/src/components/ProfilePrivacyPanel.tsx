@@ -512,7 +512,7 @@ type PersonalPrivacyProps = Pick<
   | "onPublishProfile"
   | "onWithdrawProfile"
   | "onDeleteProfile"
-> & { privacyOnly?: boolean };
+> & { privacyOnly?: boolean; section?: string };
 
 export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   const { ownProfile: profile, busy, locale } = props;
@@ -523,6 +523,8 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   const [shareName, setShareName] = useState(false);
   const [shareBio, setShareBio] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const section = props.section ?? (props.privacyOnly ? "visibility" : "edit");
+  useEffect(() => { if (section !== "remove") setDeleting(false); }, [section]);
   const visible = profile && profile.visibility !== "PRIVATE";
   const changed =
     name.trim() !== (profile?.display_name ?? "") || bio.trim() !== (profile?.bio ?? "");
@@ -552,8 +554,8 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
     .join(", ");
 
   return (
-    <section className="stack-sm" data-testid="profile-privacy-panel">
-      <h3>{ru ? "Личные данные" : "Profile details"}</h3>
+    <section hidden={!(["edit","visibility","remove"].includes(section))} className="r4-form" data-testid="profile-privacy-panel">
+
       <p className="text-sm" data-testid="profile-visibility">
         {!profile
           ? ru
@@ -565,7 +567,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               ? "Видно только вам"
               : "Only you can see this profile"}
       </p>
-      {!props.privacyOnly && profile && published.length > 0 && (
+      {section === "visibility" && profile && published.length > 0 && (
         <details data-testid="profile-saved-publication" style={{ overflowWrap: "anywhere" }}>
           <summary style={{ paddingBlock: 12 }}>
             {ru ? "Моя публикация" : "My publication"}
@@ -582,10 +584,10 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
         </details>
       )}
       {props.privacyOnly && !profile && (
-        <p>{ru ? "Создайте профиль в разделе «Данные профиля и имя»."
+        <p>{ru ? "Создайте профиль в разделе «Мои данные → Данные профиля»."
           : "Create a profile in Profile details and handle."}</p>
       )}
-      {!props.privacyOnly && (
+      {section === "edit" && (
         <>
           <label>
             {nameLabel}
@@ -637,7 +639,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
           </button>
         </>
       )}
-      {profile && (
+      {profile && section === "visibility" && (
         <>
           <label>
             {ru ? "Кому показать" : "Share with"}
@@ -746,7 +748,12 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               {ru ? "Скрыть профиль" : "Make private"}
             </button>
           )}
-          {props.privacyOnly ? null : deleting ? (
+        </>
+      )}
+      {profile && section === "remove" && (
+        <>
+          <strong><bdi>{profile.display_name}</bdi></strong>
+          {deleting ? (
             <>
               <p>
                 {ru
@@ -755,7 +762,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
               </p>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="r4-danger"
                 data-testid="profile-delete-confirm"
                 disabled={busy}
                 onClick={() => props.onDeleteProfile("USER_REQUESTED_DELETE")}
@@ -774,7 +781,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
           ) : (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="r4-danger"
               data-testid="profile-delete-btn"
               disabled={busy}
               onClick={() => setDeleting(true)}
