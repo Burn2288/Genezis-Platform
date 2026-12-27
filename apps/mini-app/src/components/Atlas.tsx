@@ -2,7 +2,7 @@ import { observeSession } from "../api/sessionBoundary";
 import { callContract, newRequestId } from "../api/client";
 import type { ProjectReadResult } from "../api/types";
 import { discardDrafts } from "./sessionDraft";
-import { Platform, usePlatform } from "./Platform";
+import { Platform, Related, usePlatform } from "./Platform";
 import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
@@ -592,7 +592,12 @@ function AtlasContent({
   const link = (to: Link, label: string, tile = false, detail?: string) => {
     const Component = tile ? R3Tile : R3Row;
     return <Component key={to} icon={icons[to] ?? "log"} title={label} detail={detail}
-      onClick={() => go({ kind: to } as AppRoute)} />;
+      onClick={() => {
+        if (to === "setup" && tile) {
+          const groups = { kind: "setup", links: true } as const;
+          go(groups);
+        } else go({ kind: to } as AppRoute);
+      }} />;
   };
   const quick = tools.filter(([to, , allowed]) => allowed && serviceTools &&
     (to === "analytics" || to === "rules"));
@@ -829,6 +834,7 @@ function AtlasContent({
       <PersonalProjects
         key={JSON.stringify([active.project_id, active.community_id])}
         setup={{project: active.project_id, community: active.community_id,
+          links: route.kind === "setup" && "links" in route && route.links === true,
           resume: connectionTarget === JSON.stringify([active.project_id, active.community_id]),
           heading: copy.projectSettings, advanced: copy.advancedSettings}}
         onActivated={(project, community) => {
@@ -1079,7 +1085,26 @@ function AtlasContent({
         </button>
         {session.subjectId && (kind !== "platform" || (enteredPlatform && canSwitch &&
           platform.context?.subject_id === session.subjectId && platform.context.rights.includes("registry.read"))) &&
-          <NoticeBell key={kind} subject={session.subjectId} admin={kind === "platform"} ru={ru} />}
+          <NoticeBell key={kind} subject={session.subjectId} admin={kind === "platform"} ru={ru}
+            related={(source, project, id) => {
+              const access = platform.context;
+              if (!canSwitch || kind !== "platform" || !access?.rights.includes("registry.read")) return null;
+              const audit = access.rights.includes("audit.read");
+              if (source === "ticket_history" && access.support_available === true)
+                return <Related audit={audit} target={{ kind: "ticket", project, id }} />;
+              return source === "failed_operations" && audit
+                ? <Related audit target={{ kind: "operation", project, id }} /> : null;
+            }}
+            onProject={(workspace, id) => {
+              const selected = workspace.projects.find(p => p.project_id === id);
+              if (!selected || kind === "platform") return;
+              // Reorder only the authorized list. Selection and activation remain server operations.
+              setEntry({ kind: "projects", details: false, workspace: {
+                ...workspace, projects: [selected, ...workspace.projects.filter(p => p !== selected)],
+              }});
+              setProjectListVisit(n => n + 1);
+              if (kind !== "projects") go({ kind: "projects" });
+            }} />}
         <PersonalOptions ru={locale === "ru"} prefs={prefs} admin={kind === "platform"}
           switchSpace={canSwitch ? () => {
             enter(true);
