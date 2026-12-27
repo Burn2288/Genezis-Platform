@@ -61,7 +61,7 @@ export function ResourceObservations({ resources, controls }: {
   );
 }
 
-export function ProjectResources({ tenantId, communityId, onResourcesChanged }: ResourcesPanelProps) {
+export function ProjectResources({ tenantId, communityId, onResourcesChanged, selectedId }: ResourcesPanelProps) {
   const ru = useI18n().locale === "ru";
   const { sessionId, subjectId } = useSession();
   const [revision, setRevision] = useState(0);
@@ -84,6 +84,7 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
 
   const all = snapshot?.scope === scope ? snapshot.resources : undefined;
   const items = all?.filter(item => communityId && item.community_id === communityId) ?? all;
+  const visible = selectedId ? items?.filter(r => r.resource_id === selectedId) : items;
   const primary = items?.find(item => item.role === "PRIMARY" && item.state === "ACTIVE");
   const links = snapshot?.bindings?.filter(b => b.project_id === tenantId &&
     b.primary_resource_id === primary?.resource_id);
@@ -127,17 +128,18 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged }: 
       {primary && !disconnected && all && all.length > 1 && <p>{ru
         ? "Отдельное отключение группы или канала недоступно. Отключение общей привязки затронет другие ресурсы."
         : "Individual disconnection is unavailable. Disconnecting the shared binding affects other resources."}</p>}
-      {primary && all?.length === 1 && active?.length === 1 &&
+      {primary && (!selectedId || selectedId === primary.resource_id) && all?.length === 1 && active?.length === 1 &&
         <ResourceDisconnect key={scope} resource={primary} binding={active[0]} refresh={changed} />}
       {items && !controls && !disconnected && <p>{ru
         ? "Чтобы добавить ресурс, активируйте основную группу или супергруппу. Бот должен быть администратором с правом приглашать участников."
         : "To add a resource, activate the primary group or supergroup with the bot as an administrator allowed to invite members."}</p>}
-      {controls && <SecondaryGroup {...controls} />}
+      {controls && !selectedId && <SecondaryGroup {...controls} />}
       <div aria-live="polite">
         {items === undefined ? (ru ? "Загрузка…" : "Loading…")
           : items === null ? (ru ? "Не удалось загрузить ресурсы" : "Unable to load resources")
+          : selectedId && !visible?.length ? (ru ? "Ресурс недоступен" : "Resource unavailable")
           : items.length === 0 ? (ru ? "Нет ресурсов" : "No resources")
-          : <ResourceObservations resources={items} controls={controls} />}
+          : <ResourceObservations resources={visible ?? []} controls={controls} />}
       </div>
     </section>
   );
