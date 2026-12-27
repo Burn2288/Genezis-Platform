@@ -157,21 +157,21 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     externalUnknown: "Состояние в Telegram неизвестно",
     externalUnverified: "Внешнее состояние: НЕ ПРОВЕРЕНО",
     externalUnknownHint:
-      "Сервер честно фиксирует внешнее состояние как UNKNOWN: ранее отправленные внешние действия в Telegram не считаются отменёнными или подтверждёнными без отдельной проверки.",
-    stateActive: "АКТИВНА (ACTIVE)",
+      "Проверьте результат в Telegram. Уже отправленные действия могли выполниться.",
+    stateActive: "Активна",
     stateStaged: "Подготовлена",
-    stateDisabled: "ОТКЛЮЧЕНА (DISABLED)",
+    stateDisabled: "Отключена",
     rotateTitle: "Замена токена",
     rotateDescription:
       "Выберите квитанцию замены для того же бота. Токен повторно вводить не нужно.",
     rotateReceiptLabel: "Квитанция для замены токена",
-    rotateReceiptEmptyOption: "Нет доступных квитанций ROTATE",
+    rotateReceiptEmptyOption: "Нет квитанций для замены",
     rotateReceiptHint:
       "Сначала передайте новый токен для замены в настройках бота.",
-    rotateRequiresActiveHint: "Ротация доступна только для привязки в состоянии ACTIVE.",
-    rotateSubmitBtn: "Выполнить ротацию",
-    rotateBusyBtn: "Выполняется ротация…",
-    rotateSuccessTitle: "Ротация учётных данных подтверждена",
+    rotateRequiresActiveHint: "Заменить токен можно только у активного бота.",
+    rotateSubmitBtn: "Заменить токен",
+    rotateBusyBtn: "Замена токена…",
+    rotateSuccessTitle: "Токен заменён",
     rotateSuccessBody:
       "Токен обновлён. Бот остался подключённым.",
     transferTitle: "Перенос в другой проект",
@@ -181,14 +181,14 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     transferTargetEmptyOption: "Нет доступных целевых проектов",
     transferNoTargetHint:
       "Для переноса нужен хотя бы один другой доступный проект, отличный от текущего.",
-    transferRequiresActiveHint: "Перенос доступен только для привязки в состоянии ACTIVE.",
+    transferRequiresActiveHint: "Перенести можно только активного бота.",
     transferApprovalRequiredHint:
       "Кнопка станет доступна после обоих подтверждений.",
     transferSubmitBtn: "Перенести привязку",
     transferBusyBtn: "Выполняется перенос…",
     transferSuccessTitle: "Перенос привязки выполнен",
     transferSuccessBody:
-      "Исходная привязка переведена в состояние TRANSFERRED (локально DISABLED); целевой проект получил единственную ACTIVE-привязку; внешнее состояние остаётся UNKNOWN.",
+      "Бот передан новому проекту и отключён в прежнем. Проверьте результат в Telegram.",
     disconnectTitle: "Отключение привязки",
     disconnectDescription:
       "Отзывает локальные полномочия привязки в текущем проекте. Ранее отправленные внешние эффекты не отменяются задним числом.",
@@ -200,13 +200,13 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     disconnectWarningLocal:
       "Локальные полномочия привязки в этом проекте будут немедленно отключены (DISABLED).",
     disconnectWarningExternal:
-      "Любые ранее отправленные внешние действия остаются в состоянии UNKNOWN — отключение НЕ утверждает, что внешние изменения отменены.",
+      "Отключение не отменяет ранее отправленные действия. Проверьте результат в Telegram.",
     disconnectCancelBtn: "Отмена",
     disconnectConfirmBtn: "Подтвердить отключение",
     disconnectBusyBtn: "Отключение…",
     disconnectSuccessTitle: "Привязка отключена",
     disconnectSuccessBody:
-      "Локальная привязка переведена в DISABLED; внешнее состояние честно сохранено как UNKNOWN.",
+      "Бот отключён в проекте. Состояние в Telegram неизвестно.",
     operationIdLabel: "ID операции",
     correlationIdLabel: "ID корреляции",
     sourceStateLabel: "Состояние исходной привязки",

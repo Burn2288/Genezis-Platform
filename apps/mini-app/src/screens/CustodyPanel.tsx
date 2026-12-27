@@ -1,3 +1,4 @@
+import { useSession } from "../state/sessionContext";
 import {
   useCallback,
   useEffect,
@@ -30,6 +31,7 @@ import {
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
 
 export interface CustodyPanelProps {
+  readonly openConnection?: () => void;
   readonly tenantId: string;
   readonly resourceId?: string | null;
   readonly controlEvidenceId?: string | null;
@@ -90,33 +92,33 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     title: "Хранение токена бота",
     subtitle:
       "Тестовый токен передаётся в защищённое хранилище и не возвращается в ответах.",
-    boundaryBadge: "ТОЛЬКО СИНТЕТИЧЕСКИЙ КОНТУР",
+    boundaryBadge: "Тестовый режим",
     boundaryTitle: "Реальные токены Telegram строго запрещены",
     boundaryBody:
-      "В контуре функционального тестирования принимаются только синтетические тестовые фикстуры DEV26 / DEV14. Формат реального токена Telegram будет отклонён сервером. Владение токеном бота никогда не подтверждает личность владельца.",
+      "Используйте только учебное значение из тестового набора. Оно не подтверждает права владельца.",
     writeOnlyNotice:
-      "Сырой токен немедленно очищается из поля формы при отправке и никогда не сохраняется в DOM, localStorage, sessionStorage, URL, ошибках, DTO статуса хранения или результатах проверки ресурса.",
-    formTitle: "Передать синтетический токен в Custody",
+      "Не отправляйте токены в чат или поддержку.",
+    formTitle: "Передать тестовый токен",
     resourceLabel: "Целевой ресурс проекта",
     noResourceNotice:
       "Сначала зарегистрируйте ресурс проекта, чтобы привязать квитанцию хранения к ресурсу.",
     purposeLabel: "Назначение учётных данных",
     purposeStage: "Подготовка привязки",
     purposeRotate: "Замена токена активного бота",
-    tokenLabel: "Синтетический токен (только запись)",
+    tokenLabel: "Тестовый токен",
     tokenPlaceholder: "synthetic-test-credential",
     tokenHint:
       "Поле маскировано и автоматически очищается при отправке независимо от результата.",
     submitBtn: "Сохранить в защищённом хранилище",
     submittingBtn: "Сохранение в хранилище…",
     stepUpRequiredHint:
-      "Завершите серверную проверку Step-Up выше, чтобы активировать отправку.",
+      "Сначала подтвердите действие.",
     storedSuccessTitle: "Квитанция хранения создана на сервере",
     storedSuccessBody:
       "Секрет запечатан на стороне сервера; поле ввода очищено. Ниже отображается только безопасная метаинформация квитанции.",
-    readbackTitle: "Статус сохранённых квитанций (безопасное чтение)",
+    readbackTitle: "Квитанции",
     readbackSubtitle:
-      "Сырые токены работают строго на запись и никогда не возвращаются API статуса хранения или проверки прав ресурса.",
+      "Квитанция подтверждает сохранение токена. Права бота проверяются отдельно.",
     refreshBtn: "Обновить статус",
     emptyTitle: "Квитанций хранения пока нет",
     emptyMessage:
@@ -237,6 +239,7 @@ function shouldResetStepUp(code: string): boolean {
  *   `CR-01.custody.status.v1`.
  */
 export function CustodyPanel({
+  openConnection,
   tenantId,
   resourceId = null,
   controlEvidenceId = null,
@@ -249,6 +252,10 @@ export function CustodyPanel({
   const { locale, formatUtcDateTime, translateErrorCode } = useI18n();
   const { announce } = useLiveAnnouncer();
   const copy = COPY[locale];
+  const { runtimeEnvironment } = useSession();
+  const synthetic = runtimeEnvironment === "synthetic";
+  const pilot = runtimeEnvironment === "pilot";
+  const ru = locale === "ru";
 
   const [loadPhase, setLoadPhase] = useState<LoadPhase>("LOADING");
   const [receipts, setReceipts] = useState<readonly CustodyReceiptStatusItem[]>([]);
@@ -358,7 +365,7 @@ export function CustodyPanel({
     // on submit regardless of validation, network, success, or error path.
     setToken("");
 
-    if (submitting || !stepUp || rawToken.length === 0 || !resolvedResourceId) {
+    if (!synthetic || submitting || !stepUp || rawToken.length === 0 || !resolvedResourceId) {
       return;
     }
 
@@ -468,6 +475,24 @@ export function CustodyPanel({
       data-testid="custody-panel"
       aria-labelledby="custody-panel-heading"
     >
+      {!synthetic ? (
+        <div className="card stack-sm" data-testid="custody-mode">
+          <h2 id="custody-panel-heading">
+            {pilot ? (ru ? "Подключение через Telegram" : "Telegram connection")
+              : (ru ? "Режим подключения не определён" : "Connection mode unavailable")}
+          </h2>
+          <p role="note">
+            {pilot ? (ru ? "В этом режиме бот подключается к Telegram. Передавайте токен только в мастере подключения. Не отправляйте его в чат или поддержку."
+              : "This mode connects to Telegram. Use only the connection wizard for your token. Never send it in chat or support.")
+              : (ru ? "Не вводите токен. Обновите данные проекта." : "Do not enter a token. Refresh the project.")}
+          </p>
+          {pilot && (openConnection
+            ? <button className="btn btn-primary" type="button" onClick={openConnection}>
+                {ru ? "Перейти к подключению" : "Open connection wizard"}
+              </button>
+            : <p>{ru ? "Откройте «Боты и группы» с правами владельца проекта." : "Open Bots and groups as the project owner."}</p>)}
+        </div>
+      ) : <>
       <div className="card stack-sm">
         <div className="row-between">
           <h2 id="custody-panel-heading" style={{ margin: 0, fontSize: "1.125rem" }}>
@@ -655,6 +680,7 @@ export function CustodyPanel({
           />
         )}
       </form>
+      </>}
 
       <div className="card stack-sm">
         <div className="row-between">
@@ -713,7 +739,7 @@ export function CustodyPanel({
                   data-testid={`custody-receipt-item-${receipt.custody_receipt_id}`}
                 >
                   <div className="row-between">
-                    <code className="mono-id">{receipt.custody_receipt_id}</code>
+                    <strong>{receipt.bot_identity}</strong>
                     <StatusBadge
                       tone={receiptTone(receipt)}
                       label={receiptBadgeLabel(receipt, copy)}
@@ -721,6 +747,10 @@ export function CustodyPanel({
                     />
                   </div>
 
+                  <p>{receipt.receipt_usable ? copy.usableYes : copy.usableNo} · {copy.expiresAtLabel} {formatUtcDateTime(receipt.expires_at)}</p>
+                  <details>
+                    <summary>{ru ? "Технические подробности" : "Technical details"}</summary>
+                    <code className="mono-id">{receipt.custody_receipt_id}</code>
                   <dl className="status-dl">
                     <div className="status-dl-row">
                       <dt>{copy.botIdentityLabel}</dt>
@@ -758,6 +788,7 @@ export function CustodyPanel({
                       <dd>{formatUtcDateTime(receipt.expires_at)}</dd>
                     </div>
                   </dl>
+                  </details>
                 </article>
               ))
             )}

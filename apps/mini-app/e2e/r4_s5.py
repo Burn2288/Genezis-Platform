@@ -295,6 +295,11 @@ def scenario(browser):
             click("← К правилам")
         get("group-rule-row").first.click()
         expect(get("rule-sentence")).to_contain_text("https://")
+        if focused:
+            tools = get("rule-open-history")
+            expect(tools).to_be_visible()
+            assert tools.bounding_box()["width"] > 240
+            shot("217-tools", tools)
         get("rule-open-history").click()
         old = get("rule-history-row-links-v1")
         old.locator("summary").filter(has_text="Сохранённая версия").click()

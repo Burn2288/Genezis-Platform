@@ -68,7 +68,7 @@ const operatorCopy: Record<
       lifecycle: "Управление ботом",
     },
     actions: {
-      custody: "Передать токен или проверить его сохранение",
+      custody: "Способ подключения и сохранённые квитанции",
       binding: "Подготовить или активировать привязку",
       lifecycle: "Заменить токен, перенести или отключить бота",
     },
@@ -319,6 +319,9 @@ export function SetupView({
 
       {activeTab === "custody" && tenantId && (
         <CustodyPanel
+          key={session.runtimeEnvironment ?? "unknown"}
+          openConnection={ftOwner && connection?.project === tenantId && connection?.community === communityId
+            ? connection.open : undefined}
           tenantId={tenantId}
           resourceId={preferredResource?.resource_id ?? null}
           controlEvidenceId={preferredResource?.evidence_id ?? null}

@@ -260,6 +260,7 @@ export function EntryGate({
 
       {!isSynthetic && !isTelegram && !loading && (
         <div className="card stack-sm" data-testid="telegram-open-notice" role="status">
+          <strong>{locale === "ru" ? "Обычный вход через Telegram" : "Standard Telegram sign-in"}</strong>
           <p style={{ margin: 0 }}>
             {locale === "ru"
               ? "Откройте @GenezisPlatformBot в Telegram и запустите Mini App."
@@ -292,9 +293,14 @@ export function EntryGate({
       {runtimeEnvironment === "pilot" && !nativeBootstrapSession && !nativeProjectSetup && (
         <div className="card stack-sm" data-testid="provider-bootstrap-entry">
           <h2 style={{ margin: 0, fontSize: "1rem" }}>
-            {locale === "ru" ? "Независимый вход первого владельца" : "Independent first-owner sign-in"}
+            {locale === "ru" ? "Служебный вход первого владельца" : "First owner setup · staff only"}
           </h2>
-          {!providerBootstrapAvailable && (
+          <p style={{ margin: 0 }}>
+              {locale === "ru"
+                ? "Только для первичной настройки платформы. Первому владельцу потребуется независимое подтверждение. Для обычного входа откройте Mini App в Telegram."
+                : "For initial platform setup only. The first owner needs independent confirmation. For regular sign-in, open the Mini App in Telegram."}
+            </p>
+            {!providerBootstrapAvailable && (
             <p role="status" style={{ margin: 0 }}>
               {locale === "ru" ? "Подтверждённый вход владельца пока недоступен." : "Verified owner sign-in is currently unavailable."}
             </p>
@@ -348,7 +354,7 @@ export function EntryGate({
 
       {runtimeEnvironment === "pilot" && subjectId && (
         <section className="card stack-sm" data-testid="first-owner-reviewer">
-          <h2>{locale === "ru" ? "Независимый проверяющий" : "Independent reviewer"}</h2>
+          <h2>{locale === "ru" ? "Служебное подтверждение · независимый проверяющий" : "Staff verification · independent reviewer"}</h2>
           <p>{locale === "ru" ? "Используйте отдельное окно с действительной сессией проверяющего. Сервер проверяет личность и право подтверждения." : "Use a separate window with the reviewer's current session. The server verifies identity and approval authority."}</p>
           <form className="stack-sm" onSubmit={(event) => {
             event.preventDefault();

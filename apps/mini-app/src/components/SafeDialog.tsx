@@ -164,6 +164,7 @@ export function SafeDialog({
           <h2
             id={titleId}
             style={{
+              flex: "1 1 0%",
               margin: 0,
               fontSize: "1.125rem",
               lineHeight: 1.35,
@@ -183,13 +184,16 @@ export function SafeDialog({
             style={{
               minWidth: "44px",
               minHeight: "44px",
-              flexShrink: 0,
+              flex: "0 0 44px",
+              width: "44px",
+              height: "44px",
+              boxSizing: "border-box",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
               fontWeight: 700,
               fontSize: "1.125rem",
-              padding: "0 12px",
+              padding: 0,
             }}
           >
             <span aria-hidden="true">×</span>

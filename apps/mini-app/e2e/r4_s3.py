@@ -168,6 +168,37 @@ def gallery(page):
     def snap(number):
         capture(page, number)
 
+    if os.getenv("R41_S3") == "1":
+        phase = "token"
+        go("workspace")
+        page.get_by_text("Боты и группы", exact=True).first.click()
+        page.get_by_text("Другие настройки", exact=True).click()
+        page.get_by_test_id("setup-tab-custody").click()
+        mode = page.get_by_test_id("custody-mode")
+        expect(mode).to_contain_text("Telegram")
+        expect(page.locator("input[type=password]")).to_have_count(0)
+        snap(125)
+        mode.get_by_role("button", name="Перейти к подключению").click()
+        field = page.locator('input[name="token"]')
+        expect(field).to_be_visible()
+        expect(page.get_by_text("Реальное подключение", exact=False)).to_be_visible()
+        expect(page.locator('a[href*="BotFather"]')).to_be_hidden()
+        snap(119)
+        page.locator("details").filter(has_text="BotFather").locator("summary").click()
+        expect(page.locator('a[href*="BotFather"]')).to_be_visible()
+        capture(page, 1191)
+    if os.getenv("R41_S3"):
+        phase = "active"
+        for tab, num in [("binding", 126), ("lifecycle", 127)]:
+            go("workspace")
+            page.get_by_text("Боты и группы", exact=True).first.click()
+            page.get_by_text("Другие настройки", exact=True).click()
+            page.get_by_test_id("setup-tab-" + tab).click()
+            expect(page.get_by_test_id(tab + "-panel")).to_be_visible()
+            page.wait_for_load_state("networkidle")
+            snap(num)
+        return
+
     go("create")
     page.locator("input[name=name]").fill("Лекторий")
     page.locator("textarea").fill("Встречи и лекции нашего клуба")

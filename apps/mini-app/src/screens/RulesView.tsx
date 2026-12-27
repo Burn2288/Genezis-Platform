@@ -1600,7 +1600,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   onRollback={handleRollback}
                   onDisable={id => changeLifecycle(false, id)}
                 />}
-                {pinned && activeRule && !secondary && <nav className="stack-xs" aria-label={ru ? "Действия с правилом" : "Rule tools"}>
+                {pinned && activeRule && !secondary && <div role="group" className="stack-xs" style={{display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:8}} aria-label={ru ? "Действия с правилом" : "Rule tools"}>
                   {(["history", "manage", "manual", "diagnostics"] as const).map(tool => {
                     if (tool === "manual" && !manualReady) return null;
                     if (tool === "manage" && (isOffline || !(publishReady || disableReady || rollbackReady))) return null;
@@ -1609,7 +1609,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                       {titles[tool]} →
                     </button>;
                   })}
-                </nav>}
+                </div>}
               </div>}
             </div>
           </div>
