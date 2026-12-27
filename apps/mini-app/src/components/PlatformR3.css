@@ -95,3 +95,11 @@
 .s2-admin [data-testid=plans-view] :is(header,.portal-card,.stack-sm,.stack-md,.stack-xs) {min-width:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .s2-admin [data-testid=plans-view] .r4-tabs button {flex:1 1 0;padding-inline:4px}
 .s2-admin [data-testid=plans-view] [aria-pressed=true] {background:var(--r3-accent);color:#0d1217}
+.s2-admin .s2-record {font-size:14px;color:var(--r3-muted)}
+.s2-admin .s2-record p {padding:8px;background:#0e1015;border-radius:8px}
+.s2-admin :is(.s2-record,.s2-search-panel) > summary {min-height:44px}
+.s2-admin .r4-tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.s2-admin .r4-tabs button[aria-pressed] {padding-inline:5px;font-size:14px}
+.s2-admin .r4-tabs button[aria-pressed=true] {background:var(--r3-accent);color:#0d1217}
+.s2-admin [role=alert] {display:block}
+.s2-admin .r4-section[hidden] {display:none}
