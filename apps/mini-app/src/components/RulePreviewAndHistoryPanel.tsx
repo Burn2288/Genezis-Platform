@@ -113,7 +113,7 @@ const COPY: Record<"ru" | "en", PreviewHistoryCopy> = {
     rollbackBtn: "Откатиться к v",
     rolledBackFromPrefix: "Откат с v",
     updatedByLabel: "Автор",
-    savedAtLabel: "Сохранено (UTC)",
+    savedAtLabel: "Сохранено (местное время)",
     auditHeading: "Журнал аудита правил",
     auditEmpty: "Записей аудита правил пока нет.",
   },
@@ -145,7 +145,7 @@ const COPY: Record<"ru" | "en", PreviewHistoryCopy> = {
     rollbackBtn: "Rollback to v",
     rolledBackFromPrefix: "Rolled back from v",
     updatedByLabel: "Updated by",
-    savedAtLabel: "Saved at (UTC)",
+    savedAtLabel: "Saved at (local time)",
     auditHeading: "Rule Editor Audit Log",
     auditEmpty: "No rule audit entries yet.",
   },
@@ -487,7 +487,7 @@ export function RulePreviewAndHistoryPanel({
                 <select className="select" data-testid="rollback-source" disabled={busy} value={target?.version ?? 0}
                   onChange={e => { onChangeStepUpProofId(""); selectRestore(Number(e.target.value)); }}>
                   <option value={0}>{locale === "ru" ? "Выберите версию" : "Select version"}</option>
-                  {rollbackTargets?.map(v => <option key={v.version} value={v.version}>v{v.version} · {v.saved_at}</option>)}
+                  {rollbackTargets?.map(v => <option key={v.version} value={v.version}>v{v.version} · {new Date(v.saved_at).toLocaleString(ru ? "ru-RU" : "en")}</option>)}
                 </select>
               </label>
               {target && <>
@@ -660,7 +660,7 @@ export function RulePreviewAndHistoryPanel({
                   </div>
 
                   <div className="text-xs text-muted" style={{ overflowWrap: "anywhere" }}>
-                    {copy.savedAtLabel}: {v.saved_at}
+                    {copy.savedAtLabel}: {new Date(v.saved_at).toLocaleString(ru ? "ru-RU" : "en")}
                     {technical(ru, { rule_id: activeRule.rule_id, updated_by: v.updated_by, state: v.state })}
                   </div>
 
@@ -735,7 +735,7 @@ export function RulePreviewAndHistoryPanel({
                   }}
                 >
                   <strong>{term(item.command_id, ru ? "Действие с правилом" : "Rule activity")} · {versionText} {item.version}</strong>
-                  <span className="text-muted">{item.at}</span>
+                  <span className="text-muted">{new Date(item.at).toLocaleString(ru ? "ru-RU" : "en")}</span>
                 </div>
                 <div>{term(item.outcome_state, ru ? "Результат в подробностях" : "See details for result")}</div>
                 {technical(ru, { command_id: item.command_id, rule_id: item.rule_id,
@@ -814,7 +814,7 @@ function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolea
         : "No matches for these versions in the available history."}</p> :
         <ol className="stack-xs">
           {rows.map((item, index) => <li key={index} data-testid="match-entry">
-            <strong>v{item.version}</strong> · <time dateTime={item.at}>{item.at}</time>
+            <strong>v{item.version}</strong> · <time dateTime={item.at}>{new Date(item.at).toLocaleString(ru ? "ru-RU" : "en")}</time>
             <div>{ru ? "Запланировано действий" : "Planned actions"} · {item.planned_actions}</div>
             <WarningOperations ru={ru} states={item.warning_operations} blockers={item.warning_blockers}
               count={published.find(v => v.version === item.version)?.spec.actions.filter(a => a.type === "warn").length ?? 0} />

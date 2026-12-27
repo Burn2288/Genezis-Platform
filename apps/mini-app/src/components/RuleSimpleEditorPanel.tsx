@@ -563,7 +563,7 @@ export function RuleSimpleEditorPanel({
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
           </details>
         ) : <>
-          {textFilter && <p className="text-xs">{ru
+          {textFilter && (!compact || individual) && <p className="text-xs">{ru
             ? "Совпадение с любым условием учитывает регистр. «Содержит» ищет и внутри слова. Добавьте свои варианты написания и исключения. Встроенного словаря нет."
             : "Matches any condition, case-sensitive. Contains also matches inside words. Supply your own spellings and exceptions. No built-in dictionary."}</p>}
           {count > 1 && <label className="field-group stack-xs">
@@ -584,7 +584,7 @@ export function RuleSimpleEditorPanel({
                 }} />
             </label>
             <small>{ru ? "Одно значение в строке. Регистр важен." : "One value per line. Case sensitive."}</small>
-            <button className="r4-secondary" type="button" onClick={() => expand(true)}>{ru ? "Настроить по отдельности" : "Edit separately"}</button>
+            <button className="r4-secondary btn btn-secondary" type="button" onClick={() => expand(true)}>{ru ? "Настроить по отдельности" : "Edit separately"}</button>
           </> : rows.slice(0, count).map(renderRow)}
           {invalidSimpleText(draftSpec) && <p role="alert">
             {ru ? "Проверьте текстовые условия (до 256 символов) и списки (1–32 строки до 128 символов без повторов и пустых строк). Для регулярного выражения предел 256 байт UTF-8."

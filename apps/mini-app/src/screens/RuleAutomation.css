@@ -37,3 +37,10 @@
 .rule-automation summary { cursor: pointer; padding-block: 12px; }
 .rule-automation fieldset { border: 0; margin: 0; padding: 0; }
 .rule-automation :is(.r4-form, .r4-card) { min-width: 0; overflow-wrap: anywhere; }
+.rules-workspace [hidden] { display: none; }
+.rule-automation .r4-form > label,
+.rule-automation .r4-form fieldset { display: grid; gap: 8px; }
+.rule-automation .r4-form fieldset label { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.rule-automation .r4-form input:not([type=checkbox]) { width: 100%; padding-inline: 12px; }
+.rule-automation .r4-tabs [aria-pressed=true] { color: var(--r3-accent, var(--accent-primary)); border-color: currentColor; }
+.rule-automation [data-r4-level] { padding-bottom: 16px; }

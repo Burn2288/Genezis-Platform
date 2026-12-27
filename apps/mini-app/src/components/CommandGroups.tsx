@@ -16,7 +16,8 @@ import type { PersonalProject } from "../api/ftProjects";
 import { commandListDenied, useCommandWatch } from "./useCommandWatch";
 import { useSession } from "../state/sessionContext";
 import { useI18n } from "../i18n";
-import { PersonalRuleEditor } from "../screens/RulesView";
+import { useHome } from "../state/homeContext";
+import { PersonalRuleEditor, PersonalRulePreparation } from "../screens/RulesView";
 import { PersonalModerationView } from "../screens/ModerationView";
 import { useDraft } from "./sessionDraft";
 
@@ -182,6 +183,15 @@ const actions = {
   delete: "Удаление",
 };
 const date = (n: number) => new Date(n * 1000).toLocaleString("ru-RU");
+// Match the shell's diagnostics grant and the server's tenant-owner check.
+export function useQueueAccess(project: string) {
+  const { homeContext, activeProject } = useHome();
+  const { operatorUI, authenticated, subjectId } = useSession();
+  return operatorUI && authenticated && homeContext?.subject_id === subjectId &&
+    homeContext?.diagnostics_permitted === true && activeProject?.project_id === project &&
+    activeProject.presentation_role === "OWNER" && activeProject.state === "ACTIVE";
+}
+
 function Editor({
   context,
   checkRights,
@@ -213,8 +223,7 @@ function Editor({
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
   const [screen, navigate] = useState<"list" | "form" | "history" | "diagnostics">("list");
-  const { operatorUI, authenticated, sessionOwner } = useSession();
-  const diagnostic = operatorUI && authenticated && sessionOwner && observable;
+  const diagnostic = useQueueAccess(target.project_id) && observable;
   const replyField = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (version) replyField.current?.focus();
@@ -312,9 +321,9 @@ function Editor({
   for (const entry of deliveries) totals[entry.status]++;
   return (
     <section className="stack-sm" data-r4-level={screen === "list" ? undefined : screen}>
-      {screen !== "list" && <button type="button" className="r4-back" data-r4-back disabled={locked}
+      {screen !== "list" && <button type="button" className="r4-back btn btn-secondary" data-r4-back disabled={locked}
         onClick={() => navigate("list")}>← К командам</button>}
-      <p className="r4-hint">{groupLabel} · Бот {bot}</p>
+      {screen !== "list" && <p className="r4-hint">{groupLabel} · Бот {bot}</p>}
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
         {(deniedOp === "list" || (deniedOp === "save" && draft)) && checkRights && (
@@ -328,7 +337,8 @@ function Editor({
           </div>
         )}
         {notice && <p role="status">{notice}</p>}
-      {!data && !busy && <button type="button" className="r4-secondary" onClick={() => void run({ op: "list" })}>Обновить команды и историю</button>}
+      {!data && !busy && <button type="button" className="r4-secondary btn btn-secondary" onClick={() => void run({ op: "list" })}>Обновить команды и историю</button>}
+      {screen === "diagnostics" && !diagnostic && <p role="alert">Доступ к диагностике не подтверждён.</p>}
       {screen === "diagnostics" && diagnostic && <section className="r4-card ft-command stack-sm">
         <h2>Диагностика очереди</h2>
         <strong>Обработка может отправить сообщение в Telegram.</strong>
@@ -367,7 +377,7 @@ function Editor({
             )}
           </>
         )}
-        <button disabled={locked} onClick={() => void run({ op: "list" })}>
+        <button className="btn btn-secondary" disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
         {observable && data && (
@@ -393,20 +403,20 @@ function Editor({
         </small>}
         <button type="button" className="r4-primary btn btn-primary" disabled={locked}
           onClick={() => navigate("form")}>{draft ? "Продолжить черновик" : "Создать команду"}</button>
-        <button type="button" className="r4-secondary" onClick={() => navigate("history")}>История доставки и изменений</button>
+        <button type="button" className="r4-secondary btn btn-secondary" onClick={() => navigate("history")}>История доставки и изменений</button>
         {data && !data.commands.length && (
           <p>Команд пока нет. Новую команду нужно включить после сохранения.</p>
         )}
         {data?.commands.map((r) => (
           <article className="r4-card stack-xs" key={triggerLabel(r.name)}>
-            <strong>{triggerLabel(r.name)}</strong> · {r.name.startsWith(keywordPrefix)
+            <div><strong>{triggerLabel(r.name)}</strong> · {r.name.startsWith(keywordPrefix)
               ? (r.enabled ? "Автоответ включён" : "Автоответ отключён")
-              : (r.enabled ? "Включена" : "Отключена")}
+              : (r.enabled ? "Включена" : "Отключена")}</div>
             <p className="ft-reply">{r.reply}</p>
             {!!r.buttons?.length && <p>Кнопки · {r.buttons.map(key =>
               options.includes(key) ? key : key + " (недоступна)").join(" · ")}</p>}
             <button
-              disabled={busy || !!draft}
+              className="btn btn-secondary" disabled={busy || !!draft}
               onClick={() => {
                 navigate("form");
                 write(
@@ -421,11 +431,11 @@ function Editor({
             >
               Изменить ответ
             </button>
-            <details>
+            <details onToggle={e => { if (!e.currentTarget.open && deleting === r.operation_id) confirmDelete(""); }}>
               <summary>Управление · версия {r.version}</summary>
               <div className="stack-sm">
             <button
-              disabled={locked || name === r.name}
+              className="btn btn-secondary" disabled={locked || name === r.name}
               onClick={() =>
                 void run(
                   {
@@ -458,10 +468,10 @@ function Editor({
             </details>
           </article>
         ))}
-        <button disabled={locked} onClick={() => void run({ op: "list" })}>
+        <button className="btn btn-secondary" disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
-        {diagnostic && <button className="r4-secondary" type="button" onClick={() => navigate("diagnostics")}>Диагностика очереди</button>}
+        {diagnostic && <button className="r4-secondary btn btn-secondary" type="button" onClick={() => navigate("diagnostics")}>Диагностика очереди</button>}
       </section>}
       {data && screen === "form" && (
         <form
@@ -504,7 +514,7 @@ function Editor({
           <label>
             {keyword ? "Ключевое слово" : "Команда"}
             <input
-              disabled={busy}
+              className="input" disabled={busy}
               readOnly={!!version}
               value={keyword ? name.slice(keywordPrefix.length) : name}
               placeholder={keyword ? "Привет" : "/help"}
@@ -598,7 +608,7 @@ function Editor({
             {greeting ? "Сохранить приветствие" : keyword ? "Сохранить автоответ" : "Сохранить команду"}
           </button>
           {draft && (
-            <button type="button" disabled={busy} onClick={() => { write(""); navigate("list"); }}>
+            <button type="button" disabled={busy} onClick={() => { if (window.confirm("Сбросить изменения черновика?")) { write(""); navigate("list"); } }}>
               Сбросить черновик
             </button>
           )}
@@ -679,9 +689,10 @@ function Editor({
 // The route only suggests a bot. Resolve its current binding from the authenticated project.
 export function RuleAutomation({ tenant, community, subject, initialBotId, ru, renderRules }: {
   tenant: string; community: string; subject: string; initialBotId?: string; ru: boolean;
-  renderRules: (resource: string, group: string, bot: string) => ReactNode;
+  renderRules: (resource: string, group: string, bot: string, dirty: { current: boolean }) => ReactNode;
 }) {
   const { sessionKey, subjectId, authenticated, operatorUI, loading } = useSession();
+  const { activeProject } = useHome();
   const allowed = !!sessionKey && !!subject && subjectId === subject && authenticated && operatorUI &&
     !!community && tenant.startsWith("ft-project-");
   const [groups, setGroups] = useState<Group[]>();
@@ -732,23 +743,27 @@ export function RuleAutomation({ tenant, community, subject, initialBotId, ru, r
             {groups.map(g => <option key={g.context} value={g.target.resource_id}>{g.label}</option>)}
           </select>
         </label>}
-      {group && <small>{ru ? "Исполнитель — бот выбранной группы" : "Executor — selected group’s bot"}
+      {group && <small>{ru ? "Бот " : "Bot "}{group.bot}
         {initialBotId !== undefined && (ru ? " · выбран в карточке бота" : " · selected on bot card")}</small>}
-      <button type="button" className="btn" disabled={loading || (!failed && !groups)}
+      <button type="button" className="btn btn-secondary" disabled={loading || (!failed && !groups)}
         onClick={() => { if (leave()) { fail(false); setGroups(undefined); reload(v => v + 1); } }}>
         {ru ? "Обновить группы" : "Refresh groups"}
       </button>
     </div>
     </div>
+    {groups?.length === 0 && !failed && initialBotId === undefined &&
+      activeProject?.project_id === tenant && activeProject.community_id === community &&
+      activeProject.presentation_role === "OWNER" && activeProject.state === "ACTIVE" &&
+      <PersonalRulePreparation projectId={tenant} projectName={activeProject.name} />}
     {group && sessionKey && <div key={group.context} className="stack-md">
       <div className="rule-tabs r4-tabs">
         {(["rules", "commands", "moderation"] as const).map((id, i) =>
-          <button type="button" className="btn" key={id} aria-pressed={panel === id} onClick={() => show(id)}>
+          <button type="button" className="btn btn-secondary" key={id} aria-pressed={panel === id} onClick={() => show(id)}>
             {(ru ? ["Правила", "Команды", "Модерация"] : ["Rules", "Commands", "Moderation"])[i]}
           </button>)}
       </div>
-      <div hidden={panel !== "rules"} onInput={() => { dirty.current = true; }}>
-        {renderRules(group.target.resource_id, group.label, group.bot)}
+      <div hidden={panel !== "rules"} >
+        {renderRules(group.target.resource_id, group.label, group.bot, dirty)}
       </div>
       {panel === "commands" && <>
         <Editor context={group.context} groupLabel={group.label} scope={sessionKey}

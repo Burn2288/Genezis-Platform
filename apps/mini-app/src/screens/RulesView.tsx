@@ -12,7 +12,7 @@
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
-import { RuleAutomation } from "../components/CommandGroups";
+import { RuleAutomation, useQueueAccess } from "../components/CommandGroups";
 import "./RuleAutomation.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
@@ -42,7 +42,6 @@ import {
   formatEvaluationLabel,
   formatRuleStateLabel,
 } from "../i18n/ruleEditorCopy";
-import { StatusBadge, type StatusTone } from "../components/StatusBadge";
 import {
   ErrorState,
   LoadingState,
@@ -113,19 +112,6 @@ function extractLatestSpec(
   return cloneRuleSpec(exact.spec);
 }
 
-function ruleStateTone(state: string): StatusTone {
-  switch (state) {
-    case "PUBLISHED":
-      return "ok";
-    case "DRAFT":
-      return "warn";
-    case "DISABLED":
-      return "danger";
-    default:
-      return "neutral";
-  }
-}
-
 // Mount only for the active personal project. A new actor/resource starts
 // a fresh editor and must obtain its own projection before any write.
 export function PersonalRuleEditor({ locale, projectId, resourceId, subjectId }: {
@@ -145,7 +131,7 @@ export function PersonalRulePreparation({ projectId, projectName }: {
   const { authenticated, operatorUI, loading, subjectId, sessionKey } = useSession();
   if (!authenticated || !operatorUI || loading || !subjectId || !sessionKey ||
       !projectId.startsWith("ft-project-") || !projectName.trim()) return null;
-  return <details className="at-box">
+  return <details className="r4-card">
     <summary style={{cursor: "pointer", paddingBlock: 12}}>{locale === "ru" ? "Подготовить правила" : "Prepare rules"}</summary>
     <RuleWorkspace key={JSON.stringify([sessionKey, subjectId, projectId])} localOnly
       activeTenantId={projectId} subjectId={subjectId} locale={locale} permittedActions={[]} />
@@ -158,7 +144,7 @@ export function RulesView(props: RulesViewProps) {
     return <RuleAutomation tenant={props.activeTenantId} community={props.communityId ?? ""}
       ru={props.locale === "ru"} subject={props.subjectId} initialBotId={props.initialBotId}
       key={JSON.stringify([sessionKey, props.subjectId, props.activeTenantId, props.communityId, props.initialBotId])}
-      renderRules={(id, group, bot) => <RuleWorkspace executor={{ group, bot }} {...props} key={id} personalResourceId={id} localOnly={false} />} />;
+      renderRules={(id, group, bot, dirty) => <RuleWorkspace executor={{ group, bot, dirty }} {...props} key={id} personalResourceId={id} localOnly={false} />} />;
   }
   return <RuleWorkspace {...props} localOnly={false} />;
 }
@@ -169,7 +155,7 @@ function groupAccessHint(ru: boolean) {
     : "Access denied. Select “Back to connection” → “Check permissions again”, then try again.";
 }
 
-function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: { group: string; bot: string } }) {
+function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: { group: string; bot: string; dirty: { current: boolean } } }) {
   const { localOnly } = props;
   const session = useSession();
   const { drafts, setDrafts } = usePreparedRules(props.activeTenantId);
@@ -222,7 +208,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [step, move] = useState(-1);
-  const editorStart = useRef<HTMLDivElement>(null);
+  const localEdit = useRef(false);
+  const edited = props.executor?.dirty ?? localEdit;
   const errorPanel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (pinned && error && !mutating) errorPanel.current?.scrollIntoView?.({ block: "center" });
@@ -432,6 +419,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
             targetRuleId === NEW_RULE_SENTINEL
               ? makeDefaultDraftSpec(activeTenantId, proj.resource_id)
               : extractLatestSpec(matchedRule, activeTenantId, proj.resource_id);
+          edited.current = false;
           setDraftSpec(nextSpec);
           setAdvancedJsonText(JSON.stringify(nextSpec, null, 2));
           setAdvancedJsonError(null);
@@ -516,15 +504,6 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
     return projection.rules.find((r) => r.rule_id === selectedRuleId) ?? null;
   }, [projection, selectedRuleId]);
 
-  const existingRuleForDraft = useMemo<RuleDetailWire | null>(() => {
-    if (!projection) {
-      return null;
-    }
-    const cleanId = draftSpec.ruleId.trim();
-    return projection.rules.find((r) => r.rule_id === cleanId) ?? null;
-  }, [projection, draftSpec.ruleId]);
-
-  const draftWriteMode: RuleWriteMode = existingRuleForDraft ? "UPDATE" : "CREATE";
   const isComplexPredicate = useMemo(
     () => computeIsComplexPredicate(draftSpec),
     [draftSpec],
@@ -550,7 +529,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
     activeRule.published_version === saved.version && saved.state === "PUBLISHED" &&
     saved.spec.enabled === true && saved.spec.trigger === "MESSAGE" &&
     saved.spec.actions.length === 1 && saved.spec.actions[0]?.type === "review";
-  const warningReady = !localOnly && pinned?.trim() && activeTenantId.startsWith("ft-project-") &&
+  const queueAccess = useQueueAccess(activeTenantId);
+  const warningReady = queueAccess && !localOnly && pinned?.trim() && activeTenantId.startsWith("ft-project-") &&
     phase === "READY" && canPublish && effectivePermitted.has("rule.read") &&
     activeRule?.resource_id === pinned && savedMatches && saved && previewTarget === saved &&
     saved.state === "PUBLISHED" && saved.spec.enabled && saved.spec.trigger === "MODERATION_FACT" &&
@@ -681,6 +661,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
   };
 
   const handleSimpleSpecChange = (next: RuleSpec) => {
+    edited.current = true;
     setPreviewOutcome(null);
     setFeedback(null);
     setDraftSpec(next);
@@ -689,6 +670,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
   };
 
   const handleAdvancedTextChange = (next: string) => {
+    edited.current = true;
     setPreviewOutcome(null);
     setFeedback(null);
     setAdvancedJsonText(next);
@@ -1079,10 +1061,13 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
       </li>)}</ul>}
       <button type="button" onClick={() => open(makeDefaultDraftSpec(activeTenantId, ""))}>
         {t("Новый черновик", "New draft")}</button>
+      <details open={editorMode === "ADVANCED"}>
+        <summary>{t("Дополнительно · JSON", "Advanced · JSON")}</summary>
       <div className="row-wrap" role="group" aria-label={copy.editorModeLabel}>
         <button type="button" aria-pressed={editorMode === "SIMPLE"} onClick={handleSwitchToSimple}>{copy.modeSimpleBtn}</button>
         <button type="button" aria-pressed={editorMode === "ADVANCED"} onClick={handleSwitchToAdvanced}>{copy.modeAdvancedBtn}</button>
       </div>
+      </details>
       {editor}
       {ready && candidate && <RuleSentence spec={candidate} locale={locale} />}
       <p role="status">{ready ? t("Структура проверена на устройстве. Сервер не оценивал правило.",
@@ -1113,7 +1098,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
     ["Where", "Event", "Conditions", "Action", "Review"];
   function openRule(id: string) {
     if (id !== selectedRuleId) {
-      if (!savedMatches && !window.confirm(ru ? "Открыть другое правило и заменить несохранённые изменения?" : "Discard changes and open another rule?")) return;
+      if (edited.current && !savedMatches && !window.confirm(ru ? "Открыть другое правило и заменить несохранённые изменения?" : "Discard changes and open another rule?")) return;
+      edited.current = false;
       handleSelectRule(id);
       setEditorMode("SIMPLE");
     }
@@ -1128,13 +1114,13 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
     >
       {/* Header */}
       {editing && <>
-        <button type="button" className="r4-back" data-r4-back disabled={mutating}
+        <button type="button" className="r4-back btn btn-secondary" data-r4-back disabled={mutating}
           onClick={() => move(step === 0 || step === 4 && activeRule ? -1 : step - 1)}>
           {step === 0 || step === 4 && activeRule ? (ru ? "← К правилам" : "← Rules") : (ru ? "← Назад" : "← Back")}
         </button>
         <h2>{stages[step]} · {step + 1}/5</h2>
         <div className="r4-tabs row-wrap">
-          {stages.map((title, index) => <button className="btn" type="button" key={title}
+          {stages.map((title, index) => <button className="btn btn-secondary" type="button" key={title}
             data-testid={"rule-step-" + index} disabled={mutating} aria-pressed={step === index}
             onClick={() => move(index)}>{title}</button>)}
         </div>
@@ -1169,7 +1155,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                 onClick={onGoModeration}
                 style={{ minHeight: "44px" }}
               >
-                {copy.goModerationBtn}
+                {pinned ? (ru ? "Модерация проекта" : "Project moderation") : copy.goModerationBtn}
               </button>
             )}
             <button
@@ -1181,7 +1167,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                 void loadWorkspace({
                   resourceId: activeResourceId,
                   preferredRuleId: selectedRuleId || undefined,
-                  syncDraftFromServer: true,
+                  syncDraftFromServer: !edited.current,
                 });
               }}
               style={{ minHeight: "44px" }}
@@ -1404,7 +1390,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
               </div>
             )}
 
-            <div ref={editorStart} className="stack-sm">
+            <div className="stack-sm">
               <div className="stack-sm" hidden={!!pinned && step !== 0}>
                 <PreparedRulePicker locale={locale} drafts={prepared} disabled={mutating}
                   onPick={spec => {
@@ -1417,6 +1403,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   }} />
               </div>
               {(!pinned || step > 0 && step < 4) && <>
+                {editorMode === "SIMPLE" && editor}
                 <details open={editorMode === "ADVANCED"}>
                   <summary>{ru ? "Дополнительно · JSON" : "Advanced · JSON"}</summary>
               <div
@@ -1456,7 +1443,6 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
               </div>
                   {editorMode === "ADVANCED" && editor}
                 </details>
-                {editorMode === "SIMPLE" && editor}
               </>}
               {editing && step < 4 && <button className="btn btn-primary r4-primary" type="button"
                 data-testid="rule-next" disabled={mutating} onClick={() => move(step + 1)}>
@@ -1511,7 +1497,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                     target={{ project_id: activeTenantId, resource_id: pinned, rule_id: activeRule.rule_id, rule_version: saved.version }}
                     ru={ru} disabled={mutating} />
                 )}
-                {warningReady && saved && session.sessionOwner && <details className="r4-card">
+                {warningReady && saved && <details className="r4-card">
                   <summary>{ru ? "Диагностика очереди" : "Queue diagnostics"}</summary>
                   <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
                     : "If permitted, the bot may send a real warning or reply to a queued command."}</p>
@@ -1521,7 +1507,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   </button>
                   {pollStatus && <p role="status">{pollMessage(pollStatus)}</p>}
                 </details>}
-                <RulePreviewAndHistoryPanel
+                {(!pinned || activeRule) && <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
                   draftVersion={previewTarget?.version ?? draftSpec.version}
@@ -1570,7 +1556,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   onPublish={id => changeLifecycle(true, id)}
                   onRollback={handleRollback}
                   onDisable={id => changeLifecycle(false, id)}
-                />
+                />}
               </div>}
             </div>
           </div>

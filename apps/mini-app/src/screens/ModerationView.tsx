@@ -849,7 +849,7 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = fa
       {result === "loading" ? (ru ? "Проверяем журнал…" : "Checking log…")
         : result === "unavailable" ? (ru ? "Статус операции недоступен." : "Operation status unavailable.")
         : result && <>
-          {outcome(result)} · {result.observed_at}
+          {outcome(result)} · {new Date(result.observed_at).toLocaleString(ru ? "ru-RU" : "en")}
         </>}
     </small>
   </div>;
@@ -920,7 +920,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const deadlineUtc = validUntil ? expiry.toISOString().replace(".000Z", "Z") : "";
   const record = data?.restrictions.find(item => item.id === reviewId);
   const localState = (state: string) => state === "LIFTED"
-    ? (ru ? "Снято в GENEZIS" : "Lifted in GENEZIS") : state;
+    ? (ru ? "Снято в GENEZIS" : "Lifted in GENEZIS") : state === "IN_FORCE" ? (ru ? "Действует в GENEZIS" : "Active in GENEZIS") : state;
   const liftId = record?.state === "LIFTED" && record.lift_operation_id !== record.apply_operation_id
     ? record.lift_operation_id : null;
   const effective = data?.effective.find(item => item.subject_id === record?.subject_id);
@@ -1082,11 +1082,11 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
   const detail = inspecting && !!(card || record || receipt);
   const localTime = (iso: string) => new Date(iso).toLocaleString(ru ? "ru-RU" : "en");
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}
-    data-r4-level={detail ? "violation" : undefined} data-testid="group-violations">
-    {detail && <button type="button" data-r4-back className="r4-back" disabled={busy}
-      onClick={() => { inspect(false); confirm(false); if (receipt || lifted || issue) {
+    data-r4-level={detail ? confirming ? "confirm" : "violation" : undefined} data-testid="group-violations">
+    {detail && <button type="button" data-r4-back className="r4-back btn btn-secondary" disabled={busy}
+      onClick={() => { if (confirming) { confirm(false); return; } inspect(false); if (receipt || lifted || issue) {
         resetForm(); select(""); choose(""); setData(null); reload(n => n + 1);
-      } }}>{ru ? "← К нарушениям" : "← Violations"}</button>}
+      } }}>{confirming ? (ru ? "← Изменить" : "← Edit") : (ru ? "← К нарушениям" : "← Violations")}</button>}
     {!detail && <>
     <div className="row-wrap">
       <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
@@ -1113,7 +1113,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
         <strong>{data.group.name} · {data.violations.length}</strong>
         {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
           : "No confirmed violations."}</p>}
-        {data.violations.map(item => <button key={item.signal_id} className="btn touch-target"
+        {data.violations.map(item => <button key={item.signal_id} className="btn btn-secondary touch-target"
           type="button" disabled={locked} aria-pressed={selected === item.signal_id} data-testid="violation-row"
           style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
           onClick={() => { inspect(true); if (selected !== item.signal_id) { resetForm(); select(item.signal_id); choose(""); } }}>
@@ -1137,7 +1137,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           </details>
           {!receipt && <>
           {causes.length ? <>
-            <label className="field-group stack-xs">
+            {!confirming && <label className="field-group stack-xs">
               {ru ? "Ограничение участника — основание" : "Member restriction — cause"}
               <select className="select" data-testid="violation-measure" value={choice}
                 disabled={locked || confirming} onChange={event => { resetForm(); choose(event.target.value); }}>
@@ -1146,8 +1146,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   {formatCauseLabel(cause, copy)}
                 </option>)}
               </select>
-            </label>
+            </label>}
             {cause && <>
+              {!confirming && <>
               <fieldset disabled={locked || confirming}>
                 <legend>{ru ? "Срок с момента выбора" : "Duration from selection"}</legend>
                 {[15, 60, 1440].map(minutes => (
@@ -1170,6 +1171,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               </label>
               {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
                 : "Enter 1–2048 characters without angle brackets."}</small>}
+              </>}
               {!locked && <p role="status">{ru
                 ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
                 : "Message, media and join restriction selected. No action taken."}</p>}
@@ -1178,12 +1180,12 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   disabled={!validReason || !validUntil} onClick={() => confirm(true)}>
                   {ru ? "Проверить перед применением" : "Review restriction"}
                 </button> : <>
-                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {ru ? "до" : "until"} {localTime(deadlineUtc)}
+                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {ru ? "до" : "until"} {localTime(expiry.toISOString())}
                     {" · "}{Math.max(0, Math.ceil((expiry.getTime() - Date.now()) / 60000))} {ru ? "мин." : "min"}</strong>
                   <strong>{reason}</strong>
                   <button type="button" className="btn btn-danger r4-danger" data-testid="measure-apply"
                     disabled={!validUntil} onClick={() => void apply()}>{ru ? "Подтвердить и применить" : "Confirm and apply"}</button>
-                  <button type="button" className="btn" onClick={() => confirm(false)}>{ru ? "Изменить" : "Edit"}</button>
+                  {!validUntil && <p role="alert">{ru ? "Срок истёк. Измените время." : "Select a later deadline."}</p>}
                 </>)}
               {busy && <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>}
             </>}
@@ -1211,19 +1213,21 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
         <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>
         {!data.restrictions.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
         {[...data.restrictions].reverse().map(item =>
-          <button key={item.id} type="button" className="btn touch-target" data-testid="restriction-row"
+          <button key={item.id} type="button" className="btn btn-secondary touch-target" data-testid="restriction-row"
             style={{ whiteSpace: "normal", textAlign: "start" }}
             aria-pressed={reviewId === item.id} disabled={busy || !!issue}
             onClick={() => { inspect(true); if (reviewId !== item.id) { resetForm(); select(""); choose(""); review(item.id); } }}>
-            {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {localState(item.state)} · {item.id} · {item.created_at}
+            {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {localState(item.state)} · {localTime(item.created_at)}
           </button>)}
         </>}
         {detail && record && <article className="card-subtle stack-sm" data-testid="restriction-review">
           <h3>{ru ? "Пересмотр ограничения" : "Restriction review"}</h3>
-          <strong>{record.subject_id} · {record.id} · v{record.version} · {localState(record.state)}</strong>
+          <strong>{data.group.name} · {record.subject_id} · {localState(record.state)}</strong>
           <p>{formatCauseLabel(record.cause, copy)} · {record.reason}</p>
-          <p>{record.created_at} — {record.expires_at ?? (ru ? "без срока" : "no expiry")}</p>
-          <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p>
+          <p>{localTime(record.created_at)} — {record.expires_at ? localTime(record.expires_at) : (ru ? "без срока" : "no expiry")}</p>
+          <details><summary>{ru ? "Данные ограничения" : "Restriction details"}</summary>
+          <p>{record.id} · v{record.version} · {record.resource_id} · {record.cause}</p>
+          <p>{ru ? "Операция применения" : "Apply operation"} · {record.apply_operation_id}</p></details>
           <RestrictionOperation key={record.apply_operation_id + record.version}
             tenantId={projectId} resourceId={resourceId} operationId={record.apply_operation_id} ru={ru} />
           {record.state === "LIFTED" && (liftId ? <>
@@ -1235,16 +1239,16 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           <section className="stack-xs" data-testid="member-history">
             <h4>{ru ? "История участника" : "Member history"} · {record.subject_id}</h4>
             <strong data-testid="active-count">{ru ? "Действуют одновременно" : "Active together"} · {effective ? activeIds.size : "—"}</strong>
-            {memberHistory.map(item => <button key={item.id} type="button" className="btn touch-target"
+            {memberHistory.map(item => <button key={item.id} type="button" className="btn btn-secondary touch-target"
               style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
               disabled={busy || !!issue || item.id === reviewId} aria-pressed={item.id === reviewId}
               data-testid="member-measure" onClick={() => { resetForm(); review(item.id); }}>
-              {formatCauseLabel(item.cause, copy)} · {item.id} · v{item.version} · {
+              {formatCauseLabel(item.cause, copy)} · {
                 activeIds.has(item.id) ? (ru ? "Действует" : "Active") :
                 item.state === "LIFTED" ? localState(item.state) :
                 effective && item.expires_at && Date.parse(item.expires_at) <= Date.parse(effective.evaluated_at)
                   ? (ru ? "Срок истёк" : "Expired") : (ru ? "Статус не подтверждён" : "Status unconfirmed")}
-              <br />{item.reason} · {item.created_at} — {item.expires_at ?? (ru ? "без срока" : "no expiry")}
+              <br />{item.reason} · {localTime(item.created_at)} — {item.expires_at ? localTime(item.expires_at) : (ru ? "без срока" : "no expiry")}
             </button>)}
           </section>
           {activeIds.has(record.id) && !lifted && !issue && !busy && (
@@ -1253,21 +1257,25 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               <p data-testid="appeal-guidance">{ru
                 ? "Обжаловать меру может сам участник. В этом проекте откройте «Поддержка» → «Обжаловать ограничение» и выберите меру, если она доступна."
                 : "Only the affected member can appeal. In this project, open Support → Appeal a restriction and select the measure if available."}
-                {" "}{record.resource_id} · {record.cause} · {record.created_at}</p>
+                </p>
           )}
+          <details><summary>{ru ? "Журнал и данные сверки" : "Audit and reconciliation"}</summary>
           {data.audit.filter(event => event.target_id === record.id && event.subject_id === record.subject_id)
             .map(event => <p className="text-xs" key={event.id}>
-              {event.at} · {event.actor_id} · {localState(event.outcome_state)}
+              {localTime(event.at)} · {event.actor_id} · {localState(event.outcome_state)}
             </p>)}
           {effective && <>
             <p>{ru ? "Действующие ограничения CR-08" : "Active CR-08 restrictions"} · {effective.active_restriction_ids.join(", ") || "—"}</p>
             <p>{ru ? "Внешнее наблюдение" : "External observation"} · {effective.external_readback_state}</p>
+          </>}
+          </details>
+          {effective && <>
             <p data-testid="moderation-readback">{effective.external_readback_state === "CONFIRMED"
               ? (ru ? "Зафиксирован отдельный внешний запрет." : "A separate external restriction was recorded.")
               : effective.external_readback_state === "ABSENT"
                 ? (ru ? "Внешний запрет не обнаружен." : "No external restriction observed.")
                 : (ru ? "Нет подтверждённых данных о внешнем запрете." : "No verified external restriction data.")}
-              {" "}{ru ? "Расчёт прав" : "Permissions evaluated"} · {effective.evaluated_at}
+              {effective.evaluated_at && <>{" "}{ru ? "Расчёт прав" : "Permissions evaluated"} · {localTime(effective.evaluated_at)}</>}
             </p>
             {effective.raise_rights_deferred && <p>{ru ? "Восстановление прав отложено." : "Restoration of rights deferred."}</p>}
           </>}
