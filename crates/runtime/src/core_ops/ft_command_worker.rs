@@ -514,12 +514,12 @@ where
             let own_join = msg["chat"]["id"].as_i64()==Some(chat) && msg["from"]["id"].as_u64()==Some(owner)
                 && msg["new_chat_members"].as_array().is_some_and(|v| v.len()==1 && v[0]["id"].as_u64()==Some(bot));
             if own_change || own_join { continue; }
-            if predecessors.len() >= 2 || !grant.earlier_call(item, owner) {
-                return Err(HELD);
+            if predecessors.len() >= 6 || !(grant.earlier_call(item, owner) || grant.setup_row(item, owner)) {
+                return Err("FT_ONCE_OTHER_UPDATE");
             }
             predecessors.push(item);
         }
-        found.ok_or(HELD)?
+        found.ok_or("FT_ONCE_NOT_FOUND")?
     } else { match head.as_slice() {
         [] => return Ok(Tick::Empty),
         [one] => one,

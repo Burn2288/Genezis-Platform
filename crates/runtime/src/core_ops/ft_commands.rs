@@ -856,6 +856,9 @@ pub(crate) struct Once {
     // Only the sender of this particular test message, never the authority
     // used to select the project, resolve credentials or verify the revision.
     sender_uid: Option<u64>,
+    // Optional operator pin for the v2 receipt followed by two old owner
+    // probes and the participant's join. These updates never receive an ACK.
+    setup_reply_id: Option<i64>,
     revision: String,
     message_id: i64,
     issued: i64,
@@ -1031,7 +1034,7 @@ mod tests {
     fn ft_once_v5_records_only_member_refusal() {
         let mut state = MfaState::default();
         let mut grant = Once { target: target_fixture(), actor: "subj-tg-11".into(),
-            sender_uid: Some(22), revision: "rev5".into(), message_id: 7, issued: 1, expires: 2 };
+            sender_uid: Some(22), setup_reply_id: None, revision: "rev5".into(), message_id: 7, issued: 1, expires: 2 };
         state.ft_commands.revisions.push(Revision {
             target: grant.target.clone(), actor: grant.actor.clone(), at: 1,
             operation_id: grant.revision.clone(), op: Op::Disable, name: "/ftcheck".into(),
@@ -1058,7 +1061,7 @@ mod tests {
     #[test]
     fn ft_once_sender_is_scoped_to_one_direct_message() {
         let mut grant = Once { target: target_fixture(), actor: "subj-tg-11".into(),
-            sender_uid: Some(22), revision: "rev".into(), message_id: 7, issued: 1, expires: 2 };
+            sender_uid: Some(22), setup_reply_id: None, revision: "rev".into(), message_id: 7, issued: 1, expires: 2 };
         let mut row = json!({"update_id": 3, "message": {"message_id": 7, "text": "/ftcheck",
             "chat": {"id": grant.target.chat_id, "type": "supergroup"},
             "from": {"id": 22, "is_bot": false}}});
