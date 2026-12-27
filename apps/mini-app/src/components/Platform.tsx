@@ -3,7 +3,7 @@ import "./PlatformR3.css";
 import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
 import { useHome } from "../state/homeContext";
-import { UserCardTestPlan } from "../screens/PlansView";
+import { PlansView, UserCardTestPlan } from "../screens/PlansView";
 import { fetchPortalProjection, replySupportTicket } from "../api/portal";
 import { cancelOperation, reconcileOperation } from "../api/entry";
 import { readDiagnostics } from "../api/management";
@@ -505,15 +505,15 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
   const [previous, remember] = useState<Section>("home");
   const [summary, review] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const origin = useRef<string | undefined>(undefined);
+  const origin = useRef(false);
   function openSection(next: Section) {
-    origin.current = next;
     navigate(next);
     if (next === "log") void load(true);
     if (next === "staff") void load(false);
   }
   const [plansOpen, showPlans] = useState(false);
   const [directory, showDirectory] = useState(false);
+  const [userPeriod, filterUsers] = useState<"active" | "new">();
   const writing = useRef(false);
   const [resources, showResources] = useState<"" | "GROUP" | "CHANNEL" | null>(null);
   const [days, setDays] = useState(7);
@@ -598,7 +598,8 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       loading(false);
     }
   }
-  function openDirectory() {
+  function openDirectory(period?: "active" | "new") {
+    filterUsers(period);
     showDirectory(true);
     if (owner) void load(false);
   }
@@ -613,7 +614,6 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
     remember(section);
     navigate("staff");
     review(false);
-    showDirectory(false);
     allow(undefined);
     policyFailed(false);
     select({ op, row, candidate });
@@ -718,22 +718,24 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       select(null);
       fail(message(e));
     } finally {
+      showDirectory(false);
       writing.current = false;
       loading(false);
     }
   }
   const root = section === "home" && !directory && !bots && !browse && !operations && resources === null && !edit && !plansOpen;
   useEffect(() => {
+    if (!root) origin.current = true;
     if (root && origin.current) {
       top.current?.scrollIntoView?.({ block: "start" });
-      origin.current = undefined;
+      origin.current = false;
     }
   }, [root]);
   const back = (to: Section = "home") => <button type="button" disabled={busy || older}
     onClick={() => { if (to === "staff" && history) void load(false); navigate(to); }}>← {ru ? "Назад" : "Back"}</button>;
   if (root) {
     const links: [string, string, string, () => void, boolean][] = [
-      ["team", ru ? "Пользователи" : "Users", ru ? "Клиенты, проекты и обращения" : "Customers, projects and tickets", openDirectory, registry],
+      ["team", ru ? "Пользователи" : "Users", ru ? "Клиенты, проекты и обращения" : "Customers, projects and tickets", () => openDirectory(), registry],
       ["box", ru ? "Проекты" : "Projects", ru ? "Владельцы и подключённые ресурсы" : "Owners and connected resources", () => showBrowse(true), registry],
       ["bot", ru ? "Боты и группы" : "Bots and groups", ru ? "Подключения и права ботов" : "Connections and bot permissions", () => openSection("connections"), registry],
       ["shield", ru ? "Администраторы" : "Administrators", ru ? "Сотрудники платформы и их права" : "Platform staff and permissions", () => openSection("staff"), registry],
@@ -755,7 +757,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       {registry && !term && <Overview audit={audit} days={days} setDays={setDays}
         openBots={() => showBots(true)} openResources={showResources}
         users={openDirectory} projects={() => showBrowse(true)}
-        staff={() => openSection("staff")} operations={() => showOperations(true)}
+        staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("support") : undefined} />}
       <div className="s2-links">{matches.map(([icon,title,detail,onClick]) =>
         <R3Row key={icon} icon={icon} title={title} detail={detail} onClick={onClick} />)}</div>
@@ -777,7 +779,12 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
   if (registry && section === "settings" && !plansOpen)
     return <>{back()}<R3Title title={ru ? "Настройки платформы" : "Platform settings"}
       help={ru ? "Настройки действуют на всю платформу. Изменения доступны владельцу." : "Platform-wide settings. Only the owner can edit them."} />
-      <PlatformSettings subject={context.subject_id} owner={owner} locale={locale} plans={owner ? () => showPlans(true) : undefined} />
+      <PlatformSettings related={(kind, project, id) => {
+        if (kind === "ticket_history" && context.support_available === true)
+          return <Related audit={audit} target={{ kind: "ticket", project, id }} />;
+        return kind === "failed_operations" && audit
+          ? <Related audit target={{ kind: "operation", project, id }} /> : null;
+      }} subject={context.subject_id} owner={owner} locale={locale} plans={owner ? () => showPlans(true) : undefined} />
     </>;
   if (owner && plansOpen && !edit) {
     if (directory) return <Directory plansFirst audit={audit}
@@ -787,16 +794,18 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       <button type="button" className="at-link" onClick={() => showPlans(false)}>
         {t("← Назад")}
       </button>
-      <h1>{t("Тарифы и ограничения")}</h1>
+      <R3Title title={t("Тарифы и ограничения")} help={ru
+        ? "Тарифы проекта доступны по его правам. Для клиента выберите владельца проекта."
+        : "Project permissions govern plan access. Choose the project owner for customer usage."} />
+      <ActiveProjectPlans actor={context.subject_id} />
       <div className="at-box stack-sm">
         <h2>{locale === "ru" ? "Проекты клиента" : "Customer projects"}</h2>
         <p>{locale === "ru"
           ? "Выберите клиента, чтобы увидеть тариф, расход и лимиты каждого его действующего проекта."
           : "Select a customer to see the plan, usage and limits for each active project they own."}</p>
-        <button type="button" disabled={busy || older || !!error} onClick={() => showDirectory(true)}>
+        <button type="button" disabled={busy || older} onClick={() => showDirectory(true)}>
           {t("Найти клиента")}
         </button>
-        {error && <p role="alert">{t(error)}</p>}
       </div>
       {/^subj-tg-[1-9][0-9]{0,19}$/.test(context.subject_id) && (
         <div className="at-box stack-sm">
@@ -807,15 +816,16 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       <div className="at-box stack-sm">
         <h2>{locale === "ru" ? "Ограничения по умолчанию" : "Default limits"}</h2>
         <p>{locale === "ru"
-          ? "Откройте «Настройки платформы» и найдите «Ограничения по умолчанию». Действует меньший из лимитов платформы и тарифа."
-          : "Open Platform settings and find Default limits. The lower of the platform and plan limits applies."}</p>
-        <button onClick={() => showPlans(false)}>{ru ? "К настройкам" : "Go to settings"}</button>
+          ? "В настройках платформы выберите «Лимиты». Действует меньший из лимитов платформы и тарифа."
+          : "Choose Limits in Platform settings. The lower of the platform and plan limits applies."}</p>
+
       </div>
     </section>;
   }
-  if (registry && directory)
-    return (
+  const directoryView = registry && directory && (
+    <div key="directory" hidden={!!edit} className="s2-directory">
       <Directory
+        period={userPeriod} days={days}
         manageAccess={owner ? context.subject_id : undefined}
         support={context.support_available === true}
         audit={audit}
@@ -829,7 +839,9 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
         canGrant={(u) => !busy && !error && owner && eligible(u)}
         grant={(u) => start("grant", undefined, u)}
       />
-    );
+    </div>
+  );
+  if (directoryView && !edit) return <>{directoryView}</>;
   if (registry && resources !== null)
     return <ResourceRegistry initialKind={resources} audit={audit} back={() => { showResources(null); }} />;
   if (registry && audit && operations)
@@ -847,6 +859,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
     );
   return (
     <>
+      {directoryView}
       {!edit && (!history || error || busy) && back()}
       {notice && <p role="status">{t(notice)}</p>}
       {error ? (
@@ -1023,7 +1036,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
             ? "Только владелец платформы может назначать администраторов, менять их права и отзывать доступ."
             : "Only the platform owner can appoint administrators, change their permissions or revoke access."}</p>}
           {owner && (
-            <button className="r3-primary" onClick={() => showDirectory(true)}>
+            <button className="r3-primary" onClick={() => { filterUsers(undefined); showDirectory(true); }}>
               {t("Назначить администратора")}
             </button>
           )}
@@ -1048,6 +1061,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
           )}
           {visibleAdmins.map((a) => (
             <section className="at-box" key={a.subject_id}>
+              <Related audit={audit} target={{ kind: "user", id: a.subject_id, label: "Карточка пользователя" }} />
               <strong>{a.subject_id}</strong>
               <p>{t(states[a.status])}</p>
               <p>
@@ -1307,6 +1321,7 @@ function BotRegistry({ audit, back, linked, nested }: { nested?: boolean; audit:
             {!linked && <button onClick={() => filter(b.bot_id)}>{t("Все доступные привязки этого бота")}</button>}
             <p>{t("Ресурс —")} {b.resource_id}</p>
             <Related audit={audit} target={{ kind: "project", id: b.project_id }} />
+            <Related audit={audit} target={{ kind: "project", id: b.project_id, timeline: true }} />
             <Related audit={audit} target={{ kind: "resource", id: b.resource_id, project: b.project_id }} />
             <p>{t("Версия записи —")} {b.version}</p>
             <small>{t("Статус в системе не подтверждает доступность бота.")}</small>
@@ -1332,10 +1347,11 @@ function BotRegistry({ audit, back, linked, nested }: { nested?: boolean; audit:
   );
 }
 
-function ResourceFacts({ item }: { item: Item }) {
+function ResourceFacts({ item, audit }: { item: Item; audit: boolean }) {
   const { t } = usePlatformText();
   const facts = item.facts;
   const entry = facts?.entry;
+  const link = facts?.bot;
   const unknown = t("нет данных");
   const label = (key?: string) =>
     typeof key === "string" && Object.hasOwn(resourceLabels, key)
@@ -1351,6 +1367,10 @@ function ResourceFacts({ item }: { item: Item }) {
     <>
       <p>{t("Ресурс —")} {label(item.resource_type)} · {item.resource_id}</p>
       <p>{t("Статус привязки бота —")} {label(facts?.binding)}</p>
+      {link && link.project_id === item.project_id && link.resource_id === item.resource_id &&
+        link.status === facts?.binding && (link.status === "ACTIVE" || link.status === "STAGED") &&
+        typeof link.binding_id === "string" && link.binding_id &&
+        <Related audit={audit} target={{ kind: "bot", bot: link }} />}
       {item.resource_id && <PlatformOp key={JSON.stringify([item.project_id, item.resource_id])} project={item.project_id} resource={item.resource_id} />}
       <p>{t("Политика входа —")} {entry
         ? <>{label(entry.mode)} · {label(entry.state)}</> : unknown}</p>
@@ -1362,7 +1382,7 @@ function ResourceFacts({ item }: { item: Item }) {
   );
 }
 
-function ProjectTeam({ project }: { project: Item }) {
+function ProjectTeam({ project, audit }: { project: Item; audit: boolean }) {
   const { t } = usePlatformText();
   const [offset, go] = useState<number | null>(null);
   const [page, setPage] = useState<TeamPage>();
@@ -1406,7 +1426,10 @@ function ProjectTeam({ project }: { project: Item }) {
       {offset !== null && !page && !error && <p role="status">{t("Загружаем…")}</p>}
       {page && <>
         {!page.items.length && <p>{t("Действующих участников нет.")}</p>}
-        {page.items.map((m) => <p key={m.subject_id}>{m.subject_id} · {t(roles[m.role])}</p>)}
+        {page.items.map((m) => <article key={m.subject_id}>
+          <span>{m.subject_id} · {t(roles[m.role])}</span>
+          <Related audit={audit} target={{ kind: "user", id: m.subject_id, label: "Карточка пользователя" }} />
+        </article>)}
         {page.offset > 0 && <button onClick={() => open(page.offset - 25)}>{t("Предыдущая страница")}</button>}
         {page.next_offset !== null && <button onClick={() => open(page.next_offset)}>{t("Следующая страница")}</button>}
       </>}
@@ -1648,6 +1671,7 @@ function Operations({ back }: { back: () => void }) {
 }
 
 type Destination =
+  | { kind: "ticket"; project: string; id: string }
   | { kind: "operation"; id: string; project: string; changed?: (row: OperationRow) => void }
   | { kind: "project"; id: string; timeline?: boolean }
   | { kind: "resource"; project: string; id: string; group?: boolean }
@@ -1657,12 +1681,12 @@ type Destination =
 
 // Keep the source mounted. Only identifiers cross into a new authorization check.
 function Related({ target, audit }: { target: Destination; audit: boolean }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState<Destination>();
   if (target.kind === "user" && !/^subj-tg-[1-9][0-9]{0,19}$/.test(target.id)) return null;
   if (!audit && (target.kind === "event" || target.kind === "operation" || (target.kind === "project" && target.timeline))) return null;
-  const label = t(target.kind === "operation" ? "Открыть операцию" : target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
+  const label = target.kind === "ticket" ? (locale === "ru" ? "Открыть обращение" : "Open ticket") : t(target.kind === "operation" ? "Открыть операцию" : target.kind === "user" ? target.label : target.kind === "bot" ? "Открыть карточку бота"
     : target.kind === "resource" ? (target.group ? "Открыть группу" : "Открыть ресурс")
     : target.kind === "project" ? (target.timeline ? "Журнал проекта" : "Открыть проект") : "Карточка события");
   return <>
@@ -1679,12 +1703,20 @@ function Related({ target, audit }: { target: Destination; audit: boolean }) {
 }
 
 function DestinationCard({ target, audit, back }: { target: Destination; audit: boolean; back: () => void }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
+  const { subjectId } = useSession();
   const [card, set] = useState<React.ReactNode>();
   const [error, fail] = useState<TextKey>();
   useEffect(() => {
     let current = true;
     async function read() {
+      if (target.kind === "ticket") {
+        const context = await request<Context>("context");
+        if (!subjectId || context.subject_id !== subjectId || !validRights(context.rights) ||
+            !context.rights.includes("registry.read") || context.support_available !== true) return;
+        return <PlatformSupport locale={locale} back={back} subjectId={subjectId}
+          initial={{ tenant_id: target.project, ticket_id: target.id }} />;
+      }
       if (target.kind === "operation") {
         if (!audit) return;
         const row = await readOperation(target.id, target.project);
@@ -1713,7 +1745,7 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
         const user = data.items[0];
         if (data.total !== 1 || data.items.length !== 1 || !validUser(user) || user.subject_id !== target.id) return;
         const context = await request<Context>("context");
-        if (!validRights(context.rights) || !context.rights.includes("registry.read")) return;
+        if (!subjectId || context.subject_id !== subjectId || !validRights(context.rights) || !context.rights.includes("registry.read")) return;
         return <Directory initial={user} audit={audit && context.rights.includes("audit.read")}
           support={context.support_available === true} back={back} />;
       }
@@ -1724,22 +1756,19 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
       if (data.total !== 1 || data.items.length !== 1 || row.resource_id !== target.id ||
           row.project_id !== target.project || typeof row.name !== "string" ||
           !(row.resource_type === "GROUP" || (!target.group && row.resource_type === "CHANNEL"))) return;
-      const bot = row.facts?.bot;
       return <>
         <button onClick={back}>{t("← Назад")}</button>
         <h2>{row.name}</h2>
-        <ResourceFacts item={row} />
+        <ResourceFacts audit={audit} item={row} />
         <Related audit={audit} target={{ kind: "project", id: row.project_id }} />
-        {bot && bot.project_id === row.project_id && bot.resource_id === row.resource_id &&
-          bot.status === row.facts?.binding && (bot.status === "ACTIVE" || bot.status === "STAGED") &&
-          <Related audit={audit} target={{ kind: "bot", bot }} />}
+        <Related audit={audit} target={{ kind: "project", id: row.project_id, timeline: true }} />
       </>;
     }
     read().then((result) => {
       if (current) result ? set(result) : fail("Объект недоступен.");
     }).catch((err) => { if (current) fail(message(err)); });
     return () => { current = false; };
-  }, [target, audit]);
+  }, [target, audit, subjectId, locale]);
   return card ?? <>
     <button onClick={back}>{t("← Назад")}</button>
     {error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем…")}</p>}
@@ -1751,11 +1780,11 @@ function ResourceRegistry({ audit, back, initialKind }: {
   back: () => void;
   initialKind: string;
 }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
+  const [term, search] = useState("");
   const [query, setQuery] = useState({ kind: initialKind, offset: 0 });
   const [page, setPage] = useState<Page<RegistryResource>>();
   const [error, fail] = useState<TextKey | "">("");
-  const [bot, setBot] = useState<BotRow>();
   const [project, setProject] = useState<Item>();
   const [busy, wait] = useState(false);
   function load(kind: string, offset = 0) {
@@ -1764,7 +1793,6 @@ function ResourceRegistry({ audit, back, initialKind }: {
     setQuery({ kind, offset });
   }
   function resume() {
-    setBot(undefined);
     setProject(undefined);
     load(query.kind, query.offset);
   }
@@ -1802,11 +1830,17 @@ function ResourceRegistry({ audit, back, initialKind }: {
       wait(false);
     }
   }
-  if (bot) return <BotRegistry linked={bot} audit={audit} back={resume} />;
+  const needle = term.trim().toLocaleLowerCase();
+  const visible = page?.items.filter(row => [row.name, row.project_name, row.resource_id,
+    row.project_id, row.facts?.bot?.bot_id].some(value => typeof value === "string" &&
+      value.toLocaleLowerCase().includes(needle)));
   if (project) return <Browse initial={project} audit={audit} back={resume} />;
   return <>
     <button className="at-link" onClick={back}>{t("← Назад")}</button>
-    <R3Title title={t("Группы и каналы")} help={t("Сохранённый результат проверки —") + " " + t("Статус в системе не подтверждает доступность бота.")} />
+    <R3Title title={t("Группы и каналы")} help={locale === "ru" ? "Права показаны на момент последней проверки. Откройте привязку, чтобы увидеть историю." : "Permissions reflect the last check. Open the binding for its history."} />
+    <label>{locale === "ru" ? "Поиск на странице по группе, проекту или ID бота" : "Find group, project or bot ID on this page"}
+      <input type="search" value={term} maxLength={128} onChange={e => search(e.target.value)} />
+    </label>
     <label>{t("Тип ресурса")}
       <select disabled={busy} value={query.kind} onChange={(e) => load(e.target.value)}>
         <option value="">{t("Все типы")}</option>
@@ -1816,18 +1850,14 @@ function ResourceRegistry({ audit, back, initialKind }: {
     </label>
     {error ? <p role="alert">{t(error)}</p> : (!page || busy) && <p role="status">{t("Загружаем…")}</p>}
     {page?.total === 0 && <p>{t("Записей нет")}</p>}
-    {page?.items.map((row) => {
-      const link = row.facts?.bot;
+    {needle && visible && <p role="status">{locale === "ru" ? "На странице" : "On this page"} · {visible.length}</p>}
+    {visible?.map((row) => {
       return <article className="at-box" key={row.resource_id}>
         <strong>{row.name}</strong>
         <p>{t("Проект —")} {row.project_name}</p>
-        <ResourceFacts item={row} />
+        <ResourceFacts audit={audit} item={row} />
+        <Related audit={audit} target={{ kind: "project", id: row.project_id, timeline: true }} />
         <button disabled={busy} onClick={() => openProject(row.project_id)}>{t("Открыть проект")}</button>
-        {link && link.project_id === row.project_id && link.resource_id === row.resource_id &&
-          link.status === row.facts?.binding && (link.status === "ACTIVE" || link.status === "STAGED") &&
-          typeof link.binding_id === "string" && link.binding_id && (
-            <button disabled={busy} onClick={() => setBot(link)}>{t("Открыть карточку бота")}</button>
-          )}
       </article>;
     })}
     {query.offset > 0 && <button disabled={busy} onClick={() => load(query.kind, query.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -1851,7 +1881,7 @@ function Browse({
   timeline?: boolean;
   nested?: boolean;
 }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
   const [project, setProject] = useState<Item | null>(null);
   const [mode, setMode] = useState<BrowseMode>("projects");
   const [page, setPage] = useState<Page | null>(null);
@@ -1990,10 +2020,9 @@ function Browse({
             ? t("К карточке пользователя")
             : t("Назад")}
       </button>
-      <h1>
-        {project?.name ??
-          (owner ? t("Проекты пользователя") : t("Проекты платформы"))}
-      </h1>
+      <R3Title title={project?.name ?? (owner ? t("Проекты пользователя") : t("Проекты платформы"))}
+        help={locale === "ru" ? "Откройте проект для просмотра команды и подключений. Журнал доступен с правом аудита."
+          : "Open a project for team and connection details. History requires audit access."} />
       {owner && !project && <p>{t("Владелец —")} {owner}</p>}
       {project && (
         <section className="at-box">
@@ -2008,7 +2037,7 @@ function Browse({
           {project.owner_subject_id && <Related audit={audit} target={{
             kind: "user", id: project.owner_subject_id, label: "Открыть владельца",
           }} />}
-          <ProjectTeam project={project} />
+          <ProjectTeam project={project} audit={audit} />
         </section>
       )}
       {project && (
@@ -2096,7 +2125,7 @@ function Browse({
                 {i.event_id && <Related audit={audit} target={{ kind: "operation", id: i.event_id, project: i.project_id }} />}
                 {i.resource_id && <p>{t("Ресурс —")} {i.resource_id}</p>}
               </>}
-              {mode === "resources" && <ResourceFacts item={i} />}
+              {mode === "resources" && <ResourceFacts audit={audit} item={i} />}
               {mode !== "projects" && i.resource_id && <Related audit={audit}
                 target={{ kind: "resource", project: i.project_id, id: i.resource_id }} />}
               {i.created_at !== null ? (
@@ -2168,9 +2197,9 @@ type OverviewCounts = Counts & {
 };
 
 function Overview({ audit, days, setDays, openBots, openResources, users, projects, staff, operations, support }: {
-  users: () => void;
+  users: (period?: "active" | "new") => void;
   projects: () => void;
-  staff: () => void;
+  staff: (status: string) => void;
   operations: () => void;
   support?: () => void;
   audit: boolean;
@@ -2218,7 +2247,7 @@ function Overview({ audit, days, setDays, openBots, openResources, users, projec
   function metric(title: string, value: string, open?: () => void) {
     const text = <><small>{title}</small><strong>{value}</strong></>;
     return open && value !== t("нет данных")
-      ? <button key={title} className="s2-stat" onClick={open}>{text}</button>
+      ? <button key={title} className="s2-stat" onClick={() => open()}>{text}</button>
       : <div key={title} className="s2-stat">{text}</div>;
   }
   return <section className="s2-box">
@@ -2230,17 +2259,25 @@ function Overview({ audit, days, setDays, openBots, openResources, users, projec
     </div>
     {snapshot ? <>
       <div className="s2-stats" aria-live="polite">
-        {metric(t("Активные пользователи"), periodCount("active_users"), users)}
-        {metric(t("Новые пользователи"), periodCount("new_users"), users)}
+        {metric(t("Активные пользователи"), periodCount("active_users"), () => users("active"))}
+        {metric(t("Новые пользователи"), periodCount("new_users"), () => users("new"))}
         {metric(t("Известные участники"), registryCount("known_members"), projects)}
         {metric(t("Открытые обращения"), registryCount("open_tickets"), support)}
       </div>
+      {snapshot.counts.verified_users > 0 && periodCount("active_users") !== t("нет данных") &&
+        periodCount("new_users") !== t("нет данных") &&
+        <div className="s2-chart">
+          {(["active_users","new_users"] as const).map(k => <label key={k}>
+            {t(k === "active_users" ? "Активные пользователи" : "Новые пользователи")} · {periodCount(k)} / {snapshot.counts.verified_users}
+            <progress max={snapshot.counts.verified_users} value={snapshot.counts[k]!} />
+          </label>)}
+        </div>}
       <small>{locale === "ru" ? "Период относится к активности и регистрации. Остальные показатели на момент обновления."
         : "The period applies to activity and signups. Other totals reflect the last refresh."}</small>
       <details><summary>{t("Текущие показатели")}</summary>
         <div className="s2-stats">
           {countKeys.map(k => metric(t(metrics[k]), snapshot.counts[k].toLocaleString(locale),
-            k === "verified_users" ? users : k.endsWith("_admins") ? staff :
+            k === "verified_users" ? users : k.endsWith("_admins") ? () => staff(k.split("_")[0]) :
             k === "resources" ? () => openResources("") : k === "operations" ? (audit ? operations : undefined) : projects))}
           {metric(t("Боты"), registryCount("bots"), openBots)}
           {metric(t("Привязки"), registryCount("bot_bindings"), openBots)}
@@ -2351,6 +2388,33 @@ type PlanPage = {
 
 // The directory identifies the owner. Only the actor's live portal projection
 // can authorize plan management for the selected project.
+function ActiveProjectPlans({ actor }: { actor: string }) {
+  const { locale } = usePlatformText();
+  const home = useHome();
+  const session = useSession();
+  const project = home.activeProject;
+  const ru = locale === "ru";
+  if (!session.authenticated || !session.operatorUI || actor !== session.subjectId ||
+      home.viewState !== "READY" || home.isOffline || home.lastError ||
+      home.homeContext?.subject_id !== actor || project?.state !== "ACTIVE" ||
+      project.project_id !== home.activeProjectId || project.project_id !== home.homeContext.active_project_id)
+    return <p>{ru ? "Для сравнения тарифов выберите доступный проект в личном пространстве."
+      : "Select an available project in your personal workspace to compare plans."}</p>;
+  return <ProjectPlanPanel key={project.project_id} project={project.project_id} actor={actor} />;
+}
+
+function ProjectPlanPanel({ project, actor }: { project: string; actor: string }) {
+  const { locale } = usePlatformText();
+  const [expanded, expand] = useState(false);
+  return <section className="s2-box">
+    <strong>{locale === "ru" ? "Активный проект" : "Active project"} · {project}</strong>
+    <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+      {locale === "ru" ? "Сравнение тарифов и квоты" : "Compare plans and quotas"}
+    </button>
+    {expanded && <PlansView locale={locale} activeTenantId={project} subjectId={actor} permittedActions={[]} />}
+  </section>;
+}
+
 function CardPlanAccess({ actor, subject, project, fixture }: {
   actor: string; subject: string; project: string; fixture: string;
 }) {
@@ -2569,6 +2633,7 @@ function TicketHistory({ subject }: { subject: string }) {
             <strong>{item.title}</strong>
             <p>{item.project} · {item.id} · {t(ticketStates[item.state])}</p>
             {timestamp(item.updated) && <DateLabel seconds={item.updated} />}
+            <Related audit={false} target={{ kind: "ticket", project: item.project, id: item.id }} />
             <TicketNotes subject={subject} item={item} />
           </article>
         ))}
@@ -2721,6 +2786,7 @@ function UserAccess({ subject }: { subject: string }) {
 }
 
 function Directory({
+  period, days = 7,
   plansFirst = false,
   manageAccess,
   initial,
@@ -2735,6 +2801,8 @@ function Directory({
   back: () => void;
   audit: boolean;
   plansFirst?: boolean;
+  period?: "active" | "new";
+  days?: number;
   manageAccess?: string;
   initial?: VerifiedUser;
   support: boolean;
@@ -2755,6 +2823,7 @@ function Directory({
   const [projects, showProjects] = useState(false);
   const [roleFilter, filterRole] = useState("");
   const [sort, sortBy] = useState("server");
+  const [windowFilter, setWindow] = useState(period);
   const { q, offset } = query;
   function go(q: string, offset = 0, name = query.name) {
     set(undefined);
@@ -2824,9 +2893,12 @@ function Directory({
       />
     );
   const extended = !!page?.items.length && page.items.every(hasProfile);
-  const visible = (page?.items ?? []).filter(
-    (u) => !roleFilter || role(u) === roleFilter,
-  );
+  const visible = (page?.items ?? []).filter(u => {
+    if (roleFilter && role(u) !== roleFilter) return false;
+    if (!windowFilter) return true;
+    const time = windowFilter === "active" ? u.last_activity_at : u.registered_at;
+    return timestamp(time) && time * 1000 >= Date.now() - days * 86400000;
+  });
   if (sort === "id")
     visible.sort((a, b) =>
       a.subject_id.localeCompare(b.subject_id, locale, { numeric: true }),
@@ -2845,7 +2917,7 @@ function Directory({
       </button>
       {selected ? (
         <section className="at-box" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <h1>{selected.display_name || t("Карточка пользователя")}</h1>
+          <h1>{query.name && selected.display_name || t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
           {!query.name && q.startsWith("@") && selected.telegram_username &&
             <p>Telegram · @{selected.telegram_username}</p>}
@@ -2995,6 +3067,17 @@ function Directory({
 
                   </p>
                   <label>
+                    {locale === "ru" ? "За выбранный период" : "Selected period"} · {days} {locale === "ru" ? "дн." : "days"}
+                    <select value={windowFilter ?? ""} onChange={e => setWindow(e.target.value === "active" ? "active" : e.target.value === "new" ? "new" : undefined)}>
+                      <option value="">{locale === "ru" ? "Все даты" : "All dates"}</option>
+                      <option value="active">{t("Активные пользователи")}</option>
+                      <option value="new">{t("Новые пользователи")}</option>
+                    </select>
+                  </label>
+                  {windowFilter && <small>{locale === "ru"
+                    ? "По доступным датам этой страницы и времени устройства. Итог обзора рассчитывает сервер."
+                    : "Based on available dates on this page and device time. Overview totals use server time."}</small>}
+                  <label>
                     {t("Роль на странице")}
                     <select
                       value={roleFilter}
@@ -3027,7 +3110,7 @@ function Directory({
                     </select>
                   </label>
                   {!visible.length && (
-                    <p>{t("На этой странице нет пользователей выбранной роли.")}</p>
+                    <p>{locale === "ru" ? "На этой странице нет совпадений." : "No matches on this page."}</p>
                   )}
                 </section>
               )}
@@ -3232,7 +3315,8 @@ function validActivity(row: Activity, source: ActivitySource) {
     Number.isSafeInteger(row.version) && (row.version ?? 0) > 0;
 }
 
-function ActivityHistory({ source, offset, move }: {
+function ActivityHistory({ include, source, offset, move }: {
+  include: (time: number, ...values: (string | null | undefined)[]) => boolean;
   source: ActivitySource; offset: number; move: (offset: number) => void;
 }) {
   const { t, locale } = usePlatformText();
@@ -3252,12 +3336,15 @@ function ActivityHistory({ source, offset, move }: {
     }).catch(e => { if (current) fail(message(e)); });
     return () => { current = false; };
   }, [source, offset, revision, limit]);
+  const visible = page?.items.filter(row => "event_id" in row
+    ? include(row.created_at, row.event_id, row.command_id, row.project_id, row.resource_id)
+    : include(row.at_secs, row.id, row.project, row.actor));
   return <section className="ft-command" data-testid="activity-history" style={{ overflowWrap: "anywhere" }}>
     <h3>{activitySources[source][en ? 1 : 0]}</h3>
     {source === "failed_operations" && <p>{en ? "Failed operations by creation time" : "Операции со статусом ошибки по времени создания"}</p>}
     {error ? <p role="alert">{t(error)}</p> : !page ? <p role="status">{t("Загружаем…")}</p>
-      : !page.items.length && <p>{t("Событий по запросу нет.")}</p>}
-    {page?.items.map((row, index) => (
+      : !visible?.length && <p>{t("Событий по запросу нет.")}</p>}
+    {visible?.map((row, index) => (
       <article className="at-box" key={index}>
         {"event_id" in row ? <>
           <OperationSummary row={row} />
@@ -3265,11 +3352,13 @@ function ActivityHistory({ source, offset, move }: {
         </> : <>
           <strong>{row.id}{row.version && ` · v${row.version}`}</strong>
           <p>{t("Код проекта —")} {row.project}</p>
-          {row.actor && <p>{t("Автор —")} {row.actor}</p>}
+          {row.actor && <><p>{t("Автор —")} {row.actor}</p>
+            <Related audit target={{ kind: "user", id: row.actor, label: "Открыть автора" }} /></>}
           {row.created && <p>{en ? "Created" : "Создано"} · <DateLabel seconds={row.created} /></p>}
           <p>{source === "ticket_history" && (en ? "Updated · " : "Обновлено · ")}<DateLabel seconds={row.at_secs} /></p>
           <p>{t("Состояние —")} {row.status}</p>
-          {source !== "ticket_history" && <Related audit target={{ kind: "project", id: row.project }} />}
+          <Related audit target={{ kind: "project", id: row.project }} />
+          {source === "ticket_history" && <Related audit target={{ kind: "ticket", project: row.project, id: row.id }} />}
         </>}
       </article>
     ))}
@@ -3295,7 +3384,8 @@ type HistoryFact = {
   action?: Operation; seq?: number; actor?: string;
 };
 
-function ObjectHistory({ source, offset, move, open }: {
+function ObjectHistory({ include, source, offset, move, open }: {
+  include: (time: number, ...values: (string | null | undefined)[]) => boolean;
   source: HistorySource; offset: number; move: (offset: number) => void;
   open: (subject: string) => void;
 }) {
@@ -3317,10 +3407,11 @@ function ObjectHistory({ source, offset, move, open }: {
     }).catch(e => { if (current) fail(message(e)); });
     return () => { current = false; };
   }, [source, offset, revision]);
+  const visible = rows?.slice(0,25).filter(row => include(row.at_secs, row.id, row.project, row.actor));
   return <section className="ft-command" style={{ overflowWrap: "anywhere" }}>
     {error ? <p role="alert">{t(error)}</p> : !rows ? <p role="status">{t("Загружаем…")}</p>
-      : !rows.length && <p>{t("Событий по запросу нет.")}</p>}
-    {rows?.slice(0, 25).map((row, index) => (
+      : !visible?.length && <p>{t("Событий по запросу нет.")}</p>}
+    {visible?.map((row, index) => (
       <article className="at-box" key={index}>
         <strong>{row.action ? t(eventTitles[row.action]) : historySources[source][locale === "en" ? 1 : 0]}</strong>
         <p><DateLabel seconds={row.at_secs} /></p>
@@ -3329,6 +3420,7 @@ function ObjectHistory({ source, offset, move, open }: {
         {source === "registrations" && <Related audit target={{ kind: "user", id: row.id, label: "Карточка пользователя" }} />}
         {source === "project_creations" && <Related audit target={{ kind: "project", id: row.id }} />}
         {source === "connections" && row.project && <Related audit target={{ kind: "resource", project: row.project, id: row.id }} />}
+        {row.actor && <Related audit target={{ kind: "user", id: row.actor, label: "Открыть автора" }} />}
         {row.action && <button onClick={() => open(row.id)}>{t("Текущая карточка администратора")}</button>}
       </article>
     ))}
@@ -3374,11 +3466,16 @@ function AuditHistory({
   const [draft, setDraft] = useState(criteria);
   const [detail, showDetail] = useState<number>();
   const [source, choose] = useState<HistorySource | "">("");
+  const [local, updateLocal] = useState({ term: "", from: "", to: "" });
+  const localFilter = (time: number, ...values: (string | null | undefined)[]) =>
+    (!local.from || time * 1000 >= Date.parse(local.from + "T00:00:00Z")) &&
+    (!local.to || time * 1000 < Date.parse(local.to + "T00:00:00Z") + 86400000) &&
+    values.some(value => value?.toLowerCase().includes(local.term.trim().toLowerCase()));
   const [offset, move] = useState(0);
   const selector = <>{back}<R3Title title={locale === "ru" ? "Журнал действий" : "Activity log"}
     help={locale === "ru" ? "Выберите источник. Фильтры периода и участников действуют в истории назначений." : "Choose a source. Date and actor filters apply to administrator history."} />{registry && <label className="at-box ft-command">
     {locale === "en" ? "History section" : "Раздел журнала"}
-    <select value={source} onChange={e => { choose(e.target.value as HistorySource | ""); move(0); }}>
+    <select value={source} onChange={e => { choose(e.target.value as HistorySource | ""); move(0); updateLocal({term:"",from:"",to:""}); }}>
       <option value="">{t("История действий")}</option>
       {Object.entries(historySources).map(([key, labels]) =>
         <option key={key} value={key}>{labels[locale === "en" ? 1 : 0]}</option>)}
@@ -3415,9 +3512,22 @@ function AuditHistory({
     );
   }
   if (registry && source) return <>{selector}
+    <details className="s2-box">
+      <summary>{locale === "ru" ? "Фильтры текущей страницы · UTC" : "Filter current page · UTC"}</summary>
+      <label>{locale === "ru" ? "Субъект или объект" : "Actor or object"}
+        <input type="search" value={local.term} maxLength={128} onChange={e => updateLocal({...local,term:e.target.value})} />
+      </label>
+      <label>{locale === "ru" ? "С" : "From"}
+        <input type="date" max={local.to} value={local.from} onChange={e => updateLocal({...local,from:e.target.value})} />
+      </label>
+      <label>{locale === "ru" ? "По" : "Through"}
+        <input type="date" min={local.from} value={local.to} onChange={e => updateLocal({...local,to:e.target.value})} />
+      </label>
+      <button onClick={() => updateLocal({term:"",from:"",to:""})}>{locale === "ru" ? "Сбросить" : "Clear"}</button>
+    </details>
     {Object.hasOwn(activitySources, source)
-      ? <ActivityHistory key={source + offset} source={source as ActivitySource} offset={offset} move={move} />
-      : <ObjectHistory key={source + offset} source={source} offset={offset} move={move} open={open} />}
+      ? <ActivityHistory include={localFilter} key={source + offset} source={source as ActivitySource} offset={offset} move={move} />
+      : <ObjectHistory include={localFilter} key={source + offset} source={source} offset={offset} move={move} open={open} />}
   </>;
   return (
     <>

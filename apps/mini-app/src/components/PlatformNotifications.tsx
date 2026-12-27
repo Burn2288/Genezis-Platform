@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 
 type Source = "ticket_history" | "failed_operations";
+export type NoticeLink = (source: Source, project: string, id: string) => React.ReactNode;
 type Notice = { source: Source; id: string; project: string; at: number };
 type Page = { items: Record<string, unknown>[]; offset: number; limit: number; total: number };
 
@@ -27,7 +28,8 @@ async function recent(source: Source): Promise<Notice[]> {
   });
 }
 
-export function PlatformNotifications({ ru, tickets, failures }: {
+export function PlatformNotifications({ ru, tickets, failures, related }: {
+  related?: NoticeLink;
   ru: boolean; tickets: boolean; failures: boolean;
 }) {
   const [feed, set] = useState<{ rows: Notice[]; errors: Source[] }>();
@@ -59,9 +61,10 @@ export function PlatformNotifications({ ru, tickets, failures }: {
     {!feed && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
     {feed?.errors.map(s => <p role="alert" key={s}>{label(s)} · {ru ? "Не удалось загрузить" : "Could not load"}</p>)}
     {feed && !feed.errors.length && !feed.rows.length && <p>{ru ? "Нет уведомлений" : "No notifications"}</p>}
-    {feed?.rows.map(row => <p key={JSON.stringify([row.source, row.project, row.id])}>
+    {feed?.rows.map(row => <article key={JSON.stringify([row.source, row.project, row.id])}>
       <strong>{label(row.source)}</strong> · {row.project} · {row.id}<br />
       {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-US")}
-    </p>)}
+      {related?.(row.source, row.project, row.id)}
+    </article>)}
   </section>;
 }

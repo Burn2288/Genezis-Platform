@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { escalateSupportTicket, assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
 import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
-type Props = { back?: () => void; subjectId: string; locale: "ru" | "en" };
+type Props = { initial?: Pick<Ticket, "ticket_id" | "tenant_id">; back?: () => void; subjectId: string; locale: "ru" | "en" };
 type Labels = Record<string, [string, string]>;
 const kinds: Labels = {
   GENERAL: ["Вопрос", "Question"], COMPLAINT: ["Жалоба", "Complaint"], APPEAL: ["Апелляция", "Appeal"],
@@ -36,7 +36,7 @@ type Card = Ticket & {
   body: string; resolution: string | null };
 type Page = { items: Ticket[]; total: number; offset: number; limit: number };
 type Filters = { q: string; kind?: string; state?: string; assignment?: string };
-type Query = { filters: Filters; offset: number; ticket?: Ticket };
+type Query = { filters: Filters; offset: number; ticket?: Pick<Ticket, "ticket_id" | "tenant_id"> };
 type Result = { subject_id: string } & (Page | { card: Card });
 const field = { width: "100%", minWidth: 0, minHeight: 44, font: "inherit", boxSizing: "border-box" } as const;
 
@@ -84,10 +84,10 @@ export function PlatformSupport(props: Props) {
   </>;
 }
 
-function Queue({ subjectId, locale, back }: Props) {
+function Queue({ subjectId, locale, back, initial }: Props) {
   const ru = locale === "ru";
   const [draft, setDraft] = useState<Filters>({ q: "" });
-  const [query, setQuery] = useState<Query>({ filters: draft, offset: 0 });
+  const [query, setQuery] = useState<Query>({ filters: draft, offset: 0, ticket: initial });
   const [result, setResult] = useState<Result | "denied" | "failed" | null>(null);
   const [texts, setTexts] = useState(empty);
   const [actionMode, choose] = useState<Action>();
@@ -242,7 +242,8 @@ function Queue({ subjectId, locale, back }: Props) {
     <R3Title title={query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Поддержка" : "Support")}
       help={ru ? "Клиент видит ответы. Внутренние заметки доступны только команде." : "Customers see replies. Internal notes are for the team only."} />
     {query.ticket ? <button type="button" className="at-link"
-      disabled={busy} onClick={() => navigate({...query, ticket:undefined})}>{ru ? "К очереди" : "Back to queue"}</button>
+      disabled={busy} onClick={initial && back ? back : () => navigate({...query, ticket:undefined})}>
+      {initial ? (ru ? "← Назад" : "← Back") : (ru ? "К очереди" : "Back to queue")}</button>
       : <form style={{display:"grid", gap:8, minWidth:0}} onSubmit={e => {
         e.preventDefault(); navigate({filters:draft, offset:0});
       }}>

@@ -52,3 +52,11 @@
 .s2-admin .s2-links {display:grid;grid-template-columns:minmax(0,1fr)}
 .s2-admin .s2-links > * + * {border-top:1px solid #ffffff12}
 .s2-admin .s2-note {border-inline-start:3px solid #f2c784;padding-inline-start:10px}
+.s2-admin .s2-directory:not([hidden]) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.s2-admin .s2-chart {display:grid;gap:8px;color:var(--r3-muted);font-size:12px}
+.s2-admin progress {display:block;width:100%;height:7px;accent-color:var(--r3-accent);margin-top:3px}
+.s2-admin .at-tabs {display:flex;flex-wrap:wrap;gap:8px}
+.s2-admin .at-tabs button {flex:1 1 120px}
+.s2-admin table {width:100%;table-layout:fixed}
+.s2-admin .at-box .at-box {padding:10px;background:#0c0d1166}
+.s2-admin button:focus-visible {outline:2px solid var(--r3-accent);outline-offset:2px}

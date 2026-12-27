@@ -1,4 +1,4 @@
-import { PlatformNotifications } from "./PlatformNotifications";
+import { PlatformNotifications, type NoticeLink } from "./PlatformNotifications";
 import { R3Row } from "./R3";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
@@ -142,7 +142,8 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
   </fieldset>;
 }
 
-export function PlatformSettings({ subject, owner, locale, plans }: {
+export function PlatformSettings({ subject, owner, locale, plans, related }: {
+  related?: NoticeLink;
   plans?: () => void;
   subject: string; owner: boolean; locale: "ru" | "en";
 }) {
@@ -309,7 +310,7 @@ export function PlatformSettings({ subject, owner, locale, plans }: {
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
       </form>}
       {panel === "notifications" && !busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
-        <PlatformNotifications ru={ru}
+        <PlatformNotifications related={related} ru={ru}
           tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
           failures={snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations")} />}
       {!dirty && <button disabled={busy} type="button" onClick={() => void load()}>
