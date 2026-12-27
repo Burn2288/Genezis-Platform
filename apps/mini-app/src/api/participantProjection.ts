@@ -8,7 +8,10 @@ type RequestEntry = {
   source: "AUTO_ENQUEUE" | "MANUAL_REQUEST" | "UNKNOWN";
 };
 
+type GroupCheck = { status: "PRESENT" | "ABSENT"; checked_at: number } | null;
+
 export type Participant = {
+  membership?: { submission: string; version: number; resource: number; checked: GroupCheck };
   subjectId: string;
   resourceIds: Map<number, string>;
   number: number;
@@ -20,6 +23,7 @@ export type Participant = {
 
 // Retain selectors in memory for scoped reads only. Queue rows may contain answers, reviewer notes and internal IDs.
 export type DirectorySnapshot = {
+  membership_checks?: { request_id: string; version: number; checked: GroupCheck }[];
   tenant_id: string;
   community_id: string;
   observations: {subject_id: string; resource_id: string; presence: TelegramObservationState}[];
@@ -97,6 +101,35 @@ export function projectParticipants(data: AccessProjectionResult, tenant: string
       resources.set(resource_id, number);
       // Only queue-backed resources may trigger additional detail reads.
       person.access.set(number, presence);
+    }
+    if (snapshot.membership_checks !== undefined) {
+      if (!Array.isArray(snapshot.membership_checks)) throw Error("Invalid membership checks");
+      const checks = new Map<string, typeof snapshot.membership_checks[number]>();
+      for (const check of snapshot.membership_checks) {
+        const { request_id, version, checked } = check;
+        if (!request_id?.trim() || checks.has(request_id) || !Number.isSafeInteger(version) || version < 1 ||
+            (checked !== null && (!(checked?.status === "PRESENT" || checked?.status === "ABSENT") ||
+              !Number.isSafeInteger(checked.checked_at) || checked.checked_at <= 0))) {
+          throw Error("Invalid membership check");
+        }
+        checks.set(request_id, check);
+      }
+      const joined = new Set<string>();
+      for (const row of rows) {
+        if (row.community_id !== community || row.kind !== "JOIN" || joined.has(row.subject_id)) continue;
+        // Never fall back to an older approval when the newest JOIN is ineligible.
+        joined.add(row.subject_id);
+        const check = checks.get(row.request_id);
+        const resource = resources.get(row.resource_id);
+        const person = people.get(row.subject_id);
+        if (!check || check.version !== row.version || row.state !== "APPROVED" ||
+            !row.submission_id?.trim() || !resource || !person?.resourceIds.has(resource)) continue;
+        const { checked } = check;
+        person.membership = {
+          submission: row.submission_id, version: row.version, resource,
+          checked: checked && { status: checked.status, checked_at: checked.checked_at },
+        };
+      }
     }
   }
   return Array.from(people.values());

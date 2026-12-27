@@ -7,7 +7,7 @@ const REMOTE: WorkerBridgeError = WorkerBridgeError::Unavailable("FT_MEMBER_CHEC
 impl DurableWorkerService {
     pub(crate) async fn check_applicant_membership(
         &self, cookie: &str, project: &str, submission: &str, version: u64,
-    ) -> Result<&'static str, WorkerBridgeError> {
+    ) -> Result<(&'static str, i64), WorkerBridgeError> {
         for id in [project, submission] {
             validate_opaque_id(Some(id), "INVALID_APPLICATION")?;
         }
@@ -52,7 +52,7 @@ impl DurableWorkerService {
                 checks.retain(|_, c| c.checked_at > now.saturating_sub(300));
                 checks.insert(submission.to_owned(), check);
                 self.persist_live_phase(uow, &actor, locked, "FT.membership.checked.v1").await?;
-                return Ok(if present { "PRESENT" } else { "ABSENT" });
+                return Ok((if present { "PRESENT" } else { "ABSENT" }, at));
             }
             let pending = rotation::prepare_live_credential(
                 &self.custody, &state.byob, &state.authority, &actor, &uow, &expected, &clock,

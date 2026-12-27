@@ -1,4 +1,6 @@
 import { observeSession } from "../api/sessionBoundary";
+import { callContract, newRequestId } from "../api/client";
+import type { ProjectReadResult } from "../api/types";
 import { discardDrafts } from "./sessionDraft";
 import { Platform, usePlatform } from "./Platform";
 import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
@@ -202,6 +204,39 @@ type Props = {
   children: ReactNode;
 };
 
+function MemberProjectCard({ project, ru }: { project: string; ru: boolean }) {
+  const [detail, show] = useState<ProjectReadResult | null>(null);
+  const [loading, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  async function read() {
+    if (loading) return;
+    wait(true);
+    fail(false);
+    show(null);
+    try {
+      const { result } = await callContract<ProjectReadResult>("CR-01.project.read.v1", {
+        request_id: newRequestId("proj-read"),
+        scope: { kind: "TENANT", tenant_id: project },
+        input: {},
+      });
+      if (result.project_id !== project || !result.name || result.state !== "ACTIVE") throw Error();
+      show(result);
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+  return <section className="at-box">
+    <button className="at-link" disabled={loading} onClick={() => detail ? show(null) : void read()}>
+      {loading ? (ru ? "Загрузка…" : "Loading…") : detail ? (ru ? "Скрыть карточку" : "Hide details")
+        : (ru ? "Карточка проекта" : "Project details")}
+    </button>
+    {detail && <p role="status">{detail.name} · {ru ? "Активен" : "Active"} · {ru ? "Версия" : "Version"} {detail.version}</p>}
+    {failed && <p role="alert">{ru ? "Карточка недоступна. Обновите права в проекте." : "Project details unavailable. Refresh project access."}</p>}
+  </section>;
+}
+
 export function Atlas(props: Props) {
   const copy = messages[useI18n().locale];
   const session = useSession();
@@ -230,7 +265,9 @@ export function Atlas(props: Props) {
         block(true);
         return;
       }
-      if (blocked && generation === failures.current) await home.refreshHome();
+      const member = home.activeProject?.presentation_role === "MEMBER" &&
+        home.activeProject.project_id.startsWith("ft-project-");
+      if ((blocked || member) && generation === failures.current) await home.refreshHome();
       if (generation === failures.current) block(false);
     } finally {
       pending.current = false;
@@ -409,6 +446,11 @@ function AtlasContent({
     home.hasPermittedAction("CR-04.form.publish.v1");
   const manage =
     active && ["OWNER", "ADMIN"].includes(active.presentation_role);
+  const personalMember = active?.state === "ACTIVE" && active.presentation_role === "MEMBER" &&
+    active.project_id.startsWith("ft-project-");
+  const memberRead = (command: string) => personalMember &&
+    home.permittedActions.some(a => a.command_id === command && a.resource_id === null);
+  const memberTeam = memberRead("CR-12.team.list.v1");
   const diagnostics = manage && context?.diagnostics_permitted === true;
   const spaces = active && home.hasPermittedAction("space.list");
   const canListPeople = serviceTools && active?.state === "ACTIVE" && home.hasPermittedAction("access.read");
@@ -762,6 +804,12 @@ function AtlasContent({
                 en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
             )}
           {spaces && link("spaces", copy.spaces)}
+          {memberRead("CR-01.project.read.v1") && <MemberProjectCard
+            key={JSON.stringify([session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
+          {memberTeam && link("team", locale === "ru" ? "Команда · просмотр" : "Team · view only")}
+          {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
+            {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
+          </button>}
           {canListPeople && link("participants", locale === "ru" ? "Участники" : "Participants")}
           {manage && (
             <>
@@ -810,6 +858,10 @@ function AtlasContent({
       : active && canListPeople ? (
         <ParticipantsView tenantId={active.project_id} communityId={active.community_id}
           withObservations={active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-")}
+          openConnection={() => {
+            setConnectionTarget(JSON.stringify([active.project_id, active.community_id]));
+            go({ kind: "setup" });
+          }}
           sessionKey={session.sessionKey} locale={locale} />
       ) : unavailable;
   else if ((kind === "community" || kind === "onboarding") && !community)
@@ -911,7 +963,8 @@ function AtlasContent({
   else if (
     kind === "bootstrap" ||
     (kind === "spaces" && !spaces) ||
-    (["setup", "team", "forms", "diagnostics"].includes(kind) && !manage) ||
+    (kind === "team" && !manage && !memberTeam) ||
+    (["setup", "forms", "diagnostics"].includes(kind) && !manage) ||
     (kind === "diagnostics" && !diagnostics) ||
     (kind === "forms" && !canReadForm) ||
     tools.some(

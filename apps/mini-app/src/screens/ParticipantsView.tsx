@@ -1,3 +1,4 @@
+import { MembershipCheck } from "./MembershipCheck";
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
 import { ParticipantDetails } from "./ParticipantDetails";
@@ -9,16 +10,17 @@ type Props = {
   communityId: string;
   sessionKey: string | null;
   withObservations?: boolean;
+  openConnection?: () => void;
   locale: "ru" | "en";
 };
 
-export function ParticipantsView({ tenantId, communityId, sessionKey, locale, withObservations }: Props) {
+export function ParticipantsView({ tenantId, communityId, sessionKey, locale, withObservations, openConnection }: Props) {
   if (!tenantId || !communityId || !sessionKey) return null;
   return <Directory key={JSON.stringify([sessionKey, tenantId, communityId, withObservations])} withObservations={withObservations}
-    tenantId={tenantId} communityId={communityId} locale={locale} />;
+    tenantId={tenantId} communityId={communityId} locale={locale} openConnection={openConnection} />;
 }
 
-function Directory({ tenantId, communityId, locale, withObservations }: Omit<Props, "sessionKey">) {
+function Directory({ tenantId, communityId, locale, withObservations, openConnection }: Omit<Props, "sessionKey">) {
   const ru = locale === "ru";
   const [rows, setRows] = useState<Participant[]>();
   const [error, setError] = useState<"denied" | "failed">();
@@ -57,15 +59,20 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
   };
   const presence = {
     PRESENT: ru ? "Присутствие подтверждено" : "Presence confirmed",
-    ABSENT: ru ? "Участник отсутствует" : "Participant absent",
+    ABSENT: ru ? "Отмечено отсутствие" : "Absence recorded",
     UNKNOWN: ru ? "Нет подтверждения" : "Unconfirmed",
   };
   const resource = (n: number) => (ru ? "Ресурс № " : "Resource #") + n;
   const name = (p: Participant) => p.telegramNumber
     ? "Telegram № " + p.telegramNumber
     : (ru ? "Участник № " : "Participant #") + p.number;
-  const visible = rows?.filter(p =>
-    [name(p), status[p.onboarding], p.history.length ? decision[p.history[0].request] : "",
+  const visible = rows?.map(p => {
+    const join = p.history.find(entry => entry.kind === "JOIN");
+    const joinLabel = join ? (ru ? "Заявка на вступление" : "Join request") + " · " + decision[join.request] : "";
+    const observed = join?.resource == null ? undefined : p.access.get(join.resource);
+    return { p, joinLabel, explain: join?.request === "APPROVED" && (observed ?? "UNKNOWN") === "UNKNOWN" };
+  }).filter(({ p, joinLabel }) =>
+    [name(p), status[p.onboarding], joinLabel, p.history.length ? decision[p.history[0].request] : "",
       ...Array.from(p.access.values(), state => presence[state])].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
@@ -94,7 +101,7 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
         </label>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
-        {visible.map(p => (
+        {visible.map(({ p, joinLabel, explain }) => (
           <details className="at-box" key={p.number} open={expanded === p}
             onToggle={e => {
               const open = e.currentTarget.open;
@@ -103,10 +110,27 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
               <strong>{name(p)}</strong> · {p.history.length ? status[p.onboarding]
                 : (ru ? "Нет доступных заявок" : "No accessible requests")}
+              {joinLabel && <><br /><strong>{joinLabel}</strong></>}
+              {explain && <><br /><small>{ru
+                ? "Одобрение заявки не подтверждает вступление в группу Telegram."
+                : "Approval does not confirm that the participant joined the Telegram group."}</small></>}
             </summary>
-            <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
-            <p>{ru ? "Последние сведения по каждому ресурсу. Номера действуют в этом списке."
-              : "Latest observations per resource. Numbers apply to this list only."}</p>
+            {expanded === p && withObservations && p.membership && (
+              <MembershipCheck
+                key={JSON.stringify([p.membership.submission, p.membership.version, p.membership.resource])}
+                project_id={tenantId} submission_id={p.membership.submission} version={p.membership.version}
+                en={!ru} resource={resource(p.membership.resource)} checked={p.membership.checked}
+                openConnection={openConnection}
+                onChecked={checked => {
+                  if (!p.membership) return;
+                  const updated = { ...p, membership: { ...p.membership, checked } };
+                  setRows(current => current?.map(row => row === p ? updated : row));
+                  expand(current => current === p ? updated : current);
+                }} />
+            )}
+            <h3>{ru ? "Автоматические сведения о присутствии" : "Automatic membership observations"}</h3>
+            <p>{ru ? "Сведения могут запаздывать. Номера ресурсов действуют в этом списке."
+              : "Observations may be delayed. Resource numbers apply to this list only."}</p>
             {!p.access.size && <p>{presence.UNKNOWN}</p>}
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>

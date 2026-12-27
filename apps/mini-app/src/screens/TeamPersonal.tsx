@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
-import { readResources, invitationAddress, cancelInvitation, cancelInvitationCommand, cancelInvitationRequest, acceptCapability, listTeam, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
+import { readResources, invitationAddress, cancelInvitation, cancelInvitationCommand, cancelInvitationRequest, acceptCapability, listTeam, memberWorkOptions, teamInviteOptions, teamInviteCommand, teamInviteRequest, submitTeamInvite } from "../api/management";
 import type { TeamMemberItem, CapabilityRevokeResult, ManagedResourceItem, TeamInvitationItem, TeamListResult } from "../api/types";
 import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
@@ -331,7 +331,7 @@ function Roster({
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceStatus, setResourceStatus] = useState<"loading" | "ready" | "error">("loading");
   const [replacement, replace] = useState<Replacement>();
-  const [revoked, setRevoked] = useState(false);
+  const [revoked, setRevoked] = useState<"work" | "revoked">();
   const [cancelled, setCancelled] = useState(false);
   const resourceName = (id: string) => resources.find(r => r.resource_id === id)?.name ??
     (locale === "ru" ? "Ограниченный доступ к ресурсу" : "Resource-only access");
@@ -342,12 +342,12 @@ function Roster({
   const [now, setNow] = useState(Date.now);
   const seq = useRef(0);
   const writing = useRef(false);
-  async function refresh(receipt?: "accepted" | "created" | "cancelled" | "revoked") {
+  async function refresh(receipt?: "accepted" | "created" | "cancelled" | "revoked" | "work") {
     const request = ++seq.current;
     setBusy(true);
     setSentInvite(receipt === "created");
     setCancelled(receipt === "cancelled");
-    setRevoked(receipt === "revoked");
+    setRevoked(receipt === "revoked" || receipt === "work" ? receipt : undefined);
     replace(undefined);
     setResources([]);
     setResourceStatus("loading");
@@ -519,7 +519,10 @@ function Roster({
             setTeam(undefined);
             await onAuthorityRefresh?.();
           }} />}
-      {revoked && <p role="status">{locale === "ru" ? "Доступ отозван." : "Access revoked."}</p>}
+      {revoked === "work" && <p role="status">{locale === "ru"
+        ? "Рабочие права отозваны. Членство и свои обращения сохранены. Для других прав откройте карточку участника и создайте новое приглашение."
+        : "Work permissions revoked. Membership and personal tickets remain. Open the member card to invite them again with different permissions."}</p>}
+      {revoked === "revoked" && <p role="status">{locale === "ru" ? "Доступ отозван." : "Access revoked."}</p>}
       {cancelled && <p role="status">{locale === "ru" ? "Приглашение отменено." : "Invitation cancelled."}</p>}
       {sentInvite && <p role="status">{locale === "ru"
         ? "Приглашение создано. Передайте код из раздела «Ожидают ответа» получателю."
@@ -609,10 +612,14 @@ function Roster({
                 ) : (
                   !m.grants.some(g => g.resource_id) && <p>{copy.none}</p>
                 )}
+                {!busy && !replacement && memberWorkOptions(team, subject, m.subject_id).length > 0 &&
+                  <button type="button" onClick={() => {
+                    if (!writing.current) replace({ recipient: m.subject_id, role: "MEMBER", scope: "*", capabilities: [], work: true });
+                  }}>{locale === "ru" ? "Пригласить к работе" : "Invite to work"}</button>}
                 {!busy && !replacement && <MemberAccess key={JSON.stringify([tenantId, m.grants])}
                   team={team} subject={subject} member={m} resources={resources}
-                  done={async next => {
-                    const updated = await refresh("revoked");
+                  done={async (next, work) => {
+                    const updated = await refresh(work ? "work" : "revoked");
                     if (updated && !updated.members.some(item => item.subject_id === m.subject_id && item.state === "ACTIVE")) {
                       replace(next);
                     }
@@ -621,7 +628,7 @@ function Roster({
             ))}
           </section>
           {!busy && teamInviteOptions(team, subject).length > 0 && (
-            <TeamInvite key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceStatus={resourceStatus} subject={subject} lock={value => {
+            <TeamInvite cancelWork={() => replace(undefined)} key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceStatus={resourceStatus} subject={subject} lock={value => {
               writing.current = value;
             }} sent={async () => {
               await refresh("created");
@@ -697,7 +704,8 @@ function inviteTask(capability: string, ru: boolean) {
   }
 }
 
-function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, replacement }: {
+function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, replacement, cancelWork }: {
+  cancelWork: () => void;
   replacement?: Replacement;
   resources: ManagedResourceItem[];
   resourceStatus: "loading" | "ready" | "error";
@@ -725,9 +733,16 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
     live.current = true;
     return () => { live.current = false; };
   }, []);
+  const work = replacement?.work === true;
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (work) form.current?.scrollIntoView?.({ block: "start" });
+  }, [work]);
   const recipient = "subj-tg-" + number;
   const existing = team.members.some(m => m.subject_id === recipient && m.state === "ACTIVE");
   function choices(nextRole: string, nextScope: string, checked: string[]) {
+    if (work) return existing && recipient === replacement?.recipient && nextRole === "MEMBER" && nextScope === "*"
+      ? memberWorkOptions(team, subject, recipient).filter(c => c === "project.read" || c === "team.read") : [];
     const options = teamInviteOptions(team, subject, nextRole, nextScope);
     const staff = nextRole === "MODERATOR" && nextScope === "*" &&
       options.includes("ticket.read") && checked.includes("ticket.read");
@@ -748,7 +763,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }
   const permissionName = (cap: string) => rights[cap]?.[locale] ?? cap;
   async function submit() {
-    if (running.current || unknown || existing || !validSelection) return;
+    if (running.current || unknown || (existing && !work) || !validSelection) return;
     running.current = true;
     lock(true);
     wait(true);
@@ -802,19 +817,28 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   }
   return (
     <details className="at-box" open={replacement ? true : undefined}>
-      <summary style={summary}>{replacement ? (ru ? "Создать новое приглашение" : "Create a replacement invitation")
+      <summary style={summary}>{work ? (ru ? "Рабочие права участника" : "Member work permissions") : replacement ? (ru ? "Создать новое приглашение" : "Create a replacement invitation")
         : (ru ? "Роль и права нового участника" : "New member role and permissions")}</summary>
-      <form style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
+      <form ref={form} style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
+        {work && <>
+          <strong>{ru ? "Получатель" : "Recipient"} · {number} · {roles.MEMBER[locale]} · {messages[locale].wholeProject}</strong>
+          <p>{ru ? "Выберите одно или оба права. Роль и доступ к своим обращениям сохранятся."
+            : "Choose one or both permissions. The member keeps their role and access to their own tickets."}</p>
+        </>}
         <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
           : "Roles grant no permissions. Selected permissions apply after acceptance."}</p>
-        <fieldset disabled={!!replacement || waiting || unknown || !!pending} style={stack}>
+        <fieldset disabled={(!!replacement && !work) || waiting || unknown || !!pending} style={stack}>
+          {!work && <>
           <label>{ru ? "Номер пользователя Telegram (ID)" : "Telegram user ID"}
             <input required inputMode="numeric" pattern="[1-9][0-9]{0,15}" maxLength={16}
               autoComplete="off" value={number} onChange={e => change(e.target.value)} />
           </label>
           <small>{ru ? "Введите цифровой ID аккаунта Telegram. Номер телефона не подходит."
             : "Enter the numeric Telegram account ID. Phone numbers cannot be used."}</small>
-          {existing && <p>{ru ? "Уже в команде" : "Already on the team"}</p>}
+          {existing && <p>{memberWorkOptions(team, subject, recipient).length
+            ? (ru ? "Откройте карточку участника и выберите «Пригласить к работе»."
+              : "Open the member card and choose “Invite to work”.")
+            : (ru ? "Уже в команде" : "Already on the team")}</p>}
           <label>{ru ? "Роль" : "Role"}
             <select value={role} onChange={e => {
               choose(e.target.value);
@@ -848,6 +872,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
               : (ru ? "Одного права на чтение обращений недостаточно для доступа к очереди команды."
                 : "Read access alone does not grant access to the team’s ticket queue.")}
           </small>}
+          </>}
           {[...groups].map(([task, caps], index) => (
             <details key={task} open={index === 0 || groups.size <= 2}>
               <summary style={summary}>
@@ -864,20 +889,23 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
             </details>
           ))}
         </fieldset>
-        <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
-          : "Assigning an administrator or delegating access management requires separate approval."}</p>
+        {!work && <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
+          : "Assigning an administrator or delegating access management requires separate approval."}</p>}
         {selected.length > 0 && <p style={{ overflowWrap: "anywhere" }}>
           <strong>{ru ? "Выбрано прав" : "Permissions selected"} · {selected.length}</strong>
           {" — "}{selected.map(permissionName).join(", ")}
         </p>}
         {message && <p role="status">{message}</p>}
-        <button disabled={waiting || unknown || existing || !resource || !validSelection || !number ||
+        <button disabled={waiting || unknown || (existing && !work) || !resource || !validSelection || !number ||
           (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
           {pending?.challenge.enrolling
             ? (ru ? "Привязать устройство и создать код" : "Link device and create code")
             : pending ? (ru ? "Создать код приглашения" : "Create invitation code")
             : (ru ? "Проверить возможность приглашения" : "Check invitation availability")}
         </button>
+        {work && <button type="button" disabled={waiting || unknown} onClick={cancelWork}>
+          {ru ? "Отмена" : "Cancel"}
+        </button>}
         {pending && <button type="button" disabled={waiting} onClick={() => review(undefined)}>
           {ru ? "Изменить" : "Edit"}
         </button>}
@@ -954,6 +982,7 @@ function CancelInvitation({ tenant, subject, invitation, done }: {
 }
 
 type Replacement = {
+  work?: true;
   recipient: string;
   role: string;
   scope: string;
@@ -965,7 +994,7 @@ function MemberAccess({ team, member, subject, resources, done }: {
   member: TeamMemberItem;
   subject: string;
   resources: ManagedResourceItem[];
-  done: (next?: Replacement) => Promise<void>;
+  done: (next?: Replacement, work?: boolean) => Promise<void>;
 }) {
   const { locale } = useI18n();
   const ru = locale === "ru";
@@ -984,10 +1013,16 @@ function MemberAccess({ team, member, subject, resources, done }: {
     live.current = true;
     return () => { live.current = false; };
   }, []);
-  const grant = member.grants[0];
+  const additions = member.grants.filter(g => g.work_access === true);
+  const work = additions.length === 1;
+  if (additions.length && (!work || !team.project_id.startsWith("ft-project-") ||
+      member.role_label !== "MEMBER" || member.grants.length !== 2 ||
+      member.grants.some(g => g.resource_id !== null || g.delegable !== false) ||
+      member.grants[0].grant_id === member.grants[1].grant_id)) return null;
+  const grant = work ? additions[0] : member.grants[0];
   const allowed = teamInviteOptions(team, subject);
   if (!allowed.length || member.state !== "ACTIVE" || member.subject_id === subject ||
-      !["MEMBER", "MODERATOR"].includes(member.role_label) || member.grants.length !== 1 ||
+      !["MEMBER", "MODERATOR"].includes(member.role_label) || (!work && member.grants.length !== 1) ||
       !grant.grant_id || grant.delegable !== false || !Number.isSafeInteger(grant.version) ||
       grant.version < 1 || member.capabilities.includes("capability.delegate")) return null;
 
@@ -995,7 +1030,7 @@ function MemberAccess({ team, member, subject, resources, done }: {
   // project grant. Never turn an opaque resource grant into project rights.
   // Replacement revokes first. Staff permissions cannot follow a role or scope change.
   const hasStaffPermissions = member.capabilities.some(c => staffPermissions.has(c));
-  const replaceable = !hasStaffPermissions && grant.resource_id === null && /^subj-tg-[1-9][0-9]{0,15}$/.test(member.subject_id) &&
+  const replaceable = !work && !hasStaffPermissions && grant.resource_id === null && /^subj-tg-[1-9][0-9]{0,15}$/.test(member.subject_id) &&
     member.capabilities.length > 0 && member.capabilities.every(c => allowed.includes(c) && rights[c]);
   const other = member.role_label === "MEMBER" ? "MODERATOR" : "MEMBER";
   const valid = mode === "remove" || (replaceable && (mode === "role" ||
@@ -1039,7 +1074,7 @@ function MemberAccess({ team, member, subject, resources, done }: {
         recipient: member.subject_id, role: mode === "role" ? other : member.role_label,
         scope: mode === "role" ? "*" : scope,
         capabilities: mode === "role" ? [...member.capabilities] : caps,
-      });
+      }, work);
     } catch (err) {
       if (live.current) fail(sent && (!isApiError(err) || err.offline || err.unknown) ? "unknown" : "denied");
     } finally {
@@ -1048,14 +1083,17 @@ function MemberAccess({ team, member, subject, resources, done }: {
     }
   }
   return <div style={stack}>
+    {work && <p>{ru
+      ? "Чтобы изменить рабочие права, отзовите их и отправьте участнику новое приглашение."
+      : "To change work permissions, revoke them and send the member a new invitation."}</p>}
     {!mode ? <>
       {hasStaffPermissions && <small>{ru
-        ? "Для этих прав поддержки смена роли и области доступа недоступна. Отзыв удалит весь доступ."
-        : "Role and scope changes are unavailable for these support permissions. Revoking removes all access."}</small>}
+        ? "Для этих прав поддержки смена роли и области доступа недоступна. Отзыв снимет указанные права."
+        : "Role and scope changes are unavailable for these support permissions. Revoking removes the listed permissions."}</small>}
       {replaceable && <button onClick={() => change("role")}>{ru ? "Сменить роль" : "Change role"}</button>}
       {replaceable && (member.capabilities.length > 1 || resources.length > 0) &&
         <button onClick={() => change("limit")}>{ru ? "Ограничить доступ" : "Restrict access"}</button>}
-      <button onClick={() => change("remove")}>{ru ? "Отозвать доступ" : "Revoke access"}</button>
+      <button onClick={() => change("remove")}>{work ? (ru ? "Отозвать только рабочие права" : "Revoke work permissions only") : (ru ? "Отозвать доступ" : "Revoke access")}</button>
     </> : <>
       {mode === "role" && <p>{ru ? "Новая роль" : "New role"} · {roles[other][locale]}</p>}
       {mode === "limit" && <fieldset style={stack} disabled={busy || !!pending || error === "unknown"}>
@@ -1072,13 +1110,16 @@ function MemberAccess({ team, member, subject, resources, done }: {
           </select>
         </label>
       </fieldset>}
-      <p>{ru ? "После подтверждения участник сразу потеряет доступ к проекту." :
+      <p>{work ? (ru ? "Будут отозваны только рабочие права. Членство и доступ к своим обращениям сохранятся."
+        : "Only work permissions will be revoked. Membership and access to personal tickets remain.") :
+        ru ? "После подтверждения участник сразу потеряет доступ к проекту." :
         "The member will lose project access immediately after confirmation."}</p>
       {mode !== "remove" && <p>{ru ?
         "Затем отправьте новое приглашение. Доступ восстановится только после принятия нового кода." :
         "Then send a new invitation. Access resumes only after the new code is accepted."}</p>}
       <button disabled={busy || !valid || error === "unknown"} onClick={() => void revoke()}>
-        {pending ? (ru ? "Подтвердить отзыв" : "Confirm revocation") : (ru ? "Проверить устройство" : "Check device")}
+        {pending && work ? (ru ? "Подтвердить отзыв рабочих прав" : "Confirm work permission revocation")
+          : pending ? (ru ? "Подтвердить отзыв" : "Confirm revocation") : (ru ? "Проверить устройство" : "Check device")}
       </button>
       <button disabled={busy || error === "unknown"} onClick={() => { review(undefined); change(undefined); fail(undefined); }}>
         {ru ? "Назад" : "Back"}
