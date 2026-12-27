@@ -383,9 +383,9 @@ export function SetupView({
                 style={{
                   ...operatorButton,
                   background: selected
-                    ? "var(--accent-primary)"
+                    ? "var(--r3-accent, #c6aaff)"
                     : "var(--bg-surface)",
-                  color: selected ? "var(--accent-ink)" : "var(--ink-primary)",
+                  color: selected ? "#101116" : "var(--ink-primary)",
                 }}
                 onClick={() => { selectGroup(undefined); setActiveTab(id); }}
               >

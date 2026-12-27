@@ -1,3 +1,4 @@
+import "./AnalyticsMetrics.css";
 import { useEffect, useState } from "react";
 import {
   buildAnalyticsWindow, readAnalyticsProjection, formatRatioPercent,
@@ -113,7 +114,7 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
         <strong>{t("Новые участники", "New members")} · {count(entries?.new_members)}</strong>
         <small>{t("Только первые подтверждённые вступления. Повторные входы исключены.",
           "Only confirmed first joins. Reentries are excluded.")}</small>
-        <dl style={{ margin: 0 }}>
+        <dl className="r3-analytics-metrics">
           {metric(t("Начали оформление", "Started"), count(data.eligible_count))}
           {metric(t("Заполненные анкеты", "Completed forms"), count(data.answered_count))}
           {metric(t("Доля завершивших", "Completion rate"), formatRatioPercent(data.answered_count, data.eligible_count) ?? missing)}
@@ -128,13 +129,17 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       <p>{t("Ответы разделены по версиям анкет и кампаниям.", "Answers are separated by form version and campaign.")}</p>
       {!data.source_groups.length && !data.next_cursor &&
         <p>{t("Нет доступных источников за этот период.", "No sources available for this period.")}</p>}
-      <ul>{data.source_groups.map((g, index) => <li key={index}>
+      <ul className="r3-analytics-sources">{data.source_groups.map((g, index) => <li key={index}>
         {g.suppressed !== false ? hidden : <>
           {g.choice_label || t("Без названия", "Unlabelled")} · {t("Версия", "Version")} {g.form_version}
           {g.campaign_id && verified?.rows.some(row =>
             row.campaign_id === g.campaign_id && row.revision === g.campaign_revision) &&
             <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
           {" — "}{count(g.completed_count)}
+          {typeof count(g.completed_count) === "number" && typeof count(data.answered_count) === "number" &&
+            data.answered_count > 0 && g.completed_count <= data.answered_count &&
+            <meter min={0} max={data.answered_count} value={g.completed_count}
+              aria-label={g.choice_label || t("Без названия", "Unlabelled")} />}
         </>}
       </li>)}</ul>
       {data.next_cursor && <button disabled={loading} onClick={() => {
