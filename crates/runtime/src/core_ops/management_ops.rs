@@ -62,6 +62,8 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod member_work;
+
 type HmacSha256 = Hmac<Sha256>;
 
 const MAX_OPAQUE_ID_LEN: usize = 128;
@@ -411,6 +413,10 @@ pub struct ApprovalRecord {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TeamInvitationRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub work_base: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub work_grant_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub support_grant_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2400,7 +2406,7 @@ pub fn handle_team_list(
         )
         .into_iter()
         .collect();
-        let active_grants: Vec<Value> = authority
+        let mut active_grants: Vec<Value> = authority
             .grants
             .values()
             .filter(|g| {
@@ -2409,14 +2415,19 @@ pub fn handle_team_list(
                     && current_grant(authority, g, actor.now_secs).is_ok()
             })
             .map(|g| {
-                json!({
+                let mut item = json!({
                     "grant_id": g.id,
                     "version": g.version,
                     "delegable": g.delegable,
                     "resource_id": g.scope.resource_id(),
-                })
+                });
+                if member_work::source(mgmt, &tenant_id, g).is_some() {
+                    item["work_access"] = json!(true);
+                }
+                item
             })
             .collect();
+        active_grants.sort_by_key(|g| g.get("work_access").is_some());
         let primary_grant_id = active_grants
             .first()
             .and_then(|v| v.get("grant_id"))
@@ -2695,7 +2706,11 @@ fn invite(
         }
     }
 
-    let replaces_invitation_id = if let Some(aud) = audience {
+    let work_base = if let Some(aud) = audience {
+        member_work::pin(authority, project_team, mgmt, &tenant_id, &recipient_subject_id,
+            actor.subject_id, aud, actor.now_secs, role_label, effective_res_id.as_deref(), &caps_vec, None)?
+    } else { None };
+    let replaces_invitation_id = if let Some(aud) = audience.filter(|_| work_base.is_none()) {
         ft_recipient_slot(authority, project_team, mgmt, &tenant_id,
             &recipient_subject_id, actor.subject_id, aud)?
     } else { None };
@@ -2754,6 +2769,8 @@ fn invite(
     mgmt.invitations.insert(
         invite_id.clone(),
         TeamInvitationRecord {
+            work_base,
+            work_grant_id: None,
             support_grant_id: None,
             accepted_at_secs: None,
             revoked_at_secs: None,
@@ -2965,6 +2982,16 @@ pub(crate) fn handle_capability_accept(
         .ok_or(ManagementError::forbidden("INVITER_MEMBERSHIP_INACTIVE"))?;
 
     let (_, parsed_role) = parse_role_label(Some(&inv_snapshot.role_label));
+    let work = inv_snapshot.work_base.is_some();
+    if work && (!cfg!(all(feature = "ft-provisioning", target_os = "linux"))
+        || !tenant_id.starts_with("ft-project-") || _scope_res_id.is_some()
+        || inv_snapshot.id != req.input.invitation_id || inv_snapshot.recipient_selector != actor.subject_id
+        || inv_snapshot.replaces_invitation_id.is_some() || inv_snapshot.resource_version.is_some()
+        || inv_snapshot.revoked_grant_id.is_some() || inv_snapshot.revoked_at_secs.is_some()
+        || inv_snapshot.support_grant_id.is_some() || inv_snapshot.accepted_at_secs.is_some()
+        || inv_snapshot.created_at_secs > actor.now_secs || inv_snapshot.version != 1)
+        || inv_snapshot.work_grant_id.is_some()
+    { return Err(ManagementError::forbidden("FT_INVITE_STALE")); }
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if tenant_id.starts_with("ft-project-") {
         let denied = || ManagementError::forbidden("FT_INVITE_STALE");
@@ -2988,13 +3015,21 @@ pub(crate) fn handle_capability_accept(
             || stored.role != parsed_role || !matches!(parsed_role, Role::Member | Role::Moderator)
             || stored.delegable || stored.actions != actions || actions.contains(&Action::CapabilityDelegate)
             || inv_snapshot.capabilities.iter().any(|c| resolve(c).is_none())
-            || ft_recipient_slot(authority, project_team, mgmt, &tenant_id, actor.subject_id,
-                &stored.issuer_subject_id, &stored.audience)? != inv_snapshot.replaces_invitation_id
+            || (work && (stored.accepted_at.is_some() || stored.membership_id.is_some()
+                || member_work::pin(authority, project_team, mgmt, &tenant_id, actor.subject_id,
+                    &stored.issuer_subject_id, &stored.audience, actor.now_secs, &inv_snapshot.role_label,
+                    inv_snapshot.resource_id.as_deref(), &inv_snapshot.capabilities, None)? != inv_snapshot.work_base))
+            || (!work && ft_recipient_slot(authority, project_team, mgmt, &tenant_id, actor.subject_id,
+                &stored.issuer_subject_id, &stored.audience)? != inv_snapshot.replaces_invitation_id)
         {
             return Err(denied());
         }
     }
-    let (membership_id, subject_epoch) = if let Some(existing_mem) = authority
+    let (membership_id, subject_epoch) = if work {
+        let existing = authority.membership(&tenant_id, actor.subject_id)
+            .ok_or_else(|| ManagementError::forbidden("FT_INVITE_STALE"))?;
+        (existing.id.clone(), existing.epoch)
+    } else if let Some(existing_mem) = authority
         .memberships
         .values_mut()
         .find(|m| m.project_id == tenant_id && m.subject_id == actor.subject_id)
@@ -3023,29 +3058,32 @@ pub(crate) fn handle_capability_accept(
         (mid, 1)
     };
 
-    if let Some(pt_mem) = project_team.members.get_mut(&membership_id) {
-        if inv_snapshot.replaces_invitation_id.is_some() {
-            pt_mem.role = parsed_role;
-            pt_mem.source_invitation_id = Some(req.input.invitation_id.clone());
-            pt_mem.joined_at = actor.now_secs;
+    // The work leaf has no membership of its own.
+    if !work {
+        if let Some(pt_mem) = project_team.members.get_mut(&membership_id) {
+            if inv_snapshot.replaces_invitation_id.is_some() {
+                pt_mem.role = parsed_role;
+                pt_mem.source_invitation_id = Some(req.input.invitation_id.clone());
+                pt_mem.joined_at = actor.now_secs;
+            }
+            pt_mem.status = PtMemberStatus::Active;
+            pt_mem.version = pt_mem.version.saturating_add(1);
+        } else {
+            project_team.members.insert(
+                membership_id.clone(),
+                PtMemberRecord {
+                    id: membership_id.clone(),
+                    project_id: tenant_id.clone(),
+                    subject_id: actor.subject_id.to_owned(),
+                    role: parsed_role,
+                    epoch: subject_epoch,
+                    version: 1,
+                    status: PtMemberStatus::Active,
+                    source_invitation_id: Some(req.input.invitation_id.clone()),
+                    joined_at: actor.now_secs,
+                },
+            );
         }
-        pt_mem.status = PtMemberStatus::Active;
-        pt_mem.version = pt_mem.version.saturating_add(1);
-    } else {
-        project_team.members.insert(
-            membership_id.clone(),
-            PtMemberRecord {
-                id: membership_id.clone(),
-                project_id: tenant_id.clone(),
-                subject_id: actor.subject_id.to_owned(),
-                role: parsed_role,
-                epoch: subject_epoch,
-                version: 1,
-                status: PtMemberStatus::Active,
-                source_invitation_id: Some(req.input.invitation_id.clone()),
-                joined_at: actor.now_secs,
-            },
-        );
     }
 
     let seq_g = mgmt.next_seq();
@@ -3075,7 +3113,8 @@ pub(crate) fn handle_capability_accept(
     authority.version = authority.version.saturating_add(1);
 
     // Project-wide metadata must never promote a scoped grant to all resources.
-    if inv_snapshot.resource_id.is_none() {
+    // Work permissions live solely on the leaf. Metadata would survive its revocation.
+    if !work && inv_snapshot.resource_id.is_none() {
         let cap_key = ManagementOpsState::member_cap_key(&tenant_id, actor.subject_id);
         let cap_entry = mgmt.member_capabilities.entry(cap_key).or_default();
         for cap in &inv_snapshot.capabilities {
@@ -3088,6 +3127,7 @@ pub(crate) fn handle_capability_accept(
     let inv_new_ver = if let Some(inv) = mgmt.invitations.get_mut(&req.input.invitation_id) {
         inv.state = "ACCEPTED".to_owned();
         inv.accepted_at_secs = Some(actor.now_secs);
+        if work { inv.work_grant_id = Some(grant_id.clone()); }
         inv.version = inv.version.saturating_add(1);
         inv.version
     } else {
@@ -9189,7 +9229,8 @@ fn ft_leaf_binding(
     let subject = grant.subject_id.as_str();
     let member = auth.membership(tenant, subject).ok_or_else(denied)?;
     let local = state.project_team.members.get(&member.id).ok_or_else(denied)?;
-    let source = local.source_invitation_id.as_ref().ok_or_else(denied)?;
+    let work = member_work::source(&state.management_ops, tenant, grant);
+    let source = work.or(local.source_invitation_id.as_deref()).ok_or_else(denied)?;
     let inv = state.project_team.invitations.get(source).ok_or_else(denied)?;
     let record = state.management_ops.invitations.get(source).ok_or_else(denied)?;
     let parent = auth.grants.get(&inv.parent_grant_id).ok_or_else(denied)?;
@@ -9208,12 +9249,13 @@ fn ft_leaf_binding(
         || local.id != member.id || local.subject_id != subject || local.project_id != tenant
         || local.role != member.role || local.epoch != member.epoch || local.version != member.version
         || inv.status != PtInvitationStatus::Accepted || inv.membership_id.as_ref() != Some(&member.id)
-        || inv.accepted_at != Some(local.joined_at) || inv.role != member.role || inv.id != *source
+        || (work.is_none() && inv.accepted_at != Some(local.joined_at)) || inv.role != member.role || inv.id != source
         || inv.project_id != tenant || inv.issuer_subject_id != owner || inv.audience != binding.audience
         || inv.recipient_subject_id != subject || inv.delegable || inv.scope != grant.scope
         || inv.actions != grant.actions || inv.issuer_epoch != grant.issuer_epoch
         || inv.ownership_epoch != grant.ownership_epoch || inv.version != record.version
-        || record.id != *source || record.state != "ACCEPTED" || record.revoked_grant_id.is_some()
+        || record.id != source || record.state != "ACCEPTED" || record.revoked_grant_id.is_some()
+        || record.work_base.is_some() != work.is_some()
         || record.project_id != tenant || record.recipient_subject_id != subject
         || record.inviter_subject_id != owner || record.resource_id.as_deref() != grant.scope.resource_id()
         || record.role_label != role_to_label(member.role)
@@ -9221,15 +9263,21 @@ fn ft_leaf_binding(
             record.resource_id.as_deref(), &record.capabilities)).collect::<Option<BTreeSet<_>>>().as_ref() != Some(&grant.actions)
     { return Err(denied()); }
     // This path only manages a single, non-delegable team assignment.
+    if work.is_some() && (inv.accepted_at.is_none() || inv.accepted_at != record.accepted_at_secs
+        || record.support_grant_id.is_some() || record.work_grant_id.as_deref() != Some(id)
+        || member_work::pin(auth, &state.project_team, &state.management_ops, tenant, subject, owner,
+            &binding.audience, now, &record.role_label, record.resource_id.as_deref(),
+            &record.capabilities, Some(id))? != record.work_base)
+    { return Err(denied()); }
     if auth.grants.values().any(|g| g.status == Status::Active && g.scope.project_id() == tenant
-        && ((g.subject_id == subject && g.id != id) || g.issuer_subject_id == subject
+        && ((work.is_none() && g.subject_id == subject && g.id != id) || g.issuer_subject_id == subject
             || g.parent_grant_id.as_deref() == Some(id)))
         || state.project_team.members.values().any(|m| m.project_id == tenant && m.subject_id == subject && m.id != member.id)
         || state.project_team.invitations.values().any(|i| i.project_id == tenant && i.status == PtInvitationStatus::Invited
             && (i.parent_grant_id == id || i.issuer_subject_id == subject))
     { return Err(denied()); }
     let metadata = state.management_ops.member_capabilities.get(&ManagementOpsState::member_cap_key(tenant,subject));
-    if metadata.is_some_and(|extra| extra.iter().any(|c| record.resource_id.is_some() || !record.capabilities.contains(c))) {
+    if work.is_none() && metadata.is_some_and(|extra| extra.iter().any(|c| record.resource_id.is_some() || !record.capabilities.contains(c))) {
         return Err(denied());
     }
     let resource = if let Some(rid) = grant.scope.resource_id() {
@@ -9258,12 +9306,18 @@ fn revoke_personal_leaf(state: &mut crate::mfa::MfaState, tenant: &str, id: &str
     let mid = auth.membership(tenant,&subject).ok_or_else(denied)?.id.clone();
     let mem = auth.memberships.get_mut(&mid).ok_or_else(denied)?;
     let local = state.project_team.members.get_mut(&mid).ok_or_else(denied)?;
-    let source = local.source_invitation_id.as_ref().ok_or_else(denied)?;
+    let work = member_work::source(&state.management_ops, tenant, grant).map(str::to_owned);
+    let source = work.as_deref().or(local.source_invitation_id.as_deref()).ok_or_else(denied)?;
     let record = state.management_ops.invitations.get_mut(source).ok_or_else(denied)?;
     let grant = auth.grants.get_mut(id).ok_or_else(denied)?;
     grant.status = Status::Revoked;
     grant.version += 1;
     record.revoked_grant_id = Some(id.into());
+    if work.is_some() {
+        auth.version = auth.version.saturating_add(1);
+        state.project_team.version = state.project_team.version.saturating_add(1);
+        return Ok((id.into(), grant.version));
+    }
     if record.support_grant_id.as_deref() == Some(id) {
         super::portal::support::staff::remove_queue(&mut state.portal, tenant, &subject);
         record.support_grant_id = None;
@@ -9440,13 +9494,22 @@ pub(crate) fn ft_invite_intent(
             return Err(denied());
         }
     }
-    let intent = ft_invite_binding(&state.authority, binding, tenant, request, clock.value().timestamp())?;
+    let intent = ft_invite_binding_inner(&state.authority, binding, tenant, request, clock.value().timestamp(),
+        Some((&state.project_team, &state.management_ops)))?;
     Ok((intent, tenant.into()))
 }
 
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) fn ft_invite_binding(
     authority: &AuthorityState, binding: StepUpActorBinding, tenant: &str, request: &Value, now: i64,
+) -> Result<StepUpIntentBinding, ManagementError> {
+    ft_invite_binding_inner(authority, binding, tenant, request, now, None)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn ft_invite_binding_inner(
+    authority: &AuthorityState, binding: StepUpActorBinding, tenant: &str, request: &Value, now: i64,
+    context: Option<(&ProjectTeamState, &ManagementOpsState)>,
 ) -> Result<StepUpIntentBinding, ManagementError> {
     let denied = || ManagementError::forbidden("FT_INVITE_DENIED");
     let req: CapabilityInviteRequest = serde_json::from_value(request.clone()).map_err(|_| denied())?;
@@ -9487,6 +9550,15 @@ pub(crate) fn ft_invite_binding(
         if !ft_proof_only(&refs, refs["proof_id"].as_str().ok_or_else(denied)?) {
             return Err(denied());
         }
+    }
+    if authority.memberships.values().any(|m| m.project_id == tenant && m.subject_id == recipient && m.status == Status::Active) {
+        let (team, mgmt) = context.ok_or_else(denied)?;
+        let mut sorted = caps;
+        sorted.sort();
+        let pin = member_work::pin(authority, team, mgmt, tenant, &recipient, &binding.subject_id,
+            &binding.audience, now, input.role_label.as_deref().unwrap_or_default(),
+            input.resource_id.as_deref(), &sorted, None)?.ok_or_else(denied)?;
+        payload = json!([payload, pin]);
     }
     let bytes = serde_json::to_vec(&json!([project.ownership_epoch, parent.id, parent.subject_epoch, resource_version, payload]))
         .map_err(|_| denied())?;
