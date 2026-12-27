@@ -17,6 +17,7 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
+  "Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер.": "The server did not confirm the period filter. Select All dates or update the server.",
   "Назад": "Back",
   "← Назад": "← Back",
   "Открыть владельца": "Open owner",
@@ -2817,12 +2818,18 @@ function Directory({
     const status = Object.entries(states).find(
       ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
-    request<Page<VerifiedUser>>("users", {
-      ...(query.name ? { name_query: q } : q.startsWith("@") ? { telegram_username: q.slice(1) } : q ? { q: status ?? q } : {}),
+    request<Page<VerifiedUser> & { period_days?: number; user_window?: string }>("users", {
+      ...(windowFilter ? { period_days: days, user_window: windowFilter } :
+          query.name ? { name_query: q } : q.startsWith("@") ? { telegram_username: q.slice(1) } : q ? { q: status ?? q } : {}),
       offset,
       limit: pageSize,
     })
       .then((data) => {
+        if (!current) return;
+        if (windowFilter && (data.period_days !== days || data.user_window !== windowFilter)) {
+          fail("Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер.");
+          return;
+        }
         if (
           !Array.isArray(data.items) ||
           data.offset !== offset ||
@@ -2848,12 +2855,13 @@ function Directory({
         if (current) set(data);
       })
       .catch((e) => {
-        if (current) fail(message(e));
+        if (current) fail(windowFilter && [400, 422].includes(e?.httpStatus)
+          ? "Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер." : message(e));
       });
     return () => {
       current = false;
     };
-  }, [query]);
+  }, [query, windowFilter, days]);
   const busy = !page && !error;
   function role(u: VerifiedUser) {
     return u.global_owner
@@ -2871,12 +2879,7 @@ function Directory({
       />
     );
   const extended = !!page?.items.length && page.items.every(hasProfile);
-  const visible = (page?.items ?? []).filter(u => {
-    if (roleFilter && role(u) !== roleFilter) return false;
-    if (!windowFilter) return true;
-    const time = windowFilter === "active" ? u.last_activity_at : u.registered_at;
-    return timestamp(time) && time * 1000 >= Date.now() - days * 86400000;
-  });
+  const visible = (page?.items ?? []).filter(u => !roleFilter || role(u) === roleFilter);
   if (sort === "id")
     visible.sort((a, b) =>
       a.subject_id.localeCompare(b.subject_id, locale, { numeric: true }),
@@ -2976,11 +2979,28 @@ function Directory({
           <R3Title title={t(plansFirst ? "Найти клиента" : "Подтверждённые пользователи")}
             help={locale === "ru" ? "Выберите поиск по Telegram или по опубликованному профилю. Откройте пользователя для просмотра проектов."
               : "Search Telegram identities or published profiles. Open a user to view projects."} />
+          <label className="at-box ft-command">
+            {locale === "ru" ? "Период по всему реестру" : "Registry-wide period"} · {days} {locale === "ru" ? "дн." : "days"}
+            <select value={windowFilter ?? ""} onChange={e => {
+              const value = e.target.value;
+              setWindow(value === "active" || value === "new" ? value : undefined);
+              filterRole("");
+              go("", 0, false);
+            }}>
+              <option value="">{locale === "ru" ? "Все даты" : "All dates"}</option>
+              <option value="active">{t("Активные пользователи")}</option>
+              <option value="new">{t("Новые пользователи")}</option>
+            </select>
+          </label>
           <form
             className="at-box"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!busy && !invalidHandle && (!byName || search.trim())) go(search.trim(), 0, byName);
+              if (!busy && !invalidHandle && (!byName || search.trim())) {
+                setWindow(undefined);
+                filterRole("");
+                go(search.trim(), 0, byName);
+              }
             }}
           >
             <label>
@@ -3011,6 +3031,7 @@ function Directory({
             {invalidHandle && byName && <p role="alert">{locale === "ru"
               ? "После @ укажите от 3 до 24 латинских букв, цифр или знаков подчёркивания."
               : "Use 3–24 letters (A–Z), digits or underscores after @."}</p>}
+            {windowFilter && <small>{locale === "ru" ? "Поиск сбросит период." : "Searching clears the period."}</small>}
             <button disabled={busy || invalidHandle || (byName && !search.trim())}>{t("Найти")}</button>
             {q && (
               <button type="button" disabled={busy} onClick={() => go("", 0, false)}>
@@ -3032,7 +3053,7 @@ function Directory({
                   ? locale === "en" ? `Showing ${offset + 1}–${offset + page.items.length} of ${page.total}` : `Показаны ${offset + 1}–${offset + page.items.length} из ${page.total}`
                   : offset
                     ? t("Список изменился. Вернитесь на первую страницу.")
-                    : q
+                    : q || windowFilter
                       ? t("По запросу ничего не найдено.")
                       : t("Подтверждённых пользователей пока нет.")}
               </p>
@@ -3040,21 +3061,10 @@ function Directory({
                 <section className="at-box ft-command">
                   <p>
                     {locale === "en"
-                      ? `Filters and sorting apply to this page only. Showing ${visible.length} of ${page.items.length}.`
-                      : `Фильтр и сортировка действуют только на текущей странице. Видно ${visible.length} из ${page.items.length}.`}
+                      ? `Role and sorting apply to this page only. Showing ${visible.length} of ${page.items.length}.`
+                      : `Роль и сортировка действуют только на текущей странице. Видно ${visible.length} из ${page.items.length}.`}
 
                   </p>
-                  <label>
-                    {locale === "ru" ? "За выбранный период" : "Selected period"} · {days} {locale === "ru" ? "дн." : "days"}
-                    <select value={windowFilter ?? ""} onChange={e => setWindow(e.target.value === "active" ? "active" : e.target.value === "new" ? "new" : undefined)}>
-                      <option value="">{locale === "ru" ? "Все даты" : "All dates"}</option>
-                      <option value="active">{t("Активные пользователи")}</option>
-                      <option value="new">{t("Новые пользователи")}</option>
-                    </select>
-                  </label>
-                  {windowFilter && <small>{locale === "ru"
-                    ? "По доступным датам этой страницы и времени устройства. Итог обзора рассчитывает сервер."
-                    : "Based on available dates on this page and device time. Overview totals use server time."}</small>}
                   <label>
                     {t("Роль на странице")}
                     <select
