@@ -53,6 +53,7 @@ export function PlansView(props: PortalScreenProps) {
 }
 
 type CardPlanProps = PortalScreenProps & {
+  readonly standalone?: boolean;
   readonly cardSubjectId: string;
   readonly ownedProjectId: string;
 };
@@ -69,6 +70,7 @@ export function UserCardTestPlan(props: CardPlanProps) {
       !props.permittedActions.includes("portal.plan.manage")) {
     return null;
   }
+  if (props.standalone) return <ScopedPlans key={scope} {...props} />;
   return (
     <section className="stack-sm" data-testid="user-card-test-plan">
       <button type="button" className="btn touch-target" aria-expanded={opened === scope}
@@ -496,11 +498,11 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
         projection?.tenant_id === activeTenantId && projection.subject_id === subjectId && (
           <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
             {owner && (
-              <p style={{ overflowWrap: "anywhere" }}>
-                {locale === "ru" ? "Владелец проекта" : "Project owner"} · <bdi>{owner}</bdi>
-                {" · "}<bdi>{activeTenantId}</bdi>
+              <div style={{ overflowWrap: "anywhere" }}>
+                {locale === "ru" ? "Владелец проекта" : "Project owner"} · <bdi>{/^subj-tg-[0-9]+$/.test(owner) ? "Telegram ID · " + owner.slice(8) : owner}</bdi>
+                <details><summary>{locale === "ru" ? "Код проекта" : "Project ID"}</summary><bdi>{activeTenantId}</bdi></details>
                 {!canManagePlan && (locale === "ru" ? " · Назначение недоступно" : " · Assignment unavailable")}
-              </p>
+              </div>
             )}
             <PlansEntitlementsPanel
               locale={locale}
