@@ -1087,6 +1087,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           resetForm(); select(""); choose(""); setFailed(null); setData(null); reload(n => n + 1);
         }}>{ru ? "Обновить" : "Refresh"}</button>
     </div>
+    <p className="text-sm">{ru
+      ? "Здесь показаны события для разбора. Совпадение с фильтром само по себе не означает нарушения. После выбора меры проверьте решение в проекте и результат в Telegram отдельно."
+      : "Review events here. A filter match alone does not establish a violation. Check the project decision and the Telegram outcome separately."}</p>
     {failed ? <p role="alert">{failed === "denied"
       ? (ru ? "Доступ к нарушениям не подтверждён. Проверьте выбранную группу, права бота в разделе «Группа и бот» и свои права на чтение нарушений."
         : "Access to violations could not be verified. Check the selected group, bot permissions in Group and bot, and your permission to view violations.")

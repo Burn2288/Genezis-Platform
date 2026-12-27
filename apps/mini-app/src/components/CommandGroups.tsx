@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { R3Title } from "./R3";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PersonalMigrationView } from "../screens/PersonalMigrationView";
 import {
   commands,
@@ -26,6 +27,50 @@ type Group = {
   bot: string;
   observable: boolean;
 };
+async function loadGroups(project_id: string, community_id: string, sessionKey: string | null, ru: boolean) {
+  return Promise.all([readResources(project_id), listBindings(project_id)])
+  .then(([resources, bindings]) => {
+    const options: Group[] = [];
+    for (const b of bindings.result.items) {
+      if (
+        b.project_id !== project_id ||
+        b.binding_state !== "ACTIVE" ||
+        !b.binding_id?.trim()
+      )
+        continue;
+      const group = resources.result.items.find(
+        (r) =>
+          r.resource_id === b.primary_resource_id &&
+          r.community_id === community_id &&
+          r.resource_type === "GROUP" &&
+          ["VERIFIED", "ACTIVE"].includes(r.state),
+      );
+      if (!group?.resource_id?.trim()) continue;
+      options.push({
+        context: JSON.stringify([sessionKey, project_id, community_id, group.resource_id,
+          group.provider_chat_id, b.binding_id, b.bot_id]),
+        bot: b.bot_id,
+        observable:
+          !!b.bot_id?.trim() &&
+          !!b.custody_receipt_id?.trim() &&
+          Number.isSafeInteger(b.binding_epoch) &&
+          b.binding_epoch > 0 &&
+          Number.isSafeInteger(b.credential_epoch) &&
+          b.credential_epoch > 0 &&
+          group.is_administrator === true &&
+          /^-[1-9][0-9]*$/.test(group.provider_chat_id ?? ""),
+        label: `${group.name?.trim() || (ru ? "Группа Telegram" : "Telegram group")} · №${options.length + 1}`,
+        target: {
+          project_id,
+          binding_id: b.binding_id,
+          resource_id: group.resource_id,
+        },
+      });
+    }
+    return options;
+  });
+}
+
 export function CommandGroups({ project, resumeContext, onCheckRights }: {
   project: PersonalProject;
   resumeContext?: string;
@@ -46,46 +91,9 @@ export function CommandGroups({ project, resumeContext, onCheckRights }: {
     set([]);
     pick("");
     show("commands");
-    Promise.all([readResources(project_id), listBindings(project_id)])
-      .then(([resources, bindings]) => {
+    loadGroups(project_id, community_id, sessionKey, locale === "ru")
+      .then(options => {
         if (!active) return;
-        const options: Group[] = [];
-        for (const b of bindings.result.items) {
-          if (
-            b.project_id !== project_id ||
-            b.binding_state !== "ACTIVE" ||
-            !b.binding_id?.trim()
-          )
-            continue;
-          const group = resources.result.items.find(
-            (r) =>
-              r.resource_id === b.primary_resource_id &&
-              r.community_id === community_id &&
-              r.resource_type === "GROUP" &&
-              ["VERIFIED", "ACTIVE"].includes(r.state),
-          );
-          if (!group?.resource_id?.trim()) continue;
-          options.push({
-            context: JSON.stringify([sessionKey, project_id, community_id, group.resource_id,
-              group.provider_chat_id, b.binding_id, b.bot_id]),
-            bot: b.bot_id,
-            observable:
-              !!b.bot_id?.trim() &&
-              !!b.custody_receipt_id?.trim() &&
-              Number.isSafeInteger(b.binding_epoch) &&
-              b.binding_epoch > 0 &&
-              Number.isSafeInteger(b.credential_epoch) &&
-              b.credential_epoch > 0 &&
-              group.is_administrator === true &&
-              /^-[1-9][0-9]*$/.test(group.provider_chat_id ?? ""),
-            label: `${group.name?.trim() || "Группа Telegram"} · №${options.length + 1}`,
-            target: {
-              project_id,
-              binding_id: b.binding_id,
-              resource_id: group.resource_id,
-            },
-          });
-        }
         set(options);
         const previous = options.find(g => g.context === resume.current);
         if (previous) pick(previous.target.binding_id);
@@ -532,7 +540,10 @@ function Editor({
             ))}
           </fieldset>
           {reply && <section aria-label="Предпросмотр ответа">
-            <strong>Предпросмотр без отправки</strong>
+            <strong>{ru ? "Предпросмотр без отправки" : "Preview without sending"}</strong>
+            <p>{groupLabel} · {greeting ? (ru ? "При вступлении участника" : "When a member joins")
+              : keyword ? (ru ? "При точном совпадении слова " : "When the word matches ") + name.slice(keywordPrefix.length)
+              : (ru ? "При вызове " : "On command ") + name}</p>
             <p className="ft-reply">{reply}</p>
             {buttons.filter(k => options.includes(k)).map(key =>
               <div key={key}><button type="button" disabled>{key}</button></div>)}
@@ -650,4 +661,88 @@ function Editor({
       )}
     </>
   );
+}
+
+// The route only suggests a bot. Resolve its current binding from the authenticated project.
+export function RuleAutomation({ tenant, community, subject, initialBotId, ru, renderRules }: {
+  tenant: string; community: string; subject: string; initialBotId?: string; ru: boolean;
+  renderRules: (resource: string) => ReactNode;
+}) {
+  const { sessionKey, subjectId, authenticated, operatorUI, loading } = useSession();
+  const allowed = !!sessionKey && !!subject && subjectId === subject && authenticated && operatorUI &&
+    !!community && tenant.startsWith("ft-project-");
+  const [groups, setGroups] = useState<Group[]>();
+  const [failed, fail] = useState(false);
+  const [selected, select] = useState("");
+  const [revision, reload] = useState(0);
+  const [panel, show] = useState<"rules" | "commands" | "moderation">("rules");
+  const dirty = useRef(false);
+  useEffect(() => {
+    if (!allowed) return;
+    let current = true;
+    loadGroups(tenant, community, sessionKey, ru).then(options => {
+      if (!current) return;
+      const verified = options.filter(g => g.observable);
+      if (new Set(verified.map(g => g.target.resource_id)).size !== verified.length ||
+          new Set(verified.map(g => g.target.binding_id)).size !== verified.length) throw Error();
+      const list = verified.filter(g => initialBotId === undefined || g.bot === initialBotId);
+      setGroups(list);
+      select(old => list.some(g => g.context === old) ? old : list.length === 1 ? list[0].context : "");
+    }).catch(() => { if (current) fail(true); });
+    return () => { current = false; };
+  }, [allowed, tenant, community, sessionKey, initialBotId, revision, ru]);
+  const group = groups?.find(g => g.context === selected);
+  const leave = () => {
+    if (dirty.current && !window.confirm(ru ? "Закрыть редактор? Несохранённые изменения будут потеряны."
+      : "Close the editor? Unsaved changes will be lost.")) return false;
+    dirty.current = false;
+    return true;
+  };
+  if (!allowed) return <p role="status">{ru ? "Откройте активный проект." : "Open an active project."}</p>;
+  return <section className="rule-automation stack-md">
+    <R3Title title={ru ? "Автоматизация" : "Automation"} help={ru
+      ? "Выберите группу. Исполнитель определяется активной привязкой бота. Проверка черновика ничего не отправляет. Публикация требует отдельного подтверждения."
+      : "Choose a group. Its active binding determines the bot. Preview sends nothing. Publishing requires separate confirmation."} />
+    <div className="card stack-sm">
+      {failed ? <p role="alert">{ru ? "Не удалось однозначно проверить привязки." : "Could not verify unique bindings."}</p>
+        : !groups ? <p role="status">{ru ? "Проверяем группы…" : "Checking groups…"}</p>
+        : !groups.length ? <p role="status">{ru
+          ? "Нет доступной группы. В разделе «Боты и группы» проверьте привязку и права администратора бота."
+          : "No group available. Check the binding and bot administrator rights in Bots and groups."}</p>
+        : <label className="stack-xs">{ru ? "Группа" : "Group"}
+          <select className="select" data-testid="migration-group" value={group?.target.resource_id ?? ""}
+            disabled={loading} onChange={e => {
+              if (leave()) select(groups.find(g => g.target.resource_id === e.target.value)?.context ?? "");
+            }}>
+            <option value="">{ru ? "Выберите группу" : "Choose a group"}</option>
+            {groups.map(g => <option key={g.context} value={g.target.resource_id}>{g.label}</option>)}
+          </select>
+        </label>}
+      {group && <small>{ru ? "Исполнитель — бот выбранной группы" : "Executor — selected group’s bot"}
+        {initialBotId !== undefined && (ru ? " · выбран в карточке бота" : " · selected on bot card")}</small>}
+      <button type="button" className="btn" disabled={loading || (!failed && !groups)}
+        onClick={() => { if (leave()) { fail(false); setGroups(undefined); reload(v => v + 1); } }}>
+        {ru ? "Обновить группы" : "Refresh groups"}
+      </button>
+    </div>
+    {group && sessionKey && <div key={group.context} className="stack-md">
+      <div className="rule-tabs">
+        {(["rules", "commands", "moderation"] as const).map((id, i) =>
+          <button type="button" className="btn" key={id} aria-pressed={panel === id} onClick={() => show(id)}>
+            {(ru ? ["Правила", "Команды", "Модерация"] : ["Rules", "Commands", "Moderation"])[i]}
+          </button>)}
+      </div>
+      <div hidden={panel !== "rules"} onInput={() => { dirty.current = true; }}>
+        {renderRules(group.target.resource_id)}
+      </div>
+      {panel === "commands" && <>
+        <p>{ru ? "Создайте команду, ответ на ключевое слово или приветствие. К ответу можно добавить кнопки."
+          : "Create a command, keyword reply or welcome. You can add buttons to a reply."}</p>
+        <Editor context={group.context} groupLabel={group.label} scope={sessionKey}
+          target={group.target} bot={group.bot} observable={!loading} />
+      </>}
+      {panel === "moderation" && <PersonalModerationView locale={ru ? "ru" : "en"} subjectId={subject}
+        projectId={tenant} communityId={community} resourceId={group.target.resource_id} />}
+    </div>}
+  </section>;
 }
