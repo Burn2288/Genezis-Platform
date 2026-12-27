@@ -329,14 +329,82 @@ pub fn handle_access_request(
     ctx: &AccessContext<'_>,
     req_val: &Value,
 ) -> Result<AccessOutcome, AccessQueueError> {
+    let req = parse_request(ctx, req_val)?;
+    handle_request_inner(authority, entry, queue, ctx, req, None)
+}
+
+/// FT caller verifies membership and the selected community before dispatch.
+pub(crate) fn handle_app_section_request(
+    state: &mut crate::mfa::MfaState,
+    ctx: &AccessContext<'_>,
+    req_val: &Value,
+) -> Result<AccessOutcome, AccessQueueError> {
+    use crate::core_ops::spaces::{authz as space_authz, model::{SpaceCapability, SpaceGrantState, SpaceKind}};
+    let req = parse_request(ctx, req_val)?;
+    let (tenant, _) = req.scope.validate()?;
+    if req.input.kind != "ADDITIONAL" {
+        return Err(AccessQueueError::invalid_request("ACCESS_REQUEST_KIND_INVALID"));
+    }
+    space_authz::require_space_capability(
+        &state.authority, &state.spaces, &tenant, ctx.subject_id,
+        SpaceCapability::SpaceList, ctx.now_secs,
+    ).map_err(|_| AccessQueueError::forbidden("CAPABILITY_REQUIRED"))?;
+    if space_authz::has_blocking_entry_sanction_at(
+        &state.entry, &tenant, ctx.subject_id, ctx.now_secs,
+    ) {
+        return Err(AccessQueueError::forbidden("ENTRY_SANCTION"));
+    }
+    let missing = || AccessQueueError::not_found("RESOURCE_NOT_FOUND");
+    let community = &state.ux_home.projects.get(&tenant).ok_or_else(missing)?.community_id;
+    let group = state.onboarding.communities.get(community)
+        .filter(|c| !community.is_empty() && c.tenant_id == tenant && &c.community_id == community).ok_or_else(missing)?;
+    if group.primary_resource_id.as_deref() == Some(req.input.resource_id.as_str()) {
+        return Err(missing());
+    }
+    let resource = state.spaces.resources.get(&req.input.resource_id)
+        .filter(|r| {
+            r.resource_id == req.input.resource_id
+                && r.tenant_id == tenant
+                && &r.community_id == community
+                && r.kind == SpaceKind::AppSection
+                && r.acl_scope == "APP_ACL"
+                && !r.navigation_only
+        })
+        .ok_or_else(missing)?;
+    if state.spaces.grants.values().any(|g| {
+        g.tenant_id == tenant
+            && g.resource_id == resource.resource_id
+            && g.subject_id == ctx.subject_id
+            && g.state == SpaceGrantState::Granted
+    }) {
+        return Err(AccessQueueError::invalid_state("GRANT_ALREADY_ACTIVE"));
+    }
+    handle_request_inner(
+        &state.authority, &state.entry, &mut state.access_queue, ctx, req, Some(community.clone()),
+    )
+}
+
+fn parse_request(
+    ctx: &AccessContext<'_>,
+    req_val: &Value,
+) -> Result<WireAccessRequest, AccessQueueError> {
     ensure_not_bootstrap(ctx)?;
     if ctx.subject_id.is_empty() {
         return Err(AccessQueueError::unauthenticated("SUBJECT_REQUIRED"));
     }
+    serde_json::from_value::<WireAccessRequest>(req_val.clone())
+        .map_err(|_| AccessQueueError::invalid_request("ACCESS_REQUEST_SCHEMA_INVALID"))
+}
 
-    let req = serde_json::from_value::<WireAccessRequest>(req_val.clone())
-        .map_err(|_| AccessQueueError::invalid_request("ACCESS_REQUEST_SCHEMA_INVALID"))?;
-
+fn handle_request_inner(
+    authority: &AuthorityState,
+    entry: &EntryControlState,
+    queue: &mut AccessQueueState,
+    ctx: &AccessContext<'_>,
+    req: WireAccessRequest,
+    app_community: Option<String>,
+) -> Result<AccessOutcome, AccessQueueError> {
+    let is_app = app_community.is_some();
     if !is_valid_opaque_id(&req.request_id) {
         return Err(AccessQueueError::invalid_request_field(
             "REQUEST_ID_INVALID",
@@ -421,19 +489,23 @@ pub fn handle_access_request(
         )));
     }
 
-    let Some(meta) = entry
-        .resource_meta
-        .get(&req.input.resource_id)
-        .filter(|m| m.tenant_id == tenant_id)
-    else {
-        return Err(AccessQueueError::not_found("RESOURCE_NOT_FOUND"));
+    let community_id = match app_community {
+        Some(id) => id,
+        None => entry
+            .resource_meta
+            .get(&req.input.resource_id)
+            .filter(|m| m.tenant_id == tenant_id)
+            .ok_or_else(|| AccessQueueError::not_found("RESOURCE_NOT_FOUND"))?
+            .community_id
+            .clone()
+            .unwrap_or_else(|| tenant_id.clone()),
     };
 
     let duplicate_pending = queue.requests.values().any(|r| {
         r.tenant_id == tenant_id
             && r.resource_id == req.input.resource_id
             && r.subject_id == ctx.subject_id
-            && r.kind == req_kind
+            && (is_app || r.kind == req_kind)
             && r.state == AccessRequestState::Pending
     });
     if duplicate_pending {
@@ -442,11 +514,18 @@ pub fn handle_access_request(
         ));
     }
 
-    let ep_opt = entry.latest_episode_for_subject(&tenant_id, &req.input.resource_id, ctx.subject_id);
+    let ep_opt = if is_app {
+        None
+    } else {
+        entry.latest_episode_for_subject(&tenant_id, &req.input.resource_id, ctx.subject_id)
+    };
     let episode_id = ep_opt.map(|e| e.episode_id.clone());
     let entry_mode = ep_opt
         .map(|e| e.frozen_entry_mode.as_str().to_owned())
         .or_else(|| {
+            if is_app {
+                return None;
+            }
             entry
                 .policies
                 .get(&req.input.resource_id)
@@ -457,10 +536,6 @@ pub fn handle_access_request(
         .map(|q| q.query_id.clone());
 
     let new_id = fresh_id(queue, "areq");
-    let community_id = meta
-        .community_id
-        .clone()
-        .unwrap_or_else(|| tenant_id.clone());
     let role_label = authz::actor_role_label(authority, &tenant_id, ctx.subject_id);
 
     let mut record = AccessRequestRecord {
