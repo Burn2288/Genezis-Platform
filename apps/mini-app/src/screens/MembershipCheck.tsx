@@ -9,7 +9,7 @@ function fresh(value: Observation | null, now: number) {
     now < (value.checked_at + 300) * 1000 ? value : null;
 }
 
-export function MembershipCheck({ project_id, submission_id, version, en, busy, resource, checked, onChecked }: {
+export function MembershipCheck({ project_id, submission_id, version, en, busy, resource, checked, onChecked, openConnection }: {
   project_id: string;
   submission_id: string;
   version: number;
@@ -18,6 +18,7 @@ export function MembershipCheck({ project_id, submission_id, version, en, busy, 
   resource?: string;
   checked?: Observation | null;
   onChecked?: (result: Observation | null) => void;
+  openConnection?: () => void;
 }) {
   const pending = useRef<AbortController | null>(null);
   const [result, setResult] = useState(() => fresh(checked ?? null, Date.now()));
@@ -65,8 +66,8 @@ export function MembershipCheck({ project_id, submission_id, version, en, busy, 
     ABSENT: en ? "Not in the group" : "Не состоит в группе",
     IDLE: en ? "No check in the last 5 minutes." : "За последние 5 минут нет результата.",
     UNAVAILABLE: en
-      ? "Membership could not be verified. To refresh bot permissions, select “Back to connection” → “Check permissions again”, then retry."
-      : "Не удалось проверить вступление. Чтобы обновить права бота, выберите «К подключению» → «Повторно проверить права» и повторите попытку.",
+      ? "Could not verify membership. Open the bot connection and check permissions again."
+      : "Не удалось проверить вступление. Откройте подключение бота и выберите «Повторно проверить права».",
   }[current?.status ?? phase];
   return (
     <div>
@@ -75,6 +76,8 @@ export function MembershipCheck({ project_id, submission_id, version, en, busy, 
       <button type="button" disabled={busy || phase === "CHECKING"} onClick={() => void check()}>
         {en ? "Check membership" : "Проверить вступление"}
       </button>
+      {phase === "UNAVAILABLE" && openConnection &&
+        <button type="button" onClick={openConnection}>{en ? "Bot connection" : "К подключению бота"}</button>}
     </div>
   );
 }

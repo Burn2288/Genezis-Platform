@@ -858,6 +858,10 @@ function AtlasContent({
       : active && canListPeople ? (
         <ParticipantsView tenantId={active.project_id} communityId={active.community_id}
           withObservations={active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-")}
+          openConnection={() => {
+            setConnectionTarget(JSON.stringify([active.project_id, active.community_id]));
+            go({ kind: "setup" });
+          }}
           sessionKey={session.sessionKey} locale={locale} />
       ) : unavailable;
   else if ((kind === "community" || kind === "onboarding") && !community)

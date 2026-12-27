@@ -1122,8 +1122,8 @@ fn handle_contract_dispatch(
                 return match rt_handle.block_on(worker.check_applicant_membership(
                     cookie, &project_id, &submission_id, expected_version,
                 )) {
-                    Ok(status) => HttpResponse::json(200, &json!({
-                        "result":{"status":status},
+                    Ok((status, checked_at)) => HttpResponse::json(200, &json!({
+                        "result":{"status":status,"checked_at":checked_at},
                         "correlation_id":super::browser_session::fresh_correlation_id()
                     })),
                     Err(e) => HttpResponse::json(e.http_status(), &json!({"code":e.code()})),

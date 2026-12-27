@@ -64,10 +64,54 @@ pub(crate) fn known_participants(
     if community.is_empty() || home.community_id != community {
         return Err(denied());
     }
+    // Membership checks are owner reads, separate from automatic entry events.
+    // Do not infer presence from approval or project a cached result to another request.
+    let checks = if actor.subject_id() == project.owner_subject_id {
+        membership_checks(state, tenant, community, actor.subject_id(), ctx.now_secs)
+    } else {
+        Vec::new()
+    };
     Ok(json!({
         "tenant_id": tenant, "community_id": home.community_id,
+        "membership_checks": checks,
         "observations": observations(state, tenant, community, actor.audience(), ctx.now_secs),
     }))
+}
+
+fn membership_checks(
+    state: &MfaState, tenant: &str, community: &str, owner: &str, now: i64,
+) -> Vec<Value> {
+    use super::model::{AccessRequestKind, AccessRequestRecord, AccessRequestState};
+    let mut latest = BTreeMap::<&str, &AccessRequestRecord>::new();
+    for (id, row) in &state.access_queue.requests {
+        if row.tenant_id != tenant || row.community_id != community
+            || row.kind != AccessRequestKind::Join || id != &row.id {
+            continue;
+        }
+        let current = latest.entry(&row.subject_id).or_insert(row);
+        if (row.created_at_secs, row.updated_at_secs, id) >
+            (current.created_at_secs, current.updated_at_secs, &current.id) {
+            *current = row;
+        }
+    }
+    latest.into_values().filter_map(|row| {
+        if row.state != AccessRequestState::Approved || row.updated_at_secs > now {
+            return None;
+        }
+        let submission = row.submission_id.as_deref()?;
+        let (resource, uid) = crate::core_ops::onboarding::approved_group_member(
+            state, owner, tenant, submission, row.version, now,
+        )?;
+        if resource != row.resource_id || telegram_auth::telegram_subject_id(uid) != row.subject_id
+            || state.onboarding.submissions.get(submission)?.community_id != community {
+            return None;
+        }
+        Some(json!({
+            "request_id": row.id,
+            "version": row.version,
+            "checked": state.ft_projects.group_check(state, row, now),
+        }))
+    }).collect()
 }
 
 fn observations(state: &MfaState, tenant: &str, community: &str, audience: &str, now: i64) -> Vec<Value> {

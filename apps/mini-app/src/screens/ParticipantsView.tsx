@@ -10,16 +10,17 @@ type Props = {
   communityId: string;
   sessionKey: string | null;
   withObservations?: boolean;
+  openConnection?: () => void;
   locale: "ru" | "en";
 };
 
-export function ParticipantsView({ tenantId, communityId, sessionKey, locale, withObservations }: Props) {
+export function ParticipantsView({ tenantId, communityId, sessionKey, locale, withObservations, openConnection }: Props) {
   if (!tenantId || !communityId || !sessionKey) return null;
   return <Directory key={JSON.stringify([sessionKey, tenantId, communityId, withObservations])} withObservations={withObservations}
-    tenantId={tenantId} communityId={communityId} locale={locale} />;
+    tenantId={tenantId} communityId={communityId} locale={locale} openConnection={openConnection} />;
 }
 
-function Directory({ tenantId, communityId, locale, withObservations }: Omit<Props, "sessionKey">) {
+function Directory({ tenantId, communityId, locale, withObservations, openConnection }: Omit<Props, "sessionKey">) {
   const ru = locale === "ru";
   const [rows, setRows] = useState<Participant[]>();
   const [error, setError] = useState<"denied" | "failed">();
@@ -119,6 +120,7 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
                 key={JSON.stringify([p.membership.submission, p.membership.version, p.membership.resource])}
                 project_id={tenantId} submission_id={p.membership.submission} version={p.membership.version}
                 en={!ru} resource={resource(p.membership.resource)} checked={p.membership.checked}
+                openConnection={openConnection}
                 onChecked={checked => {
                   if (!p.membership) return;
                   const updated = { ...p, membership: { ...p.membership, checked } };
