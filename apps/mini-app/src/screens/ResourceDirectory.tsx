@@ -1,0 +1,68 @@
+import type { BotBindingItem, ManagedResourceItem } from "../api/types";
+import { ResourceLinks, type LinkItem } from "../components/ResourceLinks";
+import { useI18n } from "../i18n";
+import { useHome } from "../state/homeContext";
+
+type Props = {
+  resources: readonly ManagedResourceItem[] | null;
+  bindings: readonly BotBindingItem[] | null;
+  onOpenRules?: (botId: string) => void;
+  manageGroups: (id?: string) => void;
+  connectBot?: () => void;
+  partial: boolean;
+};
+
+export function ResourceDirectory({resources, bindings, onOpenRules, manageGroups, connectBot, partial}: Props) {
+  const { locale } = useI18n();
+  const home = useHome();
+  const ru = locale === "ru";
+  const t = (a: string, b: string) => ru ? a : b;
+  const state = (s: string) => ({
+    ACTIVE: t("Активно", "Active"), STAGED: t("Настройка", "In setup"),
+    VERIFIED: t("Проверено", "Verified"), DISABLED: t("Отключено", "Disabled"),
+    REJECTED: t("Проверка не пройдена", "Check failed"),
+  }[s] ?? t("Статус неизвестен", "Status unknown"));
+  const links = bindings?.filter(b => b.binding_state === "ACTIVE" || b.binding_state === "STAGED");
+  const ids = new Set(bindings?.map(b => b.bot_id));
+  const enabled = new Set(links?.filter(b => b.binding_state === "ACTIVE").map(b => b.bot_id));
+  const rules = onOpenRules && ["rule.read","rule.preview","rule.draft","rule.publish"]
+    .some(action => home.hasPermittedAction(action)) ? onOpenRules : undefined;
+  const bots: LinkItem[] | null = bindings && Array.from(ids, id => {
+    const rows = links?.filter(b => b.bot_id === id) ?? [];
+    const related = rows.map(b => resources?.find(r => r.resource_id === b.primary_resource_id)?.name
+      || t("Название недоступно", "Name unavailable"));
+    const rights = [...new Set(rows.flatMap(b => b.rights))];
+    return {
+      id, name: t("Бот ", "Bot ") + id,
+      status: state(enabled.has(id) ? "ACTIVE" : rows[0]?.binding_state ?? bindings.find(b => b.bot_id === id)!.binding_state),
+      detail: [
+        t("Права привязки", "Binding permissions") + " · " + (rights.join(", ") || t("нет сведений", "unavailable")),
+        t("Связанные ресурсы", "Linked resources") + " · " + related.length,
+      ].join("\n"),
+      related,
+      action: enabled.has(id) && rules ? {label:t("Правила бота", "Bot rules"), run:() => rules(id)} : undefined,
+    };
+  });
+  const groups = resources?.map(r => {
+    const observed = r.observed_at && Date.parse(r.observed_at) <= Date.now() &&
+      r.evidence_id?.trim() && r.provider_chat_id?.trim() && r.reason_code === "LIVE_TELEGRAM_ADMIN_OBSERVED" &&
+      (r.state === "VERIFIED" || r.state === "ACTIVE");
+    const flag = (v: boolean | null) => !observed || typeof v !== "boolean"
+      ? t("не проверено", "unverified") : v ? t("да", "yes") : t("нет", "no");
+    return {
+      id:r.resource_id, name:r.name,
+      status:(r.resource_type === "CHANNEL" ? t("Канал","Channel") :
+        r.kind === "TELEGRAM_SUPERGROUP" ? t("Супергруппа","Supergroup") : t("Группа","Group")) + " · " + state(r.state),
+      detail:[t("Администратор", "Administrator") + " · " + flag(r.is_administrator),
+        t("Приглашение участников", "Invite members") + " · " + flag(r.can_invite_users)].join("\n"),
+      related:links?.filter(b => b.primary_resource_id === r.resource_id).map(b => t("Бот ", "Bot ") + b.bot_id),
+    };
+  }) ?? null;
+  return <>
+    {partial && <p role="status">{t("Показана часть подключений.", "Only some connections are shown.")}</p>}
+    <ResourceLinks locale={locale} bots={bots} groups={groups}
+      onAddBot={connectBot} onOpenGroup={manageGroups} onAddGroup={resources ? () => manageGroups() : undefined}/>
+    <small>{t("Показаны сохранённые проверки. Статистика и наследование настроек по каждому ресурсу недоступны.",
+      "Showing saved checks. Per-resource analytics and inherited settings are unavailable.")}</small>
+  </>;
+}

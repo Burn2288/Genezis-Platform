@@ -20,6 +20,7 @@ import { StepUpPanel, type StepUpReadyPayload } from "../components/StepUpPanel"
 import { useI18n, type Locale } from "../i18n";
 
 export interface ResourcesPanelProps {
+  readonly selectedId?: string;
   readonly tenantId: string;
   readonly communityId: string;
   readonly onResourcesChanged?: () => Promise<void> | void;

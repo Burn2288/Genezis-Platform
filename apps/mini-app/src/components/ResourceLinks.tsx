@@ -4,6 +4,7 @@ import "./ResourceLinks.css";
 
 export type LinkItem = {
   id: string; name: string; status: string; detail?: string; related?: readonly string[];
+  action?: {label:string; run:()=>void};
 };
 
 type Props = {
@@ -40,6 +41,7 @@ export function ResourceLinks({locale, bots, groups, onOpenBot, onOpenGroup, onA
             <div className="rl-info">
               {item.detail && <p>{item.detail}</p>}
               {!!item.related?.length && <ul>{item.related.map((name,i) => <li key={i}><bdi>{name}</bdi></li>)}</ul>}
+              {item.action && <button type="button" onClick={item.action.run}>{item.action.label}</button>}
               {open && <button type="button" onClick={() => open(item.id)}>
                 {bot ? (ru ? "Открыть бота" : "Open bot") : (ru ? "Открыть ресурс" : "Open resource")}
               </button>}
