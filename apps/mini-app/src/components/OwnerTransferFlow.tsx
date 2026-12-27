@@ -1,3 +1,4 @@
+import { SafeDialog } from "./SafeDialog";
 import { useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { offer, type AuthorizeOwner, type OwnerGrant } from "../api/ownerTransfer";
@@ -175,7 +176,12 @@ function Verification({ session, en }: { session: Session; en: boolean }) {
     }
   }
 
-  return <form className="stack-sm" onSubmit={submit}>
+  return <SafeDialog open title={en ? "Verify ownership transfer" : "Подтверждение передачи"}
+    closeOnBackdrop={false} onClose={() => { if (!lock.current) resolve(null); }}>
+    <form className="r4-form" onSubmit={submit}>
+      <strong>{g.projectName || g.tenant}</strong>
+      <p>{g.ownerName || g.owner} → {g.recipientName || g.recipient}</p>
+      <p className="r4-hint">{en ? "Confirm by" : "Подтвердите до"} {new Date(until).toLocaleString(en ? "en-GB" : "ru-RU")}</p>
     {step && "factors" in step && <>
       <label>{en ? "Factor" : "Фактор"}<select name="factor" required>
         {step.factors.map((f, i) => <option key={f.factor_id} value={f.factor_id}>
@@ -186,10 +192,10 @@ function Verification({ session, en }: { session: Session; en: boolean }) {
     {step && "approval" in step && <p>{en ? "Waiting for independent approval. Checking an approved request submits the transfer offer."
       : "Ожидается независимое одобрение. Если оно получено, проверка отправит предложение о передаче."}</p>}
     {message && <p role="status">{message}</p>}
-    <button type="submit" disabled={busy}>{!step ? (en ? "Start verification" : "Начать подтверждение")
+    <button className="r4-primary" type="submit" disabled={busy}>{!step ? (en ? "Start verification" : "Начать подтверждение")
       : "approval" in step ? (en ? "Check status" : "Проверить статус") : (en ? "Confirm" : "Подтвердить")}</button>
-    <button type="button" disabled={busy} onClick={() => resolve(null)}>{en ? "Cancel" : "Отменить"}</button>
-  </form>;
+    <button className="r4-secondary" type="button" disabled={busy} onClick={() => resolve(null)}>{en ? "Cancel" : "Отменить"}</button>
+  </form></SafeDialog>;
 }
 
 function Credential({ en }: { en: boolean }) {
@@ -225,12 +231,12 @@ function Review({ row, en, done }: { row: PendingOwnerApproval; en: boolean; don
     }
   }
   if (status === "expired") return null;
-  return <form className="stack-sm" onSubmit={approve}>
+  return <form className="r4-form" onSubmit={approve}>
     <h3>{en ? "Review ownership transfer" : "Согласование передачи владения"}</h3>
-    <p><bdi>{row.projectName}</bdi> · {en ? "Version" : "Версия"} {row.version} · {new Date(row.expiresAtMs).toLocaleString()}</p>
+    <p><bdi>{row.projectName}</bdi> · {new Date(row.expiresAtMs).toLocaleString()}</p>
     <p><bdi>{row.ownerName}</bdi> → <bdi>{row.recipientName}</bdi></p>
     {status === "ready" && <><Credential en={en} />
-      <button type="submit">{en ? "Approve transfer" : "Одобрить передачу"}</button></>}
+      <button className="r4-danger" type="submit">{en ? "Approve transfer" : "Одобрить передачу"}</button></>}
     {status === "APPROVED" && <p role="status">{en ? "Approved" : "Одобрено"}</p>}
     {status === "unknown" && <button type="button" onClick={() => done("unknown")}>
       {en ? "Refresh status" : "Обновить статус"}</button>}

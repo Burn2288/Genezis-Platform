@@ -133,12 +133,12 @@ interface LifecycleCopy {
 
 const COPY: Record<"ru" | "en", LifecycleCopy> = {
   ru: {
-    title: "Жизненный цикл привязки бота",
+    title: "Управление ботом",
     subtitle:
-      "Ротация учётных данных по квитанции custody, перенос в другой проект с двойным подтверждением и отключение привязки.",
+      "Выберите привязку для замены токена, переноса или отключения.",
     refreshBtn: "Обновить состояние",
     refreshingBtn: "Обновление…",
-    loadingLabel: "Загрузка привязок бота и квитанций custody…",
+    loadingLabel: "Загрузка привязок и квитанций…",
     emptyTitle: "Нет привязок бота",
     emptyMessage:
       "Для этого проекта ещё не создана привязка бота. Выполните подготовку и активацию привязки перед операциями жизненного цикла.",
@@ -154,14 +154,14 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     checkedAtLabel: "Последняя проверка",
     externalStateLabel: "Внешнее состояние",
     externalConfirmed: "Внешнее состояние: ПОДТВЕРЖДЕНО",
-    externalUnknown: "Внешнее состояние: НЕИЗВЕСТНО (UNKNOWN)",
+    externalUnknown: "Состояние в Telegram неизвестно",
     externalUnverified: "Внешнее состояние: НЕ ПРОВЕРЕНО",
     externalUnknownHint:
       "Сервер честно фиксирует внешнее состояние как UNKNOWN: ранее отправленные внешние действия в Telegram не считаются отменёнными или подтверждёнными без отдельной проверки.",
     stateActive: "АКТИВНА (ACTIVE)",
     stateStaged: "ПОДГОТОВЛЕНА (STAGED)",
     stateDisabled: "ОТКЛЮЧЕНА (DISABLED)",
-    rotateTitle: "Ротация учётных данных (ROTATE)",
+    rotateTitle: "Замена токена",
     rotateDescription:
       "Обновляет эпоху учётных данных привязки без изменения bot_id и без прямого ввода токена — используются только готовые квитанции custody с назначением ROTATE.",
     rotateReceiptLabel: "Квитанция custody (ROTATE)",
@@ -174,7 +174,7 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     rotateSuccessTitle: "Ротация учётных данных подтверждена",
     rotateSuccessBody:
       "Привязка остаётся ACTIVE с тем же bot_id; эпоха учётных данных увеличена, секреты в браузере не отображаются.",
-    transferTitle: "Перенос привязки в другой проект (TRANSFER)",
+    transferTitle: "Перенос в другой проект",
     transferDescription:
       "Переносит исключительное право активной привязки в выбранный целевой проект. Требуются одноразовый Step-Up и независимое второе подтверждение (dual approval).",
     transferTargetLabel: "Целевой проект",
@@ -189,7 +189,7 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     transferSuccessTitle: "Перенос привязки выполнен",
     transferSuccessBody:
       "Исходная привязка переведена в состояние TRANSFERRED (локально DISABLED); целевой проект получил единственную ACTIVE-привязку; внешнее состояние остаётся UNKNOWN.",
-    disconnectTitle: "Отключение привязки (DISCONNECT)",
+    disconnectTitle: "Отключение привязки",
     disconnectDescription:
       "Отзывает локальные полномочия привязки в текущем проекте. Ранее отправленные внешние эффекты не отменяются задним числом.",
     disconnectOpenBtn: "Отключить привязку…",
@@ -401,6 +401,7 @@ export function BindingLifecyclePanel({
   const [disconnectStepKey, setDisconnectStepKey] = useState<number>(0);
 
   const [disconnectDialogOpen, setDisconnectDialogOpen] = useState<boolean>(false);
+  const [actionView, viewAction] = useState<LifecycleActionKind>();
   const [busyAction, setBusyAction] = useState<LifecycleActionKind | null>(null);
 
   const [actionError, setActionError] = useState<{
@@ -516,10 +517,11 @@ export function BindingLifecyclePanel({
 
   // Clear single-use proofs whenever the selected binding changes.
   useEffect(() => {
+    viewAction(undefined);
     resetAllStepUp();
     setDisconnectDialogOpen(false);
     setActionError(null);
-  }, [selectedBindingId, resetAllStepUp]);
+  }, [tenantId, selectedBindingId, resetAllStepUp]);
 
   const usableRotateReceipts = useMemo(() => {
     if (!selectedBinding) {
@@ -732,7 +734,7 @@ export function BindingLifecyclePanel({
       if (transferOutcome && transferOutcome.sourceBindingId === selectedBinding.binding_id) {
         return transferOutcome.result.external_state;
       }
-      return selectedBinding.external_state;
+      return selectedBinding.external_state ?? "UNKNOWN";
     }
     if (disconnectOutcome) {
       return disconnectOutcome.result.external_state;
@@ -1140,7 +1142,8 @@ export function BindingLifecyclePanel({
               >
                 {bindings.map((b) => (
                   <option key={b.binding_id} value={b.binding_id}>
-                    {b.binding_id} ({b.bot_id}) — {b.binding_state} v{b.version}
+                    {locale === "ru" ? "Бот" : "Bot"} {b.bot_id} · {bindingStateMeta(b.binding_state, copy).label}
+                    {bindings.filter(other => other.bot_id === b.bot_id).length > 1 ? " · " + b.binding_id : ""}
                   </option>
                 ))}
               </select>
@@ -1184,6 +1187,8 @@ export function BindingLifecyclePanel({
               </p>
             )}
 
+            <details>
+              <summary>{locale === "ru" ? "Подробности привязки" : "Binding details"}</summary>
             <dl
               style={{
                 margin: 0,
@@ -1222,8 +1227,19 @@ export function BindingLifecyclePanel({
                 <dd style={{ margin: 0 }}>{formatUtcDateTime(selectedBinding.checked_at)}</dd>
               </div>
             </dl>
+            </details>
           </div>
 
+          {!actionView ? <div className="r4-section">
+            <button className="r4-secondary" onClick={() => viewAction("ROTATE")}>{copy.rotateTitle}</button>
+            <button className="r4-secondary" onClick={() => viewAction("TRANSFER")}>{copy.transferTitle}</button>
+            <button className="r4-danger" onClick={() => viewAction("DISCONNECT")}>{copy.disconnectTitle}</button>
+          </div> : <section data-r4-level="binding-action" className="r4-section">
+            <button data-r4-back className="r4-back" disabled={busyAction !== null || disconnectDialogOpen}
+              onClick={() => { resetAllStepUp(); viewAction(undefined); }}>
+              ← {copy.title}
+            </button>
+            {actionView === "ROTATE" && <>
           {/* 1. Credential Rotation (FC-BYOB-ROTATE) */}
           <div className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
             <div>
@@ -1310,6 +1326,8 @@ export function BindingLifecyclePanel({
             </div>
           </div>
 
+            </>}
+            {actionView === "TRANSFER" && <>
           {/* 2. Binding Transfer with Dual Approval (FC-BYOB-TRANSFER) */}
           <div className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
             <div>
@@ -1408,6 +1426,8 @@ export function BindingLifecyclePanel({
             </div>
           </div>
 
+            </>}
+            {actionView === "DISCONNECT" && <>
           {/* 3. Binding Disconnect via SafeDialog (FC-BYOB-DISCONNECT) */}
           <div
             className="card stack-sm"
@@ -1462,6 +1482,8 @@ export function BindingLifecyclePanel({
             </div>
           </div>
 
+            </>}
+          </section>}
           <SafeDialog
             open={disconnectDialogOpen}
             title={copy.disconnectDialogTitle}

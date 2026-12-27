@@ -204,6 +204,7 @@ export function PersonalProjects({
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const [query, setQuery] = useState("");
+  const [returned, returnFromConnection] = useState(false);
   const [inspect, inspectProject] = useState<string>();
   const [ownership, setOwnership] = useState<string>();
   const { subjectId } = useSession();
@@ -430,26 +431,35 @@ export function PersonalProjects({
     const ownerButton = canOwn && <button className="r4-secondary" data-testid="setup-ownership"
       onClick={() => setOwnership(target.project_id)}>{ownerLabel}</button>;
     if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}{!setup.links && ownerButton}</>;
-    const connect = () => void run({op: "activate", project_id: target.project_id, expected_version: data.version});
+    const resume = setup.resume && !returned;
+    const connect = () => {
+      returnFromConnection(false);
+      if (!setup.resume) void run({op: "activate", project_id: target.project_id, expected_version: data.version});
+    };
     const advanced = <ResourceConnectionContext.Provider value={{
       project:target.project_id, community:target.community_id, open:connect,
     }}>{shared}</ResourceConnectionContext.Provider>;
-    if (setup.links && !setup.resume) return advanced;
+    if (setup.links && !resume) return advanced;
+    if (resume) return <section data-r4-level="connection" className="r4-section">
+      <button data-r4-back className="r4-back" onClick={() => returnFromConnection(true)}>
+        ← {setup.links ? (locale === "ru" ? "Боты и группы" : "Bots and groups") : setup.heading}
+      </button>
+      <h1>{target.name}</h1>
+      <ProjectConnection key={target.project_id} project={target} />
+    </section>;
     return (
       <>
         <h1>{setup.heading}</h1>
         <strong style={{overflowWrap: "anywhere"}}>{target.name}</strong>
-        {setup.resume ? <ProjectConnection key={target.project_id} project={target} /> : (
           <section className="r4-card">
             <p>{locale === "ru" ? "Проверьте подключение или продолжите с последнего шага." :
               "Check the connection or pick up where you left off."}</p>
-            <button data-testid="setup-open-connection" disabled={busy}
+            <button className="r4-primary" data-testid="setup-open-connection" disabled={busy}
               onClick={connect}>
               {busy ? copy.opening : copy.groupBot}
             </button>
           </section>
-        )}
-        {!setup.resume && ownerButton}
+        {ownerButton}
         <details className="at-box" onToggle={(event) => {
           if (event.currentTarget.open) setAdvancedOpened(true);
         }}>
@@ -494,8 +504,8 @@ export function PersonalProjects({
       <>
         {preview.slice(0, 3).map(projectRow)}
         {!projects.length && <section className="at-hero">
-          <h2>{projects.length ? copy.projects : copy.community}</h2>
-          <p>{projects.length ? copy.intro : copy.welcome}</p>
+          <h2>{copy.community}</h2>
+          <p>{copy.welcome}</p>
           <button
             disabled={busy}
             onClick={() => home({ kind: "create", workspace: data, details: false })}
@@ -585,11 +595,7 @@ export function PersonalProjects({
           ← {copy.all}
         </button>
         <section className={ready && guided ? "at-box ft-open-project" : "at-box"}>
-          {ready && guided && selected.name.length > 18 ? (
-            <details className="ft-project-title">
-              <summary><h2>{selected.name}</h2></summary>
-            </details>
-          ) : <h2>{selected.name}</h2>}
+          <h2 style={{overflowWrap:"anywhere"}}>{selected.name}</h2>
           <PersonalProjectCard
             key={JSON.stringify([selected.project_id, data.version])}
             project={selected}
@@ -647,9 +653,7 @@ export function PersonalProjects({
             </button>
           )}
         </section>
-        {ready && guided && selected.primary_connection_pending && !selected.links_stale && (
-          <PersonalRulePreparation projectId={selected.project_id} projectName={selected.name} />
-        )}
+
         {complete && inspect !== selected.project_id && <section className="r4-card">
           <h3>{locale === "ru" ? "Задачи проекта" : "Project tasks"}</h3>
           <p>{locale === "ru" ? "Основное подключение настроено" : "Primary connection configured"}</p>
@@ -658,6 +662,12 @@ export function PersonalProjects({
         </section>}
         {ready && (!complete || inspect === selected.project_id) && (guided || selected.step !== "commands") && (
           <ProjectConnection key={selected.project_id} project={selected} panelRef={connectionPanel} />
+        )}
+        {ready && guided && selected.primary_connection_pending && !selected.links_stale && (
+          <details className="r4-card">
+            <summary>{locale === "ru" ? "Подготовить правила" : "Prepare rules"}</summary>
+            <PersonalRulePreparation projectId={selected.project_id} projectName={selected.name} />
+          </details>
         )}
         {ready && !guided && selected.step === "commands" && (
           <CommandGroups key={selected.project_id} project={selected} />

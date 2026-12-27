@@ -146,7 +146,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
   }
 
   return (
-    <form className="stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
+    <form className="r4-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {policy ? <p>{ru ? "Название изменится только в проекте. Настройки входа сохранятся."
         : "Only the project label changes. Entry settings stay the same."}</p> : resource ? <p>{ru
         ? "Вы и бот должны быть администраторами. Тип ресурса определится при проверке."
@@ -158,7 +158,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
           placeholder={resource && !policy ? "-100…" : undefined} readOnly={!policy && !!resource?.provider_chat_id}
           value={value} disabled={busy || !!pending} onChange={event => setValue(event.target.value)} />
       </label>
-      <button className="setup-tab" disabled={busy || !valid} type="submit">
+      <button className="r4-primary" disabled={busy || !valid} type="submit">
         {policy ? pending ? (ru ? "Подписать и сохранить" : "Sign and save") : (ru ? "Изменить название" : "Rename")
           : resource
           ? pending ? (ru ? "Подписать и проверить" : "Sign and check") : (ru ? "Проверить права бота" : "Check bot permissions")

@@ -130,6 +130,7 @@ export function SetupView({
     scope: string; resources: readonly ManagedResourceItem[] | null;
     bindings: readonly BotBindingItem[] | null; partial: boolean;
   }>();
+  const [currentBot, selectBot] = useState<{scope:string; id:string}>();
   const [fromLinks, returnToLinks] = useState(false);
   const [selectedGroup, selectGroup] = useState<{scope: string; id: string}>();
   const [revision, refresh] = useState(0);
@@ -266,6 +267,8 @@ export function SetupView({
     >
       {activeTab === "links" && ftOwner && (
         directory?.scope === scope ? <ResourceDirectory key={scope} {...directory}
+          selected={currentBot?.scope === scope ? currentBot.id : undefined}
+          select={id => selectBot(id ? {scope,id} : undefined)}
           onOpenRules={onOpenRules} manageGroups={id => {
             returnToLinks(true);
             selectGroup(id ? {scope, id} : undefined);
@@ -403,16 +406,15 @@ export function SetupView({
         {project && !showLinks && activeTab !== "projects" && <strong>{project.name}</strong>}
         {fromLinks && !showLinks && <button data-r4-back className="r4-back" onClick={() => {
           returnToLinks(false); selectGroup(undefined); setActiveTab("links");
-        }}>← {copy.tabs.links}</button>}
-        {activeTab !== "projects" && !showLinks && <h2>{copy.tabs[activeTab]}</h2>}
+        }}>← {currentBot?.scope === scope ? (locale === "ru" ? "К боту" : "Bot") : copy.tabs.links}</button>}
         {panel}
-        <details className="r4-card" key={activeTab}>
+        {!(showLinks && currentBot?.scope === scope) && <details className="r4-card" key={activeTab}>
           <summary style={{ minHeight: 44, cursor: "pointer", fontWeight: 600 }}>
             {locale === "ru" ? "Другие настройки" : "Other settings"}
           </summary>
           {project && <p>{project.name}</p>}
           {navigation}
-        </details>
+        </details>}
         <button
           className="r4-secondary"
           type="button"

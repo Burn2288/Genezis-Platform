@@ -132,23 +132,23 @@ interface BotBindingCopy {
 
 const COPY: Record<Locale, BotBindingCopy> = {
   ru: {
-    title: "Привязка бота (Staging и активация)",
+    title: "Привязка бота",
     subtitle:
-      "Связывайте сохранённый custody-receipt с зарегистрированным ресурсом в статусе STAGED, затем активируйте после подтверждения прав бота.",
+      "Выберите квитанцию и ресурс. После проверки прав бота активируйте привязку.",
     refreshBtn: "Обновить привязки",
     loadingList: "Загрузка привязок ботов с сервера…",
     stageSectionTitle: "Подготовка привязки (STAGED)",
     stageSectionHint:
       "Выберите пригодный custody-receipt (без передачи сырого токена) и целевой ресурс, затем пройдите одноразовое подтверждение Step-Up.",
     receiptSelectLabel: "Custody receipt (только проверенные)",
-    receiptEmptyOption: "Выберите custody receipt…",
+    receiptEmptyOption: "Выберите квитанцию…",
     noUsableReceipts:
-      "Нет пригодных custody receipt в статусе STORED. Сначала передайте синтетический токен на вкладке Custody.",
+      "Нет действующих квитанций. Сначала передайте тестовый токен в разделе «Токен бота».",
     resourceSelectLabel: "Основной ресурс (группа / канал)",
     resourceEmptyOption: "Выберите ресурс…",
     noResources:
       "Нет зарегистрированных ресурсов для проекта. Сначала зарегистрируйте ресурс.",
-    stepUpActionLabel: "Целевая команда для Step-Up",
+    stepUpActionLabel: "Действие для подтверждения",
     stepUpActionStageOption: "CR-01.binding.stage.v1 · Подготовка привязки (Stage)",
     stepUpActionActivateOption: "CR-01.binding.activate.v1 · Активация привязки (Activate)",
     stepUpTargetLabel: "Целевая STAGED-привязка для активации",

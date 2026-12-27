@@ -11,7 +11,7 @@ export function ResourceObservations({ resources, controls }: {
   controls?: ResourcesPanelProps;
   resources: readonly ManagedResourceItem[];
 }) {
-  const { locale, formatUtcDateTime } = useI18n();
+  const { locale } = useI18n();
   const ru = locale === "ru";
   const unknown = ru ? "Нет данных" : "Unknown";
   const permission = (value: boolean | null) =>
@@ -41,7 +41,7 @@ export function ResourceObservations({ resources, controls }: {
               {item.role === "PRIMARY" && (ru ? " · Основной ресурс" : " · Primary")}
             </span>
             <small>{observed
-              ? (ru ? "На момент проверки " : "As checked on ") + formatUtcDateTime(date)
+              ? (ru ? "На момент проверки " : "As checked on ") + new Date(date).toLocaleString(ru ? "ru-RU" : "en-GB")
               : (ru ? "Нет подтверждённой проверки" : "No verified observation")}</small>
             <div>{ru ? "Присутствие бота" : "Bot presence"} — {observed && item.is_administrator === true
               ? (ru ? "Подтверждено" : "Confirmed")
@@ -64,6 +64,7 @@ export function ResourceObservations({ resources, controls }: {
 export function ProjectResources({ tenantId, communityId, onResourcesChanged, selectedId }: ResourcesPanelProps) {
   const ru = useI18n().locale === "ru";
   const { sessionId, subjectId } = useSession();
+  const [adding, add] = useState(false);
   const [revision, setRevision] = useState(0);
   const scope = JSON.stringify([sessionId, subjectId, tenantId, communityId, revision]);
   const [snapshot, setSnapshot] = useState<{
@@ -92,12 +93,17 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
   const disconnected = !!primary && !!links?.length && links.every(b => b.binding_state === "DISABLED");
   const refresh = () => setRevision(value => value + 1);
   const changed = () => {
+    add(false);
     refresh();
     return onResourcesChanged?.();
   };
   const controls = !disconnected && primary?.is_administrator && primary.can_invite_users
     ? { tenantId, communityId, onResourcesChanged: changed } : undefined;
 
+  if (adding && controls && !selectedId) return <section data-r4-level="add-resource" className="r4-form">
+    <button className="r4-back" data-r4-back onClick={() => add(false)}>← {ru ? "Ресурсы проекта" : "Project resources"}</button>
+    <SecondaryGroup {...controls} />
+  </section>;
   return (
     <section className="stack-md" data-testid="resources-panel">
       <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
@@ -118,7 +124,7 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
       <p>{ru
         ? "Здесь видны последние сохранённые проверки. Обновление списка не запрашивает права у Telegram."
         : "These are saved checks. Refreshing the list does not query Telegram for permissions."}</p>
-      <button type="button" className="setup-tab" disabled={items === undefined}
+      <button type="button" className="r4-secondary" disabled={items === undefined}
         onClick={refresh}>
         {ru ? "Обновить сведения" : "Refresh saved results"}
       </button>
@@ -128,12 +134,11 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
       {primary && !disconnected && all && all.length > 1 && <p>{ru
         ? "Отдельное отключение группы или канала недоступно. Отключение общей привязки затронет другие ресурсы."
         : "Individual disconnection is unavailable. Disconnecting the shared binding affects other resources."}</p>}
-      {primary && (!selectedId || selectedId === primary.resource_id) && all?.length === 1 && active?.length === 1 &&
-        <ResourceDisconnect key={scope} resource={primary} binding={active[0]} refresh={changed} />}
       {items && !controls && !disconnected && <p>{ru
         ? "Чтобы добавить ресурс, активируйте основную группу или супергруппу. Бот должен быть администратором с правом приглашать участников."
         : "To add a resource, activate the primary group or supergroup with the bot as an administrator allowed to invite members."}</p>}
-      {controls && !selectedId && <SecondaryGroup {...controls} />}
+      {controls && !selectedId && <button className="r4-primary" onClick={() => add(true)}>
+        {ru ? "Добавить ресурс" : "Add resource"}</button>}
       <div aria-live="polite">
         {items === undefined ? (ru ? "Загрузка…" : "Loading…")
           : items === null ? (ru ? "Не удалось загрузить ресурсы" : "Unable to load resources")
@@ -141,6 +146,8 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
           : items.length === 0 ? (ru ? "Нет ресурсов" : "No resources")
           : <ResourceObservations resources={visible ?? []} controls={controls} />}
       </div>
+      {primary && (!selectedId || selectedId === primary.resource_id) && all?.length === 1 && active?.length === 1 &&
+        <details className="r4-card"><summary>{ru ? "Отключение" : "Disconnect"}</summary><ResourceDisconnect key={scope} resource={primary} binding={active[0]} refresh={changed} /></details>}
     </section>
   );
 }

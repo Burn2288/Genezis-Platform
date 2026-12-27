@@ -101,11 +101,11 @@ export function ResourceDisconnect({ resource, binding, refresh }: {
       ? "Бот перестанет обслуживать единственную группу проекта. Владелец сохранится. Права бота в Telegram не изменятся."
       : "The bot will stop serving this project’s only group. Ownership and Telegram permissions will stay unchanged."}
       {" "}<bdi>{resource.name}</bdi> · {ru ? "Бот" : "Bot"} <bdi>{binding.bot_id}</bdi></p>}
-    <button type="button" disabled={busy || unknown} onClick={() => void submit()}>
+    <button className="r4-danger" type="button" disabled={busy || unknown} onClick={() => void submit()}>
       {review ? (ru ? "Подписать отключение привязки" : "Sign binding disconnection")
         : (ru ? "Отключить бота от группы" : "Disconnect bot from group")}
     </button>
-    {review && <button type="button" disabled={busy} onClick={() => setReview(undefined)}>
+    {review && <button className="r4-secondary" type="button" disabled={busy} onClick={() => setReview(undefined)}>
       {ru ? "Отмена" : "Cancel"}</button>}
     {error && <p role="alert">{error}</p>}
   </div>;
