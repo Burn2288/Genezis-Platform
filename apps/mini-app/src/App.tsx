@@ -1,4 +1,5 @@
 import { Atlas } from "./components/Atlas";
+import { useRoutePosition } from "./state/useRoutePosition";
 import { FormExitContext, type FormExit } from "./state/formExit";
 import {
   useCallback,
@@ -175,6 +176,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
 
   // Move focus cleanly to main landmark after route transitions (never on first paint).
   const routeKey = routeToPath(route);
+  useRoutePosition(routeKey, historyDepth, session.operatorUI ? session.sessionKey : null);
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
@@ -183,9 +185,21 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     focusHeadingOrMain("main-content");
   }, [routeKey]);
 
-  const canGoBack = route.kind !== "entry" && (historyDepth > 0 || !isHomeRoute(route));
+  const atRoot = route.kind === "entry" || (session.operatorUI &&
+    (isHomeRoute(route) || route.kind === "platform"));
+  const canGoBack = !atRoot && (historyDepth > 0 || !isHomeRoute(route));
 
   const handleBack = useCallback(() => {
+    // A native Back press must not navigate away beneath a modal.
+    const dialog = document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
+    if (dialog) {
+      if (dialog instanceof HTMLDialogElement) {
+        if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
+      } else {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
+      }
+      return;
+    }
     goBack(resolveHomeRoute());
   }, [goBack, resolveHomeRoute]);
 

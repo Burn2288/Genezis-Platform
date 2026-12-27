@@ -16,13 +16,15 @@ import { ApplicantForm } from "./ApplicantForm";
 import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
-import { WorkspaceChoice } from "./WorkspaceChoice";
+import { PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
+import { R3Icon } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
 import { isHomeRoute, type AppRoute } from "../router";
 
 import "../styles/atlas.css";
+import "../styles/r3.css";
 import { canCloseMiniApp, closeMiniApp } from "../bridge/telegram";
 
 const messages = {
@@ -196,7 +198,7 @@ const tabs = [
 type Link = Exclude<AppRoute["kind"], "unavailable" | "unknown">;
 type Props = {
   route: AppRoute;
-  go: (route: AppRoute) => void;
+  go: (route: AppRoute, options?: { replace?: boolean }) => void;
   back: () => void;
   logout: () => void;
   support: boolean;
@@ -376,6 +378,21 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  const prefs = useSpacePreferences(session.subjectId);
+  const canSwitch = !!(platform.allowed && platform.context?.subject_id === session.subjectId &&
+    platform.context?.spaces.some(s => s.kind === "personal"));
+  const launch = useRef(kind === "entry" || isHomeRoute(route));
+  useLayoutEffect(() => {
+    if (!launch.current) return;
+    if (kind !== "entry" && !isHomeRoute(route)) {
+      launch.current = false;
+      return;
+    }
+    if (!platform.context && !platform.error) return;
+    launch.current = false;
+    if (!canSwitch || prefs.view.start === "user") enter(true);
+    else if (prefs.view.start === "admin") go({ kind: "platform" });
+  }, [kind, route, canSwitch, go, platform.context, platform.error, prefs.view.start]);
   const opening = useRef<AbortController | null>(null);
   const [openingProject, setOpeningProject] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
@@ -390,6 +407,13 @@ function AtlasContent({
   // A direct visit already loads context on mount. On subsequent entries,
   // including browser history, keep the previous context out of Platform.
   const [enteredPlatform, setEnteredPlatform] = useState(kind === "platform");
+  useLayoutEffect(() => {
+    if (kind === "platform" && enteredPlatform && platform.context && !canSwitch) {
+      enter(true);
+      if (prefs.view.start === "admin") prefs.update({ ...prefs.view, start: "menu" });
+      go({ kind: "entry" }, { replace: true });
+    }
+  }, [kind, enteredPlatform, platform.context, canSwitch, go, prefs]);
   useLayoutEffect(() => {
     if (kind === "platform" && !enteredPlatform) platform.reload();
     setEnteredPlatform(kind === "platform");
@@ -551,6 +575,12 @@ function AtlasContent({
       </div>
     );
   }
+  if ((isHomeRoute(route) || kind === "entry") && canSwitch && !personal) {
+    return <div className="atlas" data-mode="picker">
+      <SpacePicker ru={locale === "ru"} user={() => enter(true)}
+        admin={() => go({ kind: "platform" })} />
+    </div>;
+  }
   const link = (to: Link, label: string) => (
     <button
       className="at-link"
@@ -692,46 +722,12 @@ function AtlasContent({
       ) : (
         <p role="status">{copy.checkingAccess}</p>
       );
-  } else if (main && platform.allowed && !personal) {
-    content = (
-      <>
-        <h1>{copy.chooseSpace}</h1>
-        <p>{copy.switchSpace}</p>
-        {openingStatus}
-        <button className="at-link" onClick={() => enter(true)}>
-          {copy.personal} <span aria-hidden="true">›</span>
-        </button>
-        {link(
-          "platform",
-          platform.context?.global_owner ? copy.owner : copy.admin,
-        )}
-        {projects
-          ?.filter((p) =>
-            platform.context?.spaces.some(
-              (s) => s.kind === "project" && s.project_id === p.project_id,
-            ),
-          )
-          .map((p) => (
-            <button
-              className="at-link"
-              key={p.project_id}
-              disabled={home.isOffline || openingProject}
-              onClick={() => void openWorkspace(p)}
-            >
-              {p.name}
-              <span aria-hidden="true">›</span>
-            </button>
-          ))}
-      </>
-    );
   } else if (main && !platform.context && !platform.error)
     content = <p role="status">{copy.loadingSpaces}</p>;
   else if (main)
     content = (
       <>
         <h1>{copy.home}</h1>
-        <WorkspaceChoice locale={locale} subjectId={session.subjectId}
-          platform={platform} onChoose={() => enter(false)} />
         <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
         <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
@@ -759,7 +755,6 @@ function AtlasContent({
             go({ kind: next.kind });
           }}
         />
-        {platform.allowed && link("platform", copy.managePlatform)}
         {platform.error && (
           <section className="at-box" role="alert">
             <p>{copy.spacesError}</p>
@@ -1043,19 +1038,33 @@ function AtlasContent({
       }}
     />;
   return (
-    <div className="atlas">
+    <div className="atlas" data-mode={kind === "platform" ? "admin" : "user"}
+      data-lite={prefs.view.lite}>
       <header>
-        {!main && (
+        {!main && kind !== "platform" && (
           <button className="at-back" aria-label={copy.back} onClick={back}>
             ←
           </button>
         )}
-        {brand}
+        <button type="button" className="r3-brand" aria-label={copy.home}
+          onClick={() => {
+            if (kind !== "platform") { enter(true); go({ kind: "entry" }); }
+            else platform.reload();
+          }}>
+          <R3Icon name="logo" size={26} />
+          <span>GENEZIS{canSwitch && <em>{kind === "platform" ? "ADMIN" : "USER"}</em>}</span>
+        </button>
+        <PersonalOptions ru={locale === "ru"} prefs={prefs} admin={kind === "platform"}
+          switchSpace={canSwitch ? () => {
+            enter(true);
+            go({ kind: kind === "platform" ? "entry" : "platform" });
+          } : undefined}
+          settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
       </header>
       <main id="main-content" key={kind}>
         {content}
       </main>
-      <nav aria-label={copy.navigation}>
+      {kind !== "platform" && <nav aria-label={copy.navigation}>
         {tabs.map(([id, label, d]) => (
           <button
             key={id}
@@ -1078,7 +1087,7 @@ function AtlasContent({
             {copy[label]}
           </button>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }
