@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=which('chromium'))
     page = b.new_page(locale='ru-RU')
-    page.set_default_timeout(5000)
+    page.set_default_timeout(20000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
 
@@ -48,12 +48,14 @@ with sync_playwright() as p:
               billing_payments_enabled=False,entitlement_grants_admin_rights=False,rules_used=3,resources_used=10,
               exports_used=21,last_change_reason=None,limits=dict(max_rules=2,max_resources=2,
               max_exports_per_day=1,retention_days=7,custom_spaces_enabled=False))
-    operations={action:dict(event_id=action,project_id="proj-alpha",resource_id="r1",command_id="example",
+    operations={action:dict(event_id=action,project_id="proj-alpha",resource_id="r1",command_id="CR-04.entry.action.v1",
         state=state,created_at=1700000000,control=dict(version=2,action=action))
         for action,state in [("cancel","QUEUED"),("reconcile","UNKNOWN")]}
+    operations["readonly"]=dict(operations["reconcile"],event_id="readonly",state="COMPLETED")
+    operations["readonly"].pop("control")
     bot=dict(bot_id="123",binding_id="binding",project_id="proj-alpha",resource_id="r1",status="ACTIVE",
              version=1,history=dict(created_at=1700000000,activated_at=1700010000,checked_at=1700020000,updated_at=1700030000))
-    resource=dict(project_id="proj-alpha",resource_id="r1",name="TestGroup",resource_type="GROUP",
+    resource=dict(project_name="Club",project_id="proj-alpha",resource_id="r1",name="TestGroup",resource_type="GROUP",
                   state="ACTIVE",created_at=1700000000,facts=dict(binding="ACTIVE",bot=bot,observed_at=1700010000,
                   rights=dict(admin=True,invite=True,restrict=False,delete=False,post=False)))
     access=dict(subject_id=candidate,version=0,restricted=False,reason=None)
@@ -221,6 +223,9 @@ with sync_playwright() as p:
                 items=[item] if body.get("q","") in "Club" else []
             elif op in ("resources","resource_registry"):
                 items=[resource]
+                if op=="resource_registry" and not body.get("resource_id") and not body.get("resource_type"):
+                    items.append(dict(resource,resource_id="r2",name="Новости клуба",resource_type="CHANNEL",
+                        facts=dict(binding="ACTIVE",expired=True,observed_at=1700000000)))
             elif op=="bots":
                 items=[bot]
             else:
@@ -243,20 +248,30 @@ with sync_playwright() as p:
                 for k in ("access","defaults"):
                     if k in body:
                         settings[k]=body[k]
-            result=dict(subject_id="owner",can_edit=True,settings=settings)
+            result=dict(subject_id="owner",can_edit=True,settings=settings,notification_sources=["ticket_history"])
+        elif op=="ticket_history":
+            result=dict(items=[dict(id="t1",project="p1",created=1700000000,status="OPEN",at_secs=1700000100)],offset=0,total=1,limit=20)
+        elif op=="registrations":
+            result=[dict(id=candidate,at_secs=1700000000)]
         elif op == 'overview':
             assert body in ({},{"period_days":30},{"period_days":1})
             result = dict(period_days=body.get("period_days",7),active_users=4,new_users=2,groups=1,channels=2,known_members=5,open_tickets=1,bots=3,active_rules=7,problem_bindings=2,verified_users=len(ids), active_admins=1, suspended_admins=0,
                           revoked_admins=1, active_projects=4, staged_projects=3,
                           resources=8, operations=42)
         elif op == 'users':
-            assert set(body) <= {'q','limit','offset','note_ticket','plans_offset','links_offset','tickets_offset'}
+            assert set(body) <= {'q','limit','offset','note_ticket','plans_offset','links_offset','tickets_offset','period_days','user_window','name_query'}
             offset, limit = body['offset'], body['limit']
             assert limit in (1,10)
             users = [dict(subject_id=i, last_activity_at=1768000000, global_owner=i == 'owner',
                           admin_status=admins.get(i, {}).get('status'),
                           version=admins.get(i, {}).get('version', 0))
                      for i in ids if body.get('q', '').lower() in i.lower()]
+            if body.get("name_query"):
+                assert body["name_query"]=="Мария"
+                users=[dict(u,display_name="Мария") for u in users if u["subject_id"]==candidate]
+            if "user_window" in body:
+                assert body==dict(user_window="new",period_days=7,offset=0,limit=10)
+                users=users[:2]
             for user in users:
                 if user["subject_id"] != candidate:
                     continue
@@ -276,10 +291,16 @@ with sync_playwright() as p:
             end = offset + limit
             result = dict(items=users[offset:end], offset=offset, limit=limit,
                           total=len(users), next_offset=end if end < len(users) else None)
+            if "user_window" in body:
+                result.update(user_window="new",period_days=7)
         elif op == 'audit':
             assert role in ('owner', 'both', 'audit')
             audit_filters.append(body)
-            result = [] if body.get("audit_actor")==candidate else events
+            actor_event=dict(seq=8,actor=candidate,target="reader",operation="grant",
+                occurred_at="2025-02-03T12:00:00Z",previous=None,result=dict(admins["reader"],version=1))
+            result=[actor_event] if body.get("audit_actor")==candidate else events
+            if body.get("audit_target"):
+                result=[e for e in result if e["target"]==body["audit_target"]]
         else:
             raise AssertionError(op)
         return r.fulfill(json=dict(request_id=request_id, result=result))
@@ -318,8 +339,8 @@ with sync_playwright() as p:
         return page.expect_response(lambda res: res.request.post_data_json.get("operation") == op)
 
 
-    def shot(number, focus=None):
-        page.wait_for_timeout(180)
+    def shot(number, focus=None, variant=""):
+        page.wait_for_timeout(100)
         if focus is not None:
             focus.scroll_into_view_if_needed()
         else:
@@ -328,7 +349,7 @@ with sync_playwright() as p:
         print("ADMIN",number,flush=True)
         if output and (not os.environ.get("R4_ONLY") or str(number) in os.environ["R4_ONLY"].split(",")):
             for suffix in ("","-full"):
-                page.screenshot(path=str(Path(output)/f"{number:03d}{suffix}.png"),
+                page.screenshot(path=str(Path(output)/f"{number:03d}{variant}{suffix}.png"),
                                 full_page=bool(suffix),animations="disabled")
 
     def back():
@@ -339,8 +360,23 @@ with sync_playwright() as p:
     third=page.locator(".s2-links .r3-row").nth(2).bounding_box()
     assert third and third["y"]+third["height"]<=844,third
     press("Все показатели")
-    shot(10)
+    shot(11)
     press("Все показатели")
+    click("Уведомления")
+    shown("Открыть обращение")
+    shot(8)
+    click("Открыть обращение")
+    shown("История переписки")
+    page.locator("dialog[open]").last.get_by_text("← Назад").click()
+    page.keyboard.press("Escape")
+    search=page.get_by_label("Поиск по разделам")
+    search.fill("Проекты")
+    shot(10)
+    search.fill("")
+    press("Новые пользователи")
+    shown("Показаны 1–2 из 2")
+    shot(43)
+    back()
     press("Пользователи")
     shown("reader")
     shot(42)
@@ -349,31 +385,32 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Фильтры").click()
     page.get_by_label("Роль на странице").select_option(label="Владелец платформы")
     shown("owner")
-    shot(43)
-    page.get_by_role("searchbox").first.fill("777")
+    shot(44)
+    page.get_by_label("Искать по").select_option("profile")
+    page.get_by_role("searchbox").first.fill("Мария")
     click("Найти")
     shown("Показаны 1–1 из 1")
-    shot(44)
-    card(candidate)
     shot(45)
+    card(candidate)
+    shot(46)
     click("Доступ пользователя")
     expect(button("Ограничить доступ")).to_be_disabled()
     page.get_by_label("Причина ограничения").fill("Проверка")
-    shot(46)
-    click("Ограничить доступ")
     shot(47)
+    click("Ограничить доступ")
+    shot(48)
     click("Подтвердить")
     shown("Доступ ограничен")
-    shot(48)
     click("Снять ограничение")
     click("Подтвердить")
     shown("Ограничения нет")
     back()
     click("Участие в других проектах")
     shown("OtherProject")
+    shot(46,variant="-participation")
     back()
     click("← К списку пользователей")
-    expect(page.get_by_role("searchbox").first).to_have_value("777")
+    expect(page.get_by_role("searchbox").first).to_have_value("Мария")
     back()
     # Staff permissions, versioned writes and history.
     press("Администраторы")
@@ -414,9 +451,9 @@ with sync_playwright() as p:
             staff.get_by_text("Даты сотрудника").click()
             expect(staff).to_contain_text("2025")
             expect(staff).to_contain_text("2026")
-    shot(81,staff)
+            shot(81,staff)
     staff.get_by_text("Действия сотрудника").click()
-    shown("Событий по запросу нет")
+    shown("Карточка события")
     shot(82)
     assert audit_filters[-1]==dict(audit_actor=candidate)
     click("← Назад")
@@ -437,6 +474,7 @@ with sync_playwright() as p:
     shown("operation-1")
     shown("09:00–18:00")
     shown("Следующее окно")
+    shot(84,variant="-details")
     press("График и диагностика")
     for hidden in ["private-op","PRIVATE-CONTENT"]:
         expect(page.get_by_text(hidden,exact=False)).to_have_count(0)
@@ -463,7 +501,8 @@ with sync_playwright() as p:
             click("Ответ клиенту")
             expect(page.locator("textarea")).to_have_value(text)
         expect(page.locator("[data-audience]")).to_have_attribute("data-audience","team" if number==87 else "author")
-        shot(number)
+        if number != 89:
+            shot(number)
         with requested("support"):
             button(submit).last.click()
         shown(text)
@@ -472,6 +511,7 @@ with sync_playwright() as p:
             assert not any(m["body"]==text for m in extra["messages"])
         if title=="Закрыть":
             expect(button("Ответ клиенту")).to_have_count(0)
+            shot(89)
     click("Передать")
     page.locator("select[name=target]").select_option("ESCALATED")
     page.locator("select[name=reason]").select_option("TIER2_ESCALATION")
@@ -482,7 +522,10 @@ with sync_playwright() as p:
     click("К очереди")
     click("← Назад")
     shown("Активные пользователи")
-
+    page.get_by_role("button").filter(has_text="#5").first.click()
+    shown("Номер события — 5")
+    shot(12)
+    click("← К последним событиям")
     press("Настройки платформы")
     press("Тарифы")
     shown("Найти клиента")
@@ -490,16 +533,17 @@ with sync_playwright() as p:
     press("Сравнение тарифов и квоты")
     shown("Расход")
     test=page.get_by_test_id
-    shot(103)
     click("Сравнить")
     comparison=test("plan-comparison")
     comparison.get_by_role("button",name="ENTERPRISE",exact=True).click()
     expect(comparison.locator("tbody td:last-of-type")).to_have_text(["200","100","200","365","Да"])
-    shot(104)
+    shot(103)
     for tier,verb in [("PRO","назначен"),("FREE","изменён")]:
         click("Сменить")
         test("plans-target-tier-select").select_option(tier)
         expect(test("plans-change-btn")).to_be_disabled()
+        if tier=="PRO":
+            shot(104)
         if tier=="FREE":
             shown("Превышение +8")
             shot(105)
@@ -509,7 +553,10 @@ with sync_playwright() as p:
         expect(test("plans-tier-badge")).to_contain_text(tier)
     test("plans-quota-check-btn").click()
     shown("Лимита не хватит")
-    shot(106,test("plans-quota-status"))
+    back()
+    click("Найти клиента")
+    shown("reader")
+    shot(106)
     back()
     back()
     back()
@@ -525,11 +572,14 @@ with sync_playwright() as p:
     shot(50)
     click("Добавить заметку")
     shown("Для карточки")
-    shot(51)
     back()
     click("Действия пользователя в журнале")
-    shown("Действий пока нет")
+    shown("Карточка события")
+    shot(51)
+    click("Карточка события")
+    shown("Номер события — 8")
     shot(52)
+    page.keyboard.press("Escape")
     back()
     click("Тарифы и лимиты")
     shown("10 / 2")
@@ -542,9 +592,184 @@ with sync_playwright() as p:
     test("plans-stepup-btn").click()
     test("plans-change-btn").click()
     shown("Тестовый тариф изменён · PRO")
-    shot(55)
     back()
     shown("10 / 2")
     back()
     shown("Доступ пользователя")
     assert not errors,errors
+
+    # Linked dialogs keep the original card mounted.
+    dialogs = page.locator("dialog[open]")
+    def close_dialog():
+        count = dialogs.count()
+        dialogs.last.get_by_role("button",name="← Назад",exact=True).first.click()
+        expect(dialogs).to_have_count(count-1)
+
+    click("Связанные боты и группы")
+    shown("TestGroup")
+    shot(55)
+    click("Открыть группу")
+    expect(dialogs.last).to_contain_text("приглашение участников")
+    shot(56)
+    dialogs.last.get_by_text("Открыть карточку бота",exact=True).click()
+    expect(dialogs.last).to_contain_text("История привязки")
+    shot(57)
+    dialogs.last.get_by_text("Открыть проект",exact=True).click()
+    expect(dialogs.last).to_contain_text("TestGroup")
+    shot(58)
+    close_dialog()
+    dialogs.last.get_by_text("Журнал проекта",exact=True).click()
+    expect(dialogs.last).to_contain_text("История операций проекта")
+    shot(59)
+    dialogs.last.get_by_text("Открыть операцию",exact=True).first.click()
+    expect(dialogs.last).to_contain_text("В очереди")
+    close_dialog()
+    expect(dialogs.last).to_contain_text("История операций проекта")
+    for _ in range(3):
+        close_dialog()
+    back()
+    back()
+    back()
+
+    press("Проекты")
+    shown("Club")
+    shot(60)
+    page.locator("input[name=q]").fill("Club")
+    click("Найти")
+    click("Открыть проект")
+    shown("TestGroup")
+    shot(61)
+    click("Команда проекта")
+    shown("member-test")
+    shot(62)
+    click("Ресурсы")
+    click("Диагностика проекта")
+    shown("Нет диагностических записей")
+    shot(63,page.get_by_text("Нет диагностических записей",exact=False))
+    click("Журнал")
+    shown("История операций проекта")
+    shown("В очереди")
+    shot(64)
+    press("Команды на этой странице")
+    expect(page.locator("details li").filter(has_text="CR-04.entry.action.v1")).to_be_visible()
+    shot(65)
+    back()
+    expect(page.locator("input[name=q]")).to_have_value("Club")
+    back()
+
+    press("Боты и группы")
+    shot(66)
+    press("Боты")
+    shown("Открыть карточку бота")
+    shot(67)
+    click("Открыть карточку бота")
+    shown("История привязки")
+    shot(68)
+    back()
+    back()
+    press("Группы и каналы")
+    shown("Срок проверки истёк")
+    shot(69)
+    back()
+    press("Операции платформы")
+    shown("В очереди")
+    shot(70)
+    for i,number in [(2,71),(0,72),(1,74)]:
+        button("Открыть операцию").nth(i).click()
+        dialog=dialogs.last
+        expect(dialog).to_contain_text("Карточка операции")
+        shot(number)
+        if i==2:
+            expect(button("Сверить результат")).to_have_count(0)
+        else:
+            click("Отменить операцию" if i==0 else "Сверить результат")
+            shot(number+1)
+            click("Подтвердить")
+            expect(dialog).to_contain_text("Отменена" if i==0 else "Подтверждено")
+        close_dialog()
+    back()
+    back()
+
+    press("Журнал действий")
+    button("Карточка события").first.wait_for()
+    shot(91)
+    click("Фильтры")
+    page.get_by_label("Автор или получатель").fill("777")
+    click("Фильтры")
+    button("Карточка события").first.click()
+    shown("Номер события")
+    shot(92)
+    back()
+    click("Фильтры")
+    expect(page.get_by_label("Автор или получатель")).to_have_value("777")
+    click("Сбросить")
+    page.get_by_label("Раздел журнала").select_option("registrations")
+    shown("Карточка пользователя")
+    shot(93)
+    back()
+
+    press("Настройки платформы")
+    shown("Доступ")
+    shot(94)
+    press("Доступ")
+    shot(95)
+    save=button("Сохранить настройки")
+    def store_panel():
+        before=settings["version"]
+        save.click()
+        shown("Настройки сохранены")
+        assert settings["version"]==before+1
+    page.get_by_label("Разрешить регистрацию").uncheck()
+    expect(save).to_be_disabled()
+    page.get_by_label("Подтверждаю изменение").check()
+    store_panel()
+    click("Допуск")
+    page.get_by_label("Закрытое тестирование").check()
+    ids_field=page.get_by_label("Допущенные Telegram ID")
+    ids_field.fill("77\n77")
+    page.get_by_label("Подтверждаю изменение").check()
+    expect(save).to_be_disabled()
+    ids_field.fill("77\n88")
+    shot(96,variant="-allowlist")
+    page.get_by_label("Подтверждаю изменение").check()
+    store_panel()
+    click("Обслуживание")
+    page.get_by_label("Техническое обслуживание").check()
+    expect(save).to_be_disabled()
+    page.get_by_label("Сообщение о технических работах").fill("Пауза")
+    page.get_by_label("Подтверждаю изменение").check()
+    shot(96)
+    store_panel()
+    assert settings["access"]==dict(allowed_ids=["77","88"],closed_testing=True,maintenance=True,
+                                   maintenance_message="Пауза",registration_open=False)
+    back()
+    press("Основная информация")
+    preview=test("launch-preview")
+    expect(preview).to_contain_text("Привет")
+    shot(97,preview)
+    page.get_by_label("Часовой пояс").select_option("330")
+    page.get_by_label("Электронная почта").fill("team@example.invalid")
+    page.get_by_label("Telegram @username").fill("@example_test")
+    click("Обновить настройки")
+    expect(page.get_by_label("Электронная почта")).to_have_value("team@example.invalid")
+    shot(98,page.get_by_label("Telegram @username"))
+    store_panel()
+    back()
+    for menu,number in [("Модули",99),("Уведомления",100)]:
+        press(menu)
+        for box in page.get_by_role("checkbox").all():
+            box.uncheck()
+        shot(number)
+        store_panel()
+        back()
+    press("Лимиты")
+    for i,key in enumerate(ceiling):
+        field=page.get_by_role("spinbutton").nth(i)
+        field.fill(str(ceiling[key]+1))
+        expect(save).to_be_disabled()
+        field.fill(str(i+1))
+    shot(101)
+    store_panel()
+    assert [settings["defaults"][k] for k in ceiling]==[1,2,3,4]
+    assert not errors,errors
+    b.close()
