@@ -1,3 +1,4 @@
+import { ReplyField } from "../components/ReplyField";
 import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
@@ -319,7 +320,8 @@ export function StaffQueue(props: {
     : <p role="status">{props.locale === "ru" ? "Для очереди нужно подключение." : "Connect to view the queue."}</p>;
 }
 
-function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffEntry}: {
+function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffEntry, active}: {
+  active?: boolean;
   staffEntry?: boolean;
   zone: SupportZone;
   viewer: string;
@@ -331,6 +333,9 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
   const ru = locale === "ru";
   const text = personalCopy[locale];
   const [page, setPage] = useState<QueuePage>();
+  const [texts, setTexts] = useState<Record<string,string>>({});
+  const [editor, choose] = useState<{ticket:string; mode:string}>();
+  const draftKey = (t: QueueTicket, mode: string) => JSON.stringify([tenant,community,viewer,t.ticket_id,t.author_subject_id,mode]);
   const [query, search] = useState("");
   const [expandedId, setExpandedId] = useState<string>();
   function staffLabel(id: string) {
@@ -450,6 +455,11 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
       }
       if (action) {
         if (!result.tickets.some(matches)) throw new Error();
+        if (ticket && (action.kind === "reply" || action.kind === "close" || action.kind === "reopen")) {
+          const key = draftKey(ticket, action.kind === "reply" ? action.visibility : "outcome");
+          setTexts(prev => ({...prev, [key]:""}));
+          choose(undefined);
+        }
         if (action.kind === "close" || action.kind === "reopen") {
           setState("");
           setAssigned("");
@@ -480,14 +490,19 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
     }
   }
 
+  useEffect(() => {
+    if (active && !disabled && !page && !message && !request.current) void refresh();
+  }, [active, disabled]);
+
   const rows = page?.tickets.filter(t => t.subject_title.toLowerCase().includes(query.trim().toLowerCase()) && (!kind || kind === t.kind) && (!state || state === t.state) &&
     (!assigned || (assigned === "yes") === Boolean(t.assignee_id))) ?? [];
   return <section className="at-box s4-panel" data-testid="project-queue" style={{minWidth:0, overflowWrap:"anywhere"}}>
     <button type="button" className="at-link" disabled={pending || disabled} onClick={() => void refresh()}>
-      {ru ? "Очередь проекта" : "Project queue"} {pending ? "…" : page ? "↻" : "›"}
+      {active ? (ru ? "Обновить очередь" : "Refresh queue") : (ru ? "Очередь проекта" : "Project queue")} {pending ? "…" : page ? "↻" : "›"}
     </button>
     <div role="status">{message}</div>
     {page && <>
+      <details className="r4-section"><summary>{ru ? "Поиск и фильтры" : "Search and filters"}</summary>
       <div className="s4-controls">
         <input type="search" autoComplete="off" placeholder={ru ? "Поиск по теме" : "Search by subject"}
           aria-label={ru ? "Поиск по теме" : "Search by subject"} value={query} disabled={pending || !!draft}
@@ -513,6 +528,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
         <option value="no">{ru ? "Без ответственного" : "Unassigned"}</option>
         <option value="yes">{ru ? "С ответственным" : "Assigned"}</option>
       </select>
+      </details>
       {!rows.length && <p>{ru ? "Нет подходящих обращений" : "No matching tickets"}</p>}
       {rows.map(t => {
         const age = Math.max(0, Math.floor((Date.now() - Date.parse(t.created_at)) / 60000));
@@ -522,7 +538,14 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
         const review = draft?.id === t.ticket_id ? draft : undefined;
         const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
         const expanded = expandedId === t.ticket_id;
-        return <details className="s4-item" key={t.ticket_id} open={expanded} style={{minWidth:0}}>
+        const modes: [string, string][] = [];
+        if (t.author_subject_id !== viewer && t.can_reply) modes.push(["PUBLIC", ru ? "Ответ" : "Reply"]);
+        if (t.author_subject_id !== viewer && t.can_note) modes.push(["INTERNAL", ru ? "Заметка" : "Note"]);
+        if (t.state === "CLOSED" ? t.can_reopen : t.can_close)
+          modes.push(["outcome", t.state === "CLOSED" ? text.reopen : (ru ? "Закрыть" : "Close")]);
+        const current = modes.find(([mode]) => editor?.ticket === t.ticket_id && editor.mode === mode)?.[0] ?? modes[0]?.[0];
+        const outcome = draftKey(t, "outcome");
+        return <details className="s4-item r4-card" key={t.ticket_id} open={expanded} style={{minWidth:0}}>
           <summary style={{cursor:"pointer", paddingBlock:12}} onClick={event => {
             event.preventDefault();
             setExpandedId(expanded ? undefined : t.ticket_id);
@@ -534,6 +557,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
           <small>{formatTime(t.created_at, locale, zone)}
             {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
+          <p><strong>{ru ? "Автор" : "From"} · {staffLabel(t.author_subject_id)}</strong></p>
           <p>{t.body}</p>
           {t.messages.some(m => m.visibility === "PUBLIC" ||
             (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)) &&
@@ -548,7 +572,13 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
                 (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
             </p>)}
           {t.state === "CLOSED" && <p>{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
+          {modes.length > 0 && <div className="r4-tabs row-wrap">
+            {modes.map(([mode,label]) => <button type="button" key={mode} aria-pressed={current === mode}
+              onClick={() => choose({ticket:t.ticket_id, mode})}>{label}</button>)}
+          </div>}
           {t.author_subject_id !== viewer && (["PUBLIC","INTERNAL"] as const).map(visibility => {
+            if (visibility !== current) return null;
+            const key = draftKey(t,visibility);
             const note = visibility === "INTERNAL";
             if ((note ? t.can_note : t.can_reply) !== true) return null;
             const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
@@ -558,27 +588,29 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
               if (body) void refresh(t, {kind:"reply", visibility, body});
             }}>
-              <label>{label}
-                <textarea style={field} name="body" disabled={disabled} required maxLength={2048} />
-              </label>
+              <ReplyField label={label} internal={note} recipient={note ? (ru ? "Команда проекта" : "Project team") : staffLabel(t.author_subject_id)}
+                name="body" disabled={disabled} required maxLength={2048} value={texts[key] ?? ""}
+                onChange={value => setTexts(prev => ({...prev,[key]:value}))} />
               <button className="at-link" disabled={disabled}>{note
                 ? (ru ? "Сохранить только для команды" : "Save for team only")
                 : (ru ? "Ответить автору" : "Reply to author")}</button>
             </form>;
           })}
-          {((t.state === "CLOSED" && t.can_reopen === true) ||
+          {current === "outcome" && ((t.state === "CLOSED" && t.can_reopen === true) ||
             (t.state !== "CLOSED" && t.can_close === true)) &&
             <form onSubmit={event => {
               event.preventDefault();
               const value = String(new FormData(event.currentTarget).get("outcome") ?? "").trim();
+              if (value && t.state !== "CLOSED" && !window.confirm((ru ? "Закрыть обращение и показать автору итог? " :
+                "Close the ticket and share the outcome with the author? ") + t.subject_title)) return;
               if (value) void refresh(t, t.state === "CLOSED"
                 ? {kind:"reopen", body:value} : {kind:"close", note:value});
             }}>
               <label>{t.state === "CLOSED" ? text.whyReopen :
                 (ru ? "Итог для автора обращения" : "Outcome for the author")}
-                <textarea name="outcome" style={field} disabled={disabled} required maxLength={2048} />
+                <textarea name="outcome" value={texts[outcome] ?? ""} onChange={e => setTexts({...texts,[outcome]:e.target.value})} style={field} disabled={disabled} required maxLength={2048} />
               </label>
-              <button className="at-link" disabled={disabled}>{t.state === "CLOSED" ? text.reopen :
+              <button className="r4-danger" disabled={disabled}>{t.state === "CLOSED" ? text.reopen :
                 (ru ? "Сохранить итог и закрыть" : "Save outcome and close")}</button>
             </form>}
           {appealResult(t, ru)}
@@ -854,6 +886,7 @@ function SupportSchedule({zone, defaultTimezone, tenant, community, disabled, ed
 }
 
 function SupportWorkspace(props: SupportProps & { communityId?: string; projectName?: string }) {
+  const [area, setArea] = useState<"mine" | "queue" | "hours">("mine");
   const [advanced, setAdvanced] = useState(false);
   const [composing, setComposing] = useState(false);
   const [title, setTitle] = useState("");
@@ -1405,9 +1438,11 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
   const projectQueue = queueAllowed && projection && !isOpEligible && !isOffline &&
     projection.tenant_id === activeTenantId && projection.subject_id === props.subjectId &&
     projection.community_id &&
-    <ProjectQueue zone={zone} viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
+    <ProjectQueue active={area === "queue"} zone={zone} viewer={props.subjectId} key={JSON.stringify([props.subjectId, activeTenantId, projection.community_id])}
       tenant={activeTenantId} community={projection.community_id} locale={locale} disabled={busy} />;
   if (props.openProjects && projection && !(staff && advanced)) {
+    const hours = !!props.communityId && projection.permitted_actions.includes("portal.support.read");
+    const tab = area === "queue" && projectQueue ? "queue" : area === "hours" && hours ? "hours" : "mine";
     const mine = projection.tickets
       .filter(
         (t) =>
@@ -1485,7 +1520,15 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
       >
         {props.communityId ? <R3Title title={text.support} help={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} /> : <h1>{text.support}</h1>}
         {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
-        {projectQueue}
+        {(projectQueue || hours) && <div className="r4-tabs row-wrap">
+          <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine}</button>
+          {projectQueue && <button type="button" aria-pressed={tab === "queue"} onClick={() => setArea("queue")}>
+            {locale === "ru" ? "Очередь проекта" : "Project queue"}</button>}
+          {hours && <button type="button" aria-pressed={tab === "hours"} onClick={() => setArea("hours")}>
+            {locale === "ru" ? "График" : "Hours"}</button>}
+        </div>}
+        <div hidden={tab !== "queue"}>{projectQueue}</div>
+        <div hidden={tab !== "mine"}>
         <section className="at-box">
           <h2>{text.mine}</h2>
           {isOffline && (
@@ -1680,23 +1723,9 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                     else handleReplyTicket(ticket.ticket_id, replyBody, "PUBLIC");
                   }}
                 >
-                  <label>
-                    {closed ? text.whyReopen : text.reply}
-                    <textarea
-                      style={field}
-                      rows={3}
-                      required
-                      maxLength={2048}
-                      disabled={disabled}
-                      value={reply}
-                      onChange={(e) =>
-                        setReplies({
-                          ...replies,
-                          [ticket.ticket_id]: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
+                  <ReplyField internal={false} recipient={props.projectName || (locale === "ru" ? "Поддержка" : "Support")}
+                    label={closed ? text.whyReopen : text.reply} required maxLength={2048} disabled={disabled}
+                    value={reply} onChange={value => setReplies({...replies,[ticket.ticket_id]:value})} />
                   <button disabled={disabled || !reply.trim()}>
                     {closed ? text.reopen : text.sendReply}
                   </button>
@@ -1712,10 +1741,13 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         ) : (
           feedback && <p role="status">{feedback}</p>
         )}
+        </div>
+        <div hidden={tab !== "hours"}>
         {props.communityId && projection.permitted_actions.includes("portal.support.read") && (
           <SupportSchedule zone={zone} defaultTimezone={projection.support_default_timezone ?? props.defaultTimezone} editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
-        {activeTenantId.startsWith("ft-project-") && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
+        </div>
+        {tab === "mine" && activeTenantId.startsWith("ft-project-") && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
         <div className="at-box">
           {staff && (
             <button

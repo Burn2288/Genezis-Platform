@@ -541,12 +541,18 @@ function JoinResult({ status, en }: { status?: JoinStatus; en: boolean }) {
     : (en ? "Unknown" : "Нет данных");
   return (
     <div role="status" style={{ overflowWrap: "anywhere" }}>
-      <p>{result}</p>
+      <p><strong>{result}</strong></p>
       {state === "DECLINED" && typeof status.reason === "string" && status.reason.trim() &&
         <p>{en ? "Reason" : "Причина"} · {status.reason}</p>}
+      {state === "DECLINED" && <p>{en ? "Contact community support to clarify the decision." :
+        "Если нужны пояснения, обратитесь в поддержку сообщества."}</p>}
+      {state === "PENDING" && <p>{en ? "Wait for review, then refresh the status." : "Дождитесь решения и обновите статус."}</p>}
+      {state === "APPROVED" && <h3>{en ? "Telegram membership" : "Участие в Telegram"}</h3>}
       {operation && <p>{en ? "Processing" : "Исполнение решения"} · {progress}</p>}
       {state === "APPROVED" && <p>{status.observation === "PRESENT"
         ? (en ? "Telegram membership confirmed." : "Участие в Telegram подтверждено.")
+        : status.observation === "ABSENT" ? (en ? "At the last check you were outside the group. Check your access in Community." :
+          "При последней проверке вас не было в группе. Проверьте доступ в сообществе.")
         : (en ? "Telegram membership has not been confirmed." : "Участие в Telegram пока не подтверждено.")}</p>}
     </div>
   );
@@ -851,6 +857,17 @@ function PersonalApplication({
         </>
       ) : self.state === "SUBMITTED" ? (
         <>
+          <div className="r4-card">
+          <h2>{en ? "Join request" : "Заявка на вступление"}</h2>
+          {busy ? <p role="status">{en ? "Checking status…" : "Проверяем статус…"}</p>
+            : <JoinResult status={self.join_status} en={en} />}
+          <button disabled={busy} onClick={() => void run(async () => {
+            if (!self.submission_id || !self.version) throw Error();
+            await refreshStatus(self.submission_id, self.version);
+          })}>{en ? "Refresh status" : "Обновить статус"}</button>
+          </div>
+          <details className="r4-section">
+            <summary>{en ? "Application and source" : "Анкета и источник"}</summary>
           <p role="status">{en ? "Application submitted." : "Анкета отправлена."}</p>
           <SubmittedSource key={JSON.stringify([tenant, self.submission_id, self.version, self.form_id, self.form_version, self.answer?.choice_id])}
             tenant={tenant} self={self} en={en} />
@@ -866,13 +883,7 @@ function PersonalApplication({
                     !["DELETED", "DELETION_PENDING"].includes(updated.deletion_state ?? ""))) throw Error();
                 if (live.current) setSelf(updated);
               })} />}
-          <h2>{en ? "Join request" : "Заявка на вступление"}</h2>
-          {busy ? <p role="status">{en ? "Checking status…" : "Проверяем статус…"}</p>
-            : <JoinResult status={self.join_status} en={en} />}
-          <button disabled={busy} onClick={() => void run(async () => {
-            if (!self.submission_id || !self.version) throw Error();
-            await refreshStatus(self.submission_id, self.version);
-          })}>{en ? "Refresh status" : "Обновить статус"}</button>
+          </details>
         </>
       ) : community.publication_state === "PUBLISHED" &&
         community.rules &&

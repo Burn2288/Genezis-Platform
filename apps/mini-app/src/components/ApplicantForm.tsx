@@ -188,15 +188,18 @@ function Application({ projectId, communityId, locale }: Props) {
   </>;
   return <section className="at-box s4-panel at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     {!form && <h2>{ru ? "Анкета вступления" : "Application form"}</h2>}
-    {submitted && !error && <div role="status">
+    {submitted && !error && <div className="r4-card" role="status">
       <strong>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
         (ru ? "Обновите статус, чтобы узнать решение." : "Refresh to see the decision.")}</strong>
+      {self.decision_state === "DECLINED" && <p>{ru ? "Уточните причину у администратора сообщества." :
+        "Ask the community administrator for the reason."}</p>}
+      {self.decision_state === "APPROVED" && <h3>{ru ? "Участие в Telegram" : "Telegram membership"}</h3>}
       {self.decision_state === "APPROVED" && <GroupStatus check={self.decision_group_check} ru={ru}
         fallback={presence === "PRESENT"
         ? (ru ? "Участие в группе подтверждено." : "Group membership confirmed.")
         : presence === "ABSENT"
-          ? (ru ? "По последним данным Telegram, вы вне группы. Откройте ссылку для вступления."
-            : "Telegram last reported you outside the group. Open the group invite link.")
+          ? (ru ? "По последним данным Telegram, вы вне группы. Проверьте доступ в сообществе."
+            : "Telegram last reported you outside the group. Check access in Community.")
           : (ru ? "Участие можно проверить в самой группе Telegram. Если вы уже в группе, повторная заявка не нужна."
             : "Check membership in the Telegram group. If you’ve joined, there’s no need to reapply.")} />}
     </div>}

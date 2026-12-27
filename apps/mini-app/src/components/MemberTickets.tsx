@@ -1,3 +1,4 @@
+import { ReplyField } from "./ReplyField";
 import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { newIdempotencyKey, newRequestId } from "../api/client";
@@ -181,12 +182,11 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         e.preventDefault();
         void run(active.state === "CLOSED" ? "reopen" : "reply");
       }}>
-        <label>{active.state === "CLOSED" ? (ru ? "Что осталось нерешённым?" : "What is still unresolved?")
-          : (ru ? "Уточнение для поддержки" : "Follow up with support")}
-          <textarea style={{ width: "100%", boxSizing: "border-box" }} rows={3}
-            required maxLength={2048} disabled={busy} value={reply}
-            onChange={e => setDraft({ id: active.ticket_id, text: e.currentTarget.value })} />
-        </label>
+        <ReplyField internal={false} recipient={ru ? "Поддержка сообщества" : "Community support"}
+          label={active.state === "CLOSED" ? (ru ? "Что осталось нерешённым?" : "What is still unresolved?")
+            : (ru ? "Уточнение для поддержки" : "Follow up with support")}
+          required maxLength={2048} disabled={busy} value={reply}
+          onChange={text => setDraft({ id: active.ticket_id, text })} />
         <button disabled={busy || !reply.trim()}>{active.state === "CLOSED"
           ? (ru ? "Открыть снова и отправить" : "Reopen and send")
           : (ru ? "Отправить уточнение" : "Send follow-up")}</button>

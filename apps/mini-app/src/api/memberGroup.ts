@@ -5,6 +5,10 @@ type TelegramWindow = Window & {
   Telegram?: { WebApp?: { openTelegramLink?: (url: string) => void } };
 };
 
+export function isMemberGroupLink(url: unknown): url is string {
+  return typeof url === "string" && /^https:\/\/t\.me\/c\/[1-9][0-9]{0,11}\/[1-9][0-9]{0,9}$/.test(url);
+}
+
 // Never persist a destination or accept a topic URL, invite token or client chat ID.
 export async function openMemberGroup(
   project: string, community: string, subject: string, resource: string, signal: AbortSignal,
@@ -26,8 +30,7 @@ export async function openMemberGroup(
       item.effective_grant_state !== "GRANTED" || item.grant_state !== "GRANTED" || !item.effective_grant_id ||
       !result.grants.some(g => g.grant_id === item.effective_grant_id && g.state === "GRANTED" &&
         g.tenant_id === project && g.community_id === community && g.resource_id === resource &&
-        g.subject_id === subject) || typeof url !== "string" ||
-      !/^https:\/\/t\.me\/c\/[1-9][0-9]{0,11}\/[1-9][0-9]{0,9}$/.test(url)) throw Error();
+        g.subject_id === subject) || !isMemberGroupLink(url)) throw Error();
 
   const app = (window as TelegramWindow).Telegram?.WebApp;
   if (app?.openTelegramLink) app.openTelegramLink(url);
