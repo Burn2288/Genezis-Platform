@@ -1,4 +1,4 @@
-//! Immutable finite synthetic observations, not client trusted facts or authority.
+//! Trusted rule inputs from isolated fixtures or authenticated server observations.
 use crate::event_inbox::shared::IngressCoordinates;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -248,14 +248,13 @@ pub(crate) fn ft_observation_allowed(state: &MfaState, project: &str, resource: 
 
 /// CR-09 keeps the active publication while a later draft is edited.
 /// Callers authorize the resource and recheck the publication at E1 and E2.
-pub(crate) fn published_warning(
+fn current_publication(
     state: &MfaState,
     project: &str,
     resource: &str,
     id: &str,
     version: u64,
-) -> MfaResult<super::model::RuleSpec> {
-    use super::model::{RuleAction, Trigger};
+) -> MfaResult<(super::syntax::ValidatedRule, i64)> {
     use crate::core_ops::rule_editor::model::RuleLifecycleState as Lifecycle;
 
     let rule = state.rule_editor.rules.get(id).ok_or(MfaError::Denied)?;
@@ -289,7 +288,23 @@ pub(crate) fn published_warning(
         || spec.resource_id != resource
         || spec.version != expected
         || !spec.enabled
-        || spec.trigger != Trigger::ModerationFact
+    {
+        return Err(MfaError::Denied);
+    }
+    Ok((validated, row.saved_at_secs))
+}
+
+pub(crate) fn published_warning(
+    state: &MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+) -> MfaResult<super::model::RuleSpec> {
+    use super::model::{RuleAction, Trigger};
+    let (validated, _) = current_publication(state, project, resource, id, version)?;
+    let spec = validated.spec();
+    if spec.trigger != Trigger::ModerationFact
         || !matches!(spec.actions.as_slice(), [RuleAction::Warn])
     {
         return Err(MfaError::Denied);
@@ -298,6 +313,81 @@ pub(crate) fn published_warning(
     d(super::evaluator::validate_compilation(&validated, &mut budget))?;
     d(budget.finish())?;
     Ok(spec.clone())
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+fn published_review(
+    state: &MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+) -> MfaResult<(super::syntax::ValidatedRule, i64)> {
+    use super::model::{RuleAction, Trigger};
+    let (rule, saved_at) = current_publication(state, project, resource, id, version)?;
+    if saved_at <= 0
+        || rule.spec().trigger != Trigger::Message
+        || !matches!(rule.spec().actions.as_slice(), [RuleAction::Review])
+    {
+        return Err(MfaError::Denied);
+    }
+    Ok((rule, saved_at))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn check_published_review(
+    state: &MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+) -> MfaResult<i64> {
+    let (rule, saved_at) = published_review(state, project, resource, id, version)?;
+    let mut budget = super::limits::Budget::new();
+    d(super::evaluator::validate_compilation(&rule, &mut budget))?;
+    d(budget.finish())?;
+    Ok(saved_at)
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn evaluate_published_review(
+    state: &MfaState,
+    project: &str,
+    resource: &str,
+    id: &str,
+    version: u64,
+    event: &crate::core_ops::worker_bridge::review_message::ObservedMessage,
+) -> MfaResult<bool> {
+    let (rule, saved_at) = published_review(state, project, resource, id, version)?;
+    if event.project_id() != project
+        || event.resource_id() != resource
+        || event.sent_at() < saved_at
+        || event.event_id().is_empty()
+        || event.subject_id().is_empty()
+        || event.text().is_empty()
+    {
+        return Err(MfaError::Denied);
+    }
+    d(super::limits::check_text(event.text()))?;
+    // No unobserved facts or subject attributes.
+    let input = TrustedInput {
+        event_id: event.event_id().into(),
+        tenant_id: event.project_id().into(),
+        resource_id: event.resource_id().into(),
+        subject_id: event.subject_id().into(),
+        event_type: "MESSAGE".into(),
+        text: Some(event.text().into()),
+        content_type: Some("text".into()),
+        fact_kind: None,
+        fact_count: None,
+        notification_eligible: None,
+        is_newcomer: None,
+        is_bot: None,
+    };
+    let mut budget = super::limits::Budget::new();
+    let matched = d(super::evaluator::evaluate(&rule, &input, &mut budget))?;
+    d(budget.finish())?;
+    Ok(matched)
 }
 
 pub(crate) fn save_published_warning(
