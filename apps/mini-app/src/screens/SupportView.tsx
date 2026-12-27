@@ -1,3 +1,4 @@
+import "../components/s4.css";
 /**
  * DEV-36 S3 Support Tickets, Appeals & OP Escalation Workspace (`/app/support`).
  *
@@ -329,6 +330,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
   const ru = locale === "ru";
   const text = personalCopy[locale];
   const [page, setPage] = useState<QueuePage>();
+  const [query, search] = useState("");
   const [expandedId, setExpandedId] = useState<string>();
   function staffLabel(id: string) {
     if (id === viewer) return ru ? "Вы" : "You";
@@ -477,14 +479,24 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
     }
   }
 
-  const rows = page?.tickets.filter(t => (!kind || kind === t.kind) && (!state || state === t.state) &&
+  const rows = page?.tickets.filter(t => t.subject_title.toLowerCase().includes(query.trim().toLowerCase()) && (!kind || kind === t.kind) && (!state || state === t.state) &&
     (!assigned || (assigned === "yes") === Boolean(t.assignee_id))) ?? [];
-  return <section className="at-box" data-testid="project-queue" style={{minWidth:0, overflowWrap:"anywhere"}}>
+  return <section className="at-box s4-panel" data-testid="project-queue" style={{minWidth:0, overflowWrap:"anywhere"}}>
     <button type="button" className="at-link" disabled={pending || disabled} onClick={() => void refresh()}>
       {ru ? "Очередь проекта" : "Project queue"} {pending ? "…" : page ? "↻" : "›"}
     </button>
     <div role="status">{message}</div>
     {page && <>
+      <div className="s4-controls">
+        <input type="search" autoComplete="off" placeholder={ru ? "Поиск по теме" : "Search by subject"}
+          aria-label={ru ? "Поиск по теме" : "Search by subject"} value={query} disabled={pending || !!draft}
+          onChange={e => search(e.target.value)} />
+        <small role="status">{ru ? "На странице" : "On this page"} · {rows.length} / {page.tickets.length}</small>
+        {(query || state || assigned || kind) && <button type="button" disabled={pending || !!draft}
+          onClick={() => { search(""); setKind(""); setAssigned(""); setState(""); }}>
+          {ru ? "Сбросить фильтры" : "Reset filters"}
+        </button>}
+      </div>
       <select style={field} aria-label={ru ? "Категория" : "Category"} value={kind} onChange={e => setKind(e.target.value)}>
         <option value="">{ru ? "Все категории" : "All categories"}</option>
         <option value="GENERAL">{ru ? "Общие" : "General"}</option>
@@ -509,7 +521,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
         const review = draft?.id === t.ticket_id ? draft : undefined;
         const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
         const expanded = expandedId === t.ticket_id;
-        return <details key={t.ticket_id} open={expanded} style={{minWidth:0}}>
+        return <details className="s4-item" key={t.ticket_id} open={expanded} style={{minWidth:0}}>
           <summary style={{cursor:"pointer", paddingBlock:12}} onClick={event => {
             event.preventDefault();
             setExpandedId(expanded ? undefined : t.ticket_id);
