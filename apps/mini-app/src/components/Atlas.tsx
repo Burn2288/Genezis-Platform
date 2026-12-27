@@ -1,3 +1,5 @@
+import { ProfileLevels } from "./ProfileLevels";
+import { SafeDialog } from "./SafeDialog";
 import { observeSession } from "../api/sessionBoundary";
 import { callContract, newRequestId } from "../api/client";
 import type { ProjectReadResult } from "../api/types";
@@ -16,7 +18,7 @@ import { ApplicantForm } from "./ApplicantForm";
 import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
-import { NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
+import { AppearanceContext, NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
 import { R3Icon, R3Tile, R3Row, R3Title } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -326,40 +328,6 @@ export function Atlas(props: Props) {
   );
 }
 
-function ProfileDetails({label, resume, children}: {label: string; resume: boolean; children: ReactNode}) {
-  // Read private fields only on demand. Keep edits when collapsing the section.
-  const [opened, setOpened] = useState(resume);
-  const [expanded, expand] = useState(resume);
-  const panel = useRef<HTMLDetailsElement>(null);
-  useLayoutEffect(() => {
-    const target = panel.current;
-    if (!expanded || !target) return;
-    // A small loading state may not yet have enough space below the summary.
-    const reveal = () => target.scrollIntoView({ block: "start", behavior: "instant" });
-    if (target.querySelector(".personal-data input")) {
-      reveal();
-      return;
-    }
-    const observer = new MutationObserver(() => {
-      if (target.querySelector("input, [role=alert]")) {
-        observer.disconnect();
-        if (target.open) reveal();
-      }
-    });
-    observer.observe(target, {childList: true, subtree: true});
-    return () => observer.disconnect();
-  }, [expanded]);
-  return (
-    <details className="at-profile-details" ref={panel} open={expanded} onToggle={event => {
-      expand(event.currentTarget.open);
-      if (event.currentTarget.open) setOpened(true);
-    }}>
-      <summary>{label}</summary>
-      {opened && children}
-    </details>
-  );
-}
-
 function AtlasContent({
   route,
   go,
@@ -376,8 +344,10 @@ function AtlasContent({
   const session = useSession(),
     home = useHome();
   const platform = usePlatform();
+  const [confirmExit, askExit] = useState(false);
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  useLayoutEffect(() => { if (kind !== "profile") askExit(false); }, [kind]);
   const prefs = useSpacePreferences(session.subjectId);
   const canSwitch = !!(platform.allowed && platform.context?.subject_id === session.subjectId &&
     platform.context?.spaces.some(s => s.kind === "personal"));
@@ -528,10 +498,12 @@ function AtlasContent({
               {canCloseMiniApp() && <button onClick={closeMiniApp}>{copy.closeWindow}</button>}
             </section>
           ) : session.lastError?.maintenanceNotice ? (
-            <section className="at-box" role="status">
+            <section className="r4-card" role="status" data-testid="maintenance">
               <h1>{locale === "ru" ? "Технические работы" : "Maintenance"}</h1>
               <p style={{whiteSpace:"pre-wrap", overflowWrap:"anywhere"}}>{session.lastError.maintenanceNotice}</p>
-              <button onClick={() => void session.retryEntry()}>{copy.retry}</button>
+              <p className="r4-hint">{locale === "ru" ? "Вход и работа с проектами временно недоступны. Проверьте доступ позже." :
+                "Sign-in and projects are temporarily unavailable. Check again later."}</p>
+              <button className="r4-primary" disabled={session.loading} onClick={() => void session.retryEntry()}>{copy.retry}</button>
             </section>
           ) : session.lastError?.code === "PLATFORM_CLOSED_TEST" ||
               session.lastError?.code === "PLATFORM_REGISTRATION_CLOSED" ? (
@@ -741,19 +713,31 @@ function AtlasContent({
         <R3Title title={copy.home} help={ru
           ? "Откройте проект, чтобы увидеть доступные действия. В колокольчике — последние события личных проектов."
           : "Open a project for available actions. The bell shows recent events from your own projects."} />
-        {context && context.subject_id === session.subjectId && home.viewState === "READY" &&
-          !home.lastError && !home.isOffline && <section className="r3-card">
-            <strong>{ru ? "Доступные проекты" : "Available projects"} · {context.projects.length}</strong>
-            {active && <p>{ru ? "Текущий проект" : "Current project"} · <bdi>{active.name}</bdi></p>}
-          </section>}
-        <div className="r3-cap">{ru ? "Быстрые действия" : "Quick actions"}</div>
-        <div className="r3-grid r3-quick">
-          {quick.map(([to, label]) => link(to, label, true, active?.name))}
-          {quick.length < 2 && link("support", ru ? "Получить помощь" : "Get help", true, active?.name)}
-          {!quick.length && (active ? link("workspace", ru ? "Открыть проект" : "Open project", true, active.name) : link("settings", ru ? "Язык и доступность" : "Language and accessibility", true))}
+        <div className="r4-home" data-no-roles={projects?.every(p => p.state !== "ACTIVE")}>
+        <PersonalProjects
+          create={false}
+          onDraftSelection={setDraftName}
+          onActivated={home.selectProject}
+          open={() => go({ kind: "create" })}
+          list={() => go({ kind: "projects" })}
+          shared={null}
+          home={(next) => {
+            setEntry(next);
+            go({ kind: next.kind });
+          }}
+        />
         </div>
-        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
-        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
+        {projects?.every(p => p.state !== "ACTIVE") && !home.lastError && !home.isOffline && home.viewState === "READY" &&
+          <p className="r4-hint">{ru ? "Назначений в командах и сообществах пока нет. Ваши личные проекты доступны отдельно." :
+            "No team or community assignments yet. Your own projects are listed separately."}</p>}
+        {active && <div className="r4-section">
+          <h2>{ru ? "Действия в проекте" : "Project actions"} · <bdi>{active.name}</bdi></h2>
+          <div className="r3-grid r3-quick">
+            {quick.map(([to, label]) => link(to, label, true, active.name))}
+            {quick.length < 2 && !participant && link("workspace", ru ? "Открыть проект" : "Open project", true, active.name)}
+            {!quick.length && link("support", ru ? "Получить помощь" : "Get help", true, active.name)}
+          </div>
+        </div>}
         {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
           <section aria-label={copy.availableCommunities}>
             <h2>{copy.availableCommunities}</h2>
@@ -767,18 +751,12 @@ function AtlasContent({
             {projectButtons(staffProjects)}
           </section>
         )}
-        <PersonalProjects
-          create={false}
-          onDraftSelection={setDraftName}
-          onActivated={home.selectProject}
-          open={() => go({ kind: "create" })}
-          list={() => go({ kind: "projects" })}
-          shared={null}
-          home={(next) => {
-            setEntry(next);
-            go({ kind: next.kind });
-          }}
-        />
+        <section className="r4-section r4-invites">
+          <h2>{ru ? "Вступить в сообщество" : "Join a community"}</h2>
+        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
+          <h2>{ru ? "Принять приглашение в команду" : "Accept a team invitation"}</h2>
+        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
+        </section>
         {platform.error && (
           <section className="at-box" role="alert">
             <p>{copy.spacesError}</p>
@@ -961,9 +939,12 @@ function AtlasContent({
       );
   else if (kind === "profile")
     content = (
-      <>
+      <ProfileLevels key={JSON.stringify([active?.project_id,active?.community_id,profile])}
+        project={profile && active?.state === "ACTIVE" ? active.name : undefined}
+        resume={!!profile && !!active && resumeTarget === JSON.stringify([active.project_id, active.community_id])}
+        menu={      <>
         <R3Title title={copy.profile} help={ru ? "Здесь можно изменить профиль, проверить его видимость и открыть настройки сеанса." : "Edit your profile, review visibility and open session settings here."} />
-        <p className="at-box">{copy.signedIn}</p>
+
         <h2>{copy.yourSpaces}</h2>
         <button
           className="at-link"
@@ -994,23 +975,22 @@ function AtlasContent({
               }}
               open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
         )}
-        {profile && active && active.state === "ACTIVE" && (
-          <ProfileDetails key={JSON.stringify([active.project_id, active.community_id])}
-            resume={resumeTarget === JSON.stringify([active.project_id, active.community_id])}
-            label={copy.profileData}>{children}</ProfileDetails>
-        )}
+        </>}
+        footer={<>
         {link("settings", copy.settings)}
         {plans && link("plans", copy.plans)}
-        <button
-          className="at-link"
-          onClick={() => {
-            discardDrafts();
-            logout();
-          }}
-        >
-          {copy.logout}
-        </button>
-      </>
+        <button type="button" className="r4-danger" onClick={() => askExit(true)}>{copy.logout}</button>
+        <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
+          onClose={() => askExit(false)} testId="profile-exit">
+          <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
+            "This GENEZIS session will end. Unsaved changes will be lost. Other sessions will stay signed in."}</p>
+          <button type="button" className="r4-danger" onClick={() => {
+            askExit(false); discardDrafts(); logout();
+          }}>{copy.logout}</button>
+        </SafeDialog>
+        </>}>
+        {children}
+      </ProfileLevels>
     );
   else if (kind === "support" && staffSupport && active && session.subjectId)
     content = <>
@@ -1117,7 +1097,7 @@ function AtlasContent({
             ← {copy.back}
           </button>
         )}
-        {content}
+        <AppearanceContext.Provider value={prefs}>{content}</AppearanceContext.Provider>
       </main>
       {kind !== "platform" && <nav aria-label={copy.navigation}>
         {tabs.map(([id, label, d]) => (

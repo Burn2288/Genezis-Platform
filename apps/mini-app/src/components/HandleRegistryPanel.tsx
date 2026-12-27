@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { SafeDialog } from "./SafeDialog";
+import { useEffect, useState } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
 export interface HandleRecordView {
@@ -461,11 +462,12 @@ type PersonalHandleProps = Pick<
   clearAvailability: () => void;
 };
 
-export function PersonalHandlePanel(props: PersonalHandleProps) {
+export function PersonalHandlePanel(props: PersonalHandleProps & { shown?: boolean }) {
   const { locale, busy, handleRecords, availabilityResult } = props;
   const ru = locale === "ru";
   const [input, setInput] = useState("");
   const [release, setRelease] = useState<string | null>(null);
+  useEffect(() => { if (props.shown === false) setRelease(null); }, [props.shown]);
   const valid = /^@?[a-zA-Z0-9_]{3,24}$/.test(input.trim());
   const handle = normalizeHandleLocal(input);
   const own = handleRecords.filter(
@@ -487,7 +489,8 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
         <div className="stack-xs" key={record.reservation_id}>
           <strong>@{record.normalized_handle}</strong>
           {release === record.reservation_id ? (
-            <>
+            <SafeDialog open title={(ru ? "Освободить @" : "Release @") + record.normalized_handle + "?"}
+              testId="release-dialog" onClose={() => setRelease(null)}>
               <p className="text-sm">
                 {ru
                   ? "Имя будет недоступно 30 дней. Затем для повторной выдачи потребуется независимая проверка."
@@ -495,7 +498,7 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
               </p>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="r4-danger"
                 disabled={busy}
                 data-testid="handle-release-confirm"
                 onClick={() => {
@@ -513,7 +516,7 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
               >
                 {ru ? "Отмена" : "Cancel"}
               </button>
-            </>
+            </SafeDialog>
           ) : (
             <>
               <p className="text-sm" data-testid="release-hint">
@@ -524,7 +527,7 @@ export function PersonalHandlePanel(props: PersonalHandleProps) {
               </p>
               <button
                 type="button"
-                className="btn self-action"
+                className="r4-danger"
                 disabled={busy}
                 data-testid="handle-release-btn"
                 onClick={() => setRelease(record.reservation_id)}

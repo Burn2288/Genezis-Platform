@@ -126,3 +126,68 @@
 .atlas[data-mode] main > .at-back {display:block;width:fit-content;min-height:36px;background:none;color:var(--r3-accent);padding:0 10px 0 0;border:none;font-size:.85rem}
 .atlas[data-mode] main .r3-subhead {font-size:.68rem;color:#969fb1;letter-spacing:1.3px;text-transform:uppercase;margin:19px 0 8px}
 .atlas[data-mode] .r3-title h1 {unicode-bidi:isolate;overflow-wrap:anywhere;min-width:0}
+
+/* Shared R4 surfaces. The workspace picker keeps its approved geometry. */
+:root .atlas[data-mode]:not([data-mode=picker]) {
+  --r4-line:#393b46; --r4-danger:#ffb5b8; --r4-panel:#191b22;
+  font-size:15px; line-height:1.45;
+}
+.atlas[data-mode]:not([data-mode=picker]) :is(small,.text-sm,.text-xs,.r3-cap,.r3-subhead,.r4-hint) {
+  font-size:13px; line-height:1.45; letter-spacing:normal;
+}
+.atlas[data-mode] .r4-hint {color:var(--r3-muted);margin:0}
+.atlas[data-mode] :is(.r4-section,.r4-card,.r4-form) {
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:12px;overflow-wrap:anywhere;
+}
+.atlas[data-mode] :is(.r4-card,.r4-form) {
+  background:var(--r4-panel);padding:16px;border-radius:16px;border:1px solid var(--r4-line);
+}
+.atlas[data-mode] :is(.r4-section,.r4-card,.r4-form) > :is(h2,h3,p) {margin:0}
+.atlas[data-mode] fieldset {min-inline-size:0;margin:0;border:1px solid var(--r4-line);border-radius:12px;padding:12px}
+.atlas[data-mode] legend {padding-inline:4px;max-width:100%;color:var(--ink-primary);font-weight:600}
+.atlas[data-mode] :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range],[type=color]) {
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;font-size:16px;padding:10px 12px;
+}
+.atlas[data-mode] :is(input[type=checkbox],input[type=radio]) {accent-color:var(--r3-accent)}
+.atlas[data-mode] :is(.r4-form,.r4-card) label {overflow-wrap:anywhere}
+.atlas[data-mode] .r4-form :is(input:not([type=checkbox],[type=radio]),select,textarea) {width:100%}
+.atlas[data-mode] .r4-tabs {display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#111217;border-radius:12px}
+.atlas[data-mode] .r4-tabs button {flex:1 1 auto;min-width:0}
+.atlas[data-mode] :is(.r4-tabs button,.r4-back,.r4-primary,.r4-secondary,.r4-danger) {
+  font:inherit;font-weight:600;min-height:44px;max-width:100%;white-space:normal;
+  overflow-wrap:anywhere;padding:10px 12px;border:1px solid transparent;border-radius:12px;
+  color:var(--r3-accent);background:var(--r3-soft);cursor:pointer;
+}
+.atlas[data-mode] .r4-secondary {border-color:var(--r4-line);background:var(--bg-subtle);color:var(--ink-primary)}
+.atlas[data-mode] :is(.r4-primary,.r4-tabs [aria-selected=true],.r4-tabs [aria-pressed=true]) {
+  color:var(--accent-ink);background:var(--r3-accent);
+}
+.atlas[data-mode] .r4-danger {color:var(--r4-danger);background:#351f27;border-color:#81404c}
+.atlas[data-mode] :is(.r4-back,main > .at-back) {width:fit-content;min-height:44px;background:none;padding:8px 8px 8px 0;color:var(--r3-accent);font-size:15px}
+.atlas[data-mode] main:has([data-r4-level]:not([hidden]) [data-r4-back]:not([hidden])) > .at-back {display:none}
+.atlas[data-mode] :is(.r4-tabs button,.r4-back,.r4-primary,.r4-secondary,.r4-danger):disabled {
+  background:#262830;color:#b8bac5;border-color:#40434e;cursor:not-allowed;opacity:.78;
+}
+.atlas[data-mode] [hidden] {display:none!important}
+.atlas[data-mode] :is(summary,button,input,textarea,select,[tabindex]) {scroll-margin-block:88px calc(116px + env(safe-area-inset-bottom))}
+.atlas[data-mode] > nav button {font-size:13px;min-height:48px}
+.atlas[data-mode] > header > button {min-height:44px}
+.atlas[data-mode] > header .r3-options {font-size:13px}
+.atlas[data-mode] .r3-question {min-width:44px;min-height:44px}
+.atlas[data-mode] .r4-home {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.atlas[data-mode] .r4-home .r3-project-row:first-child {border-color:var(--r3-accent);background:var(--r3-soft)}
+.atlas[data-mode] .r4-home:has(.r3-project-row) .at-hero {background:none;padding:0;border:0}
+.atlas[data-mode] .r4-home:has(.r3-project-row) .at-hero :is(h2,p) {display:none}
+.atlas[data-mode] .r4-home:has(.r3-project-row) .at-hero button {background:var(--r3-soft);color:var(--r3-accent);width:100%}
+.atlas[data-mode] .r4-home[data-no-roles=true] [data-testid=personal-roles] {display:none}
+.atlas[data-mode] .r4-invites summary {min-height:44px;cursor:pointer}
+.atlas[data-mode] .r4-invites > .at-profile-details {padding:12px 16px;border:1px solid var(--r4-line);border-radius:12px}
+.atlas[data-mode] .r4-profile :is(h1,h2,h3) {margin:0}
+.atlas[data-mode] .r4-profile .r3-row small {display:block}
+.atlas[data-mode] .r4-profile .personal-data .r3-row {text-align:left;justify-content:flex-start}
+.atlas[data-mode] .r4-profile .r3-row > span {overflow-wrap:anywhere}
+.atlas[data-mode] .r4-profile .personal-data :is(.r3-icon,svg) {width:32px;flex-shrink:0}
+.atlas[data-mode] .r4-profile [data-testid=profile-plan-limits] > div {border-top:1px solid var(--r4-line);padding:12px 0;display:grid;gap:4px}
+.atlas[data-mode] .r4-profile meter {accent-color:var(--r3-accent);display:block;width:100%;height:12px}
+.atlas[data-mode] .r4-profile :is([data-testid=profile-create-btn],[data-testid=profile-save-btn],[data-testid=profile-publish-btn]):enabled {background:var(--r3-accent);color:var(--accent-ink)}
+.atlas[data-mode] .r4-section .r3-row small {display:block}
