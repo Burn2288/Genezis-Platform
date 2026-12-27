@@ -4,9 +4,13 @@ import { ftRequest } from "../api/ftRequest";
 type Observation = { status: "PRESENT" | "ABSENT"; checked_at: number };
 
 function fresh(value: Observation | null, now: number) {
-  return value && (value.status === "PRESENT" || value.status === "ABSENT") &&
-    Number.isSafeInteger(value.checked_at) && value.checked_at * 1000 <= now &&
-    now < (value.checked_at + 300) * 1000 ? value : null;
+  if (!value || (value.status !== "PRESENT" && value.status !== "ABSENT") ||
+      !Number.isSafeInteger(value.checked_at) || value.checked_at * 1000 > now + 3000 ||
+      now >= (value.checked_at + 300) * 1000) return null;
+  // A slightly ahead server clock must not extend the five-minute display window.
+  return value.checked_at * 1000 > now
+    ? { ...value, checked_at: Math.floor(now / 1000) }
+    : value;
 }
 
 export function MembershipCheck({ project_id, submission_id, version, en, busy, resource, checked, onChecked, openConnection }: {
