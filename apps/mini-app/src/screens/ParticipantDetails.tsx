@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isApiError } from "../api/client";
 import type { Participant } from "../api/participantProjection";
 import { participantSpaces, restriction, tickets, type Restrictions, type TicketSummary } from "../api/participantDetails";
 
@@ -7,12 +8,15 @@ type Props = { person: Participant; tenant: string; community: string; ru: boole
 export function ParticipantDetails({ person, tenant, community, ru }: Props) {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof participantSpaces>> | null>();
   const [limits, setLimits] = useState<Restrictions>(new Map());
+  const [denied, setDenied] = useState(false);
   const [cases, setCases] = useState<TicketSummary[] | null>();
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
     const subject = person.subjectId;
     setCatalog(undefined);
+    setLimits(new Map());
+    setDenied(false);
     participantSpaces(tenant, community, subject, signal).catch(() => null).then(data => {
       if (!signal.aborted) setCatalog(data);
     });
@@ -23,7 +27,14 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
     void (async () => {
       for (const [number, id] of person.resourceIds) {
         if (signal.aborted) return;
-        const value = await restriction(tenant, id, subject, signal).catch(() => null);
+        const value = await restriction(tenant, id, subject, signal).catch(error => {
+          if (!signal.aborted && isApiError(error) && error.httpStatus === 403) {
+            setDenied(true);
+            return "denied" as const;
+          }
+          return null;
+        });
+        if (value === "denied") break;
         if (!signal.aborted) setLimits(previous => new Map(previous).set(number, value));
       }
     })();
@@ -52,7 +63,8 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
       catalog.tags.join(" · ") || (ru ? "Интересы не выбраны" : "No interests selected")}</p>
     <h3>{ru ? "Ограничения" : "Restrictions"}</h3>
     {!person.resourceIds.size && <p>{unavailable}</p>}
-    {Array.from(person.resourceIds.keys(), n => {
+    {denied ? <p>{ru ? "Нет доступа к ограничениям. Нужны права на просмотр модерации."
+      : "Restrictions are unavailable. Moderation read access is required."}</p> : Array.from(person.resourceIds.keys(), n => {
       const value = limits.get(n);
       return <p key={n}>{ru ? "Ресурс № " : "Resource #"}{n} · {
         value === undefined ? loading : value === null ? unavailable : effective[value]}</p>;
