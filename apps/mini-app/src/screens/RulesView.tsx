@@ -12,7 +12,8 @@
  * transient banners on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
-import { PersonalGroupPicker } from "./PersonalMigrationView";
+import { RuleAutomation } from "../components/CommandGroups";
+import "./RuleAutomation.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
 import { usePreparedRules } from "../state/preparedRules";
@@ -48,7 +49,7 @@ import {
   OfflineLimitedBanner,
 } from "../components/StateViews";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { RuleSimpleEditorPanel, simpleConditions, invalidSimpleText, validPriority } from "../components/RuleSimpleEditorPanel";
+import { RuleSentence, RuleSimpleEditorPanel, simpleConditions, invalidSimpleText, validPriority } from "../components/RuleSimpleEditorPanel";
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
 import { noticeMessage } from "../api/ftCommands";
 import { ftRequest } from "../api/ftRequest";
@@ -60,6 +61,7 @@ export interface RulesViewProps {
   subjectId: string;
   permittedActions: readonly string[];
   onGoModeration?: () => void;
+  initialBotId?: string;
   personalResourceId?: string;
   communityId?: string;
 }
@@ -153,8 +155,9 @@ export function PersonalRulePreparation({ projectId, projectName }: {
 export function RulesView(props: RulesViewProps) {
   const { sessionKey } = useSession();
   if (props.activeTenantId.startsWith("ft-project-") && !props.personalResourceId) {
-    return <PersonalGroupPicker tenant={props.activeTenantId} community={props.communityId ?? ""} locale={props.locale} subjectId={props.subjectId}
-      key={JSON.stringify([sessionKey, props.subjectId, props.activeTenantId, props.communityId])}
+    return <RuleAutomation tenant={props.activeTenantId} community={props.communityId ?? ""}
+      ru={props.locale === "ru"} subject={props.subjectId} initialBotId={props.initialBotId}
+      key={JSON.stringify([sessionKey, props.subjectId, props.activeTenantId, props.communityId, props.initialBotId])}
       renderRules={id => <RuleWorkspace {...props} key={id} personalResourceId={id} localOnly={false} />} />;
   }
   return <RuleWorkspace {...props} localOnly={false} />;
@@ -218,6 +221,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const [mutating, setMutating] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const editorStart = useRef<HTMLDivElement>(null);
   const errorPanel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (pinned && error && !mutating) errorPanel.current?.scrollIntoView?.({ block: "center" });
@@ -592,6 +596,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       case "FT_COMMAND_SENT": return ru ? "Ответ на команду отправлен." : "Command reply sent.";
       case "FT_COMMAND_UNKNOWN": return ru ? "Доставка ответа не подтверждена." : "Command reply delivery is unconfirmed.";
       case "FT_COMMAND_IGNORED": return ru ? "Команда пропущена." : "Command ignored.";
+      case "MEMBERSHIP_OBSERVED": return ru ? "Получены сведения об участии. Оценка правила не подтверждена." : "Membership observed. Rule evaluation is unconfirmed.";
       case "POLICY_EVALUATED": return ru ? "Правило проверено. Доставка не подтверждена."
         : "Rule evaluated. Delivery is unconfirmed.";
       case "EVALUATION_REPLAY": return ru ? "Это обновление уже проверено." : "Update already evaluated.";
@@ -1077,6 +1082,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         <button type="button" aria-pressed={editorMode === "ADVANCED"} onClick={handleSwitchToAdvanced}>{copy.modeAdvancedBtn}</button>
       </div>
       {editor}
+      {ready && candidate && <RuleSentence spec={candidate} locale={locale} />}
       <p role="status">{ready ? t("Структура проверена на устройстве. Сервер не оценивал правило.",
         "Structure checked on this device. The server has not evaluated the rule.")
         : t("Проверьте структуру, условия и действия. Для нового правила нужна версия 1.",
@@ -1227,6 +1233,11 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
             </div>
 
             {pinned && <section className="stack-xs" data-testid="group-rule-list">
+              {canDraft && <button type="button" className="btn touch-target" disabled={mutating || isOffline}
+                onClick={() => {
+                  if (selectedRuleId !== NEW_RULE_SENTINEL) handleSelectRule(NEW_RULE_SENTINEL);
+                  editorStart.current?.scrollIntoView({ block: "start" });
+                }}>{ru ? "Создать правило" : "Create rule"}</button>}
               <h3>{locale === "ru" ? "Правила группы" : "Group rules"} · {projection.rules.length}</h3>
               {!projection.rules.length && <p>{locale === "ru" ? "В группе пока нет правил." : "No rules in this group yet."}</p>}
               {projection.rules.map((rule, index) => {
@@ -1433,6 +1444,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
             )}
 
             <div
+              ref={editorStart}
               className="rules-grid"
               style={{
                 display: "grid",
@@ -1454,6 +1466,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                       : "Draft loaded. Check the conditions and save the draft in this group.");
                   }} />
                 {editor}
+                {valid && candidate && <RuleSentence spec={candidate} locale={locale}
+                  group={projection.resources.find(r => r.resource_id === activeResourceId)?.name} />}
                 {importable && <button type="button" className="btn btn-secondary"
                   disabled={mutating} onClick={() => handleSimpleSpecChange(importable)}>
                   {locale === "ru" ? "Подставить выбранную группу в локальный черновик"

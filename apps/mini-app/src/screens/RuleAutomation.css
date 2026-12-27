@@ -1,0 +1,33 @@
+.rule-automation, .rule-automation :is(.stack-md, .stack-sm, .stack-xs, .card, fieldset, select, input, textarea, button) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.rule-automation [hidden] { display: none; }
+.rule-automation .rule-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rule-automation .rule-tabs button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 8px;
+}
+.rule-automation .rule-tabs [aria-pressed="true"] {
+  color: var(--r3-accent, var(--accent-primary));
+  background: var(--r3-soft, var(--accent-soft));
+  border-color: currentColor;
+}
+.rule-sentence {
+  margin-block: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  background: var(--r3-soft, var(--accent-soft));
+  border-inline-start: 3px solid var(--r3-accent, var(--accent-primary));
+}
+.rule-sentence div { white-space: pre-wrap; unicode-bidi: plaintext; }
+.rule-automation .rules-grid { scroll-margin-top: 80px; }

@@ -799,3 +799,47 @@ export function RuleSimpleEditorPanel({
 }
 
 export default RuleSimpleEditorPanel;
+
+// Read only validated candidates, including the advanced editor's nested expressions.
+export function RuleSentence({ spec, locale, group }: {
+  spec: RuleSpec; locale: "ru" | "en"; group?: string;
+}) {
+  const ru = locale === "ru";
+  const i = ru ? 0 : 1;
+  const copy = COPY[locale];
+  const terms = new Map<string, string>([
+    ["MESSAGE", copy.triggerMessage], ["JOIN_OBSERVED", copy.triggerJoin],
+    ["MODERATION_FACT", copy.triggerFact],
+    ["TELEGRAM_MEMBERSHIP_PRESENT", ru ? "Участник в группе" : "Member present"],
+    ["TELEGRAM_MEMBERSHIP_ABSENT", ru ? "Участник вне группы" : "Member absent"],
+    ["GROUP_MESSAGE_BURST", ru ? "Всплеск сообщений группы" : "Group message burst"],
+    ["FLOOD_THRESHOLD_EXCEEDED", ru ? "Превышен порог флуда" : "Flood threshold exceeded"],
+  ]);
+  function condition(p: RulePredicate): string {
+    if (p.op === "not" && p.arg) return (ru ? "НЕ " : "NOT ") + "(" + condition(p.arg) + ")";
+    if (p.args) {
+      const join = p.op === "all" ? (ru ? " И " : " AND ") : (ru ? " ИЛИ " : " OR ");
+      return "(" + p.args.map(condition).join(join) + ")";
+    }
+    const field = p.field === "subject.isBot" ? (ru ? "Автор — бот" : "Author is a bot")
+      : labels[p.field as Field][i];
+    const value = [p.value].flat().map(v => {
+      if (typeof v === "boolean") return v ? (ru ? "да" : "yes") : (ru ? "нет" : "no");
+      if (typeof v !== "string") return String(v);
+      return "«" + (p.field === "fact.kind" || p.field === "event.type" ? terms.get(v) ?? v : v) + "»";
+    }).join(", ");
+    return [field, opLabels[p.op as keyof typeof opLabels][i].toLowerCase(), value].join(" ");
+  }
+  const actions = spec.actions.map(a => a.type === "restrict"
+    ? (ru ? "запретить писать на " : "restrict messages for ") + a.durationSeconds + (ru ? " с" : " s")
+    : actionLabel(a.type as SimpleActionType, copy).toLowerCase());
+  return <aside className="rule-sentence stack-xs" data-testid="rule-sentence">
+    <strong>{ru ? "Предпросмотр без отправки" : "Preview without sending"}</strong>
+    {group && <small>{ru ? "Группа" : "Group"} · <bdi>{group}</bdi></small>}
+    <div>{terms.get(spec.trigger)} · {ru ? "если" : "if"} {condition(spec.predicate)},{" "}
+      {ru ? "то" : "then"} {actions.join(", ")}.</div>
+    <small>{!spec.enabled ? (ru ? "Правило выключено." : "Rule disabled.") : (ru
+      ? "Это описание настройки. Сохранение черновика не меняет действующие правила."
+      : "This describes the configuration. Saving a draft leaves active rules unchanged.")}</small>
+  </aside>;
+}
