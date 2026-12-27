@@ -35,6 +35,7 @@ export function PersonalFactors({ ru }: { ru: boolean }) {
 }
 
 function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; project_id: string }) {
+  const home = useHome();
   const t = (r: string, e: string) => ru ? r : e;
   const [rows, list] = useState<Row[]>();
   const [selected, selectTarget] = useState("");
@@ -143,18 +144,19 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
     });
   }
 
-  return <details className="card stack-sm">
+  return <details className="card stack-sm r4-factors">
     <summary>{t("Факторы подтверждения", "Verification factors")}</summary>
-    <p>{t("Для тестового контура используйте только тестовые секреты. Нужны привязанное устройство и действующий фактор.",
-      "Use test credentials only. A linked device and an active factor are required.")}</p>
-    {!review && !enrollment && <button type="button" disabled={busy} onClick={refresh}>
+    <p className="r4-hint">{t("Нужны привязанное устройство и действующий фактор. Используйте только тестовые секреты.",
+      "A linked device and an active factor are required. Use test credentials only.")}</p>
+    {!review && !enrollment && <button type="button" className="r4-secondary" disabled={busy} onClick={refresh}>
       {t("Показать действующие факторы", "Show active factors")}</button>}
     {message && <p role="status">{message}</p>}
     {rows?.length === 0 && <p role="status">{t(
       "Действующих факторов нет. Здесь можно подключить только дополнительный фактор. Обратитесь в поддержку за инструкциями по первичной настройке или восстановлению доступа, затем обновите список.",
       "No active factors. Only additional factors can be added here. Contact support for initial setup or recovery instructions, then refresh the list."
     )}</p>}
-    {!!rows?.length && <form className="stack-sm" autoComplete="off" onSubmit={submit}>
+    {!!rows?.length && <form className="r4-form" autoComplete="off" onSubmit={submit}>
+      <strong>{t("Проект", "Project")} · <bdi>{home.activeProject?.name}</bdi></strong>
       <fieldset className="stack-sm" disabled={busy}>
         {enrollment ? <>
           <legend>{t("Новый фактор", "New factor")}</legend>
@@ -183,8 +185,8 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
           <label>{t("Подтверждающий фактор (при отзыве выберите другой)", "Confirming factor (choose a different one for revocation)")}
             <select name="confirming" key={selected}>{rows.filter(f => f.factor_id !== selected).map(f => <option key={f.factor_id}>{f.factor_id}</option>)}</select></label>
         </>}
-        <button type="submit">{enrollment ? t("Подключить", "Enroll") : review ? t("Подтвердить", "Confirm") : t("Продолжить", "Continue")}</button>
-        {(review || enrollment) && <button type="button" onClick={reset}>{t("Отмена", "Cancel")}</button>}
+        <button className={review && "factor_id" in review.request.input ? "r4-danger" : "r4-primary"} type="submit">{enrollment ? t("Подключить", "Enroll") : review ? t("Подтвердить", "Confirm") : t("Продолжить", "Continue")}</button>
+        {(review || enrollment) && <button type="button" className="r4-secondary" onClick={reset}>{t("Отмена", "Cancel")}</button>}
       </fieldset>
     </form>}
   </details>;

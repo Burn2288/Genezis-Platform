@@ -169,6 +169,12 @@
   background:#262830;color:#b8bac5;border-color:#40434e;cursor:not-allowed;opacity:.78;
 }
 .atlas[data-mode] [hidden] {display:none!important}
+.atlas .r4-section:has(> .r4-factors[open]) > [data-testid="current-session"] {display:none}
+.atlas .r4-factors > summary {cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
+.atlas .r4-factors > button {margin-top:12px;width:100%}
+.atlas .r4-factors .r4-form {margin-top:12px;padding:0;border:0;background:none}
+.atlas .r4-factors fieldset label {display:grid;gap:6px;min-width:0}
+.atlas .r4-factors fieldset {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .atlas[data-mode] :is(summary,button,input,textarea,select,[tabindex]) {scroll-margin-block:88px calc(116px + env(safe-area-inset-bottom))}
 .atlas[data-mode] > nav button {font-size:13px;min-height:48px}
 .atlas[data-mode] > header > button {min-height:44px}

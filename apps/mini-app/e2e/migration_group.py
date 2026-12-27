@@ -136,7 +136,8 @@ def check(browser, dist):
             calls.append(group)
             scope["resource_id"] = group
             expected_input = dict(community_id="community", resource_id=group)
-            if group == "one" and plans:
+            # A fresh group selection clears the plan cursor, even with older plans.
+            if group == "one" and plans and "two" not in calls:
                 expected_input["migration_id"] = "plan"
             assert body["input"] == expected_input
             common = dict(tenant_id=project, community_id="community", resource_id=group)

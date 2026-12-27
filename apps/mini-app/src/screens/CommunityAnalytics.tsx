@@ -96,7 +96,7 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
           value={period} onChange={e => refresh(e.target.value as AnalyticsPeriodPreset)}>
           {periods.map(([id, ru, english]) => <option key={id} value={id}>{t(ru, english)}</option>)}
         </select>
-        <button disabled={loading} onClick={() => refresh(period)}>{t("Обновить", "Refresh")}</button>
+        <button className="r4-secondary" disabled={loading} onClick={() => refresh(period)}>{t("Обновить", "Refresh")}</button>
       </div>
     </div>
     <details data-testid="analytics-range" className="r4-hint">

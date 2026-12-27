@@ -83,7 +83,7 @@ export function PersonalGroupPicker({ tenant, community, subjectId, resourceId, 
           {groups.map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
       </label>}
-    <button className="btn touch-target" type="button" disabled={!failed && !groups}
+    <button className="r4-secondary" type="button" disabled={!failed && !groups}
       onClick={() => { fail(false); setGroups(null); reload(n => n + 1); }}>
       {ru ? "Обновить группы" : "Refresh groups"}
     </button>
@@ -375,7 +375,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
                   <MemberOutcome key={item.cohort_id} {...{ item, state, ru }} />)}
               </details>
             </> :
-            <button type="button" className="btn" onClick={() => { selectPlan(plan.migration_id); refresh(); }}>
+            <button type="button" className="r4-secondary" onClick={() => { selectPlan(plan.migration_id); refresh(); }}>
               {ru ? "Проверить результаты плана" : "Check plan outcomes"}
             </button>}
         </div>)}
@@ -482,7 +482,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
     <h3>{ru ? "Подготовка плана" : "Prepare a plan"}</h3>
     <fieldset disabled={busy} className="stack-xs" style={{ minWidth: 0 }}>
       <legend>{ru ? "Выбрано участников" : "Selected members"} · {subjects.length}/100</legend>
-      {choices.length <= 100 && <button type="button" className="btn" onClick={() => {
+      {choices.length <= 100 && <button type="button" className="r4-secondary" onClick={() => {
         reset(); select(subjects.length === choices.length ? [] : choices.map(([id]) => id));
       }}>{subjects.length === choices.length ? (ru ? "Снять выбор" : "Clear selection")
         : (ru ? "Выбрать всех допущенных" : "Select all eligible")}</button>}
@@ -517,7 +517,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
       </small>}
       {((notice && !futureNotice) || (deadline && !validWindow)) &&
         <small role="alert">{ru ? "Проверьте дату и местное время." : "Check the date and local time."}</small>}
-      <button type="button" className="btn" data-testid="plan-preview" disabled={!ready || busy}
+      <button type="button" className="r4-primary" data-testid="plan-preview" disabled={!ready || busy}
         onClick={() => void runPreview()}>{ru ? "Предпросмотр последствий" : "Preview impact"}</button>
     </fieldset>
     <small>{ru ? "Предпросмотр не создаёт план, не отправляет уведомления и не ограничивает участников."
@@ -671,7 +671,10 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
         {" · "}{ru ? "Конец льготного периода" : "Grace period ends"} · {date(plan.grace_until)}
       </>}
       {" · "}{ru ? "Крайний срок" : "Deadline"} · {date(plan.deadline_at)}</p>
-    {plan.state === "RUNNING" && tenant.startsWith("ft-project-") && <NoticeHelp ru={ru} />}
+    {plan.state === "RUNNING" && tenant.startsWith("ft-project-") && <details>
+      <summary>{ru ? "Как участники получат инструкцию?" : "How do members receive instructions?"}</summary>
+      <NoticeHelp ru={ru} />
+    </details>}
     {plan.state === "PAUSED" && <p>{ru ? "Обработка на паузе. Продолжение сохранит текущую позицию."
       : "Processing is paused. Resuming keeps the current position."}</p>}
     {progress && <div data-testid="migration-progress" role="status">

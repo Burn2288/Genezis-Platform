@@ -6,6 +6,7 @@ from urllib.parse import urlparse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from playwright.sync_api import expect, sync_playwright
+from r4_root import capture, viewport
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
 BASE = "https://local.invalid/app/"
@@ -17,7 +18,7 @@ FIRST, SECOND = "fixture-only-factor-a", "fixture-only-factor-b"
 
 
 def check(browser):
-    context = browser.new_context(locale="ru-RU", offline=True, service_workers="block")
+    context = browser.new_context(viewport=viewport, locale="ru-RU", offline=True, service_workers="block")
     context.add_init_script("Object.defineProperty(navigator, 'onLine', {get: () => true})")
     context.add_cookies([dict(name="genezis_csrf", value="fixture", url=BASE)])
     page = context.new_page()
@@ -142,10 +143,9 @@ def check(browser):
     panel.get_by_text("Отменить подтверждение").click()
     expect(page.get_by_test_id("form-publish-confirm-btn")).to_be_disabled()
 
-    page.goto(BASE)
-    page.locator(".ft-project-name").wait_for()
-    page.get_by_role("button", name="Профиль", exact=True).click()
+    page.goto(BASE + "profile")
     page.get_by_role("button", name="Настройки", exact=True).click()
+    page.get_by_role("button", name="Безопасность и сеансы", exact=True).click()
     summary = page.locator("summary").filter(has_text="Факторы подтверждения")
     summary.click()
     factors = summary.locator("..")
@@ -159,6 +159,7 @@ def check(browser):
         target.select_option("second" if revoke else "")
         if revoke:
             factors.locator('select[name="reason"]').select_option("REPLACED")
+            capture(page, "031")
         expect(factors.locator('select[name="confirming"]')).to_have_value("first")
         click("Продолжить")
         expect(factors.get_by_text("Отозвать фактор second · REPLACED" if revoke else
@@ -170,6 +171,7 @@ def check(browser):
         if not revoke:
             repeat = factors.locator('input[name="repeat"]')
             expect(repeat).to_be_visible()
+            capture(page, "032")
             credential.fill(SECOND)
             repeat.fill(FIRST)
             click("Подключить")
