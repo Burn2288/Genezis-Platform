@@ -52,7 +52,7 @@ import { RuleSentence, RuleSimpleEditorPanel, simpleConditions, invalidSimpleTex
 import { RuleAdvancedEditorPanel } from "../components/RuleAdvancedEditorPanel";
 import { noticeMessage } from "../api/ftCommands";
 import { ftRequest } from "../api/ftRequest";
-import { RulePreviewAndHistoryPanel } from "../components/RulePreviewAndHistoryPanel";
+import { RulePreviewAndHistoryPanel, type RuleSection } from "../components/RulePreviewAndHistoryPanel";
 
 export interface RulesViewProps {
   locale: "ru" | "en";
@@ -208,6 +208,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [step, move] = useState(-1);
+  const [section, setSection] = useState<RuleSection>("check");
   const localEdit = useRef(false);
   const edited = props.executor?.dirty ?? localEdit;
   const errorPanel = useRef<HTMLDivElement>(null);
@@ -1094,6 +1095,25 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
 
   const editing = !!pinned && step >= 0;
   const checking = !pinned || step === 4;
+  const secondary = editing && checking && section !== "check";
+  const titles: Record<RuleSection, string> = ru ? {
+    check: "Проверка", history: "История версий и срабатываний", manage: "Управление версиями",
+    manual: "Ручная проверка", diagnostics: "Диагностика",
+  } : {
+    check: "Review", history: "Versions and matches", manage: "Manage versions",
+    manual: "Manual review", diagnostics: "Diagnostics",
+  };
+  function returnToCheck() {
+    if (mutating) return;
+    if (section === "manage") {
+      generation.current++;
+      pending.current = null;
+      setStepUpProofId("");
+      setFeedback(null);
+      setError(null);
+    }
+    setSection("check");
+  }
   const stages = ru ? ["Где", "Событие", "Условия", "Действие", "Проверка"] :
     ["Where", "Event", "Conditions", "Action", "Review"];
   function openRule(id: string) {
@@ -1103,17 +1123,33 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
       handleSelectRule(id);
       setEditorMode("SIMPLE");
     }
+    setSection("check");
     move(id === NEW_RULE_SENTINEL ? 0 : 4);
   }
   return (
     <section
       className="rules-workspace stack-md"
-      data-testid="rules-view" data-r4-level={editing ? "rule-" + step : undefined}
+      data-testid="rules-view" data-r4-level={secondary ? "rule-" + section : editing ? "rule-" + step : undefined}
       aria-label={copy.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
       {/* Header */}
-      {editing && <>
+      {secondary && <>
+        <button type="button" className="r4-back btn btn-secondary" data-r4-back data-testid="rule-return-check"
+          disabled={mutating} onClick={returnToCheck}>
+          {section === "manage" ? (ru ? "Отмена · к проверке" : "Cancel · back to review")
+            : (ru ? "← К проверке" : "← Back to review")}
+        </button>
+        <h2>{titles[section]}</h2>
+        {activeRule && projection && <div className="r4-card stack-xs" data-testid="rule-context">
+          <strong>{ru ? "Правило" : "Rule"} · {ruleName(activeRule.rule_id, projection.rules.indexOf(activeRule))}</strong>
+          <span>{ru ? "Группа" : "Group"} · {props.executor?.group ?? projection.resources[0]?.name ?? pinned}</span>
+          <span>{ru ? "Текущая версия" : "Current version"} · v{activeRule.current_version}</span>
+          {section === "manage" && <span>{ru ? "Опубликовано" : "Published"} · {activeRule.published_version == null
+            ? (ru ? "нет" : "none") : "v" + activeRule.published_version}</span>}
+        </div>}
+      </>}
+      {editing && !secondary && <>
         <button type="button" className="r4-back btn btn-secondary" data-r4-back disabled={mutating}
           onClick={() => move(step === 0 || step === 4 && activeRule ? -1 : step - 1)}>
           {step === 0 || step === 4 && activeRule ? (ru ? "← К правилам" : "← Rules") : (ru ? "← Назад" : "← Back")}
@@ -1448,6 +1484,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                 data-testid="rule-next" disabled={mutating} onClick={() => move(step + 1)}>
                 {ru ? "Далее" : "Next"} → {stages[step + 1]}</button>}
               {checking && <div className="stack-sm">
+                {!secondary && <>
                 {valid && candidate && <RuleSentence spec={candidate} locale={locale}
                   group={projection.resources.find(r => r.resource_id === activeResourceId)?.name} />}
                 {importable && <button type="button" className="btn btn-secondary"
@@ -1491,14 +1528,17 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                     ? ". Сохранение изменений создаёт черновик. Публикацию нужно подтвердить на устройстве."
                     : ". Saving changes creates a draft. Confirm publication on your device.")}
                 </p>}
+                </>}
                 {manualReady && pinned && activeRule && saved && (
+                  <div hidden={section !== "manual"}>
                   <ManualGroupReview
                     key={JSON.stringify([session.sessionKey, props.subjectId, activeTenantId, pinned, activeRule.rule_id, saved.version])}
                     target={{ project_id: activeTenantId, resource_id: pinned, rule_id: activeRule.rule_id, rule_version: saved.version }}
                     ru={ru} disabled={mutating} />
+                  </div>
                 )}
-                {warningReady && saved && <details className="r4-card">
-                  <summary>{ru ? "Диагностика очереди" : "Queue diagnostics"}</summary>
+                {section === "diagnostics" && warningReady && saved && <section className="r4-card stack-sm">
+                  <h3>{ru ? "Очередь Telegram" : "Telegram queue"}</h3>
                   <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
                     : "If permitted, the bot may send a real warning or reply to a queued command."}</p>
                   <button type="button" className="btn btn-primary touch-target" disabled={mutating}
@@ -1506,8 +1546,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                     {ru ? "Обработать следующее обновление (1)" : "Process the next update"} · v{saved.version}
                   </button>
                   {pollStatus && <p role="status">{pollMessage(pollStatus)}</p>}
-                </details>}
-                {(!pinned || activeRule) && <RulePreviewAndHistoryPanel
+                </section>}
+                {(!pinned || (activeRule && section !== "manual" && (secondary || savedMatches))) && <RulePreviewAndHistoryPanel
+                  key={pinned ? section : "all"}
+                  section={pinned ? section : undefined}
                   locale={locale}
                   activeRule={activeRule}
                   draftVersion={previewTarget?.version ?? draftSpec.version}
@@ -1541,6 +1583,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                       setStepUpProofId("");
                       setPreviewVersion(null);
                       setEditorMode(computeIsComplexPredicate(next) ? "ADVANCED" : "SIMPLE");
+                      setSection("check");
                       move(2);
                       handleSimpleSpecChange(next);
                       setFeedback(locale === "ru" ? "Исключение подготовлено. Проверьте и сохраните черновик."
@@ -1557,6 +1600,16 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   onRollback={handleRollback}
                   onDisable={id => changeLifecycle(false, id)}
                 />}
+                {pinned && activeRule && !secondary && <nav className="stack-xs" aria-label={ru ? "Действия с правилом" : "Rule tools"}>
+                  {(["history", "manage", "manual", "diagnostics"] as const).map(tool => {
+                    if (tool === "manual" && !manualReady) return null;
+                    if (tool === "manage" && (isOffline || !(publishReady || disableReady || rollbackReady))) return null;
+                    return <button key={tool} type="button" className="btn btn-secondary r4-secondary"
+                      data-testid={"rule-open-" + tool} disabled={mutating} onClick={() => setSection(tool)}>
+                      {titles[tool]} →
+                    </button>;
+                  })}
+                </nav>}
               </div>}
             </div>
           </div>

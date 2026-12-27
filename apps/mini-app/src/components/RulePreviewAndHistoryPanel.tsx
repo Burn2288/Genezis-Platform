@@ -6,7 +6,10 @@ import type {
 } from "../api/ruleEditor";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
+export type RuleSection = "check" | "history" | "manage" | "diagnostics" | "manual";
+
 export interface RulePreviewAndHistoryPanelProps {
+  section?: RuleSection;
   locale: "ru" | "en";
   activeRule: RuleDetailWire | null;
   draftVersion: number;
@@ -213,6 +216,7 @@ function evaluationTone(evaluation: string): { tone: StatusTone; icon: string } 
 
 export function RulePreviewAndHistoryPanel({
   locale,
+  section,
   activeRule,
   draftVersion,
   onPreviewVersion,
@@ -296,11 +300,22 @@ export function RulePreviewAndHistoryPanel({
   const evalBadgeStyle = evaluationTone(evalStr);
   const evalBadgeLabel = previewOutcome ? term(evalStr) : copy.notEvaluatedYet;
 
+  const counters = (
+        <div
+          data-testid="preview-side-effect-counters"
+          className="text-xs"
+          style={{ overflowWrap: "anywhere" }}
+        >
+          <strong>{copy.quotaUsedLabel}:</strong> {durableQuotaUsed} ·{" "}
+          <strong>{copy.effectsEmittedLabel}:</strong> {effectsEmittedCount}
+        </div>
+  );
   return (
     <section
       className="card rules-card stack-sm"
       data-testid="rule-preview-panel"
-      aria-label={copy.previewHeading}
+      aria-label={section === "manage" ? copy.lifecycleHeading : section === "diagnostics"
+        ? copy.auditHeading : section === "history" ? copy.historyHeading : copy.previewHeading}
       style={{
         minWidth: 0,
         maxWidth: "100%",
@@ -308,6 +323,7 @@ export function RulePreviewAndHistoryPanel({
         overflowWrap: "anywhere",
       }}
     >
+      {(!section || section === "check") && <>
       {/* 1. Dry-Run Preview */}
       <div className="stack-xs" style={{ minWidth: 0 }}>
         <h2 style={{ margin: 0, fontSize: "1.0625rem" }}>
@@ -382,7 +398,7 @@ export function RulePreviewAndHistoryPanel({
 
       <button
         type="button"
-        className="btn btn-secondary touch-target"
+        className={section ? "btn btn-primary r4-primary touch-target" : "btn btn-secondary touch-target"}
         data-testid="rule-preview-run-btn"
         disabled={!canPreview || busy || !activeRule}
         onClick={() => void onRunPreview()}
@@ -429,22 +445,17 @@ export function RulePreviewAndHistoryPanel({
         </div>
 
         {previewOutcome && technical(ru, { ...previewOutcome, samples: selectedSampleIds })}
-        <div
-          data-testid="preview-side-effect-counters"
-          className="text-xs"
-          style={{ overflowWrap: "anywhere" }}
-        >
-          <strong>{copy.quotaUsedLabel}:</strong> {durableQuotaUsed} ·{" "}
-          <strong>{copy.effectsEmittedLabel}:</strong> {effectsEmittedCount}
-        </div>
+        {!section && counters}
 
         <p className="text-xs text-muted" style={{ margin: 0 }}>
           {copy.zeroSideEffectsNote}
         </p>
       </div>
+      </>}
 
-      {personal && activeRule && <RuleMatches key={activeRule.rule_id} rule={activeRule} ru={locale === "ru"} onCorrect={busy ? undefined : onCorrect} />}
+      {(!section || section === "history") && personal && activeRule && <RuleMatches key={activeRule.rule_id} rule={activeRule} ru={locale === "ru"} onCorrect={busy ? undefined : onCorrect} />}
 
+      {(!section || section === "manage") && <>
       {/* 2. Step-Up & Lifecycle Actions */}
       <div
         className="card-subtle rules-card stack-sm"
@@ -540,7 +551,7 @@ export function RulePreviewAndHistoryPanel({
               />
             </label>}
 
-            <button
+            {(!section || !hasProof) && <button
               type="button"
               className="btn btn-secondary touch-target"
               data-testid="rule-stepup-proof-btn"
@@ -554,7 +565,7 @@ export function RulePreviewAndHistoryPanel({
               }}
             >
               {personal ? (locale === "ru" ? "Подготовить подпись" : "Prepare signature") : copy.mintProofBtn}
-            </button>
+            </button>}
           </>
         )}
 
@@ -562,7 +573,7 @@ export function RulePreviewAndHistoryPanel({
           className="row-wrap"
           style={{ display: "flex", flexWrap: "wrap", gap: "8px", minWidth: 0 }}
         >
-          {canPublish && (
+          {canPublish && (!section || stepUpIntent === "CR-09.rule.publish.v1") && (
             <button
               type="button"
               className="btn btn-primary touch-target"
@@ -579,13 +590,13 @@ export function RulePreviewAndHistoryPanel({
               {copy.publishBtn}
             </button>
           )}
-          {restoring && target && activeRule && <button type="button" className="btn"
+          {restoring && target && activeRule && <button type="button" className="btn btn-primary r4-primary"
             data-testid={`rule-rollback-btn-${activeRule.rule_id}-v${target.version}`}
             disabled={busy || !hasProof || !confirmed}
             onClick={() => void onRollback(target.version, stepUpProofId.trim())}>
             {copy.rollbackBtn}{target.version}
           </button>}
-          {canDisable && (
+          {canDisable && (!section || needsConfirmation) && (
             <button
               type="button"
               className="btn btn-danger touch-target"
@@ -604,7 +615,9 @@ export function RulePreviewAndHistoryPanel({
           )}
         </div>
       </div>
+      </>}
 
+      {(!section || section === "history") && <>
       {/* 3. Immutable Version History & Rollback */}
       <div className="stack-xs" style={{ minWidth: 0 }}>
         <strong className="text-sm">{copy.historyHeading}</strong>
@@ -703,7 +716,10 @@ export function RulePreviewAndHistoryPanel({
           </div>
         )}
       </div>
+      </>}
 
+      {(!section || section === "diagnostics") && <>
+      {section && counters}
       {/* 4. Audit Log */}
       <div className="stack-xs" style={{ minWidth: 0 }}>
         <strong className="text-sm">{copy.auditHeading}</strong>
@@ -745,6 +761,7 @@ export function RulePreviewAndHistoryPanel({
           )}
         </ul>
       </div>
+      </>}
     </section>
   );
 }
