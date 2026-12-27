@@ -8,7 +8,19 @@ const labels = {
   GRANTED: { ru: "Доступ открыт", en: "Access granted" },
   REVOKED: { ru: "Доступ отозван", en: "Access revoked" },
 };
-type Space = { resource_id: string; name: string; state: keyof typeof labels };
+type Space = {
+  resource_id: string;
+  name: string;
+  state: keyof typeof labels;
+  pending_request_id?: string;
+  pending_version?: number;
+};
+
+function canCancel(space: Space) {
+  return space.state === "PENDING" && typeof space.pending_request_id === "string" &&
+    space.pending_request_id.trim().length > 0 && typeof space.pending_version === "number" &&
+    Number.isSafeInteger(space.pending_version) && space.pending_version > 0;
+}
 
 export function MemberSpaces({ projectId, communityId, locale }: Props) {
   return <Catalog key={JSON.stringify([projectId, communityId])} projectId={projectId} locale={locale} />;
@@ -19,28 +31,41 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
   const [spaces, setSpaces] = useState<Space[]>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<"denied" | "read" | "request">();
-  const [sent, setSent] = useState(false);
+  const [confirming, setConfirming] = useState<Space>();
+  const [notice, setNotice] = useState<"submitted" | "cancelled">();
   const flight = useRef<AbortController | null>(null);
 
-  async function refresh(resourceId?: string) {
+  async function refresh(space?: Space) {
     if (flight.current) return;
+    if (space && space.state !== "AVAILABLE" && (space !== confirming || !canCancel(space))) return;
+    setConfirming(undefined);
     const controller = new AbortController();
     flight.current = controller;
     const { signal } = controller;
     setBusy(true);
     setError(undefined);
-    setSent(false);
-    let requesting = resourceId !== undefined;
+    setNotice(undefined);
+    let requesting = space !== undefined;
     try {
-      if (requesting) {
+      if (space?.state === "PENDING") {
+        const result = await ftRequest<{ cancelled: boolean }>("projects", {
+          op: "cancel_space_request", project_id: projectId, resource_id: space.resource_id,
+          request_id: space.pending_request_id, expected_version: space.pending_version,
+          operation_id: crypto.randomUUID(),
+        }, signal);
+        if (signal.aborted) return;
+        if (result.cancelled !== true) throw new Error();
+        requesting = false;
+        setNotice("cancelled");
+      } else if (space) {
         const result = await ftRequest<{ requested: boolean }>("projects", {
-          op: "request_space", project_id: projectId, resource_id: resourceId,
+          op: "request_space", project_id: projectId, resource_id: space.resource_id,
           operation_id: crypto.randomUUID(),
         }, signal);
         if (signal.aborted) return;
         if (result.requested !== true) throw new Error();
         requesting = false;
-        setSent(true);
+        setNotice("submitted");
       }
       const result = await ftRequest<{ spaces: Space[] }>("projects", {
         op: "member_spaces", project_id: projectId,
@@ -72,11 +97,11 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
 
   return (
     <section className="card-subtle stack-sm" style={{ overflowWrap: "anywhere" }}>
-      <h3>{ru ? "Дополнительные разделы" : "Additional spaces"}</h3>
       <button type="button" disabled={busy} onClick={() => void refresh()}>
         {busy ? (ru ? "Подождите…" : "Please wait…") : (ru ? "Обновить" : "Refresh")}
       </button>
-      {sent && <p role="status">{ru ? "Заявка отправлена." : "Request submitted."}</p>}
+      {notice === "cancelled" && <p role="status">{ru ? "Заявка отменена." : "Request cancelled."}</p>}
+      {notice === "submitted" && <p role="status">{ru ? "Заявка отправлена." : "Request submitted."}</p>}
       {error && <p role="alert">{error === "denied"
         ? (ru ? "Попросите владельца проекта включить каталог." : "Ask the project owner to enable the catalog.")
         : error === "request"
@@ -87,8 +112,23 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
         <div key={space.resource_id} className="stack-xs">
           <strong><bdi>{space.name}</bdi></strong>
           <small>{labels[space.state][locale]}</small>
+          {canCancel(space) && (confirming === space ? (
+            <div className="stack-xs">
+              <p>{ru ? "Отменить заявку на доступ к этому разделу?" : "Cancel your access request for this section?"}</p>
+              <button type="button" disabled={busy} onClick={() => void refresh(space)}>
+                {ru ? "Подтвердить отмену" : "Confirm cancellation"}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setConfirming(undefined)}>
+                {ru ? "Оставить заявку" : "Keep request"}
+              </button>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => setConfirming(space)}>
+              {ru ? "Отменить заявку" : "Cancel request"}
+            </button>
+          ))}
           {space.state === "AVAILABLE" && (
-            <button type="button" disabled={busy} onClick={() => void refresh(space.resource_id)}>
+            <button type="button" disabled={busy} onClick={() => void refresh(space)}>
               {ru ? "Запросить доступ" : "Request access"}
             </button>
           )}
