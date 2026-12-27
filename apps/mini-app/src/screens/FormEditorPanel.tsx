@@ -13,6 +13,7 @@
  * - Handles `409 VERSION_CONFLICT` with an explicit reload banner and never
  *   persists drafts or secrets in browser Web Storage or URL query strings.
  */
+import { S4DraftPreview } from "../components/S4DraftPreview";
 import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -551,6 +552,7 @@ function ScopedFormEditor({
   const { locale: i18nLocale } = useI18n();
   const effectiveLocale: Locale = localeProp ?? i18nLocale;
   const copy = (operator ? operatorCopy : COPY)[effectiveLocale];
+  const [trial, previewTrial] = useState<"ru" | "en">();
   const [section, selectSection] = useState(0);
   const [attempted, attempt] = useState(false);
   const ru = effectiveLocale === "ru";
@@ -1318,7 +1320,10 @@ function ScopedFormEditor({
       {/* Structured Editor Form */}
       {loadPhase === "READY" && (
         <form
-          onChange={operator && saveFeedback?.kind === "SUCCESS" ? () => setSaveFeedback(null) : undefined}
+          onChange={() => {
+            previewTrial(undefined);
+            if (operator && saveFeedback?.kind === "SUCCESS") setSaveFeedback(null);
+          }}
           className="stack-md"
           data-testid="form-editor-form"
           onSubmit={(ev) => void handleSaveSubmit(ev)}
@@ -1766,6 +1771,21 @@ function ScopedFormEditor({
             </button>
           </div>
         </form>
+      )}
+      {operator && loadPhase === "READY" && canPreviewProp && effectiveCanDraft && !reloading && (
+        <section className="s4-panel">
+          <h3>{ru ? "Глазами участника" : "Participant preview"}</h3>
+          <p>{ru ? "Один обязательный вопрос об источнике. Меняйте порядок вариантов во вкладке «Ответы». Публикация доступна отдельно в версиях." :
+            "One required source question. Reorder choices under Answers. Publish separately from Versions."}</p>
+          <div className="s4-controls">
+            {(["ru","en"] as const).map(lang => <button className="btn btn-secondary" type="button"
+              key={lang} aria-pressed={trial === lang} onClick={() => previewTrial(trial === lang ? undefined : lang)}>
+              {lang === "ru" ? "Русский" : "English"}
+            </button>)}
+          </div>
+          {trial && <S4DraftPreview key={trial + JSON.stringify(choices.map(c => c.key))}
+            ru={trial === "ru"} parts={trial === "ru" ? ruParts : enParts} choices={choices} />}
+        </section>
       )}
     </section>
   );

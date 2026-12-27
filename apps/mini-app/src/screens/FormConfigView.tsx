@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FormExitContext } from "../state/formExit";
 import { isApiError } from "../api/client";
@@ -259,7 +260,7 @@ function FormWorkspace({
 
   return (
     <section
-      className={operator ? "stack-md dev27-workspace ft-forms" : "stack-md dev27-workspace"}
+      className={operator ? "stack-md dev27-workspace ft-forms s4-panel" : "stack-md dev27-workspace"}
       data-testid="form-config-view"
       aria-labelledby="form-config-heading"
     >
@@ -271,7 +272,7 @@ function FormWorkspace({
             .ft-forms :is(button,summary,input,select,textarea) {min-height:46px;max-width:100%;white-space:normal}
             .ft-forms :is(input,select,textarea) {width:100%;font-size:16px}
             .ft-forms summary {cursor:pointer;color:var(--accent-primary);padding:12px 0;font-weight:600}
-            .ft-forms .ft-switch {display:flex;gap:4px;background:var(--bg-surface);padding:4px;border-radius:16px}
+            .ft-forms .ft-switch {display:flex;flex-wrap:wrap;gap:4px;background:var(--bg-surface);padding:4px;border-radius:16px}
             .ft-forms .ft-switch button {flex:1;min-width:0;padding:6px;border:0;border-radius:12px;font:inherit;font-weight:600;background:transparent;color:inherit;cursor:pointer}
             .ft-forms .ft-switch [aria-pressed=true] {color:var(--accent-primary);background:var(--accent-soft)}
             .ft-forms [hidden] {display:none}

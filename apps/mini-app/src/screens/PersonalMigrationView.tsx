@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
@@ -621,8 +622,14 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
     ? new Date(value).toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
   const title = plan.state === "COMPLETED" && !reconciled
     ? (ru ? "Итог не подтверждён" : "Outcome unverified") : states[plan.state][ru ? 0 : 1];
-  return <section className="card-subtle stack-xs" data-testid="plan-status">
+  return <section className="r3-card s4-panel stack-xs" data-testid="plan-status">
     <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {title}</h3>
+    {plan.known_count > 0 && plan.completed_count >= 0 && plan.completed_count <= plan.known_count && (
+      <label className="stack-xs">
+        {ru ? "Подтверждено операций" : "Confirmed operations"} · {plan.completed_count} / {plan.known_count}
+        <progress style={{width:"100%",accentColor:"var(--r3-accent)"}} max={plan.known_count} value={plan.completed_count} />
+      </label>
+    )}
     {finalCounts && <div data-testid="migration-final-summary">
       <p>{ru ? "В плане" : "In plan"} · {plan.known_count}
         {" · "}{ru ? "Подтверждено операций" : "Confirmed operations"} · {plan.completed_count}
