@@ -21,6 +21,7 @@ with sync_playwright() as p:
                  can_note=True, can_close=True, can_reopen=False, resolution=None)
     extra["messages"] = [dict(body="Первое уточнение", customer=True, created=1700000010),
                          dict(body="Первый ответ", customer=False, created=1700000020)]
+    window_response = 'match'
     def serve(r):
         path = urlparse(r.request.url).path
         if path.startswith('/app/assets/'):
@@ -76,7 +77,14 @@ with sync_playwright() as p:
                           revoked_admins=1, active_projects=4, staged_projects=3,
                           resources=8, operations=42)
         elif op == 'users':
-            assert set(body) <= {'q','limit','offset'}
+            window = body.get("user_window")
+            if window:
+                assert set(body) == {"period_days", "user_window", "limit", "offset"}
+                assert window in ("active", "new") and body["period_days"] in (1,7,30)
+                if window_response == "reject":
+                    return r.fulfill(status=400, json=dict(code="INVALID_INPUT"))
+            else:
+                assert set(body) <= {"q","limit","offset"}
             offset, limit = body['offset'], body['limit']
             assert limit == 10
             users = [dict(subject_id=i, global_owner=i == 'owner',
@@ -86,6 +94,12 @@ with sync_playwright() as p:
             end = offset + limit
             result = dict(items=users[offset:end], offset=offset, limit=limit,
                           total=len(users), next_offset=end if end < len(users) else None)
+            if window and window_response != "missing":
+                result.update(period_days=body["period_days"],user_window=window)
+                if window_response == "days":
+                    result["period_days"] = 30
+                if window_response == "kind":
+                    result["user_window"] = "active"
         elif op == 'audit':
             assert role in ('owner', 'both', 'audit')
             assert body in ({}, {'before':3})
@@ -131,13 +145,39 @@ with sync_playwright() as p:
         return page.expect_response(lambda res: res.request.post_data_json.get("operation") == op)
 
     for value in ["30", "1", "7"]:
-        with requested("overview") as response:
+        with page.expect_response(lambda res: res.request.post_data_json.get("operation") == "overview" and res.request.post_data_json.get("period_days", 7) == int(value)) as response:
             page.locator("select").first.select_option(value)
         assert response.value.request.post_data_json.get("period_days", 7) == int(value)
-    for label in ["Активные пользователи", "Новые пользователи"]:
-        with requested("users"):
-            press(label)
+    period = page.get_by_label("Период по всему реестру")
+    press("Активные пользователи")
+    shown("reader")
+    expect(period).to_have_value("active")
+    with requested("users") as response:
+        click("Следующая страница")
+    payload = response.value.request.post_data_json
+    assert payload["offset"] == 10 and payload["period_days"] == 7 and payload["user_window"] == "active"
+    with requested("users") as response:
+        period.select_option("new")
+    assert response.value.request.post_data_json["offset"] == 0
+    shown("reader")
+    search = page.get_by_role("searchbox").first
+    search.fill("reader")
+    with requested("users") as response:
+        click("Найти")
+    assert response.value.request.post_data_json["q"] == "reader"
+    expect(period).to_have_value("")
+    period.select_option("active")
+    expect(search).to_have_value("")
+    shown("owner")
+    click("← Назад")
+    for window_response in ["missing", "days", "kind", "reject"]:
+        press("Новые пользователи")
+        shown("Сервер не подтвердил фильтр периода")
+        expect(page.locator("button.at-link").filter(has_text="reader")).to_have_count(0)
+        period.select_option("")
+        shown("reader")
         click("← Назад")
+    window_response = "match"
     press('Текущие показатели'); press('Подтверждённые пользователи'); shown('reader'); fits()
     card('reader'); click('← К списку пользователей'); click('← Назад')
     for label,op in [('Боты','bots'),('Группы','resource_registry'),('Каналы','resource_registry'),('Проблемные подключения','bots'),('Открытые обращения','support')]:
