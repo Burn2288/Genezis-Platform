@@ -1083,6 +1083,24 @@ fn handle_contract_dispatch(
         let meta = build_browser_request_meta(req, bound_addr, live_state);
         #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
         if child_id == "FT.commands.v1" && req.body.len() <= 8192 {
+            if let Ok(review) = serde_json::from_slice::<super::worker_bridge::review_message::Request>(&req.body) {
+                if super::browser_session::verify_browser_origin_and_csrf(&meta, true).is_err() {
+                    return HttpResponse::json(403, &json!({"code":"FT_REQUEST_DENIED"}));
+                }
+                let Some(cookie) = meta.session_cookie.as_deref() else {
+                    return HttpResponse::json(401, &json!({"code":"SESSION_COOKIE_REQUIRED"}));
+                };
+                let Some(worker) = worker_service else {
+                    return HttpResponse::json(503, &json!({"code":"FT_WORKER_UNAVAILABLE"}));
+                };
+                return match rt_handle.block_on(worker.review_group_message(cookie, review)) {
+                    Ok(result) => HttpResponse::json(200, &json!({
+                        "result":result,
+                        "correlation_id":super::browser_session::fresh_correlation_id()
+                    })),
+                    Err(e) => HttpResponse::json(e.http_status(), &json!({"code":e.code()})),
+                };
+            }
             #[derive(serde::Deserialize)]
             #[serde(tag = "op", deny_unknown_fields)]
             enum ApplicantCheck {

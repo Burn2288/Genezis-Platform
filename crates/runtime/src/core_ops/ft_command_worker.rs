@@ -457,7 +457,7 @@ fn send(
 
 // This connection is dedicated, unpooled, and dropped on every exit including
 // cancellation. No SQL transaction or MFA lock spans a Telegram call.
-async fn lease(db: &mut PostgresConnection, bot: u64) -> Result<()> {
+pub(crate) async fn lease(db: &mut PostgresConnection, bot: u64) -> Result<()> {
     let ok: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1::bigint)")
         .bind(-(bot as i64))
         .fetch_one(db.connection_mut().map_err(|_| DB)?)

@@ -9,6 +9,8 @@
 pub(crate) mod restrictions;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod applicant_membership;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod review_message;
 
 use crate::{
     byob::{
