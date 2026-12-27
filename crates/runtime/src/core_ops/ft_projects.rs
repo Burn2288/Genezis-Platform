@@ -349,6 +349,10 @@ enum Command {
     SetCatalog { project_id: String, join_id: String, enable: bool, expected_version: u64, proof_id: String },
     MemberSpaces { project_id: String },
     RequestSpace { project_id: String, resource_id: String, operation_id: String },
+    CancelSpaceRequest {
+        project_id: String, resource_id: String, request_id: String,
+        expected_version: u64, operation_id: String,
+    },
     SupportOffer { project_id: String },
     UpgradeSupport { project_id: String, expected_version: u64, proof_id: String,
         purpose: super::ft_connection::SupportPurpose },
@@ -609,7 +613,8 @@ fn apply(
     let version = ws.map_or(0, |w| w.version);
     let (id, operation, progress) = match cmd {
         Command::CatalogOffer { .. } | Command::SetCatalog { .. }
-        | Command::MemberSpaces { .. } | Command::RequestSpace { .. } => return Err(DENIED),
+        | Command::MemberSpaces { .. } | Command::RequestSpace { .. }
+        | Command::CancelSpaceRequest { .. } => return Err(DENIED),
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
         | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. } | Command::AccessOffer { .. }
@@ -780,12 +785,14 @@ pub(crate) async fn execute(
         } else {
             (json!({"available":true,"enabled":enabled,"version":version}), None)
         }
-    } else if let Command::MemberSpaces { project_id } | Command::RequestSpace { project_id, .. } = &cmd {
+    } else if let Command::MemberSpaces { project_id } | Command::RequestSpace { project_id, .. }
+        | Command::CancelSpaceRequest { project_id, .. } = &cmd {
         if environment != "pilot" { return Err(DENIED); }
         let subject = current.subject_id();
         let audience = &current.record().audience;
         let community = catalog::access(&locked.state, project_id, subject, audience, now)?;
-        if let Command::RequestSpace { resource_id, operation_id, .. } = &cmd {
+        if let Command::RequestSpace { resource_id, operation_id, .. }
+            | Command::CancelSpaceRequest { resource_id, operation_id, .. } = &cmd {
             let id = uow.issue_ft_project(&current, project_id).await.map_err(|_| DENIED)?;
             let actor = uow.ft_project_actor(&current, project_id, &id).await.map_err(|_| DENIED)?;
             let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
@@ -801,18 +808,28 @@ pub(crate) async fn execute(
                 !locked.state.spaces.resources.get(resource_id).is_some_and(|r| r.community_id == community) {
                 return Err(DENIED);
             }
+            let version = match &cmd {
+                Command::CancelSpaceRequest { expected_version, .. } => *expected_version,
+                _ => 1,
+            };
             let ctx = super::access_queue::AccessContext {
                 subject_id: subject, session_id: &id, session_purpose:"STANDARD",
                 session_expires_at_secs:actor.not_after().timestamp(), audience_bot_id:audience, locale:"ru",
                 correlation_id:operation_id, now_secs:now, idempotency_key:Some(operation_id),
-                expected_version:Some(1),security_references:None,
+                expected_version:Some(version),security_references:None,
             };
-            let req = json!({"request_id":operation_id,"idempotency_key":operation_id,"expected_version":1,
-                "scope":{"kind":"TENANT","tenant_id":project_id},
-                "input":{"resource_id":resource_id,"kind":"ADDITIONAL"}});
-            super::access_queue::queue::handle_app_section_request(&mut locked.state, &ctx, &req)
-                .map_err(|_| DENIED)?;
-            (json!({"requested":true}), Some("ft.projects.request_space.v1"))
+            if let Command::CancelSpaceRequest { request_id, .. } = &cmd {
+                let changed = member_spaces::cancel(&mut locked.state, &ctx, project_id,
+                    &community, resource_id, request_id)?;
+                (json!({"cancelled":true}), changed.then_some("ft.projects.cancel_space_request.v1"))
+            } else {
+                let req = json!({"request_id":operation_id,"idempotency_key":operation_id,"expected_version":1,
+                    "scope":{"kind":"TENANT","tenant_id":project_id},
+                    "input":{"resource_id":resource_id,"kind":"ADDITIONAL"}});
+                super::access_queue::queue::handle_app_section_request(&mut locked.state, &ctx, &req)
+                    .map_err(|_| DENIED)?;
+                (json!({"requested":true}), Some("ft.projects.request_space.v1"))
+            }
         } else {
             (member_spaces::list(&locked.state, project_id, &community, subject, now)?, None)
         }
