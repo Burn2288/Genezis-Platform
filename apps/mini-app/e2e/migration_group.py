@@ -1,9 +1,7 @@
-"""Run from mini-app after npm ci. Build the real screen in an isolated copy."""
+"""Local Chromium against the actual mini-app dist with intercepted requests."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from shutil import copytree, copy2, which
-from subprocess import run
-from tempfile import TemporaryDirectory
+from r4_root import browser_path, capture, viewport
 from urllib.parse import urlparse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -11,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, dist):
-    page = browser.new_page(timezone_id="Europe/Moscow", viewport=dict(width=320, height=700))
+    page = browser.new_page(timezone_id="Europe/Moscow", viewport=viewport, locale="ru-RU")
     page.set_default_timeout(3500)
     page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url="https://local.invalid")])
     previews, mutations, reads = [], [], []
@@ -28,6 +26,31 @@ def check(browser, dist):
 
     def serve(route):
         path = urlparse(route.request.url).path
+        if path.startswith("/app/vendor"):
+            return route.fulfill(body="", content_type="application/javascript")
+        if path.startswith("/app/") and not path.startswith("/app/assets/"):
+            return route.fulfill(path=dist / "index.html")
+        if path == "/v2/runtime":
+            return route.fulfill(json=dict(environment="pilot", ft_operator_profile=True, capabilities=dict(synthetic_personas=False)))
+        def ok(result):
+            return route.fulfill(json=dict(result=result, request_id="fixture", correlation_id="fixture"))
+        row = dict(project_id=project, name="Мастерская", version=1, state="ACTIVE",
+                   presentation_role="OWNER", community_id="community", default_locale="ru")
+        if "session.read" in path:
+            return ok(dict(subject_id="actor", session_id="test-session", role="admin", purpose="STANDARD", version=1, capability_version=1))
+        if "FT.platform.admin" in path:
+            return ok(dict(subject_id="actor", global_owner=False, rights=[], spaces=[dict(kind="personal")]))
+        if "preferences.read" in path:
+            return ok(dict(locale="ru", version=1, reduced_motion=True))
+        if "FT.projects" in path:
+            return ok(dict(version=1, selected_project_id=project, projects=[dict(**row, links_stale=False,
+                resource_id="one", binding_id="one", step="commands", project_session_linked=True)]))
+        if "home.context" in path:
+            return ok(dict(subject_id="actor", projects=[row], active_project_id=project, active_community_id="community"))
+        if "home.read" in path:
+            return ok(dict(community_id="community", name=row["name"], publication_state="PUBLISHED", description="",
+                           actions=[], onboarding=dict(state="SUBMITTED"), grant=dict(state="NONE"), observation="UNKNOWN",
+                           permitted_actions=[dict(command_id=c, resource_id=None) for c in ["migration.read","migration.manage"]]))
         if path.startswith("/app/assets/") or path == "/app/":
             return route.fulfill(path=dist / (path[5:] or "index.html"))
         body = route.request.post_data_json
@@ -53,7 +76,7 @@ def check(browser, dist):
                 result = dict(proof_id=proofs[i], expires_at=expires)
             return route.fulfill(json=dict(result=result, correlation_id="test"))
         if path == "/v2/contracts/CR-01.resource.read.v1":
-            result = dict(items=[dict(resource_id=g, community_id="community", name=g,
+            result = dict(items=[dict(resource_id=g, community_id="community", name="Общая мастерская" if g == "one" else "Клуб",
                                       resource_type="CHANNEL" if g == "channel" else "GROUP",
                                       state="VERIFIED", provider_chat_id="-1", is_administrator=True)
                                  for g in groups])
@@ -112,7 +135,10 @@ def check(browser, dist):
             group = body["input"]["resource_id"]
             calls.append(group)
             scope["resource_id"] = group
-            assert body["input"] == dict(community_id="community", resource_id=group)
+            expected_input = dict(community_id="community", resource_id=group)
+            if group == "one" and plans:
+                expected_input["migration_id"] = "plan"
+            assert body["input"] == expected_input
             common = dict(tenant_id=project, community_id="community", resource_id=group)
             states = ["UNVERIFIED_UNKNOWN"]
             if group == "one":
@@ -132,6 +158,9 @@ def check(browser, dist):
             result = dict(tenant_id=project, community_id="community", candidates=candidates,
                           resources=[resource] if states else [], coverage_summary=summary, plans=plans if group == "one" else [], active_plan=None,
                           cohort_items=[], permitted_actions=["migration.read", "migration.manage"] if group == "one" else ["migration.read"])
+            if group == "one" and plans:
+                result.update(active_plan=plans[0], cohort_items=[dict(cohort_id="demo", snapshot_ordinal=1,
+                    subject_id="member", state="PENDING", external_observation="UNKNOWN")])
         else:
             errors.append(path)
             return route.abort()
@@ -139,7 +168,7 @@ def check(browser, dist):
         route.fulfill(json=dict(result=result, request_id=body["request_id"], correlation_id="test"))
 
     page.route("**/*", serve)
-    page.goto("https://local.invalid/app/")
+    page.goto("https://local.invalid/app/migration")
     select = page.get_by_test_id("migration-group")
     coverage = page.get_by_test_id("group-coverage")
     expect(select.locator("option")).to_have_count(3)
@@ -149,6 +178,8 @@ def check(browser, dist):
                  "Исключено · 1", "Не проверено · 1"]:
         expect(coverage).to_contain_text(text)
     expect(coverage).not_to_contain_text("private-fixture")
+    capture(page, "180")
+    page.get_by_test_id("prepare-plan").click()
     members = page.get_by_test_id("plan-member")
     expect(members).to_have_count(2)
     members.first.check()
@@ -160,17 +191,22 @@ def check(browser, dist):
     preview = page.get_by_test_id("plan-preview")
     expect(preview).to_be_disabled()
     deadline.fill("2090-01-16T13:00")
+    capture(page, "181")
     preview.click()
     result = page.get_by_test_id("plan-result")
     expect(result).to_contain_text("Из выбранных могут войти в план · 1")
     expect(result).to_contain_text("Не проверено · 1")
     expect(coverage).not_to_contain_text("fixture-preview")
+    capture(page, "182")
+    page.get_by_test_id("migration-plan").locator("[data-r4-back]").click()
     members.last.uncheck()
     expect(result).to_have_count(0)
     members.last.check()
     preview.click()
+    page.get_by_test_id("review-plan").click()
     result.locator("textarea").first.fill("Тест")
     result.locator("textarea").last.fill("Test")
+    capture(page, "182-confirm")
     status = page.get_by_test_id("plan-status")
     for action, label in zip(actions, ["Черновик", "В работе", "Приостановлено", "В работе", "Результат · Отменено"]):
         button = page.get_by_test_id(action)
@@ -182,6 +218,8 @@ def check(browser, dist):
         button.click()
         expect(status).to_contain_text(label)
         expect(status).to_contain_text("Ожидают · 1")
+        if action in ("ACTIVATE", "CANCEL"):
+            capture(page, "183" if action == "ACTIVATE" else "183-cancel")
         if action == "ACTIVATE":
             expect(page.get_by_test_id("CANCEL")).to_have_count(0)
     expect(status.locator("button")).to_have_count(0)
@@ -203,22 +241,7 @@ def check(browser, dist):
 
 
 if __name__ == "__main__":
-    # Resolve dependencies in the parent app without privileged Windows symlinks.
-    with TemporaryDirectory(dir=Path.cwd()) as tmp:
-        app = Path(tmp)
-        copytree("src", app / "src")
-        for name in ("tsconfig.json", "vite.config.ts", "package.json"):
-            copy2(name, app / name)
-        (app / "index.html").write_text('<div id="root"></div><script type="module" src="/src/check.tsx"></script>')
-        (app / "src/check.tsx").write_text("""
-import {createRoot} from "react-dom/client";
-import {PersonalMigrationView} from "./screens/PersonalMigrationView";
-createRoot(document.getElementById("root")!).render(<PersonalMigrationView
-  locale="ru" subjectId="actor" project={{project_id:"ft-project-test", community_id:"community",
-  name:"test", state:"ACTIVE", version:1, links_stale:false, resource_id:null, binding_id:null, step:"commands"}}/>);
-""")
-        run([which("npm") or "npm", "run", "build"], cwd=app, check=True)
-        with sync_playwright() as api:
-            chromium = api.chromium.launch(executable_path=which("chromium"))
-            check(chromium, app / "dist")
-            chromium.close()
+    with sync_playwright() as api:
+        chromium = api.chromium.launch(executable_path=browser_path)
+        check(chromium, Path("dist"))
+        chromium.close()

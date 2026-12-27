@@ -19,6 +19,7 @@ import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { AppearanceContext, NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
+import { WorkspaceSummary } from "./WorkspaceSummary";
 import { R3Icon, R3Tile, R3Row, R3Title } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -836,6 +837,8 @@ function AtlasContent({
           <R3Title title={active.name} help={ru
             ? "Здесь собраны ресурсы и команда этого проекта. Выберите бота или группу, чтобы проверить их права. В каждом разделе доступны действия вашей роли."
             : "This workspace contains the resources and team for this project. Select a bot or group to review permissions. Available actions depend on your role."} />
+          {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
+            project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
           {(manage || canListPeople || automation) && <p className="r3-subhead">{ru ? "Управление" : "Management"}</p>}
           {(manage || canListPeople || automation) && <div className="r3-grid">
             {manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true)}

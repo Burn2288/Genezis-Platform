@@ -75,6 +75,8 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       ((row.campaign_id === null && row.revision === null) ||
        (typeof row.campaign_id === "string" && /^[a-zA-Z0-9._-]+$/.test(row.campaign_id) &&
         typeof row.revision === "number" && Number.isSafeInteger(row.revision) && row.revision > 0))) ? touches : null;
+  const shortDate = (value: string) => new Date(value).toLocaleDateString(en ? "en-GB" : "ru-RU",
+    { day: "numeric", month: "short", year: "numeric" });
   const time = (utc: string) => new Date(utc).toLocaleString(en ? "en-GB" : "ru-RU", { timeZone: "UTC" });
   const periodName = periods.find(([id]) => id === period)![en ? 2 : 1];
   const metric = (label: string, value: string | number) => (
@@ -97,13 +99,14 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
         <button disabled={loading} onClick={() => refresh(period)}>{t("Обновить", "Refresh")}</button>
       </div>
     </div>
-    <div data-testid="analytics-range" style={{ padding: 12, borderRadius: 12, background: "var(--bg-canvas)" }}>
-      <strong>{t("Диапазон", "Date range")} · UTC</strong>
+    <details data-testid="analytics-range" className="r4-hint">
+      <summary>{shortDate(window.from)} — {shortDate(window.to)}</summary>
+      <strong>{t("Точные границы", "Exact times")} · UTC</strong>
       <dl style={{ margin: 0 }}>
         {metric(t("С", "From"), time(window.from))}
         {metric(t("До", "Until"), time(window.to))}
       </dl>
-    </div>
+    </details>
     {loading && <p role="status">{t("Загружаем статистику…", "Loading statistics…")}</p>}
     {failed && <p role="alert">{t("Не удалось проверить данные. Обновите статистику.", "Could not verify data. Refresh statistics.")}</p>}
     {snapshot?.suppressed && <p>{t("Статистика скрыта для защиты малых групп.", "Statistics hidden to protect small groups.")}</p>}
@@ -126,20 +129,27 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       </section>
       <h2>{t("Источники привлечения", "Acquisition sources")}</h2>
       <p>{t("Неизвестный источник", "Unknown source")} · {data.suppressed_groups_count ? hidden : count(data.unknown_count)}</p>
-      <p>{t("Ответы разделены по версиям анкет и кампаниям.", "Answers are separated by form version and campaign.")}</p>
-      {!data.source_groups.length && !data.next_cursor &&
-        <p>{t("Нет доступных источников за этот период.", "No sources available for this period.")}</p>}
+      <small>{t("Доля от всех заполненных анкет за период. Версии анкет и кампании учитываются отдельно.",
+        "Share of completed forms in this period. Versions and campaigns are counted separately.")}</small>
+      {!data.source_groups.length && !data.next_cursor && <p>{data.suppressed_groups_count
+        ? t("Источники малых групп скрыты.", "Sources for small groups are hidden.")
+        : data.answered_count === 0 && data.coverage_complete
+          ? t("За этот период анкеты не заполняли. Выберите другой период.", "No forms completed. Try another period.")
+          : t("За этот период нет доступных сведений об источниках.", "No source information available for this period.")}</p>}
       <ul className="r3-analytics-sources">{data.source_groups.map((g, index) => <li key={index}>
         {g.suppressed !== false ? hidden : <>
-          {g.choice_label || t("Без названия", "Unlabelled")} · {t("Версия", "Version")} {g.form_version}
+          <strong>{g.choice_label || t("Без названия", "Unlabelled")}</strong> · {t("Версия", "Version")} {g.form_version}
           {g.campaign_id && verified?.rows.some(row =>
             row.campaign_id === g.campaign_id && row.revision === g.campaign_revision) &&
             <> · {t("Кампания", "Campaign")} {g.campaign_id} ({g.campaign_revision})</>}
-          {" — "}{count(g.completed_count)}
           {typeof count(g.completed_count) === "number" && typeof count(data.answered_count) === "number" &&
-            data.answered_count > 0 && g.completed_count <= data.answered_count &&
-            <meter min={0} max={data.answered_count} value={g.completed_count}
-              aria-label={g.choice_label || t("Без названия", "Unlabelled")} />}
+            data.answered_count > 0 && g.completed_count <= data.answered_count ? <div className="stack-xs">
+              <b>{g.completed_count} {t("из", "of")} {data.answered_count} · {en
+                ? formatRatioPercent(g.completed_count, data.answered_count)
+                : formatRatioPercent(g.completed_count, data.answered_count)?.replace(".", ",")}</b>
+              <progress max={data.answered_count} value={g.completed_count} style={{width:"100%",accentColor:"var(--r3-accent)"}}
+                aria-label={g.choice_label || t("Без названия", "Unlabelled")} />
+            </div> : <> — {count(g.completed_count)}</>}
         </>}
       </li>)}</ul>
       {data.next_cursor && <button disabled={loading} onClick={() => {
@@ -148,10 +158,11 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       }}>{t("Ещё источники", "More sources")}</button>}
       <section data-testid="campaign-touches">
         <h2>{t("Связанные рекламные кампании", "Linked campaigns")}</h2>
+        <details><summary>{t("Как считаются переходы?", "How are touches counted?")}</summary>
         <p>{t("Первое известное касание сохраняется при смене кампании. Повторный вход учитывается, только если подтверждены выход из группы и новое вступление. Открытие приложения не считается. Без подтверждённой связи кампания неизвестна.",
           "A campaign change preserves the first known touch. Reentry requires confirmation that the person left the group and then rejoined. Opening the app does not count. Without a verified link, the campaign is unknown.")}</p>
         <p>{t("В каждой строке человек учитывается один раз. Один человек может входить в несколько строк.",
-          "Each row counts distinct people. The same person may appear in multiple rows.")}</p>
+          "Each row counts distinct people. The same person may appear in multiple rows.")}</p></details>
         {verified?.suppressed && <p>{t("Часть статистики скрыта для защиты малых групп.",
           "Some statistics are hidden to protect small groups.")}</p>}
         {!verified || (!verified.rows.length && !verified.suppressed)

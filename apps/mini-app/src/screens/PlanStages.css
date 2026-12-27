@@ -1,0 +1,6 @@
+.plan-stage[data-r4-level="prepare"]:has([data-testid="plan-result"]) > .plan-parent,
+.plan-stage [hidden] { display: none; }
+.plan-stage fieldset { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
+.plan-stage legend { padding: 0 0 8px; font-weight: 600; }
+.plan-stage .input { box-sizing: border-box; width: 100%; min-inline-size: 0; }
+.plan-stage .r4-danger { margin-block-start: 8px; }

@@ -1,5 +1,6 @@
 import { Atlas } from "./components/Atlas";
 import { useRoutePosition } from "./state/useRoutePosition";
+import { localBack, useLocalNavigation } from "./state/useLocalNavigation";
 import { FormExitContext, type FormExit } from "./state/formExit";
 import {
   useCallback,
@@ -187,12 +188,12 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
 
   const atRoot = route.kind === "entry" || (session.operatorUI &&
     (isHomeRoute(route) || route.kind === "platform"));
-  const canGoBack = !atRoot && (historyDepth > 0 || !isHomeRoute(route));
+  const nested = useLocalNavigation(routeKey, session.operatorUI ? session.sessionKey : null);
+  const canGoBack = nested || (!atRoot && (historyDepth > 0 || !isHomeRoute(route)));
 
   const handleBack = useCallback(() => {
     // A native Back press must not navigate away beneath a modal.
-    const dialog = document.querySelector("dialog[open]") ??
-      document.querySelector('[role="dialog"][aria-modal="true"]');
+    const dialog = Array.from(document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]')).pop();
     if (dialog) {
       if (dialog instanceof HTMLDialogElement) {
         if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
@@ -201,7 +202,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       return;
     }
-    goBack(resolveHomeRoute());
+    const back = localBack();
+    if (back) back.click();
+    else goBack(resolveHomeRoute());
   }, [goBack, resolveHomeRoute]);
 
   // Keep Telegram WebApp native BackButton synced with shell back navigation.

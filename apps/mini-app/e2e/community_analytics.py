@@ -1,5 +1,5 @@
 """Run from apps/mini-app after npm run build. Local Chromium, intercepted API only."""
-from shutil import which
+from r4_root import browser_path, viewport, capture
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
@@ -10,8 +10,8 @@ COMMUNITY = 'book-club-23'
 SCOPE = dict(kind='TENANT', tenant_id=TENANT)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=which('chromium'))
-    page = browser.new_page(locale='ru-RU', viewport=dict(width=320, height=740))
+    browser = pw.chromium.launch(executable_path=browser_path)
+    page = browser.new_page(locale='ru-RU', viewport=viewport)
     page.context.add_cookies([dict(name='genezis_csrf', value='fixture', url=BASE)])
     page.set_default_timeout(5000)
     errors, calls = [], []
@@ -78,8 +78,10 @@ with sync_playwright() as pw:
     page.route('**/*', serve)
     page.goto(BASE + 'analytics')
     for value in ['Новые участники · 5', '75%', '9', '6', '3', 'Неизвестный источник · 3',
-                  'От друзей · Версия 2 · Кампания promo (1) — 6']:
+                  '6 из 9 · 66,67%']:
         expect(page.get_by_text(value, exact=True)).to_be_visible()
+    expect(page.get_by_text('От друзей', exact=True)).to_be_visible()
+    capture(page, "153")
     touches = page.get_by_test_id("campaign-touches")
     for title, people in [("Первичное касание", 5), ("Повторный вход", 3)]:
         section = touches.locator("section").filter(has_text=title)

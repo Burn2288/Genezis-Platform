@@ -1,4 +1,5 @@
 import "../components/s4.css";
+import "./PlanStages.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PersonalProject } from "../api/ftProjects";
 import { listBindings, readResources } from "../api/management";
@@ -232,6 +233,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
       : "Bind this browser to the project to confirm actions? Only use your own device."),
   };
   const [saving, save] = useState(false);
+  const [stage, open] = useState<"coverage" | "prepare" | "plans">("coverage");
   const [uncertain, warn] = useState(false);
   const [selectedPlan, selectPlan] = useState<string>();
   const expected = useRef<PlanReceipt | null>(null);
@@ -255,6 +257,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         throw new Error("INVALID_RECEIPT");
       expected.current = result;
       selectPlan(result.migration_id);
+      open("plans");
     } catch {
       if (!controller.signal.aborted) warn(true);
     } finally {
@@ -305,13 +308,15 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   }, [tenant, community, group.id, revision, selectedPlan]);
   const empty = error && typeof error === "object" ? error : null;
   const canGuide = tenant.startsWith("ft-project-") && (error ? empty?.manage : summary?.manage);
-  return <section className="card-subtle stack-xs" aria-live="polite">
-    <button type="button" className="btn" disabled={saving || (!summary && !error)}
+  return <section className="card-subtle stack-xs plan-stage" data-r4-level={stage} aria-live="polite">
+    <button type="button" className="r4-secondary" hidden={stage === "prepare" && !!summary} disabled={saving || (!summary && !error)}
       onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
       : "Action unconfirmed. Check status before retrying."}</p>}
-    <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>
-    {canGuide && <details data-testid="migration-join-help">
+    {stage !== "coverage" && <button type="button" className="r4-back plan-parent" data-r4-back disabled={saving}
+      onClick={() => open("coverage")}>{ru ? "К охвату группы" : "Back to coverage"}</button>}
+    {stage === "coverage" && <h3>{group.label} · {ru ? "Доступный охват" : "Available coverage"}</h3>}
+    {stage === "coverage" && canGuide && <details data-testid="migration-join-help">
       <summary>{ru ? "Как добавить участника" : "How to add a member"}</summary>
       <p>{ru ? <>После подтверждения участия в группе человек может добровольно записаться в список.
         Для этого он отправляет <code>/migration_join</code> в личном чате с подключённым ботом группы.
@@ -332,6 +337,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
       : (ru ? "Охват группы не подтверждён. Обновите данные." : "Coverage unavailable. Refresh the data.")}</p>
       : !summary ? <p>{ru ? "Загружаем охват…" : "Loading coverage…"}</p>
       : <div className="stack-xs" data-testid="group-coverage">
+        {stage === "coverage" && <>
         <strong>{ru ? "Подтверждённых участников" : "Verified members"} · {summary.participants}</strong>
         <p>{summary.coverage_state === "UNKNOWN" || !summary.total_candidates
           ? (ru ? "Охват неизвестен" : "Coverage unknown") : (ru ? "Частичный охват" : "Partial coverage")}</p>
@@ -341,18 +347,25 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
         <p>{ru ? "Не проверено" : "Unverified"} · {summary.unverified_count}</p>
         <small>{ru ? "Учитываются только известные наблюдения. Полная численность группы неизвестна. Просмотр не запускает оформление."
           : "Only observed records are counted. Total group membership is unknown. Viewing coverage does not start onboarding."}</small>
+        {summary.plans.length > 0 && <button type="button" className="r4-primary" data-testid="show-plans" onClick={() => open("plans")}>
+          {ru ? "Ход и результаты" : "Progress and results"} · {summary.plans.length}</button>}
+        {summary.manage && (summary.choices.length ? <button type="button" className={summary.plans.length ? "r4-secondary" : "r4-primary"}
+          data-testid="prepare-plan" onClick={() => open("prepare")}>{ru ? "Подготовить план" : "Prepare a plan"}</button>
+          : <p>{ru ? "Нет подтверждённых участников для плана." : "No eligible members for a plan."}</p>)}
+        </>}
         {saving && <p role="status">{ru ? "Ожидаем ответ…" : "Waiting for confirmation…"}</p>}
         <fieldset disabled={saving} style={{ minWidth: 0, padding: 0, border: 0 }} className="stack-sm">
-        {summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
+        {stage === "plans" && !summary.plans.length && <p>{ru ? "Нет доступных планов." : "No plans available."}</p>}
+        {stage === "plans" && summary.plans.map(plan => <div className="stack-xs" key={plan.migration_id}>
           <PlanStatus {...{ tenant, plan, ru, submit, device }} manage={summary.manage}
             progress={summary.active?.migration_id === plan.migration_id ? summary : null} />
           {summary.manage && plan.state !== "DRAFT" && tenant.startsWith("ft-project-") &&
-            <div data-testid="notice-summary">
+            <details data-testid="notice-summary"><summary>{ru ? "Уведомления" : "Notices"}</summary>
               <MigrationNotices
                 key={JSON.stringify([tenant, group.id, group.binding, group.epoch, plan.migration_id, plan.version])}
                 target={{ project_id: tenant, resource_id: group.id, binding_id: group.binding }}
                 ru={ru} migrationId={plan.migration_id} version={plan.version} total={plan.known_count} />
-            </div>}
+            </details>}
           {summary.active?.migration_id === plan.migration_id ?
             <>
               <details>
@@ -366,7 +379,8 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
               {ru ? "Проверить результаты плана" : "Check plan outcomes"}
             </button>}
         </div>)}
-        {summary.manage ? <PlanPreview {...{ tenant, group, ru, submit, device }} choices={summary.choices} />
+        {summary.manage ? <div hidden={stage !== "prepare"}>
+          <PlanPreview {...{ tenant, group, ru, submit, device }} choices={summary.choices} /></div>
           : <p>{ru ? "Можно только просматривать охват. Для запуска нужен доступ к управлению оформлением."
             : "You can view coverage. Starting a plan requires permission to manage onboarding."}</p>}
         </fieldset>
@@ -400,6 +414,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   const [notice, setNotice] = useState("");
   const [deadline, setDeadline] = useState("");
   const [preview, show] = useState<MigrationPlanPreviewResult | null>(null);
+  const [confirming, review] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState<"expired" | "denied" | "invalid" | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -414,6 +429,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   }, [preview]);
   function reset() {
     show(null);
+    review(false);
     fail(null);
   }
   const start = new Date(notice);
@@ -458,7 +474,11 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
   }
 
   if (!choices.length) return <p>{ru ? "Нет подтверждённых участников для плана." : "No eligible members for a plan."}</p>;
-  return <section className="stack-sm" data-testid="migration-plan">
+  const local = (d: Date) => d.toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" });
+  return <section className="stack-sm" data-testid="migration-plan" data-r4-level={preview ? confirming ? "confirm" : "impact" : "prepare"}>
+    {preview && <button type="button" className="r4-back" data-r4-back onClick={() => confirming ? review(false) : reset()}>
+      {confirming ? (ru ? "К последствиям" : "Back to impact") : (ru ? "Изменить выбор" : "Edit selection")}</button>}
+    {!preview && <>
     <h3>{ru ? "Подготовка плана" : "Prepare a plan"}</h3>
     <fieldset disabled={busy} className="stack-xs" style={{ minWidth: 0 }}>
       <legend>{ru ? "Выбрано участников" : "Selected members"} · {subjects.length}/100</legend>
@@ -502,6 +522,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
     </fieldset>
     <small>{ru ? "Предпросмотр не создаёт план, не отправляет уведомления и не ограничивает участников."
       : "Preview creates no plan, sends no notices and imposes no restrictions."}</small>
+    </>}
     {busy && <p role="status">{ru ? "Проверяем выбор…" : "Checking selection…"}</p>}
     {error && <p role="alert">{error === "expired" ? (ru ? "Срок предпросмотра истёк. Повторите проверку." : "Preview expired. Run it again.")
       : error === "denied" ? (ru
@@ -509,12 +530,18 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
         : "Preview access could not be verified. Check the selected group, the bot’s permissions in Group and bot, and your preview permissions.")
       : (ru ? "Предпросмотр не подтверждён. Проверьте сроки и обновите охват." : "Preview unavailable. Check dates and refresh coverage.")}</p>}
     {preview && <div className="card-subtle stack-xs" data-testid="plan-result">
+      <h3>{confirming ? (ru ? "Проверка черновика" : "Review draft") : (ru ? "Последствия" : "Impact")}</h3>
       <strong>{group.label} · {preview.coverage_state === "UNKNOWN"
         ? (ru ? "Охват неизвестен" : "Unknown coverage") : (ru ? "Частичный охват" : "Partial coverage")}</strong>
       <p>{ru ? "Из выбранных могут войти в план" : "Eligible among selected"} · {preview.eligible_count}</p>
       <p>{ru ? "Исключено" : "Excluded"} · {preview.excluded_count}</p>
       <p>{ru ? "Не проверено" : "Unverified"} · {preview.unverified_count}</p>
-      <p>{ru ? "Уведомление и срок в UTC" : "Notice and deadline in UTC"} · {start.toISOString()} — {end.toISOString()}</p>
+      <p>{ru ? "Уведомление" : "Notice"} · {local(start)}</p>
+      <p>{ru ? "Крайний срок" : "Deadline"} · {local(end)}</p>
+      {preview.eligible_count > 0 && !confirming && <button type="button" className="r4-primary" data-testid="review-plan"
+        onClick={() => review(true)}>{ru ? "К подтверждению" : "Review draft"}</button>}
+      <div hidden={!confirming}>
+      <small>{ru ? "Создание черновика не запускает оформление." : "Saving a draft does not start onboarding."}</small>
       {preview.eligible_count > 0 && <Confirmation ru={ru} action="COMMIT"
         run={(instructionRu, instructionEn) => submit(async signal => {
           if (!validWindow || Date.parse(preview.valid_until) <= Date.now() || start.getTime() <= Date.now())
@@ -526,7 +553,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
             instructionRu, instructionEn, stepUpProofId: device, signal,
           });
         })} />}
-      <p>{ru ? "Результат действителен до" : "Result valid until"} · {preview.valid_until}</p>
+      </div><p>{ru ? "Результат действителен до" : "Result valid until"} · {local(new Date(preview.valid_until))}</p>
     </div>}
   </section>;
 }
@@ -571,7 +598,7 @@ function Confirmation({ ru, action, run }: {
         : (ru ? "Подтверждаю окончательную отмену" : "Confirm permanent cancellation")}
     </label>}
     <small>{ru ? "Подтвердите действие на привязанном устройстве." : "Confirm on the linked device."}</small>
-    <button type="button" className="btn" data-testid={action}
+    <button type="button" className={action === "CANCEL" ? "r4-danger" : "r4-primary"} data-testid={action}
       disabled={!valid || (["ACTIVATE", "CANCEL", "FINISH"].includes(action) && !confirmed)}
       onClick={() => void run(russian, english)}>
       {labels[action][ru ? 0 : 1]}
