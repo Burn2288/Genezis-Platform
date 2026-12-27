@@ -351,6 +351,54 @@ pub fn dev30_audit_operation_name(child_id: &str) -> &'static str {
     }
 }
 
+// Only enrich rows already returned by the authorized queue/list handlers.
+// Read the current catalog so renames also apply to historical requests.
+fn attach_app_section_names(
+    state: &crate::mfa::MfaState,
+    ctx: &AccessContext<'_>,
+    tenant: &str,
+    result: &mut Value,
+) {
+    use crate::authority::model::{ProjectStatus, Role, Status};
+    use super::spaces::{authz::has_space_capability, model::{SpaceCapability, SpaceKind}};
+
+    let auth = &state.authority;
+    if !auth.projects.get(tenant).is_some_and(|p| {
+        p.id == tenant && p.owner_subject_id == ctx.subject_id
+            && p.status == ProjectStatus::Active && p.ownership_epoch > 0
+    }) || !auth.membership(tenant, ctx.subject_id).is_some_and(|m| {
+        m.role == Role::Owner && m.status == Status::Active
+    }) || !has_space_capability(
+        auth, &state.spaces, tenant, ctx.subject_id, SpaceCapability::SpaceList, ctx.now_secs,
+    ) {
+        return;
+    }
+    let attach = |item: &mut Value| {
+        let Some(id) = item.get("request_id").and_then(Value::as_str) else { return };
+        let Some(r) = state.access_queue.requests.get(id) else { return };
+        if r.kind != model::AccessRequestKind::Additional || r.id != id || r.tenant_id != tenant
+            || r.community_id.is_empty() || r.resource_id.is_empty()
+            || item["resource_id"] != r.resource_id
+            || !authz::can_view_request_detail(auth, &state.access_queue, r, ctx.subject_id, ctx.now_secs)
+        {
+            return;
+        }
+        let Some(space) = state.spaces.resources.get(&r.resource_id) else { return };
+        if space.tenant_id == tenant && space.community_id == r.community_id
+            && space.resource_id == r.resource_id && space.kind == SpaceKind::AppSection
+            && space.acl_scope == "APP_ACL" && !space.navigation_only && !space.name.trim().is_empty()
+        {
+            item["app_section_name"] = json!(space.name);
+        }
+    };
+    if let Some(items) = result.get_mut("items").and_then(Value::as_array_mut) {
+        items.iter_mut().for_each(attach);
+    }
+    if let Some(selected) = result.get_mut("selected") {
+        attach(selected);
+    }
+}
+
 /// Dispatches all 6 DEV-30 contracts inside a single PostgreSQL UOW.
 pub(crate) fn dispatch_access_contract(
     child_id: &str,
@@ -360,7 +408,7 @@ pub(crate) fn dispatch_access_contract(
 ) -> Result<AccessOutcome, AccessQueueError> {
     ensure_not_bootstrap(ctx)?;
 
-    match child_id {
+    let mut outcome = match child_id {
         "CR-06.access.request.v1" => queue::handle_access_request(
             &state.authority,
             &state.entry,
@@ -399,7 +447,16 @@ pub(crate) fn dispatch_access_contract(
             req_val,
         ),
         _ => Err(AccessQueueError::not_found("UNKNOWN_ACCESS_QUEUE_COMMAND")),
+    }?;
+    if child_id == "CR-06.access.list.v1"
+        || (child_id == "CR-06.access.projection.v1"
+            && matches!(outcome.envelope["result"]["view"].as_str(), Some("QUEUE" | "DETAIL")))
+    {
+        if let Some(tenant) = req_val.pointer("/scope/tenant_id").and_then(Value::as_str) {
+            attach_app_section_names(state, ctx, tenant, &mut outcome.envelope["result"]);
+        }
     }
+    Ok(outcome)
 }
 
 #[cfg(test)]
@@ -420,6 +477,53 @@ mod tests {
             expected_version: None,
             security_references: None,
         }
+    }
+
+    #[test]
+    fn owner_app_section_name_is_live_and_scoped() {
+        use crate::authority::model::{Membership, Project, ProjectStatus, Role, Status};
+        use crate::core_ops::spaces::model::{RESOURCE_ALPHA_APP, SpaceCapability, seed_dev31_fixtures};
+        let mut s = crate::mfa::MfaState::default();
+        let ctx = test_ctx(model::DEV30_SEED_TS_SECS, "STANDARD");
+        let tenant = "proj-alpha";
+        s.authority.projects.insert(tenant.into(), Project {
+            id: tenant.into(), owner_subject_id: ctx.subject_id.into(), ownership_epoch: 1,
+            status: ProjectStatus::Active, version: 1,
+        });
+        s.authority.memberships.insert("owner".into(), Membership {
+            id: "owner".into(), project_id: tenant.into(), subject_id: ctx.subject_id.into(),
+            role: Role::Owner, status: Status::Active, epoch: 1, version: 1,
+        });
+        model::seed_dev30_fixtures(&mut s.access_queue, &s.entry, ctx.now_secs);
+        seed_dev31_fixtures(&mut s.spaces, ctx.now_secs);
+        let id = model::SEED_REQUEST_ALPHA_1;
+        let row = s.access_queue.requests.get_mut(id).unwrap();
+        row.kind = model::AccessRequestKind::Additional;
+        row.resource_id = RESOURCE_ALPHA_APP.into();
+        let read = |s: &mut crate::mfa::MfaState, view: &str| {
+            let (cmd, input) = match view {
+                "LIST" => ("CR-06.access.list.v1", json!({"page":{"limit":10}})),
+                _ => ("CR-06.access.projection.v1", json!({"view":view,"access_request_id":id})),
+            };
+            let out = dispatch_access_contract(cmd, s, &ctx, &json!({
+                "request_id":"read","scope":{"kind":"TENANT","tenant_id":tenant},"input":input
+            })).unwrap();
+            assert!(!out.mutated);
+            let res = &out.envelope["result"];
+            if view == "DETAIL" { return res["selected"].clone(); }
+            res["items"].as_array().unwrap().iter().find(|r| r["request_id"] == id).unwrap().clone()
+        };
+        let original = s.spaces.resources[RESOURCE_ALPHA_APP].name.clone();
+        assert_eq!(read(&mut s, "LIST")["app_section_name"], original);
+        s.spaces.resources.get_mut(RESOURCE_ALPHA_APP).unwrap().name = "Renamed".into();
+        for view in ["QUEUE", "DETAIL"] {
+            assert_eq!(read(&mut s, view)["app_section_name"], "Renamed");
+        }
+        s.spaces.resources.get_mut(RESOURCE_ALPHA_APP).unwrap().community_id = "other".into();
+        assert!(read(&mut s, "DETAIL").get("app_section_name").is_none());
+        s.spaces.resources.get_mut(RESOURCE_ALPHA_APP).unwrap().community_id = "comm-alpha".into();
+        s.spaces.revoke_capability(tenant, ctx.subject_id, SpaceCapability::SpaceList);
+        assert!(read(&mut s, "LIST").get("app_section_name").is_none());
     }
 
     #[test]
