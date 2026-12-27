@@ -14,7 +14,7 @@ export type AppRoute =
   | { kind: "projects" }
   | { kind: "entry" }
   | { kind: "bootstrap" }
-  | { kind: "setup" }
+  | { kind: "setup"; links?: boolean }
   | { kind: "team" }
   | { kind: "diagnostics" }
   | { kind: "community" }
@@ -27,7 +27,8 @@ export type AppRoute =
   | { kind: "spaces" }
   | { kind: "migration" }
   | { kind: "moderation" }
-  | { kind: "rules" }
+  // A bot chosen in Setup is a UI hint only. It never enters the URL or history state.
+  | { kind: "rules"; fromBot?: { id: string; project: string; community: string; session: string } }
   | { kind: "protection" }
   | { kind: "support" }
   | { kind: "profile" }
