@@ -228,8 +228,8 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
       onClick={() => { pick(panel === id ? undefined : id); notify(false); }} />;
   });
   const current = options.find(([id]) => id === panel);
-  return <section className="stack-sm" data-testid="platform-settings">
-      {(panel || back) && <button type="button" disabled={busy || dirty}
+  return <section className="r4-section" data-r4-level={panel ?? "settings"} data-testid="platform-settings">
+      {(panel || back) && <button data-r4-back className="r4-back" type="button" disabled={busy || dirty}
         onClick={() => { if (panel) { pick(undefined); notify(false); } else back?.(); }}>
         {ru ? "← Назад" : "← Back"}
       </button>}

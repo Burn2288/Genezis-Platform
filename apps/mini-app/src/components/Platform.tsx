@@ -1,3 +1,4 @@
+import { AdminPlanScope } from "./PlansEntitlementsPanel";
 import { R3Row, R3Title } from "./R3";
 import "./PlatformR3.css";
 import { PlatformSettings } from "./PlatformSettings";
@@ -513,6 +514,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     if (next === "log") void load(true);
     if (next === "staff") void load(false);
   }
+  const [activePlan, viewActivePlan] = useState(false);
   const [plansOpen, showPlans] = useState(false);
   const [directory, showDirectory] = useState(false);
   const [userPeriod, filterUsers] = useState<"active" | "new">();
@@ -797,14 +799,18 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     if (directory) return <Directory plansFirst audit={audit}
       support={context.support_available === true}
       back={() => { showDirectory(false); }} />;
-    return <section className="stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-      <button type="button" className="at-link" onClick={() => showPlans(false)}>
+    if (activePlan) return <section className="r4-section" data-r4-level="active-plan">
+      <button data-r4-back className="r4-back" onClick={() => viewActivePlan(false)}>{t("← Назад")}</button>
+      <ActiveProjectPlans actor={context.subject_id} />
+    </section>;
+    return <section className="r4-section" data-r4-level="plans">
+      <button type="button" data-r4-back className="r4-back" onClick={() => showPlans(false)}>
         {t("← Назад")}
       </button>
       <R3Title title={t("Тарифы и ограничения")} help={ru
         ? "Тарифы проекта доступны по его правам. Для клиента выберите владельца проекта."
         : "Project permissions govern plan access. Choose the project owner for customer usage."} />
-      <ActiveProjectPlans actor={context.subject_id} />
+      <ActiveProjectPlans actor={context.subject_id} enter={() => viewActivePlan(true)} />
       <div className="at-box stack-sm">
         <h2>{locale === "ru" ? "Проекты клиента" : "Customer projects"}</h2>
         <p>{locale === "ru"
@@ -2366,7 +2372,7 @@ type PlanPage = {
 
 // The directory identifies the owner. Only the actor's live portal projection
 // can authorize plan management for the selected project.
-function ActiveProjectPlans({ actor }: { actor: string }) {
+function ActiveProjectPlans({ actor, enter }: { actor: string; enter?: () => void }) {
   const { locale } = usePlatformText();
   const home = useHome();
   const session = useSession();
@@ -2378,23 +2384,15 @@ function ActiveProjectPlans({ actor }: { actor: string }) {
       project.project_id !== home.activeProjectId || project.project_id !== home.homeContext.active_project_id)
     return <p>{ru ? "Для сравнения тарифов выберите доступный проект в личном пространстве."
       : "Select an available project in your personal workspace to compare plans."}</p>;
-  return <ProjectPlanPanel key={project.project_id} project={project.project_id} actor={actor} />;
+  if (enter) return <R3Row icon="graph" title={ru ? "Сравнение тарифов и квоты" : "Compare plans and quotas"}
+    detail={project.name || project.project_id} onClick={enter} />;
+  return <AdminPlanScope.Provider value={{ project: project.name || project.project_id, change:false }}>
+    <PlansView locale={locale} activeTenantId={project.project_id} subjectId={actor} permittedActions={[]} />
+  </AdminPlanScope.Provider>;
 }
 
-function ProjectPlanPanel({ project, actor }: { project: string; actor: string }) {
-  const { locale } = usePlatformText();
-  const [expanded, expand] = useState(false);
-  return <section className="s2-box">
-    <strong>{locale === "ru" ? "Активный проект" : "Active project"} · {project}</strong>
-    <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
-      {locale === "ru" ? "Сравнение тарифов и квоты" : "Compare plans and quotas"}
-    </button>
-    {expanded && <PlansView locale={locale} activeTenantId={project} subjectId={actor} permittedActions={[]} />}
-  </section>;
-}
-
-function CardPlanAccess({ actor, subject, project, fixture }: {
-  actor: string; subject: string; project: string; fixture: string;
+function CardPlanAccess({ actor, subject, project, fixture, enter }: {
+  actor: string; subject: string; project: string; fixture: string; enter: (actions: string[]) => void;
 }) {
   const { locale, t } = usePlatformText();
   const [actions, setActions] = useState<string[]>();
@@ -2415,12 +2413,16 @@ function CardPlanAccess({ actor, subject, project, fixture }: {
     return () => controller.abort();
   }, [actor, project, fixture]);
   if (error) return <p role="alert">{t(error)}</p>;
-  return actions ? <UserCardTestPlan locale={locale} activeTenantId={project}
-    ownedProjectId={project} subjectId={actor} cardSubjectId={subject} permittedActions={actions} /> : null;
+  return actions ? <button className="r4-primary" onClick={() => enter(actions)}>
+    {locale === "ru" ? "Тестовый тариф проекта" : "Test project plan"}
+  </button> : null;
 }
 
-function UserPlans({ subject, audit, autoLoad }: { subject: string; audit: boolean; autoLoad?: boolean }) {
-  const { t } = usePlatformText();
+function UserPlans({ subject, audit, autoLoad, editable = false }: {
+  subject: string; audit: boolean; autoLoad?: boolean; editable?: boolean;
+}) {
+  const { t, locale } = usePlatformText();
+  const [editing, editPlan] = useState<{ id:string; name:string; actions:string[] }>();
   const [page, set] = useState<PlanPage>();
   const home = useHome();
   const session = useSession();
@@ -2465,6 +2467,17 @@ function UserPlans({ subject, audit, autoLoad }: { subject: string; audit: boole
     return Array.isArray(pair) && pair.length === 2 && pair.every((n) => Number.isSafeInteger(n) && n >= 0)
       ? pair.join(" / ") : t("нет данных");
   }
+  if (editing && editable && actor && active === editing.id && fixture) {
+    return <section data-r4-level="client-plan" className="r4-section">
+      <button data-r4-back className="r4-back" onClick={() => { editPlan(undefined); void load(page?.offset ?? 0); }}>
+        {t("← Назад")}
+      </button>
+      <AdminPlanScope.Provider value={{project: editing.name, change:true}}>
+        <UserCardTestPlan standalone locale={locale} activeTenantId={active} ownedProjectId={editing.id}
+          subjectId={actor} cardSubjectId={subject} permittedActions={editing.actions} />
+      </AdminPlanScope.Provider>
+    </section>;
+  }
   return (
     <section className="stack-sm" aria-label={t("Тарифы и лимиты")}>
       <button disabled={busy} onClick={() => void load(0)}>{t(autoLoad ? "Обновить тарифы и лимиты" : "Тарифы и лимиты")}</button>
@@ -2475,15 +2488,16 @@ function UserPlans({ subject, audit, autoLoad }: { subject: string; audit: boole
         {!page.items.length && <p>{t("Нет доступных сведений о тарифах.")}</p>}
         {page.items.map((plan) => (
           <article key={plan.project_id} style={{ overflowWrap: "anywhere" }}>
-            <strong>{plan.name} · {plan.project_id}</strong>
+            <strong>{plan.name}</strong>
             <p>{t(plan.default_plan ? "Тариф по умолчанию" : "Действующий тариф")} — {plan.tier}</p>
             <p>{t("Правила")} — {usage(plan.rules)}</p>
             <p>{t("Ресурсы")} — {usage(plan.resources)}</p>
             <p>{t("Экспорт за сутки")} — {usage(plan.exports)}</p>
             <div className="stack-xs"><UserProjectLinks id={plan.project_id} audit={audit} /></div>
-            {!autoLoad && actor && fixture && active === plan.project_id && !plan.default_plan &&
+            {editable && actor && fixture && active === plan.project_id && !plan.default_plan &&
               <CardPlanAccess key={JSON.stringify([session.sessionId, actor, subject, active])}
-                actor={actor} subject={subject} project={plan.project_id} fixture={fixture} />}
+                actor={actor} subject={subject} project={plan.project_id} fixture={fixture}
+                enter={actions => editPlan({id:plan.project_id, name:plan.name, actions})} />}
           </article>
         ))}
         {page.offset > 0 && <button onClick={() => void load(page.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -2917,7 +2931,7 @@ function Directory({
       {area === "access" && manageAccess && manageAccess !== selected.subject_id && !selected.global_owner && <UserAccess subject={selected.subject_id} />}
       {area === "tickets" && support && <TicketHistory subject={selected.subject_id} />}
       {area === "history" && audit && <UserActions subject={selected.subject_id} />}
-      {area === "plans" && <UserPlans subject={selected.subject_id} audit={audit} autoLoad />}
+      {area === "plans" && <UserPlans editable={!plansFirst} subject={selected.subject_id} audit={audit} autoLoad />}
       {area === "links" && <LinkedResources audit={audit} subject={selected.subject_id} />}
     </>}
   </section>;

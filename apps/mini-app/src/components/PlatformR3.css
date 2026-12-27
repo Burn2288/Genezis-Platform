@@ -91,3 +91,7 @@
 .s2-admin .at-admin fieldset,.s2-admin .r4-section fieldset {border:0;padding:0;margin:0;min-inline-size:0}
 .s2-admin button[data-subject] {justify-content:space-between;text-align:left}
 .s2-admin .s2-search input[type=search] {margin:0}
+.s2-admin [data-r4-level=plans]:has([data-r4-level=client-plan]) > :is(button,h2) {display:none}
+.s2-admin [data-testid=plans-view] :is(header,.portal-card,.stack-sm,.stack-md,.stack-xs) {min-width:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.s2-admin [data-testid=plans-view] .r4-tabs button {flex:1 1 0;padding-inline:4px}
+.s2-admin [data-testid=plans-view] [aria-pressed=true] {background:var(--r3-accent);color:#0d1217}

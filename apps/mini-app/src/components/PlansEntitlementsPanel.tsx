@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import type { PlanTier } from "../api/portal";
 import { PORTAL_COPY } from "../i18n/portalCopy";
+
+// Only ADMIN supplies this scope. Personal plan views retain their existing layout.
+export const AdminPlanScope = createContext<{ project: string; change: boolean } | null>(null);
 
 export interface PlanLimitsView {
   readonly max_rules: number;
@@ -268,6 +271,9 @@ export function PlansEntitlementsPanel({
   const [quotaKind, setQuotaKind] = useState<"rules" | "resources" | "exports">("rules");
   const [deltaInput, setDeltaInput] = useState<string>("1");
   const [targetTier, setTargetTier] = useState<"FREE" | "PRO" | "ENTERPRISE">("PRO");
+  const admin = useContext(AdminPlanScope);
+  const [tab, selectTab] = useState<"usage" | "compare" | "change">(admin?.change && canManagePlan ? "change" : "usage");
+  const usageVisible = !admin || tab === "usage";
   const unchanged = !initialAssignment && targetTier === entitlements?.plan_tier;
 
   const parsedDelta = Number(deltaInput);
@@ -305,8 +311,19 @@ export function PlansEntitlementsPanel({
           <span data-testid="plans-nonadmin-notice">{plans.nonAdminNotice}</span>
         </small>
       </div>}
-      {entitlements && <PlanComparison snapshot={entitlements} locale={locale} />}
-      {entitlements ? (
+      {admin && entitlements && <>
+        <strong>{admin.project}</strong>
+        <div className="r4-tabs at-tabs">
+          {(["usage","compare","change"] as const).map(key => key === "change" && !canManagePlan ? null :
+            <button type="button" key={key} disabled={busy} aria-pressed={tab === key}
+              onClick={() => { if (key !== tab) { onResetProof(); selectTab(key); } }}>
+              {key === "usage" ? (ru ? "Расход" : "Usage") : key === "compare" ? (ru ? "Сравнить" : "Compare") :
+                (ru ? "Сменить" : "Change")}
+            </button>)}
+        </div>
+      </>}
+      {(!admin || tab === "compare") && entitlements && <PlanComparison snapshot={entitlements} locale={locale} />}
+      {usageVisible && entitlements ? (
         <div className="stack-xs">
           <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.usageHeading}</h3>
           <div
@@ -354,17 +371,19 @@ export function PlansEntitlementsPanel({
           </div>
           <details>
             <summary style={{ paddingBlock: 12 }}>{ru ? "Что изменится при понижении тарифа?" : "What happens on downgrade?"}</summary>
+            {admin ? <p>{ru ? "Проверьте превышения до смены тарифа. Сохранность данных нельзя подтвердить по счётчикам."
+              : "Review overages before changing plans. Usage counters cannot verify data retention."}</p> :
             <p>{entitlements.downgrade_preserved_data === true
               ? (ru ? "Данные сохранятся." : "Your data will be retained.")
               : (ru ? "Сохранность данных не подтверждена." : "Data retention is unconfirmed.")}{" "}
               {ru ? "Расход не обнулится. Если новый лимит исчерпан, операции сверх него будут недоступны."
-                : "Usage does not reset. Operations above the new limit will be blocked."}</p>
+                : "Usage does not reset. Operations above the new limit will be blocked."}</p>}
             {!!preserved?.length && <p>{ru ? "Останутся доступны" : "Still available"} · {preserved.join(", ")}</p>}
           </details>
         </div>
       ) : null}
 
-      {personalQuota && <section className="stack-xs" data-testid="plans-personal-project-quota">
+      {usageVisible && personalQuota && <section className="stack-xs" data-testid="plans-personal-project-quota">
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>
           {ru ? "Ваш личный лимит проектов" : "Your personal project limit"}
         </h3>
@@ -378,7 +397,7 @@ export function PlansEntitlementsPanel({
         </p>
       </section>}
 
-      {canCheckQuota && entitlements && <section className="stack-sm">
+      {usageVisible && canCheckQuota && entitlements && <section className="stack-sm">
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.quotaHeading}</h3>
         <small>{copy.quotaIdle}</small>
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -442,12 +461,12 @@ export function PlansEntitlementsPanel({
           </p>}
       </section>}
 
-      {canManagePlan && entitlements && (
+      {(!admin || tab === "change") && canManagePlan && entitlements && (
         <section className="stack-sm" data-testid="test-plan-management">
           <h3>{initialAssignment
             ? (ru ? "Назначить тестовый тариф" : "Assign test plan")
             : (ru ? "Изменить тестовый тариф" : "Change test plan")}</h3>
-          <p>{ru ? "Тестовый проект" : "Test project"} · {entitlements.tenant_id}</p>
+          {!admin && <p>{ru ? "Тестовый проект" : "Test project"} · {entitlements.tenant_id}</p>}
           <label>{copy.targetTierLabel}
             <select className="field-select" data-testid="plans-target-tier-select" value={targetTier}
               disabled={busy} onChange={e => {
@@ -458,9 +477,26 @@ export function PlansEntitlementsPanel({
             </select>
           </label>
           <p>{entitlements.plan_tier} → {targetTier}</p>
-          <QuotaPreview key={JSON.stringify([entitlements.tenant_id, entitlements.version, targetTier])}
-            snapshot={entitlements} tier={targetTier} locale={locale} />
-          {tiers.indexOf(targetTier) < tiers.findIndex(tier => tier === entitlements.plan_tier) && (
+          {admin && tiers.indexOf(targetTier) < tiers.findIndex(t => t === entitlements.plan_tier) &&
+            <section className="s2-box" aria-live="polite">
+              <strong>{ru ? "После понижения" : "After downgrade"}</strong>
+              {([
+                [copy.metricRules, entitlements.rules_used, catalog[targetTier].max_rules],
+                [copy.metricResources, entitlements.resources_used, catalog[targetTier].max_resources],
+                [copy.metricExports, entitlements.exports_used, catalog[targetTier].max_exports_per_day],
+              ] as const).map(([name, used, cap]) =>
+                <p key={name}>{name} · {Number.isSafeInteger(used) && used >= 0 ?
+                  <>{used} / {cap}{used > cap && <strong> · {ru ? "Превышение" : "Over limit"} +{used-cap}</strong>}</>
+                  : (ru ? "Нет данных" : "Unavailable")}</p>)}
+              <small>{ru ? "Показаны стандартные лимиты тарифа. При исчерпании лимита новая операция недоступна. Сохранность данных требует проверки."
+                : "Standard plan limits. New operations are blocked at capacity. Data retention requires verification."}</small>
+            </section>}
+          {admin && <details><summary>{ru ? "Пробный расчёт" : "Quota preview"}</summary>
+            <QuotaPreview key={targetTier} snapshot={entitlements} tier={targetTier} locale={locale} />
+          </details>}
+          {!admin && <QuotaPreview key={JSON.stringify([entitlements.tenant_id, entitlements.version, targetTier])}
+            snapshot={entitlements} tier={targetTier} locale={locale} />}
+          {!admin && tiers.indexOf(targetTier) < tiers.findIndex(tier => tier === entitlements.plan_tier) && (
             <p>{ru ? "При понижении счётчики сохраняются. Если лимит исчерпан, новые операции по этой квоте блокируются."
               : "Downgrading keeps usage counters. Exhausted quotas block new operations."}</p>
           )}
@@ -476,7 +512,7 @@ export function PlansEntitlementsPanel({
         </section>
       )}
 
-      {auditLog.length > 0 && <details>
+      {usageVisible && auditLog.length > 0 && <details>
         <summary style={{ paddingBlock: 12 }}>{copy.auditHeading} ({auditLog.length})</summary>
         <p>{ru ? "Версия тарифа" : "Plan version"} · {entitlements?.version}</p>
         <ul data-testid="plans-audit-log">
