@@ -16,6 +16,7 @@ import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { WorkspaceChoice } from "./WorkspaceChoice";
+import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
 import { isHomeRoute, type AppRoute } from "../router";
@@ -374,6 +375,17 @@ function AtlasContent({
   const platform = usePlatform();
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  const opening = useRef<AbortController | null>(null);
+  const [openingProject, setOpeningProject] = useState(false);
+  const [openFailed, setOpenFailed] = useState(false);
+  useLayoutEffect(() => {
+    setOpenFailed(false);
+    setOpeningProject(false);
+    return () => {
+      opening.current?.abort();
+      opening.current = null;
+    };
+  }, [kind, personal, session.sessionKey]);
   // A direct visit already loads context on mount. On subsequent entries,
   // including browser history, keep the previous context out of Platform.
   const [enteredPlatform, setEnteredPlatform] = useState(kind === "platform");
@@ -575,19 +587,54 @@ function AtlasContent({
   const memberProjects = !home.lastError && available?.filter((item) =>
     item.state === "ACTIVE" && item.project_id !== active?.project_id &&
     (item.presentation_role === "MEMBER" || item.presentation_role === "APPLICANT"));
+  async function openWorkspace(project: NonNullable<typeof available>[number]) {
+    if (opening.current || home.isOffline) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    opening.current = controller;
+    setOpeningProject(true);
+    setOpenFailed(false);
+    try {
+      const { project_id, community_id } = project;
+      // Only resume an already active personal project. Other roles use home scope.
+      if (project_id.startsWith("ft-project-") && project.presentation_role === "OWNER") {
+        const matches = (w: Workspace) => w.projects.some(p =>
+          p.project_id === project_id && p.community_id === community_id && p.state === "ACTIVE");
+        let w = await personalProjects({ op: "list" }, signal);
+        if (signal.aborted || project.state !== "ACTIVE" || !matches(w)) throw Error();
+        if (w.selected_project_id !== project_id) {
+          const expected_version = w.version;
+          w = await personalProjects({ op: "switch", project_id, expected_version }, signal);
+          if (signal.aborted || w.version !== expected_version + 1 ||
+              w.selected_project_id !== project_id || !matches(w)) throw Error();
+        }
+        const active = await personalProjects({ op: "activate", project_id, expected_version: w.version }, signal);
+        if (active.version !== w.version || active.selected_project_id !== project_id || !matches(active) ||
+            active.projects.find(p => p.project_id === project_id)?.project_session_linked === false) throw Error();
+      }
+      if (signal.aborted) return;
+      await home.selectProject(project_id, community_id);
+      if (!signal.aborted) go({ kind: "workspace" });
+    } catch {
+      if (!signal.aborted) setOpenFailed(true);
+    } finally {
+      if (opening.current === controller) {
+        opening.current = null;
+        setOpeningProject(false);
+      }
+    }
+  }
+  const openingStatus = openFailed ? <p role="alert">{locale === "ru"
+    ? "Не удалось открыть проект. Повторите выбор или откройте его с личной главной."
+    : "Could not open the project. Try again or open it from your personal home."}</p>
+    : openingProject ? <p role="status">{locale === "ru" ? "Открываем проект…" : "Opening project…"}</p> : null;
   const projectButtons = (items: NonNullable<typeof available>) =>
-        items.map((project) => (
+        <>{openingStatus}{items.map((project) => (
           <button
             key={project.project_id}
             className="at-link"
-            disabled={home.isOffline}
-            onClick={async () => {
-              await home.selectProject(
-                project.project_id,
-                project.community_id,
-              );
-              go({ kind: "workspace" });
-            }}
+            disabled={home.isOffline || openingProject}
+            onClick={() => void openWorkspace(project)}
           >
             <span className="ft-community-name">
               {project.name}
@@ -595,7 +642,7 @@ function AtlasContent({
             </span>
             <span aria-hidden="true">›</span>
           </button>
-        ));
+        ))}</>;
   const projectList = (
     <>
       {home.lastError ? (
@@ -649,6 +696,7 @@ function AtlasContent({
       <>
         <h1>{copy.chooseSpace}</h1>
         <p>{copy.switchSpace}</p>
+        {openingStatus}
         <button className="at-link" onClick={() => enter(true)}>
           {copy.personal} <span aria-hidden="true">›</span>
         </button>
@@ -666,10 +714,8 @@ function AtlasContent({
             <button
               className="at-link"
               key={p.project_id}
-              onClick={async () => {
-                await home.selectProject(p.project_id, p.community_id);
-                go({ kind: "workspace" });
-              }}
+              disabled={home.isOffline || openingProject}
+              onClick={() => void openWorkspace(p)}
             >
               {p.name}
               <span aria-hidden="true">›</span>
