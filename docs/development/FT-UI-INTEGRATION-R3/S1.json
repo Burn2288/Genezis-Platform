@@ -1,0 +1,387 @@
+[
+  {
+    "id": "F-01.01",
+    "status": "PARTIAL",
+    "path": "Telegram → /start → Открыть GENEZIS",
+    "handler": "telegram_platform_bot.rs / is_start_command",
+    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+  },
+  {
+    "id": "F-01.02",
+    "status": "PARTIAL",
+    "path": "Telegram → /start → Открыть GENEZIS",
+    "handler": "telegram_platform_bot.rs / send_message",
+    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+  },
+  {
+    "id": "F-01.03",
+    "status": "PARTIAL",
+    "path": "Telegram → /start → Открыть GENEZIS",
+    "handler": "telegram_platform_bot.rs / start_markup",
+    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+  },
+  {
+    "id": "F-01.04",
+    "status": "PARTIAL",
+    "path": "Меню GENEZIS",
+    "handler": "telegram_platform_bot.rs / build_menu_button",
+    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+  },
+  {
+    "id": "F-01.05",
+    "status": "PARTIAL",
+    "path": "Telegram → Mini App",
+    "handler": "EntryGate / session.read",
+    "result": "На локальных ответах проверено восстановление сеанса. Реальная авторизация по Telegram initData не проверялась."
+  },
+  {
+    "id": "F-01.06",
+    "status": "PARTIAL",
+    "path": "Вход → регистрация",
+    "handler": "EntryGate / FT admission",
+    "result": "Нужна проверка первичного создания учётной записи. Локальные сценарии используют существующий субъект."
+  },
+  {
+    "id": "F-01.07",
+    "status": "WIRED",
+    "path": "Главная → Проекты сотрудника / Доступные сообщества",
+    "handler": "AtlasContent / home.context",
+    "result": "Chromium, локальные ответы API. operator_home: ADMIN и MODERATOR отделены от MEMBER и APPLICANT. Неактивный проект исключён."
+  },
+  {
+    "id": "F-01.08",
+    "status": "WIRED",
+    "path": "Выберите пространство → USER → Личные настройки → Админ-панель",
+    "handler": "AtlasContent / SpacePicker / usePlatform → FT.platform.admin.v1 context",
+    "result": "Chromium, локальные ответы API. ROOT Chromium 360/430 с тестовыми ответами. Смена в обе стороны, сохранение режима запуска и выход из ADMIN при утрате права."
+  },
+  {
+    "id": "F-01.09",
+    "status": "WIRED",
+    "path": "Открытие приложения → Главная",
+    "handler": "AtlasContent / usePlatform → FT.platform.admin.v1 context",
+    "result": "Chromium, локальные ответы API. ROOT Chromium 360/430 с тестовыми ответами. Только personal, без выбора и без ADMIN."
+  },
+  {
+    "id": "F-01.10",
+    "status": "WIRED",
+    "path": "Истёкший сеанс → Войти снова",
+    "handler": "Atlas / session.retryEntry",
+    "result": "Chromium, локальные ответы API. operator_session: повторный вход после 401, черновик не передан другому субъекту."
+  },
+  {
+    "id": "F-01.11",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Текущий сеанс → Завершить сеанс",
+    "handler": "CurrentSessionSettings / CR-02.session.revoke.v1",
+    "result": "Chromium, локальные ответы API. operator_settings_session: отмена сохраняет сеанс, подтверждение завершает его."
+  },
+  {
+    "id": "F-01.12",
+    "status": "WIRED",
+    "path": "Сервис временно недоступен → Повторить попытку",
+    "handler": "Atlas / session.readSession",
+    "result": "Chromium, локальные ответы API. operator_session: после 503 восстановлен черновик без повторной отправки."
+  },
+  {
+    "id": "F-01.13",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → English → Сохранить",
+    "handler": "PreferencesProvider / CR-02.preferences.update.v1",
+    "result": "Chromium, локальные ответы API. Проверено locale=en, expected_version=1, после сохранения версия 2."
+  },
+  {
+    "id": "F-01.14",
+    "status": "WIRED",
+    "path": "Старая ссылка → На главную / К проектам",
+    "handler": "AtlasContent / unavailable",
+    "result": "Chromium, локальные ответы API. operator_home: неизвестная ссылка и закрытый раздел не раскрывают служебных имён, возвраты работают."
+  },
+  {
+    "id": "F-01.15",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Текущий сеанс → Статус",
+    "handler": "CurrentSessionSettings / CR-02.session.read.v1",
+    "result": "Chromium, локальные ответы API. operator_settings_session: отображены состояние и срок действия."
+  },
+  {
+    "id": "F-01.16",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Текущий сеанс → Завершить сеанс → Выйти",
+    "handler": "CurrentSessionSettings / CR-02.session.revoke.v1",
+    "result": "Chromium, локальные ответы API. operator_settings_session: сверены ID, версия, CSRF и ответ об отзыве."
+  },
+  {
+    "id": "F-01.17",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Факторы подтверждения → Подключить дополнительный фактор",
+    "handler": "PersonalFactors / CR-14.assurance.factor.enrollment.begin.v1",
+    "result": "Chromium, локальные ответы API. operator_factors: проверены подписанные доказательства устройства, завершение регистрации и отзыв второго фактора."
+  },
+  {
+    "id": "F-01.18",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Факторы подтверждения → Отозвать фактор",
+    "handler": "PersonalFactors / CR-14.assurance.factor.revoke.v1",
+    "result": "Chromium, локальные ответы API. operator_factors: проверены подписанные доказательства устройства, завершение регистрации и отзыв второго фактора."
+  },
+  {
+    "id": "F-01.22",
+    "status": "WIRED",
+    "path": "Проект → Вступление → Подтвердить публикацию",
+    "handler": "FormDeviceConfirmation / confirm → prove",
+    "result": "Chromium, локальные ответы API. operator_device_confirmation: новый и уже зарегистрированный браузер, отмена и повтор с тем же ключом."
+  },
+  {
+    "id": "F-01.23",
+    "status": "WIRED",
+    "path": "Профиль → Проект → Передача владения и перенос ботов → Одобрить передачу",
+    "handler": "OwnerTransferFlow / CR-14.assurance.approve.v1",
+    "result": "Chromium, локальные ответы API. operator_approval_review: PENDING → APPROVED → confirm → prove → apply → REVOKED, самоодобрение скрыто."
+  },
+  {
+    "id": "F-01.24",
+    "status": "WIRED",
+    "path": "Профиль → Проект → Передача владения и перенос ботов → Отозвать моё одобрение",
+    "handler": "OwnerTransferFlow / FT.projects.v1 / owner_revoke",
+    "result": "Chromium, локальные ответы API. operator_approval_review: PENDING → APPROVED → confirm → prove → apply → REVOKED, самоодобрение скрыто."
+  },
+  {
+    "id": "F-01.25",
+    "status": "PARTIAL",
+    "path": "Первоначальный вход → Допуск владельца",
+    "handler": "FirstOwnerAdmission / runFirstOwner(begin_first)",
+    "result": "Не проверен первичный допуск с независимым подтверждением и контекстом bootstrap."
+  },
+  {
+    "id": "F-10.01",
+    "status": "WIRED",
+    "path": "USER → Главная",
+    "handler": "AtlasContent",
+    "result": "Chromium, локальные ответы API. Вход USER, одна панель, переходы 360/430."
+  },
+  {
+    "id": "F-10.02",
+    "status": "WIRED",
+    "path": "USER → Главная → Создать проект",
+    "handler": "PersonalProjects / home",
+    "result": "Chromium, локальные ответы API. operator_home: с пустым списком открылась форма названия."
+  },
+  {
+    "id": "F-10.04",
+    "status": "WIRED",
+    "path": "USER → Главная → Последний открытый проект",
+    "handler": "PersonalProjects / selected_project_id",
+    "result": "Chromium, локальные ответы API. operator_home: после перезагрузки нужный проект первый, при отсутствии выбора отметки нет."
+  },
+  {
+    "id": "F-10.05",
+    "status": "WIRED",
+    "path": "USER → Главная → Все проекты",
+    "handler": "PersonalProjects / FT.projects.v1 list",
+    "result": "Chromium, локальные ответы API. operator_home: три карточки → полный список из четырёх, проверен switch."
+  },
+  {
+    "id": "F-10.06",
+    "status": "WIRED",
+    "path": "USER → Главная → Проекты сотрудника",
+    "handler": "AtlasContent / staffProjects",
+    "result": "Chromium, локальные ответы API. operator_home: две активные роли сотрудника, исключён бывший проект."
+  },
+  {
+    "id": "F-10.08",
+    "status": "WIRED",
+    "path": "USER → Главная → Уведомления → Показать в проектах",
+    "handler": "NoticeBell / FT.projects.v1 list / recent_events",
+    "result": "Chromium, локальные ответы API. Событие создания → нужный проект первым в списке по project_id, 360/430."
+  },
+  {
+    "id": "F-10.09",
+    "status": "WIRED",
+    "path": "USER → Главная → Карточка проекта → Проблемные ресурсы",
+    "handler": "HomeProjectFacts / problem_resources",
+    "result": "Chromium, локальные ответы API. На карточке показаны один проблемный ресурс и событие подключения."
+  },
+  {
+    "id": "F-10.10",
+    "status": "WIRED",
+    "path": "USER → Главная → Карточка проекта → Новые в очереди проекта",
+    "handler": "HomeCounts / CR-19.portal.projection.v1",
+    "result": "Chromium, локальные ответы API. Проверены раздельные счётчики личных новых обращений (1) и очереди (3)."
+  },
+  {
+    "id": "F-10.11",
+    "status": "WIRED",
+    "path": "USER → Главная → Карточка проекта → Заявки в очереди проекта",
+    "handler": "HomeCounts / CR-06.access.projection.v1",
+    "result": "Chromium, локальные ответы API. Для access.read отобразились четыре ожидающих заявки QUEUE."
+  },
+  {
+    "id": "F-10.12",
+    "status": "WIRED",
+    "path": "USER → Главная → Поддержка",
+    "handler": "Atlas / go(support)",
+    "result": "Chromium, локальные ответы API. Нижняя панель → /app/support при ширине 360 и 430."
+  },
+  {
+    "id": "F-10.13",
+    "status": "WIRED",
+    "path": "USER → Главная → Профиль",
+    "handler": "Atlas / go(profile)",
+    "result": "Chromium, локальные ответы API. Нижняя панель → /app/profile при ширине 360 и 430."
+  },
+  {
+    "id": "F-26.01",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Сохранить профиль",
+    "handler": "CR-15.profile.create.v1",
+    "result": "Chromium, локальные ответы API. operator_profile: добровольное согласие и версия уведомления переданы."
+  },
+  {
+    "id": "F-26.02",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Изменить описание",
+    "handler": "CR-15.profile.update.v1",
+    "result": "Chromium, локальные ответы API. operator_profile: изменена биография с проверкой версии."
+  },
+  {
+    "id": "F-26.03",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Выбрать видимые поля",
+    "handler": "CR-15.profile.publish.v1",
+    "result": "Chromium, локальные ответы API. operator_published_profile: разрешено только имя, скрытая биография не попала в результат."
+  },
+  {
+    "id": "F-26.04",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Предпросмотр",
+    "handler": "CR-15.profile.publish.v1",
+    "result": "Chromium, локальные ответы API. operator_published_profile: до отправки проверено единственное выбранное поле."
+  },
+  {
+    "id": "F-26.05",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Опубликовать",
+    "handler": "CR-15.profile.publish.v1",
+    "result": "Chromium, локальные ответы API. operator_published_profile: COMMUNITY, передано только display_name."
+  },
+  {
+    "id": "F-26.06",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Снять публикацию",
+    "handler": "CR-15.profile.unpublish.v1",
+    "result": "Chromium, локальные ответы API. operator_published_profile: видимость PRIVATE, биография сохранена."
+  },
+  {
+    "id": "F-26.07",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Удалить профиль → Подтвердить",
+    "handler": "CR-15.profile.delete.v1",
+    "result": "Chromium, локальные ответы API. operator_deletion: принят запрос удаления, проверен журнал, отказ при неподтверждённом ответе."
+  },
+  {
+    "id": "F-26.08",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Имя → Проверить",
+    "handler": "CR-16.handle.availability.v1",
+    "result": "Chromium, локальные ответы API. operator_profile: собственное, свободное и временно недоступное имя."
+  },
+  {
+    "id": "F-26.09",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Имя → Закрепить",
+    "handler": "CR-16.handle.claim.v1",
+    "result": "Chromium, локальные ответы API. operator_profile: проверена резервация свободного имени и версия состояния."
+  },
+  {
+    "id": "F-26.10",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Открыть публикацию",
+    "handler": "CR-15.profile.lookup.v1",
+    "result": "Chromium, локальные ответы API. operator_published_profile: чтение по коду, закрытые поля исключены, отзыв прав скрывает просмотр."
+  },
+  {
+    "id": "F-26.11",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Освободить имя → Подтвердить",
+    "handler": "CR-16.handle.release.v1",
+    "result": "Chromium, локальные ответы API. operator_profile: конфликт версии и повтор с обновлённым поколением, подтверждён COOLDOWN."
+  },
+  {
+    "id": "F-26.13",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Оформление",
+    "handler": "AtlasTheme / r3.css",
+    "result": "Chromium, локальные ответы API. Проверена подпись тёмной темы R3. Ручного переключателя сервер не поддерживает."
+  },
+  {
+    "id": "F-26.14",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Ограничить анимацию → Сохранить",
+    "handler": "CR-02.preferences.update.v1",
+    "result": "Chromium, локальные ответы API. Проверены reduced_motion=true и новая версия настроек."
+  },
+  {
+    "id": "F-26.15",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Приватность профиля",
+    "handler": "ProfilePrivacySettings / PersonalPrivacyPanel",
+    "result": "Chromium, локальные ответы API. Проверены выбор имени и предпросмотр без редактора личных данных."
+  },
+  {
+    "id": "F-26.16",
+    "status": "WIRED",
+    "path": "Профиль → Настройки → Факторы подтверждения → Отозвать",
+    "handler": "PersonalFactors / factor_apply",
+    "result": "Chromium, локальные ответы API. operator_factors: для отзыва проверены доказательство устройства и отдельный действующий фактор."
+  },
+  {
+    "id": "F-26.17",
+    "status": "WIRED",
+    "path": "Профиль → Выйти",
+    "handler": "Atlas / logout → session.revokeSession",
+    "result": "Chromium, локальные ответы API. operator_session: успешный выход, чужая квитанция и недоступность сервера."
+  },
+  {
+    "id": "F-26.18",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Тариф",
+    "handler": "PersonalProfileView / CR-19.portal.projection.v1",
+    "result": "Chromium, локальные ответы API. operator_profile_plan: тариф и квоты текущего проекта на 320px, изоляция прав и проекта."
+  },
+  {
+    "id": "F-26.19",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Лимиты",
+    "handler": "PersonalProfileView / CR-19.portal.projection.v1",
+    "result": "Chromium, локальные ответы API. operator_profile_plan: тариф и квоты текущего проекта на 320px, изоляция прав и проекта."
+  },
+  {
+    "id": "F-26.20",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Экспорт → Запросить экспорт",
+    "handler": "CR-13.export.request.v1",
+    "result": "Chromium, локальные ответы API. ProfileExport: переданы даты UTC, получен QUEUED."
+  },
+  {
+    "id": "F-26.21",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Удаление → Проверить состояние",
+    "handler": "CR-15.profile.deletion.read.v1",
+    "result": "Chromium, локальные ответы API. operator_deletion: чужая операция отвергнута, проверены PENDING и COMPLETED."
+  },
+  {
+    "id": "F-26.23",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Экспорт → Проверить готовность",
+    "handler": "CR-13.export.read.v1",
+    "result": "Chromium, локальные ответы API. ProfileExport: совпали идентификатор задания, READY и срок хранения."
+  },
+  {
+    "id": "F-26.24",
+    "status": "WIRED",
+    "path": "Профиль → Данные профиля и имя → Экспорт → Получить разрешение на скачивание",
+    "handler": "CR-13.export.download.issue.v1",
+    "result": "Chromium, локальные ответы API. ProfileExport: ISSUED и путь получения проверены, появилась кнопка Скачать ZIP. Файл не скачивался."
+  }
+]
