@@ -7,7 +7,6 @@ import { useI18n, type Locale } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
 import type { TeamViewProps } from "./TeamView";
-import { OwnerWorkspace } from "../components/OwnerWorkspace";
 
 const rights: Record<string, Record<Locale, string>> = {
   "project.read": { ru: "Смотреть проект", en: "View project" },
@@ -518,12 +517,6 @@ function Roster({
         </div>
       </div>
       <p>{name}</p>
-      {team && !busy && team.members.some(m => m.subject_id === subject && m.state === "ACTIVE") &&
-        <OwnerWorkspace key={JSON.stringify([tenantId, subject])} tenant={tenantId} actor={subject}
-          name={name} en={locale === "en"} onChanged={async () => {
-            setTeam(undefined);
-            await onAuthorityRefresh?.();
-          }} />}
       {revoked === "work" && <p role="status">{locale === "ru"
         ? "Рабочие права отозваны. Членство и свои обращения сохранены. Для других прав откройте карточку участника и создайте новое приглашение."
         : "Work permissions revoked. Membership and personal tickets remain. Open the member card to invite them again with different permissions."}</p>}

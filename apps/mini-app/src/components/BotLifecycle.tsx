@@ -160,16 +160,16 @@ export function BotLifecycle({ binding: b, group, soleResource, receipts, subjec
   }
 
   if (!action) return <div className="stack-sm">
-    {group.evidence_id && <button onClick={() => select("intake")}>{t("Заменить токен", "Replace token")}</button>}
-    {receipt && receipt.expires > Date.now() && <button onClick={() => select("rotate")}>
+    {group.evidence_id && <button className="r4-secondary" onClick={() => select("intake")}>{t("Заменить токен", "Replace token")}</button>}
+    {receipt && receipt.expires > Date.now() && <button className="r4-secondary" onClick={() => select("rotate")}>
       {t("Продолжить замену токена", "Resume token replacement")}</button>}
     {soleResource
       ? <ResourceDisconnect binding={b} resource={group} refresh={() => finish("disconnect")} />
-      : <button type="button" onClick={() => select("disconnect")}>
+      : <button className="r4-danger" type="button" onClick={() => select("disconnect")}>
           {t("Отключить привязку целиком", "Disconnect entire binding")}
         </button>}
   </div>;
-  return <form className="stack-sm" onSubmit={e => { e.preventDefault(); void submit(); }}>
+  return <form data-r4-level="lifecycle" className="r4-form" onSubmit={e => { e.preventDefault(); void submit(); }}>
     <p>{action === "disconnect"
       ? t("Бот перестанет обслуживать все ресурсы этой привязки. Отключение не отзывает токен в Telegram.",
           "The bot will stop serving all resources on this binding. Disconnecting does not revoke the Telegram token.")
@@ -182,10 +182,10 @@ export function BotLifecycle({ binding: b, group, soleResource, receipts, subjec
     {action === "intake" && !review && <label>{t("Новый токен", "New token")}
       <input type="password" required ref={field} autoComplete="off" spellCheck={false} disabled={busy} />
     </label>}
-    <button type="submit" disabled={busy}>{review ? t("Подтвердить на устройстве", "Confirm on device")
+    <button className={action === "disconnect" ? "r4-danger" : "r4-primary"} type="submit" disabled={busy}>{review ? t("Подтвердить на устройстве", "Confirm on device")
       : action === "disconnect" ? t("Перейти к отключению", "Review disconnection")
         : action === "intake" ? t("Проверить токен", "Verify token") : t("Перейти к замене", "Review replacement")}</button>
-    <button type="button" disabled={busy} onClick={() => { clear(); show(false); report(""); select(undefined); }}>
+    <button data-r4-back className="r4-back" type="button" disabled={busy} onClick={() => { clear(); show(false); report(""); select(undefined); }}>
       {t("Назад", "Back")}</button>
     {error && <p role="alert">{error}</p>}
   </form>;

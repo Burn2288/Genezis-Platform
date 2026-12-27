@@ -1,3 +1,4 @@
+import { ProjectFactor } from "./ProjectFactor";
 import { BotTransfer } from "./BotTransfer";
 import { BotIntakeStatus } from "./BotIntakeStatus";
 import { BotLifecycle } from "./BotLifecycle";
@@ -162,16 +163,16 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
   }
   if (guided && commands)
     return (
-      <>
-        <button
-          className="at-link"
+      <section data-r4-level="commands">
+        <button data-r4-back
+          className="r4-back"
           onClick={() => backToConnection()}
         >
           {en ? "← Back to connection" : "← К подключению"}
         </button>
         <CommandGroups project={project} resumeContext={resumeCommand}
           onCheckRights={backToConnection} />
-      </>
+      </section>
     );
   return (
     <section className="at-box ft-command" ref={panelRef} tabIndex={panelRef ? -1 : undefined}>
@@ -236,7 +237,7 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
         </>
       )}
       {(failed || snapshot) && (
-        <button
+        <button className="r4-secondary"
           style={guided && !failed ? secondary : undefined}
           onClick={refresh}
         >
@@ -427,6 +428,7 @@ function ConnectionStep({
   const tokenHintId = useId();
   const chatHintId = useId();
   const [selectedReceipt, selectReceipt] = useState("");
+  const [manage, setManage] = useState<"transfer" | "maintenance">();
   const [recheck, setRecheck] = useState(false);
   const [invalidChat, setInvalidChat] = useState(false);
   const deviceMode = project.connection_assurance === "DEVICE_ED25519_V1";
@@ -531,18 +533,33 @@ function ConnectionStep({
       : "Бот отключён от этой группы в проекте. Состояние в Telegram неизвестно."}</p>;
   const card = deviceMode && binding && (
     <>
-      {deviceOwner && binding.binding_state === "ACTIVE" && !project.connection_assurance_unavailable &&
-        <BotTransfer binding={binding} en={en} finish={finish} />}
       <ConnectedBotCard en={en} binding={binding} bindings={snapshot.bindings} resources={snapshot.resources} />
-      {deviceOwner && group && binding.binding_state === "ACTIVE" &&
+      {deviceOwner && binding.binding_state === "ACTIVE" && !project.connection_assurance_unavailable &&
+        <div className="r4-section">
+          {group && version(binding.credential_epoch) && version(binding.binding_epoch) && version(group.version) &&
+            <button className="r4-secondary" onClick={() => setManage("maintenance")}>
+              {en ? "Token and disconnection" : "Токен и отключение"}</button>}
+          <button className="r4-secondary" onClick={() => setManage("transfer")}>
+            {en ? "Transfer bot" : "Перенос бота"}</button>
+        </div>}
+    </>
+  );
+  if (manage && deviceOwner && binding?.binding_state === "ACTIVE" && !project.connection_assurance_unavailable)
+    return <section data-r4-level="bot-action" className="r4-section">
+      <button type="button" className="r4-back" data-r4-back onClick={() => setManage(undefined)}>
+        {en ? "← Bot" : "← К боту"}</button>
+      <h3>{manage === "transfer" ? (en ? "Transfer bot" : "Перенос бота") :
+        (en ? "Token and disconnection" : "Токен и отключение")}</h3>
+      <p>{project.name} · {en ? "Bot" : "Бот"} <bdi>{binding.bot_id}</bdi></p>
+      {manage === "transfer" && <BotTransfer binding={binding} en={en} finish={finish} />}
+      {manage === "maintenance" && group &&
         !project.connection_assurance_unavailable && version(binding.credential_epoch) &&
         version(binding.binding_epoch) && version(group.version) &&
         <BotLifecycle key={JSON.stringify([binding.binding_id, binding.version, group.version])}
           binding={binding} group={group} receipts={snapshot.receipts}
           soleResource={snapshot.soleResource && group.state === "ACTIVE"}
           subject={deviceOwner} en={en} finish={finish} rememberIntake={rememberIntake} />}
-    </>
-  );
+    </section>;
   const activeChat = deviceMode && deviceOwner && !project.connection_assurance_unavailable &&
     binding?.binding_state === "ACTIVE" && group?.role === "PRIMARY" &&
     version(group.version) && group.provider_chat_id && /^-[1-9]\d*$/.test(group.provider_chat_id)
@@ -569,7 +586,7 @@ function ConnectionStep({
       <p>{en
         ? "If a command is refused, the last permissions check may have expired. Check again, then retry the command."
         : "Если команда отклонена, срок действия последней проверки прав мог истечь. Проверьте права ещё раз и повторите команду."}</p>
-      <button type="button" onClick={() => setRecheck(true)}>
+      <button type="button" className="r4-secondary" onClick={() => setRecheck(true)}>
         {en ? "Check permissions again" : "Повторно проверить права"}
       </button>
     </div>
@@ -582,7 +599,7 @@ function ConnectionStep({
             ? "Group connected. The last check confirmed administrator and invite permissions."
             : "Группа подключена. При последней проверке подтверждены права администратора и приглашения участников."}
         </p>
-        <button type="button" onClick={openCommands}>
+        <button type="button" className="r4-primary" onClick={openCommands}>
           {returningToCommands
             ? (en ? "Back to group commands" : "Вернуться к командам группы")
             : (en ? "Go to commands" : "Перейти к командам")}
@@ -966,7 +983,7 @@ function ConnectionStep({
         </button>
       );
   return (
-    <form className="stack-md" onSubmit={submit} autoComplete="off">
+    <form className="r4-form stack-md" onSubmit={submit} autoComplete="off">
       {deviceMode && !activeCheck && (
         <div role="status" data-testid="connection-step" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <strong className="text-sm">
@@ -1179,10 +1196,7 @@ function ConnectionStep({
       )}
       {phase === "prove" && (
         <>
-          <label>
-            {en ? "Factor ID" : "Идентификатор фактора"}
-            <input disabled={busy} required name="factor" maxLength={128} />
-          </label>
+          <ProjectFactor key={project.project_id} project={project.project_id} en={!!en} busy={busy} />
           <label>
             {en ? "Confirmation code" : "Код подтверждения"}
             <input
@@ -1231,7 +1245,7 @@ function ConnectionStep({
       {!deviceMode && cancelButton}
       {phase !== "unknown" && (
         <button
-          key={phase}
+          className="r4-primary" key={phase}
           disabled={busy || (action === "resource.register" && !name.trim())}
         >
           {busy

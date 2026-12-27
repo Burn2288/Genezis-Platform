@@ -1,3 +1,4 @@
+import { OwnerWorkspace } from "./OwnerWorkspace";
 import "./PersonalProjects.css";
 import { ResourceConnectionContext } from "./ResourceConnectionContext";
 import { useHome } from "../state/homeContext";
@@ -182,7 +183,7 @@ export function PersonalProjects({
   resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string; destination?: "support" };
-  setup?: { links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
+  setup?: { ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -203,6 +204,9 @@ export function PersonalProjects({
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const [query, setQuery] = useState("");
+  const [ownership, setOwnership] = useState<string>();
+  const { subjectId } = useSession();
+  const context = useHome();
   const [advancedOpened, setAdvancedOpened] = useState(!!setup?.links);
   const connectionPanel = useRef<HTMLElement>(null);
   const inFlight = useRef<AbortController | null>(null);
@@ -407,7 +411,24 @@ export function PersonalProjects({
           <button onClick={list}>{copy.all}</button>
         </section>
       );
-    if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}</>;
+    const canOwn = subjectId && !context.lastError && context.homeContext?.subject_id === subjectId &&
+      context.activeProject?.project_id === target.project_id &&
+      context.activeProject.community_id === target.community_id && context.activeProject.state === "ACTIVE";
+    const ownerLabel = locale === "ru" ? "Владение" : "Ownership";
+    if (setup.ownership || ownership === target.project_id) return <section data-r4-level="ownership" className="r4-section">
+      <button data-r4-back className="r4-back" onClick={() => {
+        setOwnership(undefined);
+        if (setup.ownership) (setup.onBackOwnership ?? list)();
+      }}>← {setup.heading}</button>
+      <h1>{ownerLabel}</h1><strong>{target.name}</strong>
+      {canOwn && subjectId ? <OwnerWorkspace key={JSON.stringify([target.project_id,subjectId])}
+        tenant={target.project_id} actor={subjectId} name={target.name} en={locale === "en"} embedded
+        onChanged={async () => { await context.refreshHome(); }} /> :
+        <p role="alert">{locale === "ru" ? "Проверьте доступ к активному проекту." : "Check active project access."}</p>}
+    </section>;
+    const ownerButton = canOwn && <button className="r4-secondary" data-testid="setup-ownership"
+      onClick={() => setOwnership(target.project_id)}>{ownerLabel}</button>;
+    if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}{!setup.links && ownerButton}</>;
     const connect = () => void run({op: "activate", project_id: target.project_id, expected_version: data.version});
     const advanced = <ResourceConnectionContext.Provider value={{
       project:target.project_id, community:target.community_id, open:connect,
@@ -427,6 +448,7 @@ export function PersonalProjects({
             </button>
           </section>
         )}
+        {!setup.resume && ownerButton}
         <details className="at-box" onToggle={(event) => {
           if (event.currentTarget.open) setAdvancedOpened(true);
         }}>

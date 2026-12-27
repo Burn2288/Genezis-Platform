@@ -1,3 +1,4 @@
+import { ProjectFactor } from "./ProjectFactor";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { personalProjects, type PersonalProject } from "../api/ftProjects";
@@ -98,7 +99,7 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
       if (live.current) wait(false);
     }
   }
-  return <form className="stack-sm" onSubmit={submit}>
+  return <form className="r4-form" onSubmit={submit}>
     {evidence ? <p>{t("Ожидается принятие переноса. Для активации требуется отдельное согласование.",
       "Transfer pending. Activation requires separate approval.")}</p> : choices && <>
       <p>{t("Сначала подготовьте этого же бота в целевом проекте. Перенос отключит исходную привязку. В целевом проекте понадобится отдельная активация.",
@@ -112,19 +113,19 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
         </label>}
     </>}
     {step && !step.approval && <>
-      <label>{t("Идентификатор фактора", "Factor ID")}<input name="factor" autoComplete="off" required /></label>
+      <ProjectFactor key={b.project_id} project={b.project_id} en={!!en} busy={busy} />
       <label>{t("Подтверждение фактора", "Factor credential")}<input name="credential" type="password" autoComplete="off" required /></label>
     </>}
     {step && <p>{t("Бот", "Bot")} <bdi>{b.bot_id}</bdi> · {t("Проект назначения", "Destination")} <bdi>{target || b.project_id}</bdi>
       {" · "}{t("Подтверждение до", "Confirm by")} {new Date(step.expires).toLocaleString(en ? "en-GB" : "ru-RU")}</p>}
     {step?.approval && <p>{t("Дождитесь независимого одобрения запроса", "Wait for independent approval of request")} <bdi>{step.approval}</bdi></p>}
-    <button disabled={busy || (!!choices && !target)}>
+    <button className={step?.approval ? "r4-danger" : "r4-secondary"} disabled={busy || (!!choices && !target)}>
       {step?.approval ? (evidence ? t("Активировать", "Activate") : t("Выполнить перенос", "Complete transfer"))
         : step ? t("Запросить согласование", "Request approval")
           : evidence ? t("Принять перенос", "Accept transfer")
             : choices ? t("Подтвердить выбор", "Confirm destination") : t("Перенести привязку", "Transfer binding")}
     </button>
-    {(choices || step) && <button type="button" disabled={busy} onClick={() => {
+    {(choices || step) && <button type="button" className="r4-secondary" disabled={busy} onClick={() => {
       advance(undefined); list(undefined); choose(""); report("");
     }}>{t("Отменить", "Cancel")}</button>}
     {error && <p role="alert">{error}</p>}

@@ -88,9 +88,10 @@ function Confirmation({ grant: g, en, authorize, finish, setPending }:
   }
 
   const deadline = new Date(g.expiresAtMs);
-  return <section aria-label={title} aria-busy={busy}>
+  return <section className="r4-form" aria-label={title} aria-busy={busy}>
     <h3>{title}</h3>
-    <p>{en ? "Project" : "Проект"} <bdi>{g.projectName?.trim() || g.tenant}</bdi> · {en ? "Version" : "Версия"} {g.version}</p>
+    <p>{en ? "Project" : "Проект"} <bdi>{g.projectName?.trim() || g.tenant}</bdi></p>
+    <details><summary>{en ? "Details" : "Подробности"}</summary>{en ? "Version" : "Версия"} {g.version}</details>
     <p>{en ? "Owner" : "Владелец"} <bdi>{g.ownerName?.trim() || g.owner}</bdi> → {en ? "Recipient" : "Адресат"} <bdi>{g.recipientName?.trim() || g.recipient}</bdi></p>
     <p>{en ? "Valid until" : "Действует до"} <time dateTime={deadline.toISOString()}>
       {deadline.toLocaleString(en ? "en" : "ru", { timeZoneName: "short" })}</time></p>
@@ -102,6 +103,6 @@ function Confirmation({ grant: g, en, authorize, finish, setPending }:
     {denied && <p role="alert">{en ? "Action declined or cancelled. Check your permissions." : "Действие отклонено или отменено. Проверьте права."}</p>}
     <label><input type="checkbox" checked={checked} disabled={busy} onChange={e => check(e.target.checked)} />
       {en ? "I verified the recipient and understand the consequences" : "Я проверил адресата и понимаю последствия"}</label>
-    <button type="button" disabled={!checked || busy} onClick={confirm}>{title}</button>
+    <button className="r4-danger" type="button" disabled={!checked || busy} onClick={confirm}>{title}</button>
   </section>;
 }
