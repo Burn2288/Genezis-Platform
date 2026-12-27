@@ -588,6 +588,7 @@ function ScopedFormEditor({
 
   const [ruParts, setRuParts] = useState<ParsedFormText>(DEFAULT_RU_PARTS);
   const [enParts, setEnParts] = useState<ParsedFormText>(DEFAULT_EN_PARTS);
+  const [editingChoice, editChoice] = useState<string | null>(null);
   const [choices, setChoices] = useState<readonly EditableChoice[]>(() => createStarterChoices());
   const [savedSnapshot, setSavedSnapshot] = useState<string>("");
 
@@ -960,6 +961,8 @@ function ScopedFormEditor({
       const first = validation.issues[0];
       if (first) {
         selectSection(first.section);
+        editChoice(choices.find(c => ["id", "kind", "ru", "en"].some(
+          field => first.id === `choice-${field}-${c.key}`))?.key ?? null);
         const form = ev.currentTarget;
         requestAnimationFrame(() => {
           const field = document.getElementById(first.id);
@@ -1590,17 +1593,18 @@ function ScopedFormEditor({
                   className="card-subtle stack-xs"
                   data-testid={`form-editor-choice-row-${idx}`}
                 >
-                  <div className="row-between">
-                    <span className="text-xs text-muted">
-                      #{idx + 1}{" "}
-                      {choice.locked && (
-                        <StatusBadge
-                          tone="neutral"
-                          icon="•"
-                          label={copy.choiceLockedBadge}
-                        />
-                      )}
-                    </span>
+                  <button type="button" className="r4-secondary" aria-expanded={editingChoice === choice.key}
+                    data-testid={`choice-edit-${idx}`}
+                    style={{width:"100%", textAlign:"start", minHeight:44, overflowWrap:"anywhere"}}
+                    onClick={() => editChoice(editingChoice === choice.key ? null : choice.key)}>
+                    <strong>{idx + 1}. {(ru ? choice.ru : choice.en).trim() || choice.ru.trim() || choice.en.trim() ||
+                      (ru ? "Новый вариант" : "New answer")}</strong>
+                    {(!choice.ru.trim() || !choice.en.trim()) && <small className="r4-hint"> · {ru ? "Заполните" : "Missing"} {[
+                      !choice.ru.trim() && "RU", !choice.en.trim() && "EN"].filter(Boolean).join(", ")}</small>}
+                    {editingChoice === choice.key ? " ▴" : " ▾"}
+                  </button>
+                  {editingChoice === choice.key && <div className="r4-form stack-sm">
+                    {choice.locked && <small>{copy.choiceLockedBadge}</small>}
                     <div className="row-wrap">
                       <button
                         type="button"
@@ -1625,13 +1629,14 @@ function ScopedFormEditor({
                         className="btn btn-danger touch-target"
                         data-testid={`form-editor-choice-remove-${idx}`}
                         disabled={saving || choices.length <= MIN_CHOICES_COUNT}
-                        onClick={() => removeChoice(idx)}
+                        onClick={() => {
+                          if (window.confirm((ru ? "Удалить вариант из черновика? " : "Remove draft answer? ") +
+                            (choice.ru || choice.en || String(idx + 1)))) removeChoice(idx);
+                        }}
                       >
                         {copy.removeChoiceBtn}
                       </button>
                     </div>
-                  </div>
-
                   <ChoiceOptions>
                     {operator && <summary>{ru ? "Код варианта" : "Answer code"}</summary>}
                     <label
@@ -1729,6 +1734,10 @@ function ScopedFormEditor({
                     />
                     {hint(`choice-en-${choice.key}`)}
                   </div>
+                  <button type="button" className="r4-secondary" onClick={() => editChoice(null)}>
+                    {ru ? "Готово" : "Done"}
+                  </button>
+                  </div>}
                 </div>
               ))}
             </div>

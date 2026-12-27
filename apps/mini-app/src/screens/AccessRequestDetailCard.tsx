@@ -1,3 +1,4 @@
+import { SafeDialog } from "../components/SafeDialog";
 import "../components/s4.css";
 /**
  * DEV-30 S3 Access Request Detail Card (`AccessRequestDetailCard.tsx`).
@@ -153,6 +154,7 @@ export function AccessRequestDetailCard({
   );
   const [overrideReason, setOverrideReason] = useState<string>("");
 
+  const sending = useRef(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
@@ -240,6 +242,8 @@ export function AccessRequestDetailCard({
       return;
     }
 
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setActionError(null);
     setActionSuccess(null);
@@ -286,6 +290,7 @@ export function AccessRequestDetailCard({
         setActionError(formatMutationError(err));
       }
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };
@@ -311,6 +316,8 @@ export function AccessRequestDetailCard({
       return;
     }
 
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setActionError(null);
     setActionSuccess(null);
@@ -346,6 +353,7 @@ export function AccessRequestDetailCard({
         setActionError(formatMutationError(err));
       }
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };
@@ -642,17 +650,10 @@ export function AccessRequestDetailCard({
           )}
 
           {activeDialog === "APPROVE" && (
-            <div
-              className="queue-confirm-box card-subtle stack-sm"
-              data-testid="queue-approve-dialog"
-              style={{
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid var(--success, #15803D)",
-                minWidth: 0,
-              }}
-            >
-              <h4 style={{ margin: 0 }}>{copy.decide.approveConfirmTitle}</h4>
+            <SafeDialog open title={copy.decide.approveConfirmTitle}
+              description={formatApplicantLabel(item.applicant_label, locale)}
+              onClose={() => { if (!submitting) handleOpenDialog(null); }}>
+              <div className="r4-form stack-sm" data-testid="queue-approve-dialog">
               <p className="text-sm text-muted" style={{ margin: 0 }}>
                 {spaceRequest ? spaceHint : copy.decide.approveConfirmBody}
               </p>
@@ -702,21 +703,15 @@ export function AccessRequestDetailCard({
                   {copy.decide.cancelBtn}
                 </button>
               </div>
-            </div>
+              </div>
+            </SafeDialog>
           )}
 
           {activeDialog === "DECLINE" && (
-            <div
-              className="queue-confirm-box card-subtle stack-sm"
-              data-testid="queue-decline-dialog"
-              style={{
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid var(--danger, #B91C1C)",
-                minWidth: 0,
-              }}
-            >
-              <h4 style={{ margin: 0 }}>{copy.decide.declineConfirmTitle}</h4>
+            <SafeDialog open title={copy.decide.declineConfirmTitle}
+              description={formatApplicantLabel(item.applicant_label, locale)}
+              onClose={() => { if (!submitting) handleOpenDialog(null); }}>
+              <div className="r4-form stack-sm" data-testid="queue-decline-dialog">
               <p className="text-sm text-muted" style={{ margin: 0 }}>
                 {copy.decide.declineConfirmBody}
               </p>
@@ -767,7 +762,8 @@ export function AccessRequestDetailCard({
                   {copy.decide.cancelBtn}
                 </button>
               </div>
-            </div>
+              </div>
+            </SafeDialog>
           )}
         </section>
       )}
