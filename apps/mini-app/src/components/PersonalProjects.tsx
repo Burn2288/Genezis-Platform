@@ -1,3 +1,4 @@
+import "./PersonalProjects.css";
 import { ResourceConnectionContext } from "./ResourceConnectionContext";
 import { useHome } from "../state/homeContext";
 import { FtProjectQuota } from "./FtProjectQuota";
@@ -342,7 +343,7 @@ export function PersonalProjects({
   const projectRow = (p: Workspace["projects"][number]) =>
     data && (
       <button
-        className="at-link"
+        className="at-link r3-project-row"
         key={p.project_id}
         disabled={busy || p.state === "DISABLED"}
         onClick={() =>
@@ -499,7 +500,7 @@ export function PersonalProjects({
   if (create)
     return (
       <form
-        className="at-box"
+        className="at-box r3-project-create"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim() || busy || atLimit) return;
@@ -650,13 +651,13 @@ export function PersonalProjects({
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <>
-      <button onClick={open}>＋ {copy.create}</button>
       <h2>{copy.personal}</h2>
       {data.projects.length === 0 && <p>{copy.empty}</p>}
       {data.projects.length > 0 && <input type="search" aria-label={search} placeholder={search}
         style={{width:"100%", minHeight:44, boxSizing:"border-box"}} value={query} onChange={e => setQuery(e.target.value)} />}
       {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
       {filtered.map(projectRow)}
+      <button onClick={open}>＋ {copy.create}</button>
       <button
         className="at-link"
         disabled={busy}

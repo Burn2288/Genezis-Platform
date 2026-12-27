@@ -1,0 +1,18 @@
+.r3-analytics-metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+  margin:0;
+  gap:8px;
+}
+.r3-analytics-metrics > div {
+  flex-direction:column;
+  padding-inline:12px;
+  background:var(--bg-canvas,#17181f);
+  border-radius:14px;
+}
+.r3-analytics-metrics dt { color:var(--ink-secondary,#bdc2d0); font-size:.87rem }
+.r3-analytics-metrics dd { font-size:1.28rem; overflow-wrap:anywhere }
+.r3-analytics-sources { list-style:none; padding:0; margin:0 }
+.r3-analytics-sources li { padding-block:10px; border-bottom:1px solid var(--border-subtle,#343640) }
+.r3-analytics-sources meter { width:100%; display:block; margin-top:4px }
+.r3-analytics-sources meter::-webkit-meter-optimum-value { background:var(--accent-primary,#c6aaff) }

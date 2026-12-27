@@ -327,6 +327,7 @@ function Roster({
   const copy = messages[locale];
   const role = (key: string) => roles[key]?.[locale] ?? roles.MEMBER[locale];
   const label = (cap: string) => rights[cap]?.[locale] ?? copy.otherPermission;
+  const [query, setQuery] = useState("");
   const [team, setTeam] = useState<TeamListResult & { team_activity?: TeamActivity[] }>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceStatus, setResourceStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -452,6 +453,10 @@ function Roster({
       ? copy.telegram + id.slice(8)
       : copy.projectMember;
   };
+  const term = query.trim().toLocaleLowerCase(locale);
+  const matches = (member: TeamMemberItem) => [person(member.subject_id), role(member.role_label)]
+    .some(value => value.toLocaleLowerCase(locale).includes(term));
+  const searchLabel = locale === "ru" ? "Поиск по участнику или роли" : "Find a member or role";
   const active = (i: TeamInvitationItem) =>
     i.state === "PENDING" && Date.parse(i.expires_at) > now;
   const pending = team?.invitations.filter(active) ?? [];
@@ -558,13 +563,25 @@ function Roster({
               {mine.map(invitation)}
             </section>
           )}
+          {sent.length > 0 && (
+            <section className="at-box" style={stack}>
+              <h2>{copy.pending}</h2>
+              {sent.map(invitation)}
+            </section>
+          )}
           <section className="at-box" style={stack}>
             <h2 style={{ margin: 0 }}>
               {copy.members} · {team.members.length}
             </h2>
+            {team.members.length > 1 && <>
+              <input type="search" aria-label={searchLabel} placeholder={searchLabel}
+                value={query} onChange={e => setQuery(e.target.value)}
+                style={{width:"100%", minWidth:0, boxSizing:"border-box", minHeight:44}} />
+              {!team.members.some(matches) && <p role="status">{locale === "ru" ? "Совпадений нет" : "No matches"}</p>}
+            </>}
             {!team.members.length && <p>{copy.empty}</p>}
             {team.members.map((m) => (
-              <details key={m.subject_id}>
+              <details key={m.subject_id} hidden={team.members.length > 1 && !matches(m)}>
                 <summary
                   style={{
                     ...summary,
@@ -633,12 +650,6 @@ function Roster({
             }} sent={async () => {
               await refresh("created");
             }} />
-          )}
-          {sent.length > 0 && (
-            <section className="at-box" style={stack}>
-              <h2>{copy.pending}</h2>
-              {sent.map(invitation)}
-            </section>
           )}
           {history.length > 0 && (
             <details className="at-box">
