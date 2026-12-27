@@ -130,6 +130,7 @@ export function SetupView({
     scope: string; resources: readonly ManagedResourceItem[] | null;
     bindings: readonly BotBindingItem[] | null; partial: boolean;
   }>();
+  const [fromLinks, returnToLinks] = useState(false);
   const [selectedGroup, selectGroup] = useState<{scope: string; id: string}>();
   const [revision, refresh] = useState(0);
 
@@ -266,9 +267,11 @@ export function SetupView({
       {activeTab === "links" && ftOwner && (
         directory?.scope === scope ? <ResourceDirectory key={scope} {...directory}
           onOpenRules={onOpenRules} manageGroups={id => {
+            returnToLinks(true);
             selectGroup(id ? {scope, id} : undefined);
             setActiveTab("resources");
           }}
+          manageBot={connection?.project === tenantId && connection?.community === communityId ? connection.open : undefined}
           connectBot={connection?.project === tenantId && connection?.community === communityId &&
             directory.bindings?.length === 0 && !directory.partial ? connection.open : undefined} />
         : <p role="status">{operatorCopy[locale].refreshing}</p>
@@ -379,7 +382,7 @@ export function SetupView({
                     : "var(--bg-surface)",
                   color: selected ? "#101116" : "var(--ink-primary)",
                 }}
-                onClick={() => { selectGroup(undefined); setActiveTab(id); }}
+                onClick={() => { returnToLinks(showLinks); selectGroup(undefined); setActiveTab(id); }}
               >
                 {copy.tabs[id]}
               </button>
@@ -390,6 +393,7 @@ export function SetupView({
     return (
       <section
         className="stack-md"
+        data-r4-level={fromLinks && !showLinks ? "group" : undefined}
         data-testid="setup-view"
         aria-labelledby="setup-view-heading"
       >
@@ -397,36 +401,20 @@ export function SetupView({
           {showLinks ? copy.tabs.links : copy.title}
         </h1>
         {project && !showLinks && activeTab !== "projects" && <strong>{project.name}</strong>}
-        {showLinks ? (
-          <>
-            {panel}
-            <details className="at-box">
-              <summary style={{ minHeight: 44, cursor: "pointer", fontWeight: 600 }}>
-                {locale === "ru" ? "Другие настройки" : "Other settings"}
-              </summary>
-              {project && <p>{project.name}</p>}
-              {navigation}
-            </details>
-          </>
-        ) : navigation}
-        {activeTab === "links" ? null : activeTab === "projects" || activeTab === "resources" ? (
-          panel
-        ) : (
-          <details
-            key={activeTab}
-            className="at-box"
-            style={{ minWidth: 0, padding: 12 }}
-          >
-            <summary
-              style={{ minHeight: 48, cursor: "pointer", fontWeight: 600 }}
-            >
-              {copy.actions[activeTab]}
-            </summary>
-            {panel}
-          </details>
-        )}
+        {fromLinks && !showLinks && <button data-r4-back className="r4-back" onClick={() => {
+          returnToLinks(false); selectGroup(undefined); setActiveTab("links");
+        }}>← {copy.tabs.links}</button>}
+        {activeTab !== "projects" && !showLinks && <h2>{copy.tabs[activeTab]}</h2>}
+        {panel}
+        <details className="r4-card" key={activeTab}>
+          <summary style={{ minHeight: 44, cursor: "pointer", fontWeight: 600 }}>
+            {locale === "ru" ? "Другие настройки" : "Other settings"}
+          </summary>
+          {project && <p>{project.name}</p>}
+          {navigation}
+        </details>
         <button
-          style={operatorButton}
+          className="r4-secondary"
           type="button"
           data-testid="setup-refresh-btn"
           disabled={syncing}
@@ -434,7 +422,7 @@ export function SetupView({
         >
           {syncing ? copy.refreshing : copy.refresh}
         </button>
-        {onBackHome && (
+        {onBackHome && !fromLinks && (
           <button
             style={operatorButton}
             type="button"

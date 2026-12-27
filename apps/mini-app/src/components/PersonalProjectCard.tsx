@@ -137,7 +137,7 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
     );
   }
   return (
-    <form style={{ display: "grid", gap: 12 }} onSubmit={(e) => {
+    <form className="r4-form" data-r4-level="edit-project" style={{ display: "grid", gap: 12 }} onSubmit={(e) => {
       e.preventDefault();
       if (!busy && name.trim() && !unchanged) save(name.trim(), description.trim());
     }}>
@@ -146,10 +146,10 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
         <input required maxLength={120} value={name} disabled={busy} onChange={(e) => rename(e.target.value)} />
       </label>
       <ProjectDescription value={description} change={describe} busy={busy} />
-      <button disabled={busy || !name.trim() || unchanged}>
+      <button className="r4-primary" disabled={busy || !name.trim() || unchanged}>
         {busy ? (ru ? "Сохраняем…" : "Saving…") : (ru ? "Сохранить изменения" : "Save changes")}
       </button>
-      <button type="button" className="at-link" disabled={busy} onClick={() => {
+      <button data-r4-back type="button" className="r4-back" disabled={busy} onClick={() => {
         rename(project.name);
         describe(project.description ?? "");
         edit(false);

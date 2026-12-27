@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { BotBindingItem, ManagedResourceItem } from "../api/types";
 import { ResourceLinks, type LinkItem } from "../components/ResourceLinks";
 import { useI18n } from "../i18n";
@@ -8,11 +9,12 @@ type Props = {
   bindings: readonly BotBindingItem[] | null;
   onOpenRules?: (botId: string) => void;
   manageGroups: (id?: string) => void;
+  manageBot?: () => void;
   connectBot?: () => void;
   partial: boolean;
 };
 
-export function ResourceDirectory({resources, bindings, onOpenRules, manageGroups, connectBot, partial}: Props) {
+export function ResourceDirectory({resources, bindings, onOpenRules, manageGroups, manageBot, connectBot, partial}: Props) {
   const { locale } = useI18n();
   const home = useHome();
   const ru = locale === "ru";
@@ -75,10 +77,31 @@ export function ResourceDirectory({resources, bindings, onOpenRules, manageGroup
       related:links?.filter(b => b.primary_resource_id === r.resource_id).map(b => t("Бот ", "Bot ") + b.bot_id),
     };
   }) ?? null;
+  const [selected, select] = useState<string>();
+  const bot = bots?.find(b => b.id === selected);
+  if (bot) {
+    const linked = groups?.filter(g => links?.some(b => b.bot_id === bot.id && b.primary_resource_id === g.id));
+    const primary = resources?.some(r => r.role === "PRIMARY" && linked?.some(g => g.id === r.resource_id));
+    return <section data-r4-level="bot" className="r4-section">
+      <button data-r4-back className="r4-back" onClick={() => select(undefined)}>← {t("Боты и группы","Bots and groups")}</button>
+      <h2>{bot.name}</h2>
+      <section className="r4-card">
+        <strong>{bot.status}</strong>
+        <p style={{whiteSpace:"pre-line"}}>{bot.detail}</p>
+        {primary && manageBot && <button className="r4-primary" onClick={manageBot}>
+          {t("Подключение и команды", "Connection and commands")}</button>}
+        {bot.action && <button className="r4-secondary" onClick={bot.action.run}>{bot.action.label}</button>}
+      </section>
+      <h3>{t("Настройки групп и каналов","Group and channel settings")}</h3>
+      {linked?.map(g => <button className="r4-secondary" key={g.id} onClick={() => manageGroups(g.id)}>
+        {g.name} · {g.status}</button>)}
+      {!linked?.length && <p>{t("Нет подтверждённых связей","No confirmed links")}</p>}
+    </section>;
+  }
   return <>
     {partial && <p role="status">{t("Показана часть подключений.", "Only some connections are shown.")}</p>}
     <ResourceLinks locale={locale} bots={bots} groups={groups}
-      onAddBot={connectBot} onOpenGroup={manageGroups} onAddGroup={resources ? () => manageGroups() : undefined}/>
+      onOpenBot={select} onAddBot={connectBot} onOpenGroup={manageGroups} onAddGroup={resources ? () => manageGroups() : undefined}/>
     <small>{t("Показаны сохранённые проверки. Статистика и наследование настроек по каждому ресурсу недоступны.",
       "Showing saved checks. Per-resource analytics and inherited settings are unavailable.")}</small>
   </>;
