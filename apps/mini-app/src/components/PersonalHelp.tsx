@@ -42,7 +42,7 @@ const topics = {
     ],
     [
       "How do I connect a bot?",
-      "Create a bot with @BotFather in Telegram. Enter its token in the project’s connection form and prepare the bot link. Add the same bot to your group.",
+      "Open group and bot setup in your project. Check the mode before entering anything. In test mode use synthetic values only. In live mode expand the instructions below the form.",
     ],
     [
       "What permissions does the bot need?",
@@ -58,7 +58,7 @@ const topics = {
     ],
     [
       "How do I keep my account safe?",
-      "Never share bot tokens or confirmation codes in chats or support requests. If someone else has your token, revoke it in @BotFather and reconnect the bot with a new token.",
+      "Never share bot tokens or confirmation codes in chats or support requests. If someone else has your token, revoke it immediately in Telegram.",
     ],
   ],
   ru: [
@@ -68,7 +68,7 @@ const topics = {
     ],
     [
       "Как подключить бота?",
-      "Создайте бота в Telegram через @BotFather. В проекте передайте токен в форме подключения и подготовьте привязку. Добавьте этого же бота в группу.",
+      "Откройте «Группа и бот» в проекте. Сначала проверьте режим. В тестовом режиме используйте только синтетические значения. Для реального подключения раскройте инструкцию под формой.",
     ],
     [
       "Какие права нужны боту?",
@@ -84,7 +84,7 @@ const topics = {
     ],
     [
       "Как защитить доступ?",
-      "Не отправляйте токен бота и коды подтверждения в чат или в обращение. Если токен стал известен другим, отзовите его в @BotFather и подключите бота с новым токеном.",
+      "Не отправляйте токен бота и коды подтверждения в чат или в обращение. Если токен стал известен другим, сразу отзовите его в Telegram.",
     ],
   ],
 };

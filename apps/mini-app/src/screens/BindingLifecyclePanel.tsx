@@ -159,31 +159,31 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     externalUnknownHint:
       "Сервер честно фиксирует внешнее состояние как UNKNOWN: ранее отправленные внешние действия в Telegram не считаются отменёнными или подтверждёнными без отдельной проверки.",
     stateActive: "АКТИВНА (ACTIVE)",
-    stateStaged: "ПОДГОТОВЛЕНА (STAGED)",
+    stateStaged: "Подготовлена",
     stateDisabled: "ОТКЛЮЧЕНА (DISABLED)",
     rotateTitle: "Замена токена",
     rotateDescription:
-      "Обновляет эпоху учётных данных привязки без изменения bot_id и без прямого ввода токена — используются только готовые квитанции custody с назначением ROTATE.",
-    rotateReceiptLabel: "Квитанция custody (ROTATE)",
+      "Выберите квитанцию замены для того же бота. Токен повторно вводить не нужно.",
+    rotateReceiptLabel: "Квитанция для замены токена",
     rotateReceiptEmptyOption: "Нет доступных квитанций ROTATE",
     rotateReceiptHint:
-      "Сначала выполните приём токена с назначением ROTATE в панели custody, чтобы получить пригодную квитанцию.",
+      "Сначала передайте новый токен для замены в настройках бота.",
     rotateRequiresActiveHint: "Ротация доступна только для привязки в состоянии ACTIVE.",
     rotateSubmitBtn: "Выполнить ротацию",
     rotateBusyBtn: "Выполняется ротация…",
     rotateSuccessTitle: "Ротация учётных данных подтверждена",
     rotateSuccessBody:
-      "Привязка остаётся ACTIVE с тем же bot_id; эпоха учётных данных увеличена, секреты в браузере не отображаются.",
+      "Токен обновлён. Бот остался подключённым.",
     transferTitle: "Перенос в другой проект",
     transferDescription:
-      "Переносит исключительное право активной привязки в выбранный целевой проект. Требуются одноразовый Step-Up и независимое второе подтверждение (dual approval).",
+      "Перенос отключит бота в исходном проекте. Нужны ваше подтверждение и независимое согласование.",
     transferTargetLabel: "Целевой проект",
     transferTargetEmptyOption: "Нет доступных целевых проектов",
     transferNoTargetHint:
       "Для переноса нужен хотя бы один другой доступный проект, отличный от текущего.",
     transferRequiresActiveHint: "Перенос доступен только для привязки в состоянии ACTIVE.",
     transferApprovalRequiredHint:
-      "Кнопка переноса активируется только после получения Step-Up proof и утверждённого второго подтверждения (approval_id).",
+      "Кнопка станет доступна после обоих подтверждений.",
     transferSubmitBtn: "Перенести привязку",
     transferBusyBtn: "Выполняется перенос…",
     transferSuccessTitle: "Перенос привязки выполнен",
@@ -196,7 +196,7 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     disconnectAlreadyDisabledHint: "Выбранная привязка уже находится в состоянии DISABLED.",
     disconnectDialogTitle: "Подтвердите отключение привязки",
     disconnectDialogDescription:
-      "Операция переведёт локальную привязку в состояние DISABLED после серверного подтверждения Step-Up.",
+      "После подтверждения бот перестанет обслуживать проект.",
     disconnectWarningLocal:
       "Локальные полномочия привязки в этом проекте будут немедленно отключены (DISABLED).",
     disconnectWarningExternal:
@@ -214,7 +214,7 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     targetProjectLabel: "Целевой проект",
     targetBindingIdLabel: "ID новой привязки",
     targetStateLabel: "Состояние целевой привязки",
-    proofReadyBadge: "Одноразовый Step-Up готов",
+    proofReadyBadge: "Подтверждение получено",
     approvalReadyBadge: "Двойное подтверждение получено",
     opLabelRotate: "Ротация учётных данных привязки",
     opLabelTransfer: "Перенос привязки бота",
@@ -248,15 +248,15 @@ const COPY: Record<"ru" | "en", LifecycleCopy> = {
     externalUnknownHint:
       "The server honestly reports external state as UNKNOWN: previously dispatched external Telegram effects are not assumed cancelled or confirmed.",
     stateActive: "ACTIVE",
-    stateStaged: "STAGED",
+    stateStaged: "Prepared",
     stateDisabled: "DISABLED",
     rotateTitle: "Rotate Credentials (ROTATE)",
     rotateDescription:
       "Advances credential_epoch while keeping bot_id and ACTIVE state intact. Never accepts raw bot tokens — select a usable ROTATE custody receipt.",
-    rotateReceiptLabel: "Custody receipt (ROTATE)",
+    rotateReceiptLabel: "Token replacement receipt",
     rotateReceiptEmptyOption: "No usable ROTATE receipts available",
     rotateReceiptHint:
-      "Complete a ROTATE token intake in the Custody panel first to mint a usable receipt.",
+      "Check the token replacement receipt in the bot token section first.",
     rotateRequiresActiveHint: "Credential rotation is only available for an ACTIVE binding.",
     rotateSubmitBtn: "Rotate credentials",
     rotateBusyBtn: "Rotating…",
@@ -909,6 +909,7 @@ export function BindingLifecyclePanel({
           <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             {copy.rotateSuccessBody}
           </p>
+          <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
           <dl
             style={{
               margin: 0,
@@ -949,6 +950,7 @@ export function BindingLifecyclePanel({
               </div>
             )}
           </dl>
+          </details>
         </div>
       )}
 
@@ -980,6 +982,7 @@ export function BindingLifecyclePanel({
           <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             {copy.transferSuccessBody}
           </p>
+          <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
           <dl
             style={{
               margin: 0,
@@ -1028,6 +1031,7 @@ export function BindingLifecyclePanel({
               </div>
             )}
           </dl>
+          </details>
         </div>
       )}
 
@@ -1059,6 +1063,7 @@ export function BindingLifecyclePanel({
           <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             {copy.disconnectSuccessBody}
           </p>
+          <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
           <dl
             style={{
               margin: 0,
@@ -1097,6 +1102,7 @@ export function BindingLifecyclePanel({
               </div>
             )}
           </dl>
+          </details>
         </div>
       )}
 
@@ -1188,7 +1194,9 @@ export function BindingLifecyclePanel({
             )}
 
             <details>
-              <summary>{locale === "ru" ? "Подробности привязки" : "Binding details"}</summary>
+              <summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>
+              <p>CR-01.binding.rotate.v1 · CR-01.binding.transfer.v1 · CR-01.binding.disconnect.v1</p>
+              {usableRotateReceipts.map((r,i) => <p key={r.custody_receipt_id}>{i+1} · {r.custody_receipt_id} · v{r.credential_version}</p>)}
             <dl
               style={{
                 margin: 0,
@@ -1286,10 +1294,9 @@ export function BindingLifecyclePanel({
                 {usableRotateReceipts.length === 0 ? (
                   <option value="">{copy.rotateReceiptEmptyOption}</option>
                 ) : (
-                  usableRotateReceipts.map((r) => (
+                  usableRotateReceipts.map((r,index) => (
                     <option key={r.custody_receipt_id} value={r.custody_receipt_id}>
-                      {r.custody_receipt_id} — {r.bot_identity || r.bot_id || r.purpose} (v
-                      {r.credential_version})
+                      {index + 1} · {r.bot_id}
                     </option>
                   ))
                 )}
@@ -1557,11 +1564,8 @@ export function BindingLifecyclePanel({
                 <dt className="text-muted">{copy.botIdLabel}</dt>
                 <dd style={{ margin: 0, ...monoStyle }}>{selectedBinding.bot_id}</dd>
               </div>
-              <div>
-                <dt className="text-muted">{copy.versionLabel}</dt>
-                <dd style={{ margin: 0, fontWeight: 600 }}>{selectedBinding.version}</dd>
-              </div>
             </dl>
+            <details><summary>{locale === "ru" ? "Технические подробности" : "Technical details"}</summary>{copy.versionLabel} · {selectedBinding.version}</details>
 
             {renderActionFeedback("DISCONNECT")}
 
