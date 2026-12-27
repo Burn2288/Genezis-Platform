@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bindDevice, confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { useSession } from "../state/sessionContext";
 import { useHome } from "../state/homeContext";
+import { ftRequest } from "../api/ftRequest";
 import { cancelAccessRequest, decideAccessRequest } from "../api/accessQueue";
 import { isApiError } from "../api/client";
 import {
@@ -431,15 +432,29 @@ function ScopedSpaces({
   const handleAccess = async (space: SpaceCatalogItem) => {
     const action = accessAction(space);
     if (!action || phase !== "READY" || requestingResourceId !== null) return;
+    const ftSection = activeTenantId.startsWith("ft-project-") &&
+      space.kind === "APP_SECTION" && space.acl_scope === "APP_ACL";
+    if (ftSection && action !== "request" && !window.confirm(locale === "ru"
+      ? `Отменить заявку на доступ к разделу «${space.name}»?`
+      : `Cancel your access request for “${space.name}”?`)) return;
     setRequestingResourceId(space.resource_id);
     setRequestFeedback(null);
     setRequestError(null);
     try {
-      let feedback: string;
-      if (action === "request") {
+      if (ftSection) {
+        const target = { project_id: activeTenantId, resource_id: space.resource_id, operation_id: crypto.randomUUID() };
+        if (action === "request") {
+          const result = await ftRequest<{ requested: boolean }>("projects", { op: "request_space", ...target });
+          if (result.requested !== true) throw new Error();
+        } else {
+          const result = await ftRequest<{ cancelled: boolean }>("projects", {
+            op: "cancel_space_request", ...target, request_id: action.request_id, expected_version: action.version,
+          });
+          if (result.cancelled !== true) throw new Error();
+        }
+      } else if (action === "request") {
         const {result} = await requestAdditionalSpaceAccess(activeTenantId, community, space.resource_id);
         if (!result.id || result.state !== "PENDING" || result.version !== 1) throw new Error();
-        feedback = copy.catalog.requestCreatedBanner;
       } else {
         const {result} = await cancelAccessRequest({
           tenantId:activeTenantId, resourceId:space.resource_id,
@@ -447,12 +462,13 @@ function ScopedSpaces({
         });
         if (result.id !== action.request_id || result.state !== "CANCELLED" ||
             result.version !== action.version + 1) throw new Error();
-        feedback = locale === "ru" ? "Запрос доступа отменён" : "Access request cancelled";
       }
+      const feedback = action === "request" ? copy.catalog.requestCreatedBanner
+        : locale === "ru" ? "Запрос доступа отменён" : "Access request cancelled";
       setRequestFeedback(feedback);
       announce(feedback);
     } catch (err) {
-      setRequestError(isApiError(err) && err.httpStatus === 409
+      setRequestError((isApiError(err) && err.httpStatus === 409) || (ftSection && err instanceof Error && err.message === "409")
         ? (locale === "ru" ? "Состояние заявки изменилось. Проверьте статус." : "Request changed. Check its status.")
         : (locale === "ru" ? "Изменение не подтверждено. Проверьте статус." : "Change unconfirmed. Check the status."));
     } finally {
