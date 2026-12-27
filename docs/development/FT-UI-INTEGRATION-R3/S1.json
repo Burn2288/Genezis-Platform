@@ -1,45 +1,45 @@
 [
   {
     "id": "F-01.01",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "Telegram → /start → Открыть GENEZIS",
-    "handler": "telegram_platform_bot.rs / is_start_command",
-    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+    "handler": "telegram_platform_bot / is_start_command → handle_webhook_request",
+    "result": "Rust, локальный Bot API. Проверены варианты команды, HTTP 200 и handled=start."
   },
   {
     "id": "F-01.02",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "Telegram → /start → Открыть GENEZIS",
-    "handler": "telegram_platform_bot.rs / send_message",
-    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+    "handler": "telegram_platform_bot / handle_webhook_with_copy → send_message",
+    "result": "Rust, локальный Bot API: один sendMessage. Дополнительно статически проверены русский текст по умолчанию и передача greeting вместе с кнопкой."
   },
   {
     "id": "F-01.03",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "Telegram → /start → Открыть GENEZIS",
-    "handler": "telegram_platform_bot.rs / start_markup",
-    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+    "handler": "telegram_platform_bot / start_markup",
+    "result": "Rust, локальный Bot API. Проверен фактический reply_markup.inline_keyboard[0][0].web_app.url с /app/. Chromium открыл сборку на этом пути."
   },
   {
     "id": "F-01.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "Меню GENEZIS",
-    "handler": "telegram_platform_bot.rs / build_menu_button",
-    "result": "Внешний Telegram. Реальный бот и меню в этой проверке не запускались."
+    "handler": "telegram_platform_bot / configure_platform_bot_menu_and_webhook",
+    "result": "Rust, локальный Bot API. Перехвачен setChatMenuButton с Web App URL /app/. Настройки реального бота не менялись."
   },
   {
     "id": "F-01.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "Telegram → Mini App",
-    "handler": "EntryGate / session.read",
-    "result": "На локальных ответах проверено восстановление сеанса. Реальная авторизация по Telegram initData не проверялась."
+    "handler": "sessionContext / establishWithTelegram → /v2/auth/telegram/webapp → CR-02.session.read.v1",
+    "result": "e2e/r3_s1.py на локальной сборке с ROOT 9ee6b7d0: 401 → автоматический запрос с тестовым initData → повторное чтение сеанса → выбор пространства."
   },
   {
     "id": "F-01.06",
     "status": "PARTIAL",
     "path": "Вход → регистрация",
-    "handler": "EntryGate / FT admission",
-    "result": "Нужна проверка первичного создания учётной записи. Локальные сценарии используют существующий субъект."
+    "handler": "browser_session / ft_admit → identity::store::admit_telegram_identity",
+    "result": "Проверена пустая главная. Первичная запись новой identity в PostgreSQL на изолированной базе не проверена."
   },
   {
     "id": "F-01.07",
@@ -158,7 +158,7 @@
     "status": "WIRED",
     "path": "USER → Главная",
     "handler": "AtlasContent",
-    "result": "Chromium, локальные ответы API. Вход USER, одна панель, переходы 360/430."
+    "result": "Chromium, локальные ответы API. Вход USER, одна панель, переходы 360/430. e2e/r3_s1.py и отдельная проверка с ROOT 9ee6b7d0: 4 плитки, видимость проекта в Lite, «Боты и группы» → setup-tabpanel-links."
   },
   {
     "id": "F-10.02",
