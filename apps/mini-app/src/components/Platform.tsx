@@ -17,7 +17,7 @@ import { useSession } from "../state/sessionContext";
 
 // Only static interface strings are translated. User and project data stay verbatim.
 const english = {
-  "Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер.": "The server did not confirm the period filter. Select All dates or update the server.",
+  "Сервер не подтвердил фильтр периода. Возможно, эта версия сервера не поддерживает отбор по периоду. Выберите «Все даты».": "The server did not confirm the period filter. This server version may not support period filters. Select All dates.",
   "Назад": "Back",
   "← Назад": "← Back",
   "Открыть владельца": "Open owner",
@@ -2827,7 +2827,7 @@ function Directory({
       .then((data) => {
         if (!current) return;
         if (windowFilter && (data.period_days !== days || data.user_window !== windowFilter)) {
-          fail("Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер.");
+          fail("Сервер не подтвердил фильтр периода. Возможно, эта версия сервера не поддерживает отбор по периоду. Выберите «Все даты».");
           return;
         }
         if (
@@ -2856,7 +2856,7 @@ function Directory({
       })
       .catch((e) => {
         if (current) fail(windowFilter && [400, 422].includes(e?.httpStatus)
-          ? "Сервер не подтвердил фильтр периода. Выберите «Все даты» или обновите сервер." : message(e));
+          ? "Сервер не подтвердил фильтр периода. Возможно, эта версия сервера не поддерживает отбор по периоду. Выберите «Все даты»." : message(e));
       });
     return () => {
       current = false;

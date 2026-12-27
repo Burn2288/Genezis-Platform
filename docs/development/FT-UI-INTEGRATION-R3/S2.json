@@ -11,21 +11,21 @@
     "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Новые пользователи",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.periodCount",
-    "result": "Chromium 320 px · Проверен переход из обзора и запрос соответствующего реестра или периода. Локальные ответы, e2e/r3_s2_admin.py."
+    "result": "Chromium · r3_s2_admin.py · Проверены period_days и user_window, сброс поиска и offset, пагинация и отказ при неподтверждённом окне. Синтетические ответы."
   },
   {
     "id": "F-02.03",
     "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Активные пользователи",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.periodCount",
-    "result": "Chromium 320 px · Проверен переход из обзора и запрос соответствующего реестра или периода. Локальные ответы, e2e/r3_s2_admin.py."
+    "result": "Chromium · r3_s2_admin.py · Проверены period_days и user_window, сброс поиска и offset, пагинация и отказ при неподтверждённом окне. Синтетические ответы."
   },
   {
     "id": "F-02.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Текущие показатели → Активные проекты",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.metric",
-    "result": "Статическая проверка · active_projects и staged_projects из overview, переход в реестр проектов. Нужна адресная проверка сценария «Активные проекты» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Переход из активных проектов вызвал projects. Синтетические ответы."
   },
   {
     "id": "F-02.05",
@@ -43,10 +43,10 @@
   },
   {
     "id": "F-02.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Известные участники",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
-    "result": "Статическая проверка · Сервер считает уникальных активных участников команд. null выводится как отсутствие данных. Нужна адресная проверка сценария «Известные участники» через интерфейс."
+    "result": "Адресную проверку подтвердил ROOT. Сервер считает уникальных активных участников команд. null выводится как отсутствие данных."
   },
   {
     "id": "F-02.08",
@@ -64,17 +64,17 @@
   },
   {
     "id": "F-02.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Текущие показатели → Активные правила",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
-    "result": "Статическая проверка · Сервер отбирает опубликованные правила по RuleRead. Показан итог. Нужна адресная проверка сценария «Активные правила» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Отображено значение active_rules из overview. Синтетические ответы."
   },
   {
     "id": "F-02.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Обзор платформы → Последние события → Запись",
     "handler": "apps/mini-app/src/components/Platform.tsx#RecentEvents",
-    "result": "Статическая проверка · До пяти последних записей аудита с переходом в карточку. Нужна адресная проверка сценария «Запись» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из последних событий открыта запись №5 с совпадающим номером. Синтетические ответы."
   },
   {
     "id": "F-02.12",
@@ -88,7 +88,7 @@
     "status": "PARTIAL",
     "path": "ADMIN → Обзор платформы → Показатель → Реестр",
     "handler": "apps/mini-app/src/components/Platform.tsx#Overview.metric",
-    "result": "Chromium · Проверены users, bots, resource_registry и support. Нет точных списков известных участников, активных правил и расхождений. Период пользователей применяется только к загруженной странице."
+    "result": "Период пользователей передаётся для всего реестра. Сервер пока не предоставляет точные списки известных участников, активных правил и проблемных привязок."
   },
   {
     "id": "F-03.01",
@@ -99,24 +99,24 @@
   },
   {
     "id": "F-03.02",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Telegram ID, @username или статус → Найти",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory.go",
-    "result": "Статическая проверка · Запрос users с q по ID или статусу. Нужна адресная проверка сценария «Найти» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Поиск 777 вернул одну карточку с нужным Telegram ID. Синтетические ответы."
   },
   {
     "id": "F-03.03",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Поиск → Имя или @username GENEZIS / Telegram",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory.go",
-    "result": "Статическая проверка · Два режима поиска и проверка ответа на точное совпадение username. Нужна адресная проверка сценария «Имя или @username GENEZIS / Telegram» через интерфейс."
+    "result": "Адресную проверку подтвердил ROOT. Два режима поиска и проверка ответа на точное совпадение username."
   },
   {
     "id": "F-03.04",
-    "status": "PARTIAL",
-    "path": "ADMIN → Пользователи → Роль на странице / За выбранный период",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Период по всему реестру / Роль на странице",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
-    "result": "Статическая проверка · Фильтры по роли и доступным датам действуют на странице, область обозначена. Нужна адресная проверка сценария «Роль на странице / За выбранный период» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Роль владельца скрыла кандидата. Поиск сбросил фильтр. В r3_s2_admin.py проверены окно всего реестра, смена страницы и отказ при несовпадении подтверждения. Синтетические ответы."
   },
   {
     "id": "F-03.05",
@@ -127,108 +127,108 @@
   },
   {
     "id": "F-03.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Регистрация",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
-    "result": "Статическая проверка · Время Unix проверяется перед выводом даты. Нужна адресная проверка сценария «Регистрация» через интерфейс."
+    "result": "Адресную проверку подтвердил ROOT. Время Unix проверяется перед выводом даты."
   },
   {
     "id": "F-03.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Последняя активность",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
-    "result": "Статическая проверка · Дата не может предшествовать регистрации. Нужна адресная проверка сценария «Последняя активность» через интерфейс."
+    "result": "Адресную проверку подтвердил ROOT. Дата не может предшествовать регистрации."
   },
   {
     "id": "F-03.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Статус учётной записи",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
-    "result": "Статическая проверка · Статус идентичности выводится отдельно от статуса администратора. Нужна адресная проверка сценария «Статус учётной записи» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Для ESTABLISHED отдельно показан подтверждённый статус учётной записи. Синтетические ответы."
   },
   {
     "id": "F-03.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.load",
-    "result": "Статическая проверка · Действующий тариф сверяется с допустимыми уровнями. Нужна адресная проверка сценария «Тарифы и лимиты» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · В карточке выбранного клиента загружен FREE. Синтетические ответы."
   },
   {
     "id": "F-03.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты → Проект",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.usage",
-    "result": "Статическая проверка · Отображаются пары расхода и лимита по трём квотам. Нужна адресная проверка сценария «Проект» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Показан расход ресурсов 10 / 2. Синтетические ответы."
   },
   {
     "id": "F-03.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Проекты пользователя",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
-    "result": "Статическая проверка · Запрос проектов владельца и проверка принадлежности ответа. Нужна адресная проверка сценария «Проекты пользователя» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из карточки открыты проекты владельца и ресурсы Club. Синтетические ответы."
   },
   {
     "id": "F-03.12",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Участие в других проектах",
     "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
-    "result": "Статическая проверка · Отдельный список и роль в каждом доступном проекте. Нужна адресная проверка сценария «Участие в других проектах» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Отображено участие в OtherProject. Синтетические ответы."
   },
   {
     "id": "F-03.13",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Боты и группы",
     "handler": "apps/mini-app/src/components/Platform.tsx#LinkedResources.load",
-    "result": "Статическая проверка · Проверяются владелец, ресурс и привязка из users. Нужна адресная проверка сценария «Боты и группы» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из links открыты бот и его группа. Синтетические ответы."
   },
   {
     "id": "F-03.14",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → История обращений",
     "handler": "apps/mini-app/src/components/Platform.tsx#TicketHistory.load",
-    "result": "Статическая проверка · Страницы обращений выбранного пользователя и переход к карточке. Нужна адресная проверка сценария «История обращений» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из tickets открыты данные TicketOne и внутренние заметки. Синтетические ответы."
   },
   {
     "id": "F-03.15",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → История действий",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserActions.load",
-    "result": "Статическая проверка · Журнал по автору только с правом аудита. Нужна адресная проверка сценария «История действий» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Запрос audit ограничен автором выбранной карточки. Синтетические ответы."
   },
   {
     "id": "F-03.16",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Проверить ограничение → Ограничить доступ",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserAccess.submit",
-    "result": "Статическая проверка · Обязательная причина, подтверждение, сверка версии. Нужна адресная проверка сценария «Ограничить доступ» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Пустая причина блокирует ограничение, подтверждение отправляет причину и версию. Синтетические ответы."
   },
   {
     "id": "F-03.17",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Проверить ограничение → Снять ограничение",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserAccess.submit",
-    "result": "Статическая проверка · Снятие по текущей версии, проверка смены состояния. Нужна адресная проверка сценария «Снять ограничение» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Подтверждено снятие по текущей версии и новый статус. Синтетические ответы."
   },
   {
     "id": "F-03.18",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты → Тестовый тариф проекта",
     "handler": "apps/mini-app/src/components/Platform.tsx#CardPlanAccess",
-    "result": "Статическая проверка · Только активный разрешённый тестовый проект и совпадающий владелец. Смена на сервере не выполнялась. Нужна адресная проверка сценария «Тестовый тариф проекта» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из карточки выполнена смена FREE → PRO с TEST_CARD_CHANGE и идентификатором владельца в подтверждении. Синтетические ответы."
   },
   {
     "id": "F-03.19",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → История обращений → Заметки",
     "handler": "apps/mini-app/src/components/Platform.tsx#TicketNotes.load",
-    "result": "Статическая проверка · Проверены признак допуска, внутренняя видимость и версия записи. Нужна адресная проверка сценария «Заметки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сохранена INTERNAL-заметка и повторно прочитана через note_ticket. Синтетические ответы."
   },
   {
     "id": "F-03.20",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Карточка → Связанный объект",
     "handler": "apps/mini-app/src/components/Platform.tsx#DestinationCard.read",
-    "result": "Статическая проверка · Объект перечитывается и сверяется с запрошенными ключами. Нужна адресная проверка сценария «Связанный объект» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из карточки бота открыт ресурс и выполнен возврат без потери истории привязки. Синтетические ответы."
   },
   {
     "id": "F-04.01",
@@ -239,66 +239,66 @@
   },
   {
     "id": "F-04.02",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Поиск",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
-    "result": "Статическая проверка · Передаются текст и владелец. Позиции сохраняются по разделу. Нужна адресная проверка сценария «Поиск» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Поиск Club передал q в projects. Синтетические ответы."
   },
   {
     "id": "F-04.03",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Открыть проект",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
-    "result": "Статическая проверка · Выбранный проект открывает его ресурсы. Нужна адресная проверка сценария «Открыть проект» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из списка открыт Club и загружены ресурсы. Синтетические ответы."
   },
   {
     "id": "F-04.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Карточка → Открыть владельца",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
-    "result": "Статическая проверка · Адресная ссылка на подтверждённого владельца. Нужна адресная проверка сценария «Открыть владельца» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · По ссылке владельца показан Telegram ID 777. Синтетические ответы."
   },
   {
     "id": "F-04.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Карточка → Команда проекта",
     "handler": "apps/mini-app/src/components/Platform.tsx#ProjectTeam.open",
-    "result": "Статическая проверка · Сверены проект и владелец. Участник открывается по subject_id. Нужна адресная проверка сценария «Команда проекта» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · В запросе team_offset проверен владелец, показан member-test. Синтетические ответы."
   },
   {
     "id": "F-04.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Карточка → Ресурсы",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
-    "result": "Статическая проверка · Ресурсы выбранного проекта с данными о подключении. Нужна адресная проверка сценария «Ресурсы» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из ресурсов проекта открыта карточка бота. Синтетические ответы."
   },
   {
     "id": "F-04.07",
     "status": "PARTIAL",
     "path": "ADMIN → Проекты → Карточка → Журнал → Команды на этой странице",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
-    "result": "Остаток · Видны уникальные команды загруженной страницы и политика входа ресурса. Полного списка используемых функций сервер не возвращает."
+    "result": "Chromium · Открыты уникальные команды страницы журнала. Для полного перечня используемых функций проекта требуется серверная выборка за пределами страницы."
   },
   {
     "id": "F-04.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Ресурсы → Статус привязки",
     "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
-    "result": "Статическая проверка · Состояние привязки отделено от срока наблюдения. Нужна адресная проверка сценария «Статус привязки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из активной привязки доступна карточка бота и показаны права. Синтетические ответы."
   },
   {
     "id": "F-04.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Карточка → Журнал",
     "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
-    "result": "Статическая проверка · Журнал выбранного проекта с правом аудита. Нужна адресная проверка сценария «Журнал» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Журнал проекта вернул операцию cancel. Синтетические ответы."
   },
   {
     "id": "F-04.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Проекты → Карточка → Диагностика",
     "handler": "apps/mini-app/src/components/Platform.tsx#ProjectDiagnostics.read",
-    "result": "Статическая проверка · Только при совпадении diagnostics_project. Проверка безопасной сводки. Нужна адресная проверка сценария «Диагностика» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · При совпадении diagnostics_project выполнено чтение диагностики проекта и показан пустой результат. Синтетические ответы."
   },
   {
     "id": "F-04.11",
@@ -309,24 +309,24 @@
   },
   {
     "id": "F-04.12",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Боты → Открыть карточку бота",
     "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry.open",
-    "result": "Статическая проверка · Повторное чтение по привязке и проверка версии. Нужна адресная проверка сценария «Открыть карточку бота» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Открыта карточка привязки версии 1. Синтетические ответы."
   },
   {
     "id": "F-04.13",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Боты → Статус",
     "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
-    "result": "Статическая проверка · Состояние и наблюдение разделены. Нужна адресная проверка сценария «Статус» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · В карточке показан статус привязки. Синтетические ответы."
   },
   {
     "id": "F-04.14",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Боты → История привязки",
     "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
-    "result": "Статическая проверка · История доступна при audit.read. Нужна адресная проверка сценария «История привязки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · После возврата из ресурса видна история привязки. Синтетические ответы."
   },
   {
     "id": "F-04.15",
@@ -337,45 +337,45 @@
   },
   {
     "id": "F-04.16",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Группы и каналы → Права при проверке",
     "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
-    "result": "Статическая проверка · Просроченные сведения не показываются как текущие права. Нужна адресная проверка сценария «Права при проверке» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · В группе показано подтверждённое право приглашения участников. Синтетические ответы."
   },
   {
     "id": "F-04.17",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Пользователи → Проекты пользователя → Ресурсы → Бот → Журнал проекта",
     "handler": "apps/mini-app/src/components/Platform.tsx#DestinationCard.read",
-    "result": "Статическая проверка · Повторные чтения карточек и возврат без размонтирования исходной карточки. Нужна адресная проверка сценария «Журнал проекта» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Пройден путь от пользователя через проект и бота к журналу и операции, закрыты три вложенных диалога. Синтетические ответы."
   },
   {
     "id": "F-04.18",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Операции платформы",
     "handler": "apps/mini-app/src/components/Platform.tsx#Operations.load",
-    "result": "Статическая проверка · Страница операций, поиск по q, проверка формата строк. Нужна адресная проверка сценария «Операции платформы» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из раздела подключений открыт список из двух операций. Синтетические ответы."
   },
   {
     "id": "F-04.19",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Операции платформы → Открыть операцию",
     "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
-    "result": "Статическая проверка · Сверяются идентификатор, проект, ресурс и команда. Нужна адресная проверка сценария «Открыть операцию» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Открыты карточки с разными разрешёнными действиями. Синтетические ответы."
   },
   {
     "id": "F-04.20",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Операции → Отмена",
     "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
-    "result": "Статическая проверка · Только control.cancel в очереди. Подтверждение и перечитывание. Нужна адресная проверка сценария «Отмена» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Подтверждена отмена QUEUED с проверкой версии и повторным чтением CANCELLED. Синтетические ответы."
   },
   {
     "id": "F-04.21",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Боты и группы → Операции → Сверка",
     "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
-    "result": "Статическая проверка · Только control.reconcile для UNKNOWN или RUNNING. Исходная команда не повторяется. Нужна адресная проверка сценария «Сверка» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Для UNKNOWN отправлен только operation_id без наблюдения, перечитано CONFIRMED. Синтетические ответы."
   },
   {
     "id": "F-05.01",
@@ -386,73 +386,73 @@
   },
   {
     "id": "F-05.02",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Назначить администратора → Подтверждённые пользователи → Карточка",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.eligible",
-    "result": "Статическая проверка · Кандидат из реестра, исключены владелец и собственная запись. Нужна адресная проверка сценария «Карточка» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Выбран проверенный кандидат из реестра. Синтетические ответы."
   },
   {
     "id": "F-05.03",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Назначить → Права → К сводке → Сохранить",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
-    "result": "Статическая проверка · Выбор из разрешённых прав и сверка сохранённого назначения через list. Нужна адресная проверка сценария «Сохранить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · После сводки выполнен grant с registry.read и перечитан list. Синтетические ответы."
   },
   {
     "id": "F-05.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Изменить права → К сводке → Сохранить",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
-    "result": "Статическая проверка · Проверены различия, expected_version и повторно полученные права. Нужна адресная проверка сценария «Сохранить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Добавлен audit.read по текущей версии с повторным чтением. Синтетические ответы."
   },
   {
     "id": "F-05.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Приостановить → К сводке → Сохранить",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
-    "result": "Статическая проверка · Ожидается suspended и увеличение версии. Нужна адресная проверка сценария «Сохранить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Проверены suspend и resume с последовательными версиями. Синтетические ответы."
   },
   {
     "id": "F-05.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Отозвать → К сводке → Сохранить",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
-    "result": "Статическая проверка · Ожидается revoked и повторное чтение реестра. Нужна адресная проверка сценария «Сохранить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · После revoke перечитан статус revoked. Синтетические ответы."
   },
   {
     "id": "F-05.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Сотрудник → Действия сотрудника",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.load",
-    "result": "Статическая проверка · Поиск по автору. После сохранения доступна история по получателю. Нужна адресная проверка сценария «Действия сотрудника» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Действия сотрудника отправили audit_actor с его ID. Синтетические ответы."
   },
   {
     "id": "F-05.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Даты сотрудника → Дата назначения",
     "handler": "apps/mini-app/src/components/Platform.tsx#assignmentDate",
-    "result": "Статическая проверка · Поиск исходного назначения по версиям. Возобновление не считается назначением. Нужна адресная проверка сценария «Дата назначения» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Цепочка версий change → grant показала назначение в 2025 году. Синтетические ответы."
   },
   {
     "id": "F-05.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Даты сотрудника → Последняя активность",
     "handler": "apps/mini-app/src/components/Platform.tsx#StaffDates",
-    "result": "Статическая проверка · Проверка совпадения ID, версии и статуса. Нужна адресная проверка сценария «Последняя активность» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · По версии и ID подтверждена активность в 2026 году. Синтетические ответы."
   },
   {
     "id": "F-05.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Назначить администратора → Проверка кандидата",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.eligible",
-    "result": "Статическая проверка · Исключены изменение собственных полномочий и выдача owner_only. Нужна адресная проверка сценария «Проверка кандидата» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Карточка владельца не предлагает назначение. Синтетические ответы."
   },
   {
     "id": "F-05.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Администраторы → Изменить права → Выбор прав",
     "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.choose",
-    "result": "Статическая проверка · Делегирование из assignable без передачи владения. Отметка аудита зависит от права чтения. Нужна адресная проверка сценария «Выбор прав» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Доступны три делегируемых права, без audit.read заблокирован audit.review, registry.manage не передан. Синтетические ответы."
   },
   {
     "id": "F-06.01",
@@ -463,10 +463,10 @@
   },
   {
     "id": "F-06.02",
-    "status": "PARTIAL",
-    "path": "ADMIN → Поддержка → Поиск → Применить",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Все категории → Показать",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.select",
-    "result": "Статическая проверка · Передаются фильтры темы, категории, статуса и назначения. Нужна адресная проверка сценария «Применить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Фильтр очереди отправил kind=COMPLAINT. Синтетические ответы."
   },
   {
     "id": "F-06.03",
@@ -477,66 +477,66 @@
   },
   {
     "id": "F-06.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Назначить",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Выбор из доступных сотрудников. Проверен вызов назначения. Нужна адресная проверка сценария «Назначить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Назначение a с TRIAGE_ASSIGNED. Синтетические ответы."
   },
   {
     "id": "F-06.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Переназначить",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Проверяется новый исполнитель в ответе. Нужна адресная проверка сценария «Переназначить» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Переназначение на b по новой версии. Синтетические ответы."
   },
   {
     "id": "F-06.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Ответ клиенту",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Публичная видимость, проверка сообщения и автора. Нужна адресная проверка сценария «Ответ клиенту» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Отправлен PUBLIC-ответ и перечитана карточка. Синтетические ответы."
   },
   {
     "id": "F-06.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Заметка команде",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Внутренние заметки отделены от переписки, текст хранится отдельно от ответа. Нужна адресная проверка сценария «Заметка команде» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · INTERNAL-заметка появилась только в разделе команды. Синтетические ответы."
   },
   {
     "id": "F-06.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Передать",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Проверяется доступная очередь и код причины. Нужна адресная проверка сценария «Передать» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Передача в ESCALATED с TIER2_ESCALATION сняла назначение. Синтетические ответы."
   },
   {
     "id": "F-06.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Связанная диагностика",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue",
-    "result": "Статическая проверка · Вывод только разрешённой записи с датой и номером операции. Нужна адресная проверка сценария «Связанная диагностика» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Показан OP_REDACTED без приватного содержимого и INTERNAL-записи. Синтетические ответы."
   },
   {
     "id": "F-06.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Действия по статусу",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Статус меняется штатными действиями назначения, передачи и закрытия. Карточка перечитывается. Нужна адресная проверка сценария «Действия по статусу» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · После закрытия кнопка ответа скрыта. Синтетические ответы."
   },
   {
     "id": "F-06.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Закрыть",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Проверка результата закрытия и текста итога. Нужна адресная проверка сценария «Закрыть» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сверены resolution_note и состояние CLOSED. Синтетические ответы."
   },
   {
     "id": "F-06.12",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Открыть повторно",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
-    "result": "Статическая проверка · Проверяется публичное сообщение при повторном открытии. Нужна адресная проверка сценария «Открыть повторно» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · При повторном открытии сохранён итог и добавлено публичное сообщение. Синтетические ответы."
   },
   {
     "id": "F-06.13",
@@ -547,87 +547,87 @@
   },
   {
     "id": "F-06.14",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Поддержка → Карточка → Часы поддержки проекта",
     "handler": "apps/mini-app/src/components/PlatformSupport.tsx#ProjectHours",
-    "result": "Статическая проверка · Проверяются график, часовой пояс и следующее рабочее окно. Нужна адресная проверка сценария «Часы поддержки проекта» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Показаны интервал 09:00–18:00 и следующее рабочее окно. Синтетические ответы."
   },
   {
     "id": "F-07.01",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов и квоты",
     "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
-    "result": "Статическая проверка · Список доступен в PlansView после portal.plan.read. Текущий уровень и другие варианты разделены. Нужна адресная проверка сценария «Сравнение тарифов и квоты» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Показан FREE с вариантами PRO и ENTERPRISE. Синтетические ответы."
   },
   {
     "id": "F-07.02",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов",
     "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
-    "result": "Статическая проверка · Сравнение действующего тарифа с выбранным уровнем штатного каталога. Нужна адресная проверка сценария «Сравнение тарифов» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сравнены пять значений для каждого из двух тарифов. Синтетические ответы."
   },
   {
     "id": "F-07.03",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов → Возможности",
     "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
-    "result": "Статическая проверка · Проверены строки возможностей и хранения в сравнении. Нужна адресная проверка сценария «Возможности» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сверены доступность пространств и сроки хранения 90 и 365 дней. Синтетические ответы."
   },
   {
     "id": "F-07.04",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Лимиты → Проекты на владельца",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · max_projects сверяется с серверным потолком. Тест диапазонов пройден. Нужна адресная проверка сценария «Проекты на владельца» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Проверены потолок и запись max_projects=1. Синтетические ответы."
   },
   {
     "id": "F-07.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Лимиты → Ресурсы",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · max_resources проверяется по серверному потолку и отображается в сравнении. Нужна адресная проверка сценария «Ресурсы» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Проверены потолок и запись max_resources=3. Синтетические ответы."
   },
   {
     "id": "F-07.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Лимиты → Сохранить настройки",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
-    "result": "Статическая проверка · Передача изменённых квот по версии и сверка ответа. Нужна адресная проверка сценария «Сохранить настройки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · После сохранения сверены четыре лимита по версии. Синтетические ответы."
   },
   {
     "id": "F-07.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Найти клиента → Карточка → Тарифы и лимиты",
     "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.usage",
-    "result": "Статическая проверка · Расход и предел действующих проектов владельца проверяются попарно. Нужна адресная проверка сценария «Тарифы и лимиты» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Прочитан расход ресурсов клиента 10 / 2. Синтетические ответы."
   },
   {
     "id": "F-07.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Тестовый тариф → Подтверждение",
     "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleChangePlan",
-    "result": "Статическая проверка · Только допустимые тестовые проекты с правами portal.plan.manage и подтверждением. Запись не выполнялась. Нужна адресная проверка сценария «Подтверждение» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Выполнен TEST_PLAN_ASSIGN для PRO с привязкой подтверждения к версии и повторным чтением. Синтетические ответы."
   },
   {
     "id": "F-07.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Изменить тариф",
     "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleChangePlan",
-    "result": "Статическая проверка · Проверяется совпадение намерения, версия и повторное чтение. Нужна адресная проверка сценария «Изменить тариф» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Выполнен TEST_PLAN_CHANGE на FREE, проверены версия и повторное чтение. Синтетические ответы."
   },
   {
     "id": "F-07.10",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Проверка квоты",
     "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleCheckQuota",
-    "result": "Статическая проверка · Проверка без списания. Предусмотрена обработка превышения. Нужна адресная проверка сценария «Проверка квоты» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · При consume=false и QUOTA_EXCEEDED показан отказ. Синтетические ответы."
   },
   {
     "id": "F-07.11",
     "status": "PARTIAL",
     "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Что изменится при понижении тарифа?",
     "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlansEntitlementsPanel",
-    "result": "Требуется изолированный проект с правом portal.plan.manage, step-up и сравнением данных до и после понижения. Поле downgrade_preserved_data само по себе сохранность не доказывает."
+    "result": "Chromium · После PRO → FREE перечитана синтетическая проекция, показаны сохранение данных и превышение квоты. Для подтверждения сохранности нужен тест хранилища до и после реального понижения в изолированном проекте."
   },
   {
     "id": "F-08.01",
@@ -722,17 +722,17 @@
   },
   {
     "id": "F-08.14",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Журнал действий → История действий → Карточка события",
     "handler": "apps/mini-app/src/components/Platform.tsx#EventCard",
-    "result": "Статическая проверка · Показаны автор и получатель, права до и после. Нужна адресная проверка сценария «Карточка события» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из журнала открыта карточка события. Синтетические ответы."
   },
   {
     "id": "F-08.15",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Журнал действий → Карточка события → Открыть автора / получателя",
     "handler": "apps/mini-app/src/components/Platform.tsx#EventCard",
-    "result": "Статическая проверка · Проверка registry.read при переходе в карточку. Нужна адресная проверка сценария «Открыть автора / получателя» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Из события открыта карточка получателя Telegram ID 777. Синтетические ответы."
   },
   {
     "id": "F-09.01",
@@ -764,72 +764,72 @@
   },
   {
     "id": "F-09.05",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Доступ → Разрешить регистрацию",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
-    "result": "Статическая проверка · Проверка допуска владельца и подтверждение изменения условий. Нужна адресная проверка сценария «Разрешить регистрацию» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Регистрация отключена после подтверждения. Синтетические ответы."
   },
   {
     "id": "F-09.06",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Доступ → Закрытое тестирование",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
-    "result": "Статическая проверка · Вывод предупреждения при пустом списке допуска. Нужна адресная проверка сценария «Закрытое тестирование» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Подтверждено включение закрытого тестирования. Синтетические ответы."
   },
   {
     "id": "F-09.07",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Доступ → Допущенные Telegram ID",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
-    "result": "Статическая проверка · Тесты дубликатов, ведущего нуля и переполнения пройдены. Нужна адресная проверка сценария «Допущенные Telegram ID» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Проверены повторяющиеся ID и сохранение списка 77, 88. Синтетические ответы."
   },
   {
     "id": "F-09.08",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Доступ → Техническое обслуживание",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
-    "result": "Статическая проверка · Условия доступа требуют подтверждения. Нужна адресная проверка сценария «Техническое обслуживание» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Включено обслуживание с явным подтверждением. Синтетические ответы."
   },
   {
     "id": "F-09.09",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Доступ → Сообщение о технических работах",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
-    "result": "Статическая проверка · При включённом обслуживании пустое сообщение отвергнуто валидатором. Нужна адресная проверка сценария «Сообщение о технических работах» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сохранён текст Пауза для режима обслуживания. Синтетические ответы."
   },
   {
     "id": "F-09.11",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Основная информация → Часовой пояс",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · Проверены допустимый шаг и формат UTC+05:30. Нужна адресная проверка сценария «Часовой пояс» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сохранён UTC+05:30 как 330 минут. Синтетические ответы."
   },
   {
     "id": "F-09.12",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Основная информация → Контакты поддержки",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · Проверены поля контактов и отказ для некорректного адреса. Нужна адресная проверка сценария «Контакты поддержки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Проверено сохранение адреса и имени поддержки. Синтетические ответы."
   },
   {
     "id": "F-09.13",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Модули → Сохранить настройки",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · Флаги правил, пространств и экспорта. Тест строгого типа пройден. Нужна адресная проверка сценария «Сохранить настройки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Отключены три модуля, перечитаны флаги. Синтетические ответы."
   },
   {
     "id": "F-09.14",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Уведомления → Сохранить настройки",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
-    "result": "Статическая проверка · Флаги обращений и ошибок определяют ленту после сохранения. Рассылки не добавлены. Нужна адресная проверка сценария «Сохранить настройки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Сверены оба флага уведомлений после сохранения. Синтетические ответы."
   },
   {
     "id": "F-09.15",
-    "status": "PARTIAL",
+    "status": "WIRED",
     "path": "ADMIN → Настройки платформы → Лимиты → Сохранить настройки",
     "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
-    "result": "Статическая проверка · Тест превышения серверного потолка по каждому из четырёх лимитов пройден. Нужна адресная проверка сценария «Сохранить настройки» через интерфейс."
+    "result": "Chromium · r3_s2_admin_actions.py · Превышение каждого из четырёх потолков блокирует запись, допустимые значения сохранены. Синтетические ответы."
   }
 ]
