@@ -354,6 +354,69 @@ fn build_catalog_item(
     })
 }
 
+/// Narrow the existing list/projection flags using the same admission as request_space.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(super) fn restrict_ft_requests(
+    state: &crate::mfa::MfaState,
+    ctx: &SpaceContext<'_>,
+    request: &Value,
+    result: &mut Value,
+) {
+    use crate::core_ops::{access_queue, ft_projects, spaces::model::SpaceGrantState};
+
+    let Some(project) = request["scope"]["tenant_id"].as_str() else { return };
+    if !project.starts_with("ft-project-") {
+        return;
+    }
+    let subject = ctx.subject_id;
+    let community = if ctx.session_purpose == "STANDARD"
+        && ctx.session_expires_at_secs > ctx.now_secs
+        && result.get("target_subject_id").is_none_or(|target| target == subject)
+        && ft_projects::is_personal_project(state, project)
+    {
+        ft_projects::member_catalog_community(state, project, subject, ctx.audience_bot_id, ctx.now_secs)
+    } else {
+        None
+    };
+
+    let eligible = |item: &Value| -> Option<bool> {
+        let cid = community.as_deref()?;
+        let id = item["resource_id"].as_str()?;
+        let space = state.spaces.resources.get(id)?;
+        if item["eligible_for_request"] != true || item["community_id"] != cid
+            || item["tenant_id"] != project || !access_queue::model::is_valid_opaque_id(id)
+            || space.resource_id != id || space.tenant_id != project || space.community_id != cid
+            || space.navigation_only || space.kind.is_navigation_only()
+            || state.ux_home.communities.get(cid)?.primary_resource_id.as_deref()? == id
+            || state.onboarding.communities.get(cid)?.primary_resource_id.as_deref() == Some(id)
+            || state.access_queue.active_pending_for_subject(project, id, subject).is_some()
+            || state.spaces.grants.values().any(|g| g.tenant_id == project && g.resource_id == id
+                && g.subject_id == subject && g.state == SpaceGrantState::Granted)
+        {
+            return None;
+        }
+        // Only the ordinary Telegram queue resolves its target from entry metadata.
+        Some(match space.kind {
+            SpaceKind::AppSection => space.acl_scope == "APP_ACL",
+            SpaceKind::PrivateChat | SpaceKind::Channel => {
+                let meta = state.entry.resource_meta.get(id)?;
+                meta.tenant_id == project && meta.resource_id == id
+                    && meta.community_id.as_deref() == Some(cid)
+            }
+            SpaceKind::ForumTopic => false,
+        })
+    };
+    for key in ["spaces", "items"] {
+        if let Some(rows) = result.get_mut(key).and_then(Value::as_array_mut) {
+            for item in rows {
+                if eligible(item) != Some(true) {
+                    item["eligible_for_request"] = json!(false);
+                }
+            }
+        }
+    }
+}
+
 fn filter_and_sort_resources<'a>(
     spaces: &'a SpacesState,
     tenant_id: &str,

@@ -10,6 +10,13 @@ mod create_space;
 mod catalog;
 mod member_spaces;
 pub(crate) mod entry;
+
+pub(super) fn member_catalog_community(
+    state: &MfaState, project: &str, subject: &str, audience: &str, now: i64,
+) -> Option<String> {
+    catalog::access(state, project, subject, audience, now).ok()
+}
+
 pub(crate) fn is_personal_project(state: &MfaState, tenant: &str) -> bool {
     tenant.starts_with("ft-project-") && state.ft_projects.personal.contains_key(tenant)
 }
