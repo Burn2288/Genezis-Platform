@@ -1,5 +1,5 @@
 import { PlatformNotifications, type NoticeLink } from "./PlatformNotifications";
-import { R3Row } from "./R3";
+import { R3Row, R3Title } from "./R3";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 
@@ -120,10 +120,8 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
     </label>
     </>}
     {panel === "modules" && <>
-    <h3>{ru ? "Доступные модули" : "Available modules"}</h3>
     {toggles(0,3)}</>}
     {panel === "notifications" && <>
-    <h3>{ru ? "Уведомления" : "Notifications"}</h3>
     {toggles(3,5)}
     <p>{ru ? "Переключатели меняют только ленту уведомлений после сохранения. История и ошибки действий остаются видны. Рассылок нет."
       : "Saved changes affect only the notification feed. History and action errors stay visible. No messages are sent."}</p>
@@ -142,7 +140,8 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
   </fieldset>;
 }
 
-export function PlatformSettings({ subject, owner, locale, plans, related }: {
+export function PlatformSettings({ subject, owner, locale, plans, related, back }: {
+  back?: () => void;
   related?: NoticeLink;
   plans?: () => void;
   subject: string; owner: boolean; locale: "ru" | "en";
@@ -191,6 +190,9 @@ export function PlatformSettings({ subject, owner, locale, plans, related }: {
           (save && accessChanged && (!result.settings.access || !access || !sameAccess(access, result.settings.access))) ||
           !valid(result.settings.presentation) || (save && (!version || !draft || !result.can_edit ||
             result.settings.version !== version + 1 || !same(result.settings.presentation, draft)))) throw Error();
+      if ((panel === "access" && !result.settings.access) ||
+        (panel && panel !== "info" && panel !== "access" && (!result.settings.defaults || !result.settings.ceiling)))
+        pick(undefined);
       setDefaults(result.settings.defaults);
       setAccess(result.settings.access);
       confirm(false);
@@ -199,6 +201,7 @@ export function PlatformSettings({ subject, owner, locale, plans, related }: {
       notify(save);
     } catch (e) {
       set(undefined);
+      pick(undefined);
       setDefaults(undefined); setAccess(undefined);
       edit(undefined);
       const status = (e as { httpStatus?: number })?.httpStatus;
@@ -224,17 +227,26 @@ export function PlatformSettings({ subject, owner, locale, plans, related }: {
     return <R3Row key={id} icon={icon} title={title} detail={detail} disabled={busy || dirty}
       onClick={() => { pick(panel === id ? undefined : id); notify(false); }} />;
   });
+  const current = options.find(([id]) => id === panel);
   return <section className="stack-sm" data-testid="platform-settings">
-      <div className="s2-links">
+      {(panel || back) && <button type="button" disabled={busy || dirty}
+        onClick={() => { if (panel) { pick(undefined); notify(false); } else back?.(); }}>
+        {ru ? "← Назад" : "← Back"}
+      </button>}
+      <R3Title title={current?.[2] ?? (ru ? "Настройки платформы" : "Platform settings")}
+        help={current?.[3] ?? (ru ? "Настройки действуют на всю платформу. Изменения доступны владельцу."
+          : "Platform-wide settings. Only the owner can edit them.")} />
+      {dirty && <small>{ru ? "Перед выходом сохраните или отмените изменения." : "Save or discard changes before leaving."}</small>}
+      {!panel && <div className="s2-links">
         {menu[0]}
         {plans && <R3Row icon="graph" title={ru ? "Тарифы" : "Plans"} detail={ru ? "Возможности и ограничения" : "Features and limits"}
           disabled={busy || dirty} onClick={plans} />}
         {menu.slice(1)}
-      </div>
+      </div>}
       {busy && <p role="status">{ru ? "Проверяем настройки…" : "Checking settings…"}</p>}
       {error && <p role="alert">{error}</p>}
       {panel && draft && snapshot && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
-        <h2>{options.find(([id]) => id === panel)?.[2]} · v{snapshot.settings.version}</h2>
+        <small>{ru ? "Версия" : "Version"} · {snapshot.settings.version}</small>
         {!editable && <p>{ru ? "Только просмотр" : "Read only"}</p>}
         {panel === "info" && <>
         {fields.map(([key, label, english, max]) => {

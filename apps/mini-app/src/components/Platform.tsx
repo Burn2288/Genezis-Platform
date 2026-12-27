@@ -488,7 +488,7 @@ export function Platform(props: PlatformProps) {
   </div>;
 }
 
-function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
+function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const { t, locale } = usePlatformText();
   const session = useSession();
   const owner =
@@ -502,6 +502,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
   const [section, navigate] = useState<Section>("home");
   const [search, find] = useState("");
   const [help, explain] = useState(false);
+  const [totals, showTotals] = useState(false);
   const [previous, remember] = useState<Section>("home");
   const [summary, review] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -546,7 +547,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
     row?: Admin;
     candidate?: VerifiedUser;
   } | null>(null);
-  const [target, identify] = useDraft("adminTarget");
+  const [savedSubject, showSaved] = useState("");
   const [saved, store] = useDraft("adminRights");
   const [rights, setRights] = useState<string[]>([]);
   function choose(next: string[]) {
@@ -570,6 +571,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
     fail("");
     notify("");
     select(null);
+    showSaved("");
     showHistory(log);
     try {
       if (log && audit) {
@@ -608,9 +610,11 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       !owner ||
       busy ||
       writing.current ||
+      (!row && !candidate) ||
       (candidate && (op !== "grant" || !eligible(candidate)))
     )
       return;
+    showSaved("");
     remember(section);
     navigate("staff");
     review(false);
@@ -662,7 +666,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
           prior.version === user.version;
   }
   const id =
-    edit?.row?.subject_id ?? edit?.candidate?.subject_id ?? target.trim();
+    edit?.row?.subject_id ?? edit?.candidate?.subject_id ?? "";
   const duplicate = edit?.candidate
     ? !eligible(edit.candidate)
     : !edit?.row && admins.some((a) => a.subject_id === id);
@@ -712,7 +716,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       clearAdminFilters();
       select(null);
       store("");
-      if (!edit.row && !edit.candidate) identify("");
+      showSaved(id);
       notify("Изменения сохранены.");
     } catch (e) {
       select(null);
@@ -744,23 +748,28 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       ["set", ru ? "Настройки платформы" : "Platform settings", ru ? "Доступ, тарифы и уведомления" : "Access, plans and notifications", () => openSection("settings"), registry],
     ];
     const term = search.toLocaleLowerCase().trim();
-    const matches = links.filter(([,title,detail,,allowed]) => allowed && (title+" "+detail).toLocaleLowerCase().includes(term));
+    const matches = links.filter(([icon,title,detail,,allowed]) => {
+      const extra = icon === "bot" ? (ru ? "каналы" : "channels") + (audit ? (ru ? " операции" : " operations") : "")
+        : icon === "set" ? (ru ? "регистрация лимиты модули" : "registration limits modules") : "";
+      return allowed && [title, detail, extra].join(" ").toLocaleLowerCase().includes(term);
+    });
     const placeholder = ru ? "Поиск по разделам" : "Search sections";
     return <>
       <div className="s2-line" ref={top}>
         <input type="search" aria-label={placeholder} placeholder={placeholder} value={search}
           maxLength={96} onChange={e => find(e.target.value)} />
-        <button type="button" aria-label={ru ? "Помощь" : "Help"} aria-expanded={help} onClick={() => explain(!help)}>?</button>
+        <button type="button" className="s2-question" aria-label={ru ? "Помощь" : "Help"} aria-expanded={help} onClick={() => explain(!help)}>?</button>
       </div>
       {help && <p className="s2-box">{ru ? "Найдите раздел по названию или выберите показатель обзора. Доступные действия зависят от ваших прав."
         : "Search for a section or select an overview metric. Available actions depend on your permissions."}</p>}
-      {registry && !term && <Overview audit={audit} days={days} setDays={setDays}
+      {busy && <p role="status">{t("Обновляем данные…")}</p>}
+      {registry && !term && !busy && <Overview audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
         openBots={() => showBots(true)} openResources={showResources}
         users={openDirectory} projects={() => showBrowse(true)}
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("support") : undefined} />}
       <div className="s2-links">{matches.map(([icon,title,detail,onClick]) =>
-        <R3Row key={icon} icon={icon} title={title} detail={detail} onClick={onClick} />)}</div>
+        <R3Row key={icon} icon={icon} title={title} detail={detail} disabled={busy || older} onClick={onClick} />)}</div>
       {!matches.length && <p role="status">{ru ? "Разделы не найдены" : "No sections found"}</p>}
       {registry && audit && !term && <RecentEvents />}
     </>;
@@ -777,15 +786,12 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       </div>
     </>;
   if (registry && section === "settings" && !plansOpen)
-    return <>{back()}<R3Title title={ru ? "Настройки платформы" : "Platform settings"}
-      help={ru ? "Настройки действуют на всю платформу. Изменения доступны владельцу." : "Platform-wide settings. Only the owner can edit them."} />
-      <PlatformSettings related={(kind, project, id) => {
+    return <PlatformSettings back={() => navigate("home")} related={(kind, project, id) => {
         if (kind === "ticket_history" && context.support_available === true)
           return <Related audit={audit} target={{ kind: "ticket", project, id }} />;
         return kind === "failed_operations" && audit
           ? <Related audit target={{ kind: "operation", project, id }} /> : null;
-      }} subject={context.subject_id} owner={owner} locale={locale} plans={owner ? () => showPlans(true) : undefined} />
-    </>;
+      }} subject={context.subject_id} owner={owner} locale={locale} plans={owner ? () => showPlans(true) : undefined} />;
   if (owner && plansOpen && !edit) {
     if (directory) return <Directory plansFirst audit={audit}
       support={context.support_available === true}
@@ -824,6 +830,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
   }
   const directoryView = registry && directory && (
     <div key="directory" hidden={!!edit} className="s2-directory">
+      {error && owner && <p role="alert">{t(error)} <button type="button" onClick={() => void load(false)}>{t("Повторить")}</button></p>}
       <Directory
         period={userPeriod} days={days}
         manageAccess={owner ? context.subject_id : undefined}
@@ -862,10 +869,14 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
       {directoryView}
       {!edit && (!history || error || busy) && back()}
       {notice && <p role="status">{t(notice)}</p>}
+      {notice && savedSubject && audit && <button disabled={busy || older}
+        onClick={() => void load(true, undefined, {...allEvents, recipient: savedSubject})}>
+        {ru ? "История изменения прав" : "Permission history"} · {savedSubject}
+      </button>}
       {error ? (
         <section className="at-box" role="alert">
           <p>{error && t(error)}</p>
-          <button onClick={() => { refresh(); void load(history, undefined, query); }}>{t("Обновить данные")}</button>
+          <button onClick={refresh}>{t("Обновить данные")}</button>
         </section>
       ) : busy ? (
         <p role="status">{t("Обновляем данные…")}</p>
@@ -894,46 +905,7 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
           }}
         >
           <h2>{t(actions[edit.op])}</h2>
-          {edit.candidate ? (
-            <p>
-              {t("Назначить администратором подтверждённого пользователя")}{" "}
-              <strong>{edit.candidate.display_name || edit.candidate.subject_id}</strong>?
-              {edit.candidate.display_name && <small style={{display:"block"}}>{edit.candidate.subject_id}</small>}
-            </p>
-          ) : (
-            <>
-              {!edit.row && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    select(null);
-                    showDirectory(true);
-                  }}
-                >
-                  {t("Выбрать из подтверждённых пользователей")}
-                </button>
-              )}
-              <label>
-                {t("Идентификатор пользователя")}
-                <input
-                  autoFocus={!!edit.row}
-                  maxLength={128}
-                  required
-                  readOnly={!!edit.row}
-                  value={edit.row?.subject_id ?? target}
-                  onChange={(e) => identify(e.target.value)}
-                  aria-describedby="subject-help"
-                />
-              </label>
-              <p id="subject-help">
-                {duplicate
-                  ? t("Пользователь уже в реестре. Выберите его запись.")
-                  : id === context.subject_id
-                    ? t("Владелец не может назначить себя.")
-                    : t("Укажите внутренний идентификатор пользователя, который уже вошёл через Telegram. Сервер проверит привязку.")}
-              </p>
-            </>
-          )}
+          <p>{edit.candidate?.display_name && <strong>{edit.candidate.display_name} · </strong>}{id}</p>
           {!summary && permissions && (
             <fieldset>
               <legend>{t("Выберите хотя бы одно право")}</legend>
@@ -1001,7 +973,6 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
           </p>
           {summary && <section className="s2-box">
             <h3>{ru ? "Сводка изменений" : "Review changes"}</h3>
-            <strong>{id}</strong>
             {permissions && <p>{ru ? "Новые полномочия" : "Resulting permissions"} · {describe(rights)}</p>}
             {permissions && removed.length > 0 && <p>{ru ? "Потеряет" : "Will lose"} · {describe(removed)}</p>}
             <button type="button" onClick={() => review(false)}>{ru ? "Изменить" : "Edit"}</button>
@@ -1020,7 +991,6 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
             type="button"
             onClick={() => {
               store("");
-              if (!edit.row && !edit.candidate) identify("");
               select(null);
               navigate(previous);
             }}
@@ -1061,8 +1031,8 @@ function PlatformWorkspace({ context, leave, refresh }: PlatformProps) {
           )}
           {visibleAdmins.map((a) => (
             <section className="at-box" key={a.subject_id}>
-              <Related audit={audit} target={{ kind: "user", id: a.subject_id, label: "Карточка пользователя" }} />
               <strong>{a.subject_id}</strong>
+              <Related audit={audit} target={{ kind: "user", id: a.subject_id, label: "Карточка пользователя" }} />
               <p>{t(states[a.status])}</p>
               <p>
                 {a.rights
@@ -2061,6 +2031,11 @@ function Browse({
         </div>
       )}
       {mode === "timeline" && <h2>{t("История операций проекта")}</h2>}
+      {mode === "timeline" && page && page.items.length > 0 && <details className="s2-box">
+        <summary>{locale === "ru" ? "Команды на этой странице" : "Commands on this page"}</summary>
+        <ul>{Array.from(new Set(page.items.map(row => row.command_id).filter(Boolean))).map(command =>
+          <li key={command}>{command}</li>)}</ul>
+      </details>}
       {project && page?.diagnostics_project === project.project_id && (
         <ProjectDiagnostics key={project.project_id + mode} projectId={project.project_id}
           events={mode === "timeline" ? page.items : []} />
@@ -2196,7 +2171,9 @@ type OverviewCounts = Counts & {
   active_users?: number | null;
 };
 
-function Overview({ audit, days, setDays, openBots, openResources, users, projects, staff, operations, support }: {
+function Overview({ audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations, support }: {
+  totals: boolean;
+  showTotals: (next: boolean) => void;
   users: (period?: "active" | "new") => void;
   projects: () => void;
   staff: (status: string) => void;
@@ -2274,7 +2251,7 @@ function Overview({ audit, days, setDays, openBots, openResources, users, projec
         </div>}
       <small>{locale === "ru" ? "Период относится к активности и регистрации. Остальные показатели на момент обновления."
         : "The period applies to activity and signups. Other totals reflect the last refresh."}</small>
-      <details><summary>{t("Текущие показатели")}</summary>
+      <details open={totals} onToggle={e => showTotals(e.currentTarget.open)}><summary>{t("Текущие показатели")}</summary>
         <div className="s2-stats">
           {countKeys.map(k => metric(t(metrics[k]), snapshot.counts[k].toLocaleString(locale),
             k === "verified_users" ? users : k.endsWith("_admins") ? () => staff(k.split("_")[0]) :
@@ -2284,8 +2261,9 @@ function Overview({ audit, days, setDays, openBots, openResources, users, projec
           {metric(t("Группы"), registryCount("groups"), () => openResources("GROUP"))}
           {metric(t("Каналы"), registryCount("channels"), () => openResources("CHANNEL"))}
           {metric(t("Проблемные подключения"), registryCount("problem_bindings"), openBots)}
-          {metric(t("Активные правила"), registryCount("active_rules"), projects)}
+          {metric(t("Активные правила"), registryCount("active_rules"))}
         </div>
+        <small>{t("Уникальные активные участники команд, опубликованные правила, привязки ботов с расхождениями в реестрах и незакрытые обращения. Каждый показатель учитывает только доступные вам данные.")}</small>
         <small>{t("Данные получены")} · {snapshot.received.toLocaleString(locale)}</small>
       </details>
     </> : error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем обзор…")}</p>}
@@ -2917,7 +2895,7 @@ function Directory({
       </button>
       {selected ? (
         <section className="at-box" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <h1>{query.name && selected.display_name || t("Карточка пользователя")}</h1>
+          <h1>{(query.name && selected.display_name) || t("Карточка пользователя")}</h1>
           <strong>{selected.subject_id}</strong>
           {!query.name && q.startsWith("@") && selected.telegram_username &&
             <p>Telegram · @{selected.telegram_username}</p>}
@@ -3473,7 +3451,7 @@ function AuditHistory({
     values.some(value => value?.toLowerCase().includes(local.term.trim().toLowerCase()));
   const [offset, move] = useState(0);
   const selector = <>{back}<R3Title title={locale === "ru" ? "Журнал действий" : "Activity log"}
-    help={locale === "ru" ? "Выберите источник. Фильтры периода и участников действуют в истории назначений." : "Choose a source. Date and actor filters apply to administrator history."} />{registry && <label className="at-box ft-command">
+    help={locale === "ru" ? "В истории назначений поиск идёт по всему журналу. В остальных разделах фильтруется текущая страница." : "Assignment history searches the full log. Other sections filter the current page."} />{registry && <label className="at-box ft-command">
     {locale === "en" ? "History section" : "Раздел журнала"}
     <select value={source} onChange={e => { choose(e.target.value as HistorySource | ""); move(0); updateLocal({term:"",from:"",to:""}); }}>
       <option value="">{t("История действий")}</option>
