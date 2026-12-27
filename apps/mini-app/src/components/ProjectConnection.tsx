@@ -176,7 +176,9 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
     );
   return (
     <section className="at-box ft-command" ref={panelRef} tabIndex={panelRef ? -1 : undefined}>
-      <h2>{en ? "Connect a group and bot" : "Подключение группы и бота"}</h2>
+      <h2>{snapshot && group && snapshot.bindings.some(b =>
+        b.primary_resource_id === group.resource_id && b.binding_state === "ACTIVE")
+          ? (en ? "Group and bot" : "Группа и бот") : (en ? "Connect a group and bot" : "Подключение группы и бота")}</h2>
       {failed ? (
         <p role="alert">
           {en

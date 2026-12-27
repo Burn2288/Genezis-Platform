@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { R3Row } from "../components/R3";
 import type { BotBindingItem, ManagedResourceItem } from "../api/types";
 import { ResourceLinks, type LinkItem } from "../components/ResourceLinks";
 import { useI18n } from "../i18n";
@@ -9,12 +9,14 @@ type Props = {
   bindings: readonly BotBindingItem[] | null;
   onOpenRules?: (botId: string) => void;
   manageGroups: (id?: string) => void;
+  selected?: string;
+  select: (id?: string) => void;
   manageBot?: () => void;
   connectBot?: () => void;
   partial: boolean;
 };
 
-export function ResourceDirectory({resources, bindings, onOpenRules, manageGroups, manageBot, connectBot, partial}: Props) {
+export function ResourceDirectory({resources, bindings, onOpenRules, manageGroups, manageBot, connectBot, partial, selected, select}: Props) {
   const { locale } = useI18n();
   const home = useHome();
   const ru = locale === "ru";
@@ -77,7 +79,6 @@ export function ResourceDirectory({resources, bindings, onOpenRules, manageGroup
       related:links?.filter(b => b.primary_resource_id === r.resource_id).map(b => t("Бот ", "Bot ") + b.bot_id),
     };
   }) ?? null;
-  const [selected, select] = useState<string>();
   const bot = bots?.find(b => b.id === selected);
   if (bot) {
     const linked = groups?.filter(g => links?.some(b => b.bot_id === bot.id && b.primary_resource_id === g.id));
@@ -93,8 +94,8 @@ export function ResourceDirectory({resources, bindings, onOpenRules, manageGroup
         {bot.action && <button className="r4-secondary" onClick={bot.action.run}>{bot.action.label}</button>}
       </section>
       <h3>{t("Настройки групп и каналов","Group and channel settings")}</h3>
-      {linked?.map(g => <button className="r4-secondary" key={g.id} onClick={() => manageGroups(g.id)}>
-        {g.name} · {g.status}</button>)}
+      {linked?.map(g => <R3Row key={g.id} icon="chat" title={g.name} detail={g.status}
+        onClick={() => manageGroups(g.id)} />)}
       {!linked?.length && <p>{t("Нет подтверждённых связей","No confirmed links")}</p>}
     </section>;
   }

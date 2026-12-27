@@ -1,3 +1,4 @@
+import { R3Title } from "../components/R3";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
 import { bindDevice, prepareDevice, confirmDevice, proveDevice } from "../api/ftConnection";
@@ -523,7 +524,8 @@ function Roster({
   return (
     <>
       <div style={row}>
-        <h1>{copy.title}</h1>
+        <R3Title title={copy.title} help={ru ? "Здесь вы управляете составом команды и правами в проекте. Приглашения не дают доступ к управлению платформой." :
+          "Manage project members and permissions here. Invitations do not grant platform administration access."} />
         <div className="at-tabs">
           <button className="r4-secondary" disabled={busy} onClick={() => { if (!writing.current) void refresh(); }}>
             {copy.refresh}
@@ -1139,7 +1141,7 @@ function MemberAccess({ team, member, subject, resources, done }: {
         <button onClick={() => change("limit")}>{ru ? "Ограничить доступ" : "Restrict access"}</button>}
       <button className="r4-danger" onClick={() => change("remove")}>{work ? (ru ? "Отозвать только рабочие права" : "Revoke work permissions only") : (ru ? "Отозвать доступ" : "Revoke access")}</button>
     </> : <>
-      <p><strong>{ru ? "Будут отозваны" : "Will be revoked"} · {member.subject_id}</strong>
+      <p><strong>{ru ? "Будут отозваны" : "Will be revoked"} · {member.subject_id.replace(/^subj-tg-/, "Telegram № ")}</strong>
         {" — "}{work ? (ru ? "Только дополнительные рабочие права" : "Additional work access only") :
           grant.resource_id ? (resources.find(r => r.resource_id === grant.resource_id)?.name ?? (ru ? "Доступ к ресурсу" : "Resource access")) :
           member.capabilities.map(c => rights[c]?.[locale] ?? c).join(", ")}</p>

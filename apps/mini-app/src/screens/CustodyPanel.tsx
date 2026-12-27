@@ -87,9 +87,9 @@ interface CustodyCopy {
 
 const COPY: Record<"ru" | "en", CustodyCopy> = {
   ru: {
-    title: "Приём и хранение секретных учётных данных (BYOB Custody)",
+    title: "Хранение токена бота",
     subtitle:
-      "Передайте синтетический тестовый токен бота в защищённое серверное хранилище. Сырой токен принимается только на запись и никогда не возвращается в ответах.",
+      "Тестовый токен передаётся в защищённое хранилище и не возвращается в ответах.",
     boundaryBadge: "ТОЛЬКО СИНТЕТИЧЕСКИЙ КОНТУР",
     boundaryTitle: "Реальные токены Telegram строго запрещены",
     boundaryBody:
@@ -101,8 +101,8 @@ const COPY: Record<"ru" | "en", CustodyCopy> = {
     noResourceNotice:
       "Сначала зарегистрируйте ресурс проекта, чтобы привязать квитанцию хранения к ресурсу.",
     purposeLabel: "Назначение учётных данных",
-    purposeStage: "STAGE — первичная подготовка привязки",
-    purposeRotate: "ROTATE — замена токена активного бота",
+    purposeStage: "Подготовка привязки",
+    purposeRotate: "Замена токена активного бота",
     tokenLabel: "Синтетический токен (только запись)",
     tokenPlaceholder: "synthetic-test-credential",
     tokenHint:

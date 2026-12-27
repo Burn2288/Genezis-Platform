@@ -108,7 +108,7 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
         <label>{t("Целевой проект", "Destination project")}
           <select required disabled={!!step || busy} value={target} onChange={e => choose(e.target.value)}>
             <option value="">{t("Выберите проект", "Select a project")}</option>
-            {choices.map(p => <option key={p.project_id} value={p.project_id}>{p.name} · {p.project_id}</option>)}
+            {choices.map(p => <option key={p.project_id} value={p.project_id}>{p.name}{choices.filter(other => other.name === p.name).length > 1 ? " · " + p.project_id : ""}</option>)}
           </select>
         </label>}
     </>}
@@ -116,10 +116,10 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
       <ProjectFactor key={b.project_id} project={b.project_id} en={!!en} busy={busy} />
       <label>{t("Подтверждение фактора", "Factor credential")}<input name="credential" type="password" autoComplete="off" required /></label>
     </>}
-    {step && <p>{t("Бот", "Bot")} <bdi>{b.bot_id}</bdi> · {t("Проект назначения", "Destination")} <bdi>{target || b.project_id}</bdi>
+    {step && <p>{t("Бот", "Bot")} <bdi>{b.bot_id}</bdi> · {t("Проект назначения", "Destination")} <bdi>{choices?.find(p => p.project_id === target)?.name || target || b.project_id}</bdi>
       {" · "}{t("Подтверждение до", "Confirm by")} {new Date(step.expires).toLocaleString(en ? "en-GB" : "ru-RU")}</p>}
     {step?.approval && <p>{t("Дождитесь независимого одобрения запроса", "Wait for independent approval of request")} <bdi>{step.approval}</bdi></p>}
-    <button className={step?.approval ? "r4-danger" : "r4-secondary"} disabled={busy || (!!choices && !target)}>
+    <button className={step?.approval ? "r4-danger" : "r4-primary"} disabled={busy || (!!choices && !target)}>
       {step?.approval ? (evidence ? t("Активировать", "Activate") : t("Выполнить перенос", "Complete transfer"))
         : step ? t("Запросить согласование", "Request approval")
           : evidence ? t("Принять перенос", "Accept transfer")
