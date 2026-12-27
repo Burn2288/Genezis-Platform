@@ -15,6 +15,8 @@ pub mod analytics;
 pub mod attribution;
 #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 mod review;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) use review::approved_group_member;
 pub mod campaign_mapping;
 pub mod community_settings;
 pub mod draft_save;

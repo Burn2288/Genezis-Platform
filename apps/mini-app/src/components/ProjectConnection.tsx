@@ -548,6 +548,22 @@ function ConnectionStep({
     version(group.version) && group.provider_chat_id && /^-[1-9]\d*$/.test(group.provider_chat_id)
       ? group.provider_chat_id : undefined;
   const activeCheck = !!activeChat && recheck;
+  const groupName = group?.name?.trim();
+  const knownCheck = activeCheck && binding && groupName &&
+    (phase === "input" || pending.current?.request.input.provider_chat_id === activeChat);
+  const checkIdentity = knownCheck && binding && (
+    <div style={{ overflowWrap: "anywhere" }}>
+      <p>{en ? "Project" : "Проект"} · <bdi>{project.name}</bdi></p>
+      <p>{en ? "Connected bot for group" : "Подключённый бот группы"} «<bdi>{groupName}</bdi>»</p>
+      <details>
+        <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+          {en ? "Bot and chat IDs" : "Идентификаторы бота и чата"}
+        </summary>
+        <div>{en ? "Bot" : "Бот"} · <bdi>{binding.bot_id}</bdi></div>
+        <div>{en ? "Chat" : "Чат"} · <bdi>{activeChat}</bdi></div>
+      </details>
+    </div>
+  );
   const checkAgain = activeChat && (
     <div className="stack-sm">
       <p>{en
@@ -974,7 +990,7 @@ function ConnectionStep({
         </button>}
       {phase === "input" && activeCheck && (
         <>
-          <p>{en ? "Bot" : "Бот"} {binding?.bot_id} · {en ? "Chat" : "Чат"} {activeChat}</p>
+          {checkIdentity || <p>{en ? "Bot" : "Бот"} {binding?.bot_id} · {en ? "Chat" : "Чат"} {activeChat}</p>}
           <button type="button" disabled={busy} style={secondary} onClick={() => setRecheck(false)}>
             {en ? "Back to connection" : "К подключению"}
           </button>
@@ -1131,19 +1147,20 @@ function ConnectionStep({
           </p>
         </div>
       )}
+      {phase === "sign" && checkIdentity}
       {phase === "sign" && (
         <p>
-          {en
+          {!knownCheck && (en
             ? `Project “${project.name}”, group “${group?.name ?? pending.current?.request.input.name}”.`
-            : `Проект «${project.name}», группа «${group?.name ?? pending.current?.request.input.name}».`}
-          {action === "resource.control.verify" && (
+            : `Проект «${project.name}», группа «${group?.name ?? pending.current?.request.input.name}».`)}
+          {!knownCheck && action === "resource.control.verify" && (
             <>
               {" "}
               {en ? "Chat" : "Чат"}{" "}
               {pending.current?.request.input.provider_chat_id}.
             </>
           )}
-          {binding && (
+          {!knownCheck && binding && (
             <>
               {" "}
               {en ? "Bot" : "Бот"} {binding.bot_id}.

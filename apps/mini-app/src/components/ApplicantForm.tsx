@@ -13,6 +13,36 @@ import { useSession } from "../state/sessionContext";
 import { MemberTickets } from "./MemberTickets";
 
 type Props = { projectId: string; communityId: string; locale: "ru" | "en" };
+type GroupCheck = { status: "PRESENT" | "ABSENT"; checked_at: number };
+const checkLifetimeMs = 5 * 60_000;
+
+function GroupStatus({ check, ru, fallback }: {
+  check?: GroupCheck | null; ru: boolean; fallback: string;
+}) {
+  const [, refresh] = useState(0);
+  const checkedAt = check && positive(check.checked_at) ? check.checked_at * 1000 : 0;
+  const age = Date.now() - checkedAt;
+  const fresh = (check?.status === "PRESENT" || check?.status === "ABSENT") &&
+    age >= 0 && age < checkLifetimeMs;
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = window.setTimeout(() => refresh(n => n + 1), checkedAt + checkLifetimeMs - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [checkedAt, fresh]);
+
+  if (!fresh) return <p>{fallback}</p>;
+  const date = new Date(checkedAt);
+  return <p>
+    {check.status === "PRESENT"
+      ? (ru ? "На момент проверки вы состояли в группе Telegram." : "You were in the Telegram group at the time of the check.")
+      : (ru ? "На момент проверки вы не состояли в группе Telegram." : "You were outside the Telegram group at the time of the check.")}
+    <br />
+    <small>{ru ? "Проверка владельца" : "Owner check"} · <time dateTime={date.toISOString()}>
+      {date.toLocaleString(ru ? "ru-RU" : "en-GB")}
+    </time></small>
+  </p>;
+}
+
 type Action = "read" | "start" | "save" | "submit";
 const states = {
   NOT_STARTED: ["Анкета не начата", "Not started"],
@@ -40,7 +70,10 @@ export function ApplicantForm({ projectId, communityId, locale }: Props) {
 
 function Application({ projectId, communityId, locale }: Props) {
   const ru = locale === "ru";
-  const [self, setSelf] = useState<OnboardingSelfProjection & { decision_telegram_observation?: string }>();
+  const [self, setSelf] = useState<OnboardingSelfProjection & {
+    decision_telegram_observation?: string;
+    decision_group_check?: GroupCheck | null;
+  }>();
   const [form, setForm] = useState<FormReadResult>();
   const [choice, select] = useState("");
   const [other, edit] = useState("");
@@ -155,13 +188,14 @@ function Application({ projectId, communityId, locale }: Props) {
     {submitted && !error && <div role="status">
       <strong>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
         (ru ? "Обновите статус, чтобы узнать решение." : "Refresh to see the decision.")}</strong>
-      {self.decision_state === "APPROVED" && <p>{presence === "PRESENT"
+      {self.decision_state === "APPROVED" && <GroupStatus check={self.decision_group_check} ru={ru}
+        fallback={presence === "PRESENT"
         ? (ru ? "Участие в группе подтверждено." : "Group membership confirmed.")
         : presence === "ABSENT"
           ? (ru ? "По последним данным Telegram, вы вне группы. Откройте ссылку для вступления."
             : "Telegram last reported you outside the group. Open the group invite link.")
           : (ru ? "Участие можно проверить в самой группе Telegram. Если вы уже в группе, повторная заявка не нужна."
-            : "Check membership in the Telegram group. If you’ve joined, there’s no need to reapply.")}</p>}
+            : "Check membership in the Telegram group. If you’ve joined, there’s no need to reapply.")} />}
     </div>}
     {self && !submitted && <p role="status">{states[self.state][ru ? 0 : 1]}
       {saved && (ru ? " · Сохранено" : " · Saved")}</p>}
