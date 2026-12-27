@@ -1085,6 +1085,34 @@ fn handle_contract_dispatch(
         if child_id == "FT.commands.v1" && req.body.len() <= 8192 {
             #[derive(serde::Deserialize)]
             #[serde(tag = "op", deny_unknown_fields)]
+            enum ApplicantCheck {
+                #[serde(rename = "check_applicant_membership")]
+                Check { project_id: String, submission_id: String, expected_version: u64 },
+            }
+            if let Ok(ApplicantCheck::Check { project_id, submission_id, expected_version }) =
+                serde_json::from_slice::<ApplicantCheck>(&req.body)
+            {
+                if super::browser_session::verify_browser_origin_and_csrf(&meta, true).is_err() {
+                    return HttpResponse::json(403, &json!({"code":"FT_REQUEST_DENIED"}));
+                }
+                let Some(cookie) = meta.session_cookie.as_deref() else {
+                    return HttpResponse::json(401, &json!({"code":"SESSION_COOKIE_REQUIRED"}));
+                };
+                let Some(worker) = worker_service else {
+                    return HttpResponse::json(503, &json!({"code":"FT_WORKER_UNAVAILABLE"}));
+                };
+                return match rt_handle.block_on(worker.check_applicant_membership(
+                    cookie, &project_id, &submission_id, expected_version,
+                )) {
+                    Ok(status) => HttpResponse::json(200, &json!({
+                        "result":{"status":status},
+                        "correlation_id":super::browser_session::fresh_correlation_id()
+                    })),
+                    Err(e) => HttpResponse::json(e.http_status(), &json!({"code":e.code()})),
+                };
+            }
+            #[derive(serde::Deserialize)]
+            #[serde(tag = "op", deny_unknown_fields)]
             enum PollPublishedWarning {
                 #[serde(rename = "poll_published_warning")]
                 Poll {

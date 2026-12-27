@@ -991,7 +991,8 @@ function MembershipCheck({ project_id, submission_id, decision, en, busy }: {
     CHECKING: en ? "Checking membership…" : "Проверяем вступление…",
     PRESENT: en ? "The applicant is in the group." : "Заявитель состоит в группе.",
     ABSENT: en ? "The applicant is not in the group." : "Заявитель не состоит в группе.",
-    UNAVAILABLE: en ? "Membership check unavailable." : "Проверка вступления недоступна.",
+    UNAVAILABLE: en ? "Unable to verify. Refresh the bot permissions in the project and try again."
+      : "Не удалось проверить вступление. В проекте повторно проверьте права бота и вернитесь к заявке.",
   }[status];
   return (
     <div>

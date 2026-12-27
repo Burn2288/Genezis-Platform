@@ -235,13 +235,9 @@ pub(crate) fn approved_group_member(
         || sub.submitted_at_secs? > now
         || !is_valid_opaque_id(cid)
         || is_submission_hidden_by_privacy(ob, &state.privacy, submission)
-        || ![
-            OnboardingCapability::FormPublish,
-            OnboardingCapability::SourceAnswerRead,
-            OnboardingCapability::SubmissionPrivacyAgent,
-        ]
-        .into_iter()
-        .all(|cap| has_capability(ob, owner, project, cid, cap))
+        // Like decision_detail, this requires the linked queue card. It does
+        // not inspect or disclose any private answer from the form.
+        || !has_capability(ob, owner, project, cid, OnboardingCapability::FormPublish)
     {
         return None;
     }
@@ -273,7 +269,6 @@ pub(crate) fn approved_group_member(
         || target.bot_id != binding.bot_id
         || record.audience != team.audience
         || !record.rights.is_administrator
-        || !(record.observed_at..record.control_expires_at).contains(&now)
     {
         return None;
     }

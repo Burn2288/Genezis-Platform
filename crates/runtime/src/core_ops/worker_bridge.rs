@@ -7,6 +7,8 @@
 #![allow(dead_code)]
 
 pub(crate) mod restrictions;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod applicant_membership;
 
 use crate::{
     byob::{

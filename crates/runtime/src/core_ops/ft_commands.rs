@@ -1508,3 +1508,27 @@ mod tests {
         assert_eq!(linked_uid(&nav(json!({})), &t, "native"), Err(DENIED));
     }
 }
+
+pub(crate) fn applicant_presence(row: &Value, uid: u64) -> Option<bool> {
+    if row["user"]["id"].as_u64() != Some(uid) || row["user"]["is_bot"] != false {
+        return None;
+    }
+    match row["status"].as_str()? {
+        "creator" | "administrator" | "member" => Some(true),
+        "restricted" => row["is_member"].as_bool(),
+        "left" | "kicked" => Some(false),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn applicant_read_requires_matching_human_and_definite_status() {
+    let mut row = serde_json::json!({"user":{"id":17,"is_bot":false},"status":"member"});
+    assert_eq!(applicant_presence(&row, 17), Some(true));
+    assert_eq!(applicant_presence(&row, 18), None);
+    row["status"] = "restricted".into();
+    assert_eq!(applicant_presence(&row, 17), None);
+    row["is_member"] = false.into();
+    assert_eq!(applicant_presence(&row, 17), Some(false));
+}

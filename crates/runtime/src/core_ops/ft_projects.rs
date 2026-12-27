@@ -95,6 +95,8 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) group_checks: BTreeMap<String, GroupCheck>,
     #[serde(default, skip_serializing_if = "applicant::Admissions::is_empty")]
     applicants: applicant::Admissions,
     #[serde(default, skip_serializing_if = "super::ft_connection::State::is_empty")]
@@ -108,6 +110,42 @@ pub(crate) struct Navigation {
     personal: BTreeMap<String, personal::Origin>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     activated: BTreeMap<String, Activation>,
+}
+
+// Last explicit Telegram read for a single application. Never an admission
+// decision, an inbox transition, an episode, or a source of permissions.
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct GroupCheck {
+    pub project: String,
+    pub resource: String,
+    pub binding: String,
+    pub epoch: u64,
+    pub ownership: u64,
+    pub credential: u64,
+    pub version: u64,
+    pub checked_at: i64,
+    pub present: bool,
+}
+
+impl Navigation {
+    pub(crate) fn group_check(&self, state: &MfaState,
+        request: &super::access_queue::model::AccessRequestRecord, now: i64) -> Value {
+        use super::access_queue::model::{AccessRequestKind, AccessRequestState};
+        let Some(check) = request.submission_id.as_ref().and_then(|id| self.group_checks.get(id))
+            else { return Value::Null };
+        if request.kind != AccessRequestKind::Join || request.state != AccessRequestState::Approved
+            || request.tenant_id != check.project || request.resource_id != check.resource
+            || request.version != check.version || request.updated_at_secs > check.checked_at
+            || !(0..300).contains(&now.saturating_sub(check.checked_at))
+            || !state.byob.bindings.get(&check.binding).is_some_and(|b|
+                b.id == check.binding && b.project_id == check.project && b.primary_resource_id == check.resource
+                && b.status == crate::byob::model::BindingStatus::Active && b.epoch == check.epoch
+                && b.credential_epoch == check.credential && b.ownership_epoch == check.ownership)
+            || !state.authority.projects.get(&check.project).is_some_and(|p| p.ownership_epoch == check.ownership)
+        { return Value::Null; }
+        json!({"status": if check.present {"PRESENT"} else {"ABSENT"}, "checked_at":check.checked_at})
+    }
 }
 
 #[derive(Clone, Serialize, Deserialize)]
